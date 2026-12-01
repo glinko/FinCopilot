@@ -1,0 +1,236 @@
+schema_version: 1
+phase: 0
+name: Product & Technical Foundation
+status: pending
+specification: ../../phases/PHASE_00_FOUNDATION.md
+execution_protocol: ../EXECUTION_PROTOCOL.md
+status_values:
+- pending
+- ready
+- in_progress
+- blocked
+- review
+- completed
+- reopened
+tasks:
+- id: P0-01
+  name: Repository Initialization
+  status: pending
+  criticality: medium
+  review_required: true
+  dependencies: []
+  start_dependencies: []
+  specification: P0-01_REPOSITORY.md
+  report: reports/P0-01_REPORT.md
+- id: P0-02
+  name: Development Infrastructure
+  status: pending
+  criticality: high
+  review_required: true
+  dependencies:
+  - P0-01
+  start_dependencies:
+  - P0-01
+  specification: P0-02_INFRASTRUCTURE.md
+  report: reports/P0-02_REPORT.md
+- id: P0-03
+  name: Backend Foundation
+  status: pending
+  criticality: high
+  review_required: true
+  dependencies:
+  - P0-01
+  - P0-02
+  start_dependencies:
+  - P0-01
+  - P0-02
+  specification: P0-03_BACKEND.md
+  report: reports/P0-03_REPORT.md
+- id: P0-04
+  name: Frontend Foundation
+  status: pending
+  criticality: medium
+  review_required: true
+  dependencies:
+  - P0-01
+  start_dependencies:
+  - P0-01
+  specification: P0-04_FRONTEND.md
+  report: reports/P0-04_REPORT.md
+- id: P0-05
+  name: Identity & Authentication
+  status: pending
+  criticality: critical
+  review_required: true
+  dependencies:
+  - P0-02
+  - P0-03
+  - P0-04
+  start_dependencies:
+  - P0-02
+  - P0-03
+  - P0-04
+  specification: P0-05_IDENTITY.md
+  report: reports/P0-05_REPORT.md
+- id: P0-06
+  name: Workspace Management
+  status: pending
+  criticality: critical
+  review_required: true
+  dependencies:
+  - P0-05
+  start_dependencies:
+  - P0-05
+  specification: P0-06_WORKSPACES.md
+  report: reports/P0-06_REPORT.md
+- id: P0-07
+  name: Financial Domain Model
+  status: pending
+  criticality: critical
+  review_required: true
+  dependencies:
+  - P0-03
+  - P0-06
+  start_dependencies:
+  - P0-03
+  - P0-06
+  specification: P0-07_FINANCIAL_DOMAIN.md
+  report: reports/P0-07_REPORT.md
+- id: P0-08
+  name: Provider Abstraction
+  status: pending
+  criticality: critical
+  review_required: true
+  dependencies:
+  - P0-07
+  start_dependencies:
+  - P0-07
+  specification: P0-08_PROVIDER_ABSTRACTION.md
+  report: reports/P0-08_REPORT.md
+- id: P0-09
+  name: Provider Feasibility
+  status: pending
+  criticality: high
+  review_required: true
+  dependencies:
+  - P0-01
+  - P0-08
+  start_dependencies:
+  - P0-01
+  specification: P0-09_PROVIDER_FEASIBILITY.md
+  report: reports/P0-09_REPORT.md
+- id: P0-10
+  name: Synthetic Data Engine
+  status: pending
+  criticality: high
+  review_required: true
+  dependencies:
+  - P0-07
+  - P0-08
+  start_dependencies:
+  - P0-07
+  - P0-08
+  specification: P0-10_SYNTHETIC_DATA.md
+  report: reports/P0-10_REPORT.md
+- id: P0-11
+  name: Security Foundation
+  status: pending
+  criticality: critical
+  review_required: true
+  dependencies:
+  - P0-01
+  - P0-02
+  - P0-05
+  - P0-06
+  - P0-07
+  - P0-08
+  - P0-12
+  - P0-13
+  start_dependencies:
+  - P0-01
+  specification: P0-11_SECURITY.md
+  report: reports/P0-11_REPORT.md
+- id: P0-12
+  name: Background Workers
+  status: pending
+  criticality: high
+  review_required: true
+  dependencies:
+  - P0-02
+  - P0-03
+  start_dependencies:
+  - P0-02
+  - P0-03
+  specification: P0-12_BACKGROUND_WORKERS.md
+  report: reports/P0-12_REPORT.md
+- id: P0-13
+  name: Observability
+  status: pending
+  criticality: medium
+  review_required: true
+  dependencies:
+  - P0-03
+  - P0-12
+  start_dependencies:
+  - P0-03
+  - P0-12
+  specification: P0-13_OBSERVABILITY.md
+  report: reports/P0-13_REPORT.md
+- id: P0-14
+  name: CI/CD Pipeline
+  status: pending
+  criticality: high
+  review_required: true
+  dependencies:
+  - P0-01
+  - P0-02
+  - P0-03
+  - P0-04
+  - P0-05
+  - P0-06
+  - P0-07
+  - P0-08
+  - P0-10
+  - P0-11
+  - P0-12
+  - P0-13
+  start_dependencies:
+  - P0-01
+  specification: P0-14_CI_CD.md
+  report: reports/P0-14_REPORT.md
+- id: P0-15
+  name: Integration & Demo
+  status: pending
+  criticality: high
+  review_required: true
+  dependencies:
+  - P0-02
+  - P0-03
+  - P0-04
+  - P0-05
+  - P0-06
+  - P0-07
+  - P0-08
+  - P0-09
+  - P0-10
+  - P0-11
+  - P0-12
+  - P0-13
+  - P0-14
+  start_dependencies:
+  - P0-02
+  - P0-03
+  - P0-04
+  specification: P0-15_INTEGRATION_DEMO.md
+  report: reports/P0-15_REPORT.md
+- id: P0-16
+  name: Phase Completion Review
+  status: pending
+  criticality: high
+  review_required: true
+  dependencies:
+  - P0-15
+  start_dependencies:
+  - P0-15
+  specification: P0-16_COMPLETION_REVIEW.md
+  report: reports/P0-16_REPORT.md
