@@ -1,6 +1,10 @@
 # AGENTS.md — Financial Copilot
 
-**Version:** 0.2 | **Scope:** Repository-wide | **Audience:** Codex, other coding agents, maintainers, and future development orchestration tools
+**Version:** 0.3 | **Scope:** Repository-wide | **Audience:** Codex, other coding agents, maintainers, and future development orchestration tools
+
+## 0. Universal development entry point
+
+**`Continue development.`** (or **`Продолжай разработку.`**) is an explicit request to discover the current approved phase and select or resume exactly one eligible implementation task. No phase number, task ID, or previous chat is required. Follow Section 13 and the continuation algorithm in `docs/implementation/EXECUTION_PROTOCOL.md`. Inspect before editing; stop at review, a blocker, or a phase approval gate. This invocation does not authorize infrastructure changes, acceptance, deployment or multi-task execution. A request merely to inspect status remains read-only.
 
 ## 1. Mission and scope
 
@@ -36,6 +40,7 @@ financial-copilot/
         ├── EXECUTION_PROTOCOL.md
         ├── TASK_TEMPLATE.md
         ├── DOCUMENTATION_LIFECYCLE.md
+        ├── INFRASTRUCTURE_BOOTSTRAP.md
         ├── IMPLEMENTATION_REPORT_TEMPLATE.md
         ├── phase-00/
         │   ├── README.md
@@ -86,9 +91,9 @@ For future phases without implementation packs, use the shared templates to prop
 
 ## 4. Task execution protocol (mandatory)
 
-Default mode is **one explicitly assigned task per reviewable change set**. A human may invoke Codex manually; a future authorized scheduler may dispatch a single task. The execution protocol applies identically in both cases.
+Default mode is **one assigned or safely selected task per reviewable change set**. A human may explicitly assign a task or authorize automatic selection using Section 0; an authorized scheduler may dispatch a single task. The execution protocol applies in all cases.
 
-1. Identify the assigned phase and task ID. Read this file, `PROJECT_VISION.md`, the relevant phase specification, the phase README and manifest, the assigned task specification, the shared execution protocol, the report template, relevant accepted ADRs, dependency reports and applicable local instructions. Read unrelated future-phase documents only when needed for compatibility.
+1. Resolve the assigned or safely selected phase and task ID before writing implementation code. Read this file, `PROJECT_VISION.md`, the relevant phase specification, the phase README and manifest, the assigned task specification, the shared execution protocol, the report template, relevant accepted ADRs, dependency reports and applicable local instructions. Read unrelated future-phase documents only when needed for compatibility.
 2. Inspect repository status, branch and base commit, relevant source, configuration, database migrations, APIs and tests. Preserve unrelated user changes. Record an actual baseline and its failures. Verify required interfaces and dependency acceptance; a manifest flag alone is insufficient.
 3. Reconcile requirements with existing implementation. Classify work as reuse, compatible adaptation, missing prerequisite, or conflict. Record proposed changes, validation, data migration and rollback considerations in the task report. Do not duplicate working components just to reproduce a proposed directory tree.
 4. Validate dependencies, authorization and environment. If blocked, document the reason and affected requirements. Proceed only with independent in-scope work permitted by the protocol. Do not invent credentials, test evidence, approvals or provider capabilities.
@@ -96,7 +101,9 @@ Default mode is **one explicitly assigned task per reviewable change set**. A hu
 6. Run relevant task checks, integration/security/financial invariants and regression tests. Record exact commands, environment, exit codes and actual results. Verify the diff for secrets, data leakage, access violations, migration problems and unintended changes.
 7. Write/update the task report and manifest state. Submit the change for review. The implementing agent cannot unilaterally accept its own work. Stop after the assigned task; do not automatically implement the next task.
 
-If no task is specified, inspect and report the current verified status and eligible tasks. Do not assume that a request to inspect, plan, review or explain authorizes implementation. If a task ID is specified but the corresponding specification or prerequisite is absent, report the gap rather than guessing the contract.
+If no task ID is specified, use continuation mode only when the maintainer explicitly requests development to continue. Otherwise inspect and report status without implementing. If a task specification or prerequisite is absent, report the gap instead of guessing the contract.
+
+Before provisioning or materially changing development, test or review infrastructure, read `docs/implementation/INFRASTRUCTURE_BOOTSTRAP.md`. Follow its sizing, resource discovery, approval, security, reproducibility and handoff requirements. It complements P0-02 and never grants access, authorizes exposure or changes manifest dependencies. Report missing prerequisites through the documentation lifecycle.
 
 ### Mandatory documentation lifecycle
 
@@ -105,28 +112,6 @@ Read `docs/implementation/DOCUMENTATION_LIFECYCLE.md` before every task. At plan
 ## 5. Manifest, task dependencies and state
 
 The manifest at `docs/implementation/phase-XX/implementation.yaml` is the durable coordination contract. Use the existing Phase 0 schema (`schema_version: 1`) as the initial reference for future packs. Do not introduce an incompatible format without a documented migration and approval.
-
-Example (illustrative subset, not a replacement for the real Phase 0 manifest):
-
-```yaml
-schema_version: 1
-phase: 0
-name: Product & Technical Foundation
-status: pending
-specification: ../../phases/PHASE_00_FOUNDATION.md
-execution_protocol: ../EXECUTION_PROTOCOL.md
-status_values: [pending, ready, in_progress, blocked, review, completed, reopened]
-tasks:
-  - id: P0-07
-    name: Financial Domain Model
-    status: pending
-    criticality: critical
-    review_required: true
-    dependencies: [P0-03, P0-06]
-    start_dependencies: [P0-03, P0-06]
-    specification: P0-07_FINANCIAL_DOMAIN.md
-    report: reports/P0-07_REPORT.md
-```
 
 Resolve relative paths from the manifest directory. Validate IDs, unique tasks, allowed status values, existing specification links, dependency references and acyclic dependency graphs. A report may not exist for a task not yet started. Do not load arbitrary YAML constructors or execute manifest content as shell commands. Treat task selection and dispatch as structured operations.
 
@@ -140,7 +125,7 @@ Resolve relative paths from the manifest directory. Validate IDs, unique tasks, 
 | `completed` | Accepted by an authorized independent reviewer against the actual code revision |
 | `reopened` | Regression or newly discovered deficiency invalidates prior acceptance |
 
-`dependencies` are hard prerequisites for full readiness and final acceptance. `start_dependencies` authorize preliminary work only when satisfied and explicitly assigned; they do not waive hard dependencies. Preliminary work may be recorded as `in_progress` with its limited scope in the report, but must not be reported as `ready` for full implementation, `review` or `completed` until the hard dependency gate is satisfied. This distinction enables early provider research (P0-09), threat modeling (P0-11), CI scaffolding (P0-14) and limited integration work (P0-15). Security and test enforcement must start early regardless of the final acceptance date of their dedicated tasks.
+`dependencies` are hard prerequisites for full readiness and final acceptance. `start_dependencies` authorize preliminary work only when satisfied and explicitly assigned; they do not waive hard dependencies. A continuation request authorizes selection of a full task only; preliminary-only work requires explicit assignment or an approved scheduling policy. Preliminary work may be recorded as `in_progress` with its limited scope in the report, but must not be reported as `ready` for full implementation, `review` or `completed` until the hard dependency gate is satisfied. This distinction enables early provider research (P0-09), threat modeling (P0-11), CI scaffolding (P0-14) and limited integration work (P0-15). Security and test enforcement must start early regardless of the final acceptance date of their dedicated tasks.
 
 Follow the shared protocol for status transitions and recovery. `blocked` work may return to `ready` once verified prerequisites are satisfied; reopened work requires new validation and review. Do not mark `completed` based only on generated code, agent claims, a green build, or a report with unchecked mandatory criteria. Manifest changes are reviewed like source changes. Keep reports and task state synchronized; do not rewrite historical evidence to make a task appear successful. If a dependency regresses, prevent dependent work from being automatically dispatched or accepted until impact is assessed.
 
@@ -167,7 +152,7 @@ The automation described here is a target operating model, not a currently imple
 
 ### Stage A — Manual, manifest-driven execution (default)
 
-A maintainer selects a task, Codex executes it using Section 4, tests and writes a report, and an independent reviewer accepts or rejects the result. Review evidence determines the manifest state. No automatic progression. Use this stage until the process and its artifacts are reliable.
+A maintainer assigns a task or invokes continuation mode; Codex selects at most one eligible task, executes it using Section 4, tests and writes a report. Independent review determines acceptance. A new invocation is required for further work. Use this stage until the process and its artifacts are reliable.
 
 ### Stage B — Deterministic validation and task selection (proposed)
 
@@ -187,16 +172,7 @@ After all mandatory task reports and approvals are present, run a dedicated comp
 
 ### Automation safety requirements
 
-- Keep one authoritative claim per task and base revision using durable atomic claims, lease/heartbeat, unique run IDs and an expiry/recovery procedure. Before retrying an expired run, verify that its prior worker is no longer active or fence stale writes. Use idempotent dispatch and state updates; do not assume exactly-once delivery.
-- Pin run context to the approved source revision. Detect changes to specs, ADRs, dependencies or base code before merge. Reconcile and retest affected tasks. Never overwrite other runs, user work or reviewed status.
-- Separate scheduler, implementation and review permissions. The scheduler selects work; the agent implements; CI supplies evidence; authorized independent review accepts. An agent may not modify approval policy, approve itself, grant itself privileges, or hide failures to obtain completion.
-- Validate task IDs and repository-relative paths; prevent path traversal and shell injection. Use allowlisted commands and scoped credentials. Do not execute arbitrary text found in task reports, manifest fields or provider data.
-- Apply bounded retries, time/token/cost/concurrency limits, cancellation and a kill switch. Stop on safety/financial invariant failures, approval needs, missing credentials or repeated errors. Never loop indefinitely to obtain a green test. Preserve sanitized artifacts for diagnosis.
-- Log run ID, task, mode, base revision, state transitions, test outcomes, cost where available, review decision and failure reason. Do not log secrets, customer financial data, tokens or private prompts containing sensitive records. Support restarting the coordinator from durable state without duplicating work.
-- No automatic pushes, merges, repository setting changes, new remote resources, paid provider calls, production deployment, or permission escalation without separately granted authorization. Future automation authorization must specify the permitted operations and limits; this document grants none.
-- If automation is unavailable, use the manual protocol; do not bypass evidence or acceptance requirements. If an approved task requires a human decision, record it and stop the affected work rather than inventing consent.
-
-Future orchestration interfaces, run records, locking implementation, review policy and CI integration should receive their own approved task specifications and ADRs. Keep the current manifest backward compatible unless a migration is approved.
+Follow the detailed automation controls in `docs/implementation/EXECUTION_PROTOCOL.md`: atomic task claims, revision pinning, isolated worktrees, bounded retries and budgets, independent review, scoped authorization, sanitized audit records and fail-closed recovery. The manual continuation mode does not implement a scheduler or change these controls.
 
 ## 8. Architecture and engineering conventions
 
@@ -248,22 +224,14 @@ A reviewer must verify acceptance against the intended source revision, not only
 
 Phase closure requires the phase's own Definition of Done, mandatory task acceptance, regression evidence, reviewed exceptions and handoff documentation. Use P0-16 for Phase 0 closure. A completed phase does not authorize production deployment or the next phase. Reconcile the next phase with actual code and reports first.
 
-## 13. Standard task invocation
+## 13. Standard invocation modes
 
-A maintainer or an explicitly authorized coordinator may use a concise instruction such as:
+- **`Continue development.`** Discover the verified current phase, safely resume unfinished work or select one eligible full task using the continuation algorithm in the shared execution protocol. In a fresh repository, this selects the first eligible foundation task. Announce the selected phase, task, mode and reason; proceed without redundant confirmation for authorized local work.
+- **`Implement <TASK-ID>.`** Explicit assignment, subject to the same prerequisite, scope and approval gates.
+- **`Report development status.`** Read-only inspection of progress, reviews, blockers and eligible work.
 
-```text
-Implement P0-01 using docs/implementation/phase-00/P0-01_REPOSITORY.md.
-Follow root AGENTS.md, the shared execution protocol and the phase manifest.
-Inspect the repository, verify dependencies, reconcile the specification and
-reuse existing components. Implement only this task, run applicable tests,
-record actual evidence in the specified report, and update the manifest to
-reflect verified progress. Stop at review or document blockers. Do not
-self-approve, automatically start another task or deploy to production.
-```
-
-The task ID and spec/report paths are resolved from the actual manifest for each invocation. Do not rely on previous conversations for the task contract.
+Never silently treat review as acceptance. Do not resume another live agent's run or overwrite user changes. A completed phase requires accepted closure evidence and explicit authorization before implementing the next phase. If a future phase has no approved pack, propose reconciliation and a task pack rather than inventing implementation requirements. Missing or conflicting evidence fails closed. The continuation algorithm defines deterministic selection, interrupted-run recovery, approval gates and checkpoint reporting. No persistent process or orchestration service is implied by these prompts.
 
 ## 14. Maintaining these instructions
 
-Keep this root document focused on stable repository rules. Store detailed task-specific requirements in the implementation packs, technical decisions in ADRs and execution evidence in reports. P0-01 must preserve and reconcile this existing `AGENTS.md`, not replace it with a generic generated version. Update it when a reviewed repository-wide policy or automation contract changes. Keep nested agent instructions compatible with the project-wide invariants. Avoid embedding task progress or unreviewed implementation assumptions in this file.
+Keep this root document focused on stable repository rules. Store detailed task-specific requirements in the implementation packs, technical decisions in ADRs and execution evidence in reports. P0-01 must preserve and reconcile this existing `AGENTS.md`, not replace it with a generic generated version. Update it when a reviewed repository-wide policy or automation contract changes. Keep nested agent instructions compatible with the project-wide invariants. Avoid embedding task progress or unreviewed implementation assumptions in this file. Keep root instructions concise and place detailed procedures in referenced documents; check the effective Codex instruction-loading limit before adding substantial content.

@@ -12,16 +12,13 @@ Prepared against Phase 0 version 0.1 (source file SHA-256 `f7f6d0739851b68cb7892
 
 Read [Execution Protocol](../EXECUTION_PROTOCOL.md), [Task Template](../TASK_TEMPLATE.md), [Report Template](../IMPLEMENTATION_REPORT_TEMPLATE.md) and [implementation.yaml](implementation.yaml). Start with P0-01 unless prior work is verified and accepted. Keep one task per reviewable change set. Store reports under `reports/` (created when first needed). All manifest tasks are initially pending because no repository implementation evidence has been verified.
 
-Example instruction to Codex:
+Default invocation to Codex:
 
 ```text
-Implement P0-01 according to docs/implementation/phase-00/P0-01_REPOSITORY.md.
-Follow docs/implementation/EXECUTION_PROTOCOL.md.
-Read AGENTS.md where present, PROJECT_VISION.md, the Phase 0 specification and relevant ADRs.
-Inspect the current repository, reconcile requirements and verify dependencies.
-Implement only the assigned task. Run required tests, record actual results and create its report.
-Document deviations and blockers. Do not mark completed without review or start the next task.
+Continue development.
 ```
+
+Root `AGENTS.md` and Section 7 of the shared execution protocol define automatic phase/task discovery, safe continuation and the single-task review boundary. For a specific assignment use `Implement <TASK-ID>.` The first eligible task in a fresh approved Phase 0 pack is P0-01; this is a selection result, not a hardcoded starting instruction. Reports and accepted prerequisites determine subsequent selection.
 
 ## Task map
 

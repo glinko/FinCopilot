@@ -10,6 +10,13 @@ Branch / worktree:
 Runtime / dependency versions:
 ## Pre-implementation audit
 Relevant existing components, baseline commands/results, dependency evidence, conflicts and reuse decisions.
+## Continuation / recovery checkpoint (when applicable)
+Invocation mode: explicit assignment / continuation / authorized scheduler
+Selection reason and verified dependency evidence:
+Resume ownership / active claim check:
+Completed steps and changed files:
+Outstanding work and next safe action:
+Pending independent review / blockers / approvals:
 ## Implementation plan and scope
 ## Implemented components and modified files
 ## Contracts, migrations and rollback / forward-fix
