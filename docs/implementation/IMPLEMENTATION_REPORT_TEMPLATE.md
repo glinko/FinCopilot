@@ -42,6 +42,22 @@ New document or material revision proposals (include rationale, recommended scop
 Deferred documentation items (include risk and revisit condition):
 If no impact: record the documents and triggers assessed, with a brief reason. Do not leave this section blank.
 
+## Rolling-wave planning assessment (mandatory)
+Policy: `docs/implementation/PHASE_PLANNING_PROTOCOL.md`.
+
+- Roadmap and evidence revision inspected:
+- Current phase / verified accepted mandatory tasks / total mandatory tasks:
+- Actual progress and projected progress if this task is accepted (keep distinct):
+- Milestones reached or projected (50%, 75%, closure); earlier assessment references:
+- Next phase and N+2 readiness; material downstream impacts (any phase):
+
+| Proposal ID | Trigger / evidence | Target phase / document | Gap and proposed action | Priority / owner | Status / approval reference / revisit condition |
+|---|---|---|---|---|---|
+
+Roadmap changes or proposed corrections:
+Blocking current-phase issue vs non-blocking future planning item:
+If no action is needed, record checked phases, prior evidence and reason. Do not leave the assessment blank. Do not label projected progress as accepted or a draft as approved.
+
 ## Handoff to dependent tasks
 ## Review outcome
 Do not mark completed without review. Never include credentials, raw provider payloads or real financial data.

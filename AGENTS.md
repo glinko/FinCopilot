@@ -1,6 +1,6 @@
 # AGENTS.md — Financial Copilot
 
-**Version:** 0.3 | **Scope:** Repository-wide | **Audience:** Codex, other coding agents, maintainers, and future development orchestration tools
+**Version:** 0.4 | **Scope:** Repository-wide | **Audience:** Codex, other coding agents, maintainers, and future development orchestration tools
 
 ## 0. Universal development entry point
 
@@ -22,6 +22,7 @@ The `docs/implementation/` hierarchy was introduced after the original phase spe
 financial-copilot/
 ├── AGENTS.md                         # Repository-wide agent instructions
 ├── PROJECT_VISION.md                 # Product intent and overall roadmap
+├── ROADMAP.md                        # Phase planning and readiness
 ├── README.md                         # Actual setup and developer commands
 ├── SECURITY.md                       # Security policy and reporting
 ├── CONTRIBUTING.md                   # Contribution and review process
@@ -40,6 +41,7 @@ financial-copilot/
         ├── EXECUTION_PROTOCOL.md
         ├── TASK_TEMPLATE.md
         ├── DOCUMENTATION_LIFECYCLE.md
+        ├── PHASE_PLANNING_PROTOCOL.md
         ├── INFRASTRUCTURE_BOOTSTRAP.md
         ├── IMPLEMENTATION_REPORT_TEMPLATE.md
         ├── phase-00/
@@ -69,7 +71,7 @@ Follow system/tool policies and authorized maintainer instructions. Preserve pro
 
 ## 3. Phase roadmap and implementation packs
 
-The phase roadmap is maintained in `PROJECT_VISION.md` and accepted phase specifications. The current design sequence is:
+The phase scope is defined in `PROJECT_VISION.md` and accepted phase specifications; `ROADMAP.md` tracks planning readiness. Follow `docs/implementation/PHASE_PLANNING_PROTOCOL.md` on every task and continuation. The current design sequence is:
 
 | Phase | Intended outcome |
 |---|---|
@@ -85,15 +87,15 @@ The phase roadmap is maintained in `PROJECT_VISION.md` and accepted phase specif
 
 Phase 0 has a prepared implementation pack with P0-01 through P0-16. Discover any additional packs in the current repository. Phase documents and packs may have been authored before their prerequisites were implemented. Their presence does not establish implementation, acceptance, or production readiness. Never infer current progress from this roadmap.
 
-Before implementing a new phase, inspect the actual repository, accepted reports, ADRs, API contracts, migrations, tests and unresolved issues. Follow the phase's mandatory reconciliation gate when specified; apply the same principle to earlier phases even if they predate that section. Create or update the required `docs/phases/PHASE_XX_RECONCILIATION.md` (use the exact path defined by the phase if present). Include baseline commit, evidence, gaps, reuse decisions, contract changes, migration/backfill and rollback considerations, blockers and dependencies. Review the revised phase scope and task plan before implementation. Routine compatible adjustments within an already approved task may be made autonomously and documented; changes to the accepted phase baseline or material architecture require maintainer review.
+Before implementing a new phase, perform the mandatory evidence-based reconciliation in `PHASE_PLANNING_PROTOCOL.md` and the phase specification, including earlier phases that predate this rule. Create or update `docs/phases/PHASE_XX_RECONCILIATION.md` (or its established equivalent). Obtain approval for material changes and the new phase baseline before coding.
 
-For future phases without implementation packs, use the shared templates to propose a phase README, task specs, manifest and report paths after reconciliation. Ensure requirements, original phase task IDs, mandatory tests and acceptance criteria remain traceable. Do not mark proposed tasks accepted, create future-phase code, or start another phase merely because a document exists. Avoid renumbering existing IDs. Resolve cross-phase scope overlaps with explicit decisions, not duplicate engines. The Phase 2/4 split for baseline liquidity versus advanced predictions remains a scope decision to reconcile with the approved roadmap.
+Apply rolling-wave planning: inspect the roadmap at startup, assess the next phase at 50% accepted mandatory tasks, propose its pack by 75%, and check phase N+2 for a missing or stale specification. Material changes trigger immediate downstream impact assessment. At closure, require final reconciliation and explicit next-phase authorization. Record proposals and evidence in reports and update ROADMAP.md within scope. Draft planning is not implementation approval. Follow the planning protocol for pack contents, thresholds, reconciliation and separate approval gates.
 
 ## 4. Task execution protocol (mandatory)
 
 Default mode is **one assigned or safely selected task per reviewable change set**. A human may explicitly assign a task or authorize automatic selection using Section 0; an authorized scheduler may dispatch a single task. The execution protocol applies in all cases.
 
-1. Resolve the assigned or safely selected phase and task ID before writing implementation code. Read this file, `PROJECT_VISION.md`, the relevant phase specification, the phase README and manifest, the assigned task specification, the shared execution protocol, the report template, relevant accepted ADRs, dependency reports and applicable local instructions. Read unrelated future-phase documents only when needed for compatibility.
+1. Resolve the assigned or safely selected phase and task ID before writing implementation code. Read this file, `PROJECT_VISION.md`, the relevant phase specification, the phase README and manifest, the assigned task specification, the shared execution protocol, the report template, relevant accepted ADRs, dependency reports and applicable local instructions. Inspect future-phase readiness and relevant downstream contracts under the planning protocol; do not read unrelated specifications in full unnecessarily.
 2. Inspect repository status, branch and base commit, relevant source, configuration, database migrations, APIs and tests. Preserve unrelated user changes. Record an actual baseline and its failures. Verify required interfaces and dependency acceptance; a manifest flag alone is insufficient.
 3. Reconcile requirements with existing implementation. Classify work as reuse, compatible adaptation, missing prerequisite, or conflict. Record proposed changes, validation, data migration and rollback considerations in the task report. Do not duplicate working components just to reproduce a proposed directory tree.
 4. Validate dependencies, authorization and environment. If blocked, document the reason and affected requirements. Proceed only with independent in-scope work permitted by the protocol. Do not invent credentials, test evidence, approvals or provider capabilities.
@@ -168,7 +170,7 @@ Add parallelism only after single-task orchestration is reliable. Use separate b
 
 ### Stage E — Phase-level automation (proposed)
 
-After all mandatory task reports and approvals are present, run a dedicated completion review. Validate phase acceptance criteria, dependencies, documentation, regression tests, outstanding security issues and approved exceptions. Produce a phase handoff and a candidate next-phase reconciliation plan. A completed task graph is not by itself authorization to begin another phase or deploy to production. No unattended promotion to the next phase without an explicit approved policy and satisfied reconciliation gate.
+After all mandatory task reports and approvals are present, run a dedicated completion review. Validate phase acceptance criteria, dependencies, documentation, regression tests, outstanding security issues and approved exceptions. Produce a phase handoff and a candidate next-phase reconciliation plan. Apply the rolling-wave planning and approval gates in `PHASE_PLANNING_PROTOCOL.md`. A completed task graph is not by itself authorization to begin another phase or deploy to production. No unattended promotion to the next phase without an explicit approved policy and satisfied reconciliation gate.
 
 ### Automation safety requirements
 
@@ -228,7 +230,8 @@ Phase closure requires the phase's own Definition of Done, mandatory task accept
 
 - **`Continue development.`** Discover the verified current phase, safely resume unfinished work or select one eligible full task using the continuation algorithm in the shared execution protocol. In a fresh repository, this selects the first eligible foundation task. Announce the selected phase, task, mode and reason; proceed without redundant confirmation for authorized local work.
 - **`Implement <TASK-ID>.`** Explicit assignment, subject to the same prerequisite, scope and approval gates.
-- **`Report development status.`** Read-only inspection of progress, reviews, blockers and eligible work.
+- **`Report development status.`** Read-only inspection of progress, reviews, blockers, eligible work and planning readiness.
+- **`Review phase planning.`** Read-only planning assessment; **`Prepare phase documentation for Phase N.`** authorizes a bounded documentation-only planning run, not implementation or approval. See the planning protocol.
 
 Never silently treat review as acceptance. Do not resume another live agent's run or overwrite user changes. A completed phase requires accepted closure evidence and explicit authorization before implementing the next phase. If a future phase has no approved pack, propose reconciliation and a task pack rather than inventing implementation requirements. Missing or conflicting evidence fails closed. The continuation algorithm defines deterministic selection, interrupted-run recovery, approval gates and checkpoint reporting. No persistent process or orchestration service is implied by these prompts.
 

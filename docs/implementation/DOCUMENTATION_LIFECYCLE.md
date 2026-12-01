@@ -1,6 +1,6 @@
 # Documentation Lifecycle and Impact Gate
 
-**Version:** 0.1 | **Scope:** All Financial Copilot tasks and phases | **Status:** Repository-wide execution policy, effective when adopted by the maintainer
+**Version:** 0.2 | **Scope:** All Financial Copilot tasks and phases | **Status:** Repository-wide execution policy, effective when adopted by the maintainer
 
 ## 1. Purpose
 
@@ -9,6 +9,8 @@ Documentation is a maintained project artifact, not a one-time planning exercise
 Do not create empty documents merely to populate a directory tree. Do not document imagined implementations as facts. Use the actual repository, accepted decisions, relevant tests and the current task scope. The registry below is a trigger-based planning map, not a claim that the files exist or that all decisions are approved.
 
 ## 2. Mandatory workflow
+
+The rolling-wave planning protocol (`PHASE_PLANNING_PROTOCOL.md`) adds mandatory readiness assessments, downstream impact review and future-phase proposals. Keep planning evidence in the task report and synchronize `ROADMAP.md` under the approved scope. A proposal for future work is not an instruction to implement it.
 
 1. **Before implementation:** inspect the task specification, phase, accepted dependency reports, relevant ADRs and existing documentation. Identify which registry triggers apply, missing required documents, potentially stale statements and new documentation needs. Add a documentation impact assessment to the task report and include in-scope work in the task plan. A missing mandatory prerequisite blocks the affected work until resolved under the execution protocol.
 2. **During implementation:** repeat the assessment whenever a relevant change or discovery occurs. Do not wait until the end of the phase to document a security boundary, financial invariant, API change or architecture conflict. Maintain factual documentation with the corresponding change set. Propose material changes before implementing the affected change; escalate immediate safety issues under `AGENTS.md`.
@@ -54,6 +56,9 @@ Paths are relative to repository root. Reuse established equivalents when they e
 | `docs/security/COMPLIANCE_CHECKLIST.md` | P0-11 regulatory/contractual review planning | New jurisdiction, provider terms, data uses or production gate | Required; never claim certification or legal approval without evidence |
 | `docs/providers/` research and integration notes | P0-09 feasibility; Phase 1 integrations | API version, pricing, capabilities, provider approval, schema, data rights or observed behavior changes | Required by relevant tasks; separate verified results from unknowns |
 | `docs/architecture/` relevant architecture and contract docs | First shared domain/API/data or processing contract; P0-03/P0-07/P0-08/P0-12 and later phases | Changes in interface, data model, events, synchronization, financial algorithms, migration or rollback semantics | Required where mandated; otherwise propose a focused new document |
+| `ROADMAP.md` | Initial development, each task readiness check, accepted progress milestones and phase closure | Changed readiness, scope, blockers, accepted decisions, evidence or open planning actions | Required assessment; update factual state when authorized, never invent approval |
+| `docs/phases/PHASE_XX_*.md` | Next-phase readiness gap or N+2 missing/stale specification; architectural impact at any distance | Updated product requirements, contracts, risks or planning baseline | Propose creation or revision; draft only in authorized scope |
+| `docs/implementation/PHASE_PLANNING_PROTOCOL.md` | Adopted planning procedure | Approved change to planning thresholds, readiness gates or orchestration | Required maintenance; policy changes require approval |
 | `docs/phases/PHASE_XX_RECONCILIATION.md` and phase specification | Phase transition or material deviation from accepted phase baseline | Reconciliation, accepted scope or contract changes | Required under phase gate; material revisions require approval |
 | `docs/implementation/phase-XX/` specs, README, manifest and reports | Task execution and preparation of a new phase pack | Dependencies, approved scope, test/acceptance evidence, status or handoff changes | Required per execution protocol; do not invent task acceptance |
 | `docs/automation/AUTOMATION_ARCHITECTURE.md` | Approved automation beyond manual Stage A, or evidence that current workflow needs a coordinator | New automation stage, system boundaries or ownership | Propose only; do not implement an orchestrator without authorization |
@@ -93,4 +98,4 @@ A change to P0-07 introduces a new allocation invariant. Update the authorized f
 
 ## 6. Future automation integration
 
-Stage A uses manual assessment and review. When Stage B or later is explicitly authorized, the scheduler/validator should verify that the current report includes documentation impact evidence and that required paths exist, then route pending material proposals to the maintainer. Structural validation cannot prove semantic correctness. The reviewer must still assess actual content and evidence. A report with a blank section, missing mandatory document or unresolved blocking decision cannot be accepted automatically. Track proposals through reports and the phase handoff initially; a dedicated machine-readable documentation backlog or new manifest fields may be introduced only through an approved schema/process change. Preserve the existing manifest schema and acceptance authority.
+Stage A uses manual assessment and review. When Stage B or later is explicitly authorized, the scheduler/validator should verify that the current report includes documentation impact evidence and that required paths exist, then route pending material proposals to the maintainer. The planning protocol additionally governs milestone checks and deduplicated future-phase proposals. Structural validation cannot prove semantic correctness. The reviewer must still assess actual content and evidence. A report with a blank section, missing mandatory document or unresolved blocking decision cannot be accepted automatically. Track proposals through reports and the phase handoff initially; a dedicated machine-readable documentation backlog or new manifest fields may be introduced only through an approved schema/process change. Preserve the existing manifest schema and acceptance authority.

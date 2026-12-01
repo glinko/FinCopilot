@@ -1,6 +1,6 @@
 # Implementation Execution Protocol
 
-Version 0.3 | Applies to all Financial Copilot implementation tasks.
+Version 0.4 | Applies to all Financial Copilot implementation tasks.
 
 ## 1. Authority and scope
 
@@ -16,7 +16,9 @@ Only implement the explicitly assigned task or the single task selected under th
 4. Write a short plan in the task report with proposed file changes, contract changes, tests, migration and rollback considerations, dependencies and exclusions.
 5. Continue autonomously for compatible local decisions. Stop the affected work and mark it blocked if it needs credentials, approval, a breaking interface, material architecture/security change, or any weakening of a financial invariant. Other independent work within the assigned task may proceed. Do not silently rewrite the phase specification. Record proposed changes and obtain review before accepting them.
 
-6. Read `DOCUMENTATION_LIFECYCLE.md` in this directory. Perform the documentation impact assessment and identify mandatory deliverables, updates and proposals in the task report before implementation. Reassess whenever the task changes a relevant contract, decision, control or risk.
+6. Read `PHASE_PLANNING_PROTOCOL.md` and `ROADMAP.md`. Assess planning readiness, milestone crossings and downstream impacts; record findings in the task report. Planning proposals are in-scope evidence, not permission to implement future phases or rewrite approved scope.
+
+7. Read `DOCUMENTATION_LIFECYCLE.md` in this directory. Perform the documentation impact assessment and identify mandatory deliverables, updates and proposals in the task report before implementation. Reassess whenever the task changes a relevant contract, decision, control or risk.
 
 ## 3. Execution rules
 
@@ -32,7 +34,7 @@ Only implement the explicitly assigned task or the single task selected under th
 
 Run the task-specific checks and relevant repository checks (`make lint`, `make test`, `make test-integration`, `make test-security` as available). Use the actual equivalent commands if a target is not yet implemented; document the gap. Record exact commands, exit codes, environment, results and any skipped/deferred/not-run cases. Do not label planned tests as passed. Reports must be sanitized of secrets and private data. Link CI runs if available, otherwise mark not run.
 
-Before setting `review`, complete the documentation gate defined in `DOCUMENTATION_LIFECYCLE.md`. Record all documentation impacts, proposals, deferrals and evidence; do not claim required documentation is complete if it is missing or stale. The independent reviewer verifies this gate.
+Before setting `review`, complete the rolling-wave planning assessment, including projected milestones after independent acceptance, and record proposals or deferrals. Optional future-phase planning does not block an unrelated task; missing mandatory current-phase requirements and material compatibility or safety conflicts do. Complete the documentation gate defined in `DOCUMENTATION_LIFECYCLE.md`. Record all documentation impacts, proposals, deferrals and evidence; do not claim required documentation is complete if it is missing or stale. The independent reviewer verifies this gate.
 
 Create/update the report at the phase manifest’s `report` path (for Phase 0, `phase-00/reports/<TASK-ID>_REPORT.md`) from the report template. Record changed files, decisions, limitations, criterion-by-criterion evidence, risks and handoff. Mark `review` only if deliverables and mandatory checks are ready; otherwise `blocked` or `in_progress`. A reviewer, not the implementing agent alone, marks `completed`. The accepted report and manifest change must correspond to the reviewed code revision. If a commit does not yet exist, record pending rather than inventing a SHA. If the report is in the same commit, record the implementation SHA externally in PR/review metadata to avoid a self-referential hash.
 
@@ -53,7 +55,7 @@ External sandbox unavailability may be an explicitly approved exception for the 
 
 ### 7.2 Discover and reconcile (read-only first)
 
-1. Read root and applicable nested agent instructions, project vision, documentation lifecycle, phase specifications, manifests, reports and accepted ADRs relevant to the current state. Inspect Git status, branch, base SHA, available worktrees, relevant commits, migrations, tests and review evidence. Do not fetch or change remote resources without applicable authorization. Preserve all uncommitted changes. If Git is not initialized, record that fact; a valid first repository-initialization task may proceed without an invented SHA.
+1. Read root and applicable nested agent instructions, project vision, ROADMAP.md, phase planning protocol, documentation lifecycle, phase specifications, manifests, reports and accepted ADRs relevant to the current state. Inspect readiness of all roadmap phases at startup; deeper inspection is limited to current/next phases and impacted dependencies. Inspect Git status, branch, base SHA, available worktrees, relevant commits, migrations, tests and review evidence. Do not fetch or change remote resources without applicable authorization. Preserve all uncommitted changes. If Git is not initialized, record that fact; a valid first repository-initialization task may proceed without an invented SHA.
 2. Discover `docs/implementation/phase-*/implementation.yaml` in numeric phase order, validate each relevant manifest using safe YAML parsing, and resolve specification/report paths relative to the manifest. Check schema version, phase/task IDs, uniqueness, allowed status values, dependencies, cycles and required files. Do not execute values as shell commands. A missing report is normal for a pending task; missing acceptance evidence for a completed prerequisite is not.
 3. Find the earliest incomplete **approved** phase, using the roadmap, accepted closure reports and maintainer decisions. Later draft documents and packs are not proof of authorization. The initial approved Phase 0 pack may be used for first development without a prior phase closure. If phase authorization is ambiguous, stop and request clarification. Verify prerequisite phase closure against its acceptance evidence; do not infer closure from all tasks being marked completed alone.
 4. Reconcile manifest states with actual repository evidence. A report or status flag alone is insufficient. Check the accepted code revision and relevant dependency behavior, detect stale review evidence, missing changes, regressions and blockers. Record disagreements and propose corrections; never silently accept or downgrade another agent's work. Block affected dependents until the discrepancy is resolved. Use an accepted correction or authorized reopened task to repair invalid acceptance.
@@ -86,7 +88,7 @@ Execute Sections 1–6 for the resolved task: audit, reconciliation, plan, code,
 
 ### 7.6 Phase and infrastructure gates
 
-When the current phase has no remaining implementation task, verify its closure task, full Definition of Done, approved exceptions and independent acceptance. If closure is incomplete, select the eligible closure task under the ordinary rules or report the missing evidence. If closure is accepted, report phase completion and propose the next phase's reconciliation and implementation pack if missing. Do not implement the next phase until its reconciliation and scope are approved and its execution is explicitly authorized. Once authorized, later continuation requests discover that phase without hardcoded IDs. Do not invent a manifest or reset task statuses to proceed.
+When the current phase has no remaining implementation task, verify its closure task, full Definition of Done, approved exceptions and independent acceptance. If closure is incomplete, select the eligible closure task under the ordinary rules or report the missing evidence. If closure is accepted, report phase completion and execute the planning assessment in `PHASE_PLANNING_PROTOCOL.md`. Propose any missing specification, final reconciliation, task pack, and explicit phase authorization. Planning-only work needs its own authorized scope; do not silently select a future coding task. Do not implement the next phase until its reconciliation and scope are approved and its execution is explicitly authorized. Once authorized, later continuation requests discover that phase without hardcoded IDs. Do not invent a manifest or reset task statuses to proceed.
 
 If the selected task requires a missing VM, runtime or review environment, follow `INFRASTRUCTURE_BOOTSTRAP.md` before any real provisioning: propose sizing, request missing access and resource information and obtain explicit plan approval. A continuation invocation does not approve remote changes, public exposure, paid calls, production data or infrastructure credentials. Repository-owned application configuration may proceed within the task's approved scope where independent of the missing environment. Record the blocker and handoff; do not mark infrastructure ready without verification.
 
@@ -117,5 +119,7 @@ These are design requirements, not permission to implement or operate a schedule
 - Log run ID, task, mode, base revision, state transitions, test outcomes, cost where available, review decision and failure reason. Do not log secrets, customer financial data, tokens or private prompts containing sensitive records. Support restarting the coordinator from durable state without duplicating work.
 - No automatic pushes, merges, repository setting changes, new remote resources, paid provider calls, production deployment, or permission escalation without separately granted authorization. Future automation authorization must specify the permitted operations and limits; this document grants none.
 - If automation is unavailable, use the manual protocol; do not bypass evidence or acceptance requirements. If an approved task requires a human decision, record it and stop the affected work rather than inventing consent.
+
+A future scheduler must also evaluate planning triggers, deduplicate planning proposals, schedule separately authorized planning runs, and validate current revision-bound phase approvals; see `PHASE_PLANNING_PROTOCOL.md`. Do not count a planning draft as implementation acceptance.
 
 Future orchestration interfaces, run records, locking implementation, review policy and CI integration should receive their own approved task specifications and ADRs. Keep the current manifest backward compatible unless a migration is approved.
