@@ -28,9 +28,11 @@ gates and preserve all existing modes/expiries. Initial mode LAN/VPN-only; exter
 promotion follows the approved release/control gates. Existing owner/control
 forward-auth checks cannot be replaced by anonymous redirect probes.
 
-Origin protection must be demonstrated from another client. A restricted SSH
-loopback tunnel is a possible hardened transport instead of a new LAN HTTP listener;
-if selected, pin host identity and restrict its key to that destination/port only.
+Origin protection now uses the dedicated SSH loopback transport; its guest host key
+was retrieved over the already trusted management channel. Actual private checks
+deny shell, remote forwarding, forwarding to another destination and direct LAN
+origin access; the tunneled portal API returns401 without authentication. Both
+proxy and guest listeners remain loopback-only. No public route follows from this.
 No unrelated MikroTik/NAT/service or parent-domain toggle changes are authorized.
 
 The six-file RootNode integration patch and normalized before/after hashes live in

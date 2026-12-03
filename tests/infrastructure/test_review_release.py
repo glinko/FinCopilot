@@ -142,4 +142,3 @@ class DailyRetentionBoundary(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     BACKUP.retain_daily(new)
                 self.assertEqual(run.call_count, 1)
-

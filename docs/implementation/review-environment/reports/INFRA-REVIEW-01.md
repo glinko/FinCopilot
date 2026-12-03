@@ -311,3 +311,61 @@ volumes/files retained. No private candidate is advertised as currently availabl
 The first parking probe used an unqualified migration-table name and failed after
 dev had already started; the corrected read of app.alembic_version passed. Both
 logs remain. No migration, recreation, reset or data repair was used.
+
+## Operations follow-up after maintainer continuation
+
+Maintainer requested continuation after the initial draft PR was created. Source
+review remains pending; this authorizes completing private operations, not agent
+self-acceptance. Draft PR: https://github.com/glinko/FinCopilot/pull/1. No merge.
+
+Source99f9e78 adds the dedicated origin SSH transport, guarded periodic runner,
+four disabled systemd templates and daily-only retention. Existing accepted
+financial/domain code and all eight applied migrations remain unchanged. A new
+private candidate was started from exact committed operator source with the same
+immutable API/web images; no public deployment was made.
+
+Actual transport proof on the Caddy host exited0: restricted dedicated key and
+pinned guest identity; shell denied; other port denied; reverse forwarding denied;
+proxy listener127.0.0.1 only; direct LAN origin denied; real tunneled portal API401
+without authentication. The initial new account could not read its root-owned
+authorization directory; group-readable/non-writable root-owned public-key paths
+fixed that without granting shell or broad forwarding. Failed probe logs remain.
+Only the new SSH user/config include and dedicated loopback tunnel unit changed;
+existing Caddy/RootNode routes, policies, DNS and router configuration remain intact.
+
+`review-periodic-probe.private.log` exited0. Actual transient systemd services ran
+scan and backup with the intended operator, read-only filesystem/home restrictions,
+explicit writable review/backup paths, CPU and memory limits. Both explicit
+loopback candidate rehearsals passed. Default stable mode rejected the unaccepted
+candidate. These tests did not create an acceptance record or enable permanent
+timers. Protected-home Git global-ignore lookup emitted a harmless permission
+warning; exact full-source verification still passed. Do not claim zero warnings.
+
+The daily backup rehearsal restored fifteen packet files, now including release
+and progress metadata, and both database/security/runtime authorization proofs.
+Snapshot: c916e7b4088625a0de5524049099a88afa1ae1188770da258ffa0e143dcc801a.
+Retention kept the one new daily point, removed zero and touched no manual or
+pre-upgrade copy. Seven days of operating history have not elapsed. Three safety
+tests cover exact-ID daily deletion, foreign/manual snapshot refusal and mandatory
+preservation of the new verified point. Latest repository/Proxmox/infrastructure
+unittest counts are7+22+22=51, exit0; scoped ruff, systemd verification and323-file
+syntax/hygiene pass. Earlier aggregate/backend/browser results retain their scopes.
+
+Permanent polling and daily timers are implemented and validated but deliberately
+disabled until independent source acceptance and stable release validation. The
+runner checks accepted source/digest, release identity, image selection, schema
+ledger and shared operation lock before work; source changes fail closed. Scan
+contention waits for the next poll; backup failures have bounded retries. No CI/CD
+replacement, scheduler platform, automatic deployment or AWS dependency was added.
+
+The remaining release gate is independent source acceptance followed by controlled
+DNS/Caddy/RootNode promotion, activation of the validated timers, actual external
+certificate/authentication/owner/service-continuity checks and final acceptance.
+The source implementation itself is not marked completed or accepted by its author.
+
+After these rehearsals the private operations window was closed again: seven
+original development containers healthy, identical IDs/images and p007_0004;
+review containers/scanner parked with persistent data retained. The new tunnel
+was stopped and disabled pending stable promotion; its verified configuration,
+restricted identity and key pins remain. Existing Caddy remains active. No permanent
+quarantine/backup timer, public DNS record or application route has been enabled.
