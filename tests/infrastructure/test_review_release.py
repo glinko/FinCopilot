@@ -1,6 +1,7 @@
 """Security boundaries for source selection and immutable applied migrations."""
 import importlib.util
 import json
+import socket
 import subprocess
 import tempfile
 import unittest
@@ -19,6 +20,7 @@ def module(name):
 
 SOURCE = module("review-source")
 REVIEW = module("review-stack")
+BACKUP = module("review-backup")
 
 
 class SourceBoundary(unittest.TestCase):
@@ -94,6 +96,7 @@ class AppliedMigrationBoundary(unittest.TestCase):
         with self.assertRaises(REVIEW.S.StackError):
             REVIEW.verify_migration_history(self.values, "0001")
 
+
     def test_foreign_instance_or_actual_head_requires_reconciliation(self):
         for values, head in [({"FINCOPILOT_INSTANCE_ID": "foreign"}, "0001"),
                              (self.values, "different")]:
@@ -104,3 +107,39 @@ class AppliedMigrationBoundary(unittest.TestCase):
         self.receipt.chmod(0o644)
         with self.assertRaises(REVIEW.S.StackError):
             REVIEW.verify_migration_history(self.values, "0001")
+
+
+class DailyRetentionBoundary(unittest.TestCase):
+    def snapshot(self, identifier, tags=None):
+        return {"id": identifier, "hostname": socket.gethostname(),
+                "tags": tags if tags is not None else ["fincopilot-review", "daily"]}
+
+    def test_only_daily_removals_from_verified_plan_are_executed(self):
+        new, old = "a" * 64, "b" * 64
+        plan = [{"keep": [self.snapshot(new)], "remove": [self.snapshot(old)]}]
+        with patch.object(BACKUP, "run_restic", side_effect=[json.dumps(plan), ""]) as run:
+            proof = BACKUP.retain_daily(new)
+        self.assertEqual(proof["daily_snapshots_removed"], 1)
+        self.assertEqual(run.call_args_list[1].args, ("forget", "--prune", old))
+        self.assertIn("host,tags", run.call_args_list[0].args)
+
+    def test_manual_or_foreign_points_cannot_be_removed(self):
+        new, old = "a" * 64, "b" * 64
+        manual = self.snapshot(old, ["fincopilot-review", "review"])
+        foreign = {**self.snapshot(old), "hostname": "foreign"}
+        for selected in [manual, foreign]:
+            plan = [{"keep": [self.snapshot(new)], "remove": [selected]}]
+            with self.subTest(selected=selected), patch.object(BACKUP, "run_restic", return_value=json.dumps(plan)) as run:
+                with self.assertRaises(ValueError):
+                    BACKUP.retain_daily(new)
+                self.assertEqual(run.call_count, 1)
+
+    def test_new_recovery_point_must_survive_and_bad_plans_fail_closed(self):
+        new = "a" * 64
+        for plan in [[], [{"keep": [], "remove": [self.snapshot(new)]}],
+                     [{"keep": [self.snapshot(new)], "remove": [self.snapshot(new)]}]]:
+            with self.subTest(plan=plan), patch.object(BACKUP, "run_restic", return_value=json.dumps(plan)) as run:
+                with self.assertRaises(ValueError):
+                    BACKUP.retain_daily(new)
+                self.assertEqual(run.call_count, 1)
+

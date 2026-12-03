@@ -1,0 +1,9 @@
+# Managed by INFRA-REVIEW-01; install only after independent source acceptance.
+[Unit]
+Description=Financial Copilot daily protected recovery point
+[Timer]
+OnCalendar=*-*-* 04:15:00 UTC
+Persistent=true
+RandomizedDelaySec=10m
+[Install]
+WantedBy=timers.target

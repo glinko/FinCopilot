@@ -139,3 +139,46 @@ and automatic same-backend/same-schema rollback, then compare exact prior
 configuration, all application data/security fingerprints and six healthy services.
 It makes a new consistent encrypted recovery proof first. It cannot authorize
 stable deployment or claim recovery across an incompatible schema.
+
+## Scoped transport and periodic operations
+
+The source-owned `infrastructure/review/ingress-tunnel.py` has three explicit
+operator steps: `proxy-prepare` on the existing Caddy host, `guest-install
+--public-key <dedicated-client-public-key>` on the guest, and `proxy-start
+--public-key <guest-host-public-key>` on Caddy. Retrieve that host key through the
+already trusted guest SSH channel. Never copy a private key between hosts.
+Dedicated system identities use nologin; the private key stays on Caddy. The guest
+root-owned authorization permits only the proxy source and local forwarding to
+127.0.0.1:23000, no shell, remote forward, agent, X11 or PTY. The client pins the
+guest host key and binds only proxy loopback. Validate sshd before reload; preserve
+all unrelated SSH users/configuration. `verify-tunnel.py` tests actual channel
+refusals, LAN-origin denial and unauthenticated401 through the real tunnel while
+the private candidate is running. This transport never changes public Caddy/DNS.
+
+Four source-owned systemd templates provide a30-second bounded quarantine poll
+and daily04:15 UTC backup with up to10 minutes jitter. They call
+`review-periodic.py scan|backup`, acquire the shared operation lock and recheck the
+independently accepted source, successful release identity, image selections and
+applied migration ledger. Any source drift fails closed. They require the existing
+trusted operator's guarded sudo Docker access; do not describe that as an
+unprivileged container sandbox. Explicit `--candidate` is only a manual private
+rehearsal; stable timer commands never include it. Backup lock contention/failure
+uses at most five15-minute retries in two hours; scan contention waits for the
+next poll. Do not enable these timers before source acceptance/stable validation.
+
+Daily recovery snapshots have distinct `fincopilot-review,daily` tags. Only after
+a full restore succeeds does retention dry-run select seven daily points grouped
+by host/tags, ignoring the temporary packet paths. Validate every selected ID,
+hostname and exact tag set, retain the newly proven point, then remove only those
+explicit daily IDs. Manual/pre-upgrade `review` and verification copies are never
+selected by this policy. See the [official restic retention contract](https://restic.readthedocs.io/en/stable/060_forget.html).
+Seven daily points means seven days containing backups; no seven-day operating
+history is claimed by an initial rehearsal. Existing manual recovery evidence is
+preserved. Capture release/snapshot metadata with each encrypted packet.
+
+The consistent backup briefly pauses API/web/issuer while capturing and verifying
+the recovery set; use the documented nonproduction maintenance window. Scheduling
+does not deploy code. Inspect private success receipts/systemd failure state;
+never publish credentials or uploaded content in job logs. After independent
+acceptance, install only the four named marked units, run systemd-analyze verify,
+daemon-reload and explicit one-shot positive/negative checks before enabling timers.

@@ -12,6 +12,7 @@ import importlib.util
 import secrets
 import re
 import copy
+import socket
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -44,7 +45,7 @@ def run_restic(*args, timeout=180):
 
 
 def publish_and_verify(packet: Path, restored: Path, tag: str):
-    if tag not in {"verification","review"} or packet.is_symlink():
+    if tag not in {"verification","review","daily"} or packet.is_symlink():
         raise ValueError("Unexpected owned backup target")
     files={}
     for path in packet.iterdir():
@@ -220,8 +221,10 @@ def restore_database_proof(packet, expected):
                 compose("down","--timeout","15")
 
 
-def backup_review(keep_quiesced=False):
+def backup_review(keep_quiesced=False, kind="review"):
     """Caller holds review operation lock. Keep writes stopped until proof succeeds."""
+    if kind not in {"review","daily"}:
+        raise ValueError("Unexpected recovery purpose")
     R=module("review-stack")
     v=R.values()
     R.ownership(v)
@@ -253,15 +256,20 @@ def backup_review(keep_quiesced=False):
                                       stdout=f,stderr=subprocess.PIPE,timeout=120)
             if result.returncode:raise ValueError("Blob snapshot failed")
             config_files=["review.env","realm.private.json","compose.private.json","Caddyfile"]
-            for optional in ["reviewer-accounts.private.json","enrollment-identities.private.json","synthetic-financial-demo.private.json","migration-history.private.json"]:
+            for optional in ["reviewer-accounts.private.json","enrollment-identities.private.json","synthetic-financial-demo.private.json","migration-history.private.json","candidate-release.private.json"]:
                 if (R.BASE/optional).exists():
                     config_files.append(optional)
             for name in config_files:
                 source=R.BASE/name
                 if source.is_symlink():raise ValueError("Unsafe review configuration")
                 (packet/name).write_bytes(source.read_bytes());(packet/name).chmod(0o600)
+            for name in ["progress.json","deployment.json","release.json"]:
+                source=R.BASE/"progress"/name
+                if source.exists():
+                    if source.is_symlink():raise ValueError("Unsafe release metadata")
+                    (packet/name).write_bytes(source.read_bytes());(packet/name).chmod(0o600)
             (packet/"inventory.json").write_text(json.dumps(expected));(packet/"inventory.json").chmod(0o600)
-            result=publish_and_verify(packet,root/"restored","review")
+            result=publish_and_verify(packet,root/"restored",kind)
             recovered=Path(result["recovered"])
             # No uploaded archive/member is executed or allowed to escape the recovery root.
             with tarfile.open(recovered/"blobs.tar") as archive:
@@ -273,7 +281,7 @@ def backup_review(keep_quiesced=False):
             database_proof=restore_database_proof(recovered,expected)
             proof={k:x for k,x in result.items() if k!="recovered"}
             proof.update(database_proof)
-            proof.update({"instance_id":v["FINCOPILOT_INSTANCE_ID"],"writes_quiesced":True,
+            proof.update({"instance_id":v["FINCOPILOT_INSTANCE_ID"],"writes_quiesced":True,"purpose":kind,
                           "captured_at":datetime.now(timezone.utc).isoformat(),
                           "compose_sha256":file_hash(R.BASE/"compose.private.json")})
             R.private_write(R.BASE/"recovery-approved.private.json",json.dumps(proof))
@@ -284,6 +292,32 @@ def backup_review(keep_quiesced=False):
         # can safely resume after its success/failure. Deploy keeps them quiesced.
         if not (keep_quiesced and success):
             compose("up","-d","--wait","--wait-timeout","180","keycloak","api","web",timeout=210)
+
+
+def retain_daily(new_snapshot):
+    """Only verified daily copies participate; pre-upgrade/manual copies survive."""
+    if not re.fullmatch(r"[a-f0-9]{64}",new_snapshot):
+        raise ValueError("A verified new full snapshot ID is required")
+    plan=json.loads(run_restic("forget","--dry-run","--json","--host",socket.gethostname(),
+        "--tag","fincopilot-review,daily","--group-by","host,tags","--keep-daily","7"))
+    keep=set();remove=set()
+    if not isinstance(plan,list) or not plan:
+        raise ValueError("Daily retention plan is unavailable")
+    for group in plan:
+        for key,target in [("keep",keep),("remove",remove)]:
+            for snapshot in group.get(key) or []:
+                identifier=snapshot["id"]
+                if (not re.fullmatch(r"[a-f0-9]{64}",identifier)
+                    or set(snapshot.get("tags",[]))!={"fincopilot-review","daily"}
+                    or snapshot.get("hostname")!=socket.gethostname()):
+                    raise ValueError("Retention tried to cross the daily backup boundary")
+                target.add(identifier)
+    if new_snapshot not in keep or keep&remove:
+        raise ValueError("New verified recovery point must survive retention")
+    if remove:
+        run_restic("forget","--prune",*sorted(remove),timeout=600)
+    return {"daily_snapshots_kept":len(keep),"daily_snapshots_removed":len(remove),
+            "manual_preupgrade_snapshots_touched":False}
 
 
 def verify_fixture():
