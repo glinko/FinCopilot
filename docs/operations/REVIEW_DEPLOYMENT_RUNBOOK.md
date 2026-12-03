@@ -1,8 +1,10 @@
 # Review deployment and recovery runbook
 
-Work item in progress. Only commands explicitly implemented below are available;
-this document does not certify full deployment/restore or authorize unstable release
-promotion. Independent source-bound review remains mandatory.
+Current release: review-20261203-80c5aa6, independently accepted source80c5aa6.
+Public deployment and runtime recovery checks are recorded in the work-item
+SOURCE_PUBLICATION_ACCEPTANCE document. Final task acceptance is pending. Only
+commands explicitly implemented below are available; future releases retain
+independent source-bound approval and maintenance/recovery gates.
 
 1. Verify accepted source, source/content/image digests, closure, owned guard and
    current health. No deployment from base Git HEAD without the accepted changes.
@@ -108,8 +110,11 @@ databases and blob/config state, encrypts it off guest, restores into new dispos
 PostgreSQL and checks data fingerprints, ownership, ACL, RLS and positive/negative
 runtime authorization. It resumes the same images unless deployment holds the
 successful recovery barrier. This command must pass before persistent review
-content is exposed. Automatic daily backup, full restore/cutover and rollback
-rehearsal are still required until their actual evidence is recorded.
+content is exposed. Actual consistent database/blob/config recovery, compatible
+rollback and stable daily backup rehearsals have passed. Recovery used new isolated
+PostgreSQL resources and protected extraction; no destructive in-place disaster
+cutover was performed on active review data. Follow the deliberate recovery gate
+before any real cutover; restore proof never authorizes silent write loss.
 
 Restoring the consistent DB/blob/config set uses a fresh empty Redis session store.
 Do not resurrect old BFF sessions or revocation state from an inconsistent cache
@@ -182,3 +187,42 @@ does not deploy code. Inspect private success receipts/systemd failure state;
 never publish credentials or uploaded content in job logs. After independent
 acceptance, install only the four named marked units, run systemd-analyze verify,
 daemon-reload and explicit one-shot positive/negative checks before enabling timers.
+
+## Current deployment and handoff
+
+The deployed operator source is a separate read-only sibling checkout at
+`/srv/fincopilot/review-source`, commit80c5aa6. Render only the template
+WorkingDirectory/ExecStart path from `/srv/fincopilot/source` to that approved
+checkout. The shared private review base remains the sibling `review` directory.
+This isolates periodic jobs from subsequent development/documentation changes.
+Future accepted releases need a new verified checkout, consistent backup, operation
+lock and reviewed unit-path update; never repoint active jobs at arbitrary HEAD.
+
+Both stable one-shot services passed with candidate_test=false, then polling and
+daily timers were enabled. Backup is04:15 UTC with up to10 minutes jitter; current
+next-run time and success receipts are operational facts, not Git task acceptance.
+Latest16-file stable recovery set includes release/progress metadata. Manual and
+pre-upgrade copies are outside daily pruning. Keep current source/pin/config/key
+custody when following the recovery procedure.
+
+The owner selected24h WAN windows through RootNode. Preserve them instead of
+resetting to permanent access. Host expires2026-12-04 18:46:55 UTC; roadmap/API
+scope expires18:47:02 UTC. Closing either scope cancels matching external streams;
+the first expiry closes roadmap access too because both scopes must be open.
+After expiry LAN/VPN operation continues; only the owner may extend public access.
+
+Five requested logins are review-administrator, review-developer, review-owner,
+review-reviewer and review-viewer. Each has a distinct random current credential
+and a required first-human password change. Control-host custody is DPAPI bound
+to the Windows user outside Git. A local masked viewer was prepared in
+`%LOCALAPPDATA%\RootnodeReviews\Open-FinCopilot-Access.cmd`; it never prints
+passwords or sends them to the browser/chat/clipboard. Its Show action is local
+and explicit. Named individual enrollment remains required before broader customer
+collaboration; project and financial permissions remain independent.
+
+Review is active within the approved sequential4GiB/20GiB operating window. Dev
+containers/data/images are preserved and paused. To switch back, close only the
+FinCopilot WAN scopes through real owner controls, put the Fin virtual host into
+maintenance, stop review timers/services/scanner, verify no review operation owns
+the lock, then start only existing original dev containers and verify p007_0004.
+Do not run current migrations against dev or rebuild it as part of that switch.

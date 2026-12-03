@@ -8,7 +8,7 @@ status_values: [pending, ready, in_progress, blocked, review, completed, reopene
 tasks:
 - id: INFRA-REVIEW-01
   name: Review Environment & Project Progress Portal
-  status: in_progress
+  status: review
   criticality: critical
   review_required: true
   dependencies: []

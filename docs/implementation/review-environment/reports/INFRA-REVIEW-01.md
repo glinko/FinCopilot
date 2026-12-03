@@ -1,6 +1,6 @@
 # INFRA-REVIEW-01 — implementation evidence
 
-Status: `in_progress`. Branch `infrastructure/review-portal`; Git base
+Status: `review` (deployed; final independent task acceptance pending). Branch `infrastructure/review-portal`; Git base
 `0ed9df8591a9ec47ffd9f6ebe20eb9126ce5238c` plus accepted P0-07/closure source and
 approved discovery plan; all pre-existing worktree changes preserved. Maintainer
 «Подтверждаю» on2026-12-03 accepts the plan. No subagents or AWS resources.
@@ -369,3 +369,119 @@ review containers/scanner parked with persistent data retained. The new tunnel
 was stopped and disabled pending stable promotion; its verified configuration,
 restricted identity and key pins remain. Existing Caddy remains active. No permanent
 quarantine/backup timer, public DNS record or application route has been enabled.
+
+## Accepted-source publication — ready for final independent review
+
+The maintainer explicitly accepted revision80c5aa6 for publication in response to
+the source-bound question. See SOURCE_PUBLICATION_ACCEPTANCE.md for exact scope.
+This closes the source-publication prerequisite only; the implementing agent has
+not accepted the complete task or merged the PR. Current manifest task state is
+review. Application/runtime source remains80c5aa6; later commits contain evidence
+and repository status, with separately identified snapshot versus deployed source.
+
+The accepted source was copied into the separate read-only sibling operator
+checkout `/srv/fincopilot/review-source`. Its full-tree digest and both immutable
+image input fingerprints matched the accepted commit. This avoids mutable dev
+source changes disabling or changing stable background jobs. Original shared Git
+HEAD/index and dev volumes/images were not reset. Stable deployment verified a
+fresh actual HTTPS503 maintenance response and completed its consistent encrypted
+recovery barrier before starting the six reviewed services at review_0008.
+
+Fresh DNS discovery found CNAME fincopilot→rootnode.cv, TTL600, ID608516782.
+The attempted A creation stopped on its existing-record assertion before any write.
+This corrects the initial absent-record observation without overwriting history.
+The alias already reaches the verified WAN IP, so it was reused. All four Porkbun
+authoritative nameservers and Cloudflare/Google agreed. No DNS or IPv6 mutation.
+The current DNS rollback action is no-op; never delete that pre-existing alias.
+
+Proxy rollout validated the accepted Go source, candidate registry/policy and Caddy
+configuration first. It preserved all19 prior saved policy values, installed the
+new host/path scopes LAN-only and added only the Fin maintenance virtual host.
+Both live card catalogues were updated with unchanged prior entries. Targeted
+backup sets are on the proxy and portal hosts; fresh-state checks and atomic file
+replacement protected against overwriting concurrent edits. Maintenance responder
+was removed for LAN validation only after accepted runtime health/tunnel checks.
+
+`review-public-tls-profile.private.log` exited0: actual normal Chromium HTTPS,
+five distinct role accounts, forced password changes, separately granted own
+financial data/foreign404, internal-note and Viewer denials, notes/replies, five
+real clean formats, EICAR rejection, protected downloads and six-service restart
+persistence. The private probe's proxy/certificate override was removed; normal
+browser certificate verification remained enabled. The browser used the actual
+public hostname through LAN/hairpin ingress, not a simulated response or off-LAN
+authenticated session. User-facing nonproduction/synthetic indicators are visible.
+
+Public Let's Encrypt hostname/chain verification passed on the operator host;
+certificate expires2027-03-03 17:37:04 UTC. Caddy retains automatic HTTPS/renewal.
+The independent external SSL Labs API assessment completed READY for99.71.175.51,
+grade A, HTTP200 and TLS1.2/1.3. It proves external TLS/root HTTP reachability, not
+an external authenticated browser or blanket production security certification.
+Built-in web readers could not fetch the new hostname; Jina rejected the operator
+network reputation and Check-Host rejected its API request. None were counted as
+passing application tests or site failures. External assessment data is private
+operator evidence; the public report URL contains no credentials or financial data.
+
+At18:46:55/18:47:02 UTC the actual RootNode owner opened both new scopes for24h
+through the existing authenticated controls. A subsequent agent opening helper
+correctly refused its stale LAN-only precondition and made zero changes. Owner
+authenticated read-only verification then confirmed21 policies, both served card
+catalogues, forged-owner denial and unchanged selected expiry values. Preserve the
+owner's24h choice; do not overwrite it with the initially planned permanent mode.
+All unrelated modes/expiries remain outside this item's mutation scope. Go10 cases
+plus two revoke/expiry subcases and18 JS cases passed. Live hour-long expiry was
+not waited out; timer expiration/revocation behavior is covered by the Go tests.
+
+Stable scan/backup one-shots passed with candidate_test=false using the immutable
+accepted operator checkout. Then30-second polling and04:15 UTC daily recovery
+timers were enabled; both are active. Last stable recovery snapshot:
+22811e825e9900876c9c9ff1d29579e4f7b6f09ea3a5879b8dab97f942d7f330.
+Sixteen packet files and both restored databases passed content/security/ACL/RLS,
+real runtime password and positive/negative financial/project scope checks. Daily
+policy kept two daily-tagged recovery points, removed zero and preserved manual/
+pre-upgrade snapshots. Seven days of operating history have not elapsed. Recovery
+proof used isolated PostgreSQL and protected blob extraction; no destructive active
+database cutover or silent feedback loss was performed. Earlier actual same-schema
+health-failure rollback proof remains valid because production code/images and
+applied migration files are unchanged.
+
+All five accounts again require first-human password change; current custody was
+refreshed under control-host DPAPI. A local masked credential viewer was prepared
+and initialized for five accounts without printing credentials; passwords are not
+in Git/chat/reports/clipboard or automatically submitted to the user's browser.
+RootNode owner credentials were used through the protected Vault helper for the
+authorized control checks only; no identity headers or authentication bypass.
+
+### Final evidence assessment
+
+| Criterion | Result / exact scope |
+|---|---|
+| Required app/roadmap URLs, HTTPS and no anonymous protected data | Published; normal HTTPS browser exercises both routes, external TLS/root200, API401 and admin/master404 |
+| Source-driven nine-phase progress, reopened and stale semantics | Existing validated exporter/unit evidence retained; repository snapshot and deployed80c5aa6 are distinct |
+| Individual roles, persistent notes/replies/files | Real five-account HTTPS/DB/ClamAV/restart suites pass; first-human credentials rearmed |
+| Cross-tenant financial and project security | Existing current-source DB/concurrency suites, actual own/foreign browser and recovered RLS/password checks pass |
+| Deployment/rollback/recovery and periodic operations | Proven compatible rollback, stable16-file restore and actual stable systemd one-shots; timers active |
+| Existing services and owner controls | Prior Caddy routes retained; live Authelia/Portal owner checks succeed,19 policies preserved, both catalogues verified; specific unchanged-service health controls are recorded separately |
+| Documentation and governance | Current docs/manifest updated; source accepted by maintainer, final task acceptance pending; no P0-08 dispatch/reset/merge/AWS |
+
+Current resource state is six healthy steady review services plus bounded scan
+workers/daemon. Original dev services are paused within the approved sequential
+4GiB/20GiB window, with IDs/images, volumes and p007_0004 preserved. Observed free
+memory about1.4GiB and disk about4GiB are nonproduction measurements, not a capacity
+SLA. Disk reserve can limit uploads before the nominal500MB project quota. Backup
+storage shares the physical PVE failure domain; protected key custody is separate.
+These limits are documented, not waived for production or real financial data.
+
+No change to rolling-wave counts: Phase0 remains7/16,43.75%; accepting this separate
+item will not cross its50%/75% thresholds. Phase1 pack and Phase2 provisional detail
+retain their earlier planning conditions. Carry portal controls into P0-11/14/15/16.
+Final independent reviewer must assess the published behavior/evidence before
+marking this task completed; no automatic execution of customer feedback.
+
+Final existing-service controls: actual Authelia health200, Karakeep health200,
+Vaultwarden alive401 (protected response, not an authenticated application check),
+and owner-authenticated Portal controls/catalogues200. Existing Caddy route bytes
+were preserved as the prefix of the dedicated Fin addition. Scope-specific RootNode
+README and verification evidence were updated without claiming Voice Agent Lab
+Python/model tests. Documentation/projection follow-up checks passed324-file
+syntax/hygiene, four snapshot unit cases and seven repository cases. No application
+code or applied migration changed after the accepted source revision.

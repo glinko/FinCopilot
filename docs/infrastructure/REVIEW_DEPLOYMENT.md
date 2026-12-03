@@ -1,8 +1,9 @@
 # Review deployment
 
 Separate approved item INFRA-REVIEW-01, independent of AWS/P0-08. Target hostname
-fincopilot.rootnode.cv, product at `/`, collaboration at `/roadmap/`. Current source
-implementation is in progress; no successful/public portal release is claimed yet.
+fincopilot.rootnode.cv, product at `/`, collaboration at `/roadmap/`. Release
+review-20261203-80c5aa6 is deployed from independently accepted source80c5aa6.
+Final independent acceptance of the whole work item remains pending.
 
 Existing private dev VM remains4GiB/20GiB. Review has a distinct Compose project,
 PostgreSQL database, Redis, Keycloak realm, secrets, progress mount and blob storage.
@@ -31,9 +32,16 @@ forwarding or new public port. This protects against VM loss, not loss of the sa
 physical Proxmox node. Encryption/SSH recovery material is protected on the separate
 control host using current-user DPAPI. Financial dev backup deferral is unchanged.
 
-Private validation is complete for the current checkpoint, but implementation
-acceptance and public ingress remain pending. The sequential test window is closed:
-original seven development containers are healthy with their existing IDs/images
-and p007_0004; review containers and scanner are parked, preserving all data. Do
-not call this a running public review release. Resume through the guarded review
-procedure after source acceptance, without migrating or rebuilding shared dev.
+Review is now active: six steady services are healthy, with a bounded periodic
+scan worker, scanner daemon, restricted origin tunnel and daily recovery timers.
+Original development containers are paused in the approved sequential4GiB window;
+their IDs/images, volumes and p007_0004 database are preserved. They cannot run
+concurrently without a new capacity decision. No resize or data migration follows.
+Observed steady available memory was about1.4GiB and guest free disk about4GiB;
+the4GB storage reserve can reject uploads before the nominal project quota.
+
+The read-only operator checkout `/srv/fincopilot/review-source` pins accepted80c5aa6;
+background units use it rather than mutable `/srv/fincopilot/source`. Runtime images
+and applied migrations are unchanged by later documentation commits. Progress data
+can show a newer repository revision while the deployed release stays pinned.
+See [publication evidence](../implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md).

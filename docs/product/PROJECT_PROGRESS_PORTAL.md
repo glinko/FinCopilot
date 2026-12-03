@@ -1,7 +1,8 @@
 # Project Progress Portal
 
 Approved design scope: INFRA-REVIEW-01 plan, maintainer «Подтверждаю» on2026-12-03.
-Implementation is in progress, not independently accepted or publicly deployed.
+Source80c5aa6 is independently accepted for publication and deployed. Final
+independent acceptance of the whole work item is pending.
 
 English `/roadmap/` shows the repository's nine phases, defined tasks, exact manifest
 statuses, independent acceptance, dependencies, documentation readiness, approved
@@ -30,7 +31,8 @@ The private candidate has passed actual five-role login, financial scope denial,
 notes/replies, five file formats, ClamAV/EICAR, restart persistence, encrypted
 database/file recovery and compatible health-failure rollback checks. This is
 implementation evidence, not independent acceptance or public ingress validation.
-Public WAN/DNS/TLS and live service gates remain pending. Financial dashboards
+Public WAN/DNS/TLS and scoped live gates are now published and verified separately
+in SOURCE_PUBLICATION_ACCEPTANCE. Financial dashboards
 remain future product work; only implemented financial foundation APIs/settings
 and explicitly authorized synthetic fixtures are available.
 

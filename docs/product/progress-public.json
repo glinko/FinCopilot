@@ -120,6 +120,7 @@
   ],
   "changelog": [
     "2026-12-03: P0-07 accepted and foundational CR-0001 closed.",
-    "2026-12-03: Separate review environment and progress portal plan approved; implementation is not yet accepted."
+    "2026-12-03: Separate review environment and progress portal plan approved.",
+    "2026-12-03: Review source approved for publication and deployed; final independent work-item acceptance remains pending."
   ]
 }
