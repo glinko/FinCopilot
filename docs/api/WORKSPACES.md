@@ -1,0 +1,45 @@
+# Workspace API
+
+Current CR-0001 source: tenant-isolated Owner operations for independent06 review.
+Shared VM still runs original07; partial tenant deployment remains prohibited.
+See [tenant session protocol](TENANTS.md) and [access policy](../security/WORKSPACE_ACCESS.md).
+
+Every workspace request requires the opaque `fc_session` cookie, exactly one
+canonical `X-Tenant-Id` UUID matching the active server selection, and exactly one
+current `X-Session-Generation`. Global bearer identity alone is insufficient (401).
+POST/PATCH additionally require canonical Origin and fresh `X-CSRF-Token`; both the
+session proof and CSRF are rechecked under the session transaction lock. Tenant
+selection is explicit through POST `/api/auth/tenant`, never implicit/default.
+
+| Endpoint | Result |
+|---|---|
+| GET `/api/v1/workspaces?limit=50&offset=0` | Own Owner spaces in this tenant only, deterministic created_at/UUID order; limit1–100, offset0–10000, has_more |
+| POST `/api/v1/workspaces` |201 workspace+Owner+optional business entity atomically |
+| GET `/api/v1/workspaces/{workspace_id}` |200 own same-tenant workspace; missing/foreign404 |
+| PATCH `/api/v1/workspaces/{workspace_id}` |200 settings with required positive version; stale409 |
+| GET `/api/v1/workspaces/scope?mode=workspace&workspace_id=UUID` | Exactly one freshly authorized ID |
+| GET `/api/v1/workspaces/scope?mode=unified` | Computed Owner ID set within this tenant, bounded100 |
+| GET scope with repeated `workspace_id` | Explicit subset; any unauthorized ID rejects whole request404 |
+
+Workspace DTO adds `tenant_id`; scope DTO includes `tenant_id`, mode and IDs.
+Tenant is derived from the verified transaction, never writable request JSON.
+Create accepts printable name1–100, personal/household/business type, optional
+business metadata for business only. Server assigns IDs and Owner membership.
+Owner/role/tenant/verification/identity fields in bodies reject422. Business accepts
+optional legal_name and entity_type unknown/sole_proprietorship/llc/corporation/
+partnership/other; verification stays unverified. No EIN/SSN or banking identifiers.
+
+PATCH preserves ID, tenant, owner/type and ownership semantics. It requires version
+and changes to name and/or business metadata; explicit legal_name:null clears it.
+Concurrent edits return409 preserving earlier valid state. POST is not idempotent:
+a timeout can have committed, so reload before retrying. Duplicate names allowed.
+
+Missing/invalid/mismatched tenant selector404, stale generation409, invalid CSRF403,
+invalid JSON/extra fields422, unavailable dependencies503, no identity401. Errors
+are sanitized and reveal no foreign names/counts. Tenant admin and feature metadata
+grant no foreign workspace access. Delegated Admin/Member/Accountant/Viewer deny.
+Unified never persists ownership or spans tenants. Allocation is not source access.
+
+Finance HTTP remains501 after authentication;0006 revokes all six legacy SQL writer
+EXECUTE privileges until07 repairs finance. Full financial isolation is unaccepted.
+Use the generated [OpenAPI](openapi.json) / TypeScript client for exact contracts.

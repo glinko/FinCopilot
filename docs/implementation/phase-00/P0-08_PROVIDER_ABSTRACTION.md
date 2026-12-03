@@ -91,3 +91,9 @@ Create `reports/P0-08_REPORT.md` using the shared template. Record implemented a
 P0-09/10/15 receive stable mock and provider contracts; Phase 1 receives adapter and checkpoint requirements.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Dispatch only after revised P0-07 acceptance and recorded CR closure. Reuse verified tenant/provider namespace references; extend typed gateway/Mock capabilities with independent A/B records, no credential exposure or cross-tenant deduplication. WL-21; unsupported remains honest, no network calls.

@@ -92,3 +92,9 @@ Create `reports/P0-10_REPORT.md` using the shared template. Record implemented a
 P0-15 receives demo activation fixtures; Phases 1–5 receive labeled test scenarios and expected outcomes.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Retain six personas; add first-party plus independent synthetic tenant contexts, explicit multi-membership identity, legitimate coincident external IDs in distinct verified namespaces, scoped deterministic seed/reset and negative fixtures. No customer data or tenant-wide destructive reset. WL-23.

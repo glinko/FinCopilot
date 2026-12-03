@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { ArrowRight, Building2, ShieldCheck } from "lucide-react";
+
+export default function Settings() {
+  return (
+    <div className="page-content">
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">MAKE IT YOURS</span>
+          <h1>Settings</h1>
+          <p>A place for your workspace and privacy choices.</p>
+        </div>
+      </div>
+      <div className="settings-grid">
+        <Link className="panel settings-link" href="/settings/workspace">
+          <Building2 aria-hidden="true" />
+          <h2>Workspace</h2>
+          <p>Edit the selected workspace with Owner access.</p>
+          <span>
+            Manage workspace <ArrowRight size={17} aria-hidden="true" />
+          </span>
+        </Link>
+        <Link className="panel settings-link" href="/settings/privacy">
+          <ShieldCheck aria-hidden="true" />
+          <h2>Privacy & permissions</h2>
+          <p>Preview the controls for your data and consent.</p>
+          <span>
+            No preferences saved <ArrowRight size={17} aria-hidden="true" />
+          </span>
+        </Link>
+      </div>
+      <p className="small-note settings-note">
+        Workspace settings are available to Owners. Privacy preferences and
+        delegated sharing will be implemented separately.
+      </p>
+    </div>
+  );
+}

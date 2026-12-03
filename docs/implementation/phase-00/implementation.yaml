@@ -1,7 +1,7 @@
 schema_version: 1
 phase: 0
 name: Product & Technical Foundation
-status: pending
+status: in_progress
 specification: ../../phases/PHASE_00_FOUNDATION.md
 execution_protocol: ../EXECUTION_PROTOCOL.md
 status_values:
@@ -15,7 +15,7 @@ status_values:
 tasks:
 - id: P0-01
   name: Repository Initialization
-  status: pending
+  status: completed
   criticality: medium
   review_required: true
   dependencies: []
@@ -24,7 +24,7 @@ tasks:
   report: reports/P0-01_REPORT.md
 - id: P0-02
   name: Development Infrastructure
-  status: pending
+  status: completed
   criticality: high
   review_required: true
   dependencies:
@@ -35,7 +35,7 @@ tasks:
   report: reports/P0-02_REPORT.md
 - id: P0-03
   name: Backend Foundation
-  status: pending
+  status: completed
   criticality: high
   review_required: true
   dependencies:
@@ -45,21 +45,23 @@ tasks:
   - P0-01
   - P0-02
   specification: P0-03_BACKEND.md
-  report: reports/P0-03_REPORT.md
+  report: reports/P0-03_CR-0001_REMEDIATION.md
 - id: P0-04
   name: Frontend Foundation
-  status: pending
+  status: completed
   criticality: medium
   review_required: true
   dependencies:
   - P0-01
+  - P0-03
   start_dependencies:
   - P0-01
+  - P0-03
   specification: P0-04_FRONTEND.md
-  report: reports/P0-04_REPORT.md
+  report: reports/P0-04_CR-0001_REMEDIATION.md
 - id: P0-05
   name: Identity & Authentication
-  status: pending
+  status: completed
   criticality: critical
   review_required: true
   dependencies:
@@ -71,10 +73,10 @@ tasks:
   - P0-03
   - P0-04
   specification: P0-05_IDENTITY.md
-  report: reports/P0-05_REPORT.md
+  report: reports/P0-05_CR-0001_REMEDIATION.md
 - id: P0-06
   name: Workspace Management
-  status: pending
+  status: completed
   criticality: critical
   review_required: true
   dependencies:
@@ -82,10 +84,10 @@ tasks:
   start_dependencies:
   - P0-05
   specification: P0-06_WORKSPACES.md
-  report: reports/P0-06_REPORT.md
+  report: reports/P0-06_CR-0001_REMEDIATION.md
 - id: P0-07
   name: Financial Domain Model
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: true
   dependencies:
@@ -95,7 +97,7 @@ tasks:
   - P0-03
   - P0-06
   specification: P0-07_FINANCIAL_DOMAIN.md
-  report: reports/P0-07_REPORT.md
+  report: reports/P0-07_CR-0001_REMEDIATION.md
 - id: P0-08
   name: Provider Abstraction
   status: pending
@@ -158,9 +160,11 @@ tasks:
   dependencies:
   - P0-02
   - P0-03
+  - P0-07
   start_dependencies:
   - P0-02
   - P0-03
+  - P0-07
   specification: P0-12_BACKGROUND_WORKERS.md
   report: reports/P0-12_REPORT.md
 - id: P0-13

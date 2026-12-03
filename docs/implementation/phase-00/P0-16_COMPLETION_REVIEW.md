@@ -92,3 +92,9 @@ Create `reports/P0-16_REPORT.md` using the shared template. Record implemented a
 Phase 1 receives current commit, verified contracts, test evidence, outstanding provider/security approvals and reconciliation instructions.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Verify original25 DoD criteria and all applicable WL-01..28, accepted ADR-014/amendment reports, recovery and explicit CR closure, then normal phase closure and Phase1 reconciliation/authorization. No next-phase or production permission from a green graph. WL-28.

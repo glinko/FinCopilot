@@ -96,3 +96,9 @@ Create `reports/P0-07_REPORT.md` using the shared template. Record implemented a
 P0-08/10/15 receive canonical types, repositories, sign convention, allocation semantics, seed integration contracts.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Reuse exact Money, source/decision separation, nulls, revisions/locks and complete exact allocation sets. Add tenant-consistent lineage on8 financial tables, independent same-tenant destinations, verified provider environment/config namespace and scoped repositories plus all6 privileged writers/helpers/triggers. Append migrations after p007_0004; never rewrite applied history. No cross-tenant identity/link/grant or default tenant. Original financial tests plus applicable WL-01 through WL-20, nonempty legacy upgrade/recovery and independent revised prerequisite/P0-07 acceptance are required. Gate closure remains separate.

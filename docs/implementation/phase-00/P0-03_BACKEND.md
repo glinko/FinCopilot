@@ -89,3 +89,9 @@ Create `reports/P0-03_REPORT.md` using the shared template. Record implemented a
 P0-04/05/06/07/12/13 receive app factory, DB session contracts, error model, routing and OpenAPI generation.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Add explicit tenant/membership/safe-settings roots, verified tenant+actor transaction context and narrow bootstrap/config reads, active lifecycle/version checks, fail-closed missing context, non-bypass RLS and pool/lifetime tests. Publish additive primitives/metadata beside preserved legacy workspace helpers; do not claim full financial isolation before P0-06/07. Only operator-managed synthetic enrollment/config writes; no admin financial access. WL-01/10 foundation tests; full integrated financial assertions remain P0-07 gates.

@@ -88,3 +88,9 @@ Create `reports/P0-01_REPORT.md` using the shared template. Record implemented a
 P0-02/03/04/09/11/14 receive directory layout, tool conventions, documentation paths and known gaps.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Keep accepted repository/tooling and historical evidence. Maintain the persistent CR gate and authoritative documentation links; no implementation reopening.

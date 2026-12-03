@@ -1,0 +1,66 @@
+# Workspace authorization and source privacy
+
+Current CR-0001 source06; [ADR-014](../decisions/ADR-014-tenancy.md) governs tenant
+scope. Historical06 behavior is preserved in its original report/source receipt;
+current implementation awaits independent review and is not deployed to shared VM.
+
+| Actor | Read/create own workspace | Read/patch someone else's workspace | Cross-tenant | Source sharing |
+|---|---|---|---|---|
+| Active tenant member with Owner membership | Yes; create Owner atomically | Deny404 | Deny404 | Not implemented |
+| Tenant/platform admin without workspace permission | Own creations only | Deny404 | Deny404 | Not granted |
+| Workspace Admin/Member/Accountant/Viewer | Unsupported/deny | Deny | Deny | Not granted |
+| No/revoked membership or suspended/closed tenant | Deny | Deny | Deny | Deny |
+
+`workspace_authorization.py` accepts only lifetime-bound VerifiedTenantTransaction
+from the005 browser transaction (or explicit verified internal transaction in tests).
+Legacy `authorization.py` remains solely the quarantined07 financial baseline;
+it is not an adapter, default tenant or production workspace path. Global issuer/sub
+identity, tenant participation, workspace permission and consent remain independent.
+
+The browser transaction serializes each opaque session with a PostgreSQL advisory
+transaction lock, rereads encrypted Redis data, checks exact selector/generation,
+revalidates active tenant/member versions and holds share locks through commit.
+Writes recheck fresh CSRF under that lock. Revocation either precedes verification
+and denies, or waits for the earlier authorized operation to finish; it cannot
+complete before a later unauthorized write commits. Switch/logout ordering is the
+same. Global auth/JWKS/revocation remain global. No bearer financial fallback.
+
+Services explicitly constrain tenant+actor and require canonical Owner membership.
+WorkspaceScope includes the entire verified tenant scope; a scope from A is invalid
+in B even for the same actor, and is invalid after its transaction lifetime ends.
+Unified lists only this tenant's permitted IDs. Source authorization requires the
+canonical source workspace in that scope; attribution/destination/household or an
+administrative role never substitutes for it. No sharing grants/consent are added.
+
+New0006 adds immutable NOT NULL tenant roots to workspaces, memberships and business
+entities; compound FKs join tenant/workspace, tenant/user participation, deferred
+canonical Owner and business type. An inactive tenant membership is retained as
+historical evidence, with active status checked at use; FK status does not obstruct
+revocation or grant access. Existing UUIDs, owner/type, settings versions, one-Owner
+unique index and old constraints remain. Runtime cannot edit roots/owner/type/roles,
+delete rows or execute trigger helpers. Business metadata is unverified.
+
+Replace old Owner policies, rather than OR-combine a permissive tenant policy.
+ENABLE/FORCE RLS and least-privilege column grants remain under the non-superuser,
+non-owner, non-BYPASSRLS app role. Missing/malformed tenant or inactive membership
+returns no rows. Pooled transaction-local GUCs clear after commit/rollback/error.
+App-controlled GUCs are defense in depth, not protection from a compromised trusted
+runtime or database owner. Trusted migration maintenance is never a product role.
+
+All eight old financial SELECT policies pass through the tenant-scoped workspace
+RLS root. Direct app financial writes remain revoked, and0006 additionally revokes
+EXECUTE on the six old SECURITY DEFINER writers. Finance HTTP501 is retained.
+Old writers/finance repository are not claimed tenant-safe;07 must replace them,
+add financial compound references/namespaces and re-run all financial/WL tests
+before restoring runtime capability. Test-only0005 regressions do not grant anything
+on current schema and do not establish07 acceptance.
+
+Frontend stores workspace state only under tenant+actor+server generation/version
+and local scope epoch. Tenant changes unmount the provider/drafts, abort reads,
+discard late results and prevent late mutation navigation. Fresh session proof is
+checked before mutation; DTO tenant mismatch rejects. Server checks remain decisive.
+No credentials/choices are persisted in browser storage. Timeout recovery is reload
+before retry; creation has no idempotency contract. Metadata may not authorize money.
+
+See [migration/recovery runbook](../development/WORKSPACES.md), [API](../api/WORKSPACES.md),
+and [06 report](../implementation/phase-00/reports/P0-06_CR-0001_REMEDIATION.md).

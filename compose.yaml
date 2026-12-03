@@ -1,0 +1,247 @@
+name: fincopilot-dev
+
+x-common: &common
+  restart: unless-stopped
+  networks: [private]
+  logging:
+    driver: local
+    options:
+      max-size: 5m
+      max-file: "2"
+  security_opt: [no-new-privileges:true]
+  labels:
+    cv.fincopilot.environment: ${APP_ENV:?Run make bootstrap}
+    cv.fincopilot.data-mode: ${DATA_MODE:?Run make bootstrap}
+    cv.fincopilot.instance: ${FINCOPILOT_INSTANCE_ID:?Run make bootstrap}
+
+services:
+  postgres:
+    <<: *common
+    image: docker.io/library/postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    mem_limit: 512m
+    cpus: 0.75
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: fincopilot_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Run make bootstrap}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --data-checksums
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      FINCOPILOT_APP_PASSWORD: ${FINCOPILOT_APP_PASSWORD:?Run make bootstrap}
+      FINCOPILOT_MIGRATOR_PASSWORD: ${FINCOPILOT_MIGRATOR_PASSWORD:?Run make bootstrap}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run make bootstrap}
+      FINCOPILOT_INSTANCE_ID: ${FINCOPILOT_INSTANCE_ID:?Run make bootstrap}
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=40, -c, work_mem=2MB, -c, max_wal_size=256MB, -c, log_statement=none]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/compose/postgres-init.sh:/docker-entrypoint-initdb.d/10-fincopilot.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U fincopilot_admin -d postgres && psql -U fincopilot_admin -d fincopilot_demo -Atqc "SELECT 1 FROM infra.environment_guard WHERE environment=''development'' AND data_mode=''synthetic''" | grep -qx 1']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  redis:
+    <<: *common
+    image: docker.io/library/redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    mem_limit: 128m
+    cpus: 0.25
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run make bootstrap}
+    # The official entrypoint drops to redis after initial volume ownership setup.
+    entrypoint: [/bin/sh, /etc/fincopilot/redis-start.sh]
+    volumes:
+      - redis-data:/data
+      - ./infrastructure/compose/redis-start.sh:/etc/fincopilot/redis-start.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    <<: *common
+    image: docker.io/library/rabbitmq:4.4.1-alpine@sha256:f25fbfbdb2754040e334ec6d6290a72d789027fadf7ee1702fadc7695cc90c77
+    hostname: rabbitmq
+    mem_limit: 512m
+    cpus: 0.75
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      RABBITMQ_DEFAULT_USER: fincopilot
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Run make bootstrap}
+      RABBITMQ_DEFAULT_VHOST: fincopilot_demo
+      RABBITMQ_NODENAME: rabbit@rabbitmq
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: +S 2:2 +A 4
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - ./infrastructure/compose/rabbitmq.conf:/etc/rabbitmq/conf.d/20-fincopilot.conf:ro
+    healthcheck:
+      test: [CMD-SHELL, 'rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms && rabbitmq-diagnostics -q check_port_connectivity']
+      interval: 30s
+      timeout: 15s
+      retries: 10
+      start_period: 45s
+
+  keycloak:
+    <<: *common
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    mem_limit: 1024m
+    cpus: 1.50
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_dev
+      KC_DB_USERNAME: keycloak_dev
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run make bootstrap}
+      KC_DB_POOL_INITIAL_SIZE: "1"
+      KC_DB_POOL_MIN_SIZE: "1"
+      KC_DB_POOL_MAX_SIZE: "5"
+      KC_BOOTSTRAP_ADMIN_USERNAME: fc-dev-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run make bootstrap}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:18080
+      KC_HTTP_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx512m
+      FINCOPILOT_DEMO_PASSWORD: ${FINCOPILOT_DEMO_PASSWORD:?Run make bootstrap}
+    command: [start-dev, --import-realm]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./infrastructure/compose/fincopilot-dev-realm.json:/opt/keycloak/data/import/fincopilot-dev-realm.json:ro
+      - ./infrastructure/compose/keycloak-health.sh:/opt/fincopilot-health.sh:ro
+    healthcheck:
+      test: [CMD, bash, /opt/fincopilot-health.sh]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+  oidc-gateway:
+    <<: *common
+    image: docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    mem_limit: 64m
+    cpus: 0.25
+    user: "1000:1000"
+    cap_drop: [ALL]
+    read_only: true
+    networks: [private, loopback]
+    ports: [127.0.0.1:18080:8080, 127.0.0.1:18000:8081, 127.0.0.1:13000:8082]
+    tmpfs: ["/data:uid=1000,gid=1000,mode=0700,size=1m", "/config:uid=1000,gid=1000,mode=0700,size=1m"]
+    volumes:
+      - ./infrastructure/compose/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/realms/fincopilot-dev/.well-known/openid-configuration"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    <<: *common
+    image: fincopilot-api:dev
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    mem_limit: 256m
+    cpus: 0.50
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    environment:
+      FINCOPILOT_APP_ENV: ${APP_ENV:?Run make bootstrap}
+      FINCOPILOT_DATA_MODE: ${DATA_MODE:?Run make bootstrap}
+      FINCOPILOT_INSTANCE_ID: ${FINCOPILOT_INSTANCE_ID:?Run make bootstrap}
+      FINCOPILOT_DATABASE_URL: postgresql+psycopg://fincopilot_app:${FINCOPILOT_APP_PASSWORD:?Run make bootstrap}@postgres:5432/fincopilot_demo
+      FINCOPILOT_REDIS_URL: redis://:${REDIS_PASSWORD:?Run make bootstrap}@redis:6379/0
+      FINCOPILOT_OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Run make configure-identity}
+      FINCOPILOT_SESSION_ENCRYPTION_KEY: ${SESSION_ENCRYPTION_KEY:?Run make configure-identity}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  migrate:
+    <<: *common
+    profiles: [tools]
+    image: fincopilot-api:dev
+    pull_policy: never
+    restart: "no"
+    command: [fincopilot-api, migrate]
+    mem_limit: 256m
+    cpus: 0.50
+    cap_drop: [ALL]
+    read_only: true
+    environment:
+      FINCOPILOT_APP_ENV: ${APP_ENV:?Run make bootstrap}
+      FINCOPILOT_DATA_MODE: ${DATA_MODE:?Run make bootstrap}
+      FINCOPILOT_INSTANCE_ID: ${FINCOPILOT_INSTANCE_ID:?Run make bootstrap}
+      FINCOPILOT_MIGRATION_DATABASE_URL: postgresql+psycopg://fincopilot_migrator:${FINCOPILOT_MIGRATOR_PASSWORD:?Run make bootstrap}@postgres:5432/fincopilot_demo
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    <<: *common
+    image: fincopilot-web:dev
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: runtime
+    mem_limit: 256m
+    cpus: 0.50
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777", "/app/apps/web/.next/cache:size=16m,uid=1000,gid=1000,mode=0700"]
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/today',{signal:AbortSignal.timeout(2000)}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+networks:
+  private:
+    internal: true
+    labels:
+      cv.fincopilot.instance: ${FINCOPILOT_INSTANCE_ID:?Run make bootstrap}
+  loopback:
+    labels:
+      cv.fincopilot.instance: ${FINCOPILOT_INSTANCE_ID:?Run make bootstrap}
+
+volumes:
+  postgres-data:
+    labels:
+      cv.fincopilot.instance: ${FINCOPILOT_INSTANCE_ID:?Run make bootstrap}
+      cv.fincopilot.data-mode: ${DATA_MODE:?Run make bootstrap}
+  redis-data:
+    labels:
+      cv.fincopilot.instance: ${FINCOPILOT_INSTANCE_ID:?Run make bootstrap}
+      cv.fincopilot.data-mode: ${DATA_MODE:?Run make bootstrap}
+  rabbitmq-data:
+    labels:
+      cv.fincopilot.instance: ${FINCOPILOT_INSTANCE_ID:?Run make bootstrap}
+      cv.fincopilot.data-mode: ${DATA_MODE:?Run make bootstrap}

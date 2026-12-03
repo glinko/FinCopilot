@@ -96,3 +96,9 @@ Create `reports/P0-15_REPORT.md` using the shared template. Record implemented a
 P0-16 receives integrated app, clean startup evidence, E2E results and unresolved nonblocking limitations.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Demonstrate two synthetic organizations/themes with separate histories and authorized first-party experience, same-user tenant switching and cross-tenant denial. Integrate original demo/consent/worker/E2E checks; no real banking or commercial product claim. WL-27.

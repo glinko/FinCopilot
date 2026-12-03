@@ -89,3 +89,12 @@ Use Phase 0 sections 0.17 and 0.18 as the final regression and acceptance baseli
 - Reviewer approval is required for completion. Agents may mark review or blocked based on actual evidence.
 - All tasks start pending; no claims about existing implementation status.
 - Additional negative/concurrency tests and privacy guard requirements make the original financial/security invariants verifiable. Exact code paths and library choices remain subject to repository reconciliation.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Follow [approved CR scope](CR-0001_APPROVAL.md) before continuation. P0-03 is the first authorized remediation; subsequent slices require independent acceptance. P0-07 is blocked and P0-08 gated. Existing report history and IDs are preserved. P0-04 now requires P0-03 and P0-12 now requires P0-07; the manifest remains schema1.
+
+Current decision: maintainer accepted the239-file P0-03 snapshot recorded in the
+approval file. P0-04/05 are accepted; P0-06 is independently accepted; P0-07 alone is resumed for financial tenant remediation.
+The original dependency table/diagram above is historical: the manifest includes
+the two approved extra edges. No partial tenant stack is deployed.

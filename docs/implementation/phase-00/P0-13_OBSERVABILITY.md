@@ -88,3 +88,9 @@ Create `reports/P0-13_REPORT.md` using the shared template. Record implemented a
 P0-11/15/16 receive telemetry evidence and health monitoring; Phase 1 can extend provider metrics.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Scope audit/log access and correlation metadata, redact all financial/identity/secrets, bound metric cardinality and prevent tenant/customer labels. Future usage metering is not a financial-data permission. Preserve P0-03/P0-12 dependencies. WL-25.

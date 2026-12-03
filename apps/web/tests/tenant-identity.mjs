@@ -1,0 +1,557 @@
+// Actual isolated Keycloak browser flow. Never print raw failures/URLs/credentials.
+import { chromium } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { createServer, request as httpRequest } from "node:http";
+const input = JSON.parse(readFileSync(0, "utf8"));
+const origin = "http://localhost:13000",
+  issuer = "http://localhost:18080";
+let browser,
+  proxy,
+  stage = "launch";
+const probe = "/__isolated_proxy_probe_" + crypto.randomUUID();
+function require(value) {
+  if (!value) throw new Error("check failed");
+}
+function control(op, extra = {}) {
+  const result = spawnSync("python3", [input.control], {
+    input: JSON.stringify({ op, ...extra }),
+    encoding: "utf8",
+    timeout: 20000,
+  });
+  require(result.status === 0 && result.stdout.trim() === "ok");
+}
+async function context() {
+  return browser.newContext();
+}
+async function startProxy() {
+  proxy = createServer((incoming, outgoing) => {
+    let url;
+    try {
+      url = new URL(incoming.url);
+    } catch {
+      outgoing.writeHead(400);
+      outgoing.end();
+      return;
+    }
+    const upstream =
+      url.origin === origin
+        ? input.web
+        : url.origin === issuer
+          ? input.idp
+          : null;
+    if (!upstream) {
+      outgoing.writeHead(403);
+      outgoing.end();
+      return;
+    }
+    if (url.pathname === probe) {
+      outgoing.writeHead(200, { "Content-Type": "text/plain" });
+      outgoing.end(probe);
+      return;
+    }
+    const target = new URL(upstream);
+    if (
+      target.hostname !== "127.0.0.1" ||
+      target.protocol !== "http:" ||
+      ["13000", "18000", "18080"].includes(target.port)
+    ) {
+      outgoing.writeHead(403);
+      outgoing.end();
+      return;
+    }
+    const headers = { ...incoming.headers, host: url.host };
+    delete headers["proxy-connection"];
+    delete headers.connection;
+    const forwarded = httpRequest(
+      {
+        hostname: target.hostname,
+        port: target.port,
+        path: url.pathname + url.search,
+        method: incoming.method,
+        headers,
+      },
+      (result) => {
+        const responseHeaders = { ...result.headers };
+        delete responseHeaders.connection;
+        // Actual HTTP preserves separate Set-Cookie fields. Chromium owns the
+        // sole cookie jar and processes redirects on canonical origins normally.
+        outgoing.writeHead(result.statusCode, responseHeaders);
+        result.pipe(outgoing);
+        result.on("error", () => outgoing.destroy());
+      },
+    );
+    incoming.on("error", () => {
+      forwarded.destroy();
+      outgoing.destroy();
+    });
+    outgoing.on("error", () => forwarded.destroy());
+    outgoing.on("close", () => forwarded.destroy());
+    forwarded.setTimeout(10000, () =>
+      forwarded.destroy(new Error("Preview timeout")),
+    );
+    forwarded.on("error", () => {
+      if (!outgoing.headersSent) outgoing.writeHead(502);
+      outgoing.end();
+    });
+    incoming.pipe(forwarded);
+  });
+  proxy.on("connect", (_request, socket) =>
+    socket.end("HTTP/1.1 403 Forbidden\r\n\r\n"),
+  );
+  await new Promise((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+  return "http://127.0.0.1:" + proxy.address().port;
+}
+async function api(page, path, options = {}) {
+  return page.evaluate(
+    async ({ path, options }) => {
+      const r = await fetch(path, { ...options, cache: "no-store" });
+      let data = null;
+      try {
+        data = await r.json();
+      } catch {}
+      return { status: r.status, data };
+    },
+    { path, options },
+  );
+}
+async function session(page) {
+  const r = await api(page, "/api/auth/session");
+  require(r.status === 200);
+  return r.data;
+}
+function proofs(s, tenant) {
+  return {
+    "X-CSRF-Token": s.csrf_token,
+    "X-Tenant-Id": tenant,
+    "X-Session-Generation": s.session_generation,
+  };
+}
+async function choose(page, tenant) {
+  const select = page.getByLabel("Organization", { exact: true });
+  await select.waitFor();
+  const name = await select.locator(`option[value="${tenant}"]`).textContent();
+  await select.selectOption(tenant);
+  await page.waitForFunction(
+    (name) =>
+      document
+        .getElementById("organization-scope-note")
+        ?.textContent?.startsWith(name + " ·"),
+    name,
+  );
+  const s = await session(page);
+  require(s.active_tenant?.tenant_id === tenant);
+  return s;
+}
+async function signIn(c) {
+  const p = await c.newPage();
+  let callback, callbackStatus;
+  p.on("response", (r) => {
+    if (r.url().startsWith(origin + "/api/auth/callback?")) {
+      callback = r.url();
+      callbackStatus = r.status();
+      stage = "hosted callback HTTP " + r.status();
+    }
+  });
+  stage = "hosted login page";
+  const loginResponse = await p.goto(origin + "/api/auth/login");
+  stage = "hosted login form HTTP " + loginResponse.status();
+  const location = new URL(p.url());
+  stage +=
+    " at " +
+    (location.origin === issuer ? "provider" : "app") +
+    location.pathname.replace(/[^a-zA-Z0-9/-]/g, "-") +
+    " inputs " +
+    (await p.locator("input").count());
+  if (!(await p.locator("#username").count())) {
+    const text = await p.locator("body").innerText();
+    for (const [pattern, label] of [
+      ["redirect_uri", "redirect rejected"],
+      ["Invalid scopes", "scope rejected"],
+      ["HTTPS required", "TLS required"],
+      ["not ready", "API unavailable"],
+      ["Cookie not found", "cookie missing"],
+    ]) {
+      if (text.includes(pattern)) {
+        stage += " " + label;
+        break;
+      }
+    }
+  }
+  stage = "hosted username entry";
+  await p.locator("#username").fill("demo");
+  stage = "hosted password entry";
+  await p.locator("#password").fill(input.password);
+  require((await p.locator("#username").inputValue()) === "demo");
+  require((await p.locator("#password").inputValue()) === input.password);
+  stage = "hosted credential submission";
+  await p.locator("#kc-login").click();
+  const after = new URL(p.url());
+  stage =
+    "hosted callback HTTP " +
+    (callbackStatus ?? 0) +
+    " at " +
+    (after.origin === issuer ? "provider" : "app") +
+    after.pathname.replace(/[^a-zA-Z0-9/-]/g, "-");
+  await p.waitForURL(origin + "/today", { timeout: 15000 });
+  const checked = await api(p, "/api/auth/session");
+  stage = "hosted browser session HTTP " + checked.status;
+  require(checked.status === 200);
+  stage = "hosted empty membership shell";
+  await p
+    .getByRole("heading", { name: "No organization access yet" })
+    .waitFor();
+  return { page: p, callback };
+}
+try {
+  const address = await startProxy();
+  browser = await chromium.launch({
+    headless: true,
+    proxy: { server: address, bypass: "<-loopback>" },
+  });
+  stage = "isolated transport probes";
+  const verification = await context(),
+    verifyPage = await verification.newPage();
+  for (const host of [origin, issuer]) {
+    const response = await verifyPage.goto(host + probe);
+    require(
+      response.status() === 200 &&
+        (await verifyPage.locator("body").innerText()) === probe,
+    );
+  }
+  await verification.close();
+  stage = "anonymous protection";
+  const anonymous = await context(),
+    anon = await anonymous.newPage();
+  for (const path of [
+    "/today",
+    "/understand",
+    "/future",
+    "/review",
+    "/journey",
+    "/ask-ai",
+    "/accounts",
+    "/settings",
+    "/settings/workspace",
+    "/settings/privacy",
+    "/onboarding",
+  ]) {
+    await anon.goto(origin + path);
+    require(anon.url() === origin + "/login");
+  }
+  require((await api(anon, "/api/auth/session")).status === 401);
+  require(
+    (await api(anon, "/api/auth/login?return_to=https://evil.invalid"))
+      .status === 400,
+  );
+  await anonymous.close();
+  stage = "hosted code PKCE login and no enrollment";
+  const c = await context();
+  const { page, callback } = await signIn(c);
+  const initial = await session(page),
+    principal = initial.user.id;
+  require(initial.active_tenant === null);
+  require((await api(page, "/api/v1/tenants")).data.items.length === 0);
+  require(
+    (await page.evaluate(() => localStorage.length + sessionStorage.length)) ===
+      0,
+  );
+  const cookie = (await c.cookies(origin)).find((x) => x.name === "fc_session");
+  require(
+    cookie?.httpOnly &&
+      cookie.sameSite === "Lax" &&
+      /^[a-f0-9]{64}$/.test(cookie.value),
+  );
+  const replay = await c.newPage();
+  require(callback && (await replay.goto(callback)).status() === 401);
+  await replay.close();
+  stage = "explicit synthetic enrollment and A B selection";
+  control("enroll");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page
+    .getByRole("option", { name: "Harbor", exact: true })
+    .waitFor({ state: "attached" });
+  const items = (await api(page, "/api/v1/tenants")).data.items;
+  require(items.length === 2);
+  const a = items.find((t) => t.slug === "fincopilot").id,
+    b = items.find((t) => t.slug === "harbor-review").id;
+  let active = await choose(page, a);
+  require(
+    active.user.id === principal &&
+      active.session_generation !== initial.session_generation &&
+      active.csrf_token !== initial.csrf_token,
+  );
+  require(
+    (
+      await api(page, `/api/v1/tenants/${a}/settings`, {
+        headers: proofs(active, a),
+      })
+    ).status === 200,
+  );
+  require(
+    (
+      await api(page, `/api/v1/tenants/${a}/settings`, {
+        headers: proofs(active, b),
+      })
+    ).status === 404,
+  );
+  require(
+    (
+      await api(page, `/api/v1/tenants/${b}/settings`, {
+        headers: proofs(active, b),
+      })
+    ).status === 404,
+  );
+  require(
+    (
+      await api(page, "/api/auth/tenant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tenant_id: b,
+          session_generation: active.session_generation,
+        }),
+      })
+    ).status === 403,
+  );
+  const old = active;
+  active = await choose(page, b);
+  require(
+    active.user.id === principal &&
+      active.session_generation !== old.session_generation,
+  );
+  require(
+    (
+      await api(page, `/api/v1/tenants/${a}/settings`, {
+        headers: proofs(old, a),
+      })
+    ).status === 409,
+  );
+  stage = "admin and feature cannot open financial fallback";
+  for (const path of ["/api/v1/accounts", "/api/v1/transactions"])
+    require(
+      (await api(page, path, { headers: proofs(active, b) })).status === 501,
+    );
+  stage = "tenant scoped workspace creation selectors and settings";
+  active = await choose(page, a);
+  const spaces = [];
+  for (const [kind, name] of [
+    ["personal", "Synthetic Personal"],
+    ["household", "Synthetic Household"],
+    ["business", "Synthetic Business One"],
+    ["business", "Synthetic Business Two"],
+  ]) {
+    stage = "workspace creation " + kind;
+    await page.goto(origin + "/onboarding");
+    await page.getByLabel("Workspace name", { exact: true }).fill(name);
+    await page.getByLabel("Workspace type", { exact: true }).selectOption(kind);
+    await page
+      .getByRole("button", { name: "Create workspace", exact: true })
+      .click();
+    await page.waitForURL(origin + "/today");
+    await page
+      .locator("#workspace-scope-note")
+      .filter({ hasText: name })
+      .waitFor();
+  }
+  active = await session(page);
+  const list = await api(page, "/api/v1/workspaces", {
+    headers: proofs(active, a),
+  });
+  require(
+    list.status === 200 && list.data.items.length === 4 && !list.data.has_more,
+  );
+  spaces.push(...list.data.items);
+  require(
+    spaces.every((w) => w.tenant_id === a && w.role === "Owner") &&
+      spaces
+        .filter((w) => w.type === "business")
+        .every((w) => w.business.verification_status === "unverified"),
+  );
+  await page.getByLabel("Workspace", { exact: true }).selectOption("unified");
+  await page
+    .locator("#workspace-scope-note")
+    .filter({ hasText: "4 authorized spaces" })
+    .waitFor();
+  await page
+    .getByLabel("Workspace", { exact: true })
+    .selectOption(spaces[0].id);
+  await page.goto(origin + "/settings/workspace");
+  await page
+    .getByLabel("Workspace name", { exact: true })
+    .fill("Synthetic Renamed");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await page.getByText("Workspace saved.", { exact: true }).waitFor();
+  stage = "workspace stale version denial";
+  const staleUpdate = await api(page, "/api/v1/workspaces/" + spaces[0].id, {
+    method: "PATCH",
+    headers: { ...proofs(active, a), "Content-Type": "application/json" },
+    body: JSON.stringify({ version: 1, name: "Lost update" }),
+  });
+  require(staleUpdate.status === 409);
+  await page
+    .getByLabel("Workspace name", { exact: true })
+    .fill("Private unsaved A draft");
+  stage = "workspace tenant switch clears draft";
+  const proofA = active;
+  active = await choose(page, b);
+  await page
+    .getByRole("heading", { name: "No workspace yet", exact: true })
+    .waitFor();
+  require(
+    !(await page.locator("body").innerText()).includes(
+      "Private unsaved A draft",
+    ),
+  );
+  require(
+    (await api(page, "/api/v1/workspaces", { headers: proofs(active, b) })).data
+      .items.length === 0,
+  );
+  for (const id of [spaces[0].id, crypto.randomUUID()]) {
+    require(
+      (
+        await api(page, "/api/v1/workspaces/" + id, {
+          headers: proofs(active, b),
+        })
+      ).status === 404,
+    );
+    require(
+      (
+        await api(page, "/api/v1/workspaces/" + id, {
+          method: "PATCH",
+          headers: { ...proofs(active, b), "Content-Type": "application/json" },
+          body: JSON.stringify({ version: 2, name: "Denied" }),
+        })
+      ).status === 404,
+    );
+  }
+  require(
+    (
+      await api(page, "/api/v1/workspaces/" + spaces[0].id, {
+        headers: proofs(proofA, a),
+      })
+    ).status === 409,
+  );
+  require(
+    (
+      await api(
+        page,
+        "/api/v1/workspaces/scope?mode=unified&workspace_id=" + spaces[0].id,
+        { headers: proofs(active, b) },
+      )
+    ).status === 404,
+  );
+  await page.goto(origin + "/onboarding");
+  await page
+    .getByLabel("Workspace name", { exact: true })
+    .fill("Synthetic Harbor Only");
+  await page
+    .getByRole("button", { name: "Create workspace", exact: true })
+    .click();
+  await page.waitForURL(origin + "/today");
+  await page
+    .locator("#workspace-scope-note")
+    .filter({ hasText: "Synthetic Harbor Only" })
+    .waitFor();
+  require(
+    (await api(page, "/api/v1/workspaces", { headers: proofs(active, b) })).data
+      .items.length === 1,
+  );
+  active = await choose(page, a);
+  await page.goto(origin + "/settings/workspace");
+  await page
+    .getByLabel("Workspace", { exact: true })
+    .selectOption(spaces[0].id);
+  await page.getByLabel("Workspace name", { exact: true }).waitFor();
+  require(
+    (await page.getByLabel("Workspace name", { exact: true }).inputValue()) ===
+      "Synthetic Renamed",
+  );
+  stage = "membership revocation and tenant suspension";
+  await choose(page, a);
+  control("revoke");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page
+    .getByRole("heading", { name: "Choose an organization", exact: true })
+    .waitFor();
+  require((await session(page)).active_tenant === null);
+  await choose(page, b);
+  control("suspend");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page
+    .getByRole("heading", { name: "No organization access yet" })
+    .waitFor();
+  require((await api(page, "/api/v1/users/me")).status === 200);
+  stage = "provider hosted registration without implicit membership";
+  const signup = await context(),
+    registration = await signup.newPage();
+  await registration.goto(origin + "/api/auth/login?mode=register");
+  for (const [id, value] of [
+    ["username", input.username],
+    ["email", input.username + "@example.invalid"],
+    ["firstName", "Synthetic"],
+    ["lastName", "Tenant Review"],
+    ["password", input.registration_password],
+    ["password-confirm", input.registration_password],
+  ])
+    if (await registration.locator("#" + id).count())
+      await registration.locator("#" + id).fill(value);
+  await registration.locator('input[type="submit"]').click();
+  await registration.waitForURL(origin + "/today", { timeout: 15000 });
+  await registration
+    .getByRole("heading", { name: "No organization access yet" })
+    .waitFor();
+  const registered = await session(registration);
+  require(
+    registered.user.id !== principal && registered.active_tenant === null,
+  );
+  require((await api(registration, "/api/v1/tenants")).data.items.length === 0);
+  await signup.close();
+  stage = "actual Redis TTL expiry";
+  control("expire", { cookie: cookie.value });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.waitForURL(origin + "/login", { timeout: 10000 });
+  require((await api(page, "/api/v1/users/me")).status === 401);
+  await c.close();
+  stage = "repeated principal local provider logout and replay denial";
+  const again = await context(),
+    login = await signIn(again);
+  require((await session(login.page)).user.id === principal);
+  const previous = (await again.cookies(origin)).find(
+    (x) => x.name === "fc_session",
+  );
+  await login.page
+    .getByRole("button", { name: "Sign out", exact: true })
+    .click();
+  const confirm = login.page.locator("#kc-logout");
+  await Promise.race([
+    login.page.waitForURL(origin + "/login"),
+    confirm.waitFor({ state: "visible" }),
+  ]);
+  if (await confirm.isVisible()) await confirm.click();
+  await login.page.waitForURL(origin + "/login", { timeout: 10000 });
+  const stale = await context();
+  await stale.addCookies([{ ...previous, domain: "localhost" }]);
+  const stalePage = await stale.newPage();
+  await stalePage.goto(origin + "/today");
+  require(stalePage.url() === origin + "/login");
+  require((await api(stalePage, "/api/v1/users/me")).status === 401);
+  await stale.close();
+  await again.close();
+  process.stdout.write(JSON.stringify({ passed: true }));
+} catch (error) {
+  const kind = ["Error", "TimeoutError", "TypeError"].includes(error?.name)
+    ? error.name
+    : "Error";
+  process.stderr.write(
+    "Tenant identity check failed at: " + stage + " error " + kind + ".",
+  );
+  process.exitCode = 1;
+} finally {
+  await browser?.close();
+  if (proxy) {
+    proxy.closeAllConnections();
+    await new Promise((resolve) => proxy.close(resolve));
+  }
+}

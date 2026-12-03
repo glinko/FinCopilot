@@ -2279,3 +2279,7 @@ These decisions are proposed, not finalized through implementation. Practical sa
 Phase 0 establishes the architecture. Phase 1 provides trustworthy, permissioned financial data. Phase 2 transforms that information into practical value for users through intuitive dashboards, cash flow analysis, recurring payment detection, income and expense reporting, and Safe to Spend calculations.
 
 The long-term value of Financial Copilot is not the mere acquisition of financial data. It is the ability to understand the economic meaning of that data, anticipate future outcomes, and help users make better-informed decisions while preserving the separation between their personal and business finances.
+
+## CR-0001 approved amendment — 2026-12-02
+
+All provider configuration/profile/connection, webhook resolution, sync/checkpoint/idempotency, enrichment and consent/revocation/delete operations require the accepted explicit tenant plus verified provider environment/config namespace and source permissions. No global-user/profile-per-workspace mapping, cross-tenant merge, broad connector token or partner data right is assumed. Amend the future pack against accepted CR-remediated Phase0; technical/contractual rights remain verified/unknown/unsupported and block live use where unresolved. Authority: [CR approval](../implementation/phase-00/CR-0001_APPROVAL.md) and [ADR-014](../decisions/ADR-014-tenancy.md). Future-phase execution remains unauthorized.

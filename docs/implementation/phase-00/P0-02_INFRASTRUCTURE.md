@@ -89,3 +89,9 @@ Create `reports/P0-02_REPORT.md` using the shared template. Record implemented a
 P0-03/05/12 receive service URLs, DB roles, OIDC issuer configuration, health conventions and startup commands.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Reuse compact4GiB/20GiB/private stack and separate non-bypass runtime/migrator identities. Revalidate grants/isolation/recovery capacity without new hosts or resize. No partial tenant deployment; shared migration needs approved snapshot/restore and final cutover gates.

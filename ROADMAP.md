@@ -45,15 +45,36 @@ Do not wait for these milestones if a decision or contract change affects a late
 
 ## 3. Active state and evidence record
 
+**Active architecture change gate — CR-0001:** reconciliation0.1 is
+[approved](docs/implementation/phase-00/CR-0001_APPROVAL.md); implementation and gate
+closure remain pending. P0-03/04/05 remediation are accepted; P0-06 workspace isolation is accepted, P0-07 remediation in progress,
+P0-08 pending/gated. Other historical accepted tasks retain original-scope evidence
+until their authorized remediation. No partial tenant deployment is permitted.
+
 Update the following fields after repository discovery and when relevant evidence changes. Use actual paths, accepted revisions and maintainer decisions; unknown remains unknown. The roadmap is a projection of the accepted manifest/report state, not a second task scheduler or source of truth for task acceptance.
 
-- Last assessed repository revision: not yet verified.
-- Active authorized phase: not yet verified in checkout (Phase 0 is the prepared initial pack).
-- Accepted mandatory tasks / total: unknown until manifest and acceptance evidence are checked.
-- Current phase progress: unknown.
-- Phase closure and next-phase authorization: not yet verified.
-- Last planning milestone assessment: not yet performed against repository evidence.
-- Outstanding cross-phase dependencies or approvals: verify during discovery.
+- Last assessed revision: HEAD13853e0fe993e641083920753cc0eac24c24d9b6 plus approved CR-0001 plan0.1 snapshot and current `cr-0001/p0-07` change set.
+- Active phase: Phase0 only. Current task: P0-07 remediation in progress, P0-08 gated.
+- Historical original-scope acceptance:6/16. Manifest currently has6 completed tasks, including revised P0-03/04/05/06 acceptance. P0-07 tenant acceptance remains pending; no overall CR acceptance is claimed.
+- Approved task changes: P0-04 hard/start adds P0-03; P0-12 hard/start adds P0-07. Other graph edges preserved; authorized reopening is staged, not a blanket reset.
+- Phase closure/Phase1 authorization: not reached. No50%/75% milestone asserted; material architecture impact reviewed now and carried through existing Phase1–8 proposals.
+- Infrastructure: unchanged4GiB/20GiB/private stack. No partial tenant cutover; concrete protected backup/restore and independent integrated P0-07 review remain cutover requirements. Ongoing backups remain owner-deferred.
+
+See [P0-01 report](docs/implementation/phase-00/reports/P0-01_REPORT.md) and
+[initial reconciliation](docs/phases/PHASE_00_RECONCILIATION.md). Current toolchain
+and repository checks are functional; P0-02 supplies dependencies and P0-03 adds
+the API foundation, with no web/worker or financial workflow implementation.
+See [P0-02](docs/implementation/phase-00/reports/P0-02_REPORT.md) and
+[P0-03](docs/implementation/phase-00/reports/P0-03_REPORT.md).
+
+Infrastructure bootstrap update (2026-12-02 UTC): separately authorized tooling
+and direct Proxmox inventory are recorded in the
+[bootstrap report](docs/infrastructure/reports/INFRASTRUCTURE_BOOTSTRAP_REPORT.md).
+The owner selected a compact4GiB RAM/20GiB disk guest and deferred backup.
+The private Ubuntu/Docker baseline is deployed and ready for independent review;
+SSH, firewall, real Compose execution and persistence across guest reboot passed.
+This separate bootstrap did not itself complete P0-01/P0-02. Subsequent P0-01
+through P0-06 maintainer acceptance is recorded above; P0-07 needs independent review.
 
 ## 4. Planning action register
 
@@ -61,6 +82,11 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 
 | Proposal | Target | Action / reason | Status | Owner / revisit condition |
 |---|---|---|---|---|
+| CR-0001-PLAN | Phase0 checkpoint / downstream phases | Review tenant-isolation reconciliation0.1, targeted remediation and migration/recovery gates | Approved scope; one remediation at a time, affected dispatch gated | Maintainer; [report](docs/implementation/phase-00/reports/CR-0001_RECONCILIATION.md); no task statuses reset |
+| P0DOC-001 | Phase0/P0-04 | Propose consolidated product requirements/decision log when actual UI/product choices are made | Proposed; optional for current task | Maintainer/P0-04; revisit before UI/workspace flows; see P0-01 report |
+| P0DOC-002 | Phase0/P0-11 | Propose risk register using P0-02 compact-stack measurements | Proposed; dependencies fit, application concurrency unverified | P0-03/04/12 measure app workloads; P0-11 consolidates risk before security/provider readiness claims |
+| P0DOC-003 | Phase0/UI | Consolidate reviewed tokens/components/accessibility into docs/design/DESIGN_SYSTEM.md before UI grows | Proposed; provisional foundation documented in UI_FOUNDATION.md | Maintainer/P0-04 or next UI flow; no final brand approval implied |
+| P0DOC-004 | Phase0/P0-06→07 | Propose docs/product/GLOSSARY.md for canonical workspace/source/attribution/permission vocabulary before financial semantics expand | Proposed; required current semantics already in workspace/source contract | Maintainer/P0-07; no new financial rule or implementation task authorized |
 | PLAN-01-001 | Phase 1 | Assess existing specification against Phase 0 implementation; prepare traceable pack | Proposed | Maintainer / planning agent; review at 50%, pack proposal by 75% of Phase 0 accepted mandatory tasks |
 | PLAN-02-001 | Phase 2 | Review provisional scope and Phase 1 canonical data/event contracts; later reconcile and prepare pack | Proposed | Planning agent; Phase 0 lookahead, Phase 1 milestones |
 | PLAN-03-001 | Phase 3 | Review provisional expense intelligence specification; later reconcile against Phase 1–2 and prepare pack | Proposed | Planning agent; Phase 1 lookahead, Phase 2 milestones |

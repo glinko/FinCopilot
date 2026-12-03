@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Real backend checks on disposable, separately labelled synthetic containers."""
+import importlib.util
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import tempfile
+
+SPEC = importlib.util.spec_from_file_location('dev_stack', Path(__file__).with_name('dev-stack.py'))
+STACK = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(STACK)
+
+
+def main():
+    live = STACK.load_env()
+    STACK.check_ownership(live)
+    STACK.verify_database_target(live)
+    nonce = secrets.token_hex(16)
+    project = 'fincopilot-p003-'+nonce[:12]
+    values = {**live, 'FINCOPILOT_INSTANCE_ID': nonce,
+              **{key: secrets.token_hex(32) for key in STACK.PASSWORDS}}
+    compose_file = STACK.ROOT/'infrastructure/compose/backend-test.yaml'
+    # The test image carries the same source/locks plus test-only dependencies.
+    print('Building the local backend test image from the current source.', flush=True)
+    STACK.docker('build', '-f', 'apps/api/Dockerfile', '--target', 'test',
+                 '-t', 'fincopilot-api-test:dev', '.', values=values, timeout=1200)
+    directory = STACK.ROOT.parent/'deployment-records'
+    with tempfile.TemporaryDirectory(prefix='p003-test-', dir=directory) as private:
+        env_file = Path(private)/'.env'
+        descriptor = os.open(env_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, 'w') as stream:
+            stream.write(''.join(key+'='+value+'\n' for key, value in values.items()))
+
+        def compose(*args, timeout=120):
+            return STACK.docker('compose', '--project-name', project,
+                                '--project-directory', str(compose_file.parent),
+                                '--env-file', str(env_file), '-f', str(compose_file),
+                                *args, values=values, timeout=timeout)
+
+        def ownership():
+            ids = STACK.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project,
+                               values=values).split()
+            if ids:
+                for item in json.loads(STACK.docker('inspect', *ids, values=values)):
+                    if item['Config']['Labels'].get('cv.fincopilot.test-run') != nonce:
+                        raise STACK.StackError('Refused: isolated test container ownership mismatch.')
+            names = STACK.docker('network', 'ls', '--format', '{{.Name}}', values=values).splitlines()
+            if project+'_private' in names:
+                network = json.loads(STACK.docker('network', 'inspect', project+'_private', values=values))[0]
+                if network['Labels'].get('cv.fincopilot.test-run') != nonce or not network['Internal']:
+                    raise STACK.StackError('Refused: isolated test network ownership mismatch.')
+
+        existing = STACK.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project, values=values).strip()
+        networks = STACK.docker('network', 'ls', '--format', '{{.Name}}', values=values).splitlines()
+        if existing or project+'_private' in networks:
+            raise STACK.StackError('Refused: test resource name already exists.')
+        try:
+            print('Starting isolated test PostgreSQL and Redis with fresh secrets/tmpfs data.', flush=True)
+            compose('up', '-d', '--wait', '--wait-timeout', '120', 'postgres', 'redis', timeout=150)
+            compose('up', '-d', 'runner')
+            ownership()
+            hashes = {str(path.relative_to(STACK.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+                      for path in (STACK.ROOT/'tests/backend').rglob('*.py')}
+            audit = "from pathlib import Path; import hashlib,json; expected=json.loads("+repr(json.dumps(hashes))+"); assert all(hashlib.sha256(Path('/app',name).read_bytes()).hexdigest()==digest for name,digest in expected.items()), 'Test image source drift'; print('PASS test image source hashes match current checkout')"
+            print(compose('exec', '-T', 'runner', 'python', '-c', audit), end='', flush=True)
+            profiles = [
+                ("legacy", ["tests/backend/integration/test_finance.py", "tests/backend/integration/test_finance_http.py"]),
+                ("current", ["tests/backend/integration", "--ignore=tests/backend/integration/test_finance.py", "--ignore=tests/backend/integration/test_finance_http.py"]),
+                ("clean", ["tests/backend/integration/test_database.py::test_clean_migration_idempotence_and_runtime_role"]),
+            ]
+            for index, (profile, paths) in enumerate(profiles):
+                if index:
+                    ownership()
+                    compose('down', '--timeout', '15', timeout=60)
+                    compose('up', '-d', '--wait', '--wait-timeout', '120', 'postgres', 'redis', timeout=150)
+                    compose('up', '-d', 'runner')
+                    ownership()
+                print('Running isolated database profile: '+profile, flush=True)
+                command = ['python', '-m', 'pytest', '-q', '--tb=short', '--maxfail=1', '-p', 'no:cacheprovider', *paths]
+                runner = "import subprocess,sys,os; r=subprocess.run("+repr(command)+",env={**os.environ,'FINCOPILOT_TEST_SCHEMA':"+repr(profile)+"},capture_output=True,text=True); (sys.stderr if r.returncode else sys.stdout).write(r.stdout+r.stderr); sys.exit(r.returncode)"
+                output = compose('exec', '-T', 'runner', 'python', '-c', runner, timeout=180)
+                print(STACK.redact(output, values), end='', flush=True)
+            print('Stopping only the isolated test PostgreSQL for the database-loss scenario.', flush=True)
+            ownership()
+            compose('stop', '--timeout', '15', 'postgres', timeout=30)
+            output = compose('exec', '-T', 'runner', 'python',
+                             'tests/backend/integration/check_database_down.py', timeout=30)
+            print(STACK.redact(output, values), end='', flush=True)
+        finally:
+            ownership()
+            compose('down', '--timeout', '15', timeout=60)
+            remaining = STACK.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project, values=values).strip()
+            if remaining:
+                raise STACK.StackError('Isolated test cleanup incomplete; inspect this run before retrying.')
+            print('Removed only this run\'s test containers/network; live development services untouched.', flush=True)
+
+
+if __name__ == '__main__':
+    try:
+        # Serialize image/tag and compact-VM resources across operator invocations.
+        with (STACK.ROOT.parent/'deployment-records/backend-verification.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise STACK.StackError('Backend verification already running; wait for that run to finish.') from None
+            main()
+    except STACK.StackError as error:
+        raise SystemExit(str(error))
+    except Exception:
+        raise SystemExit('Backend verification failed; sensitive diagnostics suppressed.') from None

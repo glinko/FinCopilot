@@ -6,8 +6,8 @@
 | Status | Proposed; implementation not verified |
 | Criticality | Medium |
 | Source | [PHASE_00_FOUNDATION.md](../../phases/PHASE_00_FOUNDATION.md), sections 0.5, 0.10, 0.13 |
-| Hard dependencies for acceptance | P0-01 |
-| Start dependencies | P0-01 |
+| Hard dependencies for acceptance | P0-01, P0-03 |
+| Start dependencies | P0-01, P0-03 |
 | Review required | Yes |
 
 Follow the shared [Execution Protocol](../EXECUTION_PROTOCOL.md) and [Report Template](../IMPLEMENTATION_REPORT_TEMPLATE.md). The existing repository may differ from this specification; reconcile before implementing and do not silently weaken invariants.
@@ -88,3 +88,9 @@ Create `reports/P0-04_REPORT.md` using the shared template. Record implemented a
 P0-05/06/15 receive shell components, routing, API client seam and design conventions.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Consume accepted P0-03 metadata/config contracts. Add safe tenant state generation/switch invalidation and two validated themes without redesign. No executable brand content, remote logos, token storage, flag-derived permission or unavailable-feature activation. WL-19/20 plus all original responsive/accessibility tests. Hard/start dependencies become P0-01,P0-03.

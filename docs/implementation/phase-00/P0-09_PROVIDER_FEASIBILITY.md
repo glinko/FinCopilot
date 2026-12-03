@@ -91,3 +91,9 @@ Create `reports/P0-09_REPORT.md` using the shared template. Record implemented a
 Phase 1 receives observed API capabilities, field mappings, unresolved pricing and contract questions, sandbox blockers and selection recommendation.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Validate white-label/embedded rights, disclosures, provider configuration/profile namespaces, customer separation, retention/delete/derived-data rights, billing/subprocessors and downstream restrictions. Separate documented/demonstrated/unknown/unsupported; no live pilot, paid commitment or implied approval. WL-22; original hard/start dependencies and sandbox gates remain.

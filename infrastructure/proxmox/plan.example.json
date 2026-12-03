@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "node": "REPLACE_NODE",
+  "vmid": 900,
+  "name": "fincopilot-dev",
+  "vcpu": 4,
+  "memory_mib": 4096,
+  "disk_gib": 20,
+  "storage": "REPLACE_VM_STORAGE",
+  "backup_enabled": false,
+  "backup_storage": null,
+  "bridge": "REPLACE_PRIVATE_BRIDGE",
+  "reserve_memory_mib": 3072,
+  "reserve_storage_gib": 8,
+  "image_path": "/var/lib/vz/template/iso/REPLACE_VERIFIED_UBUNTU_24_04_IMAGE.img",
+  "image_sha256": "REPLACE_WITH_VERIFIED_OFFICIAL_IMAGE_SHA256",
+  "ssh_public_key_path": "/root/REPLACE_AUTHORIZED_PUBLIC_KEY.pub"
+}

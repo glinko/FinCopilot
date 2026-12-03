@@ -90,3 +90,9 @@ Create `reports/P0-05_REPORT.md` using the shared template. Record implemented a
 P0-06/07/11/15 receive authenticated principal contract and protected routing.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Retain issuer+subject OIDC/PKCE/BFF/CSRF. Add explicit active tenant membership/enrollment/selection, scoped session generation and revocation/suspension revalidation; no email/domain/login fallback or financial admin bypass. Preserve truly global auth/JWKS/revocation. WL-02/03/04/05/20 and hosted regressions.
