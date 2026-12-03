@@ -14,6 +14,7 @@ members = ["apps/api", "packages/financial-domain"]
 [dependency-groups]
 dev = [
   "pytest==9.2.0", "pytest-asyncio==1.5.0",
+  "PyYAML==6.0.4", "types-PyYAML==6.0.12.20261122",
   "ruff==0.17.6", "mypy==2.4.1",
 ]
 

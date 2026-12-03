@@ -1,5 +1,14 @@
 # Financial Copilot
 
+The separate approved [review environment and progress portal work](docs/implementation/review-environment/README.md)
+is deployed at [Financial Copilot](https://fincopilot.rootnode.cv/) and the
+[Project Development Portal](https://fincopilot.rootnode.cv/roadmap/). Final independent
+task acceptance is pending. Its [runbook](docs/operations/REVIEW_DEPLOYMENT_RUNBOOK.md) covers the
+isolated review profile, validated repository snapshots, protected uploads and
+encrypted recovery. This does not change accepted Phase 0 statuses or authorize
+P0-08. [Accepted source and publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md)
+distinguish source acceptance, deployed runtime and final task acceptance.
+
 Read-only financial intelligence for personal, household and small-business
 workspaces. Development, tests and demonstrations use synthetic data.
 

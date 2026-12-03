@@ -85,5 +85,11 @@ def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
     assert document == openapi_document()
     assert set(document["paths"]) == {"/health", "/ready", "/api/v1/meta", "/api/v1/users/me", "/api/v1/workspaces", "/api/v1/workspaces/scope", "/api/v1/workspaces/{workspace_id}", "/api/auth/login", "/api/auth/callback", "/api/auth/session", "/api/auth/logout",
         "/api/v1/accounts","/api/v1/accounts/{account_id}","/api/v1/accounts/{account_id}/balances","/api/v1/transactions","/api/v1/transactions/{transaction_id}","/api/v1/transactions/{transaction_id}/allocations","/api/v1/transactions/{transaction_id}/classification",
-        "/api/v1/tenants","/api/v1/tenants/{tenant_id}/settings","/api/auth/tenant"}
+        "/api/v1/tenants","/api/v1/tenants/{tenant_id}/settings","/api/auth/tenant",
+        "/api/v1/portal/projects", "/api/v1/portal/projects/{project}/progress",
+        "/api/v1/portal/projects/{project}/notes", "/api/v1/portal/projects/{project}/notes/{note}",
+        "/api/v1/portal/projects/{project}/notes/{note}/history",
+        "/api/v1/portal/projects/{project}/notes/{note}/attachments",
+        "/api/v1/portal/projects/{project}/attachments/{attachment}",
+        "/api/v1/portal/projects/{project}/feedback-export", "/api/v1/portal/projects/{project}/members"}
     assert "200" in document["paths"]["/api/v1/workspaces"]["get"]["responses"]

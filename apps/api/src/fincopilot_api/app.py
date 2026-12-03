@@ -20,6 +20,7 @@ from fincopilot_api.errors import (
 )
 from fincopilot_api.finance_routes import router as finance_router
 from fincopilot_api.oidc import OIDC
+from fincopilot_api.portal_routes import router as portal_router
 from fincopilot_api.routes import router
 from fincopilot_api.sessions import Sessions
 from fincopilot_api.settings import Settings, load_settings
@@ -38,6 +39,7 @@ def base_app() -> FastAPI:
     app.include_router(workspace_router)
     app.include_router(finance_router)
     app.include_router(tenant_router)
+    app.include_router(portal_router)
     app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
     return app
@@ -76,7 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(ErrorBoundaryMiddleware)
     app.add_middleware(
         CORSMiddleware, allow_origins=list(settings.cors_origins),
-        allow_credentials=False, allow_methods=["GET", "POST", "PATCH"], allow_headers=["Authorization", "X-CSRF-Token", "Content-Type"],
+        allow_credentials=False, allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Authorization", "X-CSRF-Token", "Content-Type"],
         expose_headers=["X-Request-ID"], max_age=600,
     )
     app.add_middleware(RequestContextMiddleware)

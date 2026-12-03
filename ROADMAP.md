@@ -82,6 +82,7 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 
 | Proposal | Target | Action / reason | Status | Owner / revisit condition |
 |---|---|---|---|---|
+| INFRA-REVIEW-01 | Separate infrastructure / collaboration | Review deployment and persistent customer progress portal, independent of AWS | Source80c5aa6 accepted for publication; deployed; final independent task acceptance pending; excluded from Phase0 denominator | Maintainer; [publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md) |
 | CR-0001-PLAN | Phase0 checkpoint / downstream phases | Tenant-isolation reconciliation, targeted remediation and recovery | Foundational gate closed by maintainer; shared cutover separately gated | [Closure](docs/implementation/phase-00/CR-0001_CLOSURE.md); future task requirements retained |
 | P0DOC-001 | Phase0/P0-04 | Propose consolidated product requirements/decision log when actual UI/product choices are made | Proposed; optional for current task | Maintainer/P0-04; revisit before UI/workspace flows; see P0-01 report |
 | P0DOC-002 | Phase0/P0-11 | Propose risk register using P0-02 compact-stack measurements | Proposed; dependencies fit, application concurrency unverified | P0-03/04/12 measure app workloads; P0-11 consolidates risk before security/provider readiness claims |

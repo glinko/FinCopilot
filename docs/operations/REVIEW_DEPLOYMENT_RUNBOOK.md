@@ -1,0 +1,228 @@
+# Review deployment and recovery runbook
+
+Current release: review-20261203-80c5aa6, independently accepted source80c5aa6.
+Public deployment and runtime recovery checks are recorded in the work-item
+SOURCE_PUBLICATION_ACCEPTANCE document. Final task acceptance is pending. Only
+commands explicitly implemented below are available; future releases retain
+independent source-bound approval and maintenance/recovery gates.
+
+1. Verify accepted source, source/content/image digests, closure, owned guard and
+   current health. No deployment from base Git HEAD without the accepted changes.
+2. Run `uv run python scripts/review-stack.py prepare` as the named guest operator;
+   private config remains outside checkout. Preserve original dev images/state.
+3. Generate public projection with `uv run python scripts/review-sync.py --output
+   <absolute protected progress directory> --source-commit <verified-commit>`. The
+   exact committed export is required for deployment. Without this option a local
+   preview is marked working_tree; it cannot be promoted. Preserve last valid snapshot on error;
+   show stale/unavailable states. CI later calls the same command under P0-14.
+4. Install/check the dedicated confined scanner with the reviewed scanner-setup
+   script. Verify real clean/EICAR verdicts and current definitions; no fake scan.
+5. Initialize encrypted backup repository once, then run `scripts/review-backup.py
+   verify-fixture` and `check`. File fixture verification is not an application DB
+   restore. The consistent application recovery routine must verify both databases,
+   blobs, private realm/config, hashes, ownership/ACL and runtime access matrix.
+6. Select a source/image-bound independently accepted release. Under the shared
+   operation lock, quiesce review writes, take/prove the consistent backup, apply
+   only approved additive migrations, start exact images and run auth/health/browser
+   checks. Publish revision/time/health only after these pass. Failures keep public
+   ingress closed; no blind old-image restart over an incompatible schema.
+7. Validate current Caddy/DNS/policies diff, then the named ingress change. Test
+   anonymous/foreign-project/internal-note/direct-origin denial and authenticated
+   reviewer/owner positives. Confirm other services and policy expiries unchanged.
+8. Prove notes/files survive restart/update, review account lifecycle and restore
+   before independent final acceptance. Enable daily protected backup only for the
+   review project, retain seven daily recovery points; no unrelated backup jobs.
+
+After failed migration use reviewed forward repair or the exact proven DB/blob/
+realm/config set and matching images. Do not claim a partial binary rollback as
+recovery, or discard newly submitted feedback silently. Restore into owned isolated
+resources first; never extract uploads into source/public paths or execute contents.
+
+Backup target is the dedicated Proxmox SFTP chroot, encrypted at rest. Protect the
+restic key independently; current-user DPAPI recovery custody is on the control
+host outside this VM. Access shell/forwarding are disabled. Root host loss still
+needs a separately approved independent failure-domain copy. Ongoing dev backups
+remain owner-deferred. No backup or credentials enter Git or customer snapshots.
+
+## Private candidate and reviewer enrollment
+
+`python3 scripts/review-stack.py candidate --descriptor <private-file>` runs an
+explicit loopback-only candidate after verifying the accepted financial baseline,
+exact committed source projection, immutable images and production-input image
+fingerprints. A descriptor uses decision `candidate_for_review`, work_item
+`INFRA-REVIEW-01`, scope `loopback_only`, release_id, source_commit,
+source_content_digest, api_image and web_image. It is not an acceptance record.
+`deploy --approval <private-file>` separately requires decision `accepted` and an
+independent reviewer. Never fabricate either human acceptance or a healthy release
+marker. Public ingress remains a separate guarded change after acceptance.
+
+Stable `deploy` additionally requires `--maintenance <private-receipt>`: source
+commit, instance_id, host `fincopilot.rootnode.cv`, state `maintenance`, HTTP503 and
+timezone-aware observed_at within five minutes. The operator must actually put
+the named ingress into maintenance and verify it; the receipt does not change
+Caddy by itself. Keep it closed throughout migration and authenticated validation.
+Rendering profile updates is inside the backed-up deployment/rollback boundary.
+Same-schema automatic rollback requires the same immutable backend image, or
+explicit `rollback_compatible: true` in independent stable release approval. It
+restores previous configuration, images and deployment metadata. Changed/unknown
+schemas require deliberate consistent restore or forward repair; no blind binary
+downgrade. A rollback marker is operational evidence, not implementation acceptance.
+
+After an approved sequential pause, `resume-dependencies` starts the exact previous
+PG/Redis/Keycloak configuration and checks its schema. It applies no migration and
+does not promote the application. Never reconstruct persistent volumes using an
+arbitrary current source tree. The review network reserves a separate dynamic IP
+range so PostgreSQL cannot take the gateway's fixed trusted proxy address.
+
+The maintainer requested all five role accounts. On the private owned review stack,
+run `python3 scripts/review-enroll.py --escrow
+/srv/fincopilot/review/reviewer-accounts.private.json`. It creates one distinct
+`review-<role>` login for each role, with random temporary passwords and required
+password change. It refuses unmanaged identities and never creates financial
+tenant/workspace grants. Repeating the command verifies existing managed grants
+without rotating credentials. Partial failures leave disabled accounts or the
+private escrow for deliberate recovery; inspect before retrying. Protect the
+escrow with mode0600 and transfer only through an encrypted operator channel into
+control-host current-user DPAPI custody. No credentials belong in chat, Git,
+screenshots, browser traces or test reports. These are role-specific review logins;
+enroll named individuals before broader customer collaboration.
+
+The enrollment identity receipt pins immutable provider subjects. Mutable or
+unsupported custom profile attributes are not ownership evidence. Existing names
+with a different/unrecorded subject are refused. Placeholder `example.invalid`
+addresses are synthetic profile metadata, remain unverified and authorize nothing.
+The private escrow and identity receipt are included in encrypted recovery sets.
+
+The maintainer separately authorized financial demo access for all five accounts.
+After the portal-only isolation check, run `python3 scripts/review-seed-finance.py`.
+It is an explicitly scoped toy review fixture, not P0-10 or a general reset/seed
+engine. It creates one separate synthetic demo tenant, five tenant_user grants,
+ten individually owned Personal/Business workspaces, ten mock checking accounts
+and twenty fictional transactions through existing app-role/RLS writers. Existing
+Owner-only financial behavior is reused; each account sees its own fixtures.
+The portal Viewer stays read-only in collaboration. Financial demo permissions are
+independent and explicitly authorized; no financial role follows from a portal role.
+Reruns reuse fixed IDs and never overwrite user edits or immutable source revisions.
+
+`python3 scripts/review-stack.py scan` processes a bounded quarantine batch using
+the real private scanner. `backup` quiesces API, web and Keycloak, captures both
+databases and blob/config state, encrypts it off guest, restores into new disposable
+PostgreSQL and checks data fingerprints, ownership, ACL, RLS and positive/negative
+runtime authorization. It resumes the same images unless deployment holds the
+successful recovery barrier. This command must pass before persistent review
+content is exposed. Actual consistent database/blob/config recovery, compatible
+rollback and stable daily backup rehearsals have passed. Recovery used new isolated
+PostgreSQL resources and protected extraction; no destructive in-place disaster
+cutover was performed on active review data. Follow the deliberate recovery gate
+before any real cutover; restore proof never authorizes silent write loss.
+
+Restoring the consistent DB/blob/config set uses a fresh empty Redis session store.
+Do not resurrect old BFF sessions or revocation state from an inconsistent cache
+copy. Hold ingress in maintenance for330 seconds after stopping the old issuer,
+covering the accepted315-second token lifetime plus15-second verification leeway;
+then require fresh sign-in and positive/negative authorization checks. Recovery
+retains immutable issuer/subject identities and financial source data.
+
+After automated first-use validation, run enrollment with
+`--require-password-change` against the existing protected escrow/identity receipt
+to require another change for the first human use. This preserves all other
+required actions and does not reset the current password or financial grants.
+Refresh encrypted control-host custody from the current escrow; initial temporary
+passwords are no longer valid after validation changed them. Never output the
+escrow to a terminal or include it in an issue/PR.
+
+The protected applied-migration ledger records normalized source hashes and the
+actual database head. Deployment refuses changed applied files or a mismatched
+instance/head. Initial review_0008 ledger creation compared all eight files to
+the first-applieddf16a649 commit; subsequent changes must append migrations.
+Full source-tree verification also rejects operator/documentation drift from
+the selected commit, even if production image fingerprints remain unchanged.
+
+`python3 scripts/verify-review-rollback.py` is a loopback-only fault drill:
+inject an actual failing Docker gateway health check, expect deployment failure
+and automatic same-backend/same-schema rollback, then compare exact prior
+configuration, all application data/security fingerprints and six healthy services.
+It makes a new consistent encrypted recovery proof first. It cannot authorize
+stable deployment or claim recovery across an incompatible schema.
+
+## Scoped transport and periodic operations
+
+The source-owned `infrastructure/review/ingress-tunnel.py` has three explicit
+operator steps: `proxy-prepare` on the existing Caddy host, `guest-install
+--public-key <dedicated-client-public-key>` on the guest, and `proxy-start
+--public-key <guest-host-public-key>` on Caddy. Retrieve that host key through the
+already trusted guest SSH channel. Never copy a private key between hosts.
+Dedicated system identities use nologin; the private key stays on Caddy. The guest
+root-owned authorization permits only the proxy source and local forwarding to
+127.0.0.1:23000, no shell, remote forward, agent, X11 or PTY. The client pins the
+guest host key and binds only proxy loopback. Validate sshd before reload; preserve
+all unrelated SSH users/configuration. `verify-tunnel.py` tests actual channel
+refusals, LAN-origin denial and unauthenticated401 through the real tunnel while
+the private candidate is running. This transport never changes public Caddy/DNS.
+
+Four source-owned systemd templates provide a30-second bounded quarantine poll
+and daily04:15 UTC backup with up to10 minutes jitter. They call
+`review-periodic.py scan|backup`, acquire the shared operation lock and recheck the
+independently accepted source, successful release identity, image selections and
+applied migration ledger. Any source drift fails closed. They require the existing
+trusted operator's guarded sudo Docker access; do not describe that as an
+unprivileged container sandbox. Explicit `--candidate` is only a manual private
+rehearsal; stable timer commands never include it. Backup lock contention/failure
+uses at most five15-minute retries in two hours; scan contention waits for the
+next poll. Do not enable these timers before source acceptance/stable validation.
+
+Daily recovery snapshots have distinct `fincopilot-review,daily` tags. Only after
+a full restore succeeds does retention dry-run select seven daily points grouped
+by host/tags, ignoring the temporary packet paths. Validate every selected ID,
+hostname and exact tag set, retain the newly proven point, then remove only those
+explicit daily IDs. Manual/pre-upgrade `review` and verification copies are never
+selected by this policy. See the [official restic retention contract](https://restic.readthedocs.io/en/stable/060_forget.html).
+Seven daily points means seven days containing backups; no seven-day operating
+history is claimed by an initial rehearsal. Existing manual recovery evidence is
+preserved. Capture release/snapshot metadata with each encrypted packet.
+
+The consistent backup briefly pauses API/web/issuer while capturing and verifying
+the recovery set; use the documented nonproduction maintenance window. Scheduling
+does not deploy code. Inspect private success receipts/systemd failure state;
+never publish credentials or uploaded content in job logs. After independent
+acceptance, install only the four named marked units, run systemd-analyze verify,
+daemon-reload and explicit one-shot positive/negative checks before enabling timers.
+
+## Current deployment and handoff
+
+The deployed operator source is a separate read-only sibling checkout at
+`/srv/fincopilot/review-source`, commit80c5aa6. Render only the template
+WorkingDirectory/ExecStart path from `/srv/fincopilot/source` to that approved
+checkout. The shared private review base remains the sibling `review` directory.
+This isolates periodic jobs from subsequent development/documentation changes.
+Future accepted releases need a new verified checkout, consistent backup, operation
+lock and reviewed unit-path update; never repoint active jobs at arbitrary HEAD.
+
+Both stable one-shot services passed with candidate_test=false, then polling and
+daily timers were enabled. Backup is04:15 UTC with up to10 minutes jitter; current
+next-run time and success receipts are operational facts, not Git task acceptance.
+Latest16-file stable recovery set includes release/progress metadata. Manual and
+pre-upgrade copies are outside daily pruning. Keep current source/pin/config/key
+custody when following the recovery procedure.
+
+The owner selected24h WAN windows through RootNode. Preserve them instead of
+resetting to permanent access. Host expires2026-12-04 18:46:55 UTC; roadmap/API
+scope expires18:47:02 UTC. Closing either scope cancels matching external streams;
+the first expiry closes roadmap access too because both scopes must be open.
+After expiry LAN/VPN operation continues; only the owner may extend public access.
+
+Five requested logins are review-administrator, review-developer, review-owner,
+review-reviewer and review-viewer. Each has a distinct random current credential
+and a required first-human password change. Control-host custody is DPAPI bound
+to the Windows user outside Git. A local masked viewer was prepared in
+`%LOCALAPPDATA%\RootnodeReviews\Open-FinCopilot-Access.cmd`; it never prints
+passwords or sends them to the browser/chat/clipboard. Its Show action is local
+and explicit. Named individual enrollment remains required before broader customer
+collaboration; project and financial permissions remain independent.
+
+Review is active within the approved sequential4GiB/20GiB operating window. Dev
+containers/data/images are preserved and paused. To switch back, close only the
+FinCopilot WAN scopes through real owner controls, put the Fin virtual host into
+maintenance, stop review timers/services/scanner, verify no review operation owns
+the lock, then start only existing original dev containers and verify p007_0004.
+Do not run current migrations against dev or rebuild it as part of that switch.

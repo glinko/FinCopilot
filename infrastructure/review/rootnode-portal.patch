@@ -1,0 +1,241 @@
+--- a/access/main.go
++++ b/access/main.go
+@@ -35,6 +35,7 @@
+ 	Aliases []string `json:"aliases"`
+ 	Host    string   `json:"host,omitempty"`
+ 	Path    string   `json:"path,omitempty"`
++	Paths   []string `json:"paths,omitempty"`
+ }
+ 
+ func validHost(host string, root bool) bool {
+@@ -55,7 +56,18 @@
+ 				name != svc.Host+svc.Path || len(svc.Aliases) != 0 {
+ 				return nil, nil, fmt.Errorf("invalid path-scoped service %s", name)
+ 			}
++			seen := map[string]bool{svc.Path: true}
++			for _, extra := range svc.Paths {
++				if extra == "/" || !strings.HasPrefix(extra, "/") || path.Clean(extra) != extra ||
++					strings.ContainsAny(extra, "?#%\\") || seen[extra] {
++					return nil, nil, fmt.Errorf("invalid additional path for %s", name)
++				}
++				seen[extra] = true
++			}
+ 			continue
++		}
++		if len(svc.Paths) != 0 {
++			return nil, nil, fmt.Errorf("additional paths require a path-scoped service")
+ 		}
+ 		for _, host := range append([]string{name}, svc.Aliases...) {
+ 			if hosts[host] != "" || !validHost(host, false) {
+@@ -76,7 +88,15 @@
+ 		return m.hosts[r.Host] == name
+ 	}
+ 	requestPath := path.Clean(r.URL.Path)
+-	return r.Host == svc.Host && (requestPath == svc.Path || strings.HasPrefix(requestPath, svc.Path+"/"))
++	if r.Host != svc.Host {
++		return false
++	}
++	for _, prefix := range append([]string{svc.Path}, svc.Paths...) {
++		if requestPath == prefix || strings.HasPrefix(requestPath, prefix+"/") {
++			return true
++		}
++	}
++	return false
+ }
+ 
+ type policy struct {
+@@ -215,12 +235,28 @@
+ 		deny(w)
+ 		return
+ 	}
+-	request, done, ok := m.openRequest(r, name)
+-	if !ok {
+-		deny(w)
+-		return
+-	}
+-	defer done()
++	// A host opening must never bypass a matching application's path policy.
++	// Register the stream with every matching scope so closing/expiry of either
++	// scope cancels already-open requests as well as denying subsequent requests.
++	scopes := map[string]bool{name: true}
++	if host := m.hosts[r.Host]; host != "" {
++		scopes[host] = true
++	}
++	for candidate, svc := range m.services {
++		if svc.Path != "" && m.matchesService(r, candidate) {
++			scopes[candidate] = true
++		}
++	}
++	request := r
++	for scope := range scopes {
++		next, done, ok := m.openRequest(request, scope)
++		if !ok {
++			deny(w)
++			return
++		}
++		defer done()
++		request = next
++	}
+ 	m.proxy.ServeHTTP(w, request)
+ }
+ 
+--- a/access/main_test.go
++++ b/access/main_test.go
+@@ -33,6 +33,77 @@
+ 	} {
+ 		if _, _, err := serviceRegistry(map[string]service{name: item}); err == nil {
+ 			t.Fatalf("accepted invalid scope: %+v", item)
++		}
++	}
++}
++
++func TestRoadmapPolicyCoversItsAPIWithoutClaimingOtherPaths(t *testing.T) {
++	const name = "fincopilot.rootnode.cv/roadmap"
++	scoped := service{Initial: "lan", Host: "fincopilot.rootnode.cv", Path: "/roadmap", Paths: []string{"/api/v1/portal"}}
++	hosts, _, err := serviceRegistry(map[string]service{name: scoped})
++	if err != nil {
++		t.Fatal(err)
++	}
++	m := &manager{services: map[string]service{name: scoped}, hosts: hosts}
++	for _, tc := range []struct {
++		target  string
++		allowed bool
++	}{
++		{"https://fincopilot.rootnode.cv/roadmap/", true},
++		{"https://fincopilot.rootnode.cv/api/v1/portal/projects/a/attachments/b", true},
++		{"https://fincopilot.rootnode.cv/api/v1/portal", true},
++		{"https://fincopilot.rootnode.cv/", false},
++		{"https://fincopilot.rootnode.cv/api/v1/accounts", false},
++		{"https://fincopilot.rootnode.cv/api/v1/portal-other", false},
++		{"https://fincopilot.rootnode.cv/api/v1/portal/../../accounts", false},
++		{"https://rootnode.cv/api/v1/portal/projects", false},
++	} {
++		if got := m.matchesService(httptest.NewRequest(http.MethodGet, tc.target, nil), name); got != tc.allowed {
++			t.Fatalf("%s: got %v, expected %v", tc.target, got, tc.allowed)
++		}
++	}
++	for _, bad := range []string{"/", "/api/../other", "/api?x", "/api%2fsecret", "/roadmap", "api"} {
++		broken := scoped
++		broken.Paths = []string{bad}
++		if _, _, err := serviceRegistry(map[string]service{name: broken}); err == nil {
++			t.Fatalf("accepted unsafe additional scope %q", bad)
++		}
++	}
++}
++
++func TestRoadmapRequiresHostAndPathOpeningEvenWhenHostGateRunsFirst(t *testing.T) {
++	const host = "fincopilot.rootnode.cv"
++	const scoped = host + "/roadmap"
++	m := newTestManager(t, policy{Mode: "always"})
++	m.services[host] = service{Initial: "lan"}
++	m.services[scoped] = service{Initial: "lan", Host: host, Path: "/roadmap", Paths: []string{"/api/v1/portal"}}
++	m.hosts[host] = host
++	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, "allowed") }))
++	defer backend.Close()
++	target, _ := url.Parse(backend.URL)
++	m.proxy = httputil.NewSingleHostReverseProxy(target)
++	for _, tc := range []struct {
++		host, scoped policy
++		status       int
++	}{
++		{policy{Mode: "lan"}, policy{Mode: "always"}, 403},
++		{policy{Mode: "always"}, policy{Mode: "lan"}, 403},
++		{policy{Mode: "always"}, policy{Mode: "always"}, 200},
++		{policy{Mode: "always"}, policy{Mode: "1h", ExpiresAt: time.Now().Unix() - 1}, 403},
++	} {
++		m.state[host], m.state[scoped] = tc.host, tc.scoped
++		for _, path := range []string{"/roadmap/", "/api/v1/portal/projects/a/attachments/b"} {
++			r := httptest.NewRequest(http.MethodGet, "https://"+host+path, nil)
++			r.Header.Set(serviceHdr, host)
++			r.Header.Set(clientHdr, "198.51.100.2")
++			w := httptest.NewRecorder()
++			m.ServeHTTP(w, r)
++			if w.Code != tc.status {
++				t.Fatalf("%s: %d expected %d", path, w.Code, tc.status)
++			}
++		}
++		if m.state[testHost].Mode != "always" {
++			t.Fatal("unrelated policy changed")
+ 		}
+ 	}
+ }
+--- a/access/registry.json
++++ b/access/registry.json
+@@ -66,5 +66,16 @@
+     "initial": "lan",
+     "host": "rootnode.cv",
+     "path": "/metrics"
++  },
++  "fincopilot.rootnode.cv": {
++    "initial": "lan"
++  },
++  "fincopilot.rootnode.cv/roadmap": {
++    "initial": "lan",
++    "host": "fincopilot.rootnode.cv",
++    "path": "/roadmap",
++    "paths": [
++      "/api/v1/portal"
++    ]
+   }
+ }
+--- a/app/config.json
++++ b/app/config.json
+@@ -141,5 +141,22 @@
+         "icon": "activity",
+         "requires_auth": true,
+         "access_service": "rootnode.cv/metrics"
++    },
++    {
++        "name": "Financial Copilot",
++        "host": "fincopilot.rootnode.cv",
++        "desc": "Synthetic financial application · Nonproduction review",
++        "icon": "dashboard",
++        "requires_auth": true,
++        "access_service": "fincopilot.rootnode.cv"
++    },
++    {
++        "name": "Financial Copilot · Roadmap",
++        "host": "fincopilot.rootnode.cv",
++        "path": "https://fincopilot.rootnode.cv/roadmap/",
++        "desc": "Project progress, persistent feedback and attachments",
++        "icon": "book",
++        "requires_auth": true,
++        "access_service": "fincopilot.rootnode.cv/roadmap"
+     }
+ ]
+--- a/app/services.json
++++ b/app/services.json
+@@ -49,5 +49,22 @@
+         "icon": "activity",
+         "requires_auth": true,
+         "access_service": "rootnode.cv/metrics"
++    },
++    {
++        "name": "Financial Copilot",
++        "host": "fincopilot.rootnode.cv",
++        "desc": "Synthetic financial application · Nonproduction review",
++        "icon": "dashboard",
++        "requires_auth": true,
++        "access_service": "fincopilot.rootnode.cv"
++    },
++    {
++        "name": "Financial Copilot · Roadmap",
++        "host": "fincopilot.rootnode.cv",
++        "path": "https://fincopilot.rootnode.cv/roadmap/",
++        "desc": "Project progress, persistent feedback and attachments",
++        "icon": "book",
++        "requires_auth": true,
++        "access_service": "fincopilot.rootnode.cv/roadmap"
+     }
+ ]
+--- a/tests/wan-access.test.cjs
++++ b/tests/wan-access.test.cjs
+@@ -66,7 +66,7 @@
+     assert.equal(elements.get('wan-access-service').disabled, false);
+ });
+ 
+-for (const service of ['rootnode.cv/knowledge', 'rootnode.cv/memos', 'rootnode.cv/metrics']) {
++for (const service of ['rootnode.cv/knowledge', 'rootnode.cv/memos', 'rootnode.cv/metrics', 'fincopilot.rootnode.cv', 'fincopilot.rootnode.cv/roadmap']) {
+ test(`opening and closing ${service} keeps the parent site and Motion independent`, async () => {
+     const {elements, posts} = setup(); await settle();
+     elements.get('wan-access-service').value = service;

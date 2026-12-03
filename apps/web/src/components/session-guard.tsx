@@ -7,11 +7,14 @@ import { signalTenantReset } from "@/lib/tenant-events";
 export function SessionGuard({
   children,
   clearOnUnverified = false,
+  signInReturn,
 }: {
   children: ReactNode;
   clearOnUnverified?: boolean;
+  signInReturn?: "/roadmap/";
 }) {
   const [valid, setValid] = useState(false);
+  const signInPath = signInReturn === "/roadmap/" ? "/api/auth/login?return_to=%2Froadmap%2F" : "/login";
   useEffect(() => {
     let alive = true;
     let busy = false;
@@ -25,7 +28,7 @@ export function SessionGuard({
         });
         if (!alive) return;
         setValid(response.ok);
-        if (response.status === 401) window.location.replace("/login");
+        if (response.status === 401) window.location.replace(signInPath);
       } catch {
         if (alive) setValid(false);
       } finally {
@@ -51,7 +54,7 @@ export function SessionGuard({
       window.removeEventListener("pageshow", wake);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, []);
+  }, [signInPath]);
   return (
     <>
       <div hidden={!valid} inert={!valid}>
@@ -63,7 +66,7 @@ export function SessionGuard({
           <p>
             Protected content stays hidden until your session can be verified.
           </p>
-          <Link href="/login">Return to sign in</Link>
+          <Link href={signInPath}>Return to sign in</Link>
         </main>
       )}
     </>
@@ -98,10 +101,15 @@ export function SignOut() {
       if (!response.ok) throw new Error();
       const result = await response.json();
       const target = new URL(result.logout_url);
+      const review =
+        window.location.origin === "https://fincopilot.rootnode.cv";
       if (
-        target.origin !== "http://localhost:18080" ||
+        target.origin !==
+          (review ? window.location.origin : "http://localhost:18080") ||
         target.pathname !==
-          "/realms/fincopilot-dev/protocol/openid-connect/logout"
+          (review
+            ? "/identity/realms/fincopilot-review/protocol/openid-connect/logout"
+            : "/realms/fincopilot-dev/protocol/openid-connect/logout")
       )
         throw new Error();
       window.location.assign(target.href);

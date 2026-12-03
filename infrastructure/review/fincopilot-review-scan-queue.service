@@ -1,0 +1,17 @@
+# Managed by INFRA-REVIEW-01; install only after independent source acceptance.
+[Unit]
+Description=Financial Copilot bounded quarantine queue
+After=docker.service fincopilot-review-scan.service
+[Service]
+Type=oneshot
+User=fincopilot
+WorkingDirectory=/srv/fincopilot/source
+ExecStart=/usr/bin/python3 /srv/fincopilot/source/scripts/review-periodic.py scan
+TimeoutStartSec=600
+UMask=0077
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/fincopilot/review /srv/fincopilot/review-backup-client
+MemoryMax=256M
+CPUQuota=50%

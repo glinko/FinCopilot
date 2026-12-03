@@ -1,0 +1,21 @@
+# Managed by INFRA-REVIEW-01; install only after independent source acceptance.
+[Unit]
+Description=Financial Copilot verified encrypted daily recovery
+After=docker.service network-online.target
+StartLimitIntervalSec=2h
+StartLimitBurst=5
+[Service]
+Type=oneshot
+User=fincopilot
+WorkingDirectory=/srv/fincopilot/source
+ExecStart=/usr/bin/python3 /srv/fincopilot/source/scripts/review-periodic.py backup
+TimeoutStartSec=1200
+UMask=0077
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/fincopilot/review /srv/fincopilot/review-backup-client
+MemoryMax=384M
+CPUQuota=50%
+Restart=on-failure
+RestartSec=15m

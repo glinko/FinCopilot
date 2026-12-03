@@ -1,0 +1,67 @@
+# Candidate fragment only. Validate against current RootNode configuration.
+# Keep the maintenance responder until independent source/release acceptance and
+# WAN validation. Removing it is a separate explicit promotion, not a side effect
+# of adding DNS or issuing a certificate.
+https://fincopilot.rootnode.cv {
+    encode zstd gzip
+    # OIDC callback URLs contain one-use credentials. No raw request URI logging.
+    log {
+        output discard
+    }
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy same-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    }
+    route {
+        import portal_wan fincopilot.rootnode.cv
+        request_header -Remote-User
+        request_header -Remote-Groups
+        request_header -Remote-Name
+        request_header -Remote-Email
+        request_header -X-Rootnode-Service
+        request_header -X-Rootnode-Client-IP
+        request_header -X-Forwarded-Host
+        request_header -X-Forwarded-Proto
+        request_body {
+            max_size 20MB
+        }
+        respond "Review deployment is awaiting independent acceptance." 503
+        # The reviewed access relay also enforces host AND matching path scopes;
+        # this path gate covers the complete collaboration API and downloads.
+        @roadmap path /roadmap /roadmap/* /api/v1/portal /api/v1/portal/*
+        handle @roadmap {
+            route {
+                @roadmapOutside not remote_ip private_ranges 100.64.0.0/10
+                reverse_proxy @roadmapOutside 127.0.0.1:8790 {
+                    header_up X-Rootnode-Service fincopilot.rootnode.cv/roadmap
+                    header_up X-Rootnode-Client-IP {remote_host}
+                }
+                reverse_proxy 127.0.0.1:23000 {
+                    header_up Host fincopilot.rootnode.cv
+                    header_up X-Forwarded-Host fincopilot.rootnode.cv
+                    header_up X-Forwarded-Proto https
+                    transport http {
+                        dial_timeout 3s
+                        response_header_timeout 30s
+                        read_timeout 30s
+                        write_timeout 30s
+                    }
+                }
+            }
+        }
+        handle {
+            reverse_proxy 127.0.0.1:23000 {
+                header_up Host fincopilot.rootnode.cv
+                header_up X-Forwarded-Host fincopilot.rootnode.cv
+                header_up X-Forwarded-Proto https
+                transport http {
+                    dial_timeout 3s
+                    response_header_timeout 30s
+                    read_timeout 30s
+                    write_timeout 30s
+                }
+            }
+        }
+    }
+}

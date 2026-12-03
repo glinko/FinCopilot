@@ -34,7 +34,7 @@ def migrate(settings: MigrationSettings, *, workspace_tenant_mapping: list[dict[
             row = connection.execute(text(
                 "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
             )).one()
-            if tuple(row) != ("development", "synthetic", "fincopilot-dev", settings.instance_id):
+            if tuple(row) != (settings.app_env, "synthetic", "fincopilot-review" if settings.app_env == "review" else "fincopilot-dev", settings.instance_id):
                 raise ConfigurationError("Migration target guard mismatch.")
             role = connection.execute(text(
                 "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "

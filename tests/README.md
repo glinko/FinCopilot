@@ -111,3 +111,18 @@ fresh separate DB and upgrades only the restored DB to0007; hashes/exact currenc
 totals/IDs/nulls and app RLS are compared. No product DB-target override, shared
 snapshot or ongoing backup service is added. Current results/limits belong in07's
 report. Node syntax preflight precedes hosted browser resource creation.
+
+INFRA-REVIEW-01 adds actual portal PostgreSQL/RLS/concurrency and hosted identity
+checks to existing verification. `python3 scripts/verify-review-profile.py
+--financial-demo` targets only the owned private strict review profile and pinned
+five-account escrow after the maintainer's separate synthetic financial grant.
+It performs first-use login, independent portal/financial role checks, notes and
+real file/parser/ClamAV/restart checks. Its ephemeral private SPKI pin is not public
+certificate evidence. It must not target real customers or an unrelated issuer.
+
+`python3 scripts/verify-review-rollback.py` injects real private health failure
+after a consistent encrypted recovery proof, then verifies same-schema rollback,
+exact previous configuration and unchanged data/security. New infrastructure
+release tests reject operator/docs/untracked drift and applied-migration rewrites.
+Results and pending public/independent gates live in the separate work-item report;
+passing private checks do not complete the task or authorize P0-08.

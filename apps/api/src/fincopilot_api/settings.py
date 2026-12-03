@@ -1,5 +1,6 @@
 """Validated development boundaries; dotenv and secrets never enter diagnostics."""
 import re
+from pathlib import Path
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
@@ -16,12 +17,12 @@ class EnvironmentSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="FINCOPILOT_", env_file=None, extra="ignore", hide_input_in_errors=True
     )
-    app_env: Literal["development"]
+    app_env: Literal["development", "review"]
     data_mode: Literal["synthetic"]
     instance_id: str = Field(pattern=r"^[a-f0-9]{32}$")
 
 
-def validate_database_url(value: SecretStr, identity: str) -> SecretStr:
+def validate_database_url(value: SecretStr, identity: str, environment: str = "development") -> SecretStr:
     try:
         url = make_url(value.get_secret_value())
         if not (
@@ -30,7 +31,7 @@ def validate_database_url(value: SecretStr, identity: str) -> SecretStr:
             and url.password and re.fullmatch(r"[a-f0-9]{64}", url.password)
             and url.host in {"postgres", "127.0.0.1", "localhost"}
             and url.port == 5432
-            and url.database == "fincopilot_demo"
+            and url.database == ("fincopilot_review" if environment == "review" else "fincopilot_demo")
             and not url.query
         ):
             raise ValueError
@@ -44,10 +45,26 @@ class Settings(EnvironmentSettings):
     redis_url: SecretStr
     oidc_client_secret: SecretStr
     session_encryption_key: SecretStr
-    app_origin: Literal["http://localhost:13000", "https://localhost:13000"] = "http://localhost:13000"
-    oidc_issuer: Literal["http://localhost:18080/realms/fincopilot-dev"] = "http://localhost:18080/realms/fincopilot-dev"
+    app_origin: Literal["http://localhost:13000", "https://localhost:13000", "https://fincopilot.rootnode.cv"] = "http://localhost:13000"
+    oidc_issuer: Literal["http://localhost:18080/realms/fincopilot-dev", "https://fincopilot.rootnode.cv/identity/realms/fincopilot-review"] = "http://localhost:18080/realms/fincopilot-dev"
     cors_origins: tuple[str, ...] = ("http://localhost:13000",)
     readiness_timeout: float = Field(default=2.0, ge=0.5, le=5.0)
+
+    portal_root: Path | None = None
+    portal_storage: Path | None = None
+    portal_scanner_socket: Path | None = None
+    portal_file_limit: int = Field(default=20_000_000, ge=1, le=20_000_000)
+    portal_user_quota: int = Field(default=100_000_000, ge=1, le=500_000_000)
+    portal_project_quota: int = Field(default=500_000_000, ge=1, le=1_000_000_000)
+
+    @property
+    def internal_issuer(self) -> str:
+        return ("http://keycloak:8080/identity/realms/fincopilot-review"
+                if self.app_env == "review" else "http://keycloak:8080/realms/fincopilot-dev")
+
+    @property
+    def project_guard(self) -> str:
+        return "fincopilot-review" if self.app_env == "review" else "fincopilot-dev"
 
     @property
     def secure_cookies(self) -> bool:
@@ -66,10 +83,6 @@ class Settings(EnvironmentSettings):
             raise ValueError("Session and client secrets must differ")
         return self
 
-    @field_validator("database_url")
-    @classmethod
-    def database_is_runtime(cls, value: SecretStr) -> SecretStr:
-        return validate_database_url(value, "fincopilot_app")
 
     @field_validator("redis_url")
     @classmethod
@@ -87,12 +100,24 @@ class Settings(EnvironmentSettings):
             raise ValueError("Unsafe development cache configuration") from None
         return value
 
-    @field_validator("cors_origins")
-    @classmethod
-    def cors_is_explicit(cls, value: tuple[str, ...]) -> tuple[str, ...]:
-        if value != ("http://localhost:13000",):
-            raise ValueError("Only the current local development frontend origin is supported")
-        return value
+    @model_validator(mode="after")
+    def profile_boundaries(self) -> Self:
+        validate_database_url(self.database_url, "fincopilot_app", self.app_env)
+        if self.app_env == "review":
+            if (self.app_origin != "https://fincopilot.rootnode.cv"
+                    or self.oidc_issuer != "https://fincopilot.rootnode.cv/identity/realms/fincopilot-review"
+                    or self.cors_origins != (self.app_origin,)):
+                raise ValueError("Review requires the canonical HTTPS origin and review realm")
+        elif (self.app_origin not in {"http://localhost:13000", "https://localhost:13000"}
+              or self.oidc_issuer != "http://localhost:18080/realms/fincopilot-dev"
+              or self.cors_origins != ("http://localhost:13000",)):
+            raise ValueError("Development requires the original local identity profile")
+        for value in [self.portal_root, self.portal_storage, self.portal_scanner_socket]:
+            if value is not None and (not value.is_absolute() or ".." in value.parts):
+                raise ValueError("Portal paths must be explicit absolute operator paths")
+        if self.portal_user_quota > self.portal_project_quota:
+            raise ValueError("User quota exceeds project quota")
+        return self
 
 
 class MigrationSettings(EnvironmentSettings):
@@ -100,7 +125,7 @@ class MigrationSettings(EnvironmentSettings):
 
     @model_validator(mode="after")
     def migration_identity(self) -> Self:
-        validate_database_url(self.migration_database_url, "fincopilot_migrator")
+        validate_database_url(self.migration_database_url, "fincopilot_migrator", self.app_env)
         return self
 
 
