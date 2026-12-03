@@ -10,7 +10,7 @@ import { createHash, X509Certificate } from "node:crypto";
 import { spawnSync } from "node:child_process";
 const input = JSON.parse(readFileSync(0, "utf8"));
 const origin = "https://fincopilot.rootnode.cv";
-let stage = "start", browser, proxy, tls;
+let stage = "start", browser, proxy, tls, currentPage;
 const check = (value) => { if (!value) throw Error("check failed"); };
 const listen = (server) => new Promise((resolve) => server.listen(0,"127.0.0.1",resolve));
 async function api(page,path,options={}) {
@@ -60,13 +60,23 @@ try {
     stage="real "+account.role+" login and forced password change";
     const ctx=await browser.newContext({viewport:{width:account.role==="viewer"?390:1440,height:900}});
     const page=await ctx.newPage();
+    currentPage=page;
+    stage="real "+account.role+" authorization redirect";
     await page.goto(origin+"/api/auth/login?return_to=%2Froadmap%2F");
+    stage="real "+account.role+" username entry";
     await page.locator("#username").fill(account.username);
+    stage="real "+account.role+" password entry";
     await page.locator("#password").fill(account.password_rotated ? account.validation_password : account.temporary_password);
+    stage="real "+account.role+" required action";
     await page.locator("#kc-login").click();
+    await Promise.race([
+      page.locator("#password-new").waitFor({state:"visible"}),
+      page.waitForURL(url=>url.origin===origin&&/^\/roadmap\/?$/.test(url.pathname))
+    ]);
     // Required first-use password rotation; a resumed validation uses its escrowed
     // changed password, never silently resets an existing identity.
     if(await page.locator("#password-new").isVisible()){
+      stage="real "+account.role+" password rotation";
       await page.locator("#password-new").fill(account.validation_password);
       await page.locator("#password-confirm").fill(account.validation_password);
       await page.locator('input[type="submit"],button[type="submit"]').first().click();
@@ -146,6 +156,11 @@ try {
     persisted_notes:true,actual_scanner_download:true,clean_formats:5,eicar_rejected:true,restart_persistence:true,
     tls:"private ephemeral SPKI pin; not public certificate validation"}));
 } catch(error){
+  if(input.diagnostic&&currentPage){
+    const fields=await currentPage.locator("input").evaluateAll(items=>items.map(x=>({id:x.id,type:x.type}))).catch(()=>[]);
+    const path=new URL(currentPage.url()).pathname;
+    writeFileSync(input.diagnostic,JSON.stringify({stage,path,fields}),{mode:0o600});
+  }
   process.stderr.write("Review profile check failed at "+stage+".");
   process.exitCode=1;
 } finally {

@@ -156,3 +156,14 @@ The new Caddy fragment validates against the actual current proxy configuration;
 its maintenance responder deliberately prevents premature application promotion.
 No DNS, live Caddy/RootNode registry, MikroTik or AWS change at this checkpoint.
 Public ingress/TLS/WAN verification and independent acceptance remain outstanding.
+
+The corrected private candidate3283fa6 started six owned services successfully.
+Real review-profile login then exposed a deployment-only discovery mismatch:
+Keycloak advertised URLs without `/identity`. The strict issuer check correctly
+returned503. The original Compose API probe measured liveness, not dependency
+readiness; the review renderer now uses `/ready`. Configure the full public
+Keycloak hostname including its context path, following the
+[official hostname contract](https://www.keycloak.org/server/hostname). Do not
+accept an alternative issuer or weaken verification. Rendering current profile
+settings now happens inside the backed-up deployment transaction, preserving
+credentials, storage and prior pinned images. Public promotion remains closed.

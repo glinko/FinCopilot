@@ -12,6 +12,7 @@ import importlib.util
 import secrets
 import re
 import copy
+from datetime import datetime, timezone
 from pathlib import Path
 
 CLIENT = Path("/srv/fincopilot/review-backup-client")
@@ -114,8 +115,12 @@ def restore_database_proof(packet, expected):
     project="fincopilot-review-recover-"+nonce[:12]
     with tempfile.TemporaryDirectory(prefix="db-proof-",dir=CLIENT) as directory:
         root=Path(directory)
+        saved=dict(line.split("=",1) for line in (packet/"review.env").read_text().splitlines())
+        if (set(saved)!=S.KEYS or saved["APP_ENV"]!="review" or saved["DATA_MODE"]!="synthetic"
+                or any(not re.fullmatch("[a-f0-9]{64}",saved.get(k,"")) for k in S.PASSWORDS)):
+            raise ValueError("Recovered credential configuration differs")
         values={"APP_ENV":"review","DATA_MODE":"synthetic","FINCOPILOT_INSTANCE_ID":nonce,
-                **{k:secrets.token_hex(32) for k in S.PASSWORDS}}
+                **{k:saved[k] for k in S.PASSWORDS}}
         env=root/"review.env"
         fd=os.open(env,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
         with os.fdopen(fd,"w") as f:f.write("".join(k+"="+v+"\n" for k,v in values.items()))
@@ -168,6 +173,12 @@ def restore_database_proof(packet, expected):
               "BEGIN; SET LOCAL ROLE fincopilot_app; SELECT current_user||':'||rolsuper||':'||rolbypassrls FROM pg_roles WHERE rolname=current_user; SELECT count(*) FROM app.feedback_notes; ROLLBACK;")
             if "fincopilot_app:false:false" not in checks or "\n0\n" not in "\n"+checks+"\n":
                 raise ValueError("Restored runtime role/context isolation failed")
+            # Actual TCP/SCRAM login with the recovered application's password,
+            # rather than merely SET ROLE through a trusted local admin socket.
+            authenticated=compose("exec","-T","postgres","sh","-ec",
+                'PGPASSWORD="$FINCOPILOT_APP_PASSWORD" psql -h 127.0.0.1 -U fincopilot_app -d fincopilot_review -XAtqc "SELECT current_user; SELECT count(*) FROM app.feedback_notes"')
+            if authenticated.strip().splitlines()!=["fincopilot_app","0"]:
+                raise ValueError("Recovered runtime credentials/context failed")
             identity=compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d","fincopilot_review","-XAtqc",
               "SELECT m.project_id||':'||m.user_id FROM app.project_memberships m JOIN app.projects p ON p.id=m.project_id JOIN app.tenants t ON t.id=p.tenant_id WHERE m.role='administrator' AND m.status='active' AND p.status='active' AND t.status='active' ORDER BY m.project_id,m.user_id LIMIT 1").strip()
             if not re.fullmatch(r"[a-f0-9-]{36}:[a-f0-9-]{36}",identity):
@@ -183,7 +194,8 @@ def restore_database_proof(packet, expected):
             if "role=administrator" not in positive.splitlines() or "notes="+expected_count not in positive.splitlines():
                 raise ValueError("Restored positive project authorization differs")
             return {"database_fingerprints_equal":True,"owners_acl_restored":True,
-                    "runtime_missing_context_denied":True,"runtime_project_grant_verified":True}
+                    "runtime_missing_context_denied":True,"runtime_project_grant_verified":True,
+                    "runtime_password_auth_verified":True}
         finally:
             ids=S.docker("ps","-aq","--filter","label=com.docker.compose.project="+project,values=values).split()
             if ids:
@@ -223,7 +235,10 @@ def backup_review(keep_quiesced=False):
                 result=subprocess.run(["sudo","-n","tar","--one-file-system","-C",str(R.BASE/"blobs"),"-cf","-","."],
                                       stdout=f,stderr=subprocess.PIPE,timeout=120)
             if result.returncode:raise ValueError("Blob snapshot failed")
-            for name in ["review.env","realm.private.json","compose.private.json","Caddyfile"]:
+            config_files=["review.env","realm.private.json","compose.private.json","Caddyfile"]
+            if (R.BASE/"reviewer-accounts.private.json").exists():
+                config_files.append("reviewer-accounts.private.json")
+            for name in config_files:
                 source=R.BASE/name
                 if source.is_symlink():raise ValueError("Unsafe review configuration")
                 (packet/name).write_bytes(source.read_bytes());(packet/name).chmod(0o600)
@@ -240,7 +255,9 @@ def backup_review(keep_quiesced=False):
             database_proof=restore_database_proof(recovered,expected)
             proof={k:x for k,x in result.items() if k!="recovered"}
             proof.update(database_proof)
-            proof.update({"instance_id":v["FINCOPILOT_INSTANCE_ID"],"writes_quiesced":True})
+            proof.update({"instance_id":v["FINCOPILOT_INSTANCE_ID"],"writes_quiesced":True,
+                          "captured_at":datetime.now(timezone.utc).isoformat(),
+                          "compose_sha256":file_hash(R.BASE/"compose.private.json")})
             R.private_write(R.BASE/"recovery-approved.private.json",json.dumps(proof))
             success=True
             return proof

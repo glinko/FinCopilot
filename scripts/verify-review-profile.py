@@ -57,7 +57,8 @@ print("Restarted only owned review services; volumes preserved")
         restart.chmod(0o600)
         result=subprocess.run(["node","apps/web/tests/review-profile.mjs"],cwd=R.S.ROOT,input=json.dumps({
             **payload,"fixtures":fixtures,"escrow":str(escrow),"cert":str(cert),"key":str(key),"restart":str(restart),
-            "nonce":secrets.token_hex(8),"screenshot":str(R.BASE/"roadmap-desktop.private.png")}),
+            "nonce":secrets.token_hex(8),"screenshot":str(R.BASE/"roadmap-desktop.private.png"),
+            "diagnostic":str(R.BASE/"profile-stage.private.json")}),
             text=True,capture_output=True,timeout=600)
         if result.returncode:
             # Stage is a fixed literal plus a role from the reviewed five-role list.

@@ -77,7 +77,7 @@ def ownership(v):
                 raise S.StackError("Foreign named review volume")
 
 
-def prepare():
+def prepare(allow_existing=False):
     if BASE.is_symlink():
         raise S.StackError("Unsafe review directory")
     BASE.mkdir(mode=0o700,exist_ok=True)
@@ -87,13 +87,19 @@ def prepare():
         private_write(BASE/"review.env","".join(k+"="+x+"\n" for k,x in v.items()))
     v=values()
     ownership(v)
-    if (BASE/"compose.private.json").exists() and (
+    current_images={}
+    if allow_existing:
+        current=json.loads((BASE/"compose.private.json").read_text())
+        current_images={name:service["image"] for name,service in current["services"].items()}
+    if not allow_existing and (BASE/"compose.private.json").exists() and (
             S.docker("ps","-aq","--filter","label=com.docker.compose.project="+PROJECT,values=v).strip()
             or S.docker("volume","ls","-q","--filter","label=com.docker.compose.project="+PROJECT,values=v).strip()):
         raise S.StackError("Existing review state requires the deployment/recovery workflow, not initial preparation")
     networks=S.docker("network","ls","-q",values=v).split()
+    owned_devices=set()
     for net in json.loads(S.docker("network","inspect",*networks,values=v)) if networks else []:
         if net.get("Name")==PROJECT+"_private":
+            owned_devices.add((net.get("Options") or {}).get("com.docker.network.bridge.name","br-"+net["Id"][:12]))
             continue
         for address in net.get("IPAM",{}).get("Config",[]) or []:
             subnet=address.get("Subnet","")
@@ -102,6 +108,8 @@ def prepare():
     routes=json.loads(subprocess.check_output(["ip","-j","-4","route","show"],text=True))
     for route in routes:
         destination=route.get("dst","default")
+        if allow_existing and destination==str(NETWORK) and route.get("dev") in owned_devices:
+            continue
         if destination!="default" and ipaddress.ip_network(destination,strict=False).overlaps(NETWORK):
             raise S.StackError("Review network overlaps a host route")
     source=json.loads(S.docker("compose","--project-name",PROJECT,"--project-directory",str(S.ROOT),
@@ -133,6 +141,7 @@ def prepare():
         if mount.get("type")=="bind" and mount.get("source","").endswith("postgres-init.sh"):
             mount["source"]=str(BASE/"postgres-init.sh")
     api=config["services"]["api"]
+    api["healthcheck"]["test"]=[part.replace("/health","/ready") for part in api["healthcheck"]["test"]]
     api["environment"].update({"FINCOPILOT_APP_ORIGIN":ORIGIN,
         "FINCOPILOT_OIDC_ISSUER":ORIGIN+"/identity/realms/fincopilot-review",
         "FINCOPILOT_CORS_ORIGINS":json.dumps([ORIGIN]),
@@ -144,7 +153,7 @@ def prepare():
     if not (BASE/"blobs").exists():
         subprocess.run(["sudo","-n","install","-d","-m","0700","-o","10001","-g","10001",str(BASE/"blobs")],check=True)
     kc=config["services"]["keycloak"]
-    kc["environment"].update({"KC_HOSTNAME":ORIGIN,"KC_HTTP_RELATIVE_PATH":"/identity",
+    kc["environment"].update({"KC_HOSTNAME":ORIGIN+"/identity","KC_HTTP_RELATIVE_PATH":"/identity",
         "KC_PROXY_HEADERS":"xforwarded","KC_PROXY_TRUSTED_ADDRESSES":"172.30.109.2",
         "KC_HTTP_MANAGEMENT_RELATIVE_PATH":"/",
         "KC_BOOTSTRAP_ADMIN_USERNAME":"fc-review-admin"})
@@ -207,6 +216,10 @@ http://:8082 {
             mount["source"]=str(BASE/"Caddyfile")
     gateway["healthcheck"]={"test":["CMD","wget","-q","-O","/dev/null","http://127.0.0.1:8082/login"],
         "interval":"10s","timeout":"5s","retries":20}
+    for name,image in current_images.items():
+        if name not in config["services"]:
+            raise S.StackError("Existing review service scope differs from the approved renderer")
+        config["services"][name]["image"]=image
     private_write(BASE/"compose.private.json",json.dumps(config))
     compose("config","--quiet",v=v)
     return {"prepared":True,"public_listener":False,"shared_development_changed":False}
@@ -249,7 +262,8 @@ def deploy(approval, candidate=False):
         raise S.StackError("Approved source does not match the validated progress export")
     if shutil.disk_usage(BASE).free<4_000_000_000:
         raise S.StackError("Review disk reserve not met; no automatic pruning/resizing")
-    cfg=json.loads((BASE/"compose.private.json").read_text())
+    previous=(BASE/"compose.private.json").read_bytes()
+    cfg=json.loads(previous)
     source_spec=importlib.util.spec_from_file_location("review_source",Path(__file__).with_name("review-source.py"))
     source=importlib.util.module_from_spec(source_spec);source_spec.loader.exec_module(source)
     if candidate and any(port.get("host_ip")!="127.0.0.1" for port in cfg["services"]["oidc-gateway"]["ports"]):
@@ -275,7 +289,13 @@ def deploy(approval, candidate=False):
         if existing:
             compose("up","-d","--wait","--wait-timeout","180","keycloak","api","web",v=v,timeout=210)
         raise S.StackError("Insufficient review memory; use the approved sequential operating window")
-    previous=(BASE/"compose.private.json").read_bytes()
+    # Render current approved profile changes as well as images. The existing
+    # credentials, project, storage, pinned binaries and recovery set are retained.
+    if existing:
+        prepare(allow_existing=True)
+        cfg=json.loads((BASE/"compose.private.json").read_text())
+        for n,image in [("api",r["api_image"]),("migrate",r["api_image"]),("portal-scan",r["api_image"]),("web",r["web_image"])]:
+            cfg["services"][n]["image"]=image
     private_write(BASE/"compose.private.json",json.dumps(cfg))
     private_write(BASE/"previous-compose.private.json",previous.decode())
     try:
