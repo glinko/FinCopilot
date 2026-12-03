@@ -330,7 +330,8 @@ try {
   stage = "admin and feature cannot open financial fallback";
   for (const path of ["/api/v1/accounts", "/api/v1/transactions"])
     require(
-      (await api(page, path, { headers: proofs(active, b) })).status === 501,
+      (await api(page, path + "?mode=unified", { headers: proofs(active, b) }))
+        .data.length === 0,
     );
   stage = "tenant scoped workspace creation selectors and settings";
   active = await choose(page, a);
@@ -466,6 +467,80 @@ try {
   require(
     (await page.getByLabel("Workspace name", { exact: true }).inputValue()) ===
       "Synthetic Renamed",
+  );
+  stage = "actual tenant scoped financial API and source privacy";
+  control("seed_finance", { workspace: spaces[0].id });
+  active = await session(page);
+  const accountRows = await api(page, "/api/v1/accounts?mode=unified", {
+    headers: proofs(active, a),
+  });
+  require(
+    accountRows.status === 200 &&
+      accountRows.data.length === 1 &&
+      accountRows.data[0].tenant_id === a,
+  );
+  const financial = await api(page, "/api/v1/transactions?mode=unified", {
+    headers: proofs(active, a),
+  });
+  require(
+    financial.status === 200 &&
+      financial.data.length === 1 &&
+      financial.data[0].amount.amount_minor === "-9007199254740993",
+  );
+  const financialId = financial.data[0].id;
+  const observed = await api(
+    page,
+    "/api/v1/accounts/" + accountRows.data[0].id + "/balances?mode=unified",
+    { headers: proofs(active, a) },
+  );
+  require(
+    observed.status === 200 &&
+      observed.data[0].available === null &&
+      observed.data[0].observed_at === null &&
+      observed.data[0].current.amount_minor === "100",
+  );
+  const interpreted = await api(
+    page,
+    "/api/v1/transactions/" + financialId + "/classification?mode=unified",
+    {
+      method: "POST",
+      headers: { ...proofs(active, a), "Content-Type": "application/json" },
+      body: JSON.stringify({
+        source_revision: 1,
+        classification_revision: 0,
+        purpose: "personal",
+        economic_type: "expense",
+        tax_review_status: "not_reviewed",
+      }),
+    },
+  );
+  require(
+    interpreted.status === 200 &&
+      interpreted.data.classification.provenance === "user_confirmed" &&
+      interpreted.data.amount.amount_minor === "-9007199254740993",
+  );
+  active = await choose(page, b);
+  require(
+    (
+      await api(page, "/api/v1/transactions?mode=unified", {
+        headers: proofs(active, b),
+      })
+    ).data.length === 0,
+  );
+  require(
+    (
+      await api(page, "/api/v1/transactions/" + financialId + "?mode=unified", {
+        headers: proofs(active, b),
+      })
+    ).status === 404,
+  );
+  active = await choose(page, a);
+  require(
+    (
+      await api(page, "/api/v1/transactions/" + financialId + "?mode=unified", {
+        headers: proofs(active, a),
+      })
+    ).data.amount.amount_minor === "-9007199254740993",
   );
   stage = "membership revocation and tenant suspension";
   await choose(page, a);

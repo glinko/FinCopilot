@@ -395,6 +395,11 @@ export interface components {
              * Format: uuid
              */
             source_workspace_id: string;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
             /** Usage */
             usage: string;
         };
@@ -492,6 +497,11 @@ export interface components {
              * Format: date-time
              */
             recorded_at: string;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
         };
         /** BrandSettings */
         BrandSettings: {
@@ -816,6 +826,11 @@ export interface components {
              */
             status: "pending" | "posted" | "removed";
             /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /**
              * Transaction Date
              * Format: date
              */
@@ -865,6 +880,11 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "posted" | "removed";
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
             /**
              * Transaction Date
              * Format: date
@@ -1340,7 +1360,12 @@ export interface operations {
                 offset?: number;
                 workspace_id?: string[] | null;
             };
-            header?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1435,7 +1460,12 @@ export interface operations {
                 mode?: "workspace" | "unified";
                 workspace_id?: string[] | null;
             };
-            header?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
             path: {
                 account_id: string;
             };
@@ -1534,7 +1564,12 @@ export interface operations {
                 offset?: number;
                 workspace_id?: string[] | null;
             };
-            header?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
             path: {
                 account_id: string;
             };
@@ -1811,7 +1846,12 @@ export interface operations {
                 offset?: number;
                 workspace_id?: string[] | null;
             };
-            header?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1906,7 +1946,12 @@ export interface operations {
                 mode?: "workspace" | "unified";
                 workspace_id?: string[] | null;
             };
-            header?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
             path: {
                 transaction_id: string;
             };
@@ -2003,7 +2048,12 @@ export interface operations {
                 mode?: "workspace" | "unified";
                 workspace_id?: string[] | null;
             };
-            header?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
             path: {
                 transaction_id: string;
             };
@@ -2104,7 +2154,12 @@ export interface operations {
                 mode?: "workspace" | "unified";
                 workspace_id?: string[] | null;
             };
-            header?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
             path: {
                 transaction_id: string;
             };

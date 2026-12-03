@@ -1,17 +1,22 @@
 # Financial API — P0-07
 
-**CR-0001 current-source availability:** P0-05 now binds explicit browser tenant
-sessions/generations and06 workspace permissions. Financial HTTP authenticates then
-returns501 until07;0006 revokes EXECUTE on all six old runtime financial writers.
-No admin/flag bypass. The contract below preserves
-the original07 runtime/modules, which remain deployed unchanged. See the
-[current tenant/session contract](TENANTS.md).
+**CR-0001 source work in progress:**0007 financial routes now use the verified
+browser tenant transaction and06 Owner workspace scope. All requests require
+cookie identity, exact X-Tenant-Id and current X-Session-Generation; writes require
+fresh Origin/CSRF. Global bearer identity is not a financial service grant. The
+new SQL writers require active tenant/membership and same-tenant source/target
+Owner permission; connection creation additionally requires explicit active
+mock/synthetic namespace.0007 tests/recovery and independent acceptance remain
+in progress. Do not deploy/migrate this source into shared runtime. Its original
+p007_0004 image/DB stays unchanged;08 and CR closure remain separately gated.
 
 Generated [OpenAPI](openapi.json) and `packages/api-client/src/schema.d.ts` are the
 contract. Regenerate with `make generate-api-client`; `make check-api-client` detects
 drift without contacting an identity provider or database.
 
-All routes require existing authenticated identity and fresh Owner scope. Query
+All routes require verified active browser tenant and fresh Owner scope. Response
+Account/Transaction/Balance DTOs include authoritative tenant_id; client bodies
+cannot assign tenant, actor, provider namespace or ownership. Query
 `mode=workspace&workspace_id=<uuid>` selects one workspace; `mode=unified` resolves
 all authorized workspaces, optionally narrowed with repeated `workspace_id`. Foreign
 or unsupported access fails closed, without revealing source existence. Lists accept

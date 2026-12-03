@@ -54,3 +54,10 @@ financial assertions are explicitly historical;0006 financial writers stay revok
 workspace create/switch/Unified/settings and tenant/session security checks. No
 shared deploy/migration or credential output. See the workspace runbook/current06
 report for mapping, constraints and evidence.
+
+
+P0-07 current backend harness replaces historical financial profiles with current
+0007, clean install and protected isolated pg_dump/restore/re-upgrade checks.
+Only nonce-owned containers/test DBs/tmpfs are used. Original and restored currency
+totals/history are compared; live DB/realm and app images are untouched. Namespace
+migration accepts explicit reviewed --financial-namespace-map, never defaults.

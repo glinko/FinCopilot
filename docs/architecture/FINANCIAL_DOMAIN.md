@@ -1,12 +1,16 @@
 # Canonical financial domain — P0-07
 
 The pure `fincopilot_financial_domain` package owns exact values and typed entities.
-`fincopilot_api.finance` owns scoped repositories; migration `p007_0004` owns the
+`fincopilot_api.finance` owns scoped repositories; applied `p007_0004` plus additive `p0cr_0007` own the
 PostgreSQL integrity boundary. [ADR-007](../decisions/ADR-007-financial-domain.md)
 is proposed for independent review. Only synthetic `mock` ingestion exists.
 
 ```mermaid
 erDiagram
+  tenants ||--o{ workspaces : isolates
+  tenants ||--o{ provider_namespaces : configures
+  provider_namespaces ||--o{ connections : namespaces
+  tenants ||--o{ transactions : tenant_root
   workspaces ||--o{ connections : authorizes
   connections ||--o{ accounts : scopes
   workspaces ||--o{ accounts : source
@@ -22,10 +26,12 @@ erDiagram
 ## Identity and immutable history
 
 All canonical records use UUIDs. Unique keys are connection
-`(provider, verified_actor_namespace, external_id)`, account
+`(tenant_id, provider_namespace_id, provider, actor_namespace, external_id)`, account
 `(provider, connection_id, external_id)` and transaction
-`(provider, account_id, external_id)`. Namespace is the authenticated internal user
-UUID, derived on the server; external IDs are bounded text, never authorization.
+`(provider, account_id, external_id)`. The preserved actor namespace is the global authenticated user UUID. The explicit
+provider_namespaces row additionally verifies tenant, mock provider, synthetic
+environment and opaque configuration reference; no profile is inferred from that
+actor UUID. External IDs are bounded text, never authorization.
 Equal amount/date/merchant is not a deduplication key. Account metadata is immutable
 in this foundation; conflicting reuse requires a reviewed revision workflow.
 
@@ -99,3 +105,16 @@ sharing/partial financial grants are intentionally absent.
 See [future contracts](FUTURE_FINANCIAL_CONTRACTS.md),
 [API](../api/FINANCIAL_DOMAIN.md), [migration/testing](../development/FINANCIAL_DOMAIN.md)
 and [dictionary](../product/GLOSSARY.md).
+
+
+## P0-07 CR-0001 namespace work in progress
+
+The new provider_namespace.py contract validates operator-reviewed legacy connection
+mapping against authoritative workspace tenant roots. It accepts only mock/synthetic
+metadata and a bounded opaque configuration reference; no URL, credential, provider
+SDK, inferred default or tenant enrollment. Namespace UUIDs cannot alias tenants or
+configuration identities. This pure input validator does not grant access and is
+now integrated with0007 migration. Financial services require verified tenant
+transactions; old unscoped overloads are removed. Current source passes the required integration/recovery checks; independent07
+acceptance remains pending. Shared runtime
+remains original07; no partial cutover is permitted. See the current07 remediation report.

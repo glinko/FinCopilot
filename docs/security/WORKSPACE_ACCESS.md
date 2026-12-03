@@ -49,11 +49,11 @@ runtime or database owner. Trusted migration maintenance is never a product role
 
 All eight old financial SELECT policies pass through the tenant-scoped workspace
 RLS root. Direct app financial writes remain revoked, and0006 additionally revokes
-EXECUTE on the six old SECURITY DEFINER writers. Finance HTTP501 is retained.
-Old writers/finance repository are not claimed tenant-safe;07 must replace them,
-add financial compound references/namespaces and re-run all financial/WL tests
-before restoring runtime capability. Test-only0005 regressions do not grant anything
-on current schema and do not establish07 acceptance.
+EXECUTE on the six old SECURITY DEFINER writers.0007 replaces the writers and
+repository, adds financial compound tenant references and explicit namespaces,
+and scopes HTTP by browser generation/CSRF and source permission. Old two-argument
+connection entry point is removed. Current0007 original/WL/recovery tests establish
+implementation evidence only; independent07 acceptance remains pending.
 
 Frontend stores workspace state only under tenant+actor+server generation/version
 and local scope epoch. Tenant changes unmount the provider/drafts, abort reads,

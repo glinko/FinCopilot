@@ -6,8 +6,8 @@ generation. Actor/generation/active-tenant snapshots are compared around reads;
 cross-tab reset hints occur before and after switching/logout. Only an already
 explicit server selection can resume on reload; no list-first/default selection.
 The earlier04 metadata-only descriptions below are historical handoff context.
-P0-06 now mounts tenant-bound Owner workspace forms/selector. Financial HTTP stays
-501 until07. See [workspace verification/migration](WORKSPACES.md).
+P0-06 mounts tenant-bound Owner workspace forms/selector.0007 financial HTTP is
+scoped by the same browser proof; no financial dashboard/ingestion UI is added. See [workspace verification/migration](WORKSPACES.md).
 See [current session contract](IDENTITY.md#cr-0001-active-tenant-sessions). No partial
 deployment or financial-access claim follows.
 

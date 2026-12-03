@@ -22,3 +22,26 @@ for corrections; it does not solve remote event ordering. No source ingestion HT
 route or generic role-changing writer is available. Additional providers/currencies,
 shared account access, retention/deletion, account metadata revision and observation
 quality need reviewed migration and API contracts before implementation.
+
+
+## CR-0001 current07 handoff
+
+P0-08 must consume the verified tenant/workspace transaction and explicit immutable
+provider namespace (tenant, mock provider, synthetic environment, configuration
+reference); no global-user default or client-supplied permission. Preserved actor
+UUID is not an upstream profile identifier. Provider-specific subject/profile/
+connection authorization and purpose/consent remain independently verified future
+work; no universal one-profile-per-user/workspace/tenant relationship is assumed.
+
+Future sync_state, webhook_events, transfer_links, expense_reviews, tax_rule_versions,
+jobs, caches, exports and AI inputs must carry tenant-consistent authoritative
+parents and purpose/authorization generation. Recheck active membership or approved
+service identity, connector availability and applicable consent before each write.
+Do not enqueue browser tokens or impersonate users. Same-tenant allocation remains
+attribution, not a financial disclosure grant; cross-tenant links/Unified stay denied.
+
+Namespace revocation stops ingestion without erasing financial history or granting
+ownership. Disconnect/revoke/delete/retention are distinct future reviewed contracts.
+Safe exact money/sign/currency/null/provenance/revision/conservation semantics are
+reused rather than recalculated by connectors, jobs, UI or automation. Current07
+implements no live provider, webhook processing, consent workflow or worker.

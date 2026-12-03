@@ -16,6 +16,9 @@ Then only authorized remediation/P0-07 under existing rules. Preserve evidence/s
 reopen only with authorization. Tenant membership, workspace access and consent are
 independent: no admin bypass/cross-tenant links. Close only on independent P0-07
 acceptance and recorded authorized closure; retain read-only/tenant invariants.
+The foundational gate is closed by the maintainer; verify the accepted snapshot
+and scope in `docs/implementation/phase-00/CR-0001_CLOSURE.md`. Normal task selection
+resumes; tenant/source/consent invariants and separate deployment gates remain.
 
 ## 1. Mission and scope
 

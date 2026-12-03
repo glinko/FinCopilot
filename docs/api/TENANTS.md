@@ -36,9 +36,10 @@ transaction completion. Redis CAS retains TTL and cannot resurrect deleted recor
 transaction: do not open a separate legacy user-only transaction inside it.
 
 P0-06 workspace HTTP now requires this browser transaction and Owner permission;
-see [workspace contract](WORKSPACES.md). Financial HTTP remains501 and0006 revokes
-the six old SQL writers until07 tenant integration. Historical financial tests run
-only on0005; they do not establish current financial isolation. No shared deployment.
+see [workspace contract](WORKSPACES.md).0007 financial HTTP/writers now require
+the same verified context and source permission; original financial assertions
+run against current0007. See [financial contract](FINANCIAL_DOMAIN.md).
+Independent07 acceptance and shared cutover remain gated.
 See [identity runbook](../development/IDENTITY.md#cr-0001-active-tenant-sessions).
 
 The remaining sections describe original P0-03 foundation behavior; the session

@@ -67,9 +67,9 @@ def main():
             audit = "from pathlib import Path; import hashlib,json; expected=json.loads("+repr(json.dumps(hashes))+"); assert all(hashlib.sha256(Path('/app',name).read_bytes()).hexdigest()==digest for name,digest in expected.items()), 'Test image source drift'; print('PASS test image source hashes match current checkout')"
             print(compose('exec', '-T', 'runner', 'python', '-c', audit), end='', flush=True)
             profiles = [
-                ("legacy", ["tests/backend/integration/test_finance.py", "tests/backend/integration/test_finance_http.py"]),
-                ("current", ["tests/backend/integration", "--ignore=tests/backend/integration/test_finance.py", "--ignore=tests/backend/integration/test_finance_http.py"]),
+                ("current", ["tests/backend/integration"]),
                 ("clean", ["tests/backend/integration/test_database.py::test_clean_migration_idempotence_and_runtime_role"]),
+                ("recovery", ["tests/backend/integration/prepare_recovery.py::test_checkpoint"]),
             ]
             for index, (profile, paths) in enumerate(profiles):
                 if index:
@@ -83,6 +83,15 @@ def main():
                 runner = "import subprocess,sys,os; r=subprocess.run("+repr(command)+",env={**os.environ,'FINCOPILOT_TEST_SCHEMA':"+repr(profile)+"},capture_output=True,text=True); (sys.stderr if r.returncode else sys.stdout).write(r.stdout+r.stderr); sys.exit(r.returncode)"
                 output = compose('exec', '-T', 'runner', 'python', '-c', runner, timeout=180)
                 print(STACK.redact(output, values), end='', flush=True)
+                if profile == 'recovery':
+                    ownership()
+                    checkpoint = compose('exec', '-T', 'postgres', 'psql', '-U', 'fincopilot_admin', '-d', 'fincopilot_demo', '-XAtqc', 'SELECT version_num FROM app.alembic_version;').strip()
+                    if checkpoint != 'p0cr_0006':
+                        raise STACK.StackError('Refused: recovery source checkpoint mismatch.')
+                    # Only this nonce-owned tmpfs PostgreSQL. No live DB/dump/volume.
+                    compose('exec', '-T', 'postgres', 'sh', '-ec', 'umask 077; pg_dump -U fincopilot_admin -Fc -f /tmp/fincopilot-recovery.dump fincopilot_demo; chmod 600 /tmp/fincopilot-recovery.dump; createdb -U fincopilot_admin fincopilot_restore; pg_restore -U fincopilot_admin --exit-on-error -d fincopilot_restore /tmp/fincopilot-recovery.dump', timeout=60)
+                    output = compose('exec', '-T', 'runner', 'python', 'tests/backend/integration/verify_restore.py', timeout=60)
+                    print(STACK.redact(output, values), end='', flush=True)
             print('Stopping only the isolated test PostgreSQL for the database-loss scenario.', flush=True)
             ownership()
             compose('stop', '--timeout', '15', 'postgres', timeout=30)

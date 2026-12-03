@@ -40,6 +40,7 @@ are sanitized and reveal no foreign names/counts. Tenant admin and feature metad
 grant no foreign workspace access. Delegated Admin/Member/Accountant/Viewer deny.
 Unified never persists ownership or spans tenants. Allocation is not source access.
 
-Finance HTTP remains501 after authentication;0006 revokes all six legacy SQL writer
-EXECUTE privileges until07 repairs finance. Full financial isolation is unaccepted.
+0007 source now uses the same browser/Owner boundary for finance and replaces
+scoped SQL writers, dropping the old unscoped connection overload. See the
+[financial contract](FINANCIAL_DOMAIN.md). Independent07 acceptance is pending.
 Use the generated [OpenAPI](openapi.json) / TypeScript client for exact contracts.

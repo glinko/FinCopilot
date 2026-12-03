@@ -26,3 +26,10 @@ validated by the server. P0-06 workspace DTOs add tenant_id and every operation
 requires cookie identity plus tenant/session generation; writes also fresh CSRF.
 Financial integration remains07 work and its HTTP paths stay501. See
 [tenant API](../../docs/api/TENANTS.md) and [frontend handoff](../../docs/development/FRONTEND.md).
+
+
+P0-07 current financial DTOs include tenant_id; account/transaction/balance requests
+require cookie-only selected-tenant and session-generation proofs, writes additionally
+fresh CSRF/Origin. Bearer identity alone is not a financial service principal.
+Generated headers describe selectors, never authorization. Large money remains
+canonical strings. Financial ingestion/namespace management have no public HTTP API.

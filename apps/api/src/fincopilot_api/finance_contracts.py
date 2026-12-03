@@ -36,6 +36,7 @@ def money_value(value: Money | None) -> MoneyValue | None:
 
 
 class AccountView(ApiModel):
+    tenant_id: UUID
     id: UUID
     connection_id: UUID
     source_workspace_id: UUID
@@ -48,13 +49,14 @@ class AccountView(ApiModel):
     usage: str
 
     @classmethod
-    def from_entity(cls,value:Account) -> "AccountView":
-        return cls(id=value.id,connection_id=value.connection_id,source_workspace_id=value.source_workspace_id,
+    def from_entity(cls,value:Account,tenant_id:UUID) -> "AccountView":
+        return cls(tenant_id=tenant_id,id=value.id,connection_id=value.connection_id,source_workspace_id=value.source_workspace_id,
                    name=value.details.name,currency=value.details.currency,currency_exponent=value.details.currency_exponent,
                    account_type=value.details.account_type,ownership=value.details.ownership,usage=value.details.usage)
 
 
 class BalanceView(ApiModel):
+    tenant_id: UUID
     id: UUID
     account_id: UUID
     balance_kind: Literal["cash","debt","other"]
@@ -67,6 +69,7 @@ class BalanceView(ApiModel):
 
 
 class TransactionView(ApiModel):
+    tenant_id: UUID
     id: UUID
     account_id: UUID
     source_workspace_id: UUID
@@ -83,8 +86,8 @@ class TransactionView(ApiModel):
     provider_category: str | None
 
     @classmethod
-    def from_entity(cls,value:Transaction) -> "TransactionView":
-        return cls(id=value.id,account_id=value.account_id,source_workspace_id=value.source_workspace_id,
+    def from_entity(cls,value:Transaction,tenant_id:UUID) -> "TransactionView":
+        return cls(tenant_id=tenant_id,id=value.id,account_id=value.account_id,source_workspace_id=value.source_workspace_id,
                    source_revision=value.source_revision,allocation_revision=value.allocation_revision,
                    classification_revision=value.classification_revision,allocation_state=value.allocation_state,
                    amount=MoneyValue.model_validate(value.facts.normalized().to_json()),source_amount=MoneyValue.model_validate(value.facts.source_amount.to_json()),

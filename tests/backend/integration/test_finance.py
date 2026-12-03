@@ -5,12 +5,13 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
+from financial_fixture import tenant_transaction
 from fincopilot_api import finance
-from fincopilot_api.authorization import resolve_scope, tenant_transaction
 from fincopilot_api.database import create_database, session_scope
 from fincopilot_api.identity import principal_for_identity
 from fincopilot_api.settings import load_settings
-from fincopilot_api.workspaces import WorkspaceCreate
+from fincopilot_api.workspace_authorization import resolve_scope
+from fincopilot_api.workspaces import WorkspaceCreate, create_workspace
 from fincopilot_financial_domain.errors import (
     FinancialAccessDenied,
     FinancialConflict,
@@ -24,7 +25,6 @@ from fincopilot_financial_domain.models import (
     SourceFacts,
 )
 from fincopilot_financial_domain.money import Money
-from legacy_workspace_fixture import create_workspace
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -41,6 +41,13 @@ async def ledger(migration_engine):
         async with session_scope(factory) as session:
             users.append(await principal_for_identity(session,load_settings().oidc_issuer,"p007-"+uuid4().hex,None))
     a,b=users
+    tenant,namespace=uuid4(),uuid4()
+    factory.kw["info"]={"tenant_id":tenant,"namespace_id":namespace}
+    with migration_engine.begin() as db:
+        db.execute(text("INSERT INTO app.tenants(id,slug,display_name) VALUES (:id,:slug,'Synthetic finance')"),{"id":tenant,"slug":"finance-"+tenant.hex})
+        for user in users:
+            db.execute(text("INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES (:tenant,:user,'tenant_user')"),{"tenant":tenant,"user":user.id})
+        db.execute(text("INSERT INTO app.provider_namespaces(id,tenant_id,provider,environment,configuration_ref) VALUES (:id,:tenant,'mock','synthetic','reviewed_fixture')"),{"id":namespace,"tenant":tenant})
     spaces=[]
     for user,kind in [(a,"personal"),(a,"business"),(a,"business"),(b,"household")]:
         async with tenant_transaction(factory,user) as context:
@@ -49,7 +56,7 @@ async def ledger(migration_engine):
     try:
         async with tenant_transaction(factory,a) as context:
             scope=await resolve_scope(context,"unified",None)
-            connection=await finance.create_connection(context,scope,personal.id,"connection")
+            connection=await finance.create_connection(context,scope,personal.id,"connection",namespace_id=namespace)
             cash=await finance.create_account(context,scope,personal.id,connection.id,AccountInput("cash","Synthetic cash","USD",2,"checking","individual","mixed"))
             card=await finance.create_account(context,scope,personal.id,connection.id,AccountInput("card","Synthetic card","USD",2,"credit_card","individual","personal"))
         yield factory,a,b,personal,business,other,foreign,connection,cash,card
@@ -63,6 +70,9 @@ async def ledger(migration_engine):
             for table in ["business_entities","memberships"]:
                 connection.execute(text(f"DELETE FROM app.{table} WHERE workspace_id IN ({owned})"),params)
             connection.execute(text("DELETE FROM app.workspaces WHERE owner_user_id IN (:a,:b)"),params)
+            connection.execute(text("DELETE FROM app.provider_namespaces WHERE tenant_id=:id"),{"id":tenant})
+            connection.execute(text("DELETE FROM app.tenant_memberships WHERE tenant_id=:id"),{"id":tenant})
+            connection.execute(text("DELETE FROM app.tenants WHERE id=:id"),{"id":tenant})
             connection.execute(text("DELETE FROM app.users WHERE id IN (:a,:b)"),params)
         await engine.dispose()
 
@@ -88,7 +98,7 @@ async def test_retries_concurrent_imports_and_external_namespaces(ledger):
     assert len({result.id for result in results})==1 and all(result.source_revision==1 for result in results)
     async with tenant_transaction(factory,a) as context:
         scope=await resolve_scope(context,"unified",None)
-        connection=await finance.create_connection(context,scope,personal.id,"second-connection")
+        connection=await finance.create_connection(context,scope,personal.id,"second-connection",namespace_id=factory.kw["info"]["namespace_id"])
         account=await finance.create_account(context,scope,personal.id,connection.id,AccountInput("cash","Same external ID","USD",2))
         distinct=await finance.import_transaction(context,scope,account.id,"same",facts())
         assert distinct.id!=results[0].id and account.id!=cash.id
@@ -202,7 +212,7 @@ async def test_destination_and_accountant_never_grant_source_reads(ledger,migrat
         with pytest.raises(FinancialAccessDenied):
             await finance.get_transaction(context,single,transaction.id)
     with migration_engine.begin() as connection:
-        connection.execute(text("INSERT INTO app.memberships(id,workspace_id,user_id,role) VALUES (:id,:workspace,:user,'Accountant')"),{"id":uuid4(),"workspace":business.id,"user":b.id})
+        connection.execute(text("INSERT INTO app.memberships(tenant_id,id,workspace_id,user_id,role) VALUES (:tenant,:id,:workspace,:user,'Accountant')"),{"tenant":business.tenant_id,"id":uuid4(),"workspace":business.id,"user":b.id})
     async with tenant_transaction(factory,b) as context:
         scope=await resolve_scope(context,"unified",None)
         assert scope.workspace_ids==(foreign.id,)
@@ -251,8 +261,8 @@ async def test_deferred_database_constraint_rejects_partial_history(ledger,migra
     set_id=uuid4()
     with pytest.raises(DBAPIError):
         with migration_engine.begin() as connection:
-            connection.execute(text("INSERT INTO app.allocation_sets(id,transaction_id,source_workspace_id,revision,source_revision,amount_minor,currency,currency_exponent,actor_user_id) VALUES (:id,:tx,:workspace,1,1,-120000,'USD',2,:actor)"),{"id":set_id,"tx":transaction.id,"workspace":personal.id,"actor":a.id})
-            connection.execute(text("INSERT INTO app.transaction_allocations(set_id,source_workspace_id,ordinal,workspace_id,amount_minor,currency,currency_exponent,purpose) VALUES (:id,:workspace,0,:workspace,-110000,'USD',2,'personal')"),{"id":set_id,"workspace":personal.id})
+            connection.execute(text("INSERT INTO app.allocation_sets(tenant_id,id,transaction_id,source_workspace_id,revision,source_revision,amount_minor,currency,currency_exponent,actor_user_id) VALUES (:tenant,:id,:tx,:workspace,1,1,-120000,'USD',2,:actor)"),{"tenant":personal.tenant_id,"id":set_id,"tx":transaction.id,"workspace":personal.id,"actor":a.id})
+            connection.execute(text("INSERT INTO app.transaction_allocations(tenant_id,set_id,source_workspace_id,ordinal,workspace_id,amount_minor,currency,currency_exponent,purpose) VALUES (:tenant,:id,:workspace,0,:workspace,-110000,'USD',2,'personal')"),{"tenant":personal.tenant_id,"id":set_id,"workspace":personal.id})
             # Error is intentionally deferred until commit, not Python validation.
     with migration_engine.connect() as connection:
         assert connection.execute(text("SELECT count(*) FROM app.allocation_sets WHERE id=:id"),{"id":set_id}).scalar_one()==0

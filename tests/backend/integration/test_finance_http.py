@@ -5,9 +5,11 @@ import httpx2 as httpx
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
+from financial_fixture import tenant_transaction
 from fincopilot_api import finance
-from fincopilot_api.authorization import resolve_scope, tenant_transaction
+from fincopilot_api.app import create_app
 from fincopilot_api.settings import load_settings
+from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.models import BalanceInput
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
@@ -17,7 +19,7 @@ from test_finance import ledger as ledger
 pytestmark=pytest.mark.integration
 
 
-async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger, legacy_app):
+async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger):
     factory,a,b,personal,business,_,foreign,_,cash,_=ledger
     huge=await imported(ledger,"huge",-9007199254740993)
     transaction=await imported(ledger)
@@ -26,7 +28,7 @@ async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger, l
         await finance.record_balance(context,scope,cash.id,"http",BalanceInput(Money(100,"USD",2),None))
         subjects={user.id:(await context.session.execute(text("SELECT oidc_subject FROM app.users WHERE id=:id"),{"id":user.id})).scalar_one() for user in [a,b]}
     settings=load_settings()
-    app=legacy_app(settings)
+    app=create_app(settings)
     key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
     now=int(time.time())
     tokens={user.id:jwt.encode({"iss":settings.oidc_issuer,"sub":subjects[user.id],"aud":"fincopilot-api","azp":"fincopilot-bff","typ":"Bearer","jti":uuid4().hex,"iat":now,"exp":now+300},key,algorithm="RS256",headers={"kid":"finance-test"}) for user in [a,b]}
@@ -38,6 +40,17 @@ async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger, l
             params={"workspace_id":str(personal.id)}
             path="/api/v1/transactions/"+str(transaction.id)
             assert (await client.get("/api/v1/accounts",params=params)).status_code==401
+            assert (await client.get("/api/v1/accounts",params=params,headers={**headers,"X-Tenant-Id":str(personal.tenant_id),"X-Session-Generation":"a"*64})).status_code==401
+            async def login(user):
+                cookie,_=await app.state.sessions_store.create(tokens[user.id],await app.state.oidc.access(tokens[user.id]))
+                client.cookies.clear()
+                client.cookies.set("fc_session",cookie)
+                initial=(await client.get("/api/auth/session")).json()
+                selected=await client.post("/api/auth/tenant",headers={"Origin":settings.app_origin,"X-CSRF-Token":initial["csrf_token"]},json={"tenant_id":str(personal.tenant_id),"session_generation":initial["session_generation"]})
+                assert selected.status_code==200
+                active=selected.json()
+                return cookie,{"Origin":settings.app_origin,"X-CSRF-Token":active["csrf_token"],"X-Tenant-Id":str(personal.tenant_id),"X-Session-Generation":active["session_generation"]}
+            cookie,headers=await login(a)
             assert (await client.get("/api/v1/accounts",headers=headers)).status_code==400
             assert len((await client.get("/api/v1/accounts",params=params,headers=headers)).json())==2
             source=await client.get("/api/v1/transactions/"+str(huge.id),params=params,headers=headers)
@@ -61,13 +74,12 @@ async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger, l
             assert (await client.post(path+"/allocations",params=params,headers=headers,json={"source_revision":1,"allocation_revision":1,"entries":invalid})).status_code==422
             after=(await client.get(path,params=params,headers=headers)).json()
             assert after["active_allocations"]["id"]==allocated.json()["active_allocations"]["id"]
-            denied={"Authorization":"Bearer "+tokens[b.id]}
+            _,denied=await login(b)
             assert (await client.get(path,params={"workspace_id":str(foreign.id)},headers=denied)).status_code==404
             assert (await client.get("/api/v1/transactions",params={"mode":"unified"},headers=denied)).json()==[]
-            cookie,_=await app.state.sessions_store.create(tokens[a.id],await app.state.oidc.access(tokens[a.id]))
-            client.cookies.set("fc_session",cookie)
+            cookie,headers=await login(a)
             decision["classification_revision"]=1
             assert (await client.post(path+"/classification",params=params,json=decision)).status_code==403
             session=(await client.get("/api/auth/session")).json()
-            assert (await client.post(path+"/classification",params=params,headers={"Origin":settings.app_origin,"X-CSRF-Token":session["csrf_token"]},json=decision)).status_code==200
+            assert (await client.post(path+"/classification",params=params,headers={**headers,"X-CSRF-Token":session["csrf_token"]},json=decision)).status_code==200
             await app.state.sessions_store.logout(cookie,await app.state.sessions_store.get("session",cookie))

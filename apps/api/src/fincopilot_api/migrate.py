@@ -22,8 +22,8 @@ def migration_head() -> str:
 
 
 def migrate(settings: MigrationSettings, *, workspace_tenant_mapping: list[dict[str, str]] | None = None,
-            target: str = "head") -> None:
-    if target not in {"head", "p0cr_0005"}:
+            financial_namespace_mapping: list[dict[str, str]] | None = None, target: str = "head") -> None:
+    if target not in {"head", "p0cr_0005", "p0cr_0006"}:
         raise ConfigurationError("Unsupported migration target.")
     engine = create_engine(
         settings.migration_database_url.get_secret_value(), hide_parameters=True, echo=False,
@@ -46,6 +46,7 @@ def migrate(settings: MigrationSettings, *, workspace_tenant_mapping: list[dict[
             config = migration_config()
             config.attributes["connection"] = connection
             config.attributes["workspace_tenant_mapping"] = workspace_tenant_mapping or []
+            config.attributes["financial_namespace_mapping"] = financial_namespace_mapping or []
             command.upgrade(config, target)
     finally:
         engine.dispose()

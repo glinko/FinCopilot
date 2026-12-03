@@ -4,14 +4,15 @@ Read-only financial intelligence for personal, household and small-business
 workspaces. Development, tests and demonstrations use synthetic data.
 
 Phase0 is active. Historical original-scope P0-01 through P0-06 acceptance is preserved.
-**CR-0001 plan0.1 and P0-03/04/05 remediation are accepted; P0-06 workspace isolation is accepted; P0-07 financial tenant remediation is in progress.**
-See [approval/gates](docs/implementation/phase-00/CR-0001_APPROVAL.md). P0-07 is
-being adapted for tenant integration; P0-08 remains gated. Do not run shared `make migrate`
-or replace live API/web images with this partial tenant stack. Use isolated tests.
+**P0-01–07 are accepted; the maintainer closed the foundational CR-0001 gate.**
+See the [revision-bound closure](docs/implementation/phase-00/CR-0001_CLOSURE.md)
+and [approval history](docs/implementation/phase-00/CR-0001_APPROVAL.md). P0-08 is
+pending for the next authorized task invocation. Shared migration and API/web
+cutover require separate approval; use isolated tests.
 
-The existing P0-07 runtime remains unchanged while the source is remediated.
+The deployed original P0-07 runtime remains unchanged; accepted tenant source is not deployed.
 **P0-07 — Financial Domain Model** implements exact Money, versioned source facts,
-scoped financial APIs and atomic allocations; independent acceptance is pending.
+scoped financial APIs and atomic allocations; tenant remediation is maintainer-accepted.
 Banking provider, financial dashboard and AI workflows remain unavailable.
 No displayed balance or account connection is real.
 

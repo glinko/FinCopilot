@@ -3,8 +3,8 @@
 Current P0-05 source wires verified active BFF tenant sessions and generation-bound
 settings requests. Read the [identity runbook](IDENTITY.md#cr-0001-active-tenant-sessions)
 and [tenant API](../api/TENANTS.md). P0-06 adds0006 workspace roots/mapping/RLS,
-reconnects scoped Owner routes and revokes legacy finance SQL writers. Financial HTTP
-remains501 until07; see [workspace runbook](WORKSPACES.md). Earlier03
+reconnects scoped Owner routes and revokes legacy finance SQL writers.0007 replaces
+those writers and scopes financial HTTP; independent07 acceptance remains pending; see [workspace runbook](WORKSPACES.md). Earlier03
 wording below describes the foundation, not a claim that session wiring is missing.
 
 P0-03 adds migration `p0cr_0005` after the immutable `p007_0004`. It creates tenants,

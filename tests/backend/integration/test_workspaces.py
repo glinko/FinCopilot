@@ -276,10 +276,8 @@ async def test_legacy_financial_paths_are_unavailable_at_current_runtime_role(te
     factory,a,_,_,ta,tb=tenants
     own=await make_space(factory,a,ta)
     async with tenant_transaction(factory,a,ta) as context:
-        for signature in ["finance_connection(uuid,text)","finance_account(uuid,uuid,jsonb)",
-            "finance_import(uuid,uuid,text,integer,jsonb)","finance_finalize(uuid,uuid,integer,integer,jsonb)",
-            "finance_classify(uuid,uuid,jsonb)","finance_balance(uuid,uuid,text,jsonb)"]:
-            assert not (await context.session.execute(text("SELECT has_function_privilege(current_user,:function,'EXECUTE')"),{"function":"app."+signature})).scalar_one()
+        assert (await context.session.execute(text("SELECT to_regprocedure('app.finance_connection(uuid,text)') IS NULL"))).scalar_one()
+        assert not (await context.session.execute(text("SELECT has_function_privilege(current_user,'app.finance_require_owner(uuid)','EXECUTE')"))).scalar_one()
     with pytest.raises(DBAPIError):
         async with tenant_transaction(factory,a,ta) as context:
             await context.session.execute(text("SELECT app.finance_connection(:ws,'blocked')"),{"ws":own.id})

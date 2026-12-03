@@ -2,8 +2,8 @@
 
 CR-0001 source now adds explicit BFF tenant selection/session generations and
 requires them for settings and06 workspace operations, in addition to Owner rights.
-Unadapted financial HTTP remains501 and0006 revokes legacy SQL writers until07,
-including admin/feature-enabled callers. The
+0007 financial HTTP now requires the same verified tenant/browser proof plus
+source permissions. Admin/feature metadata cannot bypass that boundary. The
 table below preserves historical07 behavior; see [current contracts](TENANTS.md).
 No shared migration/runtime replacement is performed.
 
@@ -140,4 +140,4 @@ Primary implementation references: [FastAPI composition](https://fastapi.tiangol
 [OpenAPI TypeScript](https://openapi-ts.dev/cli),
 [openapi-fetch](https://openapi-ts.dev/openapi-fetch/).
 
-CR-0001 P0-03 adds authenticated `/api/v1/tenants` and `/api/v1/tenants/{tenant_id}/settings` metadata reads. See [tenant contracts](TENANTS.md). These do not declare legacy financial endpoints tenant-aware; active sessions/workspaces are now connected through05/06; financial integration remains gated.
+CR-0001 P0-03 adds authenticated `/api/v1/tenants` and `/api/v1/tenants/{tenant_id}/settings` metadata reads. See [tenant contracts](TENANTS.md). These do not declare legacy financial endpoints tenant-aware; active sessions/workspaces are now connected through05/06; financial source implementation is now under07 review gates.

@@ -71,3 +71,19 @@ Maintainer accepted P0-06 with «Все ок. Едем дальше» against261
 This invocation resumes P0-07 only after verified03/06 dependencies. Source/test
 remediation is authorized; shared cutover, protected snapshot/restore approval,
 independent07 acceptance and explicit CR closure remain separate gates.
+
+P0-07 tenant-aware implementation is submitted for independent critical review,
+with its current report and separate269-file source receipt. All original financial
+assertions run current0007; actual isolated recovery and hosted financial tests
+are recorded. This is not self-acceptance, shared deployment or CR closure.08 stays
+pending until independent07 acceptance plus explicit authorized gate closure.
+
+## P0-07 acceptance and explicit CR closure — 2026-12-03
+
+Maintainer: «Пронимаю. Закрывай p0-07 и cr0001», accepting the preceding review
+handoff against the unchanged 269-file snapshot digest
+`ae5f1a0b7efd10014c37079e4282d3ece1e5cf9cce8a5a6b19f4dde6d9cb849b` (branch `cr-0001/p0-07`, base `0ed9df8591a9ec47ffd9f6ebe20eb9126ce5238c`).
+P0-07 is `completed`; CR-0001's foundational dispatch gate is **closed**.
+See [closure evidence and scope](CR-0001_CLOSURE.md). Earlier approval/submission
+entries above remain historical. Normal eligible task selection resumes on a new
+invocation; P0-08 is pending, not started. Shared cutover remains separately gated.

@@ -177,7 +177,7 @@ ids=s.docker('ps','-q','--filter','label=com.docker.compose.project='+project).s
 assert len(ids)==6
 assert all(x['Config']['Labels'].get('cv.fincopilot.test-run')==nonce for x in json.loads(s.docker('inspect',*ids)))
 def compose(*args,stdin=None): return s.docker('compose','--project-name',project,'--env-file',ENV,'-f',COMPOSE,*args,stdin=stdin)
-if cmd['op'] in ('enroll','revoke','suspend'):
+if cmd['op'] in ('enroll','revoke','suspend','seed_finance'):
  sql="SELECT id FROM app.tenants WHERE slug='fincopilot';"
  tenant=compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-XAtqc',sql).strip()
  assert re.fullmatch(r'[a-f0-9-]{36}',tenant)
@@ -185,6 +185,16 @@ if cmd['op'] in ('enroll','revoke','suspend'):
   sql="INSERT INTO app.tenants(id,slug,display_name) VALUES ('"+PARTNER+"','harbor-review','Harbor'); INSERT INTO app.tenant_settings(tenant_id,display_name,accent_color,canvas_color,text_color,features) VALUES ('"+PARTNER+"','Harbor','#7a3f18','#fff7ed','#332419','{\\"workspace_management\\":true}'); "
   for t,role in [(tenant,'tenant_user'),(PARTNER,'tenant_admin')]:
    sql+="INSERT INTO app.tenant_memberships(tenant_id,user_id,role) SELECT '"+t+"',id,'"+role+"' FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"'; "
+ elif cmd['op']=='seed_finance':
+  workspace=cmd['workspace']
+  assert re.fullmatch(r'[a-f0-9-]{36}',workspace)
+  namespace='HOSTED_NAMESPACE'
+  account=json.dumps({'external_id':'hosted-cash','name':'Synthetic hosted cash','currency':'USD','currency_exponent':2,'account_type':'checking','ownership':'individual','usage':'personal'})
+  facts=json.dumps({'amount_minor':'-9007199254740993','source_amount_minor':'-9007199254740993','source_sign':'debit_negative','currency':'USD','currency_exponent':2,'transaction_date':'2026-11-25','status':'posted','merchant_name':None,'provider_category':None})
+  balance=json.dumps({'currency':'USD','currency_exponent':2,'current_minor':'100','available_minor':None,'credit_limit_minor':None,'available_credit_minor':None,'observed_at':None})
+  sql="BEGIN; INSERT INTO app.provider_namespaces(id,tenant_id,provider,environment,configuration_ref) VALUES ('"+namespace+"','"+tenant+"','mock','synthetic','reviewed_hosted'); SET LOCAL ROLE fincopilot_app; "
+  sql+="SELECT set_config('fincopilot.user_id',(SELECT id::text FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"'),true); SELECT * FROM app.verify_tenant('"+tenant+"'); SELECT set_config('fincopilot.tenant_id','"+tenant+"',true); "
+  sql+="DO $$ DECLARE link uuid; account uuid; BEGIN link=app.finance_connection('"+workspace+"','"+namespace+"','hosted-link'); account=app.finance_account('"+workspace+"',link,'"+account+"'::jsonb); PERFORM app.finance_import('"+workspace+"',account,'hosted-source',0,'"+facts+"'::jsonb); PERFORM app.finance_balance('"+workspace+"',account,'hosted-observation','"+balance+"'::jsonb); END $$; COMMIT;"
  elif cmd['op']=='revoke': sql="UPDATE app.tenant_memberships SET status='revoked' WHERE tenant_id='"+tenant+"';"
  else: sql="UPDATE app.tenants SET status='suspended' WHERE id='"+PARTNER+"';"
  compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
@@ -196,7 +206,7 @@ else: raise ValueError('Unsupported fixture action')
 print('ok')
 '''.replace('ROOT', repr(str(S.ROOT))).replace('PROJECT', repr(project)).replace('NONCE', repr(nonce))
                 .replace('ENV', repr(str(env_file))).replace('COMPOSE', repr(str(compose_file)))
-                .replace('PARTNER', repr(str(uuid4()))).replace('SUBJECT', repr(subject)))
+                .replace('PARTNER', repr(str(uuid4()))).replace('SUBJECT', repr(subject)).replace('HOSTED_NAMESPACE', str(uuid4())))
             control.chmod(0o600)
             payload = {'web': 'http://'+ports[0], 'idp': 'http://'+ports[1], 'control': str(control),
                        'password': values['FINCOPILOT_DEMO_PASSWORD'], 'registration_password': secrets.token_hex(32),
@@ -224,7 +234,7 @@ print('ok')
             print('PASS actual isolated Keycloak OIDC/PKCE, registration, immutable principal and no automatic enrollment.', flush=True)
             print('PASS explicit A/B sessions, stale proofs/CSRF/foreign scope denial, revocation and suspension.', flush=True)
             print('PASS tenant-isolated Owner creation/personal/household/two businesses, selector/Unified/settings, stale versions/drafts and cross-tenant denial.', flush=True)
-            print('PASS admin/feature flags cannot open legacy financial APIs, hosted logout/replay and actual Redis TTL expiry.', flush=True)
+            print('PASS real tenant financial reads/exact huge money/null balance/user classification and cross-tenant/admin denial; hosted logout/replay and actual Redis TTL expiry.', flush=True)
         finally:
             ownership()
             compose('down', '--timeout', '15', timeout=60)

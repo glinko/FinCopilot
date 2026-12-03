@@ -4,9 +4,9 @@ Current06 source extends accepted03/04/05 with tenant-consistent workspace roots
 compound FKs, immutable associations, Owner policies, within-tenant Unified and
 fresh browser generation/CSRF through commit. Source privacy is independent of
 administrative role and allocation. See [workspace access](WORKSPACE_ACCESS.md).
-Global legacy finance context remains quarantined: finance HTTP501 and0006 revokes
-all six SQL writers pending07. Eight financial SELECT policies inherit workspace
-RLS; legacy0005 regression results are not financial tenant acceptance. Original
+0007 replaces global legacy financial context with lifetime-bound tenant/workspace
+permissions and scoped writers/RLS. Old unscoped connection overload is removed.
+Financial tests run current0007; independent07 acceptance remains pending. Original
 foundation details below are historical where superseded by these amendments.
 No partial shared deployment or CR closure.
 

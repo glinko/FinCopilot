@@ -2,8 +2,9 @@
 
 CR-0001 current source adds active browser tenant sessions and generation-bound
 metadata. P0-06 workspace routes require verified tenant/browser generation and
-Owner permission; finance HTTP remains501 and old SQL writer EXECUTE is revoked
-in0006 pending07. Historical modules/migrations remain preserved. Shared07 runtime is
+Owner permission.0007 replaces financial writers/repositories with verified
+tenant scope, explicit namespace and cookie/session-generation/CSRF enforcement.
+Independent07 acceptance remains pending; Historical modules/migrations remain preserved. Shared07 runtime is
 unchanged. Use isolated tests, never deploy this partial stack. See
 [session contract](../../docs/api/TENANTS.md).
 

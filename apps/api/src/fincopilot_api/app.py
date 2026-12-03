@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -21,27 +21,22 @@ from fincopilot_api.errors import (
 from fincopilot_api.finance_routes import router as finance_router
 from fincopilot_api.oidc import OIDC
 from fincopilot_api.routes import router
-from fincopilot_api.sessions import Sessions, require_principal
+from fincopilot_api.sessions import Sessions
 from fincopilot_api.settings import Settings, load_settings
 from fincopilot_api.tenant_routes import router as tenant_router
 from fincopilot_api.workspace_routes import router as workspace_router
 
 
-async def tenant_integration_unavailable(_principal: Any = Depends(require_principal)) -> None:
-    # No unscoped compatibility fallback while06/07 are being remediated.
-    raise HTTPException(501)
-
-
 def base_app() -> FastAPI:
     app = FastAPI(
         title="Financial Copilot API", version=__version__,
-        description="Synthetic API with hosted identity and tenant sessions/metadata; tenant-isolated Owner workspace operations; financial routes await tenant integration.",
+        description="Synthetic API with hosted identity and tenant sessions/metadata; tenant-isolated Owner workspace and financial operations for synthetic review.",
         docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json",
     )
     app.include_router(router)
     app.include_router(auth)
     app.include_router(workspace_router)
-    app.include_router(finance_router, dependencies=[Depends(tenant_integration_unavailable)])
+    app.include_router(finance_router)
     app.include_router(tenant_router)
     app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]

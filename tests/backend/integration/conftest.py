@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -36,7 +37,7 @@ def migration_engine():
         with engine.connect() as connection:
             assert connection.execute(text("SELECT count(*) FROM pg_tables WHERE schemaname='app'")).scalar_one() == 0
         profile = os.environ.get("FINCOPILOT_TEST_SCHEMA", "current")
-        assert profile in {"legacy", "current", "clean"}
+        assert profile in {"current", "clean", "recovery"}
         if profile == "clean":
             migrate(settings)
             migrate(settings)
@@ -70,13 +71,16 @@ def migration_engine():
             connection.execute(text("SELECT app.finance_balance(:ws,:account,'upgrade-observation',CAST(:data AS jsonb))"),{"ws":workspace,"account":account,"data":json.dumps({"currency":"USD","currency_exponent":2,"current_minor":"9007199254740993","available_minor":None,"credit_limit_minor":None,"available_credit_minor":None,"observed_at":None})})
             source.update(amount_minor="-130000",source_amount_minor="-130000")
             connection.execute(text("SELECT app.finance_import(:ws,:account,'upgrade-source',1,CAST(:data AS jsonb))"),{"ws":workspace,"account":account,"data":json.dumps(source)})
+            euro_account=connection.execute(text("SELECT app.finance_account(:ws,:link,CAST(:data AS jsonb))"),{"ws":workspace,"link":link,"data":json.dumps({"external_id":"upgrade-eur-account","name":"Synthetic EUR cash","currency":"EUR","currency_exponent":2,"account_type":"checking","ownership":"individual","usage":"personal"})}).scalar_one()
+            euro_source={**source,"amount_minor":"-3300","source_amount_minor":"-3300","currency":"EUR"}
+            connection.execute(text("SELECT app.finance_import(:ws,:account,'upgrade-eur-source',0,CAST(:data AS jsonb))"),{"ws":workspace,"account":euro_account,"data":json.dumps(euro_source)})
             tables=["connections","accounts","transactions","transaction_versions","allocation_sets","transaction_allocations","classifications","balance_snapshots"]
             def snapshot(db):
-                return {table:db.execute(text(f"SELECT jsonb_agg(to_jsonb(item) ORDER BY item.id) FROM app.{table} item WHERE {'workspace_id' if table=='connections' else 'source_workspace_id'}=:ws"),{"ws":workspace}).scalar_one() for table in tables}
+                return {table:db.execute(text(f"SELECT jsonb_agg(to_jsonb(item)-'tenant_id'-'provider_namespace_id' ORDER BY item.id) FROM app.{table} item WHERE {'workspace_id' if table=='connections' else 'source_workspace_id'}=:ws"),{"ws":workspace}).scalar_one() for table in tables}
             legacy=snapshot(connection)
         migrate(settings, target="p0cr_0005")
         migrate(settings, target="p0cr_0005")
-        if profile == "current":
+        if profile in {"current", "recovery"}:
             # Failure/retry rehearsals are on this owned synthetic DB only.
             mapping = [{"workspace_id": str(workspace), "tenant_id": "00000000-0000-4000-8000-000000000001", "owner_user_id": str(user)}]
             with engine.connect() as connection:
@@ -101,7 +105,31 @@ def migration_engine():
                 connection.execute(text("INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES (:tenant,:user,'tenant_user')"), {"tenant":second_tenant,"user":user})
             with pytest.raises(RuntimeError, match="financial links"):
                 migrate(settings, workspace_tenant_mapping=[mapping[0],{**mapping[1],"tenant_id":str(second_tenant)}])
-            migrate(settings, workspace_tenant_mapping=mapping)
+            migrate(settings, workspace_tenant_mapping=mapping, target="p0cr_0006")
+            namespace_mapping = [{"connection_id":str(link), "tenant_id":str(tenant), "namespace_id":str(uuid4()), "provider":"mock", "environment":"synthetic", "configuration_ref":"reviewed_upgrade"}]
+            if profile == "recovery":
+                private=Path("/tmp/fincopilot-recovery-map.json")
+                private.write_text(json.dumps({"mapping":namespace_mapping,"workspace":str(workspace)}))
+                private.chmod(0o600)
+                yield engine
+                return
+            with pytest.raises(RuntimeError):
+                migrate(settings)
+            for invalid_namespace in [namespace_mapping + namespace_mapping, [{**namespace_mapping[0], "tenant_id":str(second_tenant)}]]:
+                with pytest.raises(RuntimeError):
+                    migrate(settings, financial_namespace_mapping=invalid_namespace)
+            orphan=uuid4()
+            with engine.begin() as connection:
+                connection.execute(text("INSERT INTO app.users(id,oidc_issuer,oidc_subject) VALUES (:id,'https://orphan.invalid',:sub)"),{"id":orphan,"sub":orphan.hex})
+                connection.execute(text("UPDATE app.classifications SET actor_user_id=:actor WHERE source_workspace_id=:ws"),{"actor":orphan,"ws":workspace})
+            with pytest.raises(RuntimeError, match="Historical actor"):
+                migrate(settings, financial_namespace_mapping=namespace_mapping)
+            with engine.begin() as connection:
+                assert connection.execute(text("SELECT version_num FROM app.alembic_version")).scalar_one()=="p0cr_0006"
+                assert connection.execute(text("SELECT to_regclass('app.provider_namespaces') IS NULL")).scalar_one()
+                connection.execute(text("UPDATE app.classifications SET actor_user_id=:actor WHERE source_workspace_id=:ws"),{"actor":user,"ws":workspace})
+                connection.execute(text("DELETE FROM app.users WHERE id=:id"),{"id":orphan})
+            migrate(settings, financial_namespace_mapping=namespace_mapping)
             migrate(settings)
             runtime = create_engine(load_settings().database_url.get_secret_value(), hide_parameters=True)
             try:
@@ -133,6 +161,7 @@ def migration_engine():
             connection.execute(text("DELETE FROM app.workspaces WHERE id=:id"),{"id":business})
             connection.execute(text("DELETE FROM app.memberships WHERE id=:id"),{"id":membership})
             connection.execute(text("DELETE FROM app.workspaces WHERE id=:id"),{"id":workspace})
+            connection.execute(text("DELETE FROM app.provider_namespaces WHERE tenant_id=(SELECT id FROM app.tenants WHERE slug='fincopilot')"))
             connection.execute(text("DELETE FROM app.tenant_memberships WHERE user_id=:id"),{"id":user})
             connection.execute(text("DELETE FROM app.users WHERE id=:id"),{"id":user})
         yield engine

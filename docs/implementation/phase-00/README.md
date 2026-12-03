@@ -90,11 +90,15 @@ Use Phase 0 sections 0.17 and 0.18 as the final regression and acceptance baseli
 - All tasks start pending; no claims about existing implementation status.
 - Additional negative/concurrency tests and privacy guard requirements make the original financial/security invariants verifiable. Exact code paths and library choices remain subject to repository reconciliation.
 
-## CR-0001 approved amendment — 2026-12-02
+## CR-0001 current decision — 2026-12-03
 
-Follow [approved CR scope](CR-0001_APPROVAL.md) before continuation. P0-03 is the first authorized remediation; subsequent slices require independent acceptance. P0-07 is blocked and P0-08 gated. Existing report history and IDs are preserved. P0-04 now requires P0-03 and P0-12 now requires P0-07; the manifest remains schema1.
+P0-03/04/05/06 remediation and P0-07 financial tenant implementation are accepted.
+The maintainer explicitly closed the foundational CR gate against the preserved
+269-file P0-07 snapshot. See [closure evidence](CR-0001_CLOSURE.md) and
+[historical decisions](CR-0001_APPROVAL.md). P0-01–07 are completed (7/16, 43.75%);
+P0-08 remains pending for a new authorized task invocation. No partial tenant
+stack is deployed; shared cutover requires separate approval.
 
-Current decision: maintainer accepted the239-file P0-03 snapshot recorded in the
-approval file. P0-04/05 are accepted; P0-06 is independently accepted; P0-07 alone is resumed for financial tenant remediation.
-The original dependency table/diagram above is historical: the manifest includes
-the two approved extra edges. No partial tenant stack is deployed.
+The original dependency table/diagram above is historical: P0-04 additionally
+requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest
+is authoritative. IDs, prior reports and evidence remain preserved.

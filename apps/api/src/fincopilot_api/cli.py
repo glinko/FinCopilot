@@ -15,9 +15,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Synthetic FinCopilot backend")
     parser.add_argument("action", choices=("serve", "migrate"))
     parser.add_argument("--workspace-tenant-map", type=Path)
-    parser.add_argument("--target", choices=("head", "p0cr_0005"), default="head")
+    parser.add_argument("--financial-namespace-map", type=Path)
+    parser.add_argument("--target", choices=("head", "p0cr_0005", "p0cr_0006"), default="head")
     args = parser.parse_args()
-    if args.action != "migrate" and (args.workspace_tenant_map or args.target != "head"):
+    if args.action != "migrate" and (args.workspace_tenant_map or args.financial_namespace_map or args.target != "head"):
         parser.error("Migration options require migrate")
     # No SQL statement/parameter/connection logging or exception traceback output.
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -32,7 +33,15 @@ def main() -> int:
                 mapping = json.loads(args.workspace_tenant_map.read_text(encoding="utf-8"))
                 if not isinstance(mapping, list):
                     raise ConfigurationError("Invalid reviewed mapping file.")
-            migrate(load_migration_settings(), workspace_tenant_mapping=mapping, target=args.target)
+            financial = None
+            if args.financial_namespace_map:
+                if args.financial_namespace_map.is_symlink() or args.financial_namespace_map.stat().st_size > 1048576:
+                    raise ConfigurationError("Invalid reviewed mapping file.")
+                financial = json.loads(args.financial_namespace_map.read_text(encoding="utf-8"))
+                if not isinstance(financial, list):
+                    raise ConfigurationError("Invalid reviewed mapping file.")
+            migrate(load_migration_settings(), workspace_tenant_mapping=mapping,
+                    financial_namespace_mapping=financial, target=args.target)
             print("Requested migration target applied to the verified synthetic database.")
         else:
             app = create_app()

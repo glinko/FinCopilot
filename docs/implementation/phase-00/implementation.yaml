@@ -87,7 +87,7 @@ tasks:
   report: reports/P0-06_CR-0001_REMEDIATION.md
 - id: P0-07
   name: Financial Domain Model
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: true
   dependencies:

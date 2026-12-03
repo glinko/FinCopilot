@@ -101,3 +101,13 @@ adds actual personal/household/two-business creation, selector/Unified/settings,
 stale-version/draft/session proofs and cross-tenant denial. Synthetic frontend
 fixture has only empty workspace metadata; it cannot prove writes/authorization.
 Actual final counts/evidence belong in the06 remediation report.
+
+
+P0-07 current-source supersedes the historical0005 split above: all original
+financial assertions run current0007 with explicit verified tenant/namespace scope.
+Backend verification recreates current, clean and recovery profiles. Recovery
+prepares nonempty0006 USD/EUR history, protects pg_dump in owned tmpfs, restores a
+fresh separate DB and upgrades only the restored DB to0007; hashes/exact currency
+totals/IDs/nulls and app RLS are compared. No product DB-target override, shared
+snapshot or ongoing backup service is added. Current results/limits belong in07's
+report. Node syntax preflight precedes hosted browser resource creation.

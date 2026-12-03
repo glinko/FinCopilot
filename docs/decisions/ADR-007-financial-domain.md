@@ -61,3 +61,22 @@ Primary PostgreSQL17 references: [deferred constraint triggers](https://www.post
 ## CR-0001 approved amendment — 2026-12-02
 
 Tenant-related scope is amended by accepted [ADR-014](ADR-014-tenancy.md) and the [CR approval](../implementation/phase-00/CR-0001_APPROVAL.md). Preserve all compatible original decisions and historical Proposed/review status; this amendment does not self-accept implementations. Use explicit tenant plus existing permissions, additive migrations and reviewed cutover; no first-party fallback, implicit admin finance, cross-tenant links or infrastructure expansion.
+
+
+## P0-07 CR-0001 implementation amendment
+
+Accepted ADR014 is implemented by additive0007 after immutable0006. Eight financial
+roots and all existing parent/target/version/currency references gain tenant FKs;
+source/decision IDs and fields remain unchanged. Explicit reviewed provider
+namespace mapping includes tenant/mock/synthetic/configuration and preserves the
+original actor UUID. Missing/ambiguous lineage or historical membership evidence
+fails the entire migration. No automatic tenant or user enrollment.
+
+Current scoped writers preserve exact sums, row locks, revisions, confidence/nulls
+and source privacy. Tenant/member locks serialize revocation; ingestion also holds
+active namespace share locks. Namespace revocation stops ingestion, not independent
+Owner history/decision access. Old unscoped overloads are not callable. HTTP and
+repositories use the005 browser transaction and06 WorkspaceScope through commit.
+Direct runtime financial DML remains denied, with FORCE RLS for reads. Test evidence
+and independent implementation acceptance belong in the07 remediation report.
+Shared snapshot/restore/cutover is separate; no new commercial/provider/consent policy.

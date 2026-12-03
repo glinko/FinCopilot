@@ -644,3 +644,13 @@ not replaced. See [request](../../../../WHITE_LABEL_CHANGE_REQUEST.md) for navig
 ## CR-0001 approved amendment — 2026-12-02
 
 Subsequent maintainer decision: «Подтверждаю. Продолжай». See [approval record](../CR-0001_APPROVAL.md), binding the original immutable report/source digests to that decision. The report above remains historical audit evidence. Approved integration starts with P0-03 only; P0-07 remains blocked and CR closure pending. No historical task implementation acceptance is fabricated.
+
+## Foundational gate closure — 2026-12-03
+
+The historical audit/proposal and prior amendments above remain preserved.
+Maintainer accepted P0-07's sealed 269-file implementation and explicitly closed
+CR-0001: «Пронимаю. Закрывай p0-07 и cr0001». See the
+[revision-bound closure](../CR-0001_CLOSURE.md) and
+[decision history](../CR-0001_APPROVAL.md) for prerequisite acceptances, regression/
+recovery evidence, downstream responsibilities and shared-cutover limits.
+Normal single-task dispatch resumes; this closure starts no subsequent task.

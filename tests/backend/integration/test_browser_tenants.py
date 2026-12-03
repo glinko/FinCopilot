@@ -83,7 +83,7 @@ async def test_explicit_selection_selectors_admin_and_no_financial_fallback(tena
         assert (await client.get(path, headers=headers(active, tb))).status_code == 404
         assert (await client.get(f'/api/v1/tenants/{tb}/settings', headers=headers(active, tb))).status_code == 404
         for path in ['/api/v1/accounts', '/api/v1/transactions']:
-            assert (await client.get(path, headers=headers(active, ta))).status_code == 501
+            assert (await client.get(path, headers=headers(active, ta), params={'mode':'unified'})).json() == []
         assert (await client.get('/api/v1/workspaces', headers=headers(active, ta))).json()['items'] == []
         selected_b = (await select(client, tb)).json()
         assert (await client.get(f'/api/v1/tenants/{tb}/settings', headers=headers(selected_b, tb))).status_code == 200
