@@ -62,7 +62,9 @@ class LockedSession:
 def authority(request: Request) -> None:
     # No forwarded host/domain maps to a tenant. Canonical development transports only.
     hosts = request.headers.getlist("host")
-    if len(hosts) != 1 or hosts[0] not in {"localhost:13000", "localhost:18000", "api:8000"}:
+    allowed = ({"fincopilot.rootnode.cv", "api:8000"} if request.app.state.settings.app_env == "review"
+               else {"localhost:13000", "localhost:18000", "api:8000"})
+    if len(hosts) != 1 or hosts[0] not in allowed:
         raise HTTPException(400)
 
 

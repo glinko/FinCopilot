@@ -73,7 +73,7 @@ class OIDC:
             raise ProviderUnavailable from None
 
     async def refresh(self) -> None:
-        metadata = await self.json_document(INTERNAL_ISSUER + "/.well-known/openid-configuration")
+        metadata = await self.json_document(self.settings.internal_issuer + "/.well-known/openid-configuration")
         issuer = self.settings.oidc_issuer
         expected = {
             "issuer": issuer,
@@ -84,7 +84,7 @@ class OIDC:
         }
         if any(metadata.get(key) != value for key, value in expected.items()):
             raise ProviderUnavailable
-        document = await self.json_document(INTERNAL_ISSUER + "/protocol/openid-connect/certs")
+        document = await self.json_document(self.settings.internal_issuer + "/protocol/openid-connect/certs")
         raw = document.get("keys")
         if not isinstance(raw, list) or len(raw) > 20:
             raise ProviderUnavailable
@@ -219,7 +219,7 @@ class OIDC:
                 code_challenge_method="S256", token_endpoint_auth_method="client_secret_basic",
                 timeout=2.0, trust_env=False, follow_redirects=False,
             ) as client:
-                result = await client.fetch_token(INTERNAL_ISSUER + "/protocol/openid-connect/token",
+                result = await client.fetch_token(self.settings.internal_issuer + "/protocol/openid-connect/token",
                                                   grant_type="authorization_code", code=code, code_verifier=verifier)
             if str(result.get("token_type", "")).lower() != "bearer":
                 raise AuthenticationFailure

@@ -21,7 +21,7 @@ SESSION_COOKIE = "fc_session"
 TRANSACTION_COOKIE = "fc_login"
 SAFE_RETURNS = frozenset({
     "/today", "/understand", "/future", "/review", "/journey", "/ask-ai", "/accounts",
-    "/settings", "/settings/workspace", "/settings/privacy", "/onboarding",
+    "/roadmap/", "/settings", "/settings/workspace", "/settings/privacy", "/onboarding",
 })
 
 

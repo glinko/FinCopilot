@@ -44,10 +44,10 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
         yield session
 
 
-async def database_ready(engine: AsyncEngine, instance_id: str) -> bool:
+async def database_ready(engine: AsyncEngine, instance_id: str, environment: str = "development") -> bool:
     async with engine.connect() as connection:
         guard = (await connection.execute(GUARD_SQL)).one()
-        if tuple(guard) != ("development", "synthetic", "fincopilot-dev", instance_id):
+        if tuple(guard) != (environment, "synthetic", "fincopilot-review" if environment == "review" else "fincopilot-dev", instance_id):
             return False
         role = (await connection.execute(text(
             "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "

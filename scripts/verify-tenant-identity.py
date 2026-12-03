@@ -31,12 +31,9 @@ def build_review_image(kind, values):
     Browser scripts/README changes do not force a full Next rebuild. Tests and
     typechecks run from checkout separately; no product-source drift is allowed.
     """
-    names = subprocess.check_output(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], cwd=S.ROOT).decode().split('\0')
-    prefixes = ('apps/api/', 'packages/financial-domain/') if kind == 'api' else ('apps/web/', 'packages/ui/', 'packages/api-client/')
-    roots = {'pyproject.toml', 'uv.lock', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', '.dockerignore'}
-    names = sorted({n for n in names if n and (n in roots or n.startswith(prefixes))
-                    and not n.endswith('.md') and not n.startswith('apps/web/tests/')})
-    digest = hashlib.sha256(json.dumps({n: hashlib.sha256((S.ROOT/n).read_bytes()).hexdigest() for n in names}, sort_keys=True).encode()).hexdigest()
+    source_spec = importlib.util.spec_from_file_location('review_source',Path(__file__).with_name('review-source.py'))
+    source = importlib.util.module_from_spec(source_spec);source_spec.loader.exec_module(source)
+    digest = source.image_fingerprint(S.ROOT,kind)
     tag = 'fincopilot-'+kind+'-tenant-test:dev'
     ids = S.docker('image', 'ls', '-q', tag, values=values).split()
     if ids:
@@ -75,6 +72,15 @@ def main():
         api['environment'].pop('FINCOPILOT_MIGRATION_DATABASE_URL')
         api['mem_limit'] = '256m'
         api['healthcheck'] = {'test': ['CMD', 'python', '-c', "import urllib.request;urllib.request.urlopen('http://localhost:8000/ready',timeout=4)"], 'interval': '5s', 'timeout': '5s', 'retries': 50}
+        # Real repository projection, mounted read-only only into owned test API.
+        progress_dir = private/'progress'
+        subprocess.run(['uv','run','--frozen','--no-sync','python','scripts/review-sync.py',
+                        '--output',str(progress_dir)],cwd=S.ROOT,check=True,capture_output=True)
+        progress_dir.chmod(0o755)
+        for item in progress_dir.iterdir():
+            if item.is_file(): item.chmod(0o644)
+        api['environment']['FINCOPILOT_PORTAL_ROOT']='/progress'
+        api['volumes']=[{'type':'bind','source':str(progress_dir),'target':'/progress','read_only':True}]
         services['api'] = api
         migrator = copy.deepcopy(api)
         migrator['profiles'] = ['tools']
@@ -177,7 +183,7 @@ ids=s.docker('ps','-q','--filter','label=com.docker.compose.project='+project).s
 assert len(ids)==6
 assert all(x['Config']['Labels'].get('cv.fincopilot.test-run')==nonce for x in json.loads(s.docker('inspect',*ids)))
 def compose(*args,stdin=None): return s.docker('compose','--project-name',project,'--env-file',ENV,'-f',COMPOSE,*args,stdin=stdin)
-if cmd['op'] in ('enroll','revoke','suspend','seed_finance'):
+if cmd['op'] in ('enroll','revoke','suspend','seed_finance','seed_portal','portal_reviewer'):
  sql="SELECT id FROM app.tenants WHERE slug='fincopilot';"
  tenant=compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-XAtqc',sql).strip()
  assert re.fullmatch(r'[a-f0-9-]{36}',tenant)
@@ -185,6 +191,10 @@ if cmd['op'] in ('enroll','revoke','suspend','seed_finance'):
   sql="INSERT INTO app.tenants(id,slug,display_name) VALUES ('"+PARTNER+"','harbor-review','Harbor'); INSERT INTO app.tenant_settings(tenant_id,display_name,accent_color,canvas_color,text_color,features) VALUES ('"+PARTNER+"','Harbor','#7a3f18','#fff7ed','#332419','{\\"workspace_management\\":true}'); "
   for t,role in [(tenant,'tenant_user'),(PARTNER,'tenant_admin')]:
    sql+="INSERT INTO app.tenant_memberships(tenant_id,user_id,role) SELECT '"+t+"',id,'"+role+"' FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"'; "
+ elif cmd['op']=='seed_portal':
+  sql="INSERT INTO app.projects(id,tenant_id,name) VALUES ('HOSTED_PROJECT','"+tenant+"','Financial Copilot review'); INSERT INTO app.project_memberships(tenant_id,project_id,user_id,role) SELECT '"+tenant+"','HOSTED_PROJECT',id,'owner' FROM app.users WHERE oidc_subject='"+SUBJECT+"'; INSERT INTO app.feedback_notes(tenant_id,project_id,author_id,target,kind,title,body,visibility) SELECT '"+tenant+"','HOSTED_PROJECT',id,'project','implementation_note','Internal hosted sentinel','Synthetic internal implementation note.','internal' FROM app.users WHERE oidc_subject='"+SUBJECT+"';"
+ elif cmd['op']=='portal_reviewer':
+  sql="UPDATE app.project_memberships SET role='reviewer',version=version+1 WHERE project_id='HOSTED_PROJECT';"
  elif cmd['op']=='seed_finance':
   workspace=cmd['workspace']
   assert re.fullmatch(r'[a-f0-9-]{36}',workspace)
@@ -204,10 +214,11 @@ elif cmd['op']=='expire':
  assert compose('exec','-T','redis','sh','-ec','REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli EXPIRE '+key+' 1').strip()=='1'
 else: raise ValueError('Unsupported fixture action')
 print('ok')
-'''.replace('ROOT', repr(str(S.ROOT))).replace('PROJECT', repr(project)).replace('NONCE', repr(nonce))
+'''.replace('ROOT', repr(str(S.ROOT))).replace('project=PROJECT', 'project='+repr(project)).replace('NONCE', repr(nonce))
                 .replace('ENV', repr(str(env_file))).replace('COMPOSE', repr(str(compose_file)))
-                .replace('PARTNER', repr(str(uuid4()))).replace('SUBJECT', repr(subject)).replace('HOSTED_NAMESPACE', str(uuid4())))
+                .replace('PARTNER', repr(str(uuid4()))).replace('SUBJECT', repr(subject)).replace('HOSTED_NAMESPACE', str(uuid4())).replace('HOSTED_PROJECT',str(uuid4())))
             control.chmod(0o600)
+            compile(control.read_text(),str(control),'exec')
             payload = {'web': 'http://'+ports[0], 'idp': 'http://'+ports[1], 'control': str(control),
                        'password': values['FINCOPILOT_DEMO_PASSWORD'], 'registration_password': secrets.token_hex(32),
                        'username': 'tenant-review-'+secrets.token_hex(8)}
@@ -234,6 +245,7 @@ print('ok')
             print('PASS actual isolated Keycloak OIDC/PKCE, registration, immutable principal and no automatic enrollment.', flush=True)
             print('PASS explicit A/B sessions, stale proofs/CSRF/foreign scope denial, revocation and suspension.', flush=True)
             print('PASS tenant-isolated Owner creation/personal/household/two businesses, selector/Unified/settings, stale versions/drafts and cross-tenant denial.', flush=True)
+            print('PASS actual nine-phase repository snapshot, persisted project feedback after reload and internal-note denial after reviewer role change.', flush=True)
             print('PASS real tenant financial reads/exact huge money/null balance/user classification and cross-tenant/admin denial; hosted logout/replay and actual Redis TTL expiry.', flush=True)
         finally:
             ownership()

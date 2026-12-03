@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""Owned review project derived from existing Compose; no shared dev migration."""
+import argparse
+import copy
+import hashlib
+import fcntl
+import importlib.util
+import ipaddress
+import json
+import os
+import re
+import secrets
+import shutil
+import socket
+import stat
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+SPEC = importlib.util.spec_from_file_location("stack",Path(__file__).with_name("dev-stack.py"))
+S = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(S)
+BASE = S.ROOT.parent/"review"
+PROJECT = "fincopilot-review"
+ORIGIN = "https://fincopilot.rootnode.cv"
+NETWORK = ipaddress.ip_network("172.30.109.0/28")
+
+
+def private_write(path, content):
+    if path.is_symlink():
+        raise S.StackError("Refused symbolic private configuration")
+    fd=os.open(path,os.O_CREAT|os.O_TRUNC|os.O_WRONLY|os.O_NOFOLLOW,0o600)
+    with os.fdopen(fd,"w") as stream:
+        stream.write(content)
+    path.chmod(0o600)
+
+
+def values():
+    path=BASE/"review.env"
+    info=path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid() or stat.S_IMODE(info.st_mode)!=0o600:
+        raise S.StackError("Unsafe review environment file")
+    v=dict(line.split("=",1) for line in path.read_text().splitlines())
+    if (set(v)!=S.KEYS or v.get("APP_ENV")!="review" or v.get("DATA_MODE")!="synthetic"
+        or v.get("FINCOPILOT_HOSTNAME")!=socket.gethostname()
+        or not re.fullmatch("[a-f0-9]{32}",v.get("FINCOPILOT_INSTANCE_ID",""))
+        or any(not re.fullmatch("[a-f0-9]{64}",v.get(k,"")) for k in S.PASSWORDS)):
+        raise S.StackError("Review identity/profile guard mismatch")
+    if len({v[k] for k in S.PASSWORDS})!=len(S.PASSWORDS):
+        raise S.StackError("Review secrets must be independent")
+    return v
+
+
+def compose(*args, v=None, stdin=None, timeout=120):
+    return S.docker("compose","--project-name",PROJECT,"--project-directory",str(S.ROOT),
+        "--env-file",str(BASE/"review.env"),"-f",str(BASE/"compose.private.json"),*args,
+        values=v or values(),stdin=stdin,timeout=timeout)
+
+
+def ownership(v):
+    for kind in ["container","volume","network"]:
+        command = ("ps","-aq","--filter","label=com.docker.compose.project="+PROJECT) if kind=="container" else (
+            kind,"ls","-q","--filter","label=com.docker.compose.project="+PROJECT)
+        ids=S.docker(*command,values=v).split()
+        if ids:
+            objects=json.loads(S.docker(*( ("inspect",*ids) if kind=="container" else (kind,"inspect",*ids)),values=v))
+            for obj in objects:
+                labels=(obj.get("Config",{}).get("Labels") if kind=="container" else obj.get("Labels")) or {}
+                if labels.get("cv.fincopilot.instance")!=v["FINCOPILOT_INSTANCE_ID"] or labels.get("cv.fincopilot.data-mode")!="synthetic":
+                    raise S.StackError("Foreign review resources; refusing operation")
+    # Fixed names cannot be silently adopted even if missing a Compose label.
+    for name in [PROJECT+"_postgres-data",PROJECT+"_redis-data"]:
+        all_names=S.docker("volume","ls","--format","{{.Name}}",values=v).split()
+        if name in all_names:
+            item=json.loads(S.docker("volume","inspect",name,values=v))[0]
+            if (item.get("Labels") or {}).get("cv.fincopilot.instance")!=v["FINCOPILOT_INSTANCE_ID"]:
+                raise S.StackError("Foreign named review volume")
+
+
+def prepare():
+    if BASE.is_symlink():
+        raise S.StackError("Unsafe review directory")
+    BASE.mkdir(mode=0o700,exist_ok=True)
+    if not (BASE/"review.env").exists():
+        v={"APP_ENV":"review","DATA_MODE":"synthetic","FINCOPILOT_HOSTNAME":socket.gethostname(),
+           "FINCOPILOT_INSTANCE_ID":secrets.token_hex(16),**{k:secrets.token_hex(32) for k in S.PASSWORDS}}
+        private_write(BASE/"review.env","".join(k+"="+x+"\n" for k,x in v.items()))
+    v=values()
+    ownership(v)
+    if (BASE/"compose.private.json").exists() and (
+            S.docker("ps","-aq","--filter","label=com.docker.compose.project="+PROJECT,values=v).strip()
+            or S.docker("volume","ls","-q","--filter","label=com.docker.compose.project="+PROJECT,values=v).strip()):
+        raise S.StackError("Existing review state requires the deployment/recovery workflow, not initial preparation")
+    networks=S.docker("network","ls","-q",values=v).split()
+    for net in json.loads(S.docker("network","inspect",*networks,values=v)) if networks else []:
+        if net.get("Name")==PROJECT+"_private":
+            continue
+        for address in net.get("IPAM",{}).get("Config",[]) or []:
+            subnet=address.get("Subnet","")
+            if subnet and ipaddress.ip_network(subnet).version==4 and ipaddress.ip_network(subnet).overlaps(NETWORK):
+                raise S.StackError("Review network overlaps an existing network")
+    routes=json.loads(subprocess.check_output(["ip","-j","-4","route","show"],text=True))
+    for route in routes:
+        destination=route.get("dst","default")
+        if destination!="default" and ipaddress.ip_network(destination,strict=False).overlaps(NETWORK):
+            raise S.StackError("Review network overlaps a host route")
+    source=json.loads(S.docker("compose","--project-name",PROJECT,"--project-directory",str(S.ROOT),
+       "--env-file",str(BASE/"review.env"),"-f",str(S.ROOT/"compose.yaml"),"--profile","tools","config","--format","json",values=v))
+    config=copy.deepcopy(source)
+    config["services"]={k:x for k,x in config["services"].items() if k!="rabbitmq"}
+    config["volumes"].pop("rabbitmq-data",None)
+    labels={"cv.fincopilot.instance":v["FINCOPILOT_INSTANCE_ID"],"cv.fincopilot.data-mode":"synthetic",
+            "cv.fincopilot.environment":"review"}
+    for network in config["networks"].values():
+        network["labels"]=labels
+    config["networks"]["private"]["ipam"]={"config":[{"subnet":str(NETWORK)}]}
+    for name, service in config["services"].items():
+        service["labels"].update(labels)
+        service.pop("build",None)
+        if name in {"api","migrate"}:
+            service["image"]="fincopilot-api-review:candidate"
+            key="FINCOPILOT_MIGRATION_DATABASE_URL" if name=="migrate" else "FINCOPILOT_DATABASE_URL"
+            service["environment"][key]=service["environment"][key].replace("/fincopilot_demo","/fincopilot_review")
+        if name=="web":
+            service["image"]="fincopilot-web-review:candidate"
+    init=(S.ROOT/"infrastructure/compose/postgres-init.sh").read_text()
+    init=init.replace("fincopilot_demo","fincopilot_review").replace("'development'","'review'").replace("'fincopilot-dev'","'fincopilot-review'")
+    private_write(BASE/"postgres-init.sh",init)
+    (BASE/"postgres-init.sh").chmod(0o644)
+    pg=config["services"]["postgres"]
+    pg["healthcheck"]["test"]=[part.replace("fincopilot_demo","fincopilot_review").replace("development","review") for part in pg["healthcheck"]["test"]]
+    for mount in pg["volumes"]:
+        if mount.get("type")=="bind" and mount.get("source","").endswith("postgres-init.sh"):
+            mount["source"]=str(BASE/"postgres-init.sh")
+    api=config["services"]["api"]
+    api["environment"].update({"FINCOPILOT_APP_ORIGIN":ORIGIN,
+        "FINCOPILOT_OIDC_ISSUER":ORIGIN+"/identity/realms/fincopilot-review",
+        "FINCOPILOT_CORS_ORIGINS":json.dumps([ORIGIN]),
+        "FINCOPILOT_PORTAL_ROOT":"/progress","FINCOPILOT_PORTAL_STORAGE":"/blobs"})
+    api["volumes"]=[{"type":"bind","source":str(BASE/"progress"),"target":"/progress","read_only":True},
+                    {"type":"bind","source":str(BASE/"blobs"),"target":"/blobs"}]
+    (BASE/"progress").mkdir(mode=0o755,exist_ok=True)
+    # Operator prepares owned bind storage explicitly; never chmod/chown unrelated data.
+    if not (BASE/"blobs").exists():
+        subprocess.run(["sudo","-n","install","-d","-m","0700","-o","10001","-g","10001",str(BASE/"blobs")],check=True)
+    kc=config["services"]["keycloak"]
+    kc["environment"].update({"KC_HOSTNAME":ORIGIN,"KC_HTTP_RELATIVE_PATH":"/identity",
+        "KC_PROXY_HEADERS":"xforwarded","KC_PROXY_TRUSTED_ADDRESSES":"172.30.109.2",
+        "KC_HTTP_MANAGEMENT_RELATIVE_PATH":"/",
+        "KC_BOOTSTRAP_ADMIN_USERNAME":"fc-review-admin"})
+    realm={"realm":"fincopilot-review","enabled":True,"displayName":"Financial Copilot · NONPRODUCTION",
+       "sslRequired":"external","registrationAllowed":False,"resetPasswordAllowed":False,
+       "bruteForceProtected":True,"rememberMe":False,"accessTokenLifespan":300,
+       "clients":[{"clientId":"fincopilot-bff","enabled":True,"publicClient":False,
+         "secret":v["OIDC_CLIENT_SECRET"],"standardFlowEnabled":True,"directAccessGrantsEnabled":False,
+         "implicitFlowEnabled":False,"serviceAccountsEnabled":False,"fullScopeAllowed":False,
+         "redirectUris":[ORIGIN+"/api/auth/callback"],"webOrigins":[],
+         "defaultClientScopes":["web-origins","acr","basic","email"],
+         "attributes":{"pkce.code.challenge.method":"S256","post.logout.redirect.uris":ORIGIN+"/login"},
+         "protocolMappers":[{"name":"api-audience","protocol":"openid-connect",
+             "protocolMapper":"oidc-audience-mapper","config":{"included.client.audience":"fincopilot-api",
+               "id.token.claim":"false","access.token.claim":"true"}}]},
+         {"clientId":"fincopilot-api","enabled":True,"bearerOnly":True,"publicClient":False,
+          "standardFlowEnabled":False,"directAccessGrantsEnabled":False}]}
+    private_write(BASE/"realm.private.json",json.dumps(realm))
+    for mount in kc["volumes"]:
+        if mount.get("source","").endswith("fincopilot-dev-realm.json"):
+            mount["source"]=str(BASE/"realm.private.json")
+            mount["target"]="/opt/keycloak/data/import/fincopilot-review.json"
+    scanner=copy.deepcopy(config["services"]["migrate"])
+    scanner["command"]=["python","-m","fincopilot_api.portal_scan_worker","--storage","/blobs","--scanner-socket","/scanner/clamd.sock"]
+    scanner["volumes"]=[{"type":"bind","source":str(BASE/"blobs"),"target":"/blobs","read_only":True},
+                        {"type":"bind","source":"/var/lib/fincopilot-review-scanner/run","target":"/scanner","read_only":True}]
+    config["services"]["portal-scan"]=scanner
+    gateway=config["services"]["oidc-gateway"]
+    gateway["ports"]=[{"target":8082,"published":"23000","host_ip":"127.0.0.1","protocol":"tcp"}]
+    gateway["networks"]["private"]={"ipv4_address":"172.30.109.2"}
+    private_write(BASE/"Caddyfile",'''{
+ admin off
+ auto_https off
+ persist_config off
+}
+http://:8082 {
+ route {
+  @oidc path /identity/realms/fincopilot-review/.well-known/openid-configuration /identity/realms/fincopilot-review/protocol/openid-connect/* /identity/realms/fincopilot-review/login-actions/* /identity/resources/*
+  handle @oidc {
+   reverse_proxy keycloak:8080 {
+    header_up Host fincopilot.rootnode.cv
+    header_up X-Forwarded-Host fincopilot.rootnode.cv
+    header_up X-Forwarded-Proto https
+   }
+  }
+  handle /identity/* {
+   respond 404
+  }
+  handle {
+   reverse_proxy web:3000 {
+    header_up Host fincopilot.rootnode.cv
+    header_up X-Forwarded-Proto https
+   }
+  }
+ }
+}
+''')
+    for mount in gateway["volumes"]:
+        if mount.get("source","").endswith("Caddyfile"):
+            mount["source"]=str(BASE/"Caddyfile")
+    gateway["healthcheck"]={"test":["CMD","wget","-q","-O","/dev/null","http://127.0.0.1:8082/login"],
+        "interval":"10s","timeout":"5s","retries":20}
+    private_write(BASE/"compose.private.json",json.dumps(config))
+    compose("config","--quiet",v=v)
+    return {"prepared":True,"public_listener":False,"shared_development_changed":False}
+
+
+def accepted_release(path, candidate=False):
+    if path.is_symlink() or path.stat().st_mode&0o077:
+        raise S.StackError("Release approval must be a private operator record")
+    r=json.loads(path.read_text())
+    if (r.get("work_item")!="INFRA-REVIEW-01" or r.get("decision")!=("candidate_for_review" if candidate else "accepted")
+        or (not candidate and (not isinstance(r.get("reviewer"),str) or not r["reviewer"].strip()))
+        or not re.fullmatch("[a-f0-9]{40}",r.get("source_commit",""))
+        or not re.fullmatch("[a-f0-9]{64}",r.get("source_content_digest",""))
+        or not re.fullmatch("[A-Za-z0-9._-]{1,100}",r.get("release_id",""))):
+        raise S.StackError("Missing independent source-bound release approval")
+    if candidate:
+        if r.get("scope") != "loopback_only":
+            raise S.StackError("Unaccepted candidates are restricted to private loopback")
+        baseline=json.loads((S.ROOT/"docs/architecture/FINANCIAL_BASELINE_FILES.json").read_text())
+        if baseline["accepted_manifest_digest"]!="ae5f1a0b7efd10014c37079e4282d3ece1e5cf9cce8a5a6b19f4dde6d9cb849b":
+            raise S.StackError("Financial baseline acceptance reference changed")
+        for name,digest in baseline["source_files"].items():
+            if hashlib.sha256((S.ROOT/name).read_bytes().replace(b"\r\n",b"\n")).hexdigest()!=digest:
+                raise S.StackError("Financial baseline changed; independent review required")
+    for name in ["api_image","web_image"]:
+        if not re.fullmatch("sha256:[a-f0-9]{64}",r.get(name,"")):
+            raise S.StackError("Review release requires immutable image IDs")
+    return r
+
+
+def deploy(approval, candidate=False):
+    v=values()
+    ownership(v)
+    r=accepted_release(approval,candidate)
+    # Never build or select arbitrary HEAD during promotion.
+    document=json.loads((BASE/"progress/progress.json").read_text())
+    if document.get("source_state")!="committed":
+        raise S.StackError("Deployments require a verified committed source export")
+    if document["source_commit"]!=r["source_commit"] or document["source_content_digest"]!=r["source_content_digest"]:
+        raise S.StackError("Approved source does not match the validated progress export")
+    if shutil.disk_usage(BASE).free<4_000_000_000:
+        raise S.StackError("Review disk reserve not met; no automatic pruning/resizing")
+    memory={x.split(":")[0]:int(x.split()[1]) for x in Path("/proc/meminfo").read_text().splitlines() if x.startswith("MemAvailable:")}
+    if memory["MemAvailable"]<2_700_000:
+        raise S.StackError("Insufficient review memory; use the approved sequential operating window")
+    cfg=json.loads((BASE/"compose.private.json").read_text())
+    source_spec=importlib.util.spec_from_file_location("review_source",Path(__file__).with_name("review-source.py"))
+    source=importlib.util.module_from_spec(source_spec);source_spec.loader.exec_module(source)
+    if candidate and any(port.get("host_ip")!="127.0.0.1" for port in cfg["services"]["oidc-gateway"]["ports"]):
+        raise S.StackError("Private candidate cannot publish a LAN/WAN origin")
+    for n,image in [("api",r["api_image"]),("migrate",r["api_image"]),("portal-scan",r["api_image"]),("web",r["web_image"])]:
+        inspected=json.loads(S.docker("image","inspect",image,values=v))[0]
+        kind="web" if n=="web" else "api"
+        if (inspected.get("Config",{}).get("Labels") or {}).get("cv.fincopilot.review-source")!=source.image_fingerprint(S.ROOT,kind):
+            raise S.StackError("Image production source fingerprint differs")
+        cfg["services"][n]["image"]=image
+    existing=compose("ps","-aq",v=v).split()
+    if existing:
+        spec=importlib.util.spec_from_file_location("review_backup",Path(__file__).with_name("review-backup.py"))
+        backup=importlib.util.module_from_spec(spec);spec.loader.exec_module(backup)
+        backup.backup_review(keep_quiesced=True)
+    previous=(BASE/"compose.private.json").read_bytes()
+    private_write(BASE/"compose.private.json",json.dumps(cfg))
+    private_write(BASE/"previous-compose.private.json",previous.decode())
+    try:
+        compose("up","-d","--wait","--wait-timeout","240","postgres","redis","keycloak",v=v,timeout=300)
+        compose("run","--rm","migrate",v=v,timeout=120)
+        compose("up","-d","--wait","--wait-timeout","240","api","web","oidc-gateway",v=v,timeout=300)
+        ownership(v)
+        # Deploy metadata is not published as successful until explicit authenticated smoke acceptance.
+        private_write(BASE/"candidate-release.private.json",json.dumps({**r,"candidate_started_at":datetime.now(timezone.utc).isoformat()}))
+        private_write(BASE/"progress/deployment.json",json.dumps({"release_id":r["release_id"],"source_commit":r["source_commit"],"started_at":datetime.now(timezone.utc).isoformat(),"status":"candidate"}))
+        (BASE/"progress/deployment.json").chmod(0o644)
+    except Exception:
+        # A schema-changing failure never blindly replays previous binaries.
+        private_write(BASE/"deployment-failed.private.json",json.dumps({"failed_at":datetime.now(timezone.utc).isoformat(),"ingress":"closed","action":"approved forward repair or consistent restore required"}))
+        raise
+    return {"candidate_started":True,"public_ingress":False,"release_metadata_published":False}
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("action",choices=["prepare","status","deploy","candidate","backup","scan"])
+    parser.add_argument("--approval",type=Path)
+    parser.add_argument("--descriptor",type=Path)
+    args=parser.parse_args()
+    try:
+        if BASE.is_symlink():raise S.StackError("Unsafe review directory")
+        BASE.mkdir(mode=0o700,exist_ok=True)
+        if BASE.stat().st_uid!=os.getuid() or BASE.stat().st_mode&0o077:raise S.StackError("Unsafe review directory permissions")
+        with (BASE/"operation.lock").open("a") as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            if args.action=="prepare": result=prepare()
+            elif args.action=="status":
+                ownership(values())
+                result={"prepared":True,"project":PROJECT,"public_exposure_managed_separately":True}
+            elif args.action=="backup":
+                spec=importlib.util.spec_from_file_location("review_backup",Path(__file__).with_name("review-backup.py"))
+                backup=importlib.util.module_from_spec(spec);spec.loader.exec_module(backup)
+                result=backup.backup_review()
+            elif args.action=="scan":
+                ownership(values())
+                result={"output":compose("run","--rm","portal-scan",timeout=480).strip()}
+            else:
+                descriptor=args.descriptor if args.action=="candidate" else args.approval
+                if descriptor is None:raise S.StackError("Source-bound release descriptor required")
+                result=deploy(descriptor,candidate=args.action=="candidate")
+        print(json.dumps(result))
+    except Exception:
+        raise SystemExit("Review operation refused/failed; configuration and credentials suppressed.") from None

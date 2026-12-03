@@ -1,0 +1,13 @@
+# Review Environment & Project Progress Portal
+
+Separate approved work item, not a Phase 0 task or a new product phase. Excluded
+from the sixteen-task Phase0 progress denominator. Explicit assignment only;
+normal single-task/independent acceptance rules apply.
+
+Maintainer accepted the [specific plan](../../infrastructure/REVIEW_ENVIRONMENT_PLAN.md)
+with «Подтверждаю» on 2026-12-03. This authorizes implementation, isolated review
+resources and the named DNS/ingress changes subject to the plan's prerequisite
+checks; not unrelated infrastructure, AWS, unsafe deployment or self-acceptance.
+
+See [manifest](implementation.yaml) and [current report](reports/INFRA-REVIEW-01.md).
+No P0-08 dispatch, shared development DB migration or task status reset is included.

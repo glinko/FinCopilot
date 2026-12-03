@@ -1,13 +1,15 @@
 # Environment isolation and production proposal
 
-Implemented environment: one private, synthetic-only development stack on the
-approved Proxmox VM. No staging, production, AWS resource or public application
-route has been provisioned. Proposed decisions remain subject to review.
+Implemented baseline: one private, synthetic-only development stack on the
+approved Proxmox VM. The separate approved INFRA-REVIEW-01 work is preparing an
+isolated review profile; implementation and deployment acceptance are pending.
+No production or AWS resource has been provisioned. Review is not production.
 
 | Environment | Permitted data | Isolation requirement |
 |---|---|---|
 | Local | Synthetic | Independent host-bound secrets, data volumes and test realm |
 | Development | Synthetic; approved provider sandbox only in its task | Current stack accepts synthetic only; no provider credentials or ingestion |
+| Review | Synthetic financial data and authorized project feedback | Independent Compose project, database, realm, credentials, cache and blob storage; no automatic financial memberships; source-bound release and ingress gates |
 | Staging | Synthetic and separately approved sandbox | Separate deployment, DB instance, identity tenant, secrets and provider settings |
 | Production | Authorized real-user financial data after release gates | Separate infrastructure/account boundary, identity, secrets, provider entitlements and access policy |
 
@@ -35,4 +37,6 @@ readiness is not evidence for either production contract.
 The guest's4GiB/20GiB limit and owner-deferred backups apply to development only.
 No reduced production sizing or backup waiver follows. Current measured headroom
 belongs in the [P0-02 report](../implementation/phase-00/reports/P0-02_REPORT.md);
-reassess with real app and worker loads before capacity claims.
+reassess with real app and worker loads before capacity claims. Review feedback has
+a separate encrypted Proxmox backup repository and recovery gates; the development
+backup deferral does not waive them. See [ADR-015](../decisions/ADR-015-project-collaboration.md).

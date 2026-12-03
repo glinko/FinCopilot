@@ -29,7 +29,8 @@ async def ready(request: Request) -> ReadyResponse:
         async with asyncio.timeout(request.app.state.settings.readiness_timeout):
             async with asyncio.TaskGroup() as group:
                 database = group.create_task(database_ready(
-                    request.app.state.engine, request.app.state.settings.instance_id))
+                    request.app.state.engine, request.app.state.settings.instance_id,
+                    request.app.state.settings.app_env))
                 cache = group.create_task(request.app.state.cache.ping())
                 provider = group.create_task(request.app.state.oidc.available())
             if database.result() and cache.result() and provider.result():

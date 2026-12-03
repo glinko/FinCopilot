@@ -542,6 +542,33 @@ try {
       })
     ).data.amount.amount_minor === "-9007199254740993",
   );
+  stage = "actual repository progress and persistent project feedback";
+  control("seed_portal");
+  stage = "portal repository snapshot rendering";
+  await page.goto(origin + "/roadmap/");
+  await page.getByRole("heading", { name: "Building Financial Copilot" }).waitFor();
+  await page.getByText("43.75", { exact: false }).waitFor();
+  const projects = await api(page, "/api/v1/portal/projects");
+  require(projects.status === 200 && projects.data.length === 1);
+  const projectId = projects.data[0].id;
+  const portalProof = await session(page);
+  stage = "portal persistent feedback submission";
+  const portalHeaders = {"X-Session-Generation": portalProof.session_generation, "X-CSRF-Token": portalProof.csrf_token,"Content-Type":"application/json"};
+  const saved = await api(page, "/api/v1/portal/projects/" + projectId + "/notes", {method:"POST",headers:portalHeaders,body:JSON.stringify({target:"P0-07",kind:"customer_feedback",title:"Hosted persistent feedback",body:"Synthetic proposal only; no automatic specification change.",visibility:"customer"})});
+  require(saved.status === 201);
+  await page.reload();
+  await page.getByLabel("Related to").selectOption("P0-07");
+  await page.getByRole("heading",{name:"Hosted persistent feedback",exact:true}).waitFor();
+  await page.getByLabel("Related to").selectOption("project");
+  await page.getByRole("heading",{name:"Internal hosted sentinel",exact:true}).waitFor();
+  control("portal_reviewer");
+  stage = "portal internal note permission revocation";
+  await page.reload();
+  await page.getByText("Your note",{exact:true}).waitFor();
+  require(await page.getByRole("heading",{name:"Internal hosted sentinel",exact:true}).count() === 0);
+  await page.getByLabel("Related to").selectOption("P0-07");
+  await page.getByRole("heading",{name:"Hosted persistent feedback",exact:true}).waitFor();
+  await page.goto(origin + "/today");
   stage = "membership revocation and tenant suspension";
   await choose(page, a);
   control("revoke");

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "accepted_manifest_digest": "ae5f1a0b7efd10014c37079e4282d3ece1e5cf9cce8a5a6b19f4dde6d9cb849b",
+  "source_files": {
+    "apps/api/src/fincopilot_api/authorization.py": "cc80be20517fb7f512027735201cee0f82863fdaef152433cfeabe2561c4fa13",
+    "apps/api/src/fincopilot_api/finance.py": "3e918a2681080f2eb454777d1dc445f64e9bc3fa1099e52418ab0c5a2de2b828",
+    "apps/api/src/fincopilot_api/finance_contracts.py": "4e1ff531bd3987a72a8623499d4ce14dfee6541fd73f806398584af42a0c911e",
+    "apps/api/src/fincopilot_api/finance_routes.py": "1b37f37ddcc9a136436794529e4ded33ac245570bc0d577c7b936f7c0fe2b9b2",
+    "apps/api/src/fincopilot_api/identity.py": "d9553bdf2ac2d9a00e2405ae624ae7584fae9917548702da8c8edf96a2dc8b06",
+    "apps/api/src/fincopilot_api/migrations/versions/p003_0001_foundation.py": "f9d755c25f77488a3f13fbd329e8bfdc82c1b03289991a45b2a1aebb1dd11a17",
+    "apps/api/src/fincopilot_api/migrations/versions/p005_0002_identity.py": "2e03daebe3ed4395cf1125c40c4e6a6d07e2d35026ea8c58d888794f8a733fc3",
+    "apps/api/src/fincopilot_api/migrations/versions/p006_0003_workspaces.py": "209f71437f6ad2c850f326a914627a3505063aa7fdc8e42c54496ef1c4ee775d",
+    "apps/api/src/fincopilot_api/migrations/versions/p007_0004_finance.py": "35581a16ab16c94c4c7119f69f99b097d0370aa87825aebd415b37d1e4a3d2d8",
+    "apps/api/src/fincopilot_api/migrations/versions/p0cr_0005_tenants.py": "ddb824b9dc02508c1181d7db7c1447309e994c84d5796651246db8a1a331dcef",
+    "apps/api/src/fincopilot_api/migrations/versions/p0cr_0006_workspaces.py": "2008d87df9fbabfb8c8611c3500e97452f33b1aaba9dd248f129e44259be3307",
+    "apps/api/src/fincopilot_api/migrations/versions/p0cr_0007_finance.py": "6e74d414b3bc2e4030ad8f5168a0433b502d39d675345da29295c7a5f7ff65ea",
+    "apps/api/src/fincopilot_api/tenancy.py": "045fee45844afc9348e5c22c5d83926dadc6004789db858d0f39ea8b0bd9ffd4",
+    "apps/api/src/fincopilot_api/workspace_authorization.py": "af20d70bbf39a7c8f231454e8252e9b3480a5ed1e465db49a1750807556a33b5",
+    "apps/api/src/fincopilot_api/workspaces.py": "eece5211fd13ab2520fbb895649eae9cc3196d2d0af743ba10aff8ba41bc49cb",
+    "packages/financial-domain/src/fincopilot_financial_domain/__init__.py": "c314721f3cb9e411b5752b62c53e251ff34317bf02eca9c673eabe5adf194281",
+    "packages/financial-domain/src/fincopilot_financial_domain/entities.py": "1dd6f093f8be2ef90ba94d95d29c4e906a1dd3bb42fd85653a66849ca412c1bf",
+    "packages/financial-domain/src/fincopilot_financial_domain/errors.py": "5836b4bf123149162fef24ad12606c452a9b93fa465eb41a7935cd22f8329093",
+    "packages/financial-domain/src/fincopilot_financial_domain/models.py": "73d066c4cf081dc7699f4ba4e876b66a2756add89154c2802fee93b999f91508",
+    "packages/financial-domain/src/fincopilot_financial_domain/money.py": "f8faf5c59639f162ea955423eeedbb833c736f7595cab812ade3771b826ae838"
+  }
+}

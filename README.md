@@ -1,5 +1,11 @@
 # Financial Copilot
 
+The separate approved [review environment and progress portal work](docs/implementation/review-environment/README.md)
+is in progress. Its [runbook](docs/operations/REVIEW_DEPLOYMENT_RUNBOOK.md) covers the
+isolated review profile, validated repository snapshots, protected uploads and
+encrypted recovery. This does not change accepted Phase 0 statuses or authorize
+P0-08. Source acceptance and a healthy review deployment are separate gates.
+
 Read-only financial intelligence for personal, household and small-business
 workspaces. Development, tests and demonstrations use synthetic data.
 

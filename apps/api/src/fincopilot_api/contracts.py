@@ -76,6 +76,7 @@ class ErrorInfo(ApiModel):
     code: Literal[
         "bad_request", "unauthorized", "forbidden", "not_found", "method_not_allowed",
         "validation_error", "rate_limited", "feature_unavailable", "not_ready", "internal_error", "conflict",
+        "request_timeout", "payload_too_large", "unsupported_media_type",
     ]
     message: str
     request_id: UUID
