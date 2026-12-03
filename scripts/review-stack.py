@@ -113,7 +113,7 @@ def prepare():
             "cv.fincopilot.environment":"review"}
     for network in config["networks"].values():
         network["labels"]=labels
-    config["networks"]["private"]["ipam"]={"config":[{"subnet":str(NETWORK)}]}
+    config["networks"]["private"]["ipam"]={"config":[{"subnet":str(NETWORK),"ip_range":"172.30.109.8/29"}]}
     for name, service in config["services"].items():
         service["labels"].update(labels)
         service.pop("build",None)
@@ -249,9 +249,6 @@ def deploy(approval, candidate=False):
         raise S.StackError("Approved source does not match the validated progress export")
     if shutil.disk_usage(BASE).free<4_000_000_000:
         raise S.StackError("Review disk reserve not met; no automatic pruning/resizing")
-    memory={x.split(":")[0]:int(x.split()[1]) for x in Path("/proc/meminfo").read_text().splitlines() if x.startswith("MemAvailable:")}
-    if memory["MemAvailable"]<2_700_000:
-        raise S.StackError("Insufficient review memory; use the approved sequential operating window")
     cfg=json.loads((BASE/"compose.private.json").read_text())
     source_spec=importlib.util.spec_from_file_location("review_source",Path(__file__).with_name("review-source.py"))
     source=importlib.util.module_from_spec(source_spec);source_spec.loader.exec_module(source)
@@ -264,10 +261,20 @@ def deploy(approval, candidate=False):
             raise S.StackError("Image production source fingerprint differs")
         cfg["services"][n]["image"]=image
     existing=compose("ps","-aq",v=v).split()
+    persistent=S.docker("volume","ls","-q","--filter","label=com.docker.compose.project="+PROJECT,values=v).split()
+    if persistent and not existing:
+        raise S.StackError("Persistent review data without service containers: recover the source-bound previous configuration before deployment; no blind adoption")
     if existing:
         spec=importlib.util.spec_from_file_location("review_backup",Path(__file__).with_name("review-backup.py"))
         backup=importlib.util.module_from_spec(spec);spec.loader.exec_module(backup)
         backup.backup_review(keep_quiesced=True)
+    # Existing services are quiesced by the proven recovery barrier before the
+    # cold-start headroom check; do not count their old memory twice.
+    memory={x.split(":")[0]:int(x.split()[1]) for x in Path("/proc/meminfo").read_text().splitlines() if x.startswith("MemAvailable:")}
+    if memory["MemAvailable"]<2_700_000:
+        if existing:
+            compose("up","-d","--wait","--wait-timeout","180","keycloak","api","web",v=v,timeout=210)
+        raise S.StackError("Insufficient review memory; use the approved sequential operating window")
     previous=(BASE/"compose.private.json").read_bytes()
     private_write(BASE/"compose.private.json",json.dumps(cfg))
     private_write(BASE/"previous-compose.private.json",previous.decode())

@@ -16,6 +16,10 @@ const listen = (server) => new Promise((resolve) => server.listen(0,"127.0.0.1",
 async function api(page,path,options={}) {
   return page.evaluate(async ({path,options})=>{
     const proof=await fetch("/api/auth/session",{cache:"no-store"}).then(r=>r.json());
+    if(options.body_base64){
+      options.body=Uint8Array.from(atob(options.body_base64),c=>c.charCodeAt(0));
+      delete options.body_base64;
+    }
     const response=await fetch(path,{...options,headers:{"X-Session-Generation":proof.session_generation,"X-CSRF-Token":proof.csrf_token,...options.headers}});
     const raw=await response.text();
     let data;try{data=JSON.parse(raw);}catch{data=null;}
@@ -111,9 +115,24 @@ try {
   check(upload.status===202);
   const attachment=reviewer.base+"/attachments/"+upload.data.id;
   check((await api(reviewer.page,attachment)).status===404);
+  const safeFiles=[];
+  for(const file of input.fixtures){
+    const result=await api(reviewer.page,reviewer.base+"/notes/"+note.data.id+"/attachments",
+      {method:"POST",headers:{"Content-Type":file.mime,"X-Filename":file.name},body_base64:file.data});
+    check(result.status===202);safeFiles.push(result.data.id);
+  }
+  const signature=["X5O!P%@AP[4","\\PZX54(P^)7CC)7}$","EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"].join("");
+  const malware=await api(reviewer.page,reviewer.base+"/notes/"+note.data.id+"/attachments",
+    {method:"POST",headers:{"Content-Type":"text/plain","X-Filename":"synthetic-av-test.txt"},body:signature});
+  check(malware.status===202);
   const scan=spawnSync("python3",["scripts/review-stack.py","scan"],{encoding:"utf8",timeout:180000});
   check(scan.status===0);
   check((await api(reviewer.page,attachment)).raw===bytes);
+  for(const id of safeFiles)check((await api(reviewer.page,reviewer.base+"/attachments/"+id)).status===200);
+  check((await api(reviewer.page,reviewer.base+"/attachments/"+malware.data.id)).status===404);
+  const scanned=await api(reviewer.page,reviewer.base+"/notes/"+note.data.id+"/attachments");
+  check(scanned.data.find(a=>a.id===malware.data.id).state==="rejected");
+  check(scanned.data.filter(a=>a.state==="clean").length===5);
   stage="restart persistence";
   const restart=spawnSync("python3",[input.restart],{encoding:"utf8",timeout:180000});
   check(restart.status===0);
@@ -124,7 +143,7 @@ try {
   if(input.screenshot)await reviewer.page.screenshot({path:input.screenshot,fullPage:true});
   for(const {ctx} of Object.values(sessions))await ctx.close();
   process.stdout.write(JSON.stringify({passed:true,roles:5,financial_memberships:0,
-    persisted_notes:true,actual_scanner_download:true,restart_persistence:true,
+    persisted_notes:true,actual_scanner_download:true,clean_formats:5,eicar_rejected:true,restart_persistence:true,
     tls:"private ephemeral SPKI pin; not public certificate validation"}));
 } catch(error){
   process.stderr.write("Review profile check failed at "+stage+".");

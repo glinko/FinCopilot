@@ -110,3 +110,49 @@ Maintainer requested all five role accounts. Enrollment command and real strict
 review-profile probe are prepared; temporary secrets remain outside source and
 are not yet customer credentials. Private candidate, full recovery, public WAN/TLS,
 service continuity and independent acceptance remain required. No P0-08 dispatch.
+
+## Private deployment/recovery checkpoint
+
+Commitdf16a6498750459ef42733847963caf3b8eb387a is the first committed private
+candidate source, not an accepted release. Git objects were fetched into a separate
+VM review ref; its historical HEAD/index were not reset. Full-source export matched
+the commit and was marked committed. Candidate applied the appended review_0008
+only to the isolated review DB; its migration is now applied history and must not
+be rewritten. Shared dev remains p007_0004 with its original volumes/images.
+
+First gateway start exposed a Docker allocation collision: the first dynamic
+database endpoint took the planned static gateway address. Reserve a distinct
+dynamic address range; repair only the owned review network after a proven backup,
+preserving both persistent volumes. No LAN/WAN listener or public route was opened.
+The deployment guard now refuses blind adoption of persistent volumes with missing
+service containers and measures cold-start memory after the recovery barrier has
+quiesced the previous instance.
+
+All five explicitly requested role logins were provisioned and verified in the
+private realm; no financial memberships created. Temporary-password escrow is
+mode0600 outside source and copied to control-host current-user DPAPI custody.
+First-use password changes and browser role tests remain pending at this checkpoint.
+
+Full encrypted recovery proof succeeded with snapshot
+f73c79eaa0bad160b5e4fda55a167c9301b5c85fe1d6fe468d250ac0face1f73:
+eight packet files verified, both database content fingerprints equal, owners/ACL/
+RLS restored, runtime missing-context denial and positive project-role check passed.
+This initial packet has no uploaded customer files; the post-upload recovery proof
+is still required. Failed probes are retained. Fixes included PostgreSQL's semantic
+policy deparser for associative AND representation and avoiding a local project-ID
+variable shadowing the disposable Compose project name. Exactly two leftover owned
+tmpfs recovery projects were identified by nonce/labels and removed; permanent
+review/development data were preserved. Batched content fingerprinting avoids one
+Compose process per table and does not omit any table/hash comparison.
+
+Additional cache maintenance used exact IDs of reclaimable nonshared FinCopilot
+build records. The first filtered attempt freed no meaningful space. The corrected
+attempt overlapped candidate container creation, so its broad inventory-equality
+assertion failed; do not claim that check passed. Only cache-prune commands ran,
+not image/container/volume deletion. Free disk subsequently measured4.53GB. Source-
+bound application images and original development resources remain available.
+
+The new Caddy fragment validates against the actual current proxy configuration;
+its maintenance responder deliberately prevents premature application promotion.
+No DNS, live Caddy/RootNode registry, MikroTik or AWS change at this checkpoint.
+Public ingress/TLS/WAN verification and independent acceptance remain outstanding.

@@ -23,6 +23,18 @@ def main():
         if "validation_password" not in a:
             a["validation_password"]=secrets.token_urlsafe(32)
     R.private_write(escrow,json.dumps(payload))
+    fixture_code='''import io,json,base64
+from PIL import Image
+from pypdf import PdfWriter
+items=[]
+for fmt,mime in [("PNG","image/png"),("JPEG","image/jpeg"),("WEBP","image/webp")]:
+ b=io.BytesIO();Image.new("RGB",(2,2),"white").save(b,format=fmt)
+ items.append({"mime":mime,"name":"synthetic."+fmt.lower(),"data":base64.b64encode(b.getvalue()).decode()})
+b=io.BytesIO();w=PdfWriter();w.add_blank_page(72,72);w.write(b)
+items.append({"mime":"application/pdf","name":"synthetic.pdf","data":base64.b64encode(b.getvalue()).decode()})
+print(json.dumps(items))
+'''
+    fixtures=json.loads(R.compose("exec","-T","api","python","-c",fixture_code,v=v))
     with tempfile.TemporaryDirectory(prefix="review-probe-",dir=R.BASE) as folder:
         private=Path(folder)
         cert,key=private/"probe.crt",private/"probe.key"
@@ -44,7 +56,7 @@ print("Restarted only owned review services; volumes preserved")
 ''')
         restart.chmod(0o600)
         result=subprocess.run(["node","apps/web/tests/review-profile.mjs"],cwd=R.S.ROOT,input=json.dumps({
-            **payload,"escrow":str(escrow),"cert":str(cert),"key":str(key),"restart":str(restart),
+            **payload,"fixtures":fixtures,"escrow":str(escrow),"cert":str(cert),"key":str(key),"restart":str(restart),
             "nonce":secrets.token_hex(8),"screenshot":str(R.BASE/"roadmap-desktop.private.png")}),
             text=True,capture_output=True,timeout=600)
         if result.returncode:

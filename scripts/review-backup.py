@@ -84,18 +84,24 @@ def fingerprint(compose, database, schemas):
         return compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d",database,"-XAtqc",command).strip()
     tables=sql("SELECT schemaname||'.'||tablename FROM pg_tables WHERE schemaname IN ("+
                ",".join("'"+s+"'" for s in schemas)+") ORDER BY 1").splitlines()
-    result={}
+    parts=[]
     for table in tables:
         if not re.fullmatch(r"(app|infra|public)\.[a-zA-Z0-9_]+",table):
             raise ValueError("Unexpected relation name")
         qualified=".".join('"'+part+'"' for part in table.split("."))
-        result[table]=sql("SELECT count(*)||':'||encode(sha256(convert_to(COALESCE(jsonb_agg(to_jsonb(x) ORDER BY to_jsonb(x)::text)::text,'[]'),'UTF8')),'hex') FROM "+qualified+" x")
+        parts.append("SELECT '"+table+"' AS name,count(*)||':'||encode(sha256(convert_to(COALESCE(jsonb_agg(to_jsonb(x) ORDER BY to_jsonb(x)::text)::text,'[]'),'UTF8')),'hex') AS fingerprint FROM "+qualified+" x")
+    # One bounded server query avoids hundreds of Compose/psql process launches
+    # while preserving the exact same per-table count and content hashes.
+    result=json.loads(sql("SELECT COALESCE(jsonb_object_agg(name,fingerprint)::text,'{}') FROM ("+" UNION ALL ".join(parts)+") x")) if parts else {}
     schema_set=",".join("'"+s+"'" for s in schemas)
     metadata={
       "owners":sql("SELECT COALESCE(jsonb_agg(jsonb_build_array(schemaname,tablename,tableowner) ORDER BY schemaname,tablename)::text,'[]') FROM pg_tables WHERE schemaname IN ("+schema_set+")"),
       "rls":sql("SELECT COALESCE(jsonb_agg(jsonb_build_array(n.nspname,c.relname,c.relrowsecurity,c.relforcerowsecurity) ORDER BY n.nspname,c.relname)::text,'[]') FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind='r' AND n.nspname IN ("+schema_set+")"),
       "table_acl":sql("SELECT COALESCE(jsonb_agg(jsonb_build_array(table_schema,table_name,grantee,privilege_type) ORDER BY table_schema,table_name,grantee,privilege_type)::text,'[]') FROM information_schema.table_privileges WHERE table_schema IN ("+schema_set+")"),
-      "policies":sql("SELECT COALESCE(jsonb_agg(to_jsonb(x) ORDER BY schemaname,tablename,policyname)::text,'[]') FROM pg_policies x WHERE schemaname IN ("+schema_set+")"),
+      # pg_dump reparses policy expressions, flattening associative AND nodes.
+      # PostgreSQL's own pretty deparser preserves semantic grouping while
+      # removing that irrelevant representation difference; never strip parentheses.
+      "policies":sql("SELECT COALESCE(jsonb_agg(to_jsonb(x) ORDER BY schemaname,tablename,policyname)::text,'[]') FROM (SELECT n.nspname AS schemaname,c.relname AS tablename,p.polname AS policyname,p.polpermissive,p.polcmd,ARRAY(SELECT pg_get_userbyid(r) FROM unnest(p.polroles) r ORDER BY 1) AS roles,pg_get_expr(p.polqual,p.polrelid,true) AS qual,pg_get_expr(p.polwithcheck,p.polrelid,true) AS with_check FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ("+schema_set+")) x"),
       "database_owner":sql("SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname=current_database()"),
     }
     return {"data":result,"security":metadata}
@@ -119,6 +125,7 @@ def restore_database_proof(packet, expected):
         init.write_text((S.ROOT/"infrastructure/compose/postgres-init.sh").read_text().replace("fincopilot_demo","fincopilot_review").replace("'development'","'review'").replace("'fincopilot-dev'","'fincopilot-review'"))
         init.chmod(0o644)
         service=copy.deepcopy(raw["services"]["postgres"])
+        service["healthcheck"]["test"]=[part.replace("fincopilot_demo","fincopilot_review") for part in service["healthcheck"]["test"]]
         for mount in service["volumes"]:
             if mount.get("source","").endswith("postgres-init.sh"):mount["source"]=str(init)
         config={"services":{"postgres":service},"networks":raw["networks"]}
@@ -148,7 +155,13 @@ def restore_database_proof(packet, expected):
                 if database=="fincopilot_review":acl+="GRANT CONNECT ON DATABASE fincopilot_review TO fincopilot_app;"
                 compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d",database,"-XAtqc",acl)
                 schemas=["app","infra"] if database=="fincopilot_review" else ["public"]
-                if fingerprint(compose,database,schemas)!=expected[database]:
+                actual=fingerprint(compose,database,schemas)
+                if actual!=expected[database]:
+                    difference={"database":database,"data_tables":[name for name in set(actual["data"])|set(expected[database]["data"]) if actual["data"].get(name)!=expected[database]["data"].get(name)],
+                        "security_fields":{name:{"expected":expected[database]["security"].get(name),"actual":actual["security"].get(name)} for name in actual["security"] if actual["security"].get(name)!=expected[database]["security"].get(name)}}
+                    diagnostic=CLIENT/"restore-mismatch.private.json"
+                    descriptor=os.open(diagnostic,os.O_CREAT|os.O_TRUNC|os.O_WRONLY|os.O_NOFOLLOW,0o600)
+                    with os.fdopen(descriptor,"w") as stream:json.dump(difference,stream)
                     raise ValueError("Restored database differs")
             # Real runtime-role properties and fail-closed missing collaboration context.
             checks=compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d","fincopilot_review","-XAtqc",
@@ -159,14 +172,14 @@ def restore_database_proof(packet, expected):
               "SELECT m.project_id||':'||m.user_id FROM app.project_memberships m JOIN app.projects p ON p.id=m.project_id JOIN app.tenants t ON t.id=p.tenant_id WHERE m.role='administrator' AND m.status='active' AND p.status='active' AND t.status='active' ORDER BY m.project_id,m.user_id LIMIT 1").strip()
             if not re.fullmatch(r"[a-f0-9-]{36}:[a-f0-9-]{36}",identity):
                 raise ValueError("Restored administrator proof identity unavailable")
-            project,actor=identity.split(":")
+            project_id,actor=identity.split(":")
             query=("BEGIN; SET LOCAL ROLE fincopilot_app;"
-                   "SELECT set_config('fincopilot.user_id','"+actor+"',true),set_config('fincopilot.project_id','"+project+"',true);"
-                   "SELECT 'role='||app.portal_role('"+project+"');"
-                   "SELECT 'notes='||count(*) FROM app.feedback_notes WHERE project_id='"+project+"'; ROLLBACK;")
+                   "SELECT set_config('fincopilot.user_id','"+actor+"',true),set_config('fincopilot.project_id','"+project_id+"',true);"
+                   "SELECT 'role='||app.portal_role('"+project_id+"');"
+                   "SELECT 'notes='||count(*) FROM app.feedback_notes WHERE project_id='"+project_id+"'; ROLLBACK;")
             positive=compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d","fincopilot_review","-XAtqc",query)
             expected_count=compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d","fincopilot_review","-XAtqc",
-              "SELECT count(*) FROM app.feedback_notes WHERE project_id='"+project+"'").strip()
+              "SELECT count(*) FROM app.feedback_notes WHERE project_id='"+project_id+"'").strip()
             if "role=administrator" not in positive.splitlines() or "notes="+expected_count not in positive.splitlines():
                 raise ValueError("Restored positive project authorization differs")
             return {"database_fingerprints_equal":True,"owners_acl_restored":True,
