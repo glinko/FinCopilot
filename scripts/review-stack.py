@@ -226,7 +226,7 @@ http://:8082 {
 
 
 def accepted_release(path, candidate=False):
-    if path.is_symlink() or path.stat().st_mode&0o077:
+    if path.is_symlink() or path.stat().st_uid!=os.getuid() or path.stat().st_mode&0o077:
         raise S.StackError("Release approval must be a private operator record")
     r=json.loads(path.read_text())
     if (r.get("work_item")!="INFRA-REVIEW-01" or r.get("decision")!=("candidate_for_review" if candidate else "accepted")
@@ -256,6 +256,23 @@ def schema_checkpoint(v):
     if not re.fullmatch("[A-Za-z0-9_]{1,64}",value):
         raise S.StackError("Unexpected review schema checkpoint")
     return value
+
+
+def migration_sources():
+    folder=S.ROOT/"apps/api/src/fincopilot_api/migrations/versions"
+    return {str(p.relative_to(S.ROOT)):hashlib.sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest()
+            for p in sorted(folder.glob("*.py")) if not p.name.startswith("__")}
+
+
+def verify_migration_history(v, checkpoint):
+    path=BASE/"migration-history.private.json"
+    if path.is_symlink() or path.stat().st_mode&0o077:
+        raise S.StackError("Protected applied-migration history is required")
+    history=json.loads(path.read_text())
+    current=migration_sources()
+    if (history.get("instance_id")!=v["FINCOPILOT_INSTANCE_ID"] or history.get("applied_head")!=checkpoint
+            or any(current.get(name)!=digest for name,digest in history["migrations"].items())):
+        raise S.StackError("Applied migrations changed or history requires reconciliation")
 
 
 def maintenance_receipt(path, release, v):
@@ -299,6 +316,8 @@ def deploy(approval, candidate=False, maintenance=None):
     previous_deployment=deployment_file.read_text() if deployment_file.exists() else None
     source_spec=importlib.util.spec_from_file_location("review_source",Path(__file__).with_name("review-source.py"))
     source=importlib.util.module_from_spec(source_spec);source_spec.loader.exec_module(source)
+    if source.verified_source_digest(S.ROOT,r["source_commit"])!=r["source_content_digest"]:
+        raise S.StackError("Selected full source digest differs; regenerate the committed projection")
     if candidate and any(port.get("host_ip")!="127.0.0.1" for port in cfg["services"]["oidc-gateway"]["ports"]):
         raise S.StackError("Private candidate cannot publish a LAN/WAN origin")
     for n,image in [("api",r["api_image"]),("migrate",r["api_image"]),("portal-scan",r["api_image"]),("web",r["web_image"])]:
@@ -312,6 +331,8 @@ def deploy(approval, candidate=False, maintenance=None):
     if persistent and not existing:
         raise S.StackError("Persistent review data without service containers: recover the source-bound previous configuration before deployment; no blind adoption")
     previous_checkpoint=schema_checkpoint(v) if existing else None
+    if existing:
+        verify_migration_history(v,previous_checkpoint)
     if existing:
         spec=importlib.util.spec_from_file_location("review_backup",Path(__file__).with_name("review-backup.py"))
         backup=importlib.util.module_from_spec(spec);spec.loader.exec_module(backup)
@@ -335,6 +356,9 @@ def deploy(approval, candidate=False, maintenance=None):
         private_write(BASE/"previous-compose.private.json",previous.decode())
         compose("up","-d","--wait","--wait-timeout","240","postgres","redis","keycloak",v=v,timeout=300)
         compose("run","--rm","migrate",v=v,timeout=120)
+        private_write(BASE/"migration-history.private.json",json.dumps({
+            "instance_id":v["FINCOPILOT_INSTANCE_ID"],"applied_head":schema_checkpoint(v),
+            "migrations":migration_sources(),"source_commit":r["source_commit"]}))
         compose("up","-d","--wait","--wait-timeout","240","api","web","oidc-gateway",v=v,timeout=300)
         ownership(v)
         # Deploy metadata is not published as successful until explicit authenticated smoke acceptance.

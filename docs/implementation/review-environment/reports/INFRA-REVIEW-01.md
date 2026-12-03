@@ -167,3 +167,58 @@ Keycloak hostname including its context path, following the
 accept an alternative issuer or weaken verification. Rendering current profile
 settings now happens inside the backed-up deployment transaction, preserving
 credentials, storage and prior pinned images. Public promotion remains closed.
+
+## Five-role private validation and explicit financial demo
+
+Later checkpoints supersede the earlier pending-test statements above; they do
+not rewrite historical results. Candidate74305a0 runs six healthy services on
+loopback only. The scanner has actual current ClamAV definitions. Original dev
+services are paused for the approved sequential4GiB test window, with original
+images/configuration and p007_0004 data preserved.
+
+`review-proof-refresh-verify.private.log`: `make verify` exited0 with177 backend
+unit,41 repository/infrastructure and51 frontend tests (269 total), mypy43
+modules, lint, TypeScript and contract/lock checks. Real isolated hosted
+Keycloak/PKCE, tenant/financial and portal browser tests also passed. Separate
+`review-portal-final-backend.private.log` records65 current integration/security
+tests plus clean-database and protected-recovery checks (67 total).
+
+`verify-review-profile.py` passed against the actual private review profile:
+all five distinct identities completed first-use password changes; project roles
+were verified with zero financial memberships; internal-note and Viewer denials,
+notes/replies and all six service restarts were exercised. Actual TXT/PNG/JPEG/
+WebP/PDF uploads were unavailable during quarantine, published only after parser
+and ClamAV success, then downloaded after restart. Actual EICAR was rejected.
+The private ephemeral TLS/SPKI pin verifies this test transport only; it is not
+evidence of a public certificate or Internet reachability.
+
+The maintainer subsequently explicitly authorized synthetic financial demo access
+for all five accounts. `review-seed-finance.py` created one separate demo tenant,
+five tenant_user grants, ten individually owned workspaces/accounts and twenty
+fictional source transactions using existing app-role financial writers. It did
+not grant access by project role, change dev, reset source facts or implement
+P0-10. `verify-review-profile.py --financial-demo` exited0: each account can read
+its own two accounts/four exact-money transactions, foreign workspace/account
+queries return404, unavailable balances remain null and the portal Viewer remains
+read-only. Notes, five clean file formats, EICAR denial and restart persistence
+passed again (`review-profile-financial-refreshed.private.log`).
+
+A simultaneous proof-generation refresh correctly returned409; no authorization
+check was relaxed. The portal retries one safe GET after refreshing proof only
+for the same principal. Mutations never retry; changed principals clear drafts.
+Four transport tests and the actual five-role financial browser run cover this.
+Desktop screenshot inspected: nine phases,7/16 accepted, private candidate versus
+unpublished release, real persisted discussion and file states are visible.
+
+Operator hardening now verifies the entire source tree against the selected
+commit, including deployment scripts/docs, not just image inputs. A protected
+eight-file applied-migration ledger was bootstrapped by comparison with the
+first-applieddf16a649 source. Existing migration files are immutable. Backup
+packets include this ledger, pinned identity receipt and explicit financial
+fixture manifest; recovery also checks missing-context financial denial and
+positive/foreign tenant scope. The post-data recovery and injected health-failure
+rollback drill are pending execution at this checkpoint.
+
+Public DNS, valid public TLS, verified WAN/NAT management, live RootNode scope
+gates, ingress continuity and independent source acceptance remain required.
+No stable release marker, self-acceptance, Phase0 status reset or P0-08 work.

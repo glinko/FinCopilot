@@ -176,8 +176,8 @@ def restore_database_proof(packet, expected):
             # Actual TCP/SCRAM login with the recovered application's password,
             # rather than merely SET ROLE through a trusted local admin socket.
             authenticated=compose("exec","-T","postgres","sh","-ec",
-                'PGPASSWORD="$FINCOPILOT_APP_PASSWORD" psql -h 127.0.0.1 -U fincopilot_app -d fincopilot_review -XAtqc "SELECT current_user; SELECT count(*) FROM app.feedback_notes"')
-            if authenticated.strip().splitlines()!=["fincopilot_app","0"]:
+                'PGPASSWORD="$FINCOPILOT_APP_PASSWORD" psql -h 127.0.0.1 -U fincopilot_app -d fincopilot_review -XAtqc "SELECT current_user; SELECT count(*) FROM app.feedback_notes; SELECT count(*) FROM app.accounts"')
+            if authenticated.strip().splitlines()!=["fincopilot_app","0","0"]:
                 raise ValueError("Recovered runtime credentials/context failed")
             identity=compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d","fincopilot_review","-XAtqc",
               "SELECT m.project_id||':'||m.user_id FROM app.project_memberships m JOIN app.projects p ON p.id=m.project_id JOIN app.tenants t ON t.id=p.tenant_id WHERE m.role='administrator' AND m.status='active' AND p.status='active' AND t.status='active' ORDER BY m.project_id,m.user_id LIMIT 1").strip()
@@ -193,9 +193,26 @@ def restore_database_proof(packet, expected):
               "SELECT count(*) FROM app.feedback_notes WHERE project_id='"+project_id+"'").strip()
             if "role=administrator" not in positive.splitlines() or "notes="+expected_count not in positive.splitlines():
                 raise ValueError("Restored positive project authorization differs")
+            financial=False
+            if (packet/"synthetic-financial-demo.private.json").exists():
+                from uuid import UUID,uuid4
+                fixture=json.loads((packet/"synthetic-financial-demo.private.json").read_text())
+                financial_actor=str(UUID(fixture["accounts"]["review-administrator"]["user_id"]))
+                financial_tenant=str(UUID(fixture["tenant_id"]))
+                financial_query=("BEGIN; SET LOCAL ROLE fincopilot_app;"
+                    "SELECT set_config('fincopilot.user_id','"+financial_actor+"',true);"
+                    "SELECT * FROM app.verify_tenant('"+financial_tenant+"');"
+                    "SELECT set_config('fincopilot.tenant_id','"+financial_tenant+"',true);"
+                    "SELECT 'owned='||count(*) FROM app.accounts;"
+                    "SELECT set_config('fincopilot.tenant_id','"+str(uuid4())+"',true);"
+                    "SELECT 'foreign='||count(*) FROM app.accounts; ROLLBACK;")
+                authorized=compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d","fincopilot_review","-XAtqc",financial_query).splitlines()
+                if "owned=2" not in authorized or "foreign=0" not in authorized:
+                    raise ValueError("Restored synthetic financial scope differs")
+                financial=True
             return {"database_fingerprints_equal":True,"owners_acl_restored":True,
                     "runtime_missing_context_denied":True,"runtime_project_grant_verified":True,
-                    "runtime_password_auth_verified":True}
+                    "runtime_password_auth_verified":True,"runtime_synthetic_finance_isolation_verified":financial}
         finally:
             ids=S.docker("ps","-aq","--filter","label=com.docker.compose.project="+project,values=values).split()
             if ids:
@@ -236,7 +253,7 @@ def backup_review(keep_quiesced=False):
                                       stdout=f,stderr=subprocess.PIPE,timeout=120)
             if result.returncode:raise ValueError("Blob snapshot failed")
             config_files=["review.env","realm.private.json","compose.private.json","Caddyfile"]
-            for optional in ["reviewer-accounts.private.json","enrollment-identities.private.json"]:
+            for optional in ["reviewer-accounts.private.json","enrollment-identities.private.json","synthetic-financial-demo.private.json","migration-history.private.json"]:
                 if (R.BASE/optional).exists():
                     config_files.append(optional)
             for name in config_files:

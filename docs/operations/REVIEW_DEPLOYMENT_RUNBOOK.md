@@ -117,3 +117,25 @@ copy. Hold ingress in maintenance for330 seconds after stopping the old issuer,
 covering the accepted315-second token lifetime plus15-second verification leeway;
 then require fresh sign-in and positive/negative authorization checks. Recovery
 retains immutable issuer/subject identities and financial source data.
+
+After automated first-use validation, run enrollment with
+`--require-password-change` against the existing protected escrow/identity receipt
+to require another change for the first human use. This preserves all other
+required actions and does not reset the current password or financial grants.
+Refresh encrypted control-host custody from the current escrow; initial temporary
+passwords are no longer valid after validation changed them. Never output the
+escrow to a terminal or include it in an issue/PR.
+
+The protected applied-migration ledger records normalized source hashes and the
+actual database head. Deployment refuses changed applied files or a mismatched
+instance/head. Initial review_0008 ledger creation compared all eight files to
+the first-applieddf16a649 commit; subsequent changes must append migrations.
+Full source-tree verification also rejects operator/documentation drift from
+the selected commit, even if production image fingerprints remain unchanged.
+
+`python3 scripts/verify-review-rollback.py` is a loopback-only fault drill:
+inject an actual failing Docker gateway health check, expect deployment failure
+and automatic same-backend/same-schema rollback, then compare exact prior
+configuration, all application data/security fingerprints and six healthy services.
+It makes a new consistent encrypted recovery proof first. It cannot authorize
+stable deployment or claim recovery across an incompatible schema.

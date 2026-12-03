@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Private real review-profile browser/attachment/restart probe; no credentials in logs."""
 import fcntl
+import argparse
 import importlib.util
 import json
 import os
@@ -13,12 +14,17 @@ spec=importlib.util.spec_from_file_location("review_stack",Path(__file__).with_n
 R=importlib.util.module_from_spec(spec);spec.loader.exec_module(R)
 
 
-def main():
+def main(financial_demo=False):
     v=R.values();R.ownership(v)
     escrow=R.BASE/"reviewer-accounts.private.json"
     if escrow.is_symlink() or escrow.stat().st_uid!=os.getuid() or escrow.stat().st_mode&0o077:
         raise ValueError("Unsafe review enrollment escrow")
     payload=json.loads(escrow.read_text())
+    if financial_demo:
+        fixture=R.BASE/"synthetic-financial-demo.private.json"
+        if fixture.is_symlink() or fixture.stat().st_mode&0o077:
+            raise ValueError("Unsafe explicit financial demo fixture")
+        payload["financial_fixture"]=json.loads(fixture.read_text())
     for a in payload["accounts"]:
         if "validation_password" not in a:
             a["validation_password"]=secrets.token_urlsafe(32)
@@ -69,10 +75,13 @@ print("Restarted only owned review services; volumes preserved")
 
 
 if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--financial-demo",action="store_true")
+    args=parser.parse_args()
     try:
         with (R.S.ROOT.parent/"deployment-records/backend-verification.lock").open("a") as lock:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            main()
+            main(args.financial_demo)
     except ValueError as error:
         raise SystemExit(str(error)) from None
     except Exception:

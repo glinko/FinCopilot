@@ -27,7 +27,12 @@ async function api(page,path,options={}) {
       options.body=Uint8Array.from(atob(options.body_base64),c=>c.charCodeAt(0));
       delete options.body_base64;
     }
-    const response=await fetch(path,{...options,headers:{"X-Session-Generation":proof.session_generation,"X-CSRF-Token":proof.csrf_token,...options.headers}});
+    const send=session=>fetch(path,{...options,headers:{"X-Session-Generation":session.session_generation,"X-CSRF-Token":session.csrf_token,...options.headers}});
+    let response=await send(proof);
+    if(response.status===409&&(options.method??"GET")==="GET"){
+      const current=await fetch("/api/auth/session",{cache:"no-store"}).then(r=>r.json());
+      if(current.user?.id===proof.user?.id)response=await send(current);
+    }
     const raw=await response.text();
     let data;try{data=JSON.parse(raw);}catch{data=null;}
     return {status:response.status,data,raw};
@@ -108,7 +113,42 @@ try {
     const project=projects.data[0].id,base="/api/v1/portal/projects/"+project;
     const progress=await api(page,base+"/progress");
     check(progress.data.role===account.role&&progress.data.snapshot.phases.length===9);
-    check((await api(page,"/api/v1/tenants")).data.items.length===0);
+    const tenants=(await api(page,"/api/v1/tenants")).data.items;
+    if(input.financial_fixture){
+      stage="real "+account.role+" explicitly granted financial demo isolation";
+      const fixture=input.financial_fixture,tenant=fixture.tenant_id;
+      check(tenants.length===1&&tenants[0].id===tenant);
+      const proof=(await api(page,"/api/auth/session")).data;
+      const selected=await api(page,"/api/auth/tenant",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({tenant_id:tenant,session_generation:proof.session_generation})});
+      check(selected.status===200&&selected.data.active_tenant.tenant_id===tenant);
+      const headers={"X-Tenant-Id":tenant};
+      const workspaces=await api(page,"/api/v1/workspaces",{headers});
+      const own=fixture.accounts[account.username].workspaces;
+      check(workspaces.status===200&&workspaces.data.items.length===2);
+      check(workspaces.data.items.every(w=>Object.values(own).includes(w.id)&&w.role==="Owner"));
+      const accounts=await api(page,"/api/v1/accounts?mode=unified",{headers});
+      const transactions=await api(page,"/api/v1/transactions?mode=unified",{headers});
+      check(accounts.status===200&&accounts.data.length===2);
+      check(transactions.status===200&&transactions.data.length===4);
+      check(transactions.data.every(t=>t.tenant_id===tenant&&["250000","-7450"].includes(t.amount.amount_minor)));
+      const balance=await api(page,"/api/v1/accounts/"+accounts.data[0].id+"/balances?mode=unified",{headers});
+      check(balance.status===200&&balance.data.length===1&&balance.data[0].available===null);
+      const foreign=Object.entries(fixture.accounts).find(([name])=>name!==account.username)[1].workspaces.personal;
+      check((await api(page,"/api/v1/workspaces/"+foreign,{headers})).status===404);
+      check((await api(page,"/api/v1/accounts?mode=workspace&workspace_id="+foreign,{headers})).status===404);
+      // The existing foundation UI exposes workspace settings. Financial dashboard
+      // pages remain explicitly unavailable; API data is not a completed dashboard.
+      if(account.role==="owner"){
+        await page.goto(origin+"/settings/workspace");
+        await page.getByLabel("Workspace",{exact:true}).selectOption(own.personal);
+        await page.getByLabel("Workspace name",{exact:true}).waitFor();
+        check((await page.getByLabel("Workspace name",{exact:true}).inputValue())==="Synthetic Personal");
+        await page.goto(origin+"/roadmap/");
+        await page.getByRole("heading",{name:"Building Financial Copilot"}).waitFor();
+      }
+      check((await api(page,base+"/progress")).data.role===account.role);
+    }else check(tenants.length===0);
     if(account.role==="viewer"){
       check((await page.getByRole("button",{name:"Add note",exact:true}).count())===0);
       check((await api(page,base+"/notes",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -164,7 +204,8 @@ try {
   check((await api(reviewer.page,attachment)).raw===bytes);
   if(input.screenshot)await reviewer.page.screenshot({path:input.screenshot,fullPage:true});
   for(const {ctx} of Object.values(sessions))await ctx.close();
-  process.stdout.write(JSON.stringify({passed:true,roles:5,financial_memberships:0,
+  process.stdout.write(JSON.stringify({passed:true,roles:5,financial_memberships:input.financial_fixture?5:0,
+    isolated_financial_demo:!!input.financial_fixture,
     persisted_notes:true,actual_scanner_download:true,clean_formats:5,eicar_rejected:true,restart_persistence:true,
     tls:"private ephemeral SPKI pin; not public certificate validation"}));
 } catch(error){

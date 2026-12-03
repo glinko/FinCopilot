@@ -68,12 +68,14 @@ for account in p["accounts"]:
  with engine.begin() as db:
   principal=db.execute(text("INSERT INTO app.users(id,oidc_issuer,oidc_subject) VALUES(:u,:i,:s) ON CONFLICT(oidc_issuer,oidc_subject) DO UPDATE SET oidc_subject=EXCLUDED.oidc_subject RETURNING id"),
     {"u":uuid4(),"i":"https://fincopilot.rootnode.cv/identity/realms/fincopilot-review","s":subject}).scalar_one()
-  assert db.execute(text("SELECT count(*) FROM app.tenant_memberships WHERE user_id=:u"),{"u":principal}).scalar_one()==0
   old=db.execute(text("SELECT role,status FROM app.project_memberships WHERE project_id=:p AND user_id=:u"),{"p":project,"u":principal}).one_or_none()
   if old is None:
    db.execute(text("INSERT INTO app.project_memberships(tenant_id,project_id,user_id,role) VALUES(:t,:p,:u,:r)"),
      {"t":tenant,"p":project,"u":principal,"r":account["role"]})
   else:assert tuple(old)==(account["role"],"active")
+ if p.get("require_password_change"):
+  actions=request("GET","/users/"+subject).get("requiredActions",[])
+  request("PUT","/users/"+subject,{"requiredActions":sorted(set(actions)|{"UPDATE_PASSWORD"})})
  request("PUT","/users/"+subject,{"enabled":True})
  password_actions[account["role"]]="UPDATE_PASSWORD" in request("GET","/users/"+subject).get("requiredActions",[])
 engine.dispose()
@@ -81,7 +83,7 @@ print(json.dumps({"accounts_verified":len(p["accounts"]),"financial_memberships_
 '''
 
 
-def enroll(output):
+def enroll(output, require_password_change=False):
     if not output.is_absolute() or output.is_symlink() or output.parent != R.BASE:
         raise ValueError("Escrow must be an absolute private review file")
     v = R.values()
@@ -105,6 +107,8 @@ def enroll(output):
             or any(a["username"] != "review-" + a["role"] for a in payload["accounts"])):
         raise ValueError("Enrollment escrow scope differs")
     receipt=R.BASE/"enrollment-identities.private.json"
+    if require_password_change and not receipt.exists():
+        raise ValueError("Password-change rearming requires existing pinned identities")
     known={}
     if receipt.exists():
         if receipt.is_symlink() or receipt.stat().st_uid!=os.getuid() or receipt.stat().st_mode&0o077:
@@ -114,7 +118,9 @@ def enroll(output):
             raise ValueError("Enrollment identity project differs")
         known=previous["identities"]
     result=json.loads(R.compose("run", "--rm", "-T", "migrate", "python", "-c", ENROLL,
-        v=v, stdin=json.dumps({**payload, "known_subjects":known,"admin_password": v["KEYCLOAK_ADMIN_PASSWORD"]}), timeout=120).strip())
+        v=v, stdin=json.dumps({**payload, "known_subjects":known,
+            "require_password_change":require_password_change,
+            "admin_password": v["KEYCLOAK_ADMIN_PASSWORD"]}), timeout=120).strip())
     identities=result.pop("identities")
     R.private_write(receipt,json.dumps({"project_id":payload["project_id"],"identities":identities}))
     return result
@@ -123,11 +129,12 @@ def enroll(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--escrow", type=Path, required=True)
+    parser.add_argument("--require-password-change", action="store_true")
     args = parser.parse_args()
     try:
         with (R.BASE / "operation.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            result = enroll(args.escrow)
+            result = enroll(args.escrow, args.require_password_change)
         print(json.dumps(result))
     except Exception:
         raise SystemExit("Enrollment refused/failed; private credentials and diagnostics suppressed.") from None
