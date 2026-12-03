@@ -393,6 +393,27 @@ try {
   await page
     .getByLabel("Workspace name", { exact: true })
     .fill("Private unsaved A draft");
+  stage = "healthy periodic workspace proof preserves draft and scroll";
+  await page.setViewportSize({ width: 1280, height: 500 });
+  const workspaceDraft = await page
+    .getByLabel("Workspace name", { exact: true })
+    .elementHandle();
+  const tenantView = await page.locator(".tenant-theme").elementHandle();
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  const workspaceScroll = await page.evaluate(() => scrollY);
+  require(workspaceScroll > 100);
+  await page.waitForTimeout(32000);
+  require(await workspaceDraft.evaluate((element) => element.isConnected));
+  require(await tenantView.evaluate((element) => element.isConnected));
+  require(
+    (await page.getByLabel("Workspace name", { exact: true }).inputValue()) ===
+      "Private unsaved A draft",
+  );
+  require(
+    Math.abs((await page.evaluate(() => scrollY)) - workspaceScroll) <= 2,
+  );
   stage = "workspace tenant switch clears draft";
   const proofA = active;
   active = await choose(page, b);
@@ -546,28 +567,111 @@ try {
   control("seed_portal");
   stage = "portal repository snapshot rendering";
   await page.goto(origin + "/roadmap/");
-  await page.getByRole("heading", { name: "Building Financial Copilot" }).waitFor();
+  await page
+    .getByRole("heading", { name: "Building Financial Copilot" })
+    .waitFor();
   await page.getByText("43.75", { exact: false }).waitFor();
   const projects = await api(page, "/api/v1/portal/projects");
   require(projects.status === 200 && projects.data.length === 1);
   const projectId = projects.data[0].id;
   const portalProof = await session(page);
   stage = "portal persistent feedback submission";
-  const portalHeaders = {"X-Session-Generation": portalProof.session_generation, "X-CSRF-Token": portalProof.csrf_token,"Content-Type":"application/json"};
-  const saved = await api(page, "/api/v1/portal/projects/" + projectId + "/notes", {method:"POST",headers:portalHeaders,body:JSON.stringify({target:"P0-07",kind:"customer_feedback",title:"Hosted persistent feedback",body:"Synthetic proposal only; no automatic specification change.",visibility:"customer"})});
+  const portalHeaders = {
+    "X-Session-Generation": portalProof.session_generation,
+    "X-CSRF-Token": portalProof.csrf_token,
+    "Content-Type": "application/json",
+  };
+  const saved = await api(
+    page,
+    "/api/v1/portal/projects/" + projectId + "/notes",
+    {
+      method: "POST",
+      headers: portalHeaders,
+      body: JSON.stringify({
+        target: "P0-07",
+        kind: "customer_feedback",
+        title: "Hosted persistent feedback",
+        body: "Synthetic proposal only; no automatic specification change.",
+        visibility: "customer",
+      }),
+    },
+  );
   require(saved.status === 201);
   await page.reload();
   await page.getByLabel("Related to").selectOption("P0-07");
-  await page.getByRole("heading",{name:"Hosted persistent feedback",exact:true}).waitFor();
+  await page
+    .getByRole("heading", { name: "Hosted persistent feedback", exact: true })
+    .waitFor();
   await page.getByLabel("Related to").selectOption("project");
-  await page.getByRole("heading",{name:"Internal hosted sentinel",exact:true}).waitFor();
+  await page
+    .getByRole("heading", { name: "Internal hosted sentinel", exact: true })
+    .waitFor();
+  stage = "healthy roadmap tab return preserves draft expansion and scroll";
+  const taskToggle = page.getByRole("button", {
+    name: /P0-07 Financial Domain Model/,
+  });
+  await taskToggle.click();
+  await page
+    .getByRole("combobox", { name: "Author", exact: true })
+    .selectOption("me");
+  await page
+    .getByRole("textbox", { name: "Your note", exact: true })
+    .fill("Unsaved hosted roadmap draft");
+  const portalDraft = await page
+    .getByRole("textbox", { name: "Your note", exact: true })
+    .elementHandle();
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  const portalScroll = await page.evaluate(() => scrollY);
+  require(portalScroll > 500);
+  const alternate = await c.newPage();
+  await alternate.bringToFront();
+  const verifiedPortal = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/portal/projects/" + projectId + "/progress") && r.ok(),
+  );
+  await page.bringToFront();
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await verifiedPortal;
+  require(await portalDraft.evaluate((element) => element.isConnected));
+  require(
+    (await page
+      .getByRole("textbox", { name: "Your note", exact: true })
+      .inputValue()) === "Unsaved hosted roadmap draft",
+  );
+  require((await taskToggle.getAttribute("aria-expanded")) === "true");
+  require(
+    (await page
+      .getByRole("combobox", { name: "Author", exact: true })
+      .inputValue()) === "me",
+  );
+  require(Math.abs((await page.evaluate(() => scrollY)) - portalScroll) <= 2);
+  await alternate.close();
+  // Restore the project/internal-note view before testing an actual grant change.
+  await page.getByLabel("Related to").selectOption("project");
+  await page
+    .getByRole("heading", { name: "Internal hosted sentinel", exact: true })
+    .waitFor();
   control("portal_reviewer");
   stage = "portal internal note permission revocation";
-  await page.reload();
-  await page.getByText("Your note",{exact:true}).waitFor();
-  require(await page.getByRole("heading",{name:"Internal hosted sentinel",exact:true}).count() === 0);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page
+    .getByRole("heading", { name: "Internal hosted sentinel", exact: true })
+    .waitFor({ state: "hidden" });
+  await page.getByText("Your note", { exact: true }).waitFor();
+  require(
+    (await page
+      .getByRole("heading", { name: "Internal hosted sentinel", exact: true })
+      .count()) === 0,
+  );
   await page.getByLabel("Related to").selectOption("P0-07");
-  await page.getByRole("heading",{name:"Hosted persistent feedback",exact:true}).waitFor();
+  await page
+    .getByRole("heading", { name: "Hosted persistent feedback", exact: true })
+    .waitFor();
   await page.goto(origin + "/today");
   stage = "membership revocation and tenant suspension";
   await choose(page, a);

@@ -1,5 +1,10 @@
 # INFRA-REVIEW-01 — implementation evidence
 
+Current follow-up: [background refresh regression remediation](INFRA-REVIEW-01_REFRESH_FIX.md).
+The deployed historical checkpoint below is preserved; the frontend follow-up is
+`review`, with passing regression evidence. Its new source has not been accepted
+or deployed. Existing source acceptance remains limited to 80c5aa6.
+
 Status: `review` (deployed; final independent task acceptance pending). Branch `infrastructure/review-portal`; Git base
 `0ed9df8591a9ec47ffd9f6ebe20eb9126ce5238c` plus accepted P0-07/closure source and
 approved discovery plan; all pre-existing worktree changes preserved. Maintainer

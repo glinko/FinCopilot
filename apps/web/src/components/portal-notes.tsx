@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Paperclip } from "lucide-react";
 import { Badge } from "@/components/project-portal";
+import { SESSION_VERIFIED } from "@/lib/session-events";
 import {
   portalApi as api,
   proof,
@@ -43,6 +44,11 @@ export function PortalNotes({
   const triage = ["administrator", "developer", "owner"].includes(data.role),
     writable = data.role !== "viewer";
   useEffect(() => {
+    const verify = () => setRefresh((value) => value + 1);
+    window.addEventListener(SESSION_VERIFIED, verify);
+    return () => window.removeEventListener(SESSION_VERIFIED, verify);
+  }, []);
+  useEffect(() => {
     const c = new AbortController();
     const q = new URLSearchParams({
       target,
@@ -51,13 +57,17 @@ export function PortalNotes({
       ...(mine ? { author: data.actor_id } : {}),
     });
     void api<Note[]>("/projects/" + project + "/notes?" + q, {
-      signal: c.signal,
+      signal: AbortSignal.any([c.signal, AbortSignal.timeout(4000)]),
     })
       .then((value) => {
         if (!c.signal.aborted) setNotes(value);
       })
       .catch((e) => {
-        if (!c.signal.aborted) setError(e.message);
+        if (!c.signal.aborted) {
+          setNotes([]);
+          setError(e.message);
+          window.dispatchEvent(new Event("portal-access-invalid"));
+        }
       });
     return () => c.abort();
   }, [project, data.actor_id, target, kind, status, mine, refresh]);
@@ -230,7 +240,7 @@ export function PortalNotes({
       )}
       {notes.map((n) => (
         <NoteCard
-          key={n.id}
+          key={n.id + ":" + n.version}
           note={n}
           project={project}
           mine={n.author_id === data.actor_id}

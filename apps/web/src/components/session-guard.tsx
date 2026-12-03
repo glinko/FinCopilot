@@ -2,7 +2,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useOptionalTenant } from "@/components/tenant-provider";
-import { signalTenantReset } from "@/lib/tenant-events";
+import { signalTenantReset, subscribeTenantReset } from "@/lib/tenant-events";
+import { browserIdentity } from "@/lib/tenants";
+import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
 
 export function SessionGuard({
   children,
@@ -13,30 +15,70 @@ export function SessionGuard({
   clearOnUnverified?: boolean;
   signInReturn?: "/roadmap/";
 }) {
-  const [valid, setValid] = useState(false);
-  const signInPath = signInReturn === "/roadmap/" ? "/api/auth/login?return_to=%2Froadmap%2F" : "/login";
+  const [identityKey, setIdentityKey] = useState<string | null>(null);
+  const [epoch, setEpoch] = useState(0);
+  const valid = identityKey !== null;
+  const signInPath =
+    signInReturn === "/roadmap/"
+      ? "/api/auth/login?return_to=%2Froadmap%2F"
+      : "/login";
   useEffect(() => {
     let alive = true;
     let busy = false;
+    let generation = 0;
+    let verifiedKey: string | null = null;
+    let pending: AbortController | null = null;
+    function invalidate() {
+      ++generation;
+      pending?.abort();
+      busy = false;
+      verifiedKey = null;
+      setEpoch((value) => value + 1);
+      setIdentityKey(null);
+    }
     async function verify() {
       if (busy) return;
       busy = true;
+      const request = ++generation;
+      const abort = new AbortController();
+      pending = abort;
+      const timer = window.setTimeout(() => {
+        if (alive && request === generation) invalidate();
+      }, 4000);
       try {
         const response = await fetch("/api/auth/session", {
           cache: "no-store",
-          signal: AbortSignal.timeout(4000),
+          signal: abort.signal,
         });
-        if (!alive) return;
-        setValid(response.ok);
-        if (response.status === 401) window.location.replace(signInPath);
+        if (!alive || request !== generation) return;
+        if (!response.ok) {
+          invalidate();
+          if (response.status === 401) window.location.replace(signInPath);
+          return;
+        }
+        const identity = browserIdentity(await response.json());
+        if (!alive || request !== generation) return;
+        // TenantController owns financial generation/tenant invalidation. The
+        // global boundary owns the principal, so an already handled tenant
+        // selection must not reset the whole application again on the next poll.
+        const key = identity.actor;
+        const unchanged = key === verifiedKey;
+        verifiedKey = key;
+        setIdentityKey(key);
+        // A healthy refresh is not an identity change. Scoped descendants still
+        // revalidate their grants, but keep their DOM and drafts when unchanged.
+        if (unchanged) window.dispatchEvent(new Event(SESSION_VERIFIED));
       } catch {
-        if (alive) setValid(false);
+        if (alive && request === generation) invalidate();
       } finally {
-        busy = false;
+        window.clearTimeout(timer);
+        if (request === generation) {
+          busy = false;
+          pending = null;
+        }
       }
     }
     function wake() {
-      setValid(false);
       void verify();
     }
     function visibility() {
@@ -46,18 +88,28 @@ export function SessionGuard({
     const timer = window.setInterval(() => void verify(), 15000);
     window.addEventListener("focus", wake);
     window.addEventListener("pageshow", wake);
+    window.addEventListener(SESSION_INVALID, invalidate);
+    const unsubscribe = subscribeTenantReset(invalidate);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       alive = false;
+      ++generation;
+      pending?.abort();
       window.clearInterval(timer);
       window.removeEventListener("focus", wake);
       window.removeEventListener("pageshow", wake);
+      window.removeEventListener(SESSION_INVALID, invalidate);
+      unsubscribe();
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [signInPath]);
   return (
     <>
-      <div hidden={!valid} inert={!valid}>
+      <div
+        key={epoch + ":" + (identityKey ?? "unverified")}
+        hidden={!valid}
+        inert={!valid}
+      >
         {clearOnUnverified && !valid ? null : children}
       </div>
       {!valid && (
@@ -80,6 +132,7 @@ export function SignOut() {
   async function logout() {
     tenant?.clear();
     signalTenantReset();
+    window.dispatchEvent(new Event(SESSION_INVALID));
     setPending(true);
     setFailed(false);
     try {

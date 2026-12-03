@@ -16,3 +16,8 @@ Maintainer independently accepted source80c5aa6 for controlled publication on
 2026-12-03. Both review URLs are deployed; final task acceptance is pending.
 See [source approval and publication evidence](SOURCE_PUBLICATION_ACCEPTANCE.md).
 This approval is source/release-specific and does not mark INFRA-REVIEW-01 completed.
+
+The maintainer-reported periodic/focus refresh regression has a separately tested
+[frontend follow-up](reports/INFRA-REVIEW-01_REFRESH_FIX.md) awaiting source review.
+Its publication requires acceptance of the new revision; the deployed80c5aa6 and
+historical acceptance evidence remain preserved.

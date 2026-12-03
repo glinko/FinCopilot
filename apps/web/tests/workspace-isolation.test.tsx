@@ -1,6 +1,8 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+import { useState } from "react";
+import { SESSION_VERIFIED } from "@/lib/session-events";
 import {
   createWorkspace,
   verifiedWorkspace,
@@ -14,6 +16,7 @@ import {
 } from "@/components/tenant-provider";
 import {
   TenantWorkspaceProvider,
+  WorkspaceProvider,
   useWorkspaces,
 } from "@/components/workspace-provider";
 import { A, B, ACTOR, gateway } from "./tenant-fixtures";
@@ -43,6 +46,68 @@ const json = (value: unknown) =>
     status: 200,
     headers: { "Content-Type": "application/json" },
   });
+
+it("retains a selected workspace and mounted draft on healthy grant checks, then clears denied data", async () => {
+  let denied = false;
+  const fetcher = vi.fn(async (request: Request) => {
+    if (denied) return new Response("{}", { status: 403 });
+    if (request.url.includes("/scope"))
+      return json({
+        tenant_id: A.id,
+        mode: "workspace",
+        workspace_ids: [A.id],
+      });
+    return json({
+      items: [workspace(A.id)],
+      limit: 100,
+      offset: 0,
+      has_more: false,
+    });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  function Draft() {
+    const [draft, setDraft] = useState("");
+    return (
+      <input
+        aria-label="Workspace draft"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+      />
+    );
+  }
+  function Content() {
+    const state = useWorkspaces();
+    return (
+      <>
+        {state.status === "ready" ? (
+          <>
+            <p>{state.selection}</p>
+            <Draft />
+          </>
+        ) : (
+          <p>Unverified workspace</p>
+        )}
+      </>
+    );
+  }
+  render(
+    <WorkspaceProvider tenant={scope}>
+      <Content />
+    </WorkspaceProvider>,
+  );
+  const input = await screen.findByLabelText("Workspace draft");
+  await userEvent.type(input, "Unsaved workspace draft");
+  const before = fetcher.mock.calls.length;
+  await act(async () => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+  expect(fetcher.mock.calls.length).toBeGreaterThan(before);
+  expect(screen.getByLabelText("Workspace draft")).toBe(input);
+  expect(input).toHaveValue("Unsaved workspace draft");
+  expect(screen.getByText(A.id)).toBeInTheDocument();
+  denied = true;
+  await act(async () => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+  expect(screen.queryByLabelText("Workspace draft")).toBeNull();
+  expect(screen.queryByText(A.id)).toBeNull();
+});
 
 it("rejects stale session/tenant proof before sending a workspace mutation", async () => {
   const fetcher = vi.fn(async () =>
@@ -75,7 +140,10 @@ it("discards a delayed old-tenant workspace response after switching", async () 
   let requestedA = false;
   vi.stubGlobal("fetch", async (request: Request) => {
     const tenant = request.headers.get("X-Tenant-Id")!;
-    if (new URL(request.url).pathname.endsWith("/workspaces") && tenant === A.id) {
+    if (
+      new URL(request.url).pathname.endsWith("/workspaces") &&
+      tenant === A.id
+    ) {
       requestedA = true;
       return new Promise<Response>((resolve) => {
         resolveA = resolve;

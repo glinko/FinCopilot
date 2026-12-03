@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useTenant } from "./tenant-provider";
 import { tenantQueryKey, type TenantScope } from "@/lib/tenant-controller";
+import { SESSION_VERIFIED } from "@/lib/session-events";
 import {
   checkResponse,
   verifiedWorkspace,
@@ -144,9 +145,12 @@ export function WorkspaceProvider({
   const choice = useRef("");
   const generation = useRef(0);
   const offset = useRef(0);
+  const verified = useRef(false);
+  const refreshing = useRef<Promise<void> | null>(null);
   const apply = useCallback((snapshot: Snapshot, request: number) => {
     if (request !== generation.current) return;
     choice.current = snapshot.selection;
+    verified.current = true;
     offset.current = snapshot.offset;
     setItems(snapshot.items);
     setScope(snapshot.scope);
@@ -157,6 +161,7 @@ export function WorkspaceProvider({
   const fail = useCallback((request: number) => {
     if (request !== generation.current) return;
     choice.current = "";
+    verified.current = false;
     setItems([]);
     setScope(null);
     setSelection("");
@@ -164,30 +169,44 @@ export function WorkspaceProvider({
     setStatus("error");
   }, []);
   const reload = useCallback(
-    async (preferred?: string) => {
+    (preferred?: string) => {
+      if (preferred === undefined && refreshing.current)
+        return refreshing.current;
       const request = ++generation.current;
-      setStatus("loading");
-      setScope(null);
-      try {
-        apply(
-          await readSnapshot(tenant, preferred ?? choice.current, begin()),
-          request,
-        );
-      } catch {
-        fail(request);
+      if (!verified.current || preferred !== undefined) {
+        verified.current = false;
+        setStatus("loading");
+        setScope(null);
       }
+      const task = (async () => {
+        try {
+          apply(
+            await readSnapshot(tenant, preferred ?? choice.current, begin()),
+            request,
+          );
+        } catch {
+          fail(request);
+        }
+      })();
+      refreshing.current = task;
+      void task.finally(() => {
+        if (refreshing.current === task) refreshing.current = null;
+      });
+      return task;
     },
     [apply, fail, tenant, begin],
   );
   const choose = useCallback(
     async (value: string) => {
       const request = ++generation.current;
+      verified.current = false;
       setStatus("loading");
       setScope(null);
       try {
         const resolved = await readScope(tenant, value, begin());
         if (request !== generation.current) return;
         choice.current = value;
+        verified.current = true;
         setSelection(value);
         setScope(resolved);
         setStatus("ready");
@@ -235,11 +254,13 @@ export function WorkspaceProvider({
     const requestGeneration = generation;
     const wake = () => void reload();
     window.addEventListener("focus", wake);
+    window.addEventListener(SESSION_VERIFIED, wake);
     return () => {
       alive.current = false;
       pending.current?.abort();
       ++requestGeneration.current;
       window.removeEventListener("focus", wake);
+      window.removeEventListener(SESSION_VERIFIED, wake);
     };
   }, [apply, fail, reload, tenant, begin]);
   return (

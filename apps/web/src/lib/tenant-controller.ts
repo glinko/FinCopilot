@@ -5,6 +5,7 @@ import {
   type Configuration,
   type Tenant,
   type TenantGateway,
+  type BrowserIdentity,
 } from "./tenants";
 
 export type TenantScope = Readonly<{
@@ -57,6 +58,7 @@ export class TenantController {
     timer: ReturnType<typeof setTimeout>;
   } | null = null;
   private pages = 1;
+  private inFlight: Promise<void> | null = null;
   private readonly instance = crypto.randomUUID();
   constructor(
     private readonly gateway: TenantGateway,
@@ -84,6 +86,7 @@ export class TenantController {
   }
   clear = () => {
     this.cancel();
+    this.inFlight = null;
     this.pages = 1;
     this.publish({ ...INITIAL_TENANT_STATE, status: "unverified" });
   };
@@ -92,33 +95,57 @@ export class TenantController {
   };
   accepts = (scope: TenantScope) =>
     this.state.status === "ready" && this.state.scope === scope;
-  reload = () => this.load(this.pages);
+  reload = () => this.inFlight ?? this.start(this.pages);
   more = () =>
-    this.state.hasMore ? this.load(this.pages + 1) : Promise.resolve();
+    this.state.hasMore ? this.start(this.pages + 1) : Promise.resolve();
   choose = (tenant: string) => {
     if (!this.state.items.some((item) => item.id === tenant)) {
       this.clear();
       return Promise.resolve();
     }
-    return this.load(this.pages, tenant);
+    return this.start(this.pages, tenant);
   };
+  private start(pages: number, selected?: string) {
+    const request = this.load(pages, selected);
+    this.inFlight = request;
+    void request.finally(() => {
+      if (this.inFlight === request) this.inFlight = null;
+    });
+    return request;
+  }
   private async load(pages: number, selected?: string) {
+    const previous = this.state;
+    const retained =
+      selected === undefined && previous.status === "ready" ? previous : null;
+    const matches = (identity: BrowserIdentity) =>
+      !!retained?.scope &&
+      identity.actor === retained.scope.actor &&
+      identity.generation === retained.scope.sessionGeneration &&
+      identity.active?.tenant_id === retained.scope.tenant &&
+      identity.active?.tenant_version === retained.scope.tenantVersion &&
+      identity.active?.membership_version === retained.scope.membershipVersion;
     const previousActor = this.state.actor;
     this.cancel();
     const generation = this.generation;
     const abort = new AbortController();
     const timer = setTimeout(() => {
       abort.abort();
-      if (generation === this.generation)
+      if (generation === this.generation) {
+        this.inFlight = null;
         this.publish({ ...INITIAL_TENANT_STATE, status: "error" });
+      }
     }, 4000);
     this.pending = { abort, timer };
     const current = () =>
       generation === this.generation && !abort.signal.aborted;
-    // Old configuration, selected IDs, caches in scoped descendants and drafts disappear now.
-    this.publish({ ...INITIAL_TENANT_STATE });
+    // Explicit selection/reset is a boundary. A routine same-context check is
+    // not: retain the verified scope until evidence changes or the deadline fails.
+    if (!retained) this.publish({ ...INITIAL_TENANT_STATE });
     try {
       let identity = await this.gateway.actor(abort.signal);
+      if (!current()) return;
+      if (retained && !matches(identity))
+        this.publish({ ...INITIAL_TENANT_STATE });
       const items: Tenant[] = [];
       let hasMore = false;
       let readPages = 0;
@@ -168,20 +195,32 @@ export class TenantController {
         await this.gateway.configuration(tenant, abort.signal, identity),
         tenant,
       );
+      if (!current()) return;
+      const unchanged =
+        !!retained?.scope &&
+        matches(identity) &&
+        retained.scope.tenantVersion === configuration.tenant_version &&
+        retained.scope.membershipVersion === configuration.membership_version &&
+        retained.scope.settingsVersion === configuration.settings_version &&
+        JSON.stringify(retained.configuration) ===
+          JSON.stringify(configuration);
+      if (retained && !unchanged) this.publish({ ...INITIAL_TENANT_STATE });
       if (!sameIdentity(await this.gateway.actor(abort.signal), identity))
         throw new TenantError();
       if (!current()) return;
       this.pages = readPages;
-      const scope = Object.freeze({
-        actor: identity.actor,
-        tenant: tenant.id,
-        sessionGeneration: identity.generation,
-        tenantVersion: configuration.tenant_version,
-        membershipVersion: configuration.membership_version,
-        settingsVersion: configuration.settings_version,
-        generation,
-        instance: this.instance,
-      });
+      const scope = unchanged
+        ? retained!.scope!
+        : Object.freeze({
+            actor: identity.actor,
+            tenant: tenant.id,
+            sessionGeneration: identity.generation,
+            tenantVersion: configuration.tenant_version,
+            membershipVersion: configuration.membership_version,
+            settingsVersion: configuration.settings_version,
+            generation,
+            instance: this.instance,
+          });
       this.publish({
         status: "ready",
         items,
