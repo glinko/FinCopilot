@@ -1,0 +1,128 @@
+# Financial Copilot
+
+The separate approved [review environment and progress portal work](docs/implementation/review-environment/README.md)
+is deployed at [Financial Copilot](https://fincopilot.rootnode.cv/) and the
+[Project Development Portal](https://fincopilot.rootnode.cv/roadmap/). Final independent
+task acceptance is pending. Its [runbook](docs/operations/REVIEW_DEPLOYMENT_RUNBOOK.md) covers the
+isolated review profile, validated repository snapshots, protected uploads and
+encrypted recovery. This does not change accepted Phase 0 statuses or authorize
+P0-08. [Accepted source and publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md)
+distinguish source acceptance, deployed runtime and final task acceptance.
+
+Read-only financial intelligence for personal, household and small-business
+workspaces. Development, tests and demonstrations use synthetic data.
+
+Phase0 is active. Historical original-scope P0-01 through P0-06 acceptance is preserved.
+**P0-01–07 are accepted; the maintainer closed the foundational CR-0001 gate.**
+See the [revision-bound closure](docs/implementation/phase-00/CR-0001_CLOSURE.md)
+and [approval history](docs/implementation/phase-00/CR-0001_APPROVAL.md). P0-08 is
+pending for the next authorized task invocation. Shared migration and API/web
+cutover require separate approval; use isolated tests.
+
+The deployed original P0-07 runtime remains unchanged; accepted tenant source is not deployed.
+**P0-07 — Financial Domain Model** implements exact Money, versioned source facts,
+scoped financial APIs and atomic allocations; tenant remediation is maintainer-accepted.
+Banking provider, financial dashboard and AI workflows remain unavailable.
+No displayed balance or account connection is real.
+
+## Development checkout
+
+On the owner's configured computer, use `ssh fincopilot-dev`. The development
+checkout is `/srv/fincopilot/source`; private connection details remain outside
+Git. The VM has4GiB RAM and20GiB disk; backups are deferred by the owner.
+
+```sh
+cd /srv/fincopilot/source
+make doctor
+make install
+make bootstrap
+make build
+make up
+make configure-oidc
+make migrate
+make verify
+make status
+```
+
+Pinned tools: Python3.12, Node24.22.3, pnpm10.34.9 and uv0.13.12. See
+[toolchain.json](toolchain.json) and [workspace conventions](docs/development/WORKSPACE.md).
+On an authorized Linux x86_64 development VM, `make bootstrap-tools` installs
+verified tools under the operator's home. It needs no sudo and changes no
+application/service configuration. Open a new login shell or export
+`PATH="$HOME/.local/bin:$PATH"` afterwards. Other development platforms may
+install the same versions with their existing trusted package manager.
+
+| Command | Current behavior |
+|---|---|
+| `make doctor` | Checks the actual Python/Node/pnpm/uv versions |
+| `make check` | Required files, links, metadata consistency, ignored private files and heuristic secret scan |
+| `make install` | Frozen root uv workspace/dev tools and pnpm dependencies |
+| `make lint` | Repository hygiene/Python syntax, backend Ruff and frontend ESLint |
+| `make test` | Repository/VM/stack safety, backend units and frontend component tests |
+| `make typecheck` | Strict backend mypy plus client/frontend TypeScript compilation |
+| `make check-locks` | Frozen/offline uv and pnpm lock validation |
+| `make verify` | Tool/repository/unit/lock/type and API contract checks |
+| `make bootstrap`, `config`, `up`, `down`, `logs`, `status` | Manage the fixed synthetic PostgreSQL/Redis/RabbitMQ/Keycloak stack; down retains volumes |
+| `make verify-infra` | Actual dependency/protocol/permission checks and service-restart persistence test |
+| `make build`, `migrate` | Build API/web sequentially; apply guarded Alembic head using the separate migration identity |
+| `make test-integration` | Clean migrations, real DB transactions and stopped-DB readiness checks on a disposable test stack |
+| `make generate-api-client`, `check-api-client` | Offline backend schema/client generation and drift checks |
+| `make configure-identity`, `configure-oidc` | Extend the owned development environment/realm with managed BFF identity; preserve existing credentials/data |
+| `make test-browser` | Historical hosted identity/shell harness; revise for CR tenant integration before cutover |
+| `python3 scripts/verify-tenant-frontend.py` | Isolated synthetic tenant UI preview; no shared deployment or DB changes |
+| `python3 scripts/verify-tenant-identity.py` | Actual isolated Keycloak/PG/Redis/API/web tenant-session review; no shared realm/data changes |
+| `make seed`, `reset-demo`, `test-security` | Fail clearly until their owning tasks implement them |
+
+Follow the [infrastructure runbook](docs/development/INFRASTRUCTURE.md) for private
+OIDC access through an SSH tunnel, generated credentials, exact connection
+contracts and recovery. Service health does not establish application readiness.
+Application reset validates its target then reports Unavailable; it deletes no data.
+The [backend runbook](docs/development/BACKEND.md) documents private API access
+through an SSH tunnel to VM loopback18000; [API conventions](docs/api/CONVENTIONS.md)
+define the actual foundation endpoints, errors and persistence boundaries.
+The [frontend runbook](docs/development/FRONTEND.md) provides the owner-key tunnel
+to VM loopback13000; open `http://localhost:13000` to explore its visibly labelled
+synthetic shell. [UI routes/states](docs/design/UI_FOUNDATION.md) describe exactly
+which actions are unavailable. This preview is private and not a production app.
+Follow [identity setup](docs/development/IDENTITY.md) for the required two-port
+tunnel, exact canonical origin and existing-environment upgrade commands.
+See [workspace setup](docs/development/WORKSPACES.md) and the
+[access/source policy](docs/security/WORKSPACE_ACCESS.md) before adding tenant data.
+P0-07 adds the [financial domain](docs/architecture/FINANCIAL_DOMAIN.md),
+[safe-money/scoped API](docs/api/FINANCIAL_DOMAIN.md) and
+[migration/test runbook](docs/development/FINANCIAL_DOMAIN.md). Its source ingestion
+is synthetic-only and internal; financial UI/provider/analytics remain unavailable.
+
+## Repository map
+
+| Path | Purpose / owner task |
+|---|---|
+| [apps/api](apps/api/README.md) | Python/FastAPI service foundation, P0-03 |
+| [apps/web](apps/web/README.md) | Next.js/TypeScript frontend, P0-04 |
+| [packages/api-client](packages/api-client/README.md) | Client generated from the actual OpenAPI contract |
+| [packages/ui](packages/ui/README.md) | Shared frontend components, P0-04 |
+| [packages/financial-domain](packages/financial-domain/README.md) | Authoritative Python financial logic, P0-07 |
+| [workers](workers/README.md) | Background execution, P0-12 |
+| [infrastructure](infrastructure/README.md) | VM bootstrap and current private dependency Compose stack |
+| [scripts](scripts/README.md) | Current development/repository tooling |
+| [tests](tests/README.md) | Current test commands and future ownership |
+
+These boundaries are documented rather than filled with speculative services.
+Only packages with real package metadata will be added to the language workspaces.
+
+## Process and scope
+
+Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md),
+[SECURITY.md](SECURITY.md), [project vision](PROJECT_VISION.md),
+[roadmap](ROADMAP.md) and the [Phase0 pack](docs/implementation/phase-00/README.md).
+The [Phase0 reconciliation](docs/phases/PHASE_00_RECONCILIATION.md) maps the
+initial specification onto the current checkout and compact VM.
+
+P0-01/P0-02 acceptance is recorded against source snapshots in their reports.
+Later tasks retain independent review and manifest dependency gates.
+Use [implementation.yaml](docs/implementation/phase-00/implementation.yaml)
+and actual reports; documentation presence does not mean implementation acceptance.
+
+No production banking, money movement, external AI processing of financial
+data, paid provider calls, public exposure or new license is enabled by this
+foundation. Application security and financial invariants remain those in AGENTS.

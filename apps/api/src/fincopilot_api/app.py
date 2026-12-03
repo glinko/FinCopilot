@@ -1,0 +1,85 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any
+
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import async_sessionmaker
+from starlette.exceptions import HTTPException
+from starlette.middleware.cors import CORSMiddleware
+
+from fincopilot_api import __version__
+from fincopilot_api.auth_routes import auth
+from fincopilot_api.database import create_database
+from fincopilot_api.errors import (
+    ErrorBoundaryMiddleware,
+    RequestContextMiddleware,
+    http_error,
+    validation_error,
+)
+from fincopilot_api.finance_routes import router as finance_router
+from fincopilot_api.oidc import OIDC
+from fincopilot_api.portal_routes import router as portal_router
+from fincopilot_api.routes import router
+from fincopilot_api.sessions import Sessions
+from fincopilot_api.settings import Settings, load_settings
+from fincopilot_api.tenant_routes import router as tenant_router
+from fincopilot_api.workspace_routes import router as workspace_router
+
+
+def base_app() -> FastAPI:
+    app = FastAPI(
+        title="Financial Copilot API", version=__version__,
+        description="Synthetic API with hosted identity and tenant sessions/metadata; tenant-isolated Owner workspace and financial operations for synthetic review.",
+        docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json",
+    )
+    app.include_router(router)
+    app.include_router(auth)
+    app.include_router(workspace_router)
+    app.include_router(finance_router)
+    app.include_router(tenant_router)
+    app.include_router(portal_router)
+    app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
+    app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
+    return app
+
+
+def openapi_document() -> dict[str, Any]:
+    # Offline schema extraction: no credentials, DB connections or startup needed.
+    return base_app().openapi()
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or load_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        engine = create_database(settings)
+        cache = Redis.from_url(
+            settings.redis_url.get_secret_value(), socket_connect_timeout=1,
+            socket_timeout=1, max_connections=3, decode_responses=False,
+        )
+        app.state.settings = settings
+        app.state.engine = engine
+        app.state.cache = cache
+        app.state.oidc = OIDC(settings)
+        app.state.sessions_store = Sessions(settings, cache)
+        app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
+        try:
+            yield
+        finally:
+            await app.state.oidc.close()
+            await cache.aclose()
+            await engine.dispose()
+
+    app = base_app()
+    app.router.lifespan_context = lifespan
+    app.add_middleware(ErrorBoundaryMiddleware)
+    app.add_middleware(
+        CORSMiddleware, allow_origins=list(settings.cors_origins),
+        allow_credentials=False, allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Authorization", "X-CSRF-Token", "Content-Type"],
+        expose_headers=["X-Request-ID"], max_age=600,
+    )
+    app.add_middleware(RequestContextMiddleware)
+    return app

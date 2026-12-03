@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Hosted OIDC + tenant sessions on disposable resources; never the shared realm.
+
+Builds separate test tags. Browser canonical localhost URLs are intercepted and
+forwarded only to this run's random loopback ports; production URL validation stays
+fixed. Synthetic secrets stay in restricted temporary config/process pipes,
+never logs or recordings.
+"""
+import copy
+import fcntl
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import subprocess
+import tempfile
+from uuid import uuid4
+
+SPEC = importlib.util.spec_from_file_location('stack', Path(__file__).with_name('dev-stack.py'))
+S = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(S)
+
+
+def build_review_image(kind, values):
+    """Bind reusable runtime images to all current production source inputs.
+
+    Browser scripts/README changes do not force a full Next rebuild. Tests and
+    typechecks run from checkout separately; no product-source drift is allowed.
+    """
+    source_spec = importlib.util.spec_from_file_location('review_source',Path(__file__).with_name('review-source.py'))
+    source = importlib.util.module_from_spec(source_spec);source_spec.loader.exec_module(source)
+    digest = source.image_fingerprint(S.ROOT,kind)
+    tag = 'fincopilot-'+kind+'-tenant-test:dev'
+    ids = S.docker('image', 'ls', '-q', tag, values=values).split()
+    if ids:
+        image = json.loads(S.docker('image', 'inspect', '--platform', 'linux/amd64', tag, values=values))[0]
+        if (image.get('Config', {}).get('Labels') or {}).get('cv.fincopilot.review-source') == digest:
+            print('Reused '+kind+' review image: production source fingerprint matches.', flush=True)
+            return
+    S.docker('build', '-f', 'apps/'+kind+'/Dockerfile', '--target', 'runtime',
+             '--label', 'cv.fincopilot.review-source='+digest, '-t', tag, '.', values=values, timeout=1200)
+
+
+def main():
+    syntax = subprocess.run(['node', '--check', 'apps/web/tests/tenant-identity.mjs'],
+                            cwd=S.ROOT, capture_output=True, text=True)
+    if syntax.returncode:
+        raise S.StackError('Hosted browser script syntax check failed before resources.')
+    if shutil.disk_usage('/').free < 2 * 1024**3:
+        raise S.StackError('Insufficient compact-VM disk headroom for isolated identity review.')
+    nonce = secrets.token_hex(16)
+    project = 'fincopilot-p005-'+nonce[:12]
+    values = {'APP_ENV': 'development', 'DATA_MODE': 'synthetic', 'FINCOPILOT_INSTANCE_ID': nonce,
+              **{key: secrets.token_hex(32) for key in S.PASSWORDS}}
+    directory = S.ROOT.parent/'deployment-records'
+    with tempfile.TemporaryDirectory(prefix='p005-review-', dir=directory) as private:
+        private = Path(private)
+        env_file = private/'synthetic.env'
+        with os.fdopen(os.open(env_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as stream:
+            stream.write(''.join(k+'='+v+'\n' for k, v in values.items()))
+        base_file = S.ROOT/'infrastructure/compose/backend-test.yaml'
+        base = json.loads(S.docker('compose', '--project-name', project, '--env-file', str(env_file),
+                                  '-f', str(base_file), 'config', '--format', 'json', values=values))
+        services = {n: base['services'][n] for n in ('postgres', 'redis')}
+        api = copy.deepcopy(base['services']['runner'])
+        api['image'] = 'fincopilot-api-tenant-test:dev'
+        api['command'] = ['fincopilot-api', 'serve']
+        api['environment'].pop('FINCOPILOT_MIGRATION_DATABASE_URL')
+        api['mem_limit'] = '256m'
+        api['healthcheck'] = {'test': ['CMD', 'python', '-c', "import urllib.request;urllib.request.urlopen('http://localhost:8000/ready',timeout=4)"], 'interval': '5s', 'timeout': '5s', 'retries': 50}
+        # Real repository projection, mounted read-only only into owned test API.
+        progress_dir = private/'progress'
+        subprocess.run(['uv','run','--frozen','--no-sync','python','scripts/review-sync.py',
+                        '--output',str(progress_dir)],cwd=S.ROOT,check=True,capture_output=True)
+        progress_dir.chmod(0o755)
+        for item in progress_dir.iterdir():
+            if item.is_file(): item.chmod(0o644)
+        api['environment']['FINCOPILOT_PORTAL_ROOT']='/progress'
+        api['volumes']=[{'type':'bind','source':str(progress_dir),'target':'/progress','read_only':True}]
+        services['api'] = api
+        migrator = copy.deepcopy(api)
+        migrator['profiles'] = ['tools']
+        migrator['environment'] = {**{k: v for k, v in api['environment'].items() if k in
+            ('FINCOPILOT_APP_ENV', 'FINCOPILOT_DATA_MODE', 'FINCOPILOT_INSTANCE_ID')},
+            'FINCOPILOT_MIGRATION_DATABASE_URL': base['services']['runner']['environment']['FINCOPILOT_MIGRATION_DATABASE_URL']}
+        migrator.pop('healthcheck')
+        migrator['command'] = ['fincopilot-api', 'migrate']
+        services['migrate'] = migrator
+        labels = {'cv.fincopilot.test-run': nonce}
+        common = {'labels': labels, 'networks': ['private'], 'cap_drop': ['ALL'],
+                  'security_opt': ['no-new-privileges:true'], 'restart': 'no'}
+        realm = json.loads((S.ROOT/'infrastructure/compose/fincopilot-dev-realm.json').read_text())
+        subject = str(uuid4())
+        realm['users'][0]['id'] = subject
+        realm['users'][0]['credentials'][0]['value'] = values['FINCOPILOT_DEMO_PASSWORD']
+        realm['registrationAllowed'] = True
+        realm['clients'] = [
+            {'clientId': 'fincopilot-api', 'enabled': True, 'bearerOnly': True},
+            {'clientId': 'fincopilot-bff', 'enabled': True, 'protocol': 'openid-connect',
+             'publicClient': False, 'clientAuthenticatorType': 'client-secret',
+             'secret': values['OIDC_CLIENT_SECRET'], 'standardFlowEnabled': True,
+             'directAccessGrantsEnabled': False, 'serviceAccountsEnabled': False,
+             'implicitFlowEnabled': False, 'fullScopeAllowed': False,
+             'redirectUris': ['http://localhost:13000/api/auth/callback'], 'webOrigins': [],
+             'defaultClientScopes': ['web-origins', 'acr', 'basic', 'email'], 'optionalClientScopes': [],
+             'attributes': {'pkce.code.challenge.method': 'S256',
+                'post.logout.redirect.uris': 'http://localhost:13000/login', 'access.token.lifespan': '300'},
+             'protocolMappers': [{'name': 'fincopilot-api-audience', 'protocol': 'openid-connect',
+                'protocolMapper': 'oidc-audience-mapper', 'consentRequired': False,
+                'config': {'included.client.audience': 'fincopilot-api', 'id.token.claim': 'false', 'access.token.claim': 'true'}}]},
+        ]
+        realm_file = private/'realm.json'
+        realm_file.write_text(json.dumps(realm))
+        realm_file.chmod(0o600)
+        services['keycloak'] = {**common,
+            'image': 'quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3',
+            'mem_limit': '640m', 'cpus': 1.0, 'command': ['start-dev', '--import-realm'],
+            'environment': {'KC_DB': 'postgres', 'KC_DB_URL': 'jdbc:postgresql://postgres:5432/keycloak_dev',
+                'KC_DB_USERNAME': 'keycloak_dev', 'KC_DB_PASSWORD': values['KEYCLOAK_DB_PASSWORD'],
+                'KC_HOSTNAME': 'http://localhost:18080', 'KC_HTTP_ENABLED': 'true', 'KC_HEALTH_ENABLED': 'true',
+                'JAVA_OPTS_KC_HEAP': '-Xms96m -Xmx256m',
+                'FINCOPILOT_DEMO_PASSWORD': values['FINCOPILOT_DEMO_PASSWORD'], 'OIDC_CLIENT_SECRET': values['OIDC_CLIENT_SECRET']},
+            'volumes': [str(realm_file)+':/opt/keycloak/data/import/realm.json:ro',
+                        str(S.ROOT/'infrastructure/compose/keycloak-health.sh')+':/opt/fincopilot-health.sh:ro'],
+            'healthcheck': {'test': ['CMD', 'bash', '/opt/fincopilot-health.sh'], 'interval': '5s', 'timeout': '4s', 'retries': 40}}
+        services['web'] = {**common, 'image': 'fincopilot-web-tenant-test:dev', 'mem_limit': '192m',
+            'read_only': True, 'tmpfs': ['/tmp:size=32m,mode=1777'],
+            'healthcheck': {'test': ['CMD', 'node', '-e', "fetch('http://localhost:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], 'interval': '3s', 'timeout': '3s', 'retries': 20}}
+        services['gateway'] = {**common,
+            'image': 'docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0',
+            'user': '1000:1000', 'read_only': True, 'mem_limit': '48m',
+            'networks': ['private', 'loopback'], 'ports': ['127.0.0.1::8080', '127.0.0.1::8082'],
+            'tmpfs': ['/data:uid=1000,gid=1000,size=1m', '/config:uid=1000,gid=1000,size=1m'],
+            'volumes': [str(S.ROOT/'infrastructure/compose/Caddyfile')+':/etc/caddy/Caddyfile:ro']}
+        config = {'services': services, 'networks': {'private': {'internal': True, 'labels': labels},
+                    'loopback': {'internal': False, 'labels': labels}}}
+        compose_file = private/'compose.json'
+        compose_file.write_text(json.dumps(config))
+        compose_file.chmod(0o600)
+
+        def compose(*args, timeout=60):
+            return S.docker('compose', '--project-name', project, '--env-file', str(env_file),
+                            '-f', str(compose_file), *args, values=values, timeout=timeout)
+
+        def ownership():
+            ids = S.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project).split()
+            if ids:
+                for item in json.loads(S.docker('inspect', *ids)):
+                    if item['Config']['Labels'].get('cv.fincopilot.test-run') != nonce:
+                        raise S.StackError('Refused: isolated identity container ownership mismatch.')
+            names = S.docker('network', 'ls', '--format', '{{.Name}}').splitlines()
+            for suffix in ('private', 'loopback'):
+                if project+'_'+suffix in names:
+                    network = json.loads(S.docker('network', 'inspect', project+'_'+suffix))[0]
+                    if network['Labels'].get('cv.fincopilot.test-run') != nonce or network['Internal'] != (suffix == 'private'):
+                        raise S.StackError('Refused: isolated identity network ownership mismatch.')
+
+        if S.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project).strip():
+            raise S.StackError('Refused: isolated identity project already exists.')
+        print('Building separate identity test tags sequentially; live tags unchanged.', flush=True)
+        build_review_image('api', values)
+        build_review_image('web', values)
+        try:
+            print('Starting disposable PG/Redis/Keycloak with synthetic credentials.', flush=True)
+            compose('up', '-d', '--wait', '--wait-timeout', '90', 'postgres', 'redis', timeout=120)
+            compose('run', '--rm', '--no-deps', 'migrate', timeout=60)
+            compose('up', '-d', '--wait', '--wait-timeout', '240', 'keycloak', 'api', 'web', 'gateway', timeout=270)
+            ownership()
+            ports = [compose('port', 'gateway', str(p)).strip() for p in (8082, 8080)]
+            if any(not re.fullmatch(r'127\.0\.0\.1:[0-9]+', p) or p.split(':')[1] in ('13000', '18000', '18080') for p in ports):
+                raise S.StackError('Refused: invalid isolated identity loopback binding.')
+            control = private/'control.py'
+            # Test-only operator control, guarded by exact project/nonce at every call.
+            control.write_text('''import sys,json,re,hashlib,importlib.util
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('stack',ROOT+'/scripts/dev-stack.py');s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
+project=PROJECT;nonce=NONCE;cmd=json.load(sys.stdin)
+ids=s.docker('ps','-q','--filter','label=com.docker.compose.project='+project).split()
+assert len(ids)==6
+assert all(x['Config']['Labels'].get('cv.fincopilot.test-run')==nonce for x in json.loads(s.docker('inspect',*ids)))
+def compose(*args,stdin=None): return s.docker('compose','--project-name',project,'--env-file',ENV,'-f',COMPOSE,*args,stdin=stdin)
+if cmd['op'] in ('enroll','revoke','suspend','seed_finance','seed_portal','portal_reviewer'):
+ sql="SELECT id FROM app.tenants WHERE slug='fincopilot';"
+ tenant=compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-XAtqc',sql).strip()
+ assert re.fullmatch(r'[a-f0-9-]{36}',tenant)
+ if cmd['op']=='enroll':
+  sql="INSERT INTO app.tenants(id,slug,display_name) VALUES ('"+PARTNER+"','harbor-review','Harbor'); INSERT INTO app.tenant_settings(tenant_id,display_name,accent_color,canvas_color,text_color,features) VALUES ('"+PARTNER+"','Harbor','#7a3f18','#fff7ed','#332419','{\\"workspace_management\\":true}'); "
+  for t,role in [(tenant,'tenant_user'),(PARTNER,'tenant_admin')]:
+   sql+="INSERT INTO app.tenant_memberships(tenant_id,user_id,role) SELECT '"+t+"',id,'"+role+"' FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"'; "
+ elif cmd['op']=='seed_portal':
+  sql="INSERT INTO app.projects(id,tenant_id,name) VALUES ('HOSTED_PROJECT','"+tenant+"','Financial Copilot review'); INSERT INTO app.project_memberships(tenant_id,project_id,user_id,role) SELECT '"+tenant+"','HOSTED_PROJECT',id,'owner' FROM app.users WHERE oidc_subject='"+SUBJECT+"'; INSERT INTO app.feedback_notes(tenant_id,project_id,author_id,target,kind,title,body,visibility) SELECT '"+tenant+"','HOSTED_PROJECT',id,'project','implementation_note','Internal hosted sentinel','Synthetic internal implementation note.','internal' FROM app.users WHERE oidc_subject='"+SUBJECT+"';"
+ elif cmd['op']=='portal_reviewer':
+  sql="UPDATE app.project_memberships SET role='reviewer',version=version+1 WHERE project_id='HOSTED_PROJECT';"
+ elif cmd['op']=='seed_finance':
+  workspace=cmd['workspace']
+  assert re.fullmatch(r'[a-f0-9-]{36}',workspace)
+  namespace='HOSTED_NAMESPACE'
+  account=json.dumps({'external_id':'hosted-cash','name':'Synthetic hosted cash','currency':'USD','currency_exponent':2,'account_type':'checking','ownership':'individual','usage':'personal'})
+  facts=json.dumps({'amount_minor':'-9007199254740993','source_amount_minor':'-9007199254740993','source_sign':'debit_negative','currency':'USD','currency_exponent':2,'transaction_date':'2026-11-25','status':'posted','merchant_name':None,'provider_category':None})
+  balance=json.dumps({'currency':'USD','currency_exponent':2,'current_minor':'100','available_minor':None,'credit_limit_minor':None,'available_credit_minor':None,'observed_at':None})
+  sql="BEGIN; INSERT INTO app.provider_namespaces(id,tenant_id,provider,environment,configuration_ref) VALUES ('"+namespace+"','"+tenant+"','mock','synthetic','reviewed_hosted'); SET LOCAL ROLE fincopilot_app; "
+  sql+="SELECT set_config('fincopilot.user_id',(SELECT id::text FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"'),true); SELECT * FROM app.verify_tenant('"+tenant+"'); SELECT set_config('fincopilot.tenant_id','"+tenant+"',true); "
+  sql+="DO $$ DECLARE link uuid; account uuid; BEGIN link=app.finance_connection('"+workspace+"','"+namespace+"','hosted-link'); account=app.finance_account('"+workspace+"',link,'"+account+"'::jsonb); PERFORM app.finance_import('"+workspace+"',account,'hosted-source',0,'"+facts+"'::jsonb); PERFORM app.finance_balance('"+workspace+"',account,'hosted-observation','"+balance+"'::jsonb); END $$; COMMIT;"
+ elif cmd['op']=='revoke': sql="UPDATE app.tenant_memberships SET status='revoked' WHERE tenant_id='"+tenant+"';"
+ else: sql="UPDATE app.tenants SET status='suspended' WHERE id='"+PARTNER+"';"
+ compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
+elif cmd['op']=='expire':
+ assert re.fullmatch(r'[a-f0-9]{64}',cmd['cookie'])
+ key='fc:'+nonce+':auth:session:'+hashlib.sha256(cmd['cookie'].encode()).hexdigest()
+ assert compose('exec','-T','redis','sh','-ec','REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli EXPIRE '+key+' 1').strip()=='1'
+else: raise ValueError('Unsupported fixture action')
+print('ok')
+'''.replace('ROOT', repr(str(S.ROOT))).replace('project=PROJECT', 'project='+repr(project)).replace('NONCE', repr(nonce))
+                .replace('ENV', repr(str(env_file))).replace('COMPOSE', repr(str(compose_file)))
+                .replace('PARTNER', repr(str(uuid4()))).replace('SUBJECT', repr(subject)).replace('HOSTED_NAMESPACE', str(uuid4())).replace('HOSTED_PROJECT',str(uuid4())))
+            control.chmod(0o600)
+            compile(control.read_text(),str(control),'exec')
+            payload = {'web': 'http://'+ports[0], 'idp': 'http://'+ports[1], 'control': str(control),
+                       'password': values['FINCOPILOT_DEMO_PASSWORD'], 'registration_password': secrets.token_hex(32),
+                       'username': 'tenant-review-'+secrets.token_hex(8)}
+            result = subprocess.run(['node', 'apps/web/tests/tenant-identity.mjs'], cwd=S.ROOT,
+                                    input=json.dumps(payload), text=True, capture_output=True, timeout=240)
+            if result.returncode:
+                message = result.stderr.strip()
+                safe = re.search(r'Tenant identity check failed at: [a-zA-Z0-9 /-]{1,240}\.', message)
+                if safe:
+                    message = safe.group(0)
+                    diagnostic = compose('logs', '--no-color', '--tail', '100', 'api')
+                    rejected = re.findall(r'callback_rejected stage=(state|exchange|access|id_token)\b', diagnostic)
+                    if rejected:
+                        message = message[:-1]+' server '+rejected[-1].replace('_', ' ')+'.'
+                    provider_logs = compose('logs', '--no-color', '--tail', '100', 'keycloak')
+                    provider_errors = re.findall(r'error="?([a-z_]+)"?', provider_logs)
+                    if provider_errors:
+                        message = message[:-1]+' provider '+provider_errors[-1].replace('_', ' ')+'.'
+                    raise S.StackError(message)
+                raise S.StackError('Isolated hosted identity browser check failed; sensitive output suppressed.')
+            summary = json.loads(result.stdout)
+            if not summary.get('passed'):
+                raise S.StackError('Incomplete hosted identity evidence.')
+            print('PASS actual isolated Keycloak OIDC/PKCE, registration, immutable principal and no automatic enrollment.', flush=True)
+            print('PASS explicit A/B sessions, stale proofs/CSRF/foreign scope denial, revocation and suspension.', flush=True)
+            print('PASS tenant-isolated Owner creation/personal/household/two businesses, selector/Unified/settings, stale versions/drafts and cross-tenant denial.', flush=True)
+            print('PASS actual nine-phase repository snapshot, persisted project feedback after reload and internal-note denial after reviewer role change.', flush=True)
+            print('PASS real tenant financial reads/exact huge money/null balance/user classification and cross-tenant/admin denial; hosted logout/replay and actual Redis TTL expiry.', flush=True)
+        finally:
+            ownership()
+            compose('down', '--timeout', '15', timeout=60)
+            if S.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project).strip():
+                raise S.StackError('Isolated identity cleanup incomplete.')
+            print('Removed only disposable identity resources; shared realm/users/DB/runtime untouched.', flush=True)
+
+
+if __name__ == '__main__':
+    try:
+        with (S.ROOT.parent/'deployment-records/backend-verification.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise S.StackError('Another verification run owns the compact-VM resource lock.') from None
+            main()
+    except S.StackError as error:
+        raise SystemExit(str(error)) from None
+    except Exception:
+        raise SystemExit('Isolated identity verification failed; credentials/diagnostics suppressed.') from None

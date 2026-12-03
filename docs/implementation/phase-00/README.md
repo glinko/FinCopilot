@@ -89,3 +89,16 @@ Use Phase 0 sections 0.17 and 0.18 as the final regression and acceptance baseli
 - Reviewer approval is required for completion. Agents may mark review or blocked based on actual evidence.
 - All tasks start pending; no claims about existing implementation status.
 - Additional negative/concurrency tests and privacy guard requirements make the original financial/security invariants verifiable. Exact code paths and library choices remain subject to repository reconciliation.
+
+## CR-0001 current decision — 2026-12-03
+
+P0-03/04/05/06 remediation and P0-07 financial tenant implementation are accepted.
+The maintainer explicitly closed the foundational CR gate against the preserved
+269-file P0-07 snapshot. See [closure evidence](CR-0001_CLOSURE.md) and
+[historical decisions](CR-0001_APPROVAL.md). P0-01–07 are completed (7/16, 43.75%);
+P0-08 remains pending for a new authorized task invocation. No partial tenant
+stack is deployed; shared cutover requires separate approval.
+
+The original dependency table/diagram above is historical: P0-04 additionally
+requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest
+is authoritative. IDs, prior reports and evidence remain preserved.

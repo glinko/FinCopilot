@@ -39,3 +39,7 @@ The gate closes only when the maintainer approves the reconciled scope, relevant
 ## Installation
 
 Extract the package into a separate directory, review and copy new paths into the repository. If a path already exists, merge rather than replace. Do not copy a stale manifest or reset any status. Run the prompt in `CODEX_WHITE_LABEL_START.md` against the current working tree. Record approved scope and future decisions in Git; this packet contains no executable deployment actions or credentials.
+
+## CR-0001 approved amendment — 2026-12-02
+
+The [maintainer-approved reconciliation0.1](docs/implementation/phase-00/CR-0001_APPROVAL.md) adopts foundational scope and integrates it into authoritative vision/Phase0–3/task specs and ADR-014. Original proposal text is retained as history. Commercial rights/features remain unapproved unless separately recorded; implementation/CR closure remain independently gated.

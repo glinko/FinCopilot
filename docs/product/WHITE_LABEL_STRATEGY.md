@@ -40,3 +40,7 @@ Phase 0: minimal tenant boundary, first-party tenant, two synthetic organization
 ## 7. Success metrics (hypotheses)
 
 Partner onboarding time; percentage of eligible users reaching first useful insight; connection and sync reliability; support burden; contribution margin; independently verified customer benefit; zero unauthorized access in required test suites; verified revocation and offboarding. Do not use loan conversion or data collection volume as primary customer-benefit metrics. Full launch requires commercial, security, privacy and operational approval.
+
+## CR-0001 approved amendment — 2026-12-02
+
+The [maintainer-approved reconciliation0.1](../implementation/phase-00/CR-0001_APPROVAL.md) adopts foundational scope and integrates it into authoritative vision/Phase0–3/task specs and ADR-014. Original proposal text is retained as history. Commercial rights/features remain unapproved unless separately recorded; implementation/CR closure remain independently gated.

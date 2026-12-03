@@ -1,0 +1,95 @@
+import asyncio
+import time
+from uuid import UUID
+
+from fastapi import Query
+from fastapi.testclient import TestClient
+from fincopilot_api.app import create_app, openapi_document
+
+
+def test_liveness_without_database_and_explicit_unavailable_routes(settings):
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/health").json() == {"status": "healthy"}
+        assert client.get("/api/v1/meta").json() == {"api_version": "v1", "capabilities": ["foundation"]}
+        for path in ("/api/v1/users/me", "/api/v1/workspaces"):
+            response = client.get(path)
+            assert response.status_code == 401
+            assert response.headers["www-authenticate"] == "Bearer"
+        assert client.get("/api/v1/accounts").status_code == 401
+
+
+def test_errors_request_ids_and_no_sensitive_validation_values(settings, caplog):
+    app = create_app(settings)
+    secret = "private-body-header-query-and-exception-value"
+
+    @app.get("/_test/fail")
+    async def fail():
+        raise RuntimeError(secret)
+
+    @app.get("/_test/query")
+    async def query(limit: int = Query(10)):
+        return limit
+
+    with TestClient(app) as client:
+        response = client.get("/_test/fail?token=" + secret,
+                              headers={"X-Request-ID": secret, "Origin": "http://localhost:13000"})
+        assert response.status_code == 500
+        assert response.headers["access-control-allow-origin"] == "http://localhost:13000"
+        assert response.json()["error"]["request_id"] == response.headers["x-request-id"]
+        assert UUID(response.headers["x-request-id"]).version == 4
+        assert secret not in response.text + caplog.text
+        invalid = client.get("/_test/query?limit=" + secret)
+        assert invalid.status_code == 422
+        assert secret not in invalid.text + caplog.text
+        assert invalid.headers["x-request-id"] != response.headers["x-request-id"]
+        assert client.post("/health").json()["error"]["code"] == "method_not_allowed"
+
+
+def test_cors_has_explicit_origin_and_no_wildcard_credentials(settings):
+    with TestClient(create_app(settings)) as client:
+        headers = {"Origin": "http://localhost:13000", "Access-Control-Request-Method": "GET"}
+        allowed = client.options("/health", headers=headers)
+        assert allowed.status_code == 200
+        assert allowed.headers["access-control-allow-origin"] == "http://localhost:13000"
+        assert "access-control-allow-credentials" not in allowed.headers
+        denied = client.options("/health", headers={**headers, "Origin": "https://untrusted.example.invalid"})
+        assert denied.status_code == 400
+        assert "access-control-allow-origin" not in denied.headers
+
+
+def test_readiness_checks_are_bounded_and_liveness_stays_independent(settings, monkeypatch):
+    settings.readiness_timeout = 0.5
+
+    async def slow_database(*args):
+        await asyncio.sleep(30)
+        return True
+
+    monkeypatch.setattr("fincopilot_api.routes.database_ready", slow_database)
+    with TestClient(create_app(settings)) as client:
+        async def cache_ok():
+            return True
+
+        monkeypatch.setattr(client.app.state.cache, "ping", cache_ok)
+        monkeypatch.setattr(client.app.state.oidc, "available", cache_ok)
+        start = time.monotonic()
+        response = client.get("/ready")
+        assert time.monotonic() - start < 2
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "not_ready"
+        assert "postgres" not in response.text
+        assert client.get("/health").status_code == 200
+
+
+def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
+    document = openapi_document()
+    assert document == openapi_document()
+    assert set(document["paths"]) == {"/health", "/ready", "/api/v1/meta", "/api/v1/users/me", "/api/v1/workspaces", "/api/v1/workspaces/scope", "/api/v1/workspaces/{workspace_id}", "/api/auth/login", "/api/auth/callback", "/api/auth/session", "/api/auth/logout",
+        "/api/v1/accounts","/api/v1/accounts/{account_id}","/api/v1/accounts/{account_id}/balances","/api/v1/transactions","/api/v1/transactions/{transaction_id}","/api/v1/transactions/{transaction_id}/allocations","/api/v1/transactions/{transaction_id}/classification",
+        "/api/v1/tenants","/api/v1/tenants/{tenant_id}/settings","/api/auth/tenant",
+        "/api/v1/portal/projects", "/api/v1/portal/projects/{project}/progress",
+        "/api/v1/portal/projects/{project}/notes", "/api/v1/portal/projects/{project}/notes/{note}",
+        "/api/v1/portal/projects/{project}/notes/{note}/history",
+        "/api/v1/portal/projects/{project}/notes/{note}/attachments",
+        "/api/v1/portal/projects/{project}/attachments/{attachment}",
+        "/api/v1/portal/projects/{project}/feedback-export", "/api/v1/portal/projects/{project}/members"}
+    assert "200" in document["paths"]["/api/v1/workspaces"]["get"]["responses"]

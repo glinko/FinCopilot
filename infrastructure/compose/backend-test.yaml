@@ -1,0 +1,76 @@
+# Only the guarded verify-backend.py harness selects this disposable project.
+# No host ports, persistent volumes or connection to the development network.
+services:
+  postgres:
+    image: docker.io/library/postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    networks: [private]
+    mem_limit: 384m
+    cpus: 0.50
+    tmpfs: ["/var/lib/postgresql/data:size=192m"]
+    environment:
+      POSTGRES_USER: fincopilot_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      FINCOPILOT_APP_PASSWORD: ${FINCOPILOT_APP_PASSWORD:?}
+      FINCOPILOT_MIGRATOR_PASSWORD: ${FINCOPILOT_MIGRATOR_PASSWORD:?}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      FINCOPILOT_INSTANCE_ID: ${FINCOPILOT_INSTANCE_ID:?}
+    command: [postgres, -c, shared_buffers=32MB, -c, max_connections=20, -c, fsync=on]
+    volumes:
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/10-fincopilot.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U fincopilot_admin -d postgres && psql -U fincopilot_admin -d fincopilot_demo -Atqc "SELECT 1 FROM infra.environment_guard" | grep -qx 1']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    labels:
+      cv.fincopilot.test-run: ${FINCOPILOT_INSTANCE_ID:?}
+
+  redis:
+    image: docker.io/library/redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    networks: [private]
+    mem_limit: 64m
+    cpus: 0.25
+    tmpfs: ["/data:size=16m"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    command: [sh, -ec, 'exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory 16mb --save "" --appendonly no']
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG']
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    labels:
+      cv.fincopilot.test-run: ${FINCOPILOT_INSTANCE_ID:?}
+
+  runner:
+    image: fincopilot-api-test:dev
+    pull_policy: never
+    networks: [private]
+    mem_limit: 512m
+    cpus: 0.75
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    command: [python, -c, "import time; time.sleep(900)"]
+    environment:
+      FINCOPILOT_APP_ENV: development
+      FINCOPILOT_DATA_MODE: synthetic
+      FINCOPILOT_INSTANCE_ID: ${FINCOPILOT_INSTANCE_ID:?}
+      FINCOPILOT_DATABASE_URL: postgresql+psycopg://fincopilot_app:${FINCOPILOT_APP_PASSWORD:?}@postgres:5432/fincopilot_demo
+      FINCOPILOT_REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379/0
+      FINCOPILOT_OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
+      FINCOPILOT_SESSION_ENCRYPTION_KEY: ${SESSION_ENCRYPTION_KEY:?}
+      FINCOPILOT_MIGRATION_DATABASE_URL: postgresql+psycopg://fincopilot_migrator:${FINCOPILOT_MIGRATOR_PASSWORD:?}@postgres:5432/fincopilot_demo
+    labels:
+      cv.fincopilot.test-run: ${FINCOPILOT_INSTANCE_ID:?}
+
+networks:
+  private:
+    internal: true
+    labels:
+      cv.fincopilot.test-run: ${FINCOPILOT_INSTANCE_ID:?}

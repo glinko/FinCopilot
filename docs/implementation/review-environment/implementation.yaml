@@ -1,0 +1,17 @@
+schema_version: 1
+phase: review-environment
+name: Review Environment & Project Progress Portal
+status: in_progress
+specification: ../../infrastructure/REVIEW_ENVIRONMENT_PLAN.md
+execution_protocol: ../EXECUTION_PROTOCOL.md
+status_values: [pending, ready, in_progress, blocked, review, completed, reopened]
+tasks:
+- id: INFRA-REVIEW-01
+  name: Review Environment & Project Progress Portal
+  status: review
+  criticality: critical
+  review_required: true
+  dependencies: []
+  start_dependencies: []
+  specification: ../../infrastructure/REVIEW_ENVIRONMENT_PLAN.md
+  report: reports/INFRA-REVIEW-01.md

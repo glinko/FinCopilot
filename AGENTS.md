@@ -6,6 +6,20 @@
 
 **`Continue development.`** (or **`Продолжай разработку.`**) is an explicit request to discover the current approved phase and select or resume exactly one eligible implementation task. No phase number, task ID, or previous chat is required. Follow Section 13 and the continuation algorithm in `docs/implementation/EXECUTION_PROTOCOL.md`. Inspect before editing; stop at review, a blocker, or a phase approval gate. This invocation does not authorize infrastructure changes, acceptance, deployment or multi-task execution. A request merely to inspect status remains read-only.
 
+### CR-0001 gate
+
+Read `WHITE_LABEL_CHANGE_REQUEST.md` and
+`docs/implementation/phase-00/WHITE_LABEL_RECONCILIATION_PROTOCOL.md`.
+Verify evidence in `docs/implementation/phase-00/reports/CR-0001_RECONCILIATION.md`.
+Before approval: audit only; freeze P0-07/affected dispatch, even on Continue.
+Then only authorized remediation/P0-07 under existing rules. Preserve evidence/states;
+reopen only with authorization. Tenant membership, workspace access and consent are
+independent: no admin bypass/cross-tenant links. Close only on independent P0-07
+acceptance and recorded authorized closure; retain read-only/tenant invariants.
+The foundational gate is closed by the maintainer; verify the accepted snapshot
+and scope in `docs/implementation/phase-00/CR-0001_CLOSURE.md`. Normal task selection
+resumes; tenant/source/consent invariants and separate deployment gates remain.
+
 ## 1. Mission and scope
 
 Build Financial Copilot, a US-focused financial intelligence platform for individuals, households, freelancers, independent contractors, and small businesses. Help users understand spending, income, obligations, liquidity, and financial decisions across personal, business, and mixed-use accounts.
@@ -60,6 +74,8 @@ financial-copilot/
 ```
 
 This is the documentation convention, not a claim that every listed file or future directory exists. Discover actual paths and follow accepted repository conventions. Preserve existing documents and do not generate speculative empty modules or packs merely to match a diagram.
+
+[ADR-014](docs/decisions/ADR-014-tenancy.md): approved tenant contract.
 
 ### Responsibilities of documents
 

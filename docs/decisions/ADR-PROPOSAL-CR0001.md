@@ -26,3 +26,7 @@ Identity, workspace and financial data contracts must carry verified tenant cont
 ## Evidence and acceptance
 
 Review actual identity/workspace design, data migration plan, cross-tenant positive and negative tests using runtime DB role, cost/complexity and provider feasibility questions. Reconcile existing ADRs rather than duplicating them. Approval must identify reviewed revision, decision, scope, exceptions and owner. Record rejection/alternatives if chosen; update dependent specifications and roadmap. Reassess at first partner pilot or materially changed data isolation requirements.
+
+## CR-0001 approved amendment — 2026-12-02
+
+The [maintainer-approved reconciliation0.1](../implementation/phase-00/CR-0001_APPROVAL.md) adopts foundational scope and integrates it into authoritative vision/Phase0–3/task specs and ADR-014. Original proposal text is retained as history. Commercial rights/features remain unapproved unless separately recorded; implementation/CR closure remain independently gated.

@@ -1,0 +1,63 @@
+# Development scripts
+
+`bootstrap-tools.py` installs verified, pinned Node/pnpm/uv in the designated
+Linux operator's home; it never uses sudo or installs application services.
+`check_repository.py` checks repository hygiene, links and current metadata;
+its doctor/syntax modes check real tools/source. This is task validation, not
+a scheduler, task dispatcher, acceptance agent or deployment orchestrator.
+
+`dev-stack.py` manages only the fixed local synthetic infrastructure project,
+with private environment, host/resource ownership and database target guards.
+`verify-infra.py` checks actual protocols/permissions and restarts that stack for
+a synthetic table persistence check. See the
+[runbook](../docs/development/INFRASTRUCTURE.md); these are operator-invoked tools,
+not a task scheduler or a production deployment interface.
+
+P0-03 extends the fixed stack with API build/migrate commands. `verify-backend.py`
+uses a separate labelled disposable PostgreSQL/Redis project for real migration,
+transaction and DB-loss checks; its cleanup never targets live development data.
+`export-openapi.py` extracts the actual schema offline, with `--check` for drift.
+
+P0-05 adds `configure-oidc.py` for a guarded managed-client/registration extension
+and `dev-stack.py configure-identity` for an atomic private-environment upgrade.
+`verify-identity.py` exercises actual hosted identity and four authenticated shell
+regressions without credential recordings; see [identity](../docs/development/IDENTITY.md).
+
+P0-07 extends backend verification with exact financial integrity/concurrency,
+source permissions, safe-money HTTP/CSRF and preserved P0-06 upgrade evidence on
+fresh isolated PostgreSQL. Failed runs stop at the first error so bounded sanitized
+diagnostics retain the cause. Hosted browser verification checks empty scoped
+financial reads without persisting money in the live development DB.
+
+CR-0001 `verify-tenant-frontend.py` builds a separate test-only web tag and runs
+Chromium against a nonce-owned private internal network/synthetic metadata API
+with a separate web loopback bridge and a random loopback port. It reads no `.env`, uses no DB/provider credentials, checks ownership
+before cleanup and shares the backend verification resource lock. It never replaces
+live images or joins live networks. The fake session is UI contract evidence only.
+See [frontend runbook](../docs/development/FRONTEND.md) for source/runtime gates.
+
+`verify-tenant-identity.py` reviews actual hosted OIDC and generation-bound tenant
+sessions on a separate nonce-owned PG/Redis/Keycloak/API/web/gateway stack. It uses
+fresh synthetic secrets, separate source-bound review image tags, readiness gating,
+random loopback ports and canonical-origin browser transport interception. It reads
+no live environment/realm data. Temporary fixture controls verify project/nonce
+before synthetic enrollment/revocation/suspension and owned-session TTL expiry.
+No trace/video/hosted screenshot, secret log or storage-state file is produced.
+Cleanup is scoped; compact-VM verification is serialized with the same resource
+lock. See [identity runbook](../docs/development/IDENTITY.md#cr-0001-active-tenant-sessions).
+
+
+P0-06 `verify-backend.py` now runs separately recreated legacy0005, current0006 and
+empty-install0006 test databases under the same bounded resource lock. Legacy
+financial assertions are explicitly historical;0006 financial writers stay revoked.
+`verify-tenant-identity.py` extends actual isolated hosted authentication with Owner
+workspace create/switch/Unified/settings and tenant/session security checks. No
+shared deploy/migration or credential output. See the workspace runbook/current06
+report for mapping, constraints and evidence.
+
+
+P0-07 current backend harness replaces historical financial profiles with current
+0007, clean install and protected isolated pg_dump/restore/re-upgrade checks.
+Only nonce-owned containers/test DBs/tmpfs are used. Original and restored currency
+totals/history are compared; live DB/realm and app images are untouched. Namespace
+migration accepts explicit reviewed --financial-namespace-map, never defaults.

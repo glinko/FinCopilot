@@ -6,8 +6,8 @@
 | Status | Proposed; implementation not verified |
 | Criticality | High |
 | Source | [PHASE_00_FOUNDATION.md](../../phases/PHASE_00_FOUNDATION.md), sections 0.5, 0.12, 0.14 |
-| Hard dependencies for acceptance | P0-02, P0-03 |
-| Start dependencies | P0-02, P0-03 |
+| Hard dependencies for acceptance | P0-02, P0-03, P0-07 |
+| Start dependencies | P0-02, P0-03, P0-07 |
 | Review required | Yes |
 
 Follow the shared [Execution Protocol](../EXECUTION_PROTOCOL.md) and [Report Template](../IMPLEMENTATION_REPORT_TEMPLATE.md). The existing repository may differ from this specification; reconcile before implementing and do not silently weaken invariants.
@@ -90,3 +90,9 @@ Create `reports/P0-12_REPORT.md` using the shared template. Record implemented a
 P0-13 receives correlation and task metrics; P0-11 receives authorization/consent hook; P0-15 receives demonstration task.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Require accepted P0-07 tenant contract before implementation: append P0-07 to hard/start P0-02,P0-03. Service principals verify tenant/purpose/source scope; namespace idempotency/locks/retries, clear context and recheck revocation before commit. No end-user impersonation or raw financial payloads. WL-24.

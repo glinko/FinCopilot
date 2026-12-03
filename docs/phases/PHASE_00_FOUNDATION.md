@@ -80,6 +80,8 @@ Phase 0 must not process actual customer banking data. Real account connectivity
 
 ## 0.3. Financial Workspaces
 
+**CR-0001 approved amendment:** Workspace belongs to one tenant; tenant membership is separate from Owner/workspace permission. Unified never crosses tenants. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
+
 ### 0.3.1. Workspace model
 
 Replace the conventional `User → Bank Accounts` model with `User → Workspace Memberships → Financial Workspaces → Financial Accounts`.
@@ -126,6 +128,8 @@ Phase 0 must fully implement Owner access and the centralized authorization mech
 An accountant invited to a business must not automatically gain access to its owner's personal banking history. A cross-workspace business expense attribution does not, by itself, grant access to the underlying personal account or transaction. Future explicit sharing should expose only the minimum authorized expense details.
 
 ## 0.4. Financial data model and integrity
+
+**CR-0001 approved amendment:** All financial source/decision relationships are tenant-consistent; allocation never grants source access or changes legal ownership. Exact currency/sign/sum/null/history invariants remain unchanged. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
 
 ### 0.4.1. Separate account ownership from transaction purpose
 
@@ -407,6 +411,8 @@ Agents must not silently change architectural decisions, bypass authorization, d
 
 ## 0.7. Database architecture
 
+**CR-0001 approved amendment:** Add tenants, tenant_memberships and safe tenant_settings; financial roots/relationships use tenant-consistent compound FKs and RLS plus explicitly scoped privileged writers. Preserve IDs and append migrations; verified backfill/recovery only. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
+
 Implement the essential database schema and define contracts for future entities. Do not create dozens of unused tables merely because future phases might need them.
 
 ### 0.7.1. Conceptual relationships
@@ -501,6 +507,8 @@ Store monetary amounts in integer minor units or exact decimals. The example `-1
 Preserve the provenance, rule/model version where applicable, confidence, review status, and timestamp. New automated suggestions must not silently replace user-confirmed classifications. A professional review is not necessarily a legal determination of tax deductibility.
 
 ## 0.8. Financial provider abstraction layer
+
+**CR-0001 approved amendment:** Provider namespace resolves verified tenant, environment/config and upstream identity; no profile-per-workspace/global-user assumption or cross-tenant deduplication. Mock uses independent synthetic scopes. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
 
 ### 0.8.1. Provider-independent design
 
@@ -612,6 +620,8 @@ Official reference links carried forward from the project vision:
 
 ## 0.9. Synthetic Financial Data Engine
 
+**CR-0001 approved amendment:** Preserve personas and determinism; add two tenant contexts and explicit dual membership, with scoped seed/reset and negative fixtures. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
+
 A reproducible synthetic data engine allows the platform to be built, tested, and demonstrated independently of banking integration availability. It must generate coherent financial histories, not merely random merchants and amounts.
 
 ### 0.9.1. Demonstration personas
@@ -654,6 +664,8 @@ Two of the six months have negative net cash flow. This fixture will support fut
 The data engine will also support product demonstrations, UI development, load tests, and regression evaluation of financial algorithms. Demo reset must operate only on synthetic data and must not overwrite another user's workspace.
 
 ## 0.10. Application shell
+
+**CR-0001 approved amendment:** Use validated brand tokens/assets and tenant-generation guards; clear old tenant state/in-flight results. Flags cannot grant permissions or release unavailable features. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
 
 Although the complete dashboard is planned for Phase 2, Phase 0 must deliver a responsive, navigable application shell connected to the API and synthetic financial data.
 
@@ -706,6 +718,8 @@ flowchart TD
 The onboarding experience should remain simple. Do not require detailed tax information, business identifiers, or banking credentials. The user must be able to experience the product before connecting a real account. Demo Mode is both a development tool and a future customer acquisition feature.
 
 ## 0.11. Security and privacy foundation
+
+**CR-0001 approved amendment:** Enforce active tenant/membership AND workspace/source permission AND consent where required. No implicit platform/tenant-admin financial access; runtime RLS/context/pool and revocation checks apply. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
 
 Security must not be deferred until production deployment. Phase 0 establishes a threat model, data classification, permission boundaries, infrastructure requirements, and privacy controls that every later module must respect.
 
@@ -890,6 +904,8 @@ Each environment requires independent secrets, database instances, identity conf
 
 ## 0.13. API foundation
 
+**CR-0001 approved amendment:** Publish verified tenant context and bounded own-membership/config metadata. IDs/host/header are selectors, not grants. Regenerate actual contracts and reject scope mismatch without leaks. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
+
 Use a versioned REST API at `/api/v1/` for application clients. Health endpoints may remain outside the versioned API.
 
 ### 0.13.1. Initial endpoints
@@ -997,6 +1013,8 @@ make reset-demo
 
 ## 0.15. Architecture Decision Records (ADRs)
 
+**CR-0001 approved amendment:** ADR-014 is the accepted tenant architecture scope; ADR-013 remains reserved for provider selection. Historical Proposed ADR statuses require explicit reconciliation, not automatic relabeling. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
+
 Record material architectural choices so future developers and AI coding agents understand both the implementation and its rationale.
 
 | ADR | Subject |
@@ -1018,6 +1036,8 @@ Record material architectural choices so future developers and AI coding agents 
 Every ADR must contain status, context, alternatives, decision, consequences, and conditions for reconsideration. Unresolved choices must remain Proposed rather than being marked Accepted without evidence or approval.
 
 ## 0.16. Implementation tasks for Codex
+
+**CR-0001 approved amendment:** Use the approved CR remediation sequence. P0-04 hard/start adds P0-03; P0-12 hard/start adds P0-07. Existing IDs, history and single-task independent review remain. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
 
 The following work packages can be converted to GitHub issues. Keep each implementation independently reviewable and include evidence of tests and relevant documentation in its pull request.
 
@@ -1091,6 +1111,8 @@ Before making changes, read `PROJECT_VISION.md`, `AGENTS.md`, this phase specifi
 
 ## 0.17. Test scenarios
 
+**CR-0001 approved amendment:** Retain original scenarios and add the applicable WL-01..28 catalog from approved task amendments; no workspace test substitutes for tenant evidence. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
+
 Create a permanent regression suite for financial integrity, authorization, and platform foundations.
 
 | Test ID | Scenario | Expected result |
@@ -1119,6 +1141,8 @@ Create a permanent regression suite for financial integrity, authorization, and 
 For algorithms not implemented until later phases, create fixtures and expected outcomes but do not report them as executed passing tests. Label such scenarios as deferred. In particular, full provider deduplication, transfer matching, and production synchronization are not Phase 0 functionality.
 
 ## 0.18. Definition of Done
+
+**CR-0001 approved amendment:** Require approved tenant scope, revised prerequisite and P0-07 independent acceptance, migration/recovery evidence and explicit CR closure; all original DoD remains mandatory. See [approved scope](../implementation/phase-00/CR-0001_APPROVAL.md).
 
 Phase 0 is complete when the following mandatory acceptance criteria are satisfied and supported by actual test or review evidence:
 

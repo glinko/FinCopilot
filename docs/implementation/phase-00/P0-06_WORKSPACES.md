@@ -91,3 +91,9 @@ Create `reports/P0-06_REPORT.md` using the shared template. Record implemented a
 P0-07/10/11/15 receive workspace ownership, membership and authorization contracts.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Bind workspaces/memberships/business entities to immutable tenant roots with compound FKs, atomic Owner creation and same-tenant active membership. Unified is within one tenant plus workspace permission; tenant administration grants no finance. Preserve stable IDs/source privacy; verified mapping only. WL-05/06/07/08/09/10/17/18.

@@ -1,0 +1,22 @@
+[project]
+name = "fincopilot-api"
+version = "0.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fincopilot-financial-domain==0.0.0",
+  "fastapi==0.165.0", "pydantic==2.14.4", "pydantic-settings==2.16.3",
+  "sqlalchemy[asyncio]==2.1.9", "alembic==1.20.1", "psycopg[binary]==3.3.9",
+  "uvicorn==0.55.0", "redis==8.2.0",
+  "pillow==13.0.0", "pypdf==7.2.0",
+  "Authlib==1.9.10", "PyJWT[crypto]==2.15.1", "cryptography==51.0.0", "httpx2==2.17.0",
+]
+
+[tool.uv.sources]
+fincopilot-financial-domain = { workspace = true }
+
+[project.scripts]
+fincopilot-api = "fincopilot_api.cli:main"
+
+[build-system]
+requires = ["uv_build==0.13.12"]
+build-backend = "uv_build"

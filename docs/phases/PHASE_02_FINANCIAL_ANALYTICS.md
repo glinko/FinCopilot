@@ -1269,3 +1269,7 @@ Key provisional decisions: query-first PostgreSQL analytics; two independent rep
 - Current `AGENTS.md`, ADRs, migrations, OpenAPI and tests in the repository (mandatory review at implementation time).
 
 **Phase 0 establishes the architecture. Phase 1 supplies reliable data. Phase 2 makes that data understandable. Phase 3 adds deeper business expense intelligence, and Phase 4 turns the observed financial picture into a predictive model.**
+
+## CR-0001 approved amendment — 2026-12-02
+
+Analytics scopes, derived metrics/caches, transfers/recurrence and source evidence must be tenant-bound as well as workspace/source authorized. No cross-tenant Unified, matching or aggregates, including a user enrolled in both. Preserve exact currencies/nulls/deduplication and reconcile against revised Phase1 before implementation. Authority: [CR approval](../implementation/phase-00/CR-0001_APPROVAL.md) and [ADR-014](../decisions/ADR-014-tenancy.md). Future-phase execution remains unauthorized.

@@ -1,0 +1,126 @@
+{
+  "project": "Financial Copilot",
+  "description": "Read-only financial intelligence for personal, household and small-business finances. Review data is synthetic.",
+  "phase_descriptions": {
+    "0": [
+      "Build a trustworthy foundation for the product: architecture, identity, workspaces and exact financial records.",
+      "A secure foundation on which future financial features can be built."
+    ],
+    "1": [
+      "Connect approved financial data sources and normalize bank transactions.",
+      "Reliable canonical financial data with explicit permissions and provenance."
+    ],
+    "2": [
+      "Understand cash flow, spending and recurring patterns.",
+      "Clear deterministic financial insights grounded in available records."
+    ],
+    "3": [
+      "Review mixed-use business expenses and prepare supporting information.",
+      "User-reviewed business attribution and tax readiness, without automatic deductibility claims."
+    ],
+    "4": [
+      "Explore forecasts and financial scenarios.",
+      "Explainable scenario planning after predictive scope is approved."
+    ],
+    "5": [
+      "Add governed financial assistance backed by authorized tools.",
+      "Useful assistance without invented financial facts or unauthorized actions."
+    ],
+    "6": [
+      "Explore goals, engagement and sustainable commercial features.",
+      "A reviewed engagement and monetization approach."
+    ],
+    "7": [
+      "Validate security, reliability and controlled beta readiness.",
+      "Evidence-based readiness for an explicitly authorized beta."
+    ],
+    "8": [
+      "Explore partner APIs and white-label expansion.",
+      "Approved expansion with preserved tenant boundaries."
+    ]
+  },
+  "task_descriptions": {
+    "P0-01": "Repository structure, working rules and development documentation.",
+    "P0-02": "Reproducible private development services and environment safeguards.",
+    "P0-03": "Validated API, persistence and tenant security foundations.",
+    "P0-04": "Responsive application shell, shared components and safe tenant state.",
+    "P0-05": "Hosted identity, secure browser sessions and explicit tenant selection.",
+    "P0-06": "Tenant-scoped personal, household and business workspaces with independent source permissions.",
+    "P0-07": "Exact money, versioned financial facts and tenant-isolated financial operations.",
+    "P0-08": "A shared, tenant-aware interface for mock and future approved providers.",
+    "P0-09": "Evidence-based provider and sandbox feasibility research.",
+    "P0-10": "Deterministic synthetic financial data for development and demonstrations.",
+    "P0-11": "Security, access, consent, retention and risk documentation and enforcement.",
+    "P0-12": "Scoped background processing with reliable failure handling.",
+    "P0-13": "Operational health, diagnostics and observability.",
+    "P0-14": "Automated quality and controlled delivery using accepted revisions.",
+    "P0-15": "An integrated synthetic demonstration of accepted capabilities.",
+    "P0-16": "Independent verification of the Phase 0 completion criteria."
+  },
+  "acceptance": {
+    "P0-01": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-01",
+      "revision": "0ed9df8591a9ec47ffd9f6ebe20eb9126ce5238c"
+    },
+    "P0-02": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-02",
+      "revision": "0ed9df8591a9ec47ffd9f6ebe20eb9126ce5238c"
+    },
+    "P0-03": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-03",
+      "revision": "311109593d291b6eba278d25e7ddf2bd21b968b959259787ca8142b63497bfbb"
+    },
+    "P0-04": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-04",
+      "revision": "c7d1cffb66f46f0640656a30b04e0e26191d2568466a6b9dfffeb1679d891b21"
+    },
+    "P0-05": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-05",
+      "revision": "f42c1f0c711b90af6bf39cbbf2c1abc687b894959bf1ed3f4d9e20f48c4906e9"
+    },
+    "P0-06": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-06",
+      "revision": "f84c58ed90f2ff657c6ff7f9fb003e41c71af012b004809a7a15c364c4a3a307"
+    },
+    "P0-07": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-07",
+      "revision": "ae5f1a0b7efd10014c37079e4282d3ece1e5cf9cce8a5a6b19f4dde6d9cb849b"
+    }
+  },
+  "report_summaries": {
+    "P0-07": "Maintainer accepted the financial tenant implementation and closed the foundational CR-0001 gate. Source acceptance is distinct from review deployment."
+  },
+  "tests": {
+    "P0-07": [
+      "231 aggregate checks passed in the accepted implementation run.",
+      "59 isolated database executions, including clean install and protected recovery.",
+      "6 Chromium scenarios and actual isolated hosted identity/financial integration passed."
+    ]
+  },
+  "limitations": {
+    "P0-07": [
+      "Synthetic-only; no live banking connection, financial dashboard or external AI processing.",
+      "Accepted source is not evidence of a deployed review release."
+    ]
+  },
+  "changes": [
+    {
+      "id": "CR-0001",
+      "title": "White-label readiness and tenant isolation",
+      "status": "closed",
+      "summary": "Foundational tenant boundaries accepted; future white-label product features remain separately planned."
+    }
+  ],
+  "changelog": [
+    "2026-12-03: P0-07 accepted and foundational CR-0001 closed.",
+    "2026-12-03: Separate review environment and progress portal plan approved.",
+    "2026-12-03: Review source approved for publication and deployed; final independent work-item acceptance remains pending."
+  ]
+}

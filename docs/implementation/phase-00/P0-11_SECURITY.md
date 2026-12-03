@@ -93,3 +93,9 @@ Create `reports/P0-11_REPORT.md` using the shared template. Record implemented a
 P0-15/16 receive validated access/consent controls; Phase 1 receives privacy and production gates.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Extend threat/data/access/consent/retention/audit/support/offboarding controls to tenant roots and lifecycle/revocation races. Tenant membership, workspace permission and consent remain independent. Final original dependencies unchanged; preliminary bounded review is not final acceptance or a cyclic P0-07 prerequisite. WL-05/09/26 and original security invariants.

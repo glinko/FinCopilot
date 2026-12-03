@@ -605,3 +605,7 @@ This specification was drafted against `PROJECT_VISION.md`, `PHASE_00_FOUNDATION
 At the end of Phase 3, Financial Copilot should help users understand the purpose of personal, business and mixed expenses, recognize potentially inappropriate account usage, preserve accurate financial attribution, and prepare better records for a qualified professional. It should provide this value without confusing expense recognition with tax deductibility or changing the original financial facts.
 
 The essential continuity rule for this project is simple: **preserve the product intent, reconcile the design with actual implementation, and make every architectural change explicit, justified and testable.**
+
+## CR-0001 approved amendment — 2026-12-02
+
+Expense candidates, allocations, evidence files, exports, accountant grants and rule/review lineage must be tenant-consistent. A partner/admin role or business attribution grants no personal source access. Preserve pinned source/decision/rule versions and explicit field/purpose-limited disclosure. Reconcile against accepted predecessors; no new production or tax approval. Authority: [CR approval](../implementation/phase-00/CR-0001_APPROVAL.md) and [ADR-014](../decisions/ADR-014-tenancy.md). Future-phase execution remains unauthorized.

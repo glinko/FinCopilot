@@ -1,0 +1,38 @@
+{
+  "work_item": "INFRA-REVIEW-01",
+  "status": "staged_not_live",
+  "files": {
+    "access/main.go": {
+      "before_sha256": "b4e304a82a3e4920d7e0743255f6d5cc354a727d1242b83ec773613fd1f6cf95",
+      "after_sha256": "f8d810495b1f42d8e3d8459b5f060756a8d40d132b816515890e23ceb16053f3",
+      "baseline": "captured existing metrics deployment source"
+    },
+    "access/main_test.go": {
+      "before_sha256": "07c2843f76842affb00d8432a0b66d9001e229c129b05b0728efc829cdb09f35",
+      "after_sha256": "c7c57c7ec44b1d9eb032dd200c6c199adabe985824a2afb1fc59466331b9c708",
+      "baseline": "captured existing metrics deployment source"
+    },
+    "access/registry.json": {
+      "before_sha256": "1f096f360372fc60b17a0378905d401800e5e65bb21982c76de0a36829539e7a",
+      "after_sha256": "1fbb718b858a4bbdcfa7eef6fe6379dba0a10c1840407fdca3dafcb2d287b391",
+      "baseline": "captured current live file"
+    },
+    "app/config.json": {
+      "before_sha256": "5eed7cc3308c54b048d4a5d92f22bda96cb2c17832c93bd99c69f0d47c1c0030",
+      "after_sha256": "f9e7bedffc9bfe1d781571509f861ad77490495f1129b2dc7ac456c95ad52309",
+      "baseline": "captured current live file"
+    },
+    "app/services.json": {
+      "before_sha256": "63a76d1177ea4b30fc7c9284a3347ebf0bb350edd9f8e541a284cf45b338cf83",
+      "after_sha256": "c0a44f8af227ad742d101d101e515cfb49fc797c88a1c4cbd6cf3f0ea5831e16",
+      "baseline": "captured current live file"
+    },
+    "tests/wan-access.test.cjs": {
+      "before_sha256": "a1605c8a87c8bd6ea06e486fb74b6e6df9291d74d5d6f3458fbb64fe6e213f9a",
+      "after_sha256": "40b8d8602806ef5d9812f89fd0af0718ca9ab8f2e379089b33ef33f991ebadd6",
+      "baseline": "pre-FinCopilot test loop reconstructed by removing only its two service IDs"
+    }
+  },
+  "preserve_saved_policies": true,
+  "new_policy_mode": "lan"
+}

@@ -95,3 +95,7 @@ Map each test to the existing task owner and the actual suite; retain these IDs 
 - [ ] Documentation, ADR, manifest and roadmap reflect approved changes; original evidence preserved.
 - [ ] No live data, new partner access, commercial provider calls, lending or money movement introduced.
 - [ ] Independent P0-07 acceptance and separate closure of change gate recorded; later phase still requires normal approval.
+
+## CR-0001 approved amendment — 2026-12-02
+
+The [maintainer-approved reconciliation0.1](CR-0001_APPROVAL.md) adopts foundational scope and integrates it into authoritative vision/Phase0–3/task specs and ADR-014. Original proposal text is retained as history. Commercial rights/features remain unapproved unless separately recorded; implementation/CR closure remain independently gated.

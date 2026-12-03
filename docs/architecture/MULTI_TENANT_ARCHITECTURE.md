@@ -1,6 +1,6 @@
 # Multi-tenant architecture — foundational contract
 
-**Status:** Proposed, CR-0001. Reconcile with actual implementation and approved ADRs before coding. All names and snippets below are illustrative, not a mandate to replace compatible code. Phase 0 uses synthetic data only.
+**Status:** Accepted foundational scope through [ADR-014](../decisions/ADR-014-tenancy.md) and [maintainer approval](../implementation/phase-00/CR-0001_APPROVAL.md). Implementation remains staged and independently reviewed. Reconcile with actual implementation and approved ADRs before coding. All names and snippets below are illustrative, not a mandate to replace compatible code. Phase 0 uses synthetic data only.
 
 ## 1. Architecture and invariants
 

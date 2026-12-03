@@ -1,0 +1,353 @@
+"use client";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import Link from "next/link";
+import { useTenant } from "./tenant-provider";
+import { tenantQueryKey, type TenantScope } from "@/lib/tenant-controller";
+import { SESSION_VERIFIED } from "@/lib/session-events";
+import {
+  checkResponse,
+  verifiedWorkspace,
+  workspaceApi,
+  type Workspace,
+  type WorkspaceScope,
+} from "@/lib/workspaces";
+
+type State = {
+  tenantScope: TenantScope;
+  isCurrent: () => boolean;
+  items: Workspace[];
+  scope: WorkspaceScope | null;
+  selection: string;
+  status: "loading" | "ready" | "error";
+  hasMore: boolean;
+  reload: (preferred?: string) => Promise<void>;
+  choose: (choice: string) => Promise<void>;
+  more: () => Promise<void>;
+};
+type Snapshot = {
+  items: Workspace[];
+  selection: string;
+  scope: WorkspaceScope;
+  hasMore: boolean;
+  offset: number;
+};
+const Context = createContext<State | null>(null);
+
+async function readScope(
+  tenant: TenantScope,
+  value: string,
+  signal: AbortSignal,
+) {
+  const { data, response } = await workspaceApi(tenant).GET(
+    "/api/v1/workspaces/scope",
+    {
+      params: {
+        query: {
+          mode: value === "unified" || !value ? "unified" : "workspace",
+          workspace_id: value && value !== "unified" ? [value] : undefined,
+        },
+      },
+      cache: "no-store",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
+    },
+  );
+  if (!data) checkResponse(response.status);
+  if (data!.tenant_id !== tenant.tenant)
+    throw new Error("Workspace scope unavailable");
+  return data!;
+}
+async function readSnapshot(
+  tenant: TenantScope,
+  preferred: string,
+  signal: AbortSignal,
+): Promise<Snapshot> {
+  const api = workspaceApi(tenant);
+  const { data, response } = await api.GET("/api/v1/workspaces", {
+    params: { query: { limit: 100, offset: 0 } },
+    cache: "no-store",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
+  });
+  if (!data) checkResponse(response.status);
+  const items = data!.items.map((row) => verifiedWorkspace(row, tenant));
+  let selection = preferred;
+  if (
+    selection &&
+    selection !== "unified" &&
+    !items.some((row) => row.id === selection)
+  ) {
+    const selected = await api.GET("/api/v1/workspaces/{workspace_id}", {
+      params: { path: { workspace_id: selection } },
+      cache: "no-store",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
+    });
+    if (selected.data) items.push(verifiedWorkspace(selected.data, tenant));
+    else if (selected.response.status === 404) selection = "";
+    else checkResponse(selected.response.status);
+  }
+  if (!selection) selection = items[0]?.id ?? "";
+  return {
+    items,
+    selection,
+    scope: await readScope(tenant, selection, signal),
+    hasMore: data!.has_more,
+    offset: data!.items.length,
+  };
+}
+export function useWorkspaces() {
+  const value = useContext(Context);
+  if (!value) throw new Error("Workspace provider is required");
+  return value;
+}
+export function TenantWorkspaceProvider({ children }: { children: ReactNode }) {
+  const { status, scope } = useTenant();
+  return status === "ready" && scope ? (
+    <WorkspaceProvider
+      key={JSON.stringify(tenantQueryKey(scope, "workspaces"))}
+      tenant={scope}
+    >
+      {children}
+    </WorkspaceProvider>
+  ) : (
+    children
+  );
+}
+export function useOptionalWorkspaces() {
+  return useContext(Context);
+}
+export function WorkspaceProvider({
+  children,
+  tenant,
+}: {
+  children: ReactNode;
+  tenant: TenantScope;
+}) {
+  const alive = useRef(false);
+  const pending = useRef<AbortController | null>(null);
+  const begin = useCallback(() => {
+    pending.current?.abort();
+    pending.current = new AbortController();
+    return pending.current.signal;
+  }, []);
+  const isCurrent = useCallback(() => alive.current, []);
+  const [items, setItems] = useState<Workspace[]>([]);
+  const [scope, setScope] = useState<WorkspaceScope | null>(null);
+  const [status, setStatus] = useState<State["status"]>("loading");
+  const [selection, setSelection] = useState("");
+  const [hasMore, setHasMore] = useState(false);
+  const choice = useRef("");
+  const generation = useRef(0);
+  const offset = useRef(0);
+  const verified = useRef(false);
+  const refreshing = useRef<Promise<void> | null>(null);
+  const apply = useCallback((snapshot: Snapshot, request: number) => {
+    if (request !== generation.current) return;
+    choice.current = snapshot.selection;
+    verified.current = true;
+    offset.current = snapshot.offset;
+    setItems(snapshot.items);
+    setScope(snapshot.scope);
+    setSelection(snapshot.selection);
+    setHasMore(snapshot.hasMore);
+    setStatus("ready");
+  }, []);
+  const fail = useCallback((request: number) => {
+    if (request !== generation.current) return;
+    choice.current = "";
+    verified.current = false;
+    setItems([]);
+    setScope(null);
+    setSelection("");
+    setHasMore(false);
+    setStatus("error");
+  }, []);
+  const reload = useCallback(
+    (preferred?: string) => {
+      if (preferred === undefined && refreshing.current)
+        return refreshing.current;
+      const request = ++generation.current;
+      if (!verified.current || preferred !== undefined) {
+        verified.current = false;
+        setStatus("loading");
+        setScope(null);
+      }
+      const task = (async () => {
+        try {
+          apply(
+            await readSnapshot(tenant, preferred ?? choice.current, begin()),
+            request,
+          );
+        } catch {
+          fail(request);
+        }
+      })();
+      refreshing.current = task;
+      void task.finally(() => {
+        if (refreshing.current === task) refreshing.current = null;
+      });
+      return task;
+    },
+    [apply, fail, tenant, begin],
+  );
+  const choose = useCallback(
+    async (value: string) => {
+      const request = ++generation.current;
+      verified.current = false;
+      setStatus("loading");
+      setScope(null);
+      try {
+        const resolved = await readScope(tenant, value, begin());
+        if (request !== generation.current) return;
+        choice.current = value;
+        verified.current = true;
+        setSelection(value);
+        setScope(resolved);
+        setStatus("ready");
+      } catch {
+        fail(request);
+      }
+    },
+    [fail, tenant, begin],
+  );
+  const more = useCallback(async () => {
+    const request = ++generation.current;
+    setStatus("loading");
+    try {
+      const { data, response } = await workspaceApi(tenant).GET(
+        "/api/v1/workspaces",
+        {
+          params: { query: { limit: 100, offset: offset.current } },
+          cache: "no-store",
+          signal: AbortSignal.any([begin(), AbortSignal.timeout(4000)]),
+        },
+      );
+      if (!data) checkResponse(response.status);
+      if (request !== generation.current) return;
+      offset.current += data!.items.length;
+      setItems((previous) => [
+        ...new Map(
+          [
+            ...previous,
+            ...data!.items.map((row) => verifiedWorkspace(row, tenant)),
+          ].map((row) => [row.id, row]),
+        ).values(),
+      ]);
+      setHasMore(data!.has_more);
+      setStatus("ready");
+    } catch {
+      fail(request);
+    }
+  }, [fail, tenant, begin]);
+  useEffect(() => {
+    const request = ++generation.current;
+    alive.current = true;
+    void readSnapshot(tenant, choice.current, begin())
+      .then((snapshot) => apply(snapshot, request))
+      .catch(() => fail(request));
+    const requestGeneration = generation;
+    const wake = () => void reload();
+    window.addEventListener("focus", wake);
+    window.addEventListener(SESSION_VERIFIED, wake);
+    return () => {
+      alive.current = false;
+      pending.current?.abort();
+      ++requestGeneration.current;
+      window.removeEventListener("focus", wake);
+      window.removeEventListener(SESSION_VERIFIED, wake);
+    };
+  }, [apply, fail, reload, tenant, begin]);
+  return (
+    <Context.Provider
+      value={{
+        tenantScope: tenant,
+        isCurrent,
+        items,
+        scope,
+        selection,
+        status,
+        hasMore,
+        reload,
+        choose,
+        more,
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
+}
+export function WorkspaceSelector() {
+  const state = useWorkspaces();
+  const ready = state.status === "ready";
+  return (
+    <div className="workspace-choice">
+      <label htmlFor="workspace-choice" className="sr-only">
+        Workspace
+      </label>
+      <select
+        id="workspace-choice"
+        value={ready ? state.selection : ""}
+        disabled={!ready || !state.items.length}
+        onChange={(event) => void state.choose(event.target.value)}
+        aria-describedby="workspace-scope-note"
+      >
+        {(!ready || !state.items.length) && (
+          <option value="">
+            {state.status === "error"
+              ? "Workspaces unavailable"
+              : state.status === "loading"
+                ? "Loading workspaces…"
+                : "No workspaces yet"}
+          </option>
+        )}
+        {ready &&
+          state.items.map((row) => (
+            <option value={row.id} key={row.id}>
+              {row.name} · {row.type}
+            </option>
+          ))}
+        {ready && !!state.items.length && (
+          <option value="unified">Unified · authorized spaces</option>
+        )}
+      </select>
+      {state.hasMore && ready && (
+        <button type="button" onClick={() => void state.more()}>
+          Load more workspaces
+        </button>
+      )}
+      {state.status === "error" ? (
+        <button type="button" onClick={() => void state.reload()}>
+          Retry workspaces
+        </button>
+      ) : (
+        <Link href="/onboarding">Create workspace</Link>
+      )}
+    </div>
+  );
+}
+export function WorkspaceScopeNote() {
+  const { status, scope, items, selection } = useWorkspaces();
+  return (
+    <div
+      className="workspace-scope-note"
+      id="workspace-scope-note"
+      aria-live="polite"
+    >
+      {status === "error"
+        ? "Workspace access could not be verified. Retry or choose a smaller scope."
+        : status === "loading"
+          ? "Verifying workspace scope…"
+          : !items.length
+            ? "Create your first synthetic workspace to get started."
+            : scope?.mode === "unified"
+              ? `Unified view · ${scope.workspace_ids.length} authorized spaces. Ownership stays separate.`
+              : `${items.find((row) => row.id === selection)?.name ?? "Workspace"} · Owner access`}
+    </div>
+  );
+}

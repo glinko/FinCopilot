@@ -36,3 +36,7 @@ For Phase 4–8 do not create empty phase docs just to match roadmap. Record a p
 ## 3. Launch readiness (future)
 
 Partner-specific data roles, agreement and processing terms, downstream sharing and provider rights, verified domains, SSO/security config, support and incident ownership, access/offboarding procedures, billing reconciliation, audit, retention and deletion, independent security validation and recovery exercise must be approved for each pilot scope. A tenant flag cannot bypass these gates. Evaluate whether shared infrastructure meets actual partner requirements; consider dedicated deployments if justified. No production access or legal determination is made by this package.
+
+## CR-0001 approved amendment — 2026-12-02
+
+The [maintainer-approved reconciliation0.1](phase-00/CR-0001_APPROVAL.md) adopts foundational scope and integrates it into authoritative vision/Phase0–3/task specs and ADR-014. Original proposal text is retained as history. Commercial rights/features remain unapproved unless separately recorded; implementation/CR closure remain independently gated.

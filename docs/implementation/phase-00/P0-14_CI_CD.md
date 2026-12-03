@@ -90,3 +90,9 @@ Create `reports/P0-14_REPORT.md` using the shared template. Record implemented a
 P0-15/16 receive CI check matrix, local parity commands, build evidence and remote configuration gaps.
 
 Do not automatically start another task.
+
+## CR-0001 approved amendment — 2026-12-02
+
+Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
+
+Create actual pinned least-privilege CI with runtime-role PostgreSQL tenant negatives, fresh/legacy migration/recovery, cache/UI/worker regressions and original mandatory checks. No early final-acceptance backedge to P0-07, no secrets or critical path-filter bypass. WL-26.

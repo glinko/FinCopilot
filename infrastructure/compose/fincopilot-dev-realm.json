@@ -1,0 +1,38 @@
+{
+  "realm": "fincopilot-dev",
+  "enabled": true,
+  "displayName": "FinCopilot Synthetic Development",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "rememberMe": false,
+  "clients": [
+    {
+      "clientId": "fincopilot-web",
+      "name": "FinCopilot development web",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:3000/*"],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:3000/*"}
+    }
+  ],
+  "users": [
+    {
+      "username": "demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Synthetic",
+      "lastName": "Developer",
+      "email": "demo@example.invalid",
+      "credentials": [{"type": "password", "value": "${FINCOPILOT_DEMO_PASSWORD}", "temporary": false}]
+    }
+  ]
+}

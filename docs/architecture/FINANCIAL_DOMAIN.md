@@ -1,0 +1,120 @@
+# Canonical financial domain — P0-07
+
+The pure `fincopilot_financial_domain` package owns exact values and typed entities.
+`fincopilot_api.finance` owns scoped repositories; applied `p007_0004` plus additive `p0cr_0007` own the
+PostgreSQL integrity boundary. [ADR-007](../decisions/ADR-007-financial-domain.md)
+is proposed for independent review. Only synthetic `mock` ingestion exists.
+
+```mermaid
+erDiagram
+  tenants ||--o{ workspaces : isolates
+  tenants ||--o{ provider_namespaces : configures
+  provider_namespaces ||--o{ connections : namespaces
+  tenants ||--o{ transactions : tenant_root
+  workspaces ||--o{ connections : authorizes
+  connections ||--o{ accounts : scopes
+  workspaces ||--o{ accounts : source
+  accounts ||--o{ transactions : identifies
+  transactions ||--|{ transaction_versions : versions
+  transactions ||--o{ allocation_sets : decisions
+  allocation_sets ||--|{ transaction_allocations : conserves
+  workspaces ||--o{ transaction_allocations : destination
+  transactions ||--o{ classifications : interprets
+  accounts ||--o{ balance_snapshots : observes
+```
+
+## Identity and immutable history
+
+All canonical records use UUIDs. Unique keys are connection
+`(tenant_id, provider_namespace_id, provider, actor_namespace, external_id)`, account
+`(provider, connection_id, external_id)` and transaction
+`(provider, account_id, external_id)`. The preserved actor namespace is the global authenticated user UUID. The explicit
+provider_namespaces row additionally verifies tenant, mock provider, synthetic
+environment and opaque configuration reference; no profile is inferred from that
+actor UUID. External IDs are bounded text, never authorization.
+Equal amount/date/merchant is not a deduplication key. Account metadata is immutable
+in this foundation; conflicting reuse requires a reviewed revision workflow.
+
+Source import compares normalized facts under a transaction row lock. Equal current
+facts return the existing UUID/revision. Creation requires expected revision 0;
+different corrections require the current `expected_source_revision`. Old retries
+and competing corrections conflict, rather than reverting newer data. This local
+optimistic token does not claim upstream event ordering; P0-08/Phase1 must supply
+verified provider sequencing. No pending-to-posted identity matching is implemented.
+
+Versions preserve input amount/sign and normalized debit-negative amount, bank date,
+status and optional merchant/provider category. Recording time is the database clock,
+not a fabricated provider timestamp. Revisions are append-only through runtime APIs.
+Classifications and allocations cannot change these fields. Removed records retain
+history and cannot receive new finalized allocations; list APIs expose status so
+future consumers must explicitly exclude removed facts from calculations.
+
+## Exact amounts and independent concepts
+
+Amounts span `-9223372036854775808` through `9223372036854775807` minor units.
+Supported pairs are **USD/2 and EUR/2 only**, not the full ISO currency catalogue.
+Reject floats, bools, overflow, fractional minor units, unsupported pairs and mixed
+currency arithmetic. There is no default rounding, FX or JavaScript number math.
+Exact decimal parsing is independent of the ambient Decimal precision context.
+`0.10 + 0.20 = 30` minor units. All JSON minor values are canonical decimal strings,
+including values beyond JavaScript's safe integer range. Normalizing a positive-debit
+source whose negation cannot fit int64 fails rather than overflowing.
+
+Ownership, usage, permission, transaction purpose and tax review are separate.
+Economic types distinguish income/expense/transfer/refund/financing/repayment/
+owner-related/unknown; no matching or reporting engine infers those decisions.
+Classification history records source revision, actor, provenance, optional exact
+confidence and model version. User-confirmed decisions have no model score and
+remain effective over later suggestions; every suggestion remains in history.
+Source corrections do not silently reconfirm decisions: their pinned source revision
+remains visible. `accountant_reviewed` is reserved in storage, unavailable to writers.
+
+Balance snapshots use unique `(account_id,snapshot_ref)`; equal retries are idempotent,
+different facts under one reference conflict. `observed_at` stays null when unknown;
+`recorded_at` records actual local receipt. Current/available remain independently
+nullable. Credit-card/loan available cash must be null; limit/available-credit are
+separate fields and cash accounts cannot carry those fields. No total cash, liquidity
+or net-worth calculation is implied. Freshness/history coverage remains future work.
+
+## Atomic allocations and access
+
+Finalization locks the source row and requires expected source/allocation generations.
+One to 100 entries must have the source currency/exponent, compatible sign and exact
+sum; a zero source has one zero entry. Example `-120000 USD = -90000 + -30000`;
+`-90000 + -40000` fails with no partial write. Source and every destination require
+independent Owner permission. Header/entries/active pointer commit in one transaction.
+The eight financial tables have ENABLE/FORCE RLS. Runtime is non-superuser/non-bypass,
+has SELECT plus six fixed writer functions, and no direct financial INSERT/UPDATE/
+DELETE. Functions use hardened search paths, static SQL, explicit actor/source/target
+checks and revoked PUBLIC execution. Deferred FK/constraint triggers independently
+check set sums, history lineage and active-source consistency. Trusted migration-owner
+maintenance remains an administrative boundary, not an application permission.
+
+Material amount/removal corrections clear the active split, increment its generation
+and move an existing decision to `needs_review`. Exact prior sets remain as history.
+Metadata-only corrections retain a valid split and its original pinned version.
+Two competing finalizations can commit at most one matching generation. The detail
+API uses a single PostgreSQL statement snapshot, preventing mixed source/decision
+versions during concurrent changes.
+
+Ordinary reads require a fresh verified scope and source workspace predicate in
+addition to RLS. Business attribution, Accountant membership and Unified selection
+never grant personal-source access, including lists and aggregate probes. Source
+sharing/partial financial grants are intentionally absent.
+
+See [future contracts](FUTURE_FINANCIAL_CONTRACTS.md),
+[API](../api/FINANCIAL_DOMAIN.md), [migration/testing](../development/FINANCIAL_DOMAIN.md)
+and [dictionary](../product/GLOSSARY.md).
+
+
+## P0-07 CR-0001 namespace work in progress
+
+The new provider_namespace.py contract validates operator-reviewed legacy connection
+mapping against authoritative workspace tenant roots. It accepts only mock/synthetic
+metadata and a bounded opaque configuration reference; no URL, credential, provider
+SDK, inferred default or tenant enrollment. Namespace UUIDs cannot alias tenants or
+configuration identities. This pure input validator does not grant access and is
+now integrated with0007 migration. Financial services require verified tenant
+transactions; old unscoped overloads are removed. Current source passes the required integration/recovery checks; independent07
+acceptance remains pending. Shared runtime
+remains original07; no partial cutover is permitted. See the current07 remediation report.
