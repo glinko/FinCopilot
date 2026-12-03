@@ -1,9 +1,10 @@
 // Synthetic UI transport only. Actual PostgreSQL/OIDC evidence is recorded separately.
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ProjectPortal } from "@/components/project-portal";
 import type { PortalData, Note, Task } from "@/lib/portal";
+import { SESSION_VERIFIED } from "@/lib/session-events";
 const { call } = vi.hoisted(() => ({ call: vi.fn() }));
 vi.mock("@/components/session-guard", () => ({
   SignOut: () => <button>Sign out</button>,
@@ -104,6 +105,63 @@ it("renders the nine supplied phases, accepted checkpoint and separate unpublish
   expect(screen.getAllByText("Future phase 8").length).toBeGreaterThan(0);
   expect(screen.getByText("P0-07", { selector: "strong" })).toBeInTheDocument();
 });
+
+it("revalidates progress and notes while preserving expanded tasks, filters and drafts", async () => {
+  const user = userEvent.setup();
+  render(<ProjectPortal />);
+  await screen.findByText("43.75");
+  const task = screen.getByRole("button", {
+    name: /P0-07 Financial Domain Model/,
+  });
+  await user.click(task);
+  await user.selectOptions(screen.getByLabelText("Author"), "me");
+  const input = screen.getByLabelText("Your note");
+  await user.type(input, "Keep my draft");
+  const before = call.mock.calls.length;
+  await act(async () => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+  await waitFor(() =>
+    expect(call.mock.calls.length).toBeGreaterThan(before + 1),
+  );
+  expect(screen.getByLabelText("Your note")).toBe(input);
+  expect(input).toHaveValue("Keep my draft");
+  expect(screen.getByLabelText("Author")).toHaveValue("me");
+  expect(task).toHaveAttribute("aria-expanded", "true");
+});
+
+it("purges privileged drafts on a revalidated project-role change", async () => {
+  data.role = "developer";
+  render(<ProjectPortal />);
+  await screen.findByText("43.75");
+  await userEvent.type(screen.getByLabelText("Your note"), "Internal draft");
+  data.role = "viewer";
+  await act(async () => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+  await screen.findByText(/Your viewer role permits reading/);
+  expect(screen.queryByDisplayValue("Internal draft")).toBeNull();
+});
+
+it.each(["progress", "notes"])(
+  "clears protected content on a failed warm %s refresh",
+  async (resource) => {
+    render(<ProjectPortal />);
+    await screen.findByText("43.75");
+    await userEvent.type(screen.getByLabelText("Your note"), "Private draft");
+    const implementation = call.getMockImplementation()!;
+    call.mockImplementation(async (path: string, opts?: RequestInit) => {
+      if (
+        resource === "progress"
+          ? path.endsWith("/progress")
+          : path.includes("/notes?")
+      )
+        throw Error("Access cannot be verified");
+      return implementation(path, opts);
+    });
+    await act(async () => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Your note")).toBeNull(),
+    );
+    expect(screen.queryByDisplayValue("Private draft")).toBeNull();
+  },
+);
 
 it("never invents a percentage or tasks for a future phase", async () => {
   const user = userEvent.setup();

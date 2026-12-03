@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, ChevronRight, RefreshCw } from "lucide-react";
 import { SignOut } from "@/components/session-guard";
 import { PortalNotes } from "@/components/portal-notes";
 import { portalApi as api, label, date, type PortalData } from "@/lib/portal";
+import { SESSION_VERIFIED } from "@/lib/session-events";
 import "./project-portal.css";
 export function Badge({ value }: { value: string }) {
   return (
@@ -14,6 +15,7 @@ export function Badge({ value }: { value: string }) {
   );
 }
 export function ProjectPortal() {
+  const accessEpoch = useRef(0);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]),
     [project, setProject] = useState("");
   const [data, setData] = useState<PortalData | null>(null),
@@ -39,20 +41,33 @@ export function ProjectPortal() {
   }, []);
   useEffect(() => {
     if (!project) return;
+    const epoch = accessEpoch.current;
     const c = new AbortController();
     void api<PortalData>("/projects/" + project + "/progress", {
-      signal: c.signal,
+      signal: AbortSignal.any([c.signal, AbortSignal.timeout(4000)]),
     })
       .then((value) => {
-        if (!c.signal.aborted) setData(value);
+        if (!c.signal.aborted && epoch === accessEpoch.current) {
+          setError("");
+          setData(value);
+        }
       })
       .catch((e) => {
-        if (!c.signal.aborted) setError(e.message);
+        if (!c.signal.aborted) {
+          setData(null);
+          setError(e.message);
+        }
       });
     return () => c.abort();
   }, [project, refresh]);
   useEffect(() => {
+    const verify = () => setRefresh((value) => value + 1);
+    window.addEventListener(SESSION_VERIFIED, verify);
+    return () => window.removeEventListener(SESSION_VERIFIED, verify);
+  }, []);
+  useEffect(() => {
     const clear = () => {
+      ++accessEpoch.current;
       setData(null);
       setError("Project access changed. Refresh to verify your permissions.");
     };
@@ -419,7 +434,9 @@ export function ProjectPortal() {
                 </ul>
               </div>
               <PortalNotes
-                key={project + ":" + target}
+                key={
+                  project + ":" + target + ":" + data.actor_id + ":" + data.role
+                }
                 project={project}
                 data={data}
                 target={target}

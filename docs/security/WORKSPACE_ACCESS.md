@@ -62,5 +62,16 @@ checked before mutation; DTO tenant mismatch rejects. Server checks remain decis
 No credentials/choices are persisted in browser storage. Timeout recovery is reload
 before retry; creation has no idempotency contract. Metadata may not authorize money.
 
+Review-portal refresh remediation separates a routine request epoch from scope
+identity: bounded healthy rechecks retain the exact scope object only when actor,
+server generation, tenant/member/settings versions and validated configuration
+are unchanged. Workspace grants still refresh after session verification; ready
+content and selection remain mounted during routine reads. Explicit tenant or
+workspace selection, changed proof, denial/error or timeout clears the applicable
+state; old responses cannot restore a revoked scope. Server mutation proofs and
+tenant/source authorization are unchanged. See the
+[follow-up evidence](../implementation/review-environment/reports/INFRA-REVIEW-01_REFRESH_FIX.md)
+for this candidate's verification and separate acceptance status.
+
 See [migration/recovery runbook](../development/WORKSPACES.md), [API](../api/WORKSPACES.md),
 and [06 report](../implementation/phase-00/reports/P0-06_CR-0001_REMEDIATION.md).

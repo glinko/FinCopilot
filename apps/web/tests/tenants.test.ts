@@ -9,6 +9,115 @@ import {
 import { A, ACTOR, B, config, deferred, gateway } from "./tenant-fixtures";
 
 afterEach(() => vi.useRealTimers());
+it("coalesces routine checks and retains exactly the verified scope while unchanged", async () => {
+  let held = false;
+  const late = deferred<ReturnType<typeof config>>();
+  const g = gateway({
+    configuration: (t) => (held ? late.promise : Promise.resolve(config(t))),
+  });
+  const c = new TenantController(g);
+  await c.reload();
+  await c.choose(A.id);
+  const old = c.getSnapshot().scope!;
+  const observed: string[] = [];
+  c.subscribe(() => observed.push(c.getSnapshot().status));
+  held = true;
+  const first = c.reload();
+  expect(c.reload()).toBe(first);
+  expect(c.accepts(old)).toBe(true);
+  late.resolve(config(A));
+  await first;
+  expect(c.getSnapshot().scope).toBe(old);
+  expect(observed).toEqual(["ready"]);
+  c.stop();
+});
+it("replaces a warm scope when settings or server generation change and clears it on denial", async () => {
+  let version = 1,
+    changed = false,
+    denied = false;
+  const g = gateway({
+    configuration: async (t) => {
+      if (denied) throw new TenantError();
+      return { ...config(t), settings_version: version };
+    },
+  });
+  const actor = g.actor;
+  g.actor = async (signal) => {
+    const identity = await actor(signal);
+    return changed ? { ...identity, generation: "f".repeat(64) } : identity;
+  };
+  const c = new TenantController(g);
+  await c.reload();
+  await c.choose(A.id);
+  const first = c.getSnapshot().scope!;
+  version++;
+  await c.reload();
+  expect(c.accepts(first)).toBe(false);
+  const second = c.getSnapshot().scope!;
+  changed = true;
+  await c.reload();
+  expect(c.accepts(second)).toBe(false);
+  expect(c.getSnapshot().scope?.sessionGeneration).toBe("f".repeat(64));
+  denied = true;
+  await c.reload();
+  expect(c.getSnapshot().scope).toBeNull();
+  expect(c.getSnapshot().status).toBe("error");
+  c.stop();
+});
+it("expires a retained scope at the deadline and ignores the late transport after recovery", async () => {
+  let held = false;
+  const late = deferred<ReturnType<typeof config>>();
+  const c = new TenantController(
+    gateway({
+      configuration: (t) => (held ? late.promise : Promise.resolve(config(t))),
+    }),
+  );
+  await c.reload();
+  await c.choose(A.id);
+  const old = c.getSnapshot().scope!;
+  vi.useFakeTimers();
+  held = true;
+  const pending = c.reload();
+  await vi.advanceTimersByTimeAsync(4001);
+  expect(c.accepts(old)).toBe(false);
+  expect(c.getSnapshot().scope).toBeNull();
+  held = false;
+  await c.reload();
+  const recovered = c.getSnapshot().scope!;
+  expect(recovered).not.toBe(old);
+  late.resolve(config(A));
+  await pending;
+  expect(c.getSnapshot().scope).toBe(recovered);
+  c.stop();
+});
+it("ignores changed settings from an aborted warm refresh after an explicit switch", async () => {
+  const late = deferred<ReturnType<typeof config>>();
+  let hold = false,
+    started = false;
+  const c = new TenantController(
+    gateway({
+      configuration: (t) => {
+        if (hold && t.id === A.id) {
+          started = true;
+          return late.promise;
+        }
+        return Promise.resolve(config(t));
+      },
+    }),
+  );
+  await c.reload();
+  await c.choose(A.id);
+  hold = true;
+  const pending = c.reload();
+  await vi.waitFor(() => expect(started).toBe(true));
+  await c.choose(B.id);
+  const current = c.getSnapshot().scope!;
+  expect(current.tenant).toBe(B.id);
+  late.resolve({ ...config(A), settings_version: 2 });
+  await pending;
+  expect(c.getSnapshot().scope).toBe(current);
+  c.stop();
+});
 it("rejects changed server generation for the same actor while configuration is in flight", async () => {
   const late = deferred<ReturnType<typeof config>>();
   const g = gateway({ configuration: () => late.promise });
@@ -72,6 +181,7 @@ it("ignores a late A response even when the transport ignores abort", async () =
   await c.reload();
   const pending = c.choose(A.id);
   await vi.waitFor(() => expect(signal).toBeDefined());
+  c.clear();
   await c.reload();
   await c.choose(B.id);
   expect(signal.aborted).toBe(true);

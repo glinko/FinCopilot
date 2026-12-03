@@ -16,3 +16,8 @@ Maintainer independently accepted source80c5aa6 for controlled publication on
 2026-12-03. Both review URLs are deployed; final task acceptance is pending.
 See [source approval and publication evidence](SOURCE_PUBLICATION_ACCEPTANCE.md).
 This approval is source/release-specific and does not mark INFRA-REVIEW-01 completed.
+
+The maintainer accepted the separately tested
+[frontend follow-up](reports/INFRA-REVIEW-01_REFRESH_FIX.md) at82ea9ba for publication.
+It is deployed; see the [new publication receipt](REFRESH_PUBLICATION_ACCEPTANCE.md).
+The prior80c5aa6 checkout and historical acceptance evidence remain preserved.

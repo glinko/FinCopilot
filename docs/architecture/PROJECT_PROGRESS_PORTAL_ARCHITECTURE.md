@@ -40,3 +40,13 @@ Review is an independent Compose project/profile, credentials/realm/DB/cache/sto
 with synthetic financial data. Shared development stays untouched. Builds/releases,
 progress snapshots, notes/binaries and private configuration have separate lifecycles.
 One operation lock coordinates deployment, scanning and consistent recovery.
+
+Client refresh preserves component identity for a successfully reverified context.
+The session guard owns principal changes and explicit invalidation; the financial
+tenant controller separately owns session-generation/tenant/member/settings
+boundaries. Routine transport request generations are separate from stable scope
+identity. Same-window verification hints contain no credentials or identity and
+trigger fresh workspace/project/note reads, without storing choices in browser
+storage. Explicit selection, scope changes and verification failures still clear
+the applicable view and reject late responses. This avoids periodic tree removal
+that collapsed page height and lost scroll, focus, expansion and unsaved drafts.

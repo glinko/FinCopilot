@@ -1,6 +1,8 @@
 # Review deployment and recovery runbook
 
-Current release: review-20261203-80c5aa6, independently accepted source80c5aa6.
+Current release: review-20261203-82ea9ba, independently accepted source82ea9ba.
+The prior80c5aa6 checkout/recovery evidence is preserved. See the
+[refresh publication receipt](../implementation/review-environment/REFRESH_PUBLICATION_ACCEPTANCE.md).
 Public deployment and runtime recovery checks are recorded in the work-item
 SOURCE_PUBLICATION_ACCEPTANCE document. Final task acceptance is pending. Only
 commands explicitly implemented below are available; future releases retain
@@ -191,9 +193,12 @@ daemon-reload and explicit one-shot positive/negative checks before enabling tim
 ## Current deployment and handoff
 
 The deployed operator source is a separate read-only sibling checkout at
-`/srv/fincopilot/review-source`, commit80c5aa6. Render only the template
+`/srv/fincopilot/review-source-82ea9ba`, commit82ea9ba. The previous
+`/srv/fincopilot/review-source` at80c5aa6 remains preserved for rollback.
+Render only the template
 WorkingDirectory/ExecStart path from `/srv/fincopilot/source` to that approved
-checkout. The shared private review base remains the sibling `review` directory.
+checkout (currently `/srv/fincopilot/review-source-82ea9ba`). The shared private
+review base remains the sibling `review` directory.
 This isolates periodic jobs from subsequent development/documentation changes.
 Future accepted releases need a new verified checkout, consistent backup, operation
 lock and reviewed unit-path update; never repoint active jobs at arbitrary HEAD.
@@ -212,13 +217,16 @@ the first expiry closes roadmap access too because both scopes must be open.
 After expiry LAN/VPN operation continues; only the owner may extend public access.
 
 Five requested logins are review-administrator, review-developer, review-owner,
-review-reviewer and review-viewer. Each has a distinct random current credential
-and a required first-human password change. Control-host custody is DPAPI bound
-to the Windows user outside Git. A local masked viewer was prepared in
-`%LOCALAPPDATA%\RootnodeReviews\Open-FinCopilot-Access.cmd`; it never prints
-passwords or sends them to the browser/chat/clipboard. Its Show action is local
-and explicit. Named individual enrollment remains required before broader customer
-collaboration; project and financial permissions remain independent.
+review-reviewer and review-viewer. Initial credentials required a first-human
+password change; do not assume issued escrow passwords remain current afterwards.
+Deployments must not reset passwords or rearm required actions for these accounts.
+At the maintainer's request, the protected handoff file is
+`/home/fincopilot/access/credentials.txt` (0600, directory0700), outside the web
+root and Git. Guest administration uses the existing pinned SSH key; no guest
+password/private-key copy was created for this handoff. Original DPAPI custody is
+outside Git; the earlier local masked GUI handoff was declined. Named individual
+enrollment remains required before broader customer collaboration; project and
+financial permissions remain independent.
 
 Review is active within the approved sequential4GiB/20GiB operating window. Dev
 containers/data/images are preserved and paused. To switch back, close only the

@@ -8,6 +8,17 @@ other authors' notes. No role overrides financial tenant/source/workspace checks
 No anonymous access; no implicit grants by email, hostname, financial admin role,
 registration or tenant switch. Retain immutable issuer/subject identity mapping.
 
+The browser keeps its already verified view during bounded background session
+checks (15 seconds, focus/pageshow/visibility return). A healthy same-principal
+response refreshes project grants and notes without remounting drafts, filters or
+expanded sections. Observed principal changes, explicit logout/cross-tab reset,
+malformed/denied/failed session checks or the four-second session deadline purge
+protected descendants. Failed project/note refresh clears project content; an
+access epoch prevents an older in-flight progress response from restoring it.
+Role changes reset the composer and note state; note version changes reset cached
+history/previews. Already delivered content is not instantaneous revocation proof.
+These UI checks grant no authority; every request remains server-authorized.
+
 Every API operation uses the opaque BFF credential, fresh global principal,
 revocation/generation verification, CSRF/Origin on mutations and fresh project grant.
 No bearer-only portal fallback. FORCE RLS supplements SQL/service checks and same-

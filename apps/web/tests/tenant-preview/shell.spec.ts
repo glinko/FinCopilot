@@ -20,9 +20,8 @@ test.beforeEach(async ({ context, request, baseURL }) => {
   });
 });
 test.afterEach(async ({ request }) => {
-  expect((await (await request.get("/api/v1/_fixture")).json()).forbidden).toBe(
-    0,
-  );
+  const state = await (await request.get("/api/v1/_fixture")).json();
+  expect(state.forbidden, JSON.stringify(state.unexpected)).toBe(0);
 });
 test("all fourteen routes and unavailable features retain the shell", async ({
   page,
@@ -179,18 +178,128 @@ test("other tabs clear on switch and failed sign-out still removes old scope", a
   const other = await context.newPage();
   await other.goto("/today");
   await choose(other, B);
-  await expect(page.locator(".tenant-theme")).not.toHaveAttribute(
-    "style",
-    /--blue/,
-  );
+  await expect(page.locator(".tenant-theme[style*='--blue']")).toHaveCount(0);
   await other.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(
-    other.getByRole("alert").filter({ hasText: "Sign-out unavailable" }),
-  ).toHaveText("Sign-out unavailable. Try again.");
-  await expect(other.locator(".tenant-theme")).not.toHaveAttribute(
-    "style",
-    /--blue/,
+    other.getByRole("heading", { name: "Verifying your session" }),
+  ).toBeVisible();
+  await expect(other.locator(".tenant-theme[style*='--blue']")).toHaveCount(0);
+  await other.close();
+});
+
+test("product polling and tab return retain the draft, scope DOM and scroll", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await page.goto("/onboarding");
+  await choose(page);
+  await page
+    .getByLabel("Workspace type", { exact: true })
+    .selectOption("business");
+  await page
+    .getByLabel("Declared legal name (optional)")
+    .fill("Synthetic draft company");
+  await page.getByLabel("Declared entity or activity type").selectOption("llc");
+  const draft = page.getByLabel("Workspace name");
+  await draft.fill("Unsaved synthetic workspace");
+  const input = await draft.elementHandle();
+  const theme = await page.locator(".tenant-theme").elementHandle();
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
   );
+  const y = await page.evaluate(() => scrollY);
+  expect(y).toBeGreaterThan(100);
+  let checks = 0;
+  page.on("response", (r) => {
+    if (r.url().endsWith("/api/auth/session") && r.ok()) checks++;
+  });
+  // Real interval time: two complete 15s rounds, not an accelerated fake clock.
+  await page.waitForTimeout(32000);
+  expect(checks).toBeGreaterThanOrEqual(2);
+  expect(await input!.evaluate((e) => e.isConnected)).toBe(true);
+  expect(await theme!.evaluate((e) => e.isConnected)).toBe(true);
+  await expect(draft).toHaveValue("Unsaved synthetic workspace");
+  await expect(page.getByLabel("Workspace type", { exact: true })).toHaveValue(
+    "business",
+  );
+  await expect(page.getByLabel("Declared legal name (optional)")).toHaveValue(
+    "Synthetic draft company",
+  );
+  await expect(page.getByLabel("Declared entity or activity type")).toHaveValue(
+    "llc",
+  );
+  expect(
+    Math.abs((await page.evaluate(() => scrollY)) - y),
+  ).toBeLessThanOrEqual(2);
+  const other = await context.newPage();
+  await other.goto("/login");
+  await other.bringToFront();
+  const verified = page.waitForResponse(
+    (r) => r.url().endsWith("/api/auth/session") && r.ok(),
+  );
+  await page.bringToFront();
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await verified;
+  await expect(draft).toHaveValue("Unsaved synthetic workspace");
+  expect(await input!.evaluate((e) => e.isConnected)).toBe(true);
+  expect(
+    Math.abs((await page.evaluate(() => scrollY)) - y),
+  ).toBeLessThanOrEqual(2);
+  await other.close();
+});
+
+test("roadmap tab return retains expanded phase/task, filters, draft and scroll", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/roadmap/");
+  const task = page.getByRole("button", {
+    name: /P0-07 Synthetic financial model/,
+  });
+  await task.click();
+  await expect(task).toHaveAttribute("aria-expanded", "true");
+  await page
+    .getByRole("combobox", { name: "Author", exact: true })
+    .selectOption("me");
+  const draft = page.getByRole("textbox", { name: "Your note", exact: true });
+  await draft.fill("Preserve my roadmap feedback");
+  const input = await draft.elementHandle();
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  const y = await page.evaluate(() => scrollY);
+  expect(y).toBeGreaterThan(500);
+  const other = await context.newPage();
+  await other.goto("/login");
+  await other.bringToFront();
+  const refreshed = page.waitForResponse(
+    (r) =>
+      r.url().includes("/portal/projects/synthetic-project/progress") && r.ok(),
+  );
+  await page.bringToFront();
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await refreshed;
+  expect(await input!.evaluate((e) => e.isConnected)).toBe(true);
+  await expect(draft).toHaveValue("Preserve my roadmap feedback");
+  await expect(task).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("button", { name: /00 Synthetic phase 0/ }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("combobox", { name: "Author", exact: true }),
+  ).toHaveValue("me");
+  expect(
+    Math.abs((await page.evaluate(() => scrollY)) - y),
+  ).toBeLessThanOrEqual(2);
   await other.close();
 });
 

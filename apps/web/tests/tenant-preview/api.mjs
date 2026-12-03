@@ -23,6 +23,7 @@ const tenants = [
 ];
 let state = {},
   forbidden = 0;
+let unexpected = [];
 let generation = 1,
   active = null;
 const proof = () => String(generation).padStart(64, "0");
@@ -71,6 +72,7 @@ http
         try {
           state = JSON.parse(body);
           forbidden = 0;
+          unexpected = [];
           active = null;
           generation++;
         } catch {
@@ -78,7 +80,7 @@ http
           return;
         }
       }
-      send(200, { forbidden });
+      send(200, { forbidden, unexpected });
       return;
     }
     if (url.pathname === "/api/auth/session") {
@@ -125,6 +127,83 @@ http
     if (url.pathname === "/api/auth/logout") {
       send(503, {});
       return;
+    }
+    if (url.pathname === "/api/auth/login") {
+      // Next may prefetch the sign-in link before the guard verifies. This
+      // fixture offers no login operation and must never fabricate a session.
+      send(503, { error: "Hosted OIDC is unavailable in this UI fixture" });
+      return;
+    }
+    // Read-only collaboration fixture for DOM/scroll regression, never OIDC,
+    // database authorization, persistence, or authoritative project evidence.
+    if (url.pathname.startsWith("/api/v1/portal/")) {
+      if (
+        req.method !== "GET" ||
+        req.headers["x-session-generation"] !== proof()
+      ) {
+        send(403, {});
+        return;
+      }
+      if (url.pathname === "/api/v1/portal/projects") {
+        send(200, [{ id: "synthetic-project", name: "Synthetic preview" }]);
+        return;
+      }
+      if (
+        url.pathname === "/api/v1/portal/projects/synthetic-project/progress"
+      ) {
+        send(200, {
+          actor_id: state.actor ?? actor,
+          role: "reviewer",
+          stale: false,
+          release: null,
+          snapshot: {
+            project: "Synthetic preview",
+            current_phase: 0,
+            checkpoint: "Fixture",
+            source_commit: "a".repeat(40),
+            source_content_digest: "b".repeat(64),
+            generated_at: "2026-12-03T00:00:00Z",
+            changes: [],
+            changelog: [],
+            phases: Array.from({ length: 9 }, (_, id) => ({
+              id,
+              title: "Synthetic phase " + id,
+              description: "Browser regression fixture",
+              outcome: "Preserved view",
+              documentation: "concept",
+              status: "not_started",
+              dependencies: [],
+              accepted: 0,
+              mandatory: id ? null : 1,
+              progress: id ? null : 0,
+              last_updated: null,
+              tasks: id
+                ? []
+                : [
+                    {
+                      id: "P0-07",
+                      title: "Synthetic financial model",
+                      description: "Synthetic task detail",
+                      status: "pending",
+                      dependencies: [],
+                      acceptance: null,
+                      report_summary: "Fixture only",
+                      tests: [],
+                      limitations: [],
+                      blockers: [],
+                      changes: [],
+                      last_updated: null,
+                    },
+                  ],
+            })),
+          },
+        });
+        return;
+      }
+      if (url.pathname === "/api/v1/portal/projects/synthetic-project/notes") {
+        send(200, []);
+        return;
+      }
     }
     if (url.pathname === "/api/v1/tenants") {
       send(200, {
@@ -194,6 +273,8 @@ http
       return;
     }
     ++forbidden;
+    if (unexpected.length < 10)
+      unexpected.push(req.method + " " + url.pathname);
     send(503, {
       error: {
         code: "unavailable",

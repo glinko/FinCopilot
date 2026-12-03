@@ -150,12 +150,13 @@ export function sameIdentity(a: BrowserIdentity, b: BrowserIdentity) {
     JSON.stringify(a.active) === JSON.stringify(b.active)
   );
 }
-function identity(
-  data: components["schemas"]["BrowserSession"],
-): BrowserIdentity {
+export function browserIdentity(data: unknown): BrowserIdentity {
   if (
+    !record(data) ||
+    !record(data.user) ||
     typeof data.user?.id !== "string" ||
     !uuid.test(data.user.id) ||
+    typeof data.session_generation !== "string" ||
     !/^[a-f0-9]{64}$/.test(data.session_generation)
   )
     invalid();
@@ -170,7 +171,11 @@ function identity(
       !version(active.membership_version))
   )
     invalid();
-  return { actor: data.user.id, generation: data.session_generation, active };
+  return {
+    actor: data.user.id,
+    generation: data.session_generation,
+    active: active as BrowserIdentity["active"],
+  };
 }
 export interface TenantGateway {
   actor(signal: AbortSignal): Promise<BrowserIdentity>;
@@ -202,13 +207,13 @@ async function session(signal: AbortSignal) {
 }
 export const tenantGateway: TenantGateway = {
   async actor(signal) {
-    return identity(await session(signal));
+    return browserIdentity(await session(signal));
   },
   async select(tenant, expected, signal) {
     // CSRF is used only for this request; never copied into store/state/cache.
     const fresh = await session(signal);
     if (
-      !sameIdentity(identity(fresh), expected) ||
+      !sameIdentity(browserIdentity(fresh), expected) ||
       !/^[a-f0-9]{64}$/.test(fresh.csrf_token)
     )
       invalid();
@@ -219,7 +224,7 @@ export const tenantGateway: TenantGateway = {
       signal,
     });
     if (!data) check(response.status);
-    const result = identity(data!);
+    const result = browserIdentity(data!);
     if (
       result.actor !== expected.actor ||
       result.active?.tenant_id !== tenant.id
