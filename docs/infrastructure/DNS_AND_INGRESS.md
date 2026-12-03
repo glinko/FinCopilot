@@ -5,8 +5,11 @@ is approved; DNS/host publication has not been performed at this checkpoint.
 
 Verified delegation: Porkbun authoritative nameservers. Exact DNS retrieval through
 protected Vault injection succeeded. Previous fincopilot A/AAAA/CNAME state: absent.
-Candidate A record: fincopilot →99.71.175.51, TTL600; root record agrees with public
-resolvers. Confirm WAN/end-to-end ingress before mutation; no AAAA until IPv6 has
+Proposed A record: fincopilot →99.71.175.51, TTL600; root record agrees with public
+resolvers. On2026-12-03 the maintainer confirmed the router's new SSH fingerprint.
+Authenticated read-only RouterOS7.20.8 inspection verified that WAN address and
+existing TCP80/443 destination NAT to the existing Caddy host. No NAT change is
+needed or made. Confirm actual external ingress before promotion; no AAAA until IPv6 has
 been validated. Create/update this name only, preserve unrelated records, save the
 exact prior ID/value and verify authoritative plus external propagation. Rollback
 is targeted to that ID/value, not a whole older zone restore.
@@ -29,3 +32,13 @@ Origin protection must be demonstrated from another client. A restricted SSH
 loopback tunnel is a possible hardened transport instead of a new LAN HTTP listener;
 if selected, pin host identity and restrict its key to that destination/port only.
 No unrelated MikroTik/NAT/service or parent-domain toggle changes are authorized.
+
+The six-file RootNode integration patch and normalized before/after hashes live in
+`infrastructure/review/rootnode-portal.patch` and `rootnode-integration.json`.
+The patch is staged, not live: Go scope gate/tests, both card catalogues, registry
+and JavaScript access controls. A reverse-apply check matches the current local
+RootNode source. Captured registry/catalogue bases came from the live services;
+Go source came from the existing metrics deployment. Recheck current live hashes
+before applying; reconcile drift rather than overwriting it. Preserve every saved
+policy/expiry and start both new scopes LAN-only. The dedicated Caddy fragment is
+separately validated and includes a maintenance503 gate until accepted promotion.

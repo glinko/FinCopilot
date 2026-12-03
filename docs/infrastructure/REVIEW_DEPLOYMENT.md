@@ -30,3 +30,10 @@ BackupDir, with encrypted restic repository and source-IP restriction, no shell,
 forwarding or new public port. This protects against VM loss, not loss of the same
 physical Proxmox node. Encryption/SSH recovery material is protected on the separate
 control host using current-user DPAPI. Financial dev backup deferral is unchanged.
+
+Private validation is complete for the current checkpoint, but implementation
+acceptance and public ingress remain pending. The sequential test window is closed:
+original seven development containers are healthy with their existing IDs/images
+and p007_0004; review containers and scanner are parked, preserving all data. Do
+not call this a running public review release. Resume through the guarded review
+procedure after source acceptance, without migrating or rebuilding shared dev.

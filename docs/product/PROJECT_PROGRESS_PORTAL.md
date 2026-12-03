@@ -26,7 +26,15 @@ Users require individual authenticated accounts and explicit project grants.
 Project membership grants no financial tenant/workspace/source access. Read-only
 viewers cannot create/edit feedback. See the access-control contract.
 
-Source implemented so far: sanitized projection/exporter, UI, notes/API/RLS, upload
-quarantine/storage/worker and review-profile configuration. Full private/browser/
-scanner/recovery verification and ingress promotion remain required. This document
-is not a claim that all requested acceptance criteria have passed.
+The private candidate has passed actual five-role login, financial scope denial,
+notes/replies, five file formats, ClamAV/EICAR, restart persistence, encrypted
+database/file recovery and compatible health-failure rollback checks. This is
+implementation evidence, not independent acceptance or public ingress validation.
+Public WAN/DNS/TLS and live service gates remain pending. Financial dashboards
+remain future product work; only implemented financial foundation APIs/settings
+and explicitly authorized synthetic fixtures are available.
+
+Initial lists display up to100 notes; the API supports bounded pagination but the
+current UI has no page controls. Authors show opaque project-member identifiers
+where no approved display identity is provided. Source dates absent from the
+repository show Not recorded rather than fabricated timestamps.

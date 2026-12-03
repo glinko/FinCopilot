@@ -266,7 +266,7 @@ def migration_sources():
 
 def verify_migration_history(v, checkpoint):
     path=BASE/"migration-history.private.json"
-    if path.is_symlink() or path.stat().st_mode&0o077:
+    if path.is_symlink() or path.stat().st_uid!=os.getuid() or path.stat().st_mode&0o077:
         raise S.StackError("Protected applied-migration history is required")
     history=json.loads(path.read_text())
     current=migration_sources()

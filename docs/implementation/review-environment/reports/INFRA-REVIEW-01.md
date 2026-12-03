@@ -222,3 +222,92 @@ rollback drill are pending execution at this checkpoint.
 Public DNS, valid public TLS, verified WAN/NAT management, live RootNode scope
 gates, ingress continuity and independent source acceptance remain required.
 No stable release marker, self-acceptance, Phase0 status reset or P0-08 work.
+
+## Recovery, rollback and WAN verification checkpoint
+
+The real private fault drill exited0 on operator source767f86f: a deliberately
+failing Docker gateway health check caused deployment failure, followed by
+automatic same-backend/same-schema rollback. Previous Compose configuration
+matched byte-for-byte, all application/infra data and security fingerprints were
+unchanged, and all six services were healthy. This proves compatible private
+rollback only, not a changed-schema downgrade or public acceptance.
+
+The post-data encrypted recovery proof verified twelve packet files, both
+restored database content/security fingerprints, owners/ACL/RLS, actual recovered
+runtime password authentication, missing-context denial, positive collaboration
+grant and synthetic financial own/foreign tenant scope. Snapshot before the drill:
+3370f2106f4aef9ecd2c5d80cc7ba523951881df79cef5e45187ab3b8e3ba18c.
+Final snapshot after rearming human password changes:
+00d349710ed32012a1bd1be6190f52f7dde5dc7f5608d43874e9d6aedb8d5608.
+`review-final-recovery.private.log` exited0 and also proves a repeated financial
+fixture seed leaves every application data/security fingerprint unchanged.
+
+All five pinned identities now require UPDATE_PASSWORD for first human use;
+other required actions and current credentials/grants were preserved. Current
+escrow custody was refreshed under control-host current-user DPAPI outside Git.
+No password, token or router credential is in the repository/report.
+
+Maintainer supplied router access and explicitly confirmed its first-use SSH
+fingerprint. Strict pinned authenticated read-only RouterOS7.20.8 discovery
+verified WAN99.71.175.51 and existing TCP80/443 destination NAT to Caddy. No router
+configuration changed. WAN management is no longer a blocker; actual external
+DNS/HTTPS, scoped ingress promotion and service continuity checks are still pending.
+
+Latest operator checks: repository7, Proxmox22, infrastructure19 =48 unittest
+cases, exit0; seven new cases cover operator/docs/untracked/secret source drift,
+append-only migration history, wrong instance/head and unsafe history permissions.
+Ruff and316-file repository syntax/hygiene passed. A separate pytest invocation
+reported26 tests and13 subtests; it excludes the22 Proxmox unittest cases and is
+not an additional independent test total. Earlier269/67 results remain separately
+scoped evidence, not silently relabeled as final-revision full regression runs.
+
+The RootNode six-file integration patch/hashes are now reviewable in this repo.
+Both catalogues, registry, host AND path gate and tests move together; saved modes/
+expiries are not replaced. Reverse-apply check against local RootNode source
+passed. Actual live integration remains pending; no unrelated GPU work was moved.
+
+### Acceptance matrix and remaining gate
+
+| Requirement | Current evidence / remaining work |
+|---|---|
+| Nine phases, accepted/reopened status, source/deployed distinction | Unit validation and actual private browser pass; future progress remains unavailable |
+| Authentication, roles, notes/replies/history/internal visibility | Actual five-role browser plus real DB security/concurrency suites pass |
+| Attachments, quarantine, type limits and foreign access | Real parser/ClamAV/EICAR/download/restart and negative DB/API suites pass |
+| Financial isolation and synthetic-only access | Preserved accepted financial source,67 DB checks, explicit five-user browser/restore scope pass |
+| Synchronization failures | Validated atomic last-good snapshot and stale-state unit checks pass |
+| Persistent data, recovery and compatible rollback | Actual restart, twelve-file encrypted restore and injected health-failure rollback pass |
+| Public URLs, certificate and direct-origin isolation | Pending accepted source, restricted origin transport, scoped live gates, DNS/TLS and external smoke |
+| Ongoing operations | Activate and test scheduled quarantine processing and seven-point daily review backups before customer writes; manual commands already pass |
+| Independent acceptance | Pending source-bound maintainer/reviewer decision; task remains in_progress |
+
+Next gate is independent review of this private source/configuration package and
+authorization to promote that exact reviewed source through the already approved
+ingress plan. This is not a request to accept the entire unfinished work item.
+After source approval: resume the isolated review window; deploy accepted images;
+validate restricted proxy transport and periodic operations; apply only the named
+DNS/vhost/scoped registry/catalogues; verify public HTTPS/auth, owner controls,
+origin denial and existing services; then seek final independent acceptance.
+
+### Documentation impact and planning review
+
+| Trigger | Documents | Action / state |
+|---|---|---|
+| Review profile and infrastructure | REVIEW_DEPLOYMENT, DNS_AND_INGRESS, ENVIRONMENT_ISOLATION | Updated actual boundaries/WAN; public validation pending |
+| Collaboration contract | ADR-015, PROJECT_PROGRESS_PORTAL_ARCHITECTURE, PORTAL_ACCESS_CONTROL | Approved design reflected; independent implementation review pending |
+| Customer view and snapshot | PROJECT_PROGRESS_PORTAL, progress-public.json | Implemented view/limits; no invented future completion |
+| Operations and recovery | REVIEW_DEPLOYMENT_RUNBOOK | Actual commands, source/ledger guards and scoped rollback; scheduled/live cutover evidence pending |
+| Execution and contracts | README, tests/README, separate pack/report, OpenAPI/client | Updated commands/evidence; Phase0 manifest/history unchanged |
+
+Rolling-wave review: Phase0 remains7/16 (43.75%) even if this separate item is
+accepted; no50%/75%/closure trigger. Phase1 stays specified/unreconciled without
+an approved pack; Phase2 remains provisional draft. Existing planning proposals
+remain, no duplicate pack or future product code. Portal controls must be carried
+into P0-11 security, P0-14 CI and P0-15/16 integration/closure when those tasks run.
+
+Private testing window is now closed while source acceptance is pending. All seven
+original development containers are healthy with identical IDs/images and original
+p007_0004; review containers and the dedicated scan daemon are parked, with all
+volumes/files retained. No private candidate is advertised as currently available.
+The first parking probe used an unqualified migration-table name and failed after
+dev had already started; the corrected read of app.alembic_version passed. Both
+logs remain. No migration, recreation, reset or data repair was used.
