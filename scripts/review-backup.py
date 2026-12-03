@@ -236,8 +236,9 @@ def backup_review(keep_quiesced=False):
                                       stdout=f,stderr=subprocess.PIPE,timeout=120)
             if result.returncode:raise ValueError("Blob snapshot failed")
             config_files=["review.env","realm.private.json","compose.private.json","Caddyfile"]
-            if (R.BASE/"reviewer-accounts.private.json").exists():
-                config_files.append("reviewer-accounts.private.json")
+            for optional in ["reviewer-accounts.private.json","enrollment-identities.private.json"]:
+                if (R.BASE/optional).exists():
+                    config_files.append(optional)
             for name in config_files:
                 source=R.BASE/name
                 if source.is_symlink():raise ValueError("Unsafe review configuration")

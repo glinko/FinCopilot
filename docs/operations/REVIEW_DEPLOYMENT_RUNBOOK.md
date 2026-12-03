@@ -54,6 +54,24 @@ source_content_digest, api_image and web_image. It is not an acceptance record.
 independent reviewer. Never fabricate either human acceptance or a healthy release
 marker. Public ingress remains a separate guarded change after acceptance.
 
+Stable `deploy` additionally requires `--maintenance <private-receipt>`: source
+commit, instance_id, host `fincopilot.rootnode.cv`, state `maintenance`, HTTP503 and
+timezone-aware observed_at within five minutes. The operator must actually put
+the named ingress into maintenance and verify it; the receipt does not change
+Caddy by itself. Keep it closed throughout migration and authenticated validation.
+Rendering profile updates is inside the backed-up deployment/rollback boundary.
+Same-schema automatic rollback requires the same immutable backend image, or
+explicit `rollback_compatible: true` in independent stable release approval. It
+restores previous configuration, images and deployment metadata. Changed/unknown
+schemas require deliberate consistent restore or forward repair; no blind binary
+downgrade. A rollback marker is operational evidence, not implementation acceptance.
+
+After an approved sequential pause, `resume-dependencies` starts the exact previous
+PG/Redis/Keycloak configuration and checks its schema. It applies no migration and
+does not promote the application. Never reconstruct persistent volumes using an
+arbitrary current source tree. The review network reserves a separate dynamic IP
+range so PostgreSQL cannot take the gateway's fixed trusted proxy address.
+
 The maintainer requested all five role accounts. On the private owned review stack,
 run `python3 scripts/review-enroll.py --escrow
 /srv/fincopilot/review/reviewer-accounts.private.json`. It creates one distinct
@@ -67,6 +85,23 @@ control-host current-user DPAPI custody. No credentials belong in chat, Git,
 screenshots, browser traces or test reports. These are role-specific review logins;
 enroll named individuals before broader customer collaboration.
 
+The enrollment identity receipt pins immutable provider subjects. Mutable or
+unsupported custom profile attributes are not ownership evidence. Existing names
+with a different/unrecorded subject are refused. Placeholder `example.invalid`
+addresses are synthetic profile metadata, remain unverified and authorize nothing.
+The private escrow and identity receipt are included in encrypted recovery sets.
+
+The maintainer separately authorized financial demo access for all five accounts.
+After the portal-only isolation check, run `python3 scripts/review-seed-finance.py`.
+It is an explicitly scoped toy review fixture, not P0-10 or a general reset/seed
+engine. It creates one separate synthetic demo tenant, five tenant_user grants,
+ten individually owned Personal/Business workspaces, ten mock checking accounts
+and twenty fictional transactions through existing app-role/RLS writers. Existing
+Owner-only financial behavior is reused; each account sees its own fixtures.
+The portal Viewer stays read-only in collaboration. Financial demo permissions are
+independent and explicitly authorized; no financial role follows from a portal role.
+Reruns reuse fixed IDs and never overwrite user edits or immutable source revisions.
+
 `python3 scripts/review-stack.py scan` processes a bounded quarantine batch using
 the real private scanner. `backup` quiesces API, web and Keycloak, captures both
 databases and blob/config state, encrypts it off guest, restores into new disposable
@@ -75,3 +110,10 @@ runtime authorization. It resumes the same images unless deployment holds the
 successful recovery barrier. This command must pass before persistent review
 content is exposed. Automatic daily backup, full restore/cutover and rollback
 rehearsal are still required until their actual evidence is recorded.
+
+Restoring the consistent DB/blob/config set uses a fresh empty Redis session store.
+Do not resurrect old BFF sessions or revocation state from an inconsistent cache
+copy. Hold ingress in maintenance for330 seconds after stopping the old issuer,
+covering the accepted315-second token lifetime plus15-second verification leeway;
+then require fresh sign-in and positive/negative authorization checks. Recovery
+retains immutable issuer/subject identities and financial source data.

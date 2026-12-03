@@ -33,6 +33,8 @@ def request(method,path,body=None):
   data=json.dumps(body).encode() if body is not None else None,
   headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
  with opener.open(req,timeout=10) as response:
+  if method=="POST" and path=="/users":
+   return {"created_subject":str(UUID(response.headers["Location"].rstrip("/").rsplit("/",1)[1]))}
   raw=response.read(262144);return json.loads(raw) if raw else None
 engine=create_engine(settings.migration_database_url.get_secret_value(),hide_parameters=True)
 with engine.begin() as db:
@@ -44,21 +46,25 @@ with engine.begin() as db:
  if existing is None:
   db.execute(text("INSERT INTO app.projects(id,tenant_id,name) VALUES(:p,:t,'Financial Copilot')"),{"p":project,"t":tenant})
  else:assert existing==tenant
+password_actions={};identities={}
 for account in p["accounts"]:
  assert account["role"] in {"administrator","developer","owner","reviewer","viewer"}
  matches=request("GET","/users?"+urllib.parse.urlencode({"username":account["username"],"exact":"true"}))
  if matches:
   assert len(matches)==1
   user=matches[0]
-  assert user.get("attributes",{}).get("fincopilot.review.managed")==["INFRA-REVIEW-01"]
+  assert p.get("known_subjects",{}).get(account["username"])==user["id"]
  else:
-  request("POST","/users",{"username":account["username"],"enabled":False,"firstName":account["role"].title(),"lastName":"Review",
+  created=request("POST","/users",{"username":account["username"],"enabled":False,"firstName":account["role"].title(),"lastName":"Review",
+    "email":account["username"]+"@example.invalid","emailVerified":False,
     "attributes":{"fincopilot.review.managed":["INFRA-REVIEW-01"]},
     "credentials":[{"type":"password","value":account["temporary_password"],"temporary":True}]})
-  matches=request("GET","/users?"+urllib.parse.urlencode({"username":account["username"],"exact":"true"}))
-  assert len(matches)==1
-  user=matches[0]
+  user=request("GET","/users/"+created["created_subject"])
+  assert user["username"]==account["username"]
+ if not user.get("email"):
+  request("PUT","/users/"+user["id"],{"email":account["username"]+"@example.invalid","emailVerified":False})
  subject=str(UUID(user["id"]))
+ identities[account["username"]]=subject
  with engine.begin() as db:
   principal=db.execute(text("INSERT INTO app.users(id,oidc_issuer,oidc_subject) VALUES(:u,:i,:s) ON CONFLICT(oidc_issuer,oidc_subject) DO UPDATE SET oidc_subject=EXCLUDED.oidc_subject RETURNING id"),
     {"u":uuid4(),"i":"https://fincopilot.rootnode.cv/identity/realms/fincopilot-review","s":subject}).scalar_one()
@@ -69,8 +75,9 @@ for account in p["accounts"]:
      {"t":tenant,"p":project,"u":principal,"r":account["role"]})
   else:assert tuple(old)==(account["role"],"active")
  request("PUT","/users/"+subject,{"enabled":True})
+ password_actions[account["role"]]="UPDATE_PASSWORD" in request("GET","/users/"+subject).get("requiredActions",[])
 engine.dispose()
-print(json.dumps({"accounts_verified":len(p["accounts"]),"financial_memberships_created":0,"password_change_required":True}))
+print(json.dumps({"accounts_verified":len(p["accounts"]),"financial_memberships_created":0,"password_change_required":password_actions,"identities":identities}))
 '''
 
 
@@ -97,8 +104,20 @@ def enroll(output):
             or len(payload["accounts"]) != 5
             or any(a["username"] != "review-" + a["role"] for a in payload["accounts"])):
         raise ValueError("Enrollment escrow scope differs")
-    return json.loads(R.compose("run", "--rm", "-T", "migrate", "python", "-c", ENROLL,
-        v=v, stdin=json.dumps({**payload, "admin_password": v["KEYCLOAK_ADMIN_PASSWORD"]}), timeout=120).strip())
+    receipt=R.BASE/"enrollment-identities.private.json"
+    known={}
+    if receipt.exists():
+        if receipt.is_symlink() or receipt.stat().st_uid!=os.getuid() or receipt.stat().st_mode&0o077:
+            raise ValueError("Unsafe enrollment identity receipt")
+        previous=json.loads(receipt.read_text())
+        if previous["project_id"]!=payload["project_id"]:
+            raise ValueError("Enrollment identity project differs")
+        known=previous["identities"]
+    result=json.loads(R.compose("run", "--rm", "-T", "migrate", "python", "-c", ENROLL,
+        v=v, stdin=json.dumps({**payload, "known_subjects":known,"admin_password": v["KEYCLOAK_ADMIN_PASSWORD"]}), timeout=120).strip())
+    identities=result.pop("identities")
+    R.private_write(receipt,json.dumps({"project_id":payload["project_id"],"identities":identities}))
+    return result
 
 
 if __name__ == "__main__":

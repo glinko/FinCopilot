@@ -119,15 +119,29 @@ export async function portalApi<T>(
   options: RequestInit = {},
 ): Promise<T> {
   const s = await proof();
-  const headers = new Headers(options.headers);
-  headers.set("X-Session-Generation", s.session_generation);
-  headers.set("X-CSRF-Token", s.csrf_token);
-  const r = await fetch("/api/v1/portal" + path, {
-    ...options,
-    headers,
-    cache: "no-store",
-    signal: options.signal ?? AbortSignal.timeout(25000),
-  });
+  async function send(session: typeof s) {
+    const headers = new Headers(options.headers);
+    headers.set("X-Session-Generation", session.session_generation);
+    headers.set("X-CSRF-Token", session.csrf_token);
+    return fetch("/api/v1/portal" + path, {
+      ...options,
+      headers,
+      cache: "no-store",
+      signal: options.signal ?? AbortSignal.timeout(25000),
+    });
+  }
+  let r = await send(s);
+  // A parallel login/tenant selection can replace the session between the proof
+  // and a read. Revalidate the same principal and retry one idempotent GET only.
+  // Mutations and a second conflict always require an explicit user action.
+  if (r.status === 409 && (options.method ?? "GET").toUpperCase() === "GET") {
+    const current = await proof();
+    if (!s.user?.id || current.user?.id !== s.user.id) {
+      window.dispatchEvent(new Event("portal-access-invalid"));
+      throw Error("Your signed-in account changed. Refresh before continuing.");
+    }
+    r = await send(current);
+  }
   if ([401, 403, 404].includes(r.status))
     window.dispatchEvent(new Event("portal-access-invalid"));
   if (!r.ok)

@@ -250,10 +250,34 @@ def accepted_release(path, candidate=False):
     return r
 
 
-def deploy(approval, candidate=False):
+def schema_checkpoint(v):
+    value=compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d","fincopilot_review",
+        "-XAtqc","SELECT version_num FROM app.alembic_version",v=v).strip()
+    if not re.fullmatch("[A-Za-z0-9_]{1,64}",value):
+        raise S.StackError("Unexpected review schema checkpoint")
+    return value
+
+
+def maintenance_receipt(path, release, v):
+    if path is None or path.is_symlink() or path.stat().st_uid!=os.getuid() or path.stat().st_mode&0o077:
+        raise S.StackError("A fresh protected ingress-maintenance receipt is required")
+    record=json.loads(path.read_text())
+    observed=datetime.fromisoformat(record["observed_at"])
+    age=(datetime.now(timezone.utc)-observed).total_seconds()
+    if (record.get("source_commit")!=release["source_commit"]
+            or record.get("instance_id")!=v["FINCOPILOT_INSTANCE_ID"]
+            or record.get("host")!="fincopilot.rootnode.cv"
+            or record.get("state")!="maintenance" or record.get("http_status")!=503
+            or not 0<=age<=300):
+        raise S.StackError("Ingress maintenance has not been freshly verified")
+
+
+def deploy(approval, candidate=False, maintenance=None):
     v=values()
     ownership(v)
     r=accepted_release(approval,candidate)
+    if not candidate:
+        maintenance_receipt(maintenance,r,v)
     # Never build or select arbitrary HEAD during promotion.
     document=json.loads((BASE/"progress/progress.json").read_text())
     if document.get("source_state")!="committed":
@@ -264,6 +288,15 @@ def deploy(approval, candidate=False):
         raise S.StackError("Review disk reserve not met; no automatic pruning/resizing")
     previous=(BASE/"compose.private.json").read_bytes()
     cfg=json.loads(previous)
+    old_images={n:cfg["services"][n]["image"] for n in ["api","web"]}
+    previous_files={}
+    for name in ["Caddyfile","realm.private.json","postgres-init.sh"]:
+        path=BASE/name
+        if path.is_symlink():
+            raise S.StackError("Unsafe previous review configuration")
+        previous_files[name]=(path.read_text(),stat.S_IMODE(path.stat().st_mode))
+    deployment_file=BASE/"progress/deployment.json"
+    previous_deployment=deployment_file.read_text() if deployment_file.exists() else None
     source_spec=importlib.util.spec_from_file_location("review_source",Path(__file__).with_name("review-source.py"))
     source=importlib.util.module_from_spec(source_spec);source_spec.loader.exec_module(source)
     if candidate and any(port.get("host_ip")!="127.0.0.1" for port in cfg["services"]["oidc-gateway"]["ports"]):
@@ -278,6 +311,7 @@ def deploy(approval, candidate=False):
     persistent=S.docker("volume","ls","-q","--filter","label=com.docker.compose.project="+PROJECT,values=v).split()
     if persistent and not existing:
         raise S.StackError("Persistent review data without service containers: recover the source-bound previous configuration before deployment; no blind adoption")
+    previous_checkpoint=schema_checkpoint(v) if existing else None
     if existing:
         spec=importlib.util.spec_from_file_location("review_backup",Path(__file__).with_name("review-backup.py"))
         backup=importlib.util.module_from_spec(spec);spec.loader.exec_module(backup)
@@ -289,16 +323,16 @@ def deploy(approval, candidate=False):
         if existing:
             compose("up","-d","--wait","--wait-timeout","180","keycloak","api","web",v=v,timeout=210)
         raise S.StackError("Insufficient review memory; use the approved sequential operating window")
-    # Render current approved profile changes as well as images. The existing
-    # credentials, project, storage, pinned binaries and recovery set are retained.
-    if existing:
-        prepare(allow_existing=True)
-        cfg=json.loads((BASE/"compose.private.json").read_text())
-        for n,image in [("api",r["api_image"]),("migrate",r["api_image"]),("portal-scan",r["api_image"]),("web",r["web_image"])]:
-            cfg["services"][n]["image"]=image
-    private_write(BASE/"compose.private.json",json.dumps(cfg))
-    private_write(BASE/"previous-compose.private.json",previous.decode())
     try:
+        # Render current profile changes inside the rollback boundary, retaining
+        # credentials, project, storage, previous images and the recovery set.
+        if existing:
+            prepare(allow_existing=True)
+            cfg=json.loads((BASE/"compose.private.json").read_text())
+            for n,image in [("api",r["api_image"]),("migrate",r["api_image"]),("portal-scan",r["api_image"]),("web",r["web_image"])]:
+                cfg["services"][n]["image"]=image
+        private_write(BASE/"compose.private.json",json.dumps(cfg))
+        private_write(BASE/"previous-compose.private.json",previous.decode())
         compose("up","-d","--wait","--wait-timeout","240","postgres","redis","keycloak",v=v,timeout=300)
         compose("run","--rm","migrate",v=v,timeout=120)
         compose("up","-d","--wait","--wait-timeout","240","api","web","oidc-gateway",v=v,timeout=300)
@@ -308,17 +342,40 @@ def deploy(approval, candidate=False):
         private_write(BASE/"progress/deployment.json",json.dumps({"release_id":r["release_id"],"source_commit":r["source_commit"],"started_at":datetime.now(timezone.utc).isoformat(),"status":"candidate"}))
         (BASE/"progress/deployment.json").chmod(0o644)
     except Exception:
-        # A schema-changing failure never blindly replays previous binaries.
-        private_write(BASE/"deployment-failed.private.json",json.dumps({"failed_at":datetime.now(timezone.utc).isoformat(),"ingress":"closed","action":"approved forward repair or consistent restore required"}))
+        restored=False
+        # An unchanged backend contract, or independently reviewed explicit
+        # compatibility, permits binary/config rollback on the same schema.
+        compatible=(old_images["api"]==r["api_image"]
+                    or (not candidate and r.get("rollback_compatible") is True))
+        if existing and compatible:
+            try:
+                if schema_checkpoint(v)==previous_checkpoint:
+                    private_write(BASE/"compose.private.json",previous.decode())
+                    for name,(content,mode) in previous_files.items():
+                        private_write(BASE/name,content);(BASE/name).chmod(mode)
+                    compose("up","-d","--wait","--wait-timeout","180","postgres","redis","keycloak","api","web","oidc-gateway",v=v,timeout=210)
+                    ownership(v)
+                    if previous_deployment is not None:
+                        private_write(deployment_file,previous_deployment);deployment_file.chmod(0o644)
+                    restored=True
+            except Exception:
+                pass
+        # Changed/unknown schemas remain a consistent-restore or forward-repair
+        # gate; never run previous binaries over an unverified migration.
+        private_write(BASE/"deployment-failed.private.json",json.dumps({
+            "failed_at":datetime.now(timezone.utc).isoformat(),"previous_runtime_restored":restored,
+            "previous_schema":previous_checkpoint,"ingress":"loopback_only" if candidate else "maintenance_receipt_verified",
+            "action":"previous compatible runtime restored" if restored else "approved forward repair or consistent restore required"}))
         raise
     return {"candidate_started":True,"public_ingress":False,"release_metadata_published":False}
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("action",choices=["prepare","status","deploy","candidate","backup","scan"])
+    parser.add_argument("action",choices=["prepare","status","resume-dependencies","deploy","candidate","backup","scan"])
     parser.add_argument("--approval",type=Path)
     parser.add_argument("--descriptor",type=Path)
+    parser.add_argument("--maintenance",type=Path)
     args=parser.parse_args()
     try:
         if BASE.is_symlink():raise S.StackError("Unsafe review directory")
@@ -327,6 +384,10 @@ if __name__=="__main__":
         with (BASE/"operation.lock").open("a") as lock:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             if args.action=="prepare": result=prepare()
+            elif args.action=="resume-dependencies":
+                v=values();ownership(v)
+                compose("up","-d","--wait","--wait-timeout","180","postgres","redis","keycloak",v=v,timeout=210)
+                result={"dependencies_resumed":True,"schema":schema_checkpoint(v),"migrations_applied":False,"application_promoted":False}
             elif args.action=="status":
                 ownership(values())
                 result={"prepared":True,"project":PROJECT,"public_exposure_managed_separately":True}
@@ -340,7 +401,9 @@ if __name__=="__main__":
             else:
                 descriptor=args.descriptor if args.action=="candidate" else args.approval
                 if descriptor is None:raise S.StackError("Source-bound release descriptor required")
-                result=deploy(descriptor,candidate=args.action=="candidate")
+                result=deploy(descriptor,candidate=args.action=="candidate",maintenance=args.maintenance)
         print(json.dumps(result))
+    except BlockingIOError:
+        raise SystemExit("Another review operation owns the lock; wait for it to finish.") from None
     except Exception:
         raise SystemExit("Review operation refused/failed; configuration and credentials suppressed.") from None

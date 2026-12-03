@@ -11,8 +11,15 @@ import { spawnSync } from "node:child_process";
 const input = JSON.parse(readFileSync(0, "utf8"));
 const origin = "https://fincopilot.rootnode.cv";
 let stage = "start", browser, proxy, tls, currentPage;
+const statuses=[];
 const check = (value) => { if (!value) throw Error("check failed"); };
 const listen = (server) => new Promise((resolve) => server.listen(0,"127.0.0.1",resolve));
+function rotated(account){
+  account.password_rotated=true;
+  const escrow=JSON.parse(readFileSync(input.escrow,"utf8"));
+  escrow.accounts.find(a=>a.username===account.username).password_rotated=true;
+  writeFileSync(input.escrow,JSON.stringify(escrow),{flag:constants.O_WRONLY|constants.O_TRUNC|constants.O_NOFOLLOW,mode:0o600});
+}
 async function api(page,path,options={}) {
   return page.evaluate(async ({path,options})=>{
     const proof=await fetch("/api/auth/session",{cache:"no-store"}).then(r=>r.json());
@@ -60,6 +67,13 @@ try {
     stage="real "+account.role+" login and forced password change";
     const ctx=await browser.newContext({viewport:{width:account.role==="viewer"?390:1440,height:900}});
     const page=await ctx.newPage();
+    page.on("response",response=>{
+      const u=new URL(response.url());
+      if(u.origin===origin&&u.pathname.startsWith("/api/")){
+        statuses.push({path:u.pathname,status:response.status()});
+        if(statuses.length>20)statuses.shift();
+      }
+    });
     currentPage=page;
     stage="real "+account.role+" authorization redirect";
     await page.goto(origin+"/api/auth/login?return_to=%2Froadmap%2F");
@@ -80,16 +94,14 @@ try {
       await page.locator("#password-new").fill(account.validation_password);
       await page.locator("#password-confirm").fill(account.validation_password);
       await page.locator('input[type="submit"],button[type="submit"]').first().click();
+      await page.locator("#password-new").waitFor({state:"hidden"});
+      rotated(account);
     }
     await page.waitForURL(url=>url.origin===origin&&/^\/roadmap\/?$/.test(url.pathname));
-    if(!account.password_rotated){
-      account.password_rotated=true;
-      const escrow=JSON.parse(readFileSync(input.escrow,"utf8"));
-      const record=escrow.accounts.find(a=>a.username===account.username);
-      record.password_rotated=true;
-      writeFileSync(input.escrow,JSON.stringify(escrow),{flag:constants.O_WRONLY|constants.O_TRUNC|constants.O_NOFOLLOW,mode:0o600});
-    }
+    check(account.password_rotated);
+    stage="real "+account.role+" protected session rendering";
     await page.getByRole("heading",{name:"Building Financial Copilot"}).waitFor();
+    stage="real "+account.role+" repository progress rendering";
     await page.getByText("43.75",{exact:false}).waitFor();
     const projects=await api(page,"/api/v1/portal/projects");
     check(projects.status===200&&projects.data.length===1);
@@ -159,7 +171,7 @@ try {
   if(input.diagnostic&&currentPage){
     const fields=await currentPage.locator("input").evaluateAll(items=>items.map(x=>({id:x.id,type:x.type}))).catch(()=>[]);
     const path=new URL(currentPage.url()).pathname;
-    writeFileSync(input.diagnostic,JSON.stringify({stage,path,fields}),{mode:0o600});
+    writeFileSync(input.diagnostic,JSON.stringify({stage,path,fields,statuses}),{mode:0o600});
   }
   process.stderr.write("Review profile check failed at "+stage+".");
   process.exitCode=1;
