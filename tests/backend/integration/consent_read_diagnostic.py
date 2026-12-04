@@ -29,4 +29,20 @@ async def diagnose(context, scope):
         except DBAPIError as error:
             result[name + '_state'] = getattr(error.orig, 'sqlstate', 'unknown')
         result[name + '_ms'] = int((time.perf_counter() - start) * 1000)
+    start = time.perf_counter()
+    try:
+        async with context.session.begin_nested():
+            query = ('WITH page AS MATERIALIZED (SELECT t.* FROM app.transactions t '
+                'WHERE t.tenant_id=:tenant AND t.source_workspace_id=ANY(CAST(:ids AS uuid[])) '
+                'ORDER BY t.id LIMIT :limit OFFSET :offset) '
+                'SELECT t.*,v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category '
+                'FROM page t JOIN LATERAL (SELECT v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category '
+                'FROM app.transaction_versions v WHERE v.tenant_id=t.tenant_id AND v.transaction_id=t.id '
+                'AND v.revision=t.source_revision AND v.source_workspace_id=t.source_workspace_id OFFSET 0) v ON true ORDER BY t.id')
+            rows = (await context.session.execute(text(query), params)).mappings().all()
+            result['bounded_rows'] = len(rows)
+            result['bounded_state'] = 'passed'
+    except DBAPIError as error:
+        result['bounded_state'] = getattr(error.orig, 'sqlstate', 'unknown')
+    result['bounded_ms'] = int((time.perf_counter() - start) * 1000)
     pytest.fail('CLOSED_DIAGNOSTIC ' + json.dumps(result, sort_keys=True), pytrace=False)
