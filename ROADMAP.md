@@ -48,13 +48,14 @@ Do not wait for these milestones if a decision or contract change affects a late
 **CR-0001 foundational gate closed — 2026-12-03:** maintainer accepted the
 P0-07 tenant financial implementation and explicitly authorized closure.
 See [accepted revision/evidence](docs/implementation/phase-00/CR-0001_CLOSURE.md).
-P0-01–07 are completed; P0-08 is pending for a new authorized invocation.
+P0-01–07 are completed; P0-08 is in review after the 2026-12-03 continuation.
+See its [current implementation report](docs/implementation/phase-00/reports/P0-08_REPORT.md).
 Shared migration/deployment remains separately gated.
 
 Update the following fields after repository discovery and when relevant evidence changes. Use actual paths, accepted revisions and maintainer decisions; unknown remains unknown. The roadmap is a projection of the accepted manifest/report state, not a second task scheduler or source of truth for task acceptance.
 
-- Last assessed revision: base HEAD0ed9df8591a9ec47ffd9f6ebe20eb9126ce5238c plus accepted269-file P0-07 snapshot and the linked closure metadata; branch `cr-0001/p0-07`.
-- Active phase: Phase0 only. P0-07 accepted; CR gate closed. P0-08 pending, not started.
+- Last assessed revision: integrated main `f1e96af6f97692a0acdb9b4d6fda709f90fce9cf` plus the current uncommitted P0-08 change on `phase-00/p0-08`; historical P0-07 accepted snapshot remains linked in the closure record.
+- Active phase: Phase0 only. P0-07 accepted; CR gate closed. P0-08 in review; no new acceptance. Projected progress after independent P0-08 acceptance: 8/16 (50%).
 - Accepted progress:7/16 (43.75%); revised P0-03–07 scope accepted. Exact revision and independent maintainer decisions are linked above.
 - Approved task changes: P0-04 hard/start adds P0-03; P0-12 hard/start adds P0-07. Other graph edges preserved; authorized reopening is staged, not a blanket reset.
 - Phase closure/Phase1 authorization: not reached. No50%/75% milestone asserted; material architecture impact reviewed now and carried through existing Phase1–8 proposals.
@@ -88,7 +89,7 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | P0DOC-002 | Phase0/P0-11 | Propose risk register using P0-02 compact-stack measurements | Proposed; dependencies fit, application concurrency unverified | P0-03/04/12 measure app workloads; P0-11 consolidates risk before security/provider readiness claims |
 | P0DOC-003 | Phase0/UI | Consolidate reviewed tokens/components/accessibility into docs/design/DESIGN_SYSTEM.md before UI grows | Proposed; provisional foundation documented in UI_FOUNDATION.md | Maintainer/P0-04 or next UI flow; no final brand approval implied |
 | P0DOC-004 | Phase0/P0-06→07 | Propose docs/product/GLOSSARY.md for canonical workspace/source/attribution/permission vocabulary before financial semantics expand | Proposed; required current semantics already in workspace/source contract | Maintainer/P0-07; no new financial rule or implementation task authorized |
-| PLAN-01-001 | Phase 1 | Assess existing specification against Phase 0 implementation; prepare traceable pack | Proposed | Maintainer / planning agent; review at 50%, pack proposal by 75% of Phase 0 accepted mandatory tasks |
+| PLAN-01-001 | Phase 1 | Reconcile specification/examples with tenant/configuration/profile/source scopes, bounded snapshots vs checkpoints, durable consent/revocation and verified provider ordering; prepare traceable pack | Proposed; P0-08 projects the 50% trigger, not yet reached | Maintainer / planning agent; assess at P0-08 acceptance; pack proposal by 75%; [P0-08 evidence](docs/implementation/phase-00/reports/P0-08_REPORT.md) |
 | PLAN-02-001 | Phase 2 | Review provisional scope and Phase 1 canonical data/event contracts; later reconcile and prepare pack | Proposed | Planning agent; Phase 0 lookahead, Phase 1 milestones |
 | PLAN-03-001 | Phase 3 | Review provisional expense intelligence specification; later reconcile against Phase 1–2 and prepare pack | Proposed | Planning agent; Phase 1 lookahead, Phase 2 milestones |
 | PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |

@@ -16,7 +16,8 @@ Phase0 is active. Historical original-scope P0-01 through P0-06 acceptance is pr
 **P0-01–07 are accepted; the maintainer closed the foundational CR-0001 gate.**
 See the [revision-bound closure](docs/implementation/phase-00/CR-0001_CLOSURE.md)
 and [approval history](docs/implementation/phase-00/CR-0001_APPROVAL.md). P0-08 is
-pending for the next authorized task invocation. Shared migration and API/web
+implemented and awaiting independent review; see the [P0-08 report](docs/implementation/phase-00/reports/P0-08_REPORT.md).
+Shared migration and API/web
 cutover require separate approval; use isolated tests.
 
 The deployed original P0-07 runtime remains unchanged; accepted tenant source is not deployed.
@@ -92,6 +93,10 @@ P0-07 adds the [financial domain](docs/architecture/FINANCIAL_DOMAIN.md),
 [safe-money/scoped API](docs/api/FINANCIAL_DOMAIN.md) and
 [migration/test runbook](docs/development/FINANCIAL_DOMAIN.md). Its source ingestion
 is synthetic-only and internal; financial UI/provider/analytics remain unavailable.
+P0-08 adds the internal [capability-aware gateway and Mock Provider](docs/providers/ADAPTER_GUIDE.md)
+with scoped synthetic lifecycle/import and separate enrichment contracts. It has
+no public connection UI, banking credentials or live integration. Independent
+acceptance remains pending.
 
 ## Repository map
 
