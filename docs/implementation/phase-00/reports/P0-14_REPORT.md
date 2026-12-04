@@ -268,7 +268,7 @@ On that clean Linux checkout `scripts/check_repository.py --syntax` passed
 (470 tracked text files), `pytest -q tests/backend/unit/test_progress_snapshot.py`
 passed5 cases, and pinned Gitleaks full-history final scan exited0. The Windows
 hygiene inventory additionally includes the two preserved unrelated archive files
-(472 text files). No source, lockfile, migration or runtime changed afterwards.
+(472 text files). No implementation code, lockfile, migration or runtime changed afterwards.
 
 Independent reviewer `/root/p014_tests` checked final report/manifest/projection,
 triage/risk/runbooks/planning evidence and actual generator output: P0-14 blocked,
