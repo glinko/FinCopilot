@@ -106,6 +106,13 @@ execution are still pending. The separately authorized existing review rollout
 is recorded in the [publication receipt](../review-environment/P0-13_PUBLICATION_RECEIPT.md);
 worker/RabbitMQ remain disabled. Future deployments retain separate approval gates.
 
+P0-10 source53932d7 is in `review`, not accepted or deployed. Its deterministic
+six-persona generator, test-only truth and authenticated scoped activation/reset
+passed Linux unit, real PostgreSQL current/clean/restore and pinned web checks;
+see [source-bound evidence and limitations](reports/P0-10_REPORT.md). Required
+P0-08 provider runtime/tests were reused locally from accepted source da9e59c.
+Accepted progress remains10/16; next-phase authorization is unchanged.
+
 The original dependency table/diagram above is historical: P0-04 additionally
 requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest
 is authoritative. IDs, prior reports and evidence remain preserved.

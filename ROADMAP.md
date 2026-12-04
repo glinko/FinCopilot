@@ -8,7 +8,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
-| 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |10/16 accepted; P0-09 partial/blocked; P0-10 explicitly assigned, contract/baseline inspection underway; phase closure not reached |
+| 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |10/16 accepted; P0-09 partial/blocked; P0-10 in review; phase closure not reached |
 | 1 | Financial Data Foundation | 0 | `specified` (proposed detailed baseline; not reconciled) | Not prepared in supplied package | Not verified; future execution not authorized by this file |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
@@ -48,21 +48,22 @@ Do not wait for these milestones if a decision or contract change affects a late
 **CR-0001 foundational gate closed — 2026-12-03:** maintainer accepted the
 P0-07 tenant financial implementation and explicitly authorized closure.
 See [accepted revision/evidence](docs/implementation/phase-00/CR-0001_CLOSURE.md).
-P0-01–08 are accepted; P0-08 source `da9e59c` is separately preserved and has not
-been integrated/deployed by its acceptance alone.
+P0-01–08 are accepted; P0-08 source `da9e59c` is separately preserved. Its required
+provider runtime/tests were reused exactly for local P0-10 validation; no new
+deployment follows from either acceptance or local reuse.
 P0-12 source `7f7dd24` is maintainer-accepted on `phase-00/p0-12`; its hard prerequisites
 P0-02/03/07 are accepted. See the [P0-12 report](docs/implementation/phase-00/reports/P0-12_REPORT.md).
 Shared migration/deployment remains separately gated.
 
 Update the following fields after repository discovery and when relevant evidence changes. Use actual paths, accepted revisions and maintainer decisions; unknown remains unknown. The roadmap is a projection of the accepted manifest/report state, not a second task scheduler or source of truth for task acceptance.
 
-- Last assessed revision: local `bd55a10`; accepted P0-08 source `da9e59c`, worker source `7f7dd24`, observability source `422ed73`; Quiltt synthetic lifecycle `8cd7e7b` and403 diagnosis `bd55a10`. FinGoal Sandbox setup is recorded in its provider note.
+- Last assessed implementation source: local `53932d7`; accepted P0-08 source `da9e59c`, worker source `7f7dd24`, observability source `422ed73`; Quiltt synthetic lifecycle `8cd7e7b` and403 diagnosis `bd55a10`. FinGoal Sandbox setup/roadmap checkpoint is `db0f89c`.
 - Active phase: Phase0 only. CR gate closed. P0-08/P0-12/P0-13 accepted. Last publication recorded is separately authorized review/synthetic release review-20261204-p013-ccf448c; see its [publication receipt](docs/implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md). This refresh does not recheck or change the live deployment.
 - Accepted progress:10/16 (62.5%); maintainer decisions/source are recorded in reports. P0-09 remains incomplete; local acceptance metadata is not a new deployment.
 - P0-09 preliminary Plaid evidence and Quiltt synthetic Sandbox experiments are recorded in its [report](docs/implementation/phase-00/reports/P0-09_REPORT.md):2 synthetic Profiles,2 accounts/168 transactions, repair/identity stability, Profile isolation, session revocation, disconnect and final404 purge verified. Balance refresh202 accepted; transaction refresh403 diagnosed on fresh SYNCED Mock data as disabled Environment feature access, requiring Quiltt beta enablement. No successful transaction refresh claimed. P0-08 comparison gaps are recorded without merging its runtime. Full comparative/business/enrichment/webhook/commercial-rights work remains incomplete. No provider selection or deployed banking integration is inferred.
 - Approved task changes: P0-04 hard/start adds P0-03; P0-12 hard/start adds P0-07. Other graph edges preserved; authorized reopening is staged, not a blanket reset.
 - [FinGoal Sandbox](docs/providers/fingoal.md): Enabled with Quiltt-managed credentials; API schema exposes fingoal transaction/profile remoteData. Actual enrichment/insights, business coverage and commercial rights remain unverified. This is configuration, not P0-09 acceptance or a production provider integration.
-- P0-10 is the only assigned implementation task, after the separate FinGoal setup checkpoint. Contract-analysis, test and final-review subagents have coordinated file ownership. Prerequisites P0-07/P0-08 accepted; required P0-08 source reuse and scoped demo writer contracts are being reconciled. Stop at review; no automatic acceptance or further task.
+- P0-10 is the only assigned implementation task, after the separate FinGoal setup checkpoint. Contract-analysis, generator, test and final-review subagents had coordinated file ownership. Prerequisites P0-07/P0-08 accepted; required P0-08 source reused. Six-persona deterministic engine, test-only truth and scoped authenticated seed/reset are in review at source `53932d7`. Linux271 units, PostgreSQL95 current +1 clean +1 recovery, protected restore/upgrade, database-loss checks and pinned web66 tests/build passed;15 dedicated worker cases were skipped in the backend harness. See the [P0-10 report](docs/implementation/phase-00/reports/P0-10_REPORT.md). Maintainer acceptance and deployment remain separate; no further task dispatched.
 - Phase closure/Phase1 authorization: not reached. The50% lookahead assessment is recorded in P0-13: Phase1 still lacks an evidence-reconciled approved baseline/pack; Phase2 provisional contracts were assessed. No75% milestone or next-phase execution authorization.
 - Infrastructure: unchanged4GiB/20GiB. Review rollout used a fresh proven encrypted recovery point, applied additive p012_0009 and resumed its existing protected backup/scan schedules; financial data/security unchanged. Original dev resources and owner-deferred dev backups remain separate; future deployments retain approval/recovery gates.
 
@@ -73,9 +74,9 @@ and distinguish the published snapshot from that original baseline.
 
 | Tasks | Current coordination status | Remaining gate |
 |---|---|---|
-| P0-01–08 | Accepted; P0-08 preserved at da9e59c | Reuse/revalidate required runtime interfaces for P0-10 |
+| P0-01–08 | Accepted; P0-08 preserved at da9e59c and reused locally | Separate future deployment gate |
 | P0-09 | Blocked/incomplete; bounded experiments and FinGoal configuration delivered | Full comparison, FinGoal/business/webhook evidence, conditional refresh enablement, costs/rights and independent acceptance |
-| P0-10 | Assigned; pre-implementation reconciliation | Six-persona engine, scoped authenticated seed/reset, DB/invariant tests and independent review |
+| P0-10 | Review; source53932d7, six-persona engine and authenticated scoped seed/reset verified | Independent maintainer acceptance; separate deployment gate |
 | P0-11 | Pending | Security task execution/acceptance; existing invariants remain mandatory |
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
 | P0-14 | Pending | CI/CD task execution and independent acceptance |

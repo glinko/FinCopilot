@@ -129,6 +129,11 @@ tests; synthetic contract results never establish provider approval or coverage.
 
 ## Required access
 
+P0-10 specializes this boundary with an offline generated DatasetProvider and
+authenticated demo-only activate/reset routes; it does not add a general provider
+ingestion endpoint. See the [synthetic contract and commands](../development/SYNTHETIC_DATA.md).
+Evaluation truth remains in test-only files, outside runtime/provider payloads.
+
 P0-08 needs no banking/API keys. Isolated integration uses existing Linux SSH key
 access and `sudo -n docker`; its DB/service passwords are generated per test run.
 GitHub account authentication is needed only for a separately authorized fetch,
