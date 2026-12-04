@@ -30,6 +30,9 @@ def main():
                 "image": source["image"],
                 "hostname": "rabbitmq",
                 "network_mode": "none",
+                # With no Docker network there is no service DNS. Erlang's
+                # node hostname must still resolve on its own loopback.
+                "extra_hosts": {"rabbitmq": "127.0.0.1"},
                 "mem_limit": source["mem_limit"],
                 "cpus": source["cpus"],
                 "security_opt": ["no-new-privileges:true"],
@@ -81,6 +84,7 @@ def main():
                 )
 
             try:
+                print("Checking absent-cookie probe without starting the broker.", flush=True)
                 compose(
                     "run",
                     "--rm",
@@ -93,6 +97,9 @@ def main():
                     "test ! -e /var/lib/rabbitmq/.erlang.cookie",
                     "absent-cookie-check",
                     *health["test"][1:],
+                )
+                print(
+                    "Cold-starting broker with isolated loopback hostname resolution.", flush=True
                 )
                 compose("up", "--detach", "--wait", "--wait-timeout", "150")
                 # The exact early probe above must not create the cookie. The
