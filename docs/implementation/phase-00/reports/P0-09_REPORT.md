@@ -1,4 +1,143 @@
-# P0-09 — Provider feasibility: preliminary Plaid sandbox investigation
+# P0-09 — Provider feasibility: bounded sandbox investigations
+
+## 2026-12-04 submission — Quiltt synthetic experiment results
+
+Scope requested by maintainer: Quiltt synthetic data in Sandbox and durable results.
+Basef65408d; existing codex/p0-09-plaid-sandbox. No other task/phase, provider
+adapter, deployment or paid/live access. Full P0-09 remains `blocked`/incomplete,
+not review/completed: comparative/FinGoal/commercial and remaining test gaps below.
+This bounded submission is ready for independent review, not self-acceptance.
+
+### Actual environment and reuse
+
+Verified matching Dashboard SANDBOX / Mock Data configuration and local DPAPI
+credential. Successful API responses checked Quiltt-Version2026-04-01; linked
+official OpenAPI fetched and authenticated type introspection inspected. Existing
+P0-08 source/acceptance atda9e59c and canonical money model inspected without
+merging runtime or modifying its contracts. Two fresh own UUID/nonce Profiles;
+name-only creation, no PII, two Session tokens. No pre-existing Profile financial
+records were read or modified by this experiment.
+
+New scripts/experiment-quiltt-sandbox.py reuses the access helper and DPAPI.
+Fixed endpoints, no redirect/proxy,15s request bound/2MiB response cap, no unsafe
+YAML loading, no POST-create retries. Encrypted ownership/session journal is
+written before mutation. Failed start attempts only owned cleanup; later staged
+work is explicitly recovered/cleaned from that journal. No financial payloads,
+monetary values, customer identifiers, token/cursor or upstream message in logs.
+
+Dashboard preview required email authentication. Used official CDN Connector SDK
+on a temporary random-path/port loopback-only harness, with A's Session alone,
+CSP/no-store/no-referrer and no request logs. Selected existing Mock Data / Account
+Balances & Transactions Connector. Preauthenticated enrollment accepted a reserved
+`.invalid` synthetic email, no email OTP or real inbox/bank login. Mock Bank
+authorization succeeded; callback matched A. Harness closed/stopped after repair.
+No public infrastructure, webhook subscription, Account Numbers or deployed secret.
+
+### Exact checks and actual results (UTC, 2026-12-04)
+
+For experiment rows below, `Q` means the exact command prefix
+`.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py`; every action was
+called with `--verified-sandbox --synthetic-disposable`. `serve` additionally used
+the existing verified Mock Transactions Connector via `--connector-id`; its
+environment-specific value and ephemeral URL are intentionally not retained here.
+
+| Command / scenario | Exit / result |
+|---|---|
+| Baseline `.venv/Scripts/python.exe -m unittest discover -s tests/repository -q` |0;20 tests, one existing Linux-only skip |
+| Baseline `.venv/Scripts/python.exe scripts/probe-quiltt-sandbox.py --verified-sandbox --use-local` |0; invalid-token401 / key404, local credential reload verified |
+| `Q start` at15:11:12 |0;2 synthetic Profiles,2 Sessions, Profile identities matched |
+| `Q serve` + actual browser Mock Bank flow |Callback connection-created, expected-profile=true; one MOCK Connection created; temporary process stopped with Ctrl+C (host session exit1) |
+| Initial `Q snapshot` |1; blanket rejection of GraphQL errors treated the actual cross-Profile NOT_FOUND denial as experiment failure. Diagnostic emitted only code/path/counts, no provider message or payload |
+| Corrected `Q snapshot` at15:17:39 |0;1 SYNCED MOCK Connection,2 accounts/2 balances,4 numeric balance fields null; DEPOSITORY/INVESTMENT,USD;168 POSTED records,7 pages;24 positive CREDIT/144 negative DEBIT, no zero/pending; exact Decimal parse and sign consistency;706-day observed sample span |
+| Same snapshot isolation/stability |B empty; B lookup of A Account returns HTTP200/account:null/NOT_FOUND at account path; repeated A Account IDs stable; all transaction IDs unique and scoped to returned Accounts |
+| `Q refresh` at15:17:40 |0 command execution; balance refresh202 accepted; transactions refresh403. No freshness/completion or successful transaction-refresh claim;403 reason/entitlement not established |
+| `Q simulate-error` at15:17:42 |0; successful sandbox-only mutation -> ERROR_REPAIRABLE |
+| Restarted `Q serve` + actual Connector reconnect |Callback reconnected, expected-profile=true; only Mock Bank flow using the journaled Connection reference; stopped with Ctrl+C (host session exit1) |
+| `Q snapshot` at15:19:07 |0; SYNCED, same2 accounts/168 transaction identities, same7 pages/counts/unknowns; encrypted ID digest matched prior snapshot |
+| `Q revoke-control` at15:19:09 |0; B Session revoke204, old token401; A remained authorized |
+| Initial `Q disconnect` |1 after enqueue: immediate terminal-state assertion was premature. Mutation was not resubmitted; subsequent own-Profile read observed provider/status DISCONNECTED |
+| `Q verify-disconnect` at15:19:55 |0; DISCONNECTED,2 accounts/168 transactions retained. Disconnect demonstrably differs from deletion |
+| `Q cleanup` at15:19:57 |0; both owned DELETE204, GET410, old Session401; tokens removed from encrypted journal |
+| `Q purge-status` at15:21:02 |0; both GET404, all_purged=true |
+| Final `Q purge-status` at15:23:21 |0; both404 again; encrypted recovery journal removed only after proof of purge |
+| `.venv/Scripts/python.exe -m unittest discover -s tests/repository -q` after final helper changes |0;33 tests, one pre-existing Linux-only skip;13 new experiment boundary/recovery/decimal/pagination/denial/lifecycle cases |
+| `.venv/Scripts/ruff.exe check scripts/experiment-quiltt-sandbox.py tests/repository/test_quiltt_experiment.py` |0; passed (initial two unused imports corrected before resource creation) |
+| `.venv/Scripts/python.exe scripts/check_repository.py --syntax`; `git diff --check` |0/0; hygiene/syntax and whitespace passed; not a security certification |
+
+Final hygiene scanned374 text files. A local Markdown target-existence check on
+the four edited runbook/provider/report/scripts-index documents exited0; no
+missing local link. No secret or synthetic provider identifier added to the diff.
+
+The denial fix permits only explicit account:null and NOT_FOUND at the account
+path; unrelated GraphQL errors/partial data remain failures and have negative
+tests. Disconnect helper now performs at most three read-only observations after
+the queued mutation, never repeats it to force success; deterministic test covers
+the asynchronous case. The initial failures remain recorded, not converted into
+passing historical runs. Request/ownership guards, live-provider rejection,
+cleanup continuation/provenance, real DPAPI storage tests and pending-vs-purged
+states are covered. No product/backend/frontend/PG code/schema changed; historical
+product suites were not rerun or misrepresented as current provider evidence.
+
+### Acceptance mapping, limitations and handoff
+
+TEST-001 official source/version evidence and TEST-002 synthetic create/connect/
+account/balance/transaction read are demonstrated for Quiltt Mock. TEST-004 covers
+repair, session revoke, disconnect and Profile purge; actual signed webhook
+delivery/replay and a successful transaction refresh remain untested/unresolved.
+TEST-003 business/FinGoal not demonstrated: no ownership inference from account
+kind, enrichment/confidence/category invented or tax claim. TEST-005 partial:
+exact JSON amounts, nulls, IDs, sign/status and bounded Relay paging observed;
+pending transitions, modifications/removals, liability limits, FX/exponents and
+incremental/history-coverage semantics still require further isolated evidence.
+TEST-006 costs/white-label/retention/derived-data/AI rights unvalidated.
+
+Provider Profile isolation is not proof of FinCopilot tenant/workspace/source
+authorization. See docs/providers/quiltt.md for the P0-08 mapping matrix: debit-
+negative signs, unknown balances, GraphQL error classification, disconnected
+provider discriminator, page cursor vs checkpoint and absent enrichment. No
+accepted interface changed; mapping/integration and full comparative deliverables
+remain pending. No provider selection or live banking entitlement inferred.
+
+Documentation lifecycle: update Quiltt provider evidence matrix and primary links,
+access/experiment runbook, scripts index and ROADMAP; add helper plus tests. No
+migration/rollback data action required in the product. Temporary harness gone,
+both test Profiles purged, journal removed; reusable Sandbox key remains DPAPI-
+protected/ignored locally. Missing actual webhook receiver/secret is a later
+explicitly authorized isolated test prerequisite, not a passing test or request
+to expose the existing review service. No active provider resource remains.
+Accepted progress10/16 (62.5%), excluding P0-09. PLAN-01-001/PLAN-02-001 unchanged
+except this added evidence; no75% threshold, next phase approval or deployment.
+
+## 2026-12-04 assigned continuation — Quiltt synthetic experiment plan
+
+Maintainer assigned Quiltt synthetic Sandbox experiments and recording results.
+Basef65408d, existing codex/p0-09-plaid-sandbox, clean except preserved archive
+metadata. P0-08 acceptance/contracts atda9e59c inspected without merging runtime.
+CR gate closed; tenant/source/consent invariants unchanged. No provider adapter,
+deployment, paid access, real institution or unrelated task is authorized.
+Baseline repository tests:20 tests OK, one existing Linux-only skip; current local
+Quiltt DPAPI key auth401/404 OK. ADR-013 is reserved, not an accepted selection.
+
+Reuse the access helper/DPAPI and accepted exact-money/null/error conventions.
+Add an isolated opt-in experiment helper: two owned synthetic Profiles (data and
+empty isolation control), minimum metadata/no PII; create Sessions; connect only
+Quiltt Mock Data through supported Dashboard/Connector UI if available. Read only
+these Profiles' minimum account/balance/transaction fields, bounded pagination,
+cross-Profile denials, session invalidation, supported refresh/disconnect and
+profile deletion. Persist only encrypted ownership/session recovery state; no
+payload/account IDs or monetary values in output. Always preserve recovery on
+partial failure and verify ownership before cleanup; distinguish204 deletion,
+410 purge-pending and404 purge-complete. Record unavailable cases honestly.
+
+Official Core Concepts, API/versioning/OpenAPI, Sessions, Accounts, Balances,
+Transactions, pagination and GraphQL schema inspected. Key version2026-04-01;
+runtime introspection exposes MOCK and connectionSimulateError, but no public
+connectionCreate mutation. GraphQL Float amounts require exact JSON Decimal
+parsing; no financial aggregation or fabricated enrichment/business coverage.
+Documentation impact: update Quiltt evidence matrix, access/experiment runbook,
+scripts index and ROADMAP. Full provider comparison/FinGoal/commercial work remains
+outside this bounded continuation. PLAN-01-001/PLAN-02-001 mapping/coverage risks
+remain; accepted10/16, no75% gate. No schema/data migration or product rollback.
 
 ## 2026-12-04 follow-up — Quiltt Sandbox API access verified
 

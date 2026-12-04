@@ -1,9 +1,47 @@
-# Quiltt — Core Concepts and sandbox access checkpoint
+# Quiltt — Core Concepts and synthetic Sandbox evidence
 
-Evidence date:2026-12-04. P0-09 bounded access checkpoint only. Authenticated
-Dashboard SANDBOX and read-only backend API authentication verified.
-No profile, connection or financial data has been obtained in this run.
+Evidence date:2026-12-04. P0-09 bounded synthetic experiment, API2026-04-01.
+Authenticated Dashboard SANDBOX, API access and isolated Mock Bank data verified.
+Two owned synthetic Profiles were created and purged; existing Profiles untouched.
 Provider selection/embedded rights remain unapproved.
+
+## Demonstrated synthetic results
+
+Source baselinef65408d; exact commands/failures in the
+[P0-09 report](../implementation/phase-00/reports/P0-09_REPORT.md). Only synthetic
+Quiltt Mock Data, no real institution/customer records, PII or account numbers.
+The reserved `.invalid` email used for Connector enrollment is not a real inbox;
+preauthenticated flow required no email OTP or bank login credentials.
+
+| P0-09 case | Demonstrated | Limit / remaining evidence |
+|---|---|---|
+| TEST-001 versions/schema | Response version2026-04-01 checked; official OpenAPI and runtime GraphQL type introspection inspected | Not a provider-selection/commercial approval |
+| TEST-002 profile/session/connect | Two synthetic Profiles + two Sessions; only A linked through existing Mock Data Transactions Connector; success callback matched A | B stayed empty; no existing Profile used |
+| TEST-002 accounts/balances | One MOCK Connection,2 accounts (DEPOSITORY/INVESTMENT),2 balances;4 unavailable numeric balance fields preserved as null;USD | No business/credit/loan or multi-currency capability inferred |
+| TEST-005 transactions |168 POSTED records in7 pages of at most25;24 positive CREDIT,144 negative DEBIT; exact Decimal parsing; stable unique IDs before/after repair | No monetary values logged/summed;706 days between observed dates is sample span, not guaranteed history coverage |
+| TEST-005 authorization | B cannot look up A's Account: HTTP200 + account:null + NOT_FOUND at account path; A still reads it | Provider Profile isolation only; not FinCopilot tenant/source-grant enforcement |
+| TEST-004 refresh | Balance refresh202 accepted; transactions refresh403 in this environment | Completion/freshness/new data not demonstrated;403 cause/entitlement unresolved |
+| TEST-004 repair | Simulated ERROR_REPAIRABLE; Connector reconnect success matched A; subsequent SYNCED; same168 transaction identities | No real-provider reconnect guarantee |
+| TEST-004 session | B session revoke204, old token401, A unaffected | Tokens not exposed to source/tool output; frontend tenant-scoped token policy still required |
+| TEST-004 disconnect | Async disconnect observed DISCONNECTED; provider discriminator also became DISCONNECTED;2 accounts/168 records still readable | Disconnect is not data deletion; importer must not guess removals |
+| TEST-004 deletion | Both DELETE204; both GET410 and old Sessions401; later both GET404 at15:21Z | Purge of these Profiles observed, not a guarantee about backups/derived-data retention |
+| TEST-003 business/enrichment | Not demonstrated; observed TransactionRemoteData type exposes mock only | No FinGoal result, legal ownership/business account or tax-treatment inference |
+| TEST-004 webhook | Signature/replay contract documented below | Actual delivery/signature test not run; no authorized isolated public receiver/subscription secret |
+| TEST-006 costs/rights | Unvalidated | No paid signup, production access, contract or embedded/retention/AI rights approval |
+
+### Mapping to accepted P0-08 source da9e59c
+
+| Contract | Evidence / required adaptation |
+|---|---|
+| ProviderContext/Profile | Environment/configuration, Profile, local tenant/workspace, actor and source grant remain distinct; no email-based matching |
+| SourceFacts/Money | Observed sign is debit_negative; preserve pending/posted separately; parse JSON Float tokens as Decimal and validate currency exponent before minor-unit conversion; no sign-driven income/expense classification |
+| ProviderBalance | Preserve missing values and source at; observed accounts do not validate liability/limit semantics. Documented negative liability balances/limits require explicit review against nonnegative canonical credit_limit |
+| SyncBatch/Page | Relay endCursor continues a bounded listing; it is not an incremental checkpoint. Reported count/sample date span cannot assert complete bank history; absent rows are not tombstones |
+| Connection/ErrorCode | ERROR_REPAIRABLE needs reconnect; disconnected provider enum changes to DISCONNECTED;200 GraphQL errors require explicit classification, not transport-success acceptance |
+| EnrichmentResult | Do not create category/confidence/insights from Mock names or missing FinGoal configuration |
+
+No accepted contract or adapter runtime was changed. Financial Data Foundation
+reconciliation must settle these items under PLAN-01-001 before integration.
 
 ## Sources actually read
 
@@ -15,22 +53,39 @@ API Key is backend access to its Environment. SANDBOX uses mock data and permits
 50 Profiles; TEST is intended for CI. Their inactivity cleanup differs. These
 are provider settings, not local tenant/workspace/access-grant semantics.
 
-Only two additional pages were needed:
+Initial access work needed Authentication and Profiles:
 
 - [Authentication](https://www.quiltt.dev/authentication): backend API secret
   authorizes Environment operations; Profile Session tokens scope GraphQL and
   Connector access. Secrets must stay server-side. Profile-scoped does not mean
   restricted to one of FinCopilot's financial sources/workspaces.
 - [Profiles](https://www.quiltt.dev/api/profiles): profile CRUD and asynchronous
-  deletion semantics; deletion and completed purge are distinct. No actual
-  lifecycle behavior has been tested here.
+  deletion semantics; deletion and completed purge are distinct. Initially
+  documentation-only; the synthetic lifecycle observations are now listed above.
+
+Synthetic experiment additionally read [API/versioning](https://www.quiltt.dev/api),
+its linked [OpenAPI schema](https://api.quiltt.io/latest/rest.yaml),
+[Session issuance](https://www.quiltt.dev/authentication/issuing-session-tokens),
+[Connections](https://www.quiltt.dev/api/connections),
+[Accounts](https://www.quiltt.dev/api/accounts),
+[Balances](https://www.quiltt.dev/api/balances),
+[Transactions](https://www.quiltt.dev/api/transactions),
+[pagination](https://www.quiltt.dev/api/graphql/pagination),
+[GraphQL reference](https://www.quiltt.dev/api-reference/graphql),
+[Connector overview](https://www.quiltt.dev/connector),
+[Connector tutorial](https://www.quiltt.dev/get-started/tutorials/connectors),
+[Connector JavaScript API](https://www.quiltt.dev/connector/javascript) and
+[Webhooks](https://www.quiltt.dev/webhooks). The latter specifies HMAC-SHA256 over
+version1 + timestamp + raw body, Base64 signature and a five-minute UTC window.
+These documented requirements were not mistaken for tested delivery or replay
+protection. No new webhook subscription or public endpoint was provisioned.
 
 The supplied https://www.quiltt.dev/llms.txt index could not be fetched: ordinary
 HTTP reads failed and the browser reported a blocked resource. It was not
 bypassed, mirrored or claimed read. Additional pages were selected through actual
 Core Concepts/Profile navigation links; no full-doc crawl or speculative fetch.
 
-## UI observations and access needed
+## Earlier access-only checkpoint (history)
 
 https://sandbox.quiltthub.com/ opened /login and an embedded Quiltt Hub Connector
 displaying a welcome to its demo. No Get Started/terms action, user data entry or
@@ -75,6 +130,6 @@ attribution-to-access shortcut follows from these docs.
 
 Quiltt sandbox scope is determined by the selected Environment/key; a familiar
 API hostname alone is insufficient proof of sandbox. Verify the actual mode
-before any profile/data request. Mock financial access, grants, cleanup, business coverage,
-provider/enrichment configuration, webhook verification, prices and contractual
-rights remain unknown until authorized isolated experiments and review.
+before any profile/data request. The demonstrated Mock experiment above does not
+validate real-provider business coverage, local source grants, FinGoal enrichment,
+webhook delivery, prices or contractual rights. These remain open for P0-09 review.

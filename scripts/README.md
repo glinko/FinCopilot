@@ -94,3 +94,11 @@ fresh random absent Profile. No listing, creation, financial-data query or clean
 Hidden interactive input; successful checks may save current-user Windows DPAPI
 ciphertext in ignored artifacts. No raw credentials, payloads or IDs in output.
 See the [Quiltt access runbook](../docs/development/QUILTT_SANDBOX.md).
+
+`experiment-quiltt-sandbox.py` is the separate opt-in synthetic P0-09 helper.
+It creates two nonce-owned Profiles/Sessions, offers a temporary loopback-only
+Connector harness with only Profile A's Session, reads bounded MOCK data and tests
+Profile isolation, refresh, repair, revoke/disconnect and owned deletion/purge.
+Encrypted recovery journal; no financial payload/amount/ID output. Cleanup is
+mandatory even on failure. See the same runbook for exact staged commands and
+observed provider limitations. No product integration or public service enabled.

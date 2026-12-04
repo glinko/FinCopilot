@@ -79,7 +79,83 @@ DPAPI only after successful authentication. The one-use private transfer key was
 itself DPAPI-protected and removed. The Dashboard secret was hidden again. The
 unused hidden-input window was closed; no manual key input is now required.
 
-Only Core Concepts plus the needed Authentication and Profiles pages were read.
-The requested llms.txt index was unavailable; no substitute full-doc crawl was
-performed. No provider resource was created, new infrastructure provisioned,
-provider selected or review deployment changed in this checkpoint.
+The initial access checkpoint created no provider resources. The assigned
+synthetic experiment below extends it. The requested llms.txt index was unavailable;
+additional linked API/Connector pages were fetched only as needed, no full crawl.
+
+## Owned synthetic experiment
+
+The maintainer authorized this bounded P0-09 experiment. Existing Windows DPAPI
+Sandbox key and matching Dashboard mode are prerequisites. No product adapter,
+real institution, Account Numbers, paid signup, public receiver or deployment.
+
+```powershell
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py start --verified-sandbox --synthetic-disposable
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py serve --verified-sandbox --synthetic-disposable --connector-id <existing-mock-transactions-connector>
+```
+
+`start` creates exactly two fresh UUID-scoped synthetic Profiles and Sessions,
+with no PII. It refuses an existing experiment journal. Creation is not retried;
+UUID ownership/nonce is journaled before mutation, verified before destructive
+cleanup, and recovery state is current-user DPAPI ciphertext in ignored
+`artifacts/quiltt-experiment.private.json`. Start failure attempts owned cleanup;
+on process loss/ambiguous failure retain the journal and run cleanup explicitly.
+
+`serve` opens only a random loopback port/path, serves no files and logs no
+requests. HTML in memory contains only Profile A's Session, never the Environment
+key. No-store, no-referrer, framing restriction and CSP are set. The official CDN
+SDK uses preauthentication and the selected existing **Mock Data / Account Balances
+& Transactions** Connector. Use its printed local URL; do not publish it. Confirm
+only Mock Bank; the observed enrollment needed a reserved `.invalid` synthetic
+email but no email OTP. Never supply an actual email or bank credentials to make
+this test work. A successful callback must match Profile A. Keep B empty.
+
+The helper's fixed HTTPS destinations disable proxy/redirect and pin version
+2026-04-01 (successful API response header checked). Counts/statuses only in
+output; financial bodies/amounts/names/IDs/cursors are neither logged nor saved.
+JSON numbers are parsed with Decimal, nulls kept unknown; there is no summation,
+minor-unit rounding or authoritative financial classification in this helper.
+
+```powershell
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py snapshot --verified-sandbox --synthetic-disposable
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py refresh --verified-sandbox --synthetic-disposable
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py simulate-error --verified-sandbox --synthetic-disposable
+```
+
+Snapshot bounds transactions to80 pages of25, rejects repeated cursors/IDs,
+changed counts, non-MOCK data and wrong account references/signs. Missing or
+partial results are failures. Initial start may precede async data sync: retry
+the read only after readiness, never repeat creation blindly. Cross-Profile
+denial requires account:null and NOT_FOUND at the account error path, not arbitrary
+GraphQL errors. A200 response with errors is not generally success. A later
+snapshot compares an encrypted identity digest, including after repair.
+
+After `simulate-error`, restart `serve` to load the owned Connection reference;
+use **Reconnect Mock Data** and complete Mock Bank flow. The later snapshot must
+show SYNCED and unchanged identities. Stop the server with Ctrl+C and close its
+temporary tab when UI testing is done. No hosted infrastructure is changed.
+
+```powershell
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py revoke-control --verified-sandbox --synthetic-disposable
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py disconnect --verified-sandbox --synthetic-disposable
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py verify-disconnect --verified-sandbox --synthetic-disposable
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py cleanup --verified-sandbox --synthetic-disposable
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py purge-status --verified-sandbox --synthetic-disposable
+```
+
+Revoke-control verifies token invalidation while A remains authorized; do not run
+snapshot afterward, as its B session is deliberately revoked. Disconnect enqueues
+work; its helper observes completion without resubmitting the mutation. Detached
+data can remain readable. `verify-disconnect` is the read-only recovery check if
+an earlier command was interrupted. Refresh202 means accepted, not current data;
+the observed transaction refresh403 remains unresolved, never a success claim.
+
+Always run `cleanup` even after experiment failure. It checks only its owned
+UUIDs/nonce, DELETE204, subsequent GET410/404 and old-token401. Failure keeps
+recovery state; successful cleanup removes Session tokens from it. Profile purge
+may be asynchronous. `purge-status` does only owned GETs and removes the encrypted
+journal after both404; retain it if either410. It cannot infer backup retention.
+
+2026-12-04 run observed2 accounts/168 transactions, successful repair and stable
+identities, provider Profile isolation, revocation and disconnect; both Profiles
+eventually404. See [evidence/limits](../providers/quiltt.md) and the P0-09 report.
