@@ -49,9 +49,7 @@ host outside this VM. Access shell/forwarding are disabled. Root host loss still
 needs a separately approved independent failure-domain copy. Ongoing dev backups
 remain owner-deferred. No backup or credentials enter Git or customer snapshots.
 
-## Private candidate and reviewer enrollment
-
-### Publishing development progress independently
+## Publishing development progress independently
 
 `/roadmap` periodically rereads `/srv/fincopilot/review/progress/progress.json`.
 It does not read Git directly. Existing scan/backup timers do not run review-sync;
@@ -75,6 +73,8 @@ deployed release. Verify the mounted reader's count/revision and non-stale state
 the authenticated UI picks it up on its next refresh. Record actual publication
 evidence separately from application deployment. Never derive acceptance from
 a branch merge or export a working-tree/secret/unreviewed private projection.
+
+## Private candidate and reviewer enrollment
 
 `python3 scripts/review-stack.py candidate --descriptor <private-file>` runs an
 explicit loopback-only candidate after verifying the accepted financial baseline,
