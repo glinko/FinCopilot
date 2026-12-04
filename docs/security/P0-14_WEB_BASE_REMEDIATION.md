@@ -121,3 +121,15 @@ Next artifact inventory, browser regressions and scans are still required and
 are recorded by the coordinating agent in the P0-14 report. No VM build, image
 deployment, service restart, Git push or Actions run was performed for this
 metadata/package investigation.
+
+## Coordinated local result
+
+At sourcead6de6a, amd64 build accepted all six expected SHA256 values and normal
+APK signatures. Node24.22.3/UID1000/runtime-native probes, production build,
+70 web units and actual hosted identity/tenant/financial browser plus8 responsive
+scenarios passed. The fresh equivalent Grype high/critical scan atd535d34 exited0:
+0 Critical,0 High,3 Medium,164 CDX components with all web sentinels. The full
+P0-14 scanner command still failed earlier at API82 High; this web result is
+an independent run, not a passing full pipeline or task acceptance. Non-amd64
+builds remain unexecuted. Detailed identities/commands/receipts are in the
+[P0-14 report](../implementation/phase-00/reports/P0-14_REPORT.md).

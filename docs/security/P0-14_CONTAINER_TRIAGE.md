@@ -1,6 +1,6 @@
 # P0-14 container findings and proposed remediation
 
-Status: **historical blocking findings; local remediation now authorized/in progress**.
+Status: **partial remediation verified; P0-14 blocked by82 remaining API High matches**.
 Assessment date:2026-12-04. Source scanned by the coordinating agent:
 `4e0adb4954d4053d1e124c8493c3bcbf578a005f`. This record does not authorize a base
 image change, vulnerability exception, deployment or task acceptance.
@@ -166,3 +166,61 @@ runtime-tooling changes and rebuild the former local artifacts if needed. Preser
 evidence and keep the task blocked; restoring the former vulnerable base cannot
 be treated as a security fix. No database rollback, live image replacement,
 deployment markers or service restart is part of this proposal.
+
+## Authorized remediation outcome and next bounded proposal
+
+Sourcead6de6a implemented the approved API trixie transition and web exact-version
+Alpine overlay/runtime npm removal. Atd535d34, actual fresh scans using the same
+valid Grype DB removed the original Critical matches. Web passed:0 Critical,
+0 High,3 Medium,164 inventory components. API failed:0 Critical,82 High,
+85 Medium,14 Low,55 Negligible,4 Unknown,2939 components. Both inventories and
+runtime sentinels were independently verified. The full scanner wrapper exited1
+at API; the separately executed equivalent web command exited0. Tests/builds and
+source/artifact binding are recorded in the [report](../implementation/phase-00/reports/P0-14_REPORT.md).
+No running image, scan threshold or exception policy changed.
+
+The82 High matches cover24 unique CVEs in Debian packages, all with Grype's
+`wont-fix`/empty fix-version labels. Primary sources must be checked separately:
+
+| Representative remaining match | Installed version | Current primary-source evidence |
+|---|---|---|
+| OpenSSL CVE-2026-107493 | `3.5.9-1~deb13u1` | [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2026-107493) lists trixie-security `3.5.10-1~deb13u1` fixed (DSA-6682-1), despite this DB's no-version label. This is a real available vendor fix, not an unfixed-all assertion. |
+| glibc CVE-2026-84243 | `2.41-12+deb13u5` | [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2026-84243) still lists trixie vulnerable/no-dsa minor; sid `2.43-8` is fixed. This does not authorize mixing sid libraries into the stable image. |
+| SQLite CVE-2026-119373 | `3.46.1-7+deb13u2` | [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2026-119373) lists trixie vulnerable/no-dsa minor and forky/sid `3.54.1-2` fixed; upstream fix starts3.54.0. Runtime exploitability was not assessed. |
+
+The fresh DB's valid status does not guarantee that it already reflects every
+current vendor advisory. Neither `wont-fix`, minor/no-dsa, unavailable stable fix,
+non-root runtime nor a green functional suite resolves this configured gate.
+All other remaining CVEs still require individual vendor/applicability assessment.
+
+Concrete smallest follow-up to review: retain Python3.12.16/trixie and application
+locks; verify signed Debian-security Release/Packages and exact artifacts, then
+update **only** the three installed OpenSSL packages together in the common API
+builder/runtime baseline. The official
+[amd64 security index](https://deb.debian.org/debian-security/dists/trixie-security/main/binary-amd64/Packages.xz)
+(observed SHA256 `5930bc7221d4a57f1d8715a8d2cd2c30037246fdfacea5f693c4e043190e035b`)
+lists these package identities under
+`https://deb.debian.org/debian-security/pool/updates/main/o/openssl/`:
+
+| Exact proposed artifact | SHA256 from the official Packages index |
+|---|---|
+| `libssl3t64_3.5.10-1~deb13u1_amd64.deb` | `0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031` |
+| `openssl_3.5.10-1~deb13u1_amd64.deb` | `e525d011b6f9911b831260b9204e421c0fc1c3bf007b0070d4928ee7f7f4b890` |
+| `openssl-provider-legacy_3.5.10-1~deb13u1_amd64.deb` | `15c713d20c7a6793d71cd1fc701410d4dd263ca4dd993361387dce1d48bb0bda` |
+
+This follow-up is a metadata-only proposal: artifacts/signatures/install/scan
+and compatibility are **not verified**, and other architectures need their own
+exact artifacts before implementation. It cannot promise to clear all82 matches.
+Reconcile all24 CVEs against current vendor records and refreshed scanner data;
+repeat native/PG/worker/identity regressions for the actual selected change.
+No package, source-built library, new distro family or CVE exception was added
+after the failed scan in this run. Further material baseline/exception decisions
+retain maintainer review under AGENTS section12 and the approved plan's step4.
+
+Read-only alternative research also found official Python3.12.16-alpine3.24 index
+`sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89`.
+Its inspected base still contains old zlib/busybox/OpenSSL and SQLite3.53.4, below
+the cited SQLite fix; musl would add another native ABI transition. No build,
+installation or clean scan was performed, and this is not a verified escape from
+the blocker. Keep P0-14 **blocked**, submit partial improvements for review and
+preserve all evidence while the next security remedy is decided.

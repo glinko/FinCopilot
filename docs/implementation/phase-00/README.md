@@ -131,8 +131,9 @@ and authorized a separate Phase1 documentation run. See the [P0-14 report](repor
 for source-bound local checks, safe metadata-publisher candidate and operational
 gates. Historical Critical/High matches in both runtime images triggered a
 [bounded base remediation](../../security/P0-14_CONTAINER_TRIAGE.md), subsequently
-approved by the maintainer. P0-14 is in progress with fresh local builds,
-regressions and scans; old evidence is preserved. This assignment does not add
+approved by the maintainer. Fresh builds/regressions passed; web scan now has
+0 Critical/High, API0 Critical/82 High, so P0-14 remains blocked under the unchanged
+security threshold. Partial changes/evidence are ready for review; old evidence is preserved. This assignment does not add
 task acceptance or deployment authority. Hosted Actions was explicitly
 deferred by the maintainer, and main protection is a verified private-plan gap.
 

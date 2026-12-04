@@ -2,9 +2,11 @@
 
 ## Status and review
 
-Status: **in_progress**. The maintainer authorized bounded local API/web base-image
-remediation after the recorded scan blocker. Earlier findings remain preserved;
-new image checks and independent review are pending. No acceptance is implied.
+Status: **blocked**. Authorized API/web base remediation is implemented and locally
+tested; web now passes the unchanged scan gate, API has0 Critical but82 High
+matches. Partial changes/evidence are submitted for independent review; P0-14
+cannot enter task `review` or acceptance with this unresolved mandatory gate.
+Earlier failed findings remain preserved. No deployment or acceptance is implied.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -433,3 +435,72 @@ It exited0 and left5172105216 bytes free; `p014-remediation-host-cache.log`.
 Installed `.venv`/node_modules, source, old private scan evidence, live images,
 volumes and services were preserved. Only then was the fresh advisory DB download
 started; actual scanner/archive reserve checks remain mandatory.
+
+### Fresh security result and final blocker — 2026-12-04
+
+Fresh `grype db update` exited0; `grype db status -o json` reported valid schema
+v6.1.10, built2026-12-04T06:21:49Z, archive SHA256
+`6e4e69bb66b7b2d14337629042272975189baeb9d1d4dec5668df1a77e57bbb7`.
+This is the same advisory snapshot as the historical run, now freshly downloaded
+and validated; `p014-remediation-db-update.log` / `p014-remediation-db-status.json`.
+No stale/unavailable DB was accepted as a pass.
+
+At metadata/source revisiond535d34eb8579eed1a8b2ee85ef4bdd060b62754
+(production Docker/application inputs identical toad6de6a), pinned-PATH
+`.venv/bin/python scripts/ci-check.py scans` **exited1**. Gitleaks's allowed-public-
+hash/adjacent-default-key/canary proof and full Git history passed, pnpm audit
+passed, frozen Python scan passed and covered all65 installed name/version pairs.
+API Grype returned2 and the command correctly stopped before web; log
+`p014-remediation-scans.log`. The old web JSON was never cited as a fresh result.
+
+The independent equivalent web invocation was then run via
+`.venv/bin/python /srv/fincopilot/deployment-records/p014-web-scan.py`:
+same saved CI runtime tag,512MiB+actual-image-size preflight, pinned Grype,
+`--fail-on high`, simultaneous vulnerability JSON/CycloneDX outputs, same inventory
+guard and finally archive cleanup. It **exited0**, Grype0; log
+`p014-remediation-web-scan.log`. No severities, unfixed matches or package paths
+were filtered. Final raw reports remain restricted local operator evidence.
+
+| Actual scan | Critical | High | Medium | Low | Negligible | Unknown | Inventory / result |
+|---|---:|---:|---:|---:|---:|---:|---|
+| API runtime |0|82|85|14|55|4|2939 components; six runtime sentinels pass; gate fails |
+| Web runtime |0|0|3|0|0|0|164 components; Next/React/ReactDOM sentinels pass; gate passes |
+| Frozen Python environment |0|0|0|0|0|0|234 CDX components; all65 installed pairs covered; passes |
+
+API's82 package/advisory matches represent24 unique CVEs, all Debian OS artifacts;
+Grype labels each fix state `wont-fix` with no versions. This is **not** an approved
+exception or proof that no vendor fix exists. Original glibc CVE-2026-5450 and
+SQLite CVE-2025-7458 are absent. Remaining primary-source reconciliation and the
+smallest next proposal are in [the triage](../../../security/P0-14_CONTAINER_TRIAGE.md).
+The current API image is not security-cleared merely because all Critical matches
+were removed. Web's three Medium findings remain recorded; no zero-vulnerability
+or every-platform claim is made.
+
+Root and independent test/review agents separately validated the new JSON/CDX.
+`p014-remediation-scan-receipts.log` records report/inventory SHA256 and exact image
+binding. Docker OCI IDs remain efb030…(API) /16a86d…(web), as listed above. The
+archive/Syft representations are distinct: API imageID
+`sha256:bf24792b24b9af3138ef8cb7d06a5dd73fcb7212c0779b8b85c3255d0db4c5bc`,
+manifest `sha256:852f2793df4f9966606a9e7536209577f27aa0df29458cf8f03a86d023158f9e`;
+web imageID
+`sha256:feb091f46325e742a40ccaa38f02e15bf989d4781798670df02894bbfedc35eb`,
+manifest `sha256:f96954751d35461913f5e951ba646d98db411e430e005b7c15f855155d1c9cdb`.
+For each actual saved scan, every rootfs layer digest equals the current Docker
+tag's layer list in order (API7, web9), supporting artifact identity without
+conflating Docker OCI-index and archive configuration identities.
+
+API report SHA256 `9d51dfc28f7c011fbfe44d44bea1ae4a6b3dba542feed48dd65e9278765f8f9d`,
+API CDX `5ff533d4d19a7fb7b9cf9a751d84a40f856094cf45691f0e23e2ac43bd9b4314`;
+web report `e3ecb34a00e308502b0e450a1d585ce4617de3c148e19d71f035d5ad11170705`,
+web CDX `0c4e3a6b448096fd9861298c880d2d026b492523a94ca71e315deff5b87b1261`.
+
+Disposition: authorized base remediation/local regressions are reviewable, but
+the **task remains blocked**, not task-review/completed, because the mandatory
+unchanged security gate fails. No new base-family switch, unreviewed Debian
+testing/sid packages, CVE/VEX exception or financial dependency upgrade is applied.
+Next owner: maintainer/security reviews the concrete follow-up triage before
+further material remediation; repeat affected checks and the unchanged gate at
+its actual revision. P0-15/16 cannot consume an accepted P0-14 prerequisite.
+GitHub Actions, push/PR/merge, publisher activation, shared broker enablement and
+application deployment were not performed. The live review release and its
+previously observed old packages remain unchanged.
