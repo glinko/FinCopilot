@@ -1,8 +1,9 @@
 # Private synthetic observability
 
 P0-13 adds structured API/worker events, bounded technical metrics and local
-monitoring definitions. No production SLA, external telemetry, bank monitoring
-or shared deployment is enabled. Read the
+monitoring definitions. The separately authorized review API rollout is recorded
+in the [publication receipt](../implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
+No production SLA, external telemetry or bank monitoring is enabled. Read the
 [privacy/field contract](../security/TELEMETRY.md) before collecting or sharing logs.
 
 ## Runtime and private access

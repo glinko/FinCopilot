@@ -12,6 +12,12 @@ necessary maintenance/recovery/verification steps; no real production profile,
 bank access or customer-data enablement. Deployment evidence is recorded separately.
 Original source submission and its evidence follow.
 
+Rollout completed on2026-12-04: release review-20261204-p013-ccf448c on the
+existing review/synthetic hostname, with fresh proven recovery, actual private
+and normal-HTTPS authentication/metrics checks. See the
+[source/image-bound publication receipt](../../review-environment/P0-13_PUBLICATION_RECEIPT.md).
+This operational record does not authorize production data or a next phase.
+
 Status: `review`; independent acceptance pending.
 Base: `df231f1` (P0-12 acceptance metadata), accepted worker source `7f7dd24`.
 Branch: `phase-00/p0-13`. No push, shared deployment or new phase execution.

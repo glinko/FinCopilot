@@ -1,8 +1,11 @@
 # Review deployment and recovery runbook
 
-Current release: review-20261203-82ea9ba, independently accepted source82ea9ba.
-The prior80c5aa6 checkout/recovery evidence is preserved. See the
-[refresh publication receipt](../implementation/review-environment/REFRESH_PUBLICATION_ACCEPTANCE.md).
+Current release: review-20261204-p013-ccf448c; accepted runtime422ed73 with
+acceptance-only release metadata atccf448c. See the
+[P0-13 publication receipt](../implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
+Schema is p012_0009, metrics are private, worker/RabbitMQ remain disabled.
+Prior82ea9ba/80c5aa6 source/configuration/recovery evidence is preserved, including
+the [prior refresh receipt](../implementation/review-environment/REFRESH_PUBLICATION_ACCEPTANCE.md).
 Public deployment and runtime recovery checks are recorded in the work-item
 SOURCE_PUBLICATION_ACCEPTANCE document. Final task acceptance is pending. Only
 commands explicitly implemented below are available; future releases retain

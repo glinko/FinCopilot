@@ -56,11 +56,11 @@ Shared migration/deployment remains separately gated.
 Update the following fields after repository discovery and when relevant evidence changes. Use actual paths, accepted revisions and maintainer decisions; unknown remains unknown. The roadmap is a projection of the accepted manifest/report state, not a second task scheduler or source of truth for task acceptance.
 
 - Last assessed revision: accepted worker source `7f7dd24` and accepted observability source `422ed73`; P0-08 review source remains separately preserved in `da9e59c`.
-- Active phase: Phase0 only. CR gate closed. P0-08 review; P0-12/P0-13 accepted. Existing fincopilot.rootnode.cv review/synthetic rollout is separately authorized; see the [P0-13 report](docs/implementation/phase-00/reports/P0-13_REPORT.md).
+- Active phase: Phase0 only. CR gate closed. P0-08 review; P0-12/P0-13 accepted. Separately authorized review/synthetic release review-20261204-p013-ccf448c deployed/healthy; see its [publication receipt](docs/implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
 - Accepted progress:9/16 (56.25%); P0-12/P0-13 maintainer decisions/source are recorded in their reports. P0-08 is not counted.
 - Approved task changes: P0-04 hard/start adds P0-03; P0-12 hard/start adds P0-07. Other graph edges preserved; authorized reopening is staged, not a blanket reset.
 - Phase closure/Phase1 authorization: not reached. The50% lookahead assessment is recorded in P0-13: Phase1 still lacks an evidence-reconciled approved baseline/pack; Phase2 provisional contracts were assessed. No75% milestone or next-phase execution authorization.
-- Infrastructure: unchanged4GiB/20GiB/private stack. Protected isolated recovery passed and integrated P0-07 is accepted; concrete shared snapshot/restore/cutover approval remains separate. Ongoing backups remain owner-deferred.
+- Infrastructure: unchanged4GiB/20GiB. Review rollout used a fresh proven encrypted recovery point, applied additive p012_0009 and resumed its existing protected backup/scan schedules; financial data/security unchanged. Original dev resources and owner-deferred dev backups remain separate; future deployments retain approval/recovery gates.
 
 See [P0-01 report](docs/implementation/phase-00/reports/P0-01_REPORT.md) and
 [initial reconciliation](docs/phases/PHASE_00_RECONCILIATION.md). Current toolchain

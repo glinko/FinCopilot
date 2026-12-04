@@ -1,6 +1,8 @@
 # P0-13 — authorized existing review rollout
 
-Date:2026-12-04. Status: preparation; no successful deployment claimed yet.
+Date:2026-12-04. Status: deployed/healthy; see the
+[actual publication receipt](P0-13_PUBLICATION_RECEIPT.md). The pre-deployment plan
+and discovered baseline below are preserved.
 Authority: maintainer «принято. раскатай в прод.», clarified as «Обновить
 fincopilot.rootnode.cv, сохранив review/synthetic». Accepted implementation:
 422ed73d87dbe3c37b455966dd2263bb6b9903d1. Acceptance metadata and this operational

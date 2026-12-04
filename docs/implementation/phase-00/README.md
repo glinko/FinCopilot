@@ -102,8 +102,9 @@ P0-12 source7f7dd24 is maintainer-accepted; see the [worker report](reports/P0-1
 P0-13 source422ed73 is maintainer-accepted on2026-12-04; deployment is separate.
 Accepted progress is9/16 (56.25%); Phase1/N+2 lookahead is recorded in the
 [P0-13 report](reports/P0-13_REPORT.md); Phase1 reconciliation/pack approval and
-execution are still pending. No partial tenant
-stack is deployed; shared cutover requires separate approval.
+execution are still pending. The separately authorized existing review rollout
+is recorded in the [publication receipt](../review-environment/P0-13_PUBLICATION_RECEIPT.md);
+worker/RabbitMQ remain disabled. Future deployments retain separate approval gates.
 
 The original dependency table/diagram above is historical: P0-04 additionally
 requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest

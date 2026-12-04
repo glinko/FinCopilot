@@ -8,6 +8,8 @@ isolated review profile, validated repository snapshots, protected uploads and
 encrypted recovery. This does not change accepted Phase 0 statuses or authorize
 P0-08. [Accepted source and publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md)
 distinguish source acceptance, deployed runtime and final task acceptance.
+Current review release is `review-20261204-p013-ccf448c`; see the
+[P0-13 rollout receipt](docs/implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
 
 Read-only financial intelligence for personal, household and small-business
 workspaces. Development, tests and demonstrations use synthetic data.
@@ -17,12 +19,13 @@ Phase0 is active. Historical original-scope P0-01 through P0-06 acceptance is pr
 See the [revision-bound closure](docs/implementation/phase-00/CR-0001_CLOSURE.md)
 and [approval history](docs/implementation/phase-00/CR-0001_APPROVAL.md). P0-08 is
 in independent review on branch `phase-00/p0-08` (source `da9e59c`), not accepted.
-This independent branch implements [P0-12 background workers](docs/implementation/phase-00/reports/P0-12_REPORT.md).
-P0-12 source `7f7dd24` is maintainer-accepted; its acceptance amendment is in the report.
-Shared migration and API/web
-cutover require separate approval; use isolated tests.
+P0-12 source `7f7dd24` and P0-13 source `422ed73` are maintainer-accepted;
+9/16 Phase0 tasks accepted. The separately authorized review rollout deployed
+the API/private metrics and additive worker schema; worker/RabbitMQ execution
+remains disabled there. Future deployments retain their own approval/recovery gates.
 
-The deployed original P0-07 runtime remains unchanged; accepted tenant source is not deployed.
+The existing synthetic review includes the accepted tenant/financial foundation;
+this rollout preserved its financial records and source/access boundaries.
 **P0-07 — Financial Domain Model** implements exact Money, versioned source facts,
 scoped financial APIs and atomic allocations; tenant remediation is maintainer-accepted.
 Banking provider, financial dashboard and AI workflows remain unavailable.
