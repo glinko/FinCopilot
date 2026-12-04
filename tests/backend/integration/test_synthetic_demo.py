@@ -43,7 +43,7 @@ class Activations:
     async def create(self, actor, value, factory=None):
         factory = factory or self.factory
         async with tenant_transaction(factory, actor) as context:
-            receipt = await activate(context, value, load_settings().instance_id)
+            receipt = await activate(context, value, load_settings().instance_id, 'phase0-synthetic-v1')
         self.pending[(factory.kw["info"]["tenant_id"], actor.id, receipt.dataset_id)] = (factory, actor, receipt)
         return receipt
 
@@ -425,7 +425,7 @@ async def test_valid_owner_transfer_denies_cached_activation_and_reset(ledger, a
             with pytest.raises(FinancialAccessDenied):
                 async with tenant_transaction(factory, a) as context:
                     if action == "activate":
-                        await activate(context, config(), load_settings().instance_id)
+                        await activate(context, config(), load_settings().instance_id, 'phase0-synthetic-v1')
                     else:
                         await reset(context, receipt.dataset_id, load_settings().instance_id)
         with migration_engine.begin() as db:
@@ -476,7 +476,7 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
         "aud": "fincopilot-api", "azp": "fincopilot-bff", "typ": "Bearer", "jti": uuid4().hex,
         "iat": now, "exp": now + 300}, key, algorithm="RS256", headers={"kid": "synthetic-demo-test"})
         for user in (a, b)}
-    body = {"persona": "family", "months": 1, "seed": 9001,
+    body = {"consent_version": "phase0-synthetic-v1", "persona": "family", "months": 1, "seed": 9001,
         "reference_date": "2026-12-04", "income_minor": 400000, "expense_minor": 200000}
     async with app.router.lifespan_context(app):
         app.state.oidc.keys = {"synthetic-demo-test": jwt.PyJWK.from_json(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))}

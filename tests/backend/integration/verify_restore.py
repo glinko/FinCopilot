@@ -52,6 +52,7 @@ def main():
         migrate(restored_settings)
         with restored.connect() as db:
             assert db.execute(text("SELECT version_num FROM app.alembic_version")).scalar_one()==migration_head()
+            assert db.execute(text("SELECT count(*) FROM app.consents")).scalar_one() == 0
         assert snapshot(restored)==before
         with source.connect() as db:
             assert db.execute(text("SELECT version_num FROM app.alembic_version")).scalar_one()=="p0cr_0006"

@@ -81,6 +81,7 @@ def main(argv=None):
     parser.add_argument('--session-file', type=Path)
     parser.add_argument('--dataset-id', type=UUID)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--consent-version', choices=['phase0-synthetic-v1'])
     args = parser.parse_args(argv)
     try:
         if args.action == 'reset':
@@ -103,7 +104,10 @@ def main(argv=None):
             else:
                 if args.session_file is None:
                     raise ValueError('Activation requires current protected session')
-                result = post_session(session_inputs(args.session_file), 'activate', config.canonical())
+                if args.consent_version is None:
+                    raise ValueError('Activation requires explicit synthetic processing consent version')
+                result = post_session(session_inputs(args.session_file), 'activate',
+                    {**config.canonical(), 'consent_version': args.consent_version})
         print(json.dumps(result))
         return 0
     except Exception:

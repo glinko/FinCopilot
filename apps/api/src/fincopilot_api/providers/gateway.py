@@ -3,9 +3,10 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from fincopilot_financial_domain.entities import Connection as CanonicalConnection
+from fincopilot_financial_domain.errors import FinancialAccessDenied
 from sqlalchemy import text
 
-from fincopilot_api import finance
+from fincopilot_api import finance, privacy
 from fincopilot_api.provider_namespace import NamespaceIdentity, NamespaceMapping
 from fincopilot_api.providers.contracts import (
     Capabilities,
@@ -86,6 +87,10 @@ class ProviderGateway:
         authorize_source(context, scope, workspace_id)
         # Scope objects, IDs and tenant membership are never sufficient alone.
         await authorize_workspace(context, workspace_id, "manage_settings")
+        try:
+            await privacy.require_consent(context, workspace_id, 'financial_data')
+        except FinancialAccessDenied:
+            raise ProviderError(ErrorCode.DENIED) from None
         row = (await context.session.execute(text(
             "SELECT id AS namespace_id,tenant_id,provider,environment,configuration_ref "
             "FROM app.provider_namespaces WHERE tenant_id=:tenant AND id=:id AND status='active'"

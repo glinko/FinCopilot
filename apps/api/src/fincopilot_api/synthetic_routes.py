@@ -25,6 +25,7 @@ CurrentUser = Annotated[Principal, Depends(require_principal)]
 
 
 class DemoConfig(ApiModel):
+    consent_version: Literal['phase0-synthetic-v1']
     persona: Literal['salaried', 'family', 'freelancer', 'small_business',
                      'financial_stress', 'multiple_businesses']
     months: int = Field(ge=1, le=24, strict=True)
@@ -35,7 +36,7 @@ class DemoConfig(ApiModel):
     expense_minor: int = Field(default=200000, ge=1000, le=10000000, strict=True)
 
     def domain(self) -> DatasetConfig:
-        return DatasetConfig(**self.model_dump())
+        return DatasetConfig(**self.model_dump(exclude={'consent_version'}))
 
 
 class DemoReset(ApiModel):
@@ -48,7 +49,7 @@ async def activation(request: Request, principal: CurrentUser, tenant: SelectedT
     try:
         config = value.domain()
         async with browser_tenant_transaction(request, principal, tenant) as context:
-            return await activate(context, config, request.app.state.settings.instance_id)
+            return await activate(context, config, request.app.state.settings.instance_id, value.consent_version)
     except FinancialAccessDenied:
         raise HTTPException(404) from None
     except FinancialConflict:

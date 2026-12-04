@@ -49,7 +49,7 @@ bootstrap configure-identity config build up down logs status migrate:
 	$(PYTHON) scripts/dev-stack.py $@
 
 seed:
-	$(PYTHON) scripts/seed-demo.py activate --profile "$(PROFILE)" --months "$(MONTHS)" --seed "$(SEED)" --reference-date "$(REFERENCE_DATE)" --session-file "$(SESSION_FILE)"
+	$(PYTHON) scripts/seed-demo.py activate --profile "$(PROFILE)" --months "$(MONTHS)" --seed "$(SEED)" --reference-date "$(REFERENCE_DATE)" --session-file "$(SESSION_FILE)" --consent-version "$(CONSENT_VERSION)"
 
 reset-demo:
 	$(PYTHON) scripts/seed-demo.py reset --dataset-id "$(DATASET_ID)" --session-file "$(SESSION_FILE)"

@@ -28,7 +28,7 @@ export function checkResponse(status: number) {
     window.location.replace("/login");
   throw new WorkspaceError(status);
 }
-async function csrfHeaders(scope: TenantScope) {
+export async function csrfHeaders(scope: TenantScope) {
   const { data, response } = await workspaceApi(scope).GET(
     "/api/auth/session",
     {

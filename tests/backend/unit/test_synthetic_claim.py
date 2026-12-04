@@ -96,11 +96,12 @@ async def test_busy_database_error_during_import_never_retries_activation_or_imp
     with (patch.object(service, "generate", return_value=dataset),
         patch.object(service, "DatasetProvider"), patch.object(service, "ProviderRegistry"),
         patch.object(service, "ProviderGateway", return_value=gateway),
+        patch.object(service.privacy, "grant", new_callable=AsyncMock),
         patch.object(service, "create_workspace", new=AsyncMock(return_value=SimpleNamespace(id=uuid4()))),
         patch.object(service, "begin_dataset", new_callable=AsyncMock) as claim,
         patch.object(service.asyncio, "sleep", new_callable=AsyncMock) as sleep):
         with pytest.raises(FinancialConflict):
-            await service.activate(context, config, "a" * 32)
+            await service.activate(context, config, "a" * 32, 'phase0-synthetic-v1')
     claim.assert_awaited_once()
     gateway.connect.assert_awaited_once()
     gateway.import_snapshot.assert_awaited_once()

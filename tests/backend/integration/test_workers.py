@@ -41,8 +41,9 @@ def service(ledger, migration_engine, tmp_path):
     with migration_engine.begin() as db:
         db.execute(text("INSERT INTO worker.principals(id,tenant_id,db_role) VALUES (:id,:tenant,'fincopilot_worker')"),
                    {"id": principal, "tenant": workspace.tenant_id})
-        db.execute(text("INSERT INTO worker.scopes(id,tenant_id,principal_id,source_workspace_id,owner_user_id,purpose,expires_at) VALUES (:id,:tenant,:principal,:workspace,:owner,'synthetic_demo',clock_timestamp()+interval '1 hour')"),
-                   {"id": scope, "tenant": workspace.tenant_id, "principal": principal, "workspace": workspace.id, "owner": ledger[1].id})
+        db.execute(text("INSERT INTO worker.scopes(id,tenant_id,principal_id,source_workspace_id,owner_user_id,purpose,expires_at,consent_id,consent_revision) VALUES (:id,:tenant,:principal,:workspace,:owner,'synthetic_demo',clock_timestamp()+interval '1 hour',:consent,:revision)"),
+                   {"id": scope, "tenant": workspace.tenant_id, "principal": principal, "workspace": workspace.id, "owner": ledger[1].id,
+                    "consent": ledger[0].kw['info']['worker_consent_id'], "revision": ledger[0].kw['info']['worker_consent_revision']})
     app = create_worker(config)
     with app.connection_for_write() as connection:
         for queue in app.conf.task_queues:

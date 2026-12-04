@@ -12,6 +12,7 @@ from fincopilot_financial_domain.errors import (
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from fincopilot_api import privacy
 from fincopilot_api.contracts import ApiModel
 from fincopilot_api.providers.gateway import ProviderGateway, ProviderRegistry
 from fincopilot_api.synthetic.contracts import DatasetConfig
@@ -70,8 +71,9 @@ async def begin_dataset(context: VerifiedTenantTransaction, parameters: dict[str
 
 
 async def activate(context: VerifiedTenantTransaction, config: DatasetConfig,
-                   instance_id: str) -> DemoReceipt:
+                   instance_id: str, consent_version: str | None = None) -> DemoReceipt:
     check_context(context, instance_id)
+    privacy.validate_grant('financial_data', consent_version or '')
     dataset = generate(config)
     identity = f'p010:{context.scope.tenant_id}:{context.scope.user_id}:{dataset.dataset_id}'
     dataset_id = uuid5(NAMESPACE_URL, identity)
@@ -89,12 +91,16 @@ async def activate(context: VerifiedTenantTransaction, config: DatasetConfig,
                 receipt = DemoReceipt.model_validate(row['receipt'])
                 for existing_workspace in receipt.workspace_ids:
                     await authorize_workspace(context, existing_workspace, 'manage_settings')
+                    await privacy.require_consent(context, existing_workspace, 'financial_data')
                 return receipt
             workspaces: dict[str, UUID] = {}
             for spec in dataset.workspaces:
                 business = BusinessInput(entity_type=spec.entity_type) if spec.type == 'business' else None
                 workspace = await create_workspace(context, WorkspaceCreate(
                     name=spec.name, type=spec.type, business=business))
+                # The caller explicitly acknowledged this exact synthetic policy.
+                # Existing/revoked datasets never receive an implicit regrant.
+                await privacy.grant(context, workspace.id, 'financial_data', consent_version or '')
                 workspaces[spec.key] = workspace.id
             scope = WorkspaceScope(context.scope, 'unified', tuple(workspaces.values()))
             registry = ProviderRegistry()
