@@ -3,14 +3,17 @@
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = "apps/api/src/fincopilot_api/migrations/versions/"
@@ -260,6 +263,79 @@ def verify_secret_scanner(gitleaks: str) -> None:
     )
 
 
+def verify_inventory(report: Path, kind: str, *, root: Path = ROOT) -> None:
+    """Reject clean-looking scans that omitted the installed dependency inventory."""
+    try:
+        if report.is_symlink() or not report.is_file() or report.stat().st_size > 16 * 1024**2:
+            raise ValueError
+        document = json.loads(report.read_bytes())
+        components = document.get("components")
+        if (
+            document.get("bomFormat") != "CycloneDX"
+            or not isinstance(components, list)
+            or not components
+        ):
+            raise ValueError
+        packages: dict[str, set[tuple[str, str]]] = {"pypi": set(), "npm": set()}
+        for component in components:
+            purl = component.get("purl", "")
+            if not isinstance(purl, str):
+                raise ValueError
+            for ecosystem in packages:
+                prefix = f"pkg:{ecosystem}/"
+                if not purl.startswith(prefix):
+                    continue
+                identity = purl[len(prefix) :].split("#", 1)[0].split("?", 1)[0]
+                name, separator, version = identity.rpartition("@")
+                if not separator or not name or not version:
+                    raise ValueError
+                name, version = unquote(name), unquote(version)
+                if ecosystem == "pypi":
+                    name = re.sub(r"[-_.]+", "-", name).lower()
+                packages[ecosystem].add((name, version))
+        if kind == "python":
+            site_packages = sorted((root / ".venv/lib").glob("python3.*/site-packages"))
+            if not site_packages:
+                raise ValueError
+            # Explicit paths prevent the scanner's base/global interpreter from
+            # supplying a different environment's packages. Metadata is read;
+            # package code, entry points and fetched modules are never imported.
+            expected = {
+                (
+                    re.sub(r"[-_.]+", "-", distribution.metadata["Name"]).lower(),
+                    distribution.version,
+                )
+                for distribution in importlib.metadata.distributions(
+                    path=[str(directory) for directory in site_packages]
+                )
+            }
+            if not expected or not expected.issubset(packages["pypi"]):
+                raise ValueError
+            print(
+                f"PASS Python scan inventory covers all {len(expected)} installed package/version pairs"
+            )
+        elif kind in {"api", "web"}:
+            ecosystem, sentinels = (
+                (
+                    "pypi",
+                    {"fastapi", "pydantic", "sqlalchemy", "psycopg", "cryptography", "celery"},
+                )
+                if kind == "api"
+                else ("npm", {"next", "react", "react-dom"})
+            )
+            if not sentinels.issubset({name for name, _ in packages[ecosystem]}):
+                raise ValueError
+            print(
+                f"PASS {kind} container inventory: {len(components)} components and runtime sentinels"
+            )
+        else:
+            raise ValueError
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        raise RuntimeError(
+            "Dependency inventory missing, invalid or incomplete for the selected scan"
+        ) from None
+
+
 def security_checks() -> None:
     os.umask(0o077)
     destination = ROOT / "artifacts/ci-security"
@@ -288,6 +364,8 @@ def security_checks() -> None:
         ["pnpm", "audit", "--audit-level", "high", "--json"],
         report=destination / "javascript.json",
     )
+    for name in ("python.json", "python-inventory.json"):
+        (destination / name).unlink(missing_ok=True)
     scan(
         [
             grype,
@@ -295,11 +373,12 @@ def security_checks() -> None:
             "--fail-on",
             "high",
             "--output",
-            "json",
-            "--file",
-            str(destination / "python.json"),
+            "json=" + str(destination / "python.json"),
+            "--output",
+            "cyclonedx-json=" + str(destination / "python-inventory.json"),
         ]
     )
+    verify_inventory(destination / "python-inventory.json", "python")
     print("PASS JavaScript and Python dependency audits (high/critical threshold)")
     for kind in ("api", "web"):
         archive = destination / f"{kind}.tar"
@@ -342,6 +421,8 @@ def security_checks() -> None:
                     check=True,
                     timeout=120,
                 )
+            for name in (f"{kind}.json", f"{kind}-inventory.json"):
+                (destination / name).unlink(missing_ok=True)
             scan(
                 [
                     grype,
@@ -349,11 +430,12 @@ def security_checks() -> None:
                     "--fail-on",
                     "high",
                     "--output",
-                    "json",
-                    "--file",
-                    str(destination / f"{kind}.json"),
+                    "json=" + str(destination / f"{kind}.json"),
+                    "--output",
+                    "cyclonedx-json=" + str(destination / f"{kind}-inventory.json"),
                 ]
             )
+            verify_inventory(destination / f"{kind}-inventory.json", kind)
         finally:
             archive.unlink(missing_ok=True)
     print("PASS API/web runtime container audits (high/critical threshold)")

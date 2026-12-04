@@ -107,6 +107,16 @@ Any future exception needs explicit scoped approval, expiry/revisit condition
 and a documented security assessment; critical unresolved findings block P0-14
 acceptance. Do not silently update application dependencies to obtain green scans.
 
+Each Grype invocation writes vulnerability JSON and CycloneDX inventory in the
+same scan. A zero-match report alone is insufficient. Python inventory must
+contain every normalized package-name/version pair read directly from the frozen
+`.venv/lib/python3.*/site-packages` metadata; the global interpreter's installed
+packages are never substituted. Container inventories must be nonempty and include
+the expected API runtime sentinels (FastAPI, Pydantic, SQLAlchemy, psycopg,
+cryptography, Celery) or web sentinels (Next, React, React DOM). Inventory JSON
+is limited to16MiB; missing, malformed, empty or incomplete inventory blocks CI.
+The comparison reads metadata only and never imports dependency package code.
+
 Reports under ignored `artifacts/ci-security/` are local operator-only (0700
 directory, 0600 newly created files). Raw scanner diagnostics are suppressed;
 Gitleaks redacts values. Reports and browser traces are never uploaded as workflow
