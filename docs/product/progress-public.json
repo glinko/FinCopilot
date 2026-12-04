@@ -127,7 +127,8 @@
     "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
-    "P0-14": "Approved base remediation passed local regressions; web passed its container scan. Remaining API High findings block task completion; partial changes await review and publisher activation is pending."
+    "P0-14": "Approved base remediation passed local regressions; web passed its container scan. Remaining API High findings block task completion; partial changes await review and publisher activation is pending.",
+    "P0-15": "Preliminary interface audit and integration plan are prepared. Full synthetic demo implementation is blocked by provider feasibility and CI security prerequisite acceptance."
   },
   "tests": {
     "P0-07": [

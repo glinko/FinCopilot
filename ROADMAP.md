@@ -82,7 +82,7 @@ and distinguish the published snapshot from that original baseline.
 | P0-11 | Accepted; handoff4ea4c48, application/test e22ea15, worker harness ad5ee42 | RISK-13 shared broker startup review before enablement; separate rollout gate |
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
 | P0-14 | Blocked | Approved base changes/regressions verified; web0 Critical/High, API0 Critical/82 High; partial changes ready for review, unchanged security gate blocks acceptance; no Actions/deployment |
-| P0-15 | Pending | Integration/demo after required accepted dependencies |
+| P0-15 | Blocked for full implementation; preliminary audit delivered | [Interface/gap plan](docs/implementation/phase-00/reports/P0-15_REPORT.md); requires P0-09 evidence/allowed reviewed sandbox exception and accepted P0-14 security gate; no demo UI completion claimed |
 | P0-16 | Pending | Completion reconciliation/review; explicit next-phase authorization |
 
 Infrastructure bootstrap update (2026-12-02 UTC): separately authorized tooling
