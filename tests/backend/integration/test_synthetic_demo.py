@@ -282,12 +282,12 @@ async def test_instance_and_expired_context_guards_are_atomic(ledger, activation
     wrong_instance = "0" * 32 if load_settings().instance_id != "0" * 32 else "1" * 32
     with pytest.raises(FinancialAccessDenied):
         async with tenant_transaction(factory, a) as context:
-            await activate(context, config(), wrong_instance)
+            await activate(context, config(), wrong_instance, 'phase0-synthetic-v1')
     assert await counts(factory, a) == before
     async with tenant_transaction(factory, a) as context:
         expired = context
     with pytest.raises(FinancialAccessDenied):
-        await activate(expired, config(), load_settings().instance_id)
+        await activate(expired, config(), load_settings().instance_id, 'phase0-synthetic-v1')
     assert await counts(factory, a) == before
 
 
@@ -500,6 +500,10 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
             headers = await login(a)
             assert (await client.post("/api/v1/demo/activate", headers={k: v for k, v in headers.items()
                 if k != "X-CSRF-Token"}, json=body)).status_code == 403
+            before_choice = await counts(factory, a)
+            assert (await client.post('/api/v1/demo/activate', headers=headers,
+                json={k: v for k, v in body.items() if k != 'consent_version'})).status_code == 422
+            assert await counts(factory, a) == before_choice
             response = await client.post("/api/v1/demo/activate", headers=headers, json=body)
             assert response.status_code == 200
             receipt = DemoReceipt.model_validate(response.json())

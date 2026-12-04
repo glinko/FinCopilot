@@ -75,7 +75,10 @@ def upgrade() -> None:
       LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
     DECLARE v_tenant uuid; v_target uuid; v_action text;
     BEGIN
-      IF TG_TABLE_NAME='tenants' THEN
+      IF TG_TABLE_NAME='consents' THEN
+        v_tenant=NEW.tenant_id; v_target=NEW.id;
+        v_action=CASE WHEN TG_OP='INSERT' THEN 'consent_granted' ELSE 'consent_revoked' END;
+      ELSIF TG_TABLE_NAME='tenants' THEN
         v_tenant=NEW.id; v_target=NEW.id; v_action='tenant_changed';
       ELSIF TG_TABLE_NAME='tenant_memberships' THEN
         IF TG_OP='DELETE' THEN v_tenant=OLD.tenant_id; v_target=OLD.id;
@@ -102,6 +105,8 @@ def upgrade() -> None:
       RETURN NEW;
     END $$;
     REVOKE ALL ON FUNCTION app.privacy_lifecycle_audit() FROM PUBLIC,fincopilot_app;
+    CREATE TRIGGER privacy_processing_consent_audit AFTER INSERT OR UPDATE ON app.consents
+      FOR EACH ROW EXECUTE FUNCTION app.privacy_lifecycle_audit();
     CREATE TRIGGER privacy_tenant_audit AFTER INSERT OR UPDATE ON app.tenants
       FOR EACH ROW EXECUTE FUNCTION app.privacy_lifecycle_audit();
     CREATE TRIGGER privacy_tenant_member_audit AFTER INSERT OR UPDATE OR DELETE ON app.tenant_memberships
@@ -145,7 +150,7 @@ def upgrade() -> None:
     END $$;
     CREATE FUNCTION app.privacy_grant(p_workspace uuid,p_purpose text,p_policy text) RETURNS uuid
       LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-    DECLARE v_result uuid; v_created boolean;
+    DECLARE v_result uuid;
     BEGIN
       PERFORM app.finance_require_owner(p_workspace);
       IF p_purpose IS NULL OR p_purpose NOT IN ('financial_data','synthetic_demo')
@@ -154,15 +159,11 @@ def upgrade() -> None:
       INSERT INTO app.consents(tenant_id,grantor_user_id,workspace_id,purpose,policy_version)
         VALUES(app.current_tenant_id(),app.tenant_actor_id(),p_workspace,p_purpose,p_policy)
         ON CONFLICT DO NOTHING RETURNING id INTO v_result;
-      v_created=v_result IS NOT NULL;
       IF v_result IS NULL THEN
         SELECT id INTO v_result FROM app.consents WHERE tenant_id=app.current_tenant_id()
           AND grantor_user_id=app.tenant_actor_id() AND workspace_id=p_workspace AND purpose=p_purpose
           AND policy_version=p_policy AND revoked_at IS NULL FOR SHARE;
         IF v_result IS NULL THEN RAISE EXCEPTION 'Consent state conflict' USING ERRCODE='40001'; END IF;
-      END IF;
-      IF v_created THEN
-        PERFORM app.privacy_record_event(app.current_tenant_id(),'consent_granted',v_result);
       END IF;
       RETURN v_result;
     END $$;
@@ -177,7 +178,6 @@ def upgrade() -> None:
       IF v_consent.revoked_at IS NOT NULL THEN RETURN; END IF;
       UPDATE app.consents SET revoked_at=clock_timestamp(),revision=revision+1
         WHERE tenant_id=v_consent.tenant_id AND id=v_consent.id;
-      PERFORM app.privacy_record_event(v_consent.tenant_id,'consent_revoked',v_consent.id);
     END $$;
     ALTER TABLE worker.scopes ADD COLUMN consent_id uuid;
     ALTER TABLE worker.scopes ADD COLUMN consent_revision integer;

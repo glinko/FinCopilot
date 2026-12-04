@@ -74,6 +74,11 @@ action, target, outcome and timestamp fields without financial payloads. Failed
 transactions roll back their attempted events; durable denial audit is not
 claimed. Closed technical failure telemetry is separate.
 
+Consent row triggers cover both normal fixed-writer operations and authorized
+direct maintenance INSERT/revocation UPDATE. Maintenance records identify the
+operator DB role rather than inventing a user action. Functions do not emit a
+second event; idempotent conflict/repeated-revoke paths create no additional event.
+
 Revocation differs from disconnect, deleting financial data, closing a workspace,
 offboarding a tenant and deleting identity. Consent rows cascade only when their
 exact workspace is removed. Minimal audit references survive workspace cleanup

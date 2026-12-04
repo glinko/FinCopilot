@@ -321,6 +321,36 @@ async def test_audit_is_closed_scoped_append_only_and_truthful_about_operator_ch
             "WHERE actor_kind='operator'"))).scalar_one() == 0
 
 
+async def test_maintenance_consent_insert_and_valid_revocation_have_truthful_private_operator_audits(
+    ledger, migration_engine,
+):
+    factory, actor, _, _, business, *_ = ledger
+    identity = uuid4()
+    parameters = {"id": identity, "tenant": business.tenant_id,
+        "workspace": business.id, "actor": actor.id, "policy": POLICY}
+    # This privileged connection belongs to this disposable synthetic fixture.
+    # It verifies truthful maintenance attribution, not a runtime grant bypass.
+    with migration_engine.begin() as db:
+        db.execute(text("INSERT INTO app.consents(id,tenant_id,workspace_id,grantor_user_id,purpose,policy_version) "
+            "VALUES(:id,:tenant,:workspace,:actor,'synthetic_demo',:policy)"), parameters)
+        db.execute(text("UPDATE app.consents SET revoked_at=clock_timestamp(),revision=revision+1 "
+            "WHERE tenant_id=:tenant AND id=:id"), parameters)
+        events = db.execute(text("SELECT action,actor_kind,actor_user_id,actor_db_role,outcome,occurred_at "
+            "FROM app.security_audit_events WHERE tenant_id=:tenant AND target_id=:id "
+            "AND action IN ('consent_granted','consent_revoked')"), parameters).all()
+        assert len(events) == 2
+        assert {event.action for event in events} == {"consent_granted", "consent_revoked"}
+        assert all(event.actor_kind == "operator" and event.actor_user_id is None
+            and event.actor_db_role in {"fincopilot_migrator", "fincopilot_admin", "postgres"}
+            and event.outcome == "succeeded" and event.occurred_at.tzinfo is not None for event in events)
+        stored = db.execute(text("SELECT revision,revoked_at FROM app.consents WHERE tenant_id=:tenant AND id=:id"),
+            parameters).one()
+        assert stored.revision == 2 and stored.revoked_at is not None
+    async with tenant_transaction(factory, actor) as context:
+        assert (await context.session.execute(text("SELECT count(*) FROM app.security_audit_events "
+            "WHERE tenant_id=:tenant AND target_id=:id"), parameters)).scalar_one() == 0
+
+
 @pytest.fixture
 async def privacy_http(ledger):
     factory, actor, stranger, personal, *_ = ledger

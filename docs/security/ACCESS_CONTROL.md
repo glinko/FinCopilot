@@ -48,7 +48,10 @@ enrollment/revocation and worker
 principal/scope changes are also audited with fixed target references, covering
 service authority and expiry/version changes without recording their raw values.
 All triggers commit with the real control transaction; rollback removes the
-event. No raw before/
+event. Consent INSERT/revocation UPDATE also use row triggers, so direct authorized
+maintenance changes receive truthful operator events. Grant/revoke functions do
+not duplicate them; conflicting inserts and repeated revocation produce no new
+row event. No raw before/
 after JSON, credentials, financial values, names, merchants, headers or SQL text
 is stored. Target UUIDs are sensitive references, not access proof. Canonical
 classification/allocation history remains the financial decision history.

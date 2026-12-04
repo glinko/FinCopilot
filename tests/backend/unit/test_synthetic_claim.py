@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 from fincopilot_api.synthetic import service
 from fincopilot_api.synthetic.contracts import DatasetConfig
-from fincopilot_financial_domain.errors import FinancialConflict
+from fincopilot_financial_domain.errors import FinancialConflict, FinancialValidation
 from sqlalchemy.exc import DBAPIError
 
 
@@ -15,6 +15,17 @@ def database_failure(code):
     original = RuntimeError("synthetic DB diagnostic")
     original.sqlstate = code
     return DBAPIError("synthetic statement", {}, original, False)
+
+
+async def test_missing_processing_choice_cannot_generate_or_write_a_demo():
+    context = context_with_results([])
+    config = DatasetConfig('salaried', 1, 7, date(2026, 12, 4))
+    with patch.object(service, 'generate') as generate:
+        with pytest.raises(FinancialValidation):
+            await service.activate(context, config, 'a' * 32)
+    generate.assert_not_called()
+    context.session.execute.assert_not_awaited()
+    assert not context.session.entered
 
 
 class Savepoint:
