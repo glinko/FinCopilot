@@ -335,6 +335,15 @@ class PublisherPublication(unittest.TestCase):
             self.publish(revision)
         self.assert_preserved()
 
+    def test_oversized_public_projection_is_rejected_before_publication(self):
+        self.public["project"] = "S" * 2_000_001
+        revision = self.accepted_candidate()
+        with self.assertRaisesRegex(ValueError, "deployed reader's size limit"):
+            self.publish(revision)
+        self.assert_preserved()
+        self.assertFalse((self.settings.state / "receipt.json").exists())
+        self.assertFalse((self.settings.state / "previous").exists())
+
     def test_backward_source_revision_cannot_replace_newer_publication(self):
         revision = self.accepted_candidate()
         self.publish(revision)

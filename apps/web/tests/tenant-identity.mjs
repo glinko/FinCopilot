@@ -591,10 +591,34 @@ try {
   await page
     .getByRole("heading", { name: "Building Financial Copilot" })
     .waitFor();
-  await page.getByText("43.75", { exact: false }).waitFor();
   const projects = await api(page, "/api/v1/portal/projects");
   require(projects.status === 200 && projects.data.length === 1);
   const projectId = projects.data[0].id;
+  const repositoryProgress = await api(
+    page,
+    "/api/v1/portal/projects/" + projectId + "/progress",
+  );
+  require(repositoryProgress.status === 200);
+  const actualSnapshot = repositoryProgress.data.snapshot;
+  require(actualSnapshot.schema_version === 1 && actualSnapshot.phases.length === 9);
+  const actualPhase = actualSnapshot.phases.find(
+    (candidate) => candidate.id === actualSnapshot.current_phase,
+  );
+  require(actualPhase && Number.isFinite(actualPhase.progress));
+  const acceptanceCard = page.locator(".pp-stats > div").filter({
+    has: page.getByText("Current phase acceptance", { exact: true }),
+  });
+  await acceptanceCard
+    .getByText(
+      `${actualPhase.accepted} of ${actualPhase.mandatory} mandatory tasks accepted`,
+      { exact: true },
+    )
+    .waitFor();
+  require(
+    (await acceptanceCard.locator("strong").evaluate(
+      (element) => element.childNodes[0].textContent.trim(),
+    )) === String(actualPhase.progress),
+  );
   const portalProof = await session(page);
   stage = "portal persistent feedback submission";
   const portalHeaders = {

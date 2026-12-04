@@ -147,6 +147,8 @@ def publish(settings, source, revision, mirror):
 
     snapshot = SYNC.generate(source, revision)
     raw = snapshot.model_dump_json().encode()
+    if len(raw) > 2_000_000:
+        raise ValueError("Public snapshot exceeds the deployed reader's size limit")
     with settings.operation_lock.open("a") as operation:
         fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
         with (settings.progress / ".sync.lock").open("a") as lock:
