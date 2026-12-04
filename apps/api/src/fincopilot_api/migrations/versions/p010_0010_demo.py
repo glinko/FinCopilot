@@ -117,7 +117,7 @@ def upgrade() -> None:
 
     CREATE FUNCTION app.demo_reset(p_id uuid,p_instance text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-    DECLARE d app.demo_datasets; resource record; links uuid[]; accounts uuid[]; transactions uuid[]; spaces uuid[]; space uuid;
+    DECLARE d app.demo_datasets; resource record; v_connection_ids uuid[]; v_account_ids uuid[]; v_transaction_ids uuid[]; v_workspace_ids uuid[]; v_workspace_id uuid;
     BEGIN
       PERFORM app.demo_require_environment(p_instance);
       SELECT * INTO d FROM app.demo_datasets WHERE tenant_id=app.current_tenant_id()
@@ -131,45 +131,45 @@ def upgrade() -> None:
           AND c.namespace=d.owner_user_id AND c.provider='mock' FOR UPDATE;
         IF NOT FOUND THEN RAISE EXCEPTION 'Demo provenance denied' USING ERRCODE='42501'; END IF;
       END LOOP;
-      SELECT coalesce(array_agg(connection_id),'{}'::uuid[]) INTO links FROM app.demo_resources
+      SELECT coalesce(array_agg(connection_id),'{}'::uuid[]) INTO v_connection_ids FROM app.demo_resources
         WHERE tenant_id=d.tenant_id AND dataset_id=d.id;
-      SELECT coalesce(array_agg(DISTINCT workspace_id),'{}'::uuid[]) INTO spaces FROM app.demo_resources
+      SELECT coalesce(array_agg(DISTINCT workspace_id),'{}'::uuid[]) INTO v_workspace_ids FROM app.demo_resources
         WHERE tenant_id=d.tenant_id AND dataset_id=d.id;
       IF EXISTS(SELECT 1 FROM app.connections WHERE tenant_id=d.tenant_id AND provider_namespace_id=d.namespace_id
-        AND NOT(id=ANY(links))) THEN RAISE EXCEPTION 'Unregistered source retained' USING ERRCODE='42501'; END IF;
-      PERFORM id FROM app.accounts WHERE tenant_id=d.tenant_id AND connection_id=ANY(links) FOR UPDATE;
-      SELECT coalesce(array_agg(id),'{}'::uuid[]) INTO accounts FROM app.accounts
-        WHERE tenant_id=d.tenant_id AND connection_id=ANY(links);
-      PERFORM id FROM app.transactions WHERE tenant_id=d.tenant_id AND account_id=ANY(accounts) FOR UPDATE;
-      SELECT coalesce(array_agg(id),'{}'::uuid[]) INTO transactions FROM app.transactions
-        WHERE tenant_id=d.tenant_id AND account_id=ANY(accounts);
+        AND NOT(id=ANY(v_connection_ids))) THEN RAISE EXCEPTION 'Unregistered source retained' USING ERRCODE='42501'; END IF;
+      PERFORM id FROM app.accounts WHERE tenant_id=d.tenant_id AND connection_id=ANY(v_connection_ids) FOR UPDATE;
+      SELECT coalesce(array_agg(id),'{}'::uuid[]) INTO v_account_ids FROM app.accounts
+        WHERE tenant_id=d.tenant_id AND connection_id=ANY(v_connection_ids);
+      PERFORM id FROM app.transactions WHERE tenant_id=d.tenant_id AND account_id=ANY(v_account_ids) FOR UPDATE;
+      SELECT coalesce(array_agg(id),'{}'::uuid[]) INTO v_transaction_ids FROM app.transactions
+        WHERE tenant_id=d.tenant_id AND account_id=ANY(v_account_ids);
       SET CONSTRAINTS ALL DEFERRED;
       UPDATE app.transactions SET active_allocation_set_id=NULL,effective_classification_id=NULL,
-        allocation_state='unresolved' WHERE tenant_id=d.tenant_id AND id=ANY(transactions);
+        allocation_state='unresolved' WHERE tenant_id=d.tenant_id AND id=ANY(v_transaction_ids);
       DELETE FROM app.transaction_allocations WHERE tenant_id=d.tenant_id AND set_id IN
-        (SELECT id FROM app.allocation_sets WHERE tenant_id=d.tenant_id AND transaction_id=ANY(transactions));
-      DELETE FROM app.allocation_sets WHERE tenant_id=d.tenant_id AND transaction_id=ANY(transactions);
-      DELETE FROM app.classifications WHERE tenant_id=d.tenant_id AND transaction_id=ANY(transactions);
-      DELETE FROM app.transaction_versions WHERE tenant_id=d.tenant_id AND transaction_id=ANY(transactions);
-      DELETE FROM app.transactions WHERE tenant_id=d.tenant_id AND id=ANY(transactions);
-      DELETE FROM app.balance_snapshots WHERE tenant_id=d.tenant_id AND account_id=ANY(accounts);
-      DELETE FROM app.accounts WHERE tenant_id=d.tenant_id AND id=ANY(accounts);
+        (SELECT id FROM app.allocation_sets WHERE tenant_id=d.tenant_id AND transaction_id=ANY(v_transaction_ids));
+      DELETE FROM app.allocation_sets WHERE tenant_id=d.tenant_id AND transaction_id=ANY(v_transaction_ids);
+      DELETE FROM app.classifications WHERE tenant_id=d.tenant_id AND transaction_id=ANY(v_transaction_ids);
+      DELETE FROM app.transaction_versions WHERE tenant_id=d.tenant_id AND transaction_id=ANY(v_transaction_ids);
+      DELETE FROM app.transactions WHERE tenant_id=d.tenant_id AND id=ANY(v_transaction_ids);
+      DELETE FROM app.balance_snapshots WHERE tenant_id=d.tenant_id AND account_id=ANY(v_account_ids);
+      DELETE FROM app.accounts WHERE tenant_id=d.tenant_id AND id=ANY(v_account_ids);
       DELETE FROM app.demo_resources WHERE tenant_id=d.tenant_id AND dataset_id=d.id;
-      DELETE FROM app.connections WHERE tenant_id=d.tenant_id AND id=ANY(links);
+      DELETE FROM app.connections WHERE tenant_id=d.tenant_id AND id=ANY(v_connection_ids);
       DELETE FROM app.demo_datasets WHERE tenant_id=d.tenant_id AND id=d.id;
       DELETE FROM app.provider_namespaces WHERE tenant_id=d.tenant_id AND id=d.namespace_id;
-      FOREACH space IN ARRAY spaces LOOP
+      FOREACH v_workspace_id IN ARRAY v_workspace_ids LOOP
         -- Remove only the exact registered empty shell. Preserve manual sources,
         -- external allocation targets and other members; never sweep an owner.
-        IF NOT EXISTS(SELECT 1 FROM app.connections WHERE tenant_id=d.tenant_id AND workspace_id=space)
-          AND NOT EXISTS(SELECT 1 FROM app.transaction_allocations WHERE tenant_id=d.tenant_id AND workspace_id=space)
-          AND NOT EXISTS(SELECT 1 FROM app.memberships WHERE tenant_id=d.tenant_id AND workspace_id=space
+        IF NOT EXISTS(SELECT 1 FROM app.connections WHERE tenant_id=d.tenant_id AND workspace_id=v_workspace_id)
+          AND NOT EXISTS(SELECT 1 FROM app.transaction_allocations WHERE tenant_id=d.tenant_id AND workspace_id=v_workspace_id)
+          AND NOT EXISTS(SELECT 1 FROM app.memberships WHERE tenant_id=d.tenant_id AND workspace_id=v_workspace_id
             AND user_id<>d.owner_user_id) THEN
           BEGIN
-            DELETE FROM app.business_entities WHERE tenant_id=d.tenant_id AND workspace_id=space;
-            DELETE FROM app.memberships WHERE tenant_id=d.tenant_id AND workspace_id=space
+            DELETE FROM app.business_entities WHERE tenant_id=d.tenant_id AND workspace_id=v_workspace_id;
+            DELETE FROM app.memberships WHERE tenant_id=d.tenant_id AND workspace_id=v_workspace_id
               AND user_id=d.owner_user_id;
-            DELETE FROM app.workspaces WHERE tenant_id=d.tenant_id AND id=space
+            DELETE FROM app.workspaces WHERE tenant_id=d.tenant_id AND id=v_workspace_id
               AND owner_user_id=d.owner_user_id;
           EXCEPTION WHEN foreign_key_violation THEN
             -- Restore the shell and metadata when another subsystem references it.

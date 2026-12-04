@@ -37,6 +37,9 @@ def database_error(error: DBAPIError) -> Exception:
         return FinancialConflict('Demo state conflict')
     if code in {'23514', '23503', '23502', '22P02'}:
         return FinancialValidation('Invalid demo state')
+    if code in {'42702', '42804', '42809', '42P01', '55006', '57014'}:
+        # Only fixed PostgreSQL invariant codes, never SQL text/parameters/values.
+        return FinancialValidation('Demo SQL invariant rejected (' + code + ')')
     return FinancialValidation('Demo operation unavailable')
 
 

@@ -45,7 +45,7 @@ confidence or tax labels. Business-purpose truth does not assert deductibility.
 
 DatasetProvider reuses accepted P0-08 context/namespace/page contracts and supports
 normal/delayed/error scenarios. Accepted import bound is10×100 rows/Connection;
-current24-month maximum is340. Page cursor is not an incremental checkpoint.
+current24-month maximum is369. Page cursor is not an incremental checkpoint.
 Coincident raw account IDs in distinct namespaces remain separate canonical IDs.
 
 ## Commands
