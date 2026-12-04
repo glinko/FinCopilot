@@ -6,7 +6,7 @@ PNPM ?= pnpm
 help:
 	@echo "Available: bootstrap-tools install doctor check lint typecheck test check-locks verify"
 	@echo "Services: bootstrap configure-identity configure-oidc config build up down logs status migrate verify-infra test-integration test-browser"
-	@echo "Contracts: generate-api-client check-api-client; demo seed/reset/security workflows remain unavailable."
+	@echo "Contracts: generate-api-client check-api-client; seed/reset-demo require current protected session inputs."
 
 bootstrap-tools:
 	$(PYTHON) scripts/bootstrap-tools.py --expected-hostname fincopilot-dev
@@ -45,8 +45,14 @@ check-locks:
 verify: doctor lint test check-locks typecheck check-api-client
 
 .PHONY: bootstrap configure-identity configure-oidc config up down logs status verify-infra build migrate seed reset-demo test-integration test-security generate-api-client
-bootstrap configure-identity config build up down logs status migrate seed reset-demo:
+bootstrap configure-identity config build up down logs status migrate:
 	$(PYTHON) scripts/dev-stack.py $@
+
+seed:
+	$(PYTHON) scripts/seed-demo.py activate --profile "$(PROFILE)" --months "$(MONTHS)" --seed "$(SEED)" --reference-date "$(REFERENCE_DATE)" --session-file "$(SESSION_FILE)"
+
+reset-demo:
+	$(PYTHON) scripts/seed-demo.py reset --dataset-id "$(DATASET_ID)" --session-file "$(SESSION_FILE)"
 
 verify-infra:
 	$(PYTHON) scripts/verify-infra.py

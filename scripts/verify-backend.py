@@ -74,7 +74,8 @@ def main(isolated_only=False):
             compose('up', '-d', 'runner')
             ownership()
             hashes = {str(path.relative_to(STACK.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-                      for path in (STACK.ROOT/'tests/backend').rglob('*.py')}
+                      for folder in ('tests/backend', 'tests/evaluation')
+                      for path in (STACK.ROOT/folder).rglob('*') if path.is_file() and path.suffix in {'.py', '.json'}}
             audit = "from pathlib import Path; import hashlib,json; expected=json.loads("+repr(json.dumps(hashes))+"); assert all(hashlib.sha256(Path('/app',name).read_bytes()).hexdigest()==digest for name,digest in expected.items()), 'Test image source drift'; print('PASS test image source hashes match current checkout')"
             print(compose('exec', '-T', 'runner', 'python', '-c', audit), end='', flush=True)
             profiles = [

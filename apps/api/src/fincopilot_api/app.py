@@ -24,6 +24,7 @@ from fincopilot_api.portal_routes import router as portal_router
 from fincopilot_api.routes import router
 from fincopilot_api.sessions import Sessions
 from fincopilot_api.settings import Settings, load_settings
+from fincopilot_api.synthetic_routes import router as synthetic_router
 from fincopilot_api.telemetry.metrics import Telemetry
 from fincopilot_api.telemetry.server import MetricsConfig, MetricsServer
 from fincopilot_api.tenant_routes import router as tenant_router
@@ -42,6 +43,7 @@ def base_app() -> FastAPI:
     app.include_router(finance_router)
     app.include_router(tenant_router)
     app.include_router(portal_router)
+    app.include_router(synthetic_router)
     app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
     return app

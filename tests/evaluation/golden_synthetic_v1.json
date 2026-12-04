@@ -1,0 +1,44 @@
+{
+  "months": 1,
+  "personas": {
+    "family": {
+      "accounts": 6,
+      "dataset_id": "c599e5af-5cfe-5e70-b8ff-43604d0dd27a",
+      "sha256": "e9dc89f26182abf1ea8cd68c038bb259eb6ccb9d46f892e5a4caf597c8b16cae",
+      "transactions": 29
+    },
+    "financial_stress": {
+      "accounts": 5,
+      "dataset_id": "69e9997a-d1ea-588f-9bce-24cafc76bc07",
+      "sha256": "a2f823cdd300bc46517e1096ee56f8a9c9ab3c6070f82b690a6868051ead0c04",
+      "transactions": 21
+    },
+    "freelancer": {
+      "accounts": 5,
+      "dataset_id": "069766bf-9b2b-5257-b424-41b69be86f25",
+      "sha256": "4fccebf780434e8ecd0ccffd01825bbbf5d18ea2dfa64b9af473837e49ea4606",
+      "transactions": 30
+    },
+    "multiple_businesses": {
+      "accounts": 6,
+      "dataset_id": "570ea7f1-8b50-529d-809c-0e554e61d9b7",
+      "sha256": "977111c83d200b376a51e3b3cbd2549b77a5eceebc911d9a4e22bf5fcd822f8d",
+      "transactions": 35
+    },
+    "salaried": {
+      "accounts": 4,
+      "dataset_id": "5b96fda4-93a6-53e7-aedd-54e52139ce17",
+      "sha256": "39a83caf87001483ec03c235086ef1dd31ca912f5ae8efa1744b9a350640a894",
+      "transactions": 19
+    },
+    "small_business": {
+      "accounts": 6,
+      "dataset_id": "bedd629f-e659-56c7-a625-081fff1813e3",
+      "sha256": "1ed9a8760bae5a6c497541abd046ff13cdaa40d01ed7a73b00be8ed24f37ff73",
+      "transactions": 31
+    }
+  },
+  "reference_date": "2026-12-04",
+  "seed": 314159,
+  "version": "synthetic-v1"
+}

@@ -1,0 +1,269 @@
+"""Real PostgreSQL P0-10 activation/reset isolation; no shared database targets."""
+import asyncio
+import time
+from dataclasses import dataclass, field
+from datetime import date
+from uuid import UUID, uuid4
+
+import httpx2 as httpx
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+from financial_fixture import tenant_transaction
+from fincopilot_api import finance
+from fincopilot_api.app import create_app
+from fincopilot_api.settings import load_settings
+from fincopilot_api.synthetic.contracts import DatasetConfig
+from fincopilot_api.synthetic.service import DemoReceipt, activate, reset
+from fincopilot_api.tenancy import TenantAccessDenied
+from fincopilot_api.workspace_authorization import resolve_scope
+from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
+from sqlalchemy import text
+from test_finance import imported
+from test_finance import ledger as ledger
+from test_financial_tenants import second_tenant as second_tenant
+
+pytestmark = pytest.mark.integration
+
+
+def config(persona="salaried", seed=2718):
+    return DatasetConfig(persona=persona, months=1, seed=seed, reference_date=date(2026, 12, 4))
+
+
+@dataclass
+class Activations:
+    factory: object
+    pending: dict = field(default_factory=dict)
+
+    async def create(self, actor, value, factory=None):
+        factory = factory or self.factory
+        async with tenant_transaction(factory, actor) as context:
+            receipt = await activate(context, value, load_settings().instance_id)
+        self.pending[(factory.kw["info"]["tenant_id"], actor.id, receipt.dataset_id)] = (factory, actor, receipt)
+        return receipt
+
+    async def remove(self, actor, receipt, factory=None):
+        factory = factory or self.factory
+        async with tenant_transaction(factory, actor) as context:
+            await reset(context, receipt.dataset_id, load_settings().instance_id)
+        self.pending.pop((factory.kw["info"]["tenant_id"], actor.id, receipt.dataset_id), None)
+
+
+@pytest.fixture
+async def activations(ledger):
+    tracker = Activations(ledger[0])
+    try:
+        yield tracker
+    finally:
+        # Each test-owned registration must be removed before the legacy ledger's
+        # narrower known-table teardown runs. Never broaden its deletion scope.
+        for factory, actor, receipt in reversed(tuple(tracker.pending.values())):
+            await tracker.remove(actor, receipt, factory)
+
+
+async def counts(factory, actor):
+    async with tenant_transaction(factory, actor) as context:
+        return {name: (await context.session.execute(text(f"SELECT count(*) FROM app.{name}"))).scalar_one()
+            for name in ("connections", "accounts", "transactions", "transaction_versions",
+                "balance_snapshots", "classifications", "allocation_sets")}
+
+
+async def test_repeat_and_concurrent_activation_are_idempotent(ledger, activations):
+    factory, a, *_ = ledger
+    sentinel = await imported(ledger)
+    before = await counts(factory, a)
+    first = await activations.create(a, config())
+    after = await counts(factory, a)
+    assert isinstance(first.dataset_id, UUID) and first.workspace_ids
+    assert first.account_count > 0 and first.transaction_count > 0
+    assert after["transactions"] - before["transactions"] == first.transaction_count
+    assert after["accounts"] - before["accounts"] == first.account_count
+    assert after["classifications"] == before["classifications"]
+    assert after["allocation_sets"] == before["allocation_sets"]
+    again = await activations.create(a, config())
+    assert again == first and await counts(factory, a) == after
+    with pytest.raises(FinancialConflict):
+        await activations.create(a, config("freelancer", 77))
+    assert await counts(factory, a) == after
+    await activations.remove(a, first)
+    assert await counts(factory, a) == before
+    concurrent = await asyncio.gather(*(activations.create(a, config("freelancer", 77)) for _ in range(2)))
+    assert concurrent[0] == concurrent[1]
+    second_counts = await counts(factory, a)
+    assert second_counts["transactions"] - before["transactions"] == concurrent[0].transaction_count
+    async with tenant_transaction(factory, a) as context:
+        scope = await resolve_scope(context, "unified", None)
+        preserved = await finance.get_transaction(context, scope, sentinel.id)
+        assert preserved.source_revision == 1 and preserved.facts == sentinel.facts
+
+
+async def test_reset_preserves_other_owner_and_unrelated_source_records(ledger, activations):
+    factory, a, b, *_ = ledger
+    sentinel = await imported(ledger)
+    baseline = await counts(factory, a)
+    own = await activations.create(a, config("small_business"))
+    other = await activations.create(b, config("small_business"))
+    assert own.dataset_id != other.dataset_id
+    assert not set(own.workspace_ids) & set(other.workspace_ids)
+    others = await counts(factory, b)
+    with pytest.raises(FinancialAccessDenied):
+        async with tenant_transaction(factory, a) as context:
+            await reset(context, other.dataset_id, load_settings().instance_id)
+    assert await counts(factory, b) == others
+    await activations.remove(a, own)
+    assert await counts(factory, a) == baseline
+    assert await counts(factory, b) == others
+    async with tenant_transaction(factory, a) as context:
+        scope = await resolve_scope(context, "unified", None)
+        assert (await finance.get_transaction(context, scope, sentinel.id)).facts == sentinel.facts
+
+
+async def test_instance_and_expired_context_guards_are_atomic(ledger, activations):
+    factory, a, *_ = ledger
+    before = await counts(factory, a)
+    wrong_instance = "0" * 32 if load_settings().instance_id != "0" * 32 else "1" * 32
+    with pytest.raises(FinancialAccessDenied):
+        async with tenant_transaction(factory, a) as context:
+            await activate(context, config(), wrong_instance)
+    assert await counts(factory, a) == before
+    async with tenant_transaction(factory, a) as context:
+        expired = context
+    with pytest.raises(FinancialAccessDenied):
+        await activate(expired, config(), load_settings().instance_id)
+    assert await counts(factory, a) == before
+
+
+async def test_same_actor_in_another_tenant_cannot_reset_foreign_demo(ledger, second_tenant, activations):
+    factory, a, *_ = ledger
+    second_factory, *_ = second_tenant
+    first = await activations.create(a, config("multiple_businesses"))
+    second = await activations.create(a, config("multiple_businesses"), second_factory)
+    try:
+        assert first.dataset_id != second.dataset_id
+        source_sets = []
+        for selected, receipt in ((factory, first), (second_factory, second)):
+            async with tenant_transaction(selected, a) as context:
+                source_sets.append((await context.session.execute(text(
+                    "SELECT id,external_id FROM app.accounts WHERE source_workspace_id=ANY(CAST(:ids AS uuid[]))"),
+                    {"ids": list(receipt.workspace_ids)})).all())
+        assert not {row.id for row in source_sets[0]} & {row.id for row in source_sets[1]}
+        assert {row.external_id for row in source_sets[0]} & {row.external_id for row in source_sets[1]}
+        own_before, other_before = await counts(factory, a), await counts(second_factory, a)
+        with pytest.raises(FinancialAccessDenied):
+            async with tenant_transaction(second_factory, a) as context:
+                await reset(context, first.dataset_id, load_settings().instance_id)
+        await activations.remove(a, first)
+        assert await counts(second_factory, a) == other_before
+        assert (await counts(factory, a))["transactions"] < own_before["transactions"]
+    finally:
+        await activations.remove(a, second, second_factory)
+
+
+async def test_unregistered_source_in_demo_namespace_prevents_destructive_reset(ledger, activations, migration_engine):
+    factory, a, *_ = ledger
+    receipt = await activations.create(a, config())
+    async with tenant_transaction(factory, a) as context:
+        namespace = (await context.session.execute(text(
+            "SELECT namespace_id FROM app.demo_datasets WHERE id=:id"), {"id": receipt.dataset_id})).scalar_one()
+        scope = await resolve_scope(context, "unified", None)
+        manual = await finance.create_connection(context, scope, receipt.workspace_ids[0],
+            "test-only-unregistered", namespace_id=namespace)
+    before = await counts(factory, a)
+    try:
+        with pytest.raises(FinancialAccessDenied):
+            async with tenant_transaction(factory, a) as context:
+                await reset(context, receipt.dataset_id, load_settings().instance_id)
+        assert await counts(factory, a) == before
+    finally:
+        # This fixture's exact newly-created empty Connection only; product reset
+        # is intentionally forbidden from deleting this unregistered source.
+        with migration_engine.begin() as db:
+            db.execute(text("DELETE FROM app.connections WHERE tenant_id=:tenant AND id=:id"),
+                {"tenant": factory.kw["info"]["tenant_id"], "id": manual.id})
+
+
+async def test_revoked_membership_denies_demo_and_raw_delete_remains_unprivileged(ledger, activations, migration_engine):
+    factory, a, *_ = ledger
+    receipt = await activations.create(a, config())
+    tenant = factory.kw["info"]["tenant_id"]
+    before = await counts(factory, a)
+    async with tenant_transaction(factory, a) as context:
+        assert (await context.session.execute(text(
+            "SELECT has_table_privilege(current_user,'app.transactions','DELETE')"))).scalar_one() is False
+    with migration_engine.begin() as db:
+        db.execute(text("UPDATE app.tenant_memberships SET status='revoked' WHERE tenant_id=:tenant AND user_id=:user"),
+            {"tenant": tenant, "user": a.id})
+    try:
+        with pytest.raises(TenantAccessDenied):
+            async with tenant_transaction(factory, a) as context:
+                await reset(context, receipt.dataset_id, load_settings().instance_id)
+    finally:
+        with migration_engine.begin() as db:
+            db.execute(text("UPDATE app.tenant_memberships SET status='active' WHERE tenant_id=:tenant AND user_id=:user"),
+                {"tenant": tenant, "user": a.id})
+    assert await counts(factory, a) == before
+
+
+async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(ledger, activations):
+    factory, a, b, personal, *_ = ledger
+    async with tenant_transaction(factory, a) as context:
+        subjects = {user.id: (await context.session.execute(text(
+            "SELECT oidc_subject FROM app.users WHERE id=:id"), {"id": user.id})).scalar_one() for user in (a, b)}
+    settings = load_settings()
+    app = create_app(settings)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    now = int(time.time())
+    tokens = {user.id: jwt.encode({"iss": settings.oidc_issuer, "sub": subjects[user.id],
+        "aud": "fincopilot-api", "azp": "fincopilot-bff", "typ": "Bearer", "jti": uuid4().hex,
+        "iat": now, "exp": now + 300}, key, algorithm="RS256", headers={"kid": "synthetic-demo-test"})
+        for user in (a, b)}
+    body = {"persona": "family", "months": 1, "seed": 9001,
+        "reference_date": "2026-12-04", "income_minor": 400000, "expense_minor": 200000}
+    async with app.router.lifespan_context(app):
+        app.state.oidc.keys = {"synthetic-demo-test": jwt.PyJWK.from_json(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))}
+        app.state.oidc.expires = time.monotonic() + 300
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=settings.app_origin) as client:
+            assert (await client.post("/api/v1/demo/activate", json=body)).status_code == 401
+
+            async def login(actor):
+                cookie, _ = await app.state.sessions_store.create(tokens[actor.id], await app.state.oidc.access(tokens[actor.id]))
+                client.cookies.clear()
+                client.cookies.set("fc_session", cookie)
+                initial = (await client.get("/api/auth/session")).json()
+                selected = await client.post("/api/auth/tenant", headers={"Origin": settings.app_origin,
+                    "X-CSRF-Token": initial["csrf_token"]}, json={"tenant_id": str(personal.tenant_id),
+                        "session_generation": initial["session_generation"]})
+                assert selected.status_code == 200
+                active = selected.json()
+                return {"Origin": settings.app_origin, "X-CSRF-Token": active["csrf_token"],
+                    "X-Tenant-Id": str(personal.tenant_id), "X-Session-Generation": active["session_generation"]}
+
+            headers = await login(a)
+            assert (await client.post("/api/v1/demo/activate", headers={k: v for k, v in headers.items()
+                if k != "X-CSRF-Token"}, json=body)).status_code == 403
+            response = await client.post("/api/v1/demo/activate", headers=headers, json=body)
+            assert response.status_code == 200
+            receipt = DemoReceipt.model_validate(response.json())
+            activations.pending[(personal.tenant_id, a.id, receipt.dataset_id)] = (factory, a, receipt)
+            assert not {"ground_truth", "expected_labels", "allocations", "economic_type"} & response.json().keys()
+            accounts = await client.get("/api/v1/accounts", headers=headers, params={"mode": "unified"})
+            assert accounts.status_code == 200
+            transactions = await client.get("/api/v1/transactions", headers=headers, params={"mode": "unified"})
+            assert transactions.status_code == 200
+            assert "expected_labels" not in transactions.text and "ground_truth" not in transactions.text
+            generated_rows = [row for row in transactions.json()
+                if row["source_workspace_id"] in {str(item) for item in receipt.workspace_ids}]
+            assert generated_rows
+            assert all(row["provider_category"] is None and row["classification_revision"] == 0
+                and row["allocation_revision"] == 0 for row in generated_rows)
+            assert (await client.post("/api/v1/demo/activate", headers=headers,
+                json={**body, "expected_labels": {"invented": "business"}})).status_code == 422
+            assert (await client.get("/api/v1/demo/ground-truth", headers=headers)).status_code == 404
+            denied = await login(b)
+            assert (await client.post("/api/v1/demo/reset", headers=denied,
+                json={"dataset_id": str(receipt.dataset_id)})).status_code == 404
+            headers = await login(a)
+            reset_response = await client.post("/api/v1/demo/reset", headers=headers,
+                json={"dataset_id": str(receipt.dataset_id)})
+            assert reset_response.status_code == 204
+            activations.pending.pop((personal.tenant_id, a.id, receipt.dataset_id))
