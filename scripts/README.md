@@ -102,3 +102,11 @@ Profile isolation, refresh, repair, revoke/disconnect and owned deletion/purge.
 Encrypted recovery journal; no financial payload/amount/ID output. Cleanup is
 mandatory even on failure. See the same runbook for exact staged commands and
 observed provider limitations. No product integration or public service enabled.
+
+`seed-demo.py generate` exports deterministic fictional app-visible source data
+with an explicit reference date/version, never evaluation truth. `activate` and
+`reset` call the scoped authenticated demo API using owner-protected ignored
+current BFF session inputs; they never connect as database administrator. Make
+seed/reset-demo forward those same parameters. No proxy/redirect/unscoped reset
+or secret output. See the [synthetic data guide](../docs/development/SYNTHETIC_DATA.md)
+for allowed personas/bounds, truth isolation, registry/migration and recovery.

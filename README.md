@@ -77,7 +77,8 @@ install the same versions with their existing trusted package manager.
 | `make test-browser` | Historical hosted identity/shell harness; revise for CR tenant integration before cutover |
 | `python3 scripts/verify-tenant-frontend.py` | Isolated synthetic tenant UI preview; no shared deployment or DB changes |
 | `python3 scripts/verify-tenant-identity.py` | Actual isolated Keycloak/PG/Redis/API/web tenant-session review; no shared realm/data changes |
-| `make seed`, `reset-demo`, `test-security` | Fail clearly until their owning tasks implement them |
+| `make seed PROFILE=... MONTHS=... SEED=... REFERENCE_DATE=... SESSION_FILE=...`, `make reset-demo DATASET_ID=... SESSION_FILE=...` | Authenticated owned synthetic activation/reset; [P0-10 runbook](docs/development/SYNTHETIC_DATA.md) |
+| `make test-security` | Dedicated P0-11 workflow remains unavailable |
 
 Follow the [infrastructure runbook](docs/development/INFRASTRUCTURE.md) for private
 OIDC access through an SSH tunnel, generated credentials, exact connection

@@ -85,28 +85,40 @@ def _build(config: DatasetConfig) -> tuple[dict[str, tuple[AccountInput, ...]], 
         current_month = month_start(config.reference_date, index - config.months + 1).month
         for key, workspace_key in persona.connection_workspaces:
             business = next(w.type for w in persona.workspaces if w.key == workspace_key) == "business"
+            family_private = config.persona == "family" and key != "household"
             income = config.income_minor
             if config.persona == "freelancer":
                 income = income * (40 + _jitter(config, f"receipts:{index}:{key}", 141)) // 100
                 if index % 5 == 2:
                     income = 0
             if config.persona == "financial_stress":
-                income = income * 65 // 100
+                income = income * 45 // 100
             if config.persona == "family" and key == "household":
                 add(key, "cash", "salary_a", index, 2, income, "Sample Employer A")
                 add(key, "cash", "salary_b", index, 3, income * 3 // 4, "Sample Employer B")
-            elif income:
+            elif income and not family_private:
                 add(key, "cash", "receipts" if business or config.persona == "freelancer" else "salary", index, 2, income, "Sample Counterparty")
-            add(key, "cash", "operating" if business else "housing", index, 5, -(config.expense_minor * (60 if business else 70) // 100), "Sample Premises")
-            seasonal = config.expense_minor * (25 if current_month in {11, 12} else 20) // 100
-            add(key, "cash", "supplies" if business else "groceries", index, 12, -seasonal, "Sample Shared Merchant")
+            if family_private:
+                add(key, "cash", "private_spend", index, 12, -6000, "Sample Personal Store")
+            else:
+                add(key, "cash", "operating" if business else "housing", index, 5, -(config.expense_minor * (60 if business else 70) // 100), "Sample Premises")
+                seasonal = config.expense_minor * (25 if current_month in {11, 12} else 20) // 100
+                add(key, "cash", "supplies" if business else "groceries", index, 12, -seasonal, "Sample Shared Merchant")
             add(key, "cash", "subscription", index, 15, -(1500 if index < config.months // 2 else 1800), "Sample Cloud")
             if config.persona == "family" and key == "household":
                 add(key, "cash", "childcare", index, 18, -35000, "Sample Childcare")
+                add(key, "cash", "vehicle", index, 19, -18000, "Sample Vehicle Service")
             if config.persona == "multiple_businesses" and business:
                 add(key, "cash", "shared_merchant", index, 19, -4321, "Sample Common Supplier")
-        add(first_connection, "cash", "reserve_out", index, 8, -12000, "Sample Reserve Transfer")
-        add(first_connection, "reserve", "reserve_in", index, 8, 12000, "Sample Reserve Transfer")
+        if config.persona == "family":
+            for private_key, amount in (("private_a", 10000), ("private_b", 12000)):
+                add("household", "cash", "household_funding_out_" + private_key, index, 6,
+                    -amount, "Sample Household Transfer")
+                add(private_key, "cash", "household_funding_in", index, 6,
+                    amount, "Sample Household Transfer")
+        reserve_transfer = max(1, config.expense_minor // 1000) if config.persona == "financial_stress" else 12000
+        add(first_connection, "cash", "reserve_out", index, 8, -reserve_transfer, "Sample Reserve Transfer")
+        add(first_connection, "reserve", "reserve_in", index, 8, reserve_transfer, "Sample Reserve Transfer")
         card_spend = 12000 if config.persona == "financial_stress" else 15000
         card_repay = 5000 if config.persona == "financial_stress" else card_spend
         add(first_connection, "card", "card_purchase", index, 10, -card_spend, "Sample Card Merchant")
@@ -171,7 +183,13 @@ def generate(config: DatasetConfig) -> Dataset:
                 if account.account_type == "loan":
                     opening = -200000 if config.persona == "financial_stress" else 0
             else:
-                opening = 10000 if config.persona == "financial_stress" and account.external_id == "cash" else 70000 if account.currency == "EUR" else config.income_minor * 2
+                if config.persona == "financial_stress":
+                    # USD reserves are bounded against the USD expense parameter.
+                    # EUR has its own 1000-minor monthly fee; no FX is inferred.
+                    opening = 100 if account.currency == "EUR" else max(
+                        1, config.expense_minor // (100 if account.external_id == "reserve" else 20))
+                else:
+                    opening = 70000 if account.currency == "EUR" else config.income_minor * 2
             openings.append((account.external_id, Money(opening, account.currency, 2)))
             current = opening + sum(row.facts.normalized().amount_minor for row in rows
                 if row.account_id == account.external_id and row.facts.status == "posted")

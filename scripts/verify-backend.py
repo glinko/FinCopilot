@@ -92,8 +92,10 @@ def main(isolated_only=False):
                     ownership()
                 print('Running isolated database profile: '+profile, flush=True)
                 command = ['python', '-m', 'pytest', '-q', '--tb=short', '--maxfail=1', '-p', 'no:cacheprovider', *paths]
-                runner = "import subprocess,sys,os; r=subprocess.run("+repr(command)+",env={**os.environ,'FINCOPILOT_TEST_SCHEMA':"+repr(profile)+"},capture_output=True,text=True); (sys.stderr if r.returncode else sys.stdout).write(r.stdout+r.stderr); sys.exit(r.returncode)"
-                output = compose('exec', '-T', 'runner', 'python', '-c', runner, timeout=180)
+                # Keep the first failure reason and final summary within the
+                # existing sanitized command-error budget, even for verbose DDL.
+                runner = "import subprocess,sys,os; r=subprocess.run("+repr(command)+",env={**os.environ,'FINCOPILOT_TEST_SCHEMA':"+repr(profile)+"},capture_output=True,text=True); output=r.stdout+r.stderr; output=(output[:1700]+'\\n[long diagnostic trimmed]\\n'+output[-1000:]) if r.returncode and len(output)>2800 else output; (sys.stderr if r.returncode else sys.stdout).write(output); sys.exit(r.returncode)"
+                output = compose('exec', '-T', 'runner', 'python', '-c', runner, timeout=600)
                 print(STACK.redact(output, values), end='', flush=True)
                 if profile == 'recovery':
                     ownership()

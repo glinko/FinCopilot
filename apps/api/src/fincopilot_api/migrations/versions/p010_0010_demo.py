@@ -14,9 +14,10 @@ def upgrade() -> None:
       namespace_id uuid NOT NULL UNIQUE, instance_id text NOT NULL CHECK(instance_id ~ '^[a-f0-9]{32}$'),
       config jsonb NOT NULL CHECK(jsonb_typeof(config)='object' AND octet_length(config::text)<=2048),
       status text NOT NULL CHECK(status IN ('building','active')), receipt jsonb,
+      provider text NOT NULL DEFAULT 'mock' CHECK(provider='mock'),
       UNIQUE(tenant_id,id), UNIQUE(tenant_id,owner_user_id),
       FOREIGN KEY(tenant_id,owner_user_id) REFERENCES app.tenant_memberships(tenant_id,user_id),
-      FOREIGN KEY(tenant_id,namespace_id) REFERENCES app.provider_namespaces(tenant_id,id)
+      FOREIGN KEY(tenant_id,namespace_id,provider) REFERENCES app.provider_namespaces(tenant_id,id,provider)
     );
     CREATE TABLE app.demo_resources (
       tenant_id uuid NOT NULL, dataset_id uuid NOT NULL, workspace_id uuid NOT NULL,
@@ -72,7 +73,8 @@ def upgrade() -> None:
       THEN RAISE EXCEPTION 'Invalid demo configuration' USING ERRCODE='23514'; END IF;
       INSERT INTO app.provider_namespaces(id,tenant_id,provider,environment,configuration_ref)
         VALUES(p_namespace,app.current_tenant_id(),'mock','synthetic','p010-'||p_id::text);
-      INSERT INTO app.demo_datasets VALUES(p_id,app.current_tenant_id(),app.tenant_actor_id(),
+      INSERT INTO app.demo_datasets(id,tenant_id,owner_user_id,namespace_id,instance_id,config,status,receipt)
+        VALUES(p_id,app.current_tenant_id(),app.tenant_actor_id(),
         p_namespace,p_instance,p_config,'building',NULL);
       RETURN p_id;
     END $$;
@@ -115,7 +117,7 @@ def upgrade() -> None:
 
     CREATE FUNCTION app.demo_reset(p_id uuid,p_instance text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-    DECLARE d app.demo_datasets; resource record; links uuid[]; accounts uuid[]; transactions uuid[];
+    DECLARE d app.demo_datasets; resource record; links uuid[]; accounts uuid[]; transactions uuid[]; spaces uuid[]; space uuid;
     BEGIN
       PERFORM app.demo_require_environment(p_instance);
       SELECT * INTO d FROM app.demo_datasets WHERE tenant_id=app.current_tenant_id()
@@ -130,6 +132,8 @@ def upgrade() -> None:
         IF NOT FOUND THEN RAISE EXCEPTION 'Demo provenance denied' USING ERRCODE='42501'; END IF;
       END LOOP;
       SELECT coalesce(array_agg(connection_id),'{}'::uuid[]) INTO links FROM app.demo_resources
+        WHERE tenant_id=d.tenant_id AND dataset_id=d.id;
+      SELECT coalesce(array_agg(DISTINCT workspace_id),'{}'::uuid[]) INTO spaces FROM app.demo_resources
         WHERE tenant_id=d.tenant_id AND dataset_id=d.id;
       IF EXISTS(SELECT 1 FROM app.connections WHERE tenant_id=d.tenant_id AND provider_namespace_id=d.namespace_id
         AND NOT(id=ANY(links))) THEN RAISE EXCEPTION 'Unregistered source retained' USING ERRCODE='42501'; END IF;
@@ -154,6 +158,25 @@ def upgrade() -> None:
       DELETE FROM app.connections WHERE tenant_id=d.tenant_id AND id=ANY(links);
       DELETE FROM app.demo_datasets WHERE tenant_id=d.tenant_id AND id=d.id;
       DELETE FROM app.provider_namespaces WHERE tenant_id=d.tenant_id AND id=d.namespace_id;
+      FOREACH space IN ARRAY spaces LOOP
+        -- Remove only the exact registered empty shell. Preserve manual sources,
+        -- external allocation targets and other members; never sweep an owner.
+        IF NOT EXISTS(SELECT 1 FROM app.connections WHERE tenant_id=d.tenant_id AND workspace_id=space)
+          AND NOT EXISTS(SELECT 1 FROM app.transaction_allocations WHERE tenant_id=d.tenant_id AND workspace_id=space)
+          AND NOT EXISTS(SELECT 1 FROM app.memberships WHERE tenant_id=d.tenant_id AND workspace_id=space
+            AND user_id<>d.owner_user_id) THEN
+          BEGIN
+            DELETE FROM app.business_entities WHERE tenant_id=d.tenant_id AND workspace_id=space;
+            DELETE FROM app.memberships WHERE tenant_id=d.tenant_id AND workspace_id=space
+              AND user_id=d.owner_user_id;
+            DELETE FROM app.workspaces WHERE tenant_id=d.tenant_id AND id=space
+              AND owner_user_id=d.owner_user_id;
+          EXCEPTION WHEN foreign_key_violation THEN
+            -- Restore the shell and metadata when another subsystem references it.
+            NULL;
+          END;
+        END IF;
+      END LOOP;
     END $$;
     """)
     for name, args in (("demo_begin", "uuid,uuid,jsonb,text"),

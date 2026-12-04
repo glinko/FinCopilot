@@ -79,5 +79,36 @@ actual enrich/commercial and remaining P0-09 gaps remain; generator is offline.
 
 ## Validation and handoff
 
+### Independent pre-submission findings and verification recovery
+
+Source snapshot7c7e66b was sealed for first isolated PG verification. Migration
+failed before tests: demo namespace FK used a pair, while accepted parent key is
+tenant/id/provider. Corrected only the new migration to its existing triple with
+fixed mock provider; no predecessor DDL rewritten. The harness now retains the
+first exception/last summary within its existing sanitized diagnostic budget.
+Extended bounded pytest profile budget600s to cover all six24-month imports;
+runtime SQL/request limits and assertions are unchanged.
+
+Independent review identified large savings reserves in the financial-stress
+persona and empty-workspace accumulation across reset/reseed. Stress openings/
+flow now preserve low reserve across the full horizon with independent currency
+checks; only that version's unaccepted golden changed. Reset now deletes only
+exact registered empty shells; retains manual sources, incoming allocations,
+other members and subsystem-referenced shells. Metadata/member cleanup rolls
+back together on a blocking FK. New regressions cover cycles and retention.
+Family two-income/vehicle semantics are being corrected before the final pin.
+
+The CLI now validates the exact allowlisted session/target again at the request
+boundary; offline export uses exclusive creation, preventing overwrite races.
+Windows ACL protection of supplied session files remains an explicit operator
+prerequisite; POSIX privacy/symlink/size/shape checks are enforced. Test lane
+added guarded CLI negatives and a deterministic output-race sentinel case.
+
+Initial full Windows backend run:255 passed,1 skipped,3 failed. Two failures are
+existing POSIX-only fcntl/O_NOFOLLOW limitations; the other was the route inventory
+not yet including the two new endpoints and is corrected without relaxing the
+exact inventory assertion. Linux-platform mypy passed66 source files. Actual
+Linux unit/PG current/clean/upgrade/restore results remain pending below.
+
 Pending implementation, full checks, source-bound independent final review and
 report evidence. No acceptance or next task dispatch implied.

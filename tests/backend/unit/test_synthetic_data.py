@@ -3,7 +3,7 @@ import hashlib
 import importlib.util
 import json
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import replace
 from datetime import date, timezone
 from pathlib import Path
@@ -98,6 +98,72 @@ def test_namespace_fixtures_keep_tenant_membership_distinct_from_source_identity
     assert {item.tenant_key for item in namespaces} >= {"first_party", "independent"}
     assert any(set(item.membership_keys) >= {"first_party", "independent"} for item in namespaces)
     assert len({(item.tenant_key, item.configuration_key) for item in namespaces}) > 1
+
+
+@pytest.mark.parametrize("months", [1, 24])
+def test_financial_stress_has_low_liquid_reserve_and_negative_debt_per_currency(months):
+    settings = config("financial_stress", months)
+    dataset = generate(settings)
+    positive_liquid = defaultdict(int)
+    liabilities = []
+    for connection in dataset.connections:
+        accounts = {account.external_id: account for account in connection.accounts}
+        for balance in connection.balances:
+            account = accounts[balance.account_id]
+            current = balance.value.current
+            assert current is not None
+            if account.account_type in {"checking", "savings"}:
+                positive_liquid[current.currency] += max(0, current.amount_minor)
+            elif account.account_type in {"credit_card", "loan"}:
+                liabilities.append(current)
+    assert set(positive_liquid) == {"USD", "EUR"}
+    assert positive_liquid["USD"] < settings.expense_minor
+    assert positive_liquid["EUR"] < 1000  # Explicit EUR recurring fee; never convert or add to USD.
+    assert liabilities and all(value.amount_minor < 0 for value in liabilities)
+
+
+@pytest.mark.parametrize("months", [1, 24])
+def test_family_has_two_external_incomes_matched_private_funding_and_vehicle_costs(months):
+    settings = config("family", months)
+    dataset = generate(settings)
+    visible = rows(dataset)
+    workspace_types = {workspace.key: workspace.type for workspace in dataset.workspaces}
+    source_types = {connection.key: workspace_types[connection.workspace_key]
+        for connection in dataset.connections}
+    income_count, income_total, vehicle_count = Counter(), Counter(), Counter()
+    transfers = Counter()
+    private_funding = defaultdict(set)
+    months_seen = set()
+    for expected in evaluation_truth(settings):
+        row = visible[(expected.connection_key, expected.account_id, expected.external_id)]
+        month = row.facts.transaction_date.strftime("%Y-%m")
+        months_seen.add(month)
+        amount = row.facts.normalized()
+        if expected.economic_type == "income":
+            assert source_types[expected.connection_key] == "household"
+            assert row.facts.status == "posted" and amount.currency == "USD"
+            income_count[month] += 1
+            income_total[month] += amount.amount_minor
+        if expected.economic_type == "transfer":
+            assert expected.purpose == "transfer"
+            transfers[(row.facts.transaction_date, amount.currency, abs(amount.amount_minor))] += (
+                1 if amount.amount_minor > 0 else -1)
+            if source_types[expected.connection_key] == "personal" and amount.amount_minor > 0:
+                private_funding[expected.connection_key].add(month)
+        if row.facts.merchant_name == "Sample Vehicle Service":
+            assert source_types[expected.connection_key] == "household"
+            assert expected.economic_type == "expense" and expected.purpose == "personal"
+            assert amount.amount_minor < 0
+            vehicle_count[month] += 1
+    assert len(months_seen) == months
+    assert all(income_count[month] == 2 for month in months_seen)
+    assert all(income_total[month] == settings.income_minor + settings.income_minor * 3 // 4
+        for month in months_seen)
+    assert transfers and all(value == 0 for value in transfers.values())
+    private_sources = {key for key, kind in source_types.items() if kind == "personal"}
+    assert private_sources and set(private_funding) == private_sources
+    assert all(covered_months == months_seen for covered_months in private_funding.values())
+    assert all(vehicle_count[month] == 1 for month in months_seen)
 
 
 @pytest.mark.parametrize("persona", sorted(EXPECTED_PERSONAS))

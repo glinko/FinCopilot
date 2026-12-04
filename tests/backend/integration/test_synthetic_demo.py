@@ -18,6 +18,8 @@ from fincopilot_api.synthetic.service import DemoReceipt, activate, reset
 from fincopilot_api.tenancy import TenantAccessDenied
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
+from fincopilot_financial_domain.models import Allocation
+from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
 from test_finance import imported
 from test_finance import ledger as ledger
@@ -202,6 +204,96 @@ async def test_revoked_membership_denies_demo_and_raw_delete_remains_unprivilege
             db.execute(text("UPDATE app.tenant_memberships SET status='active' WHERE tenant_id=:tenant AND user_id=:user"),
                 {"tenant": tenant, "user": a.id})
     assert await counts(factory, a) == before
+
+
+async def test_three_activation_reset_cycles_do_not_accumulate_workspace_shells(ledger, activations):
+    factory, a, *_ = ledger
+    async def workspaces():
+        async with tenant_transaction(factory, a) as context:
+            return set((await context.session.execute(text("SELECT id FROM app.workspaces"))).scalars())
+    original = await workspaces()
+    for _ in range(3):
+        receipt = await activations.create(a, config("multiple_businesses"))
+        assert set(receipt.workspace_ids) <= await workspaces()
+        await activations.remove(a, receipt)
+        assert await workspaces() == original
+
+
+async def test_reset_retains_workspace_referenced_by_unrelated_source_or_allocation(ledger, activations):
+    factory, a, *_ = ledger
+    receipt = await activations.create(a, config())
+    retained = receipt.workspace_ids[0]
+    async with tenant_transaction(factory, a) as context:
+        scope = await resolve_scope(context, "unified", None)
+        manual = await finance.create_connection(context, scope, retained, "independent-manual-source",
+            namespace_id=factory.kw["info"]["namespace_id"])
+    await activations.remove(a, receipt)
+    async with tenant_transaction(factory, a) as context:
+        assert (await context.session.execute(text("SELECT count(*) FROM app.connections WHERE id=:id"),
+            {"id": manual.id})).scalar_one() == 1
+        assert (await context.session.execute(text("SELECT count(*) FROM app.workspaces WHERE id=:id"),
+            {"id": retained})).scalar_one() == 1
+    target_demo = await activations.create(a, config(seed=314))
+    target = target_demo.workspace_ids[0]
+    sentinel = await imported(ledger)
+    async with tenant_transaction(factory, a) as context:
+        scope = await resolve_scope(context, "unified", None)
+        allocation = await finance.finalize_allocations(context, scope, sentinel.id, 1, 0,
+            (Allocation(target, Money(-120000, "USD", 2), "personal"),))
+    await activations.remove(a, target_demo)
+    async with tenant_transaction(factory, a) as context:
+        assert (await context.session.execute(text("SELECT count(*) FROM app.workspaces WHERE id=:id"),
+            {"id": target})).scalar_one() == 1
+        assert (await context.session.execute(text(
+            "SELECT active_allocation_set_id FROM app.transactions WHERE id=:id"),
+            {"id": sentinel.id})).scalar_one() == allocation
+        assert (await context.session.execute(text(
+            "SELECT count(*) FROM app.transaction_allocations WHERE set_id=:id AND workspace_id=:workspace"),
+            {"id": allocation, "workspace": target})).scalar_one() == 1
+
+
+async def test_valid_owner_transfer_denies_cached_activation_and_reset(ledger, activations, migration_engine):
+    factory, a, b, *_ = ledger
+    receipt = await activations.create(a, config())
+    workspace = receipt.workspace_ids[0]
+    tenant = factory.kw["info"]["tenant_id"]
+    parameters = {"workspace": workspace, "tenant": tenant, "a": a.id, "b": b.id, "membership": uuid4()}
+    with migration_engine.begin() as db:
+        # Keep all ownership FKs valid at commit: the synthetic fixture transfers
+        # ownership atomically, without disabling a trigger or constraint.
+        db.execute(text("UPDATE app.memberships SET role='Viewer' WHERE tenant_id=:tenant AND workspace_id=:workspace AND user_id=:a"), parameters)
+        db.execute(text("INSERT INTO app.memberships(id,tenant_id,workspace_id,user_id,role) VALUES(:membership,:tenant,:workspace,:b,'Owner')"), parameters)
+        db.execute(text("UPDATE app.workspaces SET owner_user_id=:b WHERE tenant_id=:tenant AND id=:workspace"), parameters)
+    try:
+        for action in ("activate", "reset"):
+            with pytest.raises(FinancialAccessDenied):
+                async with tenant_transaction(factory, a) as context:
+                    if action == "activate":
+                        await activate(context, config(), load_settings().instance_id)
+                    else:
+                        await reset(context, receipt.dataset_id, load_settings().instance_id)
+        with migration_engine.begin() as db:
+            assert db.execute(text("SELECT count(*) FROM app.demo_datasets WHERE tenant_id=:tenant AND id=:id"),
+                {"tenant": tenant, "id": receipt.dataset_id}).scalar_one() == 1
+    finally:
+        with migration_engine.begin() as db:
+            db.execute(text("DELETE FROM app.memberships WHERE tenant_id=:tenant AND workspace_id=:workspace AND user_id=:b"), parameters)
+            db.execute(text("UPDATE app.memberships SET role='Owner' WHERE tenant_id=:tenant AND workspace_id=:workspace AND user_id=:a"), parameters)
+            db.execute(text("UPDATE app.workspaces SET owner_user_id=:a WHERE tenant_id=:tenant AND id=:workspace"), parameters)
+
+
+@pytest.mark.parametrize("persona", ["salaried", "family", "freelancer", "small_business", "financial_stress", "multiple_businesses"])
+async def test_maximum_24_month_demo_imports_and_resets_for_each_persona(ledger, activations, persona):
+    factory, a, *_ = ledger
+    baseline = await counts(factory, a)
+    value = DatasetConfig(persona, 24, 314159, date(2026, 12, 4))
+    receipt = await activations.create(a, value)
+    after = await counts(factory, a)
+    assert after["transactions"] - baseline["transactions"] == receipt.transaction_count
+    assert after["accounts"] - baseline["accounts"] == receipt.account_count
+    assert receipt.transaction_count > 100  # Actual multi-page ingestion, not only a pure generator check.
+    await activations.remove(a, receipt)
+    assert await counts(factory, a) == baseline
 
 
 async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(ledger, activations):

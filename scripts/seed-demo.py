@@ -26,6 +26,10 @@ def session_inputs(path):
     if os.name != 'nt' and stat.S_IMODE(path.stat().st_mode) & 0o077:
         raise ValueError('Session file must be private to its owner')
     value = json.loads(path.read_text(encoding='utf-8'))
+    return validate_session(value)
+
+
+def validate_session(value):
     if not isinstance(value, dict) or value.keys() != {'origin', 'session_cookie', 'csrf_token', 'session_generation', 'tenant_id'}:
         raise ValueError('Invalid session configuration')
     if value['origin'] not in ORIGINS or str(UUID(value['tenant_id'])) != value['tenant_id']:
@@ -37,6 +41,7 @@ def session_inputs(path):
 
 
 def post_session(session, action, payload):
+    session = validate_session(session)
     if action not in {'activate', 'reset'}:
         raise ValueError('Invalid demo action')
     request = urllib.request.Request(session['origin'] + '/api/v1/demo/' + action,
@@ -91,7 +96,9 @@ def main(argv=None):
                 if args.output is None or args.output.is_symlink() or args.output.exists():
                     raise ValueError('Supply a fresh explicit output path')
                 args.output.parent.mkdir(parents=True, exist_ok=True)
-                args.output.write_bytes(generate(config).canonical_bytes())
+                content = generate(config).canonical_bytes()
+                with args.output.open('xb') as output:
+                    output.write(content)
                 result = {'generated': True, 'version': config.version}
             else:
                 if args.session_file is None:

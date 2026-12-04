@@ -43,7 +43,7 @@ def evaluation_truth(config: DatasetConfig) -> tuple[ExpectedTransaction, ...]:
             economic = "income"
             if config.persona == "freelancer":
                 purpose = "business"
-        elif ref in {"reserve_in", "reserve_out"}:
+        elif ref in {"reserve_in", "reserve_out"} or ref.startswith("household_funding_"):
             purpose, economic = "transfer", "transfer"
         elif ref.startswith("card_repay"):
             purpose, economic = "transfer", "credit_card_repayment"
