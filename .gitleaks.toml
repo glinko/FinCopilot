@@ -8,3 +8,34 @@ id = "fincopilot-synthetic-canary"
 description = "Invented test-only marker used to prove that scanning fails closed"
 regex = '''FINCOPILOT_TEST_SECRET_[A-Z0-9]{24,}'''
 keywords = ["FINCOPILOT_TEST_SECRET_"]
+
+# Extend this default rule only; retain its detector, entropy and all other rules.
+[[rules]]
+id = "generic-api-key"
+
+# Four public source SHA256 values, independently rehashed against baseline
+# 65043aa87804d7a9e775bf255a5e557f29fd82f5. Match the complete JSON line AND path.
+[[rules.allowlists]]
+description = "Verified public formatter baseline source digests"
+condition = "AND"
+regexTarget = "line"
+paths = ['''^\.github/format-baseline\.json$''']
+regexes = [
+  '''^\s*"apps/api/src/fincopilot_api/auth_routes\.py": \"99cb4c9999a44a307005ab57f0ae9112b111c0dd9467ddcd76cf5ff7d0816548\",?\s*$''',
+  '''^\s*"scripts/export\-openapi\.py": \"f871b259a5c8c136f57fb4f3a0426d560732ef4cd016ade26a24afb769306375\",?\s*$''',
+  '''^\s*"tests/backend/unit/test_api\.py": \"80fa46ee9c9e8b9ec6cbec18b1e576faed5cb5e9d9cfd10bc1f67ba391b6b59a\",?\s*$''',
+  '''^\s*"tests/backend/unit/test_finance_api\.py": \"bd1c182059aa69e43926522bea2bc78240c206ed45e63d9c83ec72cb568bb52b\",?\s*$''',
+]
+
+# An exact resource-budget word is not an issued credential. Other values on
+# these lines/files still pass through the unchanged detector.
+[[rules.allowlists]]
+description = "Exact public resource-budget prose value"
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^docs/development/INFRASTRUCTURE\.md$''',
+  '''^docs/operations/CI\.md$''',
+  '''^\.gitleaksignore$''',
+]
+regexes = ['''^totaling2496MiB/4vCPU$''']

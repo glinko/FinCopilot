@@ -70,17 +70,37 @@ Scanner pins live in `.github/ci-tools.json`; review updates against the officia
 [Gitleaks releases](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) and
 [Grype releases](https://github.com/anchore/grype/releases/tag/v0.122.1).
 Gitleaks extends its default detection rules with a test-only canary rule and
-scans full fetched history. Its synthetic
-canary must produce the configured detection exit code before scanning source.
-It is invented during execution and never issued by an external service.
+scans full fetched history. Before scanning source, the permanent self-test
+accepts one known public baseline line, then places a generated generic API key
+and canary beside it in the exact same relative file. The scanner must return
+the configured detection exit code and exactly two findings with the expected
+default/custom rule IDs. Both values are invented during execution and never
+issued by an external service. Its redacted JSON report is outside the scanned
+fixture directory, under a temporary 0700 parent with a 0600 file, and is deleted
+after validation without printing its body.
 
 pnpm and Grype block high/critical dependency or container findings, including
 findings without a fix. Scanner execution/database/network failures also block
 the job. No `continue-on-error`, ignored vulnerabilities or accepted findings are
-configured. Two documented Gitleaks false positives have exact finding fingerprints
-in `.gitleaksignore`: a public snapshot SHA-256 after the words "password changes"
-and resource-budget prose containing "API, totaling2496MiB/4vCPU". No credential
-or whole file/rule/commit is allowlisted. Lower-severity findings remain visible in restricted local reports
+configured. Two historical Gitleaks false positives retain exact finding
+fingerprints in `.gitleaksignore`: a public snapshot digest after credential-change
+prose and a resource-budget sentence. Scanning the initial CI commit also found
+four public formatter-baseline digests and repeated budget wording in the policy
+documentation. These are handled in `.gitleaks.toml` by extending only the default
+generic detector: an AND of the exact baseline path and one of four complete JSON
+lines containing independently rehashed source digests, or an AND of three named
+documentation paths and one exact public resource-budget word. No whole file,
+rule or commit is exempt, and default detectors remain enabled. The four digests
+were verified against source revision `65043aa87804d7a9e775bf255a5e557f29fd82f5`.
+
+The [upstream configuration contract](https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md#configuration)
+defines rule extension, `condition = "AND"` and `regexTarget = "line"`/`"secret"`.
+A controlled scanner check must accept the known public baseline/configuration,
+then reject a newly generated generic key and synthetic canary inserted beside
+the allowed hash lines in the same file. This proves that neighbouring credentials
+still reach the detector. Only counts/rule IDs are reported, never test values.
+
+Lower-severity findings remain visible in restricted local reports
 and must be triaged with the owning task. Record CVE/advisory, affected package,
 version, runtime/exposure assessment, owner, remediation and review revision.
 Any future exception needs explicit scoped approval, expiry/revisit condition

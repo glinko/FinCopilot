@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -177,10 +178,12 @@ def build_images() -> None:
         )
 
 
-def scan(arguments: list[str], *, expected: int = 0, report: Path | None = None) -> None:
+def scan(
+    arguments: list[str], *, expected: int = 0, report: Path | None = None, root: Path = ROOT
+) -> None:
     # Scanner diagnostics may contain detected values. Never echo raw output or
     # publish reports as workflow artifacts; the exit code is sufficient for CI.
-    result = subprocess.run(arguments, cwd=ROOT, capture_output=True, timeout=900)
+    result = subprocess.run(arguments, cwd=root, capture_output=True, timeout=900)
     if report is not None:
         descriptor = os.open(report, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(descriptor, "wb") as stream:
@@ -191,31 +194,78 @@ def scan(arguments: list[str], *, expected: int = 0, report: Path | None = None)
         )
 
 
+def verify_secret_scanner(gitleaks: str) -> None:
+    """Verify the default detector beside an allowed public hash, without value output."""
+    public = json.loads((ROOT / ".github/format-baseline.json").read_text())["files"]
+    with tempfile.TemporaryDirectory(prefix="ci-secret-canary-") as private:
+        fixture_root = Path(private, "fixture")
+        fixture_root.joinpath(".github").mkdir(parents=True)
+        fixture = fixture_root / ".github/format-baseline.json"
+        values = {
+            "apps/api/src/fincopilot_api/auth_routes.py": public[
+                "apps/api/src/fincopilot_api/auth_routes.py"
+            ]
+        }
+        fixture.write_text(json.dumps(values, indent=2) + "\n")
+        # The redacted report stays outside the scanned fixture directory and is
+        # deleted with its 0700 parent. Its contents never enter a log/artifact.
+        report = Path(private, "evidence.json")
+        descriptor = os.open(report, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        os.close(descriptor)
+        arguments = [
+            gitleaks,
+            "dir",
+            "--config",
+            str(ROOT / ".gitleaks.toml"),
+            "--redact=100",
+            "--no-banner",
+            "--exit-code",
+            "17",
+            "--report-format",
+            "json",
+            "--report-path",
+            str(report),
+            ".",
+        ]
+        scan(arguments, root=fixture_root)
+        # Entirely invented during execution, never issued by a service. Both
+        # markers are neighbours of the allowlisted hash in the exact same file.
+        values["api_key"] = secrets.token_hex(32)
+        values["verification_marker"] = "FINCOPILOT_" + "TEST_SECRET_" + "X" * 32
+        fixture.write_text(json.dumps(values, indent=2) + "\n")
+        scan(arguments, expected=17, root=fixture_root)
+        try:
+            if not report.is_file() or report.stat().st_size > 1024**2:
+                raise ValueError
+            findings = json.loads(report.read_text())
+            if (
+                not isinstance(findings, list)
+                or len(findings) != 2
+                or {item["RuleID"] for item in findings}
+                != {"generic-api-key", "fincopilot-synthetic-canary"}
+                or any(
+                    item["File"].replace("\\", "/").removeprefix("./")
+                    != ".github/format-baseline.json"
+                    for item in findings
+                )
+            ):
+                raise ValueError
+        except (OSError, ValueError, TypeError, KeyError):
+            raise RuntimeError(
+                "Secret scanner self-test did not prove both scoped detections"
+            ) from None
+    print(
+        "PASS secret scanner: public hash allowed; adjacent generic key and synthetic canary rejected"
+    )
+
+
 def security_checks() -> None:
     os.umask(0o077)
     destination = ROOT / "artifacts/ci-security"
     destination.mkdir(parents=True, exist_ok=True, mode=0o700)
     gitleaks = str(ROOT / "artifacts/ci-tools/gitleaks")
     grype = str(ROOT / "artifacts/ci-tools/grype")
-    with tempfile.TemporaryDirectory(prefix="ci-secret-canary-") as private:
-        # Entirely invented, never issued by a service; generated only in tmpfs/
-        # operator temp storage, not a committed or reported credential.
-        Path(private, "fixture.txt").write_text("FINCOPILOT_" + "TEST_SECRET_" + "X" * 32)
-        scan(
-            [
-                gitleaks,
-                "dir",
-                "--config",
-                str(ROOT / ".gitleaks.toml"),
-                "--redact=100",
-                "--no-banner",
-                "--exit-code",
-                "17",
-                private,
-            ],
-            expected=17,
-        )
-    print("PASS secret scanner rejects the synthetic canary")
+    verify_secret_scanner(gitleaks)
     scan(
         [
             gitleaks,
