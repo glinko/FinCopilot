@@ -2,8 +2,9 @@
 
 ## Status and review
 
-Status: **blocked**. Required container scans exceed the configured security gate;
-independent maintainer acceptance and runtime-base remediation approval pending.
+Status: **in_progress**. The maintainer authorized bounded local API/web base-image
+remediation after the recorded scan blocker. Earlier findings remain preserved;
+new image checks and independent review are pending. No acceptance is implied.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -275,3 +276,33 @@ triage/risk/runbooks/planning evidence and actual generator output: P0-14 blocke
 no acceptance receipt,12/16=75%, current phase0, Phase1 denominator undefined.
 No actionable metadata P1/P2 remained; actual container Critical/High matches
 still block acceptance. Final authorization belongs to the maintainer.
+
+## Authorized remediation run — 2026-12-04
+
+Maintainer instruction: approve the proposed API/web base-image remediation,
+continue P0-14 with subagents, verify locally and stop at review. GitHub Actions
+and deployment are explicitly prohibited for this run. Base revision624d7677e8648e660b9a6e5fc94d20112f99f3e0; reuse codex/p0-14-ci, clean tracked
+checkout, two unrelated archive files preserved. The preceding blocked evidence
+is historical and is not rewritten as successful. All hard prerequisite acceptance
+remains unchanged; Phase0 accepted progress12/16, Phase1 draft only.
+
+Root owns API Dockerfile/report/manifest; image-contract agent owns web Dockerfile
+and its focused evidence; test agent inspects validation contracts; an independent
+reviewer reads final changes. No simultaneous migration/lockfile/API changes.
+
+Plan: retain Python3.12.16 and Node24.22.3/pnpm10.34.9/Next/application locks.
+API builder/runtime use the exact reviewed official slim-trixie index digest;
+web refresh must prove a same-toolchain candidate before pinning and remove only
+verified unused runtime npm/npx. Reuse real DB/worker/browser harnesses, strict
+JUnit and unchanged high/critical+inventory scanner gates. No CVE/VEX exclusion.
+
+Environment rechecked: existing synthetic review six services healthy; isolated
+verification source d8f088a;4.3GiB disk/1.5GiB available RAM, no swap. Serialize
+all heavy operations. New advisory DB is about3.7GB: stage builds/tests before
+download and assess task-owned caches/archive headroom; do not resize/provision
+or prune shared images/volumes. No provider/customer data access is needed.
+
+Documentation impact: update this report, image triage and CI/image guidance, risk
+register and coordination/public projection only on actual new results. Phase1
+reconciliation remains provisional; base OS compatibility delta belongs in its
+closure recheck. No new task or phase implementation is dispatched.
