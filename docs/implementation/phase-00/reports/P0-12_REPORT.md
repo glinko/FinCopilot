@@ -204,3 +204,13 @@ jobs; P0-14 must run both baseline and actual worker harnesses; P0-15 receives t
 synthetic demo. Phase 1 must extend reviewed service/source scope before sync jobs.
 GitHub access and SSH key are verified. No new external credential is required;
 worker DB password is generated only on an explicitly approved owned setup/test.
+
+## Later P0-11 validation handoff — 2026-12-04
+
+The earlier unclassified disposable broker boot issue was reproduced during
+P0-11 as a root health CLI creating an Erlang cookie unreadable by the non-root
+server. The P0-11 test overlay/harness successorad5ee42 fixes that test startup
+path; its actual128-case worker suite passed. This does not rewrite the original
+P0-12 source/evidence or claim a shared rollout. Shared opt-in readiness retains
+the inherited pattern and must be reviewed/fixed by its infrastructure owner
+before enablement; see P0-11 report and RISK-13.

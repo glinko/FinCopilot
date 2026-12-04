@@ -78,7 +78,7 @@ install the same versions with their existing trusted package manager.
 | `python3 scripts/verify-tenant-frontend.py` | Isolated synthetic tenant UI preview; no shared deployment or DB changes |
 | `python3 scripts/verify-tenant-identity.py` | Actual isolated Keycloak/PG/Redis/API/web tenant-session review; no shared realm/data changes |
 | `make seed PROFILE=... MONTHS=... SEED=... REFERENCE_DATE=... SESSION_FILE=... CONSENT_VERSION=phase0-synthetic-v1`, `make reset-demo DATASET_ID=... SESSION_FILE=...` | Explicit synthetic processing consent and authenticated owned activation/reset; [privacy transition](docs/development/PRIVACY.md) / [dataset runbook](docs/development/SYNTHETIC_DATA.md) |
-| `make test-security` | Dedicated P0-11 workflow remains unavailable |
+| `make test-security` | Linux full unit + isolated PostgreSQL + real broker/worker security regressions; [privacy test guide](docs/development/PRIVACY.md) |
 
 Follow the [infrastructure runbook](docs/development/INFRASTRUCTURE.md) for private
 OIDC access through an SSH tunnel, generated credentials, exact connection

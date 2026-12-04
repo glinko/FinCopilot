@@ -2,7 +2,7 @@
 
 ## Status and review
 
-Status: `in_progress`; one continuation-selected full task. Independent maintainer
+Status: `review`; one continuation-selected full task. Independent maintainer
 acceptance pending. Stop at review; no automatic next task or deployment.
 
 ## Git and environment / continuation checkpoint
@@ -20,6 +20,12 @@ Working branch:codex/p0-11-security; existing checkout, two unrelated archive
 metadata files remain untracked/preserved. Subagents explicitly requested:
 contracts/migration/security docs; independent test lane; independent read-only
 final review. Root owns service/API/UI/shared fixtures/harness and coordination.
+
+Validated application/migration/test source:e22ea1591fb7fd3668d920dadbab273969c10d63.
+Worker harness/overlay successor:ad5ee4207a9af2dd2dde48c7459459bc0e8bbadb; only
+WORKERS.md, workers-test.yaml and verify-workers.py differ frome22ea15. Application,
+migration, test and frontend/client trees are identical. Final coordination
+metadata is separate from these recorded source pins.
 
 ## Pre-implementation audit and dependency evidence
 
@@ -103,9 +109,9 @@ is in scope; optional future planning does not block this task.
 
 ## Outstanding evidence and handoff
 
-Implementation, final tests, acceptance matrix and independent source-bound
-review pending. No task acceptance, hosted CI, deployment or security certification
-is implied. The implementing agents cannot mark this task completed.
+Implementation and mandatory checks are ready for independent maintainer review;
+actual evidence follows. No task acceptance, hosted CI, deployment or security
+certification is implied. The implementing agents cannot mark completed.
 
 ## Validation recovery checkpoint
 
@@ -214,7 +220,7 @@ supplemental. Frozen dependency locks unchanged; no unrelated package upgrade.
 | Check | Command / receipt | Actual result |
 |---|---|---|
 | Selected baseline |96-test command above | exit0,96 passed |
-| Full Linux units,409d56b | `.venv/bin/python -m pytest -q tests/backend/unit`; p011-linux-unit-final2.log | exit0,296 passed (12.75s) |
+| Full Linux units,e22ea15 | `.venv/bin/python -m pytest -q tests/backend/unit`; p011-linux-unit-final3.log | exit0,296 passed (13.35s) |
 | Privacy/claim units | `.venv/Scripts/python.exe -m pytest -q tests/backend/unit/test_synthetic_claim.py tests/backend/unit/test_privacy.py` | exit0,33 passed; independently repeated |
 | Python lint | `.venv/Scripts/python.exe -m ruff check apps/api/src packages/financial-domain/src tests/backend scripts/seed-demo.py` | exit0 |
 | Strict typing | `.venv/Scripts/python.exe -m mypy --platform linux --no-incremental` | exit0,69 source files |
@@ -223,22 +229,77 @@ supplemental. Frozen dependency locks unchanged; no unrelated package upgrade.
 | Local web typing/regressions | `pnpm --filter @fincopilot/web run typecheck`; `pnpm --filter @fincopilot/web run test` | exit0 each;70 tests/10 files |
 | Local web lint | `pnpm --filter @fincopilot/web run lint` | exit0, no errors;1 pre-existing unused-variable warning |
 | Repository hygiene | `.venv/Scripts/python.exe scripts/check_repository.py --syntax`; `git diff --check` | exit0;420 files, no findings before final metadata |
-| Actual PG current/clean/recovery | `sudo -n python3 scripts/verify-backend.py --isolated-only`; p011-backend-final2.log | pending |
-| Actual broker/worker races | `sudo -n python3 scripts/verify-workers.py`; p011-workers-final2.log | pending; backend skips are not substitutes |
-| Pinned web/client/build | frozen install, API client check/typecheck, web type/lint/test/build; p011-pinned-web.log | pending |
+| Actual PG current/clean/recovery,e22ea15 | `sudo -n python3 scripts/verify-backend.py --isolated-only`; p011-backend-final3.log | exit0;108 current passed/20 worker-only skips (183.80s), clean1 passed, recovery1 passed; protected restore/upgrade/RLS and database-loss scripts passed |
+| Actual broker/worker races,ad5ee42 | `sudo -n python3 scripts/verify-workers.py`; p011-workers-final4.log | exit0,128 passed/no skips (373.85s); actual broker, runtime entrypoint, consent races, crash/retry/redaction and owned cleanup |
+| Pinned web/client/build,409d56b | frozen install, API client check/typecheck, web type/lint/test/build; p011-pinned-web.log | exit0 each;70 tests/10 files,17 static pages; frontend/client/OpenAPI identical throughad5ee42 |
+| Linux infrastructure | `.venv/bin/python -m unittest discover -s tests/infrastructure -q`; p011-linux-infrastructure.log | exit0,22 passed |
+| Proxmox bootstrap unit regressions | `.venv/Scripts/python.exe -m unittest discover -s infrastructure/proxmox -p test_bootstrap.py -q` | exit0,22 passed; no infrastructure provisioned |
+
+The Windows infrastructure discovery had1 import error/12 platform skips because
+fcntl is unavailable; the actual Linux22 passes above provide platform evidence.
+The20 backend skips are the existing13 worker+2 worker-observability cases plus
+5 new consent-worker cases, all selected by the dedicated real-worker harness.
+All20 cases passed in the dedicated128-case worker run; no skip was waived.
+
+Exact pinned web commands (all exit0; frontend/client/OpenAPI files unchanged
+from409d56b through the final application/harness source):
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm --filter @fincopilot/api-client run check:generated
+pnpm --filter @fincopilot/api-client run typecheck
+pnpm --filter @fincopilot/web run typecheck
+pnpm --filter @fincopilot/web run lint
+pnpm --filter @fincopilot/web run test
+NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=768 pnpm --filter @fincopilot/web run build
+```
+
+`make -n test-security` confirmed the full unit→isolated backend→real worker
+recipe. The actual underlying commands above ran successfully; this is not a
+claim of a separately repeated Make/hosted-CI run. Test-harness total-budget
+changes never waive runtime authorization, statement limits or test assertions.
+
+Clean/recovery protects the nonce-owned synthetic checkpoint only: dump/restore
+0006, upgrade/idempotence top011_0011, stable IDs/history/nulls/exact currency
+totals/ACL/Owner/runtime RLS, plus zero inferred consents. Test DB loss returns
+sanitized readiness503/liveness200. All owned resources cleaned; no live database,
+source, realm, backup schedule or deployed financial behavior was changed.
+
+### Broker prerequisite recovery
+
+The first worker attempt ate22ea15 failed before tests: RabbitMQ cookie eacces;
+owned resources were removed. P0-12 had recorded a prior non-reproduced boot
+failure; this run captured its cause. Exact pinned image metadata shows root as
+default user and entrypoint dropping server to rabbitmq UID100/GID101, whereas
+CMD-SHELL health checks ran as root. Controlled isolated CLI probes printed only
+metadata: root-created cookie UID0/mode400 unreadable by broker; rabbitmq-created
+cookie UID100/mode400 readable. No cookie content or key was read/exported.
+
+Test overlay now waits for a nonempty/readable server-created cookie and runs
+both prior running/alarm checks as rabbitmq via its installed su-exec. Permissions,
+health assertions, resource caps and internal network stay intact. Only the total
+pytest worker profile budget changes240→600, justified by measured183.8s baseline
+plus20 real worker cases; SQL1500/3000ms, locks and Celery20/25s limits do not change.
+
+Shared opt-in Compose retains the inherited root-CLI startup pattern. This is an
+availability risk on a fresh broker volume, not a consent/financial isolation
+bypass. It was not verified/fixed on shared runtime here; the maintainer/P0-12
+owner must review/fix it before shared RabbitMQ/worker enablement. No shared
+worker deployment was authorized. See RISK-13; test success is not shared startup
+or infrastructure acceptance.
 
 ## Acceptance evidence matrix
 
 | Criterion / task tests | Implementation and actual-path evidence | State |
 |---|---|---|
-| Seven security docs, threat/risk register | source inventory below; independent read-only review | implemented; final gate pending |
-| Scope/purpose/history/revocation; TEST-001/002 | independent tenant+Owner+purpose, new-ID regrant, direct RLS/list/object/aggregate, gateway-before-call and stale UI cases | final PG pending |
-| Worker/source revocation races; TEST-003 | exact consent binding, immutable roots, both commit orderings, real broker revoked/regrant scope | dedicated harness pending |
-| Cross-user/tenant and attribution; TEST-004/005 | new privacy negatives plus accepted tenant/financial/allocation regressions; raw both-input account writer | final PG pending |
-| Sanitized errors/audit; TEST-006 | existing forced token/amount exceptions; closed receipts/errors and audit user/operator tests, append-only runtime | final PG pending |
-| Non-bypass roles/pool; TEST-007 | current SELECT policies/fixed writers, direct DML denial, verified transaction context, worker-role regressions | final PG/worker pending |
-| No unresolved critical isolation defect | source findings resolved; read-only reviewer source409d56b | final mandatory receipts pending |
-| Required docs/evidence and source-bound acceptance | report/manifest/roadmap/handoff; maintainer decision separate | pending; never self-accepted |
+| Seven security docs, threat/risk register | source inventory below; independent read-only review | ready for maintainer review |
+| Scope/purpose/history/revocation; TEST-001/002 | independent tenant+Owner+purpose, new-ID regrant, direct RLS/list/object/aggregate, gateway-before-call and stale UI cases | passed |
+| Worker/source revocation races; TEST-003 | exact consent binding, immutable roots, both commit orderings, real broker revoked/regrant scope | passed in actual broker/worker harness |
+| Cross-user/tenant and attribution; TEST-004/005 | new privacy negatives plus accepted tenant/financial/allocation regressions; raw both-input account writer | passed |
+| Sanitized errors/audit; TEST-006 | existing forced token/amount exceptions; closed receipts/errors and audit user/operator tests, append-only runtime | passed |
+| Non-bypass roles/pool; TEST-007 | current SELECT policies/fixed writers, direct DML denial, verified transaction context, worker-role regressions | passed |
+| No unresolved critical isolation defect | source findings resolved; independent read-only code review, actual negative/race receipts | none known in reviewed task changes; documented noncritical shared-startup risk remains |
+| Required docs/evidence and source-bound acceptance | report/manifest/roadmap/handoff; maintainer decision separate | ready for review; acceptance pending |
 
 ## Security, financial integrity and limitations
 
@@ -276,3 +337,19 @@ and deletion/recovery reconciliation requirements. PLAN-01-001 proposes bounded
 Phase1 reconciliation/task pack preparation at the projected75% milestone;
 PLAN-02-001 retains N+2 currency/coverage/freshness review. These proposals require
 separate planning approval; they do not authorize the next phase or another task.
+
+## Independent pre-submission review
+
+Read-only reviewer `/root/p011_review` reviewed application/test sourcee22ea15,
+harness successorad5ee42 and the nine final metadata files. Independently checked
+the remote source pins and actual Linux/PG/worker/infra/pinned-web receipts, source
+equivalence and hygiene; independently repeated33 privacy/claim and5 privacy UI
+cases. No unresolved P1/P2 findings remained in the task changes. RISK-13 is an
+explicit non-blocking inherited shared-startup gate, not a hidden isolation waiver.
+
+Supplemental Windows progress checks returned3 passes/1 known fcntl import
+limitation; all4 passed on Linux as part of the296-unit run. Final post-commit
+metadata projection verification is recorded separately in
+`deployment-records/p011-final-metadata.log`, outside the repository. This review
+establishes readiness for maintainer review, not independent maintainer acceptance,
+deployment, security certification or permission to start another task.

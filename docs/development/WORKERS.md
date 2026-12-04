@@ -85,6 +85,13 @@ revision described above. Unbound legacy scopes remain denied. Add its principal
 `FINCOPILOT_WORKER_PRINCIPAL_ID`. No default tenant, email matching or bank key.
 Re-enabling authority requires explicit generation/scope review before replay.
 
+P0-11 reproduced a startup race in the disposable broker: a root health CLI could
+create an Erlang cookie unreadable by the non-root server. Its test overlay waits
+for the server cookie and runs both health checks as rabbitmq. Shared opt-in
+Compose retains its inherited root-CLI pattern; the infrastructure/maintainer
+owner must review/fix it before shared RabbitMQ/worker enablement. No shared
+startup/rollout was verified or changed by this task; see RISK-13.
+
 Build exact approved source with the API Dockerfile runtime target, tag
 `fincopilot-worker:dev`, and explicitly start Compose profile `worker` under its
 deployment authorization. Default `make up` does not start it. No host port/result

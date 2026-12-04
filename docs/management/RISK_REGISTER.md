@@ -19,6 +19,7 @@ test is not successful security evidence.
 | RISK-10 | Queue/redrive outlives processing consent | Exact immutable consent binding, execution checks, bounded retry, no financial worker access | P0-15/Phase1; real broker/crash/revoke regressions and scoped redrive/deletion procedure |
 | RISK-11 | Rolled-back control changes have no durable denial audit | Successful changes atomic with audit; closed failure telemetry; no false denial receipt | Security/operations; separately assess durable denial requirements before customer use |
 | RISK-12 | Dependency/advisory evidence becomes stale | Locked dependencies, hygiene and source-bound checks; no automatic upgrades | P0-14/security; inspect findings, fix material issues and retain unresolved gates |
+| RISK-13 | Opt-in shared RabbitMQ root health CLI can create an unreadable cookie before server startup on a fresh volume | Race reproduced and fixed in disposable test overlay only; shared worker remains separately gated | Maintainer/P0-12 infrastructure owner; review/fix shared readiness before RabbitMQ/worker enablement, not a consent isolation blocker |
 
 ROADMAP proposals PLAN-01-001/PLAN-02-001 retain provider/consent/coverage/cursor/
 freshness reconciliation. At12/16 accepted Phase0 tasks, propose the Phase1 pack.
