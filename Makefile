@@ -49,7 +49,7 @@ bootstrap configure-identity config build up down logs status migrate:
 	$(PYTHON) scripts/dev-stack.py $@
 
 seed:
-	$(PYTHON) scripts/seed-demo.py activate --profile "$(PROFILE)" --months "$(MONTHS)" --seed "$(SEED)" --reference-date "$(REFERENCE_DATE)" --session-file "$(SESSION_FILE)"
+	$(PYTHON) scripts/seed-demo.py activate --profile "$(PROFILE)" --months "$(MONTHS)" --seed "$(SEED)" --reference-date "$(REFERENCE_DATE)" --session-file "$(SESSION_FILE)" --consent-version "$(CONSENT_VERSION)"
 
 reset-demo:
 	$(PYTHON) scripts/seed-demo.py reset --dataset-id "$(DATASET_ID)" --session-file "$(SESSION_FILE)"
@@ -76,5 +76,6 @@ test-browser:
 	$(PYTHON) scripts/verify-identity.py
 
 test-security:
-	@echo "$@ is unavailable: its application interfaces and checks are not implemented yet." >&2
-	@exit 2
+	$(UV) run --frozen --no-sync pytest -q tests/backend/unit
+	$(PYTHON) scripts/verify-backend.py --isolated-only
+	$(PYTHON) scripts/verify-workers.py

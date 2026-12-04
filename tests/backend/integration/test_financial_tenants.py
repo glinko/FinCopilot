@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import finance
+from fincopilot_api import finance, privacy
 from fincopilot_api.database import session_scope
 from fincopilot_api.tenancy import TenantAccessDenied
 from fincopilot_api.workspace_authorization import resolve_scope
@@ -49,6 +49,7 @@ async def second_tenant(ledger, migration_engine):
     try:
         async with tenant_transaction(second,a) as context:
             workspace=await create_workspace(context,WorkspaceCreate(name="Private second tenant",type="personal"))
+            await privacy.grant(context, workspace.id, 'financial_data', privacy.POLICY_VERSION)
             scope=await resolve_scope(context,"unified",None)
             connection=await finance.create_connection(context,scope,workspace.id,"connection",namespace_id=namespace)
             account=await finance.create_account(context,scope,workspace.id,connection.id,AccountInput("cash","Synthetic cash","USD",2))

@@ -87,6 +87,7 @@ def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
         "/api/v1/accounts","/api/v1/accounts/{account_id}","/api/v1/accounts/{account_id}/balances","/api/v1/transactions","/api/v1/transactions/{transaction_id}","/api/v1/transactions/{transaction_id}/allocations","/api/v1/transactions/{transaction_id}/classification",
         "/api/v1/tenants","/api/v1/tenants/{tenant_id}/settings","/api/auth/tenant",
         "/api/v1/demo/activate","/api/v1/demo/reset",
+        "/api/v1/consents", "/api/v1/consents/{consent_id}/revoke",
         "/api/v1/portal/projects", "/api/v1/portal/projects/{project}/progress",
         "/api/v1/portal/projects/{project}/notes", "/api/v1/portal/projects/{project}/notes/{note}",
         "/api/v1/portal/projects/{project}/notes/{note}/history",

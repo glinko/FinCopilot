@@ -21,6 +21,7 @@ from fincopilot_api.errors import (
 from fincopilot_api.finance_routes import router as finance_router
 from fincopilot_api.oidc import OIDC
 from fincopilot_api.portal_routes import router as portal_router
+from fincopilot_api.privacy_routes import router as privacy_router
 from fincopilot_api.routes import router
 from fincopilot_api.sessions import Sessions
 from fincopilot_api.settings import Settings, load_settings
@@ -44,6 +45,7 @@ def base_app() -> FastAPI:
     app.include_router(tenant_router)
     app.include_router(portal_router)
     app.include_router(synthetic_router)
+    app.include_router(privacy_router)
     app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
     return app

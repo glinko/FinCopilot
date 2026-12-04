@@ -15,7 +15,9 @@ services:
     volumes:
       - ./rabbitmq-test.conf:/etc/rabbitmq/conf.d/20-fincopilot.conf:ro
     healthcheck:
-      test: [CMD-SHELL, 'rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms']
+      # The server owns the cookie. A root CLI probe can otherwise create an
+      # unreadable root-owned cookie before the non-root server finishes boot.
+      test: [CMD, su-exec, rabbitmq, sh, -ec, 'test -s /var/lib/rabbitmq/.erlang.cookie && test -r /var/lib/rabbitmq/.erlang.cookie && rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms']
       interval: 3s
       timeout: 10s
       retries: 30

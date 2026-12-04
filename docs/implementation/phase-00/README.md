@@ -113,6 +113,13 @@ see [source-bound evidence and limitations](reports/P0-10_REPORT.md). Required
 P0-08 provider runtime/tests were reused locally from accepted source da9e59c.
 Accepted progress is11/16; next-phase authorization is unchanged.
 
+P0-11 is in `review` at application/test sourcee22ea15 and worker validation
+harnessad5ee42. Actual Linux296 units, PG108+clean/recovery/restore, real broker128
+and pinned web70/build passed; see [P0-11 evidence/limits](reports/P0-11_REPORT.md).
+Its independent maintainer acceptance is pending. RISK-13 requires a shared broker
+startup review/fix before opt-in RabbitMQ/worker enablement. Phase1 pack planning
+is proposed at projected75%; no next-phase or next-task execution is authorized.
+
 The original dependency table/diagram above is historical: P0-04 additionally
 requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest
 is authoritative. IDs, prior reports and evidence remain preserved.

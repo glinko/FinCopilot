@@ -31,6 +31,14 @@ revocation serializes with commit. Idempotency key is tenant + scope + operation
 New generations cannot repurpose a completed operation. Only `synthetic_demo` is
 allowed; P0-11/Phase 1 must finalize consent before financial jobs can be added.
 
+P0-11 adds exact `consent_id` + `consent_revision` bindings to each scope, from
+the actual Owner's explicit active `synthetic_demo` grant under phase0-synthetic-v1.
+Both fields are immutable; use a new reviewed scope for a new grant. Old NULL
+bindings fail closed; role configuration/enrollment never creates consent. The
+worker holds matching consent SHARE locks through effect/completion. Revocation
+updates only consent, so old queued scopes remain denied even after regrant.
+This still permits no financial job. See [privacy setup/race semantics](PRIVACY.md).
+
 ## Delivery and recovery
 
 Persistent JSON + publisher confirms use explicit durable quorum queues:
@@ -72,9 +80,17 @@ role without configuration: reconcile explicitly, never blindly rotate/adopt it.
 
 Operator explicitly enrolls `worker.principals` with reviewed tenant/DB role, then
 `worker.scopes` with principal, same-tenant source, actual authorized owner, purpose
-`synthetic_demo`, generation and bounded expiry. Add its principal UUID to private
+`synthetic_demo`, generation, bounded expiry and the Owner's explicit consent ID/
+revision described above. Unbound legacy scopes remain denied. Add its principal UUID to private
 `FINCOPILOT_WORKER_PRINCIPAL_ID`. No default tenant, email matching or bank key.
 Re-enabling authority requires explicit generation/scope review before replay.
+
+P0-11 reproduced a startup race in the disposable broker: a root health CLI could
+create an Erlang cookie unreadable by the non-root server. Its test overlay waits
+for the server cookie and runs both health checks as rabbitmq. Shared opt-in
+Compose retains its inherited root-CLI pattern; the infrastructure/maintainer
+owner must review/fix it before shared RabbitMQ/worker enablement. No shared
+startup/rollout was verified or changed by this task; see RISK-13.
 
 Build exact approved source with the API Dockerfile runtime target, tag
 `fincopilot-worker:dev`, and explicitly start Compose profile `worker` under its

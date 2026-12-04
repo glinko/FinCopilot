@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import finance
+from fincopilot_api import finance, privacy
 from fincopilot_api.database import create_database, session_scope
 from fincopilot_api.identity import principal_for_identity
 from fincopilot_api.settings import load_settings
@@ -52,6 +52,11 @@ async def ledger(migration_engine):
     for user,kind in [(a,"personal"),(a,"business"),(a,"business"),(b,"household")]:
         async with tenant_transaction(factory,user) as context:
             spaces.append(await create_workspace(context,WorkspaceCreate(name="Synthetic ledger",type=kind)))
+            if len(spaces) == 1:
+                await privacy.grant(context, spaces[-1].id, 'financial_data', privacy.POLICY_VERSION)
+                worker_consent = await privacy.grant(context, spaces[-1].id, 'synthetic_demo', privacy.POLICY_VERSION)
+                factory.kw['info']['worker_consent_id'] = worker_consent.id
+                factory.kw['info']['worker_consent_revision'] = worker_consent.revision
     personal,business,other,foreign=spaces
     try:
         async with tenant_transaction(factory,a) as context:

@@ -1,0 +1,72 @@
+# Access and audit controls — P0-11
+
+Scope: current synthetic application, not production certification. Authorization
+is verified identity AND active tenant/member AND source permission AND applicable
+purpose consent. Neither tenant_admin nor operators have an application financial
+bypass. Legal ownership and attribution do not create access. ADR-014 and
+WORKSPACE_ACCESS.md remain authoritative.
+
+| Surface | Required authority | Additional boundary |
+|---|---|---|
+| Eligible tenant metadata | Authenticated identity and active membership | No fallback tenant or email/domain inference |
+| Browser scoped operation | Locked BFF session and current tenant/generation | Origin/CSRF for mutations; header IDs are not grants |
+| Workspace metadata | Active tenant and current Owner | Financial facts require separate consent |
+| Financial object/list/balance/history/count | Tenant member + source Owner + active own financial_data consent | Same rules for indirect IDs and allocation views |
+| Consent grant | Explicit version/purpose and current Owner | No automatic grant from migration/role/flag |
+| Consent list/revoke | Active tenant and own grantor record | Withdrawal after Owner loss grants no renewed source access |
+| Security audit list | Active tenant and own user-actor events | Operator events require maintenance authority, no admin bypass |
+| Synthetic worker | Dedicated non-bypass role + exact immutable service scope + matching synthetic_demo consent | Same tenant/source/owner/principal/generation/expiry; no financial table privileges |
+| Demo reset | Exact synthetic instance, current Owner and registered provenance | Separate deletion authority, no tenant/user-wide sweep |
+| Telemetry/backup/migration | Separate private operator authorization | No customer financial access API or runtime admin credentials |
+
+## Database and service enforcement
+
+Runtime roles remain NOSUPERUSER/NOBYPASSRLS with parameterized SQL. Tenant/actor
+context is transaction-bound and expires with it; pools must not retain prior
+principals. FORCE RLS remains. Direct financial DML stays revoked; narrow hardened
+fixed writers preserve exact Money, revisions, allocations and source/target
+checks, adding source consent locks. Fixed search paths are pg_catalog/pg_temp.
+
+Current consent is checked on actual retrieval and before protected persistence,
+not only on opening a frontend view. Source/target access remains independent.
+Remembered cache metadata, stale session generations, guessed IDs, enum strings
+and service envelopes never replace current authorization. No source grant
+authorizes another tenant/workspace/profile or unavailable external AI feature.
+
+## Sanitized security audit
+
+`app.security_audit_events` stores id, tenant_id, actor_kind, nullable actor_user_id,
+actor_db_role, fixed action, target_id, outcome and occurred_at. User actors derive
+from app transaction context. Maintenance actors derive strictly from session_user
+and have actor_kind=operator with no invented human UUID, even if a maintenance
+connection happens to carry a user GUC. Supported DB roles are app, migrator,
+admin and PostgreSQL maintenance. Callers cannot submit actor/payload values.
+
+Closed actions cover consent grant/revoke, tenant changes, tenant membership
+changes, Owner transfers and workspace membership changes. Provider namespace
+enrollment/revocation and worker
+principal/scope changes are also audited with fixed target references, covering
+service authority and expiry/version changes without recording their raw values.
+All triggers commit with the real control transaction; rollback removes the
+event. Consent INSERT/revocation UPDATE also use row triggers, so direct authorized
+maintenance changes receive truthful operator events. Grant/revoke functions do
+not duplicate them; conflicting inserts and repeated revocation produce no new
+row event. No raw before/
+after JSON, credentials, financial values, names, merchants, headers or SQL text
+is stored. Target UUIDs are sensitive references, not access proof. Canonical
+classification/allocation history remains the financial decision history.
+
+App audit access is SELECT-only with active-tenant/own-user-actor RLS. Operator
+records require separately authorized maintenance access. User/workspace target
+references deliberately lack destructive-cleanup-blocking FKs. A tenant FK
+cascades physical tenant deletion; status closure/offboarding remains audited.
+No physical-delete trigger claims indefinite history. See [retention](DATA_RETENTION.md).
+
+## Review and outstanding gates
+
+Verify actual grants, pooled context, object/list/count/attribution denial, browser
+generation/CSRF and both worker/revoke orderings with real PostgreSQL. Task reports
+contain executed evidence; this matrix does not replace tests. Production MFA,
+account-level provider scope, support/emergency access, live webhook verification
+and real offboarding/deletion remain separately gated. No support/admin financial
+bypass is implemented. See [consent](CONSENT_MODEL.md).

@@ -17,7 +17,9 @@ Do not create a public issue or claim a response SLA that has not been agreed.
 The application is under development and supports no production release yet.
 The current VM/workspace is synthetic-only. Production banking, customer data,
 payments and external AI processing are not enabled. There is no claim of
-security certification or completed threat model.
+security certification. The [P0-11 threat model](docs/security/THREAT_MODEL.md)
+and [risk register](docs/management/RISK_REGISTER.md) describe current synthetic
+controls and unresolved production gates; task acceptance remains source-specific.
 
 Hosted OIDC/BFF identity, private-development threat assumptions, short sessions,
 CSRF/JWT validation and provider revocation/MFA limitations are documented in
@@ -40,5 +42,11 @@ Follow the existing [financial/privacy invariants](AGENTS.md) and
 P0-11 must confirm incident ownership, disclosure routes, response/retention
 policy and security requirements before production readiness. No repository
 visibility or security setting was changed to establish this reporting route.
+
+Purpose-specific synthetic consent, scoped security audit and revocation ordering
+are documented in the [privacy guide](docs/development/PRIVACY.md),
+[access matrix](docs/security/ACCESS_CONTROL.md) and
+[incident runbook](docs/security/INCIDENT_RESPONSE.md). Existing Owner/membership
+never backfills consent; local revocation never claims provider/backups deletion.
 
 Approved CR-0001 adds an explicit organization boundary in stages. [Current tenant foundation security](docs/security/TENANT_FOUNDATION.md) distinguishes verified metadata from pending financial tenant isolation. No partial tenant capability is deployed; existing CR gates remain mandatory.

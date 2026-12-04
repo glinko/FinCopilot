@@ -118,3 +118,26 @@ now integrated with0007 migration. Financial services require verified tenant
 transactions; old unscoped overloads are removed. Current source passes the required integration/recovery checks; independent07
 acceptance remains pending. Shared runtime
 remains original07; no partial cutover is permitted. See the current07 remediation report.
+
+The paragraph above preserves its historical checkpoint. Subsequent independent
+P0-07 acceptance/foundational gate closure is recorded in
+[CR-0001 closure](../implementation/phase-00/CR-0001_CLOSURE.md); publication has
+its own source-bound receipts and is never inferred from this architecture file.
+
+## P0-11 processing and bounded reads
+
+Current Owner/source authority and active tenant membership remain independent
+from an explicit versioned `financial_data` consent. All financial SELECT policies
+and fixed source writers enforce it. Creating an account binding also requires
+consent for the referenced Connection workspace; allocation targets retain their
+separate Owner permission. Owned demo cleanup is independent from processing use.
+No migration backfills an active grant. See [privacy](../development/PRIVACY.md).
+
+Transaction lists materialize the authorized UUID-ordered header page before an
+indexed inner current-version lookup, in one SQL statement with both RLS policies.
+Current-version/source/tenant constraints ensure exactly one equally visible
+version per header. Final UUID ordering and existing limit/offset bounds remain;
+no missing version is fabricated. Detail/get statement snapshots remain unchanged.
+The bounded shape avoids the measured cancellation of the ordinary join after
+consent RLS, without altering SQL timeouts, role privilege or JIT configuration.
+Full-page ordering/completeness and revoked-source filtering are real-PG tests.

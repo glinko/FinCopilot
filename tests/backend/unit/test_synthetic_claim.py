@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 from fincopilot_api.synthetic import service
 from fincopilot_api.synthetic.contracts import DatasetConfig
-from fincopilot_financial_domain.errors import FinancialConflict
+from fincopilot_financial_domain.errors import FinancialConflict, FinancialValidation
 from sqlalchemy.exc import DBAPIError
 
 
@@ -15,6 +15,17 @@ def database_failure(code):
     original = RuntimeError("synthetic DB diagnostic")
     original.sqlstate = code
     return DBAPIError("synthetic statement", {}, original, False)
+
+
+async def test_missing_processing_choice_cannot_generate_or_write_a_demo():
+    context = context_with_results([])
+    config = DatasetConfig('salaried', 1, 7, date(2026, 12, 4))
+    with patch.object(service, 'generate') as generate:
+        with pytest.raises(FinancialValidation):
+            await service.activate(context, config, 'a' * 32)
+    generate.assert_not_called()
+    context.session.execute.assert_not_awaited()
+    assert not context.session.entered
 
 
 class Savepoint:
@@ -96,11 +107,12 @@ async def test_busy_database_error_during_import_never_retries_activation_or_imp
     with (patch.object(service, "generate", return_value=dataset),
         patch.object(service, "DatasetProvider"), patch.object(service, "ProviderRegistry"),
         patch.object(service, "ProviderGateway", return_value=gateway),
+        patch.object(service.privacy, "grant", new_callable=AsyncMock),
         patch.object(service, "create_workspace", new=AsyncMock(return_value=SimpleNamespace(id=uuid4()))),
         patch.object(service, "begin_dataset", new_callable=AsyncMock) as claim,
         patch.object(service.asyncio, "sleep", new_callable=AsyncMock) as sleep):
         with pytest.raises(FinancialConflict):
-            await service.activate(context, config, "a" * 32)
+            await service.activate(context, config, "a" * 32, 'phase0-synthetic-v1')
     claim.assert_awaited_once()
     gateway.connect.assert_awaited_once()
     gateway.import_snapshot.assert_awaited_once()

@@ -73,12 +73,18 @@ redirect, host override or database credentials. Server synthetic/instance and
 Owner/tenant authorization remain mandatory; CLI does not replace these checks.
 
 ```sh
-make seed PROFILE=freelancer MONTHS=24 SEED=42 REFERENCE_DATE=2026-12-04 SESSION_FILE=/private/current-session.private.json
+make seed PROFILE=freelancer MONTHS=24 SEED=42 REFERENCE_DATE=2026-12-04 SESSION_FILE=/private/current-session.private.json CONSENT_VERSION=phase0-synthetic-v1
 make reset-demo DATASET_ID=<receipt-dataset-uuid> SESSION_FILE=/private/current-session.private.json
 ```
 
 One active dataset per actor+tenant: same config returns the same receipt without
 reimporting or overwriting edits; different config conflicts until explicit reset.
+P0-11 additionally requires explicit `consent_version=phase0-synthetic-v1` on
+activation (`--consent-version` in the CLI). Previous requests without that choice
+fail validation. New demo workspaces receive the acknowledged financial_data
+purpose; cached activation rechecks authority and never regrants revoked consent.
+Reset remains an independently authorized cleanup operation after revocation.
+See the [privacy contract and transition](PRIVACY.md); offline bytes are unchanged.
 Commands serialize and failures roll back. Reset deletes only registered demo
 Connection descendants and dedicated registry/namespace. It removes only exact
 registered empty workspace shells, never searches an owner's other workspaces.

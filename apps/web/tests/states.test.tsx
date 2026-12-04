@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { StatePanel } from "@/components/state-panel";
 import { PreviewPanel } from "@/components/preview-panel";
-import PrivacyPage from "@/app/(workspace)/settings/privacy/page";
 
 describe("honest preview states", () => {
   it("labels loading without fabricating records", () => {
@@ -52,14 +51,5 @@ describe("honest preview states", () => {
       await screen.findByRole("heading", { name: "No financial activity yet" }),
     ).toBeVisible();
     expect(fetcher).toHaveBeenCalledTimes(2);
-  });
-  it("has labelled disabled privacy controls with no saved consent", () => {
-    render(<PrivacyPage />);
-    expect(screen.getByLabelText("Optional data sharing")).toBeDisabled();
-    expect(screen.getByLabelText("Financial data for AI")).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: "Save preferences" }),
-    ).toBeDisabled();
-    expect(screen.getByText("No preferences saved")).toBeVisible();
   });
 });

@@ -43,7 +43,7 @@ class Activations:
     async def create(self, actor, value, factory=None):
         factory = factory or self.factory
         async with tenant_transaction(factory, actor) as context:
-            receipt = await activate(context, value, load_settings().instance_id)
+            receipt = await activate(context, value, load_settings().instance_id, 'phase0-synthetic-v1')
         self.pending[(factory.kw["info"]["tenant_id"], actor.id, receipt.dataset_id)] = (factory, actor, receipt)
         return receipt
 
@@ -282,12 +282,12 @@ async def test_instance_and_expired_context_guards_are_atomic(ledger, activation
     wrong_instance = "0" * 32 if load_settings().instance_id != "0" * 32 else "1" * 32
     with pytest.raises(FinancialAccessDenied):
         async with tenant_transaction(factory, a) as context:
-            await activate(context, config(), wrong_instance)
+            await activate(context, config(), wrong_instance, 'phase0-synthetic-v1')
     assert await counts(factory, a) == before
     async with tenant_transaction(factory, a) as context:
         expired = context
     with pytest.raises(FinancialAccessDenied):
-        await activate(expired, config(), load_settings().instance_id)
+        await activate(expired, config(), load_settings().instance_id, 'phase0-synthetic-v1')
     assert await counts(factory, a) == before
 
 
@@ -425,7 +425,7 @@ async def test_valid_owner_transfer_denies_cached_activation_and_reset(ledger, a
             with pytest.raises(FinancialAccessDenied):
                 async with tenant_transaction(factory, a) as context:
                     if action == "activate":
-                        await activate(context, config(), load_settings().instance_id)
+                        await activate(context, config(), load_settings().instance_id, 'phase0-synthetic-v1')
                     else:
                         await reset(context, receipt.dataset_id, load_settings().instance_id)
         with migration_engine.begin() as db:
@@ -476,7 +476,7 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
         "aud": "fincopilot-api", "azp": "fincopilot-bff", "typ": "Bearer", "jti": uuid4().hex,
         "iat": now, "exp": now + 300}, key, algorithm="RS256", headers={"kid": "synthetic-demo-test"})
         for user in (a, b)}
-    body = {"persona": "family", "months": 1, "seed": 9001,
+    body = {"consent_version": "phase0-synthetic-v1", "persona": "family", "months": 1, "seed": 9001,
         "reference_date": "2026-12-04", "income_minor": 400000, "expense_minor": 200000}
     async with app.router.lifespan_context(app):
         app.state.oidc.keys = {"synthetic-demo-test": jwt.PyJWK.from_json(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))}
@@ -500,6 +500,10 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
             headers = await login(a)
             assert (await client.post("/api/v1/demo/activate", headers={k: v for k, v in headers.items()
                 if k != "X-CSRF-Token"}, json=body)).status_code == 403
+            before_choice = await counts(factory, a)
+            assert (await client.post('/api/v1/demo/activate', headers=headers,
+                json={k: v for k, v in body.items() if k != 'consent_version'})).status_code == 422
+            assert await counts(factory, a) == before_choice
             response = await client.post("/api/v1/demo/activate", headers=headers, json=body)
             assert response.status_code == 200
             receipt = DemoReceipt.model_validate(response.json())

@@ -110,3 +110,8 @@ current BFF session inputs; they never connect as database administrator. Make
 seed/reset-demo forward those same parameters. No proxy/redirect/unscoped reset
 or secret output. See the [synthetic data guide](../docs/development/SYNTHETIC_DATA.md)
 for allowed personas/bounds, truth isolation, registry/migration and recovery.
+
+P0-11 activation requires the explicit `--consent-version phase0-synthetic-v1`
+acknowledgment (Make `CONSENT_VERSION`). No old source is auto-granted through
+Owner/membership, repeat activation never regrants revoked authority, and reset
+remains separately authorized cleanup. See the [privacy/test guide](../docs/development/PRIVACY.md).

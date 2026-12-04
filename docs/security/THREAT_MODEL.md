@@ -1,0 +1,51 @@
+# Threat model — P0-11
+
+Scope: current modular monolith and separately authorized synthetic review system.
+Consent/audit extend accepted identity, tenant, source, worker and telemetry
+contracts. Customer banking, payments and external financial AI are disabled.
+This is an engineering model for review, not penetration-test or compliance proof.
+
+## Assets and trust boundaries
+
+Browser IDs/inputs, provider responses, broker envelopes and portal uploads are
+untrusted. The BFF validates hosted OIDC and owns encrypted server sessions;
+selected tenant/generation/CSRF are checked server-side. PostgreSQL separates app,
+migration and worker roles; FORCE RLS plus narrow writers protect canonical source
+facts, revisions, balances, allocations, consent and audit. Tenant, workspace,
+economic ownership, attribution and purpose consent are distinct boundaries.
+
+Mock delivery is network-free and fictional. P0-09 Sandbox experiments remain
+separate operator-authorized activities. RabbitMQ carries typed references to a
+worker allowed only its fictional marker, with no financial table access. Redis
+holds authenticated sessions, not a financial cache. Private technical telemetry
+excludes source/customer IDs and payloads. Portal collaboration uses separate
+project grants and untrusted quarantine. Root/Docker/migration operators, approved
+secret storage and backup holders remain privileged trusted boundaries.
+
+| Threat | Mitigation | Residual / verification |
+|---|---|---|
+| TM-01 token substitution/login CSRF/session theft | Fixed OIDC issuer/audience/type, PKCE/state/nonce, bounded JWT/JWKS, HttpOnly host cookie, short encrypted session, Origin/CSRF | Upstream revocation/MFA and production identity policy need separate evidence |
+| TM-02 guessed/cross-tenant objects/admin bypass | Active tenant/member, source Owner, compound FKs, FORCE RLS, no email/domain/default inference | Object/list/count/balance/attribution and pooled-context negatives |
+| TM-03 role mistaken for consent | Explicit versioned grant; no backfill; independent financial_data/synthetic_demo purposes | Old sources/unbound scopes become inert until explicitly authorized |
+| TM-04 revoke versus in-flight write | Shared consent row lock through effect+commit; exclusive revoke lock; exact immutable worker binding | Both lock orderings tested; no timeout/RLS weakening |
+| TM-05 stale cache/queue revives access | No backend financial cache; no-store/refetch; exact consent ID/revision at worker execution | New grant cannot revive old scope; future cache/export/derived paths need invalidation |
+| TM-06 exceptions/log disclosure | Closed telemetry schema, suppressed raw library/access logs, hidden SQL parameters, safe API errors, no audit payload JSON | Fake-token/amount exceptions and exporter negatives |
+| TM-07 audit forgery/actor misattribution | App SELECT-only; private event writer; session_user distinguishes operators; lifecycle triggers | No fabricated user UUID; rolled-back events are not durable denial audit |
+| TM-08 correction/allocation corruption | Exact Money, immutable source history, revision locks, atomic signed allocations, no implicit FX | Existing financial regressions remain mandatory |
+| TM-09 broad provider profile token | Mock namespace/source gates; no browser profile token; independent Sandbox configuration | Live account scopes, signatures/replay and rights remain Phase1 gates |
+| TM-10 worker privilege/message injection | Non-bypass role, typed references, immutable principal/source/owner/purpose/generation/expiry and exact consent | Actual broker/retry/crash checks; no impersonation or financial privilege |
+| TM-11 tenant offboarding/Owner transfer | Active tenant/member/Owner independently rechecked; grantor-specific consent; immutable old service binding | No cross-tenant transfer or hidden support/admin access |
+| TM-12 backup restores withdrawn state | Protected isolated recovery evidence; no automatic live cutover | Production recovery must replay authoritative revocations before service |
+| TM-13 root/shared host/backup compromise | Separate operator authorization, protected secrets/backups, private listeners, environment pinning | Trusted-root and compact single-host availability risks remain explicit |
+| TM-14 untrusted uploads/SSRF/resource abuse | Existing portal ACL/quarantine, bounded requests and fixed hosts/transports | No arbitrary URL fetch/webhook or financial upload feature |
+
+## Review conditions
+
+Require real DB grants/RLS, raw-writer denial, browser session/CSRF negatives,
+worker revocation races, audit scope/redaction and synthetic clean/upgrade/restore
+evidence. Reports record actual source pins, commands, failures, skips and limits.
+No critical isolation defect may be deferred merely to reach review.
+
+See [risk register](../management/RISK_REGISTER.md), [classification](DATA_CLASSIFICATION.md)
+and [incident response](INCIDENT_RESPONSE.md). Reassess for new provider/account
+scopes, caches, tenant lifecycle APIs, external processing or production plans.

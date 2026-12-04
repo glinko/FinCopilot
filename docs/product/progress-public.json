@@ -119,7 +119,8 @@
     "P0-07": "Maintainer accepted the financial tenant implementation and closed the foundational CR-0001 gate. Source acceptance is distinct from review deployment.",
     "P0-12": "Maintainer accepted the scoped synthetic worker source; integration and shared deployment remain separate.",
     "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
-    "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate."
+    "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
+    "P0-11": "Scoped synthetic consent, audit and privacy controls are implemented and verified; independent maintainer acceptance is pending."
   },
   "tests": {
     "P0-07": [
@@ -129,6 +130,9 @@
     ],
     "P0-10": [
       "Linux unit271 passed; PostgreSQL95 current plus clean/recovery and protected restore passed; web66 passed at accepted source."
+    ],
+    "P0-11": [
+      "Linux296 unit tests passed; PostgreSQL108 plus clean/recovery/restore passed; real broker128 tests passed without skips; pinned web70 tests and build passed."
     ]
   },
   "limitations": {
@@ -138,6 +142,10 @@
     ],
     "P0-10": [
       "Accepted source remains synthetic-only; worker-only tests require their dedicated harness; no provider enrichment or production readiness inferred."
+    ],
+    "P0-11": [
+      "Synthetic whole-source workspace scope; production/provider/deletion/retention and external assurance remain separately gated.",
+      "Shared opt-in broker startup readiness needs owner review before enablement; only disposable test startup was changed."
     ]
   },
   "changes": [

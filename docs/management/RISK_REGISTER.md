@@ -1,0 +1,27 @@
+# Financial Copilot risk register — P0-11
+
+Baseline: synthetic Phase0 with explicit tenant/source/consent boundaries. Residual
+risks and future gates are separate from actual task defects; critical isolation
+defects must be fixed before acceptance. A proposal is not approval; a skipped
+test is not successful security evidence.
+
+| ID | Risk / impact | Mitigation | Owner / next action |
+|---|---|---|---|
+| RISK-01 | Compact shared host trusts root/Docker and has no HA | Private services, environment/ownership guards, protected backup | Infrastructure/maintainer; separately approve availability/isolation before beta |
+| RISK-02 | Live provider account/profile scopes and business coverage differ from Mock | No live adapter/customer data; scoped namespaces/Owner/consent; partial Sandbox evidence only | P0-09/Phase1 comparison, rights and account-level scope reconciliation |
+| RISK-03 | Explicit-consent migration leaves old sources/unbound workers unusable | No silent backfill; fail closed; explicit grants and newly bound service scopes | P0-11 handoff/operator; reviewed controlled rollout before shared migration |
+| RISK-04 | Old backup can restore withdrawn grant state | Isolated protected recovery; no automatic live cutover | Recovery/security; reconcile authoritative revocations before customer service |
+| RISK-05 | Clients may retain information already delivered before revoke | New reads denied; UI clears/refetches; no backend financial cache | Product/security; honest UX and every future cache/export/derived path |
+| RISK-06 | Customer retention/deletion/provider/backup rights unapproved | Synthetic lifecycle only; no invented erasure promise | Maintainer/qualified review; justified periods and tested propagation before customer data |
+| RISK-07 | Future AI/enrichment exceeds data rights or invents facts | Financial AI disabled; separate facts/enrichment/truth; deterministic Money | Phase1/5; independent rights/security and scoped-tool evidence |
+| RISK-08 | Audit/telemetry references remain linkable and operator access may be misused | Private operator boundary, closed fields, own-user audit RLS, no financial payload | Security/operations; retention/export/support review before broader use |
+| RISK-09 | Cookie compromise/upstream SSO revocation/MFA exceeds current guarantees | Short encrypted BFF session, TLS cookie, CSRF/JWT, issuer limits documented | Identity/security; production MFA/logout/compromise policy |
+| RISK-10 | Queue/redrive outlives processing consent | Exact immutable consent binding, execution checks, bounded retry, no financial worker access | P0-15/Phase1; real broker/crash/revoke regressions and scoped redrive/deletion procedure |
+| RISK-11 | Rolled-back control changes have no durable denial audit | Successful changes atomic with audit; closed failure telemetry; no false denial receipt | Security/operations; separately assess durable denial requirements before customer use |
+| RISK-12 | Dependency/advisory evidence becomes stale | Locked dependencies, hygiene and source-bound checks; no automatic upgrades | P0-14/security; inspect findings, fix material issues and retain unresolved gates |
+| RISK-13 | Opt-in shared RabbitMQ root health CLI can create an unreadable cookie before server startup on a fresh volume | Race reproduced and fixed in disposable test overlay only; shared worker remains separately gated | Maintainer/P0-12 infrastructure owner; review/fix shared readiness before RabbitMQ/worker enablement, not a consent isolation blocker |
+
+ROADMAP proposals PLAN-01-001/PLAN-02-001 retain provider/consent/coverage/cursor/
+freshness reconciliation. At12/16 accepted Phase0 tasks, propose the Phase1 pack.
+A twelfth task only in review is projected75%, not an actual milestone. This
+register authorizes neither Phase1 implementation nor production rollout.

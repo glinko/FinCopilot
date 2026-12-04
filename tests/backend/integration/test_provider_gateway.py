@@ -4,7 +4,7 @@ from dataclasses import replace
 import pytest
 from fastapi import HTTPException
 from financial_fixture import tenant_transaction
-from fincopilot_api import finance
+from fincopilot_api import finance, privacy
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.gateway import ProviderGateway, ProviderRegistry
 from fincopilot_api.providers.mock import MockProvider, MockScenario
@@ -217,6 +217,7 @@ async def test_one_profile_across_workspaces_does_not_broaden_discovery_or_enric
     namespace = factory.kw["info"]["namespace_id"]
     async with tenant_transaction(factory, actor) as context:
         all_sources = await resolve_scope(context, "unified", None)
+        await privacy.grant(context, business.id, 'financial_data', privacy.POLICY_VERSION)
         second = await service.connect(context, all_sources, business.id, namespace, "business")
         personal_scope = await resolve_scope(context, "workspace", [personal.id])
         discovery = await service.discover(context, personal_scope, personal.id, namespace)
