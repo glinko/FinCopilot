@@ -29,7 +29,6 @@ function ScopedPermissions() {
       const abort = new AbortController();
       pending.current = abort;
       const request = ++sequence.current;
-      setStatus("loading");
       try {
         const page = await listConsents(
           tenantScope,
@@ -57,11 +56,15 @@ function ScopedPermissions() {
   useEffect(() => {
     alive.current = true;
     void load();
-    const wake = () => void load();
+    const requestSequence = sequence;
+    const wake = () => {
+      setStatus("loading");
+      void load();
+    };
     window.addEventListener("focus", wake);
     return () => {
       alive.current = false;
-      ++sequence.current;
+      ++requestSequence.current;
       pending.current?.abort();
       window.removeEventListener("focus", wake);
     };

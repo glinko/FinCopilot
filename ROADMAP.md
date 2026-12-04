@@ -77,7 +77,7 @@ and distinguish the published snapshot from that original baseline.
 | P0-01–08 | Accepted; P0-08 preserved at da9e59c and reused locally | Separate future deployment gate |
 | P0-09 | Blocked/incomplete; bounded experiments and FinGoal configuration delivered | Full comparison, FinGoal/business/webhook evidence, conditional refresh enablement, costs/rights and independent acceptance |
 | P0-10 | Accepted; source53932d7 / handoff835894f | Git publication/merge authorized; separate deployment gate |
-| P0-11 | Pending | Security task execution/acceptance; existing invariants remain mandatory |
+| P0-11 | In progress; continuation-selected Security Foundation | Explicit consent/audit/privacy controls, actual PostgreSQL/worker race evidence and independent review |
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
 | P0-14 | Pending | CI/CD task execution and independent acceptance |
 | P0-15 | Pending | Integration/demo after required accepted dependencies |
@@ -104,7 +104,7 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | P0DOC-002 | Phase0/P0-11 | Propose risk register using P0-02 compact-stack measurements | Proposed; dependencies fit, application concurrency unverified | P0-03/04/12 measure app workloads; P0-11 consolidates risk before security/provider readiness claims |
 | P0DOC-003 | Phase0/UI | Consolidate reviewed tokens/components/accessibility into docs/design/DESIGN_SYSTEM.md before UI grows | Proposed; provisional foundation documented in UI_FOUNDATION.md | Maintainer/P0-04 or next UI flow; no final brand approval implied |
 | P0DOC-004 | Phase0/P0-06→07 | Propose docs/product/GLOSSARY.md for canonical workspace/source/attribution/permission vocabulary before financial semantics expand | Proposed; required current semantics already in workspace/source contract | Maintainer/P0-07; no new financial rule or implementation task authorized |
-| PLAN-01-001 | Phase 1 | Reconcile tenant/config/source/worker contracts, provider capability evidence and consent/cursor/event ordering; prepare traceable pack | 50% assessment recorded in P0-13; bounded planning run proposed, baseline/pack not approved | Maintainer; separately authorize reconciliation/planning, pack proposal by75% accepted Phase0 tasks |
+| PLAN-01-001 | Phase 1 | Reconcile tenant/config/source/worker contracts, provider capability evidence and consent/cursor/event ordering; prepare traceable pack | 50% assessment recorded;11/16 accepted,75% projected only if P0-11 accepted. Propose bounded Phase1 reconciliation and task-pack preparation; baseline/pack not approved | Maintainer; separately authorize planning covering consent/namespace/cursor/deletion/events and provider rights before Phase1 execution |
 | PLAN-02-001 | Phase 2 | Preserve provisional currency/coverage/freshness/removal rules and deterministic analytics; reconcile after Phase1 canonical/event evidence | Phase0 N+2 lookahead recorded in P0-13; specification/pack approval still pending | Maintainer/planning run; Phase1 milestones or material contract changes |
 | PLAN-03-001 | Phase 3 | Review provisional expense intelligence specification; later reconcile against Phase 1–2 and prepare pack | Proposed | Planning agent; Phase 1 lookahead, Phase 2 milestones |
 | PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |

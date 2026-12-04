@@ -136,7 +136,7 @@ tasks:
   report: reports/P0-10_REPORT.md
 - id: P0-11
   name: Security Foundation
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: true
   dependencies:

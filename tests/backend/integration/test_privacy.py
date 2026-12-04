@@ -12,6 +12,9 @@ from financial_fixture import tenant_transaction
 from fincopilot_api import finance, privacy
 from fincopilot_api.app import create_app
 from fincopilot_api.database import session_scope
+from fincopilot_api.providers.contracts import ErrorCode, ProviderError
+from fincopilot_api.providers.gateway import ProviderGateway, ProviderRegistry
+from fincopilot_api.providers.mock import MockProvider
 from fincopilot_api.settings import load_settings
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied
@@ -102,6 +105,69 @@ async def test_revocation_filters_raw_rows_aggregates_and_denies_fixed_writes(le
     async with tenant_transaction(factory, actor) as context:
         scope = await resolve_scope(context, "unified", None)
         assert (await finance.get_transaction(context, scope, source.id)).facts == source.facts
+
+
+async def test_revoked_consent_denies_namespace_gateway_before_any_adapter_call(ledger):
+    class Counted(MockProvider):
+        capabilities_calls = 0
+        discovery_calls = 0
+
+        async def get_capabilities(self):
+            self.capabilities_calls += 1
+            return await super().get_capabilities()
+
+        async def get_connections(self, context, page):
+            self.discovery_calls += 1
+            return await super().get_connections(context, page)
+
+    factory, actor, _, personal, *_ = ledger
+    namespace = factory.kw["info"]["namespace_id"]
+    adapter = Counted()
+    registry = ProviderRegistry()
+    registry.register("mock", "synthetic", adapter)
+    gateway = ProviderGateway(registry)
+    async with tenant_transaction(factory, actor) as context:
+        scope = await resolve_scope(context, "unified", None)
+        await gateway.connect(context, scope, personal.id, namespace, "p011-consent-discovery")
+        await gateway.capabilities(context, scope, personal.id, namespace)
+        assert (await gateway.discover(context, scope, personal.id, namespace)).items
+    assert adapter.capabilities_calls == adapter.discovery_calls == 1
+    await clear_financial_consent(factory, actor, personal.id)
+    for operation in (gateway.capabilities, gateway.discover):
+        with pytest.raises(ProviderError) as error:
+            async with tenant_transaction(factory, actor) as context:
+                scope = await resolve_scope(context, "unified", None)
+                await operation(context, scope, personal.id, namespace)
+        assert error.value.code == ErrorCode.DENIED
+    assert adapter.capabilities_calls == adapter.discovery_calls == 1
+
+
+async def test_raw_account_writer_requires_consent_for_both_supplied_and_connection_workspaces(ledger):
+    factory, actor, _, personal, business, _, _, connection, *_ = ledger
+    await new_grant(factory, actor, business.id)
+    await clear_financial_consent(factory, actor, personal.id)
+    data = {"external_id": "two-input-consent", "name": "Synthetic explicitly scoped account",
+        "currency": "USD", "currency_exponent": 2, "account_type": "checking",
+        "ownership": "individual", "usage": "mixed"}
+    parameters = {"workspace": business.id, "connection": connection.id, "data": json.dumps(data)}
+    statement = text("SELECT app.finance_account(:workspace,:connection,CAST(:data AS jsonb))")
+    with pytest.raises(DBAPIError) as error:
+        async with tenant_transaction(factory, actor) as context:
+            await context.session.execute(statement, parameters)
+    assert error.value.orig.sqlstate == "42501"
+    async with tenant_transaction(factory, actor) as context:
+        # B remains consented and readable, so absence cannot be an artifact of
+        # the revoked A policy hiding a successfully created B source account.
+        await privacy.require_consent(context, business.id, "financial_data")
+        assert (await context.session.execute(text("SELECT count(*) FROM app.accounts "
+            "WHERE tenant_id=:tenant AND source_workspace_id=:workspace AND external_id=:external"),
+            {"tenant": business.tenant_id, "workspace": business.id, "external": data["external_id"]})).scalar_one() == 0
+    await new_grant(factory, actor, personal.id)
+    async with tenant_transaction(factory, actor) as context:
+        identity = (await context.session.execute(statement, parameters)).scalar_one()
+        created = (await context.session.execute(text("SELECT id,source_workspace_id,connection_id FROM app.accounts "
+            "WHERE tenant_id=:tenant AND id=:id"), {"tenant": business.tenant_id, "id": identity})).one()
+        assert created.source_workspace_id == business.id and created.connection_id == connection.id
 
 
 async def test_consent_does_not_replace_owner_or_tenant_authorization(ledger, second_tenant):
@@ -203,8 +269,8 @@ async def test_inflight_financial_write_serializes_before_successful_revocation(
         assert not revoking.done()
     finally:
         release.set()
-    await asyncio.wait_for(writing, 5)
-    await asyncio.wait_for(revoking, 5)
+        await asyncio.wait_for(writing, 5)
+        await asyncio.wait_for(revoking, 5)
     with pytest.raises(FinancialAccessDenied):
         async with tenant_transaction(factory, actor) as context:
             scope = await resolve_scope(context, "unified", None)

@@ -46,3 +46,14 @@ environments, approved public review ingress, or a production deployment plan.
 ## CR-0001 approved amendment — 2026-12-02
 
 Tenant-related scope is amended by accepted [ADR-014](ADR-014-tenancy.md) and the [CR approval](../implementation/phase-00/CR-0001_APPROVAL.md). Preserve all compatible original decisions and historical Proposed/review status; this amendment does not self-accept implementations. Use explicit tenant plus existing permissions, additive migrations and reviewed cutover; no first-party fallback, implicit admin finance, cross-tenant links or infrastructure expansion.
+
+## P0-11 environment review
+
+Consent/audit adds only an additive application migration and existing isolated
+test harness use. No infrastructure, exposure, backup schedule, provider/data-mode
+or deployed secret changes follow from it. Legacy consent-less sources and worker
+scopes fail closed; a separately approved rollout must reconcile explicit grants
+without inferring them from ownership. Existing protected synthetic recovery
+checks do not establish customer erasure or authoritative revocation restore.
+See [retention/recovery gates](../security/DATA_RETENTION.md). Historical Proposed
+status remains; no production policy or shared migration is silently accepted.

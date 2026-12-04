@@ -1,0 +1,83 @@
+# Processing consent — P0-11
+
+Status: implementation contract submitted for independent review; synthetic
+Phase0 only. Consent is independent of identity, active tenant membership,
+workspace permission, legal ownership and provider authorization. It cannot grant
+any of those permissions. ADR-014 and the source-access contract remain mandatory.
+
+## Explicit grant and scope
+
+`app.consents` stores id, tenant_id, grantor_user_id, workspace_id, purpose,
+policy_version, revision, granted_at and revoked_at. Purposes are `financial_data`
+(read-only synthetic financial processing in one source workspace) and
+`synthetic_demo` (the existing fictional worker marker). The only policy version
+is `phase0-synthetic-v1`. Unsupported purpose/version fails closed.
+
+A workspace scope covers its independently authorized source projection; it is
+not a profile-wide or cross-tenant grant. Account-level provider consent and finer
+sharing need Phase1 reconciliation; this synthetic contract does not prove a live
+provider profile is safely scoped. No customer/live adapter is activated.
+
+Grant is an explicit Owner action under the selected active tenant and current
+browser generation/CSRF. Owner permission never creates consent automatically.
+No migration backfills grants; roles, namespaces and feature flags imply none.
+Repeating an active identical grant returns its ID without another grant event.
+Regrant after revocation creates a new ID; revoked records are not reactivated.
+Purpose-specific grants remain independent.
+
+Demo activation explicitly names the supported consent version before creating
+new workspaces and granting `financial_data` for that fictional action. Cached
+activation never silently regrants withdrawn consent. Owned demo reset remains
+separately authorized deletion after revocation. Financial consent does not infer
+synthetic worker permission.
+
+The authenticated CLI requires `--consent-version phase0-synthetic-v1` for demo
+activation; Make uses `CONSENT_VERSION=phase0-synthetic-v1`. Existing financial
+data without an explicit grant stays inaccessible after migration. A rollout must
+obtain genuine scoped authorization rather than silently backfill old data.
+
+## Revocation and concurrency
+
+`privacy_grant(uuid,text,text)` returns a consent UUID; `privacy_revoke(uuid)`
+idempotently revokes the current grantor's record in the active tenant. A grantor
+may withdraw their own consent after losing workspace ownership; withdrawal does
+not restore source access. `privacy_require_consent(uuid,text)` takes a shared
+consent row lock through the owning transaction. Revoke updates the row/revision
+under an exclusive lock. Only an explicit new grant creates later authority.
+
+Financial SELECT policies require active tenant/member, current source Owner
+and active same-grantor `financial_data` consent. Fixed source writers also lock
+consent; finalization/classification use the guarded transaction lock. Allocation
+targets still require independent Owner permission, without gaining source access.
+Provider paths recheck authorization before delivery and persistence. Direct
+table DML and remembered scope IDs cannot bypass these checks.
+
+Worker scopes bind an immutable exact consent_id/revision, workspace, owner and
+`synthetic_demo` purpose. Legacy unbound scopes fail closed. Regrant cannot revive
+an old queued scope. Existing principal/tenant/Owner/generation/expiry checks
+remain. Worker consent locks cover effect and completion commit: if work wins,
+revoke cannot report success until that authorized transaction ends; if revoke
+commits first, later work is denied. Revoke does not update worker scope rows
+while holding consent, avoiding an inverse scope/consent lock order.
+
+There is no backend financial response cache. Private responses remain no-store;
+the privacy UI clears/refetches affected state. Remembered client state and worker
+envelopes are not authority. Revoke cannot retract data delivered before its
+commit; it prevents new corresponding retrieval/persistence. Future caches must
+bind tenant, actor, source, purpose and consent generation and revalidate before
+serving. These controls are not live-provider revocation guarantees.
+
+## Audit and lifecycle
+
+Grant/revoke events commit atomically with changes. Audit contains fixed actor,
+action, target, outcome and timestamp fields without financial payloads. Failed
+transactions roll back their attempted events; durable denial audit is not
+claimed. Closed technical failure telemetry is separate.
+
+Revocation differs from disconnect, deleting financial data, closing a workspace,
+offboarding a tenant and deleting identity. Consent rows cascade only when their
+exact workspace is removed. Minimal audit references survive workspace cleanup
+and are removed with physical tenant deletion; worker references may retain a
+workspace instead of deleting scope history. No production retention period or
+provider deletion guarantee is approved. See [retention](DATA_RETENTION.md) and
+[access control](ACCESS_CONTROL.md).

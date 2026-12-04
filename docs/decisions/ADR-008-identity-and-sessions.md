@@ -68,3 +68,13 @@ HTTP paths until06/07. No migration, deployment or financial semantics change.
 See [identity runbook](../development/IDENTITY.md#cr-0001-active-tenant-sessions).
 This records the authorized implementation for review, not independent acceptance
 of this slice or historical ADR status.
+
+## P0-11 compatible privacy integration
+
+The existing BFF/tenant-generation/Origin/CSRF transaction also governs explicit
+synthetic consent list/grant/revoke. This adds no alternative identity or role
+model. Consent is checked independently of active membership and source Owner.
+The privacy UI invalidates local/cross-tab protected views on revocation or an
+uncertain mutation response; the server rechecks the corresponding authority.
+See [privacy contract](../development/PRIVACY.md). Historical Proposed status and
+production identity/MFA/revocation gates are preserved, not self-approved here.

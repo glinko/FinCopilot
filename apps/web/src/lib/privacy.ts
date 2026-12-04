@@ -26,8 +26,8 @@ export async function listConsents(
 }
 
 export async function revokeConsent(scope: TenantScope, id: string) {
-  const headers = await csrfHeaders(scope);
   try {
+    const headers = await csrfHeaders(scope);
     const { response } = await workspaceApi(scope).POST(
       "/api/v1/consents/{consent_id}/revoke",
       {

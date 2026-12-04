@@ -31,6 +31,14 @@ revocation serializes with commit. Idempotency key is tenant + scope + operation
 New generations cannot repurpose a completed operation. Only `synthetic_demo` is
 allowed; P0-11/Phase 1 must finalize consent before financial jobs can be added.
 
+P0-11 adds exact `consent_id` + `consent_revision` bindings to each scope, from
+the actual Owner's explicit active `synthetic_demo` grant under phase0-synthetic-v1.
+Both fields are immutable; use a new reviewed scope for a new grant. Old NULL
+bindings fail closed; role configuration/enrollment never creates consent. The
+worker holds matching consent SHARE locks through effect/completion. Revocation
+updates only consent, so old queued scopes remain denied even after regrant.
+This still permits no financial job. See [privacy setup/race semantics](PRIVACY.md).
+
 ## Delivery and recovery
 
 Persistent JSON + publisher confirms use explicit durable quorum queues:

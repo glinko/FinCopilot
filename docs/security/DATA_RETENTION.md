@@ -1,0 +1,46 @@
+# Data lifecycle and retention — P0-11
+
+This records the current synthetic lifecycle and outstanding production decisions.
+It approves no invented universal period, tax/legal hold, indefinite source-history
+right or customer deletion SLA. Existing backup schedules keep their prior scope.
+
+| Data | Current lifecycle | Production decision / owner |
+|---|---|---|
+| BFF credentials/session | Short absolute TTL bounded by token expiry; logout/revocation denies local session; no refresh-token retention | Identity/security production policy and upstream logout bounds |
+| Source/history/decisions | Preserve exact facts/revisions while authorized fictional dataset exists; exact owned demo reset removes descendants | Phase1 deletion/derived-data/retention policy; integrity does not authorize indefinite storage |
+| Processing consent | Immutable grant identity; revoke once; regrant new ID; exact workspace deletion cascades consent | Qualified purpose/rights review and justified historical evidence periods |
+| Minimal security audit | App cannot rewrite/delete; target UUIDs survive workspace/user cleanup; physical tenant deletion cascades its audit | Maintainer/legal/security approval of period/access/offboarding and any lawful exception |
+| Worker messages/effects | Existing scoped queue/execution lifecycle; revoked exact bound consent prevents execution | P0-15/Phase1 redrive and scoped cleanup runbook |
+| Private financial cache | No backend financial response cache; browser clears/refetches under current authority | New cache/export/derived paths need tenant/actor/source/purpose/generation invalidation |
+| Technical telemetry | Existing private operator output and ephemeral tmpfs metrics | Approved collector retention/export policy before new storage |
+| Portal documents | Existing project ACL/quarantine/deletion rules remain separate | Collaboration owner; no implicit bank-document store |
+| Backups | Prior authorized protected review backup and restore process | Recovery owner defines expiry/key lifecycle and restore-time revocation reconciliation |
+| Disposable tests | Labelled nonce-owned containers/network/tmpfs DB; exact cleanup verified | Test owner investigates residue; never sweep other projects/live DBs |
+
+## Separate operations
+
+Revoking consent prevents new corresponding access/writes. It does not disconnect
+a provider, purge financial data, delete an identity or erase derived data/backups.
+Disconnect is not a deletion receipt. Tenant/member revocation or tenant suspension
+denies access independently. Former Owners may revoke their own consent without
+regaining source permission. Offboarding must reconcile these independent states.
+
+Owned demo reset is authenticated synthetic deletion limited to exact registered
+descendants. It remains available after processing revocation. Only proven empty
+registered shells are removed; manual sources, incoming allocations, other members
+and subsystem references retain shells. Exact deleted workspace consent cascades;
+audit keeps minimal nonfinancial references. No owner/tenant-wide sweep follows.
+
+General runtime tenant/user deletion is not exposed. Separately authorized physical
+tenant deletion removes its audit via FK; child lifecycle triggers skip new events
+when that parent is already absent. Status closure/offboarding is audited. This
+behavior is documented, not an approved production records policy. Failed control
+transactions roll back audit events; no durable denial receipt is claimed.
+
+A backup restore can restore old grants. Before customer recovery, reconcile
+authoritative revocations/tombstones before serving and verify worker/cache/export/
+derived propagation. Current isolated restore checks prove synthetic schema, ACL
+and financial history; they do not prove customer erasure or provider retention
+rights. Never claim a legal hold, exception or completed deletion without evidence
+and approval. Unresolved periods remain proposals owned by the maintainer and
+qualified reviewers, with resolution required before customer data.

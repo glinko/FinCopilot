@@ -31,7 +31,8 @@ def upgrade() -> None:
       actor_kind text NOT NULL CHECK(actor_kind IN ('user','operator')), actor_user_id uuid,
       actor_db_role text NOT NULL CHECK(actor_db_role IN ('fincopilot_app','fincopilot_migrator','fincopilot_admin','postgres')),
       action text NOT NULL CHECK(action IN ('consent_granted','consent_revoked','tenant_changed',
-        'tenant_membership_changed','workspace_owner_changed','workspace_membership_changed')),
+        'tenant_membership_changed','workspace_owner_changed','workspace_membership_changed',
+        'provider_namespace_changed','worker_principal_changed','worker_scope_changed')),
       target_id uuid NOT NULL, outcome text NOT NULL CHECK(outcome='succeeded'),
       occurred_at timestamptz NOT NULL DEFAULT clock_timestamp(),
       CHECK((actor_kind='user' AND actor_user_id IS NOT NULL AND actor_db_role='fincopilot_app')
@@ -87,6 +88,14 @@ def upgrade() -> None:
         IF TG_OP='DELETE' THEN v_tenant=OLD.tenant_id; v_target=OLD.id;
         ELSE v_tenant=NEW.tenant_id; v_target=NEW.id; END IF;
         v_action='workspace_membership_changed';
+      ELSIF TG_TABLE_NAME='provider_namespaces' THEN
+        IF TG_OP='DELETE' THEN v_tenant=OLD.tenant_id; v_target=OLD.id;
+        ELSE v_tenant=NEW.tenant_id; v_target=NEW.id; END IF;
+        v_action='provider_namespace_changed';
+      ELSIF TG_TABLE_SCHEMA='worker' AND TG_TABLE_NAME IN ('principals','scopes') THEN
+        IF TG_OP='DELETE' THEN v_tenant=OLD.tenant_id; v_target=OLD.id;
+        ELSE v_tenant=NEW.tenant_id; v_target=NEW.id; END IF;
+        v_action=CASE WHEN TG_TABLE_NAME='principals' THEN 'worker_principal_changed' ELSE 'worker_scope_changed' END;
       ELSE RAISE EXCEPTION 'Unsupported audit target' USING ERRCODE='23514'; END IF;
       PERFORM app.privacy_record_event(v_tenant,v_action,v_target);
       IF TG_OP='DELETE' THEN RETURN OLD; END IF;
@@ -100,6 +109,12 @@ def upgrade() -> None:
     CREATE TRIGGER privacy_workspace_owner_audit AFTER UPDATE OF owner_user_id ON app.workspaces
       FOR EACH ROW EXECUTE FUNCTION app.privacy_lifecycle_audit();
     CREATE TRIGGER privacy_workspace_member_audit AFTER INSERT OR UPDATE OR DELETE ON app.memberships
+      FOR EACH ROW EXECUTE FUNCTION app.privacy_lifecycle_audit();
+    CREATE TRIGGER privacy_provider_namespace_audit AFTER INSERT OR UPDATE OR DELETE ON app.provider_namespaces
+      FOR EACH ROW EXECUTE FUNCTION app.privacy_lifecycle_audit();
+    CREATE TRIGGER privacy_worker_principal_audit AFTER INSERT OR UPDATE OR DELETE ON worker.principals
+      FOR EACH ROW EXECUTE FUNCTION app.privacy_lifecycle_audit();
+    CREATE TRIGGER privacy_worker_scope_audit AFTER INSERT OR UPDATE OR DELETE ON worker.scopes
       FOR EACH ROW EXECUTE FUNCTION app.privacy_lifecycle_audit();
     CREATE FUNCTION app.privacy_consent_immutable() RETURNS trigger LANGUAGE plpgsql
       SECURITY INVOKER SET search_path=pg_catalog AS $$ BEGIN
@@ -228,6 +243,7 @@ SOURCE_WRITERS = r"""
       SELECT * INTO c FROM app.connections WHERE tenant_id=app.current_tenant_id() AND id=p_connection;
       IF NOT FOUND THEN RAISE EXCEPTION 'Access denied' USING ERRCODE='42501'; END IF;
       PERFORM app.finance_require_owner(c.workspace_id);
+      PERFORM app.privacy_require_consent(c.workspace_id,'financial_data');
       PERFORM app.finance_require_namespace(c.provider_namespace_id);
       INSERT INTO app.accounts(tenant_id,connection_id,provider,source_workspace_id,external_id,name,account_type,ownership,usage,currency,currency_exponent)
         VALUES(app.current_tenant_id(),c.id,c.provider,p_workspace,p_data->>'external_id',p_data->>'name',p_data->>'account_type',p_data->>'ownership',p_data->>'usage',p_data->>'currency',(p_data->>'currency_exponent')::integer)
