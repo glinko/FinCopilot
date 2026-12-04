@@ -123,3 +123,22 @@ is proposed at the actual75% milestone; no next-phase or next-task execution is 
 The original dependency table/diagram above is historical: P0-04 additionally
 requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest
 is authoritative. IDs, prior reports and evidence remain preserved.
+
+## P0-14 and next-phase preparation — 2026-12-04
+
+The maintainer explicitly assigned P0-14 with coordinated CI/test/review subagents
+and authorized a separate Phase1 documentation run. See the [P0-14 report](reports/P0-14_REPORT.md)
+for source-bound local checks, safe metadata-publisher candidate and operational
+gates; P0-14 is blocked by actual Critical/High matches in both runtime images.
+Its [base-image remediation proposal](../../security/P0-14_CONTAINER_TRIAGE.md)
+requires maintainer review before changing runtime baselines. This assignment
+does not add task acceptance. Hosted Actions was explicitly
+deferred by the maintainer, and main protection is a verified private-plan gap.
+
+The [Phase1 draft pack](../phase-01/README.md) and
+[provisional reconciliation](../../phases/PHASE_01_RECONCILIATION.md) are prepared
+for planning review. All26 tasks remain pending; no approved mandatory denominator
+or implementation authorization follows. Repeat the delta at accepted Phase0
+closure. RISK-13 has a verified isolated cold-start source fix; shared rollout and
+RabbitMQ/worker enablement remain separately gated. Actual accepted progress is
+still12/16 (75%).

@@ -226,11 +226,14 @@ independently accepted and installed. It must never replace the immutable operat
 source pin of the scan/backup jobs, deploy application code or rewrite runtime markers.
 
 The deployed operator source is a separate read-only sibling checkout at
-`/srv/fincopilot/review-source-82ea9ba`, commit82ea9ba. The previous
-`/srv/fincopilot/review-source` at80c5aa6 remains preserved for rollback.
+`/srv/fincopilot/review-source-ccf448c`, commitccf448c, release
+`review-20261204-p013-ccf448c`. Read-only systemd inspection during P0-14 on
+2026-12-04 verified this WorkingDirectory/ExecStart pin for scan and backup.
+The earlier82ea9ba checkout and original `review-source` at80c5aa6 remain
+historical recovery material; this documentation correction changes no service.
 Render only the template
 WorkingDirectory/ExecStart path from `/srv/fincopilot/source` to that approved
-checkout (currently `/srv/fincopilot/review-source-82ea9ba`). The shared private
+checkout (currently `/srv/fincopilot/review-source-ccf448c`). The shared private
 review base remains the sibling `review` directory.
 This isolates periodic jobs from subsequent development/documentation changes.
 Future accepted releases need a new verified checkout, consistent backup, operation

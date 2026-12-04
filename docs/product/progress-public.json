@@ -126,7 +126,8 @@
     "P0-12": "Maintainer accepted the scoped synthetic worker source; integration and shared deployment remain separate.",
     "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
-    "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate."
+    "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
+    "P0-14": "Local CI workflows, quality/integration/browser checks and metadata publisher are implemented. Required runtime container security scans remain blocked; acceptance and publisher activation are pending."
   },
   "tests": {
     "P0-07": [
@@ -136,6 +137,11 @@
     ],
     "P0-10": [
       "Linux unit271 passed; PostgreSQL95 current plus clean/recovery and protected restore passed; web66 passed at accepted source."
+    ],
+    "P0-14": [
+      "297 backend units, real PostgreSQL current/fresh/recovery/restore and 128 broker/worker cases passed; the 20 broker-only backend omissions are covered by the zero-skip worker profile.",
+      "70 web units/build, full hosted identity/financial/roadmap scenario, 8 responsive preview cases and 17 publisher tests passed.",
+      "Secret scan and frozen dependency audits passed; runtime container scans failed their required security threshold."
     ],
     "P0-11": [
       "Linux296 unit tests passed; PostgreSQL108 plus clean/recovery/restore passed; real broker128 tests passed without skips; pinned web70 tests and build passed."
@@ -148,6 +154,11 @@
     ],
     "P0-10": [
       "Accepted source remains synthetic-only; worker-only tests require their dedicated harness; no provider enrichment or production readiness inferred."
+    ],
+    "P0-14": [
+      "API and web runtime images have unresolved Critical/High scanner matches; a bounded remediation proposal awaits maintainer approval.",
+      "Hosted Actions execution was deferred by the maintainer; branch protection is not enabled.",
+      "Roadmap timer and shared broker rollout await independent acceptance and separate activation; no new deployment is claimed."
     ],
     "P0-11": [
       "Synthetic whole-source workspace scope; production/provider/deletion/retention and external assurance remain separately gated.",

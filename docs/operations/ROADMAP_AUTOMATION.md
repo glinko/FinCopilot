@@ -22,7 +22,8 @@ task-report instruction is executed. Do not use a moving checkout as ExecStart,
 PYTHONPATH, virtualenv or trusted exporter. Model/schema changes require another
 reviewed publisher installation; a new incompatible snapshot fails closed.
 
-The source tree is bounded (6000 regular files/64MiB), links/submodules/private
+The source tree is bounded (6000 regular files/64MiB), the serialized projection
+must fit the deployed reader's2,000,000-byte limit, and links/submodules/private
 environment files refused, and its content must match the fetched full SHA.
 Publication requires the previous snapshot source to be an ancestor of main;
 force-pushed history/rollback is not silently published. Main maintainers remain

@@ -2,7 +2,8 @@
 
 ## Status and review
 
-Status: in_progress. Independent review and maintainer acceptance pending.
+Status: **blocked**. Required container scans exceed the configured security gate;
+independent maintainer acceptance and runtime-base remediation approval pending.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -10,7 +11,16 @@ separately and automate review-roadmap publication after recorded human acceptan
 
 Base: `65043aa87804d7a9e775bf255a5e557f29fd82f5`, branch `codex/p0-14-ci` in
 the existing Windows checkout. Two unrelated imported archive files remain untracked
-and excluded. No existing tracked user changes. Implementation revision pending.
+and excluded. No existing tracked user changes. CI/initial publisher source55f1e24;
+separate Phase1 planning commite20ebb7; browser-consent fixturef4bc349;
+isolated-hostname fix1b4d1ca; receipt rollback/test successor f44ab91; projection
+size/dynamic-UI successor52e9a37, session proof751c59a, settled tab baselineab068c9,
+accepted Privacy preview contract507034b. Later changes are source-bound test or
+metadata hardening; application Python/React/migrations remain unchanged.
+
+Linux operator Python3.12.3, uv0.13.12, Node24.22.3, pnpm10.34.9;
+test/runtime image Python3.12.16. Windows checks use Python3.12.13. The hosted
+workflow proposes Python3.12.16/ubuntu24.04 but was not executed.
 
 ## Pre-implementation audit
 
@@ -52,11 +62,151 @@ Read-only repository credential stays on the VM; no provider/prod secrets in PR 
 Installation/activation requires independent source review. Rollback disables only
 the dedicated publisher and restores its saved public snapshot under the same locks.
 
+## Implemented components and compatibility
+
+Four secretless jobs plus fail-closed aggregate in `.github/workflows/ci.yml`;
+immutable action refs, checksum-pinned scanner releases, bounded jobs, no path
+filters/deploy credentials/artifact uploads/self-hosted PR runner. `ci-check.py`
+supplies local parity. Test Docker image includes the strict JUnit evidence guard;
+backend/worker harnesses check real collection, failures, critical case identities
+and the exact20 broker-only backend omissions. Workers permit no skips.
+
+Formatting adoption uses content hashes for134 existing debt files, with all11
+accepted migration paths/hashes protected from modification or removal. New or
+changed Python files must pass Ruff format. This is a proposed adoption exception
+for maintainer review, not a claim that the entire legacy tree is formatted. The
+Linux run checked17 files and preserved131 unchanged debt files after compatible
+formatting of the three changed legacy scripts. Existing full lint/type/invariant
+checks remain enabled; no migration was reformatted.
+
+Publisher fetches fixed main with a dedicated read-only repository identity and
+pinned SSH host key; uses only its installed reviewed code, never incoming scripts.
+Bounded regular source files, exact Git/content match, valid independent acceptance
+receipts and report paths, ancestor history, three locks and atomic rollback guard
+the safe public projection. Receipt failure restores both snapshot pair and prior
+receipt. Unapproved planning packs have no public numerical denominator; closure of
+all approved packs cannot advance the displayed phase to an unimplemented phase8.
+The candidate timer is5minutes plus up to30seconds jitter. No unit/key is installed
+and no application rollout or automated acceptance is implemented.
+
 ## Test evidence
 
-Pending actual local, isolated Linux, hosted CI, scanner fault and publication checks.
-Unexecuted checks are not passes. Existing Linux-only verification cannot be replaced
-by Windows shims. Branch policy403 is a real platform limitation.
+Linux sourcee20ebb7 unless stated; logs are protected operator evidence under
+`/srv/fincopilot/deployment-records/`, not public payloads or uploaded artifacts.
+
+| Test ID / scope | Exact command / log | Exit / actual result |
+|---|---|---|
+| P0-14-TEST-001 Python | `PATH=$HOME/.local/bin:$PATH .venv/bin/python scripts/ci-check.py python`; `p014-python.log` |0;79 repository tests,22 Proxmox,22 infrastructure,297 backend units; Ruff/types/frozen lock/hygiene/format pass |
+| Platform-specific security | Windows `.venv/Scripts/python.exe -m unittest discover -s tests/repository -p test_quiltt_sandbox_probe.py -v` |0;5 pass including actual DPAPI preservation, the sole expected Windows-only omission in Linux repository suite |
+| P0-14-TEST-001 web | `.venv/bin/python scripts/ci-check.py web` with pinned PATH; `p014-web.log` |0;70 tests/10 files, API/web types, OpenAPI/generated client, lint and production build17 pages; one existing unused-variable warning |
+| P0-14-TEST-002 current PG | `.venv/bin/python scripts/ci-check.py integration`; `p014-integration.log` |108 pass/20 enumerated broker-only skips; strict JUnit128 cases accepted,184.37s |
+| P0-14-TEST-002 migration/recovery | Same integration command/log | Fresh1 pass; recovery1 pass; protected0006 dump/restore→p011_0011, upgrade/idempotence, owner/ACL/RLS/history/nulls/exact currency totals and original-source preservation pass; DB-loss readiness503/liveness200 pass |
+| Shared health regression | `scripts/verify-rabbitmq-health.py` via integration then `.venv/bin/python scripts/verify-rabbitmq-health.py`; `p014-health-final.log` | First fixture failed and cleaned; network-none hostname lookup independently returned2. Fix1b4d1ca passed absent-cookie refusal, actual cold startup, broker-owned cookie and all three exact shared diagnostics, no shared ports/volume |
+| Real broker/worker invariants | `.venv/bin/python scripts/verify-workers.py`; `p014-workers.log`, source1b4d1ca |0;128 passed,378.66s, no skips; strict guard confirms all cases including the20 broker-only omissions above; exact nonce cleanup |
+| P0-14-TEST-003 deliberate invariant failure | `.venv/bin/python /srv/fincopilot/deployment-records/p014-failure-proof.py`; `p014-failure-proof.log` | Harness0: temporary local Git branch asserted Money0.10USD==11 minor units; actual pytest returned1, CI wrapper propagated it, JUnit guard rejected it. Fixture branch removed; domain stayed correct at10 |
+| Publisher failure/security cases | `.venv/bin/python -m unittest discover -s tests/repository -p test_roadmap_publisher.py -v`; `p014-publisher-final2.log`, source52e9a37 |0;17 Linux cases passed, including actual Git mirror/clone/fixed-main transport, missing receipt/dirty source/backward history/locks/path attacks/draft exclusion, both receipt write/chmod rollback failures and oversized projection refusal |
+| CI guard/control negatives | `.venv/Scripts/python.exe -m unittest discover -s tests/repository -p test_ci_*.py -v` plus Linux repository suite |0;14 tests, real Ruff negative/deleted migration checks, malformed/partial/failed/xfail/unexpected-skip evidence and safe scanner failure output |
+| Snapshot/runtime compatibility | `.venv/bin/python /srv/fincopilot/deployment-records/p014-publisher-proof.py`; `p014-publisher-proof.log` |0; candidate parsed by actual deployed API,12/16 accepted, Phase1 denominator unknown; rendered service/timer syntax passes systemd-analyze verify; no unit install/enable/start or live snapshot mutation |
+| P0-14-TEST-004 scanner installation | `.venv/bin/python scripts/ci-tools.py`; `p014-scanner-install.log` |0; Linux Gitleaks8.30.1/Grype0.122.1 release checksums verified |
+| Real hosted identity/financial/browser | `.venv/bin/python scripts/ci-check.py browser`; `p014-browser-final3.log`, sourceab068c9 | Actual isolated Keycloak/OIDC/PKCE, registration/principal/no automatic enrollment, A/B/CSRF/stale proof/access negatives, Owner/workspace/Unified UI, explicit consent/large exact financial values/nulls/classification, snapshot/note/tab state, role revocation, logout/replay/Redis expiry all passed; subsequent stale preview fixture made the combined command exit1 |
+| Responsive synthetic preview | `.venv/bin/python scripts/verify-tenant-frontend.py`; `p014-preview-final.log`, source507034b |0;8 passed55.6s, fourteen routes, two themes/320–1440px, keyboard, malicious metadata/stale proof/session/tab/draft/scroll negatives; no unexpected API calls; exact cleanup |
+| P0-14-TEST-005 runtime builds | `.venv/bin/python scripts/ci-check.py build`; `p014-build.log`, source507034b |0; API/web runtime images built under separate CI tags, no push/deploy; final IDs below |
+| Secret/default-detector/history | `.venv/bin/python scripts/ci-check.py scans`; `p014-scans-final2.log`, source4e0adb4 | Secret gate passed: known public hash allowed, adjacent generated default-detector key+canary both rejected; fetched Git history passed with narrowly reviewed source-hash/prose exceptions |
+| Dependency audit and coverage | Same scan command/log | pnpm all-group high/critical audit passed; Python Grype passed and same-invocation CycloneDX covers all65 installed name/version pairs; no global-interpreter fallback |
+| API runtime security | Same scan command/log; private `api.json` / `api-inventory.json` | **FAIL**, Grype exit2;3 Critical/83 High, inventory3531 components plus runtime sentinels independently verified; remaining158 Medium/23 Low/91 Negligible/27 Unknown; actual scanner gate blocks acceptance |
+| Web runtime security | Independent same-policy web Docker archive/Grype dual-output program; private `web.json` / `web-inventory.json` | **FAIL**, wrapper exit1;1 Critical/46 High, inventory452 components plus runtime sentinels verified; remaining26 Medium/1 Low/2 Unknown; archive removed |
+| Final checker regressions | `.venv/bin/python -m unittest discover -s tests/repository -p 'test_*.py' -v` then `.venv/bin/python scripts/ci-check.py format`; `p014-repository-final.log`, source4e0adb4 |0;89 repository tests incl21 CI guard/control and17 publisher cases, one Windows DPAPI omission separately passed on Windows; format17 files/131 unchanged debt/11 immutable migrations passed |
+| P0-14-TEST-006 remote policy | Read-only `gh api` repository, Actions permissions, main protection | Repository private/admin, Actions enabled; protection403 due plan limitation; no remote setting changed |
+
+The first combined integration command returned1 because its newly added cold
+fixture lacked hostname resolution in network-none, after all database checks had
+passed. It did not proceed to worker checks. The exact broker image `getent hosts
+rabbitmq` probe returned2; loopback-only extra_hosts fixes the disposable fixture,
+not the shared network or broker configuration. No timeout/security assertion was
+weakened. The successful targeted cold check and subsequent full worker run are
+separate receipts; the failed combined invocation is preserved.
+
+Browser attempts are preserved as well. `p014-browser.log` failed on inherited
+hardcoded43.75% against the actual accepted75%. `p014-browser-final.log` exposed
+the implementing agent's new raw progress GET missing the already required
+X-Session-Generation header (409);751c59a supplied the real current proof without
+weakening the server. `p014-browser-final2.log` reached the generic tab-return
+assertion;ab068c9 waits for the filtered saved note before capturing scroll and
+adds closed diagnostic stages, retaining DOM/draft/filter/expanded and2px scroll
+assertions. Its complete real hosted scenario passed. The same combined command
+then ran the older preview:6/8 passed, two failed because GET/consents was absent
+and Optional data sharing was an obsolete pre-P0-11 placeholder.507034b adds only
+active-tenant/session-scoped empty GET consent data; writes remain forbidden. Tests
+assert current empty scoped permissions/no revoke and retain disabled financial
+AI plus unexpected-request enforcement. Targeted8/8 passed; no application defect
+was hidden by removing an assertion or changing an authorization boundary.
+
+## Acceptance evidence and current blockers
+
+| Criterion | Actual result |
+|---|---|
+| Workflow coverage of implemented components | Candidate jobs/local parity implemented and exercised; hosted scheduler/setup not verified because execution was expressly declined |
+| Financial/security tests without silent skips | Pass: real PG current/fresh/recovery/restore and worker128; exact20 broker-only backend omissions covered by the zero-skip worker run; strict evidence guard enforced |
+| Builds/scans and no unresolved critical matches | Builds pass; **not met**: both runtime images have unresolved Critical/High matches; task stays blocked |
+| Remote protection evidence | Main metadata `protected=false`, source65043aa; protection endpoint403 due private plan; gap documented, no plan/policy/visibility setting changed |
+| No provider/production CI credentials | Pass; generated synthetic fixtures only; publisher's proposed repository-only read key is a separate activation step |
+| Documentation/report/hand-off | Updated with actual successes/failures, public-safe blocked projection and concrete triage proposal |
+| Independent maintainer acceptance | Pending; blocked is not review/completed, no approval is manufactured |
+
+API runtime Docker ID:
+`sha256:3c8f2e8b76287f38370bc665c5505b92b0909106f22342183d4dc6a9a51757d4`.
+Web runtime Docker ID:
+`sha256:3e537bb2c4af15b017de7164ea0eb10eba898d8249f4efe15145d58b50f92788`.
+Grype DB schema v6.1.10, built2026-12-04T06:21:49Z, public archive checksum
+`6e4e69bb66b7b2d14337629042272975189baeb9d1d4dec5668df1a77e57bbb7`.
+
+The API Critical matches are two package matches for CVE-2026-5450 in libc-bin/
+libc6 `2.36-9+deb12u14`, plus CVE-2025-7458 in libsqlite3-0
+`3.40.1-2+deb12u2`. Web has CVE-2026-4738 in zlib `1.3.2-r1`.
+These are package/advisory matches; application exploit reachability is not
+established. [Primary-source triage and bounded remediation proposal](../../../security/P0-14_CONTAINER_TRIAGE.md)
+preserve vendor context and the exact proposed Python candidate; no CVE exception,
+severity override, unfixed filter or unreviewed base-image update was applied.
+
+Read-only `docker exec fincopilot-review-api-1 dpkg-query -W libc-bin libc6
+libsqlite3-0` verified the same three selected versions in the deployed review
+API. This is package presence, not a live exploitation/complete live-image audit.
+All six existing review containers remain healthy. The release/DB/services were
+not replaced; RabbitMQ/worker remain disabled in this live review topology.
+
+## Resource and scanner failure history
+
+The first actual Linux history scan detected six additional generic-key matches
+in public formatter hashes, resource prose and their documentation. Root independently
+rehashed all145 stored values (134 debt +11 migrations) against base65043aa. Policy
+now extends the unchanged default detector with exact path+complete verified hash
+lines or exact resource-budget value; two historical fingerprints remain. The
+permanent self-test proves two adjacent invented markers still detected in the
+same allowlisted file. No whole file, rule or commit exemption was introduced.
+
+The public advisory DB download used approximately3.7GB. At623MiB free, the image
+archive guard correctly refused before writing (`p014-scans-final.log`), while
+dependency/secret stages had passed. Only ignored generated Next/mypy/pytest/Ruff
+and venv bytecode caches in the resolved isolated verification checkout were
+removed; source and installed metadata were preserved and Git stayed clean.
+Protected `p014-cache-reclaim.json` records201 directories and622→845MiB free.
+The next run completed API scanning, then correctly failed the vulnerability gate.
+The web image was scanned independently with the same version/DB/threshold,
+dual JSON/inventory outputs and512MiB reserve. Both archives were removed even on
+failure. The scanner's own `grype db delete` subsequently removed only the newly
+downloaded public advisory cache; raw findings/inventories remain protected, and
+guest free space returned to4.3GiB. No image/volume prune or customer-data cleanup.
+
+## Architecture, privacy and financial review
+
+No accepted ADR, API/domain contract, schema, migration, financial calculation or
+provider capability changed. Existing harnesses are reused; tests adapt to accepted
+consent/privacy behavior and source-derived progress. New CI/publisher controls
+are separate from the product runtime and future development orchestration.
+RISK-13's isolated prevention proof does not repair/reset an existing shared broker
+cookie or enable a worker. RISK-14 records the newly discovered base-package gate.
+Source acceptance, metadata publication, shared deployment and Phase1 approval
+remain distinct. No provider/bank/production credential or customer record was used.
 
 ## Documentation impact assessment
 
@@ -70,7 +220,11 @@ Policy: `docs/implementation/DOCUMENTATION_LIFECYCLE.md`.
 | Coordination/evidence | this report, manifest, Phase0 README/ROADMAP | actual state only |
 | 75% planning milestone | Phase1 reconciliation/pack/planning report | separate documentation review; no phase approval |
 
-Required documentation checks pending final diff.
+CI guide, contribution/setup commands, publisher/review/worker runbooks, risk
+register, current roadmap/public projection and separate Phase1 planning assets
+are supplied. New mandatory security triage record was created when actual
+container matches appeared. Final hygiene/link/syntax and independent metadata
+review are recorded in the hand-off; no required document is deferred as a pass.
 
 ## Rolling-wave planning assessment
 
@@ -82,6 +236,25 @@ authorization remain mandatory. No next implementation task is dispatched.
 
 ## Handoff / unresolved work
 
-CI evidence, scanner triage, actual runner availability, independent review,
-publisher rehearsal/installation gate and final planning artifacts pending.
-No completed status or deployment is claimed.
+Read-only reviewers checked successive sealed CI/publisher/fixture changes and
+the final scanner/default-detector/inventory/resource controls. Earlier review
+missed the new raw GET session-header requirement; actual browser execution found
+it and751c59a corrected it. Static review was never substituted for runtime proof.
+The coordinating agent independently reviewed the test agent's negative fixtures
+and Phase1 documents; Linux89 repository tests and actual scan receipts back the
+mechanical controls. No remaining implementation P1/P2 was reported; the unresolved
+runtime package matches remain a real security/acceptance blocker, not a clean bill.
+
+Next safe action: maintainer reviews [bounded local API/web base remediation](../../../security/P0-14_CONTAINER_TRIAGE.md)
+before changing runtime baselines, then repeat every blocking scan and affected
+real regression; stop for acceptance at the actual revision. This approval is
+required by AGENTS section12 for material runtime/security changes. Until then
+P0-14 stays blocked, and P0-15/16 cannot use it as an accepted prerequisite.
+
+Hosted Actions remains expressly deferred; no push/PR/merge was performed that
+could trigger it. Main protection requires an eligible private plan or reviewed
+alternative. The metadata publisher is implemented/tested but not installed or
+enabled; its repository-only key is not registered. Existing computer SSH/GitHub
+access is enough for a future scoped installation, so no new healthcheck credential
+is required from the maintainer. No completed status, app deployment, automatic
+acceptance or next-phase execution is claimed.

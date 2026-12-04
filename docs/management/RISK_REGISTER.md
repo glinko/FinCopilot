@@ -19,9 +19,11 @@ test is not successful security evidence.
 | RISK-10 | Queue/redrive outlives processing consent | Exact immutable consent binding, execution checks, bounded retry, no financial worker access | P0-15/Phase1; real broker/crash/revoke regressions and scoped redrive/deletion procedure |
 | RISK-11 | Rolled-back control changes have no durable denial audit | Successful changes atomic with audit; closed failure telemetry; no false denial receipt | Security/operations; separately assess durable denial requirements before customer use |
 | RISK-12 | Dependency/advisory evidence becomes stale | Locked dependencies, hygiene and source-bound checks; no automatic upgrades | P0-14/security; inspect findings, fix material issues and retain unresolved gates |
-| RISK-13 | Opt-in shared RabbitMQ root health CLI can create an unreadable cookie before server startup on a fresh volume | Disposable overlay fixed; P0-14 candidate adapts shared probe to broker UID with cookie guards and all three diagnostics, isolated cold-start verification pending | Maintainer/P0-12 infrastructure owner; source review and scoped rollout before shared RabbitMQ/worker enablement; runtime risk not declared resolved |
+| RISK-13 | Opt-in shared RabbitMQ root health CLI can create an unreadable cookie before server startup on a fresh volume | Disposable overlay fixed; P0-14 candidate shared probe uses broker UID/cookie guards; source1b4d1ca passed absent-cookie and actual cold-start/all-three-diagnostics proof | Maintainer/P0-12 infrastructure owner; source review and scoped rollout before shared RabbitMQ/worker enablement; runtime risk not declared resolved |
+| RISK-14 | Runtime base packages exceed the P0-14 scanner gate | Actual API3 Critical/83 High, web1 Critical/46 High matches; inventories3531/452 components verified; live API has the same three selected package versions; no exploit or clean-image claim | Maintainer/security; [approve bounded local remediation](../security/P0-14_CONTAINER_TRIAGE.md), rescan all blocking matches and repeat affected regressions before acceptance or rollout |
 
 ROADMAP proposals PLAN-01-001/PLAN-02-001 retain provider/consent/coverage/cursor/
-freshness reconciliation. At12/16 accepted Phase0 tasks, propose the Phase1 pack.
+freshness reconciliation. At12/16 accepted Phase0 tasks, the maintainer authorized
+Phase1 documentation preparation; its provisional reconciliation/pack is in review.
 A twelfth task only in review is projected75%, not an actual milestone. This
 register authorizes neither Phase1 implementation nor production rollout.
