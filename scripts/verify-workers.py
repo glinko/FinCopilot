@@ -76,7 +76,9 @@ def main():
             command = ['python', '-m', 'pytest', '-q', '--tb=short', '--maxfail=1', '-p', 'no:cacheprovider', 'tests/backend/integration']
             runner = "import subprocess,sys; r=subprocess.run("+repr(command)+",capture_output=True,text=True); (sys.stderr if r.returncode else sys.stdout).write(r.stdout+r.stderr); sys.exit(r.returncode)"
             print('Running actual PostgreSQL and broker/worker failure scenarios.', flush=True)
-            print(STACK.redact(compose('exec', '-T', 'runner', 'python', '-c', runner, timeout=240), values), end='', flush=True)
+            # Full Phase0 integration now includes six maximum-history demos,
+            # consent races and real worker failures; per-SQL/task limits stay fixed.
+            print(STACK.redact(compose('exec', '-T', 'runner', 'python', '-c', runner, timeout=600), values), end='', flush=True)
         except STACK.StackError:
             try:
                 diagnostics = compose('logs', '--no-color', '--tail', '60', 'rabbitmq', timeout=20)

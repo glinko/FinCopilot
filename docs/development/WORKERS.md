@@ -80,7 +80,8 @@ role without configuration: reconcile explicitly, never blindly rotate/adopt it.
 
 Operator explicitly enrolls `worker.principals` with reviewed tenant/DB role, then
 `worker.scopes` with principal, same-tenant source, actual authorized owner, purpose
-`synthetic_demo`, generation and bounded expiry. Add its principal UUID to private
+`synthetic_demo`, generation, bounded expiry and the Owner's explicit consent ID/
+revision described above. Unbound legacy scopes remain denied. Add its principal UUID to private
 `FINCOPILOT_WORKER_PRINCIPAL_ID`. No default tenant, email matching or bank key.
 Re-enabling authority requires explicit generation/scope review before replay.
 
