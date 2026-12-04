@@ -127,7 +127,7 @@
     "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
-    "P0-14": "Local CI workflows, quality/integration/browser checks and metadata publisher are implemented. Required runtime container security scans remain blocked; acceptance and publisher activation are pending."
+    "P0-14": "Local CI workflows, quality checks and metadata publisher are implemented. Approved runtime base remediation is in progress with fresh local verification; acceptance and publisher activation are pending."
   },
   "tests": {
     "P0-07": [
@@ -156,7 +156,7 @@
       "Accepted source remains synthetic-only; worker-only tests require their dedicated harness; no provider enrichment or production readiness inferred."
     ],
     "P0-14": [
-      "API and web runtime images have unresolved Critical/High scanner matches; a bounded remediation proposal awaits maintainer approval.",
+      "Historical runtime scans failed. Bounded base remediation is approved; fresh scan results and independent acceptance remain pending.",
       "Hosted Actions execution was deferred by the maintainer; branch protection is not enabled.",
       "Roadmap timer and shared broker rollout await independent acceptance and separate activation; no new deployment is claimed."
     ],

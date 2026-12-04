@@ -137,6 +137,24 @@ environment, PR-target trigger, write permission, remote shell or image push is
 configured. There is no cross-PR build cache; dependencies remain lock-checked.
 Runtime image base tags already carry immutable digests in their Dockerfiles.
 
+The authorized P0-14 base remediation keeps Python3.12.16 and Node24.22.3 plus
+application lockfiles. API builder/runtime share the reviewed slim-trixie digest.
+No refreshed exact-Node Alpine image contained the selected fixes, so web uses
+the original immutable Node index with six exact, SHA-256-pinned Alpine3.24 APK
+replacements in a common builder/runtime stage. Normal APK signature validation
+and the original amd64/arm64/s390x mappings remain; only amd64 is exercised by
+the current local harness. See [package identities and scope decision](../security/P0-14_WEB_BASE_REMEDIATION.md).
+Unused global npm/npx is removed only from web runtime; standalone Next and
+direct Node health/entrypoint commands remain. Builder package managers remain.
+
+Neither new package versions nor a successful build establishes a clean scan.
+Require unchanged high/critical thresholds, actual image inventories, native
+runtime probes, isolated PostgreSQL/worker checks and hosted-identity/responsive
+browser regressions. Keep historical failed reports before rerunning scanners.
+Reverting the Dockerfile commits rebuilds the earlier candidate but restores
+known findings; it is not a security-cleared rollback. No live image replacement
+or shared service change is part of these local checks.
+
 Required context to select after an authorized successful hosted run:
 **Phase 0 required checks** (shown under workflow **CI**). Branch policy should
 require this check on the latest reviewed merge revision, require independent PR

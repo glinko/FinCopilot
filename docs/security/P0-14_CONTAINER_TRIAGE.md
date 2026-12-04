@@ -47,7 +47,7 @@ changed. Service health does not resolve these security findings.
 
 ## Independent web findings and bounded proposal
 
-The accepted web builder/runtime base is
+The web builder/runtime base scanned in the historical run was
 `docker.io/library/node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5`.
 The scanned artifact reports Alpine3.24.4 with these selected findings:
 
@@ -78,13 +78,14 @@ and repeat the unchanged high/critical scan plus production build, web/client
 types/unit tests, responsive/accessibility preview and actual hosted identity/
 tenant/financial browser regressions. Preserve non-root runtime permissions and
 the reviewed HTTP/session boundary. Keep the task blocked if any unapproved
-high/critical match remains. No Dockerfile, dependency or running service has been
-changed by this proposal.
+high/critical match remains. At proposal time no Dockerfile, dependency or running
+service was changed; subsequent authorized source changes and results belong to
+the new report section and [web remediation record](P0-14_WEB_BASE_REMEDIATION.md).
 
 ## Concrete candidate, metadata checked without pulling layers
 
-The current API Dockerfile uses the following accepted Python base for both
-builder and runtime:
+At proposal time the API Dockerfile used the following accepted Python base for
+both builder and runtime:
 
 ```text
 docker.io/library/python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64

@@ -129,10 +129,11 @@ is authoritative. IDs, prior reports and evidence remain preserved.
 The maintainer explicitly assigned P0-14 with coordinated CI/test/review subagents
 and authorized a separate Phase1 documentation run. See the [P0-14 report](reports/P0-14_REPORT.md)
 for source-bound local checks, safe metadata-publisher candidate and operational
-gates; P0-14 is blocked by actual Critical/High matches in both runtime images.
-Its [base-image remediation proposal](../../security/P0-14_CONTAINER_TRIAGE.md)
-requires maintainer review before changing runtime baselines. This assignment
-does not add task acceptance. Hosted Actions was explicitly
+gates. Historical Critical/High matches in both runtime images triggered a
+[bounded base remediation](../../security/P0-14_CONTAINER_TRIAGE.md), subsequently
+approved by the maintainer. P0-14 is in progress with fresh local builds,
+regressions and scans; old evidence is preserved. This assignment does not add
+task acceptance or deployment authority. Hosted Actions was explicitly
 deferred by the maintainer, and main protection is a verified private-plan gap.
 
 The [Phase1 draft pack](../phase-01/README.md) and

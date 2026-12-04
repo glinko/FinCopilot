@@ -334,6 +334,14 @@ required; these skips are not broker evidence. Logs use the same protected
 deployment-records directory, `p014-remediation-python.log` and
 `p014-remediation-backend.log`. Live services were not replaced or restarted.
 
+At the same API source, `.venv/bin/python scripts/verify-workers.py` exited0:
+128 passed in378.43s, strict workers evidence guard zero skips. This covers the
+20 explicitly omitted broker-only cases in the database-only profile. Then
+`.venv/bin/python scripts/verify-rabbitmq-health.py` exited0: absent-cookie refusal,
+actual cold startup, broker-owned cookie and all three shared diagnostics passed
+on disposable resources. Logs `p014-remediation-workers.log` and
+`p014-remediation-rabbit-health.log`; exact nonce cleanup completed.
+
 The [web investigation](../../../security/P0-14_WEB_BASE_REMEDIATION.md) verified
 that exact Node24.22.3 official Alpine variants still contain affected OS packages.
 The coordinator explicitly presented a minimal alternative in commentary and
@@ -344,3 +352,84 @@ Preserve all three original architectures, Node/pnpm/Next and application locks;
 no floating upgrade or signature bypass. Runtime-only unused npm/npx removal is
 also within the approved plan. Actual builds, signatures, inventories and unchanged
 high/critical scans decide the result; additional findings are not waived.
+
+### Remediation checkpoint: sealed web and builds
+
+Sourcead6de6a72e6b5db29e6626ffb6d83e077e04ad42 includes the complete web recipe:
+six exact Alpine3.24 packages, eighteen artifact hashes across the original three
+architectures; runtime-only global npm/npx removal. Independent source reviewer
+`/root/p014_remediation_review` reported no actionable P1/P2 in the bounded recipe.
+Other architectures have artifact/metadata evidence only, not successful builds.
+
+`scripts/ci-check.py build` exited0 at this source; API final CI image
+`sha256:efb030235545c2383373d35de9bf3ce75a3505b0edcda26e15d1301d461e6e73`
+(313443809 bytes), web
+`sha256:16a86ddd1da7878521aba4680410397b2750af7631934cbc71ef623a6988a440`
+(325866325 bytes). Log `p014-remediation-build.log`. All six actual amd64 APK hashes
+matched; normal trusted-key installation succeeded atomically, upgrading only the
+six selected packages. No signature bypass or additional repository fetch was used.
+Docker inspection confirmed the final API CI image has exactly the same rootfs
+layer list as the native-probed API candidate above; their OCI IDs differ.
+Actual final API dpkg versions: libc-bin/libc6 `2.41-12+deb13u5`, SQLite
+`3.46.1-7+deb13u2`, libssl3t64 `3.5.9-1~deb13u1`; receipt
+`p014-remediation-api-packages.log`. Package versions alone are not scan evidence.
+
+`scripts/ci-check.py web` exited0:70 tests/10 files, lint (one existing unused-variable
+warning), API/web types, OpenAPI/export/generated-client parity and17-page build
+passed. Log `p014-remediation-web.log`. The host build changed only generated
+`apps/web/next-env.d.ts`; its checkout content was restored before the clean-source
+browser run. No source application file was changed to make tests pass.
+
+`python3 /srv/fincopilot/deployment-records/p014-web-runtime-probe.py` exited0,
+against the final CI web image with network disabled, read-only filesystem,
+cap-drop/no-new-privileges and192MiB limit: UID/GID1000, Node24.22.3, all six exact
+OS package versions, standalone server present, npm/npx directory/symlinks absent,
+`ldd` no missing libraries and crypto/zlib/TLS module probes passed. Probe source
+SHA256 `c159a6461c7745df8aa7d94aafe749efc91524ea81ea4ef6c5dccab9d8f09e61`;
+receipt `p014-remediation-web-native.log`. Actual hosted-identity browser checks
+are still required; these probes do not substitute for them or the image scan.
+
+Pinned Gitleaks full-history scan atad6de6a exited0, zero findings; restricted
+receipts `p014-remediation-secrets-first.{json,log}`. No new allowlist was needed.
+Old API/web/Python scanner JSON and inventories were copied with preserved modes
+into `/srv/fincopilot/deployment-records/p014-pre-remediation-scans-ad6de6a/`
+before new scan output paths can be replaced.
+
+Rolling-wave/doc impact rechecked:12/16 mandatory tasks independently accepted
+(75%); if P0-14 is later accepted the projection is13/16 (81.25%), not current
+progress. Existing PLAN-01-001 draft pack/reconciliation remains in planning review,
+and PLAN-02-001 retains the documented analytics boundary decisions. No Phase1
+execution is approved. At closure recheck the new API libc/OpenSSL/SQLite and web
+signed-APK base contracts alongside frozen application locks; the actual DB,
+worker, exact-money/authorization and browser regressions above are compatibility
+evidence, not approval to waive remaining provider/security/phase gates.
+
+`scripts/ci-check.py browser` exited0 atad6de6a. Actual disposable Keycloak/OIDC/PKCE,
+registration/principal/no auto-enrollment, A/B/CSRF/stale-scope and revocation,
+Owner/workspace/Unified, explicit consent/exact huge money/null balances/user
+classification, roadmap/note/tab/role change, logout/replay and real Redis TTL
+all passed. Responsive preview then passed8/8 in56.7s, including two full polling
+rounds, retained drafts/scroll, themes/keyboard and expired-session negatives.
+Log `p014-remediation-browser.log`; exact nonce cleanup completed. The web review
+image fingerprint matched the new production inputs. Its separate synthetic API
+fixture still uses the old Node base; it is not the web runtime artifact or a
+claim that every third-party infrastructure/test image was remediated.
+
+Resource checkpoint before scans: the first exact-ID cache cleanup exited0 but
+freed0B; private old parent records retained unused child references. No broad
+prune was attempted. The test agent verified BuildKit's reference-chain behavior
+and exact old P0-14 web descendants. A guarded leaf-first cleanup of only four
+private/reclaimable/regular records (known IDs/times/descriptions, anchored ID
+filters, no image/volume/service removal) exited0 and raised free space from
+4290109440 to4985729024 bytes. Receipts `p014-remediation-cache-cleanup.log` and
+`p014-remediation-cache-leaf.log`; successful helper
+`p014-cache-cleanup-leaf.py` SHA256
+`fb4878a664eff9a7fd33566a9a725974190fd71aa1f4f634158f4793050787c1`.
+
+After every build/browser completed, a separate guarded cleanup verified resolved
+checkout containment, no symlink root, Git ignored status and zero tracked files
+for only generated `.next`, `.mypy_cache`, `.pytest_cache` and `.ruff_cache`.
+It exited0 and left5172105216 bytes free; `p014-remediation-host-cache.log`.
+Installed `.venv`/node_modules, source, old private scan evidence, live images,
+volumes and services were preserved. Only then was the fresh advisory DB download
+started; actual scanner/archive reserve checks remain mandatory.
