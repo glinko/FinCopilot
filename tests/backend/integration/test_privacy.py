@@ -2,6 +2,7 @@
 import asyncio
 import json
 import time
+from datetime import date
 from uuid import uuid4
 
 import httpx2 as httpx
@@ -16,6 +17,7 @@ from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.gateway import ProviderGateway, ProviderRegistry
 from fincopilot_api.providers.mock import MockProvider
 from fincopilot_api.settings import load_settings
+from fincopilot_api.synthetic.contracts import DatasetConfig
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied
 from fincopilot_financial_domain.models import Allocation
@@ -25,6 +27,7 @@ from sqlalchemy.exc import DBAPIError
 from test_finance import facts, imported
 from test_finance import ledger as ledger
 from test_financial_tenants import second_tenant as second_tenant
+from test_synthetic_demo import activations as activations
 
 pytestmark = pytest.mark.integration
 POLICY = "phase0-synthetic-v1"
@@ -349,6 +352,49 @@ async def test_maintenance_consent_insert_and_valid_revocation_have_truthful_pri
     async with tenant_transaction(factory, actor) as context:
         assert (await context.session.execute(text("SELECT count(*) FROM app.security_audit_events "
             "WHERE tenant_id=:tenant AND target_id=:id"), parameters)).scalar_one() == 0
+
+
+async def test_maximum_demo_pagination_filters_revoked_sources_before_global_page_bounds(ledger, activations):
+    factory, actor, _, personal, *_ = ledger
+    denied_ids = {row.id for row in [await imported(ledger, "pagination-private-" + str(index)) for index in range(3)]}
+    receipt = await activations.create(actor,
+        DatasetConfig("multiple_businesses", 24, 18011, date(2026, 12, 4)))
+    assert receipt.transaction_count > 100 and len(receipt.workspace_ids) > 1
+    await clear_financial_consent(factory, actor, personal.id)
+    async with tenant_transaction(factory, actor) as context:
+        requested = [personal.id, *receipt.workspace_ids]
+        scope = await resolve_scope(context, "unified", requested)
+        assert personal.id in scope.workspace_ids  # Owner permission alone is retained.
+        expected = []
+        after = None
+        for _ in range(11):
+            statement = ("SELECT id FROM app.transactions WHERE tenant_id=:tenant "
+                "AND source_workspace_id=ANY(CAST(:workspaces AS uuid[]))")
+            parameters = {"tenant": context.scope.tenant_id, "workspaces": list(receipt.workspace_ids)}
+            if after is not None:
+                statement += " AND id>:after"
+                parameters["after"] = after
+            page = (await context.session.execute(text(statement + " ORDER BY id LIMIT 100"), parameters)).scalars().all()
+            if not page:
+                break
+            expected.extend(page)
+            after = page[-1]
+        else:
+            pytest.fail("Synthetic header oracle exceeded its explicit page bound")
+        assert len(expected) == receipt.transaction_count
+        assert not denied_ids.intersection(expected)
+        actual = []
+        for offset in range(0, receipt.transaction_count + 100, 100):
+            page = await finance.list_transactions(context, scope, limit=100, offset=offset)
+            remaining = max(0, receipt.transaction_count - offset)
+            assert len(page) == min(100, remaining)
+            assert all(row.source_workspace_id in receipt.workspace_ids for row in page)
+            actual.extend(row.id for row in page)
+        assert len(actual) == len(set(actual)) == receipt.transaction_count
+        assert actual == expected
+        assert [identity.int for identity in actual] == sorted(identity.int for identity in actual)
+        assert not denied_ids.intersection(actual)
+    await activations.remove(actor, receipt)
 
 
 @pytest.fixture

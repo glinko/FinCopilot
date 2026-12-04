@@ -96,6 +96,25 @@ def pagination(limit: int, offset: int) -> None:
 TRANSACTION_SELECT=("SELECT t.*,v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category "
                     "FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision ")
 
+# Bound authorized headers before current-version lookups. Both relations still
+# apply RLS in one statement snapshot. Existing current-version/source FKs ensure
+# exactly one equally visible version per header; preserve global UUID ordering.
+TRANSACTION_PAGE_SELECT = """
+WITH page AS MATERIALIZED (
+  SELECT t.* FROM app.transactions t
+  WHERE t.tenant_id=:tenant AND t.source_workspace_id=ANY(CAST(:ids AS uuid[]))
+  ORDER BY t.id LIMIT :limit OFFSET :offset
+)
+SELECT t.*,v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category
+FROM page t JOIN LATERAL (
+  SELECT v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category
+  FROM app.transaction_versions v
+  WHERE v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
+    AND v.source_workspace_id=t.source_workspace_id OFFSET 0
+) v ON true
+ORDER BY t.id
+"""
+
 DETAIL_SELECT="""
 SELECT t.*,v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category,
   (SELECT jsonb_build_object('id',c.id,'revision',c.revision,'source_revision',c.source_revision,
@@ -133,7 +152,7 @@ async def get_transaction(context: VerifiedTenantTransaction, scope: WorkspaceSc
 async def list_transactions(context: VerifiedTenantTransaction, scope: WorkspaceScope, limit: int=50, offset: int=0) -> list[Transaction]:
     check_scope(context,scope)
     pagination(limit,offset)
-    rows=(await context.session.execute(text(TRANSACTION_SELECT+"WHERE t.tenant_id=:tenant AND t.source_workspace_id=ANY(CAST(:ids AS uuid[])) ORDER BY t.id LIMIT :limit OFFSET :offset"),{"tenant":context.scope.tenant_id,"ids":list(scope.workspace_ids),"limit":limit,"offset":offset})).mappings().all()
+    rows=(await context.session.execute(text(TRANSACTION_PAGE_SELECT),{"tenant":context.scope.tenant_id,"ids":list(scope.workspace_ids),"limit":limit,"offset":offset})).mappings().all()
     return [transaction_entity(row) for row in rows]
 
 

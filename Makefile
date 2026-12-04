@@ -76,5 +76,6 @@ test-browser:
 	$(PYTHON) scripts/verify-identity.py
 
 test-security:
-	@echo "$@ is unavailable: its application interfaces and checks are not implemented yet." >&2
-	@exit 2
+	$(UV) run --frozen --no-sync pytest -q tests/backend/unit
+	$(PYTHON) scripts/verify-backend.py --isolated-only
+	$(PYTHON) scripts/verify-workers.py

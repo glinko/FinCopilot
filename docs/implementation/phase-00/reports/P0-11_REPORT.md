@@ -136,3 +136,143 @@ typecheck rejected a named page export; made it internal. Initial ESLint rejecte
 synchronous loading-state updates from the effect; initialization now uses its
 existing loading state and asynchronous results, with event-driven transitions.
 No lint rule/assertion was disabled. Final receipts remain required below.
+
+Candidate409d56b9058054eda6fc72d03f68fd3586c37af7 additionally fixes the instance
+negative's omitted consent choice (dea2f117 reached73 passed/7 skipped before
+that stale input failed). Expected access denial remains unchanged. Maintenance
+consent INSERT/revoke UPDATE is now audited by row triggers, not just API helpers;
+idempotent operations produce no duplicate events. Added explicit operator audit
+and missing-choice/no-generation/no-write HTTP+unit regressions. No SQL timeouts,
+permission assertions or RLS checks were relaxed.
+
+## Implemented components and changed contracts
+
+### Actual bounded-read regression and recovery
+
+409d56b current profile reached81 passed/7 skipped, then actual100-row transaction
+pagination on24-month salaried data hit SQLSTATE57014 at the unchanged1500ms
+limit. Isolated diagnostics deliberately failed closed and were removed from
+final validation source; no passing assertion masked the API-path failure.
+
+Fresh-fixture probe2e9790a returned100 rows in134ms. Exact checkpoint e18814e
+showed original1503ms/57014 and JIT-off1503ms/57014, estimated cost21 and zero JIT
+functions. Thus JIT was not established as the cause and no JIT setting, function
+COST, SQL timeout or global database configuration was changed. The
+[PostgreSQL17 JIT guidance](https://www.postgresql.org/docs/17/jit-decision.html)
+was consulted for that hypothesis; measured evidence rejected it for this case.
+
+Controlled checkpoint613a56b: original1503ms/57014; JIT-off1503ms/57014; the same
+role/scope/data/1500ms policy with a materialized authorized header page and
+indexed LATERAL current-version lookup returned100 rows in193ms. The canceled
+JIT-off savepoint rolled back before the bounded counterfactual, retaining the
+original JIT setting. Logp011-bounded-read-diagnostic.log records only closed
+cost/count/timing/state metadata, no filters, row values, SQL parameters or IDs.
+
+The fix bounds header selection before version lookup in one statement with
+explicit UUID order on both page and final result. Both relations still apply
+RLS. Existing current-version/source/tenant FKs and unique keys guarantee exactly
+one equally visible current version per visible header, preserving page semantics.
+Detail/get remain unchanged and single-statement. A new real-PG full-pagination
+test checks all24-month multi-business pages, exact complete IDs/order/counts,
+no duplicates, terminal empty page and revoked sources filtered before paging.
+This proves the tested bounded request path, not general analytics-scale tuning
+or a captured actual inner execution-plan root cause.
+
+- `privacy.py` / `privacy_routes.py`: closed policy/purposes, minimal own-tenant
+  metadata, bounded grant/list/revoke and existing BFF generation/Origin/CSRF.
+  Schema/client generated from actual API; no alternative authentication path.
+- `p011_0011_privacy.py`: additive immutable consent history, partial active
+  uniqueness, FOR SHARE/FOR UPDATE linearization, RLS on all eight financial
+  relations and fixed-writer source guards. Account binding checks both inputs;
+  allocation target Owner permission remains independent. No legacy auto-grant.
+- Same migration: exact immutable consent ID/revision in worker scopes, all old
+  role/tenant/Owner/membership/generation/expiry checks retained. New scopes are
+  required after regrant; changing a prior binding is rejected.
+- Security audit row/lifecycle triggers: consent, tenant/membership, workspace
+  Owner/membership, provider namespace and worker authority changes. Closed
+  actions/outcome, actual user or maintenance operator, soft target references;
+  no runtime direct mutation/private operator-history read or financial payload.
+- Provider gateway checks and locks consent before adapter calls; DB guards
+  independently recheck before persistence. Demo activation's required explicit
+  policy acknowledgment is a deliberate request-contract transition, documented
+  in CLI/Make/guide; cached activation does not regrant, reset is separate cleanup.
+- Privacy settings use real typed list/revoke APIs, current tenant/generation,
+  no-store/stale-response suppression, local/cross-tab invalidation. AI controls
+  stay unavailable. No backend financial response cache is introduced.
+- Existing synthetic ledger/worker/provider fixtures explicitly grant required
+  purposes; unconsented business targets remain so unless a test explicitly
+  requests source use. Existing negative assertions and exact financial facts
+  remain; restore additionally asserts zero inferred consents.
+
+## Test evidence
+
+Windows local Python3.12.13; Linux host venv3.12.3; actual API/test Docker image
+pins Python3.12.16/uv0.13.12. Pinned web toolchain verified on the same owned Linux
+host: Node24.22.3, pnpm10.34.9. Windows Node22.22.2/pnpm11.25.0 checks are
+supplemental. Frozen dependency locks unchanged; no unrelated package upgrade.
+
+| Check | Command / receipt | Actual result |
+|---|---|---|
+| Selected baseline |96-test command above | exit0,96 passed |
+| Full Linux units,409d56b | `.venv/bin/python -m pytest -q tests/backend/unit`; p011-linux-unit-final2.log | exit0,296 passed (12.75s) |
+| Privacy/claim units | `.venv/Scripts/python.exe -m pytest -q tests/backend/unit/test_synthetic_claim.py tests/backend/unit/test_privacy.py` | exit0,33 passed; independently repeated |
+| Python lint | `.venv/Scripts/python.exe -m ruff check apps/api/src packages/financial-domain/src tests/backend scripts/seed-demo.py` | exit0 |
+| Strict typing | `.venv/Scripts/python.exe -m mypy --platform linux --no-incremental` | exit0,69 source files |
+| OpenAPI consistency | `.venv/Scripts/python.exe scripts/export-openapi.py --check` | exit0 |
+| Repository/CLI tests | `.venv/Scripts/python.exe -m unittest discover -s tests/repository -q` | exit0,51 run/1 pre-existing skip |
+| Local web typing/regressions | `pnpm --filter @fincopilot/web run typecheck`; `pnpm --filter @fincopilot/web run test` | exit0 each;70 tests/10 files |
+| Local web lint | `pnpm --filter @fincopilot/web run lint` | exit0, no errors;1 pre-existing unused-variable warning |
+| Repository hygiene | `.venv/Scripts/python.exe scripts/check_repository.py --syntax`; `git diff --check` | exit0;420 files, no findings before final metadata |
+| Actual PG current/clean/recovery | `sudo -n python3 scripts/verify-backend.py --isolated-only`; p011-backend-final2.log | pending |
+| Actual broker/worker races | `sudo -n python3 scripts/verify-workers.py`; p011-workers-final2.log | pending; backend skips are not substitutes |
+| Pinned web/client/build | frozen install, API client check/typecheck, web type/lint/test/build; p011-pinned-web.log | pending |
+
+## Acceptance evidence matrix
+
+| Criterion / task tests | Implementation and actual-path evidence | State |
+|---|---|---|
+| Seven security docs, threat/risk register | source inventory below; independent read-only review | implemented; final gate pending |
+| Scope/purpose/history/revocation; TEST-001/002 | independent tenant+Owner+purpose, new-ID regrant, direct RLS/list/object/aggregate, gateway-before-call and stale UI cases | final PG pending |
+| Worker/source revocation races; TEST-003 | exact consent binding, immutable roots, both commit orderings, real broker revoked/regrant scope | dedicated harness pending |
+| Cross-user/tenant and attribution; TEST-004/005 | new privacy negatives plus accepted tenant/financial/allocation regressions; raw both-input account writer | final PG pending |
+| Sanitized errors/audit; TEST-006 | existing forced token/amount exceptions; closed receipts/errors and audit user/operator tests, append-only runtime | final PG pending |
+| Non-bypass roles/pool; TEST-007 | current SELECT policies/fixed writers, direct DML denial, verified transaction context, worker-role regressions | final PG/worker pending |
+| No unresolved critical isolation defect | source findings resolved; read-only reviewer source409d56b | final mandatory receipts pending |
+| Required docs/evidence and source-bound acceptance | report/manifest/roadmap/handoff; maintainer decision separate | pending; never self-accepted |
+
+## Security, financial integrity and limitations
+
+No source-money/rounding/currency/classification semantics change; existing exact
+facts, namespaces and single-statement detail snapshot retained. Consent never
+creates tenant/source authority or admin privilege. All data/tests remain fictional;
+no provider secrets/customer records/financial AI/external provider calls used.
+Revocation serializes with committed effects; it does not cancel work already
+authorized before its successful return or retract previously delivered data.
+Uncertain client mutation responses discard views rather than assert success.
+
+Runtime cannot directly rewrite audit history. Trusted maintenance/root operators
+can administer the database; this is not tamperproof external audit storage.
+Maintenance writes are truthfully attributed as operator events, not fabricated
+user consent actions. Failed transactions roll back audit; durable denial events
+are not claimed. General user/tenant erasure, upstream disconnect/deletion,
+backup tombstone reconciliation, retention periods, production KMS/MFA/support
+SLAs and external legal/commercial review remain explicit future gates. See risk
+register; no customer onboarding, production migration or certification follows.
+
+## Documentation lifecycle / downstream handoff
+
+| Trigger | Artifact | Action / owner |
+|---|---|---|
+| New processing/access/audit lifecycle | seven docs/security documents + docs/management/RISK_REGISTER.md | created; P0-11 independent review |
+| Privacy/retention and disabled AI decisions | proposed ADR-009/011 | created; no self-acceptance or production policy |
+| Existing BFF/environment contract | ADR-008/010, SECURITY.md | compatible links/amendment; historical statuses preserved |
+| Required activation acknowledgment and worker bindings | README, scripts/README, development PRIVACY/SYNTHETIC_DATA/WORKERS guides, Makefile | updated; reviewed rollout must obtain actual grants, no backfill |
+| API/UI contract | actual OpenAPI, generated TS client, privacy page/gateway tests | updated together; source/API typed consistency |
+| Coordination and phase planning | report, manifest, Phase0 README/ROADMAP | actual11/16 accepted;75% projected only after independent acceptance |
+
+P0-15/16 receive source-bound consent/access/audit and race evidence. Phase1 receives
+explicit whole-source-workspace scope limitations, provider/account-scope consent
+and deletion/recovery reconciliation requirements. PLAN-01-001 proposes bounded
+Phase1 reconciliation/task pack preparation at the projected75% milestone;
+PLAN-02-001 retains N+2 currency/coverage/freshness review. These proposals require
+separate planning approval; they do not authorize the next phase or another task.

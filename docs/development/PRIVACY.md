@@ -90,6 +90,10 @@ sudo -n python3 scripts/verify-workers.py
 ```
 
 Both harnesses are required: the first skips dedicated broker/worker cases.
+`make test-security` runs the full unit suite followed by these same two isolated
+harnesses, sequentially on the authorized Linux Docker operator environment.
+It is no longer an unavailable placeholder. Run the operator commands above when
+Docker access requires `sudo -n`; no shared `.env` or database reset is needed.
 Test explicit/no consent, raw RLS/object/list/aggregate isolation, fixed writers,
 provider-call denial, stale UI responses, scoped audit, tenant/Owner changes,
 both revocation orderings, old jobs after regrant and pooled-context cleanup.
