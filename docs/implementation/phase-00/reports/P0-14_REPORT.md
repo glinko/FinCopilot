@@ -615,3 +615,20 @@ cap-drop/no-new-privileges, bounded resources and nonce-only cleanup; private tm
 synthetic certificate/key. It checks native links, individual SSL copies and real
 TLS1.2/1.3 success plus four CA/hostname rejections. CI build invokes it immediately
 after API build; no scripted native/TLS result is claimed until actual execution.
+
+First actual retained native run atfd90ace exited1 at `links`; subsequent Python/
+backend commands did not run. `p014-security-native.log` is preserved. A bounded
+diagnostic examined137 ELF objects:136 complete closures passed; the sole failure
+was the official slim image's optional stdlib `_tkinter` missing libtk8.6/libtcl8.6.
+The pinned upstream Python Dockerfile deliberately excludes Tk from retained apt
+dependencies. The same exact Tk file/missing sonames and expected import failure
+were verified in both the new855344… candidate and old localefb030… baseline.
+Receipt `p014-security-link-diagnosis.log` (0600) also preserves the initial failed
+attempt to use the archive/config identity as a local Docker identity.
+
+The probe now explicitly reports that one upstream-unsupported optional GUI
+extension only after exact stdlib path, exact two missing sonames/ldd lines and
+actual import failure match. Every other136 closure remains required, including
+all wheel libraries; no general skip/RPATH workaround or GUI package addition.
+This records pre-existing capability boundaries, not a vulnerability exception
+or a claim that all137 objects are loadable. TLS still requires actual execution.

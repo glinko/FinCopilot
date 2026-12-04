@@ -36,15 +36,18 @@ CHECKS = frozenset(
 PROBE = r"""
 import ctypes
 import datetime
+import importlib
 import json
 import os
 import platform
+import re
 import socket
 import sqlite3
 import ssl
 import stat
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import threading
 from pathlib import Path
@@ -186,11 +189,44 @@ def check_links():
             if path.is_file() and (path.name.endswith(".so") or ".so." in path.name):
                 targets.add(path.resolve())
     require(2 <= len(targets) <= 512)
+    optional = []
     for path in sorted(targets):
         result = subprocess.run(["ldd", str(path)], capture_output=True, text=True, timeout=5)
         require(result.returncode == 0)
-        require("not found" not in result.stdout + result.stderr)
-    return len(targets)
+        output = result.stdout + result.stderr
+        if "not found" not in output:
+            continue
+        # The pinned official slim recipe deliberately excludes *tkinter* from
+        # its dependency retention. Report this unavailable optional module;
+        # every other extension and wheel library still requires a full closure.
+        # docker-library/python@3d7e95597e56a415d9e4abc0f15877e005d2cb2e:
+        # 3.12/slim-trixie/Dockerfile, lines132-141.
+        tkinter = Path("/usr/local/lib/python3.12/lib-dynload") / (
+            "_tkinter" + sysconfig.get_config_var("EXT_SUFFIX")
+        )
+        missing = set(re.findall(r"([A-Za-z0-9_.+-]+) => not found", output))
+        require(path == tkinter and missing == {"libtk8.6.so", "libtcl8.6.so"})
+        missing_lines = [line for line in output.splitlines() if "not found" in line]
+        require(len(missing_lines) == 2 and all(
+            re.fullmatch(r"\s*(libtk8\.6\.so|libtcl8\.6\.so)\s+=>\s+not found\s*", line)
+            for line in missing_lines
+        ))
+        try:
+            importlib.import_module("_tkinter")
+        except ImportError as error:
+            require(any(library in str(error) for library in missing))
+        else:
+            raise RuntimeError("Optional module availability differs from upstream baseline")
+        optional.append({
+            "module": "_tkinter",
+            "availability": "upstream_slim_unavailable",
+            "missing_libraries": sorted(missing),
+        })
+    return {
+        "objects_inspected": len(targets),
+        "required_objects_checked": len(targets) - len(optional),
+        "unavailable_optional_modules": optional,
+    }
 
 
 def bundled_psycopg_crypto():
@@ -226,7 +262,7 @@ def main():
     CHECK = "bundled_crypto"
     psycopg_openssl = bundled_psycopg_crypto()
     CHECK = "links"
-    linked_objects_checked = check_links()
+    native_links = check_links()
     CHECK = "tls"
     tls = check_tls()
     result = {
@@ -242,7 +278,7 @@ def main():
         "psycopg_openssl": psycopg_openssl,
         "pillow_jpeg": features.check("jpg"),
         "pillow_zlib": features.check("zlib"),
-        "linked_objects_checked": linked_objects_checked,
+        "native_links": native_links,
         "tls": tls,
     }
     print(json.dumps(result, sort_keys=True))

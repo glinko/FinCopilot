@@ -149,6 +149,10 @@ build: immutable local image ID, bounded non-root network-disabled/read-only
 container, native links and separate SSL copies, real synthetic TLS1.2/1.3 plus
 untrusted-CA/hostname rejection. Synthetic keys remain private in disposable tmpfs;
 only sanitized JSON is emitted. Compatibility success is not a security scan pass.
+The pinned official slim image omits Tk/Tcl dependencies. Its exact unavailable
+optional `_tkinter` extension is reported separately only after the known missing
+sonames and actual import failure match; every other native/wheel closure remains
+required. No GUI dependency is added or missing server library ignored.
 No refreshed exact-Node Alpine image contained the selected fixes, so web uses
 the original immutable Node index with six exact, SHA-256-pinned Alpine3.24 APK
 replacements in a common builder/runtime stage. Normal APK signature validation
