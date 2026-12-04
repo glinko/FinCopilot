@@ -143,4 +143,15 @@ for planning review. All26 tasks remain pending; no approved mandatory denominat
 or implementation authorization follows. Repeat the delta at accepted Phase0
 closure. RISK-13 has a verified isolated cold-start source fix; shared rollout and
 RabbitMQ/worker enablement remain separately gated. Actual accepted progress is
-still12/16 (75%).
+now13/16 (81.25%) after the maintainer's scoped P0-09 acceptance below.
+
+## P0-09 scoped acceptance — 2026-12-04
+
+The maintainer accepted the existing committed Sandbox evidence at535422e as
+sufficient for Phase0 and explicitly deferred further research. See
+[FOLLOWUP-P009-01 and acceptance](reports/P0-09_REPORT.md). Return to comparison,
+FinGoal enrichment/business/lifecycle/webhook/refresh and costs/data-use-rights
+research before affected Phase1 approval or expanded/live/paid/customer-data use.
+Unverified capabilities are not passes or rights grants. P0-14 remains an
+independent security blocker; Phase0 closure, Phase1 approval and deployment
+retain their gates. Older counts/status paragraphs are historical checkpoints.

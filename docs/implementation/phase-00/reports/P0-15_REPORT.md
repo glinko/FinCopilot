@@ -1,5 +1,14 @@
 # P0-15 — Integration & Demo: preliminary readiness report
 
+## Prerequisite update — 2026-12-04
+
+The maintainer subsequently accepted P0-09's existing Sandbox result at535422e
+and explicitly deferred further research under FOLLOWUP-P009-01. The provider
+prerequisite is now accepted within that Phase0 scope; the historical audit below
+is preserved. P0-14's mandatory API security gate still blocks full P0-15 readiness.
+Current accepted Phase0 progress13/16 (81.25%); no P0-15 implementation or acceptance
+is added by this prerequisite update.
+
 ## Status and review
 
 Status: **blocked for full implementation**. This checkpoint performs only the

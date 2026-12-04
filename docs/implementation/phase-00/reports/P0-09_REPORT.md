@@ -1,5 +1,48 @@
 # P0-09 — Provider feasibility: bounded sandbox investigations
 
+## Maintainer acceptance — 2026-12-04, existing Sandbox scope
+
+Status: **completed for the explicitly accepted Phase0 scope**. The maintainer
+stated: «P0-09 на текущем этапе хватит уже существующих сендбоксов. Принимаю
+результат. только надо сделать заметку что в дальнейшем нужно будет вернуться
+к исследованию». Accepted committed snapshot:
+`535422ecab016ad7a97f899ab62cf88a70f1b5da`; this report's provider checkpoint last
+changed indb0f89cd4cc1bc332ec548afe820b9ef1b3b84bb. This records a human decision,
+not implementing-agent acceptance or new provider test results.
+
+The approved Phase0 baseline is the existing Plaid/Quiltt synthetic Sandbox
+evidence plus FinGoal configuration/schema evidence, with exactly the limitations
+recorded below. Transactions Refresh403 remains a disabled Environment feature,
+not a successful refresh. FinGoal enrichment/insights/business coverage, webhooks,
+comparative provider selection and commercial/data-use rights remain unverified.
+No live banking, production connection, paid/commercial agreement, provider choice,
+retention/deletion promise or external AI permission follows from acceptance.
+
+**FOLLOWUP-P009-01 — return to provider research.** Maintainer/provider owner must
+revisit the complete comparison, capabilities, FinGoal enrichment/business coverage,
+webhook/lifecycle/refresh support, costs and applicable data-use/retention/derived-
+data/AI rights before the affected Phase1 provider contract/adapter is approved,
+before expanding beyond the existing authorized Sandbox evidence, or before any
+live/paid/customer-data use. Reconcile at P1-02/P1-03 and affected P1-15 work;
+Phase0 closure must carry this limitation into the final handoff. Deferred by this
+explicit maintainer decision, not reported as passed. No new credential is needed
+to record the decision. Existing Sandbox secrets remain protected and unused here.
+
+The dirty `codex/p0-09-provider-comparison` worktree was preserved; unpublished
+comparison drafts are not part of this accepted snapshot. The checkpoints below,
+including their then-current blocked states and older prerequisite wording, remain
+historical evidence and are superseded only as to this scoped acceptance.
+Accepted Phase0 progress is now13/16 (81.25%). P0-14 remains independently blocked;
+P0-15 is not made fully ready and Phase1 execution/deployment is not authorized.
+
+Acceptance metadata checks: Windows repository syntax/hygiene exited0 (474 text
+files at this checkpoint); four platform-independent progress/reopening/privacy
+tests passed. The Linux-only `fcntl` synchronization case was explicitly excluded
+from that Windows command and remains required on native Linux. Current expected
+counts were reconciled to13/16 and negative reopening/dependency assertions were
+preserved; the changed test file was fully Ruff-formatted. No provider call or
+runtime/schema/financial source change accompanied this acceptance record.
+
 ## 2026-12-04 checkpoint — FinGoal Sandbox configured
 
 Maintainer requested roadmap refresh, FinGoal connection, then a separate P0-10

@@ -118,9 +118,15 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P0-11",
       "revision": "4ea4c48dd394abc6ddc9e4f96d34009a465431da"
+    },
+    "P0-09": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-09-existing-sandbox-scope",
+      "revision": "535422ecab016ad7a97f899ab62cf88a70f1b5da"
     }
   },
   "report_summaries": {
+    "P0-09": "Maintainer accepted the existing synthetic Sandbox evidence for Phase0. Further provider research is deferred and must resume before affected Phase1 approvals or expanded use; unverified capabilities and rights are not granted.",
     "P0-08": "Maintainer accepted the scoped provider abstraction source; integration and real provider experiments remain separate.",
     "P0-07": "Maintainer accepted the financial tenant implementation and closed the foundational CR-0001 gate. Source acceptance is distinct from review deployment.",
     "P0-12": "Maintainer accepted the scoped synthetic worker source; integration and shared deployment remain separate.",
@@ -128,7 +134,7 @@
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
     "P0-14": "Approved base remediation passed local regressions; web passed its container scan. Remaining API High findings block task completion; partial changes await review and publisher activation is pending.",
-    "P0-15": "Preliminary interface audit and integration plan are prepared. Full synthetic demo implementation is blocked by provider feasibility and CI security prerequisite acceptance."
+    "P0-15": "Preliminary interface audit and integration plan are prepared. Scoped provider feasibility is accepted; full synthetic demo implementation remains blocked by CI security prerequisite acceptance."
   },
   "tests": {
     "P0-07": [
@@ -149,6 +155,10 @@
     ]
   },
   "limitations": {
+    "P0-09": [
+      "Accepted only within the existing synthetic Sandbox evidence. FinGoal enrichment, business coverage, webhook/refresh support and commercial/data-use rights remain unverified.",
+      "Provider research must resume before affected Phase1 approvals or expanded/live/paid/customer-data use; no production provider is selected."
+    ],
     "P0-07": [
       "Synthetic-only; no live banking connection, financial dashboard or external AI processing.",
       "Accepted source is not evidence of a deployed review release."
@@ -175,6 +185,7 @@
     }
   ],
   "changelog": [
+    "2026-12-04: P0-09 existing Sandbox scope accepted; further provider research is explicitly deferred until affected Phase1 approvals or expanded use.",
     "2026-12-04: P0-08 provider abstraction source accepted; provider selection and banking connectivity remain gated.",
     "2026-12-04: P0-13 observability source accepted; existing synthetic review rollout authorized separately.",
     "2026-12-03: P0-07 accepted and foundational CR-0001 closed.",

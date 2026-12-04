@@ -97,3 +97,15 @@ Do not automatically start another task.
 Authority: [approved scope](CR-0001_APPROVAL.md) and [ADR-014](../../decisions/ADR-014-tenancy.md). Original requirements/test IDs remain mandatory.
 
 Validate white-label/embedded rights, disclosures, provider configuration/profile namespaces, customer separation, retention/delete/derived-data rights, billing/subprocessors and downstream restrictions. Separate documented/demonstrated/unknown/unsupported; no live pilot, paid commitment or implied approval. WL-22; original hard/start dependencies and sandbox gates remain.
+
+## Maintainer-approved Phase0 scope amendment — 2026-12-04
+
+The maintainer accepted the existing committed Sandbox result at535422e as
+sufficient for this Phase0 task, explicitly deferring further provider research.
+See [the acceptance and FOLLOWUP-P009-01](reports/P0-09_REPORT.md). Original
+requirements/scenarios remain the research checklist; unexecuted capabilities
+are not relabeled demonstrated. Complete the affected comparative, FinGoal,
+business, lifecycle/webhook/refresh and commercial/data-use research before
+affected Phase1 provider approval or any expanded/live/paid/customer-data use.
+This scope decision does not waive tenant/consent/security/financial integrity
+controls, select a production provider, authorize customer data or approve Phase1.

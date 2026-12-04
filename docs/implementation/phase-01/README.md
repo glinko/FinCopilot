@@ -6,7 +6,7 @@ Prepared under the maintainer's explicit request to prepare Phase1 alongside P0-
 
 ## Gates and current evidence
 
-Phase0 has12/16 independently accepted tasks. P0-09 is incomplete/blocked; P0-14/15/16 were unfinished at the planning baseline. CR-0001 foundational closure is accepted, while full Phase0 closure is absent. Source acceptance and deployment are separate: the review runtime is not assumed to contain all accepted source. This planning run made no provider call or runtime change.
+At the planning baseline Phase0 had12/16 independently accepted tasks; P0-09/14/15/16 were unfinished. The maintainer subsequently accepted the existing Phase0 Sandbox scope for P0-09 at535422e, taking current acceptance to13/16; FOLLOWUP-P009-01 requires research to resume before affected Phase1 provider approvals/expanded use. This does not verify missing capabilities/rights or approve this pack. CR-0001 foundational closure is accepted, while full Phase0 closure is absent. Source acceptance and deployment are separate: the review runtime is not assumed to contain all accepted source. This planning run made no provider call or runtime change.
 
 Before any Phase1 implementation:
 
