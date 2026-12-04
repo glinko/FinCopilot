@@ -1,5 +1,17 @@
 # P0-13 — Private, sanitized observability
 
+## Maintainer acceptance amendment — 2026-12-04
+
+Maintainer explicitly accepted the submitted source with «принято. раскатай в
+прод.» Accepted revision: `422ed73d87dbe3c37b455966dd2263bb6b9903d1`, branch
+`phase-00/p0-13`. P0-13 is `completed`; accepted Phase0 progress is9/16 (56.25%).
+This records the maintainer decision, not agent self-acceptance. P0-08 remains
+review. Maintainer clarified the rollout target: «Обновить fincopilot.rootnode.cv,
+сохранив review/synthetic». This authorizes that existing review rollout and its
+necessary maintenance/recovery/verification steps; no real production profile,
+bank access or customer-data enablement. Deployment evidence is recorded separately.
+Original source submission and its evidence follow.
+
 Status: `review`; independent acceptance pending.
 Base: `df231f1` (P0-12 acceptance metadata), accepted worker source `7f7dd24`.
 Branch: `phase-00/p0-13`. No push, shared deployment or new phase execution.

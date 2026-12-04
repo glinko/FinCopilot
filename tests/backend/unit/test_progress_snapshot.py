@@ -14,7 +14,7 @@ SPEC.loader.exec_module(SYNC)
 def test_progress_uses_actual_manifest_and_no_future_percentages():
     snapshot = SYNC.generate(ROOT)
     assert len(snapshot.phases) == 9 and snapshot.current_phase == 0
-    assert snapshot.phases[0].accepted == 8 and snapshot.phases[0].progress == 50
+    assert snapshot.phases[0].accepted == 9 and snapshot.phases[0].progress == 56.25
     assert all(p.progress is None for p in snapshot.phases[1:])
     raw = snapshot.model_dump_json()
     assert "192.168." not in raw and "postgresql" not in raw
@@ -24,14 +24,14 @@ def test_progress_uses_actual_manifest_and_no_future_percentages():
 def test_reopened_does_not_retain_prior_acceptance_in_progress():
     snapshot = SYNC.generate(ROOT)
     phase = snapshot.phases[0]
-    worker = next(task for task in phase.tasks if task.id == 'P0-12')
-    worker.status = "reopened"
-    worker.acceptance = None
-    phase.accepted = 7
-    phase.progress = 43.75
-    snapshot.validate_consistency()
+    latest = next(task for task in phase.tasks if task.id == 'P0-13')
+    latest.status = "reopened"
+    latest.acceptance = None
     phase.accepted = 8
     phase.progress = 50
+    snapshot.validate_consistency()
+    phase.accepted = 9
+    phase.progress = 56.25
     with pytest.raises(ValueError):
         snapshot.validate_consistency()
 

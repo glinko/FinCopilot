@@ -99,7 +99,8 @@ The maintainer explicitly closed the foundational CR gate against the preserved
 P0-08 is independently in review on `phase-00/p0-08` (`da9e59c`); this branch
 preserves its report as a cross-branch handoff, not a claim of accepted integration.
 P0-12 source7f7dd24 is maintainer-accepted; see the [worker report](reports/P0-12_REPORT.md).
-Accepted progress is8/16 (50%); Phase1/N+2 lookahead is recorded in the
+P0-13 source422ed73 is maintainer-accepted on2026-12-04; deployment is separate.
+Accepted progress is9/16 (56.25%); Phase1/N+2 lookahead is recorded in the
 [P0-13 report](reports/P0-13_REPORT.md); Phase1 reconciliation/pack approval and
 execution are still pending. No partial tenant
 stack is deployed; shared cutover requires separate approval.

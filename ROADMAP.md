@@ -55,9 +55,9 @@ Shared migration/deployment remains separately gated.
 
 Update the following fields after repository discovery and when relevant evidence changes. Use actual paths, accepted revisions and maintainer decisions; unknown remains unknown. The roadmap is a projection of the accepted manifest/report state, not a second task scheduler or source of truth for task acceptance.
 
-- Last assessed revision: accepted worker source `7f7dd24`, acceptance metadata `df231f1` and the P0-13 working tree; P0-08 review source remains separately preserved in `da9e59c`.
-- Active phase: Phase0 only. CR gate closed. P0-08 review; P0-12 accepted. P0-13 submitted for independent review; see its [report](docs/implementation/phase-00/reports/P0-13_REPORT.md).
-- Accepted progress:8/16 (50%); P0-12 maintainer decision/source are recorded in its report. P0-08 is not counted.
+- Last assessed revision: accepted worker source `7f7dd24` and accepted observability source `422ed73`; P0-08 review source remains separately preserved in `da9e59c`.
+- Active phase: Phase0 only. CR gate closed. P0-08 review; P0-12/P0-13 accepted. Existing fincopilot.rootnode.cv review/synthetic rollout is separately authorized; see the [P0-13 report](docs/implementation/phase-00/reports/P0-13_REPORT.md).
+- Accepted progress:9/16 (56.25%); P0-12/P0-13 maintainer decisions/source are recorded in their reports. P0-08 is not counted.
 - Approved task changes: P0-04 hard/start adds P0-03; P0-12 hard/start adds P0-07. Other graph edges preserved; authorized reopening is staged, not a blanket reset.
 - Phase closure/Phase1 authorization: not reached. The50% lookahead assessment is recorded in P0-13: Phase1 still lacks an evidence-reconciled approved baseline/pack; Phase2 provisional contracts were assessed. No75% milestone or next-phase execution authorization.
 - Infrastructure: unchanged4GiB/20GiB/private stack. Protected isolated recovery passed and integrated P0-07 is accepted; concrete shared snapshot/restore/cutover approval remains separate. Ongoing backups remain owner-deferred.

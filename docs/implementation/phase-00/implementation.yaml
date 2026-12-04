@@ -169,7 +169,7 @@ tasks:
   report: reports/P0-12_REPORT.md
 - id: P0-13
   name: Observability
-  status: review
+  status: completed
   criticality: medium
   review_required: true
   dependencies:
