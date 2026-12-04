@@ -662,6 +662,11 @@ try {
   await page
     .getByRole("combobox", { name: "Author", exact: true })
     .selectOption("me");
+  // Wait for this filtered result before capturing scroll: a pending list
+  // response changes document height independently of a tab refresh.
+  await page
+    .getByRole("heading", { name: "Hosted persistent feedback", exact: true })
+    .waitFor();
   await page
     .getByRole("textbox", { name: "Your note", exact: true })
     .fill("Unsaved hosted roadmap draft");
@@ -672,6 +677,7 @@ try {
     window.scrollTo(0, document.documentElement.scrollHeight),
   );
   const portalScroll = await page.evaluate(() => scrollY);
+  stage = "portal scroll baseline";
   require(portalScroll > 500);
   const alternate = await c.newPage();
   await alternate.bringToFront();
@@ -685,18 +691,23 @@ try {
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await verifiedPortal;
+  stage = "portal retained draft DOM";
   require(await portalDraft.evaluate((element) => element.isConnected));
+  stage = "portal retained draft value";
   require(
     (await page
       .getByRole("textbox", { name: "Your note", exact: true })
       .inputValue()) === "Unsaved hosted roadmap draft",
   );
+  stage = "portal retained task expansion";
   require((await taskToggle.getAttribute("aria-expanded")) === "true");
+  stage = "portal retained author filter";
   require(
     (await page
       .getByRole("combobox", { name: "Author", exact: true })
       .inputValue()) === "me",
   );
+  stage = "portal retained scroll position";
   require(Math.abs((await page.evaluate(() => scrollY)) - portalScroll) <= 2);
   await alternate.close();
   // Restore the project/internal-note view before testing an actual grant change.
