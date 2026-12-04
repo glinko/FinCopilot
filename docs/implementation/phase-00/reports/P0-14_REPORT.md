@@ -2,11 +2,10 @@
 
 ## Status and review
 
-Status: **blocked**. Authorized API/web base remediation is implemented and locally
-tested; web now passes the unchanged scan gate, API has0 Critical but82 High
-matches. Partial changes/evidence are submitted for independent review; P0-14
-cannot enter task `review` or acceptance with this unresolved mandatory gate.
-Earlier failed findings remain preserved. No deployment or acceptance is implied.
+Status: **in_progress**, explicitly resumed to remediate remaining API findings.
+Prior verified checkpoint: web passes the unchanged scan gate; API0 Critical/82
+High, preserved below. The new stable-security update and remaining-CVE assessment
+are not yet a passing scan or acceptance. No deployment is authorized.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -550,3 +549,46 @@ no live release/schema/realm/users/volumes were changed. Verification Git remain
 clean. This handoff adds documentation only; final commit identity is reported
 externally, without a self-referential report hash. Stop on the documented blocker
 with partial improvements available for maintainer review; no next task dispatched.
+
+## Remaining API remediation run — 2026-12-04
+
+Maintainer explicitly accepted P0-09's existing Sandbox result with a research
+follow-up, then requested removal of P0-14 blockers. Scoped P0-09 acceptance is
+recorded separately in224e45137aaf1138689f1fadf522847acffba6a4; Phase0 now13/16
+(81.25%), P0-15 remains blocked until P0-14 acceptance. This run reuses the existing
+checkout on `codex/p0-14-security`, base224e451, with only two unrelated archive
+files untracked/preserved. The other provider-comparison worktree is untouched.
+All P0-14 hard dependencies remain independently accepted; CR closure unchanged.
+
+Scope/plan: preserve Python3.12.16, immutable trixie base, uv/application/JS locks,
+UID/GID10001, command and Python native capabilities. Add one common API baseline
+stage that installs only exact official stable-security OpenSSL3.5.10-1~deb13u1
+replacements (libssl3t64, openssl, openssl-provider-legacy) for both builder/runtime,
+using normal signed APT Release/Packages/artifact authentication; no floating whole-
+OS upgrade. Reconcile all24 remaining CVEs against current primary sources and
+actual runtime contents. No removal of Essential packages/Python libraries, erased
+package metadata, new distro family, scanner suppression/VEX or severity change.
+
+Root owns Dockerfile/metadata/report; image agent owns only the new API CVE
+reconciliation document, test agent assesses native/runtime/check resources,
+independent reviewer checks source and final receipts. Current baseline still
+82 High/24 CVEs; signed stable indexes provide the9 OpenSSL fixes, whereas the15
+other CVEs currently lack fixed trixie packages. That observation is not a waiver.
+
+Validation: actual build/package/native probe (separate Python/cryptography/libpq
+OpenSSL copies), synthetic TLS success and rejection, Python checks, current/clean/
+recovery/restore/DB-loss, real worker128/no omissions and hosted identity/browser
+regressions; unchanged full security+inventory gates on actual new artifacts.
+Serialize heavy work on the existing4GiB/20GiB VM. Rechecked free space about5.17GB,
+available RAM1.55GB, no swap, Grype DB absent. Preserve old reports before new scans;
+repeat reserve checks before downloading3.73GB advisories or writing image archives.
+No infrastructure resize/provision, broad prune, Actions, push/PR/merge, publisher
+activation, shared broker enablement or live application deployment in this run.
+
+Documentation/planning impact: this report, exact base/CI guidance, CVE reconciliation,
+triage/risk and current roadmap/public projection. Stable native ABI/security delta
+must be rechecked at Phase0 closure and Phase1 reconciliation; no Phase1 coding.
+Actual13/16; if P0-14 is independently accepted later14/16 (87.5%), not current
+progress. Existing PLAN-01-001 draft and PLAN-02-001 assessment remain unapproved
+for execution. Runtime rollback is a reviewed source revert/local rebuild, with
+known findings restored; no schema/data rollback is involved.
