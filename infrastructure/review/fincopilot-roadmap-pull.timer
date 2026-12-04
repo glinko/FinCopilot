@@ -1,0 +1,13 @@
+# Five-minute metadata refresh; never deploys application code or accepts tasks.
+[Unit]
+Description=Financial Copilot accepted-state roadmap refresh
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+RandomizedDelaySec=30s
+Persistent=true
+Unit=fincopilot-roadmap-pull.service
+
+[Install]
+WantedBy=timers.target

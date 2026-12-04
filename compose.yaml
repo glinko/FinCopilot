@@ -107,7 +107,9 @@ services:
       - rabbitmq-data:/var/lib/rabbitmq
       - ./infrastructure/compose/rabbitmq.conf:/etc/rabbitmq/conf.d/20-fincopilot.conf:ro
     healthcheck:
-      test: [CMD-SHELL, 'rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms && rabbitmq-diagnostics -q check_port_connectivity']
+      # The server creates its cookie; probes must neither create it as root nor
+      # weaken ownership/permissions. Keep all three shared readiness checks.
+      test: [CMD, su-exec, rabbitmq, sh, -ec, 'test -s /var/lib/rabbitmq/.erlang.cookie && test -r /var/lib/rabbitmq/.erlang.cookie && rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms && rabbitmq-diagnostics -q check_port_connectivity']
       interval: 30s
       timeout: 15s
       retries: 10

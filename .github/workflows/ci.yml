@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  quality:
+    name: Python and web quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.16'
+      - name: Install checksum-locked operator tools
+        run: |
+          python scripts/bootstrap-tools.py --expected-hostname "$(hostname)"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install frozen workspace
+        run: |
+          uv sync --frozen --all-packages
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Python lint, format, type, units and repository invariants
+        run: uv run --frozen --no-sync python scripts/ci-check.py python
+      - name: Web lint, type, unit, generated contracts and production build
+        run: python scripts/ci-check.py web
+
+  integration:
+    name: PostgreSQL and worker invariants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.16'
+      - name: Install frozen harness dependencies
+        run: |
+          python scripts/bootstrap-tools.py --expected-hostname "$(hostname)"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          uv sync --frozen --all-packages
+      - name: Real isolated migration, RLS, finance, consent and broker failures
+        run: uv run --frozen --no-sync python scripts/ci-check.py integration
+
+  browser:
+    name: Isolated hosted identity and browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.16'
+      - name: Install locked runtime and browser
+        run: |
+          python scripts/bootstrap-tools.py --expected-hostname "$(hostname)"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          uv sync --frozen --all-packages
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm --filter @fincopilot/web exec playwright install --with-deps chromium
+      - name: Hosted OIDC/PKCE, tenant negatives and responsive UI
+        run: uv run --frozen --no-sync python scripts/ci-check.py browser
+
+  security:
+    name: Secrets dependencies and container scans
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.16'
+      - name: Install pinned tools and frozen dependencies
+        run: |
+          python scripts/bootstrap-tools.py --expected-hostname "$(hostname)"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          uv sync --frozen --all-packages
+          pnpm install --frozen-lockfile --ignore-scripts
+          python scripts/ci-tools.py
+      - name: Build runtime images
+        run: python scripts/ci-check.py build
+      - name: Secret detection self-test, history scan and dependency/image audits
+        run: python scripts/ci-check.py scans
+
+  required:
+    name: Phase 0 required checks
+    if: always()
+    needs: [quality, integration, browser, security]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Fail closed on failed, skipped or cancelled jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json, os
+          results = json.loads(os.environ['RESULTS'])
+          assert len(results) == 4 and all(job['result'] == 'success' for job in results.values()), 'Mandatory CI jobs did not all succeed'
+          PY

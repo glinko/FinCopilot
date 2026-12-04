@@ -1,0 +1,5 @@
+# Reviewed false positives only; never ignore a whole file, rule or commit.
+# Public snapshot SHA256 following prose 'password changes:'; not a credential.
+c43f6d17b65baed175c2d6013cf79e9254865bfb:docs/implementation/review-environment/reports/INFRA-REVIEW-01.md:generic-api-key:240
+# Resource-budget prose 'API, totaling2496MiB/4vCPU'; not a credential.
+0ed9df8591a9ec47ffd9f6ebe20eb9126ce5238c:docs/development/INFRASTRUCTURE.md:generic-api-key:153

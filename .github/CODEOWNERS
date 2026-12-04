@@ -1,0 +1,15 @@
+# Review requests only until branch protection is available and configured.
+/.github/ @glinko
+/scripts/ci-*.py @glinko
+/scripts/verify-backend.py @glinko
+/scripts/verify-workers.py @glinko
+/apps/api/Dockerfile @glinko
+/apps/web/Dockerfile @glinko
+/scripts/review-progress-pull.py @glinko
+/scripts/review-sync.py @glinko
+/scripts/verify-rabbitmq-health.py @glinko
+/infrastructure/review/fincopilot-roadmap-pull.* @glinko
+/docs/product/progress-public.json @glinko
+/docs/implementation/phase-00/implementation.yaml @glinko
+/.gitleaks.toml @glinko
+/.gitleaksignore @glinko

@@ -20,7 +20,8 @@ See the [revision-bound closure](docs/implementation/phase-00/CR-0001_CLOSURE.md
 and [approval history](docs/implementation/phase-00/CR-0001_APPROVAL.md). P0-08 source
 `da9e59c` is maintainer-accepted; its sibling runtime remains separately preserved.
 P0-12 source `7f7dd24` and P0-13 source `422ed73` are maintainer-accepted;
-10/16 Phase0 tasks accepted. The separately authorized review rollout deployed
+P0-10 and P0-11 are also maintainer-accepted:12/16 Phase0 tasks accepted.
+The separately authorized review rollout deployed
 the API/private metrics and additive worker schema; worker/RabbitMQ execution
 remains disabled there. Future deployments retain their own approval/recovery gates.
 
@@ -79,6 +80,16 @@ install the same versions with their existing trusted package manager.
 | `python3 scripts/verify-tenant-identity.py` | Actual isolated Keycloak/PG/Redis/API/web tenant-session review; no shared realm/data changes |
 | `make seed PROFILE=... MONTHS=... SEED=... REFERENCE_DATE=... SESSION_FILE=... CONSENT_VERSION=phase0-synthetic-v1`, `make reset-demo DATASET_ID=... SESSION_FILE=...` | Explicit synthetic processing consent and authenticated owned activation/reset; [privacy transition](docs/development/PRIVACY.md) / [dataset runbook](docs/development/SYNTHETIC_DATA.md) |
 | `make test-security` | Linux full unit + isolated PostgreSQL + real broker/worker security regressions; [privacy test guide](docs/development/PRIVACY.md) |
+| `uv run --frozen --no-sync python scripts/ci-check.py python` | CI Python/repository parity, including formatting ratchet and strict unit evidence |
+| `python scripts/ci-check.py web` | Frozen web/client lint, types, units, generated contracts and production build |
+| `uv run --frozen --no-sync python scripts/ci-check.py integration` | Disposable PostgreSQL/recovery/runtime-role tests, shared RabbitMQ cold-start probe and real worker invariants |
+| `uv run --frozen --no-sync python scripts/ci-check.py browser` | Disposable hosted identity/browser and tenant UI regression checks |
+| `python scripts/ci-tools.py`, `python scripts/ci-check.py build`, `python scripts/ci-check.py scans` | Checksum-pinned local scanners, separate runtime image builds and high/critical dependency/container gates |
+
+The [CI guide](docs/operations/CI.md) specifies pinned setup, scanner triage,
+required check names, existing formatting debt and the current private-repository
+branch-protection gap. Hosted execution is deferred under the maintainer's
+local-only instruction; workflow configuration is not a claim of passing Actions.
 
 Follow the [infrastructure runbook](docs/development/INFRASTRUCTURE.md) for private
 OIDC access through an SSH tunnel, generated credentials, exact connection

@@ -1,0 +1,29 @@
+# P0-14: install only from independently accepted source; no moving checkout code.
+[Unit]
+Description=Financial Copilot trusted-main public roadmap projection
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=fincopilot
+WorkingDirectory=/opt/fincopilot-roadmap
+ExecStart=/opt/fincopilot-roadmap/venv/bin/python /opt/fincopilot-roadmap/scripts/review-progress-pull.py --state /srv/fincopilot/roadmap-publisher --progress /srv/fincopilot/review/progress --operation-lock /srv/fincopilot/review/operation.lock --identity /etc/fincopilot-roadmap/repository-key --known-hosts /etc/fincopilot-roadmap/known_hosts
+TimeoutStartSec=300
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+ReadWritePaths=/srv/fincopilot/roadmap-publisher /srv/fincopilot/review/progress /srv/fincopilot/review/operation.lock
+# The metadata process cannot write either runtime marker even though the
+# public snapshot files share their containing directory.
+ReadOnlyPaths=/srv/fincopilot/review/progress/release.json /srv/fincopilot/review/progress/deployment.json
+MemoryMax=256M
+CPUQuota=25%
+

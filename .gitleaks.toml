@@ -1,0 +1,10 @@
+title = "Financial Copilot: default detectors and synthetic verification canary"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "fincopilot-synthetic-canary"
+description = "Invented test-only marker used to prove that scanning fails closed"
+regex = '''FINCOPILOT_TEST_SECRET_[A-Z0-9]{24,}'''
+keywords = ["FINCOPILOT_TEST_SECRET_"]

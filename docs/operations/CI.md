@@ -1,0 +1,133 @@
+# Phase 0 continuous integration
+
+Status: candidate P0-14 implementation for independent review. Hosted workflow
+execution has not been authorized in this run: the maintainer requested local
+verification only. This document describes configured checks, not passing remote
+results or enabled merge protection. No application deployment is configured.
+
+## Commands and required checks
+
+Use an unprivileged Linux x86_64 operator with Python 3.12, `sudo -n docker`
+and Docker Compose. CI uses `ubuntu-24.04`, Python 3.12.16 and the checksum-locked
+Node 24.22.3, pnpm 10.34.9 and uv 0.13.12 in `toolchain.json`.
+Install with `python scripts/bootstrap-tools.py --expected-hostname "$(hostname)"`,
+put `$HOME/.local/bin` first on PATH, then `uv sync --frozen --all-packages` and
+`pnpm install --frozen-lockfile --ignore-scripts`. No provider credentials are used.
+
+| Workflow job / check name | Local parity command | Coverage |
+|---|---|---|
+| Python and web quality | `python scripts/ci-check.py python` | Repository syntax/links/secrets, frozen Python lock, Ruff lint/format ratchet, mypy, repository/infrastructure/Proxmox unittests, backend units and strict JUnit evidence |
+| Python and web quality | `python scripts/ci-check.py web` | Frozen JavaScript lock, ESLint, API client and web types, Vitest, OpenAPI/generated client drift, production Next build |
+| PostgreSQL and worker invariants | `python scripts/ci-check.py integration` | Sequential disposable current/fresh/recovery PostgreSQL, runtime-role/RLS/tenant/finance/consent cases, protected restore/DB-loss behavior, real RabbitMQ/prefork delivery/retry/crash cases |
+| Isolated hosted identity and browser | `python scripts/ci-check.py browser` | Real isolated Keycloak OIDC/PKCE/registration/logout/expiry, tenant negatives and financial UI; separate synthetic responsive/accessible tenant preview |
+| Secrets dependencies and container scans | `python scripts/ci-tools.py`, `python scripts/ci-check.py build`, `python scripts/ci-check.py scans` | Checksum-pinned Gitleaks canary and full fetched history; all-group pnpm audit; frozen installed Python dependencies; Grype API/web runtime image scans |
+| Phase 0 required checks | Workflow aggregate only | Requires all four jobs to succeed; fails for skipped, cancelled or failed jobs |
+
+Run the Python, integration and browser stages through the frozen workspace:
+`uv run --frozen --no-sync python scripts/ci-check.py <stage>`. This ensures
+operator-side PyYAML, API models and test dependencies use the locked environment.
+The integration stage also cold-starts the shared RabbitMQ healthcheck definition
+on disposable tmpfs and verifies that a probe cannot create a root-owned cookie.
+
+For browser checks first install the locked browser with
+`pnpm --filter @fincopilot/web exec playwright install --with-deps chromium`.
+Each harness creates separately labelled resources and generated secrets in
+protected temporary files, checks ownership and cleans only its nonce-owned
+resources. They never use the shared review `.env`. The two database harnesses
+and browser harnesses run sequentially within their respective job. On the compact
+development VM run the **jobs themselves sequentially**: their shared resource lock
+rejects concurrent verification. GitHub jobs use separate disposable hosted VMs.
+
+`scripts/ci-pytest-evidence.py` rejects missing/partial JUnit reports, failures,
+xfails, unexpected skips and missing critical financial/security cases. The
+backend-current profile allows only 20 individually named broker-only skips with
+the exact harness-required reason; the worker profile must execute these cases
+and permits no skips. Clean/recovery/unit profiles permit no skips. This is
+coverage redistribution between actual isolated profiles, not a waived test.
+
+## Existing formatting debt
+
+The baseline at `65043aa87804d7a9e775bf255a5e557f29fd82f5` has 134 unformatted
+Python files across application/tests/operator scripts. A bulk rewrite would
+obscure this CI change and modify accepted source fingerprints. The proposed
+adoption policy in `.github/format-baseline.json` freezes each legacy file by its
+normalized-LF SHA-256: any new or changed Python file must pass the pinned Ruff
+formatter. The 11 accepted migration files are separately hash-locked against
+modification; new migration files must be formatted. No directory-wide formatter
+exemption is used. CI does not claim whole-tree formatting is clean.
+
+This ratchet is an explicit **review decision**, not independent approval of an
+exception. Do not expand the frozen baseline to hide a failure. Changes to the
+baseline or CI security controls require maintainer review. Existing lint, types,
+security and financial checks still apply to the whole configured scope.
+
+## Security scans and triage
+
+The scanner installer downloads official Gitleaks 8.30.1 and Grype 0.122.1 release
+archives and verifies checked-in SHA-256 values before extracting only the named
+regular executable. It never executes a downloaded installation shell script.
+Scanner pins live in `.github/ci-tools.json`; review updates against the official
+[Gitleaks releases](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) and
+[Grype releases](https://github.com/anchore/grype/releases/tag/v0.122.1).
+Gitleaks extends its default detection rules with a test-only canary rule and
+scans full fetched history. Its synthetic
+canary must produce the configured detection exit code before scanning source.
+It is invented during execution and never issued by an external service.
+
+pnpm and Grype block high/critical dependency or container findings, including
+findings without a fix. Scanner execution/database/network failures also block
+the job. No `continue-on-error`, ignored vulnerabilities or accepted findings are
+configured. Two documented Gitleaks false positives have exact finding fingerprints
+in `.gitleaksignore`: a public snapshot SHA-256 after the words "password changes"
+and resource-budget prose containing "API, totaling2496MiB/4vCPU". No credential
+or whole file/rule/commit is allowlisted. Lower-severity findings remain visible in restricted local reports
+and must be triaged with the owning task. Record CVE/advisory, affected package,
+version, runtime/exposure assessment, owner, remediation and review revision.
+Any future exception needs explicit scoped approval, expiry/revisit condition
+and a documented security assessment; critical unresolved findings block P0-14
+acceptance. Do not silently update application dependencies to obtain green scans.
+
+Reports under ignored `artifacts/ci-security/` are local operator-only (0700
+directory, 0600 newly created files). Raw scanner diagnostics are suppressed;
+Gitleaks redacts values. Reports and browser traces are never uploaded as workflow
+artifacts. Never paste detected credentials or private payloads into PRs/logs.
+Follow [SECURITY.md](../../SECURITY.md) for confirmed exposure. Grype scans local
+installed package metadata and saved runtime images; it does not send source or
+financial records to an external scanning API. It downloads the public advisory
+database. pnpm audit uses the package registry advisory API and dependency names.
+
+## Trust, runner resources and merge protection
+
+`.github/workflows/ci.yml` runs on `pull_request`, main push and manual dispatch,
+without path filters. Its token has only `contents: read`; checkout credentials
+are not persisted. Action refs are immutable commits (checkout v7.0.1 and
+setup-python v7.1.0), with explicit job timeouts and workflow concurrency
+cancellation. No production/provider secrets, self-hosted runner, deployment
+environment, PR-target trigger, write permission, remote shell or image push is
+configured. There is no cross-PR build cache; dependencies remain lock-checked.
+Runtime image base tags already carry immutable digests in their Dockerfiles.
+
+Required context to select after an authorized successful hosted run:
+**Phase 0 required checks** (shown under workflow **CI**). Branch policy should
+require this check on the latest reviewed merge revision, require independent PR
+approval and CODEOWNERS approval for CI controls, dismiss stale approvals, require
+resolved conversations and prevent bypass/force pushes under the maintainer's
+reviewed policy. Do not treat CODEOWNERS alone as enforcement.
+
+Read-only GitHub inspection on 2026-12-04: Actions is enabled, but reading main
+branch protection returned HTTP 403 with the private-repository plan restriction
+(`Upgrade to GitHub Pro or make this repository public`). No branch settings,
+visibility or billing were changed. The maintainer must choose an eligible private
+repository plan or another reviewed enforcement arrangement; making source public
+is not presumed authorized. Protection therefore remains an explicit acceptance
+gap. Private hosted runner allowance/billing also requires operator verification
+before execution; no paid usage is authorized by this candidate.
+
+The first hosted run is deferred by the maintainer's local-only instruction.
+Local harness evidence cannot establish GitHub scheduling, runner setup or merge
+protection. P0-15 inherits the check matrix for integrated demo smoke additions;
+P0-16 must verify final source-bound CI and protection/approved gap evidence.
+
+Roadmap publication is a separate metadata-only trusted-main pull path, documented
+in [the review deployment runbook](REVIEW_DEPLOYMENT_RUNBOOK.md). PR CI receives
+no publication credentials and cannot deploy the application or accept tasks.

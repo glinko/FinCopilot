@@ -220,6 +220,11 @@ daemon-reload and explicit one-shot positive/negative checks before enabling tim
 
 ## Current deployment and handoff
 
+P0-14 separately prepares [accepted-state roadmap automation](ROADMAP_AUTOMATION.md).
+Its fixed trusted-main/data-only publisher and dedicated timer are candidates until
+independently accepted and installed. It must never replace the immutable operator
+source pin of the scan/backup jobs, deploy application code or rewrite runtime markers.
+
 The deployed operator source is a separate read-only sibling checkout at
 `/srv/fincopilot/review-source-82ea9ba`, commit82ea9ba. The previous
 `/srv/fincopilot/review-source` at80c5aa6 remains preserved for rollback.

@@ -1,0 +1,99 @@
+# Accepted-state roadmap publication
+
+P0-14 candidate; installation/activation awaits independent source acceptance.
+This is a metadata publisher, not a development scheduler or app deployment.
+The maintainer authorized automatic `/roadmap` updates after task acceptance.
+
+## Trigger and trust boundary
+
+The dedicated five-minute systemd timer fetches only `glinko/FinCopilot` main.
+Human acceptance must already be recorded in the manifest, task report and curated
+`docs/product/progress-public.json` receipt against the accepted source revision,
+then merged to main. It cannot infer acceptance from tests or change a task status.
+Review/in-progress states are also refreshed from main. A draft future pack is
+excluded from numerical progress until its independent approval is recorded and
+its phase is added to `public_pack_phases`; planning documents remain visible as
+documentation readiness. No Phase1 code execution is authorized by a draft pack.
+
+The VM runs a **separate installed accepted copy** of `review-progress-pull.py`,
+`review-sync.py`, and their locked Python dependencies/model. Incoming repository
+files are data only. No incoming Python, package script, shell, workflow, hook or
+task-report instruction is executed. Do not use a moving checkout as ExecStart,
+PYTHONPATH, virtualenv or trusted exporter. Model/schema changes require another
+reviewed publisher installation; a new incompatible snapshot fails closed.
+
+The source tree is bounded (6000 regular files/64MiB), links/submodules/private
+environment files refused, and its content must match the fetched full SHA.
+Publication requires the previous snapshot source to be an ancestor of main;
+force-pushed history/rollback is not silently published. Main maintainers remain
+responsible for the truth of recorded independent acceptance; the timer cannot
+cryptographically establish that a human reviewed code.
+
+The publisher takes its own pull lock, then the existing review operation lock,
+then `.sync.lock`. It atomically replaces only progress/sync state, preserves the
+previous valid files in protected operator state, validates the installed contract
+and checks the release/deployment marker hashes remain unchanged. Failure preserves
+the snapshot and marks sync failure/staleness when the operation lock is available;
+lock contention waits for the next timer. No Docker, sudo, database or provider
+access is needed. The service explicitly mounts runtime markers read-only.
+
+## Credential and installation handoff
+
+Use a dedicated **read-only, repository-only GitHub deploy key**, generated on the
+VM, whose private half never leaves it. This is narrower than the operator's
+GitHub token or computer SSH key. GitHub's [deploy-key documentation](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
+describes repository scope, default read-only access and explicit revocation.
+Do not place a private key/token in a workflow, public snapshot, chat or Git.
+
+After P0-14 acceptance, the existing trusted operator can perform these concrete
+steps under the already requested metadata-automation scope; no paid service,
+router, DNS, public webhook, self-hosted runner or application rollout is required:
+
+1. Create `/opt/fincopilot-roadmap` root-owned and not writable by the service user.
+   Install only the two accepted publisher scripts and accepted `fincopilot_api`
+   progress model, with a frozen minimal Python3.12 environment using the accepted
+   lock. Record their source SHA/digests in a root-owned installation receipt.
+   Compare the installed progress contract with the deployed API contract before
+   activation; the deployed API remains schema1 and must parse the staged snapshot.
+2. Create `/etc/fincopilot-roadmap` root:fincopilot0750. Generate a new Ed25519
+   identity there, installed as fincopilot:fincopilot0600 inside that root-owned
+   directory. Register only its public key on this one GitHub repository
+   with `read_only=true`. Record the key ID/fingerprint, never its private bytes.
+   Keep the account/operator SSH identity separate.
+3. Populate `known_hosts` using the GitHub-published SSH host key obtained through
+   an authenticated official channel and verify its fingerprint. Do not trust a
+   bare `ssh-keyscan` result or turn off StrictHostKeyChecking. The program disables
+   ambient SSH agents, Git global/system configuration and interactive auth.
+4. Create `/srv/fincopilot/roadmap-publisher` fincopilot:fincopilot0700. Existing
+   progress files and operation lock must already exist. Do not rewrite the
+   application release/deployment markers or point old scan/backup units at main.
+5. Install only the two named `fincopilot-roadmap-pull.service/.timer` templates;
+   run `systemd-analyze verify`, daemon-reload, and **one-shot service first**.
+   Inspect protected state/receipt, accepted counts, source SHA and deployed-model
+   parse; compare runtime markers and six service image identities before/after.
+   Run refusal/recovery and lock-contention checks in a separate staging directory,
+   never by corrupting live accepted state. Enable the timer only after these pass.
+6. Verify another main acceptance metadata change is published within five minutes
+   plus up to30seconds jitter; a fetch failure must retain last valid data and
+   expose stale state. Record actual service/timer evidence in P0-14's report.
+
+The current candidate templates are not installed and no key has been registered
+by writing this document. Future operator instructions must identify the accepted
+revision and actual paths; do not claim activation from source-only tests.
+
+## Monitoring, disable and recovery
+
+Inspect `systemctl status fincopilot-roadmap-pull.timer` and
+`journalctl -u fincopilot-roadmap-pull.service`; logs contain only revision/outcome
+metadata. Protected `receipt.json` records publication time and previous SHA.
+`previous/progress.json` and `previous/sync-state.json` are the single prior valid
+pair, not an unbounded history of private repository data. Checkout temporary files
+are removed at exit; the private bare mirror remains on the VM.
+
+Disable only `fincopilot-roadmap-pull.timer` and wait for its one-shot to finish.
+To restore previous metadata, acquire operation→snapshot locks and atomically copy
+the saved pair, retaining0600 recovery files. Never restore release/deployment
+markers as part of this procedure. Resolve a changed Git history with maintainer
+review rather than disabling the ancestry check. Revoke the dedicated GitHub key
+and remove only this publisher's units/state when decommissioning. Existing review
+scan/backup jobs and app services remain under their own accepted source pins.

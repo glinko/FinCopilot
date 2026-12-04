@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Real PG/RabbitMQ workers on owned tmpfs resources; never reads live .env."""
+
 import fcntl
 import hashlib
 import importlib.util
@@ -10,99 +11,244 @@ import secrets
 import socket
 import tempfile
 
-SPEC = importlib.util.spec_from_file_location('dev_stack', Path(__file__).with_name('dev-stack.py'))
+SPEC = importlib.util.spec_from_file_location("dev_stack", Path(__file__).with_name("dev-stack.py"))
 STACK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STACK)
 
 
 def main():
     nonce = secrets.token_hex(16)
-    project = 'fincopilot-p012-'+nonce[:12]
-    values = {'APP_ENV': 'development', 'DATA_MODE': 'synthetic',
-              'FINCOPILOT_HOSTNAME': socket.gethostname(), 'FINCOPILOT_INSTANCE_ID': nonce,
-              **{key: secrets.token_hex(32) for key in STACK.PASSWORDS}}
+    project = "fincopilot-p012-" + nonce[:12]
+    values = {
+        "APP_ENV": "development",
+        "DATA_MODE": "synthetic",
+        "FINCOPILOT_HOSTNAME": socket.gethostname(),
+        "FINCOPILOT_INSTANCE_ID": nonce,
+        **{key: secrets.token_hex(32) for key in STACK.PASSWORDS},
+    }
     STACK.validate_values(values)
-    values['FINCOPILOT_WORKER_PASSWORD'] = secrets.token_hex(32)
-    STACK.PASSWORDS = (*STACK.PASSWORDS, 'FINCOPILOT_WORKER_PASSWORD')
-    print('Building test-only image; shared application images untouched.', flush=True)
-    STACK.docker('build', '-f', 'apps/api/Dockerfile', '--target', 'test',
-                 '-t', 'fincopilot-worker-test:dev', '.', values=values, timeout=1200)
-    base = STACK.ROOT/'infrastructure/compose'
-    with tempfile.TemporaryDirectory(prefix='p012-test-', dir=STACK.ROOT.parent/'deployment-records') as private:
-        env_file = Path(private)/'.env'
+    values["FINCOPILOT_WORKER_PASSWORD"] = secrets.token_hex(32)
+    STACK.PASSWORDS = (*STACK.PASSWORDS, "FINCOPILOT_WORKER_PASSWORD")
+    print("Building test-only image; shared application images untouched.", flush=True)
+    STACK.docker(
+        "build",
+        "-f",
+        "apps/api/Dockerfile",
+        "--target",
+        "test",
+        "-t",
+        "fincopilot-worker-test:dev",
+        ".",
+        values=values,
+        timeout=1200,
+    )
+    base = STACK.ROOT / "infrastructure/compose"
+    with tempfile.TemporaryDirectory(
+        prefix="p012-test-", dir=STACK.ROOT.parent / "deployment-records"
+    ) as private:
+        env_file = Path(private) / ".env"
         fd = os.open(env_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, 'w') as stream:
-            stream.write(''.join(k+'='+v+'\n' for k,v in values.items()))
-        image_override = Path(private)/'image.json'
-        image_override.write_text(json.dumps({'services': {'runner': {'image': 'fincopilot-worker-test:dev'}}}))
-        STACK.docker('compose', '--project-name', project, '--env-file', str(env_file),
-                     '-f', str(STACK.ROOT/'compose.yaml'), '--profile', 'worker',
-                     'config', '--quiet', values=values)
+        with os.fdopen(fd, "w") as stream:
+            stream.write("".join(k + "=" + v + "\n" for k, v in values.items()))
+        image_override = Path(private) / "image.json"
+        image_override.write_text(
+            json.dumps({"services": {"runner": {"image": "fincopilot-worker-test:dev"}}})
+        )
+        STACK.docker(
+            "compose",
+            "--project-name",
+            project,
+            "--env-file",
+            str(env_file),
+            "-f",
+            str(STACK.ROOT / "compose.yaml"),
+            "--profile",
+            "worker",
+            "config",
+            "--quiet",
+            values=values,
+        )
 
         def compose(*args, stdin=None, timeout=120):
-            return STACK.docker('compose', '--project-name', project,
-                '--project-directory', str(base), '--env-file', str(env_file),
-                '-f', str(base/'backend-test.yaml'), '-f', str(base/'workers-test.yaml'),
-                '-f', str(image_override), *args, values=values, stdin=stdin, timeout=timeout)
+            return STACK.docker(
+                "compose",
+                "--project-name",
+                project,
+                "--project-directory",
+                str(base),
+                "--env-file",
+                str(env_file),
+                "-f",
+                str(base / "backend-test.yaml"),
+                "-f",
+                str(base / "workers-test.yaml"),
+                "-f",
+                str(image_override),
+                *args,
+                values=values,
+                stdin=stdin,
+                timeout=timeout,
+            )
 
         def ownership():
-            ids = STACK.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project, values=values).split()
-            for item in json.loads(STACK.docker('inspect', *ids, values=values)) if ids else []:
-                if item['Config']['Labels'].get('cv.fincopilot.test-run') != nonce:
-                    raise STACK.StackError('Worker test ownership mismatch')
-            networks = STACK.docker('network', 'ls', '--format', '{{.Name}}', values=values).splitlines()
-            if project+'_private' in networks:
-                network = json.loads(STACK.docker('network', 'inspect', project+'_private', values=values))[0]
-                if network['Labels'].get('cv.fincopilot.test-run') != nonce or not network['Internal']:
-                    raise STACK.StackError('Worker test network mismatch')
+            ids = STACK.docker(
+                "ps",
+                "-aq",
+                "--filter",
+                "label=com.docker.compose.project=" + project,
+                values=values,
+            ).split()
+            for item in json.loads(STACK.docker("inspect", *ids, values=values)) if ids else []:
+                if item["Config"]["Labels"].get("cv.fincopilot.test-run") != nonce:
+                    raise STACK.StackError("Worker test ownership mismatch")
+            networks = STACK.docker(
+                "network", "ls", "--format", "{{.Name}}", values=values
+            ).splitlines()
+            if project + "_private" in networks:
+                network = json.loads(
+                    STACK.docker("network", "inspect", project + "_private", values=values)
+                )[0]
+                if (
+                    network["Labels"].get("cv.fincopilot.test-run") != nonce
+                    or not network["Internal"]
+                ):
+                    raise STACK.StackError("Worker test network mismatch")
 
-        existing = STACK.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project, values=values).strip()
-        networks = STACK.docker('network', 'ls', '--format', '{{.Name}}', values=values).splitlines()
-        if existing or project+'_private' in networks:
-            raise STACK.StackError('Worker test resources already exist')
+        existing = STACK.docker(
+            "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project, values=values
+        ).strip()
+        networks = STACK.docker(
+            "network", "ls", "--format", "{{.Name}}", values=values
+        ).splitlines()
+        if existing or project + "_private" in networks:
+            raise STACK.StackError("Worker test resources already exist")
         try:
-            compose('up', '-d', '--wait', '--wait-timeout', '150', 'postgres', 'redis', 'rabbitmq', timeout=180)
+            compose(
+                "up",
+                "-d",
+                "--wait",
+                "--wait-timeout",
+                "150",
+                "postgres",
+                "redis",
+                "rabbitmq",
+                timeout=180,
+            )
             ownership()
-            sql = "CREATE ROLE fincopilot_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT CONNECTION LIMIT 4 PASSWORD '"+values['FINCOPILOT_WORKER_PASSWORD']+"';\n"
-            sql += 'GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_worker; GRANT USAGE ON SCHEMA infra TO fincopilot_worker; GRANT SELECT ON infra.environment_guard TO fincopilot_worker;\n'
-            compose('exec', '-T', 'postgres', 'psql', '-U', 'fincopilot_admin', '-d', 'fincopilot_demo', '-Xq', '-v', 'ON_ERROR_STOP=1', stdin=sql)
-            compose('up', '-d', 'runner')
+            sql = (
+                "CREATE ROLE fincopilot_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT CONNECTION LIMIT 4 PASSWORD '"
+                + values["FINCOPILOT_WORKER_PASSWORD"]
+                + "';\n"
+            )
+            sql += "GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_worker; GRANT USAGE ON SCHEMA infra TO fincopilot_worker; GRANT SELECT ON infra.environment_guard TO fincopilot_worker;\n"
+            compose(
+                "exec",
+                "-T",
+                "postgres",
+                "psql",
+                "-U",
+                "fincopilot_admin",
+                "-d",
+                "fincopilot_demo",
+                "-Xq",
+                "-v",
+                "ON_ERROR_STOP=1",
+                stdin=sql,
+            )
+            compose("up", "-d", "runner")
             ownership()
-            hashes = {'fincopilot_api.'+package+'.'+path.stem: hashlib.sha256(path.read_bytes()).hexdigest()
-                      for package in ('worker', 'telemetry')
-                      for path in (STACK.ROOT/'apps/api/src/fincopilot_api'/package).glob('*.py')}
-            audit = "import importlib.util,hashlib,json; from pathlib import Path; expected=json.loads("+repr(json.dumps(hashes))+"); assert all(hashlib.sha256(Path(importlib.util.find_spec(name).origin).read_bytes()).hexdigest()==digest for name,digest in expected.items()); print('PASS installed worker and telemetry source matches validation checkout')"
-            print(compose('exec', '-T', 'runner', 'python', '-c', audit), end='', flush=True)
-            command = ['python', '-m', 'pytest', '-q', '--tb=short', '--maxfail=1', '-p', 'no:cacheprovider', 'tests/backend/integration']
-            runner = "import subprocess,sys; r=subprocess.run("+repr(command)+",capture_output=True,text=True); (sys.stderr if r.returncode else sys.stdout).write(r.stdout+r.stderr); sys.exit(r.returncode)"
-            print('Running actual PostgreSQL and broker/worker failure scenarios.', flush=True)
+            hashes = {
+                "fincopilot_api." + package + "." + path.stem: hashlib.sha256(
+                    path.read_bytes()
+                ).hexdigest()
+                for package in ("worker", "telemetry")
+                for path in (STACK.ROOT / "apps/api/src/fincopilot_api" / package).glob("*.py")
+            }
+            audit = (
+                "import importlib.util,hashlib,json; from pathlib import Path; expected=json.loads("
+                + repr(json.dumps(hashes))
+                + "); assert all(hashlib.sha256(Path(importlib.util.find_spec(name).origin).read_bytes()).hexdigest()==digest for name,digest in expected.items()); print('PASS installed worker and telemetry source matches validation checkout')"
+            )
+            print(compose("exec", "-T", "runner", "python", "-c", audit), end="", flush=True)
+            command = [
+                "python",
+                "-m",
+                "pytest",
+                "-q",
+                "--tb=short",
+                "--maxfail=1",
+                "-p",
+                "no:cacheprovider",
+                "--junitxml=/tmp/ci-pytest.xml",
+                "tests/backend/integration",
+            ]
+            runner = (
+                "import subprocess,sys; r=subprocess.run("
+                + repr(command)
+                + ",capture_output=True,text=True); (sys.stderr if r.returncode else sys.stdout).write(r.stdout+r.stderr); sys.exit(r.returncode)"
+            )
+            print("Running actual PostgreSQL and broker/worker failure scenarios.", flush=True)
             # Full Phase0 integration now includes six maximum-history demos,
             # consent races and real worker failures; per-SQL/task limits stay fixed.
-            print(STACK.redact(compose('exec', '-T', 'runner', 'python', '-c', runner, timeout=600), values), end='', flush=True)
+            print(
+                STACK.redact(
+                    compose("exec", "-T", "runner", "python", "-c", runner, timeout=600), values
+                ),
+                end="",
+                flush=True,
+            )
+            print(
+                STACK.redact(
+                    compose(
+                        "exec",
+                        "-T",
+                        "runner",
+                        "python",
+                        "/app/scripts/ci-pytest-evidence.py",
+                        "--profile",
+                        "workers",
+                        "--report",
+                        "/tmp/ci-pytest.xml",
+                        timeout=30,
+                    ),
+                    values,
+                ),
+                end="",
+                flush=True,
+            )
         except STACK.StackError:
             try:
-                diagnostics = compose('logs', '--no-color', '--tail', '60', 'rabbitmq', timeout=20)
-                print(STACK.redact(diagnostics[-12000:], values), end='', flush=True)
+                diagnostics = compose("logs", "--no-color", "--tail", "60", "rabbitmq", timeout=20)
+                print(STACK.redact(diagnostics[-12000:], values), end="", flush=True)
             except STACK.StackError:
                 pass
             raise
         finally:
             ownership()
-            compose('down', '--timeout', '15', timeout=60)
-            if STACK.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project, values=values).strip():
-                raise STACK.StackError('Worker test cleanup incomplete')
-            print('Removed only nonce-owned worker test resources; live review stack untouched.', flush=True)
+            compose("down", "--timeout", "15", timeout=60)
+            if STACK.docker(
+                "ps",
+                "-aq",
+                "--filter",
+                "label=com.docker.compose.project=" + project,
+                values=values,
+            ).strip():
+                raise STACK.StackError("Worker test cleanup incomplete")
+            print(
+                "Removed only nonce-owned worker test resources; live review stack untouched.",
+                flush=True,
+            )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     try:
-        with (STACK.ROOT.parent/'deployment-records/backend-verification.lock').open('a') as lock:
+        with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                raise STACK.StackError('Another backend verification owns the compact VM') from None
+                raise STACK.StackError("Another backend verification owns the compact VM") from None
             main()
     except STACK.StackError as error:
         raise SystemExit(str(error)) from None
     except Exception:
-        raise SystemExit('Worker verification failed; sensitive diagnostics suppressed') from None
+        raise SystemExit("Worker verification failed; sensitive diagnostics suppressed") from None

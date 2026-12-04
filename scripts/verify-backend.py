@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Real backend checks on disposable, separately labelled synthetic containers."""
+
 import argparse
 import fcntl
 import hashlib
@@ -11,7 +12,7 @@ import secrets
 import socket
 import tempfile
 
-SPEC = importlib.util.spec_from_file_location('dev_stack', Path(__file__).with_name('dev-stack.py'))
+SPEC = importlib.util.spec_from_file_location("dev_stack", Path(__file__).with_name("dev-stack.py"))
 STACK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STACK)
 
@@ -20,78 +21,157 @@ def main(isolated_only=False):
     if isolated_only:
         # No live .env, database or shared service is read in this mode. Actual
         # nonce ownership/network/cleanup checks below are identical in both modes.
-        live = {'APP_ENV': 'development', 'DATA_MODE': 'synthetic',
-                'FINCOPILOT_HOSTNAME': socket.gethostname(),
-                'FINCOPILOT_INSTANCE_ID': secrets.token_hex(16),
-                **{key: secrets.token_hex(32) for key in STACK.PASSWORDS}}
+        live = {
+            "APP_ENV": "development",
+            "DATA_MODE": "synthetic",
+            "FINCOPILOT_HOSTNAME": socket.gethostname(),
+            "FINCOPILOT_INSTANCE_ID": secrets.token_hex(16),
+            **{key: secrets.token_hex(32) for key in STACK.PASSWORDS},
+        }
         STACK.validate_values(live)
     else:
         live = STACK.load_env()
         STACK.check_ownership(live)
         STACK.verify_database_target(live)
     nonce = secrets.token_hex(16)
-    project = 'fincopilot-p003-'+nonce[:12]
-    values = {**live, 'FINCOPILOT_INSTANCE_ID': nonce,
-              **{key: secrets.token_hex(32) for key in STACK.PASSWORDS}}
-    compose_file = STACK.ROOT/'infrastructure/compose/backend-test.yaml'
+    project = "fincopilot-p003-" + nonce[:12]
+    values = {
+        **live,
+        "FINCOPILOT_INSTANCE_ID": nonce,
+        **{key: secrets.token_hex(32) for key in STACK.PASSWORDS},
+    }
+    compose_file = STACK.ROOT / "infrastructure/compose/backend-test.yaml"
     # The test image carries the same source/locks plus test-only dependencies.
-    print('Building the local backend test image from the current source.', flush=True)
-    STACK.docker('build', '-f', 'apps/api/Dockerfile', '--target', 'test',
-                 '-t', 'fincopilot-api-test:dev', '.', values=values, timeout=1200)
-    directory = STACK.ROOT.parent/'deployment-records'
-    with tempfile.TemporaryDirectory(prefix='p003-test-', dir=directory) as private:
-        env_file = Path(private)/'.env'
+    print("Building the local backend test image from the current source.", flush=True)
+    STACK.docker(
+        "build",
+        "-f",
+        "apps/api/Dockerfile",
+        "--target",
+        "test",
+        "-t",
+        "fincopilot-api-test:dev",
+        ".",
+        values=values,
+        timeout=1200,
+    )
+    directory = STACK.ROOT.parent / "deployment-records"
+    with tempfile.TemporaryDirectory(prefix="p003-test-", dir=directory) as private:
+        env_file = Path(private) / ".env"
         descriptor = os.open(env_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(descriptor, 'w') as stream:
-            stream.write(''.join(key+'='+value+'\n' for key, value in values.items()))
+        with os.fdopen(descriptor, "w") as stream:
+            stream.write("".join(key + "=" + value + "\n" for key, value in values.items()))
 
         def compose(*args, timeout=120):
-            return STACK.docker('compose', '--project-name', project,
-                                '--project-directory', str(compose_file.parent),
-                                '--env-file', str(env_file), '-f', str(compose_file),
-                                *args, values=values, timeout=timeout)
+            return STACK.docker(
+                "compose",
+                "--project-name",
+                project,
+                "--project-directory",
+                str(compose_file.parent),
+                "--env-file",
+                str(env_file),
+                "-f",
+                str(compose_file),
+                *args,
+                values=values,
+                timeout=timeout,
+            )
 
         def ownership():
-            ids = STACK.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project,
-                               values=values).split()
+            ids = STACK.docker(
+                "ps",
+                "-aq",
+                "--filter",
+                "label=com.docker.compose.project=" + project,
+                values=values,
+            ).split()
             if ids:
-                for item in json.loads(STACK.docker('inspect', *ids, values=values)):
-                    if item['Config']['Labels'].get('cv.fincopilot.test-run') != nonce:
-                        raise STACK.StackError('Refused: isolated test container ownership mismatch.')
-            names = STACK.docker('network', 'ls', '--format', '{{.Name}}', values=values).splitlines()
-            if project+'_private' in names:
-                network = json.loads(STACK.docker('network', 'inspect', project+'_private', values=values))[0]
-                if network['Labels'].get('cv.fincopilot.test-run') != nonce or not network['Internal']:
-                    raise STACK.StackError('Refused: isolated test network ownership mismatch.')
+                for item in json.loads(STACK.docker("inspect", *ids, values=values)):
+                    if item["Config"]["Labels"].get("cv.fincopilot.test-run") != nonce:
+                        raise STACK.StackError(
+                            "Refused: isolated test container ownership mismatch."
+                        )
+            names = STACK.docker(
+                "network", "ls", "--format", "{{.Name}}", values=values
+            ).splitlines()
+            if project + "_private" in names:
+                network = json.loads(
+                    STACK.docker("network", "inspect", project + "_private", values=values)
+                )[0]
+                if (
+                    network["Labels"].get("cv.fincopilot.test-run") != nonce
+                    or not network["Internal"]
+                ):
+                    raise STACK.StackError("Refused: isolated test network ownership mismatch.")
 
-        existing = STACK.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project, values=values).strip()
-        networks = STACK.docker('network', 'ls', '--format', '{{.Name}}', values=values).splitlines()
-        if existing or project+'_private' in networks:
-            raise STACK.StackError('Refused: test resource name already exists.')
+        existing = STACK.docker(
+            "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project, values=values
+        ).strip()
+        networks = STACK.docker(
+            "network", "ls", "--format", "{{.Name}}", values=values
+        ).splitlines()
+        if existing or project + "_private" in networks:
+            raise STACK.StackError("Refused: test resource name already exists.")
         try:
-            print('Starting isolated test PostgreSQL and Redis with fresh secrets/tmpfs data.', flush=True)
-            compose('up', '-d', '--wait', '--wait-timeout', '120', 'postgres', 'redis', timeout=150)
-            compose('up', '-d', 'runner')
+            print(
+                "Starting isolated test PostgreSQL and Redis with fresh secrets/tmpfs data.",
+                flush=True,
+            )
+            compose("up", "-d", "--wait", "--wait-timeout", "120", "postgres", "redis", timeout=150)
+            compose("up", "-d", "runner")
             ownership()
-            hashes = {str(path.relative_to(STACK.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-                      for folder in ('tests/backend', 'tests/evaluation')
-                      for path in (STACK.ROOT/folder).rglob('*') if path.is_file() and path.suffix in {'.py', '.json'}}
-            audit = "from pathlib import Path; import hashlib,json; expected=json.loads("+repr(json.dumps(hashes))+"); assert all(hashlib.sha256(Path('/app',name).read_bytes()).hexdigest()==digest for name,digest in expected.items()), 'Test image source drift'; print('PASS test image source hashes match current checkout')"
-            print(compose('exec', '-T', 'runner', 'python', '-c', audit), end='', flush=True)
+            hashes = {
+                str(path.relative_to(STACK.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+                for folder in ("tests/backend", "tests/evaluation")
+                for path in (STACK.ROOT / folder).rglob("*")
+                if path.is_file() and path.suffix in {".py", ".json"}
+            }
+            audit = (
+                "from pathlib import Path; import hashlib,json; expected=json.loads("
+                + repr(json.dumps(hashes))
+                + "); assert all(hashlib.sha256(Path('/app',name).read_bytes()).hexdigest()==digest for name,digest in expected.items()), 'Test image source drift'; print('PASS test image source hashes match current checkout')"
+            )
+            print(compose("exec", "-T", "runner", "python", "-c", audit), end="", flush=True)
             profiles = [
                 ("current", ["tests/backend/integration"]),
-                ("clean", ["tests/backend/integration/test_database.py::test_clean_migration_idempotence_and_runtime_role"]),
+                (
+                    "clean",
+                    [
+                        "tests/backend/integration/test_database.py::test_clean_migration_idempotence_and_runtime_role"
+                    ],
+                ),
                 ("recovery", ["tests/backend/integration/prepare_recovery.py::test_checkpoint"]),
             ]
             for index, (profile, paths) in enumerate(profiles):
                 if index:
                     ownership()
-                    compose('down', '--timeout', '15', timeout=60)
-                    compose('up', '-d', '--wait', '--wait-timeout', '120', 'postgres', 'redis', timeout=150)
-                    compose('up', '-d', 'runner')
+                    compose("down", "--timeout", "15", timeout=60)
+                    compose(
+                        "up",
+                        "-d",
+                        "--wait",
+                        "--wait-timeout",
+                        "120",
+                        "postgres",
+                        "redis",
+                        timeout=150,
+                    )
+                    compose("up", "-d", "runner")
                     ownership()
-                print('Running isolated database profile: '+profile, flush=True)
-                command = ['python', '-m', 'pytest', '-q', '--tb=short', '--maxfail=1', '-p', 'no:cacheprovider', *paths]
+                print("Running isolated database profile: " + profile, flush=True)
+                command = [
+                    "python",
+                    "-m",
+                    "pytest",
+                    "-q",
+                    "--tb=short",
+                    "--maxfail=1",
+                    "-p",
+                    "no:cacheprovider",
+                    "--junitxml=/tmp/ci-pytest.xml",
+                    *paths,
+                ]
                 # Keep the first failure reason and final summary within the
                 # existing sanitized command-error budget, even for verbose DDL.
                 runner = """import subprocess, sys, os, re
@@ -104,48 +184,129 @@ if r.returncode and len(output) > 2800:
     output = 'Database exception classes: ' + ', '.join(classes)[:350] + '\\n' + output[:1400] + '\\n[long diagnostic trimmed]\\n' + output[-900:]
 (sys.stderr if r.returncode else sys.stdout).write(output)
 sys.exit(r.returncode)
-""".replace('COMMAND', repr(command)).replace('PROFILE', repr(profile))
-                output = compose('exec', '-T', 'runner', 'python', '-c', runner, timeout=600)
-                print(STACK.redact(output, values), end='', flush=True)
-                if profile == 'recovery':
+""".replace("COMMAND", repr(command)).replace("PROFILE", repr(profile))
+                output = compose("exec", "-T", "runner", "python", "-c", runner, timeout=600)
+                print(STACK.redact(output, values), end="", flush=True)
+                # A successful pytest process alone permits silent skips/xfails
+                # and partial collection. Validate this exact profile before
+                # resetting its owned database or claiming passing evidence.
+                output = compose(
+                    "exec",
+                    "-T",
+                    "runner",
+                    "python",
+                    "/app/scripts/ci-pytest-evidence.py",
+                    "--profile",
+                    "backend-" + profile,
+                    "--report",
+                    "/tmp/ci-pytest.xml",
+                    timeout=30,
+                )
+                print(STACK.redact(output, values), end="", flush=True)
+                if profile == "recovery":
                     ownership()
-                    checkpoint = compose('exec', '-T', 'postgres', 'psql', '-U', 'fincopilot_admin', '-d', 'fincopilot_demo', '-XAtqc', 'SELECT version_num FROM app.alembic_version;').strip()
-                    if checkpoint != 'p0cr_0006':
-                        raise STACK.StackError('Refused: recovery source checkpoint mismatch.')
+                    checkpoint = compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "psql",
+                        "-U",
+                        "fincopilot_admin",
+                        "-d",
+                        "fincopilot_demo",
+                        "-XAtqc",
+                        "SELECT version_num FROM app.alembic_version;",
+                    ).strip()
+                    if checkpoint != "p0cr_0006":
+                        raise STACK.StackError("Refused: recovery source checkpoint mismatch.")
                     # Only this nonce-owned tmpfs PostgreSQL. No live DB/dump/volume.
-                    compose('exec', '-T', 'postgres', 'sh', '-ec', 'umask 077; pg_dump -U fincopilot_admin -Fc -f /tmp/fincopilot-recovery.dump fincopilot_demo; chmod 600 /tmp/fincopilot-recovery.dump; createdb -U fincopilot_admin -O fincopilot_migrator fincopilot_restore; pg_restore -U fincopilot_admin --exit-on-error -d fincopilot_restore /tmp/fincopilot-recovery.dump', timeout=60)
-                    compose('exec', '-T', 'postgres', 'psql', '-U', 'fincopilot_admin', '-d', 'postgres', '-Xq', '-v', 'ON_ERROR_STOP=1', '-c', 'REVOKE ALL ON DATABASE fincopilot_restore FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_restore TO fincopilot_app;')
-                    output = compose('exec', '-T', 'runner', 'python', 'tests/backend/integration/verify_restore.py', timeout=60)
-                    print(STACK.redact(output, values), end='', flush=True)
-            print('Stopping only the isolated test PostgreSQL for the database-loss scenario.', flush=True)
+                    compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "sh",
+                        "-ec",
+                        "umask 077; pg_dump -U fincopilot_admin -Fc -f /tmp/fincopilot-recovery.dump fincopilot_demo; chmod 600 /tmp/fincopilot-recovery.dump; createdb -U fincopilot_admin -O fincopilot_migrator fincopilot_restore; pg_restore -U fincopilot_admin --exit-on-error -d fincopilot_restore /tmp/fincopilot-recovery.dump",
+                        timeout=60,
+                    )
+                    compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "psql",
+                        "-U",
+                        "fincopilot_admin",
+                        "-d",
+                        "postgres",
+                        "-Xq",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        "-c",
+                        "REVOKE ALL ON DATABASE fincopilot_restore FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_restore TO fincopilot_app;",
+                    )
+                    output = compose(
+                        "exec",
+                        "-T",
+                        "runner",
+                        "python",
+                        "tests/backend/integration/verify_restore.py",
+                        timeout=60,
+                    )
+                    print(STACK.redact(output, values), end="", flush=True)
+            print(
+                "Stopping only the isolated test PostgreSQL for the database-loss scenario.",
+                flush=True,
+            )
             ownership()
-            compose('stop', '--timeout', '15', 'postgres', timeout=30)
-            output = compose('exec', '-T', 'runner', 'python',
-                             'tests/backend/integration/check_database_down.py', timeout=30)
-            print(STACK.redact(output, values), end='', flush=True)
+            compose("stop", "--timeout", "15", "postgres", timeout=30)
+            output = compose(
+                "exec",
+                "-T",
+                "runner",
+                "python",
+                "tests/backend/integration/check_database_down.py",
+                timeout=30,
+            )
+            print(STACK.redact(output, values), end="", flush=True)
         finally:
             ownership()
-            compose('down', '--timeout', '15', timeout=60)
-            remaining = STACK.docker('ps', '-aq', '--filter', 'label=com.docker.compose.project='+project, values=values).strip()
+            compose("down", "--timeout", "15", timeout=60)
+            remaining = STACK.docker(
+                "ps",
+                "-aq",
+                "--filter",
+                "label=com.docker.compose.project=" + project,
+                values=values,
+            ).strip()
             if remaining:
-                raise STACK.StackError('Isolated test cleanup incomplete; inspect this run before retrying.')
-            print('Removed only this run\'s test containers/network; live development services untouched.', flush=True)
+                raise STACK.StackError(
+                    "Isolated test cleanup incomplete; inspect this run before retrying."
+                )
+            print(
+                "Removed only this run's test containers/network; live development services untouched.",
+                flush=True,
+            )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--isolated-only', action='store_true',
-                        help='Generate test-only configuration without reading the live stack.')
+    parser.add_argument(
+        "--isolated-only",
+        action="store_true",
+        help="Generate test-only configuration without reading the live stack.",
+    )
     arguments = parser.parse_args()
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
-        with (STACK.ROOT.parent/'deployment-records/backend-verification.lock').open('a') as lock:
+        with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                raise STACK.StackError('Backend verification already running; wait for that run to finish.') from None
+                raise STACK.StackError(
+                    "Backend verification already running; wait for that run to finish."
+                ) from None
             main(isolated_only=arguments.isolated_only)
     except STACK.StackError as error:
         raise SystemExit(str(error))
     except Exception:
-        raise SystemExit('Backend verification failed; sensitive diagnostics suppressed.') from None
+        raise SystemExit("Backend verification failed; sensitive diagnostics suppressed.") from None

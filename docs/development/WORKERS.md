@@ -112,6 +112,16 @@ broker. No host ports or persistent volumes. Test-only crash injection is in
 has no failure flags. Baseline harness adds clean install, recovery and DB-loss
 checks. Isolated harnesses never read live `.env` or replace shared images/data.
 
+P0-14's candidate shared Compose healthcheck runs as the broker identity after
+checking that its server-owned cookie exists and is readable. All three shared
+diagnostics remain required. `python scripts/verify-rabbitmq-health.py` proves
+absent-cookie refusal and cold-start readiness using only nonce-owned tmpfs/no
+host ports. The logical3GiB tmpfs ceiling accommodates the existing2GiB disk
+alarm; actual broker memory remains capped at512MiB. Existing shared volumes are
+never repaired, chowned or reset by this test. No new credential is needed;
+independent source review and a separately scoped shared rollout precede enabling
+the currently disabled review RabbitMQ/worker. See RISK-13 and the P0-14 report.
+
 P0-13 adds [private metrics and safe trace linkage](OBSERVABILITY.md). Runtime
 metrics are opt-in, aggregate actual prefork attempts through a private tmpfs
 directory and never replace durable execution/effect evidence. The isolated

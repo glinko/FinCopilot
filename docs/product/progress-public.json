@@ -1,4 +1,5 @@
 {
+  "public_pack_phases": [0],
   "project": "Financial Copilot",
   "description": "Read-only financial intelligence for personal, household and small-business finances. Review data is synthetic.",
   "phase_descriptions": {

@@ -1,0 +1,177 @@
+"""Negative evidence cases: green pytest exit alone must not hide lost invariants."""
+
+import importlib.util
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    "ci_pytest_evidence", ROOT / "scripts/ci-pytest-evidence.py"
+)
+GUARD = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(GUARD)
+
+
+class PytestEvidence(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.report = Path(self.directory.name) / "junit.xml"
+
+    def fixture(self, profile, skips=False):
+        required = (
+            GUARD.REQUIRED_INTEGRATION
+            if profile in {"backend-current", "workers"}
+            else (
+                {GUARD.MIGRATION}
+                if profile == "backend-clean"
+                else {GUARD.RECOVERY}
+                if profile == "backend-recovery"
+                else set()
+            )
+        )
+        prefix = (
+            "tests.backend.unit.test_fixture"
+            if profile == "unit"
+            else "tests.backend.integration.test_fixture"
+        )
+        identities = sorted(required)
+        identities += [
+            (prefix, f"test_additional_{number}")
+            for number in range(GUARD.MINIMUM_CASES[profile] - len(identities))
+        ]
+        suite = ET.Element(
+            "testsuite", tests=str(len(identities)), errors="0", failures="0", skipped="0"
+        )
+        omitted = 0
+        for classname, name in identities:
+            case = ET.SubElement(suite, "testcase", classname=classname, name=name)
+            if skips and (classname, name) in GUARD.BROKER_TESTS:
+                ET.SubElement(case, "skipped", type="pytest.skip", message=GUARD.WORKER_REASON)
+                omitted += 1
+        suite.set("skipped", str(omitted))
+        return suite
+
+    def write(self, suite):
+        self.report.write_bytes(ET.tostring(suite))
+
+    def test_backend_allows_only_enumerated_twenty_worker_omissions(self):
+        self.write(self.fixture("backend-current", skips=True))
+        self.assertEqual(GUARD.validate(self.report, "backend-current"), (128, 20))
+
+    def test_full_worker_suite_and_migration_recovery_require_real_cases(self):
+        for profile in ("workers", "backend-clean", "backend-recovery", "unit"):
+            with self.subTest(profile=profile):
+                self.write(self.fixture(profile))
+                self.assertEqual(
+                    GUARD.validate(self.report, profile), (GUARD.MINIMUM_CASES[profile], 0)
+                )
+
+    def test_worker_profile_rejects_same_permitted_backend_skip(self):
+        self.write(self.fixture("workers", skips=True))
+        with self.assertRaisesRegex(ValueError, "Unexpected skipped"):
+            GUARD.validate(self.report, "workers")
+
+    def test_nonworker_skip_with_worker_reason_is_rejected(self):
+        suite = self.fixture("backend-current")
+        case = next(
+            row
+            for row in suite
+            if (row.get("classname"), row.get("name")) not in GUARD.BROKER_TESTS
+        )
+        ET.SubElement(case, "skipped", type="pytest.skip", message=GUARD.WORKER_REASON)
+        suite.set("skipped", "1")
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "Unexpected skipped"):
+            GUARD.validate(self.report, "backend-current")
+
+    def test_expected_case_cannot_hide_xfail_or_other_skip_reason(self):
+        for attribute, replacement in (
+            ("type", "pytest.xfail"),
+            ("message", "unavailable credentials"),
+        ):
+            with self.subTest(attribute=attribute):
+                suite = self.fixture("backend-current", skips=True)
+                next(suite.iter("skipped")).set(attribute, replacement)
+                self.write(suite)
+                with self.assertRaisesRegex(ValueError, "Unexpected skipped"):
+                    GUARD.validate(self.report, "backend-current")
+
+    def test_missing_required_test_cannot_be_replaced_with_extra_green_case(self):
+        suite = self.fixture("workers")
+        row = next(
+            row for row in suite if (row.get("classname"), row.get("name")) == GUARD.MIGRATION
+        )
+        row.set("name", "test_unrelated_green")
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "Required invariant"):
+            GUARD.validate(self.report, "workers")
+
+    def test_partial_collection_and_duplicate_cases_are_rejected(self):
+        suite = self.fixture("unit")
+        suite.remove(suite[-1])
+        suite.set("tests", str(len(suite)))
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            GUARD.validate(self.report, "unit")
+        suite = self.fixture("unit")
+        suite[-1].set("name", suite[0].get("name"))
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            GUARD.validate(self.report, "unit")
+
+    def test_failed_and_setup_error_evidence_fails_without_diagnostic_echo(self):
+        private = "private-fixture-value-never-log"
+        for tag, counter in (("failure", "failures"), ("error", "errors")):
+            with self.subTest(tag=tag):
+                suite = self.fixture("unit")
+                ET.SubElement(suite[0], tag, message=private).text = private
+                suite.set(counter, "1")
+                self.write(suite)
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        str(ROOT / "scripts/ci-pytest-evidence.py"),
+                        "--profile",
+                        "unit",
+                        "--report",
+                        str(self.report),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertNotIn(private, result.stdout + result.stderr)
+                self.assertNotIn(str(self.report), result.stdout + result.stderr)
+
+    def test_empty_malformed_and_counter_tampering_fail_closed(self):
+        for payload in (
+            b"",
+            b"<testsuites />",
+            b"<!DOCTYPE x [<!ENTITY a 'x'>]><testsuites />",
+            b"<broken",
+        ):
+            with self.subTest(payload=payload):
+                self.report.write_bytes(payload)
+                with self.assertRaises(ValueError):
+                    GUARD.validate(self.report, "unit")
+        suite = self.fixture("unit")
+        suite.set("skipped", "1")
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "counters"):
+            GUARD.validate(self.report, "unit")
+
+    def test_unknown_profile_and_missing_file_are_rejected(self):
+        with self.assertRaises(ValueError):
+            GUARD.validate(self.report, "unrestricted")
+        with self.assertRaises(ValueError):
+            GUARD.validate(self.report, "unit")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Fail closed on absent, partial, failed or unexpectedly skipped pytest evidence.
+
+Only backend-current may omit the enumerated broker-only cases; the workers
+profile must execute them successfully. Never print testcase diagnostics: JUnit
+can contain private SQL parameters or credentials on an assertion failure.
+"""
+
+import argparse
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
+WORKER_CASES = {
+    "test_workers": {
+        "test_durable_duplicate_and_scoped_worker_privileges",
+        "test_real_broker_duplicate_delivery",
+        "test_actual_runtime_entrypoint_completes_authorized_demo",
+        "test_crash_after_commit_before_ack_is_redelivered_without_second_effect",
+        "test_worker_restart_processes_queued_persistent_task",
+        "test_real_transient_lock_retries_then_commits_once",
+        "test_retry_exhaustion_goes_to_failed_queue_with_no_effect",
+        "test_revocation_denies_queued_task_without_effect[scope]",
+        "test_revocation_denies_queued_task_without_effect[principal]",
+        "test_revocation_denies_queued_task_without_effect[tenant]",
+        "test_revocation_denies_queued_task_without_effect[owner]",
+        "test_scope_roots_are_immutable_and_revocation_serializes_with_commit",
+        "test_malformed_payload_does_not_reach_storage_or_failed_queue",
+    },
+    "test_observability": {
+        "test_actual_api_to_prefork_worker_correlation_and_private_metrics",
+        "test_duplicate_delivery_prefork_metrics_are_attempts_not_financial_effects",
+    },
+    "test_privacy_workers": {
+        "test_revoked_consent_denies_real_broker_delivery_and_regrant_does_not_resurrect_scope",
+        "test_inflight_worker_commits_before_successful_consent_revocation",
+        "test_missing_or_wrong_purpose_consent_binding_fails_closed",
+        "test_worker_consent_binding_cannot_be_rewritten_to_resurrect_a_queued_scope",
+        "test_namespace_worker_principal_and_scope_changes_are_audited_as_private_operator_events",
+    },
+}
+BROKER_TESTS = frozenset(
+    ("tests.backend.integration." + module, name)
+    for module, names in WORKER_CASES.items()
+    for name in names
+)
+MIGRATION = (
+    "tests.backend.integration.test_database",
+    "test_clean_migration_idempotence_and_runtime_role",
+)
+RECOVERY = ("tests.backend.integration.prepare_recovery", "test_checkpoint")
+REQUIRED_INTEGRATION = BROKER_TESTS | {
+    MIGRATION,
+    (
+        "tests.backend.integration.test_finance",
+        "test_atomic_exact_allocations_and_invalid_prior_state",
+    ),
+    (
+        "tests.backend.integration.test_financial_tenants",
+        "test_cross_tenant_every_financial_lineage_fk",
+    ),
+    (
+        "tests.backend.integration.test_tenancy",
+        "test_real_runtime_rls_context_grants_and_no_admin_write_bypass",
+    ),
+    (
+        "tests.backend.integration.test_privacy",
+        "test_inflight_financial_write_serializes_before_successful_revocation",
+    ),
+    (
+        "tests.backend.integration.test_provider_gateway",
+        "test_foreign_source_and_tenant_are_denied_before_adapter_call",
+    ),
+    (
+        "tests.backend.integration.test_workspaces",
+        "test_membership_revocation_serializes_with_workspace_write",
+    ),
+}
+MINIMUM_CASES = {
+    "unit": 296,
+    "backend-current": 128,
+    "workers": 128,
+    "backend-clean": 1,
+    "backend-recovery": 1,
+}
+
+
+def validate(report: Path, profile: str) -> tuple[int, int]:
+    if profile not in MINIMUM_CASES:
+        raise ValueError("Unknown evidence profile")
+    if report.is_symlink() or not report.is_file() or report.stat().st_size > 16 * 1024 * 1024:
+        raise ValueError("Missing or unsafe evidence report")
+    raw = report.read_bytes()
+    if b"<!" in raw:
+        raise ValueError("Unsafe XML declaration")
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        raise ValueError("Malformed evidence report") from None
+    suites = list(root) if root.tag == "testsuites" else [root]
+    if not suites or any(suite.tag != "testsuite" for suite in suites):
+        raise ValueError("Unsupported evidence report")
+    cases = []
+    for suite in suites:
+        children = list(suite)
+        rows = [row for row in children if row.tag == "testcase"]
+        try:
+            declared = [
+                int(suite.attrib[key]) for key in ("tests", "errors", "failures", "skipped")
+            ]
+        except (KeyError, ValueError):
+            raise ValueError("Invalid evidence counters") from None
+        actual = [
+            len(rows),
+            sum(len(row.findall("error")) for row in rows),
+            sum(len(row.findall("failure")) for row in rows),
+            sum(len(row.findall("skipped")) for row in rows),
+        ]
+        if declared != actual or any(
+            child.tag not in {"testcase", "properties", "system-out", "system-err"}
+            for child in children
+        ):
+            raise ValueError("Inconsistent evidence counters")
+        cases.extend(rows)
+    identities = {(row.get("classname"), row.get("name")) for row in cases}
+    if len(identities) != len(cases) or any(not all(identity) for identity in identities):
+        raise ValueError("Duplicate or missing testcase identity")
+    if len(cases) < MINIMUM_CASES[profile]:
+        raise ValueError("Incomplete testcase collection")
+    required = (
+        REQUIRED_INTEGRATION
+        if profile in {"backend-current", "workers"}
+        else (
+            {MIGRATION}
+            if profile == "backend-clean"
+            else {RECOVERY}
+            if profile == "backend-recovery"
+            else set()
+        )
+    )
+    if not required <= identities:
+        raise ValueError("Required invariant evidence missing")
+    allowed_prefix = "tests.backend.unit." if profile == "unit" else "tests.backend.integration."
+    skipped = 0
+    for row in cases:
+        identity = row.get("classname"), row.get("name")
+        if not identity[0].startswith(allowed_prefix):
+            raise ValueError("Testcase outside selected evidence profile")
+        if row.find("failure") is not None or row.find("error") is not None:
+            raise ValueError("Failed testcase evidence")
+        omissions = row.findall("skipped")
+        if omissions:
+            if (
+                len(omissions) != 1
+                or profile != "backend-current"
+                or identity not in BROKER_TESTS
+                or omissions[0].get("type") != "pytest.skip"
+                or omissions[0].get("message") != WORKER_REASON
+            ):
+                raise ValueError("Unexpected skipped or xfailed testcase")
+            skipped += 1
+    return len(cases), skipped
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", required=True, choices=sorted(MINIMUM_CASES))
+    parser.add_argument("--report", required=True, type=Path)
+    arguments = parser.parse_args()
+    try:
+        total, skipped = validate(arguments.report, arguments.profile)
+    except (ValueError, OSError):
+        print(
+            "FAIL pytest evidence: missing, unsafe, incomplete, failed or unexpected skip; diagnostics suppressed",
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        f"PASS pytest evidence: profile={arguments.profile}, cases={total}, permitted_broker_skips={skipped}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

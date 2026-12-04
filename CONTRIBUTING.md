@@ -29,3 +29,16 @@ Before review, inspect the diff, run relevant tests, update required documentati
 and the task report, and set the task to `review` only when evidence is complete.
 The implementer does not accept its own work or automatically begin another task.
 An independent reviewer records acceptance against the actual reviewed revision.
+
+P0-14 adds the [CI parity commands and security scan policy](docs/operations/CI.md).
+Run the applicable `scripts/ci-check.py` stages on the pinned Linux workspace;
+database, worker and hosted browser harnesses use disposable synthetic resources.
+The proposed Python formatter policy freezes pre-existing debt by content hash;
+new/changed files must format, and accepted migrations must remain byte-stable
+after newline normalization. Do not add baseline exemptions to conceal failures.
+
+The candidate workflow requires all four jobs through `Phase 0 required checks`.
+No CI/deployment secret is available to pull-request code. CODEOWNERS requests
+maintainer review for CI controls; merge enforcement is not claimed until the
+documented private-repository plan/protection gap is resolved and verified.
+Hosted workflow execution remains deferred by the maintainer's local-only scope.
