@@ -451,6 +451,8 @@ async def test_maximum_24_month_demo_imports_and_resets_for_each_persona(ledger,
     assert receipt.transaction_count > 100  # Actual multi-page ingestion, not only a pure generator check.
     async with tenant_transaction(factory, a) as context:
         scope = await resolve_scope(context, "unified", list(receipt.workspace_ids))
+        from consent_read_diagnostic import diagnose
+        await diagnose(context, scope)
         try:
             app_page = await finance.list_transactions(context, scope, limit=100, offset=0)
         except DBAPIError as error:
