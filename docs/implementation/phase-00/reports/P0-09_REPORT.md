@@ -1,5 +1,51 @@
 # P0-09 — Provider feasibility: preliminary Plaid sandbox investigation
 
+## 2026-12-04 follow-up — Quiltt Sandbox API access verified
+
+Maintainer explicitly requested autonomous use of the already visible existing
+Sandbox key. Same bounded P0-09 scope and branch; base5438a94. Authentication and
+mock-mode Dashboard evidence from that revision remain applicable; no new key,
+scope grant, production access, adapter, Profile or financial read was requested.
+
+The page-evaluation context could not access WebCrypto, but the automation runtime
+provided standard WebCrypto. Visible DOM text was kept transient, encrypted using
+RSA-OAEP/SHA-256 with a locally generated one-use public key, and cleared from its
+temporary variable; tool output contained ciphertext only. Private transfer key
+was Windows DPAPI-protected locally and removed after use. Local decryption never
+printed plaintext. Dashboard secret was hidden again. The unused input terminal
+was closed by its exact owned helper command, no operator input required.
+
+First auth probe failed closed: invalid-token control returned403 with the default
+urllib client identity; the actual key request was not sent or stored. An explicit
+truthful `FinCopilot-Sandbox-Access-Probe/1.0` User-Agent returned401. Added that
+header to the helper and its request-boundary test; no status/assertion relaxed.
+Retried protected import: invalid token401, actual Sandbox key404 on a fresh random
+absent Profile; exit0. Only then persisted current-user Windows DPAPI ciphertext
+under ignored artifacts. No Profile was listed/created/deleted, Session issued,
+financial field read or response body/header logged. No deletion cleanup needed.
+
+At2026-12-04T15:04Z `.venv/Scripts/python.exe scripts/probe-quiltt-sandbox.py
+--verified-sandbox --use-local` exited0 and repeated401/404 after actual DPAPI
+reload. `git check-ignore artifacts/quiltt-sandbox.private.json` exited0. Local
+credential is available for later explicitly scoped Sandbox work; it has not been
+sent to the deployed review environment. Local secret file ACL restricted to the
+current Windows user. No secrets/Environment/key/Profile IDs in tracked evidence.
+
+Final checks on this change: unittest repository discovery exit0 (20 tests,
+one pre-existing Linux-only skip), repository `--syntax` exit0 (372 files),
+targeted Ruff exit0 and whitespace exit0, using the exact commands recorded in
+the preceding checkpoint below. An initial icacls grant could not resolve a bare
+numeric SID; retry with its documented `*SID` form succeeded, inheritance disabled
+and exactly one current-user rule verified. A further `--use-local` auth run after
+that ACL change also exited0 with401/404. No product/DB/runtime suites rerun for
+this standalone access-helper/docs change; no provider functionality inferred.
+
+Documentation impact: current provider note/access runbook and ROADMAP updated;
+historical failed attempts and terminal handoff below preserved. Accepted count
+remains10/16 (62.5%); P0-09 full comparison/canonical/lifecycle/business/rights work
+remains incomplete/blocked, not accepted. PLAN-01-001/PLAN-02-001 scope and separate
+phase/deployment gates are unchanged. No new implementation task dispatched.
+
 ## 2026-12-04 follow-up — authenticated Quiltt Sandbox; hidden-input handoff
 
 Maintainer explicitly requested checking the authenticated in-app Dashboard and

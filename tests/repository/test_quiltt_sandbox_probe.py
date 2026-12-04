@@ -35,6 +35,7 @@ class QuilttAccessTests(unittest.TestCase):
         self.assertEqual(requests[0].full_url, requests[1].full_url)
         for request in requests:
             self.assertEqual(request.get_method(), 'GET')
+            self.assertEqual(request.get_header('User-agent'), 'FinCopilot-Sandbox-Access-Probe/1.0')
             self.assertRegex(request.full_url, r'^https://api\.quiltt\.io/v1/profiles/p_[1-9A-HJ-NP-Za-km-z]{23}$')
         self.assertNotIn(SYNTHETIC, json.dumps(result))
         self.assertNotIn('private', json.dumps(result))

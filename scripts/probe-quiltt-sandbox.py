@@ -92,7 +92,8 @@ def check_access(secret, *, opener=None):
 
     def status(token):
         request = urllib.request.Request(url, method='GET', headers={
-            'Authorization': 'Bearer ' + token, 'Accept': 'application/json'})
+            'Authorization': 'Bearer ' + token, 'Accept': 'application/json',
+            'User-Agent': 'FinCopilot-Sandbox-Access-Probe/1.0'})
         try:
             with opener.open(request, timeout=12) as response:
                 return response.status  # Do not read or log any body/headers.

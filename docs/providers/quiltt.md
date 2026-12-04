@@ -1,7 +1,7 @@
 # Quiltt — Core Concepts and sandbox access checkpoint
 
-Evidence date:2026-12-04. P0-09 bounded access preparation only. Authenticated
-Dashboard SANDBOX verified; backend API access still awaits hidden key input.
+Evidence date:2026-12-04. P0-09 bounded access checkpoint only. Authenticated
+Dashboard SANDBOX and read-only backend API authentication verified.
 No profile, connection or financial data has been obtained in this run.
 Provider selection/embedded rights remain unapproved.
 
@@ -43,14 +43,23 @@ Sandbox mode, Profiles1/50, Quiltt Mock Data enabled and Request Production Acce
 An existing concealed server API key has API version2026-04-01. No key was
 created/rotated, production access requested or Account Numbers Connector enabled.
 The brief existing-key reveal was followed by hiding it; plaintext was never
-emitted to tool output, chat or disk. Protected browser-to-local export was not
-available; no credential was transferred by that attempted route.
+emitted to tool output, chat or disk. An initial page-scope WebCrypto attempt was
+unavailable. On the maintainer's explicit autonomous-import request, standard
+WebCrypto in the automation runtime encrypted the visible DOM text using a local
+one-use public key; only ciphertext crossed tool output. Local decryption,
+successful authentication and current-user Windows DPAPI storage followed.
 No ready Quiltt plugin was found in the available directory. A narrow vault
 lookup did not complete in the bounded window; no credential was obtained and
 an empty vault is not inferred.
 
-Next: supply this existing key in the prepared hidden terminal prompt; on a
-successful read-only auth check, store it with current-user Windows DPAPI. Connector
+The read-only auth probe returned401 for an invalid token, then404 for the actual
+Sandbox key on the same fresh random absent Profile. Reloading the DPAPI secret
+with `--use-local` independently repeated that pair at2026-12-04T15:04Z. No existing
+Profiles were listed, resources created or financial data read. An initial run
+using urllib's default client identity got403 on the negative control and did not
+send the key; an explicit truthful FinCopilot User-Agent resolved that response.
+This demonstrates authentication, not mock connectivity, permissions isolation,
+financial fields or lifecycle behavior. Connector
 ID is additionally needed only if the requested experiment includes its UI.
 Do not supply production Plaid/Quiltt secrets or bank logins. See the
 [access runbook](../development/QUILTT_SANDBOX.md).
@@ -66,6 +75,6 @@ attribution-to-access shortcut follows from these docs.
 
 Quiltt sandbox scope is determined by the selected Environment/key; a familiar
 API hostname alone is insufficient proof of sandbox. Verify the actual mode
-before any profile/data request. Mock API access, grants, cleanup, business coverage,
+before any profile/data request. Mock financial access, grants, cleanup, business coverage,
 provider/enrichment configuration, webhook verification, prices and contractual
 rights remain unknown until authorized isolated experiments and review.
