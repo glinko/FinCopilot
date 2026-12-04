@@ -1,5 +1,36 @@
 # P0-09 — Provider feasibility: preliminary Plaid sandbox investigation
 
+## 2026-12-04 follow-up — P0-08 accepted; Quiltt access preparation
+
+Maintainer accepted the previously named P0-08 sourceda9e59c and requested reading
+Quiltt Core Concepts/targeted docs and access to sandbox.quiltthub.com. P0-08
+acceptance is now recorded against da9e59ca7e4dcf8d6b78f15f0d9709373e1941e4;
+its typed contracts were inspected in that preserved source, not silently merged
+into this branch. Full P0-09 remains blocked by actual Quiltt access and the
+remaining comparative/interface/lifecycle/commercial evidence, not the prior
+P0-08 approval blocker. This request is not acceptance of the incomplete P0-09.
+
+Core Concepts read successfully. Only Profiles and Authentication were fetched
+for access/credential scope; the supplied llms.txt index was unavailable and no
+full crawl performed. Sandbox QuilttHub displays a demo Connector welcome; the
+official Dashboard displays Email/Log In/Sign Up. No form was submitted, account
+created, terms accepted, key generated or Quiltt API called. A plugin search
+found no Quiltt plugin; a scoped vault lookup did not complete before bounded
+cancellation, so no credential/empty-vault claim. Actual authentication is the
+next required manual step, followed by confirming SANDBOX mode and safe key
+provisioning. See docs/providers/quiltt.md and docs/development/QUILTT_SANDBOX.md.
+
+Current accepted count10/16 (62.5%), excluding P0-09. PLAN-01-001/PLAN-02-001
+lookahead remains applicable;75%/phase closure is not reached. No runtime code,
+schema, deployment, bank facts or credentials changed. Current live releaseccf448c
+still reflects its own published snapshot; local acceptance metadata is separate.
+Quiltt's documented Environment/Profile token scopes must be reconciled with
+per-source authorization under PLAN-01-001 before any Phase1 adapter/session
+exposure; no accepted contract was silently changed. Metadata validation:
+2 targeted acceptance/reopening tests passed (1.54s); repository syntax/hygiene,
+Ruff and whitespace checks passed. No Quiltt experiment is reported as passed.
+The original preliminary Plaid submission below is preserved as historical evidence.
+
 Status: `blocked` for full P0-09 readiness/acceptance; authorized preliminary
 Plaid checkpoint delivered. Independent review pending. Date:2026-12-04.
 Base:a5313bc8ea0a3813229578cc92dbf311e89864fd. Branch:

@@ -100,7 +100,7 @@ tasks:
   report: reports/P0-07_CR-0001_REMEDIATION.md
 - id: P0-08
   name: Provider Abstraction
-  status: review
+  status: completed
   criticality: critical
   review_required: true
   dependencies:

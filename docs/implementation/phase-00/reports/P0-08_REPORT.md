@@ -1,5 +1,17 @@
 # P0-08 — Provider abstraction
 
+## Maintainer acceptance amendment — 2026-12-04
+
+The maintainer answered «принимаю» immediately after the source-bound handoff
+that named P0-08 source `da9e59c` as the required acceptance. Accepted revision:
+`da9e59ca7e4dcf8d6b78f15f0d9709373e1941e4`, branch `phase-00/p0-08`.
+This records maintainer acceptance, not implementing-agent self-acceptance or
+acceptance of the incomplete P0-09 comparison. P0-08 is completed; Phase0 accepted
+progress is10/16 (62.5%). The provider contracts/gateway/mock are preserved in
+that source; current P0-09 branch has not merged the sibling runtime code. No
+deployment, branch integration, banking connectivity or Phase1 approval follows.
+Original review submission/evidence below remain historical.
+
 ## Status and review
 Status: `review`. Independent acceptance pending; no deployment authorized.
 

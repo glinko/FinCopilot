@@ -48,17 +48,18 @@ Do not wait for these milestones if a decision or contract change affects a late
 **CR-0001 foundational gate closed — 2026-12-03:** maintainer accepted the
 P0-07 tenant financial implementation and explicitly authorized closure.
 See [accepted revision/evidence](docs/implementation/phase-00/CR-0001_CLOSURE.md).
-P0-01–07 are completed; P0-08 is in review on `phase-00/p0-08` (`da9e59c`).
+P0-01–08 are accepted; P0-08 source `da9e59c` is separately preserved and has not
+been integrated/deployed by its acceptance alone.
 P0-12 source `7f7dd24` is maintainer-accepted on `phase-00/p0-12`; its hard prerequisites
 P0-02/03/07 are accepted. See the [P0-12 report](docs/implementation/phase-00/reports/P0-12_REPORT.md).
 Shared migration/deployment remains separately gated.
 
 Update the following fields after repository discovery and when relevant evidence changes. Use actual paths, accepted revisions and maintainer decisions; unknown remains unknown. The roadmap is a projection of the accepted manifest/report state, not a second task scheduler or source of truth for task acceptance.
 
-- Last assessed revision: accepted worker source `7f7dd24` and accepted observability source `422ed73`; P0-08 review source remains separately preserved in `da9e59c`.
-- Active phase: Phase0 only. CR gate closed. P0-08 review; P0-12/P0-13 accepted. Separately authorized review/synthetic release review-20261204-p013-ccf448c deployed/healthy; see its [publication receipt](docs/implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
-- Accepted progress:9/16 (56.25%); P0-12/P0-13 maintainer decisions/source are recorded in their reports. P0-08 is not counted.
-- P0-09 preliminary Plaid sandbox investigation is explicitly authorized and recorded in its [report](docs/implementation/phase-00/reports/P0-09_REPORT.md); full readiness still needs P0-08 acceptance. No provider selection or deployed banking integration follows from the successful synthetic probe.
+- Last assessed revision: accepted P0-08 source `da9e59c`, worker source `7f7dd24`, observability source `422ed73`; preliminary Plaid source `7c73cef` and current Quiltt documentation/access checkpoint.
+- Active phase: Phase0 only. CR gate closed. P0-08/P0-12/P0-13 accepted. Separately authorized review/synthetic release review-20261204-p013-ccf448c remains the deployed source; see its [publication receipt](docs/implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
+- Accepted progress:10/16 (62.5%); maintainer decisions/source are recorded in reports. P0-09 remains incomplete; local acceptance metadata is not a new deployment.
+- P0-09 preliminary Plaid evidence and Quiltt documentation/access work are recorded in its [report](docs/implementation/phase-00/reports/P0-09_REPORT.md). P0-08 acceptance resolves the prior approval blocker; actual adapter-interface integration/verification, Quiltt credentials and remaining full comparison/lifecycle/rights evidence are pending. No provider selection or deployed banking integration is inferred.
 - Approved task changes: P0-04 hard/start adds P0-03; P0-12 hard/start adds P0-07. Other graph edges preserved; authorized reopening is staged, not a blanket reset.
 - Phase closure/Phase1 authorization: not reached. The50% lookahead assessment is recorded in P0-13: Phase1 still lacks an evidence-reconciled approved baseline/pack; Phase2 provisional contracts were assessed. No75% milestone or next-phase execution authorization.
 - Infrastructure: unchanged4GiB/20GiB. Review rollout used a fresh proven encrypted recovery point, applied additive p012_0009 and resumed its existing protected backup/scan schedules; financial data/security unchanged. Original dev resources and owner-deferred dev backups remain separate; future deployments retain approval/recovery gates.

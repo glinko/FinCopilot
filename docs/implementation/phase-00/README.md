@@ -96,11 +96,11 @@ P0-03/04/05/06 remediation and P0-07 financial tenant implementation are accepte
 The maintainer explicitly closed the foundational CR gate against the preserved
 269-file P0-07 snapshot. See [closure evidence](CR-0001_CLOSURE.md) and
 [historical decisions](CR-0001_APPROVAL.md). P0-01–07 are completed (7/16, 43.75%);
-P0-08 is independently in review on `phase-00/p0-08` (`da9e59c`); this branch
-preserves its report as a cross-branch handoff, not a claim of accepted integration.
+P0-08 source `da9e59c` was maintainer-accepted on2026-12-04; this branch preserves
+its report as a cross-branch handoff, not a claim of integrated/deployed runtime.
 P0-12 source7f7dd24 is maintainer-accepted; see the [worker report](reports/P0-12_REPORT.md).
 P0-13 source422ed73 is maintainer-accepted on2026-12-04; deployment is separate.
-Accepted progress is9/16 (56.25%); Phase1/N+2 lookahead is recorded in the
+Accepted progress is10/16 (62.5%); Phase1/N+2 lookahead is recorded in the
 [P0-13 report](reports/P0-13_REPORT.md); Phase1 reconciliation/pack approval and
 execution are still pending. The separately authorized existing review rollout
 is recorded in the [publication receipt](../review-environment/P0-13_PUBLICATION_RECEIPT.md);
