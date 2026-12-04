@@ -180,6 +180,12 @@ def publish(settings, source, revision, mirror):
                 if content is not None:
                     SYNC.atomic(archive / name, content)
                     (archive / name).chmod(0o600)
+            receipt_path = settings.state / "receipt.json"
+            if receipt_path.is_symlink() or (
+                receipt_path.exists() and receipt_path.stat().st_size > 4096
+            ):
+                raise ValueError("Unsafe publisher receipt")
+            previous_receipt = receipt_path.read_bytes() if receipt_path.exists() else None
             try:
                 SYNC.atomic(settings.progress / "progress.json", raw)
                 SYNC.atomic(
@@ -201,23 +207,28 @@ def publish(settings, source, revision, mirror):
                     or markers(settings.progress) != before_markers
                 ):
                     raise ValueError("Publication verification failed")
+                receipt = {
+                    "source_commit": revision,
+                    "previous_source_commit": previous.source_commit,
+                    "published_at": snapshot.generated_at,
+                    "application_deployed": False,
+                    "runtime_markers_unchanged": True,
+                }
+                SYNC.atomic(receipt_path, json.dumps(receipt).encode())
+                receipt_path.chmod(0o600)
+                return receipt
             except Exception:
                 for name, content in before.items():
                     if content is not None:
                         SYNC.atomic(settings.progress / name, content)
                     else:
                         (settings.progress / name).unlink(missing_ok=True)
+                if previous_receipt is not None:
+                    SYNC.atomic(receipt_path, previous_receipt)
+                    receipt_path.chmod(0o600)
+                else:
+                    receipt_path.unlink(missing_ok=True)
                 raise
-            receipt = {
-                "source_commit": revision,
-                "previous_source_commit": previous.source_commit,
-                "published_at": snapshot.generated_at,
-                "application_deployed": False,
-                "runtime_markers_unchanged": True,
-            }
-            SYNC.atomic(settings.state / "receipt.json", json.dumps(receipt).encode())
-            (settings.state / "receipt.json").chmod(0o600)
-            return receipt
 
 
 def run(settings):

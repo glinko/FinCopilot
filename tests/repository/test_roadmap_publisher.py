@@ -280,6 +280,52 @@ class PublisherPublication(unittest.TestCase):
             self.publish(revision)
         self.assert_preserved()
 
+    def test_receipt_write_failure_restores_public_pair_and_previous_receipt(self):
+        revision = self.accepted_candidate()
+        receipt = self.settings.state / "receipt.json"
+        previous = b'{"source_commit":"synthetic-previous-publication"}'
+        receipt.write_bytes(previous)
+        receipt.chmod(0o600)
+        atomic = PULL.SYNC.atomic
+        failed = False
+
+        def interrupted(path, content):
+            nonlocal failed
+            if path == receipt and not failed:
+                failed = True
+                raise OSError("Synthetic interrupted receipt write")
+            atomic(path, content)
+
+        with patch.object(PULL.SYNC, "atomic", side_effect=interrupted), self.assertRaises(OSError):
+            self.publish(revision)
+        self.assertTrue(failed)
+        self.assert_preserved()
+        self.assertEqual(receipt.read_bytes(), previous)
+        self.assertEqual(receipt.stat().st_mode & 0o777, 0o600)
+
+    def test_receipt_chmod_failure_after_write_restores_previous_metadata_and_mode(self):
+        revision = self.accepted_candidate()
+        receipt = self.settings.state / "receipt.json"
+        previous = b'{"source_commit":"synthetic-previous-publication"}'
+        receipt.write_bytes(previous)
+        receipt.chmod(0o600)
+        chmod = Path.chmod
+        failed = False
+
+        def interrupted(path, mode, **options):
+            nonlocal failed
+            if path == receipt and not failed:
+                failed = True
+                raise OSError("Synthetic interrupted receipt chmod")
+            chmod(path, mode, **options)
+
+        with patch.object(Path, "chmod", new=interrupted), self.assertRaises(OSError):
+            self.publish(revision)
+        self.assertTrue(failed)
+        self.assert_preserved()
+        self.assertEqual(receipt.read_bytes(), previous)
+        self.assertEqual(receipt.stat().st_mode & 0o777, 0o600)
+
     def test_acceptance_report_cannot_point_outside_incoming_source(self):
         outside = self.source.parent / "unrelated-report.md"
         outside.write_text("Unrelated operator file, never acceptance evidence")
