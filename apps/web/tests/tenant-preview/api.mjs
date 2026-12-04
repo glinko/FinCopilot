@@ -240,6 +240,26 @@ http
       );
       return;
     }
+    // Read-only empty consent state for the implemented P0-11 Privacy page.
+    // This fixture cannot grant/revoke consent or prove backend authorization.
+    if (url.pathname === "/api/v1/consents" && req.method === "GET") {
+      if (
+        !active ||
+        req.headers["x-tenant-id"] !== active.tenant_id ||
+        req.headers["x-session-generation"] !== proof()
+      ) {
+        send(404, {});
+        return;
+      }
+      send(200, {
+        tenant_id: active.tenant_id,
+        items: [],
+        limit: 50,
+        offset: 0,
+        has_more: false,
+      });
+      return;
+    }
     // Synthetic empty workspace surface; real ownership/writes are exercised
     // only by the separately hosted PostgreSQL/Keycloak workflow.
     if (

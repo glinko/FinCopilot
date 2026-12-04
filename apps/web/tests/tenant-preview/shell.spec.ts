@@ -114,7 +114,11 @@ test("two themes, responsive navigation and keyboard access", async ({
   );
   await page.goto("/settings/privacy");
   await choose(page);
-  await expect(page.getByLabel("Optional data sharing")).toBeDisabled();
+  await expect(
+    page.getByRole("heading", { name: "Scoped permissions", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("No scoped permissions", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Revoke permission" })).toHaveCount(0);
   await expect(page.getByLabel("Financial data for AI")).toBeDisabled();
 });
 test("malicious and denied metadata clears theme and recovers without private details", async ({
