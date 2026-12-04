@@ -94,7 +94,17 @@ def main(isolated_only=False):
                 command = ['python', '-m', 'pytest', '-q', '--tb=short', '--maxfail=1', '-p', 'no:cacheprovider', *paths]
                 # Keep the first failure reason and final summary within the
                 # existing sanitized command-error budget, even for verbose DDL.
-                runner = "import subprocess,sys,os; r=subprocess.run("+repr(command)+",env={**os.environ,'FINCOPILOT_TEST_SCHEMA':"+repr(profile)+"},capture_output=True,text=True); output=r.stdout+r.stderr; output=(output[:1700]+'\\n[long diagnostic trimmed]\\n'+output[-1000:]) if r.returncode and len(output)>2800 else output; (sys.stderr if r.returncode else sys.stdout).write(output); sys.exit(r.returncode)"
+                runner = """import subprocess, sys, os, re
+r = subprocess.run(COMMAND, env={**os.environ, 'FINCOPILOT_TEST_SCHEMA': PROFILE}, capture_output=True, text=True)
+output = r.stdout + r.stderr
+if r.returncode and len(output) > 2800:
+    # Preserve closed exception class names even when SQL tracebacks are long.
+    # Never promote raw exception values or SQL parameters into this summary.
+    classes = sorted(set(re.findall(r'(?:psycopg\\.errors|sqlalchemy\\.exc)\\.[A-Za-z]+', output)))
+    output = 'Database exception classes: ' + ', '.join(classes)[:350] + '\\n' + output[:1400] + '\\n[long diagnostic trimmed]\\n' + output[-900:]
+(sys.stderr if r.returncode else sys.stdout).write(output)
+sys.exit(r.returncode)
+""".replace('COMMAND', repr(command)).replace('PROFILE', repr(profile))
                 output = compose('exec', '-T', 'runner', 'python', '-c', runner, timeout=600)
                 print(STACK.redact(output, values), end='', flush=True)
                 if profile == 'recovery':

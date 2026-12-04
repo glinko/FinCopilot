@@ -1,5 +1,6 @@
 """Real PostgreSQL P0-10 activation/reset isolation; no shared database targets."""
 import asyncio
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import date
@@ -22,6 +23,7 @@ from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialC
 from fincopilot_financial_domain.models import Allocation
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from test_finance import imported
 from test_finance import ledger as ledger
 from test_financial_tenants import second_tenant as second_tenant
@@ -71,18 +73,28 @@ async def counts(factory, actor):
                 "balance_snapshots", "classifications", "allocation_sets")}
 
 
+async def projection_execute(context, stage, statement, parameters):
+    """Safe failure context only: never statement parameters or financial rows."""
+    try:
+        return await context.session.execute(text(statement), parameters)
+    except DBAPIError as error:
+        state = getattr(error.orig, "sqlstate", None)
+        state = state if isinstance(state, str) and re.fullmatch(r"[0-9A-Z]{5}", state) else "unreported"
+        raise AssertionError(f"Persisted projection {stage}: {type(error).__name__}, SQLSTATE={state}") from None
+
+
 async def assert_persisted_source_projection(factory, actor, receipt, dataset):
     """Compare actual PG facts and ledger arithmetic, never evaluation labels."""
     assert len(receipt.workspace_ids) == len(dataset.workspaces)
     workspace_ids = dict(zip((workspace.key for workspace in dataset.workspaces), receipt.workspace_ids))
     async with tenant_transaction(factory, actor) as context:
-        namespace = (await context.session.execute(text(
-            "SELECT namespace_id FROM app.demo_datasets WHERE tenant_id=:tenant AND owner_user_id=:actor AND id=:id"),
+        namespace = (await projection_execute(context, "namespace",
+            "SELECT namespace_id FROM app.demo_datasets WHERE tenant_id=:tenant AND owner_user_id=:actor AND id=:id",
             {"tenant": context.scope.tenant_id, "actor": actor.id, "id": receipt.dataset_id})).scalar_one()
-        connections = (await context.session.execute(text(
+        connections = (await projection_execute(context, "connections",
             "SELECT c.id,c.workspace_id,c.provider,c.namespace,c.provider_namespace_id "
             "FROM app.demo_resources r JOIN app.connections c ON (c.tenant_id,c.id)=(r.tenant_id,r.connection_id) "
-            "WHERE r.tenant_id=:tenant AND r.dataset_id=:dataset"),
+            "WHERE r.tenant_id=:tenant AND r.dataset_id=:dataset",
             {"tenant": context.scope.tenant_id, "dataset": receipt.dataset_id})).mappings().all()
         assert len(connections) == len(dataset.connections)
         assert all(row["provider"] == "mock" and row["namespace"] == actor.id
@@ -92,10 +104,11 @@ async def assert_persisted_source_projection(factory, actor, receipt, dataset):
             matching = [row for row in connections if row["workspace_id"] == workspace]
             assert len(matching) == 1
             connection = matching[0]["id"]
-            account_rows = (await context.session.execute(text(
+            account_rows = (await projection_execute(context, "accounts",
                 "SELECT * FROM app.accounts WHERE tenant_id=:tenant AND connection_id=:connection "
-                "AND source_workspace_id=:workspace"),
+                "AND source_workspace_id=:workspace ORDER BY id LIMIT 101",
                 {"tenant": context.scope.tenant_id, "connection": connection, "workspace": workspace})).mappings().all()
+            assert len(account_rows) <= 100
             accounts = {row["external_id"]: row for row in account_rows}
             assert set(accounts) == {account.external_id for account in source.accounts}
             for expected in source.accounts:
@@ -103,17 +116,40 @@ async def assert_persisted_source_projection(factory, actor, receipt, dataset):
                 assert (row["name"], row["account_type"], row["ownership"], row["usage"],
                     row["currency"], row["currency_exponent"]) == (expected.name, expected.account_type,
                         expected.ownership, expected.usage, expected.currency, expected.currency_exponent)
-            tx_rows = (await context.session.execute(text(
-                "SELECT t.id,t.account_id,t.external_id,t.source_workspace_id,t.source_revision,"
-                "t.allocation_revision,t.classification_revision,t.allocation_state,"
-                "t.active_allocation_set_id,t.effective_classification_id,"
-                "v.amount_minor,v.source_amount_minor,v.currency,v.currency_exponent,"
-                "v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category "
-                "FROM app.transactions t JOIN app.transaction_versions v "
-                "ON (v.tenant_id,v.transaction_id,v.revision)=(t.tenant_id,t.id,t.source_revision) "
-                "JOIN app.accounts a ON (a.tenant_id,a.id)=(t.tenant_id,t.account_id) "
-                "WHERE t.tenant_id=:tenant AND a.connection_id=:connection AND t.source_workspace_id=:workspace"),
-                {"tenant": context.scope.tenant_id, "connection": connection, "workspace": workspace})).mappings().all()
+            tx_rows = []
+            for account in account_rows:
+                after = None
+                for _ in range(11):
+                    # Bound each actual RLS-protected read, as application lists
+                    # do. Filtering one known Account avoids a third RLS join;
+                    # every current version is still collected and compared.
+                    statement = (
+                        "SELECT t.id,t.account_id,t.external_id,t.source_workspace_id,t.source_revision,"
+                        "t.allocation_revision,t.classification_revision,t.allocation_state,"
+                        "t.active_allocation_set_id,t.effective_classification_id,"
+                        "v.amount_minor,v.source_amount_minor,v.currency,v.currency_exponent,"
+                        "v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category "
+                        "FROM app.transactions t JOIN app.transaction_versions v "
+                        "ON (v.tenant_id,v.transaction_id,v.revision)=(t.tenant_id,t.id,t.source_revision) "
+                        "WHERE t.tenant_id=:tenant AND t.provider='mock' AND t.account_id=:account "
+                        "AND t.source_workspace_id=:workspace")
+                    parameters = {"tenant": context.scope.tenant_id, "account": account["id"], "workspace": workspace}
+                    if after is not None:
+                        statement += " AND t.id>:after"
+                        parameters["after"] = after
+                    statement += " ORDER BY t.id LIMIT 100"
+                    page = (await projection_execute(context, "transaction_page", statement, parameters)).mappings().all()
+                    assert len(page) <= 100
+                    if not page:
+                        break
+                    assert after is None or all(row["id"].int > after.int for row in page)
+                    tx_rows.extend(page)
+                    assert len(tx_rows) <= 1000  # Existing accepted per-Connection import bound.
+                    after = page[-1]["id"]
+                    if len(page) < 100:
+                        break
+                else:
+                    pytest.fail("Persisted projection transaction page bound exceeded")
             persisted = {(row["account_id"], row["external_id"]): row for row in tx_rows}
             assert set(persisted) == {(accounts[row.account_id]["id"], row.external_id)
                 for row in source.transactions}
@@ -131,11 +167,13 @@ async def assert_persisted_source_projection(factory, actor, receipt, dataset):
                 assert row["classification_revision"] == row["allocation_revision"] == 0
                 assert row["effective_classification_id"] is row["active_allocation_set_id"] is None
                 assert row["allocation_state"] == "unresolved"
-            balances = (await context.session.execute(text(
-                "SELECT b.* FROM app.balance_snapshots b JOIN app.accounts a "
-                "ON (a.tenant_id,a.id)=(b.tenant_id,b.account_id) "
-                "WHERE b.tenant_id=:tenant AND a.connection_id=:connection"),
-                {"tenant": context.scope.tenant_id, "connection": connection})).mappings().all()
+            balances = []
+            for account in account_rows:
+                page = (await projection_execute(context, "balances",
+                    "SELECT * FROM app.balance_snapshots WHERE tenant_id=:tenant AND account_id=:account ORDER BY id LIMIT 101",
+                    {"tenant": context.scope.tenant_id, "account": account["id"]})).mappings().all()
+                assert len(page) <= 100
+                balances.extend(page)
             balance_map = {(row["account_id"], row["snapshot_ref"]): row for row in balances}
             assert set(balance_map) == {(accounts[balance.account_id]["id"], balance.snapshot_ref)
                 for balance in source.balances}
@@ -162,8 +200,8 @@ async def assert_persisted_source_projection(factory, actor, receipt, dataset):
             if tx_rows:
                 ids = [row["id"] for row in tx_rows]
                 for table in ("classifications", "allocation_sets"):
-                    assert (await context.session.execute(text(
-                        f"SELECT count(*) FROM app.{table} WHERE tenant_id=:tenant AND transaction_id=ANY(CAST(:ids AS uuid[]))"),
+                    assert (await projection_execute(context, table,
+                        f"SELECT count(*) FROM app.{table} WHERE tenant_id=:tenant AND transaction_id=ANY(CAST(:ids AS uuid[]))",
                         {"tenant": context.scope.tenant_id, "ids": ids})).scalar_one() == 0
 
 
