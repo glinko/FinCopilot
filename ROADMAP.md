@@ -81,7 +81,7 @@ and distinguish the published snapshot from that original baseline.
 | P0-10 | Accepted; source53932d7 / handoff835894f; published main22923a2 | Separate deployment gate |
 | P0-11 | Accepted; handoff4ea4c48, application/test e22ea15, worker harness ad5ee42 | RISK-13 shared broker startup review before enablement; separate rollout gate |
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
-| P0-14 | Blocked | Approved base changes/regressions verified; web0 Critical/High, API0 Critical/82 High; partial changes ready for review, unchanged security gate blocks acceptance; no Actions/deployment |
+| P0-14 | In progress: remaining API security remediation | Baseline API0 Critical/82 High; exact signed OpenSSL security update and native/TLS checks underway; unchanged scan gate and final review pending; no Actions/deployment |
 | P0-15 | Blocked for full implementation; preliminary audit delivered | [Interface/gap plan](docs/implementation/phase-00/reports/P0-15_REPORT.md); P0-09 scoped acceptance recorded, P0-14 security gate still requires resolution/acceptance; no demo UI completion claimed |
 | P0-16 | Pending | Completion reconciliation/review; explicit next-phase authorization |
 

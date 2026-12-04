@@ -139,6 +139,16 @@ Runtime image base tags already carry immutable digests in their Dockerfiles.
 
 The authorized P0-14 base remediation keeps Python3.12.16 and Node24.22.3 plus
 application lockfiles. API builder/runtime share the reviewed slim-trixie digest.
+Its common base additionally updates only libssl3t64/openssl/openssl-provider-legacy
+to exact3.5.10-1~deb13u1 through normal signed APT authentication. Installed package
+metadata remains intact; no Essential/Python runtime feature is removed. The
+[API CVE reconciliation](../security/P0-14_API_CVE_RECONCILIATION.md) records current
+vendor fixes, signed index/platform evidence and the unresolved findings.
+The build stage runs `scripts/verify-api-native.py` immediately after API runtime
+build: immutable local image ID, bounded non-root network-disabled/read-only
+container, native links and separate SSL copies, real synthetic TLS1.2/1.3 plus
+untrusted-CA/hostname rejection. Synthetic keys remain private in disposable tmpfs;
+only sanitized JSON is emitted. Compatibility success is not a security scan pass.
 No refreshed exact-Node Alpine image contained the selected fixes, so web uses
 the original immutable Node index with six exact, SHA-256-pinned Alpine3.24 APK
 replacements in a common builder/runtime stage. Normal APK signature validation

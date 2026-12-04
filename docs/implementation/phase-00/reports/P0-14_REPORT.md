@@ -592,3 +592,26 @@ Actual13/16; if P0-14 is independently accepted later14/16 (87.5%), not current
 progress. Existing PLAN-01-001 draft and PLAN-02-001 assessment remain unapproved
 for execution. Runtime rollback is a reviewed source revert/local rebuild, with
 known findings restored; no schema/data rollback is involved.
+
+### First stable-security build checkpoint
+
+At14e4e5ec95782966a701f640b722cf498ff94255, actual
+`docker build -f apps/api/Dockerfile --target runtime -t fincopilot-ci-api:local .`
+exited0; log `p014-security-api-build.log`. APT reported3 upgraded/0 newly installed/
+0 removed/3 not upgraded, setting all three selected packages to3.5.10-1~deb13u1.
+Candidate OCI ID
+`sha256:8553442666c0f09c3ef893059cfcc8f4d9860c44d8b8ca934bb694a763604055`,
+326828535 bytes. Previous API tag was preserved as
+`fincopilot-p014-api-before-openssl:local`; no running tag/service changed.
+
+The three unselected available upgrades were independently reconciled against
+signed main/security indexes: libzstd1 Low and login.defs/passwd Medium findings,
+not any of the remaining15 High CVEs. Keep those exact nonblocking follow-ups
+explicit in the CVE assessment rather than claiming all OS packages are current.
+
+The new retained `scripts/verify-api-native.py` was independently source-reviewed:
+fixed local tag resolved to immutable ID, no pulling/network, accepted UID/read-only/
+cap-drop/no-new-privileges, bounded resources and nonce-only cleanup; private tmpfs
+synthetic certificate/key. It checks native links, individual SSL copies and real
+TLS1.2/1.3 success plus four CA/hostname rejections. CI build invokes it immediately
+after API build; no scripted native/TLS result is claimed until actual execution.

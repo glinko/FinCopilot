@@ -115,3 +115,12 @@ P0-11 activation requires the explicit `--consent-version phase0-synthetic-v1`
 acknowledgment (Make `CONSENT_VERSION`). No old source is auto-granted through
 Owner/membership, repeat activation never regrants revoked authority, and reset
 remains separately authorized cleanup. See the [privacy/test guide](../docs/development/PRIVACY.md).
+
+`verify-api-native.py` is the Linux/Docker API runtime native/TLS check invoked
+by `ci-check.py build` after the API build. It resolves the fixed local CI tag to
+an immutable image ID and uses a nonce-owned, bounded, network-disabled/read-only
+non-root container with private tmpfs. It checks real TLS1.2/1.3, CA/hostname
+rejection, native links and distinct system/cryptography/psycopg SSL versions.
+No provider data/credentials or external TLS endpoint is used; output is sanitized
+JSON only. It shares the existing verification resource lock and never deploys or
+replaces live containers. See [CI guidance](../docs/operations/CI.md).

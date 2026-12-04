@@ -62,6 +62,7 @@ length matched its verified InRelease SHA256 entry.
 
 | Official suite | InRelease SHA-256 | amd64 Packages.xz SHA-256 | Finding |
 |---|---|---|---|
+| [trixie main](https://deb.debian.org/debian/dists/trixie/InRelease) | `bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870` | `be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412` | Follow-up checked all87 Debian components from the old complete CycloneDX inventory: every installed version exactly matches stable main. No additional stable-main libc/SQLite/GCC/etc. fix was missed. |
 | [trixie-security](https://deb.debian.org/debian-security/dists/trixie-security/InRelease) | `d1facb0ad17d0c7a79f75a9a8f17409b40f21fee89896e12d431191121430e5d` | `5930bc7221d4a57f1d8715a8d2cd2c30037246fdfacea5f693c4e043190e035b` | OpenSSL3.5.10 available; util-linux remains2.41.5-0+deb13u1. Other assessed source families have no replacement in this index. |
 | [trixie-updates](https://deb.debian.org/debian/dists/trixie-updates/InRelease) | `5d3d6c3e755260a12e8035f336603cbe4ace399f7bb3f7ce6d3abd6bd8ebce1d` | `eea860c5dea11680e64299adb2736c2367c4235763a66f2b70ca61ce1b51978a` | No assessed target binary packages present. |
 | [trixie-backports](https://deb.debian.org/debian/dists/trixie-backports/InRelease) | `b086ea15093cd9b5ce7fe25baa4d83957860cc9d7d37efd4dfde2a2c9c756700` | `d198eabab588601fc5dbde478b91add32b0de1c948973fc9c3ad38a51e447327` | No assessed target binary packages present. |
@@ -70,6 +71,44 @@ Security metadata Date2026-12-04T18:24:09Z, Valid-Until2026-12-11T18:24:09Z;
 updates/backports Date2026-12-04T20:14:27Z, valid until the same time on11December.
 These are time-bounded observations; do not disable repository freshness checks
 to reuse them after expiration.
+
+The stable-main follow-up also used memory-only `gpgv` and exited0, validating
+the published Debian13 archive key above and stable release key fingerprint
+`41587F7DB8C774BCCF131416762F67A0B2C39DE4`. The signed main InRelease is dated
+2026-11-21T09:15:44Z and contains no `Valid-Until` field. Its amd64 package
+index is9,679,304 bytes; SHA-256 and size matched the signed entry. Comparing
+only `api.json` findings would cover42 Debian packages and miss unflagged/lower
+severity components; the actual complete comparison used all87 Debian purls in
+`api-inventory.json` from the same protected scan directory.
+
+### Explanation of the three additional packages not upgraded
+
+After the coordinator's named OpenSSL installation, APT reported three packages
+not upgraded. The all87-package comparison against signed main, security,
+updates and backports identifies exactly six newer available versions: the
+three selected OpenSSL binaries and these three additional security updates.
+They are separate from the24 unique High CVEs reconciled above:
+
+| Package | Old candidate version | Official trixie-security version | Old scan severity / primary vendor record |
+|---|---|---|---|
+| libzstd1 | `1.5.7+dfsg-1` | `1.5.7+dfsg-1+deb13u1` | Low [CVE-2026-124851](https://security-tracker.debian.org/tracker/CVE-2026-124851); [libzstd source/DSA-6657-1](https://security-tracker.debian.org/tracker/source-package/libzstd). |
+| login.defs | `1:4.17.4-2` | `1:4.17.4-2+deb13u1` | Medium [CVE-2026-135901](https://security-tracker.debian.org/tracker/CVE-2026-135901); [shadow source/DSA-6661-1](https://security-tracker.debian.org/tracker/source-package/shadow). |
+| passwd | `1:4.17.4-2` | `1:4.17.4-2+deb13u1` | Same shadow security update. |
+
+The signed amd64 index records artifact SHA-256 values, respectively
+`23a6f8a774d5dceda5f759b4ecdcdd652dfbefbf8271912e6a7ab0ee3250dc75`,
+`5573474d7bdfab60b27abdb6cbd5c5d4bf898e86d17fd8956eed6a4ebf1a4246`,
+and `e7f364ab275542ba9cfdf0c6bec9276fbac3ef6fe27d3a65674bd29ba3d32096`.
+These are genuine vendor security updates, not a hidden stable glibc/SQLite fix
+or an explanation for the remaining High gate. The bounded named OpenSSL
+transaction intentionally does not perform a general upgrade. No additional
+package was installed by this read-only follow-up. The coordinating agent
+explicitly deferred these three lower-severity upgrades from the current High
+remediation recipe. Owner: P0-14 maintainer/base-image maintenance. Revisit at
+the next bounded base refresh, or immediately if a new assessment raises their
+severity/reachability. A future named update requires actual build/inventory and
+regression evidence. This recorded deferral is not acceptance of P0-14 and does
+not address or waive any of the15 non-OpenSSL High CVEs.
 
 ### OpenSSL availability on every original base platform
 

@@ -180,6 +180,8 @@ def build_images() -> None:
                 ".",
             ]
         )
+        if kind == "api":
+            run([sys.executable, "scripts/verify-api-native.py"])
 
 
 def scan(

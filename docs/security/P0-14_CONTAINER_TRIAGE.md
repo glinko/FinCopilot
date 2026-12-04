@@ -1,6 +1,6 @@
 # P0-14 container findings and proposed remediation
 
-Status: **partial remediation verified; P0-14 blocked by82 remaining API High matches**.
+Status: **remaining API remediation in progress; last verified gate failed at82 High**.
 Assessment date:2026-12-04. Source scanned by the coordinating agent:
 `4e0adb4954d4053d1e124c8493c3bcbf578a005f`. This record does not authorize a base
 image change, vulnerability exception, deployment or task acceptance.
@@ -224,3 +224,19 @@ the cited SQLite fix; musl would add another native ABI transition. No build,
 installation or clean scan was performed, and this is not a verified escape from
 the blocker. Keep P0-14 **blocked**, submit partial improvements for review and
 preserve all evidence while the next security remedy is decided.
+
+## Subsequent authorized stable-security run — 2026-12-04
+
+The maintainer requested remediation of the remaining P0-14 blockers. The
+previous outcome/proposal above is historical, not a claim that the new run lacks
+authorization. Source14e4e5e adds exact normal-APT OpenSSL3.5.10-1~deb13u1 updates
+to the common builder/runtime base. Its first actual amd64 build exited0 and APT
+reported3 upgraded/0 new/0 removed. Native/TLS, regressions and fresh unchanged
+scans are still required; no new passing-security result is claimed here.
+
+The [complete24-CVE reconciliation](P0-14_API_CVE_RECONCILIATION.md) records primary
+vendor findings, authenticated indexes across eight original platforms and actual
+old-runtime file/build observations. The nine OpenSSL CVEs have vendor fixes;
+the remaining15 currently have no fixed stable packages. These observations do
+not authorize VEX, severity changes or suppression. Actual new results belong in
+the [implementation report](../implementation/phase-00/reports/P0-14_REPORT.md).
