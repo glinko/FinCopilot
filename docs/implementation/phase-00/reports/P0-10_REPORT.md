@@ -2,8 +2,7 @@
 
 ## Status and review
 
-Status: `review`. Explicit maintainer assignment, stop at `review`.
-Independent acceptance: pending; implementing agents must not mark completed.
+Status: `completed`. Independent maintainer acceptance recorded below.
 Implementation/test revision:53932d7cf695d4067e737233cd5862d19a1dd516.
 Final report/coordination metadata follows that source pin; this report does not
 invent a self-referential final commit hash.
@@ -286,3 +285,14 @@ findings remained. Stress/family semantics and workspace accumulation findings
 were resolved before submission. This feedback establishes readiness for
 maintainer review; it is not independent maintainer acceptance, deployment
 authorization or permission to execute another task. No push/merge/deployment.
+
+## Maintainer acceptance — 2026-12-04
+
+The maintainer explicitly stated: «P0-10 принимаю. Зафиксируй приёмку.
+Запушь на github, слей ветки в main». This accepts the submitted handoff
+835894f (implementation/test source53932d7cf695d4067e737233cd5862d19a1dd516),
+including its disclosed test results and limitations. Manifest review→completed
+records this human decision, not implementing-agent self-acceptance. Accepted
+Phase0 progress becomes11/16 (68.75%);75% and phase closure are not reached.
+Push/merge is separately authorized by the same instruction; deployment is not.
+The original review-stage evidence above remains historical and is preserved.

@@ -123,7 +123,7 @@ tasks:
   report: reports/P0-09_REPORT.md
 - id: P0-10
   name: Synthetic Data Engine
-  status: review
+  status: completed
   criticality: high
   review_required: true
   dependencies:

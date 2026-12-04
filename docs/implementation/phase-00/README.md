@@ -100,18 +100,18 @@ P0-08 source `da9e59c` was maintainer-accepted on2026-12-04; this branch preserv
 its report as a cross-branch handoff, not a claim of integrated/deployed runtime.
 P0-12 source7f7dd24 is maintainer-accepted; see the [worker report](reports/P0-12_REPORT.md).
 P0-13 source422ed73 is maintainer-accepted on2026-12-04; deployment is separate.
-Accepted progress is10/16 (62.5%); Phase1/N+2 lookahead is recorded in the
+Accepted progress is11/16 (68.75%); Phase1/N+2 lookahead is recorded in the
 [P0-13 report](reports/P0-13_REPORT.md); Phase1 reconciliation/pack approval and
 execution are still pending. The separately authorized existing review rollout
 is recorded in the [publication receipt](../review-environment/P0-13_PUBLICATION_RECEIPT.md);
 worker/RabbitMQ remain disabled. Future deployments retain separate approval gates.
 
-P0-10 source53932d7 is in `review`, not accepted or deployed. Its deterministic
+P0-10 source53932d7 / handoff835894f was explicitly accepted by the maintainer. Its deterministic
 six-persona generator, test-only truth and authenticated scoped activation/reset
 passed Linux unit, real PostgreSQL current/clean/restore and pinned web checks;
 see [source-bound evidence and limitations](reports/P0-10_REPORT.md). Required
 P0-08 provider runtime/tests were reused locally from accepted source da9e59c.
-Accepted progress remains10/16; next-phase authorization is unchanged.
+Accepted progress is11/16; next-phase authorization is unchanged.
 
 The original dependency table/diagram above is historical: P0-04 additionally
 requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest
