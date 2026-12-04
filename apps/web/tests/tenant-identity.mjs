@@ -489,6 +489,27 @@ try {
     (await page.getByLabel("Workspace name", { exact: true }).inputValue()) ===
       "Synthetic Renamed",
   );
+  stage = "explicit purpose consent before isolated financial fixture";
+  active = await session(page);
+  const beforeConsent = await api(page, "/api/v1/consents", {
+    headers: proofs(active, a),
+  });
+  require(beforeConsent.status === 200 && beforeConsent.data.items.length === 0);
+  const explicitConsent = await api(page, "/api/v1/consents", {
+    method: "POST",
+    headers: { ...proofs(active, a), "Content-Type": "application/json" },
+    body: JSON.stringify({
+      workspace_id: spaces[0].id,
+      purpose: "financial_data",
+      policy_version: "phase0-synthetic-v1",
+    }),
+  });
+  require(
+    explicitConsent.status === 200 &&
+      explicitConsent.data.workspace_id === spaces[0].id &&
+      explicitConsent.data.purpose === "financial_data" &&
+      explicitConsent.data.revoked_at === null,
+  );
   stage = "actual tenant scoped financial API and source privacy";
   control("seed_finance", { workspace: spaces[0].id });
   active = await session(page);
