@@ -8,7 +8,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,6 +96,58 @@ class CIControls(unittest.TestCase):
             CI.scan(command)
         self.assertNotIn(private, str(raised.exception))
         CI.scan(command, expected=17)
+
+    def test_insufficient_archive_headroom_refuses_before_save_or_archive_creation(self):
+        self.addCleanup(os.umask, os.umask(0o077))
+        image_size = 100_000_000
+        with (
+            patch.object(CI, "ROOT", self.root),
+            patch.object(CI, "verify_secret_scanner"),
+            patch.object(CI, "scan"),
+            patch.object(CI.subprocess, "check_output", return_value=str(image_size).encode()),
+            patch.object(
+                CI.shutil,
+                "disk_usage",
+                return_value=SimpleNamespace(free=image_size + 512 * 1024**2 - 1),
+            ),
+            patch.object(CI.subprocess, "run") as save,
+            redirect_stdout(StringIO()),
+            self.assertRaisesRegex(RuntimeError, "headroom"),
+        ):
+            CI.security_checks()
+        save.assert_not_called()
+        self.assertEqual(list((self.root / "artifacts/ci-security").glob("*.tar")), [])
+
+    def test_failed_docker_save_removes_only_its_partial_archive(self):
+        self.addCleanup(os.umask, os.umask(0o077))
+        destination = self.root / "artifacts/ci-security"
+        destination.mkdir(parents=True)
+        preserved = destination / "unrelated.tar"
+        preserved.write_bytes(b"Unrelated local artifact")
+        observed_partial = []
+
+        def interrupted(arguments, **options):
+            self.assertIn("save", arguments)
+            options["stdout"].write(b"Synthetic partial archive")
+            options["stdout"].flush()
+            observed_partial.append((destination / "api.tar").is_file())
+            raise subprocess.CalledProcessError(1, arguments)
+
+        with (
+            patch.object(CI, "ROOT", self.root),
+            patch.object(CI, "verify_secret_scanner"),
+            patch.object(CI, "scan"),
+            patch.object(CI.subprocess, "check_output", return_value=b"100000000"),
+            patch.object(CI.shutil, "disk_usage", return_value=SimpleNamespace(free=10 * 1024**3)),
+            patch.object(CI.subprocess, "run", side_effect=interrupted),
+            redirect_stdout(StringIO()),
+            self.assertRaises(subprocess.CalledProcessError),
+        ):
+            CI.security_checks()
+        self.assertEqual(observed_partial, [True])
+        self.assertFalse((destination / "api.tar").exists())
+        self.assertFalse((destination / "web.tar").exists())
+        self.assertEqual(preserved.read_bytes(), b"Unrelated local artifact")
 
 
 if __name__ == "__main__":

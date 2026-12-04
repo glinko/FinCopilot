@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import secrets
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -302,25 +303,45 @@ def security_checks() -> None:
     print("PASS JavaScript and Python dependency audits (high/critical threshold)")
     for kind in ("api", "web"):
         archive = destination / f"{kind}.tar"
-        # Docker writes to stdout opened by this process, preserving user-owned
-        # 0600 archives even when the Docker CLI itself requires sudo.
-        with archive.open("wb") as stream:
-            subprocess.run(
+        image_size = int(
+            subprocess.check_output(
                 [
                     "sudo",
                     "-n",
                     "docker",
                     "--host",
                     "unix:///var/run/docker.sock",
-                    "save",
+                    "image",
+                    "inspect",
+                    "--format",
+                    "{{.Size}}",
                     f"fincopilot-ci-{kind}:local",
                 ],
                 cwd=ROOT,
-                stdout=stream,
-                check=True,
-                timeout=120,
+                timeout=30,
             )
+        )
+        if shutil.disk_usage(destination).free < image_size + 512 * 1024**2:
+            raise RuntimeError("Insufficient scanner archive headroom; keep512MiB free")
+        # Docker writes to stdout opened by this process, preserving user-owned
+        # 0600 archives even when the Docker CLI itself requires sudo.
         try:
+            with archive.open("wb") as stream:
+                subprocess.run(
+                    [
+                        "sudo",
+                        "-n",
+                        "docker",
+                        "--host",
+                        "unix:///var/run/docker.sock",
+                        "save",
+                        f"fincopilot-ci-{kind}:local",
+                    ],
+                    cwd=ROOT,
+                    stdout=stream,
+                    check=True,
+                    timeout=120,
+                )
             scan(
                 [
                     grype,
