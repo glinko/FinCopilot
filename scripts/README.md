@@ -81,3 +81,9 @@ metrics URLs; no proxy, redirect, credential, external destination or persistent
 collector. See the [observability runbook](../docs/development/OBSERVABILITY.md).
 `verify-workers.py` now audits installed telemetry as well as worker source and
 tests actual prefork metrics/correlation and the local view on isolated resources.
+
+`probe-plaid-sandbox.py --synthetic-disposable` is a separate opt-in P0-09
+investigation helper. It prompts without echo, uses only the fixed Sandbox host,
+creates/removes only its own synthetic Item and emits sanitized counts/status.
+No provider adapter or deployment is enabled. See the
+[sandbox runbook](../docs/development/PLAID_SANDBOX.md).

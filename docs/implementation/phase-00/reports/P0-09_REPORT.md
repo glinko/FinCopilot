@@ -1,0 +1,143 @@
+# P0-09 — Provider feasibility: preliminary Plaid sandbox investigation
+
+Status: `blocked` for full P0-09 readiness/acceptance; authorized preliminary
+Plaid checkpoint delivered. Independent review pending. Date:2026-12-04.
+Base:a5313bc8ea0a3813229578cc92dbf311e89864fd. Branch:
+`codex/p0-09-plaid-sandbox`; same existing checkout, no other active claim.
+
+## Authorization, dependencies and baseline
+
+Maintainer requested Plaid Build Kit, supplied test access, completed Plaid OAuth
+in Chrome and explicitly instructed «Продолжай с sandbox». This assigns the
+Plaid-only sandbox investigation/setup portion of P0-09. Accepted P0-01 satisfies
+the start dependency. P0-08 remains review on sibling sourceda9e59c, so full P0-09
+readiness/acceptance is unavailable. No P0-08 acceptance, full adapter, provider
+selection, new phase, public deployment or real bank-data access is inferred.
+
+Reuse existing modular-monolith boundaries, canonical exact financial model,
+approved tenant/source contracts and existing deployment isolation. No runtime
+code, schema, credentials on review VM or existing public release will change.
+Archive metadata remains untracked/preserved. Baseline repository scan/branch
+were inspected; no existing Plaid adapter, SDK or provider research directory.
+Prior Phase0 tests and release proofs remain historical, not sandbox evidence.
+
+## Pre-implementation plan and documentation impact
+
+1. Verify configured https://mcp.plaid.com/mcp and OAuth developer scope without
+   inspecting production data. Keep credentials in Codex's managed store, never
+   logs/source; old callback timeout is a failed setup attempt, not a successful
+   account-access test.
+2. Inspect only MCP tool metadata. Current chat does not expose newly added tools;
+   use a transport-only managed Codex inventory (no new agent/thread/model run).
+   Record actual Build Kit tools and distinguish guidance/configuration from
+   Sandbox API execution.
+3. Implement a small isolated opt-in Sandbox-only probe, no product adapter.
+   Read credentials without echo, verify endpoint/no redirect, create only an
+   explicitly synthetic test Item, check accounts/balances and bounded change
+   pagination, and remove the Item in finally. No payload/account/token logging.
+4. Record sanitized outcomes, cleanup and unsupported/unknown features. No
+   switching to Production, real Link flow, bank credentials or paid signup.
+5. Create docs/providers/plaid.md and a sandbox runbook; update manifest/report/
+   roadmap factual checkpoint. Full provider comparison/cost/ADR-013 remains
+   deferred until assigned scope/prerequisites/evidence allow it.
+
+No migration or public API/client/UI change. Probe rollback is cleanup of only
+its own disposable Sandbox Item; never reset databases or remove another Item.
+Actual endpoint fields/product access must be verified, not inferred from OAuth.
+
+## Initial setup evidence
+
+- Original `codex mcp add plaid --url https://mcp.plaid.com/mcp` saved the server,
+  but timed out waiting for localhost callback (exit1). No false logged-in claim.
+- Repeated `codex mcp login plaid` after maintainer Chrome sign-in exited0;
+  `codex mcp list --json` reports enabled/oauth. Callback already consumed; no
+  replay and no code/token saved in this report.
+- Protected-resource metadata advertises resource https://mcp.plaid.com/mcp,
+  issuer https://api.dashboard.plaid.com and scope mcp:developer.
+- Codex CLI0.173.0-alpha.4.1 managed MCP inventory exited0 and returned six tools:
+  build_workflow, build_guidance, build_check_acceptance, build_feedback,
+  dashboard_list_clients, dashboard_get_state. Catalog inspection is not a tool
+  invocation, provider-data read or product-entitlement validation.
+
+## Planning and handoff
+
+Accepted Phase0 progress remains9/16 (56.25%). This preliminary task cannot be
+projected as accepted until hard P0-08 acceptance and all full P0-09 criteria pass.
+PLAN-01-001/PLAN-02-001 assessments from P0-13 remain applicable: Phase1 provider
+contracts, consent, cursor/source scope and canonical mapping need reconciliation;
+Phase2 coverage/freshness/currency rules remain provisional. No75%/closure gate.
+Plaid-only evidence must not be treated as Quiltt/FinGoal validation or provider
+selection. Existing review/synthetic releaseccf448c is outside this change set.
+
+## Implemented checkpoint and validation
+
+New scripts/probe-plaid-sandbox.py is a standalone opt-in probe, not an adapter.
+Fixed HTTPS Sandbox host, explicit version2020-09-14, public synthetic test
+institution, closed paths, no credential overrides/proxy/redirect, bounded
+response/time/page/retry budgets and hidden interactive input. Credentials/tokens
+remain in process memory; only safe codes/counts/status are returned. No SDK,
+new dependency, financial DTO/API/client/UI, migration or deployment change.
+JSON monetary numbers use Decimal/int, nulls remain unknown; no aggregation.
+Cleanup removes only the newly created test Item in finally and checks revoked
+access. A creation/exchange ambiguity or abrupt process loss is honestly unknown
+cleanup; manual inspection must stay within this disposable Sandbox workflow.
+
+| Command / scenario | Exit | Actual result |
+|---|---|---|
+| `codex mcp login plaid`; sanitized `codex mcp list --json` |0/0|OAuth success; enabled/o_auth; scope mcp:developer; original timed-out attempt remains failed |
+| Transport-only local Codex app-server initialize + `mcpServerStatus/list` for plaid |0|6 Build Kit/Dashboard tool definitions; no model/thread/agent run or private Dashboard tool invocation |
+| First `.venv/Scripts/python.exe scripts/probe-plaid-sandbox.py --synthetic-disposable` |1|14 accounts,48 additions,1 current page set,18 unknown balance fields; own Item removal succeeded, but post-removal verifier accepted only INVALID_ACCESS_TOKEN and reported false |
+| Corrected identical command |0|At2026-12-04T14:17:56.271011Z:14 accounts,16 additions,0 modified/removed,1 current page set; exact balance/transaction parsing;18 unknown balance fields; own Item removed, next accounts read rejected with ITEM_NOT_FOUND |
+| `.venv/Scripts/python.exe -m unittest discover -s tests/repository -q` |0|15 tests,1 pre-existing Linux-only skip;8 new probe boundary/privacy/cleanup/decimal/pagination cases passed |
+| `.venv/Scripts/ruff.exe check scripts/probe-plaid-sandbox.py tests/repository/test_plaid_sandbox_probe.py` |0|Passed after fixing an initial semicolon style error; no assertion weakened |
+| `.venv/Scripts/python.exe scripts/check_repository.py --syntax`; `git diff --check` |0/0|Repository hygiene/syntax/secret heuristics and whitespace passed, not a security certification |
+| Windows targeted progress-snapshot acceptance/reopening tests |0|2 passed; accepted count9/16 and independent-prerequisite checks preserved |
+| Manifest safe-load unique IDs/status/spec paths/dependency DFS and new document links |0|Passed; no missing specification or dependency cycle |
+
+The new tests verify foreign URL/query/credential-override rejection before any
+network call; provider message/ID suppression; Sandbox-only versioned target and
+exact Decimal parsing; cleanup after a failed read; null preservation; no pass
+on failed removal or unrelated post-removal rate limiting; pagination mutation
+discard/restart from the original cursor; hard page bound. Existing backend/
+frontend/real PG suites were not rerun because no product/runtime/schema changed.
+Those historical tests are not presented as new sandbox evidence.
+
+Initial failed revocation assertion was corrected from documented semantics:
+https://plaid.com/docs/errors/item/#item_not_found explicitly covers previously
+removed Items. The new run observed that exact error. No error response payload,
+request/account/Item ID, cursor, amount, key, access token or callback code is
+retained in source/report. Both test Items reached successful removal; successful
+cleanup is not a promise about provider retention/backup/derived-data rights.
+
+## Acceptance evidence and remaining blockers
+
+| Criterion / test | State / evidence / next action |
+|---|---|
+| P0-09-TEST-001 official evidence | Partial: dated primary Plaid docs in docs/providers/plaid.md; Quiltt/FinGoal not investigated in this assigned scope |
+| P0-09-TEST-002 synthetic accounts | Demonstrated for Plaid-only API create/exchange/read/dispose; no UI/real bank flow |
+| P0-09-TEST-003 business/enrichment | Not run; default test account count is not business coverage or Enrich evidence |
+| P0-09-TEST-004 webhook/lifecycle | Disposal and access invalidation demonstrated; webhook signature/receiver, refresh/reconnect and remaining lifecycle cases not run |
+| P0-09-TEST-005 canonical mapping | Partial current sync/decimal/null semantics; mutation handling tested with deterministic fixture; real modification/removal/pending/currency/exponent/source mapping not validated against accepted P0-08 |
+| P0-09-TEST-006 costs / WL-22 rights | Not validated; no pricing quote, commercial commitment, embedded/retention/AI/derived-data approval or provider-selection ADR |
+| Hard prerequisite P0-08 | Maintainer acceptance required against sourceda9e59c; remains review and its runtime abstraction is not integrated into this branch. No silent acceptance or contract workaround |
+| Build Kit callable tools | Current chat lacks hot-loaded tool handles; inventory/auth verified through managed transport. Workflow/acceptance verdict and Dashboard configuration were not called or inferred. Next client refresh may expose tools |
+| Independent acceptance | Full P0-09 cannot be marked review/completed from this checkpoint; no acceptance requested or invented |
+
+## Documentation lifecycle and safe next action
+
+| Trigger | Document / action | Result / owner |
+|---|---|---|
+| New provider experiment | docs/providers/plaid.md | Dated documented/demonstrated/unknown distinctions and primary links; P0-09/P0-11/Phase1 review |
+| New secret/network/cleanup boundary | docs/development/PLAID_SANDBOX.md | Hidden input, fixed host, no production/redirect, deletion limits, errors and exact commands |
+| Development command/checkpoint | scripts/README.md, phase manifest/report, ROADMAP | Updated actual bounded work and full-readiness block; accepted count9/16 unchanged |
+| Complete provider pack/ADR-013 | Existing full P0-09 spec | Deferred pending accepted abstraction, wider assigned scope/access and real comparative/commercial/lifecycle evidence; no empty speculative documents |
+| Deployment/canonical financial architecture | Existing runbooks, ADR-014 and financial contracts | No change needed; current review runtime/DB/secrets untouched |
+
+Required documentation for this limited checkpoint is supplied. Full task
+documentation/comparison/security evidence remains incomplete and blocks full
+acceptance. No active claim/process remains at handoff. Next safe action:
+independent P0-08 review/acceptance, then verify its actual interfaces and resume
+full P0-09 under authorization. Do not dispatch a provider adapter, Phase1 or
+another implementation task automatically. The supplied production secret was
+not used; sandbox credentials were not persisted, and no new secret is requested
+in chat. Replacing exposed credentials is an operator action in Plaid Dashboard.

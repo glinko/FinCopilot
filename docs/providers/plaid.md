@@ -1,0 +1,73 @@
+# Plaid — preliminary sandbox evidence
+
+Evidence date:2026-12-04. P0-09 preliminary Plaid-only scope, not provider
+selection, full adapter, commercial/white-label approval or production evidence.
+See the [task report](../implementation/phase-00/reports/P0-09_REPORT.md).
+
+## Observed development access
+
+The maintainer-specified developer MCP endpoint is https://mcp.plaid.com/mcp.
+Its protected-resource metadata advertises mcp:developer and Dashboard OAuth.
+After a timed-out callback, a fresh managed Codex login succeeded. Transport-only
+inventory returned build_workflow, build_guidance, build_check_acceptance,
+build_feedback, dashboard_list_clients and dashboard_get_state. Only metadata
+was inspected; no workflow verdict, product entitlement or private Dashboard
+state was fetched. The current chat has not hot-loaded those callable tools.
+
+This endpoint differs from the
+[documented Dashboard diagnostics MCP](https://plaid.com/docs/resources/mcp/),
+which is production-oriented, and the local sandbox MCP in Plaid's coding
+toolkit. Do not substitute a production diagnostics endpoint or secret. Developer
+OAuth is not a Sandbox API key or evidence that an integration is complete.
+
+## Actual synthetic API probe
+
+HTTPS calls were restricted to sandbox.plaid.com; no production fallback,
+redirect, proxy, bank login, account/routing-number endpoint or public webhook.
+Version header2020-09-14 was explicitly pinned per the
+[API versioning contract](https://plaid.com/docs/api/versioning/).
+The probe used First Platypus Bank ins_109508, an explicitly
+[sandbox-only institution](https://plaid.com/docs/sandbox/institutions/).
+This synthetic institution ID is public test configuration, not a customer ID.
+
+Successful run at14:17:56 UTC:
+
+| Observation | Actual evidence | Limit |
+|---|---|---|
+| Authenticated sandbox access | Institution lookup, public-token create/exchange succeeded | Does not establish production rights |
+| Multiple accounts and balances |14 accounts; balances parsed with Decimal/integer,18 missing balance fields retained as unknown | No available-balance substitution or cross-currency aggregation; no live balance refresh demonstrated |
+| Incremental API | /transactions/sync returned16 additions in one complete current page set,0 modifications/removals | has_more:false is not proof of complete historical coverage; sign/revision/pending behavior still needs mapping |
+| Disposal | Own Item removed; subsequent accounts read returned ITEM_NOT_FOUND | Not a general retention/derived-data/backup deletion guarantee |
+
+An earlier run read14 accounts and48 additions, then successfully removed its
+Item, but the verifier expected only INVALID_ACCESS_TOKEN and reported failure
+for the post-removal response. The corrected run explicitly observed
+[ITEM_NOT_FOUND](https://plaid.com/docs/errors/item/#item_not_found), a documented
+removed-Item outcome. No response assertion was skipped. The differing observed
+transaction counts demonstrate why an initial response cannot establish coverage.
+
+The [sandbox API](https://plaid.com/docs/api/sandbox/) supports synthetic token
+creation; [Item lifecycle](https://plaid.com/docs/api/items/) defines removal.
+[Transaction sync](https://plaid.com/docs/api/products/transactions/) requires
+restart of the whole pagination update from its original cursor after a mutation;
+the probe bounds pages/retries and tests discard of partial updates. It does not
+persist cursors, normalize source facts, implement ingestion or demonstrate
+real-provider exactly-once behavior. No real financial data was accessed.
+
+## Unverified capabilities and obligations
+
+| Topic | Current state / next evidence |
+|---|---|
+| Business accounts / multiple businesses | Unknown; default synthetic account types do not prove business coverage or legal ownership |
+| Account/workspace/customer mapping | Must use reviewed tenant/config/provider namespaces and independent source consent; upstream Item identity grants no local access |
+| Amount sign, dates, pending→posted, corrections/removals, duplicate sources | Not validated against P0-08 contracts; preserve original source facts and exact currency/exponent/rounding |
+| Freshness/history/refresh/reconnect | Initial page set observed only; no real coverage/refresh/reconnect claim |
+| Webhook signatures and revocation races | Not run; requires an isolated receiver and documented key/replay lifecycle, not a public callback added during this probe |
+| Enrichment/merchant confidence/tax | Unknown; no separate Enrich call, confidence score or deductibility inference |
+| Pricing/retention/deletion/derived data/AI sharing | No commercial quote or legal rights validated; sandbox behavior cannot approve them |
+| White-label/embedded/customer separation | Unknown; requires contractual confirmation and separate reviewed integration design (WL-22) |
+| Quiltt / FinGoal comparison | Outside this bounded Plaid run; no credentials or provider observations inferred |
+
+Full P0-09 readiness still requires accepted P0-08 and its interface verification,
+comparison/cost evidence and all mandatory lifecycle/security checks. ADR-013 is
+reserved; no new provider-selection decision is created or accepted here.
