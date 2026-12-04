@@ -100,7 +100,7 @@ tasks:
   report: reports/P0-07_CR-0001_REMEDIATION.md
 - id: P0-08
   name: Provider Abstraction
-  status: pending
+  status: review
   criticality: critical
   review_required: true
   dependencies:
@@ -154,7 +154,7 @@ tasks:
   report: reports/P0-11_REPORT.md
 - id: P0-12
   name: Background Workers
-  status: pending
+  status: review
   criticality: high
   review_required: true
   dependencies:

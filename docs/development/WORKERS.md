@@ -1,0 +1,101 @@
+# P0-12 synthetic worker
+
+`fincopilot_api.worker` uses the existing modular-monolith package, running in a
+separate Celery 5.7.0 process/container. Only `fincopilot.synthetic_demo.v1` exists;
+no financial job, user impersonation, bank synchronization or external AI call.
+
+## Contract and service authority
+
+JSON envelopes contain exactly six fields: integer `version=1`, `tenant_id`,
+`scope_ref`, `scope_version`, `operation_id`, `correlation_id`. UUIDs are references,
+not authority. Unknown/extra fields, bool versions and large inputs are discarded
+without logging/storage of bodies. Producer validates before publishing. No
+financial records, credentials, user roles or owner identity travel in messages.
+
+Configuration requires a private RabbitMQ URL, worker-only DB URL, explicit service
+principal and owned synthetic-development instance. Login must be `fincopilot_worker`,
+never app/migrator/admin. Errors/reprs hide credentials; no production/review fallback.
+
+Additive migration `p012_0009` follows immutable `review_0008`. Private FORCE-RLS
+worker tables hold principals, scopes, completion/failure and fictional effects.
+Worker/app have no direct table grants. Worker can call only two fixed definer
+functions; no app schema, financial writer or SET ROLE app access. DB `session_user`
+must match the approved service principal. No tenant/user GUC impersonation.
+
+Server resolves active tenant/principal/source/captured owner/purpose/generation/
+expiry. Owner's tenant and workspace memberships are independent checks. Tenant
+admin is not service authority. Scope roots are immutable; status/expiry changes
+must advance generation. Every delivery owns/disposes its own session. Authorization
+share locks remain through atomic effect + completion, with a second scope check;
+revocation serializes with commit. Idempotency key is tenant + scope + operation.
+New generations cannot repurpose a completed operation. Only `synthetic_demo` is
+allowed; P0-11/Phase 1 must finalize consent before financial jobs can be added.
+
+## Delivery and recovery
+
+Persistent JSON + publisher confirms use explicit durable quorum queues:
+`fincopilot.synthetic.v1` and operator-only `fincopilot.synthetic.failed.v1`.
+Producer declares both first. Only main is consumed. Automatic unknown queues,
+pickle/YAML, remote control, task events and result backends are disabled. Prefetch
+and concurrency are one; soft/hard limits are 20/25 seconds.
+
+Late ACK follows atomic SQL commit. Crash after commit is redelivered and returns
+`duplicate` without a second effect. This is at-least-once delivery with idempotent
+effects, not exactly-once transport; the sample has no external side effect.
+
+Only connection loss, serialization/deadlock, lock timeout and cancellation retry:
+at most three application retries, exponential jitter capped at 30 seconds. Scope/
+operation denial is terminal. Valid terminal/exhausted envelopes go to failed queue;
+sanitized failure is durable when authorized DB access is available. Completion is
+never overwritten. Malformed bodies are discarded rather than dead-lettered.
+Static log formatting omits bodies/arguments/exception text/tracebacks, including
+Celery/Kombu rejection logs. P0-13 owns reviewed structured lifecycle telemetry.
+
+Worker loss/hard timeout requeues the original message; quorum delivery limit five
+bounds crash loops and routes exhausted delivery to failed queue. Celery worker-loss
+republish mode is disabled so the broker counter remains authoritative. Never
+automatically replay failed messages or purge live queues to fix health. Inspect
+scope/generation/expiry and completion first; preserve operation ID to determine
+whether commit occurred. Failed state needs explicit operator reconciliation.
+Check broker running/alarms, ready/unacknowledged/consumer counts AND reviewed
+synthetic completion; process liveness or an empty queue alone proves little.
+
+## Opt-in setup and validation
+
+Implementation does not deploy to the shared environment. On a separately approved
+owned dev target, apply the approved migration and run
+`uv run --frozen --no-sync python scripts/configure-worker.py`.
+It verifies target/ownership, refuses an existing role/config, creates a separate
+password and mode0600 ignored `.env.worker`, and grants only reviewed functions.
+It does not start services or enroll a tenant/scope. Interrupted setup may leave a
+role without configuration: reconcile explicitly, never blindly rotate/adopt it.
+
+Operator explicitly enrolls `worker.principals` with reviewed tenant/DB role, then
+`worker.scopes` with principal, same-tenant source, actual authorized owner, purpose
+`synthetic_demo`, generation and bounded expiry. Add its principal UUID to private
+`FINCOPILOT_WORKER_PRINCIPAL_ID`. No default tenant, email matching or bank key.
+Re-enabling authority requires explicit generation/scope review before replay.
+
+Build exact approved source with the API Dockerfile runtime target, tag
+`fincopilot-worker:dev`, and explicitly start Compose profile `worker` under its
+deployment authorization. Default `make up` does not start it. No host port/result
+store. Shared migration/role/cutover operations retain approval/recovery gates.
+
+```sh
+uv run --frozen --no-sync pytest -q tests/backend/unit/test_worker.py
+uv run --frozen --no-sync ruff check apps/api/src packages/financial-domain/src tests/backend
+uv run --frozen --no-sync mypy
+uv run --frozen --no-sync python scripts/verify-workers.py
+uv run --frozen --no-sync python scripts/verify-backend.py --isolated-only
+```
+
+Worker harness tests actual PG/RabbitMQ/processes with per-run generated secrets,
+nonce labels, serialization lock, internal network, resource caps and tmpfs DB/
+broker. No host ports or persistent volumes. Test-only crash injection is in
+`tests/backend/integration/worker_probe.py`, copied only to test images. Runtime
+has no failure flags. Baseline harness adds clean install, recovery and DB-loss
+checks. Isolated harnesses never read live `.env` or replace shared images/data.
+
+Checked official references: [Celery ACK/retry settings](https://docs.celeryq.dev/en/stable/userguide/configuration.html),
+[Celery tasks](https://docs.celeryq.dev/en/stable/userguide/tasks.html),
+[RabbitMQ poison-message handling](https://www.rabbitmq.com/docs/quorum-queues#poison-message-handling).

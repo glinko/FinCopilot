@@ -96,7 +96,10 @@ P0-03/04/05/06 remediation and P0-07 financial tenant implementation are accepte
 The maintainer explicitly closed the foundational CR gate against the preserved
 269-file P0-07 snapshot. See [closure evidence](CR-0001_CLOSURE.md) and
 [historical decisions](CR-0001_APPROVAL.md). P0-01–07 are completed (7/16, 43.75%);
-P0-08 remains pending for a new authorized task invocation. No partial tenant
+P0-08 is independently in review on `phase-00/p0-08` (`da9e59c`); this branch
+preserves its report as a cross-branch handoff, not a claim of accepted integration.
+P0-12 is independently in review; see the [worker report](reports/P0-12_REPORT.md).
+Accepted progress remains 7/16. No partial tenant
 stack is deployed; shared cutover requires separate approval.
 
 The original dependency table/diagram above is historical: P0-04 additionally

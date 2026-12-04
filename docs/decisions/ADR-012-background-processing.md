@@ -37,3 +37,16 @@ approved deployment decision; no cloud resources are provisioned here.
 P0-12 worker implementation, P0-11 security review, load/failure measurements, or
 an authorized production queue selection. Stop the project with `make down` to
 roll back runtime containers while preserving data; no queue deletion is provided.
+
+## P0-12 implementation proposal — 2026-12-03
+
+Preserve Proposed status; independent acceptance remains pending. Use existing API
+packaging with separate Celery 5.7.0 process, private RabbitMQ and no result backend.
+JSON references, persistent quorum queues/confirms, late ACK and atomic scoped SQL
+effect/completion handle at-least-once delivery. Bound application retries and
+crash redelivery separately; failed envelopes require operator reconciliation.
+No exactly-once claim. Additive p012_0009 supplies private tables/fixed definer
+functions. Separate non-bypass role and explicit tenant/service/source/owner/purpose/
+generation scope replace user impersonation. No financial access: only a fictional
+marker. P0-11/Phase 1 must finalize consent before financial jobs. See the
+[worker setup, limits and recovery runbook](../development/WORKERS.md).

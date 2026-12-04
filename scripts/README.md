@@ -61,3 +61,17 @@ P0-07 current backend harness replaces historical financial profiles with curren
 Only nonce-owned containers/test DBs/tmpfs are used. Original and restored currency
 totals/history are compared; live DB/realm and app images are untouched. Namespace
 migration accepts explicit reviewed --financial-namespace-map, never defaults.
+
+P0-12 `verify-workers.py` uses generated test-only credentials, nonce-labelled
+PG/Redis/RabbitMQ containers, a private internal network and the shared backend
+verification lock. It checks installed worker source hashes and actual runtime
+CLI, duplicate delivery, post-commit crash, queued restart, bounded retries,
+failed queue and tenant/service/source revocation. No live `.env` or shared image
+replacement. `verify-backend.py --isolated-only` generates independent secrets and
+also checks clean/upgrade/protected restore with source DB owner/ACL fidelity.
+
+`configure-worker.py` is a guarded operator action on the owned development DB,
+requiring separate deployment authorization. It creates only a worker login and
+ignored mode0600 `.env.worker`; it refuses existing role/configuration and does
+not enroll a tenant/principal/scope or start a worker. See the
+[worker contract/setup/recovery runbook](../docs/development/WORKERS.md).

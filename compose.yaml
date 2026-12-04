@@ -60,6 +60,28 @@ services:
       timeout: 5s
       retries: 10
 
+  worker:
+    <<: *common
+    profiles: [worker]
+    image: fincopilot-worker:dev
+    pull_policy: never
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.50
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    env_file:
+      - path: .env.worker
+        required: false
+    command: [python, -m, fincopilot_api.worker]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
   rabbitmq:
     <<: *common
     image: docker.io/library/rabbitmq:4.4.1-alpine@sha256:f25fbfbdb2754040e334ec6d6290a72d789027fadf7ee1702fadc7695cc90c77

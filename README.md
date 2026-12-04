@@ -16,7 +16,10 @@ Phase0 is active. Historical original-scope P0-01 through P0-06 acceptance is pr
 **P0-01–07 are accepted; the maintainer closed the foundational CR-0001 gate.**
 See the [revision-bound closure](docs/implementation/phase-00/CR-0001_CLOSURE.md)
 and [approval history](docs/implementation/phase-00/CR-0001_APPROVAL.md). P0-08 is
-pending for the next authorized task invocation. Shared migration and API/web
+in independent review on branch `phase-00/p0-08` (source `da9e59c`), not accepted.
+This independent branch implements [P0-12 background workers](docs/implementation/phase-00/reports/P0-12_REPORT.md).
+P0-12 is in `review`; independent acceptance is pending.
+Shared migration and API/web
 cutover require separate approval; use isolated tests.
 
 The deployed original P0-07 runtime remains unchanged; accepted tenant source is not deployed.
@@ -92,6 +95,9 @@ P0-07 adds the [financial domain](docs/architecture/FINANCIAL_DOMAIN.md),
 [safe-money/scoped API](docs/api/FINANCIAL_DOMAIN.md) and
 [migration/test runbook](docs/development/FINANCIAL_DOMAIN.md). Its source ingestion
 is synthetic-only and internal; financial UI/provider/analytics remain unavailable.
+P0-12 adds the opt-in [synthetic worker and recovery contract](docs/development/WORKERS.md):
+Celery/RabbitMQ, a separate service DB identity and scoped atomic demo effects.
+No shared worker deployment or financial processing is enabled.
 
 ## Repository map
 

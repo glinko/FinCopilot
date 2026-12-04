@@ -1,0 +1,29 @@
+# Overlay only for verify-workers.py's nonce-owned disposable backend stack.
+services:
+  rabbitmq:
+    image: docker.io/library/rabbitmq:4.4.1-alpine@sha256:f25fbfbdb2754040e334ec6d6290a72d789027fadf7ee1702fadc7695cc90c77
+    hostname: rabbitmq
+    networks: [private]
+    mem_limit: 256m
+    cpus: 0.50
+    tmpfs: ["/var/lib/rabbitmq:size=64m"]
+    environment:
+      RABBITMQ_DEFAULT_USER: fincopilot
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?}
+      RABBITMQ_DEFAULT_VHOST: fincopilot_demo
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: +S 1:1 +A 2
+    volumes:
+      - ./rabbitmq-test.conf:/etc/rabbitmq/conf.d/20-fincopilot.conf:ro
+    healthcheck:
+      test: [CMD-SHELL, 'rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms']
+      interval: 3s
+      timeout: 10s
+      retries: 30
+      start_period: 15s
+    labels:
+      cv.fincopilot.test-run: ${FINCOPILOT_INSTANCE_ID:?}
+  runner:
+    mem_limit: 512m
+    environment:
+      FINCOPILOT_WORKER_DATABASE_URL: postgresql+psycopg://fincopilot_worker:${FINCOPILOT_WORKER_PASSWORD:?}@postgres:5432/fincopilot_demo
+      FINCOPILOT_WORKER_BROKER_URL: amqp://fincopilot:${RABBITMQ_PASSWORD:?}@rabbitmq:5672/fincopilot_demo

@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from fincopilot_api.migrate import migrate
+from fincopilot_api.migrate import migrate, migration_head
 from fincopilot_api.settings import load_migration_settings, load_settings
 from pydantic import SecretStr
 from sqlalchemy import create_engine, text
@@ -36,15 +36,22 @@ def main():
             with engine.connect() as db:
                 guard=db.execute(text("SELECT environment,data_mode,project,instance_id FROM infra.environment_guard")).one()
                 assert tuple(guard)==("development","synthetic","fincopilot-dev",settings.instance_id)
+                assert db.execute(text("SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname=current_database()")).scalar_one()=="fincopilot_migrator"
                 assert db.execute(text("SELECT version_num FROM app.alembic_version")).scalar_one()=="p0cr_0006"
                 assert db.execute(text("SELECT count(*) FROM app.transactions")).scalar_one()==2
         before=snapshot(source)
         assert snapshot(restored)==before
+        def database_acl(engine):
+            with engine.connect() as db:
+                return db.execute(text("SELECT x.grantee,x.privilege_type,x.is_grantable FROM pg_database d CROSS JOIN LATERAL aclexplode(coalesce(d.datacl,acldefault('d',d.datdba))) x WHERE d.datname=current_database() ORDER BY 1,2,3")).all()
+        assert database_acl(restored)==database_acl(source)
         payload=json.loads(Path("/tmp/fincopilot-recovery-map.json").read_text())
         # Explicit test-only new DB selection; migrate still enforces guard/role.
         restored_settings=settings.model_copy(update={"migration_database_url":SecretStr(restored_url.render_as_string(hide_password=False))})
         migrate(restored_settings,financial_namespace_mapping=payload["mapping"])
         migrate(restored_settings)
+        with restored.connect() as db:
+            assert db.execute(text("SELECT version_num FROM app.alembic_version")).scalar_one()==migration_head()
         assert snapshot(restored)==before
         with source.connect() as db:
             assert db.execute(text("SELECT version_num FROM app.alembic_version")).scalar_one()=="p0cr_0006"
@@ -56,7 +63,7 @@ def main():
                 assert db.execute(text("SELECT count(*) FROM app.transactions")).scalar_one()==0
         finally:
             app.dispose()
-        print("PASS protected isolated pg_dump/restore at0006; restored0007 upgrade/idempotence, stable IDs/history/nulls/exact currency totals and runtime RLS; original source unchanged")
+        print("PASS protected isolated pg_dump/restore at0006; restored "+migration_head()+" upgrade/idempotence, owner/ACL fidelity, stable IDs/history/nulls/exact currency totals and runtime RLS; original source unchanged")
     finally:
         source.dispose()
         restored.dispose()

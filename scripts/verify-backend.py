@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Real backend checks on disposable, separately labelled synthetic containers."""
-import importlib.util
+import argparse
 import fcntl
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import secrets
+import socket
 import tempfile
 
 SPEC = importlib.util.spec_from_file_location('dev_stack', Path(__file__).with_name('dev-stack.py'))
@@ -14,10 +16,19 @@ STACK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STACK)
 
 
-def main():
-    live = STACK.load_env()
-    STACK.check_ownership(live)
-    STACK.verify_database_target(live)
+def main(isolated_only=False):
+    if isolated_only:
+        # No live .env, database or shared service is read in this mode. Actual
+        # nonce ownership/network/cleanup checks below are identical in both modes.
+        live = {'APP_ENV': 'development', 'DATA_MODE': 'synthetic',
+                'FINCOPILOT_HOSTNAME': socket.gethostname(),
+                'FINCOPILOT_INSTANCE_ID': secrets.token_hex(16),
+                **{key: secrets.token_hex(32) for key in STACK.PASSWORDS}}
+        STACK.validate_values(live)
+    else:
+        live = STACK.load_env()
+        STACK.check_ownership(live)
+        STACK.verify_database_target(live)
     nonce = secrets.token_hex(16)
     project = 'fincopilot-p003-'+nonce[:12]
     values = {**live, 'FINCOPILOT_INSTANCE_ID': nonce,
@@ -89,7 +100,8 @@ def main():
                     if checkpoint != 'p0cr_0006':
                         raise STACK.StackError('Refused: recovery source checkpoint mismatch.')
                     # Only this nonce-owned tmpfs PostgreSQL. No live DB/dump/volume.
-                    compose('exec', '-T', 'postgres', 'sh', '-ec', 'umask 077; pg_dump -U fincopilot_admin -Fc -f /tmp/fincopilot-recovery.dump fincopilot_demo; chmod 600 /tmp/fincopilot-recovery.dump; createdb -U fincopilot_admin fincopilot_restore; pg_restore -U fincopilot_admin --exit-on-error -d fincopilot_restore /tmp/fincopilot-recovery.dump', timeout=60)
+                    compose('exec', '-T', 'postgres', 'sh', '-ec', 'umask 077; pg_dump -U fincopilot_admin -Fc -f /tmp/fincopilot-recovery.dump fincopilot_demo; chmod 600 /tmp/fincopilot-recovery.dump; createdb -U fincopilot_admin -O fincopilot_migrator fincopilot_restore; pg_restore -U fincopilot_admin --exit-on-error -d fincopilot_restore /tmp/fincopilot-recovery.dump', timeout=60)
+                    compose('exec', '-T', 'postgres', 'psql', '-U', 'fincopilot_admin', '-d', 'postgres', '-Xq', '-v', 'ON_ERROR_STOP=1', '-c', 'REVOKE ALL ON DATABASE fincopilot_restore FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_restore TO fincopilot_app;')
                     output = compose('exec', '-T', 'runner', 'python', 'tests/backend/integration/verify_restore.py', timeout=60)
                     print(STACK.redact(output, values), end='', flush=True)
             print('Stopping only the isolated test PostgreSQL for the database-loss scenario.', flush=True)
@@ -108,6 +120,10 @@ def main():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--isolated-only', action='store_true',
+                        help='Generate test-only configuration without reading the live stack.')
+    arguments = parser.parse_args()
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
         with (STACK.ROOT.parent/'deployment-records/backend-verification.lock').open('a') as lock:
@@ -115,7 +131,7 @@ if __name__ == '__main__':
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise STACK.StackError('Backend verification already running; wait for that run to finish.') from None
-            main()
+            main(isolated_only=arguments.isolated_only)
     except STACK.StackError as error:
         raise SystemExit(str(error))
     except Exception:
