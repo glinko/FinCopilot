@@ -26,4 +26,3 @@ ReadWritePaths=/srv/fincopilot/roadmap-publisher /srv/fincopilot/review/progress
 ReadOnlyPaths=/srv/fincopilot/review/progress/release.json /srv/fincopilot/review/progress/deployment.json
 MemoryMax=256M
 CPUQuota=25%
-
