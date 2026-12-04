@@ -98,8 +98,8 @@ The maintainer explicitly closed the foundational CR gate against the preserved
 [historical decisions](CR-0001_APPROVAL.md). P0-01–07 are completed (7/16, 43.75%);
 P0-08 is independently in review on `phase-00/p0-08` (`da9e59c`); this branch
 preserves its report as a cross-branch handoff, not a claim of accepted integration.
-P0-12 is independently in review; see the [worker report](reports/P0-12_REPORT.md).
-Accepted progress remains 7/16. No partial tenant
+P0-12 source7f7dd24 is maintainer-accepted; see the [worker report](reports/P0-12_REPORT.md).
+Accepted progress is8/16 (50%); Phase1 assessment is due, not execution. No partial tenant
 stack is deployed; shared cutover requires separate approval.
 
 The original dependency table/diagram above is historical: P0-04 additionally

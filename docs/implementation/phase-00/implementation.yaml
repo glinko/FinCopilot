@@ -154,7 +154,7 @@ tasks:
   report: reports/P0-11_REPORT.md
 - id: P0-12
   name: Background Workers
-  status: review
+  status: completed
   criticality: high
   review_required: true
   dependencies:

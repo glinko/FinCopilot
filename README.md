@@ -18,7 +18,7 @@ See the [revision-bound closure](docs/implementation/phase-00/CR-0001_CLOSURE.md
 and [approval history](docs/implementation/phase-00/CR-0001_APPROVAL.md). P0-08 is
 in independent review on branch `phase-00/p0-08` (source `da9e59c`), not accepted.
 This independent branch implements [P0-12 background workers](docs/implementation/phase-00/reports/P0-12_REPORT.md).
-P0-12 is in `review`; independent acceptance is pending.
+P0-12 source `7f7dd24` is maintainer-accepted; its acceptance amendment is in the report.
 Shared migration and API/web
 cutover require separate approval; use isolated tests.
 

@@ -49,17 +49,17 @@ Do not wait for these milestones if a decision or contract change affects a late
 P0-07 tenant financial implementation and explicitly authorized closure.
 See [accepted revision/evidence](docs/implementation/phase-00/CR-0001_CLOSURE.md).
 P0-01–07 are completed; P0-08 is in review on `phase-00/p0-08` (`da9e59c`).
-P0-12 is independently in review on `phase-00/p0-12`; its hard prerequisites
+P0-12 source `7f7dd24` is maintainer-accepted on `phase-00/p0-12`; its hard prerequisites
 P0-02/03/07 are accepted. See the [P0-12 report](docs/implementation/phase-00/reports/P0-12_REPORT.md).
 Shared migration/deployment remains separately gated.
 
 Update the following fields after repository discovery and when relevant evidence changes. Use actual paths, accepted revisions and maintainer decisions; unknown remains unknown. The roadmap is a projection of the accepted manifest/report state, not a second task scheduler or source of truth for task acceptance.
 
 - Last assessed revision: integrated main `f1e96af6f97692a0acdb9b4d6fda709f90fce9cf` plus the current P0-12 working tree; P0-08 review source remains separately preserved in `da9e59c`.
-- Active phase: Phase0 only. P0-07 accepted; CR gate closed. P0-08 and P0-12 review; no new acceptance. Either task's independent acceptance would project 8/16 (50%).
-- Accepted progress:7/16 (43.75%); revised P0-03–07 scope accepted. Exact revision and independent maintainer decisions are linked above.
+- Active phase: Phase0 only. CR gate closed. P0-08 review; P0-12 accepted. P0-13 eligible under the current continuation.
+- Accepted progress:8/16 (50%); P0-12 maintainer decision/source are recorded in its report. P0-08 is not counted.
 - Approved task changes: P0-04 hard/start adds P0-03; P0-12 hard/start adds P0-07. Other graph edges preserved; authorized reopening is staged, not a blanket reset.
-- Phase closure/Phase1 authorization: not reached. No50%/75% milestone asserted; material architecture impact reviewed now and carried through existing Phase1–8 proposals.
+- Phase closure/Phase1 authorization: not reached. The50% planning assessment is due now; no75% milestone or next-phase execution authorization.
 - Infrastructure: unchanged4GiB/20GiB/private stack. Protected isolated recovery passed and integrated P0-07 is accepted; concrete shared snapshot/restore/cutover approval remains separate. Ongoing backups remain owner-deferred.
 
 See [P0-01 report](docs/implementation/phase-00/reports/P0-01_REPORT.md) and

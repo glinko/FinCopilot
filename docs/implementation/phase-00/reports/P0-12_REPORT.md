@@ -1,5 +1,16 @@
 # P0-12 — Background worker foundation
 
+## Maintainer acceptance amendment — 2026-12-03
+
+Accepted source: `7f7dd24`, branch `phase-00/p0-12`. Maintainer response to the
+source-bound review handoff: «ок. продолжай». The affirmative «ок» accepts that
+last P0-12 submission; continuation authorizes the next eligible task. This is a
+record of the maintainer decision, not implementing-agent self-acceptance. The
+known non-reproduced disposable broker boot failure remains documented below.
+No P0-08 acceptance, branch integration, publication, deployment or financial-job
+enablement is implied. P0-12 is `completed`; accepted mandatory progress is8/16
+(50%). The original review submission below is preserved as historical evidence.
+
 Status: `review`; independent acceptance pending.
 Base: `f1e96af6f97692a0acdb9b4d6fda709f90fce9cf`; branch `phase-00/p0-12`.
 Implementation revision: commit containing this report; resolve from Git metadata,
