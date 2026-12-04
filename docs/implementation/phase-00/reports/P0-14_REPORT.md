@@ -510,3 +510,43 @@ its actual revision. P0-15/16 cannot consume an accepted P0-14 prerequisite.
 GitHub Actions, push/PR/merge, publisher activation, shared broker enablement and
 application deployment were not performed. The live review release and its
 previously observed old packages remain unchanged.
+
+### Independent review and final handoff
+
+Independent agent `/root/p014_remediation_review` reviewed sealed revision
+61e9b5ce408e5cae7fdddec1d512a422ef51dafe and actual restricted receipts. No
+actionable P1/P2 remains in this bounded change; the required API security gate
+is still a real blocker. Its P2 documentation finding (old results presented as
+current) was fixed by explicit historical scope/headings/old-image labels.
+Reviewer verified immutable production inputs afterad6de6a, frozen locks and
+migrations/financial code, signature/pin/runtime boundaries, actual regressions,
+fresh JSON/CDX/rootfs equality and evidence permissions. This technical review
+does not manufacture independent maintainer task acceptance.
+
+Final source61e9b5c checks, all exit0:
+
+- `scripts/check_repository.py --syntax`: Linux471 tracked text files; Windows473
+  includes the two deliberately preserved unrelated archive files.
+- `python -m unittest discover -s tests/repository -p "test_*.py"`:89 tests,
+  one expected Windows-DPAPI-only skip on Linux. Windows Python3.12.13 separately
+  ran `test_quiltt_sandbox_probe.py`:5 passed, including actual synthetic DPAPI
+  roundtrip/no-overwrite; no real provider credential/network used.
+- `python -m pytest -q tests/backend/unit/test_progress_snapshot.py`:5 passed.
+- `uv run --frozen --no-sync python scripts/review-sync.py --output
+  /srv/fincopilot/deployment-records/p014-remediation-projection-61e9b5c`: private
+  candidate generated/validated, explicitly checked12/16=75%, P0-14 blocked with
+  no acceptance, current phase0 and unknown Phase1 mandatory denominator. No live
+  snapshot or publisher unit was installed/updated.
+- Pinned Gitleaks full fetched history:0 findings; no new exclusions.
+
+Receipts `p014-remediation-final-{hygiene,repository,progress,projection,secrets}.log`
+and restricted secrets JSON remain in deployment-records. Fresh scan JSON/CDX was
+also preserved in `p014-remediation-scans-d535d34/` (directory0700, six files0600),
+separate from historical copies. Both temporary Docker archives are absent.
+After review, `grype db delete` exited0, removing only the public advisory cache;
+`p014-remediation-db-cleanup.log`. Free disk returned to5176066048 bytes. All six
+original review services were independently observed running/healthy afterward;
+no live release/schema/realm/users/volumes were changed. Verification Git remained
+clean. This handoff adds documentation only; final commit identity is reported
+externally, without a self-referential report hash. Stop on the documented blocker
+with partial improvements available for maintainer review; no next task dispatched.
