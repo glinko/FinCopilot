@@ -1,6 +1,8 @@
 import importlib.util
 import io
+import json
 import unittest
+import urllib.error
 from contextlib import redirect_stdout
 from decimal import Decimal
 from pathlib import Path
@@ -21,6 +23,63 @@ def page(identifier='synthetic-row', amount=Decimal('-1.01'), *, more=False, cur
 
 
 class QuilttExperimentTests(unittest.TestCase):
+    def test_refresh_reason_distinguishes_enablement_repair_and_unknown(self):
+        for instruction, expected in [
+            ('Transactions Refresh is not enabled for this Environment.', 'environment_feature_disabled'),
+            ('This feature has not been enabled.', 'feature_disabled_scope_unknown'),
+            ('The Connection needs to be repaired. Complete the Reconnect Flow.', 'connection_requires_repair'),
+            ('Connection is in a syncing state.', 'connection_state_precondition'),
+            ('Refresh is not supported for Mock.', 'mock_refresh_unsupported'),
+            ('Refresh is not available in Sandbox.', 'sandbox_refresh_unsupported'),
+            ('Forbidden private-token p_synthetic', 'unclassified_http_error'),
+        ]:
+            raw = json.dumps({'instruction': instruction, 'requestId': 'private-request'}).encode()
+            self.assertEqual(probe.refresh_error_reason(403, raw), expected)
+        for raw in (b'not-json', b'[]', b'x' * 16385):
+            self.assertEqual(probe.refresh_error_reason(403, raw), 'unclassified_http_error')
+
+    def test_refresh_error_body_is_bounded_discarded_and_stream_closed(self):
+        client = probe.Client('synthetic-credential-only')
+        stream = io.BytesIO(json.dumps({'instruction': 'Transactions Refresh is not enabled for this Environment.',
+            'requestId': 'private-request', 'token': 'private-token'}).encode())
+        error = urllib.error.HTTPError('private-url', 403, 'private-message', {}, stream)
+        client.opener = Mock()
+        client.opener.open.side_effect = error
+        result = client.request('api', 'POST', '/v1/connections/conn_synthetic/transactions/refresh', {})
+        self.assertEqual(result, (403, None))
+        self.assertEqual(client.last_refresh_error, 'environment_feature_disabled')
+        self.assertTrue(stream.closed)
+        self.assertNotIn('private', repr(result) + client.last_refresh_error)
+
+    def test_nonrefresh_error_never_reads_body_or_retains_stale_reason(self):
+        client = probe.Client('synthetic-credential-only')
+        client.last_refresh_error = 'environment_feature_disabled'
+        stream = Mock()
+        client.opener = Mock()
+        client.opener.open.side_effect = urllib.error.HTTPError('private-url', 403, '', {}, stream)
+        self.assertEqual(client.request('api', 'GET', '/v1/profiles/p_test'), (403, None))
+        self.assertIsNone(client.last_refresh_error)
+        stream.read.assert_not_called()
+
+    def test_refresh_diagnosis_requires_synced_mock_and_does_not_retry(self):
+        client = Mock()
+        client.last_refresh_error = 'environment_feature_disabled'
+        client.request.side_effect = [(401, None), (403, None)]
+        summary = {'connections': [{'id': 'conn_test', 'provider': 'MOCK', 'status': 'SYNCED'}]}
+        client.gql.side_effect = [summary, {'connection': summary['connections'][0]}]
+        with patch.object(probe, 'verify_owner', return_value=200):
+            result = probe.lifecycle(client, {'profiles': [{}, {}]}, 'diagnose-refresh')
+        self.assertEqual(result['reason'], 'environment_feature_disabled')
+        self.assertEqual(client.request.call_count, 2)
+        self.assertEqual(client.request.call_args_list[0].kwargs['token'], 'invalid-synthetic-probe-token')
+        self.assertNotIn('token', client.request.call_args_list[1].kwargs)
+        client.gql.side_effect = None
+        client.gql.return_value = {'connections': [{'id': 'conn_test', 'provider': 'MOCK', 'status': 'ERROR_REPAIRABLE'}]}
+        client.request.reset_mock()
+        with patch.object(probe, 'verify_owner', return_value=200), self.assertRaises(probe.Failure):
+            probe.lifecycle(client, {'profiles': [{}, {}]}, 'diagnose-refresh')
+        client.request.assert_not_called()
+
     def test_explicit_gates_precede_secret_and_network(self):
         with patch.object(probe.access, 'load_secret') as secret, redirect_stdout(io.StringIO()):
             self.assertEqual(probe.main(['start']), 2)

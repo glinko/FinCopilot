@@ -37,15 +37,46 @@ def require(condition):
         raise Failure('EXPERIMENT_FAILED')
 
 
+def refresh_error_reason(status, raw):
+    """Closed diagnostic vocabulary; no provider text, identifiers or arbitrary codes."""
+    reasons = {401: 'invalid_credentials', 404: 'connection_not_found',
+        409: 'refresh_in_progress', 429: 'refresh_rate_limited'}
+    if status in reasons:
+        return reasons[status]
+    if status != 403 or len(raw) > 16384:
+        return 'unclassified_http_error'
+    try:
+        payload = json.loads(raw)
+        require(isinstance(payload, dict))
+        text = ' '.join(payload.get(key, '') for key in ('message', 'instruction')
+            if isinstance(payload.get(key), str)).lower()
+    except Exception:
+        return 'unclassified_http_error'
+    disabled = re.search(r'not (?:been )?enabled|disabled', text) is not None
+    if disabled and any(word in text for word in ('feature', 'transaction', 'refresh')):
+        return 'environment_feature_disabled' if 'environment' in text else 'feature_disabled_scope_unknown'
+    if 'mock' in text and any(word in text for word in ('unsupported', 'not supported', 'not available')):
+        return 'mock_refresh_unsupported'
+    if 'sandbox' in text and any(word in text for word in ('unsupported', 'not supported', 'not available')):
+        return 'sandbox_refresh_unsupported'
+    if 'connection' in text and any(word in text for word in ('repair', 'reconnect')):
+        return 'connection_requires_repair'
+    if 'connection' in text and 'state' in text:
+        return 'connection_state_precondition'
+    return 'unclassified_http_error'
+
+
 class Client:
     def __init__(self, secret):
         self.secret = access.validate_secret(secret)
+        self.last_refresh_error = None
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), access.NoRedirect())
 
     def __repr__(self):
         return 'QuilttExperiment(credentials=suppressed)'
 
     def request(self, scope, method, path, body=None, token=None):
+        self.last_refresh_error = None
         rules = {
             'api': {'POST': r'/v1/(profiles|graphql|accounts/acct_[A-Za-z0-9]+/balances/refresh|connections/conn_[A-Za-z0-9]+/transactions/refresh)',
                 'GET': r'/v1/profiles/[A-Za-z0-9_-]+', 'DELETE': r'/v1/profiles/[A-Za-z0-9_-]+'},
@@ -68,7 +99,15 @@ class Client:
                 return response.status, json.loads(raw, parse_float=Decimal) if raw else None
         except urllib.error.HTTPError as error:
             code = error.code
-            error.close()
+            try:
+                if scope == 'api' and method == 'POST' and path.endswith('/transactions/refresh'):
+                    try:
+                        raw = error.read(16385)
+                        self.last_refresh_error = refresh_error_reason(code, raw)
+                    except Exception:
+                        self.last_refresh_error = 'unclassified_http_error'
+            finally:
+                error.close()
             return code, None
         except Failure:
             raise
@@ -248,7 +287,8 @@ def snapshot(client, state):
 def lifecycle(client, state, action):
     a, b = state['profiles']
     require(verify_owner(client, state, a) == 200)
-    data = client.gql(a, SUMMARY)
+    query = 'query { connections { id provider status } }' if action == 'diagnose-refresh' else SUMMARY
+    data = client.gql(a, query)
     require(data['connections'])
     connection = data['connections'][0]
     if action == 'verify-disconnect':
@@ -258,6 +298,21 @@ def lifecycle(client, state, action):
         return {'status': 'DISCONNECTED', 'retained_accounts': len(data['accounts']),
             'retained_transactions': retained, 'disconnect_is_not_deletion': True}
     require(all(c['provider'] == 'MOCK' for c in data['connections']))
+    if action == 'diagnose-refresh':
+        require(connection['status'] == 'SYNCED')
+        negative, _ = client.request('api', 'POST',
+            '/v1/connections/' + connection['id'] + '/transactions/refresh', {},
+            token='invalid-synthetic-probe-token')
+        require(negative == 401)
+        code, _ = client.request('api', 'POST',
+            '/v1/connections/' + connection['id'] + '/transactions/refresh', {})
+        reason = client.last_refresh_error
+        after = client.gql(a, 'query($id:ID!){connection(id:$id){id provider status}}',
+            {'id': connection['id']})['connection']
+        require(after and after['id'] == connection['id'])
+        return {'invalid_credential_http': negative, 'transaction_refresh_http': code, 'reason': reason,
+            'status_before': connection['status'], 'status_after': after['status'],
+            'same_owned_connection': True, 'freshness_proven': False}
     if action == 'refresh':
         require(data['accounts'] and data['accounts'][0]['provider'] == 'MOCK')
         balance_status, _ = client.request('api', 'POST',
@@ -265,7 +320,7 @@ def lifecycle(client, state, action):
         transaction_status, _ = client.request('api', 'POST',
             '/v1/connections/' + connection['id'] + '/transactions/refresh', {})
         return {'balance_refresh_http': balance_status, 'transaction_refresh_http': transaction_status,
-            'freshness_proven': False}
+            'transaction_refresh_reason': client.last_refresh_error, 'freshness_proven': False}
     if action == 'revoke-control':
         require(verify_owner(client, state, b) == 200)
         revoked, _ = client.request('auth', 'DELETE', '/v1/users/session', token=b['token'])
@@ -393,7 +448,8 @@ def serve(state, connector):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['start', 'snapshot', 'cleanup', 'serve',
-        'refresh', 'simulate-error', 'disconnect', 'verify-disconnect', 'revoke-control', 'purge-status'])
+        'refresh', 'simulate-error', 'disconnect', 'verify-disconnect', 'revoke-control',
+        'purge-status', 'diagnose-refresh'])
     parser.add_argument('--connector-id', help='Existing verified Mock Data Transactions Connector ID')
     parser.add_argument('--verified-sandbox', action='store_true')
     parser.add_argument('--synthetic-disposable', action='store_true')

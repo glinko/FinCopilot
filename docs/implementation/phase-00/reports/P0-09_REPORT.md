@@ -1,5 +1,127 @@
 # P0-09 — Provider feasibility: bounded sandbox investigations
 
+## 2026-12-04 submission — transaction refresh403 cause established
+
+Maintainer requested diagnosing the prior Quiltt Sandbox transaction-refresh403.
+Base8cd7e7b, existing codex/p0-09-plaid-sandbox. Bounded P0-09 diagnostic only;
+no provider adapter, deployment, beta activation, commercial action or support
+message. Full P0-09 remains blocked/incomplete, not independently accepted.
+Maintainer also explicitly confirmed phase-00/p0-08 review; branch resolves to
+the already acceptedda9e59c, and its report now records that confirmation.
+
+### Cause and evidence
+
+Current Sandbox denies Transactions Refresh because that feature is not enabled
+for the Environment. This conclusion comes from the actual API error instruction,
+reduced in memory to `environment_feature_disabled`, not from403 alone. The
+same newly owned MOCK Connection was SYNCED before and after. Ownership lookup200
+and scoped GraphQL reads worked; wrong credential on the same refresh endpoint/
+Connection returned401, correct existing Environment key returned403 twice.
+No preceding balance refresh was performed, excluding that ordering from these
+reproductions. This is not evidence of an invalid key or a repair requirement.
+
+The official [Transactions endpoint docs](https://www.quiltt.dev/api/transactions#trigger-a-transactions-refresh)
+and linked [OpenAPI](https://api.quiltt.io/latest/rest.yaml), re-read2026-12-04,
+state that Transactions Refresh beta must be enabled for the Environment through
+Quiltt Support. The403 repair example is not exhaustive of actual feature gating.
+The original earlier response body was intentionally discarded, so its literal
+message cannot be established retroactively; that result is consistent with the
+new direct reproduction. No202 transaction refresh or data freshness is claimed.
+
+### Changes and safety
+
+Reuse nonce-owned Profiles/Sessions, DPAPI journal, Mock-only guards and final
+cleanup from the existing experiment helper. Added `diagnose-refresh`: requires
+owned MOCK/SYNCED Connection, reads only Connection metadata,401 negative control,
+one real-key POST, then same-ID status observation. No retries or feature changes.
+On this endpoint's HTTP errors only, read at most16385 bytes and classify bodies
+up to16384 bytes into a closed vocabulary. No raw instruction/message, request ID,
+token, URL with identifiers or arbitrary provider code enters output. Unknown or
+oversized/non-JSON403 remains unclassified; other endpoints still discard errors
+without reading bodies. The ordinary refresh command now includes safe reason.
+No product API/DTO/schema/accepted ADR or P0-08 interface changed; no migration.
+
+### Actual verification (UTC,2026-12-04)
+
+`Q` = `.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py`, each action
+with `--verified-sandbox --synthetic-disposable`. The existing verified Mock
+Transactions Connector was supplied to `serve` through `--connector-id`; no
+environment-specific IDs or loopback secret route retained in the report.
+
+| Command / scenario | Exit / actual result |
+|---|---|
+| Baseline repository unittest discovery |0;33 tests, one existing Linux-only skip |
+| Baseline `.venv/Scripts/python.exe scripts/probe-quiltt-sandbox.py --verified-sandbox --use-local` |0; invalid401 / real key404; DPAPI reload works |
+| Initial fixed-host no-resource refresh control, random absent Connection |0 diagnostic execution; invalid token401 / real key404; no feature-gate conclusion from an absent Connection |
+| `Q start` at15:31:48 |0;2 fresh synthetic Profiles,2 Sessions; ownership/identity checks passed |
+| `Q serve` + actual Mock Bank Connector flow |connection-created, expected-profile=true; reserved `.invalid` email enrollment, no actual inbox/OTP/bank credentials; server stopped with Ctrl+C (host session exit1) and temporary tab closed |
+| First `Q diagnose-refresh` |1, generic sanitized failure; no passing diagnosis claimed and exact failing stage was not logged |
+| Read-only readiness/ownership inspection |0; own Profile200, one MOCK Connection SYNCED,2 accounts; no raw payload/identifier logged |
+| `Q diagnose-refresh` at15:33:27 |0; valid key403, environment_feature_disabled, SYNCED before/after, same owned Connection |
+| Diagnostic strengthened with explicit negative control; `Q diagnose-refresh` at15:34:09 |0; invalid credential401, real key403/environment_feature_disabled; SYNCED before/after, same owned Connection; no preceding balance refresh |
+| `Q cleanup` at15:34:37 |0; both DELETE204, GET410, old Sessions401; tokens removed from journal |
+| `Q purge-status` at15:35:49 |0; both404/all_purged; encrypted journal removed only after proof |
+| `.venv/Scripts/python.exe -m unittest discover -s tests/repository -q` |0;37 tests, one pre-existing Linux-only skip;4 new diagnostic tests |
+| `.venv/Scripts/ruff.exe check scripts/experiment-quiltt-sandbox.py tests/repository/test_quiltt_experiment.py` |0; passed |
+
+Final `.venv/Scripts/python.exe scripts/check_repository.py --syntax` exited0
+(374 text files, no hygiene/syntax findings); `git diff --check` exited0.
+Local Markdown-target existence check on the five edited documentation files
+exited0. These checks do not certify provider security or commercial eligibility.
+
+New tests distinguish disabled Environment/unknown-scope feature, repair/state,
+Mock/Sandbox unsupported and unknown403; malformed/oversized errors fail closed.
+They verify body discard/stream closure, no private content in returned results,
+no non-refresh body reads/stale reason, SYNCED/Mock prerequisite, negative-control
+credential boundary and exactly one valid-key attempt. Full product/backend/web/
+PG suites not rerun: no product runtime or schema changed, no historical test
+presented as fresh provider evidence.
+
+### Outcome, documentation and next prerequisite
+
+The403 cause gap is resolved; successful Transactions Refresh remains blocked by
+provider-side beta enablement for this Sandbox. Operator may request that exact
+feature from Quiltt, then rerun on a fresh owned SYNCED Mock Connection. Do not
+change/reissue keys, reconnect repeatedly or reinterpret this403 as invalid auth
+or proof of a bad Connection. Respect202 async acceptance,409 busy and429 four-hour
+per-Connection limit after enablement. No activation/support request made here.
+
+Updated provider evidence matrix, experiment runbook, ROADMAP and this report;
+preserved the previous unresolved403 checkpoint below as historical evidence.
+P0-08 confirmation metadata also updated; accepted progress still10/16 (62.5%).
+PLAN-01-001 must preserve conditional Environment capabilities and reason-aware
+403 mapping; no accepted error/capability contract silently changed. PLAN-02-001
+freshness limits remain. FinGoal/business/actual signed webhooks/commercial rights
+and wider provider comparison still need evidence; no new phase/75% threshold.
+No active test Profile, Session or harness remains; reusable local Sandbox key
+remains DPAPI-protected. This result is ready for independent review.
+
+## 2026-12-04 assigned follow-up — transaction refresh403 diagnosis plan
+
+Maintainer assigned investigation of Quiltt Sandbox transaction-refresh403 and
+recording cause/results. Base8cd7e7b, existing codex/p0-09-plaid-sandbox, preserved
+archive metadata only. Baseline33 repository tests OK (one Linux-only skip),
+DPAPI key auth401/404 OK. Full task acceptance/status and10/16 progress unchanged.
+CR closure, P0-08 accepted contracts and PLAN-01-001/PLAN-02-001 remain applicable.
+
+Official Transactions/OpenAPI docs say refresh is beta with per-Environment
+enablement;403 also documents a Connection repair/error condition. Do not assume
+which cause applies. An initial no-resource control on a random absent Connection
+returned401 for invalid token and404 for the real key, so a real owned synthetic
+MOCK Connection is necessary to distinguish prerequisites. No provider resources
+created by that control and no raw error text/ID emitted.
+
+Reuse the owned experiment/journal/cleanup and local loopback Connector harness.
+Add bounded, allowlisted error classification for this endpoint only, never raw
+provider messages/payloads/request IDs. Test a verified owned SYNCED Mock
+Connection, compare same-key authorization/read controls and record status before/
+after refresh. Investigate balance-refresh ordering if supported by evidence.
+No production, feature/permission changes, paid access, new provider credential,
+support message, deployment or other task. Cleanup all own Profiles and verify
+purge; document unresolved provider-side prerequisites honestly. Documentation
+impact: provider matrix, experiment runbook, ROADMAP and this report. No product
+runtime/schema/interface changes or migration; independent review still required.
+
 ## 2026-12-04 submission — Quiltt synthetic experiment results
 
 Scope requested by maintainer: Quiltt synthetic data in Sandbox and durable results.

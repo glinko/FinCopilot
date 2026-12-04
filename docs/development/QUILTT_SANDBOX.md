@@ -148,7 +148,8 @@ snapshot afterward, as its B session is deliberately revoked. Disconnect enqueue
 work; its helper observes completion without resubmitting the mutation. Detached
 data can remain readable. `verify-disconnect` is the read-only recovery check if
 an earlier command was interrupted. Refresh202 means accepted, not current data;
-the observed transaction refresh403 remains unresolved, never a success claim.
+the transaction refresh403 was later diagnosed as disabled Environment feature
+access (see below), never a success claim.
 
 Always run `cleanup` even after experiment failure. It checks only its owned
 UUIDs/nonce, DELETE204, subsequent GET410/404 and old-token401. Failure keeps
@@ -159,3 +160,37 @@ journal after both404; retain it if either410. It cannot infer backup retention.
 2026-12-04 run observed2 accounts/168 transactions, successful repair and stable
 identities, provider Profile isolation, revocation and disconnect; both Profiles
 eventually404. See [evidence/limits](../providers/quiltt.md) and the P0-09 report.
+
+## Diagnosing Transactions Refresh403
+
+On an owned fresh Mock Connection after it reaches SYNCED, run:
+
+```powershell
+.venv/Scripts/python.exe scripts/experiment-quiltt-sandbox.py diagnose-refresh --verified-sandbox --synthetic-disposable
+```
+
+This uses the same encrypted ownership journal and refuses non-MOCK/not-SYNCED
+Connections. It reads only Connection metadata, sends a negative credential
+control (must be401), sends one real-key refresh request, then reads the same
+Connection state. No balance refresh, permission change or automatic retry is
+performed. Still run cleanup and purge-status afterward, even on failure.
+
+For this endpoint's HTTP errors only, the helper reads at most16KiB plus one byte
+and emits a closed reason code. The body/instruction/message/request ID are not
+retained or printed. Oversized/non-JSON/unrecognized403 stays unclassified; a
+generic Forbidden is not evidence of beta gating. Other endpoint errors retain
+the previous no-body behavior. Authentication, missing Connection, busy/rate-limit,
+feature gating, unsupported Mock/Sandbox and Connection state are distinguished.
+The generic refresh command also includes the safe diagnostic reason now.
+
+Observed result at15:34Z on2026-12-04: invalid credential401; real Sandbox key403,
+reason environment_feature_disabled; SYNCED before/after. The API instruction
+confirms Transactions Refresh is disabled for this Environment. Official docs
+describe separate beta enablement through Quiltt Support. A valid key, existing
+balances and successful balance refresh do not establish this feature entitlement.
+
+Treat this403 as a provider feature prerequisite. Do not repeat/reconnect to
+bypass it or classify the key as invalid. Operator-side beta enablement is the
+next prerequisite for a successful refresh test; no activation/support request
+was made. After approval/enablement, rerun once on owned SYNCED Mock data and
+respect202 as async acceptance,409 busy and429 four-hour per-Connection limits.

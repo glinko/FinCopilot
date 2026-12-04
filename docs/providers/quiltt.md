@@ -5,6 +5,32 @@ Authenticated Dashboard SANDBOX, API access and isolated Mock Bank data verified
 Two owned synthetic Profiles were created and purged; existing Profiles untouched.
 Provider selection/embedded rights remain unapproved.
 
+## Transactions Refresh403 — resolved diagnosis,2026-12-04
+
+On a fresh owned MOCK Connection, requested API2026-04-01, the endpoint returned
+403 with an instruction identifying disabled Environment feature access. The
+helper reduced that instruction to the closed reason `environment_feature_disabled`;
+no raw message, request ID or credential was logged. The same Connection was
+SYNCED before and after; ownership lookup200 and GraphQL read succeeded. An
+invalid-token control on that very endpoint/Connection returned401. A second
+valid-key request reproduced403 without a preceding balance refresh.
+
+Cause established for this Sandbox: Transactions Refresh is not enabled for the
+Environment. This is separate from a bad key or a Connection needing repair.
+The [official endpoint documentation](https://www.quiltt.dev/api/transactions#trigger-a-transactions-refresh)
+and its linked OpenAPI specify beta enablement through Quiltt Support. Its403
+example covers Connection errors but does not exhaust the observed feature gate.
+The earlier403 is consistent with this cause; its discarded original body cannot
+be recovered, so its exact text is not claimed verified retroactively.
+
+Result: no successful transaction refresh or new-data/freshness proof; local
+request/authentication match the documented endpoint. An operator can
+request beta enablement for the intended Sandbox, then rerun the diagnostic on a
+fresh owned SYNCED Mock Connection. No settings were changed or support message
+sent in this diagnosis. Balance-refresh202 does not establish this entitlement;
+neither generic403 nor retrying/reconnecting is a substitute for enablement.
+Cleanup/purge results and exact commands are in the P0-09 report.
+
 ## Demonstrated synthetic results
 
 Source baselinef65408d; exact commands/failures in the
@@ -20,7 +46,7 @@ preauthenticated flow required no email OTP or bank login credentials.
 | TEST-002 accounts/balances | One MOCK Connection,2 accounts (DEPOSITORY/INVESTMENT),2 balances;4 unavailable numeric balance fields preserved as null;USD | No business/credit/loan or multi-currency capability inferred |
 | TEST-005 transactions |168 POSTED records in7 pages of at most25;24 positive CREDIT,144 negative DEBIT; exact Decimal parsing; stable unique IDs before/after repair | No monetary values logged/summed;706 days between observed dates is sample span, not guaranteed history coverage |
 | TEST-005 authorization | B cannot look up A's Account: HTTP200 + account:null + NOT_FOUND at account path; A still reads it | Provider Profile isolation only; not FinCopilot tenant/source-grant enforcement |
-| TEST-004 refresh | Balance refresh202 accepted; transactions refresh403 in this environment | Completion/freshness/new data not demonstrated;403 cause/entitlement unresolved |
+| TEST-004 refresh | Balance refresh202 accepted; transactions refresh403. Follow-up on a fresh SYNCED owned Connection identified environment_feature_disabled, invalid token401 | Transactions Refresh beta enablement needed from Quiltt; completion/freshness/new data not demonstrated |
 | TEST-004 repair | Simulated ERROR_REPAIRABLE; Connector reconnect success matched A; subsequent SYNCED; same168 transaction identities | No real-provider reconnect guarantee |
 | TEST-004 session | B session revoke204, old token401, A unaffected | Tokens not exposed to source/tool output; frontend tenant-scoped token policy still required |
 | TEST-004 disconnect | Async disconnect observed DISCONNECTED; provider discriminator also became DISCONNECTED;2 accounts/168 records still readable | Disconnect is not data deletion; importer must not guess removals |

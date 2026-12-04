@@ -2,6 +2,11 @@
 
 ## Maintainer acceptance amendment — 2026-12-04
 
+Follow-up maintainer verification: «`phase-00/p0-08` проверил. все ок».
+The local branch was rechecked and resolves to the same accepted
+da9e59ca7e4dcf8d6b78f15f0d9709373e1941e4. This confirms the existing decision;
+accepted task count and P0-09 independent-review requirements do not change.
+
 The maintainer answered «принимаю» immediately after the source-bound handoff
 that named P0-08 source `da9e59c` as the required acceptance. Accepted revision:
 `da9e59ca7e4dcf8d6b78f15f0d9709373e1941e4`, branch `phase-00/p0-08`.
