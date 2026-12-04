@@ -594,9 +594,12 @@ try {
   const projects = await api(page, "/api/v1/portal/projects");
   require(projects.status === 200 && projects.data.length === 1);
   const projectId = projects.data[0].id;
+  const portalProof = await session(page);
+  stage = "portal repository snapshot API";
   const repositoryProgress = await api(
     page,
     "/api/v1/portal/projects/" + projectId + "/progress",
+    { headers: { "X-Session-Generation": portalProof.session_generation } },
   );
   require(repositoryProgress.status === 200);
   const actualSnapshot = repositoryProgress.data.snapshot;
@@ -605,6 +608,7 @@ try {
     (candidate) => candidate.id === actualSnapshot.current_phase,
   );
   require(actualPhase && Number.isFinite(actualPhase.progress));
+  stage = "portal repository snapshot rendering";
   const acceptanceCard = page.locator(".pp-stats > div").filter({
     has: page.getByText("Current phase acceptance", { exact: true }),
   });
@@ -619,7 +623,6 @@ try {
       (element) => element.childNodes[0].textContent.trim(),
     )) === String(actualPhase.progress),
   );
-  const portalProof = await session(page);
   stage = "portal persistent feedback submission";
   const portalHeaders = {
     "X-Session-Generation": portalProof.session_generation,
