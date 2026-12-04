@@ -73,14 +73,18 @@ async def counts(factory, actor):
                 "balance_snapshots", "classifications", "allocation_sets")}
 
 
-async def projection_execute(context, stage, statement, parameters):
+def safe_sql_failure(stage, error):
     """Safe failure context only: never statement parameters or financial rows."""
+    state = getattr(error.orig, "sqlstate", None)
+    state = state if isinstance(state, str) and re.fullmatch(r"[0-9A-Z]{5}", state) else "unreported"
+    raise AssertionError(f"Financial read {stage}: {type(error).__name__}, SQLSTATE={state}") from None
+
+
+async def projection_execute(context, stage, statement, parameters):
     try:
         return await context.session.execute(text(statement), parameters)
     except DBAPIError as error:
-        state = getattr(error.orig, "sqlstate", None)
-        state = state if isinstance(state, str) and re.fullmatch(r"[0-9A-Z]{5}", state) else "unreported"
-        raise AssertionError(f"Persisted projection {stage}: {type(error).__name__}, SQLSTATE={state}") from None
+        safe_sql_failure(stage, error)
 
 
 async def assert_persisted_source_projection(factory, actor, receipt, dataset):
@@ -120,17 +124,14 @@ async def assert_persisted_source_projection(factory, actor, receipt, dataset):
             for account in account_rows:
                 after = None
                 for _ in range(11):
-                    # Bound each actual RLS-protected read, as application lists
-                    # do. Filtering one known Account avoids a third RLS join;
-                    # every current version is still collected and compared.
+                    # Read two RLS relations separately, keyed by exact current
+                    # version pairs. This oracle does not change or substitute
+                    # for the application pagination exercised by the test.
                     statement = (
                         "SELECT t.id,t.account_id,t.external_id,t.source_workspace_id,t.source_revision,"
                         "t.allocation_revision,t.classification_revision,t.allocation_state,"
-                        "t.active_allocation_set_id,t.effective_classification_id,"
-                        "v.amount_minor,v.source_amount_minor,v.currency,v.currency_exponent,"
-                        "v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category "
-                        "FROM app.transactions t JOIN app.transaction_versions v "
-                        "ON (v.tenant_id,v.transaction_id,v.revision)=(t.tenant_id,t.id,t.source_revision) "
+                        "t.active_allocation_set_id,t.effective_classification_id,t.currency,t.currency_exponent "
+                        "FROM app.transactions t "
                         "WHERE t.tenant_id=:tenant AND t.provider='mock' AND t.account_id=:account "
                         "AND t.source_workspace_id=:workspace")
                     parameters = {"tenant": context.scope.tenant_id, "account": account["id"], "workspace": workspace}
@@ -143,7 +144,27 @@ async def assert_persisted_source_projection(factory, actor, receipt, dataset):
                     if not page:
                         break
                     assert after is None or all(row["id"].int > after.int for row in page)
-                    tx_rows.extend(page)
+                    versions = (await projection_execute(context, "source_version_page",
+                        "SELECT v.transaction_id,v.revision,v.source_workspace_id,v.amount_minor,v.source_amount_minor,"
+                        "v.currency,v.currency_exponent,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category "
+                        "FROM app.transaction_versions v JOIN "
+                        "unnest(CAST(:ids AS uuid[]),CAST(:revisions AS integer[])) AS requested(transaction_id,revision) "
+                        "ON (v.transaction_id,v.revision)=(requested.transaction_id,requested.revision) "
+                        "WHERE v.tenant_id=:tenant AND v.source_workspace_id=:workspace "
+                        "ORDER BY v.transaction_id,v.revision LIMIT 101",
+                        {"tenant": context.scope.tenant_id, "workspace": workspace,
+                            "ids": [row["id"] for row in page],
+                            "revisions": [row["source_revision"] for row in page]})).mappings().all()
+                    assert len(versions) == len(page) <= 100
+                    version_map = {(row["transaction_id"], row["revision"]): row for row in versions}
+                    assert set(version_map) == {(row["id"], row["source_revision"]) for row in page}
+                    for parent in page:
+                        version = version_map[(parent["id"], parent["source_revision"])]
+                        assert (parent["source_workspace_id"], parent["currency"], parent["currency_exponent"]) == (
+                            version["source_workspace_id"], version["currency"], version["currency_exponent"])
+                        tx_rows.append({**parent, **{key: version[key] for key in (
+                            "amount_minor", "source_amount_minor", "source_sign", "transaction_date",
+                            "status", "merchant_name", "provider_category")}})
                     assert len(tx_rows) <= 1000  # Existing accepted per-Connection import bound.
                     after = page[-1]["id"]
                     if len(page) < 100:
@@ -428,6 +449,15 @@ async def test_maximum_24_month_demo_imports_and_resets_for_each_persona(ledger,
     assert after["transactions"] - baseline["transactions"] == receipt.transaction_count
     assert after["accounts"] - baseline["accounts"] == receipt.account_count
     assert receipt.transaction_count > 100  # Actual multi-page ingestion, not only a pure generator check.
+    async with tenant_transaction(factory, a) as context:
+        scope = await resolve_scope(context, "unified", list(receipt.workspace_ids))
+        try:
+            app_page = await finance.list_transactions(context, scope, limit=100, offset=0)
+        except DBAPIError as error:
+            safe_sql_failure("application_list_transactions_page", error)
+        assert len(app_page) == min(receipt.transaction_count, 100)
+        assert len({row.id for row in app_page}) == len(app_page)
+        assert all(row.source_workspace_id in receipt.workspace_ids for row in app_page)
     await assert_persisted_source_projection(factory, a, receipt, expected)
     await activations.remove(a, receipt)
     assert await counts(factory, a) == baseline
