@@ -108,6 +108,16 @@ denominator unknown. `git diff --check` exited0. The initial inline validator
 command had a shell-quoting SyntaxError before any validation; it was replaced
 with the explicit disposable helper, without changing product/test assertions.
 
+At source8004702ac1e8abc1c5b86fb1a78927019a7d353a the existing Linux checkout was
+verified clean, pinned to the expected bundle under its verification lock and
+checked with `/srv/fincopilot/deployment-records/p015-checkpoint.py`:
+repository syntax/hygiene472 tracked text files, all5 progress tests (0.74s) and
+full fetched Git-history Gitleaks all exited0, zero secret findings. Receipt
+`p015-readiness-final.log`; restricted raw secret report remains outside Git.
+Product/API/frontend/scripts/CI/lock inputs were verified unchanged from06aa473;
+no application/infrastructure operation ran. This final handoff adds evidence only;
+its final commit identity and branch push receipt are reported externally.
+
 ## Acceptance and blockers
 
 None of P0-15's full acceptance criteria is newly claimed satisfied. Registration,
