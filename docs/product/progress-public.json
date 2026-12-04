@@ -107,25 +107,37 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P0-13",
       "revision": "422ed73d87dbe3c37b455966dd2263bb6b9903d1"
+    },
+    "P0-10": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-10",
+      "revision": "53932d7cf695d4067e737233cd5862d19a1dd516"
     }
   },
   "report_summaries": {
     "P0-08": "Maintainer accepted the scoped provider abstraction source; integration and real provider experiments remain separate.",
     "P0-07": "Maintainer accepted the financial tenant implementation and closed the foundational CR-0001 gate. Source acceptance is distinct from review deployment.",
     "P0-12": "Maintainer accepted the scoped synthetic worker source; integration and shared deployment remain separate.",
-    "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance."
+    "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
+    "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate."
   },
   "tests": {
     "P0-07": [
       "231 aggregate checks passed in the accepted implementation run.",
       "59 isolated database executions, including clean install and protected recovery.",
       "6 Chromium scenarios and actual isolated hosted identity/financial integration passed."
+    ],
+    "P0-10": [
+      "Linux unit271 passed; PostgreSQL95 current plus clean/recovery and protected restore passed; web66 passed at accepted source."
     ]
   },
   "limitations": {
     "P0-07": [
       "Synthetic-only; no live banking connection, financial dashboard or external AI processing.",
       "Accepted source is not evidence of a deployed review release."
+    ],
+    "P0-10": [
+      "Accepted source remains synthetic-only; worker-only tests require their dedicated harness; no provider enrichment or production readiness inferred."
     ]
   },
   "changes": [
