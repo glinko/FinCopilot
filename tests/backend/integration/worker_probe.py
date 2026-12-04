@@ -40,6 +40,6 @@ def observed(*args, **kwargs):
 
 
 transport.execute = observed
-transport.create_worker(config).start(["--quiet", "worker", "--loglevel=WARNING",
+transport.create_worker(config, telemetry_runtime=True).start(["--quiet", "worker", "--loglevel=INFO",
     "--queues="+transport.QUEUE, "--concurrency=1", "--without-gossip",
     "--without-mingle", "--without-heartbeat"])

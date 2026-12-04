@@ -25,6 +25,7 @@ async def health() -> HealthResponse:
 @router.get("/ready", response_model=ReadyResponse, responses={503: {"model": ErrorEnvelope}},
             operation_id="readiness", tags=["operations"])
 async def ready(request: Request) -> ReadyResponse:
+    tasks = {}
     try:
         async with asyncio.timeout(request.app.state.settings.readiness_timeout):
             async with asyncio.TaskGroup() as group:
@@ -33,10 +34,15 @@ async def ready(request: Request) -> ReadyResponse:
                     request.app.state.settings.app_env))
                 cache = group.create_task(request.app.state.cache.ping())
                 provider = group.create_task(request.app.state.oidc.available())
+                tasks = {"database": database, "cache": cache, "identity": provider}
             if database.result() and cache.result() and provider.result():
                 return ReadyResponse()
     except Exception:
         pass
+    finally:
+        for name, task in tasks.items():
+            state = -1 if task.cancelled() or not task.done() else 0 if task.exception() is not None else int(bool(task.result()))
+            request.app.state.telemetry.health(name, state)
     raise HTTPException(503)
 
 

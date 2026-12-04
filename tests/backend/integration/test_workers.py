@@ -65,6 +65,9 @@ def service(ledger, migration_engine, tmp_path):
             process = subprocess.Popen(command,
                 env={**os.environ, "FINCOPILOT_WORKER_PRINCIPAL_ID": str(principal),
                      "FINCOPILOT_WORKER_INSTANCE_ID": config.instance_id,
+                     "FINCOPILOT_METRICS_ENABLED": "1", "FINCOPILOT_METRICS_BIND": "127.0.0.1",
+                     "FINCOPILOT_METRICS_PORT": "9101",
+                     "PROMETHEUS_MULTIPROC_DIR": str(marker.with_suffix('.metrics')),
                      "P012_TEST_MARKER": str(marker), "P012_TEST_MODE": mode},
                 stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
         processes.append(process)
@@ -74,7 +77,10 @@ def service(ledger, migration_engine, tmp_path):
 
     def stop(process):
         if process.poll() is None:
-            os.killpg(process.pid, signal.SIGTERM)
+            # Let Celery finish/ACK in-flight work during warm shutdown. Sending
+            # TERM to the entire group kills the child between DB commit and ACK
+            # and tests crash redelivery instead of an ordinary runtime stop.
+            process.terminate()
             try:
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:

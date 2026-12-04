@@ -28,4 +28,9 @@ Authoritative exact financial logic lives in the Python financial-domain package
 Source ingestion is an internal synthetic-only repository seam; no live bank,
 financial aggregates, matching, tax engine or source-write HTTP API is available.
 
+P0-13 adds [private technical observability](../../docs/development/OBSERVABILITY.md)
+and the [telemetry field/access contract](../../docs/security/TELEMETRY.md).
+It preserves the public API/OpenAPI contract: the optional metrics listener is
+separate and has no published Compose port or tenant/customer route.
+
 CR-0001 P0-03 adds verified organization context and safe metadata alongside the preserved legacy workspace/financial boundary. See [tenant foundation](../../docs/development/TENANT_FOUNDATION.md). This partial stack is isolated-test only; no shared DB migration or live image replacement yet.

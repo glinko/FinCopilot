@@ -1,6 +1,7 @@
 """Celery is transport; durable effects/completion live in guarded PostgreSQL."""
 import logging
 import random
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -9,6 +10,8 @@ from celery.exceptions import Ignore, Reject, SoftTimeLimitExceeded  # type: ign
 from celery.signals import setup_logging  # type: ignore[import-untyped]
 from kombu.entity import Exchange, Queue
 
+from fincopilot_api.telemetry.events import CURRENT, configure_logging, emit, span
+from fincopilot_api.telemetry.metrics import Telemetry
 from fincopilot_api.worker.contracts import Envelope, InvalidEnvelope, WorkerConfig
 from fincopilot_api.worker.store import TerminalFailure, TransientFailure, execute
 
@@ -21,27 +24,23 @@ make_exchange: Callable[..., Any] = Exchange
 make_queue: Callable[..., Any] = Queue
 
 
-class SafeFormatter(logging.Formatter):
-    def format(self, record: logging.LogRecord) -> str:
-        return record.levelname + " worker event"
-
-
 @setup_logging.connect  # type: ignore[untyped-decorator]
 def safe_logging(**kwargs: object) -> None:
-    handler = logging.StreamHandler()
-    # Celery/Kombu can log rejected untrusted message bodies/args. Never render
-    # their messages or exceptions. P0-13 can add reviewed structured events.
-    handler.setFormatter(SafeFormatter())
-    logging.getLogger().handlers = [handler]
-    logging.getLogger().setLevel(logging.WARNING)
+    configure_logging('worker')
 
 
 def retry_delay(retries: int) -> float:
     return random.uniform(0, min(2 ** min(max(retries, 0), 5), 30))
 
 
-def create_worker(config: WorkerConfig) -> Celery:
+def create_worker(config: WorkerConfig, *, telemetry_runtime: bool = False) -> Celery:
     app = Celery("fincopilot", broker=config.broker_url, backend=None)
+    if telemetry_runtime:
+        from fincopilot_api.telemetry.worker import attach
+        telemetry, app._monitor, app._metrics_owner = attach(app)
+    else:
+        telemetry = Telemetry('worker')
+    app._telemetry = telemetry
     exchange = make_exchange("fincopilot.synthetic", type="direct", durable=True)
     dead = make_exchange("fincopilot.synthetic.failed", type="direct", durable=True)
     app.conf.update(
@@ -69,32 +68,48 @@ def create_worker(config: WorkerConfig) -> Celery:
 
     @app.task(bind=True, name=TASK, max_retries=3, default_retry_delay=2, shared=False)  # type: ignore[untyped-decorator]
     def demo(task: Any, envelope: object) -> None:
+        started = time.perf_counter()
         try:
             value = Envelope.parse(envelope)
         except InvalidEnvelope:
             # Discard malformed bodies; do not retain arbitrary attacker-supplied
             # data in a dead-letter queue or log validation payloads.
+            telemetry.observe('task', 'invalid', time.perf_counter()-started)
+            emit('worker', 'task', 'task_invalid', 'invalid', logging.WARNING)
             raise Ignore() from None
         retries = task.request.retries
         if type(retries) is not int or not 0 <= retries <= task.max_retries:
+            telemetry.observe('task', 'invalid', time.perf_counter()-started)
+            emit('worker', 'task', 'task_invalid', 'invalid', logging.WARNING)
             raise Ignore() from None
-        try:
-            execute(config, value)
-        except (TransientFailure, SoftTimeLimitExceeded):
-            if retries >= task.max_retries:
-                try:
-                    execute(config, value, "retry_exhausted")
-                except (TransientFailure, TerminalFailure):
-                    pass  # DB unavailable: safe envelope remains in failed queue.
-                raise Reject("retry_exhausted", requeue=False) from None
-            raise task.retry(exc=TransientFailure("temporarily_unavailable"),
-                             countdown=retry_delay(retries)) from None
-        except Exception:
+        with span(telemetry, value.correlation_id):
+            outcome, code = 'server_error', 'internal_error'
             try:
-                execute(config, value, "terminal")
-            except (TransientFailure, TerminalFailure):
-                pass
-            raise Reject("terminal", requeue=False) from None
+                result = execute(config, value)
+                outcome = 'duplicate' if result == 'duplicate' else 'success'
+                code = 'task_duplicate' if result == 'duplicate' else 'ok'
+            except (TransientFailure, SoftTimeLimitExceeded):
+                if retries >= task.max_retries:
+                    outcome, code = 'terminal', 'task_terminal'
+                    try:
+                        execute(config, value, "retry_exhausted")
+                    except (TransientFailure, TerminalFailure):
+                        pass
+                    raise Reject("retry_exhausted", requeue=False) from None
+                outcome, code = 'retry', 'task_retry'
+                raise task.retry(exc=TransientFailure("temporarily_unavailable"),
+                                 countdown=retry_delay(retries)) from None
+            except Exception:
+                outcome, code = 'terminal', 'task_terminal'
+                try:
+                    execute(config, value, "terminal")
+                except (TransientFailure, TerminalFailure):
+                    pass
+                raise Reject("terminal", requeue=False) from None
+            finally:
+                telemetry.observe('task', outcome, time.perf_counter()-started)
+                emit('worker', 'task', code, outcome,
+                     logging.INFO if outcome in {'success', 'duplicate'} else logging.WARNING)
 
     # Celery installs workflow/cleanup built-ins on finalization. This service is
     # a single-purpose demo, not a generic workflow executor.
@@ -106,6 +121,23 @@ def create_worker(config: WorkerConfig) -> Celery:
 
 
 def publish(app: Celery, envelope: Envelope) -> None:
+    current = CURRENT.get()
+    telemetry = current.telemetry if current else app._telemetry
+    if current:
+        envelope = envelope.model_copy(update={'correlation_id': current.source_id})
+    started = time.perf_counter()
+    try:
+        _publish(app, envelope)
+    except Exception:
+        telemetry.observe('task_publish', 'server_error', time.perf_counter()-started)
+        emit(telemetry.service, 'task_publish', 'broker_unavailable', 'server_error', logging.ERROR)
+        raise
+    else:
+        telemetry.observe('task_publish', 'success', time.perf_counter()-started)
+        emit(telemetry.service, 'task_publish')
+
+
+def _publish(app: Celery, envelope: Envelope) -> None:
     with app.connection_for_write() as connection:
         with connection.channel() as channel:
             for queue in app.conf.task_queues:

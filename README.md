@@ -98,6 +98,10 @@ is synthetic-only and internal; financial UI/provider/analytics remain unavailab
 P0-12 adds the opt-in [synthetic worker and recovery contract](docs/development/WORKERS.md):
 Celery/RabbitMQ, a separate service DB identity and scoped atomic demo effects.
 No shared worker deployment or financial processing is enabled.
+P0-13 adds [private observability](docs/development/OBSERVABILITY.md): sanitized
+structured events, API/worker correlation and bounded internal metrics with
+local monitoring definitions. Monitoring has no published port or customer API;
+see the [telemetry privacy contract](docs/security/TELEMETRY.md).
 
 ## Repository map
 

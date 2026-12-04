@@ -1,0 +1,23 @@
+groups:
+  - name: fincopilot_development
+    rules:
+      - alert: FinCopilotTargetUnavailable
+        expr: up{job=~"fincopilot_api|fincopilot_worker"} == 0
+        for: 15s
+        annotations: {summary: "Private development telemetry target unavailable"}
+      - alert: FinCopilotDependencyUnavailable
+        expr: fincopilot_dependency_state < 1
+        for: 15s
+        annotations: {summary: "Dependency unknown or unavailable; inspect private readiness"}
+      - alert: FinCopilotReadinessStale
+        expr: time() - fincopilot_dependency_checked_timestamp_seconds > 300
+        for: 15s
+        annotations: {summary: "Readiness observation stale; unknown is not healthy"}
+      - alert: FinCopilotWorkerBacklog
+        expr: fincopilot_queue_messages{queue="main"} > 100
+        for: 30s
+        annotations: {summary: "Synthetic worker backlog exceeds development target"}
+      - alert: FinCopilotRecurringTaskFailure
+        expr: sum(rate(fincopilot_operations_total{service="worker",operation="task",outcome=~"retry|terminal|server_error"}[5m])) > 0.1
+        for: 30s
+        annotations: {summary: "Recurring synthetic failures; inspect scoped records"}

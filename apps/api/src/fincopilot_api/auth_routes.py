@@ -1,4 +1,3 @@
-import logging
 from datetime import datetime, timezone
 from typing import Annotated, Any
 from urllib.parse import urlencode
@@ -25,9 +24,8 @@ from fincopilot_api.sessions import (
     opaque_value,
     require_principal,
 )
+from fincopilot_api.telemetry.events import emit_current
 from fincopilot_api.tenancy import TenantAccessDenied, tenant_context
-
-LOGGER = logging.getLogger("fincopilot.identity")
 
 auth = APIRouter(prefix="/api/auth", tags=["identity"], responses={
     400: {"model": ErrorEnvelope}, 401: {"model": ErrorEnvelope},
@@ -77,19 +75,15 @@ async def callback(request: Request, state: Annotated[str, Query(max_length=128)
                    code: Annotated[str, Query(max_length=2048)] = "") -> RedirectResponse:
     store: Sessions = request.app.state.sessions_store
     oidc: OIDC = request.app.state.oidc
-    stage = "state"
     try:
         pending = await store.consume(state, request.cookies.get(TRANSACTION_COOKIE))
         if not code:
             raise AuthenticationFailure
-        stage = "exchange"
         tokens = await oidc.exchange(code, pending["verifier"])
         access_token, id_token = tokens.get("access_token"), tokens.get("id_token")
         if not isinstance(access_token, str) or not isinstance(id_token, str):
             raise AuthenticationFailure
-        stage = "access"
         identity = await oidc.access(access_token)
-        stage = "id_token"
         await oidc.id_token(id_token, pending["nonce"], access_token, identity)
         async with session_scope(request.app.state.sessions) as database:
             await principal_for_identity(database, identity.issuer, identity.subject, identity.email)
@@ -101,7 +95,7 @@ async def callback(request: Request, state: Annotated[str, Query(max_length=128)
                                secure=request.app.state.settings.secure_cookies, samesite="lax")
         return response
     except AuthenticationFailure:
-        LOGGER.warning("callback_rejected stage=%s", stage)
+        emit_current("identity", "auth_rejected")
         raise HTTPException(401) from None
     except ProviderUnavailable:
         raise HTTPException(503) from None

@@ -1,4 +1,5 @@
 import logging
+import time
 from uuid import uuid4
 
 from fastapi import Request
@@ -6,6 +7,9 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from fincopilot_api.telemetry.events import emit_current, span
+from fincopilot_api.telemetry.metrics import Telemetry
 
 PUBLIC_ERRORS: dict[int, tuple[str, str]] = {
     400: ("bad_request", "Request is invalid."),
@@ -23,7 +27,6 @@ PUBLIC_ERRORS: dict[int, tuple[str, str]] = {
     503: ("not_ready", "Service is not ready."),
     500: ("internal_error", "An internal error occurred."),
 }
-LOGGER = logging.getLogger("fincopilot_api")
 
 
 def error_response(scope: Scope, status: int) -> JSONResponse:
@@ -47,19 +50,26 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
 
 
 class RequestContextMiddleware:
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, telemetry: Telemetry) -> None:
         self.app = app
+        self.telemetry = telemetry
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
         # Fresh server UUIDs prevent echo/log injection via caller-controlled IDs.
-        request_id = str(uuid4())
+        source_id = uuid4()
+        request_id = str(source_id)
         scope.setdefault("state", {})["request_id"] = request_id
+        status = 500
+        operation = {"/health": "health", "/ready": "readiness"}.get(scope.get("path", ""), "request")
+        started = time.perf_counter()
 
         async def send_with_id(message: Message) -> None:
+            nonlocal status
             if message["type"] == "http.response.start":
+                status = message["status"]
                 headers = list(message.get("headers", []))
                 headers.extend([
                     (b"x-request-id", request_id.encode()),
@@ -69,7 +79,16 @@ class RequestContextMiddleware:
                 message = {**message, "headers": headers}
             await send(message)
 
-        await self.app(scope, receive, send_with_id)
+        with span(self.telemetry, source_id, source_id):
+            try:
+                await self.app(scope, receive, send_with_id)
+            finally:
+                if scope["state"].get("telemetry_failed"):
+                    status = 500
+                outcome = "success" if status < 300 else "redirect" if status < 400 else "client_error" if status < 500 else "server_error"
+                code = "ok" if status < 400 else PUBLIC_ERRORS.get(status, PUBLIC_ERRORS[500])[0]
+                self.telemetry.observe(operation, outcome, time.perf_counter()-started)
+                emit_current(operation, code, outcome, logging.ERROR if status >= 500 else logging.INFO)
 
 
 class ErrorBoundaryMiddleware:
@@ -91,7 +110,8 @@ class ErrorBoundaryMiddleware:
         try:
             await self.app(scope, receive, tracked_send)
         except Exception:
-            LOGGER.error("request_failed request_id=%s", scope["state"]["request_id"])
+            scope["state"]["telemetry_failed"] = True
+            emit_current("request", "internal_error", "server_error", logging.ERROR)
             if not started:
                 await error_response(scope, 500)(scope, receive, send)
             # No raw exception/traceback escapes to Uvicorn's diagnostic logger.

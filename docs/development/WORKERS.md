@@ -96,6 +96,12 @@ broker. No host ports or persistent volumes. Test-only crash injection is in
 has no failure flags. Baseline harness adds clean install, recovery and DB-loss
 checks. Isolated harnesses never read live `.env` or replace shared images/data.
 
+P0-13 adds [private metrics and safe trace linkage](OBSERVABILITY.md). Runtime
+metrics are opt-in, aggregate actual prefork attempts through a private tmpfs
+directory and never replace durable execution/effect evidence. The isolated
+worker harness enables them on process loopback only; Compose has no host
+metrics port. Review the [telemetry privacy contract](../security/TELEMETRY.md).
+
 Checked official references: [Celery ACK/retry settings](https://docs.celeryq.dev/en/stable/userguide/configuration.html),
 [Celery tasks](https://docs.celeryq.dev/en/stable/userguide/tasks.html),
 [RabbitMQ poison-message handling](https://www.rabbitmq.com/docs/quorum-queues#poison-message-handling).

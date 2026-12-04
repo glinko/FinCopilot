@@ -75,6 +75,11 @@ services:
     env_file:
       - path: .env.worker
         required: false
+    environment:
+      FINCOPILOT_METRICS_ENABLED: "1"
+      FINCOPILOT_METRICS_BIND: 0.0.0.0
+      FINCOPILOT_METRICS_PORT: "9001"
+      PROMETHEUS_MULTIPROC_DIR: /tmp/fincopilot-metrics
     command: [python, -m, fincopilot_api.worker]
     depends_on:
       postgres:
@@ -187,6 +192,9 @@ services:
       FINCOPILOT_REDIS_URL: redis://:${REDIS_PASSWORD:?Run make bootstrap}@redis:6379/0
       FINCOPILOT_OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Run make configure-identity}
       FINCOPILOT_SESSION_ENCRYPTION_KEY: ${SESSION_ENCRYPTION_KEY:?Run make configure-identity}
+      FINCOPILOT_METRICS_ENABLED: "1"
+      FINCOPILOT_METRICS_BIND: 0.0.0.0
+      FINCOPILOT_METRICS_PORT: "9001"
     depends_on:
       postgres:
         condition: service_healthy

@@ -3,7 +3,6 @@ import asyncio
 import base64
 import hashlib
 import hmac
-import logging
 import re
 import time
 from dataclasses import dataclass
@@ -14,12 +13,12 @@ import jwt
 from authlib.integrations.httpx_client import AsyncOAuth2Client  # type: ignore[import-untyped]
 
 from fincopilot_api.settings import Settings
+from fincopilot_api.telemetry.events import emit_current
 
 CLIENT_ID = "fincopilot-bff"
 API_AUDIENCE = "fincopilot-api"
 INTERNAL_ISSUER = "http://keycloak:8080/realms/fincopilot-dev"
 MAX_ACCESS_SECONDS = 300
-LOGGER = logging.getLogger("fincopilot.identity")
 
 
 class AuthenticationFailure(Exception):
@@ -163,23 +162,22 @@ class OIDC:
                     or claims["exp"] <= claims["iat"] or claims["exp"] - claims["iat"] > 315):
                 raise AuthenticationFailure
             return claims
-        except jwt.PyJWTError as error:
-            # Fixed library class name only; never exception text or claim values.
-            reason = type(error).__name__
-            LOGGER.warning("token_rejected category=%s", reason)
+        except jwt.PyJWTError:
+            # No library exception names/text or claim values enter telemetry.
+            emit_current("identity", "auth_rejected")
             raise AuthenticationFailure from None
         except Exception:
-            LOGGER.warning("token_rejected category=claim_bounds")
+            emit_current("identity", "auth_rejected")
             raise AuthenticationFailure from None
 
     async def access(self, token: str) -> AccessIdentity:
         claims = await self.decode(token, API_AUDIENCE)
         if claims.get("typ") != "Bearer" or claims.get("azp") != CLIENT_ID:
-            LOGGER.warning("token_rejected category=kind_or_party")
+            emit_current("identity", "auth_rejected")
             raise AuthenticationFailure
         token_id = claims.get("jti")
         if not isinstance(token_id, str) or not 1 <= len(token_id) <= 128:
-            LOGGER.warning("token_rejected category=token_id")
+            emit_current("identity", "auth_rejected")
             raise AuthenticationFailure
         email = claims.get("email") if claims.get("email_verified") is True else None
         if email is not None and (not isinstance(email, str) or len(email) > 254 or "@" not in email):

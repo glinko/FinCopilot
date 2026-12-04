@@ -68,9 +68,10 @@ def main():
             compose('exec', '-T', 'postgres', 'psql', '-U', 'fincopilot_admin', '-d', 'fincopilot_demo', '-Xq', '-v', 'ON_ERROR_STOP=1', stdin=sql)
             compose('up', '-d', 'runner')
             ownership()
-            hashes = {'fincopilot_api.worker.'+path.stem: hashlib.sha256(path.read_bytes()).hexdigest()
-                      for path in (STACK.ROOT/'apps/api/src/fincopilot_api/worker').glob('*.py')}
-            audit = "import importlib.util,hashlib,json; from pathlib import Path; expected=json.loads("+repr(json.dumps(hashes))+"); assert all(hashlib.sha256(Path(importlib.util.find_spec(name).origin).read_bytes()).hexdigest()==digest for name,digest in expected.items()); print('PASS installed worker source matches validation checkout')"
+            hashes = {'fincopilot_api.'+package+'.'+path.stem: hashlib.sha256(path.read_bytes()).hexdigest()
+                      for package in ('worker', 'telemetry')
+                      for path in (STACK.ROOT/'apps/api/src/fincopilot_api'/package).glob('*.py')}
+            audit = "import importlib.util,hashlib,json; from pathlib import Path; expected=json.loads("+repr(json.dumps(hashes))+"); assert all(hashlib.sha256(Path(importlib.util.find_spec(name).origin).read_bytes()).hexdigest()==digest for name,digest in expected.items()); print('PASS installed worker and telemetry source matches validation checkout')"
             print(compose('exec', '-T', 'runner', 'python', '-c', audit), end='', flush=True)
             command = ['python', '-m', 'pytest', '-q', '--tb=short', '--maxfail=1', '-p', 'no:cacheprovider', 'tests/backend/integration']
             runner = "import subprocess,sys; r=subprocess.run("+repr(command)+",capture_output=True,text=True); (sys.stderr if r.returncode else sys.stdout).write(r.stdout+r.stderr); sys.exit(r.returncode)"

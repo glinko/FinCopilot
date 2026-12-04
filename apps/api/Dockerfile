@@ -23,5 +23,6 @@ RUN uv sync --frozen --no-editable --all-packages
 FROM runtime AS test
 COPY --from=test-builder /opt/venv /opt/venv
 COPY tests/backend /app/tests/backend
+COPY scripts/telemetry-view.py /app/scripts/telemetry-view.py
 COPY pyproject.toml /app/pyproject.toml
 CMD ["python", "-m", "pytest", "-q", "tests/backend"]

@@ -3,6 +3,7 @@ name = "fincopilot-api"
 version = "0.0.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "prometheus-client==0.26.0",
   "celery==5.7.0",
   "fincopilot-financial-domain==0.0.0",
   "fastapi==0.165.0", "pydantic==2.14.4", "pydantic-settings==2.16.3",

@@ -92,10 +92,16 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P0-07",
       "revision": "ae5f1a0b7efd10014c37079e4282d3ece1e5cf9cce8a5a6b19f4dde6d9cb849b"
+    },
+    "P0-12": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-12",
+      "revision": "7f7dd24c258ab9a75c20b9dd13298dc6834619dc"
     }
   },
   "report_summaries": {
-    "P0-07": "Maintainer accepted the financial tenant implementation and closed the foundational CR-0001 gate. Source acceptance is distinct from review deployment."
+    "P0-07": "Maintainer accepted the financial tenant implementation and closed the foundational CR-0001 gate. Source acceptance is distinct from review deployment.",
+    "P0-12": "Maintainer accepted the scoped synthetic worker source; integration and shared deployment remain separate."
   },
   "tests": {
     "P0-07": [
@@ -120,6 +126,7 @@
   ],
   "changelog": [
     "2026-12-03: P0-07 accepted and foundational CR-0001 closed.",
+    "2026-12-03: P0-12 synthetic worker source accepted; shared deployment remains gated.",
     "2026-12-03: Separate review environment and progress portal plan approved.",
     "2026-12-03: Review source approved for publication and deployed; final independent work-item acceptance remains pending."
   ]

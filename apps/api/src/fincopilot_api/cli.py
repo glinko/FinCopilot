@@ -9,6 +9,7 @@ import uvicorn
 from fincopilot_api.app import create_app
 from fincopilot_api.migrate import migrate
 from fincopilot_api.settings import ConfigurationError, load_migration_settings
+from fincopilot_api.telemetry.events import configure_logging
 
 
 def main() -> int:
@@ -21,7 +22,7 @@ def main() -> int:
     if args.action != "migrate" and (args.workspace_tenant_map or args.financial_namespace_map or args.target != "head"):
         parser.error("Migration options require migrate")
     # No SQL statement/parameter/connection logging or exception traceback output.
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+    configure_logging("api")
     for name in ("sqlalchemy", "psycopg", "alembic", "httpx", "httpx2", "httpcore", "httpcore2", "authlib"):
         logging.getLogger(name).setLevel(logging.CRITICAL)
     try:
@@ -48,6 +49,7 @@ def main() -> int:
             uvicorn.run(
                 app, host="0.0.0.0", port=8000, workers=1, access_log=False,
                 proxy_headers=False, server_header=False, limit_concurrency=64,
+                log_config=None,
             )
     except ConfigurationError as error:
         print(str(error), file=sys.stderr)

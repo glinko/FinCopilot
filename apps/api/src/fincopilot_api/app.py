@@ -24,6 +24,8 @@ from fincopilot_api.portal_routes import router as portal_router
 from fincopilot_api.routes import router
 from fincopilot_api.sessions import Sessions
 from fincopilot_api.settings import Settings, load_settings
+from fincopilot_api.telemetry.metrics import Telemetry
+from fincopilot_api.telemetry.server import MetricsConfig, MetricsServer
 from fincopilot_api.tenant_routes import router as tenant_router
 from fincopilot_api.workspace_routes import router as workspace_router
 
@@ -50,8 +52,12 @@ def openapi_document() -> dict[str, Any]:
     return base_app().openapi()
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, metrics_config: MetricsConfig | None = None) -> FastAPI:
     settings = settings or load_settings()
+    metrics_config = metrics_config or MetricsConfig.environment()
+    if metrics_config.directory is not None:
+        raise ValueError("API metrics require a separate single-process registry")
+    telemetry = Telemetry("api")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -66,14 +72,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.oidc = OIDC(settings)
         app.state.sessions_store = Sessions(settings, cache)
         app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
+        monitor = MetricsServer(telemetry, metrics_config)
+        app.state.metrics_server = monitor
         try:
+            monitor.start()
             yield
         finally:
+            monitor.close()
             await app.state.oidc.close()
             await cache.aclose()
             await engine.dispose()
 
     app = base_app()
+    app.state.telemetry = telemetry
     app.router.lifespan_context = lifespan
     app.add_middleware(ErrorBoundaryMiddleware)
     app.add_middleware(
@@ -81,5 +92,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_credentials=False, allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Authorization", "X-CSRF-Token", "Content-Type"],
         expose_headers=["X-Request-ID"], max_age=600,
     )
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(RequestContextMiddleware, telemetry=telemetry)
     return app

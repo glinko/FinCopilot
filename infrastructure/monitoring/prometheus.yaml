@@ -1,0 +1,16 @@
+# Local collector definition for the private network; no public targets.
+global: {scrape_interval: 5s, evaluation_interval: 5s}
+rule_files: [alerts.yaml]
+scrape_configs:
+  - job_name: fincopilot_api
+    honor_labels: true
+    metrics_path: /metrics
+    static_configs:
+      - targets: [api:9001]
+        labels: {service: api}
+  - job_name: fincopilot_worker
+    honor_labels: true
+    metrics_path: /metrics
+    static_configs:
+      - targets: [worker:9001]
+        labels: {service: worker}

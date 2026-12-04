@@ -1,0 +1,16 @@
+{
+  "uid": "fincopilot-private-ops",
+  "title": "FinCopilot private development operations",
+  "schemaVersion": 39, "version": 1, "refresh": "5s",
+  "tags": ["synthetic", "private", "development"],
+  "time": {"from": "now-15m", "to": "now"},
+  "templating": {"list": []},
+  "panels": [
+    {"id":1,"type":"stat","title":"Private targets","gridPos":{"x":0,"y":0,"w":8,"h":5},"targets":[{"refId":"A","expr":"up{job=~\"fincopilot_api|fincopilot_worker\"}","legendFormat":"{{service}}"}]},
+    {"id":2,"type":"stat","title":"Health: -1 unknown / 0 down / 1 ready","gridPos":{"x":8,"y":0,"w":16,"h":5},"targets":[{"refId":"A","expr":"fincopilot_dependency_state","legendFormat":"{{service}} / {{dependency}}"}]},
+    {"id":3,"type":"timeseries","title":"Observed attempts per second","gridPos":{"x":0,"y":5,"w":12,"h":7},"targets":[{"refId":"A","expr":"sum by (service, operation, outcome) (rate(fincopilot_operations_total[5m]))","legendFormat":"{{service}} / {{operation}} / {{outcome}}"}]},
+    {"id":4,"type":"timeseries","title":"p95 technical duration, seconds","gridPos":{"x":12,"y":5,"w":12,"h":7},"targets":[{"refId":"A","expr":"histogram_quantile(0.95, sum by (service, operation, le) (rate(fincopilot_operation_duration_seconds_bucket[5m])))","legendFormat":"{{service}} / {{operation}}"}]},
+    {"id":5,"type":"timeseries","title":"Ready messages: -1 unknown; excludes unacknowledged","gridPos":{"x":0,"y":12,"w":12,"h":7},"targets":[{"refId":"A","expr":"fincopilot_queue_messages","legendFormat":"{{queue}}"}]},
+    {"id":6,"type":"stat","title":"Main consumers: -1 unknown","gridPos":{"x":12,"y":12,"w":12,"h":7},"targets":[{"refId":"A","expr":"fincopilot_queue_consumers","legendFormat":"worker"}]}
+  ]
+}

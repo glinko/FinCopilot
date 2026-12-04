@@ -75,3 +75,9 @@ requiring separate deployment authorization. It creates only a worker login and
 ignored mode0600 `.env.worker`; it refuses existing role/configuration and does
 not enroll a tenant/principal/scope or start a worker. See the
 [worker contract/setup/recovery runbook](../docs/development/WORKERS.md).
+
+P0-13 `telemetry-view.py` renders a one-shot fixed summary from explicit loopback
+metrics URLs; no proxy, redirect, credential, external destination or persistent
+collector. See the [observability runbook](../docs/development/OBSERVABILITY.md).
+`verify-workers.py` now audits installed telemetry as well as worker source and
+tests actual prefork metrics/correlation and the local view on isolated resources.
