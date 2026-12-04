@@ -51,6 +51,31 @@ remain owner-deferred. No backup or credentials enter Git or customer snapshots.
 
 ## Private candidate and reviewer enrollment
 
+### Publishing development progress independently
+
+`/roadmap` periodically rereads `/srv/fincopilot/review/progress/progress.json`.
+It does not read Git directly. Existing scan/backup timers do not run review-sync;
+Git push or task acceptance alone therefore leaves that snapshot unchanged.
+Until the separately authorized P0-14 publication pipeline exists, publish a new
+customer-safe committed projection as an explicit acceptance/handoff step.
+
+Use a clean source checkout at the intended committed revision, update both task
+manifest/report and `docs/product/progress-public.json` acceptance evidence, run
+the progress snapshot tests, then stage with `scripts/review-sync.py --root
+<clean-source> --output <protected-staging-directory> --source-commit <revision>`.
+Validate the staged projection with the deployed API's ProgressSnapshot schema
+before publishing. Preserve the previous progress/sync-state under protected
+deployment records, acquire the existing review operation lock followed by the
+snapshot sync lock, and use the same atomic publisher for the live progress path.
+
+This updates development status only. Do not change release.json, deployment.json,
+runtime source/image selection, applied migrations, data, identities or schedules.
+The page must continue to distinguish newer repository progress from the older
+deployed release. Verify the mounted reader's count/revision and non-stale state;
+the authenticated UI picks it up on its next refresh. Record actual publication
+evidence separately from application deployment. Never derive acceptance from
+a branch merge or export a working-tree/secret/unreviewed private projection.
+
 `python3 scripts/review-stack.py candidate --descriptor <private-file>` runs an
 explicit loopback-only candidate after verifying the accepted financial baseline,
 exact committed source projection, immutable images and production-input image

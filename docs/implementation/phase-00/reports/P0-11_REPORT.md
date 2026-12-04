@@ -2,8 +2,8 @@
 
 ## Status and review
 
-Status: `review`; one continuation-selected full task. Independent maintainer
-acceptance pending. Stop at review; no automatic next task or deployment.
+Status: `completed`; independent maintainer acceptance recorded below. No
+automatic next task or application deployment follows from acceptance.
 
 ## Git and environment / continuation checkpoint
 
@@ -288,7 +288,7 @@ owner must review/fix it before shared RabbitMQ/worker enablement. No shared
 worker deployment was authorized. See RISK-13; test success is not shared startup
 or infrastructure acceptance.
 
-## Acceptance evidence matrix
+## Acceptance evidence matrix (pre-submission; maintainer decision below)
 
 | Criterion / task tests | Implementation and actual-path evidence | State |
 |---|---|---|
@@ -353,3 +353,13 @@ metadata projection verification is recorded separately in
 `deployment-records/p011-final-metadata.log`, outside the repository. This review
 establishes readiness for maintainer review, not independent maintainer acceptance,
 deployment, security certification or permission to start another task.
+
+## Maintainer acceptance — 2026-12-04
+
+The maintainer explicitly stated «P0-11 принимаю» against submitted handoff
+4ea4c48dd394abc6ddc9e4f96d34009a465431da, application/test sourcee22ea159 and
+worker validation sourcead5ee420. This records a human decision, not agent
+self-acceptance. Manifest review→completed makes Phase0 progress12/16 (75%).
+Original review evidence, failed attempts and RISK-13 shared-startup gate remain.
+PLAN-01-001 pack/reconciliation proposal is now due at the actual75% milestone;
+Phase1 planning/implementation still requires its separate authorization.

@@ -136,7 +136,7 @@ tasks:
   report: reports/P0-10_REPORT.md
 - id: P0-11
   name: Security Foundation
-  status: review
+  status: completed
   criticality: critical
   review_required: true
   dependencies:

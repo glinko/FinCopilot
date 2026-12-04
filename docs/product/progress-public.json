@@ -112,6 +112,11 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P0-10",
       "revision": "53932d7cf695d4067e737233cd5862d19a1dd516"
+    },
+    "P0-11": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P0-11",
+      "revision": "4ea4c48dd394abc6ddc9e4f96d34009a465431da"
     }
   },
   "report_summaries": {
@@ -120,7 +125,7 @@
     "P0-12": "Maintainer accepted the scoped synthetic worker source; integration and shared deployment remain separate.",
     "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
-    "P0-11": "Scoped synthetic consent, audit and privacy controls are implemented and verified; independent maintainer acceptance is pending."
+    "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate."
   },
   "tests": {
     "P0-07": [

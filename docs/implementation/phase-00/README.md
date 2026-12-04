@@ -100,7 +100,7 @@ P0-08 source `da9e59c` was maintainer-accepted on2026-12-04; this branch preserv
 its report as a cross-branch handoff, not a claim of integrated/deployed runtime.
 P0-12 source7f7dd24 is maintainer-accepted; see the [worker report](reports/P0-12_REPORT.md).
 P0-13 source422ed73 is maintainer-accepted on2026-12-04; deployment is separate.
-Accepted progress is11/16 (68.75%); Phase1/N+2 lookahead is recorded in the
+Accepted progress is12/16 (75%); Phase1/N+2 lookahead is recorded in the
 [P0-13 report](reports/P0-13_REPORT.md); Phase1 reconciliation/pack approval and
 execution are still pending. The separately authorized existing review rollout
 is recorded in the [publication receipt](../review-environment/P0-13_PUBLICATION_RECEIPT.md);
@@ -111,14 +111,14 @@ six-persona generator, test-only truth and authenticated scoped activation/reset
 passed Linux unit, real PostgreSQL current/clean/restore and pinned web checks;
 see [source-bound evidence and limitations](reports/P0-10_REPORT.md). Required
 P0-08 provider runtime/tests were reused locally from accepted source da9e59c.
-Accepted progress is11/16; next-phase authorization is unchanged.
+Accepted progress is12/16; next-phase authorization is unchanged.
 
-P0-11 is in `review` at application/test sourcee22ea15 and worker validation
+P0-11 was explicitly maintainer-accepted at handoff4ea4c48, application/test sourcee22ea15 and worker validation
 harnessad5ee42. Actual Linux296 units, PG108+clean/recovery/restore, real broker128
 and pinned web70/build passed; see [P0-11 evidence/limits](reports/P0-11_REPORT.md).
-Its independent maintainer acceptance is pending. RISK-13 requires a shared broker
+Its independent maintainer acceptance is recorded in that report. RISK-13 requires a shared broker
 startup review/fix before opt-in RabbitMQ/worker enablement. Phase1 pack planning
-is proposed at projected75%; no next-phase or next-task execution is authorized.
+is proposed at the actual75% milestone; no next-phase or next-task execution is authorized.
 
 The original dependency table/diagram above is historical: P0-04 additionally
 requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest
