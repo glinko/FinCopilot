@@ -1,5 +1,26 @@
 # P0-09 — Provider feasibility: bounded sandbox investigations
 
+## 2026-12-04 checkpoint — FinGoal Sandbox configured
+
+Maintainer requested roadmap refresh, FinGoal connection, then a separate P0-10
+implementation. Basebd55a10, same existing checkout. This bounded provider setup
+checkpoint is recorded separately before P0-10 source changes; no P0-09 acceptance.
+
+Read official https://www.quiltt.dev/integrations/enrichment/fingoal.md. Dashboard
+visibly Sandbox; existing Mock Data, default unconnected synthetic Profile only.
+FinGoal Set up -> Disabled/Managed by Quiltt credentials -> Enable -> Enabled /
+FinGoal has been fully enabled. No credential entry/replacement/export, production
+access, paid agreement, real bank data or support message. Runtime schema-only
+introspection with existing DPAPI key and requested2026-04-01 passed (exit0):
+TransactionRemoteData now fingoal + mock; ProfileRemoteData fingoal. No data query
+or test Profile created. New docs/providers/fingoal.md records actual/unknown.
+
+Actual enrichment/insights are not tested; earlier mock-only schema observations
+remain historical. P0-09 still blocked/incomplete for full comparison, business,
+webhooks/commercial evidence and successful Transactions Refresh enablement.
+No accepted capability/consent contract altered. Offline P0-10 has no P0-09 hard
+dependency; FinGoal configuration is separate from its synthetic generator.
+
 ## 2026-12-04 submission — transaction refresh403 cause established
 
 Maintainer requested diagnosing the prior Quiltt Sandbox transaction-refresh403.

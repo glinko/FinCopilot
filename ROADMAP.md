@@ -1,14 +1,14 @@
 # Financial Copilot — Development Roadmap
 
-Version 0.1 | Rolling-wave planning baseline | 2026-12-01
+Version 0.2 | Evidence refresh | 2026-12-04
 
-This document tracks phase intent, documentation readiness and implementation evidence. Read it with [PROJECT_VISION.md](PROJECT_VISION.md), [AGENTS.md](AGENTS.md) and the [Phase Planning Protocol](docs/implementation/PHASE_PLANNING_PROTOCOL.md). It is a living coordination record, not a substitute for accepted phase requirements, ADRs, task manifests or review evidence. The initial inventory describes the prepared documentation package, not an audited GitHub checkout. Reconcile it against the actual repository at the first authorized development run. No implementation progress or phase acceptance is asserted below.
+This document tracks phase intent, documentation readiness and implementation evidence. Read it with [PROJECT_VISION.md](PROJECT_VISION.md), [AGENTS.md](AGENTS.md) and the [Phase Planning Protocol](docs/implementation/PHASE_PLANNING_PROTOCOL.md). The manifest, source-bound acceptance reports and publication receipts are authoritative. Planned work, local implementation, acceptance and deployment are separate states.
 
-## 1. Baseline inventory
+## 1. Current phase inventory
 
-| Phase | Intended outcome | Prerequisite phases | Documentation readiness (initial inventory) | Implementation pack | Implementation evidence / authorization |
+| Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
-| 0 | Product & Technical Foundation | None | `task_pack_ready` (prepared; verify completeness) | `docs/implementation/phase-00/implementation.yaml` (16 tasks) | Not verified; use existing Phase 0 authorization rules |
+| 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |10/16 accepted; P0-09 partial/blocked; P0-10 explicitly assigned, contract/baseline inspection underway; phase closure not reached |
 | 1 | Financial Data Foundation | 0 | `specified` (proposed detailed baseline; not reconciled) | Not prepared in supplied package | Not verified; future execution not authorized by this file |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
@@ -56,20 +56,31 @@ Shared migration/deployment remains separately gated.
 
 Update the following fields after repository discovery and when relevant evidence changes. Use actual paths, accepted revisions and maintainer decisions; unknown remains unknown. The roadmap is a projection of the accepted manifest/report state, not a second task scheduler or source of truth for task acceptance.
 
-- Last assessed revision: accepted P0-08 source `da9e59c`, worker source `7f7dd24`, observability source `422ed73`; preliminary Plaid source `7c73cef` and current Quiltt documentation/access checkpoint.
-- Active phase: Phase0 only. CR gate closed. P0-08/P0-12/P0-13 accepted. Separately authorized review/synthetic release review-20261204-p013-ccf448c remains the deployed source; see its [publication receipt](docs/implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
+- Last assessed revision: local `bd55a10`; accepted P0-08 source `da9e59c`, worker source `7f7dd24`, observability source `422ed73`; Quiltt synthetic lifecycle `8cd7e7b` and403 diagnosis `bd55a10`. FinGoal Sandbox setup is recorded in its provider note.
+- Active phase: Phase0 only. CR gate closed. P0-08/P0-12/P0-13 accepted. Last publication recorded is separately authorized review/synthetic release review-20261204-p013-ccf448c; see its [publication receipt](docs/implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md). This refresh does not recheck or change the live deployment.
 - Accepted progress:10/16 (62.5%); maintainer decisions/source are recorded in reports. P0-09 remains incomplete; local acceptance metadata is not a new deployment.
 - P0-09 preliminary Plaid evidence and Quiltt synthetic Sandbox experiments are recorded in its [report](docs/implementation/phase-00/reports/P0-09_REPORT.md):2 synthetic Profiles,2 accounts/168 transactions, repair/identity stability, Profile isolation, session revocation, disconnect and final404 purge verified. Balance refresh202 accepted; transaction refresh403 diagnosed on fresh SYNCED Mock data as disabled Environment feature access, requiring Quiltt beta enablement. No successful transaction refresh claimed. P0-08 comparison gaps are recorded without merging its runtime. Full comparative/business/enrichment/webhook/commercial-rights work remains incomplete. No provider selection or deployed banking integration is inferred.
 - Approved task changes: P0-04 hard/start adds P0-03; P0-12 hard/start adds P0-07. Other graph edges preserved; authorized reopening is staged, not a blanket reset.
+- [FinGoal Sandbox](docs/providers/fingoal.md): Enabled with Quiltt-managed credentials; API schema exposes fingoal transaction/profile remoteData. Actual enrichment/insights, business coverage and commercial rights remain unverified. This is configuration, not P0-09 acceptance or a production provider integration.
+- P0-10 is the only assigned implementation task, after the separate FinGoal setup checkpoint. Contract-analysis, test and final-review subagents have coordinated file ownership. Prerequisites P0-07/P0-08 accepted; required P0-08 source reuse and scoped demo writer contracts are being reconciled. Stop at review; no automatic acceptance or further task.
 - Phase closure/Phase1 authorization: not reached. The50% lookahead assessment is recorded in P0-13: Phase1 still lacks an evidence-reconciled approved baseline/pack; Phase2 provisional contracts were assessed. No75% milestone or next-phase execution authorization.
 - Infrastructure: unchanged4GiB/20GiB. Review rollout used a fresh proven encrypted recovery point, applied additive p012_0009 and resumed its existing protected backup/scan schedules; financial data/security unchanged. Original dev resources and owner-deferred dev backups remain separate; future deployments retain approval/recovery gates.
 
-See [P0-01 report](docs/implementation/phase-00/reports/P0-01_REPORT.md) and
-[initial reconciliation](docs/phases/PHASE_00_RECONCILIATION.md). Current toolchain
-and repository checks are functional; P0-02 supplies dependencies and P0-03 adds
-the API foundation, with no web/worker or financial workflow implementation.
-See [P0-02](docs/implementation/phase-00/reports/P0-02_REPORT.md) and
-[P0-03](docs/implementation/phase-00/reports/P0-03_REPORT.md).
+The [initial reconciliation](docs/phases/PHASE_00_RECONCILIATION.md) and P0-01–03
+reports describe their historical foundation scope. Later accepted tenant/finance,
+worker and observability work is recorded above; preserve its source revisions
+and distinguish the published snapshot from that original baseline.
+
+| Tasks | Current coordination status | Remaining gate |
+|---|---|---|
+| P0-01–08 | Accepted; P0-08 preserved at da9e59c | Reuse/revalidate required runtime interfaces for P0-10 |
+| P0-09 | Blocked/incomplete; bounded experiments and FinGoal configuration delivered | Full comparison, FinGoal/business/webhook evidence, conditional refresh enablement, costs/rights and independent acceptance |
+| P0-10 | Assigned; pre-implementation reconciliation | Six-persona engine, scoped authenticated seed/reset, DB/invariant tests and independent review |
+| P0-11 | Pending | Security task execution/acceptance; existing invariants remain mandatory |
+| P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
+| P0-14 | Pending | CI/CD task execution and independent acceptance |
+| P0-15 | Pending | Integration/demo after required accepted dependencies |
+| P0-16 | Pending | Completion reconciliation/review; explicit next-phase authorization |
 
 Infrastructure bootstrap update (2026-12-02 UTC): separately authorized tooling
 and direct Proxmox inventory are recorded in the
