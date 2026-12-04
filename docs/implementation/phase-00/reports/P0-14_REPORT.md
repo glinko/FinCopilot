@@ -10,6 +10,12 @@ Earlier failed findings remain preserved. No deployment or acceptance is implied
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
+Historical scope: the sections below through "Initial final verification checkpoint"
+preserve the pre-remediation run65043aa→624d767, including its then-current blockers
+and Docker IDs. Current remediation begins at "Authorized remediation run";
+its fresh security result supersedes those old candidate findings without deleting
+them. The current task disposition is the blocked status above.
+
 ## Git and environment
 
 Base: `65043aa87804d7a9e775bf255a5e557f29fd82f5`, branch `codex/p0-14-ci` in
@@ -144,7 +150,7 @@ assert current empty scoped permissions/no revoke and retain disabled financial
 AI plus unexpected-request enforcement. Targeted8/8 passed; no application defect
 was hidden by removing an assertion or changing an authorization boundary.
 
-## Acceptance evidence and current blockers
+## Initial acceptance checkpoint — pre-remediation source4e0adb4
 
 | Criterion | Actual result |
 |---|---|
@@ -156,14 +162,14 @@ was hidden by removing an assertion or changing an authorization boundary.
 | Documentation/report/hand-off | Updated with actual successes/failures, public-safe blocked projection and concrete triage proposal |
 | Independent maintainer acceptance | Pending; blocked is not review/completed, no approval is manufactured |
 
-API runtime Docker ID:
+Pre-remediation API runtime Docker ID:
 `sha256:3c8f2e8b76287f38370bc665c5505b92b0909106f22342183d4dc6a9a51757d4`.
-Web runtime Docker ID:
+Pre-remediation web runtime Docker ID:
 `sha256:3e537bb2c4af15b017de7164ea0eb10eba898d8249f4efe15145d58b50f92788`.
 Grype DB schema v6.1.10, built2026-12-04T06:21:49Z, public archive checksum
 `6e4e69bb66b7b2d14337629042272975189baeb9d1d4dec5668df1a77e57bbb7`.
 
-The API Critical matches are two package matches for CVE-2026-5450 in libc-bin/
+At that initial checkpoint API Critical matches were two package matches for CVE-2026-5450 in libc-bin/
 libc6 `2.36-9+deb12u14`, plus CVE-2025-7458 in libsqlite3-0
 `3.40.1-2+deb12u2`. Web has CVE-2026-4738 in zlib `1.3.2-r1`.
 These are package/advisory matches; application exploit reachability is not
@@ -237,7 +243,7 @@ is provisional until accepted Phase0 closure. PLAN-02-001 receives an N+2 contra
 assessment. Phase0 closure, approved reconciled Phase1 pack and explicit execution
 authorization remain mandatory. No next implementation task is dispatched.
 
-## Handoff / unresolved work
+## Initial handoff / unresolved work
 
 Read-only reviewers checked successive sealed CI/publisher/fixture changes and
 the final scanner/default-detector/inventory/resource controls. Earlier review
@@ -262,7 +268,7 @@ access is enough for a future scoped installation, so no new healthcheck credent
 is required from the maintainer. No completed status, app deployment, automatic
 acceptance or next-phase execution is claimed.
 
-## Final verification checkpoint — 2026-12-04
+## Initial final verification checkpoint — 2026-12-04
 
 Sealed implementation source:4e0adb4954d4053d1e124c8493c3bcbf578a005f.
 Metadata handoffd8f088afcf03e94008b7e8c04ad302463ab7723c changes only reports,
