@@ -1,7 +1,8 @@
 # Quiltt — Core Concepts and sandbox access checkpoint
 
-Evidence date:2026-12-04. P0-09 documentation/access preparation only. No Quiltt
-API credential, profile, connection or real data has been obtained in this run.
+Evidence date:2026-12-04. P0-09 bounded access preparation only. Authenticated
+Dashboard SANDBOX verified; backend API access still awaits hidden key input.
+No profile, connection or financial data has been obtained in this run.
 Provider selection/embedded rights remain unapproved.
 
 ## Sources actually read
@@ -36,16 +37,20 @@ displaying a welcome to its demo. No Get Started/terms action, user data entry o
 profile creation was submitted. This public demo has not provided a developer
 Environment or API key for FinCopilot.
 
-The official Dashboard from Core Concepts,
-https://dashboard.quiltt.dev/, redirected to /login and displayed Email/Log In
-and Sign Up. It requires the maintainer's sign-in before the actual organization,
-available Environments, privileges and sandbox API credentials can be verified.
+The official Dashboard from Core Concepts initially redirected to /login.
+After the maintainer signed in in the in-app browser, its Environment showed
+Sandbox mode, Profiles1/50, Quiltt Mock Data enabled and Request Production Access.
+An existing concealed server API key has API version2026-04-01. No key was
+created/rotated, production access requested or Account Numbers Connector enabled.
+The brief existing-key reveal was followed by hiding it; plaintext was never
+emitted to tool output, chat or disk. Protected browser-to-local export was not
+available; no credential was transferred by that attempted route.
 No ready Quiltt plugin was found in the available directory. A narrow vault
 lookup did not complete in the bounded window; no credential was obtained and
 an empty vault is not inferred.
 
-Next: authenticate to Dashboard, select/create an Environment visibly marked
-SANDBOX, then provision a backend API secret through protected storage. Connector
+Next: supply this existing key in the prepared hidden terminal prompt; on a
+successful read-only auth check, store it with current-user Windows DPAPI. Connector
 ID is additionally needed only if the requested experiment includes its UI.
 Do not supply production Plaid/Quiltt secrets or bank logins. See the
 [access runbook](../development/QUILTT_SANDBOX.md).
@@ -61,6 +66,6 @@ attribution-to-access shortcut follows from these docs.
 
 Quiltt sandbox scope is determined by the selected Environment/key; a familiar
 API hostname alone is insufficient proof of sandbox. Verify the actual mode
-before any profile/data request. Mock access, grants, cleanup, business coverage,
+before any profile/data request. Mock API access, grants, cleanup, business coverage,
 provider/enrichment configuration, webhook verification, prices and contractual
 rights remain unknown until authorized isolated experiments and review.

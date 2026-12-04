@@ -2,8 +2,10 @@
 
 This is the current P0-09 onboarding plan, not an implemented provider adapter.
 The [provider note](../providers/quiltt.md) records exact sources and UI evidence.
-Current access blocker: developer Dashboard authentication and a verified
-SANDBOX Environment/backend secret are missing. No banking access was enabled.
+Dashboard authentication and SANDBOX mode were verified on2026-12-04. Quiltt Mock
+Data is enabled; an existing server API key uses version2026-04-01. Its plaintext
+has not been exported or stored. Remaining step: operator hidden terminal input
+and the actual API check below. No banking access was enabled.
 
 1. Sign in to https://dashboard.quiltt.dev using the intended developer account.
    The observed login form requests Email and also offers Sign Up. The operator
@@ -35,7 +37,39 @@ consent grants; a provider Profile scope can be broader than local source access
 Keep Environment API secrets on the backend. These are design constraints,
 not claims that token issuance, provider mapping or authorization is implemented.
 
+## Local access check (Windows)
+
+After checking that the exact key belongs to the visibly marked Sandbox
+Environment, run from the repository root:
+
+```powershell
+.venv/Scripts/python.exe scripts/probe-quiltt-sandbox.py --verified-sandbox --save-local
+```
+
+Copy the existing Sandbox API secret from Dashboard into the hidden terminal
+prompt. No characters appear; press Enter once. Do not paste it in chat or a
+shell command. This does not create/rotate a key. The probe sends only two GETs
+for the same fresh random nonexistent Profile ID: invalid credential must return
+401, the verified key must return404. It never lists existing Profiles, reads
+financial records, creates a Profile, issues a Session or deletes anything.
+Unexpected responses fail closed; no response body/header or ID is printed.
+The shared api.quiltt.io hostname cannot itself prove Sandbox mode.
+
+On success only, `artifacts/quiltt-sandbox.private.json` stores current-Windows-user
+DPAPI ciphertext. This ignored file contains no plaintext key; it is tied to this
+Windows user/computer and must not be copied into deployments or source control.
+Existing files are never overwritten. A later check uses:
+
+```powershell
+.venv/Scripts/python.exe scripts/probe-quiltt-sandbox.py --verified-sandbox --use-local
+```
+
+Omit `--save-local` for memory-only hidden input. Storage requires Windows;
+interactive input refuses an echoing fallback. There is no key/host/path override.
+Failures print sanitized statuses only and are not passing evidence. No actual
+API run is claimed until the operator supplies the key and results are recorded.
+
 Only Core Concepts plus the needed Authentication and Profiles pages were read.
 The requested llms.txt index was unavailable; no substitute full-doc crawl was
-performed. No API test passed, resource was created, key stored, new infrastructure
-provisioned, provider selected or review deployment changed in this checkpoint.
+performed. No provider resource was created, new infrastructure provisioned,
+provider selected or review deployment changed in this checkpoint.

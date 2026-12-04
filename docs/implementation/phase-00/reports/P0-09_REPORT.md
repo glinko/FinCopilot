@@ -1,5 +1,53 @@
 # P0-09 — Provider feasibility: preliminary Plaid sandbox investigation
 
+## 2026-12-04 follow-up — authenticated Quiltt Sandbox; hidden-input handoff
+
+Maintainer explicitly requested checking the authenticated in-app Dashboard and
+continuing Sandbox access setup. Scope: existing Sandbox credential, local
+read-only auth probe; no adapter, new key, banking connection or deployment.
+Base9348396 on existing codex/p0-09-plaid-sandbox. Archive metadata preserved.
+
+Observed Dashboard Sandbox mode, Profiles1/50 and enabled Quiltt Mock Data.
+An existing server key uses API version2026-04-01; no new key or Production
+request. Secret output remained suppressed during a brief reveal; it was hidden
+again. A protected DOM-to-local export attempt could not use browser WebCrypto;
+no plaintext was emitted or persisted and no key was transferred. Its unused
+local encrypted transfer key is discarded. Authentication and Profiles primary
+docs were rechecked; no new speculative pages or llms.txt bypass.
+
+New scripts/probe-quiltt-sandbox.py accepts hidden interactive input and an
+explicit exact-key Sandbox verification flag. Fixed HTTPS API host, no proxies,
+redirects or input URL; at most two12s GETs for the same random absent Profile ID.
+An invalid credential must produce401 before the real-key request; only404 for
+that real key passes. It does not list existing Profiles, create billable/test
+resources, issue Sessions or read financial records. Bodies/headers/IDs/provider
+messages are never logged; there is no auth/data capability claim from fixtures.
+Optional save happens only after success, with Windows current-user DPAPI in
+ignored artifacts; an existing configuration is never overwritten. No migration;
+rollback removes only the local helper/config if needed, no provider deletion.
+
+Five targeted tests passed on Windows, including actual synthetic DPAPI roundtrip,
+no-overwrite, scope-before-input/network, fixed GET destination, safe failures,
+negative auth and401/404 pairing. Ruff passed. Actual Quiltt API probe is **not
+run**: remaining handoff is existing-key input in the prepared terminal. No
+Quiltt key is requested in chat. Key storage is not claimed complete.
+
+Final local checks (Windows, exit0 each):
+`.venv/Scripts/python.exe -m unittest discover -s tests/repository -q` —20 tests,
+one pre-existing Linux-only skip; `.venv/Scripts/python.exe
+scripts/check_repository.py --syntax` —372 text files, no hygiene errors;
+`.venv/Scripts/ruff.exe check scripts/probe-quiltt-sandbox.py
+tests/repository/test_quiltt_sandbox_probe.py` and `git diff --check` —passed.
+No product/runtime/schema changed, so historical backend/frontend/PG checks were
+not rerun or presented as fresh provider evidence.
+
+Documentation lifecycle: update provider evidence, access runbook and scripts
+index with actual mode/secret/network boundaries. No financial contracts changed.
+P0-09 remains blocked/incomplete for full comparison, lifecycle, canonical and
+commercial/white-label evidence. Accepted progress10/16 (62.5%); prior
+PLAN-01-001/PLAN-02-001 proposals and separate phase/deployment gates remain.
+No independent acceptance or new75% threshold. Historical checkpoints follow.
+
 ## 2026-12-04 follow-up — P0-08 accepted; Quiltt access preparation
 
 Maintainer accepted the previously named P0-08 sourceda9e59c and requested reading

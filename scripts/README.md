@@ -87,3 +87,10 @@ investigation helper. It prompts without echo, uses only the fixed Sandbox host,
 creates/removes only its own synthetic Item and emits sanitized counts/status.
 No provider adapter or deployment is enabled. See the
 [sandbox runbook](../docs/development/PLAID_SANDBOX.md).
+
+`probe-quiltt-sandbox.py --verified-sandbox --save-local` verifies an existing
+Dashboard-confirmed Sandbox key with a read-only401/404 auth pair against a
+fresh random absent Profile. No listing, creation, financial-data query or cleanup.
+Hidden interactive input; successful checks may save current-user Windows DPAPI
+ciphertext in ignored artifacts. No raw credentials, payloads or IDs in output.
+See the [Quiltt access runbook](../docs/development/QUILTT_SANDBOX.md).
