@@ -1,4 +1,5 @@
 """Authenticated, atomic owned demo activation/reset. No evaluation truth imports."""
+import asyncio
 import json
 import re
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -33,7 +34,7 @@ def database_error(error: DBAPIError) -> Exception:
     code = getattr(error.orig, 'sqlstate', None)
     if code == '42501':
         return FinancialAccessDenied('Demo access denied')
-    if code in {'40001', '23505', '40P01'}:
+    if code in {'40001', '23505', '40P01', '55P03'}:
         return FinancialConflict('Demo state conflict')
     if code in {'23514', '23503', '23502', '22P02'}:
         return FinancialValidation('Invalid demo state')
@@ -52,6 +53,22 @@ def check_context(context: VerifiedTenantTransaction, instance_id: str) -> None:
         raise FinancialAccessDenied('Demo environment denied')
 
 
+async def begin_dataset(context: VerifiedTenantTransaction, parameters: dict[str, object]) -> None:
+    # Retry only the pre-write claim, never provider calls/imports or a completed
+    # activation. Each failed claim has its own rolled-back savepoint. Do not
+    # weaken the application's short global statement/lock timeouts.
+    for attempt in range(50):
+        try:
+            async with context.session.begin_nested():
+                await context.session.execute(text(
+                    'SELECT app.demo_begin(:id,:namespace,CAST(:config AS jsonb),:instance)'), parameters)
+            return
+        except DBAPIError as error:
+            if getattr(error.orig, 'sqlstate', None) != '55P03' or attempt == 49:
+                raise
+        await asyncio.sleep(0.2)
+
+
 async def activate(context: VerifiedTenantTransaction, config: DatasetConfig,
                    instance_id: str) -> DemoReceipt:
     check_context(context, instance_id)
@@ -62,8 +79,7 @@ async def activate(context: VerifiedTenantTransaction, config: DatasetConfig,
     try:
         # The savepoint preserves prior valid state even if a caller catches failure.
         async with context.session.begin_nested():
-            await context.session.execute(text(
-                'SELECT app.demo_begin(:id,:namespace,CAST(:config AS jsonb),:instance)'), {
+            await begin_dataset(context, {
                 'id': dataset_id, 'namespace': namespace_id,
                 'config': json.dumps(config.canonical()), 'instance': instance_id})
             row = (await context.session.execute(text(

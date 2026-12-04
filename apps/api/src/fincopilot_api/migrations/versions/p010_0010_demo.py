@@ -47,7 +47,8 @@ def upgrade() -> None:
             OR (environment='review' AND project='fincopilot-review')))
       THEN RAISE EXCEPTION 'Demo environment denied' USING ERRCODE='42501'; END IF;
       PERFORM * FROM app.verify_tenant(app.current_tenant_id());
-      PERFORM pg_advisory_xact_lock(hashtextextended(app.current_tenant_id()::text||':'||app.tenant_actor_id()::text,1010));
+      IF NOT pg_try_advisory_xact_lock(hashtextextended(app.current_tenant_id()::text||':'||app.tenant_actor_id()::text,1010))
+      THEN RAISE EXCEPTION 'Demo claim busy' USING ERRCODE='55P03'; END IF;
     END $$;
     REVOKE ALL ON FUNCTION app.demo_require_environment(text) FROM PUBLIC,fincopilot_app;
 

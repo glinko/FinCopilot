@@ -14,6 +14,7 @@ from fincopilot_api import finance
 from fincopilot_api.app import create_app
 from fincopilot_api.settings import load_settings
 from fincopilot_api.synthetic.contracts import DatasetConfig
+from fincopilot_api.synthetic.generator import generate
 from fincopilot_api.synthetic.service import DemoReceipt, activate, reset
 from fincopilot_api.tenancy import TenantAccessDenied
 from fincopilot_api.workspace_authorization import resolve_scope
@@ -68,6 +69,102 @@ async def counts(factory, actor):
         return {name: (await context.session.execute(text(f"SELECT count(*) FROM app.{name}"))).scalar_one()
             for name in ("connections", "accounts", "transactions", "transaction_versions",
                 "balance_snapshots", "classifications", "allocation_sets")}
+
+
+async def assert_persisted_source_projection(factory, actor, receipt, dataset):
+    """Compare actual PG facts and ledger arithmetic, never evaluation labels."""
+    assert len(receipt.workspace_ids) == len(dataset.workspaces)
+    workspace_ids = dict(zip((workspace.key for workspace in dataset.workspaces), receipt.workspace_ids))
+    async with tenant_transaction(factory, actor) as context:
+        namespace = (await context.session.execute(text(
+            "SELECT namespace_id FROM app.demo_datasets WHERE tenant_id=:tenant AND owner_user_id=:actor AND id=:id"),
+            {"tenant": context.scope.tenant_id, "actor": actor.id, "id": receipt.dataset_id})).scalar_one()
+        connections = (await context.session.execute(text(
+            "SELECT c.id,c.workspace_id,c.provider,c.namespace,c.provider_namespace_id "
+            "FROM app.demo_resources r JOIN app.connections c ON (c.tenant_id,c.id)=(r.tenant_id,r.connection_id) "
+            "WHERE r.tenant_id=:tenant AND r.dataset_id=:dataset"),
+            {"tenant": context.scope.tenant_id, "dataset": receipt.dataset_id})).mappings().all()
+        assert len(connections) == len(dataset.connections)
+        assert all(row["provider"] == "mock" and row["namespace"] == actor.id
+            and row["provider_namespace_id"] == namespace for row in connections)
+        for source in dataset.connections:
+            workspace = workspace_ids[source.workspace_key]
+            matching = [row for row in connections if row["workspace_id"] == workspace]
+            assert len(matching) == 1
+            connection = matching[0]["id"]
+            account_rows = (await context.session.execute(text(
+                "SELECT * FROM app.accounts WHERE tenant_id=:tenant AND connection_id=:connection "
+                "AND source_workspace_id=:workspace"),
+                {"tenant": context.scope.tenant_id, "connection": connection, "workspace": workspace})).mappings().all()
+            accounts = {row["external_id"]: row for row in account_rows}
+            assert set(accounts) == {account.external_id for account in source.accounts}
+            for expected in source.accounts:
+                row = accounts[expected.external_id]
+                assert (row["name"], row["account_type"], row["ownership"], row["usage"],
+                    row["currency"], row["currency_exponent"]) == (expected.name, expected.account_type,
+                        expected.ownership, expected.usage, expected.currency, expected.currency_exponent)
+            tx_rows = (await context.session.execute(text(
+                "SELECT t.id,t.account_id,t.external_id,t.source_workspace_id,t.source_revision,"
+                "t.allocation_revision,t.classification_revision,t.allocation_state,"
+                "t.active_allocation_set_id,t.effective_classification_id,"
+                "v.amount_minor,v.source_amount_minor,v.currency,v.currency_exponent,"
+                "v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category "
+                "FROM app.transactions t JOIN app.transaction_versions v "
+                "ON (v.tenant_id,v.transaction_id,v.revision)=(t.tenant_id,t.id,t.source_revision) "
+                "JOIN app.accounts a ON (a.tenant_id,a.id)=(t.tenant_id,t.account_id) "
+                "WHERE t.tenant_id=:tenant AND a.connection_id=:connection AND t.source_workspace_id=:workspace"),
+                {"tenant": context.scope.tenant_id, "connection": connection, "workspace": workspace})).mappings().all()
+            persisted = {(row["account_id"], row["external_id"]): row for row in tx_rows}
+            assert set(persisted) == {(accounts[row.account_id]["id"], row.external_id)
+                for row in source.transactions}
+            for expected in source.transactions:
+                row = persisted[(accounts[expected.account_id]["id"], expected.external_id)]
+                facts = expected.facts
+                assert type(row["amount_minor"]) is int and type(row["source_amount_minor"]) is int
+                assert (row["amount_minor"], row["source_amount_minor"], row["currency"],
+                    row["currency_exponent"], row["source_sign"], row["transaction_date"], row["status"],
+                    row["merchant_name"], row["provider_category"]) == (facts.normalized().amount_minor,
+                        facts.source_amount.amount_minor, facts.source_amount.currency,
+                        facts.source_amount.currency_exponent, facts.source_sign,
+                        facts.transaction_date, facts.status, facts.merchant_name, facts.provider_category)
+                assert row["source_revision"] == 1
+                assert row["classification_revision"] == row["allocation_revision"] == 0
+                assert row["effective_classification_id"] is row["active_allocation_set_id"] is None
+                assert row["allocation_state"] == "unresolved"
+            balances = (await context.session.execute(text(
+                "SELECT b.* FROM app.balance_snapshots b JOIN app.accounts a "
+                "ON (a.tenant_id,a.id)=(b.tenant_id,b.account_id) "
+                "WHERE b.tenant_id=:tenant AND a.connection_id=:connection"),
+                {"tenant": context.scope.tenant_id, "connection": connection})).mappings().all()
+            balance_map = {(row["account_id"], row["snapshot_ref"]): row for row in balances}
+            assert set(balance_map) == {(accounts[balance.account_id]["id"], balance.snapshot_ref)
+                for balance in source.balances}
+            opening = dict(source.opening_balances)
+            for expected in source.balances:
+                account = accounts[expected.account_id]
+                row = balance_map[(account["id"], expected.snapshot_ref)]
+                assert (row["currency"], row["currency_exponent"], row["account_type"]) == (
+                    account["currency"], account["currency_exponent"], account["account_type"])
+                assert row["observed_at"] == expected.value.observed_at
+                for column, value in (("current_minor", expected.value.current),
+                    ("available_minor", expected.value.available), ("credit_limit_minor", expected.value.credit_limit),
+                    ("available_credit_minor", expected.value.available_credit)):
+                    assert row[column] == (value.amount_minor if value is not None else None)
+                    assert row[column] is None or type(row[column]) is int
+                if row["current_minor"] is not None:
+                    # One account/currency at a time; pending/removed never affect
+                    # the modeled closing ledger and no FX total is constructed.
+                    posted = [tx for tx in tx_rows if tx["account_id"] == account["id"] and tx["status"] == "posted"]
+                    assert all((tx["currency"], tx["currency_exponent"]) == (
+                        row["currency"], row["currency_exponent"]) for tx in posted)
+                    assert row["current_minor"] == opening[expected.account_id].amount_minor + sum(
+                        tx["amount_minor"] for tx in posted)
+            if tx_rows:
+                ids = [row["id"] for row in tx_rows]
+                for table in ("classifications", "allocation_sets"):
+                    assert (await context.session.execute(text(
+                        f"SELECT count(*) FROM app.{table} WHERE tenant_id=:tenant AND transaction_id=ANY(CAST(:ids AS uuid[]))"),
+                        {"tenant": context.scope.tenant_id, "ids": ids})).scalar_one() == 0
 
 
 async def test_repeat_and_concurrent_activation_are_idempotent(ledger, activations):
@@ -287,11 +384,13 @@ async def test_maximum_24_month_demo_imports_and_resets_for_each_persona(ledger,
     factory, a, *_ = ledger
     baseline = await counts(factory, a)
     value = DatasetConfig(persona, 24, 314159, date(2026, 12, 4))
+    expected = generate(value)
     receipt = await activations.create(a, value)
     after = await counts(factory, a)
     assert after["transactions"] - baseline["transactions"] == receipt.transaction_count
     assert after["accounts"] - baseline["accounts"] == receipt.account_count
     assert receipt.transaction_count > 100  # Actual multi-page ingestion, not only a pure generator check.
+    await assert_persisted_source_projection(factory, a, receipt, expected)
     await activations.remove(a, receipt)
     assert await counts(factory, a) == baseline
 
