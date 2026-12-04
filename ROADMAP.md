@@ -81,7 +81,7 @@ and distinguish the published snapshot from that original baseline.
 | P0-10 | Accepted; source53932d7 / handoff835894f; published main22923a2 | Separate deployment gate |
 | P0-11 | Accepted; handoff4ea4c48, application/test e22ea15, worker harness ad5ee42 | RISK-13 shared broker startup review before enablement; separate rollout gate |
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
-| P0-14 | Blocked | Required runtime scans exceed high/critical gate; approve bounded base-image remediation before acceptance; hosted execution deferred |
+| P0-14 | In progress | Maintainer approved bounded API/web base remediation; local rebuild/scan/regressions underway, old findings preserved; Actions/deployment prohibited |
 | P0-15 | Pending | Integration/demo after required accepted dependencies |
 | P0-16 | Pending | Completion reconciliation/review; explicit next-phase authorization |
 

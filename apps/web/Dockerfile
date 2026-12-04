@@ -1,4 +1,53 @@
-FROM docker.io/library/node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS builder
+FROM docker.io/library/node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS base
+# Exact Alpine security replacements; package signatures remain mandatory.
+# Artifact identities and dependency closure: docs/security/P0-14_WEB_BASE_REMEDIATION.md.
+RUN set -eu; \
+    alpine_arch="$(apk --print-arch)"; \
+    case "$alpine_arch" in \
+        x86_64) \
+            zlib_sha=7b05bc778b8b25cd880835b40114182bd4d1581717504d0129c810c0a14291cb; \
+            busybox_sha=5aa726009dd00e4b0f07cc78b8ed7310c02dd628e2cc093cd8d2af577538b88b; \
+            binsh_sha=d07c503fd58968b3246c37a03084f053e58aaa81e7317a89983e603e93c30b8b; \
+            ssl_client_sha=4e3079af6bfb7ff406283fca446100744543defdbae4baa61b1787028e4d7739; \
+            libcrypto_sha=4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817; \
+            libssl_sha=f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4 ;; \
+        aarch64) \
+            zlib_sha=d3e30d012a3445222b0b4a28f1d4d97ce67387f8b48561921111696da174f0de; \
+            busybox_sha=eaeb4010d202044699cf0d58dcf4359bc05091d30cc32f1697daa984a7ec1d00; \
+            binsh_sha=532756e34e7416f67a49a95823a37930657edb122b59c43f4c30488558ad52c5; \
+            ssl_client_sha=35ae2327d35ec12592ee3e46718dbcb42cac665ec16a1b0b430c331cd4628a97; \
+            libcrypto_sha=98038bb712e8e3e9c89e892760c509c4ae2f48a8052d5a5d10973b69c0379ee2; \
+            libssl_sha=48f49e5943321632c10d331fe6b27e4e5340df1573f5ee3a42fbe37b63311dc4 ;; \
+        s390x) \
+            zlib_sha=c99978dc41dd514d42fd4f46f948099073db8bc9b9148e306267c87e6b184882; \
+            busybox_sha=7fcafc03889f8bc3a4da20336ef148c70147b90820bf703c9db5f88b8331a8cb; \
+            binsh_sha=a739324c3eeddaba4ed8a50dc946979b6a27308267aee72389d4b481ceba4da7; \
+            ssl_client_sha=bf4b6cd5a4e56997c40a26e77fa93579608813290c9b0ee6bad0ac0253530b16; \
+            libcrypto_sha=9d4a0e91ca991f48a92b216609193f3615f0f911f9fdb7242872d456d108b752; \
+            libssl_sha=0ae1ea2776b8d208ce827a9babaac3003a00d3b1c0359d0f3daa769417952d86 ;; \
+        *) echo "Unsupported Alpine architecture" >&2; exit 1 ;; \
+    esac; \
+    apk_dir="$(mktemp -d)"; \
+    for package in zlib-1.4-r0 busybox-1.37.0-r32 busybox-binsh-1.37.0-r32 ssl_client-1.37.0-r32 libcrypto3-3.5.10-r0 libssl3-3.5.10-r0; do \
+        wget -q -O "$apk_dir/$package.apk" "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/$alpine_arch/$package.apk"; \
+    done; \
+    printf '%s  %s\n' \
+        "$zlib_sha" "$apk_dir/zlib-1.4-r0.apk" \
+        "$busybox_sha" "$apk_dir/busybox-1.37.0-r32.apk" \
+        "$binsh_sha" "$apk_dir/busybox-binsh-1.37.0-r32.apk" \
+        "$ssl_client_sha" "$apk_dir/ssl_client-1.37.0-r32.apk" \
+        "$libcrypto_sha" "$apk_dir/libcrypto3-3.5.10-r0.apk" \
+        "$libssl_sha" "$apk_dir/libssl3-3.5.10-r0.apk" | sha256sum -c -; \
+    apk add --no-cache --no-network --upgrade \
+        "$apk_dir/zlib-1.4-r0.apk" \
+        "$apk_dir/busybox-1.37.0-r32.apk" \
+        "$apk_dir/busybox-binsh-1.37.0-r32.apk" \
+        "$apk_dir/ssl_client-1.37.0-r32.apk" \
+        "$apk_dir/libcrypto3-3.5.10-r0.apk" \
+        "$apk_dir/libssl3-3.5.10-r0.apk"; \
+    rm -rf "$apk_dir"
+
+FROM base AS builder
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=768
 WORKDIR /app
 RUN npm install --global pnpm@10.34.9 --ignore-scripts
@@ -12,8 +61,10 @@ COPY packages/ui ./packages/ui
 COPY packages/api-client ./packages/api-client
 RUN pnpm --filter @fincopilot/web build
 
-FROM docker.io/library/node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
+FROM base AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
+# Standalone Next and the health probe run Node directly; npm/npx are builder tooling.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=builder --chown=node:node /app/apps/web/.next/standalone /app
 COPY --from=builder --chown=node:node /app/apps/web/.next/static /app/apps/web/.next/static
 WORKDIR /app/apps/web

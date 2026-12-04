@@ -306,3 +306,41 @@ Documentation impact: update this report, image triage and CI/image guidance, ri
 register and coordination/public projection only on actual new results. Phase1
 reconciliation remains provisional; base OS compatibility delta belongs in its
 closure recheck. No new task or phase implementation is dispatched.
+
+### Remediation checkpoint: API and web package contract
+
+API source1c5fade uses Python3.12.16 slim-trixie index
+`sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016`
+for builder/runtime; application locks, runtime UID/GID10001 and entrypoint remain.
+`docker build -f apps/api/Dockerfile --target runtime -t
+fincopilot-p014-api-candidate:local .` exited0 in the isolated verification checkout.
+Candidate image ID `sha256:e4ff0de0789293fb1086f6c49cb573ed6287a0e577c67ed46f7ffcab94498dce`;
+build log `/srv/fincopilot/deployment-records/p014-remediation-api-build.log`.
+
+A network-disabled/read-only/cap-drop/no-new-privileges runtime probe exited0:
+UID/GID10001, Python3.12.16, OpenSSL3.5.9, SQLite3.46.1, psycopg binary libpq180006,
+cryptography OpenSSL4.1.1, Pillow JPEG/zlib available; `ldd` on Python, SSL, SQLite
+and ctypes extensions had no missing library. Receipt
+`/srv/fincopilot/deployment-records/p014-remediation-api-native.log`.
+These compatibility checks do not establish a clean vulnerability scan.
+
+`PATH=$HOME/.local/bin:$PATH .venv/bin/python scripts/ci-check.py python`
+exited0:297 backend units; Ruff/types/frozen lock/hygiene/format controls passed.
+`scripts/verify-backend.py --isolated-only` exited0:108 passed/20 explicitly
+permitted broker-only skips in181.49s, clean1/recovery1; protected0006 restore
+and upgrade/runtime RLS/history/exact totals passed. Actual database loss returned
+bounded readiness503 and liveness200. Separate real-broker verification is still
+required; these skips are not broker evidence. Logs use the same protected
+deployment-records directory, `p014-remediation-python.log` and
+`p014-remediation-backend.log`. Live services were not replaced or restarted.
+
+The [web investigation](../../../security/P0-14_WEB_BASE_REMEDIATION.md) verified
+that exact Node24.22.3 official Alpine variants still contain affected OS packages.
+The coordinator explicitly presented a minimal alternative in commentary and
+classified exact signed Alpine3.24 security-package replacements on the existing
+Node digest as compatible with the maintainer's approved base OS remediation.
+This is an implementation scope interpretation, not new maintainer acceptance.
+Preserve all three original architectures, Node/pnpm/Next and application locks;
+no floating upgrade or signature bypass. Runtime-only unused npm/npx removal is
+also within the approved plan. Actual builds, signatures, inventories and unchanged
+high/critical scans decide the result; additional findings are not waived.

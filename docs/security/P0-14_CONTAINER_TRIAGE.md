@@ -1,9 +1,16 @@
 # P0-14 container findings and proposed remediation
 
-Status: **blocking findings; remediation proposal awaiting maintainer approval**.
+Status: **historical blocking findings; local remediation now authorized/in progress**.
 Assessment date:2026-12-04. Source scanned by the coordinating agent:
 `4e0adb4954d4053d1e124c8493c3bcbf578a005f`. This record does not authorize a base
 image change, vulnerability exception, deployment or task acceptance.
+
+The maintainer subsequently approved the bounded API/web remediation proposed
+below and requested local checks with subagents, stopping at review. GitHub Actions
+and deployment remain prohibited. Run base624d767, API pin change1c5fade; new
+results are recorded in the [P0-14 report](../implementation/phase-00/reports/P0-14_REPORT.md).
+The proposal/old findings below remain historical evidence; they are not new
+passing claims or a claim that authorization is still missing.
 
 ## Observed result
 
