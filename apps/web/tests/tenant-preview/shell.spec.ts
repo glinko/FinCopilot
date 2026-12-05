@@ -208,18 +208,13 @@ test("product polling and tab return retain the draft, scope DOM and scroll", as
   context,
 }) => {
   test.setTimeout(60000);
-  await page.setViewportSize({ width: 1280, height: 500 });
+  await page.setViewportSize({ width: 1280, height: 360 });
   await page.goto("/onboarding");
   await choose(page);
-  await page
-    .getByLabel("Workspace type", { exact: true })
-    .selectOption("business");
-  await page
-    .getByLabel("Declared legal name (optional)")
-    .fill("Synthetic draft company");
-  await page.getByLabel("Declared entity or activity type").selectOption("llc");
-  const draft = page.getByLabel("Workspace name");
-  await draft.fill("Unsaved synthetic workspace");
+  await page.getByLabel("Financial context").selectOption("both");
+  await page.getByLabel("Personal workspace name").fill("Unsaved personal workspace");
+  const draft = page.getByLabel("Business workspace name");
+  await draft.fill("Unsaved business workspace");
   const input = await draft.elementHandle();
   const theme = await page.locator(".tenant-theme").elementHandle();
   await page.evaluate(() =>
@@ -236,16 +231,9 @@ test("product polling and tab return retain the draft, scope DOM and scroll", as
   expect(checks).toBeGreaterThanOrEqual(2);
   expect(await input!.evaluate((e) => e.isConnected)).toBe(true);
   expect(await theme!.evaluate((e) => e.isConnected)).toBe(true);
-  await expect(draft).toHaveValue("Unsaved synthetic workspace");
-  await expect(page.getByLabel("Workspace type", { exact: true })).toHaveValue(
-    "business",
-  );
-  await expect(page.getByLabel("Declared legal name (optional)")).toHaveValue(
-    "Synthetic draft company",
-  );
-  await expect(page.getByLabel("Declared entity or activity type")).toHaveValue(
-    "llc",
-  );
+  await expect(draft).toHaveValue("Unsaved business workspace");
+  await expect(page.getByLabel("Financial context")).toHaveValue("both");
+  await expect(page.getByLabel("Personal workspace name")).toHaveValue("Unsaved personal workspace");
   expect(
     Math.abs((await page.evaluate(() => scrollY)) - y),
   ).toBeLessThanOrEqual(2);
@@ -261,7 +249,7 @@ test("product polling and tab return retain the draft, scope DOM and scroll", as
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await verified;
-  await expect(draft).toHaveValue("Unsaved synthetic workspace");
+  await expect(draft).toHaveValue("Unsaved business workspace");
   expect(await input!.evaluate((e) => e.isConnected)).toBe(true);
   expect(
     Math.abs((await page.evaluate(() => scrollY)) - y),
