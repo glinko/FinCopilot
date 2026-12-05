@@ -1262,3 +1262,19 @@ before the extension. No full Git-history or vulnerability rescan is claimed for
 this audit. No owned audit containers remain; all six existing live review
 services were observed healthy and were not changed. Full P0-14 manifest state
 is still blocked and current accepted progress is unchanged.
+
+## Maintainer direction — defer targeted fixes
+
+On 2026-12-05 the maintainer stopped the proposed SQLite/infocmp patch work,
+instructed us to keep P0-14 in its current implementation and return to targeted
+fixes later. The exploratory patch drafts and isolated build container were
+removed without changing the candidate image, scanner policy or live services.
+This direction does not accept the unreviewed Debian/C revision or the two new
+SASL/Kerberos advisories. P0-14 remains `blocked` in the manifest. P0-15 has a
+hard P0-14 dependency, and P0-16 depends on P0-15; neither is eligible for full
+continuation under `EXECUTION_PROTOCOL.md` Section 7.3. The earlier P0-15
+preliminary audit remains the available handoff; further preliminary work needs
+an explicit limited assignment. Phase 1 execution is still unapproved. Accepted
+Phase 0 progress remains 13/16. The next reviewable action is an independent
+security/CI decision on P0-14, including its unchanged scanner failure and hosted
+preview blocker, or an explicitly assigned preliminary scope for P0-15.
