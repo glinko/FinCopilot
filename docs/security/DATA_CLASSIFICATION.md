@@ -48,3 +48,14 @@ stored. Bounded checkpoint bytes must be sealed by a separately reviewed P1-12
 writer; no cursor writer or encryption claim is implemented here. Optional actual
 enrichment labels/confidence remain restricted financial-derived data; missing
 values stay null. See [schema/privileges](../architecture/PROVIDER_STORAGE.md).
+
+## P1-04 lifecycle metadata
+
+Context/request/remote UUIDs, Profile references, workspace/consent snapshots,
+generations and lease times/states are restricted linkable authorization metadata.
+Provider POST contains only an independent random UUID, without name/email or
+application user/workspace IDs. The upstream session exists only in protected
+server memory for a closed operation and is revoked after use; it is never a
+stored field or browser payload. The local lease is an authenticated one-use
+resource ID, not a provider token. No new financial/PII payload is collected.
+Unknown issuance/revocation outcomes remain explicit. See [Profile contract](../architecture/PROVIDER_PROFILES.md).

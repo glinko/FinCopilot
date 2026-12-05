@@ -97,3 +97,19 @@ P1-04/21 must review actual Sandbox account/provider/enrichment purposes and fix
 writers before processing. Current metadata reads still require current financial
 consent; revocation hides them without claiming upstream deletion. No grants are
 created by migration or by a route's external-processing approval boolean.
+
+## P1-04 synthetic metadata boundary
+
+The new Profile context uses existing explicit Phase0 synthetic financial consent
+as a local source-Owner authorization gate for synthetic Profile/session metadata
+only. It grants no new external financial purpose: no account linking, bank query/
+import, enrichment or client-visible Profile token. No existing grant is migrated,
+extended or auto-created. Actual configured Sandbox experiments remain synthetic.
+
+Each explicit workspace scope pins consent ID/revision; regranting consent cannot
+replace that snapshot or revive an old lease. Consume checks current source rights
+and generations again after its durable one-use claim. Concurrent revoke either
+wins first or waits for the bounded authorized closed operation. Local context
+withdrawal is still permitted after consent loss, without implying upstream erase.
+P1-05/21 must approve actual Connector/browser exposure, finer purposes and rights.
+See [Profile contract](../architecture/PROVIDER_PROFILES.md).

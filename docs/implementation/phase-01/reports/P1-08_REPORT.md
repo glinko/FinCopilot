@@ -1,5 +1,10 @@
 # P1-08 — Scoped provider storage
 
+Subsequent independent outcome: maintainer accepted P1-08 at
+`f7dd34ea2c265ff30f9f7227bd50dbff5f59b412`, 2026-12-05, with its recorded
+runtime/rights limits. See [acceptance log](../ACCEPTANCE_LOG.md). The original
+review checkpoint below is preserved as submitted evidence.
+
 Status: `review`. Invocation: maintainer «Принято. Продолжаем» after P1-03.
 Base: `f480e5fdecb85bd97f4eb5a729d59c8abe5132ef`.
 Branch: `codex/p1-08-provider-persistence`; one task, no subagents.

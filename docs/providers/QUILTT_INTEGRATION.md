@@ -12,6 +12,15 @@ fabricated Profile or bank connection. This is storage, not a registered runtime
 Quiltt adapter or an enabled dispatcher. Actual lifecycle/normalization/sync/
 processing writers remain their consumer tasks; see [current evidence](../implementation/phase-01/reports/P1-08_REPORT.md).
 
+P1-08 is accepted at f7dd34e. P1-04 adds a separate metadata transport
+`QuilttProfileClient` plus durable contexts and mediated leases under the
+[Profile contract](../architecture/PROVIDER_PROFILES.md). It does not turn the
+P1-03 read-only financial client into a mutation client. New transport uses only
+minimal Profile UUID creation/get and fixed session issuance/introspection/revoke
+routes, with environment/key verification and no automatic write retries.
+HTTP fixtures and real local PostgreSQL verify this task; no fresh live Quiltt
+Profile/token creation or provider financial-data read is claimed as tested.
+
 ## Client boundary
 
 `QuilttConfig` accepts only Sandbox, fixed `2026-04-01` version, protected API key

@@ -62,3 +62,17 @@ is audited by minimal references. A proof digest is not a verifier or an access
 grant. No Sandbox ingestion, token issuer, webhook receiver or dispatcher is
 activated; those tasks must verify rights, signatures, budgets and current consent
 again. See [storage contract](../architecture/PROVIDER_STORAGE.md).
+
+## P1-04 Profile/session delta
+
+Threats: forged/cross-tenant Profile IDs, mislabeled key/configuration, concurrent
+duplicate provisioning, ambiguous mutation retries, lease replay, revoked-consent
+resurrection, broad token disclosure and failed cleanup. Controls: independent
+remote UUID, explicit tenant/config/actor/scope records, durable attempt/consumed
+claims, fixed hosts/version and Sandbox Environment verification, exact source/
+consent/generation locks, single-use local expiry and no raw browser tokens.
+Provider tokens are used only for the closed metadata identity check and revoked
+after use. Unknown issuance/revoke outcome is a residual risk, not success.
+No Connector, account query or financial-data processing is activated; finer
+rights/purposes and full Profile coverage remain P1-05/21 review. See
+[Profile contract](../architecture/PROVIDER_PROFILES.md) and task evidence.

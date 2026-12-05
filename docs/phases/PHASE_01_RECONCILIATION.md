@@ -42,6 +42,15 @@ or access boundary is silently changed in P1-03.
 
 ## Delta since the original planning baseline
 
+P1-04 delta: P1-08 storage accepted at f7dd34e. New explicit authorization contexts,
+workspace/consent snapshots, durable creation/reconciliation and one-use mediated
+session leases replace no existing identity mapping. See
+[Profile contract](../architecture/PROVIDER_PROFILES.md) and
+[ADR-017 proposal](../decisions/ADR-017-provider-profile-sessions.md).
+P1-DEC-02's mapping/token recommendation is ready for review in this metadata scope;
+P1-DEC-03's finer external financial purposes/browser exposure remain P1-05/21.
+No old consent purpose is extended and no financial data is queried or imported.
+
 P1-08 delta: additive `p108_0012` implements separate profile/config/source
 bindings, compound canonical/external refs, historical operation routes and minimal
 sync/inbox/outbox/enrichment/readiness storage. See

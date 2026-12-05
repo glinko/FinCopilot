@@ -56,3 +56,16 @@ delete, and reconcile restored revocations before customer recovery. No period,
 customer erasure guarantee or customer-data processing approval is added.
 Synthetic test fixtures clean only their owned rows. Schema downgrade fails closed;
 use protected restore or forward repair under [storage recovery notes](../architecture/PROVIDER_STORAGE.md).
+
+## P1-04 Profile lifecycle records
+
+New context/scope/lease rows retain minimal idempotency and revocation history;
+the 120-second lease expiry is an authorization deadline, not a records-retention
+period. Consumed/expired/revoked rows are not silently deleted or resurrected.
+Runtime purge is not granted. P1-21 must cover these FK-linked descendants and
+audit references in scoped deletion/export/restore suppression; no production
+duration or erasure guarantee is added. An uncertain creation retains its owned
+remote UUID for recovery; local revoke does not claim remote deletion. A token
+whose issuance timed out or whose revoke failed can remain upstream until provider
+expiry/recovery; no successful cleanup is invented. Synthetic fixtures remove
+only their owned rows. See [lifecycle/recovery contract](../architecture/PROVIDER_PROFILES.md).

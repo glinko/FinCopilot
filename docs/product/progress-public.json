@@ -150,6 +150,11 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P1-03-client-composition-design",
       "revision": "f480e5fdecb85bd97f4eb5a729d59c8abe5132ef"
+    },
+    "P1-08": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P1-08-scoped-provider-storage",
+      "revision": "f7dd34ea2c265ff30f9f7227bd50dbff5f59b412"
     }
   },
   "report_summaries": {
@@ -165,7 +170,8 @@
     "P0-16": "Maintainer accepted the completion assessment, criteria matrix and Phase 1 handoff at bfc08ae. Known failed security/browser checks and demo verification follow-ups remain explicit. P1-01 architecture audit authorized.",
     "P1-02": "Maintainer accepted verified synthetic Sandbox scope at 80d6be9: actual FinGoal enrichment on 168 owned Mock transactions, isolation/revocation and cleanup. Optional refresh disabled; webhook delivery and broader rights remain unverified.",
     "P1-03": "Maintainer accepted typed read-only Quiltt client, routing contracts and provider-composition design at f480e5f. Source cutover, dispatch and priced budgets remain future work.",
-    "P1-08": "Scoped provider storage submitted for review: independent banking/enrichment routes, canonical external refs and guarded metadata. Native 336 units and 127 PostgreSQL tests passed (20 permitted separate broker-profile skips); clean install and protected upgrade/restore passed. No provider dispatcher or Sandbox writer activated."
+    "P1-08": "Maintainer accepted scoped provider storage at f7dd34e with recorded runtime/rights limits. Persistent independent route/source refs and migration/recovery evidence retained; no dispatcher activated.",
+    "P1-04": "Submitted for review: explicit Profile intents, scoped mapping, idempotent creation/reconciliation and 120-second one-use mediated sessions. Native 361 units and 145 PostgreSQL cases passed; 20 permitted broker-profile skips, clean/upgrade/restore passed. No browser token, Connector or financial processing enabled. Quiltt transport tested offline; no fresh live Sandbox experiment claimed."
   },
   "tests": {
     "P0-07": [

@@ -85,3 +85,19 @@ Sandbox consent grant. It locks existing authorization and source rows, pins the
 binding generation and denies stale/revoked/foreign contexts. Mutations of the
 new authorization metadata emit minimal operator audit references. See
 [complete privilege and lock order](../architecture/PROVIDER_STORAGE.md).
+
+## P1-04 Profile contexts and mediated leases
+
+Append-only migration p104_0013 adds actor/tenant/configuration contexts, explicit
+workspace consent scopes and one-use120-second leases. Runtime DML remains denied;
+fixed writers require actual Owner membership, exact current synthetic consent,
+active tenant/config/Profile and pinned generations. RLS reads also require the
+actual scoped Owner and current consent. A tenant administrator has no bypass.
+
+The gateway commits creation intent/claim and lease consumption before network
+operations; uncertainty cannot authorize a second POST or replay. The closed
+lease operation only introspects Profile identity. No Profile-wide token is given
+to a browser or subset member; no bank data query is exposed. Local context revoke
+does not require ongoing processing consent and cannot delete a remote Profile.
+New context/scope/session audit actions describe local transitions, not remote
+success. See [Profile contract](../architecture/PROVIDER_PROFILES.md).

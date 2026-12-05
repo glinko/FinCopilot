@@ -99,6 +99,13 @@ shared or non-demo database. This audit changes no schema or runtime configurati
 
 ## Known attention items
 
+P1-04 adds [explicit Profile intents/scopes/leases](PROVIDER_PROFILES.md), appended
+migration p104_0013, typed fixed-host metadata transport and server-only gateway
+integration. The old Mock actor→Profile identity remains a historical synthetic
+adapter detail, not the new mapping contract. Context/remote IDs are independently
+generated; tokens stay server-side. Account/Connector/financial purposes remain
+the owning tasks and the ADR-017 design is submitted for independent review.
+
 P1-08 adds [persistent provider substrate](PROVIDER_STORAGE.md), revision
 `p108_0012` after `p011_0011`; the previous head statement above is the historical
 P1-01 baseline. New compound source keys preserve existing canonical facts and

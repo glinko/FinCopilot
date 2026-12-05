@@ -45,7 +45,7 @@ tasks:
   report: reports/P1-03_REPORT.md
 - id: P1-04
   name: Provider Profile Management
-  status: in_progress
+  status: review
   criticality: critical
   review_required: true
   dependencies:

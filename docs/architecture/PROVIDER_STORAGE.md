@@ -108,3 +108,12 @@ No production retention duration, legal basis or completed erasure is establishe
 FKs deliberately prevent silently deleting a parent with retained descendants.
 P1-21 must implement scoped ordered deletion/export, revocation suppression after
 restore and external processor obligations before any customer data is used.
+
+## P1-04 consumer extension
+
+P1-08 is accepted at f7dd34e. P1-04 appends p104_0013 and
+[explicit lifecycle contexts/scopes/leases](PROVIDER_PROFILES.md), reusing the
+configuration/Profile substrate and extending fixed-writer privileges only for
+synthetic metadata management. Historical P1-08 statements about no such writer
+describe that checkpoint. No financial ingestion, Connector or raw client token
+is enabled; existing bank/source/consent writers remain unchanged.

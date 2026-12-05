@@ -1,6 +1,12 @@
 # P1-04 — Provider Profile Management
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
+Status: Review, 2026-12-05 | Phase: 1 | Criticality: critical
+
+Current implementation: [Profile/session contract](../../architecture/PROVIDER_PROFILES.md),
+[ADR-017 proposal](../../decisions/ADR-017-provider-profile-sessions.md),
+[report](reports/P1-04_REPORT.md). P1-08 accepted at f7dd34e; this is one authorized
+server-only synthetic metadata task. It does not grant Connector, external
+financial processing, new consent purpose, deployment or browser-wide token rights.
 
 ## Objective
 
@@ -12,7 +18,10 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-03, P1-08. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended dependencies: P1-03 and P1-08, independently accepted at f480e5f and
+f7dd34e with actual client/storage interfaces verified. Current task authority is
+the maintainer continuation in ACCEPTANCE_LOG.md. Task ordering is advisory;
+financial/access/consent and deployment boundaries remain independent.
 
 ## Pre-implementation audit
 
@@ -49,18 +58,18 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-04-TEST-001 | F1-001 profile creation and F1-032 forged profile/connection identity. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-04-TEST-002 | Cross-tenant/config/environment references, replay and expired/revoked session rejected. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-04-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-04-TEST-001 | F1-001 profile creation and F1-032 forged profile/connection identity. | Requirements/invariants enforced; actual command, environment and exit code retained | Final native source 0cba753; see P1-04_REPORT.md |
+| P1-04-TEST-002 | Cross-tenant/config/environment references, replay and expired/revoked session rejected. | Requirements/invariants enforced; actual command, environment and exit code retained | Final native source 0cba753; see P1-04_REPORT.md |
+| P1-04-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Final native source 0cba753; see P1-04_REPORT.md |
 
 Source integration coverage: F1-001,F1-032,F1-037. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
 - [ ] Independent authorized reviewer accepts the identified implementation revision; implementing agent cannot self-accept.
 
 ## Out of scope
@@ -73,4 +82,8 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-04_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+The report records baseline/source, migration/recovery, exact test evidence,
+acceptance mapping, risks and consumer handoff. Original planning-only wording
+granted no implementation authority; the current maintainer continuation above
+authorizes this one additive task. Stop at review; do not deploy or dispatch the
+Connector task in the same invocation.
