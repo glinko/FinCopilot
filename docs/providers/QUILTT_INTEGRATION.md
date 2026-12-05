@@ -1,9 +1,16 @@
 # Quiltt typed client and provider composition
 
-P1-03 review candidate. Client: `fincopilot_api.providers.quiltt`; pure route
-contracts: `providers.routing`. Design: [ADR-016 proposal](../decisions/ADR-016-provider-composition.md).
+P1-03 accepted at f480e5f. Client: `fincopilot_api.providers.quiltt`; pure route
+contracts: `providers.routing`. Design: [accepted ADR-016](../decisions/ADR-016-provider-composition.md).
 No public connection endpoint, runtime gateway registration, schema migration,
 paid/live switch or automatic vendor selection is introduced by importing them.
+
+P1-08 separately adds the [persistent storage substrate](../architecture/PROVIDER_STORAGE.md):
+profile/config/source mappings, compound external refs and historical operation
+routes. Enrichment-only routes can select a processor configuration without a
+fabricated Profile or bank connection. This is storage, not a registered runtime
+Quiltt adapter or an enabled dispatcher. Actual lifecycle/normalization/sync/
+processing writers remain their consumer tasks; see [current evidence](../implementation/phase-01/reports/P1-08_REPORT.md).
 
 ## Client boundary
 

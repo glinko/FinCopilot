@@ -1,6 +1,6 @@
 # Financial Copilot — Development Roadmap
 
-Current coordination: [advisory dependencies](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 accepted tasks remain 15/16. P1-01/02/03 accepted at 17f4119 / 80d6be9 / f480e5f. Current task: P1-08 scoped provider storage and isolated migration/authorization checks, before P1-04 profile lifecycle. See [current evidence](docs/implementation/phase-01/reports/P1-08_REPORT.md). Provider activation, live cutover and priced dispatch remain future work. Older snapshots below are historical.
+Current coordination: [advisory dependencies](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 accepted tasks remain 15/16. P1-01/02/03 accepted at 17f4119 / 80d6be9 / f480e5f. P1-08 is at review: scoped provider storage; 336 unit tests and 127 PostgreSQL tests passed, with 20 separate broker-profile skips; clean/upgrade/recovery passed. P1-04 profile lifecycle is next. See [current evidence](docs/implementation/phase-01/reports/P1-08_REPORT.md). Provider activation, live cutover and priced dispatch remain future work. Older snapshots below are historical.
 
 Version 0.2 | Evidence refresh | 2026-12-04
 
@@ -11,7 +11,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |15/16 task acceptances; P0-16 completion assessment accepted with explicit follow-ups; P0-15 separate acceptance pending; no automatic stop to authorized next audit |
-| 1 | Financial Data Foundation | 0 | `specified` (P1-01 reconciliation refreshed against bfc08ae for review; full pack not yet accepted) | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01 source audit accepted; P1-02 verified synthetic Sandbox scope at review; full pack/material proposals remain task-specific review items |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03 accepted; P1-08 scoped provider storage at review; P1-04 profile lifecycle follows the new storage contract |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |

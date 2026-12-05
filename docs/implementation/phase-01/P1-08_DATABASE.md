@@ -1,6 +1,6 @@
 # P1-08 — Financial Database Extensions
 
-Status: In progress under maintainer continuation, 2026-12-05 | Phase: 1 | Criticality: critical
+Status: Review, 2026-12-05 | Phase: 1 | Criticality: critical
 
 Current source audit selects P1-08 before P1-04 because persistent bindings are
 missing. [Acceptance/authorization](ACCEPTANCE_LOG.md),
@@ -59,18 +59,18 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-08-TEST-001 | Fresh DB and nonempty Phase0 upgrade/recovery with runtime non-bypass role. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-08-TEST-002 | Same-tenant compound refs, privilege/trigger negatives, concurrent source/revocation locks. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-08-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-08-TEST-001 | Fresh DB and nonempty Phase0 upgrade/recovery with runtime non-bypass role. | Requirements/invariants enforced; actual command, environment and exit code retained | Final native source 9cd6de7; see P1-08_REPORT.md |
+| P1-08-TEST-002 | Same-tenant compound refs, privilege/trigger negatives, concurrent source/revocation locks. | Requirements/invariants enforced; actual command, environment and exit code retained | Final native source 9cd6de7; see P1-08_REPORT.md |
+| P1-08-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Final native source 9cd6de7; see P1-08_REPORT.md |
 
 Source integration coverage: F1-014,F1-028,F1-029,F1-037. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
 - [ ] Independent authorized reviewer accepts the identified implementation revision; implementing agent cannot self-accept.
 
 ## Out of scope
@@ -83,13 +83,18 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-08_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+The [report](reports/P1-08_REPORT.md) records baseline, source revision, migration
+preservation/recovery, compatibility, commands/results, acceptance mapping, risks
+and consumer handoff. The original planning draft did not authorize execution;
+the current maintainer continuation above authorizes this single additive task.
+Stop at review; do not dispatch another task or apply this migration to the shared
+review system without its separate rollout authorization.
 
 
-## P1-03 provider composition amendment — review proposal
+## P1-03 accepted provider composition handoff
 
 Maintainer requested independent provider switching/composition. See
-[ADR-016 proposal](../../decisions/ADR-016-provider-composition.md) and
+[accepted ADR-016](../../decisions/ADR-016-provider-composition.md) and
 [current client/routing boundary](../../providers/QUILTT_INTEGRATION.md).
 
 Provider portability handoff: append route revisions, immutable source bindings and multiple scoped external references to canonical accounts/transactions as needed; preserve accepted canonical IDs and existing namespace history. An account_mapping_ref from the pure P1-03 contract must be resolved for tenant, source access, proof and current state in DB, never treated as authorization by UUID alone. Test nonempty upgrade/restore and rollback without losing source/classification/allocation history.

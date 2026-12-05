@@ -1,7 +1,7 @@
 # Phase 1 — Financial Data Foundation
 
 Current continuation: P1-03 accepted at `f480e5f`, including the client/routing
-contracts and ADR-016 design. P1-08 is selected before P1-04 to supply missing
+contracts and ADR-016 design. P1-08 is at review, supplying the previously missing
 persistent profile/source/route bindings. See [current report](reports/P1-08_REPORT.md),
 [storage contract](../../architecture/PROVIDER_STORAGE.md) and
 [acceptance log](ACCEPTANCE_LOG.md). No provider runtime activation is implied.

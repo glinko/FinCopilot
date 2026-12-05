@@ -87,7 +87,7 @@ tasks:
   report: reports/P1-07_REPORT.md
 - id: P1-08
   name: Financial Database Extensions
-  status: in_progress
+  status: review
   criticality: critical
   review_required: true
   dependencies:
