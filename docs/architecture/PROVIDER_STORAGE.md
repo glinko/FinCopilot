@@ -18,7 +18,7 @@ defines the actually tested scope and source revision.
 | Upstream source versus canonical connection | New `provider_source_bindings`: explicit workspace/connection/profile/external connection, optional actual connectivity origin, staged by default, verification digest and generation |
 | Account/transaction identities at another source | New `account_external_refs`, `transaction_external_refs`: immutable proved compound source mappings; canonical IDs/history remain intact |
 | Independent operation selection | New append-only `provider_route_revisions` per canonical account: separate accounts/balances/transactions/enrichment binding, source refs, revision and explicit embedded/external processing state |
-| Sync execution and retrieval state | New `sync_runs`, `sync_checkpoints`: source-bound idempotency, generation, exact consent ID/revision, run and bounded sealed cursor |
+| Sync execution and retrieval state | New `sync_runs`, `sync_checkpoints`: source-bound idempotency, binding/profile/configuration generations, exact consent ID/revision, run and bounded sealed cursor |
 | Verified event inbox | New `webhook_events`: deduplication key, type, receipt/verification time and digest only; provider-specific authentication/resolution belongs to P1-10 |
 | Internal event publication | New `event_outbox`: source/run-bound idempotent metadata; P1-18 owns event schemas/claim/ack/delivery state |
 | Independent versioned enrichment | New `transaction_enrichments`: canonical source revision, selected enrichment binding/route revision, result revision, optional actual category/merchant/confidence/schema/model/observation; no bank-fact writer |
@@ -53,7 +53,7 @@ active original namespace and current financial consent. Tenant administrator
 status alone grants none of these. Derived business allocations grant no source
 metadata access. No new HTTP endpoint or broader BFF response exposes these tables.
 
-Fixed `provider_lock_source(binding,generation)` verifies the existing tenant/
+Fixed `provider_lock_source(binding,binding_generation,profile_generation,configuration_generation)` verifies the existing tenant/
 Owner/consent/namespace gates, locks connection/profile/config/binding through
 transaction end, rechecks active state and exact binding generation. It permits
 Mock/synthetic only. It cannot write metadata or issue a token. Existing consent

@@ -171,13 +171,15 @@ CREATE TABLE app.sync_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL,
   workspace_id uuid NOT NULL, binding_id uuid NOT NULL,
   binding_generation integer NOT NULL CHECK(binding_generation>0),
+  profile_generation integer NOT NULL CHECK(profile_generation>0),
+  configuration_generation integer NOT NULL CHECK(configuration_generation>0),
   consent_id uuid NOT NULL, consent_revision integer NOT NULL CHECK(consent_revision>0),
   kind text NOT NULL CHECK(kind IN ('initial','historical','incremental','balances')),
   status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','running','complete','failed','cancelled')),
   idempotency_key uuid NOT NULL, started_at timestamptz, finished_at timestamptz,
   UNIQUE(tenant_id,id), UNIQUE(tenant_id,binding_id,id),
   UNIQUE(tenant_id,binding_id,idempotency_key),
-  UNIQUE(tenant_id,binding_id,id,binding_generation,consent_id,consent_revision),
+  UNIQUE(tenant_id,binding_id,id,binding_generation,profile_generation,configuration_generation,consent_id,consent_revision),
   FOREIGN KEY(tenant_id,workspace_id,binding_id)
     REFERENCES app.provider_source_bindings(tenant_id,workspace_id,id),
   FOREIGN KEY(tenant_id,workspace_id,consent_id) REFERENCES app.consents(tenant_id,workspace_id,id),
@@ -187,10 +189,11 @@ CREATE TABLE app.sync_checkpoints (
   tenant_id uuid NOT NULL, binding_id uuid NOT NULL, stream varchar(63) NOT NULL,
   revision integer NOT NULL CHECK(revision>0), run_id uuid NOT NULL,
   binding_generation integer NOT NULL, consent_id uuid NOT NULL, consent_revision integer NOT NULL,
+  profile_generation integer NOT NULL, configuration_generation integer NOT NULL,
   sealed_cursor bytea NOT NULL CHECK(octet_length(sealed_cursor) BETWEEN 1 AND 65536),
   PRIMARY KEY(tenant_id,binding_id,stream), CHECK(stream ~ '^[a-z][a-z0-9_-]{0,62}$'),
-  FOREIGN KEY(tenant_id,binding_id,run_id,binding_generation,consent_id,consent_revision)
-    REFERENCES app.sync_runs(tenant_id,binding_id,id,binding_generation,consent_id,consent_revision)
+  FOREIGN KEY(tenant_id,binding_id,run_id,binding_generation,profile_generation,configuration_generation,consent_id,consent_revision)
+    REFERENCES app.sync_runs(tenant_id,binding_id,id,binding_generation,profile_generation,configuration_generation,consent_id,consent_revision)
 );
 CREATE TABLE app.webhook_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL, binding_id uuid NOT NULL,
@@ -317,6 +320,17 @@ CREATE TRIGGER provider_checkpoint_revision BEFORE UPDATE ON app.sync_checkpoint
 CREATE TRIGGER provider_readiness_revision BEFORE UPDATE ON app.source_readiness
   FOR EACH ROW EXECUTE FUNCTION app.provider_projection_guard();
 
+CREATE FUNCTION app.provider_run_identity_guard() RETURNS trigger LANGUAGE plpgsql
+  SECURITY INVOKER SET search_path=pg_catalog AS $$ BEGIN
+  IF (to_jsonb(NEW)-'status'-'started_at'-'finished_at') IS DISTINCT FROM
+     (to_jsonb(OLD)-'status'-'started_at'-'finished_at') THEN
+    RAISE EXCEPTION 'Immutable sync authorization snapshot' USING ERRCODE='23514';
+  END IF;
+  RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION app.provider_run_identity_guard() FROM PUBLIC,fincopilot_app;
+CREATE TRIGGER provider_run_identity BEFORE UPDATE ON app.sync_runs
+  FOR EACH ROW EXECUTE FUNCTION app.provider_run_identity_guard();
+
 CREATE FUNCTION app.provider_source_visible(p_tenant uuid,p_binding uuid) RETURNS boolean
   LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
   SELECT p_tenant=app.current_tenant_id() AND app.tenant_is_member(p_tenant) AND EXISTS(
@@ -338,7 +352,8 @@ GRANT EXECUTE ON FUNCTION app.provider_source_visible(uuid,uuid) TO fincopilot_a
 
 -- This lock gate supports existing synthetic work only. Phase 1 consent and
 -- lifecycle writers must be reviewed before any Sandbox persistence is enabled.
-CREATE FUNCTION app.provider_lock_source(p_binding uuid,p_generation integer) RETURNS void
+CREATE FUNCTION app.provider_lock_source(p_binding uuid,p_generation integer,
+  p_profile_generation integer,p_configuration_generation integer) RETURNS void
   LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE b app.provider_source_bindings; p app.provider_profiles; cfg app.provider_configurations;
 BEGIN
@@ -358,11 +373,13 @@ BEGIN
     WHERE tenant_id=b.tenant_id AND id=p.configuration_id FOR SHARE;
   SELECT * INTO b FROM app.provider_source_bindings WHERE tenant_id=b.tenant_id AND id=p_binding FOR SHARE;
   IF b.status<>'verified' OR b.generation IS DISTINCT FROM p_generation OR p.status<>'active'
+     OR p.generation IS DISTINCT FROM p_profile_generation
+     OR cfg.generation IS DISTINCT FROM p_configuration_generation
      OR p.authorized_user_id IS DISTINCT FROM app.tenant_actor_id() OR cfg.status<>'active'
      OR cfg.adapter<>'mock' OR cfg.environment<>'synthetic' THEN
     RAISE EXCEPTION 'Provider source denied' USING ERRCODE='42501';
   END IF;
 END $$;
-REVOKE ALL ON FUNCTION app.provider_lock_source(uuid,integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.provider_lock_source(uuid,integer) TO fincopilot_app;
+REVOKE ALL ON FUNCTION app.provider_lock_source(uuid,integer,integer,integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.provider_lock_source(uuid,integer,integer,integer) TO fincopilot_app;
 """

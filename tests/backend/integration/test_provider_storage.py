@@ -166,17 +166,17 @@ async def test_source_owner_consent_and_stale_generation(ledger, substrate, migr
         with pytest.raises(DBAPIError):
             async with context.session.begin_nested():
                 await context.session.execute(
-                    text("SELECT app.provider_lock_source(:binding,1)"), substrate
+                    text("SELECT app.provider_lock_source(:binding,1,1,1)"), substrate
                 )
     async with tenant_transaction(factory, actor) as context:
         await context.session.execute(
-            text("SELECT app.provider_lock_source(:binding,1)"), substrate
+            text("SELECT app.provider_lock_source(:binding,1,1,1)"), substrate
         )
         for value in (0, 2, None):
             with pytest.raises(DBAPIError):
                 async with context.session.begin_nested():
                     await context.session.execute(
-                        text("SELECT app.provider_lock_source(:binding,:generation)"),
+                        text("SELECT app.provider_lock_source(:binding,:generation,1,1)"),
                         {**substrate, "generation": value},
                     )
         grant = next(
@@ -192,7 +192,7 @@ async def test_source_owner_consent_and_stale_generation(ledger, substrate, migr
         with pytest.raises(DBAPIError):
             async with context.session.begin_nested():
                 await context.session.execute(
-                    text("SELECT app.provider_lock_source(:binding,1)"), substrate
+                    text("SELECT app.provider_lock_source(:binding,1,1,1)"), substrate
                 )
 
 
@@ -306,14 +306,14 @@ async def test_checkpoint_inbox_outbox_replays_are_source_scoped(substrate, migr
             params,
         ).scalar_one()
         run_sql = text("""INSERT INTO app.sync_runs
-          (id,tenant_id,workspace_id,binding_id,binding_generation,consent_id,consent_revision,kind,idempotency_key)
-          VALUES (:run,:tenant,:ws,:binding,1,:consent,1,'initial',:key)""")
+          (id,tenant_id,workspace_id,binding_id,binding_generation,profile_generation,configuration_generation,consent_id,consent_revision,kind,idempotency_key)
+          VALUES (:run,:tenant,:ws,:binding,1,1,1,:consent,1,'initial',:key)""")
         db.execute(run_sql, params)
         with pytest.raises(DBAPIError), db.begin_nested():
             db.execute(run_sql, {**params, "run": uuid4()})
         checkpoint = text("""INSERT INTO app.sync_checkpoints
-          (tenant_id,binding_id,stream,revision,run_id,binding_generation,consent_id,consent_revision,sealed_cursor)
-          VALUES (:tenant,:binding,'transactions',1,:run,:gen,:consent,1,decode('1234','hex'))""")
+          (tenant_id,binding_id,stream,revision,run_id,binding_generation,profile_generation,configuration_generation,consent_id,consent_revision,sealed_cursor)
+          VALUES (:tenant,:binding,'transactions',1,:run,:gen,1,1,:consent,1,decode('1234','hex'))""")
         for changes in ({"gen": 2}, {"gen": 1, "binding": uuid4()}):
             with pytest.raises(DBAPIError), db.begin_nested():
                 db.execute(checkpoint, {**params, **changes})
@@ -358,7 +358,7 @@ async def test_revocation_waits_for_source_lock_and_then_denies(
     factory, actor, *_ = ledger
     async with tenant_transaction(factory, actor) as context:
         await context.session.execute(
-            text("SELECT app.provider_lock_source(:binding,1)"), substrate
+            text("SELECT app.provider_lock_source(:binding,1,1,1)"), substrate
         )
 
         def revoke():
@@ -394,7 +394,7 @@ async def test_revocation_waits_for_source_lock_and_then_denies(
         with pytest.raises(DBAPIError):
             async with context.session.begin_nested():
                 await context.session.execute(
-                    text("SELECT app.provider_lock_source(:binding,2)"), substrate
+                    text("SELECT app.provider_lock_source(:binding,2,1,1)"), substrate
                 )
 
 
@@ -440,12 +440,12 @@ async def test_sandbox_metadata_does_not_enable_synthetic_processing(
         with pytest.raises(DBAPIError):
             async with context.session.begin_nested():
                 await context.session.execute(
-                    text("SELECT app.provider_lock_source(:binding,1)"), sandbox
+                    text("SELECT app.provider_lock_source(:binding,1,1,1)"), sandbox
                 )
         with pytest.raises(DBAPIError):
             async with context.session.begin_nested():
                 await context.session.execute(
-                    text("SELECT app.provider_lock_source(:binding,1)"), substrate
+                    text("SELECT app.provider_lock_source(:binding,1,1,1)"), substrate
                 )
 
 
@@ -461,7 +461,7 @@ async def test_identical_actor_in_other_tenant_cannot_resolve_source(
         with pytest.raises(DBAPIError):
             async with context.session.begin_nested():
                 await context.session.execute(
-                    text("SELECT app.provider_lock_source(:binding,1)"), substrate
+                    text("SELECT app.provider_lock_source(:binding,1,1,1)"), substrate
                 )
 
 
@@ -550,7 +550,7 @@ async def test_related_revocation_serializes_with_source_lock(
     }
     async with tenant_transaction(factory, actor) as context:
         await context.session.execute(
-            text("SELECT app.provider_lock_source(:binding,1)"), substrate
+            text("SELECT app.provider_lock_source(:binding,1,1,1)"), substrate
         )
 
         def revoke():
@@ -566,7 +566,7 @@ async def test_related_revocation_serializes_with_source_lock(
         with pytest.raises(DBAPIError):
             async with context.session.begin_nested():
                 await context.session.execute(
-                    text("SELECT app.provider_lock_source(:binding,1)"), substrate
+                    text("SELECT app.provider_lock_source(:binding,1,1,1)"), substrate
                 )
 
 
@@ -631,3 +631,36 @@ async def test_readiness_unknowns_and_projection_revision_are_explicit(substrate
         ):
             with pytest.raises(DBAPIError), db.begin_nested():
                 db.execute(text(sql), substrate)
+
+
+async def test_reenable_does_not_resurrect_old_configuration_or_profile_snapshot(
+    ledger, substrate, migration_engine
+):
+    factory, actor, *_ = ledger
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE app.provider_configurations SET status='disabled',generation=2 WHERE id=:cfg"
+            ),
+            substrate,
+        )
+        db.execute(
+            text(
+                "UPDATE app.provider_configurations SET status='active',generation=3 WHERE id=:cfg"
+            ),
+            substrate,
+        )
+        db.execute(
+            text("UPDATE app.provider_profiles SET generation=2 WHERE id=:profile"), substrate
+        )
+    async with tenant_transaction(factory, actor) as context:
+        for profile_gen, config_gen in ((1, 1), (1, 3), (2, 1), (None, 3), (2, None)):
+            with pytest.raises(DBAPIError):
+                async with context.session.begin_nested():
+                    await context.session.execute(
+                        text("SELECT app.provider_lock_source(:binding,1,:pg,:cg)"),
+                        {**substrate, "pg": profile_gen, "cg": config_gen},
+                    )
+        await context.session.execute(
+            text("SELECT app.provider_lock_source(:binding,1,2,3)"), substrate
+        )
