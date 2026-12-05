@@ -1,4 +1,5 @@
 """Bounded customer-safe snapshot contract; no Markdown or repository reads in HTTP."""
+
 import json
 import re
 from datetime import datetime, timezone
@@ -78,6 +79,7 @@ class ProgressSnapshot(PublicModel):
         graph = {t.id: t.dependencies for p in self.phases for t in p.tasks}
         visited: set[str] = set()
         active: set[str] = set()
+
         def visit(item: str) -> None:
             if item not in graph or item in active:
                 raise ValueError("Invalid task dependency")
@@ -88,33 +90,39 @@ class ProgressSnapshot(PublicModel):
                 visit(dep)
             active.remove(item)
             visited.add(item)
+
         for item in graph:
             visit(item)
         for phase in self.phases:
-            accepted = sum(t.status == "completed" and t.acceptance is not None
-                           and t.acceptance.accepted for t in phase.tasks)
+            accepted = sum(
+                t.status == "completed" and t.acceptance is not None and t.acceptance.accepted
+                for t in phase.tasks
+            )
             if phase.mandatory is None:
                 if phase.tasks or phase.accepted or phase.progress is not None:
                     raise ValueError("Undefined pack cannot have numerical progress")
-            elif (phase.mandatory != len(phase.tasks) or phase.accepted != accepted
-                  or phase.progress != round(100 * accepted / phase.mandatory, 2)):
+            elif (
+                phase.mandatory != len(phase.tasks)
+                or phase.accepted != accepted
+                or phase.progress != round(100 * accepted / phase.mandatory, 2)
+            ):
                 raise ValueError("Invalid acceptance progress")
             for task in phase.tasks:
-                if task.status == "completed" and (not task.acceptance or not task.acceptance.accepted):
-                    raise ValueError("Missing independent acceptance evidence")
-                if task.status == "completed" and any(
-                    next(t for p in self.phases for t in p.tasks if t.id == dep).status != "completed"
-                    for dep in task.dependencies
+                if task.status == "completed" and (
+                    not task.acceptance or not task.acceptance.accepted
                 ):
-                    raise ValueError("Accepted task has an unaccepted prerequisite; reconcile evidence")
+                    raise ValueError("Missing independent acceptance evidence")
         raw = self.model_dump_json()
         if re.search(r"192\.168\.|postgresql://|secretapikey|PRIVATE KEY|password=", raw, re.I):
             raise ValueError("Unsafe public snapshot")
 
     def targets(self) -> set[str]:
-        return {"project", *(f"phase:{p.id}" for p in self.phases),
-                *(t.id for p in self.phases for t in p.tasks),
-                *(c["id"] for c in self.changes)}
+        return {
+            "project",
+            *(f"phase:{p.id}" for p in self.phases),
+            *(t.id for p in self.phases for t in p.tasks),
+            *(c["id"] for c in self.changes),
+        }
 
 
 def read_snapshot(root: Path) -> tuple[ProgressSnapshot, bool]:

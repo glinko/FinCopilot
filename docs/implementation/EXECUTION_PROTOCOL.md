@@ -1,5 +1,9 @@
 # Implementation Execution Protocol
 
+
+> Effective maintainer amendment (2026-12-05): [advisory task dependencies](MAINTAINER_CONTINUATION_DECISION.md). Dependency lists recommend sequencing; open predecessor follow-ups do not automatically block technically independent work. Accepted tasks retain completion with visible follow-ups. Concrete technical obstacles, financial/access/consent invariants and truthful test evidence still apply. This amendment supersedes conflicting dependency dispatch rules below.
+
+
 Version 0.4 | Applies to all Financial Copilot implementation tasks.
 
 ## 1. Authority and scope

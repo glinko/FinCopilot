@@ -1,5 +1,11 @@
 # P0-09 — Provider feasibility: bounded sandbox investigations
 
+
+## Current maintainer decision — 2026-12-05
+
+P0-09 acceptance is reaffirmed for existing sandbox scope; further research remains a follow-up. See [effective decision](../../MAINTAINER_CONTINUATION_DECISION.md). Conflicting status/dispatch statements below are historical and superseded.
+
+
 ## Maintainer acceptance — 2026-12-04, existing Sandbox scope
 
 Status: **completed for the explicitly accepted Phase0 scope**. The maintainer

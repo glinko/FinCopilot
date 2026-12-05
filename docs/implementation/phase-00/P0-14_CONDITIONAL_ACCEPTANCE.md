@@ -1,5 +1,7 @@
 # P0-14 conditional maintainer acceptance and follow-up
 
+> Superseded for current acceptance and dispatch by the [2026-12-05 maintainer decision](../MAINTAINER_CONTINUATION_DECISION.md): current implementation accepted with follow-ups. Earlier restrictions and scan evidence below are preserved as history.
+
 Decision date: 2026-12-05. Reviewer: project maintainer, explicit instruction in
 this development chat. Accepted local snapshot:
 `882249e70f834e9291aaf27711f8d2896d324d64` on `codex/p0-14-security`;

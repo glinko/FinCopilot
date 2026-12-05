@@ -1,5 +1,9 @@
 # Phase Planning Protocol — Rolling Wave Planning
 
+
+> Effective maintainer amendment (2026-12-05): [advisory task dependencies](MAINTAINER_CONTINUATION_DECISION.md). Dependency lists recommend sequencing; open predecessor follow-ups do not automatically block technically independent work. Accepted tasks retain completion with visible follow-ups. Concrete technical obstacles, financial/access/consent invariants and truthful test evidence still apply. This amendment supersedes conflicting dependency dispatch rules below.
+
+
 Version 0.1 | Scope: all Financial Copilot phases, human and agent workflows | Effective on maintainer adoption
 
 ## 1. Purpose and authority

@@ -1,5 +1,11 @@
 # P0-15 — Integration & Demo: preliminary readiness report
 
+
+## Current maintainer decision — 2026-12-05
+
+P0-14 is now accepted; dependency order no longer gates this task. P0-15 remains `in_progress` because its own new-demo E2E and clean setup evidence is incomplete. Explicitly assigned P0-16 will consolidate remaining evidence and follow-ups. See [effective decision](../../MAINTAINER_CONTINUATION_DECISION.md). Conflicting status/dispatch statements below are historical and superseded.
+
+
 ## Authorized implementation continuation — 2026-12-05
 
 Maintainer explicitly assigned P0-15 despite the open P0-14 acceptance gate.

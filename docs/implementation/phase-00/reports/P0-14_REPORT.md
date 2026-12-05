@@ -1,5 +1,11 @@
 # P0-14 — CI/CD implementation report
 
+
+## Current maintainer decision — 2026-12-05
+
+P0-14 is accepted by the maintainer at checkpoint `8ada042`; current status is `completed` with further attention required under FOLLOWUP-P014-01. Historical failed scans and hosted checks below remain failures. See [effective decision](../../MAINTAINER_CONTINUATION_DECISION.md). Conflicting status/dispatch statements below are historical and superseded.
+
+
 ## Status and review
 
 Status: **blocked — security change submitted for review; unchanged High gate and hosted preview gap remain**.

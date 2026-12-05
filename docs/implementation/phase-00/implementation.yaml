@@ -1,3 +1,5 @@
+# Dependencies are advisory under ../MAINTAINER_CONTINUATION_DECISION.md.
+# Accepted residual issues remain follow-ups, not automatic dispatch blockers.
 schema_version: 1
 phase: 0
 name: Product & Technical Foundation
@@ -182,7 +184,7 @@ tasks:
   report: reports/P0-13_REPORT.md
 - id: P0-14
   name: CI/CD Pipeline
-  status: blocked
+  status: completed
   criticality: high
   review_required: true
   dependencies:

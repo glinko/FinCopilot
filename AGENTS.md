@@ -1,5 +1,9 @@
 # AGENTS.md — Financial Copilot
 
+
+> Effective maintainer amendment (2026-12-05): [advisory task dependencies](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). Dependency lists recommend sequencing; open predecessor follow-ups do not automatically block technically independent work. Accepted tasks retain completion with visible follow-ups. Concrete technical obstacles, financial/access/consent invariants and truthful test evidence still apply. This amendment supersedes conflicting dependency dispatch rules below.
+
+
 **Version:** 0.4 | **Scope:** Repository-wide | **Audience:** Codex, other coding agents, maintainers, and future development orchestration tools
 
 ## 0. Universal development entry point
