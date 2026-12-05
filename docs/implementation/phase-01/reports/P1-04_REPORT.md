@@ -1,5 +1,10 @@
 # P1-04 — Explicit provider Profile lifecycle
 
+Subsequent independent outcome: maintainer accepted ee51f48a4737eda3e4572a62b41dc9b2179a0583
+and authorized the existing review/synthetic rollout followed by one P1-05 task.
+See [acceptance log](../ACCEPTANCE_LOG.md) and [rollout plan](../../review-environment/P1-04_ROLLOUT.md).
+The original review evidence below is preserved.
+
 Status: review. Base f7dd34ea2c265ff30f9f7227bd50dbff5f59b412;
 branch codex/p1-04-profile-lifecycle. Maintainer accepted P1-08 and continued.
 One task; no subagents, deployment or Actions. Preserve two unrelated untracked

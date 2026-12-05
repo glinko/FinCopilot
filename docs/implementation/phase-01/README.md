@@ -1,7 +1,7 @@
 # Phase 1 — Financial Data Foundation
 
 Current continuation: P1-08 accepted at `f7dd34e`, supplying persistent provider
-storage. P1-04 is at review: explicit Profile contexts and mediated one-use synthetic
+storage. P1-04 is accepted at ee51f48: explicit Profile contexts and mediated one-use synthetic
 sessions; see [current report](reports/P1-04_REPORT.md),
 [Profile contract](../../architecture/PROVIDER_PROFILES.md) and
 [acceptance log](ACCEPTANCE_LOG.md). No provider runtime activation is implied.

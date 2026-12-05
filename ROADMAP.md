@@ -1,6 +1,6 @@
 # Financial Copilot — Development Roadmap
 
-Current coordination: [advisory dependencies](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 remains 15/16 accepted. P1-01/02/03/08 accepted; P1-08 source f7dd34e. P1-04 at review: explicit Profile contexts and mediated one-use synthetic sessions; native 361 units and 145 PostgreSQL cases passed, 20 permitted separate broker-profile skips, clean/upgrade/recovery passed. See [current report](docs/implementation/phase-01/reports/P1-04_REPORT.md). No Connector, financial processing, deployment or browser-wide Profile token is activated. Older snapshots below remain historical.
+Current coordination: advisory dependencies. P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 remains 15/16 accepted. P1-01/02/03/08/04 accepted; P1-04 source ee51f48. Maintainer authorized rollout to the existing fincopilot.rootnode.cv review/synthetic system, then one P1-05 Connector task stopped at review. See [rollout plan](docs/implementation/review-environment/P1-04_ROLLOUT.md) and [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md). Runtime update is not yet claimed verified; no Connector/live banking/customer-data activation.
 
 Version 0.2 | Evidence refresh | 2026-12-04
 
@@ -11,7 +11,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |15/16 task acceptances; P0-16 completion assessment accepted with explicit follow-ups; P0-15 separate acceptance pending; no automatic stop to authorized next audit |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08 accepted; P1-04 explicit Profile lifecycle/session management at review; full pack/material decisions retain task-specific review |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04 accepted; rollout authorized, P1-05 follows verified rollout; full pack/material decisions retain task-specific review |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
