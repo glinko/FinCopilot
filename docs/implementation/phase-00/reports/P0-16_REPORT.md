@@ -1,5 +1,10 @@
 # P0-16 — Phase completion evidence review
 
+## Maintainer acceptance — 2026-12-05
+
+Accepted at `bfc08aef14960fd1fa505956334e09de218e3fed`: «P0-16 принят. Поехали дальше». Current task status: `completed`. See [acceptance and P1-01 authorization](../P0-16_ACCEPTANCE.md). Pending/review wording below is historical; failed tests and follow-ups remain unchanged.
+
+
 ## Status and authority
 
 Status: `review` for this completed evidence assessment, including failed checks
