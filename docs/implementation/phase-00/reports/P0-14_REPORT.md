@@ -12,8 +12,11 @@ and its correction passed local checks and hosted identity. The separately
 authorized hosted run now exposes a preview image-inspection compatibility defect;
 see the latest checkpoint below. The conditional baseline decision is preserved.
 
-Current assignment: update Debian security packages and use system libraries for
-Psycopg, verify locally and stop for review, with unchanged scanner thresholds.
+Current assignment (2026-12-05 follow-up): audit applicability of all17 remaining
+High CVEs in the frozen Debian/C API image and stop for review. No VEX, ignore,
+scanner relaxation, runtime/package change, hosted run, push or deployment.
+The preceding assignment updated Debian security packages and used system
+libraries for Psycopg, with local verification and unchanged scanner thresholds.
 The known hosted preview compatibility blocker remains disclosed; no new hosted
 run, push, merge or deployment is part of this assignment.
 The requested Debian/C changes and local checks are now delivered below. Full
@@ -1145,3 +1148,117 @@ After validating all fresh raw reports/inventories as0600 in their0700 directory
 DB validity/build/checksum metadata and all old/new receipts were retained.
 Free disk returned1783545856→5529571328 bytes; receipt
 `p014-debian-db-cleanup.json`. No repeated full scan is claimed after this cleanup.
+
+## 2026-12-05 — bounded applicability audit, delivered for review
+
+Authority: maintainer approved the proposed all17-CVE audit with «Поехали».
+Branch `codex/p0-14-security`, base
+`a98395a1a2d875a00bb27f1f2329f6dcd909dd00`; tracked baseline clean. The two
+unrelated untracked transfer files and the other worktree were preserved.
+No new task/phase selected. CR-0001 closure and accepted tenant/source/consent
+contracts remain unchanged. Source/migrations/locks/workflows/runtime packages
+are byte-unchanged against the audit base; only the optional collector, its tests
+and audit documentation are new.
+
+### Reconciliation and initial plan
+
+Reuse the exact frozen image2854149e… and raw API reportad4a50a6… from the preceding
+Debian/C verification. Reuse prior complete runtime regressions as historical
+evidence, without representing them as newly executed. The prior symbol-string
+probe was incomplete applicability evidence; adapt it into bounded package,
+module, initialized-plugin and ELF-import facts. Missing prerequisite: accepted
+vulnerability dispositions and complete indirect/static call-path proof; these
+are not invented. Baseline hygiene exited0/480 text files.
+
+The pre-collection plan and documentation-impact assessment were recorded in the
+[new audit](../../../security/P0-14_CVE_APPLICABILITY_AUDIT.md). No migration or
+runtime rollback is needed: this is an optional read-only operator tool plus
+documentation. Reverting these artifacts leaves the prior candidate untouched.
+
+### Actual result
+
+The [17-row matrix and recommendations](../../../security/P0-14_CVE_APPLICABILITY_AUDIT.md)
+and [sanitized receipt](../../../security/evidence/P0-14_CVE_APPLICABILITY.json)
+cover all61 High matches. Exact scan/image rootfs equality verified;802 ELF files
+read with zero detected file/directory/format errors;97 installed Debian packages.
+Official Debian/upstream sources:24 successful HTTPS snapshots,17 tracker pages
+and7 source/patch files, UTC times/sizes/SHA256 recorded. They are research
+snapshots, not a new signed-APT or scanner-feed proof.
+
+Review proposals:4 component-absence candidates/5 matches,1 allocator-platform
+candidate/3,1 GSS-path candidate/4,5 configuration mitigations/38 and6 unresolved
+items/11. Counts sum17/61; no vulnerability disposition is approved. In particular:
+SASL initializes with EXTERNAL only and no DIGEST plugin; two Perl modules are
+absent from current @INC; GSS acceptor code remains installed; SQLite FTS5/session
+and infocmp remain present; root-owned SUID mount/umount remain despite current
+non-root/no-new-privileges/capability constraints. No exploit or malformed database
+was executed and no requests were sent to the live service.
+
+### Commands and actual checks
+
+Linux isolated image collection, existing common resource lock, no network or
+mounts,256MiB/0.75 CPU/64 PIDs; raw failures withheld from public output:
+
+```text
+python3 /srv/fincopilot/deployment-records/p014-cve-audit-collector.py --scan-report /srv/fincopilot/deployment-records/p014-debian-scans-be0e066/api.json
+```
+
+Final collector source is `scripts/audit-api-cve-applicability.py`, SHA256
+`c46bfbaee174d691d4248b68bcc29a01f02ea083b1e3c9fc34efe6ea5405aaf2`.
+Command exited0; protected stdout receipt
+`/srv/fincopilot/deployment-records/p014-cve-applicability.json`, SHA256
+`e9bea7a65bf4ced571b0875c5bb42b9fc5424b5fa7884790c9cdac232f40a770`.
+Image OCI ID2854149e… and all8 scanner layers are verified before execution.
+No tag pull/build, install, infrastructure configuration change or DB refresh.
+
+| Check | Exit | Result |
+|---|---|---|
+| `python -m unittest discover -s tests/repository -p test_cve_applicability.py -v` | 0 |8 cases: real ELF import/export fixture, malformed/truncated inputs fail explicitly, scan hash/image layers/UID fail closed, isolated immutable run, foreign-container cleanup refused |
+| `python -m unittest discover -s tests/repository -p test_ci_controls.py -v` | 0 |12 existing CI/security/inventory/migration/format guards pass |
+| Ruff0.17.6 `check --config /srv/fincopilot/p010-verification/pyproject.toml <collector> <tests>` and `format --check` | 0 | Both new Python files pass with actual repository configuration |
+| Evidence projection assertions | 0 | Exact final collector/facts hashes,802 ELF/zero errors,97 packages, all17 IDs once, grouped counts61 and24 successful public-source fetches |
+
+An initial Ruff invocation from the operator records directory inherited external
+defaults and reported extra rules; repository-config checks passed. Formatting
+differences were corrected, then final source recollected and hashed. Failed
+Debian source-page browser fetches (rules/Perl packaging/ncurses) are disclosed in
+the audit and not used as source-level proof. Full application/PG/worker/browser
+regressions and Grype were not rerun for this tool/documentation-only change;
+their preceding source-bound results remain historical, and the raw High gate
+remains failed. Final repository/secret/diff checks are recorded below.
+
+### Documentation, planning and handoff
+
+Create: audit, sanitized receipt and reproducible optional collector/tests.
+Update: this report, existing CVE reconciliation, RISK-16, roadmap and Phase0
+README; done. No change needed: accepted ADRs, threat/consent/financial contracts,
+setup commands, manifest statuses, public progress summary and scanner policies.
+No material decision or exception has been silently accepted.
+
+Current phase0 accepted progress remains13/16=81.25%; audit acceptance alone does
+not accept full P0-14. Hypothetical full P0-14 acceptance would yield14/16=87.5%.
+Existing Phase1 draft26-task pack/reconciliation remains documentation-only and
+unapproved for implementation; Phase2 draft/N+2 questions and planning proposal
+IDs are unchanged. Findings reinforce existing security readiness gates rather
+than authorizing a new phase or re-planning its task graph.
+
+Proposed next bounded change: investigate supported Debian patches for SQLite's
+three advisories and ncurses infocmp, with exact-source applicability, safe
+regressions, rebuilt native proof and fresh unfiltered scans. Separate independent
+review is needed for component/path/allocator candidates, any future VEX effect,
+ACL ABI changes and native-wheel PBDS provenance. Proposal is not implemented.
+Full P0-14 stays **blocked** (High gate plus hosted preview compatibility); this
+audit is **delivered for review**. No Actions, push, merge, deployment, publisher
+activation or next task run. Independent maintainer decision: pending.
+
+Final review checks: repository hygiene/syntax exited0 with484 text files;
+`git diff --cached --check` exited0. The same8 new collector cases also passed
+under Linux Python3.12 in an isolated source-only review directory. Gitleaks8.30.1
+directory scan of all9 candidate files with unchanged repository policy,
+`--redact=100`, exited0 with zero findings. Operator receipts:
+`p014-cve-audit-{linux-tests,secrets}.log`, `p014-cve-audit-secrets.json` and
+`p014-cve-audit-review-checks.json`; final metadata recheck receipts have `-final`
+before the extension. No full Git-history or vulnerability rescan is claimed for
+this audit. No owned audit containers remain; all six existing live review
+services were observed healthy and were not changed. Full P0-14 manifest state
+is still blocked and current accepted progress is unchanged.

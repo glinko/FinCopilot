@@ -6,6 +6,14 @@ scanner thresholds. The new candidate has0 Critical/61 High (17 CVEs), including
 two newly catalogued transitive advisories. See the dated follow-up below. The
 earlier24-CVE/82-match assessment is preserved as historical evidence.
 
+The subsequent [17-CVE applicability audit](P0-14_CVE_APPLICABILITY_AUDIT.md)
+is delivered for review against the exact same image and raw scan:802 ELF files,
+package/module/plugin checks and official source evidence. Four component-absence
+candidates, one platform candidate, one path candidate, five configuration
+mitigations and six unresolved items account for all17 CVEs/61 matches. These are
+review proposals, not approved dispositions. No VEX/ignore/filter was added;
+High gate and P0-14 blocked state remain unchanged.
+
 Assessment date:2026-12-04. Status: **research and bounded remediation proposal;
 not an approved VEX, vulnerability exception or passing security check**.
 The coordinating agent owns the Dockerfile, implementation report and final

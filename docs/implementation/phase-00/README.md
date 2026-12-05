@@ -144,6 +144,12 @@ preview inspection incompatibility. The older authorized run47526005448 tested
 aa2d8ed, not this new candidate. No new hosted run/push/deployment/publisher
 activation occurred in the local remediation; accepted progress stays13/16.
 
+The follow-up [applicability audit](../../security/P0-14_CVE_APPLICABILITY_AUDIT.md)
+covers all17 CVEs/61 matches on the exact frozen image. It is delivered for review,
+with no approved dispositions, VEX, scanner changes or runtime changes. SQLite
+FTS5/session and infocmp remain present; absence/path/configuration arguments are
+explicitly bounded. Full P0-14 remains blocked; no additional task was dispatched.
+
 Phase1 preparation remains a separately authorized documentation-only run. Its
 provisional reconciliation and draft pack require final baseline review and
 explicit implementation authorization. Neither this risk decision nor a future

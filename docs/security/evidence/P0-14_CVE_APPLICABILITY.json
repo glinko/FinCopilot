@@ -1,0 +1,1060 @@
+{
+  "collector_sha256": "c46bfbaee174d691d4248b68bcc29a01f02ea083b1e3c9fc34efe6ea5405aaf2",
+  "dynamic_import_consumers": {
+    "acl_get_file": [
+      "/usr/bin/sed",
+      "/usr/bin/tar"
+    ],
+    "acl_set_file": [
+      "/usr/bin/cp",
+      "/usr/bin/install",
+      "/usr/bin/mv",
+      "/usr/bin/sed",
+      "/usr/bin/tar"
+    ],
+    "gss_accept_sec_context": [],
+    "gss_init_sec_context": [
+      "/usr/lib/x86_64-linux-gnu/libpq.so.5.17"
+    ],
+    "krb5_rd_cred": [
+      "/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2"
+    ],
+    "sqlite3changeset_apply": []
+  },
+  "elf_count": 802,
+  "elf_errors": [],
+  "exact_scan_layers": true,
+  "fstab_active_lines": 0,
+  "fstab_sha256": "a6b093c9916c6c54e5d634d3689f1a0132e14cce0b8e50ff445da8e85acfbd17",
+  "full_facts_operator_path": "/srv/fincopilot/deployment-records/p014-cve-applicability.json",
+  "full_facts_sha256": "e9bea7a65bf4ced571b0875c5bb42b9fc5424b5fa7884790c9cdac232f40a770",
+  "gid": 10001,
+  "high_cves": [
+    "CVE-2025-69720",
+    "CVE-2026-102010",
+    "CVE-2026-107161",
+    "CVE-2026-107778",
+    "CVE-2026-119373",
+    "CVE-2026-119374",
+    "CVE-2026-119379",
+    "CVE-2026-54369",
+    "CVE-2026-54370",
+    "CVE-2026-76642",
+    "CVE-2026-78408",
+    "CVE-2026-78409",
+    "CVE-2026-78410",
+    "CVE-2026-82560",
+    "CVE-2026-84243",
+    "CVE-2026-9538",
+    "CVE-2026-95619"
+  ],
+  "high_matches": 61,
+  "image_id": "sha256:2854149ebefcdb6f81264d53880fe270b20a5a356526fa7f5450c4765773626b",
+  "installed_packages": [
+    {
+      "name": "adduser",
+      "status": "installed",
+      "version": "3.152"
+    },
+    {
+      "name": "apt",
+      "status": "installed",
+      "version": "3.0.4"
+    },
+    {
+      "name": "base-files",
+      "status": "installed",
+      "version": "13.8+deb13u8"
+    },
+    {
+      "name": "base-passwd",
+      "status": "installed",
+      "version": "3.6.7"
+    },
+    {
+      "name": "bash",
+      "status": "installed",
+      "version": "5.2.37-2+b10"
+    },
+    {
+      "name": "bsdutils",
+      "status": "installed",
+      "version": "1:2.41.5-0+deb13u1"
+    },
+    {
+      "name": "ca-certificates",
+      "status": "installed",
+      "version": "20250419+deb13u1"
+    },
+    {
+      "name": "coreutils",
+      "status": "installed",
+      "version": "9.7-3"
+    },
+    {
+      "name": "dash",
+      "status": "installed",
+      "version": "0.5.12-12"
+    },
+    {
+      "name": "debconf",
+      "status": "installed",
+      "version": "1.5.91"
+    },
+    {
+      "name": "debian-archive-keyring",
+      "status": "installed",
+      "version": "2025.1"
+    },
+    {
+      "name": "debianutils",
+      "status": "installed",
+      "version": "5.23.2"
+    },
+    {
+      "name": "diffutils",
+      "status": "installed",
+      "version": "1:3.10-4"
+    },
+    {
+      "name": "dpkg",
+      "status": "installed",
+      "version": "1.22.22"
+    },
+    {
+      "name": "findutils",
+      "status": "installed",
+      "version": "4.10.0-3"
+    },
+    {
+      "name": "gcc-14-base:amd64",
+      "status": "installed",
+      "version": "14.2.0-19"
+    },
+    {
+      "name": "grep",
+      "status": "installed",
+      "version": "3.11-4"
+    },
+    {
+      "name": "gzip",
+      "status": "installed",
+      "version": "1.13-1+deb13u1"
+    },
+    {
+      "name": "hostname",
+      "status": "installed",
+      "version": "3.25"
+    },
+    {
+      "name": "init-system-helpers",
+      "status": "installed",
+      "version": "1.69~deb13u1"
+    },
+    {
+      "name": "libacl1:amd64",
+      "status": "installed",
+      "version": "2.3.2-2+b1"
+    },
+    {
+      "name": "libapt-pkg7.0:amd64",
+      "status": "installed",
+      "version": "3.0.4"
+    },
+    {
+      "name": "libattr1:amd64",
+      "status": "installed",
+      "version": "1:2.5.2-3"
+    },
+    {
+      "name": "libaudit-common",
+      "status": "installed",
+      "version": "1:4.0.2-2+deb13u1"
+    },
+    {
+      "name": "libaudit1:amd64",
+      "status": "installed",
+      "version": "1:4.0.2-2+deb13u1"
+    },
+    {
+      "name": "libblkid1:amd64",
+      "status": "installed",
+      "version": "2.41.5-0+deb13u1"
+    },
+    {
+      "name": "libbsd0:amd64",
+      "status": "installed",
+      "version": "0.12.2-2"
+    },
+    {
+      "name": "libbz2-1.0:amd64",
+      "status": "installed",
+      "version": "1.0.8-6"
+    },
+    {
+      "name": "libc-bin",
+      "status": "installed",
+      "version": "2.41-12+deb13u5"
+    },
+    {
+      "name": "libc6:amd64",
+      "status": "installed",
+      "version": "2.41-12+deb13u5"
+    },
+    {
+      "name": "libcap-ng0:amd64",
+      "status": "installed",
+      "version": "0.8.5-4+b1"
+    },
+    {
+      "name": "libcap2:amd64",
+      "status": "installed",
+      "version": "1:2.75-10+deb13u1+b3"
+    },
+    {
+      "name": "libcom-err2:amd64",
+      "status": "installed",
+      "version": "1.47.2-3+b12"
+    },
+    {
+      "name": "libcrypt1:amd64",
+      "status": "installed",
+      "version": "1:4.4.38-1"
+    },
+    {
+      "name": "libdb5.3t64:amd64",
+      "status": "installed",
+      "version": "5.3.28+dfsg2-9"
+    },
+    {
+      "name": "libdebconfclient0:amd64",
+      "status": "installed",
+      "version": "0.280"
+    },
+    {
+      "name": "libffi8:amd64",
+      "status": "installed",
+      "version": "3.4.8-2"
+    },
+    {
+      "name": "libgcc-s1:amd64",
+      "status": "installed",
+      "version": "14.2.0-19"
+    },
+    {
+      "name": "libgdbm6t64:amd64",
+      "status": "installed",
+      "version": "1.24-2"
+    },
+    {
+      "name": "libgmp10:amd64",
+      "status": "installed",
+      "version": "2:6.3.0+dfsg-3"
+    },
+    {
+      "name": "libgssapi-krb5-2:amd64",
+      "status": "installed",
+      "version": "1.21.3-5+deb13u2"
+    },
+    {
+      "name": "libhogweed6t64:amd64",
+      "status": "installed",
+      "version": "3.10.1-1"
+    },
+    {
+      "name": "libk5crypto3:amd64",
+      "status": "installed",
+      "version": "1.21.3-5+deb13u2"
+    },
+    {
+      "name": "libkeyutils1:amd64",
+      "status": "installed",
+      "version": "1.6.3-6"
+    },
+    {
+      "name": "libkrb5-3:amd64",
+      "status": "installed",
+      "version": "1.21.3-5+deb13u2"
+    },
+    {
+      "name": "libkrb5support0:amd64",
+      "status": "installed",
+      "version": "1.21.3-5+deb13u2"
+    },
+    {
+      "name": "liblastlog2-2:amd64",
+      "status": "installed",
+      "version": "2.41.5-0+deb13u1"
+    },
+    {
+      "name": "libldap2:amd64",
+      "status": "installed",
+      "version": "2.6.10+dfsg-1"
+    },
+    {
+      "name": "liblz4-1:amd64",
+      "status": "installed",
+      "version": "1.10.0-4"
+    },
+    {
+      "name": "liblzma5:amd64",
+      "status": "installed",
+      "version": "5.8.1-1+deb13u2"
+    },
+    {
+      "name": "libmd0:amd64",
+      "status": "installed",
+      "version": "1.1.0-2+b1"
+    },
+    {
+      "name": "libmount1:amd64",
+      "status": "installed",
+      "version": "2.41.5-0+deb13u1"
+    },
+    {
+      "name": "libncursesw6:amd64",
+      "status": "installed",
+      "version": "6.5+20250216-2"
+    },
+    {
+      "name": "libnettle8t64:amd64",
+      "status": "installed",
+      "version": "3.10.1-1"
+    },
+    {
+      "name": "libpam-modules:amd64",
+      "status": "installed",
+      "version": "1.7.0-5"
+    },
+    {
+      "name": "libpam-modules-bin",
+      "status": "installed",
+      "version": "1.7.0-5"
+    },
+    {
+      "name": "libpam-runtime",
+      "status": "installed",
+      "version": "1.7.0-5"
+    },
+    {
+      "name": "libpam0g:amd64",
+      "status": "installed",
+      "version": "1.7.0-5"
+    },
+    {
+      "name": "libpcre2-8-0:amd64",
+      "status": "installed",
+      "version": "10.46-1~deb13u3"
+    },
+    {
+      "name": "libpq5:amd64",
+      "status": "installed",
+      "version": "17.12-0+deb13u1"
+    },
+    {
+      "name": "libreadline8t64:amd64",
+      "status": "installed",
+      "version": "8.2-6"
+    },
+    {
+      "name": "libsasl2-2:amd64",
+      "status": "installed",
+      "version": "2.1.28+dfsg1-9"
+    },
+    {
+      "name": "libsasl2-modules-db:amd64",
+      "status": "installed",
+      "version": "2.1.28+dfsg1-9"
+    },
+    {
+      "name": "libseccomp2:amd64",
+      "status": "installed",
+      "version": "2.6.0-2"
+    },
+    {
+      "name": "libselinux1:amd64",
+      "status": "installed",
+      "version": "3.8.1-1"
+    },
+    {
+      "name": "libsemanage-common",
+      "status": "installed",
+      "version": "3.8.1-1"
+    },
+    {
+      "name": "libsemanage2:amd64",
+      "status": "installed",
+      "version": "3.8.1-1"
+    },
+    {
+      "name": "libsepol2:amd64",
+      "status": "installed",
+      "version": "3.8.1-1"
+    },
+    {
+      "name": "libsmartcols1:amd64",
+      "status": "installed",
+      "version": "2.41.5-0+deb13u1"
+    },
+    {
+      "name": "libsqlite3-0:amd64",
+      "status": "installed",
+      "version": "3.46.1-7+deb13u2"
+    },
+    {
+      "name": "libssl3t64:amd64",
+      "status": "installed",
+      "version": "3.5.10-1~deb13u1"
+    },
+    {
+      "name": "libstdc++6:amd64",
+      "status": "installed",
+      "version": "14.2.0-19"
+    },
+    {
+      "name": "libsystemd0:amd64",
+      "status": "installed",
+      "version": "257.13-1~deb13u1"
+    },
+    {
+      "name": "libtinfo6:amd64",
+      "status": "installed",
+      "version": "6.5+20250216-2"
+    },
+    {
+      "name": "libudev1:amd64",
+      "status": "installed",
+      "version": "257.13-1~deb13u1"
+    },
+    {
+      "name": "libuuid1:amd64",
+      "status": "installed",
+      "version": "2.41.5-0+deb13u1"
+    },
+    {
+      "name": "libxxhash0:amd64",
+      "status": "installed",
+      "version": "0.8.3-2"
+    },
+    {
+      "name": "libzstd1:amd64",
+      "status": "installed",
+      "version": "1.5.7+dfsg-1+deb13u1"
+    },
+    {
+      "name": "login",
+      "status": "installed",
+      "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
+    },
+    {
+      "name": "login.defs",
+      "status": "installed",
+      "version": "1:4.17.4-2+deb13u1"
+    },
+    {
+      "name": "mawk",
+      "status": "installed",
+      "version": "1.3.4.20250131-1"
+    },
+    {
+      "name": "mount",
+      "status": "installed",
+      "version": "2.41.5-0+deb13u1"
+    },
+    {
+      "name": "ncurses-base",
+      "status": "installed",
+      "version": "6.5+20250216-2"
+    },
+    {
+      "name": "ncurses-bin",
+      "status": "installed",
+      "version": "6.5+20250216-2"
+    },
+    {
+      "name": "netbase",
+      "status": "installed",
+      "version": "6.5"
+    },
+    {
+      "name": "openssl",
+      "status": "installed",
+      "version": "3.5.10-1~deb13u1"
+    },
+    {
+      "name": "openssl-provider-legacy",
+      "status": "installed",
+      "version": "3.5.10-1~deb13u1"
+    },
+    {
+      "name": "passwd",
+      "status": "installed",
+      "version": "1:4.17.4-2+deb13u1"
+    },
+    {
+      "name": "perl-base",
+      "status": "installed",
+      "version": "5.40.1-6+deb13u1"
+    },
+    {
+      "name": "readline-common",
+      "status": "installed",
+      "version": "8.2-6"
+    },
+    {
+      "name": "sed",
+      "status": "installed",
+      "version": "4.9-2+deb13u1"
+    },
+    {
+      "name": "sqv",
+      "status": "installed",
+      "version": "1.3.0-3+b2"
+    },
+    {
+      "name": "sysvinit-utils",
+      "status": "installed",
+      "version": "3.14-4"
+    },
+    {
+      "name": "tar",
+      "status": "installed",
+      "version": "1.35+dfsg-3.1"
+    },
+    {
+      "name": "tzdata",
+      "status": "installed",
+      "version": "2026f-0+deb13u1"
+    },
+    {
+      "name": "util-linux",
+      "status": "installed",
+      "version": "2.41.5-0+deb13u1"
+    },
+    {
+      "name": "zlib1g:amd64",
+      "status": "installed",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    }
+  ],
+  "kernel": "6.8.0-151-generic",
+  "lc_messages": "C",
+  "locale_env": {
+    "LANG": "C.UTF-8",
+    "LANGUAGE": null,
+    "LC_ALL": null,
+    "LC_MESSAGES": null
+  },
+  "perl_inc": {
+    "exit": 0,
+    "stdout": "/etc/perl\n/usr/local/lib/x86_64-linux-gnu/perl/5.40.1\n/usr/local/share/perl/5.40.1\n/usr/lib/x86_64-linux-gnu/perl5/5.40\n/usr/share/perl5\n/usr/lib/x86_64-linux-gnu/perl-base\n/usr/lib/x86_64-linux-gnu/perl/5.40\n/usr/share/perl/5.40\n/usr/local/lib/site_perl\nPod/Text.pm=0\nArchive/Tar.pm=0"
+  },
+  "process": {
+    "CapBnd": "0000000000000000",
+    "CapEff": "0000000000000000",
+    "NoNewPrivs": "1",
+    "Seccomp": "2"
+  },
+  "proposed_groups": {
+    "component_absence_candidates": {
+      "CVE-2026-107161": 2,
+      "CVE-2026-54370": 1,
+      "CVE-2026-82560": 1,
+      "CVE-2026-9538": 1
+    },
+    "configuration_mitigations": {
+      "CVE-2026-76642": 9,
+      "CVE-2026-78408": 9,
+      "CVE-2026-78409": 9,
+      "CVE-2026-78410": 9,
+      "CVE-2026-84243": 2
+    },
+    "path_candidate": {
+      "CVE-2026-107778": 4
+    },
+    "platform_candidate": {
+      "CVE-2026-95619": 3
+    },
+    "unresolved": {
+      "CVE-2025-69720": 4,
+      "CVE-2026-102010": 3,
+      "CVE-2026-119373": 1,
+      "CVE-2026-119374": 1,
+      "CVE-2026-119379": 1,
+      "CVE-2026-54369": 1
+    }
+  },
+  "public_sources": [
+    {
+      "bytes": 4085,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:55.919870+00:00",
+      "sha256": "3542be519daaef8f60a0fd662f4a6129a238f59ef9b86155869d49cfd2b3af78",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2025-69720"
+    },
+    {
+      "bytes": 8066,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:55.921810+00:00",
+      "sha256": "50d07d04e2a061e25a56e53ae832d9c485ea2cc34091176e88eeb7c3dd2e721b",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-102010"
+    },
+    {
+      "bytes": 5324,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:55.922878+00:00",
+      "sha256": "f8b2c50999d3e49d20bf8357e20e2dc3cae5dfac6a1e84ff8b3602a3378fea79",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-107161"
+    },
+    {
+      "bytes": 4973,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:55.923800+00:00",
+      "sha256": "dc8530af94bb49d0143e2acd3715b3699d020cdf8ce4b959d64352d409b71914",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-107778"
+    },
+    {
+      "bytes": 4504,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.475532+00:00",
+      "sha256": "caa306ace78626cf4c28044f3d1053a2d7a5785ebe88d42504218e5ffa23aaee",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-119373"
+    },
+    {
+      "bytes": 4383,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.476987+00:00",
+      "sha256": "08ee3a28b1be9e9dfcbad161a79731b08cc08a6b54caef90098da46bfc574cdc",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-119374"
+    },
+    {
+      "bytes": 4542,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.478213+00:00",
+      "sha256": "d7171e070be82e7ea297bad3ab3d2ca5aee54a70b198c5a2bec2b762ac942679",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-119379"
+    },
+    {
+      "bytes": 5758,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.478913+00:00",
+      "sha256": "4677cdb2b848eca7bc76f57dd54e5d01e309f438bba58d892550db432fbde5ca",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-54369"
+    },
+    {
+      "bytes": 5919,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.573794+00:00",
+      "sha256": "36c932e9051decbe74a402bbe4df1e60f52a17c39cab2785b83901467b36758e",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-54370"
+    },
+    {
+      "bytes": 4434,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.673813+00:00",
+      "sha256": "42fc45030af8e6a53338f8794bef10c8445d83731c6b0f170ef9b39a2552a8f1",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-76642"
+    },
+    {
+      "bytes": 4779,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.675872+00:00",
+      "sha256": "26eec66c5b442a6ae076d3e10755eefaaad58c6bf8c3e1d2ab7a750628967e77",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-78408"
+    },
+    {
+      "bytes": 4417,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.677954+00:00",
+      "sha256": "1da8f52ddbce7438b81a6f8ee05d3b45c33d360b85698c8a463eb9543e0157b7",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-78409"
+    },
+    {
+      "bytes": 4433,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.752449+00:00",
+      "sha256": "e295027b699b9f6eb550c8005cbdb30dd1fda3381c040c0eb3be5303027dbd93",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-78410"
+    },
+    {
+      "bytes": 5087,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.820525+00:00",
+      "sha256": "5abda8037cb1bf00e3745da98d1c52def8f535cbd9bb494948c3763aec7a8bbb",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-82560"
+    },
+    {
+      "bytes": 5902,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.853349+00:00",
+      "sha256": "8adc72d58dc5f4780bb6ca6fda2352b66d5ee1c584b6f184c0f578351979009e",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-84243"
+    },
+    {
+      "bytes": 4867,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.854476+00:00",
+      "sha256": "f9466371b6a5bd0094c5a53028d43144ca3115918fb37ca7ae0d48eb9dc350b1",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-9538"
+    },
+    {
+      "bytes": 7071,
+      "content_type": "text/html; charset=UTF-8",
+      "observed_utc": "2026-12-05T16:13:58.897693+00:00",
+      "sha256": "aa58ba8d4bb904309a8f23b715e5396f8b2e6335f87a749f529eed78518891fe",
+      "status": 200,
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-95619"
+    },
+    {
+      "bytes": 212,
+      "content_type": null,
+      "observed_utc": "2026-12-05T16:13:58.940510+00:00",
+      "sha256": "fcb49457f1f7daa25fd73a0cf96c1b1734cb44f8d6166bb63c6d21b7f8554a1c",
+      "status": 200,
+      "url": "https://sources.debian.org/data/main/c/cyrus-sasl2/2.1.28%2Bdfsg1-9/debian/libsasl2-modules.install"
+    },
+    {
+      "bytes": 6799,
+      "content_type": "text/plain; charset=utf-8",
+      "observed_utc": "2026-12-05T16:13:58.987770+00:00",
+      "sha256": "0e8c4dc193a0d61ed44ae7bfef90a059ef65cd4a458a8845d9139054f1eb3a60",
+      "status": 200,
+      "url": "https://raw.githubusercontent.com/cyrusimap/cyrus-sasl/cyrus-sasl-2.1.28/plugins/Makefile.am"
+    },
+    {
+      "bytes": 133550,
+      "content_type": "text/plain; charset=utf-8",
+      "observed_utc": "2026-12-05T16:13:59.000625+00:00",
+      "sha256": "4f47dc86bd084bc428c238f88e19d29973ad2b89abe83de179f71e483df2b0bb",
+      "status": 200,
+      "url": "https://raw.githubusercontent.com/cyrusimap/cyrus-sasl/cyrus-sasl-2.1.28/plugins/digestmd5.c"
+    },
+    {
+      "bytes": 5938,
+      "content_type": "text/plain; charset=utf-8",
+      "observed_utc": "2026-12-05T16:13:59.038585+00:00",
+      "sha256": "9b26d0f3e2eba47107a8d11755ad6ae19f0606091c18bec1d5aa786225d1322d",
+      "status": 200,
+      "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/200183d4ab5d57575f3dfebc6af3baf649910b9e/libstdc%2B%2B-v3/libsupc%2B%2B/new_opa.cc"
+    },
+    {
+      "bytes": 6964,
+      "content_type": "text/plain; charset=utf-8",
+      "observed_utc": "2026-12-05T16:13:59.120537+00:00",
+      "sha256": "73676696abae0eb9b7383e6e40d4f628b822b8f4ef826bd97775d942925dc5d2",
+      "status": 200,
+      "url": "https://github.com/gcc-mirror/gcc/commit/200183d4ab5d57575f3dfebc6af3baf649910b9e.patch"
+    },
+    {
+      "bytes": 2422,
+      "content_type": "text/plain; charset=utf-8",
+      "observed_utc": "2026-12-05T16:13:59.148575+00:00",
+      "sha256": "6bd11207cafce8e595a83726936f5ecc29906fa2e8426076b91a46813997327c",
+      "status": 200,
+      "url": "https://github.com/gcc-mirror/gcc/commit/aaa8351f4d2e636f9680a1f0a8ebc2f0a60611e6.patch"
+    },
+    {
+      "bytes": 1275,
+      "content_type": "text/plain; charset=utf-8",
+      "observed_utc": "2026-12-05T16:13:59.188570+00:00",
+      "sha256": "955de54b130bc76b07d4d6ca8117eda441cbfc0daa83d93c6d05d776889bc5d0",
+      "status": 200,
+      "url": "https://github.com/krb5/krb5/commit/48afa9abb89ab2176bb20624d87d010b9984fc08.patch"
+    }
+  ],
+  "relevant_elf": {
+    "/usr/lib/x86_64-linux-gnu/libacl.so.1.1.2302": {
+      "interesting_exports": [
+        "acl_get_entry",
+        "acl_get_fd",
+        "acl_get_file",
+        "acl_get_perm",
+        "acl_get_permset",
+        "acl_get_qualifier",
+        "acl_get_tag_type",
+        "acl_set_fd",
+        "acl_set_file",
+        "acl_set_permset",
+        "acl_set_qualifier",
+        "acl_set_tag_type"
+      ],
+      "interesting_imports": [
+        "dcgettext"
+      ],
+      "needed": [
+        "libc.so.6"
+      ],
+      "sha256": "3c03774961231d8485a4dba36ec359a95939a84719799c58cd26173e44bbde90"
+    },
+    "/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2": {
+      "interesting_exports": [
+        "gss_accept_sec_context",
+        "gss_init_sec_context"
+      ],
+      "interesting_imports": [
+        "dcgettext",
+        "krb5_rd_cred"
+      ],
+      "needed": [
+        "libc.so.6",
+        "libcom_err.so.2",
+        "libk5crypto.so.3",
+        "libkrb5.so.3",
+        "libkrb5support.so.0"
+      ],
+      "sha256": "c290f761873ebeac539911010526e1c5db86218bfcb29672760da46841741de0"
+    },
+    "/usr/lib/x86_64-linux-gnu/libkrb5.so.3.3": {
+      "interesting_exports": [
+        "krb5_rd_cred"
+      ],
+      "interesting_imports": [
+        "dcgettext",
+        "dcngettext"
+      ],
+      "needed": [
+        "libc.so.6",
+        "libcom_err.so.2",
+        "libk5crypto.so.3",
+        "libkeyutils.so.1",
+        "libkrb5support.so.0",
+        "libresolv.so.2"
+      ],
+      "sha256": "b9d170cb4c920d2b8c5b14d87533603b0f9875156b6f06c7dfe293214ad8734b"
+    },
+    "/usr/lib/x86_64-linux-gnu/libldap.so.2.0.200": {
+      "interesting_exports": [],
+      "interesting_imports": [],
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "liblber.so.2",
+        "libsasl2.so.2",
+        "libssl.so.3"
+      ],
+      "sha256": "e8f34e65087f24f296fa7a65a8c65383f4a7e2b532c46e40463d4e59a206c20a"
+    },
+    "/usr/lib/x86_64-linux-gnu/libpq.so.5.17": {
+      "interesting_exports": [],
+      "interesting_imports": [
+        "dcgettext",
+        "dcngettext",
+        "gss_init_sec_context"
+      ],
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libgssapi_krb5.so.2",
+        "libldap.so.2",
+        "libm.so.6",
+        "libssl.so.3"
+      ],
+      "sha256": "12d76c9f131d8857e4c465300a1a1bc08307a9d4b580d2c0c1cbc7cf21e66135"
+    },
+    "/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25": {
+      "interesting_exports": [],
+      "interesting_imports": [],
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "sha256": "3f93968591811eb3972c3467c69c2968dd9cb2b51f7b7bb48de22ba8e17d13fd"
+    },
+    "/usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6": {
+      "interesting_exports": [
+        "sqlite3changeset_apply",
+        "sqlite3changeset_apply_strm",
+        "sqlite3changeset_apply_v2",
+        "sqlite3changeset_apply_v2_strm"
+      ],
+      "interesting_imports": [],
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "sha256": "317d80bf5d592f98a71e14d2330591d6a339f631f37c5977835af748a1f26715"
+    },
+    "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33": {
+      "interesting_exports": [
+        "_ZnamSt11align_val_t",
+        "_ZnamSt11align_val_tRKSt9nothrow_t",
+        "_ZnwmSt11align_val_t",
+        "_ZnwmSt11align_val_tRKSt9nothrow_t"
+      ],
+      "interesting_imports": [
+        "dgettext",
+        "gettext",
+        "posix_memalign"
+      ],
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6"
+      ],
+      "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+    },
+    "/usr/local/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so": {
+      "interesting_exports": [],
+      "interesting_imports": [],
+      "needed": [
+        "libc.so.6",
+        "libsqlite3.so.0"
+      ],
+      "sha256": "91b141970b89aabda66c1518c86deb0d71bd332f32bedd01067bb4e757ce95d0"
+    }
+  },
+  "review_state": "proposals_only_no_disposition_approved",
+  "sasl_init_exit": 0,
+  "sasl_mechanisms": [
+    "EXTERNAL"
+  ],
+  "sasl_plugins": [
+    "/usr/lib/x86_64-linux-gnu/sasl2/libsasldb.so",
+    "/usr/lib/x86_64-linux-gnu/sasl2/libsasldb.so.2",
+    "/usr/lib/x86_64-linux-gnu/sasl2/libsasldb.so.2.0.25"
+  ],
+  "scan_sha256": "ad4a50a64a74383dbd3dd967fa9b32947834b8a9d4204a3903ea2f67d5433d99",
+  "scope": "facts only; no VEX or approved applicability disposition",
+  "source_base": "a98395a1a2d875a00bb27f1f2329f6dcd909dd00",
+  "source_contract_sha256": {
+    "apps/api/Dockerfile": "bdee745b385b1eaf7166b14579d6575d079a97c927cb55a31f91e14171aa3b05",
+    "apps/api/src/fincopilot_api/portal_scan.py": "8b357f2f9309d4567783403e0f0905dc889d07c19f508a9b353b4fcdac2dccf1",
+    "apps/api/src/fincopilot_api/portal_scan_worker.py": "587814e9b36a8f17f1ce2fde6e9337708bd0dac49c4078cbf21c441b3e12a9e5",
+    "apps/api/src/fincopilot_api/settings.py": "4c5365b6867d86f1a0a809a1d2dadbdb2e28f94c16fd8f8cccc894e28b665798",
+    "compose.yaml": "3674fd2c3cd5d6bf622ccd6dc575e3cab86c8ebe32d4c58483bbb97517f7ecc6",
+    "scripts/review-stack.py": "091cd66d8626227af2e5196d69a05e40d098ba29b98cf9f775bcf3f9cf973d14"
+  },
+  "special_files": [
+    "/usr/share/perl5/Debconf/Element/Dialog/Text.pm",
+    "/usr/share/perl5/Debconf/Element/Editor/Text.pm",
+    "/usr/share/perl5/Debconf/Element/Gnome/Text.pm",
+    "/usr/share/perl5/Debconf/Element/Noninteractive/Text.pm",
+    "/usr/share/perl5/Debconf/Element/Teletype/Text.pm",
+    "/usr/share/perl5/Debconf/Element/Web/Text.pm",
+    "/usr/share/perl5/Debconf/FrontEnd/Text.pm"
+  ],
+  "sqlite_compile_options": [
+    "ALLOW_ROWID_IN_VIEW",
+    "ATOMIC_INTRINSICS=1",
+    "COMPILER=gcc-14.2.0",
+    "DEFAULT_AUTOVACUUM",
+    "DEFAULT_CACHE_SIZE=-2000",
+    "DEFAULT_FILE_FORMAT=4",
+    "DEFAULT_JOURNAL_SIZE_LIMIT=-1",
+    "DEFAULT_MMAP_SIZE=0",
+    "DEFAULT_PAGE_SIZE=4096",
+    "DEFAULT_PCACHE_INITSZ=20",
+    "DEFAULT_RECURSIVE_TRIGGERS",
+    "DEFAULT_SECTOR_SIZE=4096",
+    "DEFAULT_SYNCHRONOUS=2",
+    "DEFAULT_WAL_AUTOCHECKPOINT=1000",
+    "DEFAULT_WAL_SYNCHRONOUS=2",
+    "DEFAULT_WORKER_THREADS=0",
+    "DIRECT_OVERFLOW_READ",
+    "ENABLE_COLUMN_METADATA",
+    "ENABLE_DBPAGE_VTAB",
+    "ENABLE_DBSTAT_VTAB",
+    "ENABLE_FTS3",
+    "ENABLE_FTS3_PARENTHESIS",
+    "ENABLE_FTS3_TOKENIZER",
+    "ENABLE_FTS4",
+    "ENABLE_FTS5",
+    "ENABLE_LOAD_EXTENSION",
+    "ENABLE_MATH_FUNCTIONS",
+    "ENABLE_PREUPDATE_HOOK",
+    "ENABLE_RTREE",
+    "ENABLE_SESSION",
+    "ENABLE_STMTVTAB",
+    "ENABLE_UNLOCK_NOTIFY",
+    "ENABLE_UPDATE_DELETE_LIMIT",
+    "HAVE_ISNAN",
+    "LIKE_DOESNT_MATCH_BLOBS",
+    "MALLOC_SOFT_LIMIT=1024",
+    "MAX_ATTACHED=10",
+    "MAX_COLUMN=2000",
+    "MAX_COMPOUND_SELECT=500",
+    "MAX_DEFAULT_PAGE_SIZE=32768",
+    "MAX_EXPR_DEPTH=1000",
+    "MAX_FUNCTION_ARG=127",
+    "MAX_LENGTH=1000000000",
+    "MAX_LIKE_PATTERN_LENGTH=50000",
+    "MAX_MMAP_SIZE=0x7fff0000",
+    "MAX_PAGE_COUNT=0xfffffffe",
+    "MAX_PAGE_SIZE=65536",
+    "MAX_SCHEMA_RETRY=25",
+    "MAX_SQL_LENGTH=1000000000",
+    "MAX_TRIGGER_DEPTH=1000",
+    "MAX_VARIABLE_NUMBER=250000",
+    "MAX_VDBE_OP=250000000",
+    "MAX_WORKER_THREADS=8",
+    "MUTEX_PTHREADS",
+    "SECURE_DELETE",
+    "SOUNDEX",
+    "SYSTEM_MALLOC",
+    "TEMP_STORE=1",
+    "THREADSAFE=1",
+    "USE_URI"
+  ],
+  "sqlite_version": "3.46.1",
+  "status": "collected",
+  "tools": {
+    "chacl": null,
+    "g++": null,
+    "gcc": null,
+    "getfacl": null,
+    "infocmp": {
+      "gid": 0,
+      "mode": "0o755",
+      "path": "/usr/bin/infocmp",
+      "sha256": "934ce418360bd162a188f22310509640f3b0c14a858ec4ec04c25df64f97feb0",
+      "uid": 0
+    },
+    "mount": {
+      "gid": 0,
+      "mode": "0o4755",
+      "path": "/usr/bin/mount",
+      "sha256": "2f36342bd2fef42343c4fa4a2a396a7f56c7c8f4ddcbd31c43205c62e152e6d4",
+      "uid": 0
+    },
+    "nsenter": {
+      "gid": 0,
+      "mode": "0o755",
+      "path": "/usr/bin/nsenter",
+      "sha256": "09ea3a612a16b59c04aa55d894a1e868deaddb8a6a9927c4f1993827a3554de1",
+      "uid": 0
+    },
+    "perl": {
+      "gid": 0,
+      "mode": "0o755",
+      "path": "/usr/bin/perl",
+      "sha256": "b85210f03baeb859ee20b1324e59497f27f319eda9e2d3d1ecd163a79d884a7d",
+      "uid": 0
+    },
+    "setfacl": null,
+    "umount": {
+      "gid": 0,
+      "mode": "0o4755",
+      "path": "/usr/bin/umount",
+      "sha256": "3f3046ef1cdc5134eb0b7ac586c6fea3bcea22aa6614830a14e274f3905b6cd5",
+      "uid": 0
+    }
+  },
+  "uid": 10001
+}
