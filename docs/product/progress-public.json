@@ -145,6 +145,11 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P1-02-synthetic-sandbox",
       "revision": "80d6be954dba9d3d7c3f20e5d36b8e6adcca8098"
+    },
+    "P1-03": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P1-03-client-composition-design",
+      "revision": "f480e5fdecb85bd97f4eb5a729d59c8abe5132ef"
     }
   },
   "report_summaries": {
@@ -159,7 +164,8 @@
     "P0-15": "Synthetic integration implemented and locally verified; remaining new-demo E2E and clean setup evidence is tracked in P0-16. P0-14 is accepted and no longer a dependency blocker. P0-15 acceptance is pending.",
     "P0-16": "Maintainer accepted the completion assessment, criteria matrix and Phase 1 handoff at bfc08ae. Known failed security/browser checks and demo verification follow-ups remain explicit. P1-01 architecture audit authorized.",
     "P1-02": "Synthetic Sandbox verification submitted for review: actual FinGoal enrichment on 168 owned Mock transactions, Profile isolation/revocation and eventual cleanup verified. Optional refresh disabled; webhook delivery, real-business coverage and broader rights unverified.",
-    "P1-03": "Typed read-only Quiltt Sandbox client and independent operation-routing contracts submitted for review. Native 336 backend tests passed; actual schema verified read-only. Persistent provider cutover, multi-enricher dispatch and priced budgets remain future work."
+    "P1-03": "Maintainer accepted typed read-only Quiltt client, routing contracts and provider-composition design at f480e5f. Source cutover, dispatch and priced budgets remain future work.",
+    "P1-08": "Scoped provider storage in progress; isolated migration and authorization checks pending."
   },
   "tests": {
     "P0-07": [

@@ -35,7 +35,7 @@ tasks:
   report: reports/P1-02_REPORT.md
 - id: P1-03
   name: Quiltt API Client
-  status: review
+  status: completed
   criticality: high
   review_required: true
   dependencies:
@@ -87,7 +87,7 @@ tasks:
   report: reports/P1-07_REPORT.md
 - id: P1-08
   name: Financial Database Extensions
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: true
   dependencies:

@@ -1,6 +1,9 @@
 # ADR-016 — Independent provider composition and source portability
 
-Status: **Proposed for P1-03 review**, 2026-12-05. Authority: maintainer explicitly
+Status: **Accepted as design with P1-03**, 2026-12-05, at
+`f480e5fdecb85bd97f4eb5a729d59c8abe5132ef`; see the
+[maintainer acceptance](../implementation/phase-01/ACCEPTANCE_LOG.md).
+Authority: maintainer explicitly
 requested easy switching and combining bank-data/enrichment providers after accepting
 P1-02. This record does not supersede accepted tenant/source/consent invariants,
 select a production provider, approve pricing/rights or activate a routing service.

@@ -24,3 +24,17 @@ synthetic Sandbox experiment with its documented refresh/webhook/rights limits.
 P1-03 is the next single task, including compatible typed routing contracts and a
 reviewable portability design; no actual live-provider cutover, new paid integration,
 new rights/consent, data migration or production activation is authorized.
+
+## P1-03 — accepted, 2026-12-05
+
+Maintainer response: «Принято. Продолжаем». Reviewed source:
+`f480e5fdecb85bd97f4eb5a729d59c8abe5132ef`, branch
+`codex/p1-03-quiltt-client`. Acceptance covers the typed read-only client,
+pure routing contracts and ADR-016 provider-composition design, with recorded
+live-smoke/rights/dispatcher limitations. It does not activate a provider route.
+
+Continuation selects P1-08, Financial Database Extensions: P1-04 needs persistent
+profile/source mappings that do not exist yet. P1-08 adds reviewed additive schema
+and isolated synthetic migration/authorization tests. Existing financial writers,
+consent policy and source namespaces remain authoritative. No provider mutations,
+new infrastructure, real records, deployment or paid processing are authorized.
