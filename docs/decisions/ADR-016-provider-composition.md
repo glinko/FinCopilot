@@ -103,3 +103,10 @@ Official sources checked 2026-12-05:
 [Quiltt enrichment scope/import](https://www.quiltt.dev/integrations/enrichment).
 P1-02 proves only its owned synthetic FinGoal scenario; production terms and prices
 remain unknown. Independent maintainer review is required for this proposal.
+
+
+Complementary enrichment providers may later supply different fields through
+explicit capability/field routes. Retain each result independently and define
+selection/conflict/user-override policy before combining it. P1-03 has one primary
+enrichment reference, not a multi-vendor processing dispatcher. Do not enable all
+providers or incur multiple charges simply because a consumer chooses one result.

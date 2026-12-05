@@ -17,7 +17,7 @@ class Operation(StrEnum):
     ENRICHMENT = "enrichment"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ProviderRef:
     tenant_id: UUID
     adapter_id: str
@@ -36,7 +36,7 @@ class ProviderRef:
             raise ProviderError(ErrorCode.INVALID_REQUEST)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class RoutePlan:
     tenant_id: UUID
     revision: int
@@ -48,7 +48,7 @@ class RoutePlan:
     account_mapping_ref: UUID | None = None
     embedded_source: ProviderRef | None = None
     external_processing_approved: bool = False
-    upstream_enrichment_enabled: bool = False
+    upstream_enrichment_enabled: bool | None = None
 
     def validate(
         self, available: Mapping[ProviderRef, frozenset[Operation]], expected_revision: int

@@ -74,8 +74,8 @@ fails explicitly instead of becoming a successful empty snapshot.
 | Check / command / environment | Exit / actual result | Limit |
 |---|---|---|
 | Windows baseline `pytest -q tests/backend/unit/test_provider_contract.py tests/backend/unit/test_provider_namespace.py` with repository PYTHONPATH | 0; 31 passed | Existing source/provider behavior |
-| Windows `pytest -q tests/backend/unit/test_quiltt_client.py tests/backend/unit/test_provider_routing.py` | 0; initial 36 new cases passed; final combined run includes 38 new cases | HTTP/financial/error/page/routing fixtures; no provider secret/network |
-| Same plus original provider/namespace tests | 0; final 69 passed (38 new + 31 existing) | Existing contracts remain compatible |
+| Windows `pytest -q tests/backend/unit/test_quiltt_client.py tests/backend/unit/test_provider_routing.py` | 0; initial 36 new cases passed; final combined run includes 39 new cases | HTTP/financial/error/page/routing fixtures; no provider secret/network |
+| Same plus original provider/namespace tests | 0; final 70 passed (39 new + 31 existing) | Existing contracts remain compatible |
 | `ruff check`/`ruff format` for new client/routing/tests | 0 after explicit E731 lambda-to-def correction | Assertions not weakened |
 | Windows `mypy --platform linux --no-incremental` | 0; 71 source files | Initial version default inferred str failed once; annotated exact Literal fixed the type error |
 | Actual existing Sandbox key, new client `verify_schema()` via read-only opt-in inline Python | 0; API 2026-04-01, selected type metadata verified; enrichment unknown -> supported | No Profile created, financial record read, product enabled or API key printed |
@@ -139,3 +139,14 @@ new automatic task blockers. Existing P0-09/P0-14/F16 follow-ups remain visible.
 Actual costs/rights, live source cutover, selective Quiltt Environment processing
 and direct Plaid-to-Quiltt enrichment import are unverified. No cheapest-provider
 automation, customer-data experiment or migration is claimed to work.
+
+
+## Native checkpoint and final route correction
+
+First full native `scripts/ci-check.py python` at `475c0b3` passed (335 backend
+units and repository/infrastructure suites). Review then identified that unknown
+upstream-enrichment state must not default to disabled. RoutePlan now defaults to
+None, denies external processing until a known-disabled state and explicit approval
+are provided, and suppresses tenant/configuration reprs. Added a focused negative
+case; final selected suite is 70 passed (39 new + 31 baseline). Native verification
+is repeated for this concrete policy correction before review.

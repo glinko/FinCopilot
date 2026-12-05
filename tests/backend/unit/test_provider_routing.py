@@ -89,6 +89,21 @@ def test_capability_tenant_and_policy_revision_are_explicit():
     assert error.value.code == ErrorCode.UNSUPPORTED
 
 
+def test_unknown_upstream_processing_is_not_assumed_disabled():
+    plan, available, other = fixture()
+    changed = replace(
+        plan,
+        enrichment=other,
+        enrichment_mode="external",
+        external_processing_approved=True,
+        upstream_enrichment_enabled=None,
+    )
+    with pytest.raises(ProviderError) as error:
+        changed.validate(available, 1)
+    assert error.value.code == ErrorCode.DENIED
+    assert str(plan.tenant_id) not in repr(plan) + repr(other)
+
+
 def test_incompatible_embedded_binding_and_incomplete_selection_fail():
     plan, available, other = fixture()
     for changed in [

@@ -77,3 +77,12 @@ cannot suppress vendor processing or charges; do not enable all integrations to
 compare prices on customer data. Start with explicit server configuration and
 bounded, approved use; implement usage budgets with P1-22. Actual credentials,
 terms, price schedules and IDs are not stored in route plans or this document.
+
+
+The current pure plan selects one primary enrichment route. Complementary services
+(e.g. merchant information from one and categorization from another) can be added
+as separately approved capability/field routes with independent versioned results,
+provenance, precedence and budgets in P1-15/16/22. They must not silently merge
+conflicting categories or overwrite user confirmation. Multi-enricher dispatch is
+not implemented by the current primary-route contract. Unknown upstream processing
+state is represented as unknown, never assumed disabled before external processing.
