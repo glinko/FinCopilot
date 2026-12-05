@@ -88,7 +88,7 @@ test("two themes, responsive navigation and keyboard access", async ({
       await expect(nav.getByRole("link")).toHaveCount(8);
       await nav.getByRole("link", { name: "Accounts", exact: true }).click();
       await expect(
-        page.getByRole("heading", { name: "No accounts are connected" }),
+        page.getByRole("heading", { name: "Authorized accounts" }),
       ).toBeVisible();
     }
     await page.screenshot({
@@ -120,6 +120,16 @@ test("two themes, responsive navigation and keyboard access", async ({
   await expect(page.getByText("No scoped permissions", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Revoke permission" })).toHaveCount(0);
   await expect(page.getByLabel("Financial data for AI")).toBeDisabled();
+});
+test("synthetic catalog and empty financial states stay tenant scoped", async ({ page }) => {
+  await page.goto("/today");
+  await choose(page, A);
+  await expect(page.getByRole("heading", { name: "Your demo activity" })).toBeVisible();
+  await expect(page.getByLabel("Demo persona").locator("option")).toHaveCount(6);
+  await expect(page.getByText("No synthetic records in this workspace yet.")).toBeVisible();
+  await choose(page, B);
+  await expect(page.getByRole("heading", { name: "Your demo activity" })).toBeVisible();
+  await expect(page.getByText("No synthetic records in this workspace yet.")).toBeVisible();
 });
 test("malicious and denied metadata clears theme and recovers without private details", async ({
   page,

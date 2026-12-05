@@ -10,7 +10,7 @@ from fincopilot_api import finance
 from fincopilot_api.app import create_app
 from fincopilot_api.settings import load_settings
 from fincopilot_api.workspace_authorization import resolve_scope
-from fincopilot_financial_domain.models import BalanceInput
+from fincopilot_financial_domain.models import AccountInput, BalanceInput
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
 from test_finance import imported
@@ -20,12 +20,17 @@ pytestmark=pytest.mark.integration
 
 
 async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger):
-    factory,a,b,personal,business,_,foreign,_,cash,_=ledger
+    factory,a,b,personal,business,_,foreign,connection,cash,_=ledger
     huge=await imported(ledger,"huge",-9007199254740993)
     transaction=await imported(ledger)
     async with tenant_transaction(factory,a) as context:
         scope=await resolve_scope(context,"unified",None)
         await finance.record_balance(context,scope,cash.id,"http",BalanceInput(Money(100,"USD",2),None))
+        await finance.create_account(context,scope,personal.id,connection.id,
+            AccountInput("unobserved-cash","Unobserved cash","USD",2,"savings","individual","personal"))
+        euro=await finance.create_account(context,scope,personal.id,connection.id,
+            AccountInput("euro-cash","Euro cash","EUR",2,"checking","individual","personal"))
+        await finance.record_balance(context,scope,euro.id,"http-euro",BalanceInput(Money(300,"EUR",2),None))
         subjects={user.id:(await context.session.execute(text("SELECT oidc_subject FROM app.users WHERE id=:id"),{"id":user.id})).scalar_one() for user in [a,b]}
     settings=load_settings()
     app=create_app(settings)
@@ -52,15 +57,21 @@ async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger):
                 return cookie,{"Origin":settings.app_origin,"X-CSRF-Token":active["csrf_token"],"X-Tenant-Id":str(personal.tenant_id),"X-Session-Generation":active["session_generation"]}
             cookie,headers=await login(a)
             assert (await client.get("/api/v1/accounts",headers=headers)).status_code==400
-            assert len((await client.get("/api/v1/accounts",params=params,headers=headers)).json())==2
+            assert len((await client.get("/api/v1/accounts",params=params,headers=headers)).json())==4
             summary=(await client.get("/api/v1/summary/cash",params=params,headers=headers))
             assert summary.status_code==200
-            groups=summary.json()["groups"]
-            assert len(groups)==1 and groups[0]["ownership"]=="individual"
-            assert groups[0]["known_current_minor"]=="100"
-            assert groups[0]["valued_account_count"]==1
-            assert groups[0]["account_count"]==1
-            assert groups[0]["observation_complete"] is False
+            groups={group["currency"]:group for group in summary.json()["groups"]}
+            assert set(groups)=={"USD","EUR"}
+            assert groups["USD"]["ownership"]=="individual"
+            assert groups["USD"]["known_current_minor"]=="100"
+            assert groups["USD"]["valued_account_count"]==1
+            assert groups["USD"]["account_count"]==2
+            assert groups["USD"]["observation_complete"] is False
+            assert groups["EUR"]["known_current_minor"]=="300"
+            assert groups["EUR"]["account_count"]==1
+            unified=await client.get("/api/v1/summary/cash",params=[("mode","unified"),
+                ("workspace_id",str(personal.id)),("workspace_id",str(personal.id))],headers=headers)
+            assert unified.status_code==200 and unified.json()["groups"]==summary.json()["groups"]
             assert (await client.get("/api/v1/summary/cash",params={"workspace_id":str(foreign.id)},headers=headers)).status_code==404
             source=await client.get("/api/v1/transactions/"+str(huge.id),params=params,headers=headers)
             assert source.status_code==200 and source.json()["amount"]["amount_minor"]=="-9007199254740993"

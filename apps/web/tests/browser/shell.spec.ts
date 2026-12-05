@@ -64,7 +64,7 @@ test("desktop and mobile layouts do not overflow and navigation works", async ({
       await nav.getByRole("link", { name: "Accounts", exact: true }).click();
       await expect(page).toHaveURL(/\/accounts$/);
       await expect(
-        page.getByRole("heading", { name: "No accounts are connected" }),
+        page.getByRole("heading", { name: "Authorized accounts" }),
       ).toBeVisible();
     }
   }

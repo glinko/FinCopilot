@@ -7,8 +7,9 @@ This authorizes implementation of independent synthetic integration work; it
 does not accept P0-14 or waive its High scanner findings. Base revision
 `81423d24dc9ebcb18472e9ffdd472118809fe98d`, branch
 `codex/p0-15-demo-integration`; tracked tree clean, two unrelated untracked
-transfer files preserved. Manifest remains `blocked` for full acceptance until
-hard dependency and all P0-15 evidence are satisfied.
+transfer files preserved. Manifest is `in_progress` for explicitly assigned
+preliminary integration; full review and acceptance remain gated by P0-14 and
+all P0-15 evidence.
 
 Plan: reuse existing owner/tenant scoped synthetic activation, finance reads,
 privacy routes and generated client. Add a six-persona catalog from the existing
@@ -19,6 +20,55 @@ integration where available. No migration or package upgrade is planned; rollbac
 is source-only. Documentation impact: update this report, roadmap, API client and
 demo runbook for actual behavior; retain security/phase gates. Phase0 accepted
 progress13/16, Phase1 draft pack and Phase2 lookahead unchanged.
+
+## Implementation checkpoint and evidence — 2026-12-05
+
+Source revision `12d0402e2` introduced the first integration slice. Current
+worktree adds browser fixture and stronger currency/coverage tests awaiting a
+second revision. Implemented: tenant-verified six-persona catalog; scoped Today
+and Accounts client reads with bounded pagination, loading/empty/error states;
+CSRF-protected activation/reset (reset receipt lives in the current tab);
+backend-authoritative cash summary over unique canonical checking/savings
+accounts with one latest observation each, grouped by legal ownership and
+currency, exact integer arithmetic, explicit missing-balance and observation
+coverage; typed OpenAPI client; local demo/API documentation. No migration,
+dependency change, live banking, external AI or production data.
+
+| Check and environment | Exit | Actual result |
+|---|---:|---|
+| Windows `.venv/Scripts/python.exe -m pytest -q tests/backend/unit/test_api.py tests/backend/unit/test_synthetic_data.py` with local PYTHONPATH | 0 | 40 passed |
+| Windows `.venv/Scripts/python.exe -m pytest -q tests/backend/unit` | 1 | 294 passed, 1 skipped; two pre-existing Linux-only failures (`os.O_NOFOLLOW`, `fcntl`) |
+| Windows `pnpm --filter @fincopilot/web test` | 0 | 70 passed |
+| Windows `pnpm --filter @fincopilot/web typecheck`, `lint`, `build` | 0 each | TypeScript clean; ESLint one existing warning in `review-profile.mjs`; optimized build complete |
+| Windows `pnpm --filter @fincopilot/api-client run typecheck`, `scripts/export-openapi.py --check`, client `check:generated` | 0 each | Actual API/client contract matches |
+| Windows `scripts/check_repository.py`; targeted Ruff | 0 each | Hygiene/secret heuristic and changed Python lint passed |
+| Windows `.venv/Scripts/python.exe -m mypy` | 1 | 13 existing POSIX attribute errors in portal/telemetry modules; no changed-file error |
+| Isolated Linux `/srv/fincopilot/p015-verification`, source `12d0402e2`: `python scripts/verify-backend.py --isolated-only` | 0 | 108 passed, 20 permitted broker skips in current PostgreSQL profile; clean and recovery profiles 1 passed each; guarded pg_dump/restore and DB-loss readiness passed; run-owned containers/network removed |
+| Linux `PYTHONPATH=apps/api/src:packages/financial-domain/src /srv/fincopilot/p010-verification/.venv/bin/python -m pytest -q tests/backend/unit` | 0 | 297 passed, including current OpenAPI contract and progress snapshot |
+| Linux `/srv/fincopilot/p010-verification/.venv/bin/python -m mypy` from P0-15 worktree | 0 | 69 source files checked |
+
+The first native unit attempt lacked the checkout PYTHONPATH and included a
+temporary `.venv` symlink, so it loaded an older installed API and tripped the
+snapshot exporter. We removed the symlink, set PYTHONPATH, and reran cleanly;
+the failed attempt is not counted as source evidence. The pending expanded
+currency/browser tests will receive their own native result below.
+
+Security and financial checks: API endpoints use the existing active browser
+tenant transaction and resolved Owner workspace scope; an inaccessible
+workspace returns 404 in the integration test. The cash query is bounded at
+10,000 accounts and rejects overflow with 422. It excludes debt/available
+credit and never coalesces currencies, ownership classes, unknown current
+values or timestamp gaps into a guaranteed balance. Frontend money formatting
+uses BigInt, never Number. Activation/reset retain the accepted synthetic
+consent and scoped lifecycle. No P0-14 scanner policy or finding changed.
+
+Remaining P0-15 work: full onboarding mode/goal/interest flow, stable reset
+receipt after refresh, browser two-user/six-persona and consent/restart/worker
+E2E evidence, clean bootstrap/up instruction validation and screenshots. The
+user-requested independent local implementation does not supersede P0-14's
+open hard dependency. This checkpoint is `in_progress`, not `review` or
+`completed`; independent acceptance is pending. Rollback is source-only;
+there is no data migration or deployed artifact.
 
 ## Prerequisite update — 2026-12-04
 
