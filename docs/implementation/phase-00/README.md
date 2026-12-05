@@ -137,6 +137,14 @@ security threshold. Partial changes/evidence are ready for review; old evidence 
 task acceptance or deployment authority. Hosted Actions was explicitly
 deferred by the maintainer, and main protection is a verified private-plan gap.
 
+The subsequent remaining-API run applied exact signed stable OpenSSL updates
+and passed native/TLS, PG/restore, real worker and browser/build regressions.
+Fresh raw API findings remain82 High with unknown version constraints, and a
+distinct psycopg3.5.9 TLS copy is measured separately. See the report and
+[DEC-P014-01 proposal](../../security/P0-14_ALTERNATIVE_RUNTIME_ASSESSMENT.md).
+No material runtime experiment or vulnerability exception is approved; P0-14
+remains blocked. Its partial source improvements are not task acceptance.
+
 The [Phase1 draft pack](../phase-01/README.md) and
 [provisional reconciliation](../../phases/PHASE_01_RECONCILIATION.md) are prepared
 for planning review. All26 tasks remain pending; no approved mandatory denominator

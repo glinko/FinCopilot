@@ -731,3 +731,32 @@ advisory coverage/positive controls, full native/application checks and independ
 acceptance. Existing host/dev binary and audit-coverage concerns are not silently
 accepted by that proposal. Its base/ABI/driver/platform changes require the
 separate review in AGENTS section12; Actions/deployment remain prohibited.
+
+### Independent review and final metadata validation
+
+Independent `/root/p014_remediation_review` verified source/receipts, final image
+layers and hashes, full raw API82/web3Medium/Python0 results and protected600/700
+evidence. No actionable P1/P2 remains in the bounded change; the mandatory API
+security and bundled-copy concerns remain genuine blockers. Grype retains its
+stock defaults; actual ignoredMatches=0 in all three reports, with no added VEX,
+ignore or only-fixed configuration. The material DEC-P014-01 experiment is still
+unimplemented/unapproved and grants neither task acceptance nor host/dev risk
+acceptance. Unknown reachability is not relabeled not-affected.
+
+At metadata revisionf6cd3ade49946182b968d5c9782b76f0687a7718, Linux syntax/hygiene
+passed475 tracked text files; all5 progress/acceptance/reopening/synchronization
+tests passed1.20s. Windows syntax/hygiene passed477 files including the two
+preserved archive files. Targeted Ruff passed. Full fetched Git-history Gitleaks
+exited0, zero findings. Actual private projection generation and explicit assertions
+passed:13/16=81.25%, P0-14 blocked with no acceptance, Phase1 denominator unknown.
+Receipts `p014-security-final-{hygiene,progress,secrets,projection}.log` and private
+secrets JSON; no live progress snapshot was replaced.
+
+After independent evidence review, `grype db delete` exited0 and removed only the
+public advisory cache; all fresh/old raw evidence remained protected. Free disk
+returned4808105984 bytes; all six original review services were observed healthy.
+No customer/provider data, secrets, shared DB/schema, live release/realm/users or
+service configuration was changed. No Actions, push/PR/merge, paid usage or
+deployment occurred in this run. Final handoff adds documentation only; commit
+identity is reported externally. Stop for the concrete material decision with
+P0-14 blocked; do not dispatch P0-15 or claim the security gate passed.
