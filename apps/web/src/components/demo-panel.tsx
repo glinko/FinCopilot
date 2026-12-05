@@ -27,6 +27,7 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [summary, setSummary] = useState<CashSummary | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [datasetId, setDatasetId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -36,6 +37,9 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
   const current = useRef<AbortController | null>(null);
   const workspaceIds = scope?.workspace_ids.join(",") ?? "";
   const mode = scope?.mode;
+  const scopeKey = `${tenantScope.tenant}:${tenantScope.sessionGeneration}:${mode}:${workspaceIds}`;
+  const displayStatus = workspaceStatus === "error" ? "error"
+    : workspaceStatus !== "ready" || loadedScope !== scopeKey ? "loading" : status;
 
   const load = useCallback(async (nextOffset: number, signal: AbortSignal) => {
     if (workspaceStatus !== "ready" || !mode) return;
@@ -72,8 +76,9 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
     }
     setOffset(nextOffset + 20);
     setHasMore(a.data!.length === 20 || t.data!.length === 20);
+    setLoadedScope(scopeKey);
     setStatus("ready");
-  }, [tenantScope, isCurrent, workspaceStatus, mode, workspaceIds]);
+  }, [tenantScope, isCurrent, workspaceStatus, mode, workspaceIds, scopeKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,6 +88,7 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
       setAccounts([]);
       setTransactions([]);
       setSummary(null);
+      setLoadedScope(null);
       setOffset(0);
       setHasMore(false);
       setStatus("loading");
@@ -91,11 +97,14 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
       queueMicrotask(() => {
         if (!controller.signal.aborted)
           void load(0, controller.signal).catch(() => {
-            if (!controller.signal.aborted) setStatus("error");
+            if (!controller.signal.aborted && isCurrent()) {
+              setLoadedScope(scopeKey);
+              setStatus("error");
+            }
           });
       });
     return () => controller.abort();
-  }, [load, workspaceStatus, mode]);
+  }, [load, workspaceStatus, mode, isCurrent, scopeKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -174,11 +183,11 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
     </div>
     <p className="small-note">Synthetic processing consent is requested on activation. Manage consent in <Link href="/settings/privacy">Privacy settings</Link>.</p>
     {error && <p role="alert">{error}</p>}
-    {status === "loading" && <p role="status">Loading authorized records…</p>}
-    {status === "error" && <p role="alert">Records are unavailable. Change workspace or retry.</p>}
-    {status === "ready" && !accounts.length && !transactions.length &&
+    {displayStatus === "loading" && <p role="status">Loading authorized records…</p>}
+    {displayStatus === "error" && <p role="alert">Records are unavailable. Change workspace or retry.</p>}
+    {displayStatus === "ready" && !accounts.length && !transactions.length &&
       <p>No synthetic records in this workspace yet.</p>}
-    {status === "ready" && <>
+    {displayStatus === "ready" && <>
       {summary && <div aria-label="Known cash balances">
         <h3>Known cash balances</h3>
         {summary.groups.length === 0 && <p>No cash balance observations are available.</p>}
@@ -199,7 +208,10 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
       {hasMore && <button type="button" disabled={paging} onClick={() => {
         if (!current.current) return;
         setPaging(true);
-        void load(offset, current.current.signal).catch(() => setError("More records are unavailable. Retry."))
+        const signal = current.current.signal;
+        void load(offset, signal).catch(() => {
+          if (!signal.aborted && isCurrent()) setError("More records are unavailable. Retry.");
+        })
           .finally(() => setPaging(false));
       }}>{paging ? "Loading…" : "Load more"}</button>}
     </>}
