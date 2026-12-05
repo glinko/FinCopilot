@@ -182,7 +182,7 @@ tasks:
   report: reports/P0-13_REPORT.md
 - id: P0-14
   name: CI/CD Pipeline
-  status: in_progress
+  status: review
   criticality: high
   review_required: true
   dependencies:

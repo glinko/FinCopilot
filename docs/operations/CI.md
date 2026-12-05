@@ -4,7 +4,7 @@ Status: current platform/risk conditionally accepted by the maintainer on2026-12
 at882249e; [FOLLOWUP-P014-01](../implementation/phase-00/P0-14_CONDITIONAL_ACCEPTANCE.md)
 remains open. Older hosted runs reported by the maintainer passed quality and
 PostgreSQL/worker checks, but failed API Grype and identity startup. A compatible
-startup correction is in progress for review. No new hosted run or deployment
+startup correction passed local checks and is at review. No new hosted run or deployment
 was triggered by this investigation; failed checks are not reported as passes.
 
 ## Commands and required checks
@@ -108,6 +108,11 @@ version, runtime/exposure assessment, owner, remediation and review revision.
 Any future exception needs explicit scoped approval, expiry/revisit condition
 and a documented security assessment; critical unresolved findings block P0-14
 acceptance. Do not silently update application dependencies to obtain green scans.
+
+The2026-12-05 conditional maintainer decision records the existing Phase0
+platform risk at882249e with FOLLOWUP-P014-01 and a security assessment. It
+changes no scanner filtering or exit status and grants no production readiness.
+Functional hosted-startup corrections require their own source-bound review.
 
 Each Grype invocation writes vulnerability JSON and CycloneDX inventory in the
 same scan. A zero-match report alone is insufficient. Python inventory must

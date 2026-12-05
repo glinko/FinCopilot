@@ -2,13 +2,13 @@
 
 ## Status and review
 
-Status: **in_progress — hosted-startup correction after conditional maintainer acceptance**.
+Status: **review — verified local correction after conditional maintainer acceptance**.
 The maintainer conditionally accepted local snapshot882249e on2026-12-05,
 retaining the current platform and disclosed security risk; DEC-P014-01 was
 expressly declined. See the [source-bound decision and FOLLOWUP-P014-01](../P0-14_CONDITIONAL_ACCEPTANCE.md).
 That decision does not turn failed scans green. The newly inspected older hosted
 runs expose an identity startup failure, so current delivery evidence is reopened
-and compatible correction is in progress, separately from the accepted baseline.
+and the compatible correction is locally verified for review, separately from the accepted baseline.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -841,3 +841,45 @@ a temporary source copy. Receipt0600:
 deployment records. Both nonce-owned containers were removed; lock released;
 verification checkout and live services were unchanged. This proves the defect
 mechanism, not a recovered error message from the historical hosted runner.
+
+### Final local evidence and independent review
+
+Implementation source: `59a9a6c7341c9738766b289563d75232175f223d` (30121e9 plus
+diagnostic-emission correction). The reviewer found and the test agent fixed one
+P2: diagnostic print/flush failure must not replace the original startup error.
+Tests cover OSError, BrokenPipeError and an actual stream flush failure.
+Independent review against59a9a6c found no remaining actionable P1/P2 in this
+bounded change; it did not accept the new implementation or call scans green.
+
+Linux operator Python3.12.3, pinned uv/Node/pnpm, same isolated verification
+checkout and unchanged cached runtime-image fingerprints. Sequential commands
+were executed by the protected `p014-actions-local-checks.py` helper, pinned to
+the exact Git source above. Receipts are operator-only files under deployment
+records; no report upload, credentials or raw financial output.
+
+| Command | Exit | Actual result |
+|---|---|---|
+| `.venv/bin/python scripts/ci-check.py python` | 0 | Hygiene477 files, frozen lock, Ruff, mypy, format21 changed/129 unchanged legacy files; 11 applied migrations unchanged; repository97 tests with1 Windows-DPAPI-only skip, Proxmox22, infrastructure22; backend297 in14.73s, strict evidence297/0 omissions |
+| `.venv/bin/python scripts/ci-check.py browser` | 0 | Full actual isolated Keycloak/OIDC/PKCE/registration, tenant/consent/exact-financial/roadmap/role-change/logout/Redis-expiry scenario passed; responsive preview8/8 in1.0m |
+| `.venv/bin/python -m pytest -q tests/backend/unit/test_progress_snapshot.py` | 0 | All5 passed in1.12s; no future-phase denominator or acceptance inflation |
+| `artifacts/ci-tools/gitleaks git --redact=100 --no-banner --log-opts=--all --report-format json --report-path <protected-report> .` | 0 | Full fetched history, zero findings |
+
+All8 new identity-startup regression cases executed on Linux without omission
+within the97 repository cases; all11 CI-control cases passed. Logs:
+`p014-actions-{python,browser,progress,secrets}.log`; protected JSON receipt
+`p014-actions-secrets.json`. Actual hosted failure diagnosis and UID proof remain
+separate from this passing local regression. The full security stage was not
+rerun: its known API High threshold failure is preserved, no runtime-image input
+changed, and no advisory database was downloaded merely to repeat that failure.
+Existing source-bound database/worker/native/runtime scan evidence remains in
+the earlier sections; new harness/diagnostic changes add no domain behavior.
+
+Both disposable browser projects cleaned up their own resources. Final read-only
+inspection found only the six original review services, all healthy; no shared
+release/schema/realm/users/configuration, provider, production or publisher change.
+No hosted run, push, merge or deployment was initiated. Current candidate is
+**review**, not completed;13/16 current mandatory tasks accepted. The human
+conditional baseline decision is retained, not revoked or transferred to new
+code. P0-15 and Phase1 are not dispatched. Next action: review this correction;
+any later authorized hosted run must use its actual final revision and will still
+enforce the unchanged security threshold.
