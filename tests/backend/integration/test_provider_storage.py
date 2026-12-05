@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_finance import imported
 from test_finance import ledger as ledger
+from test_financial_tenants import second_tenant as second_tenant
 
 pytestmark = pytest.mark.integration
 
@@ -149,8 +150,15 @@ async def test_substrate_runtime_is_non_bypass_and_writers_are_closed(
         ).scalar_one() == 1
 
 
-async def test_source_owner_consent_and_stale_generation(ledger, substrate):
+async def test_source_owner_consent_and_stale_generation(ledger, substrate, migration_engine):
     factory, actor, other, workspace, *_ = ledger
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE app.tenant_memberships SET role='tenant_admin' WHERE tenant_id=:tenant AND user_id=:other"
+            ),
+            {**substrate, "other": other.id},
+        )
     async with tenant_transaction(factory, other) as context:
         assert (
             await context.session.execute(text("SELECT count(*) FROM app.provider_source_bindings"))
@@ -200,6 +208,12 @@ async def test_scoped_refs_routes_and_enrichment_preserve_bank_history(
             text("""INSERT INTO app.transaction_external_refs
             (tenant_id,workspace_id,binding_id,account_id,transaction_id,external_id,proof_digest)
             VALUES (:tenant,:ws,:binding,:account,:tx,'synthetic-tx',:proof)"""),
+            substrate,
+        )
+        db.execute(
+            text("""INSERT INTO app.transaction_external_refs
+            (tenant_id,workspace_id,binding_id,account_id,transaction_id,external_id,proof_digest)
+            VALUES (:tenant,:ws,:binding,:account,:tx,'synthetic-posted-alias',:proof)"""),
             substrate,
         )
         for result_revision in (1, 2):
@@ -397,6 +411,25 @@ async def test_sandbox_metadata_does_not_enable_synthetic_processing(
                 ),
                 substrate,
             )
+        sandbox = {**substrate, "cfg": uuid4(), "profile": uuid4(), "binding": uuid4()}
+        db.execute(
+            text("""INSERT INTO app.provider_configurations
+            (id,tenant_id,adapter,environment,configuration_ref,status)
+            VALUES (:cfg,:tenant,'quiltt','sandbox','sandbox_fixture','active')"""),
+            sandbox,
+        )
+        db.execute(
+            text("""INSERT INTO app.provider_profiles
+            (id,tenant_id,configuration_id,authorized_user_id,external_id)
+            VALUES (:profile,:tenant,:cfg,:actor,'synthetic-sandbox-profile')"""),
+            sandbox,
+        )
+        db.execute(
+            text("""INSERT INTO app.provider_source_bindings
+            (id,tenant_id,workspace_id,connection_id,profile_id,external_connection_id,status,proof_digest)
+            VALUES (:binding,:tenant,:ws,:connection,:profile,'synthetic-sandbox-source','verified',:proof)"""),
+            sandbox,
+        )
         db.execute(
             text(
                 "UPDATE app.provider_configurations SET status='disabled',generation=2 WHERE id=:cfg"
@@ -407,5 +440,194 @@ async def test_sandbox_metadata_does_not_enable_synthetic_processing(
         with pytest.raises(DBAPIError):
             async with context.session.begin_nested():
                 await context.session.execute(
+                    text("SELECT app.provider_lock_source(:binding,1)"), sandbox
+                )
+        with pytest.raises(DBAPIError):
+            async with context.session.begin_nested():
+                await context.session.execute(
                     text("SELECT app.provider_lock_source(:binding,1)"), substrate
                 )
+
+
+async def test_identical_actor_in_other_tenant_cannot_resolve_source(
+    ledger, substrate, second_tenant
+):
+    _, actor, *_ = ledger
+    other_factory, *_ = second_tenant
+    async with tenant_transaction(other_factory, actor) as context:
+        assert (
+            await context.session.execute(text("SELECT count(*) FROM app.provider_source_bindings"))
+        ).scalar_one() == 0
+        with pytest.raises(DBAPIError):
+            async with context.session.begin_nested():
+                await context.session.execute(
+                    text("SELECT app.provider_lock_source(:binding,1)"), substrate
+                )
+
+
+async def test_independent_banking_and_enrichment_routes_keep_canonical_account(
+    substrate, migration_engine
+):
+    with migration_engine.begin() as db:
+        alternate = {**substrate, "binding": uuid4(), "cfg": uuid4(), "profile": uuid4()}
+        db.execute(
+            text("""INSERT INTO app.provider_configurations
+            (id,tenant_id,adapter,environment,configuration_ref,status)
+            VALUES (:cfg,:tenant,'quiltt','sandbox','alternate_sandbox','active')"""),
+            alternate,
+        )
+        db.execute(
+            text("""INSERT INTO app.provider_profiles
+            (id,tenant_id,configuration_id,authorized_user_id,external_id)
+            VALUES (:profile,:tenant,:cfg,:actor,'synthetic-alternate-profile')"""),
+            alternate,
+        )
+        db.execute(
+            text("""INSERT INTO app.provider_source_bindings
+            (id,tenant_id,workspace_id,connection_id,profile_id,external_connection_id,status,proof_digest)
+            VALUES (:binding,:tenant,:ws,:connection,:profile,'synthetic-alternate','verified',:proof)"""),
+            alternate,
+        )
+        db.execute(
+            text("""INSERT INTO app.account_external_refs
+            (tenant_id,workspace_id,connection_id,binding_id,account_id,external_id,proof_digest)
+            VALUES (:tenant,:ws,:connection,:binding,:account,'alternate-account',:proof)"""),
+            alternate,
+        )
+        route(db, substrate)
+        route(
+            db,
+            substrate,
+            revision=2,
+            mode="external",
+            enricher=alternate["binding"],
+            approved=True,
+            upstream=False,
+        )
+        # New route revisions can compose sources, never edit the old route.
+        db.execute(
+            text("""INSERT INTO app.provider_route_revisions
+            (tenant_id,workspace_id,binding_id,account_id,revision,accounts_binding_id,
+             balances_binding_id,transactions_binding_id,enrichment_mode)
+            VALUES (:tenant,:ws,:binding,:account,3,:binding,:other,:binding,'none')"""),
+            {**substrate, "other": alternate["binding"]},
+        )
+        assert (
+            db.execute(
+                text("SELECT count(*) FROM app.accounts WHERE tenant_id=:tenant AND id=:account"),
+                substrate,
+            ).scalar_one()
+            == 1
+        )
+        assert (
+            db.execute(
+                text("SELECT count(*) FROM app.provider_route_revisions WHERE tenant_id=:tenant"),
+                substrate,
+            ).scalar_one()
+            == 3
+        )
+        # Different source cursors remain distinct; no reuse or canonical rename.
+        assert (
+            db.execute(
+                text(
+                    "SELECT count(*) FROM app.account_external_refs WHERE tenant_id=:tenant AND account_id=:account"
+                ),
+                substrate,
+            ).scalar_one()
+            == 2
+        )
+
+
+@pytest.mark.parametrize("target", ["profile", "configuration", "consent"])
+async def test_related_revocation_serializes_with_source_lock(
+    ledger, substrate, migration_engine, target
+):
+    factory, actor, *_ = ledger
+    statements = {
+        "profile": "UPDATE app.provider_profiles SET status='revoked',generation=2 WHERE id=:profile",
+        "configuration": "UPDATE app.provider_configurations SET status='revoked',generation=2 WHERE id=:cfg",
+        "consent": "UPDATE app.consents SET revoked_at=clock_timestamp(),revision=revision+1 WHERE tenant_id=:tenant AND workspace_id=:ws AND purpose='financial_data' AND revoked_at IS NULL",
+    }
+    async with tenant_transaction(factory, actor) as context:
+        await context.session.execute(
+            text("SELECT app.provider_lock_source(:binding,1)"), substrate
+        )
+
+        def revoke():
+            with migration_engine.begin() as db:
+                db.execute(text("SET LOCAL lock_timeout='150ms'"))
+                db.execute(text(statements[target]), substrate)
+
+        with pytest.raises(DBAPIError):
+            await asyncio.to_thread(revoke)
+    with migration_engine.begin() as db:
+        db.execute(text(statements[target]), substrate)
+    async with tenant_transaction(factory, actor) as context:
+        with pytest.raises(DBAPIError):
+            async with context.session.begin_nested():
+                await context.session.execute(
+                    text("SELECT app.provider_lock_source(:binding,1)"), substrate
+                )
+
+
+async def test_staged_binding_needs_proof_and_lifecycle_audit(substrate, migration_engine):
+    candidate = {**substrate, "binding": uuid4()}
+    with migration_engine.begin() as db:
+        db.execute(
+            text("""INSERT INTO app.provider_source_bindings
+              (id,tenant_id,workspace_id,connection_id,profile_id,external_connection_id)
+              VALUES (:binding,:tenant,:ws,:connection,:profile,'synthetic-staged')"""),
+            candidate,
+        )
+        with pytest.raises(DBAPIError), db.begin_nested():
+            db.execute(
+                text(
+                    "UPDATE app.provider_source_bindings SET status='verified',generation=2 WHERE id=:binding"
+                ),
+                candidate,
+            )
+        db.execute(
+            text(
+                "UPDATE app.provider_source_bindings SET status='verified',generation=2,proof_digest=:proof WHERE id=:binding"
+            ),
+            candidate,
+        )
+        with pytest.raises(DBAPIError), db.begin_nested():
+            db.execute(
+                text(
+                    "UPDATE app.provider_source_bindings SET generation=3,proof_digest=:changed WHERE id=:binding"
+                ),
+                {**candidate, "changed": "b" * 64},
+            )
+        # Only successful maintenance changes are audited; no provider payload.
+        assert (
+            db.execute(
+                text(
+                    "SELECT count(*) FROM app.security_audit_events WHERE tenant_id=:tenant AND target_id=:binding AND action='provider_binding_changed' AND actor_kind='operator' AND actor_user_id IS NULL"
+                ),
+                candidate,
+            ).scalar_one()
+            == 2
+        )
+
+
+async def test_readiness_unknowns_and_projection_revision_are_explicit(substrate, migration_engine):
+    with migration_engine.begin() as db:
+        db.execute(
+            text("""INSERT INTO app.source_readiness(tenant_id,binding_id,revision,reason_code)
+            VALUES (:tenant,:binding,1,'not_observed')"""),
+            substrate,
+        )
+        assert db.execute(
+            text(
+                "SELECT completeness,history_start,history_end,last_observed_at FROM app.source_readiness WHERE tenant_id=:tenant"
+            ),
+            substrate,
+        ).one() == ("unknown", None, None, None)
+        for sql in (
+            "UPDATE app.source_readiness SET revision=2,completeness='complete' WHERE tenant_id=:tenant",
+            "UPDATE app.source_readiness SET revision=2,history_start='2026-12-05',history_end='2026-12-01' WHERE tenant_id=:tenant",
+            "UPDATE app.source_readiness SET reason_code='unchanged_revision' WHERE tenant_id=:tenant",
+        ):
+            with pytest.raises(DBAPIError), db.begin_nested():
+                db.execute(text(sql), substrate)

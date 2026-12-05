@@ -38,9 +38,18 @@ def upgrade() -> None:
     # tokens through a tenant-membership policy. Consumers resolve it server-side.
     for table in TABLES[2:]:
         binding = "id" if table == "provider_source_bindings" else "binding_id"
+        extra = ""
+        if table == "provider_route_revisions":
+            extra = (
+                " AND app.provider_source_visible(tenant_id,accounts_binding_id)"
+                " AND app.provider_source_visible(tenant_id,balances_binding_id)"
+                " AND app.provider_source_visible(tenant_id,transactions_binding_id)"
+                " AND (enrichment_binding_id IS NULL OR "
+                "app.provider_source_visible(tenant_id,enrichment_binding_id))"
+            )
         op.execute(
             f"CREATE POLICY source_read ON app.{table} FOR SELECT TO fincopilot_app "
-            f"USING(app.provider_source_visible(tenant_id,{binding}))"
+            f"USING(app.provider_source_visible(tenant_id,{binding}){extra})"
         )
         op.execute(f"GRANT SELECT ON app.{table} TO fincopilot_app")
     for table in (
@@ -126,7 +135,6 @@ CREATE TABLE app.transaction_external_refs (
   transaction_id uuid NOT NULL, external_id varchar(255) NOT NULL CHECK(length(external_id)>0),
   proof_digest text NOT NULL CHECK(proof_digest ~ '^[0-9a-f]{64}$'),
   UNIQUE(tenant_id,binding_id,account_id,external_id),
-  UNIQUE(tenant_id,binding_id,transaction_id),
   FOREIGN KEY(tenant_id,workspace_id,binding_id,account_id)
     REFERENCES app.account_external_refs(tenant_id,workspace_id,binding_id,account_id),
   FOREIGN KEY(tenant_id,workspace_id,account_id,transaction_id)
@@ -239,6 +247,35 @@ CREATE INDEX provider_enrichment_source ON app.transaction_enrichments(tenant_id
 """
 
 GUARDS = r"""
+ALTER TABLE app.security_audit_events DROP CONSTRAINT security_audit_events_action_check;
+ALTER TABLE app.security_audit_events ADD CONSTRAINT security_audit_events_action_check
+  CHECK(action IN ('consent_granted','consent_revoked','tenant_changed',
+    'tenant_membership_changed','workspace_owner_changed','workspace_membership_changed',
+    'provider_namespace_changed','worker_principal_changed','worker_scope_changed',
+    'provider_configuration_changed','provider_profile_changed','provider_binding_changed'));
+CREATE FUNCTION app.provider_lifecycle_audit() RETURNS trigger LANGUAGE plpgsql
+  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE v_tenant uuid; v_id uuid; v_action text;
+BEGIN
+  IF TG_OP='DELETE' THEN v_tenant=OLD.tenant_id; v_id=OLD.id;
+  ELSE v_tenant=NEW.tenant_id; v_id=NEW.id; END IF;
+  v_action=CASE TG_TABLE_NAME
+    WHEN 'provider_configurations' THEN 'provider_configuration_changed'
+    WHEN 'provider_profiles' THEN 'provider_profile_changed'
+    WHEN 'provider_source_bindings' THEN 'provider_binding_changed' END;
+  IF v_action IS NULL THEN RAISE EXCEPTION 'Unsupported provider audit target'; END IF;
+  PERFORM app.privacy_record_event(v_tenant,v_action,v_id);
+  IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION app.provider_lifecycle_audit() FROM PUBLIC,fincopilot_app;
+CREATE TRIGGER provider_config_audit AFTER INSERT OR UPDATE OR DELETE ON app.provider_configurations
+  FOR EACH ROW EXECUTE FUNCTION app.provider_lifecycle_audit();
+CREATE TRIGGER provider_profile_audit AFTER INSERT OR UPDATE OR DELETE ON app.provider_profiles
+  FOR EACH ROW EXECUTE FUNCTION app.provider_lifecycle_audit();
+CREATE TRIGGER provider_binding_audit AFTER INSERT OR UPDATE OR DELETE ON app.provider_source_bindings
+  FOR EACH ROW EXECUTE FUNCTION app.provider_lifecycle_audit();
+
 CREATE FUNCTION app.provider_reject_update() RETURNS trigger LANGUAGE plpgsql
   SECURITY INVOKER SET search_path=pg_catalog AS $$ BEGIN
   RAISE EXCEPTION 'Immutable provider history' USING ERRCODE='23514'; END $$;
@@ -264,6 +301,21 @@ CREATE TRIGGER provider_profile_identity BEFORE UPDATE ON app.provider_profiles
   FOR EACH ROW EXECUTE FUNCTION app.provider_identity_guard();
 CREATE TRIGGER provider_binding_identity BEFORE UPDATE ON app.provider_source_bindings
   FOR EACH ROW EXECUTE FUNCTION app.provider_identity_guard();
+
+CREATE FUNCTION app.provider_projection_guard() RETURNS trigger LANGUAGE plpgsql
+  SECURITY INVOKER SET search_path=pg_catalog AS $$ BEGIN
+  IF ROW(NEW.tenant_id,NEW.binding_id) IS DISTINCT FROM ROW(OLD.tenant_id,OLD.binding_id)
+     OR NEW.revision<>OLD.revision+1 OR
+     (TG_TABLE_NAME='sync_checkpoints' AND
+       (to_jsonb(NEW)->'stream') IS DISTINCT FROM (to_jsonb(OLD)->'stream')) THEN
+    RAISE EXCEPTION 'Stale provider projection or changed source' USING ERRCODE='23514';
+  END IF;
+  RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION app.provider_projection_guard() FROM PUBLIC,fincopilot_app;
+CREATE TRIGGER provider_checkpoint_revision BEFORE UPDATE ON app.sync_checkpoints
+  FOR EACH ROW EXECUTE FUNCTION app.provider_projection_guard();
+CREATE TRIGGER provider_readiness_revision BEFORE UPDATE ON app.source_readiness
+  FOR EACH ROW EXECUTE FUNCTION app.provider_projection_guard();
 
 CREATE FUNCTION app.provider_source_visible(p_tenant uuid,p_binding uuid) RETURNS boolean
   LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$

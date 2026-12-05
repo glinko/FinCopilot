@@ -86,3 +86,14 @@ and are removed with physical tenant deletion; worker references may retain a
 workspace instead of deleting scope history. No production retention period or
 provider deletion guarantee is approved. See [retention](DATA_RETENTION.md) and
 [access control](ACCESS_CONTROL.md).
+
+## P1-08 compatibility boundary
+
+Provider schema adds pinned consent ID/revision and source generation references,
+not a new purpose or legal basis. Existing Phase0 grants remain synthetic-only.
+Runtime writes to the new tables are denied; the fixed source-lock helper permits
+Mock/synthetic only. Profile/config/binding lifecycle rows are not consent rows.
+P1-04/21 must review actual Sandbox account/provider/enrichment purposes and fixed
+writers before processing. Current metadata reads still require current financial
+consent; revocation hides them without claiming upstream deletion. No grants are
+created by migration or by a route's external-processing approval boolean.

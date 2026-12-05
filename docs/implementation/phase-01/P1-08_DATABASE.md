@@ -1,6 +1,13 @@
 # P1-08 — Financial Database Extensions
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
+Status: In progress under maintainer continuation, 2026-12-05 | Phase: 1 | Criticality: critical
+
+Current source audit selects P1-08 before P1-04 because persistent bindings are
+missing. [Acceptance/authorization](ACCEPTANCE_LOG.md),
+[storage contract](../../architecture/PROVIDER_STORAGE.md),
+[implementation evidence](reports/P1-08_REPORT.md). The authorized additive schema
+preserves existing financial writers/consent and introduces no active provider
+pipeline. Historical planning-only gate wording below grants no additional scope.
 
 ## Objective
 
@@ -12,7 +19,10 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-01. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended dependency: P1-01, independently accepted at 17f4119. No preliminary
+mode: this is one full task under explicit continuation and the advisory policy.
+P1-03 client/composition design is accepted at f480e5f. Actual financial/access/
+consent prerequisites and separate infrastructure/deployment gates remain.
 
 ## Pre-implementation audit
 
@@ -83,4 +93,4 @@ Maintainer requested independent provider switching/composition. See
 [current client/routing boundary](../../providers/QUILTT_INTEGRATION.md).
 
 Provider portability handoff: append route revisions, immutable source bindings and multiple scoped external references to canonical accounts/transactions as needed; preserve accepted canonical IDs and existing namespace history. An account_mapping_ref from the pure P1-03 contract must be resolved for tenant, source access, proof and current state in DB, never treated as authorization by UUID alone. Test nonempty upgrade/restore and rollback without losing source/classification/allocation history.
-This amends the design handoff; no implementation of this task is claimed by P1-03.
+This amends the design handoff; no implementation of this task was claimed by P1-03.

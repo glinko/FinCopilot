@@ -35,3 +35,16 @@ UUIDs/correlation hashes/audit references may be linkable; they are not anonymou
 Schema, provider or destination changes must update this inventory, retention
 contract and threat model. No legal basis or production retention policy is
 established by this classification.
+
+## P1-08 provider metadata
+
+`p108_0012` adds protected configuration slugs, scoped profile/source/external IDs,
+mapping proof digests, route revisions, sync/consent/generation references,
+verified event metadata, versioned minimal enrichment and nullable readiness.
+These are linkable restricted data, not anonymous telemetry. Configuration/profile
+tables are not runtime-readable; source tables require owner/tenant/consent RLS.
+No provider API key, session/access token or raw webhook/financial response is
+stored. Bounded checkpoint bytes must be sealed by a separately reviewed P1-12
+writer; no cursor writer or encryption claim is implemented here. Optional actual
+enrichment labels/confidence remain restricted financial-derived data; missing
+values stay null. See [schema/privileges](../architecture/PROVIDER_STORAGE.md).

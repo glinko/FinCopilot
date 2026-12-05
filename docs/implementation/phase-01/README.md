@@ -1,9 +1,10 @@
 # Phase 1 — Financial Data Foundation
 
-Current P1-03 continuation: P1-02 accepted at `80d6be9`; typed Quiltt client and
-independent provider composition contracts/design are at review. See
-[report](reports/P1-03_REPORT.md), [client guide](../../providers/QUILTT_INTEGRATION.md)
-and [ADR-016 proposal](../../decisions/ADR-016-provider-composition.md).
+Current continuation: P1-03 accepted at `f480e5f`, including the client/routing
+contracts and ADR-016 design. P1-08 is selected before P1-04 to supply missing
+persistent profile/source/route bindings. See [current report](reports/P1-08_REPORT.md),
+[storage contract](../../architecture/PROVIDER_STORAGE.md) and
+[acceptance log](ACCEPTANCE_LOG.md). No provider runtime activation is implied.
 Earlier P1-01/P1-02 checkpoints below remain source-bound history.
 
 

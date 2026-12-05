@@ -1,5 +1,10 @@
 # P1-03 — Typed Quiltt client and provider composition boundary
 
+Subsequent independent outcome: maintainer accepted P1-03 at
+`f480e5fdecb85bd97f4eb5a729d59c8abe5132ef` on 2026-12-05, including ADR-016
+design, with the limitations below. See [acceptance log](../ACCEPTANCE_LOG.md).
+The review checkpoint below is preserved as the original submitted evidence.
+
 Status: `review`; independent acceptance pending. Final verified implementation source: `b7d5f87`; final report/status metadata follows that source. Base:
 `80d6be954dba9d3d7c3f20e5d36b8e6adcca8098`, branch
 `codex/p1-03-quiltt-client`. Maintainer replied «Отлично. Едем дальше» to P1-02

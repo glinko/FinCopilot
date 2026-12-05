@@ -106,7 +106,9 @@ Official sources checked 2026-12-05:
 [Quiltt integrations](https://www.quiltt.dev/integrations),
 [Quiltt enrichment scope/import](https://www.quiltt.dev/integrations/enrichment).
 P1-02 proves only its owned synthetic FinGoal scenario; production terms and prices
-remain unknown. Independent maintainer review is required for this proposal.
+remain unknown. The maintainer accepted this design with P1-03; operational
+provider activation, data rights and subsequent task implementations retain
+their own review boundaries.
 
 
 Complementary enrichment providers may later supply different fields through

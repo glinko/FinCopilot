@@ -44,3 +44,15 @@ and financial history; they do not prove customer erasure or provider retention
 rights. Never claim a legal hold, exception or completed deletion without evidence
 and approval. Unresolved periods remain proposals owned by the maintainer and
 qualified reviewers, with resolution required before customer data.
+
+## P1-08 provider storage lifecycle
+
+New provider mappings/routes/enrichments/inbox/outbox preserve source history;
+UPDATE is rejected. Runtime deletion is not granted. This is not indefinite
+retention: authorized maintenance deletion remains available, while compound FKs
+prevent silent removal of referenced parents. P1-21 must implement ordered scoped
+deletion/export for these descendants, distinguish processor disconnect/revoke/
+delete, and reconcile restored revocations before customer recovery. No period,
+customer erasure guarantee or customer-data processing approval is added.
+Synthetic test fixtures clean only their owned rows. Schema downgrade fails closed;
+use protected restore or forward repair under [storage recovery notes](../architecture/PROVIDER_STORAGE.md).

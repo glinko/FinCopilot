@@ -1,0 +1,107 @@
+# Provider storage and privilege contract — P1-08
+
+Storage revision `p108_0012`, parent `p011_0011`. This implements the persistent
+substrate of accepted [ADR-016](../decisions/ADR-016-provider-composition.md).
+It does not implement source cutover, provider provisioning, session issuance,
+bank ingestion, delivery or priced routing. [Task evidence](../implementation/phase-01/reports/P1-08_REPORT.md)
+defines the actually tested scope and source revision.
+
+## Entity reconciliation
+
+| Logical requirement | Actual store / owning task |
+|---|---|
+| Canonical connections/accounts/transactions and bank history | Reuse `connections`, `accounts`, `transactions`, `transaction_versions`; do not rename immutable Mock namespaces |
+| Classifications, allocations, balances | Reuse `classifications`, `allocation_sets`, `transaction_allocations`, `balance_snapshots` and current exact-money writers |
+| Tenant, workspace, ownership, consent, worker authorization | Reuse existing roots/membership/`consents`/`worker` tables; no implicit provider permission |
+| Provider configuration | New `provider_configurations`: tenant/adapter/environment/protected configuration slug, disabled by default, lifecycle generation; no secret value |
+| Provider authorization context | New `provider_profiles`: configuration, tenant-member authorizer and scoped external ID; not a workspace or token |
+| Upstream source versus canonical connection | New `provider_source_bindings`: explicit workspace/connection/profile/external connection, optional actual connectivity origin, staged by default, verification digest and generation |
+| Account/transaction identities at another source | New `account_external_refs`, `transaction_external_refs`: immutable proved compound source mappings; canonical IDs/history remain intact |
+| Independent operation selection | New append-only `provider_route_revisions` per canonical account: separate accounts/balances/transactions/enrichment binding, source refs, revision and explicit embedded/external processing state |
+| Sync execution and retrieval state | New `sync_runs`, `sync_checkpoints`: source-bound idempotency, generation, exact consent ID/revision, run and bounded sealed cursor |
+| Verified event inbox | New `webhook_events`: deduplication key, type, receipt/verification time and digest only; provider-specific authentication/resolution belongs to P1-10 |
+| Internal event publication | New `event_outbox`: source/run-bound idempotent metadata; P1-18 owns event schemas/claim/ack/delivery state |
+| Independent versioned enrichment | New `transaction_enrichments`: canonical source revision, selected enrichment binding/route revision, result revision, optional actual category/merchant/confidence/schema/model/observation; no bank-fact writer |
+| Coverage/readiness | New `source_readiness`: unknown by default, nullable coverage/freshness, reason/revision; P1-19 owns calculation/eligibility |
+| Account grants, taxonomy/mappings, merchants, profile insights, quality findings, transfer candidates, deletion/usage events | Not speculative duplicate tables here. Their owning P1-06/15/16/17/19/21/22 tasks must add reviewed contracts where existing tables cannot satisfy them |
+
+All relations include tenant and relevant workspace/account/connection/source keys.
+Several external identities may point to one canonical account/transaction, but
+one external identity within its binding/account scope cannot point to two facts.
+No matching-by-name, amount/date or suffix creates a mapping. Proof digests identify
+separately reviewed evidence, not a self-authorizing request or proof validator.
+Current provisioning is trusted migration-role maintenance only.
+
+Routes are historical proposals, without an active-route pointer or dispatcher.
+Banking targets must have a proved mapping to the same canonical account. Embedded
+enrichment must use the transaction binding. External enrichment requires explicit
+approval and a known-disabled upstream state. A stored approval boolean is not
+consent, rights, quota, capability or budget evidence. P1-04/11/12/13/15/22 must
+resolve all those independently before execution. Sandbox-only metadata cannot
+enable a live environment; production is not an allowed value.
+
+## Privileges and lifecycle
+
+Every new table ENABLEs and FORCEs RLS; PUBLIC and runtime DML are revoked.
+`fincopilot_migrator` has explicit maintenance policy. `fincopilot_app` has SELECT
+only on source-scoped tables. Configuration/profile rows have no runtime SELECT
+grant: a Profile can contain accounts with independent permissions.
+
+Source metadata RLS requires selected active tenant/member, actual source workspace
+Owner membership, the authorizing user, verified active binding/profile/config,
+active original namespace and current financial consent. Tenant administrator
+status alone grants none of these. Derived business allocations grant no source
+metadata access. No new HTTP endpoint or broader BFF response exposes these tables.
+
+Fixed `provider_lock_source(binding,generation)` verifies the existing tenant/
+Owner/consent/namespace gates, locks connection/profile/config/binding through
+transaction end, rechecks active state and exact binding generation. It permits
+Mock/synthetic only. It cannot write metadata or issue a token. Existing consent
+is `phase0-synthetic-v1`; real Sandbox persistence needs the separately reviewed
+P1-04/21 purposes and writers. Runtime direct writes remain denied even after
+a successful lock call. There is no generic JSON writer, arbitrary SQL, dynamic
+adapter loader or security bypass.
+
+Lock order: tenant verification → workspace/Owner membership → consent → original
+namespace → canonical connection → profile → configuration → source binding.
+Lifecycle changes use conflicting row locks and increment generation exactly once;
+revoked configuration/profile/binding cannot be resurrected. A staged source may
+receive its first proof when independently verified. Identity and existing proof
+are immutable. Routes/references/enrichments/inbox/outbox reject UPDATE even for
+maintenance; scoped authorized deletion remains possible for retention/repair.
+
+Configuration/profile/binding mutations emit minimal existing-format operator
+audit events in the same transaction. Failed mutations roll back their audit.
+Audit stores no provider IDs, configuration values, cursors, tokens or financial
+payload. Runtime audit RLS is unchanged; no new operator financial bypass.
+
+P1-11/12 must advance facts, checkpoint and outbox atomically through reviewed
+fixed writers. Schema references bind run/source/generation/consent together, but
+do not themselves validate current consent or decrypt a cursor. P1-10/18 need
+delivery/replay/claim state and provider verification; a digest is not a verifier.
+P1-15 owns minimal permitted enrichment mapping, tags and effective projection.
+No result replaces user-confirmed classification or rewrites bank facts.
+
+## Migration, compatibility and recovery
+
+Append only: all previous migration bytes and existing API/domain contracts are
+preserved. Added UNIQUE source keys support compound FKs; no canonical data or
+automatic external mapping is created. Existing Mock writers and namespace
+constraints retain their prior scope. New tables begin empty.
+
+Fresh installation, nonempty historical upgrade, runtime role/RLS and protected
+synthetic restore must pass in the isolated nonce-owned harness. It verifies exact
+financial IDs, non-USD facts, source revisions, allocations/classifications,
+large-integer balances/nulls and owner lineage. Test fixtures create no provider
+resources. There is no shared database reset or application deployment.
+
+Downgrade intentionally fails closed. Before adoption, a protected predecessor
+snapshot may be restored in an isolated, reviewed recovery process. After new
+history exists, prefer an additive forward fix; reverting application code does
+not justify dropping new source/enrichment history. Exclude new consumers until
+compatible; preserve references and source-specific checkpoints for review.
+
+No production retention duration, legal basis or completed erasure is established.
+FKs deliberately prevent silently deleting a parent with retained descendants.
+P1-21 must implement scoped ordered deletion/export, revocation suppression after
+restore and external processor obligations before any customer data is used.

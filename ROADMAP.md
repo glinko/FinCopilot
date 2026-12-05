@@ -1,6 +1,6 @@
 # Financial Copilot — Development Roadmap
 
-Current coordination/acceptance: [maintainer decision, 2026-12-05](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14 accepted; residual work is tracked as follow-up. Dependencies recommend sequencing. P0-16 assessment accepted at `bfc08ae`; Phase 0 accepted tasks: 15/16 (93.75%), with P0-15 evidence/acceptance follow-ups retained. P1-01 architecture audit accepted at `17f4119`. Current assigned work: P1-02 accepted at `80d6be9`. P1-03 at review: typed Quiltt client and independent provider-composition contracts/design, native 336 backend tests passed; source migration and priced routing execution remain future work. Older progress counts below are historical snapshots.
+Current coordination: [advisory dependencies](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 accepted tasks remain 15/16. P1-01/02/03 accepted at 17f4119 / 80d6be9 / f480e5f. Current task: P1-08 scoped provider storage and isolated migration/authorization checks, before P1-04 profile lifecycle. See [current evidence](docs/implementation/phase-01/reports/P1-08_REPORT.md). Provider activation, live cutover and priced dispatch remain future work. Older snapshots below are historical.
 
 Version 0.2 | Evidence refresh | 2026-12-04
 

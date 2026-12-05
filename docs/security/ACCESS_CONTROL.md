@@ -70,3 +70,18 @@ contain executed evidence; this matrix does not replace tests. Production MFA,
 account-level provider scope, support/emergency access, live webhook verification
 and real offboarding/deletion remain separately gated. No support/admin financial
 bypass is implemented. See [consent](CONSENT_MODEL.md).
+
+## P1-08 provider substrate
+
+New provider tables FORCE RLS and deny runtime INSERT/UPDATE/DELETE. Only
+maintenance can provision profiles/configuration/bindings or append mappings and
+route revisions. Runtime cannot SELECT profile/configuration rows. Source-scoped
+SELECT additionally requires the actual authorizer/Owner, selected tenant/member,
+active binding/profile/config/original namespace and current financial consent.
+Administrator membership and a business allocation do not grant source access.
+
+`provider_lock_source` is a fixed Mock/synthetic gate, not a generic writer or a
+Sandbox consent grant. It locks existing authorization and source rows, pins the
+binding generation and denies stale/revoked/foreign contexts. Mutations of the
+new authorization metadata emit minimal operator audit references. See
+[complete privilege and lock order](../architecture/PROVIDER_STORAGE.md).

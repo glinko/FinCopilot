@@ -163,7 +163,7 @@
     "P0-14": "Maintainer accepted current Debian/system-linked Psycopg implementation with further attention required: runtime CVEs, operator support and hosted browser compatibility. Failed security checks remain visible; follow-ups do not block independent development.",
     "P0-15": "Synthetic integration implemented and locally verified; remaining new-demo E2E and clean setup evidence is tracked in P0-16. P0-14 is accepted and no longer a dependency blocker. P0-15 acceptance is pending.",
     "P0-16": "Maintainer accepted the completion assessment, criteria matrix and Phase 1 handoff at bfc08ae. Known failed security/browser checks and demo verification follow-ups remain explicit. P1-01 architecture audit authorized.",
-    "P1-02": "Synthetic Sandbox verification submitted for review: actual FinGoal enrichment on 168 owned Mock transactions, Profile isolation/revocation and eventual cleanup verified. Optional refresh disabled; webhook delivery, real-business coverage and broader rights unverified.",
+    "P1-02": "Maintainer accepted verified synthetic Sandbox scope at 80d6be9: actual FinGoal enrichment on 168 owned Mock transactions, isolation/revocation and cleanup. Optional refresh disabled; webhook delivery and broader rights remain unverified.",
     "P1-03": "Maintainer accepted typed read-only Quiltt client, routing contracts and provider-composition design at f480e5f. Source cutover, dispatch and priced budgets remain future work.",
     "P1-08": "Scoped provider storage in progress; isolated migration and authorization checks pending."
   },

@@ -49,3 +49,16 @@ No critical isolation defect may be deferred merely to reach review.
 See [risk register](../management/RISK_REGISTER.md), [classification](DATA_CLASSIFICATION.md)
 and [incident response](INCIDENT_RESPONSE.md). Reassess for new provider/account
 scopes, caches, tenant lifecycle APIs, external processing or production plans.
+
+## P1-08 storage boundary delta
+
+New risks are forged cross-tenant/source references, provider identity relabeling,
+stale source generations, duplicate external processing and lost provenance on
+cutover. Compound FKs, immutable identity/history, explicit route revisions,
+known-disabled upstream checks and no runtime DML reduce these at storage level.
+Source metadata RLS and lock checks retain actual Owner/authorizer/consent scope;
+profile-wide metadata is not exposed. Trusted maintenance remains privileged and
+is audited by minimal references. A proof digest is not a verifier or an access
+grant. No Sandbox ingestion, token issuer, webhook receiver or dispatcher is
+activated; those tasks must verify rights, signatures, budgets and current consent
+again. See [storage contract](../architecture/PROVIDER_STORAGE.md).

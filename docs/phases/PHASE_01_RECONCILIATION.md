@@ -42,6 +42,16 @@ or access boundary is silently changed in P1-03.
 
 ## Delta since the original planning baseline
 
+P1-08 delta: additive `p108_0012` implements separate profile/config/source
+bindings, compound canonical/external refs, historical operation routes and minimal
+sync/inbox/outbox/enrichment/readiness storage. See
+[entity/privilege/recovery mapping](../architecture/PROVIDER_STORAGE.md) and
+[executed evidence](../implementation/phase-01/reports/P1-08_REPORT.md).
+Canonical stores and all applied migration history are reused. Runtime new-table
+DML remains denied; existing consent is synthetic-only. Fine account/provider/
+enrichment consent, lifecycle/delivery/checkpoint writers and full source cutover
+remain owning-task work, not functionality inferred from these table names.
+
 - Added authenticated six-persona catalog/current dataset, atomic Personal+Business
   onboarding, scoped Today/Accounts and exact cash summary. Reuse these APIs, not
   the old placeholder screens. Goals/interests remain visit-only.

@@ -99,6 +99,12 @@ shared or non-demo database. This audit changes no schema or runtime configurati
 
 ## Known attention items
 
+P1-08 adds [persistent provider substrate](PROVIDER_STORAGE.md), revision
+`p108_0012` after `p011_0011`; the previous head statement above is the historical
+P1-01 baseline. New compound source keys preserve existing canonical facts and
+namespaces. Consumers must supply reviewed fixed writers/authorization; storage
+does not activate Sandbox ingestion or a provider dispatcher.
+
 P0-16 follow-ups F16-01/02/03/04/05 and accepted P0-09/P0-14 research/security
 work remain attached to owners. Hosted tenant-switch TypeError is unresolved;
 the historical browser success is not substituted for a current pass. Future
