@@ -38,3 +38,7 @@ profile/source mappings that do not exist yet. P1-08 adds reviewed additive sche
 and isolated synthetic migration/authorization tests. Existing financial writers,
 consent policy and source namespaces remain authoritative. No provider mutations,
 new infrastructure, real records, deployment or paid processing are authorized.
+
+## P1-08 - accepted, 2026-12-05
+
+Maintainer: «Принято. Продолжай». Reviewed source `f7dd34ea2c265ff30f9f7227bd50dbff5f59b412`. Accepted storage, source identity/route contracts and migration/authorization evidence with recorded runtime/rights limits. P1-04 is the next single task: explicit Profile lifecycle and mediated synthetic session management. No deployment, new financial purpose or browser-wide Profile token is authorized.
