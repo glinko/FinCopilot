@@ -24,9 +24,10 @@ live banking remain outside this task.
    separate; unknown balances and observation times are labelled.
 5. Review `/settings/privacy` to inspect or revoke consent. After revocation,
    refresh the screen to verify that inaccessible data is unavailable. Use
-   **Reset this dataset** while its activation receipt remains in this tab;
-   otherwise use `make reset-demo DATASET_ID=... SESSION_FILE=...` with the
-   receipt retained by the owner. Reset is authenticated and scoped.
+   **Reset this dataset** even after a refresh; its ID is reloaded from the
+   authenticated tenant-scoped registry. The operator can also use
+   `make reset-demo DATASET_ID=... SESSION_FILE=...` with the retained receipt.
+   Reset is authenticated and scoped.
 
 The UI does not yet persist onboarding goals/interests. Clean bootstrap,
 new-demo worker/restart and six-persona browser evidence are pending P0-15
@@ -34,7 +35,8 @@ review. P0-14 remains an
 open hard dependency for full P0-15 acceptance. The current local checkpoint
 must not be interpreted as phase completion.
 
-API additions: `POST /api/v1/workspaces/pair`, `GET /api/v1/demo/profiles`
+API additions: `POST /api/v1/workspaces/pair`, `GET /api/v1/demo/profiles`,
+`GET /api/v1/demo/current`
 and `GET /api/v1/summary/cash`.
 Both require a verified active tenant; cash summary additionally resolves the
 Owner workspace scope. `known_current_minor` is the exact sum of accounts

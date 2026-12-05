@@ -120,6 +120,20 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
     return () => controller.abort();
   }, [workspaceStatus, tenantScope, isCurrent]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    if (workspaceStatus === "ready")
+      void workspaceApi(tenantScope).GET("/api/v1/demo/current", {
+        cache: "no-store", signal: controller.signal,
+      }).then(({ data, response }) => {
+        if (!data) checkResponse(response.status);
+        if (!controller.signal.aborted && isCurrent()) setDatasetId(data!.dataset_id);
+      }).catch(() => {
+        if (!controller.signal.aborted && isCurrent()) setError("Current demo status is unavailable.");
+      });
+    return () => controller.abort();
+  }, [workspaceStatus, tenantScope, isCurrent]);
+
   async function activate() {
     setWorking(true);
     setError("");

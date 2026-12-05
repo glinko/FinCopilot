@@ -484,6 +484,7 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=settings.app_origin) as client:
             assert (await client.post("/api/v1/demo/activate", json=body)).status_code == 401
             assert (await client.get("/api/v1/demo/profiles")).status_code == 401
+            assert (await client.get("/api/v1/demo/current")).status_code == 401
 
             async def login(actor):
                 cookie, _ = await app.state.sessions_store.create(tokens[actor.id], await app.state.oidc.access(tokens[actor.id]))
@@ -499,6 +500,7 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
                     "X-Tenant-Id": str(personal.tenant_id), "X-Session-Generation": active["session_generation"]}
 
             headers = await login(a)
+            assert (await client.get("/api/v1/demo/current", headers=headers)).json() == {"dataset_id": None}
             catalog = await client.get("/api/v1/demo/profiles", headers=headers)
             assert catalog.status_code == 200
             assert {entry["key"] for entry in catalog.json()} == {
@@ -513,6 +515,7 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
             response = await client.post("/api/v1/demo/activate", headers=headers, json=body)
             assert response.status_code == 200
             receipt = DemoReceipt.model_validate(response.json())
+            assert (await client.get("/api/v1/demo/current", headers=headers)).json() == {"dataset_id": str(receipt.dataset_id)}
             activations.pending[(personal.tenant_id, a.id, receipt.dataset_id)] = (factory, a, receipt)
             assert not {"ground_truth", "expected_labels", "allocations", "economic_type"} & response.json().keys()
             accounts = await client.get("/api/v1/accounts", headers=headers, params={"mode": "unified"})
@@ -529,10 +532,12 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
                 json={**body, "expected_labels": {"invented": "business"}})).status_code == 422
             assert (await client.get("/api/v1/demo/ground-truth", headers=headers)).status_code == 404
             denied = await login(b)
+            assert (await client.get("/api/v1/demo/current", headers=denied)).json() == {"dataset_id": None}
             assert (await client.post("/api/v1/demo/reset", headers=denied,
                 json={"dataset_id": str(receipt.dataset_id)})).status_code == 404
             headers = await login(a)
             reset_response = await client.post("/api/v1/demo/reset", headers=headers,
                 json={"dataset_id": str(receipt.dataset_id)})
             assert reset_response.status_code == 204
+            assert (await client.get("/api/v1/demo/current", headers=headers)).json() == {"dataset_id": None}
             activations.pending.pop((personal.tenant_id, a.id, receipt.dataset_id))

@@ -68,5 +68,8 @@ returning a silently truncated total.
 
 `GET /api/v1/demo/profiles` returns the six existing synthetic generator keys
 and display labels after active tenant verification. It carries no financial
-records. `POST /api/v1/demo/activate` and `/reset` remain the existing scoped
+records. `GET /api/v1/demo/current` returns only the active dataset ID (or
+null) for the verified Owner/tenant, so the reset control survives refresh
+without browser storage. It returns no source records, counts or balances.
+`POST /api/v1/demo/activate` and `/reset` remain the existing scoped
 synthetic lifecycle. See the [integration demo runbook](../development/INTEGRATION_DEMO.md).

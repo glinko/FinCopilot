@@ -10,6 +10,7 @@ from fincopilot_financial_domain.errors import (
     FinancialValidation,
 )
 from pydantic import Field
+from sqlalchemy import text
 
 from fincopilot_api.browser_tenants import browser_tenant_transaction
 from fincopilot_api.contracts import ApiModel, ErrorEnvelope
@@ -43,6 +44,10 @@ class DemoReset(ApiModel):
     dataset_id: UUID
 
 
+class DemoCurrent(ApiModel):
+    dataset_id: UUID | None
+
+
 class DemoProfile(ApiModel):
     key: Literal['salaried', 'family', 'freelancer', 'small_business',
                  'financial_stress', 'multiple_businesses']
@@ -58,6 +63,15 @@ async def profiles(request: Request, principal: CurrentUser, tenant: SelectedTen
     async with browser_tenant_transaction(request, principal, tenant):
         return [DemoProfile.model_validate({'key': key, 'label': label})
                 for key, label in zip(PERSONA_KEYS, PROFILE_LABELS, strict=True)]
+
+
+@router.get('/current', response_model=DemoCurrent, operation_id='get_current_synthetic_demo')
+async def current(request: Request, principal: CurrentUser, tenant: SelectedTenant) -> DemoCurrent:
+    async with browser_tenant_transaction(request, principal, tenant) as context:
+        identity = (await context.session.execute(text(
+            "SELECT id FROM app.demo_datasets WHERE tenant_id=:tenant AND owner_user_id=:owner AND status='active'"),
+            {'tenant': context.scope.tenant_id, 'owner': context.scope.user_id})).scalar_one_or_none()
+        return DemoCurrent(dataset_id=identity)
 
 
 @router.post('/activate', response_model=DemoReceipt, operation_id='activate_synthetic_demo')

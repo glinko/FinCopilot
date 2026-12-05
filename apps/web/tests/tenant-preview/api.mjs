@@ -288,7 +288,7 @@ http
       );
       return;
     }
-    if (["/api/v1/demo/profiles", "/api/v1/accounts", "/api/v1/transactions",
+    if (["/api/v1/demo/profiles", "/api/v1/demo/current", "/api/v1/accounts", "/api/v1/transactions",
       "/api/v1/summary/cash"].includes(url.pathname)) {
       if (req.method !== "GET" || req.headers["x-tenant-id"] !== active?.tenant_id ||
           req.headers["x-session-generation"] !== proof()) {
@@ -299,6 +299,8 @@ http
         send(200, ["salaried", "family", "freelancer", "small_business",
           "financial_stress", "multiple_businesses"].map((key) =>
           ({ key, label: key.replaceAll("_", " ") })));
+      else if (url.pathname === "/api/v1/demo/current")
+        send(200, { dataset_id: null });
       else if (url.pathname === "/api/v1/summary/cash")
         send(200, { tenant_id: active.tenant_id, mode: "unified", workspace_ids: [], groups: [] });
       else send(200, []);
