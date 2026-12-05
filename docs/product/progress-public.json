@@ -155,6 +155,11 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P1-08-scoped-provider-storage",
       "revision": "f7dd34ea2c265ff30f9f7227bd50dbff5f59b412"
+    },
+    "P1-04": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P1-04-profile-lifecycle",
+      "revision": "ee51f48a4737eda3e4572a62b41dc9b2179a0583"
     }
   },
   "report_summaries": {
@@ -171,7 +176,7 @@
     "P1-02": "Maintainer accepted verified synthetic Sandbox scope at 80d6be9: actual FinGoal enrichment on 168 owned Mock transactions, isolation/revocation and cleanup. Optional refresh disabled; webhook delivery and broader rights remain unverified.",
     "P1-03": "Maintainer accepted typed read-only Quiltt client, routing contracts and provider-composition design at f480e5f. Source cutover, dispatch and priced budgets remain future work.",
     "P1-08": "Maintainer accepted scoped provider storage at f7dd34e with recorded runtime/rights limits. Persistent independent route/source refs and migration/recovery evidence retained; no dispatcher activated.",
-    "P1-04": "Submitted for review: explicit Profile intents, scoped mapping, idempotent creation/reconciliation and 120-second one-use mediated sessions. Native 361 units and 145 PostgreSQL cases passed; 20 permitted broker-profile skips, clean/upgrade/restore passed. No browser token, Connector or financial processing enabled. Quiltt transport tested offline; no fresh live Sandbox experiment claimed."
+    "P1-04": "Maintainer accepted explicit Profile contexts, idempotent lifecycle and mediated one-use synthetic sessions at ee51f48. Rollout authorized for the existing review/synthetic system; Connector/financial processing/live-smoke limits retained."
   },
   "tests": {
     "P0-07": [

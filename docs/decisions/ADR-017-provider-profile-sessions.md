@@ -1,6 +1,8 @@
 # ADR-017 — Explicit synthetic Profile contexts and mediated sessions
 
-Status: Proposed for P1-04 review. Does not supersede ADR-014/016 or activate
+Status: Accepted with P1-04 at ee51f48; maintainer «Принял. Задеплой и продолжай».
+See [acceptance log](../implementation/phase-01/ACCEPTANCE_LOG.md).
+Does not supersede ADR-014/016 or activate
 provider financial processing. [Task](../implementation/phase-01/P1-04_PROFILES.md).
 
 Create an explicit authorization-context UUID per user intent, tenant and protected

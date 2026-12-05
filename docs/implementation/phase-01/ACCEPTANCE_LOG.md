@@ -42,3 +42,14 @@ new infrastructure, real records, deployment or paid processing are authorized.
 ## P1-08 - accepted, 2026-12-05
 
 Maintainer: «Принято. Продолжай». Reviewed source `f7dd34ea2c265ff30f9f7227bd50dbff5f59b412`. Accepted storage, source identity/route contracts and migration/authorization evidence with recorded runtime/rights limits. P1-04 is the next single task: explicit Profile lifecycle and mediated synthetic session management. No deployment, new financial purpose or browser-wide Profile token is authorized.
+
+## P1-04 — accepted; existing review rollout and P1-05 continuation
+
+Maintainer: «Принял. Задеплой и продолжай». Accepted source:
+`ee51f48a4737eda3e4572a62b41dc9b2179a0583`, including bounded ADR-017 design,
+with the documented live-smoke/financial-purpose/Connector limits. Deploy this
+accepted history to the existing fincopilot.rootnode.cv review/synthetic system,
+using normal backup/maintenance/migration/validation gates. Preserve identities,
+data and existing exposure policy. No real banking/customer data is authorized.
+After rollout verification, select the next single P1-05 Connector task and stop
+at review; do not silently accept it or deploy its unreviewed implementation.
