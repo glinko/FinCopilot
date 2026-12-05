@@ -18,6 +18,17 @@ financial, consent, worker, API/client and demo interfaces. The new
 handoff. Current migration head is `p011_0011`. No runtime/schema/financial contract
 is changed. All material proposals below remain proposals pending independent review.
 
+## P1-02 Sandbox evidence update — 2026-12-05
+
+[Report](../implementation/phase-01/reports/P1-02_REPORT.md) and
+[matrix](../providers/QUILTT_SANDBOX_MATRIX.md) record actual FinGoal enrichment
+on 168 owned Mock transactions, B denial/revocation and completed cleanup. Typed
+client/runtime ingestion remains future work; profile insights, real-business
+coverage, webhook delivery and commercial/data rights remain unverified. Current
+refresh is disabled by Environment entitlement. P1-03/15 should use actual field
+shape (nullable recurring, no confidence in this response type), preserve unknowns
+and never substitute provider enrichment for canonical monetary facts.
+
 ## Delta since the original planning baseline
 
 - Added authenticated six-persona catalog/current dataset, atomic Personal+Business

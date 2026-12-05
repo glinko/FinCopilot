@@ -25,7 +25,7 @@ tasks:
   report: reports/P1-01_REPORT.md
 - id: P1-02
   name: Provider Sandbox Setup
-  status: in_progress
+  status: review
   criticality: high
   review_required: true
   dependencies:

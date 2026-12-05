@@ -2,7 +2,7 @@
 
 ## Status, authority and source
 
-Status: `in_progress`; independent review/acceptance pending. Base:
+Status: `review`; independent acceptance pending. Verified implementation source: `6072bff`; final report/status metadata follows that source. Base:
 `17f4119ae61ce23bafa464bd661b32aa5c8c4ceb`. Branch:
 `codex/p1-02-sandbox-setup`. P1-01 accepted by maintainer «Принял. Двигаемся дальше»;
 see [acceptance log](../ACCEPTANCE_LOG.md). One task only; no other agent dispatched.
@@ -24,7 +24,7 @@ two fresh Profiles/Sessions using the existing nonce/UUID protected helper; its
 historical P0-09 display names/journal task label were reused explicitly for this
 P1-02 run. Only A was connected to Mock Bank, with a reserved `.invalid` email.
 Connector callback confirmed the expected Profile. No real bank login, phone/OTP,
-SSN, account numbers, paid product or new key was used.
+SSN, account numbers or new key was used; no paid activation was made.
 
 Actual full observation: 2 accounts (DEPOSITORY/INVESTMENT), 2 balances, 4 unknown
 balance fields; 168 POSTED USD transactions across 7 pages, 24 positive/144 negative,
@@ -120,7 +120,7 @@ Phase 1 has one accepted task; the full-pack denominator is still a proposal.
 Phase 2/3 provisional planning and P0-09/P0-14/F16 attention items remain unchanged.
 No infrastructure or new downstream contract is introduced by this checkpoint.
 
-## Next recovery action
+## Historical recovery plan while sign-in was pending
 
 Finish Dashboard sign-in, verify the owned Sandbox and matching existing key,
 then resume the authorized bounded experiment from this report. Do not repeat
@@ -196,3 +196,26 @@ real transaction enrichment evidence, but still needs runtime mapping/rights,
 profile insight scope and null/precedence tests. P1-10 owns actual webhook delivery
 verification. P0-09 research follow-up is advanced by this evidence, not erased.
 No unrelated phase/security fix, extra task, infrastructure or deployment started.
+
+
+## Final verification and review checkpoint
+
+At source `6072bff`, isolated Linux `/srv/fincopilot/p015-verification` ran
+`uv run --frozen --no-sync python scripts/ci-check.py python` with pinned operator
+tools on PATH: exit 0. Full repository/Proxmox/infrastructure suites, Ruff/format,
+strict mypy, locked workspace and 297 backend units passed. The new probe tests
+run without credentials/network in CI; actual DPAPI round-trip also passed in the
+33-test Windows suite. Sanitized native receipt: `/tmp/fincopilot-p102-python.log`.
+No hosted workflow was launched by this task.
+
+Source fingerprint check: all 137 P1-01 runtime/API/client/migration/integration
+files unchanged; migration head remains `p011_0011`. Owned experiment journal
+absent, existing key remains Git-ignored, and owned loopback port no longer listens.
+Repository hygiene/link and diff checks passed. External source inputs were treated
+as data, not implementation instructions; no new terms or access privileges accepted.
+
+P1-02 is submitted for review of the verified synthetic Sandbox scope, with explicit
+unsupported/unknown cases above. It does not claim webhook delivery, real-business
+coverage, production licensing or a completed runtime adapter. Next proposed task:
+P1-03 typed Quiltt API client, using this verified schema/capability boundary.
+No P1-03 work, merge or deployment is performed by this report.

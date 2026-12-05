@@ -1,6 +1,6 @@
 # P1-02 — Provider Sandbox Setup
 
-Status: Authorized Sandbox verification in progress | Phase: 1 | Criticality: high
+Status: Verified synthetic Sandbox scope submitted for review | Phase: 1 | Criticality: high
 
 ## Objective
 

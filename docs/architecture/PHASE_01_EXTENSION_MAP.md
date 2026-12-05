@@ -7,6 +7,16 @@ Source identities and migration head are sealed in
 [P1-01_BASELINE.json](../implementation/phase-01/reports/P1-01_BASELINE.json).
 No extension below is implemented by this audit.
 
+## P1-02 evidence update — 2026-12-05
+
+[Actual Sandbox experiment](../implementation/phase-01/reports/P1-02_REPORT.md)
+now demonstrates FinGoal transaction enrichment on owned Mock data, field/null
+shape, Profile isolation and cleanup. The historical P1-01 table below still maps
+missing runtime ingestion; its configuration-only evidence wording is superseded
+by P1-02 for the bounded experiment. No runtime registry/namespace/consent/schema
+boundary changed. Webhook delivery, business coverage and broader rights remain
+unverified, and optional refresh is disabled.
+
 ## Concrete extension points
 
 | Area / disposition | Actual implementation | Smallest proposed adaptation and owner | Required check before affected use |

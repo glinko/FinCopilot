@@ -1,6 +1,6 @@
 # Financial Copilot — Development Roadmap
 
-Current coordination/acceptance: [maintainer decision, 2026-12-05](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14 accepted; residual work is tracked as follow-up. Dependencies recommend sequencing. P0-16 assessment accepted at `bfc08ae`; Phase 0 accepted tasks: 15/16 (93.75%), with P0-15 evidence/acceptance follow-ups retained. P1-01 architecture audit accepted at `17f4119`. Current assigned work: P1-02 Sandbox verification: actual FinGoal enrichment/isolation/cleanup demonstrated; final probe regression and report preparation in progress. Older progress counts below are historical snapshots.
+Current coordination/acceptance: [maintainer decision, 2026-12-05](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14 accepted; residual work is tracked as follow-up. Dependencies recommend sequencing. P0-16 assessment accepted at `bfc08ae`; Phase 0 accepted tasks: 15/16 (93.75%), with P0-15 evidence/acceptance follow-ups retained. P1-01 architecture audit accepted at `17f4119`. Current assigned work: P1-02 at review: actual FinGoal enrichment on 168 Mock transactions, isolation and completed cleanup; optional refresh disabled, webhook delivery/business coverage/rights still unverified. Older progress counts below are historical snapshots.
 
 Version 0.2 | Evidence refresh | 2026-12-04
 
@@ -11,7 +11,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |15/16 task acceptances; P0-16 completion assessment accepted with explicit follow-ups; P0-15 separate acceptance pending; no automatic stop to authorized next audit |
-| 1 | Financial Data Foundation | 0 | `specified` (P1-01 reconciliation refreshed against bfc08ae for review; full pack not yet accepted) | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01 source audit accepted; P1-02 authorized and in progress; full pack/material proposals remain task-specific review items |
+| 1 | Financial Data Foundation | 0 | `specified` (P1-01 reconciliation refreshed against bfc08ae for review; full pack not yet accepted) | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01 source audit accepted; P1-02 verified synthetic Sandbox scope at review; full pack/material proposals remain task-specific review items |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
