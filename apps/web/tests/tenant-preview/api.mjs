@@ -72,7 +72,10 @@ http
         try {
           const update = JSON.parse(body);
           if (req.method === "PATCH") {
-            if (typeof update.delay !== "number" || Object.keys(update).length !== 1)
+            if (
+              typeof update.delay !== "number" ||
+              Object.keys(update).length !== 1
+            )
               throw new Error("Invalid fixture delay");
             state = { ...state, delay: update.delay };
           } else {
@@ -247,6 +250,91 @@ http
       );
       return;
     }
+    // P1-05 browser-only fake; real authorization is tested with PostgreSQL/BFF.
+    if (url.pathname.startsWith("/api/v1/connectors") && state.connector) {
+      if (
+        req.method !== "POST" ||
+        !active ||
+        req.headers["x-tenant-id"] !== active.tenant_id ||
+        req.headers["x-session-generation"] !== proof() ||
+        req.headers["x-csrf-token"] !== proof()
+      ) {
+        send(403, {});
+        return;
+      }
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 2048) {
+          send(413, {});
+          return;
+        }
+      }
+      let body;
+      try {
+        body = JSON.parse(raw);
+      } catch {
+        send(400, {});
+        return;
+      }
+      const id = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+      if (url.pathname === "/api/v1/connectors") {
+        if (!body.confirmed) {
+          send(422, {});
+          return;
+        }
+        state.connectorAttempt = {
+          id,
+          workspace_id: body.workspace_id,
+          issuer: "mock",
+          environment: "synthetic",
+          state: "open",
+          expires_at: new Date(Date.now() + 300000).toISOString(),
+          connection_hint: "mock-" + "d".repeat(32),
+          accounts: [],
+        };
+        state.connectorNonce = body.nonce;
+        send(200, state.connectorAttempt);
+        return;
+      }
+      if (
+        !state.connectorAttempt ||
+        body.nonce !== state.connectorNonce ||
+        !url.pathname.startsWith(`/api/v1/connectors/${id}/`)
+      ) {
+        send(404, {});
+        return;
+      }
+      const attempt = state.connectorAttempt;
+      if (url.pathname.endsWith("/cancel")) {
+        state.connectorAttempt = null;
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      if (url.pathname.endsWith("/complete")) {
+        if (state.connectorError) {
+          send(503, {});
+          return;
+        }
+        attempt.state = "verified";
+        attempt.connection_hint = null;
+        attempt.accounts = [
+          {
+            id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+            kind: "checking",
+            currency: "USD",
+          },
+          {
+            id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+            kind: "credit_card",
+            currency: "USD",
+          },
+        ];
+      }
+      send(200, attempt);
+      return;
+    }
     // Read-only empty consent state for the implemented P0-11 Privacy page.
     // This fixture cannot grant/revoke consent or prove backend authorization.
     if (url.pathname === "/api/v1/consents" && req.method === "GET") {
@@ -284,25 +372,66 @@ http
         200,
         url.pathname.endsWith("/scope")
           ? { tenant_id: active.tenant_id, mode: "unified", workspace_ids: [] }
-          : { items: [], limit: 100, offset: 0, has_more: false },
+          : {
+              items: state.connector
+                ? [
+                    {
+                      id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+                      tenant_id: active.tenant_id,
+                      name: "Synthetic connector workspace",
+                      type: "personal",
+                      role: "Owner",
+                      version: 1,
+                      created_at: "2026-12-05T00:00:00Z",
+                      business: null,
+                    },
+                  ]
+                : [],
+              limit: 100,
+              offset: 0,
+              has_more: false,
+            },
       );
       return;
     }
-    if (["/api/v1/demo/profiles", "/api/v1/demo/current", "/api/v1/accounts", "/api/v1/transactions",
-      "/api/v1/summary/cash"].includes(url.pathname)) {
-      if (req.method !== "GET" || req.headers["x-tenant-id"] !== active?.tenant_id ||
-          req.headers["x-session-generation"] !== proof()) {
+    if (
+      [
+        "/api/v1/demo/profiles",
+        "/api/v1/demo/current",
+        "/api/v1/accounts",
+        "/api/v1/transactions",
+        "/api/v1/summary/cash",
+      ].includes(url.pathname)
+    ) {
+      if (
+        req.method !== "GET" ||
+        req.headers["x-tenant-id"] !== active?.tenant_id ||
+        req.headers["x-session-generation"] !== proof()
+      ) {
         send(404, {});
         return;
       }
       if (url.pathname === "/api/v1/demo/profiles")
-        send(200, ["salaried", "family", "freelancer", "small_business",
-          "financial_stress", "multiple_businesses"].map((key) =>
-          ({ key, label: key.replaceAll("_", " ") })));
+        send(
+          200,
+          [
+            "salaried",
+            "family",
+            "freelancer",
+            "small_business",
+            "financial_stress",
+            "multiple_businesses",
+          ].map((key) => ({ key, label: key.replaceAll("_", " ") })),
+        );
       else if (url.pathname === "/api/v1/demo/current")
         send(200, { dataset_id: null });
       else if (url.pathname === "/api/v1/summary/cash")
-        send(200, { tenant_id: active.tenant_id, mode: "unified", workspace_ids: [], groups: [] });
+        send(200, {
+          tenant_id: active.tenant_id,
+          mode: "unified",
+          workspace_ids: [],
+          groups: [],
+        });
       else send(200, []);
       return;
     }

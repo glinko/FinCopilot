@@ -156,17 +156,16 @@ async def complete(
         raise ConnectorFailure(404)
     source = (
         await context.session.execute(
-            text(
-                "SELECT c.remote_uuid,p.external_id FROM app.connector_attempts a "
-                "JOIN app.provider_profile_contexts c ON (c.tenant_id,c.id)=(a.tenant_id,a.context_id) "
-                "JOIN app.provider_profiles p ON (p.tenant_id,p.id)=(c.tenant_id,c.profile_id) "
-                "WHERE a.tenant_id=:tenant AND a.id=:id"
-            ),
-            {"tenant": context.scope.tenant_id, "id": identity},
+            text("SELECT * FROM app.connector_mock_source(:id,:nonce,:browser)"),
+            {
+                "id": identity,
+                "nonce": digest(value.nonce, "nonce"),
+                "browser": digest(generation, "browser"),
+            },
         )
     ).one()
     receipt = await MockConnector().verify(
-        source.remote_uuid, source.external_id, value.connection_id
+        source.remote_uuid, source.profile_id, value.connection_id
     )
     if receipt is None:
         raise ConnectorFailure(404)

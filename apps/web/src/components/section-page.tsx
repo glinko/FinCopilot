@@ -3,6 +3,7 @@ import { ArrowRight, LockKeyhole, Wallet } from "lucide-react";
 import { Button } from "@fincopilot/ui";
 import type { Section } from "@/lib/navigation";
 import { DemoPanel } from "./demo-panel";
+import { ConnectorPanel } from "./connector-panel";
 
 export function SectionPage({ section }: { section: Section }) {
   const today = section.href === "/today";
@@ -31,16 +32,17 @@ export function SectionPage({ section }: { section: Section }) {
               </h2>
               <p>
                 Bring your financial life into one place, then explore it at
-                your own pace. Account connections will be available in a later
-                build.
+                your own pace. Try the synthetic connection flow in Accounts.
               </p>
-              <Button disabled>
-                <Wallet size={17} aria-hidden="true" />
-                Connect an account
+              <Button asChild>
+                <Link href="/accounts">
+                  <Wallet size={17} aria-hidden="true" />
+                  Try a demo connection
+                </Link>
               </Button>
               <span className="connection-note">
                 <LockKeyhole size={13} aria-hidden="true" /> Unavailable in this
-                preview
+                preview for real banks
               </span>
             </div>
             <div className="welcome-art" aria-hidden="true">
@@ -83,15 +85,18 @@ export function SectionPage({ section }: { section: Section }) {
             </section>
           </div>
         </>
-      ) : section.label === "Accounts" ? <DemoPanel view="accounts" /> : (
+      ) : section.label === "Accounts" ? (
+        <>
+          <ConnectorPanel />
+          <DemoPanel view="accounts" />
+        </>
+      ) : (
         <section className="panel feature-panel">
           <span className="feature-icon">
             <section.icon size={30} strokeWidth={1.5} aria-hidden="true" />
           </span>
           <span className="badge neutral-badge">Not available yet</span>
-          <h2>
-            This space is taking shape
-          </h2>
+          <h2>This space is taking shape</h2>
           <p>{section.description}</p>
           <p className="small-note">
             This is a navigation preview. No live data or active financial

@@ -503,6 +503,26 @@ button:disabled {
 .demo-controls button:disabled {
   opacity: 0.55;
 }
+.connector-panel {
+  margin-bottom: 20px;
+}
+.connector-panel dialog {
+  max-width: min(520px, calc(100vw - 32px));
+  border: 1px solid #c9d3e1;
+  border-radius: 14px;
+  padding: 24px;
+  color: var(--text);
+  background: var(--canvas, white);
+}
+.connector-panel dialog::backdrop {
+  background: rgb(22 40 63 / 45%);
+}
+.connector-panel dialog button {
+  margin: 8px 8px 0 0;
+}
+.connector-panel input[type="checkbox"] {
+  margin-right: 8px;
+}
 .demo-panel ul {
   margin: 10px 0 18px;
   padding-left: 20px;

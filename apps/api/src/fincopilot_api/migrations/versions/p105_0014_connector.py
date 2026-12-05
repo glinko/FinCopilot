@@ -29,6 +29,7 @@ def upgrade() -> None:
     for signature in (
         "connector_start_mock(uuid,uuid,text,text)",
         "connector_require(uuid,text,text)",
+        "connector_mock_source(uuid,text,text)",
         "connector_cancel(uuid,text,text)",
         "connector_finish_mock(uuid,text,text,text)",
     ):
@@ -146,6 +147,19 @@ BEGIN
     OR p.generation<>a.profile_generation OR a.expires_at<=clock_timestamp() THEN
     RAISE EXCEPTION 'Connector denied' USING ERRCODE='42501'; END IF;
   RETURN a;
+END $$;
+
+CREATE FUNCTION app.connector_mock_source(p_attempt uuid,p_nonce text,p_browser text)
+  RETURNS TABLE(remote_uuid uuid,profile_id text) LANGUAGE plpgsql SECURITY DEFINER
+  SET search_path=pg_catalog,pg_temp AS $$
+DECLARE a app.connector_attempts;
+BEGIN
+  a=app.connector_require(p_attempt,p_nonce,p_browser);
+  IF a.state<>'open' OR a.issuer<>'mock' THEN
+    RAISE EXCEPTION 'Connector denied' USING ERRCODE='42501'; END IF;
+  RETURN QUERY SELECT c.remote_uuid,p.external_id::text FROM app.provider_profile_contexts c
+    JOIN app.provider_profiles p ON (p.tenant_id,p.id)=(c.tenant_id,c.profile_id)
+    WHERE c.tenant_id=a.tenant_id AND c.id=a.context_id;
 END $$;
 
 CREATE FUNCTION app.connector_finish_mock(p_attempt uuid,p_nonce text,p_browser text,p_connection text)
