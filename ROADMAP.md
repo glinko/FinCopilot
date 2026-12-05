@@ -85,7 +85,7 @@ and distinguish the published snapshot from that original baseline.
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
 | P0-14 | Maintainer accepted current implementation; further attention required | Local full regression passed previously; exact-image audit covers17 CVEs/61 High matches with no approved dispositions or suppressions. Maintainer deferred targeted SQLite/infocmp fixes on2026-12-05. Operator binary/native limitation and hosted preview compatibility remain; [audit](docs/security/P0-14_CVE_APPLICABILITY_AUDIT.md), [report](docs/implementation/phase-00/reports/P0-14_REPORT.md) |
 | P0-15 | In progress under explicit assignment; full review gated | Six-persona catalog, atomic Personal+Business onboarding, scoped Today/Accounts reads, exact cash summary and reset-after-refresh passed local unit/isolated PostgreSQL; hosted identity, synthetic UI and worker checks passed at source-bound revisions. [Report](docs/implementation/phase-00/reports/P0-15_REPORT.md); full new-demo E2E/clean setup evidence remain open; P0-14 is accepted and dependency sequencing is advisory. |
-| P0-16 | Explicitly assigned for completion evidence review | Completion reconciliation/review; explicit next-phase authorization |
+| P0-16 | Evidence assessment submitted for review | [25-criterion/test/WL matrix](docs/implementation/phase-00/reports/PHASE_00_COMPLETION_REPORT.md) and [Phase 1 handoff](docs/implementation/phase-00/reports/PHASE_01_HANDOFF.md); main CI quality/integration passed, browser/security failed with follow-ups; independent closure decision pending |
 
 Infrastructure bootstrap update (2026-12-02 UTC): separately authorized tooling
 and direct Proxmox inventory are recorded in the

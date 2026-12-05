@@ -141,7 +141,8 @@
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
     "P0-14": "Maintainer accepted current Debian/system-linked Psycopg implementation with further attention required: runtime CVEs, operator support and hosted browser compatibility. Failed security checks remain visible; follow-ups do not block independent development.",
-    "P0-15": "Synthetic integration implemented and locally verified; remaining new-demo E2E and clean setup evidence is tracked in P0-16. P0-14 is accepted and no longer a dependency blocker. P0-15 acceptance is pending."
+    "P0-15": "Synthetic integration implemented and locally verified; remaining new-demo E2E and clean setup evidence is tracked in P0-16. P0-14 is accepted and no longer a dependency blocker. P0-15 acceptance is pending.",
+    "P0-16": "Evidence assessment submitted for review: 25 DoD criteria, 20 scenarios, 28 tenant checks and Phase 1 handoff. Main CI quality/integration passed; security API-image and hosted tenant-switch browser failed with explicit follow-ups. Independent phase closure pending."
   },
   "tests": {
     "P0-07": [

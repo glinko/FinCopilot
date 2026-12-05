@@ -1,5 +1,7 @@
 # Financial Copilot risk register — P0-11
 
+Current maintainer disposition (2026-12-05): P0-09/P0-14 accepted at checkpoint `8ada042` with follow-ups under [the effective decision](../implementation/MAINTAINER_CONTINUATION_DECISION.md). RISK-14/15/16 remain open attention items; earlier wording that the new source was unaccepted is historical. Keep scanner failures visible and revisit before expanded exposure/live use. P0-16 consolidated setup/demo/ADR/operations follow-ups are listed in its [completion assessment](../implementation/phase-00/reports/PHASE_00_COMPLETION_REPORT.md).
+
 Baseline: synthetic Phase0 with explicit tenant/source/consent boundaries. Residual
 risks and future gates are separate from actual task defects; critical isolation
 defects must be fixed before acceptance. A proposal is not approval; a skipped

@@ -231,7 +231,7 @@ tasks:
   report: reports/P0-15_REPORT.md
 - id: P0-16
   name: Phase Completion Review
-  status: pending
+  status: review
   criticality: high
   review_required: true
   dependencies:
