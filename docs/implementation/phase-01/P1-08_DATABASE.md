@@ -74,3 +74,13 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-08_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+
+
+## P1-03 provider composition amendment — review proposal
+
+Maintainer requested independent provider switching/composition. See
+[ADR-016 proposal](../../decisions/ADR-016-provider-composition.md) and
+[current client/routing boundary](../../providers/QUILTT_INTEGRATION.md).
+
+Provider portability handoff: append route revisions, immutable source bindings and multiple scoped external references to canonical accounts/transactions as needed; preserve accepted canonical IDs and existing namespace history. An account_mapping_ref from the pure P1-03 contract must be resolved for tenant, source access, proof and current state in DB, never treated as authorization by UUID alone. Test nonempty upgrade/restore and rollback without losing source/classification/allocation history.
+This amends the design handoff; no implementation of this task is claimed by P1-03.

@@ -74,3 +74,13 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-13_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+
+
+## P1-03 provider composition amendment — review proposal
+
+Maintainer requested independent provider switching/composition. See
+[ADR-016 proposal](../../decisions/ADR-016-provider-composition.md) and
+[current client/routing boundary](../../providers/QUILTT_INTEGRATION.md).
+
+Provider cutover handoff: support an explicit source migration boundary, provider-specific checkpoints, overlapping-history reconciliation, evidence-based canonical matching and ambiguity quarantine. Preserve old source provenance/read-only history and stable canonical IDs, prevent duplicate counts, verify pending/posted/removal semantics and per-currency totals, and provide controlled route/binding rollback. A timeout does not authorize automatic bank-provider replacement.
+This amends the design handoff; no implementation of this task is claimed by P1-03.

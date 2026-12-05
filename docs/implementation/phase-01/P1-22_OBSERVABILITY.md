@@ -74,3 +74,13 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-22_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+
+
+## P1-03 provider composition amendment — review proposal
+
+Maintainer requested independent provider switching/composition. See
+[ADR-016 proposal](../../decisions/ADR-016-provider-composition.md) and
+[current client/routing boundary](../../providers/QUILTT_INTEGRATION.md).
+
+Provider cost handoff: record acquisition/enrichment processing chain and operation volume by approved scope without financial values/identifiers in labels. Use actual versioned price units/currency/effective dates, quotas/bundles and budget approvals; unknown prices are not zero. Prefer bounded incremental work and explicit reprocessing idempotence over duplicate provider calls. Do not dispatch data to extra providers merely to compare results/prices, and account for Environment-wide upstream enrichment that already occurs before local routing selection.
+This amends the design handoff; no implementation of this task is claimed by P1-03.

@@ -1,5 +1,10 @@
 # P1-02 — Provider Sandbox setup
 
+## Maintainer acceptance — 2026-12-05
+
+Accepted at `80d6be954dba9d3d7c3f20e5d36b8e6adcca8098`: «Отлично. Едем дальше». Current status: `completed`; limits and previous review wording remain historical. See [acceptance log](../ACCEPTANCE_LOG.md).
+
+
 ## Status, authority and source
 
 Status: `review`; independent acceptance pending. Verified implementation source: `6072bff`; final report/status metadata follows that source. Base:

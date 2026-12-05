@@ -25,7 +25,7 @@ tasks:
   report: reports/P1-01_REPORT.md
 - id: P1-02
   name: Provider Sandbox Setup
-  status: review
+  status: completed
   criticality: high
   review_required: true
   dependencies:
@@ -35,7 +35,7 @@ tasks:
   report: reports/P1-02_REPORT.md
 - id: P1-03
   name: Quiltt API Client
-  status: pending
+  status: in_progress
   criticality: high
   review_required: true
   dependencies:

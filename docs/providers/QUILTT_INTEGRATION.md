@@ -1,0 +1,79 @@
+# Quiltt typed client and provider composition
+
+P1-03 review candidate. Client: `fincopilot_api.providers.quiltt`; pure route
+contracts: `providers.routing`. Design: [ADR-016 proposal](../decisions/ADR-016-provider-composition.md).
+No public connection endpoint, runtime gateway registration, schema migration,
+paid/live switch or automatic vendor selection is introduced by importing them.
+
+## Client boundary
+
+`QuilttConfig` accepts only Sandbox, fixed `2026-04-01` version, protected API key
+and configuration reference. No caller-selected host/TLS/proxy option. Requests go
+only to fixed `api.quiltt.io` REST Profile reads and allowlisted GraphQL **queries**;
+no arbitrary queries/mutations, redirects or ambient proxy settings. API management
+key and Profile Session token are used separately. They and data-model reprs are
+suppressed; errors never include response bodies, URLs, IDs or upstream messages.
+
+The client uses the existing locked httpx2 transport directly, avoiding AsyncClient
+INFO logs that include Profile UUID URLs. Response streams are always closed,
+decoded bytes bounded at 2 MiB, JSON uses Decimal and rejects nonfinite constants
+and duplicate keys. Each HTTP read has a 12-second total deadline and socket/pool
+timeouts, at most three read attempts and bounded backoff. 429 Retry-After seconds
+or HTTP-date is respected; long/unknown delays return a sanitized unavailable error
+without immediate retry. No ambiguous writes are retried because writes are absent.
+
+`verify_schema` verifies selected FinGoal type metadata. Successful data responses
+must echo the pinned version. `accounts` includes nullable exact balance observations;
+`transaction_page` and bounded `transactions` include source fields and selected
+FinGoal category/recurring/tags/timestamp. No confidence or vendor monetary fields
+are fabricated. Models ignore additive unknown fields; incompatible selected
+types/enums, count drift, duplicate IDs, cursor cycles, missing pages and partial
+GraphQL errors fail explicitly. A failed enumeration never returns a complete result.
+An opaque list cursor is not an incremental synchronization checkpoint.
+The convenience full enumeration is capped at 80 pages / 2,000 records to bound
+memory. Larger imports use typed pages and the resumable, budgeted orchestration
+owned by P1-11/12; reaching the cap is not reported as complete history.
+
+This is a provider DTO/transport, not canonical normalization. P1-09 owns currency
+exponents/rounding, provider-to-domain status/identity mapping and normalization;
+P1-11/12/13 own persistence/checkpoints/removal semantics. Completeness of a listing
+does not prove full history coverage, freshness or deletion from absence.
+
+`ProfileSession` must come from trusted server mapping. Client checks configuration
+and returned Profile ID; it does not infer FinCopilot tenant membership/source
+authorization from an upstream token. P1-04 must establish that mapping before any
+product integration. Existing gateway verifies current tenant/source/consent and
+remains unchanged/Mock-only until the appropriate reviewed migration/adapter work.
+
+## Operation capability matrix
+
+| Operation | Client availability | Meaning |
+|---|---|---|
+| schema_read/profile_read | Supported | Allowlisted metadata/REST reads, not an authorization grant |
+| accounts/balances/transactions | Supported | Selected typed read operations; actual Session/source scope still checked |
+| enrichment_read | Unknown until selected schema verified, then supported | Actual record may still be null/pending; capability is not result completeness |
+| transactions_refresh | Unsupported | P1-02 Environment feature disabled; no request method provided |
+| mutations/incremental_checkpoint | Unsupported | No creation/enrichment write/checkpoint semantics silently added |
+| Other operation | Unknown | No fallback or guessed implementation |
+
+## Example configurations and limits
+
+| Desired chain | Route intent | Required work/verification |
+|---|---|---|
+| Quiltt (e.g. Plaid upstream) + FinGoal via Quiltt | Bank routes: Quiltt; enrichment: embedded FinGoal | Consume existing remoteData once; preserve origin and delivery provenance |
+| Direct Plaid bank data + another enrichment service | Bank routes: Plaid; enrichment: external, independent reference | Actual adapter, approved data rights/minimal fields, scoped mapping and usage budget |
+| Direct Plaid + Quiltt/FinGoal enrichment | Bank routes: Plaid; external enrichment/import via Quiltt | Verify external transaction import API/entitlements/profile scope; enrichment copy is not a second bank-fact import |
+| Accounts from A, balances/transactions from B | Different bank-data references | Verified canonical account mapping and access/coverage; no matching by name/amount/date alone |
+| Replace enrichment by price | New enrichment route revision; bank bindings unchanged | Actual price/quotas/rights; disable/avoid upstream automatic processing where appropriate |
+| Replace bank-data source | New source namespace/binding and controlled cutover | Reauthorization if required, overlap reconciliation, no double counting and source-specific checkpoint/rollback |
+
+`RoutePlan.validate` checks a trusted capability snapshot, tenant consistency,
+current expected revision, required mapping reference and embedded/external processing
+intent. A reference UUID must later be resolved/verified in DB; the pure contract
+does not prove ownership or consent. No runtime route dispatcher exists yet.
+
+Quiltt's enabled enrichment acts across its Environment. Local preference alone
+cannot suppress vendor processing or charges; do not enable all integrations to
+compare prices on customer data. Start with explicit server configuration and
+bounded, approved use; implement usage budgets with P1-22. Actual credentials,
+terms, price schedules and IDs are not stored in route plans or this document.

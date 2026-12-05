@@ -1,0 +1,461 @@
+"""Server-only, read-only Quiltt Sandbox transport; never an authorization grant."""
+
+import asyncio
+import json
+from collections.abc import Awaitable, Callable
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from email.utils import parsedate_to_datetime
+from math import ceil
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+import httpx2 as httpx
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
+
+from fincopilot_api.providers.contracts import ErrorCode, ProviderError, Support
+
+VERSION: Literal["2026-04-01"] = "2026-04-01"
+MAX_BYTES = 2_097_152
+Identifier = Annotated[str, Field(strict=True, min_length=1, max_length=128)]
+SCHEMA = """query { transaction: __type(name:"TransactionRemoteDataFingoalEnrichment") {
+ fields {name type {kind name ofType {kind name ofType {kind name}}}}}
+ response: __type(name:"RemoteDataFingoalEnrichedTransaction") {fields {name type {kind name ofType {kind name ofType {kind name}}}}} }"""
+ACCOUNTS = """query {profile {id} accounts {id kind currencyCode provider
+ balance {at available current limit}}}"""
+TRANSACTIONS = """query($after:String) {profile {id} transactions(first:25,after:$after,sort:DATE_ASC) {
+ count edges {node {id amount currencyCode date entryType status provider account {id}
+ remoteData {fingoal {enrichment {timestamp response {category isRecurring transactionTags}}}}}}
+ pageInfo {hasNextPage endCursor}}}"""
+
+
+class QuilttFailure(ProviderError):
+    def __init__(self, code: ErrorCode, retry_after_seconds: int | None = None):
+        super().__init__(code)
+        self.retry_after_seconds = retry_after_seconds
+
+
+class DataModel(BaseModel):
+    model_config = ConfigDict(extra="ignore", frozen=True, hide_input_in_errors=True)
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}(provider_data=suppressed)"
+
+    def __str__(self) -> str:
+        return self.__repr__()
+
+
+def credential(value: SecretStr) -> SecretStr:
+    text = value.get_secret_value()
+    if not 16 <= len(text) <= 4096 or any(ord(c) < 33 or ord(c) > 126 for c in text):
+        raise ValueError("Invalid credential")
+    return value
+
+
+class QuilttConfig(DataModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+    reference: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,62}$")]
+    api_key: SecretStr = Field(repr=False)
+    environment: Literal["sandbox"] = "sandbox"
+    api_version: Literal["2026-04-01"] = VERSION
+
+    @field_validator("api_key")
+    @classmethod
+    def secret(cls, value: SecretStr) -> SecretStr:
+        return credential(value)
+
+
+class ProfileSession(DataModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+    configuration_ref: str
+    profile_id: Annotated[str, Field(pattern=r"^p_[A-Za-z0-9]{1,120}$")]
+    token: SecretStr = Field(repr=False)
+
+    @field_validator("token")
+    @classmethod
+    def secret(cls, value: SecretStr) -> SecretStr:
+        return credential(value)
+
+
+def exact(value: object) -> Decimal | None:
+    if value is None:
+        return None
+    if type(value) is int:
+        return Decimal(value)
+    if isinstance(value, Decimal) and value.is_finite():
+        return value
+    raise ValueError("Invalid exact number")
+
+
+class Balance(DataModel):
+    at: AwareDatetime | None
+    available: Decimal | None
+    current: Decimal | None
+    limit: Decimal | None
+
+    @field_validator("available", "current", "limit", mode="before")
+    @classmethod
+    def numbers(cls, value: object) -> Decimal | None:
+        return exact(value)
+
+
+class Account(DataModel):
+    id: Identifier
+    kind: Annotated[str, Field(strict=True, min_length=1, max_length=64)]
+    currency_code: StrictStr | None = Field(alias="currencyCode")
+    provider: Identifier
+    balance: Balance | None
+
+
+class AccountRef(DataModel):
+    id: Identifier
+
+
+class EnrichmentResponse(DataModel):
+    category: StrictStr | None
+    recurring: StrictBool | None = Field(alias="isRecurring")
+    tags: tuple[StrictStr, ...] | None = Field(alias="transactionTags", max_length=100)
+
+
+class Enrichment(DataModel):
+    timestamp: AwareDatetime
+    response: EnrichmentResponse | None
+
+
+class Fingoal(DataModel):
+    enrichment: Enrichment | None
+
+
+class RemoteData(DataModel):
+    fingoal: Fingoal | None
+
+
+class Transaction(DataModel):
+    id: Identifier
+    amount: Decimal
+    currency_code: StrictStr | None = Field(alias="currencyCode")
+    date: date
+    entry_type: Literal["CREDIT", "DEBIT"] = Field(alias="entryType")
+    status: Literal["PENDING", "POSTED"]
+    provider: Identifier
+    account: AccountRef
+    remote_data: RemoteData | None = Field(alias="remoteData")
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def number(cls, value: object) -> Decimal:
+        result = exact(value)
+        if result is None:
+            raise ValueError("Missing amount")
+        return result
+
+    @model_validator(mode="after")
+    def sign(self) -> "Transaction":
+        if self.amount != 0 and (self.amount > 0) != (self.entry_type == "CREDIT"):
+            raise ValueError("Invalid entry sign")
+        return self
+
+
+class Edge(DataModel):
+    node: Transaction
+
+
+class PageInfo(DataModel):
+    has_next: StrictBool = Field(alias="hasNextPage")
+    end_cursor: Annotated[str, Field(strict=True, min_length=1, max_length=4096)] | None = Field(
+        alias="endCursor"
+    )
+
+
+class TransactionPage(DataModel):
+    count: Annotated[StrictInt, Field(ge=0)]
+    edges: Annotated[tuple[Edge, ...], Field(max_length=25)]
+    page_info: PageInfo = Field(alias="pageInfo")
+
+
+class ProfileReceipt(DataModel):
+    id: Identifier
+    uuid: UUID
+
+
+class _Temporary(Exception):
+    def __init__(self, delay: int | None = None, retry: bool = True):
+        self.delay, self.retry = delay, retry
+        super().__init__("temporarily_unavailable")
+
+
+def retry_after(value: str) -> int | None:
+    if len(value) > 128:
+        return None
+    try:
+        if value.isascii() and value.isdigit():
+            result = int(value)
+            return result if result <= 86400 else None
+        observed = parsedate_to_datetime(value)
+        if observed.utcoffset() is None:
+            return None
+        result = max(0, ceil((observed - datetime.now(timezone.utc)).total_seconds()))
+        return result if result <= 86400 else None
+    except (ValueError, OverflowError, TypeError):
+        return None
+
+
+def no_constant(value: str) -> None:
+    raise ValueError("Invalid JSON number")
+
+
+def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key")
+        result[key] = value
+    return result
+
+
+class QuilttClient:
+    """No credential, URL or financial response logging; no mutations or arbitrary queries."""
+
+    def __init__(
+        self,
+        config: QuilttConfig,
+        transport: httpx.AsyncBaseTransport | None = None,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    ):
+        self.config = config
+        # Use the transport directly: AsyncClient INFO logging includes Profile UUID URLs.
+        self._http = transport or httpx.AsyncHTTPTransport(trust_env=False, retries=0)
+        self._sleep = sleep
+        self._enrichment_verified = False
+
+    def __repr__(self) -> str:
+        return "QuilttClient(sandbox, credentials=suppressed)"
+
+    async def aclose(self) -> None:
+        await self._http.aclose()
+
+    async def _attempt(
+        self, method: str, path: str, secret: SecretStr, payload: dict[str, Any] | None
+    ) -> dict[str, Any]:
+        request = httpx.Request(
+            method,
+            "https://api.quiltt.io" + path,
+            headers={
+                "Authorization": "Bearer " + secret.get_secret_value(),
+                "Content-Type": "application/json",
+                "Quiltt-Version": VERSION,
+                "User-Agent": "FinCopilot-Quiltt-Sandbox/1.0",
+            },
+            json=payload,
+            extensions={"timeout": {"connect": 2, "read": 5, "write": 3, "pool": 2}},
+        )
+        response = await self._http.handle_async_request(request)
+        try:
+            status = response.status_code
+            if status in {401, 403}:
+                raise QuilttFailure(ErrorCode.DENIED)
+            if status in {404, 410}:
+                raise QuilttFailure(ErrorCode.DISCONNECTED)
+            if status == 429:
+                header = response.headers.get("Retry-After")
+                delay = retry_after(header) if header is not None else None
+                raise _Temporary(delay, header is None or delay is not None and delay <= 2)
+            if status in {500, 502, 503, 504}:
+                raise _Temporary()
+            if status != 200 or response.headers.get("Quiltt-Version") != VERSION:
+                raise QuilttFailure(ErrorCode.INVALID_RESPONSE)
+            raw = bytearray()
+            async for chunk in response.aiter_bytes():
+                if len(raw) + len(chunk) > MAX_BYTES:
+                    raise QuilttFailure(ErrorCode.INVALID_RESPONSE)
+                raw.extend(chunk)
+            value = json.loads(
+                raw,
+                parse_float=Decimal,
+                parse_constant=no_constant,
+                object_pairs_hook=unique_object,
+            )
+            if not isinstance(value, dict):
+                raise QuilttFailure(ErrorCode.INVALID_RESPONSE)
+            return value
+        finally:
+            await response.aclose()
+
+    async def _request(
+        self, method: str, path: str, secret: SecretStr, payload: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        if method == "GET":
+            try:
+                if path != "/v1/profiles/" + str(UUID(path.removeprefix("/v1/profiles/"))):
+                    raise ValueError
+            except ValueError:
+                raise QuilttFailure(ErrorCode.INVALID_REQUEST) from None
+        elif (
+            method != "POST"
+            or path != "/v1/graphql"
+            or not payload
+            or payload.get("query") not in {SCHEMA, ACCOUNTS, TRANSACTIONS}
+        ):
+            raise QuilttFailure(ErrorCode.INVALID_REQUEST)
+        try:
+            async with asyncio.timeout(12):
+                for attempt in range(3):
+                    try:
+                        return await self._attempt(method, path, secret, payload)
+                    except (httpx.HTTPError, _Temporary) as error:
+                        temporary = error if isinstance(error, _Temporary) else _Temporary()
+                        if attempt == 2 or not temporary.retry:
+                            raise QuilttFailure(ErrorCode.UNAVAILABLE, temporary.delay) from None
+                        await self._sleep(
+                            temporary.delay if temporary.delay is not None else 0.1 * 2**attempt
+                        )
+        except TimeoutError:
+            raise QuilttFailure(ErrorCode.UNAVAILABLE) from None
+        except (ValueError, RecursionError, UnicodeError):
+            raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
+        raise QuilttFailure(ErrorCode.UNAVAILABLE)
+
+    async def verify_schema(self) -> None:
+        self._enrichment_verified = False
+        body = await self._request("POST", "/v1/graphql", self.config.api_key, {"query": SCHEMA})
+        data = self._data(body)
+        try:
+            wrapper = {field["name"]: field["type"] for field in data["transaction"]["fields"]}
+            fields = {field["name"]: field["type"] for field in data["response"]["fields"]}
+            timestamp = wrapper["timestamp"]
+            if timestamp["kind"] != "NON_NULL" or timestamp["ofType"]["name"] != "DateTime":
+                raise ValueError
+            if wrapper["response"]["name"] != "RemoteDataFingoalEnrichedTransaction":
+                raise ValueError
+            if fields["category"]["name"] != "String" or fields["isRecurring"]["name"] != "Boolean":
+                raise ValueError
+            tags = fields["transactionTags"]
+            if (
+                tags["kind"] != "LIST"
+                or tags["ofType"]["kind"] != "NON_NULL"
+                or tags["ofType"]["ofType"]["name"] != "String"
+            ):
+                raise ValueError
+        except (KeyError, TypeError, ValueError):
+            raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
+        self._enrichment_verified = True
+
+    @staticmethod
+    def _data(body: dict[str, Any]) -> dict[str, Any]:
+        if body.get("errors") or not isinstance(body.get("data"), dict):
+            raise QuilttFailure(ErrorCode.INVALID_RESPONSE)
+        return dict(body["data"])
+
+    async def _query(
+        self, session: ProfileSession, query: str, variables: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        if session.configuration_ref != self.config.reference:
+            raise QuilttFailure(ErrorCode.DENIED)
+        data = self._data(
+            await self._request(
+                "POST", "/v1/graphql", session.token, {"query": query, "variables": variables or {}}
+            )
+        )
+        if (
+            not isinstance(data.get("profile"), dict)
+            or data["profile"].get("id") != session.profile_id
+        ):
+            raise QuilttFailure(ErrorCode.DENIED)
+        return data
+
+    async def get_profile(self, identity: UUID) -> ProfileReceipt:
+        if not isinstance(identity, UUID):
+            raise QuilttFailure(ErrorCode.INVALID_REQUEST)
+        body = await self._request("GET", "/v1/profiles/" + str(identity), self.config.api_key)
+        try:
+            result = ProfileReceipt.model_validate(body)
+            if result.uuid != identity:
+                raise QuilttFailure(ErrorCode.DENIED)
+            return result
+        except ValidationError:
+            raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
+
+    async def accounts(self, session: ProfileSession) -> tuple[Account, ...]:
+        data = await self._query(session, ACCOUNTS)
+        try:
+            rows = data["accounts"]
+            if not isinstance(rows, list) or len(rows) > 100:
+                raise ValueError
+            result = tuple(Account.model_validate(row) for row in rows)
+            if len({row.id for row in result}) != len(result):
+                raise ValueError
+            return result
+        except (KeyError, ValueError, TypeError):
+            raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
+
+    async def transaction_page(
+        self, session: ProfileSession, after: str | None = None
+    ) -> TransactionPage:
+        if after is not None and (not isinstance(after, str) or not 1 <= len(after) <= 4096):
+            raise QuilttFailure(ErrorCode.INVALID_REQUEST)
+        data = await self._query(session, TRANSACTIONS, {"after": after})
+        try:
+            page = TransactionPage.model_validate(data["transactions"])
+            if page.page_info.has_next and (not page.edges or not page.page_info.end_cursor):
+                raise ValueError
+            return page
+        except (KeyError, ValueError, TypeError):
+            raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
+
+    async def transactions(
+        self, session: ProfileSession, max_pages: int = 80
+    ) -> tuple[Transaction, ...]:
+        if type(max_pages) is not int or not 1 <= max_pages <= 80:
+            raise QuilttFailure(ErrorCode.INVALID_REQUEST)
+        result: list[Transaction] = []
+        seen: set[str] = set()
+        cursors: set[str] = set()
+        cursor = None
+        total = None
+        for _ in range(max_pages):
+            page = await self.transaction_page(session, cursor)
+            total = page.count if total is None else total
+            if total != page.count:
+                raise QuilttFailure(ErrorCode.INVALID_RESPONSE)
+            for edge in page.edges:
+                if edge.node.id in seen:
+                    raise QuilttFailure(ErrorCode.INVALID_RESPONSE)
+                seen.add(edge.node.id)
+                result.append(edge.node)
+            if not page.page_info.has_next:
+                if len(result) != total:
+                    raise QuilttFailure(ErrorCode.INVALID_RESPONSE)
+                return tuple(result)
+            cursor = page.page_info.end_cursor
+            if cursor is None or cursor in cursors:
+                raise QuilttFailure(ErrorCode.INVALID_RESPONSE)
+            cursors.add(cursor)
+        raise QuilttFailure(ErrorCode.UNAVAILABLE)
+
+    def capability(self, operation: str) -> Support:
+        if operation == "enrichment_read":
+            return Support.SUPPORTED if self._enrichment_verified else Support.UNKNOWN
+        if operation in {
+            "schema_read",
+            "profile_read",
+            "accounts",
+            "balances",
+            "transactions",
+            "enrichment_read",
+        }:
+            return Support.SUPPORTED
+        if operation in {"transactions_refresh", "mutations", "incremental_checkpoint"}:
+            return Support.UNSUPPORTED
+        return Support.UNKNOWN

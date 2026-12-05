@@ -1,6 +1,6 @@
 # Financial Copilot — Development Roadmap
 
-Current coordination/acceptance: [maintainer decision, 2026-12-05](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14 accepted; residual work is tracked as follow-up. Dependencies recommend sequencing. P0-16 assessment accepted at `bfc08ae`; Phase 0 accepted tasks: 15/16 (93.75%), with P0-15 evidence/acceptance follow-ups retained. P1-01 architecture audit accepted at `17f4119`. Current assigned work: P1-02 at review: actual FinGoal enrichment on 168 Mock transactions, isolation and completed cleanup; optional refresh disabled, webhook delivery/business coverage/rights still unverified. Older progress counts below are historical snapshots.
+Current coordination/acceptance: [maintainer decision, 2026-12-05](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14 accepted; residual work is tracked as follow-up. Dependencies recommend sequencing. P0-16 assessment accepted at `bfc08ae`; Phase 0 accepted tasks: 15/16 (93.75%), with P0-15 evidence/acceptance follow-ups retained. P1-01 architecture audit accepted at `17f4119`. Current assigned work: P1-02 accepted at `80d6be9`. P1-03 in progress: typed Quiltt client and independent provider-composition contracts/design; source migration and priced routing execution remain future work. Older progress counts below are historical snapshots.
 
 Version 0.2 | Evidence refresh | 2026-12-04
 

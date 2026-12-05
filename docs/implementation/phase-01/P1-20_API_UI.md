@@ -74,3 +74,13 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-20_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+
+
+## P1-03 provider composition amendment — review proposal
+
+Maintainer requested independent provider switching/composition. See
+[ADR-016 proposal](../../decisions/ADR-016-provider-composition.md) and
+[current client/routing boundary](../../providers/QUILTT_INTEGRATION.md).
+
+Provider composition handoff: expose provider/capability/readiness and controlled migration state clearly, while financial UI remains based on canonical APIs. No client-supplied route/reference/feature flag grants access. Changing enrichment must not rewrite bank history or user confirmation. Present any required bank reauthorization/cutover and pending/unknown results honestly; no one-click seamless migration claim until implemented and tested.
+This amends the design handoff; no implementation of this task is claimed by P1-03.

@@ -1,5 +1,12 @@
 # Phase 1 — Financial Data Foundation
 
+Current P1-03 continuation: P1-02 accepted at `80d6be9`; typed Quiltt client and
+independent provider composition contracts/design are in progress. See
+[report](reports/P1-03_REPORT.md), [client guide](../../providers/QUILTT_INTEGRATION.md)
+and [ADR-016 proposal](../../decisions/ADR-016-provider-composition.md).
+Earlier P1-01/P1-02 checkpoints below remain source-bound history.
+
+
 Current continuation: P1-01 accepted at `17f4119`; P1-02 Sandbox verification is at review under the [acceptance log](ACCEPTANCE_LOG.md). Current owned Sandbox/FinGoal enrichment, isolation and cleanup are verified; optional refresh is disabled and webhook delivery/real-data rights remain unverified. See [current checkpoint](reports/P1-02_REPORT.md). Earlier P1-01-only authorization wording below describes the prior audit run.
 
 

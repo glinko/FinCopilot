@@ -17,6 +17,15 @@ by P1-02 for the bounded experiment. No runtime registry/namespace/consent/schem
 boundary changed. Webhook delivery, business coverage and broader rights remain
 unverified, and optional refresh is disabled.
 
+## P1-03 provider switching/composition update
+
+The maintainer explicitly requested independent bank-data/enrichment provider choice,
+including combining operations and controlling cost. [ADR-016 proposal](../decisions/ADR-016-provider-composition.md)
+and [client/route contracts](../providers/QUILTT_INTEGRATION.md) define the extension.
+P1-03 adds a typed Sandbox client and pure routing references. Operational registry,
+source-mapping/cutover, enrichment persistence and priced budgets remain separately
+implemented by P1-04/08/13/15/20/22. Existing Mock-only gateway/DB guards are intact.
+
 ## Concrete extension points
 
 | Area / disposition | Actual implementation | Smallest proposed adaptation and owner | Required check before affected use |

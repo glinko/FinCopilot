@@ -29,6 +29,17 @@ refresh is disabled by Environment entitlement. P1-03/15 should use actual field
 shape (nullable recurring, no confidence in this response type), preserve unknowns
 and never substitute provider enrichment for canonical monetary facts.
 
+## P1-03 provider portability reconciliation
+
+Existing separate protocols/canonical facts are reused. Current registry/data
+namespace coupling is not a provider migration solution. The maintainer's request
+adds independent operation routes, versioned configuration and migration/cost
+requirements through [ADR-016 proposal](../decisions/ADR-016-provider-composition.md).
+Source acquisition, delivery/orchestration and enrichment provenance remain distinct.
+The concrete future-task amendments identify source bindings, verified external
+mapping, cutover/checkpoints, enrichment history and budgets; no financial history
+or access boundary is silently changed in P1-03.
+
 ## Delta since the original planning baseline
 
 - Added authenticated six-persona catalog/current dataset, atomic Personal+Business

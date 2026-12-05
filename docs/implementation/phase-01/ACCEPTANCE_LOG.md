@@ -13,3 +13,14 @@ protected Sandbox credential and owned synthetic institutions; no production,
 paid service, external agreement, infrastructure or deployment is authorized.
 Material provider/token/consent/schema decisions retain their explicit scope.
 Full-pack optionality/denominator and subsequent task acceptance are not inferred.
+
+
+## P1-02 — accepted, 2026-12-05
+
+Maintainer response: «Отлично. Едем дальше», followed by an explicit request to
+support independent provider switching/composition. Reviewed revision:
+`80d6be954dba9d3d7c3f20e5d36b8e6adcca8098`. Accepted scope is the verified
+synthetic Sandbox experiment with its documented refresh/webhook/rights limits.
+P1-03 is the next single task, including compatible typed routing contracts and a
+reviewable portability design; no actual live-provider cutover, new paid integration,
+new rights/consent, data migration or production activation is authorized.

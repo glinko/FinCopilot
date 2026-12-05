@@ -1,6 +1,6 @@
 # P1-03 — Quiltt API Client
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: Authorized implementation in progress | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -12,7 +12,11 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-02. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+P1-02 accepted at `80d6be9`; maintainer continuation selects P1-03 and explicitly
+requests independent provider switching/composition. Dependency ordering is advisory.
+Implement the bounded client and pure route contracts, then submit the portability
+proposal for review. No actual data migration, new paid/live provider or routing
+activation follows from this assignment.
 
 ## Pre-implementation audit
 
@@ -74,3 +78,15 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-03_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+
+
+## Provider portability requirement from maintainer — 2026-12-05
+
+Account/balance/transaction acquisition and enrichment must have independently
+configurable adapters under server authorization. Preserve canonical financial
+identity/history across configuration changes; plan verified account mapping,
+source-specific checkpoints and controlled cutover/rollback. Price/entitlement/
+rights and upstream automatic enrichment must inform decisions, without automatic
+unapproved egress or double processing. P1-03 supplies typed routing contracts and
+reviewable [ADR-016](../../decisions/ADR-016-provider-composition.md); persistent
+routing/source migration/enrichment history and cost execution remain in P1-08/13/15/22.

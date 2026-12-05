@@ -140,6 +140,11 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P1-01-architecture-audit",
       "revision": "17f4119ae61ce23bafa464bd661b32aa5c8c4ceb"
+    },
+    "P1-02": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P1-02-synthetic-sandbox",
+      "revision": "80d6be954dba9d3d7c3f20e5d36b8e6adcca8098"
     }
   },
   "report_summaries": {
