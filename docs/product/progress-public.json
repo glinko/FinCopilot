@@ -135,7 +135,7 @@
     "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
-    "P0-14": "Maintainer conditionally accepted the current platform and disclosed Phase0 security risk. The alternative runtime experiment was declined. Older hosted runs exposed an identity startup failure; the current correction awaits review and does not inherit automatic acceptance.",
+    "P0-14": "Conditional platform-risk acceptance is preserved. The authorized hosted run passed quality and actual identity, but failed API scanning and preview image inspection. A functional Docker compatibility blocker remains.",
     "P0-15": "Preliminary interface audit and integration plan are prepared. Provider feasibility is accepted; full implementation awaits the current CI correction and source-bound review."
   },
   "tests": {
@@ -170,7 +170,7 @@
     ],
     "P0-14": [
       "Local API scan retains 82 High matches and a separate bundled TLS concern. Risk was conditionally accepted for the existing synthetic scope; revisit before Phase0 closure, Phase1 execution or expanded use. Scanner thresholds remain unchanged.",
-      "Two older hosted runs passed quality/database/worker checks but failed API scanning and identity startup. No hosted rerun has been triggered; branch protection is not enabled.",
+      "Authorized hosted run47526005448 passed quality and actual identity. API scanning failed at the unchanged threshold; preview image inspection stopped before responsive tests. Branch protection remains unavailable.",
       "Baseline acceptance does not accept future corrections or activate the roadmap publisher, broker or deployment."
     ],
     "P0-11": [
@@ -187,6 +187,7 @@
     }
   ],
   "changelog": [
+    "2026-12-05: P0-14 branch published and one hosted workflow authorized. Identity correction passed hosted checks; a separate preview image-inspection compatibility blocker remains.",
     "2026-12-05: P0-14 current-platform risk conditionally accepted; alternative runtime declined. Security follow-up retained; current hosted-startup correction requires review.",
     "2026-12-04: P0-09 existing Sandbox scope accepted; further provider research is explicitly deferred until affected Phase1 approvals or expanded use.",
     "2026-12-04: P0-08 provider abstraction source accepted; provider selection and banking connectivity remain gated.",

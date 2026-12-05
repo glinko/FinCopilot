@@ -2,13 +2,15 @@
 
 ## Status and review
 
-Status: **review — verified local correction after conditional maintainer acceptance**.
+Status: **blocked — hosted preview image-inspection compatibility failure**.
 The maintainer conditionally accepted local snapshot882249e on2026-12-05,
 retaining the current platform and disclosed security risk; DEC-P014-01 was
 expressly declined. See the [source-bound decision and FOLLOWUP-P014-01](../P0-14_CONDITIONAL_ACCEPTANCE.md).
 That decision does not turn failed scans green. The newly inspected older hosted
 runs expose an identity startup failure, so current delivery evidence is reopened
-and the compatible correction is locally verified for review, separately from the accepted baseline.
+and its correction passed local checks and hosted identity. The separately
+authorized hosted run now exposes a preview image-inspection compatibility defect;
+see the latest checkpoint below. The conditional baseline decision is preserved.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -883,3 +885,63 @@ conditional baseline decision is retained, not revoked or transferred to new
 code. P0-15 and Phase1 are not dispatched. Next action: review this correction;
 any later authorized hosted run must use its actual final revision and will still
 enforce the unchanged security threshold.
+
+## Authorized publication and hosted run — 2026-12-05
+
+The maintainer explicitly instructed: push and run. Published
+`codex/p0-14-security` at `aa2d8edd55473696de50de26e32766300d7f7578` using
+`git push -u origin codex/p0-14-security` (exit0), then invoked
+`gh workflow run ci.yml --repo glinko/FinCopilot --ref codex/p0-14-security`
+(exit0). Exactly one `workflow_dispatch` run was started:
+[47526005448](https://github.com/glinko/FinCopilot/actions/runs/47526005448).
+Its actual head SHA matches aa2d8ed; no PR creation, main merge, runtime-platform
+change, billing/visibility setting, deployment or publisher activation occurred.
+
+`gh run watch 47526005448 --repo glinko/FinCopilot --exit-status --interval 30
+--compact` exited1 after the run completed, reflecting the actual failed result.
+Read-only final `gh run view --json` and job-log API calls exited0.
+
+| Hosted check | Final result | Evidence |
+|---|---|---|
+| Python and web quality | success,1m50s | Complete mandatory quality job passed |
+| PostgreSQL and worker invariants | success,9m29s | Isolated migration/database/financial/security and real broker/worker job passed |
+| Secrets dependencies and container scans | failure,3m28s | Runtime image build/native probe step succeeded. Canary, full Git history and JS/Python audits passed; explicit `Security check api-image failed (exit 2)` |
+| Isolated hosted identity and browser | failure,4m24s | All five hosted Keycloak/tenant/financial/consent/roadmap/logout/expiry checkpoints passed, and owned identity cleanup completed. Separate preview stopped at cached image inspection before Playwright |
+| Phase 0 required checks | failure,3s | Correctly rejected the two failed jobs |
+
+Ignored job logs: `artifacts/p014-actions/47526005448-{security,browser}.log`.
+No raw report or sensitive output is published. The hosted API finding counts
+remain unavailable in the suppressed log; the known local82 count is not
+substituted. Web container scanning is after API and was not reached by this
+hosted security invocation. Conditional platform-risk acceptance and the unchanged
+scanner threshold remain separate from the functional preview failure.
+
+### Newly exposed preview compatibility blocker
+
+The hosted identity correction is now verified on GitHub. The next preview stage
+prints its fingerprint checkpoint and immediately exits through the generic
+exception handler, without starting the preview services/tests. Source invokes
+`docker image inspect --platform linux/amd64` only when the cached image exists,
+which the preceding identity stage has just built. The runner's own pinned
+[software inventory](https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md)
+lists Docker client/server28.0.4. Official Docker documentation specifies
+[API1.49+ for inspect --platform](https://docs.docker.com/reference/cli/docker/image/inspect/),
+whereas [Docker28.0 supports API1.48](https://docs.docker.com/reference/api/engine/).
+This is a concrete incompatible source call matching the observed failure point.
+Exact underlying Docker stderr was hidden: the dynamically loaded identity module
+also owns a distinct StackError class, so preview's handler reduces it to the
+generic message. The attribution is source/inventory-based, not a recovered
+Docker exception string.
+
+Owner: P0-14 CI maintainer. Next bounded correction: make cached-image inspection
+compatible with the supported hosted Docker API while validating actual OS/CPU
+and source fingerprint; retain fail-closed image validation, add old-API/cache-hit
+regression evidence and preserve safe cross-module diagnostics. No host/runtime
+platform upgrade or scanner-policy relaxation is implied. No implementation of
+that new correction or second hosted run was performed in this publication run.
+
+Current manifest/report state is **blocked**, superseding the local-only review
+checkpoint without erasing it. Existing human conditional baseline acceptance is
+retained. Accepted progress remains13/16; P0-15, Phase1, merging and deployment
+are not dispatched. This final publication changes documentation/coordination
+only; the failed run remains pinned to aa2d8ed rather than any later report commit.

@@ -133,10 +133,10 @@ P0-16, Phase1 execution or expanded use. Scanner thresholds are unchanged.
 
 Actual older hosted runs passed quality and PostgreSQL/worker checks but failed
 API Grype and disposable identity startup. The latter is a functional correction
-within P0-14; current candidate passed local proof and is at review,
+within P0-14; current candidate passed local proof and hosted identity, but is blocked by a newly exposed preview image-inspection incompatibility,
 not automatically accepted by the baseline decision. Accepted progress remains
-13/16 for the current candidate. No new Actions, push, deployment or publisher
-activation was triggered. See the [source-bound report](reports/P0-14_REPORT.md).
+13/16 for the current candidate. The maintainer subsequently authorized the branch push and one hosted run
+47526005448. No deployment or publisher activation was triggered. See the [source-bound report](reports/P0-14_REPORT.md).
 
 Phase1 preparation remains a separately authorized documentation-only run. Its
 provisional reconciliation and draft pack require final baseline review and

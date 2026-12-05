@@ -4,8 +4,11 @@ Status: current platform/risk conditionally accepted by the maintainer on2026-12
 at882249e; [FOLLOWUP-P014-01](../implementation/phase-00/P0-14_CONDITIONAL_ACCEPTANCE.md)
 remains open. Older hosted runs reported by the maintainer passed quality and
 PostgreSQL/worker checks, but failed API Grype and identity startup. A compatible
-startup correction passed local checks and is at review. No new hosted run or deployment
-was triggered by this investigation; failed checks are not reported as passes.
+startup correction passed local checks and actual hosted identity. The maintainer
+then authorized [run47526005448](https://github.com/glinko/FinCopilot/actions/runs/47526005448)
+at aa2d8ed: quality passed, API scan failed, and preview stopped at image inspection.
+Current P0-14 is blocked on that functional compatibility defect. No deployment
+was triggered; failed checks are not reported as passes.
 
 ## Commands and required checks
 
@@ -202,8 +205,10 @@ before execution; no paid usage is authorized by this candidate.
 The maintainer subsequently ran the older configuration on GitHub; the two failed
 runs and exact source/merge revisions are recorded in the P0-14 decision/report.
 Those results do not verify the newer local snapshot or a future correction.
-No rerun has been triggered; local evidence cannot establish a hosted fix or merge
-protection. P0-15 inherits the check matrix for integrated demo smoke additions;
+The maintainer subsequently authorized run47526005448 on aa2d8ed. It confirmed
+hosted identity but exposed preview image-inspection incompatibility; local
+success did not establish hosted parity or merge protection. P0-15 inherits the
+check matrix for integrated demo smoke additions;
 P0-16 must verify final source-bound CI and protection/approved gap evidence.
 
 Roadmap publication is a separate metadata-only trusted-main pull path, documented
