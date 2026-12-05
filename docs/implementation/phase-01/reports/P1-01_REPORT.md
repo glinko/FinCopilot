@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-Status: `in_progress`. Independent acceptance: pending.
+Status: `review`. Independent acceptance: pending. Audit source checkpoint: `7f27f5d`; final report/status metadata follows that verified source.
 Invocation: explicit continuation after maintainer acceptance of P0-16 at
 `bfc08aef14960fd1fa505956334e09de218e3fed`; see
 [acceptance and authorization](../../phase-00/P0-16_ACCEPTANCE.md).
@@ -93,8 +93,13 @@ new provider entitlement or analytics product decision was accepted by this audi
 | Safe-YAML/AST/source-hash audit (inline Python) | 0 | 16/26 unique task IDs, local DAGs, allowed states, spec/report links, F1-001–040/task coverage, 137 unchanged fingerprints, migration head and OpenAPI operation uniqueness |
 | `python scripts/check_repository.py`; `git diff --check` | 0 | Source hygiene/links and whitespace; not security certification |
 
-Native full Python profile and client generation checks are recorded at the final
-checkpoint. No provider experiment, live API, migration, hosted Actions or image
+Native full Python profile and client generation checks passed at `7f27f5d`:
+`PATH` included the pinned operator tools; on isolated Linux worktree
+`uv run --frozen --no-sync python scripts/ci-check.py python` returned 0 with
+297 backend units and repository/Proxmox/infrastructure suites, Ruff/format/mypy/locks;
+`pnpm --filter @fincopilot/api-client run check:generated` returned 0 and confirmed
+exact TypeScript contract identity. Receipts: `/tmp/fincopilot-p101-python.log` and
+`/tmp/fincopilot-p101-client.log` on the verification VM. No provider experiment, live API, migration, hosted Actions or image
 scan was run as part of P1-01. Existing PostgreSQL/worker negatives at `fa6b8fc`
 (workflow 47557515071) are reused with exact runtime/integration source identity;
 108 current + clean/recovery 1 each and 128 worker cases passed there. Hosted
@@ -155,3 +160,12 @@ were inspected: source revisions, currency, coverage/readiness/events and busine
 disclosure contracts must be reconciled after actual Phase 1 changes. PLAN-02-001,
 PLAN-03-001 and P1-DEC-08 remain concrete planning attention, not a block to P1-01.
 The later pack proposals are reused without regenerating speculative documents.
+
+## Final checkpoint and review outcome
+
+P1-01 deliverables/checks are ready for independent review. Runtime/API/client and
+all eleven applied migrations remain unchanged against the accepted handoff
+source; no new financial/provider capability is asserted. P0-16 acceptance is
+recorded independently. All actual failed/missing browser, scan and provider
+experiments remain disclosed with owning follow-ups. This task stops at review;
+P1-02 is a handoff recommendation, not a task started in the same run.

@@ -30,7 +30,7 @@ historical. No production/provider rights are granted by the source audit.
 
 Quiltt-first sandbox connectivity and FinGoal through Quiltt remain the proposed required path, with canonical bank facts, initial/history/incremental synchronization, reconciliation, versioned enrichment/classification, exact attribution, privacy/export/deletion, readiness, UI and operational evidence. Direct Plaid and production connectivity are not inferred from prior experiments. P0-08 Mock/DTO/gateway, existing finance/consent/worker/session/client/telemetry components are reused and extended after review.
 
-[Manifest](implementation.yaml) is schema1, P1-01 active for audit and the other25 tasks pending; reports are created only when execution begins. All original IDs are preserved; no implementation reports have been fabricated. [Traceability](TRACEABILITY.md) maps the original requirements and F1-001–040 obligations. Every task reads root AGENTS and shared execution/lifecycle/planning protocols. One assigned task per reviewable change set; stop at review/blocker.
+[Manifest](implementation.yaml) is schema1, P1-01 at review and the other25 tasks pending; reports are created only when execution begins. All original IDs are preserved; no implementation reports have been fabricated. [Traceability](TRACEABILITY.md) maps the original requirements and F1-001–040 obligations. Every task reads root AGENTS and shared execution/lifecycle/planning protocols. One assigned task per reviewable change set; stop at review/blocker.
 
 | Dependency amendment proposed | Reason / scope |
 |---|---|

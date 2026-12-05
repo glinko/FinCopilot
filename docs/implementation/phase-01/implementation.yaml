@@ -16,7 +16,7 @@ status_values:
 tasks:
 - id: P1-01
   name: Architecture Audit
-  status: in_progress
+  status: review
   criticality: high
   review_required: true
   dependencies: []

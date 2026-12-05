@@ -1,6 +1,6 @@
 # P1-01 — Architecture Audit
 
-Status: Authorized audit in progress | Phase: 1 | Criticality: high
+Status: Audit submitted for review | Phase: 1 | Criticality: high
 
 ## Objective
 
