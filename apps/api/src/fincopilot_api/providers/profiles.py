@@ -22,6 +22,15 @@ from fincopilot_api.tenancy import (
 )
 
 
+@asynccontextmanager
+async def operation_deadline(seconds: int) -> AsyncIterator[None]:
+    try:
+        async with asyncio.timeout(seconds):
+            yield
+    except TimeoutError:
+        raise ProviderError(ErrorCode.UNAVAILABLE) from None
+
+
 class ProfileView(DataModel):
     id: UUID
     state: str
@@ -47,6 +56,8 @@ class ProfileRegistry:
     ) -> None:
         if (adapter, environment) not in {("mock", "synthetic"), ("quiltt", "sandbox")}:
             raise ProviderError(ErrorCode.UNSUPPORTED)
+        if port.configuration() != (adapter, environment, reference):
+            raise ProviderError(ErrorCode.DENIED)
         key = (tenant, configuration)
         if key in self._ports:
             raise ProviderError(ErrorCode.INVALID_REQUEST)
@@ -57,6 +68,8 @@ class ProfileRegistry:
         if item is None:
             raise ProviderError(ErrorCode.UNSUPPORTED)
         if item[:3] != (row["adapter"], row["environment"], row["configuration_ref"]):
+            raise ProviderError(ErrorCode.DENIED)
+        if item[3].configuration() != item[:3]:
             raise ProviderError(ErrorCode.DENIED)
         return item[3]
 
@@ -122,11 +135,12 @@ class ProfileManager:
         # A committed 'creating' row is also unresolved if cancellation/revocation
         # prevents this cosmetic transition. It never authorizes another POST.
         try:
-            async with self._transaction(principal, tenant) as context:
-                await context.session.execute(
-                    text("SELECT app.profile_uncertain(:id)"), {"id": identity}
-                )
-        except ProviderError:
+            async with asyncio.timeout(5):
+                async with self._transaction(principal, tenant) as context:
+                    await context.session.execute(
+                        text("SELECT app.profile_uncertain(:id)"), {"id": identity}
+                    )
+        except (ProviderError, TimeoutError):
             pass
 
     async def create(
@@ -147,7 +161,7 @@ class ProfileManager:
                 {"id": reserved.id, "workspace": workspace},
             )
         try:
-            async with asyncio.timeout(30):
+            async with operation_deadline(30):
                 async with self._transaction(principal, tenant) as context:
                     row = await self._resolve(context, reserved.id, workspace)
                     if row["state"] != "creating":
@@ -182,7 +196,7 @@ class ProfileManager:
         workspace: UUID,
         identity: UUID,
     ) -> ProfileView:
-        async with asyncio.timeout(30):
+        async with operation_deadline(30):
             async with self._transaction(principal, tenant) as context:
                 row = await self._resolve(context, identity, workspace)
                 if row["state"] == "active":
@@ -238,7 +252,7 @@ class ProfileManager:
                 )
             ).scalar_one()
         # Consumed is committed even if the subsequent network operation fails.
-        async with asyncio.timeout(50):
+        async with operation_deadline(50):
             async with self._transaction(principal, tenant) as context:
                 identity, workspace = UUID(claimed["context_id"]), UUID(claimed["workspace_id"])
                 row = await self._resolve(context, identity, workspace)

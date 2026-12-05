@@ -8,6 +8,7 @@ import httpx2 as httpx
 import pytest
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.profile_client import QuilttProfileClient
+from fincopilot_api.providers.profiles import ProfileRegistry
 from fincopilot_api.providers.quiltt import VERSION, ProfileReceipt, QuilttConfig
 from pydantic import SecretStr
 
@@ -171,3 +172,50 @@ async def test_untrusted_responses_fail_closed(body):
 
     with pytest.raises(ProviderError):
         await client(handler).verify_environment()
+
+
+def test_registry_cannot_relabel_environment_or_configuration():
+    registry = ProfileRegistry()
+    port = client(lambda request: reply(environment()))
+    tenant, configuration = uuid4(), uuid4()
+    for adapter, mode, reference in (
+        ("mock", "synthetic", "profile_fixture"),
+        ("quiltt", "sandbox", "other_configuration"),
+        ("quiltt", "production", "profile_fixture"),
+    ):
+        with pytest.raises(ProviderError):
+            registry.register(tenant, configuration, adapter, mode, reference, port)
+    registry.register(tenant, configuration, "quiltt", "sandbox", "profile_fixture", port)
+    row = {
+        "tenant_id": str(tenant),
+        "configuration_id": str(configuration),
+        "adapter": "quiltt",
+        "environment": "sandbox",
+        "configuration_ref": "profile_fixture",
+    }
+    assert registry.resolve(row) is port
+    with pytest.raises(ProviderError):
+        registry.resolve({**row, "tenant_id": str(uuid4())})
+    with pytest.raises(ProviderError):
+        registry.resolve({**row, "configuration_ref": "other_configuration"})
+    port.config = QuilttConfig(reference="other_configuration", api_key=SecretStr(KEY))
+    with pytest.raises(ProviderError):
+        registry.resolve(row)
+
+
+@pytest.mark.parametrize("wrong", ["uuid", "id"])
+async def test_wrong_profile_receipt_cannot_become_a_binding(wrong):
+    identity = uuid4()
+
+    def handler(request):
+        if request.url.path == "/v1/introspect/api_key":
+            return reply(environment())
+        return reply(
+            {
+                "uuid": str(uuid4()) if wrong == "uuid" else str(identity),
+                "id": "p_bad\nidentifier" if wrong == "id" else "p_Synthetic",
+            }
+        )
+
+    with pytest.raises(ProviderError):
+        await client(handler).get(identity)

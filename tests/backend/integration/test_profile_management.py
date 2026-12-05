@@ -21,6 +21,9 @@ pytestmark = pytest.mark.integration
 
 
 class SyntheticPort:
+    def configuration(self):
+        return "mock", "synthetic", "profile_fixture"
+
     def __init__(self):
         self.created = {}
         self.creations = 0

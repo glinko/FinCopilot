@@ -148,6 +148,11 @@ BEGIN
          (cfg.adapter='quiltt' AND cfg.environment='sandbox')) THEN
     RAISE EXCEPTION 'Profile denied' USING ERRCODE='42501';
   END IF;
+  IF c.profile_id IS NOT NULL THEN
+    PERFORM 1 FROM app.provider_profiles WHERE tenant_id=c.tenant_id AND id=c.profile_id
+      AND status='active' FOR SHARE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Profile denied' USING ERRCODE='42501'; END IF;
+  END IF;
   RETURN c;
 END $$;
 REVOKE ALL ON FUNCTION app.profile_require(uuid,uuid) FROM PUBLIC,fincopilot_app;
@@ -256,7 +261,7 @@ END $$;
 CREATE FUNCTION app.profile_lease(p_context uuid,p_workspace uuid) RETURNS uuid
   LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE c app.provider_profile_contexts; p app.provider_profiles; s app.provider_profile_scopes;
-  result uuid; stamp timestamptz=clock_timestamp();
+  result uuid; stamp timestamptz;
 BEGIN
   c=app.profile_require(p_context,p_workspace);
   IF c.state<>'active' THEN RAISE EXCEPTION 'Profile denied' USING ERRCODE='42501'; END IF;
@@ -264,6 +269,7 @@ BEGIN
   IF p.status<>'active' THEN RAISE EXCEPTION 'Profile denied' USING ERRCODE='42501'; END IF;
   SELECT * INTO s FROM app.provider_profile_scopes WHERE tenant_id=c.tenant_id
     AND context_id=c.id AND workspace_id=p_workspace;
+  stamp=clock_timestamp();
   INSERT INTO app.provider_profile_leases(tenant_id,context_id,actor_user_id,workspace_id,
     context_generation,configuration_generation,profile_generation,consent_id,consent_revision,issued_at,expires_at)
     VALUES(c.tenant_id,c.id,c.actor_user_id,p_workspace,c.generation,c.configuration_generation,p.generation,

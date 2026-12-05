@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Protocol
@@ -32,6 +33,7 @@ class UpstreamSession(DataModel):
 
 
 class ProfilePort(Protocol):
+    def configuration(self) -> tuple[str, str, str]: ...
     async def create(self, remote_uuid: UUID) -> ProfileReceipt: ...
     async def get(self, remote_uuid: UUID) -> ProfileReceipt: ...
     async def issue(self, receipt: ProfileReceipt) -> UpstreamSession: ...
@@ -56,8 +58,6 @@ class QuilttProfileClient:
         environment_id: str,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
-        import re
-
         if not re.fullmatch(r"env_[A-Za-z0-9]{1,100}", environment_id):
             raise ProfileTransportFailure(ErrorCode.INVALID_REQUEST)
         self.config = config
@@ -66,6 +66,9 @@ class QuilttProfileClient:
 
     def __repr__(self) -> str:
         return "QuilttProfileClient(sandbox, credentials=suppressed)"
+
+    def configuration(self) -> tuple[str, str, str]:
+        return "quiltt", "sandbox", self.config.reference
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -88,9 +91,11 @@ class QuilttProfileClient:
                 method == "POST"
                 and path == "/v1/profiles"
                 or method == "GET"
-                and path.startswith("/v1/profiles/")
-                and str(UUID(path.removeprefix("/v1/profiles/")))
-                == path.removeprefix("/v1/profiles/")
+                and re.fullmatch(
+                    r"/v1/profiles/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+                    path,
+                )
+                is not None
             )
             or host == "auth.quiltt.io"
             and (method, path)
@@ -170,7 +175,7 @@ class QuilttProfileClient:
     def _receipt(value: dict[str, Any], remote_uuid: UUID) -> ProfileReceipt:
         try:
             result = ProfileReceipt.model_validate(value)
-            if result.uuid != remote_uuid or not result.id.startswith("p_"):
+            if result.uuid != remote_uuid or not re.fullmatch(r"p_[A-Za-z0-9]{1,120}", result.id):
                 raise ValueError
             return result
         except (ValueError, ValidationError):
