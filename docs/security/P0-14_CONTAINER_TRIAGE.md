@@ -1,7 +1,10 @@
 # P0-14 container findings and proposed remediation
 
-Current disposition —2026-12-05: **conditional maintainer acceptance of the current
-platform/risk at882249e; raw API gate still failed at82 High**. The alternative
+Current disposition —2026-12-05: **Debian/C security change submitted for review;
+fresh API gate fails at61 High/17 CVEs, including two new transitive advisories**.
+All available installed security upgrades and actual C/system-library/TLS checks
+passed locally. The old82-match/conditional882249e decision is retained as
+historical evidence, not acceptance of this new source or its new findings. The alternative
 runtime experiment was declined. [FOLLOWUP-P014-01](../implementation/phase-00/P0-14_CONDITIONAL_ACCEPTANCE.md)
 records ownership, limits and mandatory return triggers. Older hosted identity
 startup failures are being corrected separately within P0-14. The historical

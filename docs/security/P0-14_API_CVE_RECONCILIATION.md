@@ -1,5 +1,11 @@
 # P0-14 API CVE reconciliation
 
+Current checkpoint —2026-12-05: the maintainer separately authorized Debian
+security updates and system-linked Psycopg, with local verification and unchanged
+scanner thresholds. The new candidate has0 Critical/61 High (17 CVEs), including
+two newly catalogued transitive advisories. See the dated follow-up below. The
+earlier24-CVE/82-match assessment is preserved as historical evidence.
+
 Assessment date:2026-12-04. Status: **research and bounded remediation proposal;
 not an approved VEX, vulnerability exception or passing security check**.
 The coordinating agent owns the Dockerfile, implementation report and final
@@ -237,3 +243,71 @@ evidence, including real failed checks. Keep mandatory security and financial
 regressions and independent review. No CVE ignore, severity override, VEX file,
 scanner filter or weakened threshold was created by this research. Remaining
 unresolved High/Critical matches continue to block the configured security gate.
+
+## Debian/system-linked candidate — 2026-12-05
+
+Implementation source `be0e066d38a55cf1c56ffc7209cf90949a9b82f5` on
+`codex/p0-14-security`; no deployment, VEX or scanner exception. Debian remains
+the same pinned Python3.12.16 slim-trixie base. Normal signed APT metadata showed
+exactly six installed-package upgrades: the three OpenSSL binaries above,
+libzstd1=1.5.7+dfsg-1+deb13u1 and login.defs/passwd=1:4.17.4-2+deb13u1. The
+previously deferred lower-severity package updates are now implemented in this
+candidate. Debian libpq5=17.12-0+deb13u1 and its normal dependency closure are
+installed in runtime; compiler/libc/libpq headers remain builder-only.
+
+The final scanned API image has97 installed Debian packages, all selected versions
+verified, clean dpkg audit and no pending installed-package upgrade after a fresh
+signed APT refresh. No gcc, libc6-dev, libpq-dev, make or build-essential package
+is installed in runtime. This proves package currency for the inspected metadata,
+not absence of CVEs for which stable has no fix.
+
+Psycopg core stays3.3.9; only psycopg-c3.3.9 is added to the lock. All69 preexisting
+locked package versions remain unchanged. Runtime/test select C-only groups and
+force `PSYCOPG_IMPL=c`; operator default dev/host-CI still selects the separate
+binary profile. The actual final native check verifies Debian-owned loaded
+libpq17.12 and libssl/libcrypto3.5.10, absent binary wheel/private libraries,
+122 required native closures plus the same one explicitly unavailable upstream
+Tk module. Real Python and libpq TLS1.2/1.3 and both CA/hostname negatives pass.
+No globally fixed host/dev binary or production-readiness claim is made.
+
+### Fresh scan and comparison limits
+
+Grype0.122.1, unchanged `--fail-on high`, active DBv6.1.10 built
+2026-12-05T06:20:24Z, archive checksum
+`78c1b988c512d760d6145213c05c28da0d95dca1c90db157dba3991354b56ea8`.
+API:0 Critical/61 High/79 Medium/13 Low/74 Negligible,17 unique High CVEs;
+2981 inventory components, required C-driver sentinel present, binary absent.
+All report ignoredMatches arrays are empty. API Grype exits2; full stage exits1.
+Web independently passes0 Critical/High,3 Medium,164 components. Frozen operator
+Python metadata has0 matches,234 components covering all65 installed pairs;
+that result does not clear the operator binary wheel's native-library concern.
+
+The prior82 High consisted of27 OpenSSL and55 other matches. The fresh DB no
+longer flags the already-patched system OpenSSL: its version was3.5.10 even in
+the old scan, so this27-match disappearance is advisory-data reconciliation,
+not27 newly fixed application flaws. The C-driver change separately removes the
+old private Psycopg OpenSSL3.5.9, which the old OS-package count did not measure.
+The55 non-OpenSSL matches remain; six new matches produce61, not55. Neither the
+old conditional baseline acceptance nor the raw-count reduction accepts them.
+
+### Two new transitive advisories — unresolved, no suppression
+
+| Advisory | Actual packages / matches | Primary status and bounded evidence |
+|---|---|---|
+| [CVE-2026-107161](https://security-tracker.debian.org/tracker/CVE-2026-107161) | libsasl2-2 and libsasl2-modules-db2.1.28+dfsg1-9;2 matches | Debian trixie no-dsa, point-release fix planned. Advisory concerns DIGEST-MD5 challenge processing. Read-only image probe finds libsasl2-modules not installed, only sasldb plugins and no digestmd5 files under /usr or /opt. This supports binary-package/code-applicability research; it is not an accepted not-affected statement. |
+| [CVE-2026-107778](https://security-tracker.debian.org/tracker/CVE-2026-107778) | libgssapi-krb5-2, libk5crypto3, libkrb5-3 and libkrb5support0 at1.21.3-5+deb13u2;4 matches | Debian trixie no-dsa, minor; unstable fix1.22.3-1. Advisory concerns authenticated clients crashing GSS acceptor services. libpq binary contains the initiator gss_init_sec_context symbol string and not gss_accept_sec_context. This limited observation does not prove every application/dependency path unreachable. |
+
+These packages are part of Debian libpq's normal dependency closure. Fresh signed
+APT reports no available installed-package upgrade; no sid/bookworm library was
+mixed into trixie. Owner: maintainer/P0-14 security. Review full binary/source
+applicability, affected paths and official point-release/backport availability
+before accepting the new candidate. No new CVE inherits the old exception.
+
+Protected evidence: `p014-debian-{package-proof,new-advisory-probe}.json`,
+`p014-debian-{native,build,receipts,db-status,scans,web-scan}.log` and six raw
+JSON/CDX files in `p014-debian-scans-be0e066/`, under deployment records.
+Final API image2854149e… has all8 rootfs layers exactly equal to its scanner
+target; web3c1bbddf… matches all9. Archive config IDs are separate from Docker
+OCI IDs. The report contains full identities and regression evidence. Remaining
+High findings and the separately known hosted preview defect still block full
+P0-14 completion; this authorized security change is submitted for review.

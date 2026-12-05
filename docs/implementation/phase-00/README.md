@@ -126,17 +126,23 @@ is authoritative. IDs, prior reports and evidence remain preserved.
 
 ## P0-14 and next-phase preparation — 2026-12-05
 
-The maintainer conditionally accepted the current platform/risk at882249e and
-declined DEC-P014-01. Preserve the [decision and FOLLOWUP-P014-01](P0-14_CONDITIONAL_ACCEPTANCE.md):
-API0 Critical/82 High and the bundled TLS concern remain open; revisit before
-P0-16, Phase1 execution or expanded use. Scanner thresholds are unchanged.
+The maintainer's conditional882249e baseline decision and declined Wolfi
+experiment remain historical source-bound decisions. The maintainer subsequently
+authorized Debian security updates and a system-linked Psycopg, local checks,
+unchanged scanner thresholds and stopping for review.
 
-Actual older hosted runs passed quality and PostgreSQL/worker checks but failed
-API Grype and disposable identity startup. The latter is a functional correction
-within P0-14; current candidate passed local proof and hosted identity, but is blocked by a newly exposed preview image-inspection incompatibility,
-not automatically accepted by the baseline decision. Accepted progress remains
-13/16 for the current candidate. The maintainer subsequently authorized the branch push and one hosted run
-47526005448. No deployment or publisher activation was triggered. See the [source-bound report](reports/P0-14_REPORT.md).
+The Debian/C change is delivered for review: all six available installed-package
+security upgrades, system libpq17.12/OpenSSL3.5.10, C-only runtime/test profiles,
+full local Python/PG/worker/web/browser/native checks passed. Fresh API scan has
+0 Critical/61 High/17 CVEs; web0 Critical/High/3 Medium. Two newly catalogued
+transitive CVEs are not accepted by the old decision. The operator binary profile
+remains separately limited. See the [updated report](reports/P0-14_REPORT.md)
+and [CVE reconciliation](../../security/P0-14_API_CVE_RECONCILIATION.md).
+
+Full P0-14 remains blocked by the unchanged High gate and the preexisting hosted
+preview inspection incompatibility. The older authorized run47526005448 tested
+aa2d8ed, not this new candidate. No new hosted run/push/deployment/publisher
+activation occurred in the local remediation; accepted progress stays13/16.
 
 Phase1 preparation remains a separately authorized documentation-only run. Its
 provisional reconciliation and draft pack require final baseline review and

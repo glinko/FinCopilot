@@ -2,7 +2,7 @@
 
 ## Status and review
 
-Status: **in_progress — authorized Debian/system-Psycopg remediation**.
+Status: **blocked — security change submitted for review; unchanged High gate and hosted preview gap remain**.
 The maintainer conditionally accepted local snapshot882249e on2026-12-05,
 retaining the current platform and disclosed security risk; DEC-P014-01 was
 expressly declined. See the [source-bound decision and FOLLOWUP-P014-01](../P0-14_CONDITIONAL_ACCEPTANCE.md).
@@ -16,6 +16,9 @@ Current assignment: update Debian security packages and use system libraries for
 Psycopg, verify locally and stop for review, with unchanged scanner thresholds.
 The known hosted preview compatibility blocker remains disclosed; no new hosted
 run, push, merge or deployment is part of this assignment.
+The requested Debian/C changes and local checks are now delivered below. Full
+P0-14 is not completed: fresh API scan retains61 High, including two newly
+catalogued transitive CVEs outside the old conditional acceptance.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -999,3 +1002,146 @@ Phase0 remains13/16 accepted; Phase1 reconciliation/draft26-task pack is still
 unapproved for execution, Phase2 questions unchanged. P0-15 cannot be dispatched
 from this remediation alone. Review assesses the security slice separately from
 the known full-P0-14 preview/security blockers; no automatic completion.
+
+### Implemented Debian/C contract and artifact provenance
+
+Implementation commitsd7d2e0c and `be0e066d38a55cf1c56ffc7209cf90949a9b82f5`.
+Same Python3.12.16 slim-trixie digest and all existing Node/application versions.
+Signed APT probe reported exactly six installed-package upgrades; all are pinned
+in the common base: libssl3t64/openssl/openssl-provider-legacy3.5.10-1~deb13u1,
+libzstd1=1.5.7+dfsg-1+deb13u1, login.defs/passwd=1:4.17.4-2+deb13u1.
+Runtime additionally uses libpq5=17.12-0+deb13u1 and its normal ten-package total
+addition versus the old87-package image. The final image contains97 installed
+Debian packages; fresh signed APT refresh/simulated upgrade has no remaining
+installed-package upgrade, dpkg audit is clean, compiler/dev packages are absent.
+No host OS package, database server version or base distribution changed.
+
+Core Psycopg stays3.3.9. Runtime and Docker tests select C-only `runtime` and
+`runtime`+`checks` groups, with default operator groups excluded and
+`PSYCOPG_IMPL=c` enforced. Both Docker builds assert C selection and absent binary
+package; the API inventory gate additionally requires psycopg-c and rejects any
+psycopg-binary component. All69 existing locked package versions are unchanged;
+only psycopg-c3.3.9 is added. Its official sdist SHA256:
+`591fcbcb40e089235a7f096b9e887e71ccae78fd337aba198d918e33707c5e01`.
+Isolated build constraints pin setuptools84.1.0, wheel0.48.0 and packaging26.4.
+Compiler/libc/libpq headers are builder-only. Default operator/host-CI binary
+tooling is preserved separately; its native-library risk is not declared fixed.
+
+The final CI API image is
+`sha256:2854149ebefcdb6f81264d53880fe270b20a5a356526fa7f5450c4765773626b`.
+Actual final native receipt in the successful CI build verifies UID/GID10001,
+C implementation, libpq170012 and loaded Debian-owned libpq/libssl/libcrypto
+paths at the pinned versions, without Psycopg private wheel libraries. All122
+required native objects pass; the same one upstream-unavailable optional Tk
+extension is explicitly reported. Python TLS and actual Psycopg/libpq TLS each
+pass two protocol versions and four CA/hostname negatives. The libpq peer is a
+synthetic local PostgreSQL-protocol TLS endpoint that deliberately returns a
+controlled FATAL after TLS/startup; real PG authentication/transactions are
+verified by separate integration tests. No external financial TLS peer is used.
+
+The initial successful package/native proof used local imageb2e4014…. A later
+Docker export replaced that unreferenced OCI index; trying to inspect that old
+ID failed and was not counted as an identity proof. The initial package receipt
+is preserved separately, and package verification was repeated successfully on
+the final scanned2854149e… image. Final native and package receipts both identify
+that exact final image. OCI index IDs are not archive config IDs.
+
+### Actual local validation
+
+Linux source pinned tobe0e066 in the isolated checkout. Operator Python3.12.3,
+runtime/test Python3.12.16, uv0.13.12, Node24.22.3, pnpm10.34.9. Heavy checks ran
+sequentially under the existing resource/ownership model. Source/static baseline
+and existing task/tenant/consent contracts were preserved.
+
+| Command / proof | Exit | Actual result |
+|---|---|---|
+| `uv lock`; `uv lock --check --offline` | 0 |70 resolved packages; existing69 versions unchanged, only psycopg-c added; real frozen profile exports select C for runtime/test and binary only for operator |
+| Windows full repository discovery with pinned UV_BIN | 0 |101 cases,18 explicit Linux-only omissions;12 CI controls and3 actual uv profile-selection cases passed |
+| `python scripts/ci-check.py python` (Linux frozen env) | 0 |101 repository cases with only1 Windows-DPAPI skip, Proxmox22/infrastructure22, backend297 in14.59s with strict evidence; lint/mypy/locks/hygiene478 text files; format22 changed/129 legacy, applied11 migrations unchanged |
+| `python scripts/ci-check.py integration` | 0 | C-only Docker test profile;108 current PG cases in185.38s, exactly20 broker-only cases covered below; clean1/recovery1; protected0006 restore/upgrade/RLS/ACL/history/exact totals; DB-loss readiness503/liveness200; RabbitMQ absent-cookie/cold-start/all3 diagnostics; workers128 in375.23s, zero omissions |
+| `python scripts/ci-check.py web` | 0 | ESLint/types,70 units/10 files, generated OpenAPI/client drift, production Next build passed; restored only owned generated next-env.d.ts to sealed source before further checks |
+| `python scripts/ci-check.py browser` | 0 | Actual isolated Keycloak/OIDC/PKCE/registration, tenant/financial/consent/feedback/role/logout/expiry checks; responsive preview8/8 in55.3s; nonce-owned cleanup |
+| `python scripts/ci-check.py build` | 0 | Final API/native/web builds; native C paths and12 real TLS cases passed on final API image |
+| Package proof on final image | 0 |97 Debian packages, all six updates plus libpq exact, no pending installed upgrade after new signed APT metadata; no compiler/headers in runtime; dpkg audit clean |
+| `grype db update`; `grype db status -o json` | 0 | Active schema6.1.10, built2026-12-05T06:20:24Z, valid; archive checksum78c1b988c512d760d6145213c05c28da0d95dca1c90db157dba3991354b56ea8 |
+| `python scripts/ci-check.py scans` | 1 | Real canary/default detector and full Git history passed; JS/Python audits passed with65-pair inventory. API Grype exits2 at unchanged High threshold; web is not reached by this fail-fast invocation |
+| Independent web command, same Grype arguments/threshold/archive guards | 0 |0 Critical/High,3 Medium,164 inventory components |
+| `p014-scan-receipts.py` | 0 | Complete API2981/web164/Python234 inventories; API C sentinel/binary rejection gate passed; exact current image rootfs equals all8 API/all9 web scanned layers |
+
+The initial new-test Ruff import-order error was corrected before the sealed
+source; final Ruff passes. An initial cache-only metadata container attempt failed;
+the approved immutable base was then fetched normally and signed APT query passed.
+No failed attempt is represented as passing evidence.
+
+### Fresh scanner result and new advisory boundary
+
+API: **0 Critical/61 High/79 Medium/13 Low/74 Negligible**,17 unique High CVEs;
+no ignored matches. Python package metadata:0 matches/234 components, all65 pairs;
+this does not establish that the host/dev binary wheel's private native libraries
+are fixed. Web:0 Critical/High and3 Medium. No threshold, detector, matcher, VEX,
+severity, fix-state filter, distro override or scanner version was relaxed.
+
+Prior API82 High =27 OpenSSL+55 other matches. The27 disappear with the new DB,
+which now recognizes the system OpenSSL3.5.10 already present in the old candidate.
+This is not27 newly fixed flaws attributable to the new recipe. Separately, C
+linking genuinely removes the old private Psycopg OpenSSL3.5.9, unmeasured by that
+old OS-only count. The55 older non-OpenSSL matches remain; six new transitive
+matches account for the final61.
+
+New [CVE-2026-107161](https://security-tracker.debian.org/tracker/CVE-2026-107161)
+matches two SASL packages; [CVE-2026-107778](https://security-tracker.debian.org/tracker/CVE-2026-107778)
+matches four Kerberos packages. Both have no trixie stable fix in the inspected
+official metadata; SASL point-release work is planned. Bounded read-only final-image
+probe finds only sasldb plugins, no digestmd5 files under/usr or/opt and no installed
+libsasl2-modules; libpq contains gss_init_sec_context and not gss_accept_sec_context
+symbol strings. These observations support further code/path assessment and are
+**not** an approved not-affected/VEX statement. All six remain visible/blocking.
+The old conditional acceptance does not cover the two new advisories. See the
+[updated CVE reconciliation](../../../security/P0-14_API_CVE_RECONCILIATION.md).
+
+### Evidence, resources, documentation and handoff
+
+Operator-only receipts under deployment records:
+`p014-debian-{apt-candidates,package-proof,new-advisory-probe,cache-prune}.json`,
+`p014-debian-{api-build,native,python,integration,web,browser,build,db-update,db-status,scans,web-scan,receipts}.log`.
+Six fresh0600 JSON/CDX files are retained in0700 `p014-debian-scans-be0e066/`;
+old reports remain in their original protected folders plus before-scan backup.
+API report SHAad4a50a64a74383dbd3dd967fa9b32947834b8a9d4204a3903ea2f67d5433d99;
+inventory SHAee4de775a08c24e9eb654294ccd27f9c746568dc880fd82f5858d8fadf5da7ae.
+Scan archive config32d6fde6…/manifest0ecb361c… is distinct from OCI2854149e…;
+all8 rootfs layers match. Web OCI3c1bbddf…/archive config131cd238… matches all9.
+Temporary Docker scan archives were removed by finally cleanup.
+
+Exactly31 preflighted private/reclaimable regular BuildKit cache entries were
+removed leaf-first under the shared resource lock, by exact IDs after revalidation;
+free disk increased3997691904→6016360448 bytes. No image, volume, container or
+source tree was pruned. Grype download preflight had5545287680 free bytes;
+archive512MiB reserve remained enforced. Final metadata/health/cache housekeeping
+receipts follow the handoff separately; no shared service update is implied.
+
+Updated Docker/dependency/native/inventory contracts, README and backend/workspace/
+worker/CI guides, CVE triage, risk register, roadmap/projection and this report.
+No API/schema/migration/financial/tenant/consent semantics or accepted ADR changed.
+Future Phase1 must inherit the C-runtime contract, but its draft pack remains
+unapproved for execution; Phase2 questions remain unchanged. Current acceptance
+is13/16; a full accepted P0-14 would project14/16,87.5%, not actual progress.
+
+Stop for maintainer review of this bounded security change. Full P0-14 remains
+**blocked** by the unfiltered High gate/new advisory review and the preexisting
+hosted Docker28 preview inspection incompatibility; local browser success is not
+a new hosted result. No new Actions, push, merge, deployment, provider access,
+host OS install, infrastructure resize or next-task dispatch occurred. Keep the
+original conditional decision; do not self-accept this new source or new risk.
+
+Final local self-review mechanically compared the scanner `scan` and
+`security_checks` AST with base7deac20: identical invocation, threshold, filtering
+and failure handling. Pinned scanner manifest and Gitleaks policy are byte-equal;
+financial/auth/application Python, migrations, web source/lock and workflows are
+unchanged. The inventory gate is strengthened, not bypassed. This is implementer
+verification; independent security acceptance remains pending.
+
+After validating all fresh raw reports/inventories as0600 in their0700 directory,
+`grype db delete` exited0 and removed only the public advisory cache. Raw data,
+DB validity/build/checksum metadata and all old/new receipts were retained.
+Free disk returned1783545856→5529571328 bytes; receipt
+`p014-debian-db-cleanup.json`. No repeated full scan is claimed after this cleanup.

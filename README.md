@@ -59,6 +59,11 @@ application/service configuration. Open a new login shell or export
 `PATH="$HOME/.local/bin:$PATH"` afterwards. Other development platforms may
 install the same versions with their existing trusted package manager.
 
+The P0-14 Debian security candidate uses system-linked Psycopg in Docker runtime
+and test images; operator installation keeps its separate binary-driver profile.
+See the [backend dependency profiles](docs/development/BACKEND.md) for the exact
+selection, native checks and remaining operator-only limitation.
+
 | Command | Current behavior |
 |---|---|
 | `make doctor` | Checks the actual Python/Node/pnpm/uv versions |

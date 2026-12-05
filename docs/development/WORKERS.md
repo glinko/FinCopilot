@@ -97,6 +97,12 @@ Build exact approved source with the API Dockerfile runtime target, tag
 deployment authorization. Default `make up` does not start it. No host port/result
 store. Shared migration/role/cutover operations retain approval/recovery gates.
 
+The P0-14 Debian/system-Psycopg candidate therefore applies to worker runtime and
+disposable worker test images as well: C-only driver and Debian libpq/OpenSSL,
+with `PSYCOPG_IMPL=c` and no operator binary profile. See the
+[backend dependency contract](BACKEND.md). A passing local candidate does not
+replace any existing worker image or authorize enabling the shared profile.
+
 ```sh
 uv run --frozen --no-sync pytest -q tests/backend/unit/test_worker.py
 uv run --frozen --no-sync ruff check apps/api/src packages/financial-domain/src tests/backend

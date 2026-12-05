@@ -36,6 +36,13 @@ rewrite dependencies. Refresh locks explicitly with `uv lock` and
 Keep local caches and environment/data files ignored. A heuristic credential
 scan is an aid, not a security certification or a substitute for diff review.
 
+P0-14 separates `checks`, `runtime` and default `dev` dependency groups. Docker
+runtime/test builds explicitly select the system-linked Psycopg C profile and
+exclude default groups; normal operator installation retains the binary profile
+for existing host prerequisites. See the [backend profile contract](BACKEND.md).
+The operator binary wheel's native-library limitation remains explicit, even
+when Python package-metadata auditing reports no matches.
+
 `make install` installs frozen workspace/development dependencies. P0-03 adds
 the API build/migration, isolated integration and generated-client checks;
 see the [backend runbook](BACKEND.md). Demo reset/seed, financial UI flows

@@ -135,7 +135,7 @@
     "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
-    "P0-14": "Conditional platform-risk acceptance is preserved. The authorized hosted run passed quality and actual identity, but failed API scanning and preview image inspection. A functional Docker compatibility blocker remains.",
+    "P0-14": "Debian security updates and system-linked Psycopg are delivered for review with passing local regressions. Fresh API scan retains 61 High matches across 17 CVEs, including two new transitive advisories; full CI/security acceptance remains blocked.",
     "P0-15": "Preliminary interface audit and integration plan are prepared. Provider feasibility is accepted; full implementation awaits the current CI correction and source-bound review."
   },
   "tests": {
@@ -148,9 +148,9 @@
       "Linux unit271 passed; PostgreSQL95 current plus clean/recovery and protected restore passed; web66 passed at accepted source."
     ],
     "P0-14": [
-      "297 backend units, real PostgreSQL current/fresh/recovery/restore and 128 broker/worker cases passed; the 20 broker-only backend omissions are covered by the zero-skip worker profile.",
-      "70 web units/build, full hosted identity/financial/roadmap scenario, 8 responsive preview cases and 17 publisher tests passed.",
-      "Secret and frozen dependency audits passed. Fresh web scan passed with zero Critical/High; API has zero Critical and 82 High matches, so the full security stage failed."
+      "Local Python297 units, PostgreSQL108 plus clean/recovery/restore/RLS,128 broker/worker cases and70 web units/build passed. Broker-only redistribution is strictly checked.",
+      "Actual isolated identity/financial/consent flow and8 responsive cases passed. Runtime/test C-driver profiles and native libpq/system-SSL provenance passed, with12 real TLS protocol/trust/hostname cases.",
+      "Default secret detectors/canary, full fetched history and frozen dependency metadata audits passed. Fresh API scan failed at0 Critical/61 High,17 CVEs; web scan passed with0 Critical/High and3 Medium."
     ],
     "P0-11": [
       "Linux296 unit tests passed; PostgreSQL108 plus clean/recovery/restore passed; real broker128 tests passed without skips; pinned web70 tests and build passed."
@@ -169,9 +169,9 @@
       "Accepted source remains synthetic-only; worker-only tests require their dedicated harness; no provider enrichment or production readiness inferred."
     ],
     "P0-14": [
-      "Local API scan retains 82 High matches and a separate bundled TLS concern. Risk was conditionally accepted for the existing synthetic scope; revisit before Phase0 closure, Phase1 execution or expanded use. Scanner thresholds remain unchanged.",
-      "Authorized hosted run47526005448 passed quality and actual identity. API scanning failed at the unchanged threshold; preview image inspection stopped before responsive tests. Branch protection remains unavailable.",
-      "Baseline acceptance does not accept future corrections or activate the roadmap publisher, broker or deployment."
+      "Full task remains blocked:61 High API matches include two new transitive CVEs outside the earlier conditional baseline acceptance. No scanner threshold or filtering was relaxed.",
+      "Runtime/test use system-linked C Psycopg, but operator/host-CI binary tooling retains a native-library limitation. Metadata audit success is not an all-environments fix.",
+      "The older hosted run exposed a preview Docker compatibility defect. This new candidate was checked locally only; no new Actions, source push, deployment or publisher activation is claimed."
     ],
     "P0-11": [
       "Synthetic whole-source workspace scope; production/provider/deletion/retention and external assurance remain separately gated.",
@@ -187,6 +187,7 @@
     }
   ],
   "changelog": [
+    "2026-12-05: Authorized Debian security updates and C-only system-linked runtime verified locally for review. Fresh API61 High/17 CVEs; new transitive advisories remain blocking.",
     "2026-12-05: P0-14 branch published and one hosted workflow authorized. Identity correction passed hosted checks; a separate preview image-inspection compatibility blocker remains.",
     "2026-12-05: P0-14 current-platform risk conditionally accepted; alternative runtime declined. Security follow-up retained; current hosted-startup correction requires review.",
     "2026-12-04: P0-09 existing Sandbox scope accepted; further provider research is explicitly deferred until affected Phase1 approvals or expanded use.",

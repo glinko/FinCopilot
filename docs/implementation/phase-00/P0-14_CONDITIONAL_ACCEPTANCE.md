@@ -66,3 +66,11 @@ failure; the correction remains within P0-14 and requires review. Current task
 status and progress must reflect that correction rather than silently granting
 acceptance to future code. No next task, hosted rerun, push to an active PR,
 merge, live deployment or publisher activation is authorized by this record.
+
+Subsequent instruction on2026-12-05 separately authorized a Debian-only security
+update and system-linked C Psycopg, local verification and stopping for review.
+That candidate removes the old private driver TLS copy in runtime/test, but its
+fresh17-CVE/61-High report includes two newly catalogued transitive advisories.
+This historical conditional decision does not accept them or the new source.
+See the [latest task evidence](reports/P0-14_REPORT.md) and
+[current CVE reconciliation](../../security/P0-14_API_CVE_RECONCILIATION.md).

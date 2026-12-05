@@ -16,6 +16,13 @@ before closure/expanded use; no clean scan or deployment is inferred.
 
 ## Result and decision boundary
 
+Subsequent decision,2026-12-05: the maintainer separately authorized the C-driver
+installation strategy **on the existing Debian base**, plus available security
+updates and local verification. Wolfi/base-platform changes remain declined.
+The original combined experiment and its pending-approval wording below are
+historical, not a current prohibition on the separately authorized Debian C
+candidate. See the [new evidence and remaining blockers](P0-14_API_CVE_RECONCILIATION.md).
+
 A concrete public candidate exists with exact Python3.12.16 and system libpq18.7
 packages. Its newer OS versions plausibly address the old Debian source-family
 findings. However, a **verified safe full candidate has not been established**:

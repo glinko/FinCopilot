@@ -1,14 +1,15 @@
 # Phase 0 continuous integration
 
-Status: current platform/risk conditionally accepted by the maintainer on2026-12-05
-at882249e; [FOLLOWUP-P014-01](../implementation/phase-00/P0-14_CONDITIONAL_ACCEPTANCE.md)
-remains open. Older hosted runs reported by the maintainer passed quality and
-PostgreSQL/worker checks, but failed API Grype and identity startup. A compatible
-startup correction passed local checks and actual hosted identity. The maintainer
-then authorized [run47526005448](https://github.com/glinko/FinCopilot/actions/runs/47526005448)
-at aa2d8ed: quality passed, API scan failed, and preview stopped at image inspection.
-Current P0-14 is blocked on that functional compatibility defect. No deployment
-was triggered; failed checks are not reported as passes.
+Status: the separately authorized Debian/C security change is locally verified
+and submitted for review. Fresh API scan retains0 Critical/61 High (17 CVEs,
+including two newly catalogued transitive advisories); web has0 Critical/High,
+3 Medium. Full P0-14 remains blocked under unchanged thresholds and the existing
+hosted preview compatibility defect. The original conditional882249e decision and
+[FOLLOWUP-P014-01](../implementation/phase-00/P0-14_CONDITIONAL_ACCEPTANCE.md)
+remain source-bound and do not accept the new source/CVEs. Last hosted
+[run47526005448](https://github.com/glinko/FinCopilot/actions/runs/47526005448)
+tested older aa2d8ed, not this candidate. No new Actions, push or deployment was
+performed for the current local remediation; failures are preserved.
 
 ## Commands and required checks
 
@@ -123,7 +124,8 @@ contain every normalized package-name/version pair read directly from the frozen
 `.venv/lib/python3.*/site-packages` metadata; the global interpreter's installed
 packages are never substituted. Container inventories must be nonempty and include
 the expected API runtime sentinels (FastAPI, Pydantic, SQLAlchemy, psycopg,
-cryptography, Celery) or web sentinels (Next, React, React DOM). Inventory JSON
+psycopg-c, cryptography, Celery) or web sentinels (Next, React, React DOM). An API
+inventory containing psycopg-binary fails even when all required names exist. Inventory JSON
 is limited to16MiB; missing, malformed, empty or incomplete inventory blocks CI.
 The comparison reads metadata only and never imports dependency package code.
 
@@ -150,8 +152,11 @@ Runtime image base tags already carry immutable digests in their Dockerfiles.
 
 The authorized P0-14 base remediation keeps Python3.12.16 and Node24.22.3 plus
 application lockfiles. API builder/runtime share the reviewed slim-trixie digest.
-Its common base additionally updates only libssl3t64/openssl/openssl-provider-legacy
-to exact3.5.10-1~deb13u1 through normal signed APT authentication. Installed package
+Its common base updates libssl3t64/openssl/openssl-provider-legacy to exact
+3.5.10-1~deb13u1, libzstd1 to1.5.7+dfsg-1+deb13u1 and login.defs/passwd to
+1:4.17.4-2+deb13u1 through normal signed APT authentication. These are all six
+installed-package upgrades reported by the inspected signed stable/security
+metadata. Runtime additionally installs Debian libpq5=17.12-0+deb13u1. Installed package
 metadata remains intact; no Essential/Python runtime feature is removed. The
 [API CVE reconciliation](../security/P0-14_API_CVE_RECONCILIATION.md) records current
 vendor fixes, signed index/platform evidence and the unresolved findings.
@@ -164,12 +169,18 @@ The pinned official slim image omits Tk/Tcl dependencies. Its exact unavailable
 optional `_tkinter` extension is reported separately only after the known missing
 sonames and actual import failure match; every other native/wheel closure remains
 required. No GUI dependency is added or missing server library ignored.
-The actual current native receipt also exposes a distinct psycopg-binary
-OpenSSL3.5.9 copy. Updating Debian system OpenSSL does not update that wheel.
-Native compatibility or a zero-match Python metadata audit must not be described
-as fixing all TLS copies; this dependency/coverage concern remains in the P0-14
-report and the conditionally accepted risk follow-up; the alternative experiment
-was declined by the maintainer.
+The current Debian C-driver candidate separates root `runtime`/`checks` groups
+from default operator `dev`. API/worker runtime and Docker test images select
+exact Psycopg3.3.9 C extensions, force `PSYCOPG_IMPL=c` and forbid psycopg-binary;
+compiler/libc/libpq headers are build-only. Native receipt verifies actual loaded
+Debian-owned libpq/libssl/libcrypto paths and exact package versions, plus real
+Psycopg/libpq TLS1.2/1.3 CA-chain/hostname rejection on a synthetic loopback peer.
+API inventories require psycopg-c and reject any psycopg-binary component.
+The operator/host-CI default binary wheel still has its separately measured
+OpenSSL3.5.9 limitation: no host compiler/libpq is installed implicitly. Its
+zero-match package-metadata audit does not establish fixed native libraries.
+This concern remains in the report/FOLLOWUP-P014-01. Wolfi stays declined;
+the maintainer separately authorized the C installation strategy on Debian.
 No refreshed exact-Node Alpine image contained the selected fixes, so web uses
 the original immutable Node index with six exact, SHA-256-pinned Alpine3.24 APK
 replacements in a common builder/runtime stage. Normal APK signature validation

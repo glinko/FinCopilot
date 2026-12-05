@@ -121,6 +121,11 @@ by `ci-check.py build` after the API build. It resolves the fixed local CI tag t
 an immutable image ID and uses a nonce-owned, bounded, network-disabled/read-only
 non-root container with private tmpfs. It checks real TLS1.2/1.3, CA/hostname
 rejection, native links and distinct system/cryptography/psycopg SSL versions.
+The Debian C-driver candidate additionally requires C selection, no binary
+package/private wheel libraries, loaded Debian-owned libpq/SSL paths and exact
+package versions. It exercises real Psycopg/libpq TLS against a synthetic
+loopback PostgreSQL-protocol peer, including actual CA-chain and hostname
+rejection; that peer deliberately never authenticates a database connection.
 No provider data/credentials or external TLS endpoint is used; output is sanitized
 JSON only. It shares the existing verification resource lock and never deploys or
 replaces live containers. See [CI guidance](../docs/operations/CI.md).
