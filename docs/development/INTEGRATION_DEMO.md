@@ -35,6 +35,7 @@ must not be interpreted as phase completion.
 API additions: `GET /api/v1/demo/profiles` and `GET /api/v1/summary/cash`.
 Both require a verified active tenant; cash summary additionally resolves the
 Owner workspace scope. `known_current_minor` is the exact sum of accounts
-with a current observation, not a guaranteed complete or spendable balance.
+with a current observation, or null if none exists; it is not a guaranteed
+complete or spendable balance.
 `valued_account_count/account_count` indicates coverage, and
 `observation_complete` flags unknown observation time.

@@ -33,6 +33,10 @@ accounts with one latest observation each, grouped by legal ownership and
 currency, exact integer arithmetic, explicit missing-balance and observation
 coverage; typed OpenAPI client; local demo/API documentation. No migration,
 dependency change, live banking, external AI or production data.
+The follow-up cash contract returns null, never zero, when no source current
+balance exists for a group. Expanded integration assertions cover individual
+versus joint ownership, USD versus EUR, a wholly unknown current balance,
+duplicated workspace selectors and financial consent revocation.
 
 | Check and environment | Exit | Actual result |
 |---|---:|---|

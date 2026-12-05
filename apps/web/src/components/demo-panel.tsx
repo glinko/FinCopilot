@@ -183,7 +183,9 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
         <h3>Known cash balances</h3>
         {summary.groups.length === 0 && <p>No cash balance observations are available.</p>}
         <ul>{summary.groups.map((group) => <li key={`${group.ownership}:${group.currency}`}>
-          {group.ownership} · {exactMoney(group.known_current_minor, group.currency, group.currency_exponent)}
+          {group.ownership} · {group.known_current_minor === null
+            ? "Balance unavailable"
+            : exactMoney(group.known_current_minor, group.currency, group.currency_exponent)}
           {group.valued_account_count < group.account_count &&
             ` · partial (${group.valued_account_count}/${group.account_count} accounts)`}
           {!group.observation_complete && " · observation time unknown"}

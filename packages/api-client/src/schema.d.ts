@@ -863,7 +863,7 @@ export interface components {
              */
             currency_exponent: 2;
             /** Known Current Minor */
-            known_current_minor: string;
+            known_current_minor: string | null;
             /** Observation Complete */
             observation_complete: boolean;
             /** Oldest Observed At */

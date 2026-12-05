@@ -6,7 +6,7 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from financial_fixture import tenant_transaction
-from fincopilot_api import finance
+from fincopilot_api import finance, privacy
 from fincopilot_api.app import create_app
 from fincopilot_api.settings import load_settings
 from fincopilot_api.workspace_authorization import resolve_scope
@@ -31,6 +31,8 @@ async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger):
         euro=await finance.create_account(context,scope,personal.id,connection.id,
             AccountInput("euro-cash","Euro cash","EUR",2,"checking","individual","personal"))
         await finance.record_balance(context,scope,euro.id,"http-euro",BalanceInput(Money(300,"EUR",2),None))
+        await finance.create_account(context,scope,personal.id,connection.id,
+            AccountInput("joint-cash","Joint cash","USD",2,"checking","joint","personal"))
         subjects={user.id:(await context.session.execute(text("SELECT oidc_subject FROM app.users WHERE id=:id"),{"id":user.id})).scalar_one() for user in [a,b]}
     settings=load_settings()
     app=create_app(settings)
@@ -57,18 +59,19 @@ async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger):
                 return cookie,{"Origin":settings.app_origin,"X-CSRF-Token":active["csrf_token"],"X-Tenant-Id":str(personal.tenant_id),"X-Session-Generation":active["session_generation"]}
             cookie,headers=await login(a)
             assert (await client.get("/api/v1/accounts",headers=headers)).status_code==400
-            assert len((await client.get("/api/v1/accounts",params=params,headers=headers)).json())==4
+            assert len((await client.get("/api/v1/accounts",params=params,headers=headers)).json())==5
             summary=(await client.get("/api/v1/summary/cash",params=params,headers=headers))
             assert summary.status_code==200
-            groups={group["currency"]:group for group in summary.json()["groups"]}
-            assert set(groups)=={"USD","EUR"}
-            assert groups["USD"]["ownership"]=="individual"
-            assert groups["USD"]["known_current_minor"]=="100"
-            assert groups["USD"]["valued_account_count"]==1
-            assert groups["USD"]["account_count"]==2
-            assert groups["USD"]["observation_complete"] is False
-            assert groups["EUR"]["known_current_minor"]=="300"
-            assert groups["EUR"]["account_count"]==1
+            groups={(group["ownership"],group["currency"]):group for group in summary.json()["groups"]}
+            assert set(groups)=={("individual","USD"),("individual","EUR"),("joint","USD")}
+            assert groups[("individual","USD")]["known_current_minor"]=="100"
+            assert groups[("individual","USD")]["valued_account_count"]==1
+            assert groups[("individual","USD")]["account_count"]==2
+            assert groups[("individual","USD")]["observation_complete"] is False
+            assert groups[("individual","EUR")]["known_current_minor"]=="300"
+            assert groups[("individual","EUR")]["account_count"]==1
+            assert groups[("joint","USD")]["known_current_minor"] is None
+            assert groups[("joint","USD")]["valued_account_count"]==0
             unified=await client.get("/api/v1/summary/cash",params=[("mode","unified"),
                 ("workspace_id",str(personal.id)),("workspace_id",str(personal.id))],headers=headers)
             assert unified.status_code==200 and unified.json()["groups"]==summary.json()["groups"]
@@ -103,4 +106,10 @@ async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger):
             assert (await client.post(path+"/classification",params=params,json=decision)).status_code==403
             session=(await client.get("/api/auth/session")).json()
             assert (await client.post(path+"/classification",params=params,headers={**headers,"X-CSRF-Token":session["csrf_token"]},json=decision)).status_code==200
+            async with tenant_transaction(factory,a) as context:
+                consent=next(item for item in await privacy.list_consents(context)
+                    if item.workspace_id==personal.id and item.purpose=="financial_data" and item.revoked_at is None)
+                await privacy.revoke(context,consent.id)
+            assert (await client.get("/api/v1/summary/cash",params=params,headers=headers)).json()["groups"]==[]
+            assert (await client.get("/api/v1/accounts",params=params,headers=headers)).json()==[]
             await app.state.sessions_store.logout(cookie,await app.state.sessions_store.get("session",cookie))

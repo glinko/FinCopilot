@@ -117,7 +117,8 @@ async def cash_summary(request:Request,principal:CurrentUser,tenant:SelectedTena
         return CashSummary(tenant_id=context.scope.tenant_id,mode=mode,
             workspace_ids=list(scope.workspace_ids),groups=[
                 CashSummaryGroup.model_validate(dict(ownership=ownership,currency=currency,currency_exponent=exponent,
-                    known_current_minor=str(values.total),account_count=values.accounts,
+                    known_current_minor=str(values.total) if values.valued else None,
+                    account_count=values.accounts,
                     valued_account_count=values.valued,oldest_observed_at=values.oldest,
                     observation_complete=values.observed))
                 for (ownership,currency,exponent),values in sorted(groups.items())])

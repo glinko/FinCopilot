@@ -592,8 +592,15 @@
             "type": "integer"
           },
           "known_current_minor": {
-            "title": "Known Current Minor",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Current Minor"
           },
           "observation_complete": {
             "title": "Observation Complete",

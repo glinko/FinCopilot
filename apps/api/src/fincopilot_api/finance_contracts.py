@@ -72,7 +72,7 @@ class CashSummaryGroup(ApiModel):
     ownership: Literal["individual", "joint", "business", "unknown"]
     currency: Literal["USD", "EUR"]
     currency_exponent: Literal[2]
-    known_current_minor: str
+    known_current_minor: str | None
     account_count: int
     valued_account_count: int
     oldest_observed_at: UtcDatetime | None

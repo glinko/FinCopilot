@@ -57,7 +57,8 @@ UI, financial aggregates, tax decisions or seeded balances are added by this tas
 the account list. It selects each unique canonical checking/savings account
 once and its latest recorded balance observation. The response groups by
 account ownership (`individual`, `joint`, `business`, `unknown`) and currency;
-`known_current_minor` is a decimal string and never combines currencies or
+`known_current_minor` is a decimal string or null when no account has a current
+observation; it never combines currencies or
 ownership classes. `account_count` versus `valued_account_count` identifies
 missing current balances; `observation_complete` and
 `oldest_observed_at` identify missing or oldest observation times. Do not
