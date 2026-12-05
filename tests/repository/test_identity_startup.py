@@ -142,6 +142,40 @@ class StartupDiagnostics(unittest.TestCase):
             {"event": "identity_startup_failed", "services": "unavailable"},
         )
 
+    def test_diagnostic_print_errors_cannot_replace_original_startup_error(self):
+        for error in (OSError("synthetic-output-failure"), BrokenPipeError("synthetic-pipe")):
+            original = IDENTITY.S.StackError("original-startup-failure")
+            with (
+                self.subTest(error=type(error).__name__),
+                patch.object(IDENTITY.S, "docker", return_value=""),
+                patch("builtins.print", side_effect=error),
+                self.assertRaises(IDENTITY.S.StackError) as caught,
+            ):
+                try:
+                    raise original
+                except IDENTITY.S.StackError:
+                    IDENTITY.print_startup_diagnostics("owned-project", "owned-nonce")
+                    raise
+            self.assertIs(caught.exception, original)
+
+    def test_diagnostic_flush_failure_cannot_replace_original_startup_error(self):
+        class BrokenFlush(StringIO):
+            def flush(self):
+                raise BrokenPipeError("synthetic-flush")
+
+        original = IDENTITY.S.StackError("original-startup-failure")
+        with (
+            patch.object(IDENTITY.S, "docker", return_value=""),
+            redirect_stdout(BrokenFlush()),
+            self.assertRaises(IDENTITY.S.StackError) as caught,
+        ):
+            try:
+                raise original
+            except IDENTITY.S.StackError:
+                IDENTITY.print_startup_diagnostics("owned-project", "owned-nonce")
+                raise
+        self.assertIs(caught.exception, original)
+
 
 if __name__ == "__main__":
     unittest.main()

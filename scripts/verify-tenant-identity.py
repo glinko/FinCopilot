@@ -115,7 +115,12 @@ def print_startup_diagnostics(project, nonce):
         summary = startup_summary(inspected, project, nonce)
     except Exception:
         summary = {"event": "identity_startup_failed", "services": "unavailable"}
-    print(json.dumps(summary, sort_keys=True), flush=True)
+    try:
+        print(json.dumps(summary, sort_keys=True), flush=True)
+    except Exception:
+        # Diagnostics are best effort; a closed stdout must not hide startup's
+        # original refusal or bypass the caller's owned-resource cleanup.
+        pass
 
 
 def build_review_image(kind, values):
