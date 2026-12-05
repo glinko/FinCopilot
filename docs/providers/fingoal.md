@@ -1,5 +1,8 @@
 # FinGoal — Quiltt Sandbox integration checkpoint
 
+> Current status: P0-09 existing Sandbox scope is accepted; further research remains FOLLOWUP-P009-01. Historical incomplete-status wording below does not undo that acceptance. Actual FinGoal enrichment remains unverified and is assigned to P1-15.
+
+
 Evidence date:2026-12-04. Requested setup portion of P0-09; no product adapter
 or commercial/provider-selection acceptance.
 

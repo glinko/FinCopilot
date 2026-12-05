@@ -1,5 +1,14 @@
 # Phase 1 — Financial Data Foundation
 
+> P1-01 reconciliation update (2026-12-05): P0-16 is accepted and the bounded
+> architecture audit is authorized. Use the [current source reconciliation](PHASE_01_RECONCILIATION.md)
+> and [extension map](../architecture/PHASE_01_EXTENSION_MAP.md). Task dependencies
+> are advisory; actual scope/access/consent invariants remain mandatory. Section
+> 1.29 ADR numbers are historical examples, not allocations: accepted ADR-014/015
+> must not be overwritten and ADR-013 remains reserved. Full pack material decisions
+> remain under review; this notice does not approve provider rights or live use.
+
+
 ## Financial Copilot: Unified Personal and Small Business Financial Intelligence
 
 | Document metadata | Value |

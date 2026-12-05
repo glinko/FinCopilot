@@ -56,3 +56,13 @@ authorized. This instruction does not authorize deployment or Phase 1 implementa
 At `8ada042`, every fetched origin branch and every local branch is an ancestor
 of HEAD. Fast-forwarding main to this history consolidates them without duplicate
 merge commits or deleting branches. Remote changes must be rechecked before push.
+
+## Subsequent P0-16 acceptance and P1-01 assignment
+
+The maintainer subsequently instructed «P0-16 принят. Поехали дальше» after the
+P1-01 next-step proposal. See [record](phase-00/P0-16_ACCEPTANCE.md): P0-16 is
+accepted at bfc08ae and the bounded P1-01 source audit is authorized. This supersedes
+the earlier statement above that no Phase 1 work was yet authorized. Preserve the
+rest of the scope boundaries and actual failed/missing evidence. Explicit assignment
+of P1-01 takes precedence over automatic earliest-incomplete-phase selection;
+P0-15 follow-ups do not reroute this run or require redundant permission.

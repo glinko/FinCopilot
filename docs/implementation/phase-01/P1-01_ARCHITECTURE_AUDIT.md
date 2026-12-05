@@ -1,6 +1,6 @@
 # P1-01 — Architecture Audit
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: Authorized audit in progress | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -12,7 +12,11 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: none within Phase1; accepted P0-16 closure is an external mandatory gate. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+No internal prerequisite task. The maintainer accepted P0-16 at `bfc08ae` and
+authorized P1-01 as the next audit; see [acceptance](../phase-00/P0-16_ACCEPTANCE.md).
+Dependencies are recommended ordering under the current policy. The full pack's
+material proposals are not silently accepted. Perform this bounded source audit
+and return the refreshed baseline/extension map for review before affected code changes.
 
 ## Pre-implementation audit
 
@@ -50,7 +54,7 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
 | P1-01-TEST-001 | Reconciliation against sealed Phase0 revision and migration head. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-01-TEST-002 | Detect changed or missing predecessor acceptance and prevent dispatch. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
+| P1-01-TEST-002 | Detect changed/missing acceptance evidence; report actual scope/compatibility risks without automatic task-order blocking. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
 | P1-01-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
 
 Source integration coverage: F1-028,F1-037. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.

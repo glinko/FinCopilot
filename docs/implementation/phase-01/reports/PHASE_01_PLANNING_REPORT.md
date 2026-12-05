@@ -1,5 +1,8 @@
 # Phase1 planning report — PLAN-01-001
 
+> Historical planning snapshot at `65043aa`. Current baseline/authority is recorded in [P1-01_REPORT.md](P1-01_REPORT.md); P0-16 is accepted, P1-01 is authorized and dependency sequencing is advisory. Earlier no-dispatch/P0-14 blocker wording below is preserved as history and is superseded for current task selection.
+
+
 Status: **Ready for independent planning review; not approved for implementation**
 Date:2026-12-04. Reviewer/acceptance reference: pending.
 

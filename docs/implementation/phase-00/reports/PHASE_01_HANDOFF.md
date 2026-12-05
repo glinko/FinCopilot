@@ -1,5 +1,16 @@
 # Phase 1 handoff from the synthetic foundation
 
+## Current audit handoff update — 2026-12-05
+
+P0-16 accepted at `bfc08ae`; [P1-01 audit authorized](../P0-16_ACCEPTANCE.md).
+The [source extension map](../../../architecture/PHASE_01_EXTENSION_MAP.md)
+clarifies that existing worker idempotence/execution tables are demo-specific,
+not an implemented generic webhook inbox/financial outbox. The existing cash
+summary groups ownership/currency, not each business/workspace. Historical reuse
+wording below must be read with these limits; new contract work belongs to its
+owning Phase 1 task. No existing failed CI result or P0-15 follow-up was removed.
+
+
 Prepared 2026-12-05 at `1deb6ce`. Status: ready for planning review, not Phase 1
 execution approval. [Completion evidence](PHASE_00_COMPLETION_REPORT.md) and
 [maintainer coordination decision](../../MAINTAINER_CONTINUATION_DECISION.md)

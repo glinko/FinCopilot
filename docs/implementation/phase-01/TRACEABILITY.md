@@ -1,6 +1,6 @@
-# Phase1 — Requirement and test traceability (draft)
+# Phase 1 — Requirement and test traceability
 
-Baseline65043aa,2026-12-04. Original [specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md) remains the requirements source. The [reconciliation](../../phases/PHASE_01_RECONCILIATION.md) maps every section1.1–1.34 and its approved CR amendment; this index assigns task/test ownership. No row is passing evidence.
+P1-01 audit baseline `bfc08ae`, 2026-12-05. Original task/test ownership retained; current compatibility and status are in the source reconciliation and extension map. No Phase 1 feature is claimed complete. Original [specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md) remains the requirements source. The [reconciliation](../../phases/PHASE_01_RECONCILIATION.md) maps every section1.1–1.34 and its approved CR amendment; this index assigns task/test ownership. No row is passing evidence.
 
 ## Task-to-source coverage
 

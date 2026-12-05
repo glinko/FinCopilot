@@ -1,6 +1,6 @@
 # Financial Copilot — Development Roadmap
 
-Current coordination/acceptance: [maintainer decision, 2026-12-05](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14 accepted; residual work is tracked as follow-up. Dependencies recommend sequencing. Phase 0 accepted tasks: 14/16 (87.5%); P0-15 acceptance and P0-16 closure remain pending. Older progress counts below are historical snapshots.
+Current coordination/acceptance: [maintainer decision, 2026-12-05](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14 accepted; residual work is tracked as follow-up. Dependencies recommend sequencing. P0-16 assessment accepted at `bfc08ae`; Phase 0 accepted tasks: 15/16 (93.75%), with P0-15 evidence/acceptance follow-ups retained. Current assigned work: P1-01 architecture audit; its refreshed baseline/extension map is under review. Older progress counts below are historical snapshots.
 
 Version 0.2 | Evidence refresh | 2026-12-04
 
@@ -10,8 +10,8 @@ This document tracks phase intent, documentation readiness and implementation ev
 
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
-| 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |13/16 accepted; P0-09 accepted within existing Sandbox scope; P0-14 conditional platform-risk acceptance recorded; hosted preview compatibility blocker; phase closure not reached |
-| 1 | Financial Data Foundation | 0 | `specified` (provisional reconciliation and draft pack in review; not approved) | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | Documentation preparation authorized; implementation not authorized |
+| 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |15/16 task acceptances; P0-16 completion assessment accepted with explicit follow-ups; P0-15 separate acceptance pending; no automatic stop to authorized next audit |
+| 1 | Financial Data Foundation | 0 | `specified` (P1-01 reconciliation refreshed against bfc08ae for review; full pack not yet accepted) | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01 source audit authorized after P0-16 acceptance; full pack/material proposals under review; no subsequent task accepted |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
@@ -28,6 +28,13 @@ Existing phase documents:
 - [Phase 3](docs/phases/PHASE_03_BUSINESS_EXPENSE_INTELLIGENCE.md)
 
 Future specification filenames are to be resolved when created. Do not create empty placeholders. Phase order is the default delivery sequence; prerequisite relationships alone do not authorize overlapping phases. The roadmap can be amended only through the review process for material product or scope decisions.
+
+Current P1-01 review artifacts: [report](docs/implementation/phase-01/reports/P1-01_REPORT.md),
+[source reconciliation](docs/phases/PHASE_01_RECONCILIATION.md) and
+[extension map](docs/architecture/PHASE_01_EXTENSION_MAP.md).
+The public progress projection still counts only the approved Phase 0 task pack;
+its earliest unfinished phase is not a prohibition on the explicitly authorized audit.
+No Phase 1 completion percentage is published before its task denominator is approved.
 
 ## 2. Initial planning horizon
 
@@ -85,7 +92,7 @@ and distinguish the published snapshot from that original baseline.
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
 | P0-14 | Maintainer accepted current implementation; further attention required | Local full regression passed previously; exact-image audit covers17 CVEs/61 High matches with no approved dispositions or suppressions. Maintainer deferred targeted SQLite/infocmp fixes on2026-12-05. Operator binary/native limitation and hosted preview compatibility remain; [audit](docs/security/P0-14_CVE_APPLICABILITY_AUDIT.md), [report](docs/implementation/phase-00/reports/P0-14_REPORT.md) |
 | P0-15 | In progress under explicit assignment; full review gated | Six-persona catalog, atomic Personal+Business onboarding, scoped Today/Accounts reads, exact cash summary and reset-after-refresh passed local unit/isolated PostgreSQL; hosted identity, synthetic UI and worker checks passed at source-bound revisions. [Report](docs/implementation/phase-00/reports/P0-15_REPORT.md); full new-demo E2E/clean setup evidence remain open; P0-14 is accepted and dependency sequencing is advisory. |
-| P0-16 | Evidence assessment submitted for review | [25-criterion/test/WL matrix](docs/implementation/phase-00/reports/PHASE_00_COMPLETION_REPORT.md) and [Phase 1 handoff](docs/implementation/phase-00/reports/PHASE_01_HANDOFF.md); main CI quality/integration passed, browser/security failed with follow-ups; independent closure decision pending |
+| P0-16 | Accepted by maintainer at bfc08ae | [25-criterion/test/WL matrix](docs/implementation/phase-00/reports/PHASE_00_COMPLETION_REPORT.md) and [Phase 1 handoff](docs/implementation/phase-00/reports/PHASE_01_HANDOFF.md); main CI quality/integration passed, browser/security failed with follow-ups; accepted assessment with follow-ups; P1-01 audit authorized |
 
 Infrastructure bootstrap update (2026-12-02 UTC): separately authorized tooling
 and direct Proxmox inventory are recorded in the

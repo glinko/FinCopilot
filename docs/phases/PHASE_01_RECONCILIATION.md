@@ -1,21 +1,48 @@
-# Phase1 — Provisional reconciliation
+# Phase 1 — Source reconciliation
 
-Version0.1 | **Draft for independent planning review; not final reconciled/approved** |2026-12-04
+Version 0.2 | P1-01 review candidate | 2026-12-05
 
-## Baseline, authority and limits
+## Current baseline and authority
 
-Source baseline: `65043aa87804d7a9e775bf255a5e557f29fd82f5`, `C:\\Users\\admin\\FinCopilot`; existing main at planning start. Target: [Phase1 specification](PHASE_01_FINANCIAL_DATA_FOUNDATION.md)0.1 including approved CR-0001 amendment, and [draft pack](../implementation/phase-01/README.md). Maintainer authorized documentation preparation in the current request; no Phase1 implementation, provider experiment or deployment is authorized. Reviewer/acceptance revision: pending.
+Runtime/code baseline: `bfc08aef14960fd1fa505956334e09de218e3fed`;
+[source fingerprints](../implementation/phase-01/reports/P1-01_BASELINE.json).
+P0-16 is accepted by the maintainer and P1-01 is authorized under its
+[acceptance record](../implementation/phase-00/P0-16_ACCEPTANCE.md).
+P0-09/P0-14 remain accepted with research/security follow-ups. The Phase 0 accepted
+count is 15/16; no P0-15 task acceptance or successful hosted browser/scan is invented.
+Dependency sequencing is advisory; actual scope/access/consent requirements remain.
 
-Read root AGENTS, PROJECT_VISION, ROADMAP, execution/lifecycle/planning/templates, Phase1 requirements1.1–1.34, Phase2 contract/scope sections, CR closure/accepted ADR-014/015, provider notes, financial/future contracts, consent model and current source seams. Phase0 has12/16 accepted mandatory tasks at this baseline. P0-09 blocked;14/15/16 unfinished. CR foundational closure is not Phase0 closure. This reconciliation must be refreshed at the independently accepted P0-16 revision before Phase1 dispatch.
+This audit refreshes the old `65043aa` planning matrix against actual namespace,
+financial, consent, worker, API/client and demo interfaces. The new
+[extension map](../architecture/PHASE_01_EXTENSION_MAP.md) is the concrete consumer
+handoff. Current migration head is `p011_0011`. No runtime/schema/financial contract
+is changed. All material proposals below remain proposals pending independent review.
 
-Evidence paths below describe inspected code and prior recorded evidence; this planning run did not rerun financial/provider tests. No claim of current deployed parity or live provider capability follows. P0-09 report contains historical prerequisite-review statements; current P0-08/P0-11 acceptance in later reports/manifest is retained, without rewriting that history.
+## Delta since the original planning baseline
+
+- Added authenticated six-persona catalog/current dataset, atomic Personal+Business
+  onboarding, scoped Today/Accounts and exact cash summary. Reuse these APIs, not
+  the old placeholder screens. Goals/interests remain visit-only.
+- Cash summary groups ownership/currency, not each business/workspace; extend context
+  and freshness explicitly before using it for Phase 1/2 financial decisions.
+- Namespace types, registry and DB CHECK constraints are still mock/synthetic only.
+  A real sandbox adapter needs coordinated allowlist/schema/config work; changing
+  only a Python enum is insufficient.
+- Worker execution/idempotence is real but demo-specific. A generic verified webhook
+  inbox/financial outbox and sync checkpoint store still need implementation.
+- Consent policy is still phase0-synthetic-v1 with workspace-purpose scope. External
+  provider/profile/account scope and lifecycle must be reviewed before use.
+- Current hosted CI at `fa6b8fc`: quality/integration passed, security image and
+  tenant-switch browser failed. Carry the accepted follow-ups; do not declare a new pass.
+- Original ADR-014/015 examples collide with accepted tenancy/collaboration decisions.
+  ADR-013 remains reserved; use unused IDs for actual new decisions.
 
 ## Evidence-based reconciliation matrix
 
 | Original source / disposition | Actual behavior and evidence at baseline | Gap / classification and proposed owning task | Risk, migration, compatibility and recovery | Owner / decision state |
 |---|---|---|---|---|
-|1.1 objectives/dependencies; retained | Phase0 accepted financial/OIDC/workspace/Mock/worker/security components, but no full phase closure | Reuse; block Phase1 until P0-16 closure; P1-01 repeats delta audit | Acceptance revisions required; code presence alone insufficient | Maintainer; gate open |
-|1.2–1.4 provider strategy/configuration; retained as proposal | `providers/contracts.py`, `gateway.py`, `mock.py` are synthetic-only; docs/providers/{quiltt,plaid,fingoal}.md preserve experiments | Adapt/add P1-02/03/15; no actual Quiltt runtime adapter; FinGoal configuration+schema only | Explicit capabilities, scoped sandbox cleanup, no duplicate enrichment; no paid/live deployment | Provider owner; P0-09 incomplete |
+|1.1 objectives/dependencies; retained | Phase0 accepted financial/OIDC/workspace/Mock/worker/security components, P0-16 assessment accepted with explicit follow-ups | Reuse; P0-16 accepted and P1-01 audit authorized; carry remaining follow-ups | Acceptance revisions required; code presence alone insufficient | Maintainer; current audit authorized, material proposals under review |
+|1.2–1.4 provider strategy/configuration; retained as proposal | `providers/contracts.py`, `gateway.py`, `mock.py` are synthetic-only; docs/providers/{quiltt,plaid,fingoal}.md preserve experiments | Adapt/add P1-02/03/15; no actual Quiltt runtime adapter; FinGoal configuration+schema only | Explicit capabilities, scoped sandbox cleanup, no duplicate enrichment; no paid/live deployment | Provider owner; P0-09 accepted, further research tracked |
 |1.5 profile/workspace mapping and1.6 session; revised by accepted CR scope | ProviderContext includes namespace+actor; mock mapping is explicitly synthetic. ADR-014 tenant and ADR-015 collaboration accepted | P1-04 must establish tenant/config/environment/profile/source authorization; no global user/profile-per-workspace assumption | Broad profile token and cross-tenant namespace risks; reviewed consent/profile extensions and migration | Maintainer/security/provider; mapping decision pending |
 |1.6 flow/account assignment and1.7 lifecycle; retained | Existing BFF/shell/tenant switch and workspace/finance routes, mock connection enum only connected/disconnected/revoked | Adapt/add P1-05/06/07/20; unknown lifecycle/status and callback contracts not solved | Backend verification, least token exposure, no source grant via usage; preserve session compatibility | P1 task owners; provider enums verify first |
 |1.8 sync and1.9 webhook; retained | `ProviderGateway.import_snapshot` accepts bounded snapshots, rejects non-null incremental checkpoint; DTO distinguishes continuation from checkpoint. No verified production webhook receiver | Reuse worker seams; add P1-10/11/12/18; cursor/time-range/authoritative absence contract missing | Atomic checkpoints/outbox, durable inbox, crash/lease/revoke races; no missing→removal | Provider/security; sync decision pending |
@@ -34,7 +61,7 @@ Evidence paths below describe inspected code and prior recorded evidence; this p
 |1.27 structure/docs; adapt paths, retain deliverable duties | Actual monorepo paths/ADRs/security/provider/runbooks already exist | Pack maps to actual fincopilot_api/domain paths; no empty implementation modules | Existing documentation lifecycle triggers mandatory updates, no duplicated domain/store | Documentation owners; planning draft |
 |1.28 tests; retained full mandatory catalog | Existing contract/PG/worker/browser harnesses and P0-10 deterministic generator reusable, not proof of Phase1 coverage | P1-24 adds15 scenarios; P1-25 covers F1-001–040 and load/recovery; task tests start with code | Distinguish real sandbox from mock and load targets from measurements; no financial/security waiver | Independent reviewer; no Phase1 tests run |
 |1.29 ADR list; revised numbering proposal | Accepted ADR-014 is tenancy,015 project collaboration;013 reserved provider selection | Preserve accepted files; allocate unused ADR IDs only when drafting actual decisions; reject old example collisions | Never silently supersede accepted boundary; approved CR amendment already governs tenant scope | Maintainer; numbering amendment proposed |
-|1.30 task graph/effort; retain IDs, graph amendments proposed |26 original tasks; no prior implementation pack at baseline | Draft26 specs/manifest, explicit dependencies per README; estimates remain hypotheses, no deadline claim | P1-25 preliminary test planning only when assigned; hard dependencies unchanged until approval | Maintainer; pack review pending |
+|1.30 task graph/effort; retain IDs, graph amendments proposed |26 original tasks; no prior implementation pack at baseline | Draft26 specs/manifest, explicit dependencies per README; estimates remain hypotheses, no deadline claim | P1-25 preliminary test planning only when assigned; dependency references retained as recommended ordering | Maintainer; pack review pending |
 |1.31 DoD and1.32 handoff; retained | Phase0 acceptance/proposed Phase1 assets do not meet Phase1 DoD | P1-25/26 verify every checklist item and sandbox evidence at actual source; no optional task denominator ambiguity | Sandbox Ready≠Production Ready; provider gaps remain open even if mock analytics can progress under separate approval | Independent maintainer; phase gate open |
 |1.33 official references; retained as verification work | Existing dated provider docs already distinguish documented/demonstrated/unknown | Reuse notes; current schema/terms/signature verified at P1-02/03/10 before code | No new provider facts inferred or docs crawler run in planning | Provider owner; verification pending |
 |1.34 outcome/boundaries and CR amendment; retained | Read-only, synthetic/sandbox-only, no live banking/money movement/LLM processing; explicit tenant invariant accepted | All tasks preserve scope; no Phase2/4 algorithms or commercial white-label launch | Provider rights separately unknown/unsupported; no tenant admin financial bypass | Maintainer; independent execution gate |
@@ -47,7 +74,7 @@ Evidence paths below describe inspected code and prior recorded evidence; this p
 |P1-DEC-02| Define tenant/config/environment/profile/source mapping and exactly which party can receive Connector token | Mock context is not live authority; cannot safely expose a broad profile session to subset member; before P1-04 | Security/provider/maintainer |
 |P1-DEC-03| Approve finer consent purposes, account scope, external revocation/delete responsibility, retention/backup/export policy | Phase0 consent is synthetic workspace only; original numerical periods are proposals; before P1-08 affected schema/P1-21 | Privacy/security/provider |
 |P1-DEC-04| Review classification conflict/precedence and limited business disclosure design | Accountant-first ordering not final; attribution does not disclose source; before P1-16/17 | Product/financial/security |
-|P1-DEC-05| Approve graph amendments and P1-23 optional exclusion, then phase pack revision and explicit execution | No Phase0 closure yet; no26-task public mandatory denominator until approval | Maintainer |
+|P1-DEC-05| Approve graph amendments and P1-23 optional exclusion, then phase pack revision and explicit execution | P0-16 assessment accepted; audit authorized; full-pack denominator/material proposals remain under review | Maintainer |
 |P1-DEC-06| Assign unused ADR numbers and preserve accepted014/015; provider decision retains reserved013 | Source1.29 examples collide; no accepted decision can be overwritten | Maintainer/architecture |
 |P1-DEC-07| Establish isolated load hardware/budget and approve capacity when measurements show needed | Original1M/100connections/50clients targets not proven on compact4GiB20GiB guest; no infrastructure changes now | Operator/maintainer |
 |P1-DEC-08| Review Phase2 deterministic baseline Safe to Spend/recurring versus Phase4 prediction boundary | Phase2§2.0.3 conflict explicitly open; Phase1 exports contracts without approving analytics | Product/maintainer |
