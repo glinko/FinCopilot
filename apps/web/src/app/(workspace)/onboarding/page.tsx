@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { WorkspaceCreation } from "@/components/workspace-forms";
+import { OnboardingJourney } from "@/components/onboarding-journey";
 import { TenantWorkspaceGate } from "@/components/tenant-provider";
 export default function Onboarding() {
   return (
@@ -8,14 +8,11 @@ export default function Onboarding() {
         <div>
           <span className="eyebrow">GETTING STARTED</span>
           <h1>A small step toward clarity.</h1>
-          <p>
-            Personal, household and business setup will be available after
-            workspace access is connected for your organization.
-          </p>
+          <p>Choose your financial context, then explore a synthetic demo.</p>
         </div>
       </div>
       <TenantWorkspaceGate>
-        <WorkspaceCreation />
+        <OnboardingJourney />
       </TenantWorkspaceGate>
       <Link className="text-link" href="/today">
         Back to Today

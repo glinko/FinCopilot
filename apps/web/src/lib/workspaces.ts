@@ -62,6 +62,22 @@ export async function createWorkspace(
   if (!data) checkResponse(response.status);
   return verifiedWorkspace(data!, scope);
 }
+export async function createWorkspacePair(
+  scope: TenantScope,
+  personal: WorkspaceCreate,
+  business: WorkspaceCreate,
+): Promise<Workspace[]> {
+  const { data, response } = await workspaceApi(scope).POST(
+    "/api/v1/workspaces/pair",
+    {
+      body: { personal, business },
+      headers: await csrfHeaders(scope),
+      signal: AbortSignal.timeout(8000),
+    },
+  );
+  if (!data) checkResponse(response.status);
+  return data!.map((row) => verifiedWorkspace(row, scope));
+}
 export async function updateWorkspace(
   scope: TenantScope,
   id: string,

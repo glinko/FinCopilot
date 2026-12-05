@@ -9,10 +9,12 @@ live banking remain outside this task.
 
 1. In the owned development environment, follow the `README.md` setup and
    identity instructions. Sign in through `/register` or `/login`.
-2. Select the active tenant and create a Personal or Business workspace at
-   `/onboarding`. Create both types separately if needed. The Household type
-   is available; collaboration and account sharing are not.
-3. At `/today`, choose one of six synthetic personas and activate it. The
+2. Select the active tenant and choose Personal, Household, Business or Both at
+   `/onboarding`. Both creates a Personal and Business workspace atomically.
+   Select goals/interests for this visit, then choose a synthetic demo persona.
+   These interests are not persisted or used for advice. Collaboration and
+   account sharing are unavailable.
+3. Activate there or at `/today` using one of six synthetic personas. The
    operation requests `phase0-synthetic-v1` processing consent and creates
    only tenant/Owner-scoped Mock Provider data. Repeating the same parameters
    is idempotent.
@@ -26,13 +28,14 @@ live banking remain outside this task.
    otherwise use `make reset-demo DATASET_ID=... SESSION_FILE=...` with the
    receipt retained by the owner. Reset is authenticated and scoped.
 
-The UI does not yet persist onboarding goals/interests or offer an atomic
-Personal+Business creation choice. Clean bootstrap, worker/restart, browser
-and two-tenant end-to-end evidence are pending P0-15 review. P0-14 remains an
+The UI does not yet persist onboarding goals/interests. Clean bootstrap,
+new-demo worker/restart and six-persona browser evidence are pending P0-15
+review. P0-14 remains an
 open hard dependency for full P0-15 acceptance. The current local checkpoint
 must not be interpreted as phase completion.
 
-API additions: `GET /api/v1/demo/profiles` and `GET /api/v1/summary/cash`.
+API additions: `POST /api/v1/workspaces/pair`, `GET /api/v1/demo/profiles`
+and `GET /api/v1/summary/cash`.
 Both require a verified active tenant; cash summary additionally resolves the
 Owner workspace scope. `known_current_minor` is the exact sum of accounts
 with a current observation, or null if none exists; it is not a guaranteed

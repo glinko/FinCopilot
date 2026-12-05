@@ -12,6 +12,7 @@ from fincopilot_api.workspaces import (
     ScopeResponse,
     Workspace,
     WorkspaceCreate,
+    WorkspaceCreatePair,
     WorkspaceList,
     WorkspacePatch,
     create_workspace,
@@ -53,6 +54,15 @@ async def listing(request: Request, principal: CurrentUser, tenant: SelectedTena
 async def creation(request: Request, principal: CurrentUser, tenant: SelectedTenant, value: WorkspaceCreate) -> Workspace:
     async with browser_tenant_transaction(request, principal, tenant) as context:
         return await create_workspace(context, value)
+
+
+@router.post("/pair", response_model=list[Workspace], status_code=201, operation_id="create_workspace_pair")
+async def creation_pair(request: Request, principal: CurrentUser, tenant: SelectedTenant,
+                        value: WorkspaceCreatePair) -> list[Workspace]:
+    async with browser_tenant_transaction(request, principal, tenant) as context:
+        personal = await create_workspace(context, value.personal)
+        business = await create_workspace(context, value.business)
+        return [personal, business]
 
 
 @router.get("/scope", response_model=ScopeResponse, operation_id="resolve_workspace_scope")

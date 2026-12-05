@@ -15,6 +15,7 @@ selection is explicit through POST `/api/auth/tenant`, never implicit/default.
 |---|---|
 | GET `/api/v1/workspaces?limit=50&offset=0` | Own Owner spaces in this tenant only, deterministic created_at/UUID order; limit1–100, offset0–10000, has_more |
 | POST `/api/v1/workspaces` |201 workspace+Owner+optional business entity atomically |
+| POST `/api/v1/workspaces/pair` |201 Personal and Business workspaces in one tenant transaction; both Owner memberships or neither |
 | GET `/api/v1/workspaces/{workspace_id}` |200 own same-tenant workspace; missing/foreign404 |
 | PATCH `/api/v1/workspaces/{workspace_id}` |200 settings with required positive version; stale409 |
 | GET `/api/v1/workspaces/scope?mode=workspace&workspace_id=UUID` | Exactly one freshly authorized ID |
@@ -33,6 +34,14 @@ PATCH preserves ID, tenant, owner/type and ownership semantics. It requires vers
 and changes to name and/or business metadata; explicit legal_name:null clears it.
 Concurrent edits return409 preserving earlier valid state. POST is not idempotent:
 a timeout can have committed, so reload before retrying. Duplicate names allowed.
+
+P0-15 onboarding adds `POST /api/v1/workspaces/pair`. The body has `personal`
+and `business` `WorkspaceCreate` objects with those exact types; a Household
+entry or extra fields returns422 before any write. Both workspaces, Owner
+memberships and optional business entity commit together, or the verified
+tenant transaction rolls back. CSRF and session/tenant proofs are identical
+to single-workspace creation. A timeout may still have committed; reload
+before retrying.
 
 Missing/invalid/mismatched tenant selector404, stale generation409, invalid CSRF403,
 invalid JSON/extra fields422, unavailable dependencies503, no identity401. Errors

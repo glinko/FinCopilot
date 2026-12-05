@@ -55,6 +55,17 @@ class WorkspaceCreate(ApiModel):
         return self
 
 
+class WorkspaceCreatePair(ApiModel):
+    personal: WorkspaceCreate
+    business: WorkspaceCreate
+
+    @model_validator(mode="after")
+    def types_match(self) -> Self:
+        if self.personal.type != "personal" or self.business.type != "business":
+            raise ValueError("Pair requires Personal and Business workspaces")
+        return self
+
+
 class WorkspacePatch(ApiModel):
     version: int = Field(ge=1, le=2147483646, strict=True)
     name: Name | None = None

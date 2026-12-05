@@ -47,9 +47,11 @@ test("all fourteen routes and unavailable features retain the shell", async ({
     await expect(page.locator("h1")).toBeVisible();
     if (path === "/onboarding") {
       await expect(
-        page.getByRole("heading", { name: "Create a workspace" }),
+        page.getByRole("heading", { name: "Choose your workspace" }),
       ).toBeVisible();
-      await expect(page.getByLabel("Workspace name")).toBeVisible();
+      await page.getByLabel("Financial context").selectOption("both");
+      await expect(page.getByLabel("Personal workspace name")).toBeVisible();
+      await expect(page.getByLabel("Business workspace name")).toBeVisible();
     }
     if (path === "/settings/workspace")
       await expect(

@@ -179,7 +179,7 @@ async def test_patch_version_is_atomic_and_rejects_stale_update(tenants):
         assert (await get_workspace(context,own.id)).name == "Renamed"
 
 
-async def test_actual_http_auth_csrf_validation_and_cross_user_metadata(tenants):
+async def test_actual_http_auth_csrf_validation_and_cross_user_metadata(tenants,monkeypatch):
     factory, a, b, subjects, ta, tb = tenants
     own, foreign = await make_space(factory, a, ta), await make_space(factory, b, ta)
     settings = load_settings()
@@ -215,6 +215,35 @@ async def test_actual_http_auth_csrf_validation_and_cross_user_metadata(tenants)
             assert (await client.post("/api/v1/workspaces",json={"name":"No CSRF","type":"personal"})).status_code == 403
             session = (await client.get("/api/auth/session")).json()
             assert (await client.post("/api/v1/workspaces",headers={**headers,"X-CSRF-Token":session["csrf_token"]},json={"name":"CSRF authorized","type":"household"})).status_code == 201
+            pair={"personal":{"name":"Synthetic personal","type":"personal"},
+                  "business":{"name":"Synthetic business","type":"business"}}
+            assert (await client.post("/api/v1/workspaces/pair",json=pair)).status_code == 403
+            before=(await client.get("/api/v1/workspaces",headers=headers)).json()["items"]
+            assert (await client.post("/api/v1/workspaces/pair",headers=headers,
+                json={**pair,"business":{**pair["business"],"type":"personal"}})).status_code == 422
+            assert (await client.get("/api/v1/workspaces",headers=headers)).json()["items"]==before
+            created=await client.post("/api/v1/workspaces/pair",headers=headers,json=pair)
+            assert created.status_code == 201
+            assert [item["type"] for item in created.json()]==["personal","business"]
+            assert all(item["tenant_id"]==str(ta) and item["role"]=="Owner" for item in created.json())
+            listed=(await client.get("/api/v1/workspaces",headers=headers)).json()["items"]
+            assert {item["id"] for item in created.json()} <= {item["id"] for item in listed}
+            from fincopilot_api import workspace_routes
+            original=workspace_routes.create_workspace
+            calls=0
+            async def fail_second(context,value):
+                nonlocal calls
+                calls+=1
+                if calls==2:
+                    raise RuntimeError("synthetic second workspace failure")
+                return await original(context,value)
+            with monkeypatch.context() as patch:
+                patch.setattr(workspace_routes,"create_workspace",fail_second)
+                failure=await client.post("/api/v1/workspaces/pair",headers=headers,
+                    json={"personal":{"name":"Rollback personal","type":"personal"},
+                          "business":{"name":"Rollback business","type":"business"}})
+                assert failure.status_code==500
+            assert (await client.get("/api/v1/workspaces",headers=headers)).json()["items"]==listed
             await app.state.sessions_store.logout(cookie,await app.state.sessions_store.get("session",cookie))
             await app.state.cache.delete(app.state.sessions_store.key("revoked",token_id))
 
