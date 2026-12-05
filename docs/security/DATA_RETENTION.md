@@ -69,3 +69,15 @@ remote UUID for recovery; local revoke does not claim remote deletion. A token
 whose issuance timed out or whose revoke failed can remain upstream until provider
 expiry/recovery; no successful cleanup is invented. Synthetic fixtures remove
 only their owned rows. See [lifecycle/recovery contract](../architecture/PROVIDER_PROFILES.md).
+
+
+## P1-05 Connector descendants
+
+Mock attempt and staged identity rows preserve restricted synthetic idempotency/
+audit history. Five-minute attempt expiry bounds authorization, not retention.
+Runtime purge is not granted. P1-21 must cover staged accounts -> attempts ->
+Profile scopes/contexts -> consent/configuration parents, plus audit references,
+backup recovery and revocation suppression. No retention duration or external
+erasure guarantee is introduced. No provider token is persisted in this slice;
+ADR-018 temporary encrypted Quiltt cleanup storage remains an unimplemented
+proposal. Tests delete only their disposable tenant's descendants in FK order.

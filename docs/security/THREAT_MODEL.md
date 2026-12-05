@@ -76,3 +76,15 @@ after use. Unknown issuance/revoke outcome is a residual risk, not success.
 No Connector, account query or financial-data processing is activated; finer
 rights/purposes and full Profile coverage remain P1-05/21 review. See
 [Profile contract](../architecture/PROVIDER_PROFILES.md) and task evidence.
+
+
+## P1-05 synthetic Connector trust boundary
+
+Untrusted UI/SDK-style exit hints cross the BFF into a proof-checked attempt,
+then a server-owned Mock source verification port and restricted atomic SQL
+staging writer. Defend callback substitution/replay, cross-tenant/source access,
+stale session/consent/configuration, duplicate start, late callback after cancel
+and completion/cancel races. No real token, external SDK, bank credential or
+financial payload crosses this boundary. Modal state/proofs clear on scope loss;
+unknown results remain errors/status checks. The pending ADR-018 explicitly
+separates future Profile-wide token exposure from this closed Mock boundary.

@@ -131,3 +131,18 @@ At accepted Phase0 closure pin full source+reports+runtime-independent contract 
 ## N+2 assessment
 
 Phase2 has a substantial draft, not an approved pack. PLAN-02-001 remains open: verify currency grouping, source revisions/removal semantics, stable identities, coverage/freshness/quality and authorized repositories/events after Phase1 changes. The Phase2/4 deterministic-versus-predictive boundary and readiness/obligations requirements need product review; do not infer unknown obligations as zero or duplicate provider access. Phase3 draft remains provisional and is not edited by this bounded run.
+
+
+## P1-05 implementation reconciliation
+
+Accepted runtime is e6686e1/p104_0013 after the recorded P1-04 rollout. P1-05
+reuses current shell/CSRF/tenant generation, source Owner/consent, Profile contexts,
+fixed SQL privilege boundaries and typed API generation. Missing: a Connector
+attempt/staging/UI and browser callback verification. Compatible candidate adds
+these for Mock only, without financial import. Material Quiltt client-token,
+new-purpose and encrypted cleanup policy is separated as proposed ADR-018 and
+requires the existing P1-DEC-02/03 review before affected implementation. The
+independent Mock work is not blocked by task ordering and does not close the
+required real-provider path. P1-06 must map staged source identities explicitly;
+P1-21 covers new descendants. Phase2/3 contracts and the unapproved mandatory
+pack denominator remain unchanged; no new milestone percentage is asserted.

@@ -120,3 +120,15 @@ scope/coverage proof. P1-06 owns account/source discovery, P1-07 lifecycle repai
 and P1-21 finer external processing purposes, scoped deletion/export, retention
 and restored-revocation suppression. These metadata contexts authorize none of
 that future financial processing. P1-22 owns priced quotas and operations policy.
+
+
+## P1-05 consumer candidate
+
+The Mock Connector reuses independent explicit Profile intents and exact scope/
+consent generations; no user/workspace identity is reinterpreted as remote UUID.
+A candidate proof-checked lookup returns only the expected source to the server
+verification port without widening provider_profiles SELECT. Attempt/staged IDs
+are separate from canonical accounts and imported facts. See the
+[Connector contract/runbook](../operations/CONNECTOR_RUNBOOK.md). Real Quiltt
+browser token/cleanup policy remains ADR-018 proposed, not silently inherited
+from the metadata lease or this Mock implementation.

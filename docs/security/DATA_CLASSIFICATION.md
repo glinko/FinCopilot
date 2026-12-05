@@ -59,3 +59,14 @@ server memory for a closed operation and is revoked after use; it is never a
 stored field or browser payload. The local lease is an authenticated one-use
 resource ID, not a provider token. No new financial/PII payload is collected.
 Unknown issuance/revocation outcomes remain explicit. See [Profile contract](../architecture/PROVIDER_PROFILES.md).
+
+
+## P1-05 Mock Connector records
+
+Candidate p105 stores actor/tenant/workspace/context/request IDs, purpose-separated
+nonce/browser-generation SHA-256 digests, consent/generation snapshots, local
+expiry/state, synthetic source reference and minimal staged account kind/currency.
+Treat these as restricted authorization/source metadata; no balances, transactions,
+bank identifiers or tokens are collected. UI holds nonce/request only in memory;
+no storage/URL/analytics export. Existing protected backups inherit this scope.
+Audit receives only local target/action references. See the Connector runbook.

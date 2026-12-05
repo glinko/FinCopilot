@@ -101,3 +101,15 @@ to a browser or subset member; no bank data query is exposed. Local context revo
 does not require ongoing processing consent and cannot delete a remote Profile.
 New context/scope/session audit actions describe local transitions, not remote
 success. See [Profile contract](../architecture/PROVIDER_PROFILES.md).
+
+
+## P1-05 Mock Connector boundary
+
+Connector POST operations use current BFF tenant/generation, Origin/CSRF and actual
+source Owner/consent checks. Nonce + issuer/expected connection + expiry and exact
+context/configuration/Profile/consent snapshots bind completion. Callbacks cannot
+choose an adapter, Profile or account records. FORCE RLS hides revoked/foreign
+source attempts/staging; runtime direct DML remains denied. Narrow proof-checked
+source lookup avoids broadening Profile table read privileges. Cancel allows
+local withdrawal after consent loss, without granting financial read access.
+See [Connector runbook](../operations/CONNECTOR_RUNBOOK.md) for lock/recovery rules.

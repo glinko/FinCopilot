@@ -69,3 +69,12 @@ Review evidence must identify the actual source/document revision, exact command
 See [planning report](reports/PHASE_01_PLANNING_REPORT.md), [reconciliation](../../phases/PHASE_01_RECONCILIATION.md) and [traceability](TRACEABILITY.md). Proposed provider/retention/disclosure/classification decisions must use unused ADR IDs: accepted ADR-014 tenancy and ADR-015 collaboration must never be overwritten by the old phase numbering examples. ADR-013 remains reserved for provider selection.
 
 Phase2 draft exists. Reconcile canonical currency/source revision/removal/coverage/readiness/events at Phase1 milestones and closure. Its deterministic Safe-to-Spend/recurring baseline versus Phase4 predictive scope remains a proposed product decision requiring review; this pack does not approve it or implement analytics.
+
+
+## P1-05 current continuation
+
+After accepted P1-04 publication (e6686e1/p104_0013), P1-05 is in progress on
+codex/p1-05-connector. Independent Mock/API/UI work and real database/browser
+checks are being recorded in its report. ADR-018 is pending for actual Quiltt
+browser tokens/finer consent/temporary encrypted cleanup storage. No unreviewed
+P1-05 code is deployed and no acceptance is inferred from successful Mock checks.

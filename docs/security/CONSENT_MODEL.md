@@ -113,3 +113,15 @@ wins first or waits for the bounded authorized closed operation. Local context
 withdrawal is still permitted after consent loss, without implying upstream erase.
 P1-05/21 must approve actual Connector/browser exposure, finer purposes and rights.
 See [Profile contract](../architecture/PROVIDER_PROFILES.md).
+
+
+## P1-05 explicit Mock attempt
+
+The checked Connect demo bank action sends strict confirmed=true and the existing
+phase0-synthetic-v1 policy. It grants/reuses local synthetic financial_data consent
+atomically with the attempted operation; page load, rollout or callback cannot
+request that grant. Exact consent revision is pinned; revoke/regrant does not
+revive an old context. Cancel withdraws a local attempt/Profile, not the separate
+consent or recorded history. No real bank, external enrichment or Profile-wide
+browser token is authorized. The Quiltt-specific sandbox-connect-v1 contract is
+still proposed in ADR-018 and is not implemented pending maintainer decision.
