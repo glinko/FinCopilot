@@ -289,11 +289,14 @@ def psycopg_tls_case(certificate, private_key, version, rejection=None):
                     connection.sendall(b"S")
                     with context.wrap_socket(connection, server_side=True) as secure:
                         require(secure.version() == version.name.replace("_", "."))
-                        data = secure.recv(4)
-                        if not data:
-                            outcome["rejected"] = True
-                            return
-                        require(len(data) == 4)
+                        data = b""
+                        while len(data) < 4:
+                            part = secure.recv(4 - len(data))
+                            if not part:
+                                require(not data)
+                                outcome["rejected"] = True
+                                return
+                            data += part
                         length = int.from_bytes(data, "big")
                         require(8 <= length <= 4096)
                         data = b""
@@ -337,7 +340,7 @@ def psycopg_tls_case(certificate, private_key, version, rejection=None):
             if rejection == "hostname":
                 require("does not match host name" in message)
             else:
-                require("certificate" in message and ("root" in message or "verify" in message))
+                require("certificate verify failed" in message)
         else:
             require(marker in message and outcome == {"startup_received": True})
 
