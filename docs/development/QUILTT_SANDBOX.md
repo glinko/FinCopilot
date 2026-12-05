@@ -194,3 +194,31 @@ bypass it or classify the key as invalid. Operator-side beta enablement is the
 next prerequisite for a successful refresh test; no activation/support request
 was made. After approval/enablement, rerun once on owned SYNCED Mock data and
 respect202 as async acceptance,409 busy and429 four-hour per-Connection limits.
+
+
+## P1-02 FinGoal observation
+
+After current Dashboard Sandbox/Connector verification, reuse `start`/`serve` above
+with the existing Mock Transactions Connector and fresh owned A/B Profiles. The
+legacy helper keeps its P0-09 display/journal label; the P1-02 report records the
+new run and timestamps explicitly. Never reuse an unrelated existing Profile.
+
+```powershell
+.venv/Scripts/python.exe scripts/verify-quiltt-enrichment.py schema --verified-sandbox --synthetic-disposable
+.venv/Scripts/python.exe scripts/verify-quiltt-enrichment.py observe --verified-sandbox --synthetic-disposable
+```
+
+`schema` selects actual FinGoal metadata. `observe` reads at most 80 pages of 25
+owned Mock transactions, selecting minimal category/recurring/tags and timestamp;
+validates B isolation and source-fact repeat stability. It emits only counts/status
+and fixed provenance. No category/tag values, amounts, IDs, tokens or confidence
+scores are printed. A source fingerprint is added only to the encrypted journal.
+Run observe again to check stability, then use revoke-control/cleanup/purge-status
+above. A 410 is deletion pending, not completed purge. Keep the journal until 404.
+The recorded P1-02 run reached 404 for both Profiles and removed the journal.
+
+Current Sandbox has no webhook subscription. Creating a receiver/subscription,
+protecting the signing secret and testing signature/replay/delivery belong to the
+scoped P1-10 plan. No public receiver or subscription is silently enabled here.
+Real-business coverage and commercial/retention/white-label/AI rights remain
+unknown; see the [matrix](../providers/QUILTT_SANDBOX_MATRIX.md).

@@ -1,36 +1,49 @@
-# Quiltt / FinGoal Sandbox capability and rights checkpoint
+# Quiltt / FinGoal Sandbox capabilities and rights
 
-P1-02, 2026-12-05. Current provider access is awaiting Dashboard sign-in.
-Historical P0-09 acceptance remains valid; history is not a new provider pass.
-See [current report](../implementation/phase-01/reports/P1-02_REPORT.md).
+P1-02 evidence date: 2026-12-05. Current owned Sandbox and enabled Mock/FinGoal
+configuration were verified after user login. See [actual commands and results](../implementation/phase-01/reports/P1-02_REPORT.md).
+No production rights or real-business coverage are inferred from these results.
 
-| Capability | Prior evidence | Current P1-02 status / next verification |
+| Capability | Verified P1-02 result | Limitation / consumer |
 |---|---|---|
-| Owned Sandbox Environment | Dashboard SANDBOX verified 2026-12-04 | Login required; verify current Environment and exact key association |
-| Server credential access | Previous invalid 401 / valid absent-Profile 404 | Protected DPAPI descriptor exists; current live auth not run |
-| API/schema version | Previous successful 2026-04-01 response check | Revalidate header/schema, retain pinned requested version unless explicitly reconciled |
-| Mock transactions Connector | Prior owned synthetic flow, two accounts/168 transactions | Inspect same owned Environment/config; no real bank credentials |
-| Provider Profile/session isolation | Prior two-profile denial/revocation/cleanup checks | Reuse fresh owned two-profile experiment after mode verification |
-| FinGoal configuration | Enabled/managed by Quiltt, remoteData fields present in previous metadata inspection | Current configuration not checked; schema alone never proves enrichment |
-| FinGoal enrichment/business fields | No demonstrated transaction result/business coverage | Required fresh synthetic observation, minimal allowlisted fields and provenance; pending |
-| Optional transaction refresh | Prior 403 environment_feature_disabled | Recheck once on owned SYNCED Mock data; no retry/reconnect bypass |
-| Webhook configuration/signing | Official setup documentation retrieved | Current subscription/delivery/signing-secret status unverified; do not expose new receiver or create subscription without scoped receiver plan |
-| Async cleanup | Prior owned DELETE, token invalidation, eventual Profile 404 | No current resources created; journal absent. Verify cleanup/purge for new run |
+| Owned Sandbox/key association | Current Dashboard Sandbox; fresh A/B Profiles visible there; invalid credential 401 / valid absent-Profile 404 | Existing default Profile untouched; original key unchanged |
+| API/schema | Requested/response header 2026-04-01; actual selected remoteData field types inspected | P1-03 pins version and schema-aware queries; no automatic upgrade |
+| Transactions Connector | Existing Mock-only Account Balances & Transactions product; actual success callback matched A | No Account Numbers, real bank login, phone or paid product |
+| Mock financial records | 2 accounts, 2 balances, 168 POSTED USD transactions/7 pages; 4 balance fields unknown; DEPOSITORY/INVESTMENT | 706 observed history days are fixture coverage, not a general history guarantee or business entitlement |
+| FinGoal configuration | Enabled, credentials Managed by Quiltt | Existing setting unchanged; no production provisioning |
+| FinGoal transaction results | 168/168 enrichment records/responses/categories, 144 tagged | Minimal selected fields only; no raw payload/category/tag output |
+| Recurring/confidence | isRecurring null for all 168; confidence absent from checked response type | Preserve unknown; no fabricated score/recurrence classification |
+| Provenance | Actual remoteData.fingoal.enrichment wrapper and timezone-aware timestamp | No source-fact replacement or freshness guarantee |
+| Isolation / repeat reads | B empty; B denied A account and transaction enrichment; stable account/transaction/source-fact fingerprints | Provider Profile test is not a replacement for FinCopilot tenant/source/consent checks |
+| Optional Transactions Refresh | Invalid 401; real key 403 environment_feature_disabled, SYNCED before/after | Disabled; no retry/reconnect bypass or fresh-data claim; not needed for baseline client implementation |
+| Webhook configuration | Current Dashboard has no subscriptions | Delivery/signature/replay unverified; P1-10 owns scoped receiver/security configuration and tests |
+| Revocation / disposal | B revoke 204/old token 401 while A authorized; both Profiles deleted, old tokens 401; eventual 404/404, journal removed | Initial 410 was not called complete purge; backup retention remains unknown |
+
+## Observed field allowlist
+
+Normalized source validation reads transaction ID, amount (Decimal), currency/date,
+entry sign/status/provider and account ID in transient memory; only a repeat-source
+fingerprint enters the encrypted journal. It is removed with completed cleanup.
+FinGoal observation selects only wrapper timestamp and response category,
+isRecurring and transactionTags. Profile insights, raw merchant/address/identity,
+provider monetary fields and confidence are not requested. Output is fixed
+provenance plus counters/statuses, not raw values, IDs or tokens.
 
 ## Rights register
 
 | Use / claim | Evidence status | Owner / revisit condition |
 |---|---|---|
-| Current synthetic Sandbox access | Prior owner authorization; fresh mode/login pending | Maintainer/provider owner, before new Profile/data calls |
-| Enrichment fields and provenance | API docs describe remoteData; actual fields/results not yet observed | P1-02/P1-15: inspect schema, then minimal synthetic result without raw payload retention |
-| Real business account coverage | Unknown; Mock examples cannot establish institution/product coverage | Provider owner before claims or affected connector use |
-| Commercial production, price/usage entitlements | Unknown; no agreement or paid plan accepted | Maintainer/provider before paid/live use |
-| White-label redistribution, retention, exports, AI processing | Unknown; enabling FinGoal is not a rights grant | Product/privacy/provider before affected processing |
-| Profile-wide insights/session disclosure | Local access model must separately authorize full provider profile scope | P1-04/P1-15, before issuing broad session tokens or reading profile-wide insights |
+| Existing synthetic Sandbox | Owner-authorized, current mode/key/products and disposable Mock flow verified | P1-02 synthetic scope only |
+| Actual enrichment shape/provenance | Current minimal transaction result observed | P1-03/15: typed mapping, version fixtures, pending/null/precedence and licensing review before affected broader use |
+| Profile insights / broad sessions | Schema presence only; no Profile insight data queried | P1-04/15: whole-profile authorization and minimal disclosure before access |
+| Real business accounts/institutions | Unknown; Mock account kinds do not establish coverage | Provider/product owner before real-coverage claims or live pilots |
+| Production/commercial/pricing/usage rights | Unknown; no paid plan or agreement accepted | Maintainer/provider before live or paid use |
+| White-label/redistribution/retention/exports/AI | Unknown; enabled integration is not a rights grant | Product/privacy/provider before affected processing |
+| Webhook delivery/signing | No subscription exists and no delivery tested | P1-10: scoped receiver, protected signing secret, signature/timestamp/replay verification |
 
-References: [FinGoal](https://www.quiltt.dev/integrations/enrichment/fingoal),
+Official references checked 2026-12-05: [FinGoal](https://www.quiltt.dev/integrations/enrichment/fingoal),
 [remote data](https://www.quiltt.dev/api/remote-data),
 [webhook setup](https://www.quiltt.dev/webhooks/setup),
-[version guide](https://www.quiltt.dev/api/version-upgrade-guide).
-Only needed official pages were fetched. No provider credentials, IDs or financial
-payloads belong in this matrix. This document grants no new permission or provider right.
+[API versions](https://www.quiltt.dev/api/version-upgrade-guide).
+Documentation and configured products are distinguished from the actual experiment;
+no raw values or protected configuration belong in this matrix.

@@ -1,6 +1,6 @@
 # Financial Copilot — Development Roadmap
 
-Current coordination/acceptance: [maintainer decision, 2026-12-05](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14 accepted; residual work is tracked as follow-up. Dependencies recommend sequencing. P0-16 assessment accepted at `bfc08ae`; Phase 0 accepted tasks: 15/16 (93.75%), with P0-15 evidence/acceptance follow-ups retained. P1-01 architecture audit accepted at `17f4119`. Current assigned work: P1-02 Sandbox verification, awaiting Dashboard sign-in for current mode/entitlement checks. Older progress counts below are historical snapshots.
+Current coordination/acceptance: [maintainer decision, 2026-12-05](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). P0-09/P0-14 accepted; residual work is tracked as follow-up. Dependencies recommend sequencing. P0-16 assessment accepted at `bfc08ae`; Phase 0 accepted tasks: 15/16 (93.75%), with P0-15 evidence/acceptance follow-ups retained. P1-01 architecture audit accepted at `17f4119`. Current assigned work: P1-02 Sandbox verification: actual FinGoal enrichment/isolation/cleanup demonstrated; final probe regression and report preparation in progress. Older progress counts below are historical snapshots.
 
 Version 0.2 | Evidence refresh | 2026-12-04
 

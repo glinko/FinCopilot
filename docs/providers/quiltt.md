@@ -1,5 +1,18 @@
 # Quiltt — Core Concepts and synthetic Sandbox evidence
 
+## P1-02 current Sandbox revalidation — 2026-12-05
+
+Authenticated owned Sandbox, Mock-only Transactions Connector and FinGoal managed
+configuration verified; live auth 401/404, version 2026-04-01. Fresh A/B experiment
+observed actual FinGoal enrichment on 168 Mock transactions and preserved Profile
+isolation/source facts. Refresh remains disabled (403 environment_feature_disabled);
+webhook subscriptions are absent. Both owned Profiles/Sessions were cleaned up
+and eventual 404/journal removal verified. Current [capability/rights matrix](QUILTT_SANDBOX_MATRIX.md)
+and [task report](../implementation/phase-01/reports/P1-02_REPORT.md) supersede
+historical configuration-only statements below; rights and real-business coverage
+are still unknown. No real/default-profile financial data was used.
+
+
 Evidence date:2026-12-04. P0-09 bounded synthetic experiment, API2026-04-01.
 Authenticated Dashboard SANDBOX, API access and isolated Mock Bank data verified.
 Two owned synthetic Profiles were created and purged; existing Profiles untouched.

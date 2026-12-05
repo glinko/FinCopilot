@@ -1,7 +1,25 @@
 # FinGoal — Quiltt Sandbox integration checkpoint
 
-> Current status: P0-09 existing Sandbox scope is accepted; further research remains FOLLOWUP-P009-01. Historical incomplete-status wording below does not undo that acceptance. Actual FinGoal enrichment remains unverified and is assigned to P1-15.
+## P1-02 actual synthetic enrichment — 2026-12-05
 
+Current owned Sandbox/FinGoal managed configuration was reverified. An isolated
+Mock Bank experiment observed 168/168 transaction enrichment responses/categories
+and 144 tagged transactions across seven pages. `isRecurring` was null for all
+168, and the current enrichment response schema exposes no confidence field.
+Only category/recurring/tags plus wrapper timestamp were queried from FinGoal;
+no profile insights, addresses, identifiers or provider amount fields were needed.
+B's Session could not read A's enrichment; repeated reads preserved source facts.
+Both disposable Profiles were deleted, old Sessions denied and eventual 404/purge
+confirmed. No raw values/IDs retained in reports; production/business coverage and
+rights remain unverified. See [P1-02 evidence](../implementation/phase-01/reports/P1-02_REPORT.md)
+and [capability/rights matrix](QUILTT_SANDBOX_MATRIX.md). Older configuration-only
+statements below are historical and superseded by this bounded experiment.
+
+
+> Current status: P0-09 existing Sandbox scope is accepted; further research remains FOLLOWUP-P009-01. Historical incomplete-status wording below does not undo that acceptance. P1-02 actual synthetic enrichment is recorded below; P1-15 runtime integration and broader rights remain separate.
+
+
+## Historical configuration-only checkpoint
 
 Evidence date:2026-12-04. Requested setup portion of P0-09; no product adapter
 or commercial/provider-selection acceptance.
