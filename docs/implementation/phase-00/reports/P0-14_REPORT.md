@@ -2,10 +2,12 @@
 
 ## Status and review
 
-Status: **in_progress**, explicitly resumed to remediate remaining API findings.
-Prior verified checkpoint: web passes the unchanged scan gate; API0 Critical/82
-High, preserved below. The new stable-security update and remaining-CVE assessment
-are not yet a passing scan or acceptance. No deployment is authorized.
+Status: **blocked pending a material remediation decision**. Exact stable-security
+OpenSSL updates and native/TLS/regression checks are implemented and passed;
+fresh API scan still has0 Critical/82 High. Its latest DB uses unknown version
+constraints even on the updated OS packages, other stable CVEs remain unresolved,
+and a separately measured psycopg TLS copy has no verified fix. The proposed
+broader runtime experiment requires approval; no clean scan/acceptance/deployment.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -632,3 +634,100 @@ actual import failure match. Every other136 closure remains required, including
 all wheel libraries; no general skip/RPATH workaround or GUI package addition.
 This records pre-existing capability boundaries, not a vulnerability exception
 or a claim that all137 objects are loadable. TLS still requires actual execution.
+
+### Native, Python and PostgreSQL actual results atb6e9b7c
+
+Corrected retained native check exited0:136 required ELF closures resolved,
+one upstream-unsupported Tk module separately reported; UID/GID10001,
+Python3.12.16, SQLite3.46.1, Pillow JPEG/zlib and binary libpq180006 preserved.
+Real TLS1.2/1.3 echo passed with four required CA/hostname rejections. Receipt
+`p014-security-native-final.log` binds exact OCI image855344…604055.
+
+Actual SSL provenance: system `OpenSSL3.5.10 1 Dec 2026`, cryptography bundled
+`OpenSSL4.1.1 1 Dec 2026`, **psycopg_binary.libs bundled OpenSSL3.5.9 29 Sep 2026**.
+The compatibility pass does not assert that all SSL copies are fixed. Official
+PyPI3.3.9 metadata matches the existing CP312/glibc/x86_64 locked wheel; no newer
+compatible3.3.9 artifact was found, and3.3.10 is unreleased. This is an additional
+real remediation concern/coverage boundary, not just a stale Debian scanner label.
+
+`scripts/ci-check.py python` exited0:297 units13.78s,89 repository cases/one expected
+Windows-only skip,22 Proxmox+22 infrastructure cases, lint/types/frozen lock and
+format controls. Changed progress tests now represent the human P0-09 acceptance;
+the full-format ratchet checked19 changed files/130 unchanged legacy debt files,
+all protected migrations unchanged. Native Linux synchronization remains covered.
+Receipt `p014-security-python.log`.
+
+`scripts/verify-backend.py --isolated-only` exited0:108 passed/20 enumerated broker
+omissions179.59s, clean1/recovery1; protected0006 restore/upgrade/idempotence,
+owner/ACL/source IDs/history/exact totals/RLS and database-loss readiness503 with
+liveness200 passed. Receipt `p014-security-backend.log`. Separate real workers
+then passed128 cases385.29s with zero omissions; current health/browser/build
+chain and fresh scans are still separate required receipts.
+
+Broader remediation is proposed, not silently implemented: the
+[alternative runtime assessment and DEC-P014-01](../../../security/P0-14_ALTERNATIVE_RUNTIME_ASSESSMENT.md)
+give a concrete public Wolfi/Python3.12.16/system-libpq/Psycopg C candidate,
+platform reduction and separate host/dev profile, known advisory caveats and
+unchanged scan/coverage proof requirements. It is a material base/ABI/dependency
+decision requiring explicit maintainer review. No such approval, dependency/base
+switch, VEX, risk waiver or clean scan is implied by the existing instruction.
+
+### Completed regressions and fresh final security result
+
+At production/CI sourceb6e9b7c0fb68414715ea35c864091e29ac99342c:
+`verify-workers.py` exited0 (128 passed/zero omissions385.29s), then
+`verify-rabbitmq-health.py` exited0 (absent-cookie/cold startup/all-three-diagnostics),
+then `ci-check.py browser` exited0 (real OIDC/tenant/consent/exact-financial/session/
+roadmap negatives and8 responsive cases55.5s), then `ci-check.py build` exited0.
+Receipts `p014-security-{workers,rabbit-health,browser,build-final}.log`.
+The final build itself reran the retained native/TLS check successfully; its API
+receipt binds the final tag below, distinct from the first855344… native receipt.
+
+Final CI Docker OCI IDs/sizes:
+
+- API `sha256:fa07936e9b0848c2680cecfc6e55ac32d89ded58af7518cca74c6a593fc90fb8`,326828535 bytes.
+- Web `sha256:ae084b31dd491bc97632589332c2ac6fce5c954d80fd807536761f33612bc01c`,325865477 bytes.
+
+After all heavy jobs ended, eight independently identified old private P0-14
+BuildKit records from21:13–21:19 were revalidated by exact ID/time/description/
+reclaimable/type/shared guards and pruned leaf-first with anchored ID filters.
+No current cache, image, volume or service was removed. Free disk rose from
+4172644352 to4813717504 bytes; `p014-security-cache-cleanup.log`. Only then did
+`grype db update` run; it exited0 and status reported valid v6.1.10/built
+2026-12-04T06:21:49Z, same latest active snapshot/checksum
+`6e4e69bb66b7b2d14337629042272975189baeb9d1d4dec5668df1a77e57bbb7`.
+Logs use UTC; this run/report date is2026-12-04 America/New_York.
+
+`ci-check.py scans` **exited1**, underlying API Grype2; Gitleaks canary/full-history,
+pnpm audit and frozen Python65-pair inventory/audit passed first. API's raw result
+is0 Critical/82 High/85 Medium/14 Low/55 Negligible/4 Unknown,24 unique High CVEs,
+2939 CDX components with all six API sentinels. All82 High match details still
+report versionConstraint `none (unknown)` in namespace `debian:distro:debian:13`.
+The27 matches on the three OpenSSL OS packages now explicitly identify installed
+3.5.10-1~deb13u1 despite the primary vendor fixed record. This is a real
+data-reconciliation issue, not permission to ignore all82 or claim the image fixed:
+the other15 CVEs still lack stable fixes and the distinct psycopg3.5.9 TLS copy
+remains unresolved separately. No false-positive/VEX status is applied.
+
+Because that command correctly stopped at API, the equivalent independent web
+scan was run next with the same pinned Grype, saved final image, high threshold,
+dual outputs/reserve/inventory/finally-cleanup. It exited0:0 Critical/High,3 Medium,
+164 components/all web sentinels. Frozen Python:0 findings,234 components covering
+all65 installed pairs. Receipts `p014-security-{scans,web-scan,db-update}.log` and
+`p014-security-db-status.json`; no raw finding values or financial data published.
+
+`p014-security-scan-receipts.log` records full report/inventory hashes and exact
+artifact identity: API archive config1545431b…/manifest35d041a4… equals all8 current
+Docker tag rootfs layers; web archive config131cd238…/manifest93dd8bf0… equals all9.
+Fresh six JSON/CDX files were copied to protected `p014-security-scans-b6e9b7c/`
+separately from earlier failure evidence. Docker archive files were cleaned.
+These are raw failed/pass results, not a passing full pipeline.
+
+Disposition: source improvements/evidence ready for maintainer consideration;
+**P0-14 remains blocked**, not review/completed. DEC-P014-01 is a concrete bounded
+Wolfi/C-runtime experiment proposal, not implementation or an approved exception.
+It keeps unknown/new/Critical findings blocking and requires actual new-distro
+advisory coverage/positive controls, full native/application checks and independent
+acceptance. Existing host/dev binary and audit-coverage concerns are not silently
+accepted by that proposal. Its base/ABI/driver/platform changes require the
+separate review in AGENTS section12; Actions/deployment remain prohibited.

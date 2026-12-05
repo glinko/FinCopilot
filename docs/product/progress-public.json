@@ -133,7 +133,7 @@
     "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
-    "P0-14": "Remaining API security remediation is in progress: exact stable OpenSSL updates and native/TLS verification. The last API scan had 82 High findings; fresh verification and independent acceptance are pending.",
+    "P0-14": "Exact system OpenSSL updates and native/TLS/application regressions passed. Fresh API scan still has 82 High matches, with separate bundled-library concerns; a broader runtime experiment awaits a material approval decision.",
     "P0-15": "Preliminary interface audit and integration plan are prepared. Scoped provider feasibility is accepted; full synthetic demo implementation remains blocked by CI security prerequisite acceptance."
   },
   "tests": {
@@ -167,7 +167,7 @@
       "Accepted source remains synthetic-only; worker-only tests require their dedicated harness; no provider enrichment or production readiness inferred."
     ],
     "P0-14": [
-      "The last verified API scan had 82 High matches; a new candidate is being checked. A wont-fix label is not an approved exception, and local results do not describe a deployed update.",
+      "Fresh API scan remains blocked at 82 High matches; updated system libraries do not fix every bundled copy. No vulnerability exception is approved and local results do not describe a deployed update.",
       "Hosted Actions execution was deferred by the maintainer; branch protection is not enabled.",
       "Roadmap timer and shared broker rollout await independent acceptance and separate activation; no new deployment is claimed."
     ],

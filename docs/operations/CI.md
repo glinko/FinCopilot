@@ -153,6 +153,11 @@ The pinned official slim image omits Tk/Tcl dependencies. Its exact unavailable
 optional `_tkinter` extension is reported separately only after the known missing
 sonames and actual import failure match; every other native/wheel closure remains
 required. No GUI dependency is added or missing server library ignored.
+The actual current native receipt also exposes a distinct psycopg-binary
+OpenSSL3.5.9 copy. Updating Debian system OpenSSL does not update that wheel.
+Native compatibility or a zero-match Python metadata audit must not be described
+as fixing all TLS copies; this dependency/coverage concern remains in the P0-14
+report and separately proposed runtime experiment.
 No refreshed exact-Node Alpine image contained the selected fixes, so web uses
 the original immutable Node index with six exact, SHA-256-pinned Alpine3.24 APK
 replacements in a common builder/runtime stage. Normal APK signature validation
