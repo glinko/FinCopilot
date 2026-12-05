@@ -344,11 +344,13 @@ try {
   ]) {
     stage = "workspace creation " + kind;
     await page.goto(origin + "/onboarding");
-    await page.getByLabel("Workspace name", { exact: true }).fill(name);
-    await page.getByLabel("Workspace type", { exact: true }).selectOption(kind);
+    await page.getByLabel("Financial context", { exact: true }).selectOption(kind);
+    await page.getByLabel(`${kind === "personal" ? "Personal" : kind === "household" ? "Household" : "Business"} workspace name`, { exact: true }).fill(name);
     await page
       .getByRole("button", { name: "Create workspace", exact: true })
       .click();
+    await page.getByRole("heading", { name: "Explore your demo", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Continue without demo", exact: true }).click();
     await page.waitForURL(origin + "/today");
     await page
       .locator("#workspace-scope-note")
@@ -465,11 +467,13 @@ try {
   );
   await page.goto(origin + "/onboarding");
   await page
-    .getByLabel("Workspace name", { exact: true })
+    .getByLabel("Personal workspace name", { exact: true })
     .fill("Synthetic Harbor Only");
   await page
     .getByRole("button", { name: "Create workspace", exact: true })
     .click();
+  await page.getByRole("heading", { name: "Explore your demo", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Continue without demo", exact: true }).click();
   await page.waitForURL(origin + "/today");
   await page
     .locator("#workspace-scope-note")
