@@ -136,7 +136,7 @@
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
     "P0-14": "Debian security updates and system-linked Psycopg are delivered for review with passing local regressions. Fresh API scan retains 61 High matches across 17 CVEs, including two new transitive advisories; full CI/security acceptance remains blocked.",
-    "P0-15": "A local synthetic demo integration candidate now includes six profiles, scoped Today/Accounts reads and an exact server cash summary. Native PostgreSQL, hosted identity and synthetic UI checks passed; complete new-demo browser, onboarding and clean setup evidence and the P0-14 hard dependency still block full review and acceptance."
+    "P0-15": "A local synthetic demo integration candidate includes six profiles, atomic Personal/Business onboarding, scoped Today/Accounts reads, an exact server cash summary and reset after refresh. Native PostgreSQL, local web, hosted identity, synthetic UI and worker checks passed at source-bound revisions. Complete new-demo E2E, clean setup and the P0-14 hard dependency still block full review and acceptance."
   },
   "tests": {
     "P0-07": [

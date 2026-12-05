@@ -24,16 +24,27 @@ progress13/16, Phase1 draft pack and Phase2 lookahead unchanged.
 ## Implementation checkpoint and evidence — 2026-12-05
 
 Source revision `12d0402e2` introduced the first integration slice; follow-up
-revisions `304d53a11`, `8ec9d9c0c`, `1d8438c3a` and `e0259fe11` added
-contract, financial, stale-scope and browser-fixture checks. Implemented:
+revisions `304d53a11`, `8ec9d9c0c`, `1d8438c3a`, `e0259fe11`,
+`69e67a0`, `123b839` and `5d21a45` added contract, financial, stale-scope,
+browser-fixture, onboarding and persistent reset-control checks. Implemented:
 tenant-verified six-persona catalog; scoped Today
 and Accounts client reads with bounded pagination, loading/empty/error states;
-CSRF-protected activation/reset (reset receipt lives in the current tab);
+CSRF-protected activation/reset with a tenant-scoped active-dataset lookup;
 backend-authoritative cash summary over unique canonical checking/savings
 accounts with one latest observation each, grouped by legal ownership and
 currency, exact integer arithmetic, explicit missing-balance and observation
 coverage; typed OpenAPI client; local demo/API documentation. No migration,
 dependency change, live banking, external AI or production data.
+Onboarding now accepts Personal, Household, Business or Both; Both creates
+Personal and Business with Owner memberships in one verified tenant transaction.
+It then offers visit-only goals/interests and a profile from the authenticated
+catalog, with optional demo activation or continuation. The profile may add
+its own sample workspaces, which the UI states explicitly. An interrupted
+second pair write rolls back the first in the PostgreSQL HTTP test.
+`GET /api/v1/demo/current` returns only the active dataset ID for the verified
+Owner and tenant, allowing reset after a page refresh without browser storage.
+The HTTP test verifies absent/own/foreign/post-reset states; the UI unit test
+verifies the recovered reset control.
 The follow-up cash contract returns null, never zero, when no source current
 balance exists for a group. Expanded integration assertions cover individual
 versus joint ownership, USD versus EUR, a wholly unknown current balance,
@@ -43,14 +54,18 @@ duplicated workspace selectors and financial consent revocation.
 |---|---:|---|
 | Windows `.venv/Scripts/python.exe -m pytest -q tests/backend/unit/test_api.py tests/backend/unit/test_synthetic_data.py` with local PYTHONPATH | 0 | 40 passed |
 | Windows `.venv/Scripts/python.exe -m pytest -q tests/backend/unit` | 1 | 294 passed, 1 skipped; two pre-existing Linux-only failures (`os.O_NOFOLLOW`, `fcntl`) |
-| Windows `pnpm --filter @fincopilot/web test` | 0 | 71 passed after the stale-scope regression test |
+| Windows `pnpm --filter @fincopilot/web test` | 0 | 73 passed after stale-scope, Both-onboarding and reset-after-refresh tests |
 | Windows `pnpm --filter @fincopilot/web typecheck`, `lint`, `build` | 0 each | TypeScript clean; ESLint one existing warning in `review-profile.mjs`; optimized build complete |
 | Windows `pnpm --filter @fincopilot/api-client run typecheck`, `scripts/export-openapi.py --check`, client `check:generated` | 0 each | Actual API/client contract matches |
 | Windows `scripts/check_repository.py`; targeted Ruff | 0 each | Hygiene/secret heuristic and changed Python lint passed |
 | Windows `.venv/Scripts/python.exe -m mypy` | 1 | 13 existing POSIX attribute errors in portal/telemetry modules; no changed-file error |
-| Isolated Linux `/srv/fincopilot/p015-verification`, source `8ec9d9c0c`: `python3 scripts/verify-backend.py --isolated-only` | 0 | 108 passed, 20 permitted broker skips in current PostgreSQL profile; clean and recovery profiles 1 passed each; guarded pg_dump/restore and DB-loss readiness passed; run-owned containers/network removed |
+| Isolated Linux `/srv/fincopilot/p015-verification`, source `5d21a45`: `python3 scripts/verify-backend.py --isolated-only` | 0 | 108 passed, 20 permitted broker skips in current PostgreSQL profile; includes pair success/validation/rollback and active dataset isolation/reset; clean and recovery profiles 1 passed each; guarded pg_dump/restore and DB-loss readiness passed; run-owned containers/network removed |
 | Linux `PYTHONPATH=apps/api/src:packages/financial-domain/src /srv/fincopilot/p010-verification/.venv/bin/python -m pytest -q tests/backend/unit` | 0 | 297 passed, including current OpenAPI contract and progress snapshot |
 | Linux `/srv/fincopilot/p010-verification/.venv/bin/python -m mypy` from P0-15 worktree | 0 | 69 source files checked |
+| Linux `python3 scripts/verify-rabbitmq-health.py` at `123b839` | 0 | Cold broker readiness and diagnostics passed without shared volume/ports |
+| Linux `python3 scripts/verify-workers.py` at `123b839` | 0 | 128/128 PostgreSQL/broker/worker integration tests passed without skips; run-owned resources removed |
+| Linux `python3 scripts/verify-tenant-frontend.py` at `5d21a45` plus onboarding browser spec `123b839` | 0 | 9/9 isolated Chromium cases passed in59.7s on final API/UI source; run-owned preview removed |
+| Linux `uv run --frozen --no-sync mypy` at `5d21a45` | 0 | 69 source files checked with native POSIX types |
 
 The first native unit attempt lacked the checkout PYTHONPATH and included a
 temporary `.venv` symlink, so it loaded an older installed API and tripped the
@@ -73,16 +88,22 @@ The first hosted attempt exited before any resources because this new checkout
 had no Python dependencies for `review-sync.py`; `uv sync --frozen
 --all-packages --offline` installed the locked packages from local cache and
 the clean rerun passed.
+After onboarding changed the form labels, the first new-source preview passed
+8/9 and timed out waiting for the removed `Workspace type` field in the
+historical draft-retention test. Revision `123b839` made that test use the
+actual Both form while retaining its two real polling rounds, DOM/scroll
+and tab-return assertions; its rerun passed 9/9. The final `/demo/current`
+preview at `5d21a45` also passed 9/9. No security assertion was removed.
 
 | P0-15 scenario | Current evidence | Remaining check |
 |---|---|---|
-| 001 fresh registration/setup | Existing hosted sign-in and local build reused | Fresh clone/bootstrap/up plus onboarding demo journey |
+| 001 fresh registration/setup | Existing hosted sign-in, local build and Both-onboarding unit flow | Fresh clone/bootstrap/up through demo journey |
 | 002 six personas | Catalog, six parametrized PostgreSQL generator/activation regressions; UI catalog test | Browser activation of all six |
 | 003 scopes and exact cash | PostgreSQL HTTP test: individual/joint, USD/EUR, null, duplicate workspace selector | Business/unified browser totals with two tenant histories |
 | 004 cross-user guesses | PostgreSQL HTTP 404 plus hosted two-user/tenant negative cases | Direct new summary browser negative case |
 | 005 revoke | PostgreSQL HTTP test masks summary/accounts after consent revoke | Browser refresh and unrelated permitted workspace |
-| 006 repeat/reset | P0-10 lifecycle regressions included in native suite | UI reset after refresh and repeated activation browser flow |
-| 007 restart/worker | Clean/recovery and DB-loss checks; P0-12 worker contract reused | P0-15 worker/restart end-to-end run |
+| 006 repeat/reset | P0-10 lifecycle regressions, current dataset HTTP isolation and UI reset-after-refresh unit passed | Repeated activation and reset in new browser flow |
+| 007 restart/worker | Clean/recovery and DB-loss checks, cold broker and 128/128 real worker tests | New demo browser restart continuity |
 | 008 future/AI | Synthetic browser shell confirms unavailable future route; hosted shell smoke passed | New demo route final smoke |
 
 Security and financial checks: API endpoints use the existing active browser
@@ -94,8 +115,7 @@ values or timestamp gaps into a guaranteed balance. Frontend money formatting
 uses BigInt, never Number. Activation/reset retain the accepted synthetic
 consent and scoped lifecycle. No P0-14 scanner policy or finding changed.
 
-Remaining P0-15 work: full onboarding mode/goal/interest flow, stable reset
-receipt after refresh, new demo browser two-user/six-persona and consent/restart/worker
+Remaining P0-15 work: new demo browser two-user/six-persona and consent/restart
 E2E evidence, clean bootstrap/up instruction validation and screenshots. The
 user-requested independent local implementation does not supersede P0-14's
 open hard dependency. This checkpoint is `in_progress`, not `review` or
