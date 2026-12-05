@@ -1,5 +1,8 @@
 # Phase 1 — Financial Data Foundation
 
+Current continuation: P1-01 accepted at `17f4119`; P1-02 Sandbox verification is in progress under the [acceptance log](ACCEPTANCE_LOG.md). Dashboard sign-in is needed; see [current checkpoint](reports/P1-02_REPORT.md). Earlier P1-01-only authorization wording below describes the prior audit run.
+
+
 Version 0.2 | P1-01 reconciliation for review | 2026-12-05 | Runtime baseline `bfc08ae`
 
 The maintainer accepted P0-16 at `bfc08aef14960fd1fa505956334e09de218e3fed`

@@ -1,4 +1,4 @@
-# Task order is advisory; P1-01 alone is authorized by ../phase-00/P0-16_ACCEPTANCE.md.
+# Task order is advisory; current acceptance/continuation is in ACCEPTANCE_LOG.md.
 schema_version: 1
 phase: 1
 name: Financial Data Foundation
@@ -16,7 +16,7 @@ status_values:
 tasks:
 - id: P1-01
   name: Architecture Audit
-  status: review
+  status: completed
   criticality: high
   review_required: true
   dependencies: []
@@ -25,7 +25,7 @@ tasks:
   report: reports/P1-01_REPORT.md
 - id: P1-02
   name: Provider Sandbox Setup
-  status: pending
+  status: in_progress
   criticality: high
   review_required: true
   dependencies:

@@ -135,6 +135,11 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P0-16-assessment-with-followups",
       "revision": "bfc08aef14960fd1fa505956334e09de218e3fed"
+    },
+    "P1-01": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P1-01-architecture-audit",
+      "revision": "17f4119ae61ce23bafa464bd661b32aa5c8c4ceb"
     }
   },
   "report_summaries": {

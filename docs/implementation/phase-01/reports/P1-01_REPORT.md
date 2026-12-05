@@ -1,5 +1,10 @@
 # P1-01 — Architecture audit
 
+## Maintainer acceptance — 2026-12-05
+
+Accepted at `17f4119ae61ce23bafa464bd661b32aa5c8c4ceb`: «Принял. Двигаемся дальше». Current status: `completed`; [acceptance log](../ACCEPTANCE_LOG.md). Review/pending wording below is the preserved submission history.
+
+
 ## Status and authority
 
 Status: `review`. Independent acceptance: pending. Audit source checkpoint: `7f27f5d`; final report/status metadata follows that verified source.

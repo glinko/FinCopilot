@@ -1,6 +1,6 @@
 # P1-02 — Provider Sandbox Setup
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: Authorized Sandbox verification in progress | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -12,7 +12,11 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-01. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+P1-01 accepted at `17f4119`; maintainer continuation authorizes this single P1-02
+Sandbox verification task. See [acceptance log](ACCEPTANCE_LOG.md). Dependency order
+is advisory; actual owned Sandbox/authentication and synthetic-only scope are verified
+before provider calls. Full-pack material decisions and subsequent task acceptance
+are separate. No migration or production access is authorized.
 
 ## Pre-implementation audit
 
