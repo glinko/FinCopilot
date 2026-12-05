@@ -84,12 +84,18 @@ selection, native checks and remaining operator-only limitation.
 | `python3 scripts/verify-tenant-frontend.py` | Isolated synthetic tenant UI preview; no shared deployment or DB changes |
 | `python3 scripts/verify-tenant-identity.py` | Actual isolated Keycloak/PG/Redis/API/web tenant-session review; no shared realm/data changes |
 | `make seed PROFILE=... MONTHS=... SEED=... REFERENCE_DATE=... SESSION_FILE=... CONSENT_VERSION=phase0-synthetic-v1`, `make reset-demo DATASET_ID=... SESSION_FILE=...` | Explicit synthetic processing consent and authenticated owned activation/reset; [privacy transition](docs/development/PRIVACY.md) / [dataset runbook](docs/development/SYNTHETIC_DATA.md) |
+
 | `make test-security` | Linux full unit + isolated PostgreSQL + real broker/worker security regressions; [privacy test guide](docs/development/PRIVACY.md) |
 | `uv run --frozen --no-sync python scripts/ci-check.py python` | CI Python/repository parity, including formatting ratchet and strict unit evidence |
 | `python scripts/ci-check.py web` | Frozen web/client lint, types, units, generated contracts and production build |
 | `uv run --frozen --no-sync python scripts/ci-check.py integration` | Disposable PostgreSQL/recovery/runtime-role tests, shared RabbitMQ cold-start probe and real worker invariants |
 | `uv run --frozen --no-sync python scripts/ci-check.py browser` | Disposable hosted identity/browser and tenant UI regression checks |
 | `python scripts/ci-tools.py`, `python scripts/ci-check.py build`, `python scripts/ci-check.py scans` | Checksum-pinned local scanners, separate runtime image builds and high/critical dependency/container gates |
+
+The [P0-15 synthetic integration runbook](docs/development/INTEGRATION_DEMO.md)
+describes the local Today/Accounts candidate, six demo personas, scope switching,
+cash summary and current acceptance gaps. It is review-only while the P0-14
+hard dependency and P0-15 end-to-end checks remain open.
 
 The [CI guide](docs/operations/CI.md) specifies pinned setup, scanner triage,
 required check names, existing formatting debt and the current private-repository

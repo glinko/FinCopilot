@@ -1,5 +1,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -20,6 +22,8 @@ from fincopilot_api.finance_contracts import (
     AllocationView,
     AllocationWrite,
     BalanceView,
+    CashSummary,
+    CashSummaryGroup,
     ClassificationView,
     ClassificationWrite,
     TransactionDetail,
@@ -35,6 +39,15 @@ from fincopilot_api.workspace_routes import SelectedTenant, selected_tenant
 router=APIRouter(prefix="/api/v1",tags=["financial-domain"],responses={status:{"model":ErrorEnvelope} for status in (400,401,403,404,409,422,500,503)})
 CurrentUser=Annotated[Principal,Depends(require_principal)]
 WorkspaceIDs=Annotated[list[UUID]|None,Query(max_length=100)]
+
+
+@dataclass
+class CashAccumulator:
+    total: int = 0
+    accounts: int = 0
+    valued: int = 0
+    oldest: datetime | None = None
+    observed: bool = True
 
 
 @asynccontextmanager
@@ -64,6 +77,50 @@ async def accounts(request:Request,principal:CurrentUser,tenant:SelectedTenant,w
                    limit:Annotated[int,Query(ge=1,le=100)]=50,offset:Annotated[int,Query(ge=0,le=10000)]=0) -> list[AccountView]:
     async with operation(request,principal,mode,workspace_id) as (context,scope):
         return [AccountView.from_entity(value,context.scope.tenant_id) for value in await finance.list_accounts(context,scope,limit,offset)]
+
+
+@router.get("/summary/cash",response_model=CashSummary,operation_id="get_cash_summary")
+async def cash_summary(request:Request,principal:CurrentUser,tenant:SelectedTenant,
+                       workspace_id:WorkspaceIDs=None,mode:Literal["workspace","unified"]="workspace") -> CashSummary:
+    async with operation(request,principal,mode,workspace_id) as (context,scope):
+        # The source scope is resolved before this single statement. Account IDs
+        # are canonical, and each latest observation contributes at most once.
+        rows=(await context.session.execute(text("""
+            SELECT a.id,a.ownership,a.currency,a.currency_exponent,
+                   b.current_minor,b.observed_at
+            FROM app.accounts a
+            LEFT JOIN LATERAL (
+                SELECT s.current_minor,s.observed_at FROM app.balance_snapshots s
+                WHERE s.tenant_id=a.tenant_id AND s.account_id=a.id
+                  AND s.source_workspace_id=a.source_workspace_id
+                ORDER BY s.recorded_at DESC,s.id DESC LIMIT 1
+            ) b ON true
+            WHERE a.tenant_id=:tenant
+              AND a.source_workspace_id=ANY(CAST(:ids AS uuid[]))
+              AND a.account_type IN ('checking','savings')
+            ORDER BY a.id LIMIT 10001
+        """),{"tenant":context.scope.tenant_id,"ids":list(scope.workspace_ids)})).mappings().all()
+        if len(rows)>10000:
+            raise HTTPException(422,detail="Cash summary exceeds account limit")
+        groups:dict[tuple[str,str,int],CashAccumulator]={}
+        for row in rows:
+            key=(row["ownership"],row["currency"],row["currency_exponent"])
+            group=groups.setdefault(key,CashAccumulator())
+            group.accounts+=1
+            if row["current_minor"] is not None:
+                group.total+=row["current_minor"]
+                group.valued+=1
+            if row["observed_at"] is None:
+                group.observed=False
+            elif group.oldest is None or row["observed_at"]<group.oldest:
+                group.oldest=row["observed_at"]
+        return CashSummary(tenant_id=context.scope.tenant_id,mode=mode,
+            workspace_ids=list(scope.workspace_ids),groups=[
+                CashSummaryGroup.model_validate(dict(ownership=ownership,currency=currency,currency_exponent=exponent,
+                    known_current_minor=str(values.total),account_count=values.accounts,
+                    valued_account_count=values.valued,oldest_observed_at=values.oldest,
+                    observation_complete=values.observed))
+                for (ownership,currency,exponent),values in sorted(groups.items())])
 
 
 @router.get("/accounts/{account_id}",response_model=AccountView,operation_id="get_financial_account")

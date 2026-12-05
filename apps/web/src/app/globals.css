@@ -460,6 +460,58 @@ button:disabled {
   border-radius: 15px;
   min-width: 0;
 }
+.demo-panel {
+  padding: 24px 26px;
+  margin-top: 24px;
+}
+.demo-panel h2 {
+  font-size: 20px;
+  margin: 12px 0 6px;
+}
+.demo-panel h3 {
+  font-size: 15px;
+  margin: 18px 0 8px;
+}
+.demo-panel p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.demo-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.demo-controls label {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+}
+.demo-controls select,
+.demo-controls button,
+.demo-panel > button {
+  min-height: 40px;
+  border: 1px solid #c9d3e1;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.demo-controls button {
+  color: white;
+  background: #365e94;
+}
+.demo-controls button:disabled {
+  opacity: 0.55;
+}
+.demo-panel ul {
+  margin: 10px 0 18px;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+.demo-panel li {
+  padding: 4px 0;
+  font-size: 13px;
+}
 .panel-heading {
   display: flex;
   align-items: center;

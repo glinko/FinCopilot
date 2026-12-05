@@ -53,6 +53,15 @@ async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger):
             cookie,headers=await login(a)
             assert (await client.get("/api/v1/accounts",headers=headers)).status_code==400
             assert len((await client.get("/api/v1/accounts",params=params,headers=headers)).json())==2
+            summary=(await client.get("/api/v1/summary/cash",params=params,headers=headers))
+            assert summary.status_code==200
+            groups=summary.json()["groups"]
+            assert len(groups)==1 and groups[0]["ownership"]=="individual"
+            assert groups[0]["known_current_minor"]=="100"
+            assert groups[0]["valued_account_count"]==1
+            assert groups[0]["account_count"]==1
+            assert groups[0]["observation_complete"] is False
+            assert (await client.get("/api/v1/summary/cash",params={"workspace_id":str(foreign.id)},headers=headers)).status_code==404
             source=await client.get("/api/v1/transactions/"+str(huge.id),params=params,headers=headers)
             assert source.status_code==200 and source.json()["amount"]["amount_minor"]=="-9007199254740993"
             assert (await client.get(path,params={"workspace_id":str(business.id)},headers=headers)).status_code==404
@@ -76,6 +85,7 @@ async def test_financial_http_exactness_source_scope_mutation_and_csrf(ledger):
             assert after["active_allocations"]["id"]==allocated.json()["active_allocations"]["id"]
             _,denied=await login(b)
             assert (await client.get(path,params={"workspace_id":str(foreign.id)},headers=denied)).status_code==404
+            assert (await client.get("/api/v1/summary/cash",params=params,headers=denied)).status_code==404
             assert (await client.get("/api/v1/transactions",params={"mode":"unified"},headers=denied)).json()==[]
             cookie,headers=await login(a)
             decision["classification_revision"]=1

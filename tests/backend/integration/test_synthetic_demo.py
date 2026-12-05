@@ -483,6 +483,7 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
         app.state.oidc.expires = time.monotonic() + 300
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=settings.app_origin) as client:
             assert (await client.post("/api/v1/demo/activate", json=body)).status_code == 401
+            assert (await client.get("/api/v1/demo/profiles")).status_code == 401
 
             async def login(actor):
                 cookie, _ = await app.state.sessions_store.create(tokens[actor.id], await app.state.oidc.access(tokens[actor.id]))
@@ -498,6 +499,11 @@ async def test_http_demo_requires_active_tenant_csrf_and_never_exposes_truth(led
                     "X-Tenant-Id": str(personal.tenant_id), "X-Session-Generation": active["session_generation"]}
 
             headers = await login(a)
+            catalog = await client.get("/api/v1/demo/profiles", headers=headers)
+            assert catalog.status_code == 200
+            assert {entry["key"] for entry in catalog.json()} == {
+                "salaried", "family", "freelancer", "small_business",
+                "financial_stress", "multiple_businesses"}
             assert (await client.post("/api/v1/demo/activate", headers={k: v for k, v in headers.items()
                 if k != "X-CSRF-Token"}, json=body)).status_code == 403
             before_choice = await counts(factory, a)

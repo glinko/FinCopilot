@@ -27,6 +27,7 @@ or unsupported access fails closed, without revealing source existence. Lists ac
 | GET `/accounts` | Bounded source-scoped accounts |
 | GET `/accounts/{id}` | Account metadata, independent ownership/usage |
 | GET `/accounts/{id}/balances` | Observations with nullable money/time and separate credit fields |
+| GET `/summary/cash` | Exact known cash observations, grouped by ownership and currency; coverage and freshness explicit |
 | GET `/transactions` | Current source facts, status and decision generations |
 | GET `/transactions/{id}` | Consistent current source plus effective classification and active split |
 | POST `/transactions/{id}/allocations` | Atomically finalized exact set and updated detail |
@@ -49,3 +50,22 @@ financial constraints422, inaccessible sources404; authentication/CSRF remain401
 No source/account/connection import or balance-write HTTP route exists. Trusted mock
 repositories are internal seams for later approved provider/demo work. No financial
 UI, financial aggregates, tax decisions or seeded balances are added by this task.
+
+## P0-15 integration candidate
+
+`GET /summary/cash` uses the same verified tenant and Owner workspace scope as
+the account list. It selects each unique canonical checking/savings account
+once and its latest recorded balance observation. The response groups by
+account ownership (`individual`, `joint`, `business`, `unknown`) and currency;
+`known_current_minor` is a decimal string and never combines currencies or
+ownership classes. `account_count` versus `valued_account_count` identifies
+missing current balances; `observation_complete` and
+`oldest_observed_at` identify missing or oldest observation times. Do not
+interpret partial or stale values as spendable cash. Debt and available credit
+are excluded. More than 10,000 cash accounts fails with 422 rather than
+returning a silently truncated total.
+
+`GET /api/v1/demo/profiles` returns the six existing synthetic generator keys
+and display labels after active tenant verification. It carries no financial
+records. `POST /api/v1/demo/activate` and `/reset` remain the existing scoped
+synthetic lifecycle. See the [integration demo runbook](../development/INTEGRATION_DEMO.md).

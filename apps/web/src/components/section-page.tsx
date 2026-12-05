@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, LockKeyhole, Wallet } from "lucide-react";
 import { Button } from "@fincopilot/ui";
 import type { Section } from "@/lib/navigation";
-import { PreviewPanel } from "./preview-panel";
+import { DemoPanel } from "./demo-panel";
 
 export function SectionPage({ section }: { section: Section }) {
   const today = section.href === "/today";
@@ -18,7 +18,7 @@ export function SectionPage({ section }: { section: Section }) {
               : section.description}
           </p>
         </div>
-        <span className="page-step">FOUNDATION PREVIEW</span>
+        <span className="page-step">SYNTHETIC DEMO</span>
       </div>
       {today ? (
         <>
@@ -52,14 +52,8 @@ export function SectionPage({ section }: { section: Section }) {
               <div className="art-chip">YOUR FINANCIAL PICTURE</div>
             </div>
           </section>
+          <DemoPanel view="today" />
           <div className="content-grid">
-            <section className="panel">
-              <div className="panel-heading">
-                <h2>Your activity</h2>
-                <span className="badge neutral-badge">No account data</span>
-              </div>
-              <PreviewPanel />
-            </section>
             <section className="panel explore-panel">
               <span className="eyebrow">ONE STEP AT A TIME</span>
               <h2>
@@ -89,16 +83,14 @@ export function SectionPage({ section }: { section: Section }) {
             </section>
           </div>
         </>
-      ) : (
+      ) : section.label === "Accounts" ? <DemoPanel view="accounts" /> : (
         <section className="panel feature-panel">
           <span className="feature-icon">
             <section.icon size={30} strokeWidth={1.5} aria-hidden="true" />
           </span>
           <span className="badge neutral-badge">Not available yet</span>
           <h2>
-            {section.label === "Accounts"
-              ? "No accounts are connected"
-              : "This space is taking shape"}
+            This space is taking shape
           </h2>
           <p>{section.description}</p>
           <p className="small-note">

@@ -68,6 +68,24 @@ class BalanceView(ApiModel):
     recorded_at: UtcDatetime
 
 
+class CashSummaryGroup(ApiModel):
+    ownership: Literal["individual", "joint", "business", "unknown"]
+    currency: Literal["USD", "EUR"]
+    currency_exponent: Literal[2]
+    known_current_minor: str
+    account_count: int
+    valued_account_count: int
+    oldest_observed_at: UtcDatetime | None
+    observation_complete: bool
+
+
+class CashSummary(ApiModel):
+    tenant_id: UUID
+    mode: Literal["workspace", "unified"]
+    workspace_ids: list[UUID]
+    groups: list[CashSummaryGroup]
+
+
 class TransactionView(ApiModel):
     tenant_id: UUID
     id: UUID

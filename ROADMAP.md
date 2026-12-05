@@ -82,7 +82,7 @@ and distinguish the published snapshot from that original baseline.
 | P0-11 | Accepted; handoff4ea4c48, application/test e22ea15, worker harness ad5ee42 | RISK-13 shared broker startup review before enablement; separate rollout gate |
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
 | P0-14 | Debian/C security change and applicability audit submitted for review; full task blocked | Local full regression passed previously; exact-image audit covers17 CVEs/61 High matches with no approved dispositions or suppressions. Maintainer deferred targeted SQLite/infocmp fixes on2026-12-05. Operator binary/native limitation and hosted preview compatibility remain; [audit](docs/security/P0-14_CVE_APPLICABILITY_AUDIT.md), [report](docs/implementation/phase-00/reports/P0-14_REPORT.md) |
-| P0-15 | Blocked for full implementation; preliminary audit delivered | [Interface/gap plan](docs/implementation/phase-00/reports/P0-15_REPORT.md); P0-09 scoped acceptance recorded, P0-14 correction/evidence still requires review; no demo UI completion claimed |
+| P0-15 | In progress under explicit assignment; full review gated | Six-persona catalog, scoped Today/Accounts reads and exact cash summary are under local verification. [Report](docs/implementation/phase-00/reports/P0-15_REPORT.md); P0-14 remains a hard dependency, and P0-15 E2E/clean setup evidence remains open. |
 | P0-16 | Pending | Completion reconciliation/review; explicit next-phase authorization |
 
 Infrastructure bootstrap update (2026-12-02 UTC): separately authorized tooling

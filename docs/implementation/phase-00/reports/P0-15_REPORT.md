@@ -1,5 +1,25 @@
 # P0-15 — Integration & Demo: preliminary readiness report
 
+## Authorized implementation continuation — 2026-12-05
+
+Maintainer explicitly assigned P0-15 despite the open P0-14 acceptance gate.
+This authorizes implementation of independent synthetic integration work; it
+does not accept P0-14 or waive its High scanner findings. Base revision
+`81423d24dc9ebcb18472e9ffdd472118809fe98d`, branch
+`codex/p0-15-demo-integration`; tracked tree clean, two unrelated untracked
+transfer files preserved. Manifest remains `blocked` for full acceptance until
+hard dependency and all P0-15 evidence are satisfied.
+
+Plan: reuse existing owner/tenant scoped synthetic activation, finance reads,
+privacy routes and generated client. Add a six-persona catalog from the existing
+generator keys and wire a scoped demo activation/view through the frontend.
+Preserve backend authority for money calculations; do not add UI totals without
+a reviewed exact summary route. Validate source/unit/client/web and isolated
+integration where available. No migration or package upgrade is planned; rollback
+is source-only. Documentation impact: update this report, roadmap, API client and
+demo runbook for actual behavior; retain security/phase gates. Phase0 accepted
+progress13/16, Phase1 draft pack and Phase2 lookahead unchanged.
+
 ## Prerequisite update — 2026-12-04
 
 The maintainer subsequently accepted P0-09's existing Sandbox result at535422e

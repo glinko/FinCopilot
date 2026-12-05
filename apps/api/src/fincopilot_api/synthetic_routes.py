@@ -15,7 +15,7 @@ from fincopilot_api.browser_tenants import browser_tenant_transaction
 from fincopilot_api.contracts import ApiModel, ErrorEnvelope
 from fincopilot_api.identity import Principal
 from fincopilot_api.sessions import require_principal
-from fincopilot_api.synthetic.contracts import DatasetConfig
+from fincopilot_api.synthetic.contracts import PERSONA_KEYS, DatasetConfig
 from fincopilot_api.synthetic.service import DemoReceipt, activate, reset
 from fincopilot_api.workspace_routes import SelectedTenant
 
@@ -41,6 +41,23 @@ class DemoConfig(ApiModel):
 
 class DemoReset(ApiModel):
     dataset_id: UUID
+
+
+class DemoProfile(ApiModel):
+    key: Literal['salaried', 'family', 'freelancer', 'small_business',
+                 'financial_stress', 'multiple_businesses']
+    label: str
+
+
+PROFILE_LABELS = ('Salaried', 'Family', 'Freelancer', 'Small business',
+                  'Financial stress', 'Multiple businesses')
+
+
+@router.get('/profiles', response_model=list[DemoProfile], operation_id='list_synthetic_demo_profiles')
+async def profiles(request: Request, principal: CurrentUser, tenant: SelectedTenant) -> list[DemoProfile]:
+    async with browser_tenant_transaction(request, principal, tenant):
+        return [DemoProfile.model_validate({'key': key, 'label': label})
+                for key, label in zip(PERSONA_KEYS, PROFILE_LABELS, strict=True)]
 
 
 @router.post('/activate', response_model=DemoReceipt, operation_id='activate_synthetic_demo')
