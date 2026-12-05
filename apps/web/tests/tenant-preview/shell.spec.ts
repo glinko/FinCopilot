@@ -159,13 +159,13 @@ test("late settings cannot restore the old organization after focus revalidation
 }) => {
   await page.goto("/today");
   await choose(page, B);
-  await request.post("/api/v1/_fixture", { data: { delay: 1200 } });
+  await request.patch("/api/v1/_fixture", { data: { delay: 1200 } });
   const started = page.waitForRequest((r) =>
     r.url().endsWith(`/${A}/settings`),
   );
   await page.getByLabel("Organization", { exact: true }).selectOption(A);
   await started;
-  await request.post("/api/v1/_fixture", { data: {} });
+  await request.patch("/api/v1/_fixture", { data: { delay: 0 } });
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await choose(page, B);
   await page.waitForTimeout(1400);

@@ -203,7 +203,7 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
       </div>}
       <ul>{accounts.map((account) => <li key={account.id}>{account.name} · {account.account_type} · {account.currency}</li>)}</ul>
       {view === "today" && <ul>{transactions.map((transaction) => <li key={transaction.id}>
-        {transaction.transaction_date} · {transaction.merchant_name ?? "Transaction"} · {exactMoney(transaction.amount.amount_minor, transaction.amount.currency, transaction.amount.currency_exponent)}
+        {transaction.transaction_date} · {transaction.merchant_name ?? "Transaction"} · {exactMoney(transaction.amount.amount_minor, transaction.amount.currency, transaction.amount.currency_exponent)} · {transaction.status}
       </li>)}</ul>}
       {hasMore && <button type="button" disabled={paging} onClick={() => {
         if (!current.current) return;

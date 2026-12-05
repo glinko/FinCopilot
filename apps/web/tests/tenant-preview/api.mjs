@@ -60,7 +60,7 @@ http
     };
     const url = new URL(req.url, "http://api:8000");
     if (url.pathname === "/api/v1/_fixture") {
-      if (req.method === "POST") {
+      if (req.method === "POST" || req.method === "PATCH") {
         let body = "";
         for await (const chunk of req) {
           body += chunk;
@@ -70,11 +70,18 @@ http
           }
         }
         try {
-          state = JSON.parse(body);
-          forbidden = 0;
-          unexpected = [];
-          active = null;
-          generation++;
+          const update = JSON.parse(body);
+          if (req.method === "PATCH") {
+            if (typeof update.delay !== "number" || Object.keys(update).length !== 1)
+              throw new Error("Invalid fixture delay");
+            state = { ...state, delay: update.delay };
+          } else {
+            state = update;
+            forbidden = 0;
+            unexpected = [];
+            active = null;
+            generation++;
+          }
         } catch {
           send(400, {});
           return;
