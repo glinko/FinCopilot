@@ -30,6 +30,7 @@ CHECKS = frozenset(
         "bundled_crypto",
         "links",
         "tls",
+        "psycopg_tls",
     }
 )
 
@@ -37,6 +38,7 @@ PROBE = r"""
 import ctypes
 import datetime
 import importlib
+import importlib.util
 import json
 import os
 import platform
@@ -53,7 +55,7 @@ import threading
 from pathlib import Path
 
 import psycopg
-import psycopg_binary
+import psycopg_c.pq
 from cryptography import x509
 from cryptography.hazmat.backends.openssl.backend import backend
 from cryptography.hazmat.primitives import hashes, serialization
@@ -142,7 +144,7 @@ def tls_case(certificate, private_key, version, rejection=None):
             require(accepted and not rejected and outcome == {"accepted": True})
 
 
-def check_tls():
+def check_tls(case=tls_case):
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "synthetic.localhost")])
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -172,9 +174,9 @@ def check_tls():
             ),
         )
         for version in (ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_3):
-            tls_case(certificate_path, key_path, version)
-            tls_case(certificate_path, key_path, version, "untrusted_ca")
-            tls_case(certificate_path, key_path, version, "hostname")
+            case(certificate_path, key_path, version)
+            case(certificate_path, key_path, version, "untrusted_ca")
+            case(certificate_path, key_path, version, "hostname")
     return {"TLSv1.2": "passed", "TLSv1.3": "passed", "ca_and_hostname_negatives": 4}
 
 
@@ -229,19 +231,120 @@ def check_links():
     }
 
 
-def bundled_psycopg_crypto():
-    root = Path(psycopg_binary.__file__).resolve().parent.parent / "psycopg_binary.libs"
-    paths = sorted(root.glob("libcrypto*.so*")) if root.is_dir() else []
-    if not paths:
-        return {"provenance": "no_separate_library_exposed", "version": None}
-    require(len(paths) == 1)
-    library = ctypes.CDLL(str(paths[0]), mode=ctypes.RTLD_LOCAL)
+def system_psycopg_libraries():
+    require(importlib.util.find_spec("psycopg_binary") is None)
+    site = Path("/opt/venv/lib/python3.12/site-packages")
+    require(not list(site.glob("psycopg_binary*")) and not list(site.glob("psycopg_c.libs")))
+    mapped = set()
+    for line in Path("/proc/self/maps").read_text().splitlines():
+        parts = line.split(maxsplit=5)
+        if len(parts) == 6 and parts[5].startswith("/"):
+            mapped.add(Path(parts[5]).resolve())
+    extension = Path(psycopg_c.pq.__file__).resolve()
+    require(extension.is_relative_to(site))
+    closure = subprocess.check_output(["ldd", str(extension)], text=True, timeout=5)
+    libraries = {}
+    for soname, package, expected_version in (
+        ("libpq.so.5", "libpq5", "17.12-0+deb13u1"),
+        ("libssl.so.3", "libssl3t64", "3.5.10-1~deb13u1"),
+        ("libcrypto.so.3", "libssl3t64", "3.5.10-1~deb13u1"),
+    ):
+        found = re.findall(r"^\s*" + re.escape(soname) + r" => (/\S+) ", closure, re.MULTILINE)
+        require(len(found) == 1)
+        path = Path(found[0]).resolve()
+        require(path in mapped and path.is_relative_to(Path("/usr/lib")))
+        owner = subprocess.check_output(["dpkg-query", "-S", str(path)], text=True, timeout=5)
+        require(owner.partition(": ")[0].split(":")[0] == package)
+        version = subprocess.check_output(
+            ["dpkg-query", "-W", "-f=${Version}", package], text=True, timeout=5
+        )
+        require(version == expected_version)
+        libraries[soname] = {"path": str(path), "package": package, "version": version}
+    library = ctypes.CDLL(libraries["libcrypto.so.3"]["path"], mode=ctypes.RTLD_LOCAL)
     version = library.OpenSSL_version
     version.argtypes = [ctypes.c_int]
     version.restype = ctypes.c_char_p
     value = version(0).decode("ascii")
-    require(value.startswith("OpenSSL ") and len(value) < 160 and value.isprintable())
-    return {"provenance": "psycopg_binary.libs", "version": value}
+    require(value == ssl.OPENSSL_VERSION)
+    return {"provenance": "debian_system_libraries", "version": value, "libraries": libraries}
+
+
+def psycopg_tls_case(certificate, private_key, version, rejection=None):
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = context.maximum_version = version
+    context.load_cert_chain(certificate, private_key)
+    outcome = {}
+    marker = "FINCOPILOT_SYNTHETIC_TLS_CONFIRMED"
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.settimeout(4)
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+
+        def server():
+            try:
+                connection, _ = listener.accept()
+                with connection:
+                    connection.settimeout(4)
+                    receive_exact(connection, b"\x00\x00\x00\x08\x04\xd2\x16\x2f")
+                    connection.sendall(b"S")
+                    with context.wrap_socket(connection, server_side=True) as secure:
+                        require(secure.version() == version.name.replace("_", "."))
+                        data = secure.recv(4)
+                        if not data:
+                            outcome["rejected"] = True
+                            return
+                        require(len(data) == 4)
+                        length = int.from_bytes(data, "big")
+                        require(8 <= length <= 4096)
+                        data = b""
+                        while len(data) < length - 4:
+                            part = secure.recv(length - 4 - len(data))
+                            require(bool(part))
+                            data += part
+                        require(data[:4] == b"\x00\x03\x00\x00")
+                        outcome["startup_received"] = True
+                        payload = b"SFATAL\x00C08006\x00M" + marker.encode() + b"\x00\x00"
+                        secure.sendall(b"E" + (len(payload) + 4).to_bytes(4, "big") + payload)
+            except ssl.SSLError:
+                outcome["rejected"] = True
+            except Exception:
+                outcome["failed"] = True
+
+        thread = threading.Thread(target=server, daemon=True)
+        thread.start()
+        options = {
+            "host": "wrong.invalid" if rejection == "hostname" else "localhost",
+            "hostaddr": "127.0.0.1", "port": listener.getsockname()[1],
+            "user": "synthetic", "dbname": "synthetic", "connect_timeout": 3,
+            "sslmode": "verify-full", "sslnegotiation": "postgres",
+            "sslrootcert": "/etc/ssl/certs/ca-certificates.crt" if rejection == "untrusted_ca" else str(certificate),
+            "ssl_min_protocol_version": version.name.replace("_", "."),
+            "ssl_max_protocol_version": version.name.replace("_", "."),
+        }
+        message = ""
+        try:
+            connection = psycopg.connect(**options)
+        except psycopg.OperationalError as error:
+            message = str(error)
+        else:
+            connection.close()
+            raise RuntimeError("Synthetic server must never authenticate a connection")
+        finally:
+            thread.join(timeout=5)
+        require(not thread.is_alive() and "failed" not in outcome)
+        if rejection:
+            require(marker not in message and outcome == {"rejected": True})
+            if rejection == "hostname":
+                require("does not match host name" in message)
+            else:
+                require("certificate" in message and ("root" in message or "verify" in message))
+        else:
+            require(marker in message and outcome == {"startup_received": True})
+
+
+def check_psycopg_tls():
+    # Reuse generated, short-lived local certificates without logging key data.
+    return check_tls(psycopg_tls_case)
 
 
 def main():
@@ -256,15 +359,18 @@ def main():
     CHECK = "sqlite"
     require(sqlite3.sqlite_version == "3.46.1")
     CHECK = "psycopg"
-    require(psycopg.pq.__impl__ == "binary" and psycopg.pq.version() == 180006)
+    require(os.environ.get("PSYCOPG_IMPL") == "c")
+    require(psycopg.pq.__impl__ == "c" and psycopg.pq.version() == 170012)
     CHECK = "pillow"
     require(features.check("jpg") and features.check("zlib"))
     CHECK = "bundled_crypto"
-    psycopg_openssl = bundled_psycopg_crypto()
+    psycopg_openssl = system_psycopg_libraries()
     CHECK = "links"
     native_links = check_links()
     CHECK = "tls"
     tls = check_tls()
+    CHECK = "psycopg_tls"
+    psycopg_tls = check_psycopg_tls()
     result = {
         "status": "passed",
         "uid": os.getuid(),
@@ -280,6 +386,7 @@ def main():
         "pillow_zlib": features.check("zlib"),
         "native_links": native_links,
         "tls": tls,
+        "psycopg_tls": psycopg_tls,
     }
     print(json.dumps(result, sort_keys=True))
 

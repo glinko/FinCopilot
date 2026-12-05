@@ -7,12 +7,20 @@ dependencies = []
 [tool.uv]
 package = false
 required-version = "==0.13.12"
+build-constraint-dependencies = [
+  "setuptools==84.1.0", "wheel==0.48.0", "packaging==26.4",
+]
 
 [tool.uv.workspace]
 members = ["apps/api", "packages/financial-domain"]
 
 [dependency-groups]
 dev = [
+  { include-group = "checks" },
+  "psycopg[binary]==3.3.9",
+]
+runtime = ["psycopg[c]==3.3.9"]
+checks = [
   "pytest==9.2.0", "pytest-asyncio==1.5.0",
   "PyYAML==6.0.4", "types-PyYAML==6.0.12.20261122",
   "ruff==0.17.6", "mypy==2.4.1",

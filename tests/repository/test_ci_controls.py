@@ -211,7 +211,15 @@ class CIControls(unittest.TestCase):
 
     def test_empty_or_incomplete_container_inventory_is_rejected(self):
         sentinels = {
-            "api": ["fastapi", "pydantic", "sqlalchemy", "psycopg", "cryptography", "celery"],
+            "api": [
+                "fastapi",
+                "pydantic",
+                "sqlalchemy",
+                "psycopg",
+                "psycopg-c",
+                "cryptography",
+                "celery",
+            ],
             "web": ["next", "react", "react-dom"],
         }
         for kind, names in sentinels.items():
@@ -223,6 +231,19 @@ class CIControls(unittest.TestCase):
                         kind,
                         root=self.root,
                     )
+
+    def test_api_inventory_requires_c_driver_and_rejects_binary_even_if_c_is_present(self):
+        names = ["fastapi", "pydantic", "sqlalchemy", "psycopg", "cryptography", "celery"]
+        purls = ["pkg:pypi/" + name + "@1.0.0" for name in names]
+        with self.assertRaises(RuntimeError):
+            CI.verify_inventory(self.inventory(*purls), "api", root=self.root)
+        purls.append("pkg:pypi/psycopg-c@3.3.9")
+        with redirect_stdout(StringIO()):
+            CI.verify_inventory(self.inventory(*purls), "api", root=self.root)
+        with self.assertRaises(RuntimeError):
+            CI.verify_inventory(
+                self.inventory(*purls, "pkg:pypi/psycopg-binary@3.3.9"), "api", root=self.root
+            )
 
 
 if __name__ == "__main__":

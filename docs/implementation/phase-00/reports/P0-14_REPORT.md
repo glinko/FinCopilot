@@ -2,7 +2,7 @@
 
 ## Status and review
 
-Status: **blocked — hosted preview image-inspection compatibility failure**.
+Status: **in_progress — authorized Debian/system-Psycopg remediation**.
 The maintainer conditionally accepted local snapshot882249e on2026-12-05,
 retaining the current platform and disclosed security risk; DEC-P014-01 was
 expressly declined. See the [source-bound decision and FOLLOWUP-P014-01](../P0-14_CONDITIONAL_ACCEPTANCE.md).
@@ -11,6 +11,11 @@ runs expose an identity startup failure, so current delivery evidence is reopene
 and its correction passed local checks and hosted identity. The separately
 authorized hosted run now exposes a preview image-inspection compatibility defect;
 see the latest checkpoint below. The conditional baseline decision is preserved.
+
+Current assignment: update Debian security packages and use system libraries for
+Psycopg, verify locally and stop for review, with unchanged scanner thresholds.
+The known hosted preview compatibility blocker remains disclosed; no new hosted
+run, push, merge or deployment is part of this assignment.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -945,3 +950,52 @@ checkpoint without erasing it. Existing human conditional baseline acceptance is
 retained. Accepted progress remains13/16; P0-15, Phase1, merging and deployment
 are not dispatched. This final publication changes documentation/coordination
 only; the failed run remains pinned to aa2d8ed rather than any later report commit.
+
+## Authorized Debian/system-Psycopg remediation — 2026-12-05
+
+Base `7deac2093df91a466d5907ba4006373a15b78261`, existing branch
+`codex/p0-14-security`, tracked tree initially clean. Preserve two unrelated
+untracked archive imports and the dirty P0-09 comparison worktree. The maintainer
+authorized security package updates and a system-linked Psycopg on Debian,
+local checks, unchanged scanner thresholds and stopping for review. Wolfi,
+platform reduction, Actions, deployment and automatic acceptance remain excluded.
+
+### Baseline, reconciliation and plan
+
+Reuse the accepted Python3.12.16 slim-trixie digest, frozen application versions,
+common patched base, isolated VM/harnesses and full inventory/scan controls.
+Latest hosted source aa2d8ed passed quality and database/worker suites, actual
+identity, but failed API High threshold and preview cached-image inspection.
+Windows baseline hygiene exited0 (479 text files); CI-control11 tests exited0.
+The full saved API scan remains0 Critical/82 High,24 CVEs; no VEX/ignore entries.
+CR-0001 closure and accepted Phase0 dependencies remain unchanged.
+
+Plan: inspect current signed Debian candidates, apply all available installed
+security updates with exact versions, add the supported system libpq runtime,
+and compile exact Psycopg3.3.9 C extension using build-only prerequisites.
+Split common test tools from operator binary-driver dependencies; runtime and
+Docker test images select the C-only profile, never the operator binary profile.
+Windows/dev/host-CI binary tooling remains a separately disclosed synthetic-only
+limitation; no compiler, PostgreSQL client or new OS package is installed on the
+operator hosts. No global all-environments-fixed claim is made.
+
+Strengthen native checks to require C selection, absent binary wheel/private
+libraries and actual Debian-owned libpq/SSL provenance. Verify build/runtime/test
+closures, real TLS, current/fresh/recovery/restore PostgreSQL, real workers,
+identity/preview and Python/web regressions. Run fresh unchanged-policy scans
+and retain failures, counts, complete inventories and artifact/source identities.
+Memory and disk are bounded:4GiB/20GiB VM; serialize heavy checks, preflight
+archive/DB headroom, remove only verified private stale build-cache entries if
+needed. Never prune shared/live resources or resize infrastructure implicitly.
+
+No schema/API/financial/tenant/consent change or migration is needed. Rollback
+reverts these source/profile/package changes and rebuilds the earlier image;
+that restores its known bundled-library risk, not a security-cleared rollback.
+
+Documentation impact: update report, Docker/dependency/native contracts, CI and
+developer setup, security triage/risk records, roadmap and public progress summary.
+Retain historical conditional acceptance and failed hosted evidence separately.
+Phase0 remains13/16 accepted; Phase1 reconciliation/draft26-task pack is still
+unapproved for execution, Phase2 questions unchanged. P0-15 cannot be dispatched
+from this remediation alone. Review assesses the security slice separately from
+the known full-P0-14 preview/security blockers; no automatic completion.

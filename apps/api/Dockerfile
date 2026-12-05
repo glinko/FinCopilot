@@ -6,19 +6,28 @@ RUN apt-get update \
         libssl3t64=3.5.10-1~deb13u1 \
         openssl=3.5.10-1~deb13u1 \
         openssl-provider-legacy=3.5.10-1~deb13u1 \
+        libzstd1=1.5.7+dfsg-1+deb13u1 \
+        login.defs=1:4.17.4-2+deb13u1 \
+        passwd=1:4.17.4-2+deb13u1 \
+    && apt-get install --yes --no-install-recommends libpq5=17.12-0+deb13u1 \
     && rm -rf /var/lib/apt/lists/*
 
 FROM base AS builder
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy UV_COMPILE_BYTECODE=0
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends \
+        gcc=4:14.2.0-1 libc6-dev=2.41-12+deb13u5 libpq-dev=17.12-0+deb13u1 \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY apps/api ./apps/api
 COPY packages/financial-domain ./packages/financial-domain
-RUN uv sync --frozen --no-dev --no-editable --package fincopilot-api
+RUN uv sync --frozen --no-default-groups --group runtime --no-editable --package fincopilot-api \
+    && /opt/venv/bin/python -c "import importlib.util, psycopg; assert psycopg.pq.__impl__ == 'c'; assert importlib.util.find_spec('psycopg_binary') is None"
 
 FROM base AS runtime
-ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PSYCOPG_IMPL=c
 RUN groupadd --gid 10001 fincopilot && useradd --uid 10001 --gid 10001 --no-create-home fincopilot
 COPY --from=builder /opt/venv /opt/venv
 USER 10001:10001
@@ -27,7 +36,8 @@ EXPOSE 8000
 CMD ["fincopilot-api", "serve"]
 
 FROM builder AS test-builder
-RUN uv sync --frozen --no-editable --all-packages
+RUN uv sync --frozen --no-default-groups --group runtime --group checks --no-editable --all-packages \
+    && /opt/venv/bin/python -c "import importlib.util, psycopg; assert psycopg.pq.__impl__ == 'c'; assert importlib.util.find_spec('psycopg_binary') is None"
 
 FROM runtime AS test
 COPY --from=test-builder /opt/venv /opt/venv

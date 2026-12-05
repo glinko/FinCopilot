@@ -325,12 +325,22 @@ def verify_inventory(report: Path, kind: str, *, root: Path = ROOT) -> None:
             ecosystem, sentinels = (
                 (
                     "pypi",
-                    {"fastapi", "pydantic", "sqlalchemy", "psycopg", "cryptography", "celery"},
+                    {
+                        "fastapi",
+                        "pydantic",
+                        "sqlalchemy",
+                        "psycopg",
+                        "psycopg-c",
+                        "cryptography",
+                        "celery",
+                    },
                 )
                 if kind == "api"
                 else ("npm", {"next", "react", "react-dom"})
             )
             if not sentinels.issubset({name for name, _ in packages[ecosystem]}):
+                raise ValueError
+            if kind == "api" and "psycopg-binary" in {name for name, _ in packages["pypi"]}:
                 raise ValueError
             print(
                 f"PASS {kind} container inventory: {len(components)} components and runtime sentinels"
