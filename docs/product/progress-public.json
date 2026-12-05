@@ -1,5 +1,7 @@
 {
-  "public_pack_phases": [0],
+  "public_pack_phases": [
+    0
+  ],
   "project": "Financial Copilot",
   "description": "Read-only financial intelligence for personal, household and small-business finances. Review data is synthetic.",
   "phase_descriptions": {
@@ -133,8 +135,8 @@
     "P0-13": "Maintainer accepted private sanitized observability; rollout is tracked separately from implementation acceptance.",
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
-    "P0-14": "Exact system OpenSSL updates and native/TLS/application regressions passed. Fresh API scan still has 82 High matches, with separate bundled-library concerns; a broader runtime experiment awaits a material approval decision.",
-    "P0-15": "Preliminary interface audit and integration plan are prepared. Scoped provider feasibility is accepted; full synthetic demo implementation remains blocked by CI security prerequisite acceptance."
+    "P0-14": "Maintainer conditionally accepted the current platform and disclosed Phase0 security risk. The alternative runtime experiment was declined. Older hosted runs exposed an identity startup failure; the current correction awaits review and does not inherit automatic acceptance.",
+    "P0-15": "Preliminary interface audit and integration plan are prepared. Provider feasibility is accepted; full implementation awaits the current CI correction and source-bound review."
   },
   "tests": {
     "P0-07": [
@@ -167,9 +169,9 @@
       "Accepted source remains synthetic-only; worker-only tests require their dedicated harness; no provider enrichment or production readiness inferred."
     ],
     "P0-14": [
-      "Fresh API scan remains blocked at 82 High matches; updated system libraries do not fix every bundled copy. No vulnerability exception is approved and local results do not describe a deployed update.",
-      "Hosted Actions execution was deferred by the maintainer; branch protection is not enabled.",
-      "Roadmap timer and shared broker rollout await independent acceptance and separate activation; no new deployment is claimed."
+      "Local API scan retains 82 High matches and a separate bundled TLS concern. Risk was conditionally accepted for the existing synthetic scope; revisit before Phase0 closure, Phase1 execution or expanded use. Scanner thresholds remain unchanged.",
+      "Two older hosted runs passed quality/database/worker checks but failed API scanning and identity startup. No hosted rerun has been triggered; branch protection is not enabled.",
+      "Baseline acceptance does not accept future corrections or activate the roadmap publisher, broker or deployment."
     ],
     "P0-11": [
       "Synthetic whole-source workspace scope; production/provider/deletion/retention and external assurance remain separately gated.",
@@ -185,6 +187,7 @@
     }
   ],
   "changelog": [
+    "2026-12-05: P0-14 current-platform risk conditionally accepted; alternative runtime declined. Security follow-up retained; current hosted-startup correction requires review.",
     "2026-12-04: P0-09 existing Sandbox scope accepted; further provider research is explicitly deferred until affected Phase1 approvals or expanded use.",
     "2026-12-04: P0-08 provider abstraction source accepted; provider selection and banking connectivity remain gated.",
     "2026-12-04: P0-13 observability source accepted; existing synthetic review rollout authorized separately.",

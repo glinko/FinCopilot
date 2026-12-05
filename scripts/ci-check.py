@@ -185,7 +185,12 @@ def build_images() -> None:
 
 
 def scan(
-    arguments: list[str], *, expected: int = 0, report: Path | None = None, root: Path = ROOT
+    arguments: list[str],
+    *,
+    expected: int = 0,
+    report: Path | None = None,
+    root: Path = ROOT,
+    stage: str = "security",
 ) -> None:
     # Scanner diagnostics may contain detected values. Never echo raw output or
     # publish reports as workflow artifacts; the exit code is sufficient for CI.
@@ -196,7 +201,7 @@ def scan(
             stream.write(result.stdout)
     if result.returncode != expected:
         raise RuntimeError(
-            f"Security check failed (exit {result.returncode}); inspect restricted local reports, never paste detected values"
+            f"Security check {stage} failed (exit {result.returncode}); inspect restricted local reports, never paste detected values"
         )
 
 
@@ -357,14 +362,16 @@ def security_checks() -> None:
             "--report-path",
             str(destination / "secrets.json"),
             ".",
-        ]
+        ],
+        stage="gitleaks-history",
     )
-    print("PASS full fetched Git history secret scan")
+    print("PASS full fetched Git history secret scan", flush=True)
     # pnpm audits all dependency groups. Grype catalogs installed Python package
     # metadata in the frozen workspace; no lockfile format inference is needed.
     scan(
         ["pnpm", "audit", "--audit-level", "high", "--json"],
         report=destination / "javascript.json",
+        stage="javascript-dependencies",
     )
     for name in ("python.json", "python-inventory.json"):
         (destination / name).unlink(missing_ok=True)
@@ -378,10 +385,11 @@ def security_checks() -> None:
             "json=" + str(destination / "python.json"),
             "--output",
             "cyclonedx-json=" + str(destination / "python-inventory.json"),
-        ]
+        ],
+        stage="python-dependencies",
     )
     verify_inventory(destination / "python-inventory.json", "python")
-    print("PASS JavaScript and Python dependency audits (high/critical threshold)")
+    print("PASS JavaScript and Python dependency audits (high/critical threshold)", flush=True)
     for kind in ("api", "web"):
         archive = destination / f"{kind}.tar"
         image_size = int(
@@ -435,7 +443,8 @@ def security_checks() -> None:
                     "json=" + str(destination / f"{kind}.json"),
                     "--output",
                     "cyclonedx-json=" + str(destination / f"{kind}-inventory.json"),
-                ]
+                ],
+                stage=f"{kind}-image",
             )
             verify_inventory(destination / f"{kind}-inventory.json", kind)
         finally:

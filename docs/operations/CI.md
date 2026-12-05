@@ -1,9 +1,11 @@
 # Phase 0 continuous integration
 
-Status: candidate P0-14 implementation for independent review. Hosted workflow
-execution has not been authorized in this run: the maintainer requested local
-verification only. This document describes configured checks, not passing remote
-results or enabled merge protection. No application deployment is configured.
+Status: current platform/risk conditionally accepted by the maintainer on2026-12-05
+at882249e; [FOLLOWUP-P014-01](../implementation/phase-00/P0-14_CONDITIONAL_ACCEPTANCE.md)
+remains open. Older hosted runs reported by the maintainer passed quality and
+PostgreSQL/worker checks, but failed API Grype and identity startup. A compatible
+startup correction is in progress for review. No new hosted run or deployment
+was triggered by this investigation; failed checks are not reported as passes.
 
 ## Commands and required checks
 
@@ -118,7 +120,8 @@ is limited to16MiB; missing, malformed, empty or incomplete inventory blocks CI.
 The comparison reads metadata only and never imports dependency package code.
 
 Reports under ignored `artifacts/ci-security/` are local operator-only (0700
-directory, 0600 newly created files). Raw scanner diagnostics are suppressed;
+directory, 0600 newly created files). Raw scanner diagnostics are suppressed; fixed scanner-stage names identify the
+failing check and checkpoint messages flush immediately.
 Gitleaks redacts values. Reports and browser traces are never uploaded as workflow
 artifacts. Never paste detected credentials or private payloads into PRs/logs.
 Follow [SECURITY.md](../../SECURITY.md) for confirmed exposure. Grype scans local
@@ -157,7 +160,8 @@ The actual current native receipt also exposes a distinct psycopg-binary
 OpenSSL3.5.9 copy. Updating Debian system OpenSSL does not update that wheel.
 Native compatibility or a zero-match Python metadata audit must not be described
 as fixing all TLS copies; this dependency/coverage concern remains in the P0-14
-report and separately proposed runtime experiment.
+report and the conditionally accepted risk follow-up; the alternative experiment
+was declined by the maintainer.
 No refreshed exact-Node Alpine image contained the selected fixes, so web uses
 the original immutable Node index with six exact, SHA-256-pinned Alpine3.24 APK
 replacements in a common builder/runtime stage. Normal APK signature validation
@@ -190,8 +194,10 @@ is not presumed authorized. Protection therefore remains an explicit acceptance
 gap. Private hosted runner allowance/billing also requires operator verification
 before execution; no paid usage is authorized by this candidate.
 
-The first hosted run is deferred by the maintainer's local-only instruction.
-Local harness evidence cannot establish GitHub scheduling, runner setup or merge
+The maintainer subsequently ran the older configuration on GitHub; the two failed
+runs and exact source/merge revisions are recorded in the P0-14 decision/report.
+Those results do not verify the newer local snapshot or a future correction.
+No rerun has been triggered; local evidence cannot establish a hosted fix or merge
 protection. P0-15 inherits the check matrix for integrated demo smoke additions;
 P0-16 must verify final source-bound CI and protection/approved gap evidence.
 

@@ -6,6 +6,14 @@ are unchanged by this assessment. This evaluates one public Wolfi-based option
 for a material maintainer decision; it does not authorize changing base families,
 platform support or the Psycopg installation contract.
 
+## Maintainer disposition — 2026-12-05
+
+**DEC-P014-01 declined.** The maintainer elected to retain the current platform
+and conditionally accept the disclosed Phase0 synthetic-only risk. No Wolfi or
+Psycopg C experiment is authorized. The research below is preserved as historical
+evidence. Return through [FOLLOWUP-P014-01](../implementation/phase-00/P0-14_CONDITIONAL_ACCEPTANCE.md)
+before closure/expanded use; no clean scan or deployment is inferred.
+
 ## Result and decision boundary
 
 A concrete public candidate exists with exact Python3.12.16 and system libpq18.7

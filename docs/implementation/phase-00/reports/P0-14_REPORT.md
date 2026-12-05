@@ -2,12 +2,13 @@
 
 ## Status and review
 
-Status: **blocked pending a material remediation decision**. Exact stable-security
-OpenSSL updates and native/TLS/regression checks are implemented and passed;
-fresh API scan still has0 Critical/82 High. Its latest DB uses unknown version
-constraints even on the updated OS packages, other stable CVEs remain unresolved,
-and a separately measured psycopg TLS copy has no verified fix. The proposed
-broader runtime experiment requires approval; no clean scan/acceptance/deployment.
+Status: **in_progress — hosted-startup correction after conditional maintainer acceptance**.
+The maintainer conditionally accepted local snapshot882249e on2026-12-05,
+retaining the current platform and disclosed security risk; DEC-P014-01 was
+expressly declined. See the [source-bound decision and FOLLOWUP-P014-01](../P0-14_CONDITIONAL_ACCEPTANCE.md).
+That decision does not turn failed scans green. The newly inspected older hosted
+runs expose an identity startup failure, so current delivery evidence is reopened
+and compatible correction is in progress, separately from the accepted baseline.
 Explicit assignment: continue P0-14 with subagents; prepare Phase1 documentation
 separately and automate review-roadmap publication after recorded human acceptance.
 
@@ -15,7 +16,7 @@ Historical scope: the sections below through "Initial final verification checkpo
 preserve the pre-remediation run65043aa→624d767, including its then-current blockers
 and Docker IDs. Current remediation begins at "Authorized remediation run";
 its fresh security result supersedes those old candidate findings without deleting
-them. The current task disposition is the blocked status above.
+them. Those historical dispositions are superseded by the dated decision and current status above.
 
 ## Git and environment
 
@@ -760,3 +761,83 @@ service configuration was changed. No Actions, push/PR/merge, paid usage or
 deployment occurred in this run. Final handoff adds documentation only; commit
 identity is reported externally. Stop for the concrete material decision with
 P0-14 blocked; do not dispatch P0-15 or claim the security gate passed.
+
+## Maintainer decision and hosted correction — 2026-12-05
+
+Base882249e, same `codex/p0-14-security` checkout; no tracked user edits at start.
+The maintainer declined the alternative platform/driver experiment and
+conditionally accepted the current configuration, requesting a future-return note.
+[The acceptance record](../P0-14_CONDITIONAL_ACCEPTANCE.md) pins this human decision
+and FOLLOWUP-P014-01 without rewriting earlier failed evidence. No platform,
+lockfile, application, migration, authorization or money semantics change is made.
+
+### Actual hosted baseline
+
+Read-only `gh run list` and `gh run view <id> --json jobs` / `--log-failed`
+exited0. Ignored local logs: `artifacts/p014-actions/<run-id>.log`.
+No raw log, scanner report, credential or financial payload is published.
+
+| Run | Head / tested merge | Actual outcome |
+|---|---|---|
+| [47441320520](https://github.com/glinko/FinCopilot/actions/runs/47441320520) | 06aa473 / 724ae70 | Quality and PostgreSQL/worker jobs passed; API scan and identity startup failed; required aggregate failed |
+| [47443064802](https://github.com/glinko/FinCopilot/actions/runs/47443064802) | 535422e / 263980a | Same job outcomes |
+
+Both events are `pull_request`; neither tested the newer local system-OpenSSL
+update/native probe or the conditionally accepted882249e snapshot. Scanner stdout
+buffering put the generic error before successful checkpoints. Full Git history,
+Python65-pair inventory and JS/Python audits passed; execution then reached the
+first container scan, API Grype `--fail-on high`, which returned2 (stage1).
+Exact hosted finding counts are unavailable in these suppressed logs; do not
+substitute the separate local82 count.
+
+Identity Compose start exhausted its240-second wait: web/gateway healthy,
+API/Keycloak waiting. Playwright never started. The final Docker pull progress
+is not the cause. The harness mounted operator-owned realm.json0600 into fixed
+image UID1000: mismatched operator/container UIDs cause a concrete read-permission
+defect and plausibly explain the hosted failure. Hosted Keycloak errors were not
+retained, so the underlying attribution remains an inference pending new evidence.
+
+### Bounded correction and documentation
+
+Reuse current images, pinned tools, disposable stack and ownership locks. Adapt
+realm permissions under a checked private host directory and add fixed-field
+startup diagnostics before cleanup. Tests cover private-parent/symlink/refusal,
+payload suppression and original-error retention. Scanner errors gain fixed
+stage names and flushed checkpoints; detectors, thresholds, report restrictions,
+inventories and fail-closed aggregation remain intact.
+
+The human baseline decision is retained. Functional delivery evidence is reopened
+for this correction, which returns to review without automatic acceptance.
+P0-15 remains undispatched. No new hosted run, active-PR push, merge, publisher
+activation or deployment is performed.
+
+Updated report, phase coordination/manifest, ROADMAP, public projection source,
+CI guide and risk register. Created the conditional decision/FOLLOWUP-P014-01;
+preserved the declined assessment and historical triage with a dated disposition.
+Threat/tenant/provider/financial/API contracts remain unchanged. Current-candidate
+accepted count stays13/16; Phase1 draft reconciliation/pack need final review and
+explicit execution authorization. Revisit runtime risk before P0-16/Phase1/expanded
+use. No new phase or next task is dispatched.
+
+### Local verification checkpoint
+
+Windows Python3.12.13: CI-control discovery exited0,11 tests; scanner naming
+preserves payload suppression. Full repository discovery exited0,95 tests with18
+Linux-only omissions; Linux execution remains required. Actual commands:
+`python -m unittest discover -s tests/repository -p test_ci_controls.py -q` and
+`python -m unittest discover -s tests/repository -p test_*.py -q`.
+`python scripts/check_repository.py --syntax` exited0,479 text files;
+targeted Ruff and `git diff --check` exited0. An initial mistyped hyphenated
+check-repository path failed (missing file), then the actual underscore command
+passed. No check was bypassed. Linux permission proof, target suite and full
+browser parity evidence follow below.
+
+Independent test agent reproduced the permissions mechanism on the existing
+Linux VM using the cached pinned Keycloak image, actual default UID1000 and an
+isolated synthetic file owned by1001:0600 read exited1, corrected0644 read
+exited0 with parent0700. All6 targeted Linux tests passed without omissions on
+a temporary source copy. Receipt0600:
+`p014-actions-uid-proof-acc82494bc8cb2b0442fd7edee7950db.json` under protected
+deployment records. Both nonce-owned containers were removed; lock released;
+verification checkout and live services were unchanged. This proves the defect
+mechanism, not a recovered error message from the historical hosted runner.

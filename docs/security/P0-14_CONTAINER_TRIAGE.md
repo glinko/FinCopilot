@@ -1,6 +1,11 @@
 # P0-14 container findings and proposed remediation
 
-Status: **remaining API remediation in progress; last verified gate failed at82 High**.
+Current disposition —2026-12-05: **conditional maintainer acceptance of the current
+platform/risk at882249e; raw API gate still failed at82 High**. The alternative
+runtime experiment was declined. [FOLLOWUP-P014-01](../implementation/phase-00/P0-14_CONDITIONAL_ACCEPTANCE.md)
+records ownership, limits and mandatory return triggers. Older hosted identity
+startup failures are being corrected separately within P0-14. The historical
+assessment and failed scan evidence below are preserved, not relabeled as passing.
 Assessment date:2026-12-04. Source scanned by the coordinating agent:
 `4e0adb4954d4053d1e124c8493c3bcbf578a005f`. This record does not authorize a base
 image change, vulnerability exception, deployment or task acceptance.

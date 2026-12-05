@@ -124,34 +124,24 @@ The original dependency table/diagram above is historical: P0-04 additionally
 requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest
 is authoritative. IDs, prior reports and evidence remain preserved.
 
-## P0-14 and next-phase preparation — 2026-12-04
+## P0-14 and next-phase preparation — 2026-12-05
 
-The maintainer explicitly assigned P0-14 with coordinated CI/test/review subagents
-and authorized a separate Phase1 documentation run. See the [P0-14 report](reports/P0-14_REPORT.md)
-for source-bound local checks, safe metadata-publisher candidate and operational
-gates. Historical Critical/High matches in both runtime images triggered a
-[bounded base remediation](../../security/P0-14_CONTAINER_TRIAGE.md), subsequently
-approved by the maintainer. Fresh builds/regressions passed; web scan now has
-0 Critical/High, API0 Critical/82 High, so P0-14 remains blocked under the unchanged
-security threshold. Partial changes/evidence are ready for review; old evidence is preserved. This assignment does not add
-task acceptance or deployment authority. Hosted Actions was explicitly
-deferred by the maintainer, and main protection is a verified private-plan gap.
+The maintainer conditionally accepted the current platform/risk at882249e and
+declined DEC-P014-01. Preserve the [decision and FOLLOWUP-P014-01](P0-14_CONDITIONAL_ACCEPTANCE.md):
+API0 Critical/82 High and the bundled TLS concern remain open; revisit before
+P0-16, Phase1 execution or expanded use. Scanner thresholds are unchanged.
 
-The subsequent remaining-API run applied exact signed stable OpenSSL updates
-and passed native/TLS, PG/restore, real worker and browser/build regressions.
-Fresh raw API findings remain82 High with unknown version constraints, and a
-distinct psycopg3.5.9 TLS copy is measured separately. See the report and
-[DEC-P014-01 proposal](../../security/P0-14_ALTERNATIVE_RUNTIME_ASSESSMENT.md).
-No material runtime experiment or vulnerability exception is approved; P0-14
-remains blocked. Its partial source improvements are not task acceptance.
+Actual older hosted runs passed quality and PostgreSQL/worker checks but failed
+API Grype and disposable identity startup. The latter is a functional correction
+within P0-14; current candidate is in progress pending local proof and review,
+not automatically accepted by the baseline decision. Accepted progress remains
+13/16 for the current candidate. No new Actions, push, deployment or publisher
+activation was triggered. See the [source-bound report](reports/P0-14_REPORT.md).
 
-The [Phase1 draft pack](../phase-01/README.md) and
-[provisional reconciliation](../../phases/PHASE_01_RECONCILIATION.md) are prepared
-for planning review. All26 tasks remain pending; no approved mandatory denominator
-or implementation authorization follows. Repeat the delta at accepted Phase0
-closure. RISK-13 has a verified isolated cold-start source fix; shared rollout and
-RabbitMQ/worker enablement remain separately gated. Actual accepted progress is
-now13/16 (81.25%) after the maintainer's scoped P0-09 acceptance below.
+Phase1 preparation remains a separately authorized documentation-only run. Its
+provisional reconciliation and draft pack require final baseline review and
+explicit implementation authorization. Neither this risk decision nor a future
+P0-14 acceptance closes Phase0 or dispatches P0-15/Phase1 automatically.
 
 ## P0-09 scoped acceptance — 2026-12-04
 
@@ -161,5 +151,5 @@ sufficient for Phase0 and explicitly deferred further research. See
 FinGoal enrichment/business/lifecycle/webhook/refresh and costs/data-use-rights
 research before affected Phase1 approval or expanded/live/paid/customer-data use.
 Unverified capabilities are not passes or rights grants. P0-14 remains an
-independent security blocker; Phase0 closure, Phase1 approval and deployment
+independent CI correction/review gate; Phase0 closure, Phase1 approval and deployment
 retain their gates. Older counts/status paragraphs are historical checkpoints.

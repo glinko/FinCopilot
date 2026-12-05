@@ -93,8 +93,9 @@ class CIControls(unittest.TestCase):
         private = "synthetic-fixture-value-never-echo"
         command = [sys.executable, "-c", f"import sys; print({private!r}); sys.exit(17)"]
         with self.assertRaises(RuntimeError) as raised:
-            CI.scan(command)
+            CI.scan(command, stage="api-image")
         self.assertNotIn(private, str(raised.exception))
+        self.assertIn("api-image failed (exit 17)", str(raised.exception))
         CI.scan(command, expected=17)
 
     def test_insufficient_archive_headroom_refuses_before_save_or_archive_creation(self):

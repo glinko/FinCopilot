@@ -1,0 +1,147 @@
+"""Hosted identity fixture permissions and closed startup failure diagnostics."""
+
+import importlib.util
+import json
+import os
+import stat
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    "identity_startup", ROOT / "scripts/verify-tenant-identity.py"
+)
+IDENTITY = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(IDENTITY)
+
+
+@unittest.skipUnless(os.name == "posix", "Realm bind uses Linux UID and POSIX permissions")
+class RealmPermissions(unittest.TestCase):
+    def test_different_container_uid_can_read_without_opening_the_host_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            private = Path(directory)
+            private.chmod(0o700)
+            original = os.umask(0o077)
+            try:
+                path = IDENTITY.write_realm_fixture(private, {"synthetic": True})
+            finally:
+                os.umask(original)
+            self.assertEqual(stat.S_IMODE(private.stat().st_mode), 0o700)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o644)
+            self.assertEqual(path.stat().st_uid, os.getuid())
+            # A file bind is accessed with container credentials, not its host
+            # parent's owner. Other UIDs need read, never write/execute access.
+            self.assertTrue(path.stat().st_mode & stat.S_IROTH)
+            self.assertFalse(path.stat().st_mode & (stat.S_IWOTH | stat.S_IXOTH))
+            self.assertEqual(json.loads(path.read_text()), {"synthetic": True})
+            with self.assertRaises(FileExistsError):
+                IDENTITY.write_realm_fixture(private, {"replace": True})
+            self.assertEqual(json.loads(path.read_text()), {"synthetic": True})
+
+    def test_public_directory_is_rejected_before_creating_realm(self):
+        with tempfile.TemporaryDirectory() as directory:
+            private = Path(directory)
+            private.chmod(0o755)
+            with self.assertRaises(IDENTITY.S.StackError):
+                IDENTITY.write_realm_fixture(private, {"synthetic": True})
+            self.assertFalse((private / "realm.json").exists())
+
+    def test_directory_symlink_is_rejected_before_creating_realm(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            private = root / "private"
+            private.mkdir(mode=0o700)
+            link = root / "alias"
+            link.symlink_to(private, target_is_directory=True)
+            with self.assertRaises(IDENTITY.S.StackError):
+                IDENTITY.write_realm_fixture(link, {"synthetic": True})
+            self.assertFalse((private / "realm.json").exists())
+
+
+class StartupDiagnostics(unittest.TestCase):
+    def fixture(self, service="keycloak"):
+        return {
+            "Config": {
+                "Labels": {
+                    "com.docker.compose.project": "owned-project",
+                    "com.docker.compose.service": service,
+                    "cv.fincopilot.test-run": "owned-nonce",
+                },
+                "Env": ["SYNTHETIC_SECRET=never-print-this-fixture"],
+            },
+            "State": {
+                "Status": "running",
+                "Health": {
+                    "Status": "unhealthy",
+                    "Log": [{"Output": "never-print-this-fixture"}],
+                },
+                "Error": "never-print-this-fixture",
+                "ExitCode": 0,
+                "OOMKilled": False,
+            },
+        }
+
+    def test_only_fixed_state_fields_survive_raw_inspect_and_absence_is_explicit(self):
+        summary = IDENTITY.startup_summary([self.fixture()], "owned-project", "owned-nonce")
+        self.assertNotIn("never-print-this-fixture", json.dumps(summary))
+        self.assertEqual(len(summary["services"]), 6)
+        keycloak = next(item for item in summary["services"] if item["service"] == "keycloak")
+        self.assertEqual(
+            keycloak,
+            {
+                "service": "keycloak",
+                "state": "running",
+                "health": "unhealthy",
+                "exit_code": 0,
+                "oom_killed": False,
+            },
+        )
+        api = next(item for item in summary["services"] if item["service"] == "api")
+        self.assertEqual(api["state"], "absent")
+        self.assertIsNone(api["exit_code"])
+
+    def test_foreign_nonce_unknown_service_and_untrusted_state_fail_closed(self):
+        changes = (
+            ("cv.fincopilot.test-run", "foreign"),
+            ("com.docker.compose.project", "foreign"),
+            ("com.docker.compose.service", "never-print-this-fixture"),
+        )
+        for key, value in changes:
+            item = self.fixture()
+            item["Config"]["Labels"][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                IDENTITY.startup_summary([item], "owned-project", "owned-nonce")
+        for key, value in (("Status", "never-print-this-fixture"), ("ExitCode", True)):
+            item = self.fixture()
+            item["State"][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                IDENTITY.startup_summary([item], "owned-project", "owned-nonce")
+
+    def test_diagnostics_failure_is_suppressed_and_cannot_replace_original_error(self):
+        output = StringIO()
+        original = IDENTITY.S.StackError("original-startup-failure")
+        with (
+            patch.object(
+                IDENTITY.S, "docker", side_effect=RuntimeError("never-print-this-fixture")
+            ),
+            redirect_stdout(output),
+            self.assertRaises(IDENTITY.S.StackError) as caught,
+        ):
+            try:
+                raise original
+            except IDENTITY.S.StackError:
+                IDENTITY.print_startup_diagnostics("owned-project", "owned-nonce")
+                raise
+        self.assertIs(caught.exception, original)
+        self.assertEqual(
+            json.loads(output.getvalue()),
+            {"event": "identity_startup_failed", "services": "unavailable"},
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
