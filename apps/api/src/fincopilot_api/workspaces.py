@@ -1,4 +1,5 @@
 """Owner workspace service and bounded public contracts."""
+
 import unicodedata
 from typing import Annotated, Any, Literal, Self
 from uuid import UUID, uuid4
@@ -37,7 +38,9 @@ class BusinessPatch(ApiModel):
 
     @model_validator(mode="after")
     def explicit_fields(self) -> Self:
-        if not self.model_fields_set or ("entity_type" in self.model_fields_set and self.entity_type is None):
+        if not self.model_fields_set or (
+            "entity_type" in self.model_fields_set and self.entity_type is None
+        ):
             raise ValueError("Supply valid business changes")
         return self
 
@@ -74,9 +77,12 @@ class WorkspacePatch(ApiModel):
 
     @model_validator(mode="after")
     def changes(self) -> Self:
-        if not self.model_fields_set-{"version"}:
+        if not self.model_fields_set - {"version"}:
             raise ValueError("Supply settings changes")
-        if any(field in self.model_fields_set and getattr(self, field) is None for field in ("name", "business")):
+        if any(
+            field in self.model_fields_set and getattr(self, field) is None
+            for field in ("name", "business")
+        ):
             raise ValueError("Settings cannot be null")
         return self
 
@@ -124,57 +130,153 @@ def serialize(row: RowMapping) -> Workspace:
     if row["type"] == "business":
         if row["entity_id"] is None:
             raise HTTPException(503)
-        business = BusinessEntity(id=row["entity_id"], legal_name=row["legal_name"], entity_type=row["entity_type"])
-    return Workspace(tenant_id=row["tenant_id"], id=row["id"], name=row["name"], type=row["type"], role=row["role"],
-                     version=row["version"], created_at=row["created_at"], business=business)
+        business = BusinessEntity(
+            id=row["entity_id"], legal_name=row["legal_name"], entity_type=row["entity_type"]
+        )
+    return Workspace(
+        tenant_id=row["tenant_id"],
+        id=row["id"],
+        name=row["name"],
+        type=row["type"],
+        role=row["role"],
+        version=row["version"],
+        created_at=row["created_at"],
+        business=business,
+    )
 
 
 async def get_workspace(context: VerifiedTenantTransaction, workspace_id: UUID) -> Workspace:
     await authorize_workspace(context, workspace_id, "read_metadata")
-    row = (await context.session.execute(text(SELECT_WORKSPACE+"AND w.id=:id"), {"tenant": context.scope.tenant_id, "user": context.scope.user_id, "id": workspace_id})).mappings().one_or_none()
+    row = (
+        (
+            await context.session.execute(
+                text(SELECT_WORKSPACE + "AND w.id=:id"),
+                {
+                    "tenant": context.scope.tenant_id,
+                    "user": context.scope.user_id,
+                    "id": workspace_id,
+                },
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
     if row is None:
         raise HTTPException(404)
     return serialize(row)
 
 
-async def list_workspaces(context: VerifiedTenantTransaction, limit: int, offset: int) -> WorkspaceList:
+async def list_workspaces(
+    context: VerifiedTenantTransaction, limit: int, offset: int
+) -> WorkspaceList:
     context.require_scope(context.scope)
-    if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 100 or not 0 <= offset <= 10000:
+    if (
+        type(limit) is not int
+        or type(offset) is not int
+        or not 1 <= limit <= 100
+        or not 0 <= offset <= 10000
+    ):
         raise HTTPException(400)
-    rows = (await context.session.execute(text(SELECT_WORKSPACE+"ORDER BY w.created_at,w.id LIMIT :limit OFFSET :offset"),
-                {"tenant": context.scope.tenant_id, "user": context.scope.user_id, "limit": limit+1, "offset": offset})).mappings().all()
-    return WorkspaceList(items=[serialize(row) for row in rows[:limit]], limit=limit, offset=offset, has_more=len(rows)>limit)
+    rows = (
+        (
+            await context.session.execute(
+                text(SELECT_WORKSPACE + "ORDER BY w.created_at,w.id LIMIT :limit OFFSET :offset"),
+                {
+                    "tenant": context.scope.tenant_id,
+                    "user": context.scope.user_id,
+                    "limit": limit + 1,
+                    "offset": offset,
+                },
+            )
+        )
+        .mappings()
+        .all()
+    )
+    return WorkspaceList(
+        items=[serialize(row) for row in rows[:limit]],
+        limit=limit,
+        offset=offset,
+        has_more=len(rows) > limit,
+    )
 
 
 async def create_workspace(context: VerifiedTenantTransaction, value: WorkspaceCreate) -> Workspace:
     context.require_scope(context.scope)
     workspace_id = uuid4()
-    await context.session.execute(text("INSERT INTO app.workspaces(tenant_id,id,owner_user_id,type,name) VALUES (:tenant,:id,:user,CAST(:type AS app.workspace_type),:name)"),
-        {"tenant": context.scope.tenant_id, "id": workspace_id, "user": context.scope.user_id, "type": value.type, "name": value.name})
-    await context.session.execute(text("INSERT INTO app.memberships(tenant_id,id,workspace_id,user_id,role) VALUES (:tenant,:id,:workspace,:user,'Owner')"),
-        {"tenant": context.scope.tenant_id, "id": uuid4(), "workspace": workspace_id, "user": context.scope.user_id})
+    await context.session.execute(
+        text(
+            "INSERT INTO app.workspaces(tenant_id,id,owner_user_id,type,name) VALUES (:tenant,:id,:user,CAST(:type AS app.workspace_type),:name)"
+        ),
+        {
+            "tenant": context.scope.tenant_id,
+            "id": workspace_id,
+            "user": context.scope.user_id,
+            "type": value.type,
+            "name": value.name,
+        },
+    )
+    await context.session.execute(
+        text(
+            "INSERT INTO app.memberships(tenant_id,id,workspace_id,user_id,role) VALUES (:tenant,:id,:workspace,:user,'Owner')"
+        ),
+        {
+            "tenant": context.scope.tenant_id,
+            "id": uuid4(),
+            "workspace": workspace_id,
+            "user": context.scope.user_id,
+        },
+    )
     if value.type == "business":
         business = value.business or BusinessInput()
-        await context.session.execute(text("INSERT INTO app.business_entities(tenant_id,id,workspace_id,legal_name,entity_type) VALUES (:tenant,:id,:workspace,:name,:type)"),
-            {"tenant": context.scope.tenant_id, "id": uuid4(), "workspace": workspace_id, "name": business.legal_name, "type": business.entity_type})
+        await context.session.execute(
+            text(
+                "INSERT INTO app.business_entities(tenant_id,id,workspace_id,legal_name,entity_type) VALUES (:tenant,:id,:workspace,:name,:type)"
+            ),
+            {
+                "tenant": context.scope.tenant_id,
+                "id": uuid4(),
+                "workspace": workspace_id,
+                "name": business.legal_name,
+                "type": business.entity_type,
+            },
+        )
     return await get_workspace(context, workspace_id)
 
 
-async def patch_workspace(context: VerifiedTenantTransaction, workspace_id: UUID, value: WorkspacePatch) -> Workspace:
+async def patch_workspace(
+    context: VerifiedTenantTransaction, workspace_id: UUID, value: WorkspacePatch
+) -> Workspace:
     await authorize_workspace(context, workspace_id, "manage_settings")
     before = await get_workspace(context, workspace_id)
     if value.business is not None and before.type != "business":
         raise HTTPException(422)
-    updated = (await context.session.execute(text(
-        "UPDATE app.workspaces SET name=COALESCE(:name,name),version=version+1,updated_at=CURRENT_TIMESTAMP "
-        "WHERE tenant_id=:tenant AND id=:id AND owner_user_id=:user AND version=:version RETURNING id"
-    ), {"tenant": context.scope.tenant_id, "name": value.name, "id": workspace_id, "user": context.scope.user_id, "version": value.version})).scalar_one_or_none()
+    updated = (
+        await context.session.execute(
+            text(
+                "UPDATE app.workspaces SET name=COALESCE(:name,name),version=version+1,updated_at=CURRENT_TIMESTAMP "
+                "WHERE tenant_id=:tenant AND id=:id AND owner_user_id=:user AND version=:version RETURNING id"
+            ),
+            {
+                "tenant": context.scope.tenant_id,
+                "name": value.name,
+                "id": workspace_id,
+                "user": context.scope.user_id,
+                "version": value.version,
+            },
+        )
+    ).scalar_one_or_none()
     if updated is None:
         raise HTTPException(409)
     if value.business is not None:
         changes: dict[str, Any] = value.business.model_dump(exclude_unset=True)
         # Keys come exclusively from the fixed typed model, never arbitrary JSON.
-        assignments = ",".join(key+"=:"+key for key in changes)
-        await context.session.execute(text("UPDATE app.business_entities SET "+assignments+" WHERE tenant_id=:tenant AND workspace_id=:workspace"),
-                                      {**changes, "tenant": context.scope.tenant_id, "workspace": workspace_id})
+        assignments = ",".join(key + "=:" + key for key in changes)
+        await context.session.execute(
+            text(
+                "UPDATE app.business_entities SET "
+                + assignments
+                + " WHERE tenant_id=:tenant AND workspace_id=:workspace"
+            ),
+            {**changes, "tenant": context.scope.tenant_id, "workspace": workspace_id},
+        )
     return await get_workspace(context, workspace_id)

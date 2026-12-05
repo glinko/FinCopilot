@@ -1,5 +1,7 @@
 # Phase 0 — Implementation Pack
 
+> Current status (2026-12-05): P0-09/P0-14 accepted; P0-14 has follow-ups rather than blocked status. Dependency lists recommend sequencing under the [maintainer decision](../MAINTAINER_CONTINUATION_DECISION.md), which supersedes historical hard-gate wording below. P0-16 is explicitly assigned.
+
 Version 0.1 | English | Proposed task specifications, not completed implementation.
 
 ## Installation and source of truth

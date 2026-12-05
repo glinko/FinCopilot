@@ -31,8 +31,8 @@ live banking remain outside this task.
 
 The UI does not yet persist onboarding goals/interests. Clean bootstrap,
 new-demo worker/restart and six-persona browser evidence are pending P0-15
-review. P0-14 remains an
-open hard dependency for full P0-15 acceptance. The current local checkpoint
+review. P0-14 is accepted with follow-ups; dependencies are advisory under the
+[maintainer decision](../implementation/MAINTAINER_CONTINUATION_DECISION.md). The current local checkpoint
 must not be interpreted as phase completion.
 
 API additions: `POST /api/v1/workspaces/pair`, `GET /api/v1/demo/profiles`,

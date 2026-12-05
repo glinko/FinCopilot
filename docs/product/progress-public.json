@@ -174,7 +174,7 @@
       "Accepted source remains synthetic-only; worker-only tests require their dedicated harness; no provider enrichment or production readiness inferred."
     ],
     "P0-14": [
-      "Full task remains blocked:61 High API matches include two new transitive CVEs outside the earlier conditional baseline acceptance. No scanner threshold or filtering was relaxed.",
+      "Further attention required: last local scan has 61 High API matches / 17 CVEs, accepted as residual work by the maintainer on 2026-12-05. No scanner threshold or filtering was relaxed.",
       "Runtime/test use system-linked C Psycopg, but operator/host-CI binary tooling retains a native-library limitation. Metadata audit success is not an all-environments fix.",
       "The older hosted run exposed a preview Docker compatibility defect. This new candidate was checked locally only; no new Actions, source push, deployment or publisher activation is claimed."
     ],
