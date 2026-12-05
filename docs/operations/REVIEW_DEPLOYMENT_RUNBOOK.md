@@ -1,5 +1,7 @@
 # Review deployment and recovery runbook
 
+Current release: review-20261205-p104-e6686e1 at source e6686e1, schema p104_0013, published healthy 2026-12-05 23:30 UTC. See [P1-04 receipt](../implementation/review-environment/P1-04_PUBLICATION_RECEIPT.md). Six services remain healthy, review/synthetic only, no worker/provider activation. Scan/backup jobs now pin /srv/fincopilot/review-source-e6686e1; the earlier P0-13 deployment details below are historical. Preserve existing identities, explicit consent requirements and exposure policies.
+
 Current release: review-20261204-p013-ccf448c; accepted runtime422ed73 with
 acceptance-only release metadata atccf448c. See the
 [P0-13 publication receipt](../implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).

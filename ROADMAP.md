@@ -1,6 +1,6 @@
 # Financial Copilot — Development Roadmap
 
-Current coordination: advisory dependencies. P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 remains 15/16 accepted. P1-01/02/03/08/04 accepted; P1-04 source ee51f48. Maintainer authorized rollout to the existing fincopilot.rootnode.cv review/synthetic system, then one P1-05 Connector task stopped at review. See [rollout plan](docs/implementation/review-environment/P1-04_ROLLOUT.md) and [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md). Runtime update is not yet claimed verified; no Connector/live banking/customer-data activation.
+Current coordination: advisory dependencies. P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 remains 15/16 accepted. P1-01/02/03/08/04 accepted; P1-04 source ee51f48. Maintainer authorized rollout to the existing fincopilot.rootnode.cv review/synthetic system, then one P1-05 Connector task stopped at review. See [rollout plan](docs/implementation/review-environment/P1-04_ROLLOUT.md) and [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md). Runtime e6686e1 is deployed/healthy at p104_0013; see the P1-04 publication receipt. P1-05 follows, stopped at review. No Connector/live banking/customer-data activation.
 
 Version 0.2 | Evidence refresh | 2026-12-04
 
