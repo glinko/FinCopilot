@@ -11,6 +11,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from fincopilot_api import __version__
 from fincopilot_api.auth_routes import auth
+from fincopilot_api.connector_routes import router as connector_router
 from fincopilot_api.database import create_database
 from fincopilot_api.errors import (
     ErrorBoundaryMiddleware,
@@ -34,9 +35,12 @@ from fincopilot_api.workspace_routes import router as workspace_router
 
 def base_app() -> FastAPI:
     app = FastAPI(
-        title="Financial Copilot API", version=__version__,
+        title="Financial Copilot API",
+        version=__version__,
         description="Synthetic API with hosted identity and tenant sessions/metadata; tenant-isolated Owner workspace and financial operations for synthetic review.",
-        docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url="/api/v1/openapi.json",
     )
     app.include_router(router)
     app.include_router(auth)
@@ -46,6 +50,7 @@ def base_app() -> FastAPI:
     app.include_router(portal_router)
     app.include_router(synthetic_router)
     app.include_router(privacy_router)
+    app.include_router(connector_router)
     app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
     return app
@@ -56,7 +61,9 @@ def openapi_document() -> dict[str, Any]:
     return base_app().openapi()
 
 
-def create_app(settings: Settings | None = None, metrics_config: MetricsConfig | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, metrics_config: MetricsConfig | None = None
+) -> FastAPI:
     settings = settings or load_settings()
     metrics_config = metrics_config or MetricsConfig.environment()
     if metrics_config.directory is not None:
@@ -67,8 +74,11 @@ def create_app(settings: Settings | None = None, metrics_config: MetricsConfig |
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = create_database(settings)
         cache = Redis.from_url(
-            settings.redis_url.get_secret_value(), socket_connect_timeout=1,
-            socket_timeout=1, max_connections=3, decode_responses=False,
+            settings.redis_url.get_secret_value(),
+            socket_connect_timeout=1,
+            socket_timeout=1,
+            max_connections=3,
+            decode_responses=False,
         )
         app.state.settings = settings
         app.state.engine = engine
@@ -92,9 +102,13 @@ def create_app(settings: Settings | None = None, metrics_config: MetricsConfig |
     app.router.lifespan_context = lifespan
     app.add_middleware(ErrorBoundaryMiddleware)
     app.add_middleware(
-        CORSMiddleware, allow_origins=list(settings.cors_origins),
-        allow_credentials=False, allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Authorization", "X-CSRF-Token", "Content-Type"],
-        expose_headers=["X-Request-ID"], max_age=600,
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "X-CSRF-Token", "Content-Type"],
+        expose_headers=["X-Request-ID"],
+        max_age=600,
     )
     app.add_middleware(RequestContextMiddleware, telemetry=telemetry)
     return app
