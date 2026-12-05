@@ -74,3 +74,15 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-14_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+
+
+## Provider composition handoff from P1-03 — review proposal
+
+When accounts and balances come from different adapters, verify their explicit
+canonical account mapping and current source/consent/coverage before accepting a
+balance observation. Keep provider/configuration/time/provenance per snapshot and
+select the active authoritative observation for that account under the route policy;
+do not sum alternative provider copies, treat missing values as zero or assume
+arrival time proves source freshness. Retain old snapshots and cutover history.
+See [ADR-016](../../decisions/ADR-016-provider-composition.md). This future-task
+requirement is not implemented by the P1-03 pure route contract.

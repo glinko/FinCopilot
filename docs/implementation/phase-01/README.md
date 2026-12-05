@@ -1,7 +1,7 @@
 # Phase 1 — Financial Data Foundation
 
 Current P1-03 continuation: P1-02 accepted at `80d6be9`; typed Quiltt client and
-independent provider composition contracts/design are in progress. See
+independent provider composition contracts/design are at review. See
 [report](reports/P1-03_REPORT.md), [client guide](../../providers/QUILTT_INTEGRATION.md)
 and [ADR-016 proposal](../../decisions/ADR-016-provider-composition.md).
 Earlier P1-01/P1-02 checkpoints below remain source-bound history.

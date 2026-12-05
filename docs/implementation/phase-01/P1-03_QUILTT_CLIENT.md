@@ -1,6 +1,6 @@
 # P1-03 — Quiltt API Client
 
-Status: Authorized implementation in progress | Phase: 1 | Criticality: high
+Status: Client and provider-composition contracts submitted for review | Phase: 1 | Criticality: high
 
 ## Objective
 

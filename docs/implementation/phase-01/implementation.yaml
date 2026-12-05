@@ -35,7 +35,7 @@ tasks:
   report: reports/P1-02_REPORT.md
 - id: P1-03
   name: Quiltt API Client
-  status: in_progress
+  status: review
   criticality: high
   review_required: true
   dependencies:

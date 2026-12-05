@@ -1,6 +1,6 @@
 # P1-03 — Typed Quiltt client and provider composition boundary
 
-Status: `in_progress`; independent acceptance pending. Base:
+Status: `review`; independent acceptance pending. Final verified implementation source: `b7d5f87`; final report/status metadata follows that source. Base:
 `80d6be954dba9d3d7c3f20e5d36b8e6adcca8098`, branch
 `codex/p1-03-quiltt-client`. Maintainer replied «Отлично. Едем дальше» to P1-02
 and explicitly requested easy switching/combination of data and enrichment providers.
@@ -59,7 +59,7 @@ scope or production readiness is inferred.
   [client/portability guide](../../../providers/QUILTT_INTEGRATION.md): source versus
   delivery/enrichment roles, canonical migration/overlap/reconciliation/rollback,
   Environment-wide automatic processing and versioned price/rights/budget controls.
-- P1-08/13/15/20/22 specs receive explicit future implementation handoffs. These
+- P1-08/13/14/15/20/22 specs receive explicit future implementation handoffs. These
   tasks, direct Plaid adapters and a production routing engine are not implemented
   or accepted by P1-03. Existing Mock-only registry/namespace checks remain intact.
 
@@ -150,3 +150,29 @@ None, denies external processing until a known-disabled state and explicit appro
 are provided, and suppresses tenant/configuration reprs. Added a focused negative
 case; final selected suite is 70 passed (39 new + 31 baseline). Native verification
 is repeated for this concrete policy correction before review.
+
+
+## Final review checkpoint
+
+Full native Linux profile at `b7d5f87`:
+`uv run --frozen --no-sync python scripts/ci-check.py python` returned 0;
+336 backend tests, repository/Proxmox/infrastructure suites, Ruff/format,
+strict typing of 71 source files and frozen lock/source invariants passed.
+Sanitized receipt: `/tmp/fincopilot-p103-final-python.log` in the isolated verification
+worktree. Only synthetic unit fixtures were used there; no provider credentials
+were transferred or used by CI/native tests. No hosted Actions run was launched.
+OpenAPI matches actual registered endpoints, and all 137 baseline existing API/
+domain/migration/client/integration files remain unchanged. New client/routing
+modules do not register themselves or grant access. No experiment journal exists.
+
+Documentation impact gate: client guide, ADR-016 proposal, task report/spec/status,
+source reconciliation/extension map, P1-02 acceptance, roadmap/public metadata and
+P1-08/13/14/15/20/22 consumer amendments are complete for this review. No speculative
+migration/store, competing framework or new paid integration was introduced.
+Native checks are green; actual Sandbox verification is limited to the read-only
+schema probe. The declined fresh-Profile smoke is explicitly not counted as run.
+
+P1-03 stops at review. Maintainer review is needed for this source and ADR proposal;
+operational cross-provider migration, persistent dispatch and budget enforcement
+remain future tasks. No acceptance, merge, deployment or next implementation task
+is performed by the implementing agent.

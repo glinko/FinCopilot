@@ -83,6 +83,7 @@ policy revision, source authorization and consent independently at execution tim
 | P1-04/05/06 | Actual scoped provider Profile/session/connection/account mappings and authorizations |
 | P1-08 | Append route/binding/external-reference history, migration and restore; preserve accepted IDs/DDL |
 | P1-11/12/13 | Provider-specific checkpoints, overlap reconciliation, controlled cutover/rollback and no duplicate counts |
+| P1-14 | Authoritative per-account balance source/observation and no summing alternative provider copies |
 | P1-15/16 | Independent enrichment execution/history, no duplicate embedded processing, provenance/precedence and external import adapter if approved |
 | P1-20 | Clear configuration/readiness/migration states; no UI flag or tenant admin bypass |
 | P1-21 | Purpose/account/provider rights, revoke/delete/export and restore suppression |
