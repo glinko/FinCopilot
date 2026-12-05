@@ -23,9 +23,10 @@ progress13/16, Phase1 draft pack and Phase2 lookahead unchanged.
 
 ## Implementation checkpoint and evidence — 2026-12-05
 
-Source revision `12d0402e2` introduced the first integration slice. Current
-worktree adds browser fixture and stronger currency/coverage tests awaiting a
-second revision. Implemented: tenant-verified six-persona catalog; scoped Today
+Source revision `12d0402e2` introduced the first integration slice; follow-up
+revisions `304d53a11`, `8ec9d9c0c`, `1d8438c3a` and `e0259fe11` added
+contract, financial, stale-scope and browser-fixture checks. Implemented:
+tenant-verified six-persona catalog; scoped Today
 and Accounts client reads with bounded pagination, loading/empty/error states;
 CSRF-protected activation/reset (reset receipt lives in the current tab);
 backend-authoritative cash summary over unique canonical checking/savings
@@ -42,20 +43,47 @@ duplicated workspace selectors and financial consent revocation.
 |---|---:|---|
 | Windows `.venv/Scripts/python.exe -m pytest -q tests/backend/unit/test_api.py tests/backend/unit/test_synthetic_data.py` with local PYTHONPATH | 0 | 40 passed |
 | Windows `.venv/Scripts/python.exe -m pytest -q tests/backend/unit` | 1 | 294 passed, 1 skipped; two pre-existing Linux-only failures (`os.O_NOFOLLOW`, `fcntl`) |
-| Windows `pnpm --filter @fincopilot/web test` | 0 | 70 passed |
+| Windows `pnpm --filter @fincopilot/web test` | 0 | 71 passed after the stale-scope regression test |
 | Windows `pnpm --filter @fincopilot/web typecheck`, `lint`, `build` | 0 each | TypeScript clean; ESLint one existing warning in `review-profile.mjs`; optimized build complete |
 | Windows `pnpm --filter @fincopilot/api-client run typecheck`, `scripts/export-openapi.py --check`, client `check:generated` | 0 each | Actual API/client contract matches |
 | Windows `scripts/check_repository.py`; targeted Ruff | 0 each | Hygiene/secret heuristic and changed Python lint passed |
 | Windows `.venv/Scripts/python.exe -m mypy` | 1 | 13 existing POSIX attribute errors in portal/telemetry modules; no changed-file error |
-| Isolated Linux `/srv/fincopilot/p015-verification`, source `12d0402e2`: `python scripts/verify-backend.py --isolated-only` | 0 | 108 passed, 20 permitted broker skips in current PostgreSQL profile; clean and recovery profiles 1 passed each; guarded pg_dump/restore and DB-loss readiness passed; run-owned containers/network removed |
+| Isolated Linux `/srv/fincopilot/p015-verification`, source `8ec9d9c0c`: `python3 scripts/verify-backend.py --isolated-only` | 0 | 108 passed, 20 permitted broker skips in current PostgreSQL profile; clean and recovery profiles 1 passed each; guarded pg_dump/restore and DB-loss readiness passed; run-owned containers/network removed |
 | Linux `PYTHONPATH=apps/api/src:packages/financial-domain/src /srv/fincopilot/p010-verification/.venv/bin/python -m pytest -q tests/backend/unit` | 0 | 297 passed, including current OpenAPI contract and progress snapshot |
 | Linux `/srv/fincopilot/p010-verification/.venv/bin/python -m mypy` from P0-15 worktree | 0 | 69 source files checked |
 
 The first native unit attempt lacked the checkout PYTHONPATH and included a
 temporary `.venv` symlink, so it loaded an older installed API and tripped the
 snapshot exporter. We removed the symlink, set PYTHONPATH, and reran cleanly;
-the failed attempt is not counted as source evidence. The pending expanded
-currency/browser tests will receive their own native result below.
+the failed attempt is not counted as source evidence. The first isolated
+tenant-preview Playwright run at `1d8438c3a` passed 8/9; the old delayed-settings
+fixture reset session generation while trying to change only response delay.
+`e0259fe11` separates the fixture delay update from session reset. Its
+`python3 scripts/verify-tenant-frontend.py` rerun passed 9/9 in58.3s on the
+isolated Linux loopback preview; run-owned resources were removed. This fixture
+is synthetic UI evidence, not proof of hosted OIDC/database authorization.
+The separate `python3 scripts/verify-tenant-identity.py` passed at
+`e0259fe11`: actual disposable Keycloak OIDC/PKCE and registration, two
+users/organizations, Owner workspace and Unified UI, stale proof/CSRF,
+cross-tenant and admin denial, consent/revocation, exact large money and null
+balance, roadmap feedback, logout/replay and Redis expiry. Its disposable
+services and private credentials were removed. This is existing hosted contract
+coverage; the new six-persona UI activation was not part of that harness.
+The first hosted attempt exited before any resources because this new checkout
+had no Python dependencies for `review-sync.py`; `uv sync --frozen
+--all-packages --offline` installed the locked packages from local cache and
+the clean rerun passed.
+
+| P0-15 scenario | Current evidence | Remaining check |
+|---|---|---|
+| 001 fresh registration/setup | Existing hosted sign-in and local build reused | Fresh clone/bootstrap/up plus onboarding demo journey |
+| 002 six personas | Catalog, six parametrized PostgreSQL generator/activation regressions; UI catalog test | Browser activation of all six |
+| 003 scopes and exact cash | PostgreSQL HTTP test: individual/joint, USD/EUR, null, duplicate workspace selector | Business/unified browser totals with two tenant histories |
+| 004 cross-user guesses | PostgreSQL HTTP 404 plus hosted two-user/tenant negative cases | Direct new summary browser negative case |
+| 005 revoke | PostgreSQL HTTP test masks summary/accounts after consent revoke | Browser refresh and unrelated permitted workspace |
+| 006 repeat/reset | P0-10 lifecycle regressions included in native suite | UI reset after refresh and repeated activation browser flow |
+| 007 restart/worker | Clean/recovery and DB-loss checks; P0-12 worker contract reused | P0-15 worker/restart end-to-end run |
+| 008 future/AI | Synthetic browser shell confirms unavailable future route; hosted shell smoke passed | New demo route final smoke |
 
 Security and financial checks: API endpoints use the existing active browser
 tenant transaction and resolved Owner workspace scope; an inaccessible
@@ -67,7 +95,7 @@ uses BigInt, never Number. Activation/reset retain the accepted synthetic
 consent and scoped lifecycle. No P0-14 scanner policy or finding changed.
 
 Remaining P0-15 work: full onboarding mode/goal/interest flow, stable reset
-receipt after refresh, browser two-user/six-persona and consent/restart/worker
+receipt after refresh, new demo browser two-user/six-persona and consent/restart/worker
 E2E evidence, clean bootstrap/up instruction validation and screenshots. The
 user-requested independent local implementation does not supersede P0-14's
 open hard dependency. This checkpoint is `in_progress`, not `review` or
@@ -83,7 +111,7 @@ is preserved. P0-14's mandatory API security gate still blocks full P0-15 readin
 Current accepted Phase0 progress13/16 (81.25%); no P0-15 implementation or acceptance
 is added by this prerequisite update.
 
-## Status and review
+## Historical status and review — 2026-12-04
 
 Status: **blocked for full implementation**. This checkpoint performs only the
 explicitly requested preliminary interface audit and integration plan. No product
@@ -139,7 +167,7 @@ historical and is not a new abstraction blocker. No accepted dependency is reope
 | Privacy/reset/worker | Existing privacy routes/page, synthetic reset and worker service/tests | Compatible adaptation: connect demo UI and lifecycle; retain consent at read/write time and reset's separate cleanup authority; no live worker enablement |
 | Future/AI and two-tenant theme behavior | Existing unavailable-feature shell and hosted tenant tests | Reuse; add end-to-end demo coverage without activating analytics, external AI or live banking |
 
-## Proposed implementation sequence after gates
+## Historical proposed implementation sequence — 2026-12-04
 
 1. Reconcile accepted P0-09 evidence or an explicitly approved permitted external
    sandbox exception; resolve P0-14's mandatory gate and obtain independent
