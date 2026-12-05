@@ -62,8 +62,8 @@ async def substrate(ledger, migration_engine):
         )
         db.execute(
             text("""INSERT INTO app.provider_source_bindings
-              (id,tenant_id,workspace_id,connection_id,profile_id,external_connection_id,status,proof_digest)
-              VALUES (:binding,:tenant,:ws,:connection,:profile,'synthetic-connection','verified',:proof)"""),
+              (id,tenant_id,workspace_id,connection_id,configuration_id,profile_id,external_connection_id,status,proof_digest)
+              VALUES (:binding,:tenant,:ws,:connection,:cfg,:profile,'synthetic-connection','verified',:proof)"""),
             params,
         )
         db.execute(
@@ -98,6 +98,7 @@ def route(db, params, revision=1, **changes):
         **params,
         "revision": revision,
         "enricher": params["binding"],
+        "enrichment_config": params["cfg"],
         "mode": "embedded",
         "approved": False,
         "upstream": None,
@@ -106,9 +107,9 @@ def route(db, params, revision=1, **changes):
     return db.execute(
         text("""INSERT INTO app.provider_route_revisions
         (tenant_id,workspace_id,binding_id,account_id,revision,accounts_binding_id,
-         balances_binding_id,transactions_binding_id,enrichment_binding_id,enrichment_mode,
+         balances_binding_id,transactions_binding_id,enrichment_binding_id,enrichment_configuration_id,enrichment_mode,
          external_processing_approved,upstream_enrichment_enabled)
-        VALUES (:tenant,:ws,:binding,:account,:revision,:binding,:binding,:binding,:enricher,
+        VALUES (:tenant,:ws,:binding,:account,:revision,:binding,:binding,:binding,:enricher,:enrichment_config,
           :mode,:approved,:upstream) RETURNING id"""),
         values,
     ).scalar_one()
@@ -219,9 +220,9 @@ async def test_scoped_refs_routes_and_enrichment_preserve_bank_history(
         for result_revision in (1, 2):
             db.execute(
                 text("""INSERT INTO app.transaction_enrichments
-                (tenant_id,workspace_id,binding_id,account_id,transaction_id,source_revision,
+                (tenant_id,workspace_id,binding_id,account_id,configuration_id,transaction_id,source_revision,
                  route_revision,result_revision,status)
-                VALUES (:tenant,:ws,:binding,:account,:tx,1,1,:result,'complete')"""),
+                VALUES (:tenant,:ws,:binding,:account,:cfg,:tx,1,1,:result,'complete')"""),
                 {**substrate, "result": result_revision},
             )
         assert (
@@ -264,9 +265,9 @@ async def test_scoped_refs_routes_and_enrichment_preserve_bank_history(
         with pytest.raises(DBAPIError), db.begin_nested():
             db.execute(
                 text("""INSERT INTO app.transaction_enrichments
-                (tenant_id,workspace_id,binding_id,account_id,transaction_id,source_revision,
+                (tenant_id,workspace_id,binding_id,account_id,configuration_id,transaction_id,source_revision,
                  route_revision,result_revision,status)
-                VALUES (:tenant,:ws,:binding,:account,:tx,99,1,3,'complete')"""),
+                VALUES (:tenant,:ws,:binding,:account,:cfg,:tx,99,1,3,'complete')"""),
                 substrate,
             )
 
@@ -426,8 +427,8 @@ async def test_sandbox_metadata_does_not_enable_synthetic_processing(
         )
         db.execute(
             text("""INSERT INTO app.provider_source_bindings
-            (id,tenant_id,workspace_id,connection_id,profile_id,external_connection_id,status,proof_digest)
-            VALUES (:binding,:tenant,:ws,:connection,:profile,'synthetic-sandbox-source','verified',:proof)"""),
+            (id,tenant_id,workspace_id,connection_id,configuration_id,profile_id,external_connection_id,status,proof_digest)
+            VALUES (:binding,:tenant,:ws,:connection,:cfg,:profile,'synthetic-sandbox-source','verified',:proof)"""),
             sandbox,
         )
         db.execute(
@@ -484,8 +485,8 @@ async def test_independent_banking_and_enrichment_routes_keep_canonical_account(
         )
         db.execute(
             text("""INSERT INTO app.provider_source_bindings
-            (id,tenant_id,workspace_id,connection_id,profile_id,external_connection_id,status,proof_digest)
-            VALUES (:binding,:tenant,:ws,:connection,:profile,'synthetic-alternate','verified',:proof)"""),
+            (id,tenant_id,workspace_id,connection_id,configuration_id,profile_id,external_connection_id,status,proof_digest)
+            VALUES (:binding,:tenant,:ws,:connection,:cfg,:profile,'synthetic-alternate','verified',:proof)"""),
             alternate,
         )
         db.execute(
@@ -500,7 +501,8 @@ async def test_independent_banking_and_enrichment_routes_keep_canonical_account(
             substrate,
             revision=2,
             mode="external",
-            enricher=alternate["binding"],
+            enricher=None,
+            enrichment_config=alternate["cfg"],
             approved=True,
             upstream=False,
         )
@@ -575,8 +577,8 @@ async def test_staged_binding_needs_proof_and_lifecycle_audit(substrate, migrati
     with migration_engine.begin() as db:
         db.execute(
             text("""INSERT INTO app.provider_source_bindings
-              (id,tenant_id,workspace_id,connection_id,profile_id,external_connection_id)
-              VALUES (:binding,:tenant,:ws,:connection,:profile,'synthetic-staged')"""),
+              (id,tenant_id,workspace_id,connection_id,configuration_id,profile_id,external_connection_id)
+              VALUES (:binding,:tenant,:ws,:connection,:cfg,:profile,'synthetic-staged')"""),
             candidate,
         )
         with pytest.raises(DBAPIError), db.begin_nested():
@@ -664,3 +666,59 @@ async def test_reenable_does_not_resurrect_old_configuration_or_profile_snapshot
         await context.session.execute(
             text("SELECT app.provider_lock_source(:binding,1,2,3)"), substrate
         )
+
+
+async def test_enrichment_only_configuration_needs_no_fake_profile_or_bank_connection(
+    ledger, substrate, migration_engine
+):
+    factory, actor, *_ = ledger
+    params = {**substrate, "processor": uuid4()}
+    with migration_engine.begin() as db:
+        db.execute(
+            text("""INSERT INTO app.provider_configurations
+            (id,tenant_id,adapter,environment,configuration_ref,status)
+            VALUES (:processor,:tenant,'test_enricher','sandbox','processor_only','active')"""),
+            params,
+        )
+        route(
+            db,
+            params,
+            mode="external",
+            enricher=None,
+            enrichment_config=params["processor"],
+            approved=True,
+            upstream=False,
+        )
+        db.execute(
+            text("""INSERT INTO app.transaction_enrichments
+            (tenant_id,workspace_id,binding_id,account_id,configuration_id,transaction_id,
+             source_revision,route_revision,result_revision,status)
+            VALUES (:tenant,:ws,:binding,:account,:processor,:tx,1,1,1,'pending')"""),
+            params,
+        )
+        assert (
+            db.execute(
+                text(
+                    "SELECT count(*) FROM app.provider_profiles WHERE configuration_id=:processor"
+                ),
+                params,
+            ).scalar_one()
+            == 0
+        )
+        with pytest.raises(DBAPIError), db.begin_nested():
+            route(db, params, revision=2, enrichment_config=params["processor"])
+    async with tenant_transaction(factory, actor) as context:
+        assert (
+            await context.session.execute(text("SELECT count(*) FROM app.provider_route_revisions"))
+        ).scalar_one() == 1
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE app.provider_configurations SET status='disabled',generation=2 WHERE id=:processor"
+            ),
+            params,
+        )
+    async with tenant_transaction(factory, actor) as context:
+        assert (
+            await context.session.execute(text("SELECT count(*) FROM app.provider_route_revisions"))
+        ).scalar_one() == 0

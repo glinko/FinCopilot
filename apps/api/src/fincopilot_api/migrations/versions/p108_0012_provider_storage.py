@@ -46,6 +46,8 @@ def upgrade() -> None:
                 " AND app.provider_source_visible(tenant_id,transactions_binding_id)"
                 " AND (enrichment_binding_id IS NULL OR "
                 "app.provider_source_visible(tenant_id,enrichment_binding_id))"
+                " AND (enrichment_configuration_id IS NULL OR "
+                "app.provider_enrichment_visible(tenant_id,binding_id,enrichment_configuration_id))"
             )
         op.execute(
             f"CREATE POLICY source_read ON app.{table} FOR SELECT TO fincopilot_app "
@@ -88,6 +90,7 @@ CREATE TABLE app.provider_profiles (
   status text NOT NULL DEFAULT 'active' CHECK(status IN ('active','revoked')),
   generation integer NOT NULL DEFAULT 1 CHECK(generation>0),
   UNIQUE(tenant_id,id), UNIQUE(tenant_id,configuration_id,external_id),
+  UNIQUE(tenant_id,id,configuration_id),
   FOREIGN KEY(tenant_id,configuration_id) REFERENCES app.provider_configurations(tenant_id,id),
   FOREIGN KEY(tenant_id,authorized_user_id) REFERENCES app.tenant_memberships(tenant_id,user_id)
 );
@@ -104,6 +107,7 @@ ALTER TABLE app.consents ADD CONSTRAINT provider_consent_source
 CREATE TABLE app.provider_source_bindings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL,
   workspace_id uuid NOT NULL, connection_id uuid NOT NULL, profile_id uuid NOT NULL,
+  configuration_id uuid NOT NULL,
   external_connection_id varchar(255) NOT NULL CHECK(length(external_connection_id)>0),
   connectivity_origin varchar(63),
   status text NOT NULL DEFAULT 'staged' CHECK(status IN ('staged','verified','revoked')),
@@ -111,10 +115,12 @@ CREATE TABLE app.provider_source_bindings (
   proof_digest text CHECK(proof_digest ~ '^[0-9a-f]{64}$'),
   UNIQUE(tenant_id,id), UNIQUE(tenant_id,workspace_id,id),
   UNIQUE(tenant_id,workspace_id,connection_id,id),
+  UNIQUE(tenant_id,id,configuration_id),
   UNIQUE(tenant_id,profile_id,external_connection_id),
   FOREIGN KEY(tenant_id,workspace_id,connection_id)
     REFERENCES app.connections(tenant_id,workspace_id,id),
-  FOREIGN KEY(tenant_id,profile_id) REFERENCES app.provider_profiles(tenant_id,id),
+  FOREIGN KEY(tenant_id,profile_id,configuration_id)
+    REFERENCES app.provider_profiles(tenant_id,id,configuration_id),
   CHECK(status<>'verified' OR proof_digest IS NOT NULL)
 );
 CREATE TABLE app.account_external_refs (
@@ -146,12 +152,13 @@ CREATE TABLE app.provider_route_revisions (
   revision integer NOT NULL CHECK(revision>0),
   accounts_binding_id uuid NOT NULL, balances_binding_id uuid NOT NULL,
   transactions_binding_id uuid NOT NULL, enrichment_binding_id uuid,
+  enrichment_configuration_id uuid,
   enrichment_mode text NOT NULL CHECK(enrichment_mode IN ('none','embedded','external')),
   external_processing_approved boolean NOT NULL DEFAULT false,
   upstream_enrichment_enabled boolean,
   recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   UNIQUE(tenant_id,account_id,revision),
-  UNIQUE(tenant_id,account_id,revision,enrichment_binding_id),
+  UNIQUE(tenant_id,account_id,revision,binding_id,enrichment_configuration_id),
   FOREIGN KEY(tenant_id,workspace_id,binding_id,account_id)
     REFERENCES app.account_external_refs(tenant_id,workspace_id,binding_id,account_id),
   FOREIGN KEY(tenant_id,workspace_id,accounts_binding_id,account_id)
@@ -162,8 +169,14 @@ CREATE TABLE app.provider_route_revisions (
     REFERENCES app.account_external_refs(tenant_id,workspace_id,binding_id,account_id),
   FOREIGN KEY(tenant_id,workspace_id,enrichment_binding_id)
     REFERENCES app.provider_source_bindings(tenant_id,workspace_id,id),
-  CHECK((enrichment_mode='none')=(enrichment_binding_id IS NULL)),
-  CHECK(enrichment_mode<>'embedded' OR enrichment_binding_id=transactions_binding_id),
+  FOREIGN KEY(tenant_id,enrichment_configuration_id)
+    REFERENCES app.provider_configurations(tenant_id,id),
+  FOREIGN KEY(tenant_id,enrichment_binding_id,enrichment_configuration_id)
+    REFERENCES app.provider_source_bindings(tenant_id,id,configuration_id),
+  CHECK((enrichment_mode='none')=(enrichment_configuration_id IS NULL)),
+  CHECK(enrichment_mode<>'none' OR enrichment_binding_id IS NULL),
+  CHECK(enrichment_mode<>'embedded' OR
+    (enrichment_binding_id IS NOT NULL AND enrichment_binding_id=transactions_binding_id)),
   CHECK(enrichment_mode<>'external' OR
     (external_processing_approved AND upstream_enrichment_enabled IS FALSE))
 );
@@ -215,6 +228,7 @@ CREATE TABLE app.event_outbox (
 CREATE TABLE app.transaction_enrichments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL, workspace_id uuid NOT NULL,
   binding_id uuid NOT NULL, account_id uuid NOT NULL,
+  configuration_id uuid NOT NULL, integration_ref varchar(63),
   transaction_id uuid NOT NULL, source_revision integer NOT NULL,
   route_revision integer NOT NULL CHECK(route_revision>0),
   result_revision integer NOT NULL CHECK(result_revision>0),
@@ -226,8 +240,8 @@ CREATE TABLE app.transaction_enrichments (
   UNIQUE(tenant_id,binding_id,transaction_id,source_revision,route_revision,result_revision),
   FOREIGN KEY(tenant_id,workspace_id,account_id,transaction_id)
     REFERENCES app.transactions(tenant_id,source_workspace_id,account_id,id),
-  FOREIGN KEY(tenant_id,account_id,route_revision,binding_id)
-    REFERENCES app.provider_route_revisions(tenant_id,account_id,revision,enrichment_binding_id),
+  FOREIGN KEY(tenant_id,account_id,route_revision,binding_id,configuration_id)
+    REFERENCES app.provider_route_revisions(tenant_id,account_id,revision,binding_id,enrichment_configuration_id),
   FOREIGN KEY(tenant_id,workspace_id,transaction_id,source_revision)
     REFERENCES app.transaction_versions(tenant_id,source_workspace_id,transaction_id,revision)
 );
@@ -349,6 +363,15 @@ CREATE FUNCTION app.provider_source_visible(p_tenant uuid,p_binding uuid) RETURN
   $$;
 REVOKE ALL ON FUNCTION app.provider_source_visible(uuid,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.provider_source_visible(uuid,uuid) TO fincopilot_app;
+
+CREATE FUNCTION app.provider_enrichment_visible(p_tenant uuid,p_binding uuid,p_config uuid)
+  RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+  SELECT app.provider_source_visible(p_tenant,p_binding) AND EXISTS(
+    SELECT 1 FROM app.provider_configurations
+    WHERE tenant_id=p_tenant AND id=p_config AND status='active')
+  $$;
+REVOKE ALL ON FUNCTION app.provider_enrichment_visible(uuid,uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.provider_enrichment_visible(uuid,uuid,uuid) TO fincopilot_app;
 
 -- This lock gate supports existing synthetic work only. Phase 1 consent and
 -- lifecycle writers must be reviewed before any Sandbox persistence is enabled.
