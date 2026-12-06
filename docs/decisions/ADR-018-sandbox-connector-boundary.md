@@ -1,6 +1,9 @@
 # ADR-018 — Sandbox Connector browser boundary
 
-Status: proposal requiring maintainer decision before affected implementation.
+Status: accepted for bounded P1-05 implementation. Maintainer selected option1,
+Mock + Quiltt Sandbox, after the explicit alternatives at source169071b
+(conversation reply `1`). This approves the design, not unfinished implementation,
+live-customer rights, deployment or task acceptance.
 P1-05 / existing P1-DEC-02/03; no production or customer-data right.
 
 P1-04 deliberately exposes only a local one-use metadata lease. Quiltt's Connector
@@ -26,7 +29,7 @@ general financial API input. SDK storage behavior must be checked and tested at 
 pinned version before enablement. A backend-owned encrypted session reference in
 existing protected storage permits server revocation on finish/cancel/expiry and
 retry/recovery after restart. Retain only until verified revocation or actual
-provider expiry, not indefinite history. This is a proposed exception to P1-04's
+provider expiry, not indefinite history. This is an approved exception to P1-04's
 metadata-only no-token-persistence boundary, scoped to revocation recovery only.
 
 The local attempt expires after five minutes. This is not a claim that the

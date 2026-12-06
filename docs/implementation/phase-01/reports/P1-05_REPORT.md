@@ -195,3 +195,15 @@ for schema1, unique IDs, allowed states, existing specs/active reports and acycl
 dependency graphs; all13 accepted migration hashes match the baseline. Final
 documentation/hygiene checks and candidate-versus-tested API/integration source
 comparison passed. Only report/README/status prose follows the tested revision.
+
+
+## Resume after ADR-018 approval
+
+Maintainer selected option1 (Mock + Quiltt Sandbox) against169071b. This resolves
+the material consent/browser-token/temporary encrypted cleanup policy decision.
+Continue only P1-05, base169071b, same branch; stop at review. No task acceptance
+or deployment is inferred. Plan: pin/audit low-level browser SDK (avoid SDK session
+storage manager); reusable restricted attempt/session vault with durable issuance
+claim and cleanup/restart recovery; fixed minimal provider connection/account
+queries; current consent/Profile coverage guards; opt-in runtime/UI wiring; actual
+unit/PG/browser/negative recovery evidence and contract/runbook updates.

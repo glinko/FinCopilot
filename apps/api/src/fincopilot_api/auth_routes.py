@@ -27,10 +27,17 @@ from fincopilot_api.sessions import (
 from fincopilot_api.telemetry.events import emit_current
 from fincopilot_api.tenancy import TenantAccessDenied, tenant_context
 
-auth = APIRouter(prefix="/api/auth", tags=["identity"], responses={
-    400: {"model": ErrorEnvelope}, 401: {"model": ErrorEnvelope},
-    403: {"model": ErrorEnvelope}, 429: {"model": ErrorEnvelope}, 503: {"model": ErrorEnvelope},
-})
+auth = APIRouter(
+    prefix="/api/auth",
+    tags=["identity"],
+    responses={
+        400: {"model": ErrorEnvelope},
+        401: {"model": ErrorEnvelope},
+        403: {"model": ErrorEnvelope},
+        429: {"model": ErrorEnvelope},
+        503: {"model": ErrorEnvelope},
+    },
+)
 
 
 class BrowserSession(ApiModel):
@@ -45,20 +52,34 @@ class LogoutResponse(ApiModel):
     logout_url: str
 
 
-def set_cookie(response: RedirectResponse, request: Request, name: str, value: str, ttl: int) -> None:
-    response.set_cookie(name, value, max_age=ttl, httponly=True,
-                        secure=request.app.state.settings.secure_cookies, samesite="lax", path="/")
+def set_cookie(
+    response: RedirectResponse, request: Request, name: str, value: str, ttl: int
+) -> None:
+    response.set_cookie(
+        name,
+        value,
+        max_age=ttl,
+        httponly=True,
+        secure=request.app.state.settings.secure_cookies,
+        samesite="lax",
+        path="/",
+    )
 
 
 @auth.get("/login", response_class=RedirectResponse, operation_id="oidc_login")
-async def login(request: Request, mode: Annotated[str, Query(pattern="^(login|register)$")] = "login",
-                return_to: Annotated[str, Query(max_length=100)] = "/today") -> RedirectResponse:
+async def login(
+    request: Request,
+    mode: Annotated[str, Query(pattern="^(login|register)$")] = "login",
+    return_to: Annotated[str, Query(max_length=100)] = "/today",
+) -> RedirectResponse:
     if return_to not in SAFE_RETURNS:
         raise HTTPException(400)
     store: Sessions = request.app.state.sessions_store
     oidc: OIDC = request.app.state.oidc
     try:
-        state, nonce, verifier, browser = await store.begin(return_to, request.client.host if request.client else "private-bff")
+        state, nonce, verifier, browser = await store.begin(
+            return_to, request.client.host if request.client else "private-bff"
+        )
         await oidc.available()
         location = await oidc.authorization_url(state, nonce, verifier, mode == "register")
         response = RedirectResponse(location, status_code=302)
@@ -71,8 +92,11 @@ async def login(request: Request, mode: Annotated[str, Query(pattern="^(login|re
 
 
 @auth.get("/callback", response_class=RedirectResponse, operation_id="oidc_callback")
-async def callback(request: Request, state: Annotated[str, Query(max_length=128)] = "",
-                   code: Annotated[str, Query(max_length=2048)] = "") -> RedirectResponse:
+async def callback(
+    request: Request,
+    state: Annotated[str, Query(max_length=128)] = "",
+    code: Annotated[str, Query(max_length=2048)] = "",
+) -> RedirectResponse:
     store: Sessions = request.app.state.sessions_store
     oidc: OIDC = request.app.state.oidc
     try:
@@ -86,13 +110,22 @@ async def callback(request: Request, state: Annotated[str, Query(max_length=128)
         identity = await oidc.access(access_token)
         await oidc.id_token(id_token, pending["nonce"], access_token, identity)
         async with session_scope(request.app.state.sessions) as database:
-            await principal_for_identity(database, identity.issuer, identity.subject, identity.email)
+            await principal_for_identity(
+                database, identity.issuer, identity.subject, identity.email
+            )
         # Refresh/ID tokens are deliberately discarded; no token enters the URL/browser.
         cookie, ttl = await store.create(access_token, identity)
-        response = RedirectResponse(request.app.state.settings.app_origin + pending["return_to"], status_code=303)
+        response = RedirectResponse(
+            request.app.state.settings.app_origin + pending["return_to"], status_code=303
+        )
         set_cookie(response, request, SESSION_COOKIE, cookie, ttl)
-        response.delete_cookie(TRANSACTION_COOKIE, path="/", httponly=True,
-                               secure=request.app.state.settings.secure_cookies, samesite="lax")
+        response.delete_cookie(
+            TRANSACTION_COOKIE,
+            path="/",
+            httponly=True,
+            secure=request.app.state.settings.secure_cookies,
+            samesite="lax",
+        )
         return response
     except AuthenticationFailure:
         emit_current("identity", "auth_rejected")
@@ -104,22 +137,41 @@ async def callback(request: Request, state: Annotated[str, Query(max_length=128)
 
 
 @auth.get("/session", response_model=BrowserSession, operation_id="browser_session")
-async def browser_session(request: Request, principal: Annotated[Principal, Depends(require_principal)]) -> BrowserSession:
+async def browser_session(
+    request: Request, principal: Annotated[Principal, Depends(require_principal)]
+) -> BrowserSession:
     async with locked_session(request, principal) as locked:
         active = await revalidate(locked, principal)
         return session_view(principal, locked.data, active)
 
 
-def session_view(principal: Principal, data: dict[str, Any], active: ActiveTenant | None) -> BrowserSession:
-    return BrowserSession(user=principal, csrf_token=data["csrf"], active_tenant=active,
-                          session_generation=data["generation"],
-                          expires_at=datetime.fromtimestamp(data["expires_at"], timezone.utc))
+def session_view(
+    principal: Principal, data: dict[str, Any], active: ActiveTenant | None
+) -> BrowserSession:
+    return BrowserSession(
+        user=principal,
+        csrf_token=data["csrf"],
+        active_tenant=active,
+        session_generation=data["generation"],
+        expires_at=datetime.fromtimestamp(data["expires_at"], timezone.utc),
+    )
 
 
-@auth.post("/tenant", response_model=BrowserSession, operation_id="select_browser_tenant",
-           responses={404: {"model": ErrorEnvelope}, 409: {"model": ErrorEnvelope}, 422: {"model": ErrorEnvelope}})
-async def select_tenant(request: Request, value: TenantSelection,
-                        principal: Annotated[Principal, Depends(require_principal)]) -> BrowserSession:
+@auth.post(
+    "/tenant",
+    response_model=BrowserSession,
+    operation_id="select_browser_tenant",
+    responses={
+        404: {"model": ErrorEnvelope},
+        409: {"model": ErrorEnvelope},
+        422: {"model": ErrorEnvelope},
+    },
+)
+async def select_tenant(
+    request: Request,
+    value: TenantSelection,
+    principal: Annotated[Principal, Depends(require_principal)],
+) -> BrowserSession:
     async with locked_session(request, principal) as locked:
         locked.store.check_csrf(request, locked.data)
         generation_matches(locked.data, value.session_generation)
@@ -149,13 +201,26 @@ async def logout(request: Request, response: Response) -> LogoutResponse:
             raise HTTPException(401)
         async with locked_session(request) as locked:
             store.check_csrf(request, locked.data)
+            await locked.withdraw_connectors()
             await store.logout(str(cookie), locked.data)
         for name in (SESSION_COOKIE, TRANSACTION_COOKIE):
-            response.delete_cookie(name, path="/", httponly=True,
-                                   secure=request.app.state.settings.secure_cookies, samesite="lax")
-        url = request.app.state.settings.oidc_issuer + "/protocol/openid-connect/logout?" + urlencode({
-            "client_id": CLIENT_ID, "post_logout_redirect_uri": request.app.state.settings.app_origin + "/login",
-        })
+            response.delete_cookie(
+                name,
+                path="/",
+                httponly=True,
+                secure=request.app.state.settings.secure_cookies,
+                samesite="lax",
+            )
+        url = (
+            request.app.state.settings.oidc_issuer
+            + "/protocol/openid-connect/logout?"
+            + urlencode(
+                {
+                    "client_id": CLIENT_ID,
+                    "post_logout_redirect_uri": request.app.state.settings.app_origin + "/login",
+                }
+            )
+        )
         return LogoutResponse(logout_url=url)
     except HTTPException:
         raise

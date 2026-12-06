@@ -1,4 +1,5 @@
 """Validated development boundaries; dotenv and secrets never enter diagnostics."""
+
 import re
 from pathlib import Path
 from typing import Literal, Self
@@ -22,16 +23,20 @@ class EnvironmentSettings(BaseSettings):
     instance_id: str = Field(pattern=r"^[a-f0-9]{32}$")
 
 
-def validate_database_url(value: SecretStr, identity: str, environment: str = "development") -> SecretStr:
+def validate_database_url(
+    value: SecretStr, identity: str, environment: str = "development"
+) -> SecretStr:
     try:
         url = make_url(value.get_secret_value())
         if not (
             url.drivername == "postgresql+psycopg"
             and url.username == identity
-            and url.password and re.fullmatch(r"[a-f0-9]{64}", url.password)
+            and url.password
+            and re.fullmatch(r"[a-f0-9]{64}", url.password)
             and url.host in {"postgres", "127.0.0.1", "localhost"}
             and url.port == 5432
-            and url.database == ("fincopilot_review" if environment == "review" else "fincopilot_demo")
+            and url.database
+            == ("fincopilot_review" if environment == "review" else "fincopilot_demo")
             and not url.query
         ):
             raise ValueError
@@ -41,12 +46,18 @@ def validate_database_url(value: SecretStr, identity: str, environment: str = "d
 
 
 class Settings(EnvironmentSettings):
+    sandbox_connector_file: Path | None = None
     database_url: SecretStr
     redis_url: SecretStr
     oidc_client_secret: SecretStr
     session_encryption_key: SecretStr
-    app_origin: Literal["http://localhost:13000", "https://localhost:13000", "https://fincopilot.rootnode.cv"] = "http://localhost:13000"
-    oidc_issuer: Literal["http://localhost:18080/realms/fincopilot-dev", "https://fincopilot.rootnode.cv/identity/realms/fincopilot-review"] = "http://localhost:18080/realms/fincopilot-dev"
+    app_origin: Literal[
+        "http://localhost:13000", "https://localhost:13000", "https://fincopilot.rootnode.cv"
+    ] = "http://localhost:13000"
+    oidc_issuer: Literal[
+        "http://localhost:18080/realms/fincopilot-dev",
+        "https://fincopilot.rootnode.cv/identity/realms/fincopilot-review",
+    ] = "http://localhost:18080/realms/fincopilot-dev"
     cors_origins: tuple[str, ...] = ("http://localhost:13000",)
     readiness_timeout: float = Field(default=2.0, ge=0.5, le=5.0)
 
@@ -59,8 +70,11 @@ class Settings(EnvironmentSettings):
 
     @property
     def internal_issuer(self) -> str:
-        return ("http://keycloak:8080/identity/realms/fincopilot-review"
-                if self.app_env == "review" else "http://keycloak:8080/realms/fincopilot-dev")
+        return (
+            "http://keycloak:8080/identity/realms/fincopilot-review"
+            if self.app_env == "review"
+            else "http://keycloak:8080/realms/fincopilot-dev"
+        )
 
     @property
     def project_guard(self) -> str:
@@ -79,10 +93,12 @@ class Settings(EnvironmentSettings):
 
     @model_validator(mode="after")
     def distinct_identity_keys(self) -> Self:
-        if self.oidc_client_secret.get_secret_value() == self.session_encryption_key.get_secret_value():
+        if (
+            self.oidc_client_secret.get_secret_value()
+            == self.session_encryption_key.get_secret_value()
+        ):
             raise ValueError("Session and client secrets must differ")
         return self
-
 
     @field_validator("redis_url")
     @classmethod
@@ -90,10 +106,15 @@ class Settings(EnvironmentSettings):
         try:
             url = urlsplit(value.get_secret_value())
             if not (
-                url.scheme == "redis" and url.hostname in {"redis", "127.0.0.1", "localhost"}
-                and url.port == 6379 and url.username in {None, ""}
-                and url.password and re.fullmatch(r"[a-f0-9]{64}", url.password)
-                and url.path == "/0" and not url.query and not url.fragment
+                url.scheme == "redis"
+                and url.hostname in {"redis", "127.0.0.1", "localhost"}
+                and url.port == 6379
+                and url.username in {None, ""}
+                and url.password
+                and re.fullmatch(r"[a-f0-9]{64}", url.password)
+                and url.path == "/0"
+                and not url.query
+                and not url.fragment
             ):
                 raise ValueError
         except Exception:
@@ -104,13 +125,18 @@ class Settings(EnvironmentSettings):
     def profile_boundaries(self) -> Self:
         validate_database_url(self.database_url, "fincopilot_app", self.app_env)
         if self.app_env == "review":
-            if (self.app_origin != "https://fincopilot.rootnode.cv"
-                    or self.oidc_issuer != "https://fincopilot.rootnode.cv/identity/realms/fincopilot-review"
-                    or self.cors_origins != (self.app_origin,)):
+            if (
+                self.app_origin != "https://fincopilot.rootnode.cv"
+                or self.oidc_issuer
+                != "https://fincopilot.rootnode.cv/identity/realms/fincopilot-review"
+                or self.cors_origins != (self.app_origin,)
+            ):
                 raise ValueError("Review requires the canonical HTTPS origin and review realm")
-        elif (self.app_origin not in {"http://localhost:13000", "https://localhost:13000"}
-              or self.oidc_issuer != "http://localhost:18080/realms/fincopilot-dev"
-              or self.cors_origins != ("http://localhost:13000",)):
+        elif (
+            self.app_origin not in {"http://localhost:13000", "https://localhost:13000"}
+            or self.oidc_issuer != "http://localhost:18080/realms/fincopilot-dev"
+            or self.cors_origins != ("http://localhost:13000",)
+        ):
             raise ValueError("Development requires the original local identity profile")
         for value in [self.portal_root, self.portal_storage, self.portal_scanner_socket]:
             if value is not None and (not value.is_absolute() or ".." in value.parts):
@@ -133,11 +159,15 @@ def load_settings() -> Settings:
     try:
         return Settings()  # type: ignore[call-arg]
     except ValidationError:
-        raise ConfigurationError("Backend configuration invalid; required development settings missing or unsafe.") from None
+        raise ConfigurationError(
+            "Backend configuration invalid; required development settings missing or unsafe."
+        ) from None
 
 
 def load_migration_settings() -> MigrationSettings:
     try:
         return MigrationSettings()  # type: ignore[call-arg]
     except ValidationError:
-        raise ConfigurationError("Migration configuration invalid; development target or role is unsafe.") from None
+        raise ConfigurationError(
+            "Migration configuration invalid; development target or role is unsafe."
+        ) from None

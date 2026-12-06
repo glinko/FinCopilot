@@ -138,7 +138,13 @@ class QuilttProfileClient:
                         raise ProfileTransportFailure(ErrorCode.INVALID_RESPONSE)
                     if expected == 204:
                         return {}
-                    if response.headers.get("Quiltt-Version") != VERSION:
+                    # The versioned financial API requires this header. Auth API
+                    # omits it (verified live); its environment introspection body
+                    # pins apiVersion before issuance. Reject a conflicting header.
+                    response_version = response.headers.get("Quiltt-Version")
+                    if (host == "api.quiltt.io" and response_version != VERSION) or (
+                        response_version is not None and response_version != VERSION
+                    ):
                         raise ProfileTransportFailure(ErrorCode.INVALID_RESPONSE)
                     raw = bytearray()
                     async for chunk in response.aiter_bytes():

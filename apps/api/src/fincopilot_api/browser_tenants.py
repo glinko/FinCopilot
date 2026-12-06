@@ -1,4 +1,5 @@
 """Explicit BFF tenant selection and transaction-bound session generations."""
+
 import hashlib
 import hmac
 import secrets
@@ -34,8 +35,11 @@ class ActiveTenant(ApiModel):
 
     @classmethod
     def from_scope(cls, scope: TenantScope) -> "ActiveTenant":
-        return cls(tenant_id=scope.tenant_id, tenant_version=scope.tenant_version,
-                   membership_version=scope.membership_version)
+        return cls(
+            tenant_id=scope.tenant_id,
+            tenant_version=scope.tenant_version,
+            membership_version=scope.membership_version,
+        )
 
 
 class TenantSelection(ApiModel):
@@ -51,9 +55,22 @@ class LockedSession:
     encrypted: bytes
     data: dict[str, Any]
 
+    async def withdraw_connectors(self) -> None:
+        from fincopilot_api.connectors import digest
+
+        await self.database.execute(
+            text("SELECT app.sandbox_connector_withdraw_browser(:proof)"),
+            {"proof": digest(self.data["generation"], "browser")},
+        )
+
     async def change(self, tenant: ActiveTenant | None) -> None:
-        updated = {**self.data, "generation": secrets.token_hex(32), "csrf": secrets.token_hex(32),
-                   "active_tenant": tenant.model_dump(mode="json") if tenant else None}
+        await self.withdraw_connectors()
+        updated = {
+            **self.data,
+            "generation": secrets.token_hex(32),
+            "csrf": secrets.token_hex(32),
+            "active_tenant": tenant.model_dump(mode="json") if tenant else None,
+        }
         if not await self.store.replace(self.cookie, self.encrypted, updated):
             raise HTTPException(401)
         self.data = updated
@@ -62,14 +79,19 @@ class LockedSession:
 def authority(request: Request) -> None:
     # No forwarded host/domain maps to a tenant. Canonical development transports only.
     hosts = request.headers.getlist("host")
-    allowed = ({"fincopilot.rootnode.cv", "api:8000"} if request.app.state.settings.app_env == "review"
-               else {"localhost:13000", "localhost:18000", "api:8000"})
+    allowed = (
+        {"fincopilot.rootnode.cv", "api:8000"}
+        if request.app.state.settings.app_env == "review"
+        else {"localhost:13000", "localhost:18000", "api:8000"}
+    )
     if len(hosts) != 1 or hosts[0] not in allowed:
         raise HTTPException(400)
 
 
 @asynccontextmanager
-async def locked_session(request: Request, principal: Principal | None = None) -> AsyncIterator[LockedSession]:
+async def locked_session(
+    request: Request, principal: Principal | None = None
+) -> AsyncIterator[LockedSession]:
     authority(request)
     cookie = request.cookies.get(SESSION_COOKIE)
     if not opaque_value(cookie) or request.headers.getlist("authorization"):
@@ -91,14 +113,22 @@ async def locked_session(request: Request, principal: Principal | None = None) -
             if not isinstance(raw, bytes):
                 raise HTTPException(401)
             data = store.decode(raw)
-            if (not data or type(data.get("expires_at")) is not int or data["expires_at"] <= time.time()
-                    or not opaque_value(data.get("generation")) or not opaque_value(data.get("csrf"))
-                    or "active_tenant" not in data or not isinstance(data.get("jti"), str)
-                    or await store.revoked(data["jti"])):
+            if (
+                not data
+                or type(data.get("expires_at")) is not int
+                or data["expires_at"] <= time.time()
+                or not opaque_value(data.get("generation"))
+                or not opaque_value(data.get("csrf"))
+                or "active_tenant" not in data
+                or not isinstance(data.get("jti"), str)
+                or await store.revoked(data["jti"])
+            ):
                 raise HTTPException(401)
             if principal is not None:
                 identity = request.state.auth_identity
-                if data.get("jti") != identity.token_id or data.get("token") != request.state.auth_session.get("token"):
+                if data.get("jti") != identity.token_id or data.get(
+                    "token"
+                ) != request.state.auth_session.get("token"):
                     raise HTTPException(401)
             yield LockedSession(database, store, str(cookie), raw, data)
 
@@ -125,7 +155,9 @@ async def revalidate(locked: LockedSession, principal: Principal) -> ActiveTenan
 
 
 @asynccontextmanager
-async def browser_tenant_transaction(request: Request, principal: Principal, tenant_id: UUID) -> AsyncIterator[VerifiedTenantTransaction]:
+async def browser_tenant_transaction(
+    request: Request, principal: Principal, tenant_id: UUID
+) -> AsyncIterator[VerifiedTenantTransaction]:
     """06/07 must use this transaction through commit; no nested global fallback."""
     async with locked_session(request, principal) as locked:
         headers = request.headers.getlist("x-session-generation")

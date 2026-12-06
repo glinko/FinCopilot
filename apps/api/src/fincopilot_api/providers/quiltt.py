@@ -35,6 +35,8 @@ SCHEMA = """query { transaction: __type(name:"TransactionRemoteDataFingoalEnrich
  response: __type(name:"RemoteDataFingoalEnrichedTransaction") {fields {name type {kind name ofType {kind name ofType {kind name}}}}} }"""
 ACCOUNTS = """query {profile {id} accounts {id kind currencyCode provider
  balance {at available current limit}}}"""
+CONNECTOR = """query {profile {id} connections {id provider status}
+ accounts {id kind currencyCode provider connection {id}}}"""
 TRANSACTIONS = """query($after:String) {profile {id} transactions(first:25,after:$after,sort:DATE_ASC) {
  count edges {node {id amount currencyCode date entryType status provider account {id}
  remoteData {fingoal {enrichment {timestamp response {category isRecurring transactionTags}}}}}}
@@ -121,6 +123,29 @@ class Account(DataModel):
 
 class AccountRef(DataModel):
     id: Identifier
+
+
+class ConnectorConnection(DataModel):
+    id: Annotated[str, Field(pattern=r"^conn_[A-Za-z0-9]{1,120}$")]
+    provider: Literal["MOCK"]
+    status: Annotated[str, Field(pattern=r"^[A-Z_]{1,64}$")]
+
+
+class ConnectorConnectionRef(DataModel):
+    id: Annotated[str, Field(pattern=r"^conn_[A-Za-z0-9]{1,120}$")]
+
+
+class ConnectorAccount(DataModel):
+    id: Annotated[str, Field(pattern=r"^acct_[A-Za-z0-9]{1,120}$")]
+    kind: Annotated[str, Field(pattern=r"^[A-Z_]{1,64}$")]
+    currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] | None = Field(alias="currencyCode")
+    provider: Literal["MOCK"]
+    connection: ConnectorConnectionRef
+
+
+class ConnectorSnapshot(DataModel):
+    connections: Annotated[tuple[ConnectorConnection, ...], Field(max_length=100)]
+    accounts: Annotated[tuple[ConnectorAccount, ...], Field(max_length=100)]
 
 
 class EnrichmentResponse(DataModel):
@@ -306,7 +331,7 @@ class QuilttClient:
             method != "POST"
             or path != "/v1/graphql"
             or not payload
-            or payload.get("query") not in {SCHEMA, ACCOUNTS, TRANSACTIONS}
+            or payload.get("query") not in {SCHEMA, ACCOUNTS, TRANSACTIONS, CONNECTOR}
         ):
             raise QuilttFailure(ErrorCode.INVALID_REQUEST)
         try:
@@ -398,6 +423,18 @@ class QuilttClient:
                 raise ValueError
             return result
         except (KeyError, ValueError, TypeError):
+            raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
+
+    async def connector_snapshot(self, session: ProfileSession) -> "ConnectorSnapshot":
+        data = await self._query(session, CONNECTOR)
+        try:
+            result = ConnectorSnapshot.model_validate(data)
+            if len({c.id for c in result.connections}) != len(result.connections) or len(
+                {a.id for a in result.accounts}
+            ) != len(result.accounts):
+                raise ValueError
+            return result
+        except (ValueError, ValidationError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
 
     async def transaction_page(

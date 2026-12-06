@@ -24,6 +24,7 @@ from fincopilot_api.oidc import OIDC
 from fincopilot_api.portal_routes import router as portal_router
 from fincopilot_api.privacy_routes import router as privacy_router
 from fincopilot_api.routes import router
+from fincopilot_api.sandbox_connector_routes import router as sandbox_connector_router
 from fincopilot_api.sessions import Sessions
 from fincopilot_api.settings import Settings, load_settings
 from fincopilot_api.synthetic_routes import router as synthetic_router
@@ -51,6 +52,7 @@ def base_app() -> FastAPI:
     app.include_router(synthetic_router)
     app.include_router(privacy_router)
     app.include_router(connector_router)
+    app.include_router(sandbox_connector_router)
     app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
     return app
@@ -86,12 +88,33 @@ def create_app(
         app.state.oidc = OIDC(settings)
         app.state.sessions_store = Sessions(settings, cache)
         app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
+        app.state.sandbox_connector = None
+        connector_task = None
+        if settings.sandbox_connector_file is not None:
+            import asyncio
+
+            from fincopilot_api.sandbox_connector import SandboxConnector, load_connector_config
+
+            app.state.sandbox_connector = SandboxConnector(
+                app.state.sessions, load_connector_config(settings.sandbox_connector_file)
+            )
+            await app.state.sandbox_connector.tick()
+            connector_task = asyncio.create_task(app.state.sandbox_connector.run())
         monitor = MetricsServer(telemetry, metrics_config)
         app.state.metrics_server = monitor
         try:
             monitor.start()
             yield
         finally:
+            if connector_task is not None:
+                import asyncio
+                from contextlib import suppress
+
+                connector_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await connector_task
+                await app.state.sandbox_connector.reader.aclose()
+                await app.state.sandbox_connector.port.aclose()
             monitor.close()
             await app.state.oidc.close()
             await cache.aclose()
