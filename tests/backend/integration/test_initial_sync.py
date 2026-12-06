@@ -18,7 +18,13 @@ from fincopilot_api import connection_lifecycle, finance, initial_sync, privacy
 from fincopilot_api.initial_sync import BankPage, CursorVault, SyncHint, claim_once
 from fincopilot_api.initial_sync import execute_page as run_page
 from fincopilot_api.provider_namespace import NamespaceIdentity
-from fincopilot_api.providers.contracts import ErrorCode, PageRequest, ProviderContext, SyncRequest
+from fincopilot_api.providers.contracts import (
+    ErrorCode,
+    PageRequest,
+    ProviderContext,
+    ProviderTransaction,
+    SyncRequest,
+)
 from fincopilot_api.providers.mock import MockProvider, MockScenario
 from fincopilot_api.providers.quiltt import QuilttFailure
 from fincopilot_api.providers.webhooks import WebhookConfig, WebhookGateway
@@ -350,7 +356,7 @@ async def test_owner_cross_tenant_principal_and_direct_dml_denied(
 ):
     binding, config, vault = sync_source
     hint = await start(ledger, sync_source)
-    for factory, actor in [(ledger[0], ledger[2]), (second_tenant[0], second_tenant[1])]:
+    for factory, actor in [(ledger[0], ledger[2]), (second_tenant[0], ledger[1])]:
         with pytest.raises(DBAPIError):
             async with tenant_transaction(factory, actor) as context:
                 await initial_sync.schedule(
@@ -594,6 +600,93 @@ async def test_existing_mock_port_uses_same_writer_without_rescaling_or_currency
                 ("USD", -120000, -120000, "debit_negative"),
                 ("USD", 1500, 1500, "debit_negative"),
             ]
+        first = (
+            await port.sync_transactions(
+                provider_context, SyncRequest(upstream.external_id, PageRequest(1))
+            )
+        ).transactions[0]
+        async with tenant_transaction(factory, actor) as context:
+            scope = await resolve_scope(context, "unified", None)
+            legacy = await finance.import_transaction(
+                context, scope, cash.id, "legacy_unmapped_source", first.facts
+            )
+
+        @asynccontextmanager
+        async def alias_reader(claim):
+            class Reader:
+                async def fetch(self, scope, cursor):
+                    return BankPage(
+                        (ProviderTransaction("cash", "synthetic_proved_alias", first.facts),), None
+                    )
+
+            yield Reader()
+
+        missing = await start(ledger, selected)
+        assert await execute_page(config, missing, selected[2], alias_reader) == "complete"
+        assert tuple(counts(migration_engine, missing)) == (1, 1, 0, 1)
+        with migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "INSERT INTO app.transaction_external_refs(tenant_id,workspace_id,account_id,binding_id,transaction_id,external_id,proof_digest) VALUES(:tenant,:workspace,:account,:binding,:transaction,:external,:proof)"
+                ),
+                {
+                    **values,
+                    "account": cash.id,
+                    "transaction": legacy.id,
+                    "external": "synthetic_proved_alias",
+                },
+            )
+        proved = await start(ledger, selected)
+        # Introducing an explicit identical banking route must not invalidate work.
+        with migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "INSERT INTO app.provider_route_revisions(tenant_id,workspace_id,binding_id,account_id,revision,accounts_binding_id,balances_binding_id,transactions_binding_id,enrichment_mode) VALUES(:tenant,:workspace,:binding,:account,1,:binding,:binding,:binding,'none')"
+                ),
+                {**values, "account": cash.id},
+            )
+        assert await execute_page(config, proved, selected[2], alias_reader) == "complete"
+        assert tuple(counts(migration_engine, proved)) == (1, 1, 1, 0)
+        with migration_engine.connect() as db:
+            row = db.execute(
+                text(
+                    "SELECT transaction_id,source_effect FROM app.sync_observations WHERE run_id=:id"
+                ),
+                {"id": proved.run_id},
+            ).one()
+            assert tuple(row) == (legacy.id, "unchanged")
+            assert (
+                db.execute(
+                    text(
+                        "SELECT count(*) FROM app.transactions WHERE source_workspace_id=:workspace"
+                    ),
+                    {"workspace": workspace.id},
+                ).scalar_one()
+                == 4
+            )
+        # A separately selected banking binding is never silently overridden.
+        shadow = uuid4()
+        with migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,configuration_id,profile_id,external_connection_id,status,proof_digest) VALUES(:shadow,:tenant,:workspace,:connection,:configuration,:profile,'synthetic_shadow','verified',:proof)"
+                ),
+                {**values, "shadow": shadow},
+            )
+            db.execute(
+                text(
+                    "INSERT INTO app.account_external_refs(tenant_id,workspace_id,connection_id,binding_id,account_id,external_id,proof_digest) VALUES(:tenant,:workspace,:connection,:shadow,:account,'cash_shadow',:proof)"
+                ),
+                {**values, "shadow": shadow, "account": cash.id},
+            )
+            db.execute(
+                text(
+                    "INSERT INTO app.provider_route_revisions(tenant_id,workspace_id,binding_id,account_id,revision,accounts_binding_id,balances_binding_id,transactions_binding_id,enrichment_mode) VALUES(:tenant,:workspace,:binding,:account,2,:binding,:binding,:shadow,'none')"
+                ),
+                {**values, "shadow": shadow, "account": cash.id},
+            )
+        with pytest.raises(DBAPIError):
+            await start(ledger, selected)
     finally:
         clear_sync_metadata(migration_engine, workspace.tenant_id)
         with migration_engine.begin() as db:

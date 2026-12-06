@@ -1,4 +1,4 @@
-# Initial/history synchronization — P1-11
+# Initial/history synchronization â€” P1-11
 
 Current implementation is under verification; actual results/revision belong in
 the [task report](../implementation/phase-01/reports/P1-11_REPORT.md). This is a
@@ -42,12 +42,27 @@ Partition through proved external account references before the existing exact
 normalizer. Persist valid canonical facts, scoped external references, separate
 source-schema/rule/time/description provenance, minimal issue positions/reasons,
 page receipt, sealed checkpoint and metadata-only source.page_committed.v1 outbox
-record in **one transaction**. Any late failure rolls everything back. Missing/
+record in **one transaction**. sync_pages.event_key joins the outbox idempotency
+key to the exact page; each observation distinguishes created from unchanged for
+P1-18 without reconstructing effects from timestamps. Any late failure rolls everything back. Missing/
 unsupported currency, invalid amount/date/status, duplicates or unknown accounts
 create explicit gaps; valid records remain usable. Issues contain no rejected
 values, bank text or raw provider payload. Enrichment never supplies bank facts.
 
+The latest explicit transactions_binding_id is checked before acquisition and
+commit; an unselected binding cannot bypass the banking route. Route inserts use
+the same connection lock, so changing a selection serializes with a page commit.
+The proof hashes the effective banking selection, not enrichment attributes or its
+global route revision; unrelated enrichment changes do not cancel valid banking.
+Automatic source selection/cutover UI is not implemented here.
+
 Existing proved transaction references resolve canonical identity before writing.
+For a new source record, the legacy internal key is binding-scoped (source_ plus
+SHA-256 of binding UUID and exact upstream transaction ID); the original upstream
+ID remains immutable in transaction_external_refs. Existing IDs are never rewritten.
+Unmapped legacy/other-source records in the same canonical account produce
+source_mapping_requires_reconciliation until actual continuity mappings exist.
+Equal money/date/text cannot create a cross-source alias or a duplicate effect.
 Identical facts are idempotent. A conflicting already-known source record becomes
 source_revision_requires_reconciliation; initial/history traversal has no reliable
 ordering proof and cannot overwrite it. Preserve user-confirmed classifications,

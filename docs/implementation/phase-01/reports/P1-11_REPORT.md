@@ -113,3 +113,21 @@ transport allowlist entry; fixed and the41 then-current relevant tests passed.
 Windows-target mypy had13 pre-existing Linux-only API attribute errors; the
 actual Linux target passes. Task-specific native worker/migration/recovery and
 final documentation evidence remain pending. No P1-11 rollout/activation.
+
+fd74646 full native Python gate passed:496 units (zero omissions),120 repository
+cases (one Windows-only platform skip),25 infrastructure cases, frozen locks,
+lint/types100 sources and formatting. Worker run3 stopped before P1-11 on an
+existing concurrent-import test's pool3/0.50s acquisition timeout (74 passed);
+no pool/SQL/task deadline changed. Serial retry032f632 passed104 cases including
+actual page import, metadata/checkpoint/outbox, fenced recovery and consent timing,
+then found an incorrect negative-test actor: second_tenant[1] is a workspace,
+not the enrolled user. Corrected to the actual same actor in the other verified
+tenant, retaining strict DB denial assertions. No failed test is accepted as pass.
+
+Final identity audit adds binding-scoped new internal keys and explicit mappings
+for existing canonical records; otherwise a minimal reconciliation issue prevents
+uncertain cross-source coalescing/double counting. Raw external IDs remain in
+scoped references and legacy IDs stay unchanged. Existing operation routing is
+honored for banking only; unrelated enrichment routing does not change bank proof.
+Synthetic Mock coverage exercises both missing and proved alias mappings.
+Task/native PostgreSQL matrix and supported upgrade/recovery remain pending.

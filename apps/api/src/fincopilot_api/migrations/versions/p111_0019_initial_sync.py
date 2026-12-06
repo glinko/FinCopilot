@@ -111,7 +111,8 @@ CREATE TABLE app.sync_issues (
  'payload_bounds','invalid_record','invalid_reference','account_mismatch','duplicate_reference',
  'invalid_source_format','missing_currency','unsupported_currency','account_currency_unknown',
  'currency_mismatch','exponent_mismatch','invalid_amount','invalid_status','invalid_direction',
- 'invalid_date','invalid_timestamp','invalid_text','unmapped_account','source_revision_requires_reconciliation')),
+ 'invalid_date','invalid_timestamp','invalid_text','unmapped_account','source_revision_requires_reconciliation',
+ 'source_mapping_requires_reconciliation')),
  PRIMARY KEY(run_id,page_revision,position),
  FOREIGN KEY(tenant_id,binding_id,run_id) REFERENCES app.sync_runs(tenant_id,binding_id,id),
  FOREIGN KEY(run_id,page_revision) REFERENCES app.sync_pages(run_id,revision)
@@ -121,6 +122,15 @@ CREATE FUNCTION app.sync_observation_guard() RETURNS trigger LANGUAGE plpgsql
 REVOKE ALL ON FUNCTION app.sync_observation_guard() FROM PUBLIC,fincopilot_app;
 CREATE TRIGGER sync_observation_guard BEFORE UPDATE ON app.sync_observations FOR EACH ROW EXECUTE FUNCTION app.sync_observation_guard();
 CREATE TRIGGER sync_issue_guard BEFORE UPDATE ON app.sync_issues FOR EACH ROW EXECUTE FUNCTION app.sync_observation_guard();
+CREATE FUNCTION app.sync_route_lock() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+ SET search_path=pg_catalog,pg_temp AS $$ DECLARE connection uuid; BEGIN
+ SELECT connection_id INTO connection FROM app.accounts WHERE tenant_id=NEW.tenant_id
+  AND source_workspace_id=NEW.workspace_id AND id=NEW.account_id;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Invalid route account' USING ERRCODE='23503'; END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended('connection-lifecycle:'||connection::text,0));
+ RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION app.sync_route_lock() FROM PUBLIC,fincopilot_app;
+CREATE TRIGGER sync_route_lock BEFORE INSERT ON app.provider_route_revisions FOR EACH ROW EXECUTE FUNCTION app.sync_route_lock();
 """
 
 IMPORT_GUARD = r"""
@@ -204,7 +214,14 @@ BEGIN
   (SELECT count(*) FROM app.provider_source_bindings z JOIN app.account_external_refs f
    ON f.tenant_id=z.tenant_id AND f.binding_id=z.id WHERE z.tenant_id=p_tenant AND z.profile_id=p.id)>100 THEN
   RAISE EXCEPTION 'Sync inventory unavailable' USING ERRCODE='42501'; END IF;
- SELECT encode(sha256(convert_to(COALESCE(jsonb_agg(jsonb_build_array(z.id,z.generation,f.account_id,f.external_id)
+ IF EXISTS(SELECT 1 FROM app.account_external_refs f JOIN LATERAL
+  (SELECT transactions_binding_id FROM app.provider_route_revisions r WHERE r.tenant_id=f.tenant_id
+    AND r.account_id=f.account_id ORDER BY r.revision DESC LIMIT 1) selected ON true
+  WHERE f.tenant_id=p_tenant AND f.binding_id=b.id AND selected.transactions_binding_id<>b.id) THEN
+  RAISE EXCEPTION 'Source route not selected' USING ERRCODE='42501'; END IF;
+ SELECT encode(sha256(convert_to(COALESCE(jsonb_agg(jsonb_build_array(z.id,z.generation,f.account_id,f.external_id,
+  COALESCE((SELECT transactions_binding_id FROM app.provider_route_revisions route WHERE route.tenant_id=f.tenant_id
+   AND route.account_id=f.account_id ORDER BY route.revision DESC LIMIT 1),f.binding_id))
   ORDER BY z.id,f.account_id)::text,'[]'),'UTF8')),'hex') INTO mapping
  FROM app.provider_source_bindings z LEFT JOIN app.account_external_refs f ON f.tenant_id=z.tenant_id AND f.binding_id=z.id
  WHERE z.tenant_id=p_tenant AND z.profile_id=p.id;
@@ -366,7 +383,16 @@ BEGIN
   SELECT t.external_id INTO canonical_external FROM app.transaction_external_refs f
    JOIN app.transactions t ON t.tenant_id=f.tenant_id AND t.id=f.transaction_id
    WHERE f.tenant_id=p_tenant AND f.binding_id=b.id AND f.account_id=account AND f.external_id=item->>'external_id';
-  IF NOT FOUND THEN canonical_external=item->>'external_id'; END IF;
+  IF NOT FOUND THEN
+   IF EXISTS(SELECT 1 FROM app.transactions t WHERE t.tenant_id=p_tenant AND t.account_id=account
+    AND NOT EXISTS(SELECT 1 FROM app.transaction_external_refs f WHERE f.tenant_id=p_tenant
+     AND f.account_id=account AND f.binding_id=b.id AND f.transaction_id=t.id)) THEN
+    INSERT INTO app.sync_issues(run_id,tenant_id,binding_id,page_revision,position,reason)
+    VALUES(w.run_id,p_tenant,w.binding_id,p_revision+1,(item->>'position')::integer,'source_mapping_requires_reconciliation');
+    accepted=accepted-1;issues=issues+1;CONTINUE;
+   END IF;
+   canonical_external='source_'||encode(sha256(convert_to(b.id::text||':'||(item->>'external_id'),'UTF8')),'hex');
+  END IF;
   SELECT source_revision INTO expected FROM app.transactions WHERE tenant_id=p_tenant
    AND account_id=account AND external_id=canonical_external;
   IF expected IS NOT NULL THEN
