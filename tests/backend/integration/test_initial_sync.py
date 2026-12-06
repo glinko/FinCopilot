@@ -369,10 +369,24 @@ async def test_owner_cross_tenant_principal_and_direct_dml_denied(
             "SELECT * FROM app.sync_work",
             "SELECT * FROM app.sync_observations",
             "SELECT worker.sync_access(NULL,NULL,NULL)",
+            "SELECT app.finance_import_pre_lifecycle(NULL,NULL,'forbidden',0,'{}'::jsonb)",
             "SET ROLE fincopilot_app",
         ]:
             with pytest.raises(DBAPIError), engine.begin() as db:
                 db.execute(text(query))
+        with pytest.raises(DBAPIError), engine.begin() as db:
+            db.execute(
+                text(
+                    'SELECT worker.sync_commit(:principal,:tenant,:run,NULL,0,\'{"accepted":[],"issues":[]}\'::jsonb,:cursor,:request,NULL,true)'
+                ),
+                {
+                    "principal": config.principal_id,
+                    "tenant": hint.tenant_id,
+                    "run": hint.run_id,
+                    "cursor": bytes(32),
+                    "request": initial_sync.cursor_digest(None),
+                },
+            )
     finally:
         engine.dispose()
     assert tuple(counts(migration_engine, hint)) == (0, 0, 0, 0)
@@ -800,6 +814,20 @@ async def test_corrupt_page_rolls_back_facts_metadata_checkpoint_and_outbox(
     payload["accepted"][0]["position"] = 100  # Late metadata constraint after canonical writer.
     engine = database(config)
     try:
+        with pytest.raises(DBAPIError), engine.begin() as db:
+            db.execute(
+                text(
+                    'SELECT worker.sync_commit(:principal,:tenant,:run,:lease,0,\'{"accepted":[],"issues":[]}\'::jsonb,:cursor,:request,NULL,true)'
+                ),
+                {
+                    "principal": config.principal_id,
+                    "tenant": hint.tenant_id,
+                    "run": hint.run_id,
+                    "lease": claim.lease,
+                    "cursor": vault.seal(claim, None),
+                    "request": initial_sync.cursor_digest("wrong_request"),
+                },
+            )
         with pytest.raises(DBAPIError), engine.begin() as db:
             db.execute(
                 text(

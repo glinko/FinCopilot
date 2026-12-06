@@ -332,8 +332,9 @@ DECLARE w app.sync_work; proof jsonb; r app.sync_runs; b app.provider_source_bin
 BEGIN
  w=worker.sync_access(p_principal,p_tenant,p_run);
  proof=app.sync_source_lock(p_tenant,w.binding_id);
- IF proof IS DISTINCT FROM w.source_proof OR NOT w.active OR w.lease_id IS DISTINCT FROM p_lease
-  OR w.lease_until<=clock_timestamp() OR w.page_revision<>p_revision THEN
+ IF proof IS DISTINCT FROM w.source_proof OR NOT w.active OR p_lease IS NULL OR w.lease_id IS NULL
+  OR w.lease_until IS NULL OR w.lease_id IS DISTINCT FROM p_lease
+  OR w.lease_until<=clock_timestamp() OR p_revision IS NULL OR w.page_revision<>p_revision THEN
   RAISE EXCEPTION 'Stale sync page' USING ERRCODE='42501'; END IF;
  IF jsonb_typeof(p_page) IS DISTINCT FROM 'object' OR jsonb_typeof(p_page->'accepted') IS DISTINCT FROM 'array'
   OR jsonb_typeof(p_page->'issues') IS DISTINCT FROM 'array' OR octet_length(p_page::text)>524288
@@ -343,6 +344,9 @@ BEGIN
   OR (p_exhausted AND p_next_digest IS NOT NULL) THEN
   RAISE EXCEPTION 'Invalid sync page' USING ERRCODE='23514'; END IF;
  accepted=jsonb_array_length(p_page->'accepted');issues=jsonb_array_length(p_page->'issues');
+ IF p_request_digest IS DISTINCT FROM (CASE WHEN p_revision=0 THEN encode(sha256(convert_to('null','UTF8')),'hex')
+   ELSE (SELECT s.next_digest FROM app.sync_pages s WHERE s.run_id=w.run_id AND s.revision=p_revision) END) THEN
+  RAISE EXCEPTION 'Checkpoint chain differs' USING ERRCODE='23514'; END IF;
  IF (SELECT count(DISTINCT (value->>'position')::integer) FROM jsonb_array_elements(
    (p_page->'accepted')||(p_page->'issues')))<>accepted+issues THEN
   RAISE EXCEPTION 'Ambiguous sync positions' USING ERRCODE='23514'; END IF;
@@ -429,7 +433,8 @@ CREATE FUNCTION worker.sync_failed(p_principal uuid,p_tenant uuid,p_run uuid,p_l
 DECLARE w app.sync_work;
 BEGIN
  w=worker.sync_access(p_principal,p_tenant,p_run);
- IF w.lease_id IS DISTINCT FROM p_lease THEN RETURN; END IF;
+ IF p_lease IS NULL OR w.lease_id IS NULL OR w.lease_until IS NULL OR w.lease_until<=clock_timestamp()
+  OR w.lease_id IS DISTINCT FROM p_lease THEN RETURN; END IF;
  IF p_delay IS NULL OR p_delay NOT BETWEEN 0 AND 86400 OR p_terminal IS NULL OR p_code IS NULL OR
   p_code NOT IN ('temporarily_unavailable','access_changed','invalid_page','scope_changed','checkpoint_invalid','unknown_failure')
   THEN RAISE EXCEPTION 'Invalid sync failure' USING ERRCODE='23514'; END IF;
