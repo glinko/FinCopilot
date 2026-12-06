@@ -102,6 +102,8 @@ async def designate(
         )
         return DesignationView.model_validate(dict(row))
     except DBAPIError as error:
+        if getattr(error.orig, "sqlstate", None) == "23514":
+            raise ConnectorFailure(422) from None
         raise db_failure(error) from None
 
 

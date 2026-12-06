@@ -1,6 +1,6 @@
 # P1-06 — Account Discovery and Attribution
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
+Status: in_progress | Phase: 1 | Criticality: critical
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-05, P1-08. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended task dependencies: P1-05, P1-08; accepted source and actual receipt/storage interfaces verified. The maintainer continuation after the accepted step policy selects this single P1-06 task. Historical pack draft wording does not reintroduce resolved step/phase decisions; current authority is in ACCEPTANCE_LOG.md and STEP_ACCEPTANCE_POLICY.md.
 
 ## Pre-implementation audit
 
@@ -65,7 +65,7 @@ Source integration coverage: F1-003,F1-004,F1-005,F1-017,F1-032. See [traceabili
 
 ## Out of scope
 
-Unassigned task implementation, Phase2 analytics, production release, provider purchases/agreements, new infrastructure, live customer data, automatic task acceptance and future-phase execution. Optional direct Plaid/manual/CSV work requires its own approved scope; no adapter is added to satisfy a directory diagram.
+Unassigned task implementation, Phase2 analytics, production release, provider purchases/agreements, new infrastructure, live customer data, phase acceptance and future-phase execution. Optional direct Plaid/manual/CSV work requires its own approved scope; no adapter is added to satisfy a directory diagram.
 
 ## Documentation and ADR updates
 
@@ -73,4 +73,4 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-06_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+Write `reports/P1-06_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. Execution appends p106_0016; existing accepted migration bytes are preserved. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.

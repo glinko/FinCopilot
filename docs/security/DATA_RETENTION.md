@@ -96,3 +96,14 @@ subject to P1-21; no indefinite-retention or customer erasure promise is added.
 Delete events/accounts/sessions before attempts/controls and Profile/consent
 parents. Protected restore must include vault/cleanup keys and process restored
 revocations before enablement. Default deployment contains no provider keys.
+
+
+## P1-06 handoff
+
+Canonical account/ref/binding metadata and immutable account designation revisions
+inherit restricted financial-source handling. No new retention duration is chosen.
+Designation history cascades on authorized canonical account deletion; target
+workspace is a metadata reference, never an access grant. Full provider dependency
+cleanup/export/deletion (including staging, refs, bindings and backups) remains
+P1-21 and must be verified end to end before promising deletion. No customer data
+or external processing is enabled by these local synthetic metadata writers.

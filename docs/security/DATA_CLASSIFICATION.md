@@ -83,3 +83,13 @@ actors without impersonation or payloads. Account staging contains external IDs,
 kind and nullable currency only; no financial facts. Special authorized launch
 response alone returns a transient Profile token and expected SDK metadata.
 See Connector runbook/SDK audit for memory and vendor trust boundaries.
+
+
+## P1-06 canonical account metadata and designation history
+
+Restricted source metadata adds canonical connection/account IDs, provider binding
+and scoped external references. Original verified nullable currency/kind remains
+separate from user designation. New history stores tenant/account/source workspace,
+actor/revision, designation, optional authorized target and timestamp. It contains
+no bank identifiers, provider tokens, balances, transactions or inferred ownership.
+Neutral labels are generated locally. Audit records only local account/action IDs.

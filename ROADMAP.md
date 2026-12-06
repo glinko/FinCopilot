@@ -1,5 +1,9 @@
 # Financial Copilot — Development Roadmap
 
+Current implementation: P1-06 account discovery/designation is in progress on
+`codex/p1-06-accounts`; see [report](docs/implementation/phase-01/reports/P1-06_REPORT.md).
+Six prior Phase 1 steps remain accepted. No deployment or Phase 1 closure is claimed.
+
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. Six Phase1 steps are accepted; no new phase, task batch or deployment is authorized.
 
 Current coordination: advisory dependencies. P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 remains 15/16 accepted. P1-01/02/03/08/04/05 accepted; P1-04 source ee51f48. Maintainer authorized rollout to the existing fincopilot.rootnode.cv review/synthetic system, then one P1-05 Connector task stopped at review. See [rollout plan](docs/implementation/review-environment/P1-04_ROLLOUT.md) and [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md). Runtime e6686e1 is deployed/healthy at p104_0013; see the P1-04 publication receipt. P1-05 accepted at009fec3: Mock + opt-in Quiltt Sandbox under accepted ADR-018;368 units,181 PostgreSQL (+20 permitted broker skips),86 UI tests and11 browser checks passed. No external runtime activation or new live bank-link E2E is claimed. No Connector/live banking/customer-data activation.

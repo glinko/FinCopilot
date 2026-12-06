@@ -117,3 +117,13 @@ configuration/Profile substrate and extending fixed-writer privileges only for
 synthetic metadata management. Historical P1-08 statements about no such writer
 describe that checkpoint. No financial ingestion, Connector or raw client token
 is enabled; existing bank/source/consent writers remain unchanged.
+
+
+## P1-06 metadata writer
+
+The narrow [account discovery contract](ACCOUNT_DISCOVERY.md) now consumes verified
+P1-05 inventories, revalidates their source and writes bindings/account refs and
+canonical metadata atomically. Quiltt/sandbox is permitted only at this metadata
+boundary. Existing provider_lock_source, transaction and balance ingestion paths
+are not generalized here. Designation history is independent of original source
+usage, legal ownership, grants and route/enrichment selection.

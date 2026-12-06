@@ -138,3 +138,13 @@ rollout consent. Exact underlying consent revision and exclusivity are pinned.
 Cancel, logout or tenant change withdraw attempts; processing consent and
 deleting data remain distinct. A maintenance capability authorizes revocation
 only, never new provider financial reads after consent loss.
+
+
+## P1-06 metadata setup
+
+Account discovery consumes only P1-05 server-verified synthetic inventory under
+the original current source Owner/financial_data consent and bounded attempt.
+It creates no provider session and contacts no institution. Original revoked
+consent cannot be replaced by a fresh grant to revive the receipt. Designation
+rechecks source consent; choosing an owned business/household context neither
+creates a grant nor extends bank authorization, processing purpose or data rights.

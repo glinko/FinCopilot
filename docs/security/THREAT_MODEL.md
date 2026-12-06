@@ -106,3 +106,18 @@ on exit/expiry/scope loss, no app browser storage or token URLs. Global parent
 CSP blocks vendor telemetry even after SPA navigation. The vendor iframe remains
 a distinct processor/deployment boundary, not certified by a parent-script audit.
 See QUILTT_CONNECTOR_SDK_AUDIT and CONNECTOR_RUNBOOK for actual evidence/limits.
+
+
+## P1-06 account metadata persistence
+
+The verified Connector inventory now crosses into canonical account metadata via
+a fixed database writer. Forged callback IDs, wrong tenant/actor/nonce/browser
+generation, stale Profile/configuration/consent or expired attempts must have no
+write effect. Database locks bind validation to commit; every staged inventory
+item is processed and no absence means deletion. Unknown currency cannot become
+USD/zero. No matching by label/suffix establishes an account relationship.
+A business/household designation is versioned metadata: target membership confers
+no source access and a stale revision cannot overwrite a newer decision. Source
+owner/consent RLS governs reads; runtime DML/internal receipt execution is denied.
+The token cleanup boundary stays unchanged; no populated Profile token is minted.
+See [account contract](../architecture/ACCOUNT_DISCOVERY.md) and P1-06 test evidence.

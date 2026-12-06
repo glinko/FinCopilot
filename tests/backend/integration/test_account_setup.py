@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import account_setup, connectors, finance, privacy
+from fincopilot_api import account_setup, connectors, finance, privacy, workspaces
 from fincopilot_api.connectors import ConnectorFailure
 from fincopilot_api.finance_contracts import AccountView
 from fincopilot_api.providers.quiltt import ConnectorSnapshot
@@ -262,6 +262,13 @@ async def test_designation_history_does_not_move_source_ownership_or_grant_acces
     result = await discovered(ledger, verified)
     account = result.items[0].account_id
     factory, actor, stranger, personal, business, *_ = ledger
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO app.memberships(tenant_id,workspace_id,user_id,role) VALUES(:tenant,:workspace,:user,'Accountant')"
+            ),
+            {"tenant": personal.tenant_id, "workspace": business.id, "user": stranger.id},
+        )
     async with tenant_transaction(factory, actor) as context:
         assert await account_setup.current_designation(context, account) is None
         current = await account_setup.designate(
@@ -272,6 +279,16 @@ async def test_designation_history_does_not_move_source_ownership_or_grant_acces
             ),
         )
         assert current.revision == 1 and current.source_workspace_id == personal.id
+    async with tenant_transaction(factory, stranger) as context:
+        # Actual target membership must still reveal no source or designation.
+        assert not (
+            await context.session.execute(
+                text("SELECT id FROM app.accounts WHERE id=:id"), {"id": account}
+            )
+        ).all()
+        assert not (
+            await context.session.execute(text("SELECT id FROM app.account_designations"))
+        ).all()
     async with tenant_transaction(factory, actor) as context:
         current = await account_setup.designate(
             context,
@@ -292,6 +309,22 @@ async def test_designation_history_does_not_move_source_ownership_or_grant_acces
                 {"id": account},
             )
         ).scalar_one() == 2
+        home = await workspaces.create_workspace(
+            context, workspaces.WorkspaceCreate(name="Synthetic home", type="household")
+        )
+        for revision, designation, target in (
+            (2, "personal", None),
+            (3, "household", home.id),
+            (4, "unknown", None),
+        ):
+            current = await account_setup.designate(
+                context,
+                account,
+                account_setup.DesignationWrite(
+                    expected_revision=revision, designation=designation, target_workspace_id=target
+                ),
+            )
+            assert current.revision == revision + 1 and current.designation == designation
     for selected, user in ((factory, stranger), (second_tenant[0], actor)):
         async with tenant_transaction(selected, user) as context:
             assert not (

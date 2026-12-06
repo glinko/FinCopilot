@@ -166,3 +166,13 @@ and actual reports; documentation presence does not mean implementation acceptan
 No production banking, money movement, external AI processing of financial
 data, paid provider calls, public exposure or new license is enabled by this
 foundation. Application security and financial invariants remain those in AGENTS.
+
+
+### Account setup (P1-06)
+
+After a synthetic Connector verifies account identities, **Set up verified accounts**
+imports their metadata. **Edit account usage** supports personal, household, business,
+mixed and unknown designation with history and revision checks. Choosing a workspace
+does not change legal ownership or share source records. Missing/unsupported currency
+is explicitly held for review. See [account contract](docs/architecture/ACCOUNT_DISCOVERY.md).
+Balances/transactions and runtime/provider activation remain separate work.

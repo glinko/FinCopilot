@@ -135,3 +135,14 @@ capability, lease ID or issue claim never enters an API response.
 Sandbox attempts also pin tenant/membership/workspace versions and the original
 Owner-membership ID. Quick revoke/regrant or membership replacement cannot revive
 a browser capability between cleanup ticks; current status alone is insufficient.
+
+
+## P1-06 account setup
+
+[Account discovery](../architecture/ACCOUNT_DISCOVERY.md) requires original verified
+receipt/nonce/browser generation and current Owner/source/consent snapshots in
+PostgreSQL. Runtime DML and internal receipt-reader EXECUTE remain denied.
+Designation uses current source Owner/consent plus authorized target Owner/type
+and expected revision. Business/household target selection confers no account or
+transaction access to workspace members; source workspace and ownership are
+unchanged. GET/history RLS follows actual source visibility, never target membership.
