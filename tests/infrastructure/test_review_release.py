@@ -109,6 +109,31 @@ class AppliedMigrationBoundary(unittest.TestCase):
             REVIEW.verify_migration_history(self.values, "0001")
 
 
+class FinancialRecoveryScope(unittest.TestCase):
+    fixture = {"tenant_id": "00000000-0000-4000-8000-000000000001",
+               "accounts": {"review-administrator": {
+                   "user_id": "00000000-0000-4000-8000-000000000002"}}}
+
+    def test_grown_inventory_keeps_exact_scoped_identity_fingerprint(self):
+        def compose(*args):
+            self.assertIn("SET LOCAL ROLE fincopilot_app", args[-1])
+            self.assertIn("jsonb_agg(id ORDER BY id)", args[-1])
+            return "owned=5:" + "a" * 64 + "\nforeign=0\n"
+        self.assertEqual(BACKUP.financial_scope_proof(compose, self.fixture),
+                         {"owned": "owned=5:" + "a" * 64, "foreign": 0})
+
+    def test_foreign_visibility_or_missing_owned_proof_fails_closed(self):
+        for response in ["owned=5:" + "a" * 64 + "\nforeign=1\n",
+                         "foreign=0\n", "owned=5:invalid\nforeign=0\n"]:
+            with self.subTest(response=response), self.assertRaises(ValueError):
+                BACKUP.financial_scope_proof(lambda *args: response, self.fixture)
+
+    def test_untrusted_fixture_identifier_never_reaches_sql(self):
+        with self.assertRaises(ValueError):
+            BACKUP.financial_scope_proof(lambda *args: self.fail("Unexpected SQL"),
+                                        {**self.fixture, "tenant_id": "'; SELECT 1; --"})
+
+
 class DailyRetentionBoundary(unittest.TestCase):
     def snapshot(self, identifier, tags=None):
         return {"id": identifier, "hostname": socket.gethostname(),

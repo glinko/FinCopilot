@@ -109,6 +109,27 @@ def fingerprint(compose, database, schemas):
     return {"data":result,"security":metadata}
 
 
+def financial_scope_proof(compose, fixture):
+    """Compare actual scoped account identities; demo inventory is not fixed at two."""
+    from uuid import UUID,uuid4
+    actor=str(UUID(fixture["accounts"]["review-administrator"]["user_id"]))
+    tenant=str(UUID(fixture["tenant_id"]))
+    query=("BEGIN; SET LOCAL ROLE fincopilot_app;"
+           "SELECT set_config('fincopilot.user_id','"+actor+"',true);"
+           "SELECT * FROM app.verify_tenant('"+tenant+"');"
+           "SELECT set_config('fincopilot.tenant_id','"+tenant+"',true);"
+           "SELECT 'owned='||count(*)||':'||encode(sha256(convert_to(COALESCE("
+           "jsonb_agg(id ORDER BY id)::text,'[]'),'UTF8')),'hex') FROM app.accounts;"
+           "SELECT set_config('fincopilot.tenant_id','"+str(uuid4())+"',true);"
+           "SELECT 'foreign='||count(*) FROM app.accounts; ROLLBACK;")
+    rows=compose("exec","-T","postgres","psql","-U","fincopilot_admin",
+                 "-d","fincopilot_review","-XAtqc",query).splitlines()
+    owned=[line for line in rows if re.fullmatch(r"owned=[0-9]+:[a-f0-9]{64}",line)]
+    if len(owned)!=1 or rows.count("foreign=0")!=1:
+        raise ValueError("Synthetic financial isolation proof unavailable")
+    return {"owned":owned[0],"foreign":0}
+
+
 def restore_database_proof(packet, expected):
     """Full owners/ACL restore into a new nonce-owned PG, never the source cluster."""
     S=module("dev-stack")
@@ -196,19 +217,9 @@ def restore_database_proof(packet, expected):
                 raise ValueError("Restored positive project authorization differs")
             financial=False
             if (packet/"synthetic-financial-demo.private.json").exists():
-                from uuid import UUID,uuid4
                 fixture=json.loads((packet/"synthetic-financial-demo.private.json").read_text())
-                financial_actor=str(UUID(fixture["accounts"]["review-administrator"]["user_id"]))
-                financial_tenant=str(UUID(fixture["tenant_id"]))
-                financial_query=("BEGIN; SET LOCAL ROLE fincopilot_app;"
-                    "SELECT set_config('fincopilot.user_id','"+financial_actor+"',true);"
-                    "SELECT * FROM app.verify_tenant('"+financial_tenant+"');"
-                    "SELECT set_config('fincopilot.tenant_id','"+financial_tenant+"',true);"
-                    "SELECT 'owned='||count(*) FROM app.accounts;"
-                    "SELECT set_config('fincopilot.tenant_id','"+str(uuid4())+"',true);"
-                    "SELECT 'foreign='||count(*) FROM app.accounts; ROLLBACK;")
-                authorized=compose("exec","-T","postgres","psql","-U","fincopilot_admin","-d","fincopilot_review","-XAtqc",financial_query).splitlines()
-                if "owned=2" not in authorized or "foreign=0" not in authorized:
+                captured=json.loads((packet/"financial-scope.private.json").read_text())
+                if financial_scope_proof(compose,fixture)!=captured:
                     raise ValueError("Restored synthetic financial scope differs")
                 financial=True
             return {"database_fingerprints_equal":True,"owners_acl_restored":True,
@@ -263,6 +274,11 @@ def backup_review(keep_quiesced=False, kind="review"):
                 source=R.BASE/name
                 if source.is_symlink():raise ValueError("Unsafe review configuration")
                 (packet/name).write_bytes(source.read_bytes());(packet/name).chmod(0o600)
+            if (packet/"synthetic-financial-demo.private.json").exists():
+                fixture=json.loads((packet/"synthetic-financial-demo.private.json").read_text())
+                scope=packet/"financial-scope.private.json"
+                scope.write_text(json.dumps(financial_scope_proof(compose,fixture)))
+                scope.chmod(0o600)
             for name in ["progress.json","deployment.json","release.json"]:
                 source=R.BASE/"progress"/name
                 if source.exists():

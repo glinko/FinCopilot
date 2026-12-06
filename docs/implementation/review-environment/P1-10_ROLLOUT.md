@@ -31,3 +31,23 @@ P1-10 delta is not a passing full-history security scan. Record actual CI result
 This plan is not deployment evidence. Actual source/images, backup, smoke,
 publication and timer receipts will be appended after execution. P1-11 code is
 not part of this accepted deployment.
+
+## First attempts and compatible recovery-probe repair
+
+Main fast-forwarded and pushed at b573271. First operation encountered the normal
+periodic lock and changed no schema. Retry reached encrypted backup/isolated
+restore, with equal full data/security fingerprints, but the old positive probe
+hard-coded two visible demo accounts. Actual original runtime-role visibility is
+five accounts, foreign tenant zero. No migration ran; six original services were
+verified healthy, old progress restored and scoped HTTPS maintenance removed.
+
+Repair only the operational probe: capture the actual authorized account count
+and sorted identity digest from the quiesced source, include that private receipt
+in the checksummed encrypted recovery packet, and compare the restored runtime
+role against it. Foreign visibility must still be zero; project positive, missing
+context, SCRAM, ACL, owners and full financial/security equality checks remain.
+No accounts/consent/credentials are altered to satisfy a test. New packets with a
+demo fixture require the captured receipt; legacy backups remain preserved.
+Windows infrastructure-test invocation cannot import Linux fcntl; native tests
+and actual recovery verification are required before retry. Repository hygiene
+and diff checks pass. This bounded fix is necessary for the authorized rollout.
