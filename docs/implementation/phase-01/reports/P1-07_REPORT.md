@@ -161,3 +161,22 @@ UI also distinguishes an already-verified committed retry from a new open repair
 the lost-response regression passes. Current final candidate is bfc181f (backend
 and UI), with full isolated/profile/browser checks in progress. This supersedes
 the earlier inference that the initial setup error was transient.
+
+bfc181f native replay passed 51 cases, including initial link, repair/restart,
+stale proofs and the source acquisition race. It then found a test fixture error:
+Pydantic's account dump is a tuple, so append() failed before the extra-account
+denial assertion ran. Replaced the fixture construction with an explicit expanded
+list; the inventory-denial assertion is unchanged. Diagnostic helper now adds a
+safe exception note instead of changing ConnectorFailure's class, preserving
+all original negative-test semantics. Final candidate is 96a89aa; application
+source is unchanged from bfc181f, with these corrected tests and updated documents.
+
+96a89aa replay reached 140 passing cases (+7 permitted broker skips), then the
+existing namespace-revoked-during-provider-call regression exposed a new lock:
+lifecycle_source called finance_require_namespace, retaining FOR SHARE across
+the gateway's external operation. The synthetic adapter's independent revocation
+waited until idle-in-transaction timeout terminated the caller. Changed only the
+preflight namespace check to a current nonlocking read. Existing gateway post-call
+checks deny revoked results; original protected writers still lock/recheck namespace
+at persistence. Local lifecycle advisory/row locks and all permission criteria are
+unchanged. No timeout increase, test skip or assertion change was used.

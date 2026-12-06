@@ -109,7 +109,12 @@ BEGIN
  IF NOT FOUND THEN RAISE EXCEPTION 'Source denied' USING ERRCODE='42501'; END IF;
  PERFORM app.finance_require_owner(c.workspace_id);
  IF p_consent THEN PERFORM app.privacy_require_consent(c.workspace_id,'financial_data'); END IF;
- PERFORM app.finance_require_namespace(c.provider_namespace_id);
+ -- Do not hold a namespace row lock across a gateway network call: an
+ -- in-flight namespace revocation must be visible to the post-call check.
+ -- Original protected financial writers still lock/recheck at persistence.
+ PERFORM 1 FROM app.provider_namespaces WHERE tenant_id=c.tenant_id
+   AND id=c.provider_namespace_id AND status='active';
+ IF NOT FOUND THEN RAISE EXCEPTION 'Source denied' USING ERRCODE='42501'; END IF;
  RETURN c;
 END $$;
 REVOKE ALL ON FUNCTION app.lifecycle_source(uuid,boolean) FROM PUBLIC,fincopilot_app;

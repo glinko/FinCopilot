@@ -57,6 +57,13 @@ acquisition path; new/non-observed Quiltt sources stay paused. Already verified
 account metadata setup is not a fresh financial sync; it still rejects locally
 disconnected sources. Source/history reads and usage edits remain separate.
 
+Gateway preflight reads current namespace availability without locking that row
+across the provider call. Its existing post-call check rejects a namespace revoked
+in flight before delivering/importing results. Original protected financial writers
+retain their namespace lock/recheck at persistence. Lifecycle source locks serialize
+local disconnect independently; namespace revocation must not wait on a provider
+callback running in the same transaction.
+
 Actions carry strict expected_revision and actor-bound request_id. An exact
 retry reuses the durable result; conflicting intent/revision fails. Refresh and
 repair impose 30 seconds between new intents; retries reuse their original ID.
