@@ -165,9 +165,10 @@ function ConnectorFlow({
         ))}
       </select>
       <p>
-        Permissions: read synthetic connection and account identities in this
-        workspace. No payments, transaction import or enrichment. Existing
-        synthetic financial-data consent applies (phase0-synthetic-v1).
+        Permissions: authorize read access to synthetic accounts, balances and
+        transactions in this workspace under financial-data consent
+        (phase0-synthetic-v1). This step verifies connection and account
+        identities only; it imports no records. No payments or enrichment.
       </p>
       <label>
         <input
