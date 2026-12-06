@@ -85,6 +85,7 @@ CREATE UNIQUE INDEX one_live_repair ON app.sandbox_connector_attempts(context_id
 ALTER TABLE app.sandbox_connector_attempts DROP CONSTRAINT sandbox_connector_attempts_policy_version_check;
 ALTER TABLE app.sandbox_connector_attempts ADD CHECK((purpose='connect' AND policy_version='sandbox-connect-v1') OR (purpose='repair' AND policy_version='sandbox-repair-v1'));
 ALTER TABLE app.provider_source_bindings ADD UNIQUE(tenant_id,connection_id,id);
+ALTER TABLE app.provider_namespaces ADD UNIQUE(tenant_id,id);
 CREATE TABLE app.connection_repairs (
  attempt_id uuid PRIMARY KEY,
  tenant_id uuid NOT NULL, connection_id uuid NOT NULL, binding_id uuid NOT NULL, namespace_id uuid NOT NULL,
