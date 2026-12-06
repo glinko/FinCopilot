@@ -49,3 +49,6 @@ Evidence: SDK wrapper/component tests, real PostgreSQL/BFF fixture suites and
 source-bound command results in [P1-05 report](../implementation/phase-01/reports/P1-05_REPORT.md).
 These do not claim a new live vendor-hosted bank-link E2E run; P1-02's actual
 synthetic experiment remains separate historical evidence.
+
+Final read-only direct CDN GET returned200 with ACAO* and the same audited hash;
+raw bytes match the committed SRI. Source-bound final validation is in the report.

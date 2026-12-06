@@ -1,6 +1,6 @@
 # P1-05 — Bank Connector Integration
 
-Status: in_progress, single authorized continuation after accepted P1-04 rollout | Phase: 1 | Criticality: high
+Status: review, Mock + opt-in Quiltt Sandbox at070669f; task acceptance pending | Phase: 1 | Criticality: high
 
 Current Mock + opt-in Quiltt candidate and accepted Sandbox contract are recorded in
 [report](reports/P1-05_REPORT.md) and [ADR-018](../../decisions/ADR-018-sandbox-connector-boundary.md).
@@ -55,18 +55,18 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-05-TEST-001 | F1-002 successful synthetic Connector browser flow. | Requirements/invariants enforced; actual command, environment and exit code retained | Mock:11/11 browser preview + real PG/BFF path; actual Quiltt pending ADR-018. [Report](reports/P1-05_REPORT.md) |
-| P1-05-TEST-002 | Callback substitution/replay, stale generation and subset token exposure denied. | Requirements/invariants enforced; actual command, environment and exit code retained | Real PG Mock negatives and UI late-response checks passed; no real browser token path or scope proof claimed. [Report](reports/P1-05_REPORT.md) |
+| P1-05-TEST-001 | F1-002 successful synthetic Connector browser flow. | Requirements/invariants enforced; actual command, environment and exit code retained | Mock:11/11 browser preview + real PG/BFF path; Quiltt SDK/panel fixtures and current read-only contract checks passed; no new live vendor-hosted bank-link E2E claimed. [Report](reports/P1-05_REPORT.md) |
+| P1-05-TEST-002 | Callback substitution/replay, stale generation and subset token exposure denied. | Requirements/invariants enforced; actual command, environment and exit code retained | Real PG Mock negatives and UI late-response checks passed; Quiltt capability path now fixture-tested (fresh/exclusive, encrypted recovery, stale generations); new live flow not claimed. [Report](reports/P1-05_REPORT.md) |
 | P1-05-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Real non-bypass PG/Redis-backed BFF passed, including consent/expiry/config/cancel race and direct-DML denial. [Report](reports/P1-05_REPORT.md) |
 
 Source integration coverage: F1-002,F1-032,F1-039. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence. Implemented Mock/Sandbox paths have source-bound fixture/browser/database evidence; new live vendor-hosted E2E remains an explicit pre-enablement verification, not claimed complete.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
 - [ ] Independent authorized reviewer accepts the identified implementation revision; implementing agent cannot self-accept.
 
 ## Out of scope

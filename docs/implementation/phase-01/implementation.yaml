@@ -56,7 +56,7 @@ tasks:
   report: reports/P1-04_REPORT.md
 - id: P1-05
   name: Bank Connector Integration
-  status: in_progress
+  status: review
   criticality: high
   review_required: true
   dependencies:

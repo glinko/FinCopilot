@@ -1,8 +1,9 @@
-# P1-05 current continuation after ADR-018 approval
+# P1-05 — Mock + opt-in Quiltt Sandbox — review
+
+Status: review. Independent task acceptance pending.
 
 Maintainer option1 resolves the previous approval boundary. Mock + opt-in Quiltt
-Sandbox implementation is complete in the candidate; final latest-source native
-checks are pending before review. Base169071b, same branch codex/p1-05-connector.
+Sandbox implementation and mandatory local/native checks are ready for review. Base169071b, same branch codex/p1-05-connector.
 No task acceptance/deployment/merge/Actions is inferred. Published runtime remains
 e6686e1/p104_0013. Earlier checkpoints below are preserved as source-bound history.
 
@@ -62,6 +63,53 @@ acceptance remains independent. Phase1 count stays5 accepted, denominator/CSV
 optionality unresolved; no invented percentage or phase milestone. P1-06/P1-21
 handoff covers staged source identities and ordered FK/escrow/key recovery/deletion.
 Phase2/3 drafts and prior follow-ups remain unchanged; one task only.
+
+## Final source-bound verification and review handoff
+
+Implementation/API/UI/integration-test source:
+070669fee1b842dea912e9d061f2fcee3493b813. Candidate d2b8b049f7861e665a49acc251898c6342bbddfa
+adds only one native secret-file unit test and historical documentation labels;
+`git diff 070669f -- apps/api/src apps/web packages/api-client tests/backend/integration`
+is empty. Later final report/manifest/roadmap updates change no implementation.
+Final revision is identified externally by Git/review metadata, not a self hash.
+
+| Exact check / environment | Exit | Actual result |
+|---|---|---|
+| Native d2b8b04: `uv run --frozen --no-sync python scripts/ci-check.py python` |0|368 unit tests; strict unit evidence368/no skips. Repository120 (one existing permitted unittest skip), Proxmox22, infrastructure22; lint/mypy/lock/format/hygiene passed. Secret-file positive0600, bad permissions, symlink denial and redacted validation were exercised on real Linux filesystem. |
+| Native070669f: `python3 scripts/verify-backend.py --isolated-only` |0|181 passed +20 permitted broker skips; strict201-case profile evidence. Includes stale tenant/member/workspace/Owner-membership snapshots, known/unknown session/restart/cleanup capabilities, wrong ciphertext/expiry, invalidated401 recovery, concurrent same-intent and6-second BFF wait. |
+| Same backend harness clean/recovery/fault profiles |0|Clean1/recovery1; protected legacy0006 dump/restore→p105_0015 upgrade/idempotence, source IDs/history/exact money/nulls and owner/ACL/RLS preserved. Stopped isolated DB: sanitized readiness503/liveness200. Owned test resources removed, live services untouched. |
+| Native070669f: `uv run --frozen --no-sync python scripts/verify-tenant-frontend.py` |0|Current production test image built;11/11 Playwright passed (Mock Connector+shell/tenant/poll/roadmap). Owned loopback preview removed. Fake backend, not a new live Quiltt bank-link E2E. |
+| Windows candidate: `pnpm --filter @fincopilot/web run lint`, `run typecheck`, `run test` |0 each|86/86 UI/unit tests, including8 SDK/Quiltt panel tests. Lint0 errors, one pre-existing review-profile unused-variable warning. |
+| Windows: `pnpm --filter @fincopilot/web run build` |0|Production compilation/typecheck/static routes passed; current native browser build reconfirms same frontend. Generated next-env additions restored to tracked baseline. |
+| `.venv/Scripts/python.exe scripts/export-openapi.py --check`; `pnpm --filter @fincopilot/api-client run typecheck`; `run check:generated` |0 each|Offline OpenAPI and typed client match actual routes. |
+| Safe manifest/Compose parse, unique IDs/paths/status/dependency DAG, immutable migration SHA checks; `git diff --check`; `scripts/check_repository.py --syntax` |0|Both packs validated,13 accepted migrations unchanged; optional override syntax valid,547 text files at final hygiene checkpoint. Heuristic, not a certification. |
+| Read-only direct existing Sandbox key introspection and Account schema query |0|HTTP200, actual SANDBOX/2026-04-01 body; financial response version header exact; Account.connection relationship confirmed. No fresh Profile/session/customer data. |
+| Public SDK byte/SRI and direct CORS check |0|HTTP200, ACAO*, current SHA256 matches audited298c6ff1…; raw bytes match committed SHA384 pin. A preliminary generic urllib HEAD was unavailable; not treated as success. No fallback or pin reduction. |
+
+Native operator logs: /srv/fincopilot/deployment-records/p105-sandbox-backend-070669f.log,
+p105-sandbox-python-d2b8b04.log and p105-sandbox-browser-070669f.log. Intermediate
+367-unit run is p105-sandbox-python-070669f.log. Logs contain synthetic checks only;
+no raw secret/provider payload copied here. No hosted Actions, PR/main merge, new
+live Profile creation or deployment. Published six review services remain healthy;
+free disk after verification5.8GB, above the4GB reserve; no shared cache/image purge.
+
+Acceptance mapping: synthetic browser path, callback substitution/replay, current
+BFF/Origin/CSRF/source scope, negative actor/tenant/regrant/expiry/coverage,
+restart/uncertainty/concurrency and exact financial/migration invariants have
+actual evidence above. Quiltt is implemented and fixture-tested; new live SDK→
+Quiltt→bank→callback E2E is explicitly unverified. Existing P1-02 live experiment
+is not substituted for current source evidence. Before runtime enablement, verify
+protected configuration/cleanup keys, operator control and approved Mock-only
+Connector on the intended source; preserve Sandbox-only/no-customer boundary.
+
+Documentation impact resolved for this task: approved ADR-018, runbook/SDK audit,
+provider contract, classification/access/consent/retention/threat model, optional
+configuration, OpenAPI/client, acceptance-design log, phase reconciliation, README,
+manifest/roadmap and report. Provider rights/production processing, retention
+periods, future financial attribution/import, quotas and deletion remain their
+separate reviewed tasks, not falsely implemented here. Next phase/N+2 assessment
+and accepted-count distinction above remain current. No new denominator, phase
+approval or P1-06 dispatch. Stop at independent P1-05 review.
 
 ---
 

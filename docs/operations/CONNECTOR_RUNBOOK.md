@@ -44,7 +44,10 @@ Set SANDBOX_CONNECTOR_FILE to the explicit container path. The optional
 infrastructure/compose/quiltt-sandbox.override.yaml demonstrates a read-only bind
 and environment wiring; default scripts do not select it. No new service, port,
 broker/worker activation or infrastructure is added. Enablement/deployment and
-protected key provisioning remain separate from this implementation review.
+protected key provisioning remain separate from this implementation review. Before
+external enablement run the new source through a live synthetic bank-link E2E,
+including vendor-frame storage behavior and final callback/revoke verification;
+fixture/static host-SDK evidence is not that live proof.
 
 ## Quiltt request and failure contract
 
