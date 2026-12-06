@@ -187,3 +187,16 @@ provider query or commercial/data right is introduced. Existing vendor live-E2E
 limits and P1-07/11/14/17/20/21 work remain assigned. Mandatory denominator is still
 not approved; no planning milestone/next-phase baseline is newly authorized.
 Runtime publication and independent phase acceptance remain separate.
+## P1-07 design reconciliation
+
+Existing P1-04/05/06 interfaces are reused for durable source lifecycle, scoped
+repair and acquisition gates. Maintainer explicitly approved bounded populated
+Sandbox Profile repair in ADR-019; the accepted fresh empty-Profile ADR-018 path
+is preserved. Exact current whole-Profile inventory and source/consent generations
+are mandatory. Replaced IDs remain unconfirmed; no provider migration is inferred.
+Independent authorization/connectivity/history/enrichment and local disconnect
+versus upstream revocation/deletion are implemented separately. Actual verification
+and step closure belong in the P1-07 report; no vendor-hosted repair, production
+rights, runtime activation or deployment is claimed by this design decision.
+Downstream sync/coverage/enrichment/privacy consumers must retain these boundaries.
+The mandatory denominator and whole-phase acceptance remain separate decisions.

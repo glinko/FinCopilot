@@ -173,8 +173,9 @@ async def launch(ledger, sandbox, value=None):
             state = getattr(origin.orig, "sqlstate", "unknown")
             message = getattr(getattr(origin.orig, "diag", None), "message_primary", "") or ""
             if state.startswith("42") and re.fullmatch(r'[A-Za-z0-9_ ."():,\-]+', message):
-                raise AssertionError(f"Connector schema failure {state}: {message}") from None
-            raise AssertionError(f"Connector SQLSTATE {state}; closed status {error.status}") from None
+                error.add_note(f"Connector schema failure {state}: {message}")
+            else:
+                error.add_note(f"Connector SQLSTATE {state}; closed status {error.status}")
         raise
 
 

@@ -1,6 +1,6 @@
 # P1-07 — Connection Lifecycle
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: in_progress | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-04. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended sequencing: P1-04 (accepted at ee51f48); P1-05 and P1-06 actual source/session/account contracts are also reused. Start dependencies: none. The maintainer's continuation selects this one full task under the approved Phase 1 execution baseline and advisory dependency policy. Accepted ADR-019 authorizes bounded existing-Profile Sandbox repair; initial ADR-018 linking stays unchanged. Runtime activation, deployment and phase acceptance remain separate.
 
 ## Pre-implementation audit
 
@@ -73,4 +73,4 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-07_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+Maintain [source-bound report](reports/P1-07_REPORT.md), including baseline, implementation revision, migration preservation/recovery and forward-fix strategy, actual tests, documentation, limitations and handoff. Append p107_0017 within this assigned lifecycle scope; no shared migration/deployment is authorized. Stop after this one verified step or a real pending decision/blocker; do not dispatch another task.

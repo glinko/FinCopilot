@@ -455,7 +455,7 @@ async def test_full_profile_proof_denies_extra_or_unmapped_accounts_before_brows
         data = (await original(session)).model_dump(by_alias=True)
         other = dict(data["accounts"][0])
         other["id"] = "acct_Unmapped"
-        data["accounts"].append(other)
+        data["accounts"] = [*data["accounts"], other]
         return ConnectorSnapshot.model_validate(data)
 
     monkeypatch.setattr(sandbox[2], "connector_snapshot", extra)

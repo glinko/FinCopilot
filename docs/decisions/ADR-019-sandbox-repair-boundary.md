@@ -7,7 +7,7 @@ client-capability design below, not deployment, new vendor experiments or phase 
 The Phase 1 lifecycle plan calls for repair of an existing connection. Accepted
 ADR-018 authorizes P1-05 browser tokens for fresh empty exclusively owned Profiles:
 "use only a newly created independently owned context whose actual remote Profile
-is verified empty". This proposal leaves that initial-link boundary unchanged.
+is verified empty". This decision leaves that initial-link boundary unchanged.
 
 Quiltt repair uses the existing connection and its populated Profile. Its SDK
 still requires a Profile-wide token. Replacing that Profile to satisfy the empty
