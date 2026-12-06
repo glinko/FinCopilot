@@ -154,7 +154,10 @@ class NotificationPublisher:
         self.app = app
 
     def _send(self, hint: Hint) -> None:
-        with self.app.connection_for_write() as connection:
+        with self.app.connection_for_write(
+            connect_timeout=2,
+            transport_options={"confirm_publish": True, "read_timeout": 2, "write_timeout": 2},
+        ) as connection:
             with connection.channel() as channel:
                 for queue in self.app.conf.task_queues:
                     queue.bind(channel).declare()
@@ -166,6 +169,8 @@ class NotificationPublisher:
                 queue=QUEUE,
                 routing_key=QUEUE,
                 retry=False,
+                timeout=2,
+                confirm_timeout=2,
                 connection=connection,
             )
 

@@ -10,8 +10,8 @@ Maintainer «Принял. Давай дальше» confirms P1-09 and continue
 Phase1 continuation; P1-03 accepted f480e5f and P1-08 accepted f7dd34e.
 P1-09 verified source582f818 and follow-up confirmation retained. Root AGENTS0.5,
 step/advisory policies, execution/lifecycle/planning protocols, vision, roadmap,
-current phase/task/manifest/reconciliation, closed CR-0001 and accepted source/
-provider/worker ADRs inspected. No nested instruction file or competing P1-10
+current phase/task/manifest/reconciliation, closed CR-0001 and relevant ADRs
+inspected (014/016 accepted; older Proposed decision statuses preserved). No nested instruction file or competing P1-10
 claim found. Unrelated root SOURCE-CHECKSUMS.json and transfer instructions remain
 untracked; another historical provider-comparison worktree is untouched.
 
@@ -98,3 +98,10 @@ Owner consent and call privacy.revoke; no product assertion or security gate was
 weakened. The first attempt is failed evidence, not a full integration pass.
 Windows repository120 cases (21 existing platform/tool skips), hygiene587 files,
 actual OpenAPI/client parity and web/client TypeScript checks exited0.
+
+Self-review additionally bounded publisher connect/read/write and confirm waits
+at2 seconds: an outer asyncio deadline alone cannot terminate an unbounded
+threaded broker call. This uses the installed pinned Kombu/py-amqp transport
+options and will be exercised by the real notification broker case. No timeout
+or retry gate was relaxed. The final worker-only transport edit leaves SQL,
+financial/API writers and migrations identical to4e11704.

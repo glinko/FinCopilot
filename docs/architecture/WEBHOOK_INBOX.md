@@ -32,7 +32,9 @@ These are private operational records, not a new financial data store.
 
 `WebhookGateway.dispatch_once` claims a bounded batch under SKIP LOCKED, commits
 leases, then publishes outside database locks. The Celery publisher uses a
-separate persistent quorum queue and confirms publication. Its envelope contains
+separate persistent quorum queue and confirms publication. Connect/read/write and
+confirm waits have explicit2-second limits, below the outer5-second publish
+deadline; cancellation does not rely on terminating an unbounded thread. Its envelope contains
 only tenant, subscription, inbox event and claim UUIDs. A successful send is marked
 published only for the current claim; worker completion may race publication and
 must never be rolled back by the publisher's receipt.
@@ -76,7 +78,9 @@ Default is disabled. After separate environment/receiver enablement approval:
    row through trusted maintenance; verify its exact configuration generation.
 2. Place independent subscription keys and matching endpoint/configuration/
    Environment references in an owned0600 operator JSON file, using the fields
-   in `WebhookConfig`. Set `FINCOPILOT_WEBHOOK_CONFIG_FILE` to its absolute path.
+   in `WebhookConfig`. Set `FINCOPILOT_WEBHOOK_CONFIG_FILE` in the process environment to its absolute
+   path. Containers additionally need a separately reviewed read-only secret mount
+   and environment injection; the current Compose files are not silently enabled.
    At most16 endpoints; no dotenv or arbitrary host/module configuration.
 3. Assign an active tenant-scoped `worker.principals` record, enable the subscription
    with a generation advance, and use that generation in the protected file.
