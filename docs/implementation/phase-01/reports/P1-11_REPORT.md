@@ -82,3 +82,34 @@ Pre-implementation inspection and baseline complete. Implementation, real task
 checks, acceptance matrix and documentation verification pending. No closure or
 independent acceptance is claimed. Stop after this one verified step or a real
 unresolved decision; do not dispatch P1-12.
+
+## Intermediate verification checkpoints
+
+Main946d257 Actions later completed: Python/web quality and actual PostgreSQL/
+worker job passed; hosted identity scenarios passed but tenant preview still
+failed before its scenarios, and full-history secret scanning failed on the
+recorded baseline. Full CI is not green; thresholds/detectors unchanged.
+
+P1-11 ade7209 worker run:98 earlier cases passed, first new page failed; cleanup
+also used a nonexistent transaction_allocations.transaction_id. Qualified the
+PL/pgSQL page revision reference and fixed cleanup through allocation set IDs.
+75bd6c7 rerun:98 earlier cases passed, first new page then exposed the deliberately
+retained Mock-only canonical transaction provider constraint. Append0019 now
+permits canonical Quiltt lineage only while retaining the public Mock-only import
+wrapper; the authorized page writer calls the existing private canonical core
+under current source/lifecycle locks. This completes the missing P1-06 metadata-
+to-bank-writer prerequisite within P1-11, without a generic Sandbox bypass.
+
+Native Python75bd6c7 failed the repository evidence fixture's obsolete expected
+21 broker omissions after adding explicit new cases. The fixture and exact list
+are synchronized with the expanded tests; full worker evidence still requires
+all actual cases with zero omissions. No integration test is relabeled passed.
+One launch used the wrong remote working directory and exited before checks;
+corrected cwd and preserved its separate launch-error log.
+
+Current Windows checks:13 new unit cases pass; all backend lint and Linux-target
+mypy100 sources pass. The first bank-query unit exposed its missing literal
+transport allowlist entry; fixed and the41 then-current relevant tests passed.
+Windows-target mypy had13 pre-existing Linux-only API attribute errors; the
+actual Linux target passes. Task-specific native worker/migration/recovery and
+final documentation evidence remain pending. No P1-11 rollout/activation.

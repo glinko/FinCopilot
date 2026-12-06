@@ -135,3 +135,14 @@ are discarded. P1-21 must cover subscription/inbox/delivery metadata, queued/fai
 hints and restored receipts in authorized ordered export/deletion and suppression.
 The inbox-to-delivery CASCADE enables scoped maintenance but is not erasure evidence
 or authority to delete a parent. Production/customer-data activation remains gated.
+
+## P1-11 durable-work privacy handoff
+
+Source-work/page/normalization observations/minimal issues, checkpoint ciphertext,
+outbox join keys, queued/failed run hints and private source descriptors add no
+new retention period. Runtime has no direct deletion grant or erasure claim.
+P1-21 must include these derivatives and cursor-key custody in authorized ordered
+export/deletion and restored-work suppression; stopping acquisition, closing a
+run or removing a protected file is not deletion. Preserve history/keys for
+authorized recovery; never revive closed authority or replay after consent loss.
+No customer data or production provider processing is enabled.

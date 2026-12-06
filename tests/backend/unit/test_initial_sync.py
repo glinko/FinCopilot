@@ -1,16 +1,18 @@
 import base64
 import json
+import os
 from datetime import datetime, timezone
 from decimal import Decimal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx2 as httpx
 import pytest
 from fincopilot_api.initial_sync import BankPage, CursorVault, SyncClaim, normalized_page
 from fincopilot_api.providers import quiltt as q
 from fincopilot_api.providers.sync_pages import QuilttBankReader
+from fincopilot_api.providers.sync_runtime import SyncRuntime, load_sync_runtime
 from fincopilot_api.worker.store import TerminalFailure
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
 
 def claim():
@@ -54,6 +56,63 @@ def bank(identity="synthetic_transaction", **changes):
 
 def normalize(rows):
     return normalized_page(claim(), BankPage(tuple(rows), None), datetime.now(timezone.utc))
+
+
+def runtime_descriptor():
+    return {
+        "cursor_key": bytes(range(32)).hex(),
+        "sources": [
+            {
+                "tenant_id": str(uuid4()),
+                "binding_id": str(uuid4()),
+                "environment_id": "env_synthetic",
+                "provider": {
+                    "reference": "fixture",
+                    "api_key": "synthetic-server-secret",
+                    "environment": "sandbox",
+                    "api_version": q.VERSION,
+                },
+            }
+        ],
+    }
+
+
+def test_runtime_registry_is_explicit_sandbox_only_and_has_no_duplicate_sources():
+    descriptor = runtime_descriptor()
+    runtime = SyncRuntime.model_validate(descriptor)
+    assert "synthetic-server-secret" not in repr(runtime)
+    descriptor["sources"].append(descriptor["sources"][0])
+    with pytest.raises(ValidationError):
+        SyncRuntime.model_validate(descriptor)
+    descriptor = runtime_descriptor()
+    descriptor["sources"][0]["provider"]["environment"] = "production"
+    with pytest.raises(ValidationError):
+        SyncRuntime.model_validate(descriptor)
+
+
+def test_runtime_file_requires_actual_platform_protection_and_rejects_duplicate_json(tmp_path):
+    descriptor = runtime_descriptor()
+    path = tmp_path / "sync.private.json"
+    path.write_text(json.dumps(descriptor))
+    path.chmod(0o600)
+    if not hasattr(os, "O_NOFOLLOW"):
+        with pytest.raises(TerminalFailure):
+            load_sync_runtime(path)
+        return
+    assert load_sync_runtime(path).sources[0].tenant_id == UUID(
+        descriptor["sources"][0]["tenant_id"]
+    )
+    path.chmod(0o644)
+    with pytest.raises(TerminalFailure):
+        load_sync_runtime(path)
+    path.chmod(0o600)
+    link = tmp_path / "linked.private.json"
+    link.symlink_to(path)
+    with pytest.raises(TerminalFailure):
+        load_sync_runtime(link)
+    path.write_text('{"cursor_key":"a","cursor_key":"b","sources":[]}')
+    with pytest.raises(TerminalFailure):
+        load_sync_runtime(path)
 
 
 def test_exact_bank_fields_and_separate_null_temporal_provenance():

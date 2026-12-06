@@ -169,3 +169,15 @@ locks through commit. Claim/consumption require the same current proof. Revocati
 suppresses prior receipts; a new grant cannot rebind them. A ready wakeup still
 requires fresh authorization before future P1-11/12 financial persistence. No new
 purpose, Profile-wide authority, real-data processing or retention policy is added.
+
+## P1-11 initial/history persistence
+
+Scheduling pins the existing actual financial_data consent ID/revision plus
+independent tenant/Owner/source/context generations. Acquisition and commit
+recheck current authority; commit locks conflicting roots through transaction end.
+Regrant, repair or changed mapping never refreshes an old job's proof. New source
+facts use only the guarded canonical page writer with provenance/issues/checkpoint/
+outbox. Public finance_import retains its Mock-only boundary. Server-only Basic
+Profile reads use a verified single-owner Sandbox context and exact current remote
+inventory; no token is exposed/issued, new browser purpose or production rights
+are inferred. See [sync contract](../architecture/INITIAL_HISTORY_SYNC.md).

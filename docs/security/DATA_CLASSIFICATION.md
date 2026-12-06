@@ -126,3 +126,18 @@ or queued. Queue hints contain four local UUID references only. Both new relatio
 FORCE RLS with no runtime table grants; source-owner inbox reads retain their RLS.
 See [security](WEBHOOK_SECURITY.md); these records remain subject to future scoped
 retention/export/deletion/restore handling in P1-21.
+
+## P1-11 source-work inventory
+
+Private sync_work retains immutable authorization references/proof, principal,
+lease/cooldown, stage/counts, observed date bounds and bounded error codes. Pages
+retain run/revision/cursor digests and stable outbox event key. Observations retain
+canonical source revision/effect, original allowed bank description, source/rule/
+upstream provenance and separate actual/unknown dates/timestamps. These remain
+protected financial/source metadata, not public operational metrics. Issues store
+only local page position/static reason, with no rejected values or raw payloads.
+Cursor plaintext stays in memory; dedicated-key AES-GCM ciphertext is run/source/
+revision-bound. Queue hints contain tenant/run UUIDs and a closed kind. No token,
+API key, bank payload, balance or merchant enters a message/log. Worker-only0600
+configuration holds approved Sandbox API and cursor keys; Basic headers remain
+server-side. No Session token is issued for this reader.

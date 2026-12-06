@@ -17,16 +17,22 @@ from financial_fixture import tenant_transaction
 from fincopilot_api import connection_lifecycle, finance, initial_sync, privacy
 from fincopilot_api.initial_sync import BankPage, CursorVault, SyncHint, claim_once
 from fincopilot_api.initial_sync import execute_page as run_page
+from fincopilot_api.provider_namespace import NamespaceIdentity
+from fincopilot_api.providers.contracts import ErrorCode, PageRequest, ProviderContext, SyncRequest
+from fincopilot_api.providers.mock import MockProvider, MockScenario
+from fincopilot_api.providers.quiltt import QuilttFailure
 from fincopilot_api.providers.webhooks import WebhookConfig, WebhookGateway
 from fincopilot_api.worker.initial_sync import create_sync_worker, dispatch_pending
 from fincopilot_api.worker.store import TerminalFailure, TransientFailure, database
 from fincopilot_api.worker.webhooks import execute_hint
 from fincopilot_api.workspace_authorization import resolve_scope
-from fincopilot_financial_domain.models import Allocation, ClassificationInput
+from fincopilot_financial_domain.errors import FinancialAccessDenied
+from fincopilot_financial_domain.models import AccountInput, Allocation, ClassificationInput
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_connection_lifecycle import source as source
+from test_finance import facts as source_facts
 from test_finance import ledger as ledger
 from test_financial_tenants import second_tenant as second_tenant
 from test_sandbox_connector import sandbox as sandbox
@@ -36,6 +42,21 @@ from test_workers import service as service
 from test_workers import until
 
 pytestmark = pytest.mark.integration
+
+
+def clear_sync_metadata(engine, tenant):
+    with engine.begin() as db:
+        for table in [
+            "sync_issues",
+            "sync_observations",
+            "sync_pages",
+            "event_outbox",
+            "sync_checkpoints",
+            "sync_work",
+            "sync_runs",
+            "transaction_external_refs",
+        ]:
+            db.execute(text(f"DELETE FROM app.{table} WHERE tenant_id=:tenant"), {"tenant": tenant})
 
 
 async def execute_page(*args, **kwargs):
@@ -96,14 +117,6 @@ async def sync_source(ledger, sandbox, source, service, migration_engine):
             )
             transactions = "SELECT id FROM app.transactions WHERE account_id IN (" + accounts + ")"
             params = {"tenant": workspace.tenant_id, "connection": source[0]}
-            db.execute(
-                text(
-                    "UPDATE app.transactions SET active_allocation_set_id=NULL WHERE id IN ("
-                    + transactions
-                    + ")"
-                ),
-                params,
-            )
             db.execute(
                 text(
                     "DELETE FROM app.transaction_allocations WHERE set_id IN (SELECT id FROM app.allocation_sets WHERE transaction_id IN ("
@@ -197,6 +210,10 @@ async def test_all_available_pages_partial_history_exact_metadata_and_idempotenc
         and state["issues"] == 1
     )
     assert state["available_pages_exhausted"] and state["history_coverage"] == "partial"
+    assert (
+        state["created"] == 2
+        and state["observed_from"] == state["observed_through"] == "2026-12-01"
+    )
     assert state["total"] is state["percentage"] is None
     with migration_engine.connect() as db:
         row = db.execute(
@@ -219,6 +236,15 @@ async def test_all_available_pages_partial_history_exact_metadata_and_idempotenc
             {"run": hint.run_id},
         ).scalar_one()
         assert b"synthetic_page_two" not in cipher
+        assert (
+            db.execute(
+                text(
+                    "SELECT count(*) FROM app.sync_pages p JOIN app.event_outbox e ON e.idempotency_key=p.event_key AND e.run_id=p.run_id WHERE p.run_id=:run"
+                ),
+                {"run": hint.run_id},
+            ).scalar_one()
+            == 2
+        )
 
 
 async def test_interrupted_page_retries_keep_checkpoint_and_fence_expired_claim(
@@ -350,7 +376,223 @@ async def test_owner_cross_tenant_principal_and_direct_dml_denied(
     finally:
         engine.dispose()
     assert tuple(counts(migration_engine, hint)) == (0, 0, 0, 0)
+    with migration_engine.connect() as db:
+        account = db.execute(
+            text("SELECT account_id FROM app.account_external_refs WHERE binding_id=:id LIMIT 1"),
+            {"id": binding},
+        ).scalar_one()
+    with pytest.raises(FinancialAccessDenied):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            scope = await resolve_scope(context, "unified", None)
+            await finance.import_transaction(
+                context, scope, account, "forbidden_legacy_sandbox_import", source_facts()
+            )
     assert await execute_page(config, hint, vault, pages) == "more"
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        "binding",
+        "profile",
+        "configuration",
+        "context",
+        "disconnect",
+        "namespace",
+        "tenant",
+        "membership",
+        "principal",
+    ],
+)
+async def test_source_generation_lifecycle_and_identity_changes_cancel_stale_work(
+    sync_source, ledger, migration_engine, changed
+):
+    binding, config, vault = sync_source
+    hint = await start(ledger, sync_source)
+    if changed == "disconnect":
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            selected = (
+                await context.session.execute(
+                    text("SELECT connection_id FROM app.provider_source_bindings WHERE id=:id"),
+                    {"id": binding},
+                )
+            ).scalar_one()
+            view = await connection_lifecycle.current(context, selected)
+            await connection_lifecycle.disconnect(
+                context,
+                selected,
+                connection_lifecycle.LifecycleAction(
+                    expected_revision=view.revision, request_id=uuid4()
+                ),
+            )
+    else:
+        statements = {
+            "binding": "UPDATE app.provider_source_bindings SET status='revoked',generation=generation+1 WHERE id=:binding",
+            "profile": "UPDATE app.provider_profiles SET generation=generation+1 WHERE id=(SELECT profile_id FROM app.provider_source_bindings WHERE id=:binding)",
+            "configuration": "UPDATE app.provider_configurations SET generation=generation+1 WHERE id=(SELECT configuration_id FROM app.provider_source_bindings WHERE id=:binding)",
+            "context": "UPDATE app.provider_profile_contexts SET generation=generation+1 WHERE profile_id=(SELECT profile_id FROM app.provider_source_bindings WHERE id=:binding)",
+            "namespace": "UPDATE app.provider_namespaces SET status='revoked' WHERE tenant_id=:tenant AND provider='quiltt'",
+            "tenant": "UPDATE app.tenants SET status='suspended' WHERE id=:tenant",
+            "membership": "UPDATE app.tenant_memberships SET status='revoked' WHERE tenant_id=:tenant AND user_id=:actor",
+            "principal": "UPDATE worker.principals SET status='revoked' WHERE id=:principal",
+        }
+        with migration_engine.begin() as db:
+            db.execute(
+                text(statements[changed]),
+                {
+                    "binding": binding,
+                    "tenant": hint.tenant_id,
+                    "actor": ledger[1].id,
+                    "principal": config.principal_id,
+                },
+            )
+    if changed == "principal":
+        with pytest.raises(TerminalFailure):
+            await execute_page(config, hint, vault, pages)
+    else:
+        assert await execute_page(config, hint, vault, pages) == "idle"
+    assert tuple(counts(migration_engine, hint)) == (0, 0, 0, 0)
+
+
+async def test_retry_after_is_durable_and_does_not_advance_source_checkpoint(
+    sync_source, ledger, migration_engine
+):
+    _, config, vault = sync_source
+    hint = await start(ledger, sync_source)
+
+    @asynccontextmanager
+    async def limited(claim):
+        class Reader:
+            async def fetch(self, scope, cursor):
+                raise QuilttFailure(ErrorCode.UNAVAILABLE, 37)
+
+        yield Reader()
+
+    with pytest.raises(TransientFailure):
+        await execute_page(config, hint, vault, limited)
+    with migration_engine.connect() as db:
+        remaining = db.execute(
+            text(
+                "SELECT extract(epoch FROM not_before-clock_timestamp()) FROM app.sync_work WHERE run_id=:run"
+            ),
+            {"run": hint.run_id},
+        ).scalar_one()
+        assert remaining > 35
+    assert await execute_page(config, hint, vault, pages) == "idle"
+    assert tuple(counts(migration_engine, hint)) == (0, 0, 0, 0)
+
+
+async def test_existing_mock_port_uses_same_writer_without_rescaling_or_currency_merge(
+    ledger, service, migration_engine
+):
+    factory, actor, _, workspace, _, _, _, connection, cash, _ = ledger
+    async with tenant_transaction(factory, actor) as context:
+        scope = await resolve_scope(context, "unified", None)
+        euro = await finance.create_account(
+            context,
+            scope,
+            workspace.id,
+            connection.id,
+            AccountInput("euro", "Synthetic euro", "EUR", 2),
+        )
+        row = (
+            await context.session.execute(
+                text("SELECT id,configuration_ref FROM app.provider_namespaces WHERE id=:id"),
+                {"id": factory.kw["info"]["namespace_id"]},
+            )
+        ).one()
+    provider_context = ProviderContext(
+        NamespaceIdentity(workspace.tenant_id, row.id, "mock", "synthetic", row.configuration_ref),
+        actor.id,
+    )
+    port = MockProvider(MockScenario(enrichment_unavailable=True))
+    profile = await port.create_profile(provider_context)
+    upstream = (await port.create_connection_session(provider_context, "initial_sync")).connection
+    cfg, local_profile, binding = uuid4(), uuid4(), uuid4()
+    values = {
+        "tenant": workspace.tenant_id,
+        "workspace": workspace.id,
+        "actor": actor.id,
+        "configuration": cfg,
+        "profile": local_profile,
+        "binding": binding,
+        "connection": connection.id,
+        "reference": row.configuration_ref,
+        "external_profile": profile.external_id,
+        "external_connection": upstream.external_id,
+        "proof": "a" * 64,
+    }
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO app.provider_configurations(id,tenant_id,adapter,environment,configuration_ref,status) VALUES(:configuration,:tenant,'mock','synthetic',:reference,'active')"
+            ),
+            values,
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.provider_profiles(id,tenant_id,configuration_id,authorized_user_id,external_id) VALUES(:profile,:tenant,:configuration,:actor,:external_profile)"
+            ),
+            values,
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,configuration_id,profile_id,external_connection_id,status,proof_digest) VALUES(:binding,:tenant,:workspace,:connection,:configuration,:profile,:external_connection,'verified',:proof)"
+            ),
+            values,
+        )
+        for account, external in [(cash, "cash"), (euro, "euro")]:
+            db.execute(
+                text(
+                    "INSERT INTO app.account_external_refs(tenant_id,workspace_id,connection_id,binding_id,account_id,external_id,proof_digest) VALUES(:tenant,:workspace,:connection,:binding,:account,:external,:proof)"
+                ),
+                {**values, "account": account.id, "external": external},
+            )
+    config = service[0]
+    selected = (binding, config, CursorVault(bytes(range(32))))
+
+    @asynccontextmanager
+    async def reader(claim):
+        class Reader:
+            async def fetch(self, scope, cursor):
+                page = await port.sync_transactions(
+                    provider_context, SyncRequest(upstream.external_id, PageRequest(1, cursor))
+                )
+                return BankPage(page.transactions, page.next_page)
+
+        yield Reader()
+
+    try:
+        hint = await start(ledger, selected)
+        assert await execute_page(config, hint, selected[2], reader) == "more"
+        assert await execute_page(config, hint, selected[2], reader) == "more"
+        assert await execute_page(config, hint, selected[2], reader) == "complete"
+        assert tuple(counts(migration_engine, hint)) == (3, 3, 3, 0)
+        with migration_engine.connect() as db:
+            rows = db.execute(
+                text(
+                    "SELECT currency,amount_minor,source_amount_minor,source_sign FROM app.transaction_versions WHERE source_workspace_id=:workspace ORDER BY currency,amount_minor"
+                ),
+                {"workspace": workspace.id},
+            ).all()
+            assert [tuple(r) for r in rows] == [
+                ("EUR", -3300, 3300, "debit_positive"),
+                ("USD", -120000, -120000, "debit_negative"),
+                ("USD", 1500, 1500, "debit_negative"),
+            ]
+    finally:
+        clear_sync_metadata(migration_engine, workspace.tenant_id)
+        with migration_engine.begin() as db:
+            for table in [
+                "account_external_refs",
+                "provider_source_bindings",
+                "provider_profiles",
+                "provider_configurations",
+            ]:
+                db.execute(
+                    text(f"DELETE FROM app.{table} WHERE tenant_id=:tenant"),
+                    {"tenant": workspace.tenant_id},
+                )
 
 
 async def test_same_source_schedules_and_deliveries_are_serialized(
@@ -416,7 +658,7 @@ async def test_unordered_history_and_incomplete_snapshots_preserve_confirmed_sta
             transaction,
             1,
             0,
-            (Allocation(ledger[3].id, Money(-1000, "USD", 2), "business"),),
+            (Allocation(ledger[4].id, Money(-1000, "USD", 2), "business"),),
         )
 
     @asynccontextmanager

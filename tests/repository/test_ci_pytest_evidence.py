@@ -59,9 +59,9 @@ class PytestEvidence(unittest.TestCase):
     def write(self, suite):
         self.report.write_bytes(ET.tostring(suite))
 
-    def test_backend_allows_only_enumerated_twenty_one_worker_omissions(self):
+    def test_backend_allows_only_enumerated_worker_omissions(self):
         self.write(self.fixture("backend-current", skips=True))
-        self.assertEqual(GUARD.validate(self.report, "backend-current"), (128, 21))
+        self.assertEqual(GUARD.validate(self.report, "backend-current"), (128, 43))
 
     def test_full_worker_suite_and_migration_recovery_require_real_cases(self):
         for profile in ("workers", "backend-clean", "backend-recovery", "unit"):

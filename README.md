@@ -199,3 +199,16 @@ bad records cannot silently round, default currency, infer economic type or impl
 complete history. Date-only values stay separate from actual UTC timestamps.
 Durable issue handling and runtime sync are later ingestion tasks. See the
 [normalization contract](docs/architecture/TRANSACTION_NORMALIZATION.md).
+
+## Initial and historical source import (P1-11)
+
+The opt-in importer uses durable source-bound work and atomic page commits for
+canonical facts, separate normalization metadata, minimal issues, encrypted
+checkpoint and outbox. Bank-only reads keep enrichment independent. Progress
+reports actual counts and unknown totals/history; exhausting a list never proves
+removal or complete bank history. Existing public Mock import remains Mock-only;
+Sandbox facts require the restricted page writer. See the
+[contract](docs/architecture/INITIAL_HISTORY_SYNC.md) and
+[synthetic recovery/run commands](docs/operations/INITIAL_SYNC_RUNBOOK.md).
+No provider importer, credentials or new HTTP/UI operation is enabled in default
+Compose/review. Actual verification status is in the task report.

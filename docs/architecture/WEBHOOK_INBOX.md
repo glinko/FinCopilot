@@ -120,3 +120,13 @@ ten-way SQL join with sequential indexed protected checks, preserving every
 Owner/tenant/member/consent/generation/expiry/empty-Profile condition, STABLE
 snapshot and private ACL. No previous migration byte or SQL/task deadline changes;
 populated-Profile repair and token/consent contracts remain unchanged.
+
+## P1-11 initial/history consumer
+
+The opt-in restricted dispatcher can seed source-bound work from ready, assigned,
+generation-matched initial/historical successful notifications. Current rights
+and the original proof are rechecked. Event UUID scheduling is idempotent; other
+notification types are not reinterpreted as initial/history commands. The actual
+import independently fetches bank-only pages and commits through the atomic
+[sync boundary](INITIAL_HISTORY_SYNC.md). Notification time is never source order,
+a removal or completeness proof. No receiver/worker is enabled by this handoff.

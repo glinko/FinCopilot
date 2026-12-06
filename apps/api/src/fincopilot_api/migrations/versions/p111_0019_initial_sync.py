@@ -10,6 +10,7 @@ depends_on = None
 
 def upgrade() -> None:
     op.execute(SCHEMA)
+    op.execute(IMPORT_GUARD)
     op.execute(SOURCE_LOCK)
     op.execute(FUNCTIONS)
     for name in ("sync_work", "sync_pages", "sync_observations", "sync_issues"):
@@ -45,6 +46,8 @@ def downgrade() -> None:
 
 
 SCHEMA = r"""
+ALTER TABLE app.transactions DROP CONSTRAINT transactions_provider_check;
+ALTER TABLE app.transactions ADD CONSTRAINT transactions_provider_check CHECK(provider IN ('mock','quiltt'));
 CREATE TABLE app.sync_work (
  run_id uuid PRIMARY KEY, tenant_id uuid NOT NULL, binding_id uuid NOT NULL,
  connection_id uuid NOT NULL, actor_id uuid NOT NULL, principal_id uuid NOT NULL,
@@ -78,6 +81,7 @@ REVOKE ALL ON FUNCTION app.sync_work_guard() FROM PUBLIC,fincopilot_app;
 CREATE TRIGGER sync_work_guard BEFORE UPDATE ON app.sync_work FOR EACH ROW EXECUTE FUNCTION app.sync_work_guard();
 CREATE TABLE app.sync_pages (
  run_id uuid NOT NULL REFERENCES app.sync_work(run_id), tenant_id uuid NOT NULL, binding_id uuid NOT NULL, revision integer NOT NULL CHECK(revision>0),
+ event_key uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
  request_digest text NOT NULL CHECK(request_digest ~ '^[0-9a-f]{64}$'),
  next_digest text CHECK(next_digest ~ '^[0-9a-f]{64}$'),
  accepted_count integer NOT NULL CHECK(accepted_count BETWEEN 0 AND 100),
@@ -90,6 +94,7 @@ CREATE TABLE app.sync_observations (
  run_id uuid NOT NULL, page_revision integer NOT NULL, position integer NOT NULL CHECK(position BETWEEN 0 AND 99),
  tenant_id uuid NOT NULL, workspace_id uuid NOT NULL, binding_id uuid NOT NULL,
  transaction_id uuid NOT NULL, source_revision integer NOT NULL,
+ source_effect text NOT NULL CHECK(source_effect IN ('created','unchanged')),
  source_schema_version varchar(100) NOT NULL, rule_version varchar(100) NOT NULL,
  entry_type text CHECK(entry_type IN ('debit','credit')), description varchar(2000),
  authorized_date date, authorized_at timestamptz, posted_date date, posted_at timestamptz,
@@ -116,6 +121,20 @@ CREATE FUNCTION app.sync_observation_guard() RETURNS trigger LANGUAGE plpgsql
 REVOKE ALL ON FUNCTION app.sync_observation_guard() FROM PUBLIC,fincopilot_app;
 CREATE TRIGGER sync_observation_guard BEFORE UPDATE ON app.sync_observations FOR EACH ROW EXECUTE FUNCTION app.sync_observation_guard();
 CREATE TRIGGER sync_issue_guard BEFORE UPDATE ON app.sync_issues FOR EACH ROW EXECUTE FUNCTION app.sync_observation_guard();
+"""
+
+IMPORT_GUARD = r"""
+-- Retain the original public Mock-only import boundary. Sandbox bank facts can
+-- enter only via the source-bound atomic page writer below, with full metadata.
+CREATE OR REPLACE FUNCTION app.finance_import(p_workspace uuid,p_account uuid,p_external text,p_expected integer,p_data jsonb)
+ RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM app.lifecycle_require_acquisition((SELECT connection_id FROM app.accounts WHERE tenant_id=app.current_tenant_id() AND id=p_account));
+ IF NOT EXISTS(SELECT 1 FROM app.accounts WHERE tenant_id=app.current_tenant_id() AND source_workspace_id=p_workspace
+  AND id=p_account AND provider='mock') THEN RAISE EXCEPTION 'Access denied' USING ERRCODE='42501'; END IF;
+ RETURN app.finance_import_pre_lifecycle(p_workspace,p_account,p_external,p_expected,p_data);
+END $$;
+REVOKE ALL ON FUNCTION app.finance_import(uuid,uuid,text,integer,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.finance_import(uuid,uuid,text,integer,jsonb) TO fincopilot_app;
 """
 
 # Source proof is a new fixed private function; predecessors remain immutable.
@@ -181,6 +200,10 @@ BEGIN
  PERFORM app.lifecycle_require_acquisition(c.id);
  IF EXISTS(SELECT 1 FROM app.provider_source_bindings WHERE tenant_id=p_tenant AND profile_id=p.id
   AND (workspace_id<>w.id OR status<>'verified')) THEN RAISE EXCEPTION 'Incomplete profile mapping' USING ERRCODE='42501'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM app.account_external_refs WHERE tenant_id=p_tenant AND binding_id=b.id) OR
+  (SELECT count(*) FROM app.provider_source_bindings z JOIN app.account_external_refs f
+   ON f.tenant_id=z.tenant_id AND f.binding_id=z.id WHERE z.tenant_id=p_tenant AND z.profile_id=p.id)>100 THEN
+  RAISE EXCEPTION 'Sync inventory unavailable' USING ERRCODE='42501'; END IF;
  SELECT encode(sha256(convert_to(COALESCE(jsonb_agg(jsonb_build_array(z.id,z.generation,f.account_id,f.external_id)
   ORDER BY z.id,f.account_id)::text,'[]'),'UTF8')),'hex') INTO mapping
  FROM app.provider_source_bindings z LEFT JOIN app.account_external_refs f ON f.tenant_id=z.tenant_id AND f.binding_id=z.id
@@ -357,7 +380,7 @@ BEGIN
    END IF;
   END IF;
   IF expected IS NULL THEN created=created+1; END IF;
-  tx=app.finance_import(b.workspace_id,account,canonical_external,COALESCE(expected,0),item->'facts');
+  tx=app.finance_import_pre_lifecycle(b.workspace_id,account,canonical_external,COALESCE(expected,0),item->'facts');
   from_day=LEAST(from_day,(item->'facts'->>'transaction_date')::date);
   through_day=GREATEST(through_day,(item->'facts'->>'transaction_date')::date);
   SELECT source_revision INTO revision FROM app.transactions WHERE id=tx AND tenant_id=p_tenant;
@@ -369,9 +392,10 @@ BEGIN
    AND account_id=account AND external_id=item->>'external_id' AND transaction_id=tx) THEN
    RAISE EXCEPTION 'Conflicting proved transaction mapping' USING ERRCODE='23514'; END IF;
   INSERT INTO app.sync_observations(run_id,page_revision,position,tenant_id,workspace_id,binding_id,transaction_id,
-   source_revision,source_schema_version,rule_version,entry_type,description,authorized_date,authorized_at,
+   source_revision,source_effect,source_schema_version,rule_version,entry_type,description,authorized_date,authorized_at,
    posted_date,posted_at,provider_updated_at,ingested_at,upstream_provider)
   VALUES(w.run_id,p_revision+1,(item->>'position')::integer,p_tenant,b.workspace_id,b.id,tx,revision,
+   CASE WHEN expected IS NULL THEN 'created' ELSE 'unchanged' END,
    item->>'schema',item->>'rule',item->>'entry_type',item->>'description',(item->>'authorized_date')::date,
    (item->>'authorized_at')::timestamptz,(item->>'posted_date')::date,(item->>'posted_at')::timestamptz,
    (item->>'provider_updated_at')::timestamptz,(item->>'ingested_at')::timestamptz,item->>'upstream_provider');
@@ -389,7 +413,8 @@ BEGIN
   profile_generation=EXCLUDED.profile_generation,configuration_generation=EXCLUDED.configuration_generation,
   consent_id=EXCLUDED.consent_id,consent_revision=EXCLUDED.consent_revision,sealed_cursor=EXCLUDED.sealed_cursor;
  INSERT INTO app.event_outbox(tenant_id,binding_id,run_id,event_type,idempotency_key)
- VALUES(p_tenant,b.id,r.id,'source.page_committed.v1',gen_random_uuid());
+ VALUES(p_tenant,b.id,r.id,'source.page_committed.v1',
+  (SELECT s.event_key FROM app.sync_pages s WHERE s.run_id=w.run_id AND s.revision=p_revision+1));
  UPDATE app.sync_work SET page_revision=page_revision+1,attempts=0,lease_id=NULL,lease_until=NULL,
   accepted_count=accepted_count+accepted,created_count=created_count+created,issue_count=issue_count+issues,
   observed_from=LEAST(observed_from,from_day),observed_through=GREATEST(observed_through,through_day),
@@ -416,7 +441,9 @@ END $$;
 CREATE FUNCTION worker.sync_pending(p_principal uuid,p_tenant uuid,p_kind text) RETURNS SETOF uuid
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
- IF session_user<>'fincopilot_worker' OR NOT EXISTS(SELECT 1 FROM worker.principals
+ IF session_user<>'fincopilot_worker' OR p_kind IS NULL OR p_kind NOT IN ('initial','historical') OR
+  NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=session_user AND NOT rolsuper AND NOT rolbypassrls
+  AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication) OR NOT EXISTS(SELECT 1 FROM worker.principals
   WHERE tenant_id=p_tenant AND id=p_principal AND db_role=session_user AND status='active') THEN
   RAISE EXCEPTION 'Sync worker denied' USING ERRCODE='42501'; END IF;
  RETURN QUERY SELECT w.run_id FROM app.sync_work w JOIN app.sync_runs r ON r.id=w.run_id
@@ -427,7 +454,9 @@ CREATE FUNCTION worker.sync_seed(p_principal uuid,p_tenant uuid,p_kind text) RET
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE d record; actor uuid; proof jsonb; amount integer=0;
 BEGIN
- IF session_user<>'fincopilot_worker' OR p_kind NOT IN ('initial','historical') OR NOT EXISTS(
+ IF session_user<>'fincopilot_worker' OR p_kind IS NULL OR p_kind NOT IN ('initial','historical') OR
+  NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=session_user AND NOT rolsuper AND NOT rolbypassrls
+  AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication) OR NOT EXISTS(
   SELECT 1 FROM worker.principals WHERE tenant_id=p_tenant AND id=p_principal AND db_role=session_user AND status='active') THEN
   RAISE EXCEPTION 'Sync worker denied' USING ERRCODE='42501'; END IF;
  FOR d IN SELECT e.id,e.binding_id,v.source_proof FROM app.webhook_events e

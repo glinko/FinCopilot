@@ -120,3 +120,13 @@ Actual commands/results and source revisions belong in the P1-09 report.
 No existing financial/schema migration changes. Current transport date validation
 tightens rejection of malformed inputs; valid declared Date values remain compatible.
 Code rollback before runtime enablement leaves all existing facts untouched.
+
+## P1-11 persistence consumer
+
+P1-11 adds the source-bound atomic initial/history writer for accepted facts,
+schema/rule/timing provenance, minimal issues, observed date bounds, sealed
+checkpoint and outbox. A separate bank-only projection excludes enrichment from
+acquisition validation. Known conflicting source records require P1-13 ordering/
+reconciliation; current facts and user decisions remain unchanged. See the
+[sync contract](INITIAL_HISTORY_SYNC.md) and actual P1-11 verification report.
+Earlier no-migration/no-runtime statements describe P1-09's checkpoint.

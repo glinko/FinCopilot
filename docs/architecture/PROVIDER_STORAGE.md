@@ -155,3 +155,15 @@ notification worker. A ready notification is only a durable wakeup, not imported
 facts or complete history. See [inbox contract](WEBHOOK_INBOX.md) and
 [verification/enablement](../security/WEBHOOK_SECURITY.md). Existing P1-08 statements
 about missing delivery state describe its historical checkpoint.
+
+## P1-11 initial/history writer
+
+Append0019 adds private forced-RLS work/page/observation/issue tables, retaining
+existing sync_runs/checkpoints/outbox and canonical facts. Work authority is
+immutable; generation/consent/lease checks repeat before network and at commit.
+The canonical transaction provider constraint now includes Quiltt, with unchanged
+account/provider lineage FKs. Public finance_import remains Mock-only; only the
+restricted source-bound page writer may use the existing private canonical core
+for Sandbox facts, atomically with provenance/issues/checkpoint/outbox. No generic
+Sandbox financial-DML grant or key/worker activation. See the
+[sync contract](INITIAL_HISTORY_SYNC.md); P1-13/18/19/21/22 handoffs remain separate.

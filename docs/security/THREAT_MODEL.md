@@ -163,3 +163,20 @@ wakeups, bounded retries and durable terminal state. No raw body/secret diagnost
 See [verification](WEBHOOK_SECURITY.md) and [inbox](../architecture/WEBHOOK_INBOX.md).
 Hosted delivery/rights, future importer atomicity and P1-21 retention/deletion/
 restore suppression remain explicit enablement/consumer obligations.
+
+## P1-11 initial/history delta
+
+Optional ready hint or actual Owner intent -> immutable scoped work -> fenced
+claim -> verified Sandbox key/Profile inventory -> bounded bank-only read ->
+normalization -> current-authorization atomic facts/provenance/issues/checkpoint/
+outbox. Current roots reject queued/in-flight revoked or regranted consent,
+foreign identities, expanded inventory and changed generations. Source/work locks
+serialize imports; ciphertext authenticates run/source/revision; cursor loops and
+late constraints cannot advance progress or overwrite a newer claim. Missing or
+unordered history never proves removal or replaces confirmed financial decisions.
+Quiltt Basic Auth is fixed-host, two-query, server-only and introspected SANDBOX;
+there is no new browser token/session-issuance path. Dedicated queues and bounded
+claims/retries/cooldowns recover broker/process loss without raw-data messages.
+Default-off operation and customer/production gates remain. Vendor-hosted Basic
+read validation, deployment/usage budgets and P1-21 erasure remain pre-enablement
+work, not claimed experiments or production readiness.

@@ -170,3 +170,14 @@ The separate restricted worker can only consume an assigned active subscription'
 exact claim after current proof checks, producing a durable wakeup. No financial
 table grant, tenant-admin bypass or new end-user permission is introduced.
 [Detailed contract](WEBHOOK_SECURITY.md).
+
+## P1-11 source work
+
+Four new sync relations FORCE RLS and grant no runtime table access. Fixed app
+schedule/status functions require the source's actual Owner, current tenant and
+consent; a tenant administrator or business allocation grants nothing. Assigned
+least-privileged worker login/principal and immutable source proof constrain
+claim/commit/recovery; stale leases and roots cannot write. Only the narrow page
+writer can import Sandbox facts through the existing private canonical core.
+Public Mock import stays restricted, and private core helpers remain uncallable
+by the worker/app roles. No direct financial SELECT/DML or public key exposure.
