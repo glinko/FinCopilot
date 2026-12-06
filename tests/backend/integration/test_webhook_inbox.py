@@ -368,7 +368,15 @@ async def test_receipt_authorization_locks_serialize_with_revocation(
 
     async def revoke():
         async with tenant_transaction(ledger[0], ledger[1]) as context:
-            await privacy.revoke_consent(context, ledger[3].id, "financial_data")
+            consents = await privacy.list_consents(context)
+            selected = next(
+                c
+                for c in consents
+                if c.workspace_id == ledger[3].id
+                and c.purpose == "financial_data"
+                and c.revoked_at is None
+            )
+            await privacy.revoke(context, selected.id)
 
     task = asyncio.create_task(revoke())
     try:
@@ -410,7 +418,15 @@ async def test_regrant_does_not_rebind_suppressed_event_but_new_notice_can_progr
     gateway, endpoint, notice, _ = inbox
     await gateway.receive(endpoint, (notice,))
     async with tenant_transaction(ledger[0], ledger[1]) as context:
-        await privacy.revoke_consent(context, ledger[3].id, "financial_data")
+        consents = await privacy.list_consents(context)
+        selected = next(
+            c
+            for c in consents
+            if c.workspace_id == ledger[3].id
+            and c.purpose == "financial_data"
+            and c.revoked_at is None
+        )
+        await privacy.revoke(context, selected.id)
     assert await gateway.dispatch_once(endpoint, Capture()) == 0
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         await privacy.grant(context, ledger[3].id, "financial_data", privacy.POLICY_VERSION)

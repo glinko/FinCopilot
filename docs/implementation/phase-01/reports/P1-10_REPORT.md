@@ -89,3 +89,12 @@ mypy and existing repository/infrastructure checks; log /tmp/fincopilot-p110-pyt
 PostgreSQL verification at that source is in progress. Subsequent proof-immutability/
 retry/regrant tests and detailed wire-schema documentation require a fresh native
 run before closure. No current/future native result is inferred from those edits.
+
+
+Native PG attempt1 at9fdd566 stopped after239 passed/7 broker omissions on a test
+helper error: the new race test called nonexistent privacy.revoke_consent instead
+of the actual list_consents/revoke API. Corrected the test to resolve the current
+Owner consent and call privacy.revoke; no product assertion or security gate was
+weakened. The first attempt is failed evidence, not a full integration pass.
+Windows repository120 cases (21 existing platform/tool skips), hygiene587 files,
+actual OpenAPI/client parity and web/client TypeScript checks exited0.
