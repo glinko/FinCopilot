@@ -1,4 +1,5 @@
 """Security boundaries for source selection and immutable applied migrations."""
+
 import importlib.util
 import json
 import socket
@@ -33,8 +34,15 @@ class SourceBoundary(unittest.TestCase):
         (self.root / "README.md").write_bytes(b"Approved documentation\n")
         (self.root / "operator.py").write_bytes(b"print('approved operator')\n")
         self.git("add", ".")
-        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-                 "commit", "-qm", "Synthetic release")
+        self.git(
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "commit",
+            "-qm",
+            "Synthetic release",
+        )
         self.commit = self.git("rev-parse", "HEAD").strip()
 
     def git(self, *args):
@@ -84,8 +92,15 @@ class AppliedMigrationBoundary(unittest.TestCase):
         self.addCleanup(self.root_patch.stop)
         self.addCleanup(self.base_patch.stop)
         self.receipt = self.base / "migration-history.private.json"
-        self.receipt.write_text(json.dumps({"instance_id": "owned", "applied_head": "0001",
-                                          "migrations": REVIEW.migration_sources()}))
+        self.receipt.write_text(
+            json.dumps(
+                {
+                    "instance_id": "owned",
+                    "applied_head": "0001",
+                    "migrations": REVIEW.migration_sources(),
+                }
+            )
+        )
         self.receipt.chmod(0o600)
         self.values = {"FINCOPILOT_INSTANCE_ID": "owned"}
 
@@ -96,10 +111,11 @@ class AppliedMigrationBoundary(unittest.TestCase):
         with self.assertRaises(REVIEW.S.StackError):
             REVIEW.verify_migration_history(self.values, "0001")
 
-
     def test_foreign_instance_or_actual_head_requires_reconciliation(self):
-        for values, head in [({"FINCOPILOT_INSTANCE_ID": "foreign"}, "0001"),
-                             (self.values, "different")]:
+        for values, head in [
+            ({"FINCOPILOT_INSTANCE_ID": "foreign"}, "0001"),
+            (self.values, "different"),
+        ]:
             with self.subTest(head=head), self.assertRaises(REVIEW.S.StackError):
                 REVIEW.verify_migration_history(values, head)
 
@@ -110,34 +126,46 @@ class AppliedMigrationBoundary(unittest.TestCase):
 
 
 class FinancialRecoveryScope(unittest.TestCase):
-    fixture = {"tenant_id": "00000000-0000-4000-8000-000000000001",
-               "accounts": {"review-administrator": {
-                   "user_id": "00000000-0000-4000-8000-000000000002"}}}
+    fixture = {
+        "tenant_id": "00000000-0000-4000-8000-000000000001",
+        "accounts": {"review-administrator": {"user_id": "00000000-0000-4000-8000-000000000002"}},
+    }
 
     def test_grown_inventory_keeps_exact_scoped_identity_fingerprint(self):
         def compose(*args):
             self.assertIn("SET LOCAL ROLE fincopilot_app", args[-1])
             self.assertIn("jsonb_agg(id ORDER BY id)", args[-1])
             return "owned=5:" + "a" * 64 + "\nforeign=0\n"
-        self.assertEqual(BACKUP.financial_scope_proof(compose, self.fixture),
-                         {"owned": "owned=5:" + "a" * 64, "foreign": 0})
+
+        self.assertEqual(
+            BACKUP.financial_scope_proof(compose, self.fixture),
+            {"owned": "owned=5:" + "a" * 64, "foreign": 0},
+        )
 
     def test_foreign_visibility_or_missing_owned_proof_fails_closed(self):
-        for response in ["owned=5:" + "a" * 64 + "\nforeign=1\n",
-                         "foreign=0\n", "owned=5:invalid\nforeign=0\n"]:
+        for response in [
+            "owned=5:" + "a" * 64 + "\nforeign=1\n",
+            "foreign=0\n",
+            "owned=5:invalid\nforeign=0\n",
+        ]:
             with self.subTest(response=response), self.assertRaises(ValueError):
                 BACKUP.financial_scope_proof(lambda *args: response, self.fixture)
 
     def test_untrusted_fixture_identifier_never_reaches_sql(self):
         with self.assertRaises(ValueError):
-            BACKUP.financial_scope_proof(lambda *args: self.fail("Unexpected SQL"),
-                                        {**self.fixture, "tenant_id": "'; SELECT 1; --"})
+            BACKUP.financial_scope_proof(
+                lambda *args: self.fail("Unexpected SQL"),
+                {**self.fixture, "tenant_id": "'; SELECT 1; --"},
+            )
 
 
 class DailyRetentionBoundary(unittest.TestCase):
     def snapshot(self, identifier, tags=None):
-        return {"id": identifier, "hostname": socket.gethostname(),
-                "tags": tags if tags is not None else ["fincopilot-review", "daily"]}
+        return {
+            "id": identifier,
+            "hostname": socket.gethostname(),
+            "tags": tags if tags is not None else ["fincopilot-review", "daily"],
+        }
 
     def test_only_daily_removals_from_verified_plan_are_executed(self):
         new, old = "a" * 64, "b" * 64
@@ -154,16 +182,25 @@ class DailyRetentionBoundary(unittest.TestCase):
         foreign = {**self.snapshot(old), "hostname": "foreign"}
         for selected in [manual, foreign]:
             plan = [{"keep": [self.snapshot(new)], "remove": [selected]}]
-            with self.subTest(selected=selected), patch.object(BACKUP, "run_restic", return_value=json.dumps(plan)) as run:
+            with (
+                self.subTest(selected=selected),
+                patch.object(BACKUP, "run_restic", return_value=json.dumps(plan)) as run,
+            ):
                 with self.assertRaises(ValueError):
                     BACKUP.retain_daily(new)
                 self.assertEqual(run.call_count, 1)
 
     def test_new_recovery_point_must_survive_and_bad_plans_fail_closed(self):
         new = "a" * 64
-        for plan in [[], [{"keep": [], "remove": [self.snapshot(new)]}],
-                     [{"keep": [self.snapshot(new)], "remove": [self.snapshot(new)]}]]:
-            with self.subTest(plan=plan), patch.object(BACKUP, "run_restic", return_value=json.dumps(plan)) as run:
+        for plan in [
+            [],
+            [{"keep": [], "remove": [self.snapshot(new)]}],
+            [{"keep": [self.snapshot(new)], "remove": [self.snapshot(new)]}],
+        ]:
+            with (
+                self.subTest(plan=plan),
+                patch.object(BACKUP, "run_restic", return_value=json.dumps(plan)) as run,
+            ):
                 with self.assertRaises(ValueError):
                     BACKUP.retain_daily(new)
                 self.assertEqual(run.call_count, 1)
