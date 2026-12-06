@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useWorkspaces } from "./workspace-provider";
+import { AccountDiscovery } from "./account-setup";
 import {
   connectorAction,
   newConnectorIntent,
@@ -70,6 +71,7 @@ function ConnectorFlow({
   const outcome = useRef<HTMLParagraphElement | null>(null);
   const open = attempt?.state === "open";
   const [pending, setPending] = useState(false);
+  const [setupNonce, setSetupNonce] = useState<string | null>(null);
 
   useEffect(() => {
     alive.current = true;
@@ -130,6 +132,7 @@ function ConnectorFlow({
         setExpired(false);
         setNotice("Connection cancelled. No accounts were imported.");
       } else if (result.state === "verified") {
+        setSetupNonce(intent.current.nonce);
         intent.current = null;
         setPending(false);
         setNotice(
@@ -198,11 +201,12 @@ function ConnectorFlow({
           {notice}
         </p>
       )}
-      {attempt?.state === "verified" && (
-        <p>
-          Account setup and ownership attribution will be available in a later
-          build.
-        </p>
+      {attempt?.state === "verified" && setupNonce && (
+        <AccountDiscovery
+          attemptId={attempt.id}
+          issuer="mock"
+          nonce={setupNonce}
+        />
       )}
       {open && (
         <dialog

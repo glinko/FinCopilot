@@ -45,7 +45,7 @@ def money(row: RowMapping, field: str) -> Money | None:
 
 def account_entity(row: RowMapping) -> Account:
     return Account(row["id"],row["connection_id"],row["source_workspace_id"],AccountInput(
-        row["external_id"],row["name"],row["currency"],row["currency_exponent"],row["account_type"],row["ownership"],row["usage"]))
+        row["external_id"],row["name"],row["currency"],row["currency_exponent"],row["account_type"],row["ownership"],row["usage"]),row["provider"])
 
 
 def transaction_entity(row: RowMapping) -> Transaction:

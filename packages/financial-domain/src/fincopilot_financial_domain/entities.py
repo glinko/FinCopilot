@@ -29,6 +29,7 @@ class Account:
     connection_id: UUID
     source_workspace_id: UUID
     details: AccountInput
+    provider: Literal["mock", "quiltt"] = "mock"
 
 
 @dataclass(frozen=True, slots=True)

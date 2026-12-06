@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { components } from "@fincopilot/api-client";
 import { useWorkspaces } from "./workspace-provider";
+import { AccountDiscovery } from "./account-setup";
 import { checkResponse, csrfHeaders, workspaceApi } from "@/lib/workspaces";
 import { newConnectorIntent } from "@/lib/connectors";
 import { loadPinnedQuiltt, openQuiltt } from "@/lib/quiltt-sdk";
@@ -57,6 +58,7 @@ function QuilttAttempt({
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(false);
+  const [setupNonce, setSetupNonce] = useState<string | null>(null);
   const intent = useRef<Intent | null>(null);
   const current = useRef<AbortController | null>(null);
   const alive = useRef(true);
@@ -243,6 +245,7 @@ function QuilttAttempt({
       if (!alive.current || !isCurrent()) return;
       apply(result.data!);
       if (result.data!.state === "verified") {
+        setSetupNonce(proof.nonce);
         sdkCleanup.current?.();
         sdkCleanup.current = null;
         intent.current = null;
@@ -330,6 +333,13 @@ function QuilttAttempt({
         )}
       </div>
       {message && <p role={failed ? "alert" : "status"}>{message}</p>}
+      {attempt?.state === "verified" && setupNonce && (
+        <AccountDiscovery
+          attemptId={attempt.id}
+          issuer="quiltt"
+          nonce={setupNonce}
+        />
+      )}
     </section>
   );
 }
