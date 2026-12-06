@@ -59,6 +59,9 @@ Automatic source selection/cutover UI is not implemented here.
 Existing proved transaction references resolve canonical identity before writing.
 Otherwise the original scoped bank key is usable only when the verified upstream
 connection and account references exactly match the canonical source location.
+P1-06 connections store a Profile-context key; their original upstream location
+is resolved through the verified Connector receipt and binding proof, not by
+treating that context key as a bank connection ID.
 This preserves idempotence with the existing Mock gateway and all legacy IDs.
 A changed source location without a proved transaction reference produces
 source_mapping_requires_reconciliation until actual continuity mappings exist.

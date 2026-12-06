@@ -386,7 +386,15 @@ BEGIN
   IF NOT FOUND THEN
    IF NOT EXISTS(SELECT 1 FROM app.accounts a JOIN app.connections c
     ON c.tenant_id=a.tenant_id AND c.id=a.connection_id WHERE a.tenant_id=p_tenant AND a.id=account
-    AND c.external_id=b.external_connection_id AND a.external_id=item->>'account') THEN
+    AND a.external_id=item->>'account' AND (c.external_id=b.external_connection_id OR
+     EXISTS(SELECT 1 FROM (
+       SELECT id,tenant_id,workspace_id,context_id,external_connection_id,state,'mock' AS adapter FROM app.connector_attempts
+       UNION ALL
+       SELECT id,tenant_id,workspace_id,context_id,external_connection_id,state,'quiltt' FROM app.sandbox_connector_attempts
+      ) receipt WHERE receipt.tenant_id=p_tenant AND receipt.workspace_id=b.workspace_id
+       AND receipt.state='verified' AND receipt.adapter=c.provider
+       AND receipt.context_id::text=c.external_id AND receipt.external_connection_id=b.external_connection_id
+       AND b.proof_digest=encode(sha256(convert_to(receipt.adapter||':'||receipt.id::text,'UTF8')),'hex')))) THEN
     INSERT INTO app.sync_issues(run_id,tenant_id,binding_id,page_revision,position,reason)
     VALUES(w.run_id,p_tenant,w.binding_id,p_revision+1,(item->>'position')::integer,'source_mapping_requires_reconciliation');
     accepted=accepted-1;issues=issues+1;CONTINUE;

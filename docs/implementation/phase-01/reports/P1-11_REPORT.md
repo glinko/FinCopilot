@@ -142,3 +142,7 @@ for a changed source. Binding-derived keys would have broken idempotence with th
 legacy Mock gateway and were removed. Unrelated unmapped legacy rows do not block
 new original-source facts. Synthetic coverage checks legacy-gateway idempotence,
 unproved/proved changed-source aliases and actual banking route selection.
+P1-06 uses a context UUID as the canonical connection external key; the original
+upstream location is therefore resolved through its verified Connector receipt
+and matching binding proof. Both accepted Mock and Sandbox metadata paths retain
+their existing identity representation; no predecessor or legacy key is changed.
