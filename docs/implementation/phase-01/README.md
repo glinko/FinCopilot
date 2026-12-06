@@ -17,7 +17,9 @@ ordinary testing step, not a phase approval gate. One step per invocation remain
 
 P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
 limits. Phase1 closed steps:10; no mandatory denominator is inferred. Original
-review checkpoints below are historical. Runtime remains e6686e1/p104_0013.
+review checkpoints below are historical. Runtime is now23ea159/p110_0018,
+review/synthetic; [actual publication receipt](../review-environment/P1-10_PUBLICATION_RECEIPT.md).
+Maintainer accepted P1-10 and explicitly requested exactly P1-11 next.
 
 Current continuation: P1-08 accepted at `f7dd34e`, supplying persistent provider
 storage. P1-04 is accepted at ee51f48: explicit Profile contexts and mediated one-use synthetic

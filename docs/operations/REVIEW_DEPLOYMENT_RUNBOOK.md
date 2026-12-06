@@ -222,6 +222,14 @@ daemon-reload and explicit one-shot positive/negative checks before enabling tim
 
 ## Current deployment and handoff
 
+Current publication: review-20261206-p110-23ea159, source/operator pin
+`/srv/fincopilot/review-source-23ea159`, schema p110_0018. See
+[P1-10 actual receipt](../implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
+Older source/expiry paragraphs below preserve previous operational evidence.
+Recovery compares captured actual runtime account scope with the restored copy;
+it no longer assumes a fixed two-account demo inventory. Existing backup packets
+and unrelated policies remain preserved.
+
 P0-14 separately prepares [accepted-state roadmap automation](ROADMAP_AUTOMATION.md).
 Its fixed trusted-main/data-only publisher and dedicated timer are candidates until
 independently accepted and installed. It must never replace the immutable operator

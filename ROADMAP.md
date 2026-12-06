@@ -1,10 +1,12 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-10 Quiltt webhook gateway is completed (implementer_verified at f4bc688) on
-`codex/p1-10-webhooks`; see [report](docs/implementation/phase-01/reports/P1-10_REPORT.md).
-Ten Phase1 steps are closed. Receiver/worker remain default-off; no runtime publication or phase closure is claimed.
+Current implementation: P1-10 is maintainer-accepted at a1fa6a0 (tested product f4bc688),
+all fetched branch history integrated into main. Existing review/synthetic runtime
+is healthy at23ea159/p110_0018; [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
+Ten Phase1 steps are closed. Provider receiver/workers remain default-off. One
+P1-11 initial/history sync step is explicitly authorized next; no phase closure.
 
-Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. Ten Phase1 steps are closed; no new phase, task batch or deployment is authorized.
+Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies. P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 remains 15/16 accepted. P1-01/02/03/08/04/05 accepted; P1-06/07/09/10 verified completed; P1-04 source ee51f48. Maintainer authorized rollout to the existing fincopilot.rootnode.cv review/synthetic system, then one P1-05 Connector task stopped at review. See [rollout plan](docs/implementation/review-environment/P1-04_ROLLOUT.md) and [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md). Runtime e6686e1 is deployed/healthy at p104_0013; see the P1-04 publication receipt. P1-05 accepted at009fec3: Mock + opt-in Quiltt Sandbox under accepted ADR-018;368 units,181 PostgreSQL (+20 permitted broker skips),86 UI tests and11 browser checks passed. No external runtime activation or new live bank-link E2E is claimed. No Connector/live banking/customer-data activation.
 
@@ -125,6 +127,7 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | PLAN-02-001 | Phase 2 | Preserve provisional currency/coverage/freshness/removal rules and deterministic analytics; reconcile after Phase1 canonical/event evidence | Phase0 N+2 lookahead recorded in P0-13; specification/pack approval still pending | Maintainer/planning run; Phase1 milestones or material contract changes |
 | FOLLOWUP-P009-01 | Phase 1/provider approval | Resume provider comparison, FinGoal enrichment/business/webhook/refresh and cost/data-use-rights research | Deferred by maintainer acceptance of existing Phase0 Sandbox scope; capabilities/rights not inferred | Provider owner/maintainer; before affected P1-02/P1-03/P1-15 approval, expanded Sandbox capability, live/paid/customer-data use; carry into Phase0 closure |
 | FOLLOWUP-SECRET-BASELINE-01 | CI / historical source metadata | Review4 existing generic-detector alerts: one marked synthetic fixture and3 independently rehashed public source digests; no new P1-10 findings | Further attention required; no scanner rule/threshold changed, no new credential exposure | Maintainer/CI owner; [P1-10 evidence](docs/implementation/phase-01/reports/P1-10_REPORT.md), before claiming full-history security green |
+| FOLLOWUP-CI-PREVIEW-01 | CI tenant preview | Hosted identity scenarios pass; subsequent preview fails before browser scenarios on main b573271; investigate actual reusable-image inspection/tool compatibility and reproduce | Further attention required; no scenario claimed passing or assertions weakened | CI owner; [rollout receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md), before full browser-green claim |
 | PLAN-03-001 | Phase 3 | Review provisional expense intelligence specification; later reconcile against Phase 1–2 and prepare pack | Proposed | Planning agent; Phase 1 lookahead, Phase 2 milestones |
 | PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
 | PLAN-05-001 | Phase 5 | Create first AI Copilot specification with tool boundaries and evaluation gates | Proposed | Planning agent; Phase 3 lookahead |
