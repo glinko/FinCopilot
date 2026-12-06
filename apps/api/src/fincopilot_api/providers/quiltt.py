@@ -1,6 +1,7 @@
 """Server-only, read-only Quiltt Sandbox transport; never an authorization grant."""
 
 import asyncio
+import base64
 import json
 import re
 from collections.abc import Awaitable, Callable
@@ -41,6 +42,9 @@ CONNECTOR = """query {profile {id} connections {id provider status at}
 TRANSACTIONS = """query($after:String) {profile {id} transactions(first:25,after:$after,sort:DATE_ASC) {
  count edges {node {id amount currencyCode date description entryType status provider account {id}
  remoteData {fingoal {enrichment {timestamp response {category isRecurring transactionTags}}}}}}
+ pageInfo {hasNextPage endCursor}}}"""
+BANK_TRANSACTIONS = """query($after:String) {profile {id} transactions(first:25,after:$after,sort:DATE_ASC) {
+ edges {node {id amount currencyCode date description entryType status provider account {id}}}
  pageInfo {hasNextPage endCursor}}}"""
 
 
@@ -90,6 +94,13 @@ class ProfileSession(DataModel):
     @classmethod
     def secret(cls, value: SecretStr) -> SecretStr:
         return credential(value)
+
+
+class ServerProfile(DataModel):
+    """Server-resolved Profile identity; never a browser token or public input."""
+
+    configuration_ref: str
+    profile_id: Annotated[str, Field(pattern=r"^p_[A-Za-z0-9]{1,120}$")]
 
 
 def exact(value: object) -> Decimal | None:
@@ -222,6 +233,11 @@ class TransactionPage(DataModel):
     page_info: PageInfo = Field(alias="pageInfo")
 
 
+class BankTransactionPage(DataModel):
+    rows: Annotated[tuple[dict[str, Any] | None, ...], Field(max_length=25)]
+    page_info: PageInfo
+
+
 class ProfileReceipt(DataModel):
     id: Identifier
     uuid: UUID
@@ -284,13 +300,18 @@ class QuilttClient:
         await self._http.aclose()
 
     async def _attempt(
-        self, method: str, path: str, secret: SecretStr, payload: dict[str, Any] | None
+        self,
+        method: str,
+        path: str,
+        secret: SecretStr,
+        payload: dict[str, Any] | None,
+        auth: Literal["Bearer", "Basic"] = "Bearer",
     ) -> dict[str, Any]:
         request = httpx.Request(
             method,
             "https://api.quiltt.io" + path,
             headers={
-                "Authorization": "Bearer " + secret.get_secret_value(),
+                "Authorization": auth + " " + secret.get_secret_value(),
                 "Content-Type": "application/json",
                 "Quiltt-Version": VERSION,
                 "User-Agent": "FinCopilot-Quiltt-Sandbox/1.0",
@@ -331,8 +352,24 @@ class QuilttClient:
             await response.aclose()
 
     async def _request(
-        self, method: str, path: str, secret: SecretStr, payload: dict[str, Any] | None = None
+        self,
+        method: str,
+        path: str,
+        secret: SecretStr,
+        payload: dict[str, Any] | None = None,
+        *,
+        auth: Literal["Bearer", "Basic"] = "Bearer",
     ) -> dict[str, Any]:
+        if auth not in {"Bearer", "Basic"} or (
+            auth == "Basic"
+            and (
+                method != "POST"
+                or path != "/v1/graphql"
+                or not payload
+                or payload.get("query") not in {BANK_TRANSACTIONS, CONNECTOR}
+            )
+        ):
+            raise QuilttFailure(ErrorCode.INVALID_REQUEST)
         if method == "GET":
             try:
                 if path != "/v1/profiles/" + str(UUID(path.removeprefix("/v1/profiles/"))):
@@ -343,14 +380,15 @@ class QuilttClient:
             method != "POST"
             or path != "/v1/graphql"
             or not payload
-            or payload.get("query") not in {SCHEMA, ACCOUNTS, TRANSACTIONS, CONNECTOR}
+            or payload.get("query")
+            not in {SCHEMA, ACCOUNTS, TRANSACTIONS, BANK_TRANSACTIONS, CONNECTOR}
         ):
             raise QuilttFailure(ErrorCode.INVALID_REQUEST)
         try:
             async with asyncio.timeout(12):
                 for attempt in range(3):
                     try:
-                        return await self._attempt(method, path, secret, payload)
+                        return await self._attempt(method, path, secret, payload, auth)
                     except (httpx.HTTPError, _Temporary) as error:
                         temporary = error if isinstance(error, _Temporary) else _Temporary()
                         if attempt == 2 or not temporary.retry:
@@ -396,13 +434,30 @@ class QuilttClient:
         return dict(body["data"])
 
     async def _query(
-        self, session: ProfileSession, query: str, variables: dict[str, Any] | None = None
+        self,
+        session: ProfileSession | ServerProfile,
+        query: str,
+        variables: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if session.configuration_ref != self.config.reference:
             raise QuilttFailure(ErrorCode.DENIED)
+        auth: Literal["Bearer", "Basic"] = "Bearer"
+        if isinstance(session, ServerProfile):
+            auth = "Basic"
+            secret = SecretStr(
+                base64.b64encode(
+                    (session.profile_id + ":" + self.config.api_key.get_secret_value()).encode()
+                ).decode("ascii")
+            )
+        else:
+            secret = session.token
         data = self._data(
             await self._request(
-                "POST", "/v1/graphql", session.token, {"query": query, "variables": variables or {}}
+                "POST",
+                "/v1/graphql",
+                secret,
+                {"query": query, "variables": variables or {}},
+                auth=auth,
             )
         )
         if (
@@ -437,7 +492,9 @@ class QuilttClient:
         except (KeyError, ValueError, TypeError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
 
-    async def connector_snapshot(self, session: ProfileSession) -> "ConnectorSnapshot":
+    async def connector_snapshot(
+        self, session: ProfileSession | ServerProfile
+    ) -> "ConnectorSnapshot":
         data = await self._query(session, CONNECTOR)
         try:
             result = ConnectorSnapshot.model_validate(data)
@@ -447,6 +504,31 @@ class QuilttClient:
                 raise ValueError
             return result
         except (ValueError, ValidationError):
+            raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
+
+    async def bank_transaction_page(
+        self, session: ProfileSession | ServerProfile, after: str | None = None
+    ) -> BankTransactionPage:
+        """Bank-only acquisition; malformed enrichment never enters this projection."""
+        if after is not None and (type(after) is not str or not 1 <= len(after) <= 4096):
+            raise QuilttFailure(ErrorCode.INVALID_REQUEST)
+        data = await self._query(session, BANK_TRANSACTIONS, {"after": after})
+        try:
+            page = data["transactions"]
+            edges = page["edges"]
+            if type(edges) is not list or len(edges) > 25:
+                raise ValueError
+            info = PageInfo.model_validate(page["pageInfo"])
+            if info.has_next and (not edges or not info.end_cursor):
+                raise ValueError
+            return BankTransactionPage(
+                rows=tuple(
+                    edge["node"] if type(edge) is dict and type(edge.get("node")) is dict else None
+                    for edge in edges
+                ),
+                page_info=info,
+            )
+        except (KeyError, ValueError, TypeError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
 
     async def transaction_page(

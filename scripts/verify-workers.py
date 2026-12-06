@@ -164,6 +164,15 @@ def main():
                 for package in ("worker", "telemetry")
                 for path in (STACK.ROOT / "apps/api/src/fincopilot_api" / package).glob("*.py")
             }
+            for name in (
+                "initial_sync",
+                "providers.quiltt",
+                "providers.normalization",
+                "providers.sync_pages",
+                "providers.sync_runtime",
+            ):
+                path = STACK.ROOT / "apps/api/src/fincopilot_api" / (name.replace(".", "/") + ".py")
+                hashes["fincopilot_api." + name] = hashlib.sha256(path.read_bytes()).hexdigest()
             audit = (
                 "import importlib.util,hashlib,json; from pathlib import Path; expected=json.loads("
                 + repr(json.dumps(hashes))

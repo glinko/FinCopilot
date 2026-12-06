@@ -13,6 +13,18 @@ from pathlib import Path
 
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
+    "test_initial_sync": {
+        "test_all_available_pages_partial_history_exact_metadata_and_idempotence",
+        "test_interrupted_page_retries_keep_checkpoint_and_fence_expired_claim",
+        "test_current_consent_at_schedule_start_commit_and_regrant[schedule]",
+        "test_current_consent_at_schedule_start_commit_and_regrant[start]",
+        "test_current_consent_at_schedule_start_commit_and_regrant[commit]",
+        "test_current_consent_at_schedule_start_commit_and_regrant[regrant]",
+        "test_owner_cross_tenant_principal_and_direct_dml_denied",
+        "test_same_source_schedules_and_deliveries_are_serialized",
+        "test_unordered_history_and_incomplete_snapshots_preserve_confirmed_state",
+        "test_corrupt_page_rolls_back_facts_metadata_checkpoint_and_outbox",
+    },
     "test_webhook_worker": {
         "test_persistent_notification_queue_duplicates_revocation_and_worker_scope",
     },

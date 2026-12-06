@@ -1,0 +1,84 @@
+# P1-11 — Initial and historical synchronization
+
+Status: in_progress. Explicit maintainer assignment after P1-10 acceptance/main
+integration and successful existing review/synthetic deployment. Base
+946d257d8a15f56d1ffe959ae58c096749b0e80a; branch codex/p1-11-initial-sync.
+No second implementation task, infrastructure provisioning or P1-11 deployment.
+Two unrelated untracked root transfer files and historical worktrees preserved.
+
+## Audit and baseline
+
+P1-06 account mappings, P1-09 exact normalizer and P1-10 verified wakeup are
+implemented and verified; P1-10 is now explicitly maintainer-accepted. CR-0001 is
+closed. Actual eighteen-migration source, provider storage, lifecycle, consent,
+fixed financial writers, normalized temporal metadata, worker role/queues and
+current accepted ADR-014/016/017/018/019 inspected. Existing sync_runs/checkpoints/
+outbox are restricted substrate, not an importer. Existing Mock import is useful
+but does not atomically retain extended normalization metadata/issues/checkpoints.
+Quiltt's current financial-page DTO couples bank fields to enrichment validation;
+source acquisition must use a bank-only projection so enrichment cannot stop it.
+
+Baseline Windows: `.venv/Scripts/python.exe -m pytest -q
+tests/backend/unit/test_normalization.py tests/backend/unit/test_webhook_verification.py
+tests/backend/unit/test_connection_lifecycle.py`: exit0,115 passed.
+Native full Python gate at0d2851c:483 units,120 repository checks (one platform
+skip),25 infrastructure cases and frozen lint/type/format checks pass. This gate
+has unchanged product source relative to P1-10. Actual18-migration review rollout,
+recovery and private/normal-TLS authenticated smoke pass; see publication receipt.
+Main CI retains historical secret-scan and tenant-preview failures, not claimed
+passing. No vendor-hosted transaction import is claimed by this baseline.
+
+## Implementation plan and reconciliation
+
+Reuse canonical facts/history/classification/allocation semantics. Append0019,
+preserving every predecessor: narrowly scoped fixed schedule/claim/page writers,
+durable bounded leased work on existing sync_runs, normalized provenance/minimal
+issues/page receipts, sealed checkpoint and metadata-only outbox in one commit.
+Pin actual Owner/source/tenant/member/consent/configuration/Profile/lifecycle proof
+at scheduling; recheck before acquisition and at persistence. Serialize source
+work, fence stale leases and make retries idempotent. A verified webhook is only
+a wakeup; never convert notification timestamps into financial ordering/removal.
+
+Add a provider-neutral page executor and explicit source adapters; bank-only
+Quiltt projection excludes FinGoal fields. Partition only through independently
+verified account references; unknown mappings become gaps, never guessed facts.
+Keep record/page bounds, exact Money, original source values/temporal metadata and
+known/unknown distinctions. Show actual stage/counts; total/percentage/history
+completeness remain unknown unless supported evidence exists. Exhausting available
+pages is traversal completion, not proof of full history or deletion. Do not
+implement incremental reconciliation/removal/event delivery/enrichment here.
+
+Extend opt-in Celery transport with isolated initial/history routing and bounded
+retries; durable DB state, not broker results, controls recovery. Default-off;
+no provider credentials, subscription, worker enrollment or public activation in
+the deployed environment. Verify synthetic HTTP/PG/broker tests including current
+and stale rights, interruptions, duplicate/concurrent deliveries, page corruption,
+metadata/gap/checkpoint/outbox atomicity, recovery and all financial invariants.
+
+Rollback: stop opt-in consumers, retain canonical/durable history; additive
+forward repair or protected isolated restore, never destructive downgrade/reset.
+
+## Documentation impact
+
+Create focused sync/coverage contract and worker recovery runbook. Update provider
+storage/normalization/inbox handoffs, privacy/data inventory/threat model, setup
+and task evidence. Update OpenAPI/client only if actual HTTP contracts change.
+No new consent purpose, retention duration, vendor/pricing/right or banking
+capability is invented. P1-12/13 own change-feed/order/removal; P1-18 delivery;
+P1-19 readiness; P1-20 UI; P1-21 erasure/export; P1-22 operating budgets.
+
+## Rolling-wave planning
+
+Ten Phase1 steps closed; approved numerical mandatory denominator still absent.
+No percentage/50%/75% or phase acceptance is inferred. Projected count eleven
+only after actual verification. Phase2/3 provisional contracts remain; PLAN-02-001
+and PLAN-03-001 continue. Sync provenance/uncertainty must feed later deterministic
+analytics and classifications without treating traversal as complete history.
+No next-phase coding or material plan/architecture departure is required.
+
+## Current checkpoint
+
+Pre-implementation inspection and baseline complete. Implementation, real task
+checks, acceptance matrix and documentation verification pending. No closure or
+independent acceptance is claimed. Stop after this one verified step or a real
+unresolved decision; do not dispatch P1-12.
