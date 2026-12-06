@@ -120,7 +120,7 @@ tasks:
   report: reports/P1-10_REPORT.md
 - id: P1-11
   name: Initial and Historical Sync
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:

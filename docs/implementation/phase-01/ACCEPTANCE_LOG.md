@@ -192,3 +192,26 @@ push-triggered CI, updating the existing fincopilot.rootnode.cv review/synthetic
 release, then implementing exactly one P1-11 step. It does not enable provider
 credentials, subscriptions, webhooks, workers, live banking or phase acceptance.
 Operational plan/receipts: [P1-10 rollout](../review-environment/P1-10_ROLLOUT.md).
+
+## P1-11 — verified step completion, 2026-12-06
+
+Authorization: explicit maintainer assignment after P1-10 acceptance, integration
+and existing review/synthetic rollout. Closure mode: implementer_verified under
+STEP_ACCEPTANCE_POLICY, not independent or invented human acceptance. Verified
+implementation/tests `1518d2edb2ba9a754a5358615710fb88e447222d`,
+codex/p1-11-initial-sync; [actual report](reports/P1-11_REPORT.md).
+
+496 native units,296 actual restricted PostgreSQL/broker cases with zero skips,
+fresh migration, protected nonempty0006-to0019 restore/upgrade and DB-loss checks
+pass. Valid bank facts, normalized provenance/minimal gaps, sealed checkpoint and
+joined outbox commit atomically under current source/consent/lease proof. Exact
+original source identity and proved aliases preserve canonical UUIDs; no fuzzy
+merge, unproved removal, overwritten user decisions or fabricated completeness.
+All18 predecessors are unchanged. Consumer/registry remain opt-in and unactivated;
+no new vendor-hosted import or rights claim. Source1518d2e is local, not published.
+
+No unresolved question or plan departure remains. Eleven Phase1 steps now closed;
+no denominator, phase acceptance or next-phase authority inferred. P1-26 remains
+independent. P1-12 is next only on a fresh continuation; no second task, P1-11
+push/main merge/Actions or deployment. Existing main CI failures remain recorded
+follow-ups; no thresholds/detectors or current Debian platform changed.

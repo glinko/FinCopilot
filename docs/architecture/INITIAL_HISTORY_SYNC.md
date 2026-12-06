@@ -1,6 +1,6 @@
 # Initial/history synchronization â€” P1-11
 
-Current implementation is under verification; actual results/revision belong in
+Implementation verified at1518d2e; actual results/revision are recorded in
 the [task report](../implementation/phase-01/reports/P1-11_REPORT.md). This is a
 bounded source importer, not incremental reconciliation or activation of a vendor.
 

@@ -1,14 +1,25 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-10 is maintainer-accepted at a1fa6a0 (tested product f4bc688),
-all fetched branch history integrated into main. Existing review/synthetic runtime
-is healthy at23ea159/p110_0018; [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
-Ten Phase1 steps are closed. Provider receiver/workers remain default-off. One
-P1-11 initial/history sync step is explicitly authorized next; no phase closure.
+Current implementation: P1-11 initial/history synchronization is implementer-verified
+at1518d2e:496 native units,296 actual PostgreSQL/broker cases without omissions,
+clean migration/protected restore/DB-loss checks pass. Eleven Phase1 steps closed;
+phase acceptance remains independent and no numerical denominator is inferred.
+Accepted P1-10 history is in main946d257; runtime23ea159/p110_0018 is healthy,
+review/synthetic; [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
+P1-11 is local source only, not deployed or pushed. P1-12 is the next candidate
+on a fresh continuation; no second implementation task started.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
-Current coordination: advisory dependencies. P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 remains 15/16 accepted. P1-01/02/03/08/04/05 accepted; P1-06/07/09/10 verified completed; P1-04 source ee51f48. Maintainer authorized rollout to the existing fincopilot.rootnode.cv review/synthetic system, then one P1-05 Connector task stopped at review. See [rollout plan](docs/implementation/review-environment/P1-04_ROLLOUT.md) and [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md). Runtime e6686e1 is deployed/healthy at p104_0013; see the P1-04 publication receipt. P1-05 accepted at009fec3: Mock + opt-in Quiltt Sandbox under accepted ADR-018;368 units,181 PostgreSQL (+20 permitted broker skips),86 UI tests and11 browser checks passed. No external runtime activation or new live bank-link E2E is claimed. No Connector/live banking/customer-data activation.
+Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
+accepted scope and follow-ups. Phase0 remains15/16 accepted. Phase1 has eleven closed
+steps; P1-10 is explicitly maintainer-confirmed and deployed at23ea159/p110_0018.
+See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
+[publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
+P1-11 is verified local source under the delegated step policy; provider
+activation, publication and independent phase acceptance remain separate. Historical checkpoints below retain their
+original source-bound facts. Current main CI has green quality/backend jobs and
+recorded preview/history-scan failures; no thresholds or detectors were weakened.
 
 Version 0.2 | Evidence refresh | 2026-12-06
 
@@ -19,7 +30,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |15/16 task acceptances; P0-16 completion assessment accepted with explicit follow-ups; P0-15 separate acceptance pending; no automatic stop to authorized next audit |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06/07/09/10 verified completed; P1-04 runtime published; P1-05/06/07/09/10 source complete with recorded limits; phase closure requires independent review/acceptance |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06/07/09/10/11 verified completed; P1-10 runtime published at23ea159/p110_0018; P1-11 source only; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
@@ -61,6 +72,10 @@ No Phase 1 completion percentage is published before its task denominator is app
 Do not wait for these milestones if a decision or contract change affects a later phase now. Keep Phase 2 deterministic baseline liquidity and recurring-pattern functionality distinct from Phase 4 predictive modeling, as provisionally described in the Phase 2 specification; reconcile the boundary explicitly. Production financial data, external AI processing and provider entitlements remain governed by their own gates. No date, vendor capability, budget or release commitment is implied by this sequence.
 
 ## 3. Active state and evidence record
+
+The chronological entries below preserve historical checkpoints. The current
+coordination summary above and source-bound manifests/reports supersede earlier
+state statements; original failures and limited approvals remain evidence.
 
 **CR-0001 foundational gate closed — 2026-12-03:** maintainer accepted the
 P0-07 tenant financial implementation and explicitly authorized closure.

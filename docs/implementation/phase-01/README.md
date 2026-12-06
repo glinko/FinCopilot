@@ -1,13 +1,12 @@
 # Phase 1 — Financial Data Foundation
 
-Current completed step: P1-10 webhook gateway, implementer_verified at
-`f4bc688af4b66d95c9950163f5f9c7072aac3be6` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
-Exact verification, minimized durable inbox and fenced notification handoff passed
-483 native units,274 real PG/broker checks (zero skips) and migration/restore checks.
-See [report](reports/P1-10_REPORT.md). Ten Phase1 steps are closed. Receiver/worker
-remain default-off; vendor delivery, ingestion, publication and independent phase
-acceptance stay separate. P1-11 initial/history sync is the next single candidate
-on a fresh continuation; no second task starts here.
+Current completed step: P1-11 initial/history synchronization, implementer_verified
+at `1518d2edb2ba9a754a5358615710fb88e447222d` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
+496 native units,296 actual PG/broker cases (zero omissions), clean migration,
+protected restore and DB-loss checks pass. See [report](reports/P1-11_REPORT.md).
+Eleven Phase1 steps are closed. The importer remains opt-in and unactivated;
+P1-11 is local source, separate from the existing published P1-10 runtime.
+P1-12 incremental sync is next on a fresh invocation; no second task started.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
 Phase1+ steps close by verified implementation within the approved plan, without
@@ -16,10 +15,11 @@ P1-26 requires independent review and authorized phase acceptance. P1-25 is an
 ordinary testing step, not a phase approval gate. One step per invocation remains.
 
 P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
-limits. Phase1 closed steps:10; no mandatory denominator is inferred. Original
+limits. Phase1 closed steps:11; no mandatory denominator is inferred. Original
 review checkpoints below are historical. Runtime is now23ea159/p110_0018,
 review/synthetic; [actual publication receipt](../review-environment/P1-10_PUBLICATION_RECEIPT.md).
-Maintainer accepted P1-10 and explicitly requested exactly P1-11 next.
+Maintainer accepted P1-10, authorized its publication and exactly P1-11. That
+one step is now verified; no phase acceptance or task batch is inferred.
 
 Current continuation: P1-08 accepted at `f7dd34e`, supplying persistent provider
 storage. P1-04 is accepted at ee51f48: explicit Profile contexts and mediated one-use synthetic

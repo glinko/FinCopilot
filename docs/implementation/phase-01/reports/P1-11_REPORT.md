@@ -1,6 +1,8 @@
 # P1-11 — Initial and historical synchronization
 
-Status: in_progress. Explicit maintainer assignment after P1-10 acceptance/main
+Status: completed; closure mode implementer_verified under STEP_ACCEPTANCE_POLICY.
+Verified implementation/tests:1518d2edb2ba9a754a5358615710fb88e447222d.
+Explicit maintainer assignment after P1-10 acceptance/main
 integration and successful existing review/synthetic deployment. Base
 946d257d8a15f56d1ffe959ae58c096749b0e80a; branch codex/p1-11-initial-sync.
 No second implementation task, infrastructure provisioning or P1-11 deployment.
@@ -69,19 +71,20 @@ P1-19 readiness; P1-20 UI; P1-21 erasure/export; P1-22 operating budgets.
 
 ## Rolling-wave planning
 
-Ten Phase1 steps closed; approved numerical mandatory denominator still absent.
-No percentage/50%/75% or phase acceptance is inferred. Projected count eleven
-only after actual verification. Phase2/3 provisional contracts remain; PLAN-02-001
+Eleven Phase1 steps now closed; approved numerical mandatory denominator remains
+absent. No percentage/50%/75% or phase acceptance is inferred. Phase2/3 provisional
+contracts remain; PLAN-02-001
 and PLAN-03-001 continue. Sync provenance/uncertainty must feed later deterministic
 analytics and classifications without treating traversal as complete history.
 No next-phase coding or material plan/architecture departure is required.
 
 ## Current checkpoint
 
-Pre-implementation inspection and baseline complete. Implementation, real task
-checks, acceptance matrix and documentation verification pending. No closure or
-independent acceptance is claimed. Stop after this one verified step or a real
-unresolved decision; do not dispatch P1-12.
+Implementation and mandatory local verification complete at1518d2e; source-bound
+results and criterion mapping follow. No question or approved-plan departure
+remains. Delegated step completion is recorded, not independent/human acceptance.
+P1-11 stays local on codex/p1-11-initial-sync, not pushed/merged/deployed. Stop
+after this one step; P1-12 is a candidate only on a fresh continuation.
 
 ## Intermediate verification checkpoints
 
@@ -146,3 +149,117 @@ P1-06 uses a context UUID as the canonical connection external key; the original
 upstream location is therefore resolved through its verified Connector receipt
 and matching binding proof. Both accepted Mock and Sandbox metadata paths retain
 their existing identity representation; no predecessor or legacy key is changed.
+
+272611a worker run7 stopped before P1-11 at the same existing eight-concurrent-
+imports pool3/0.50s timeout (74 passed). It is a failed run, not integration
+evidence for this step. A serialized source1518d2e run follows with original
+pool/SQL/task/test deadlines and assertions. The272611a new-commit Gitleaks delta
+exited0 with zero findings and the unchanged detector's canary passed; this does
+not resolve the four prior full-history alerts. Actual OpenAPI export check and
+Windows repository hygiene also passed; no HTTP/client schema changed.
+
+1518d2edb2ba9a754a5358615710fb88e447222d worker run8 exited0:
+`python3 scripts/verify-workers.py` on the existing isolated native Linux
+verification checkout, actual restricted PostgreSQL/RabbitMQ/prefork workers;
+296 passed in539.48s, strict workers JUnit profile296/zero omissions. Installed
+worker/telemetry/new provider module hashes match the checkout. All new22 cases
+and prior274 cases pass, including the unchanged eight-concurrent-import test.
+Only nonce-owned test containers/network were removed; live review remains healthy.
+Private diagnostics: deployment-records/p111-workers8.log. Clean/current/protected
+recovery verification at this same source is now running, not yet claimed passed.
+
+## Delivered files and verified criterion mapping
+
+New0019 migration, initial_sync.py and worker/initial_sync.py implement durable
+source-bound scheduling, fenced pages, atomic canonical persistence and explicit
+recovery. providers/quiltt.py, sync_pages.py and sync_runtime.py provide the closed
+bank projection, current inventory check and protected opt-in registry. No runtime
+service, URL, provider key or subscription is added to deployed configuration.
+
+test_initial_sync.py unit/integration suites and initial_sync_probe.py cover the
+new boundaries. ci-pytest-evidence.py enumerates every new actual worker case;
+verify-workers.py audits installed modules against the checkout. The repository
+fixture reflects43 enumerated broker-only omissions in the ordinary backend
+profile; the dedicated worker profile must execute all of them with zero skips.
+No failed/omitted integration case can become success through this redistribution.
+
+| Obligation | Actual source1518d2e evidence; worker/current/clean/recovery profiles passed |
+|---|---|
+| F1-006/007, P1-11-TEST-001 | All available pages, exact USD/EUR source facts, partial/unknown coverage, honest stage/count, unchanged facts and prior user decisions |
+| F1-012 | Interrupted acquisition, durable cooldown, lease fencing, sealed cursor chain, actual prefork crash after commit/before ACK, duplicate broker delivery |
+| P1-11-TEST-002 | Schedule/start/commit/regrant consent cases; concurrent scheduling and delivery serialized per canonical connection |
+| P1-11-TEST-003, F1-029/035/038 | Actual restricted roles/RLS, wrong actor/tenant/principal/direct DML and private-helper denial; nine current source/identity mutations |
+| Financial/source integrity | No float/rescaling/currency merge, no fuzzy aliases or snapshot deletion, explicit continuity and banking route, conflicting revisions quarantined |
+| Atomicity | Late metadata failure rolls back canonical facts, observations, issues, page receipt, ciphertext checkpoint and joined outbox together |
+| Compatibility/recovery | All18 predecessor bytes, clean0019, protected nonempty recovery and re-entry, original RLS/login/DB-loss checks |
+
+Documentation lifecycle: created INITIAL_HISTORY_SYNC.md and INITIAL_SYNC_RUNBOOK.md;
+updated financial/provider storage/normalization/inbox contracts, README and the
+placeholder-only environment example, access/consent/data/retention/threat notes.
+Phase coordination, acceptance and public projection receive final source-bound
+results only after verification. Existing vision, phase scope, accepted ADRs,
+HTTP/client schemas, dependency locks and infrastructure need no material change.
+Security/incident/commercial terms are unchanged; customer-data activation is not
+in scope. No optional speculative module or future-phase pack is created.
+
+Downstream: P1-12 handles incremental triggers/offsets, P1-13 authoritative
+corrections/removals and source continuity reconciliation, P1-18 durable outbox
+delivery, P1-19 readiness, P1-20 UI, P1-21 ordered export/erasure/restore suppression,
+P1-22 shared provider budgets and operating limits. Existing PLAN-02-001/03-001
+planning proposals remain; history/coverage uncertainty is part of those contracts.
+Vendor-hosted Basic Auth bank-page/large-history behavior and current rights must
+be checked before enabling an external source; synthetic HTTP/PG evidence does
+not claim that experiment. No new vendor-hosted import or real data was acquired.
+
+## Final verification and delegated completion, 2026-12-06
+
+All commands below completed with exit0 at1518d2edb2ba9a754a5358615710fb88e447222d
+on `/srv/fincopilot/p015-verification`, existing native Linux VM, isolated synthetic
+resources. Actual installed-source audits match the validation checkout. No SQL,
+task, aggregate test deadline, financial assertion or detector was weakened.
+
+- `python3 scripts/verify-workers.py`:296 passed in539.48s; strict workers profile
+  requires every listed case and zero skips. Native real RabbitMQ, least-privileged
+  PostgreSQL roles and separate prefork failure processes. Private workers8 log.
+- `python3 scripts/verify-backend.py --isolated-only`: current253 passed/43 exact
+  broker omissions in301.27s, all covered in the dedicated worker run; clean1 and
+  recovery1 passed with zero omissions. Protected pg_dump/restore at0006 then0019
+  upgrade/re-entry preserves owners/ACLs, stable IDs/history/nulls/exact separate
+  currency totals and runtime RLS. Original recovery source unchanged. Stopped
+  isolated PostgreSQL gives bounded sanitized readiness503 and liveness200.
+  Private backend8 log; nonce-owned resources cleaned, review services untouched.
+- `.venv/bin/python scripts/ci-check.py python`:496 units/zero omissions,120
+  repository cases (one Windows-only skip),22 infrastructure bootstrap and25
+  infrastructure cases; frozen70-package lock, lint, Linux types100 source files,
+  formatting89 checked/110 unchanged legacy-debt files all pass. Private python8
+  log. The final0019 pin is documentary; all18 predecessor fingerprints/debt
+  values remain identical. No applied migration source is edited.
+
+Windows additionally passed76 normalization/new-sync units, all backend/domain
+lint, Linux-target mypy100 sources, eight changed-source formatting checks and
+actual `scripts/export-openapi.py --check`. The public schema is unchanged, so
+no generated client/UI alteration or new browser behavior is claimed. Native
+browser/quality/deployment receipts for accepted P1-10 remain separate evidence.
+
+Main Actions47701835418 has passing quality/backend jobs and the recorded tenant
+preview/history-scan failures. Existing FOLLOWUP-CI-PREVIEW-01 and
+FOLLOWUP-SECRET-BASELINE-01 retain those limits; P0-14/Debian and thresholds remain
+unchanged. Final committed P1-11 delta scan/projection documentation validation is
+recorded in the receipt below, separate from historical full-CI results.
+
+Closure: implementer_verified under the accepted step policy. The maintainer's
+explicit acceptance applies to P1-10, not an invented human decision for P1-11.
+Required source/security/financial/migration/docs obligations are satisfied within
+the existing approved task; no new phase or material contract is accepted here.
+Eleven closed Phase1 steps, no approved mandatory denominator/percentage, no
+phase closure. P1-26 remains independently accepted. No second task, P1-11 GitHub
+push/main merge/Actions, provider activation or runtime deployment performed.
+
+Final Windows documentation checks exited0: repository syntax/link/hygiene600
+text files, repository unittest120 (21 existing Windows tool/platform skips),
+safe YAML schema/unique IDs/allowed states/spec/report paths/DAG validation.
+Phase0 stays15 closed, Phase1 eleven; P1-12 stays pending and P1-26 independent.
+All19 migration fingerprints match, original18 and formatter-debt values equal
+main. Public pack inventory stays[0], no Phase1 denominator/percentage fabricated.
+`git diff --check` and actual application/packages/tests/scripts/infrastructure/
+workflow/lock parity against the verified1518d2e exited0 after closure metadata.
