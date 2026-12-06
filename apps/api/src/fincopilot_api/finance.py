@@ -1,4 +1,5 @@
 """Scoped canonical repository; no provider SDK, raw payload or client-side math."""
+
 import json
 from dataclasses import asdict
 from datetime import timezone
@@ -40,61 +41,135 @@ def check_scope(context: VerifiedTenantTransaction, scope: WorkspaceScope) -> No
 
 def money(row: RowMapping, field: str) -> Money | None:
     value = row[field]
-    return None if value is None else Money(value,row["currency"],row["currency_exponent"])
+    return None if value is None else Money(value, row["currency"], row["currency_exponent"])
 
 
 def account_entity(row: RowMapping) -> Account:
-    return Account(row["id"],row["connection_id"],row["source_workspace_id"],AccountInput(
-        row["external_id"],row["name"],row["currency"],row["currency_exponent"],row["account_type"],row["ownership"],row["usage"]),row["provider"])
+    return Account(
+        row["id"],
+        row["connection_id"],
+        row["source_workspace_id"],
+        AccountInput(
+            row["external_id"],
+            row["name"],
+            row["currency"],
+            row["currency_exponent"],
+            row["account_type"],
+            row["ownership"],
+            row["usage"],
+        ),
+        row["provider"],
+    )
 
 
 def transaction_entity(row: RowMapping) -> Transaction:
-    facts=SourceFacts(Money(row["source_amount_minor"],row["currency"],row["currency_exponent"]),row["source_sign"],row["transaction_date"],row["status"],row["merchant_name"],row["provider_category"])
-    return Transaction(row["id"],row["account_id"],row["source_workspace_id"],row["external_id"],row["source_revision"],row["allocation_revision"],row["classification_revision"],row["allocation_state"],facts)
+    facts = SourceFacts(
+        Money(row["source_amount_minor"], row["currency"], row["currency_exponent"]),
+        row["source_sign"],
+        row["transaction_date"],
+        row["status"],
+        row["merchant_name"],
+        row["provider_category"],
+    )
+    return Transaction(
+        row["id"],
+        row["account_id"],
+        row["source_workspace_id"],
+        row["external_id"],
+        row["source_revision"],
+        row["allocation_revision"],
+        row["classification_revision"],
+        row["allocation_state"],
+        facts,
+    )
 
 
-async def call(context: VerifiedTenantTransaction, query: str, parameters: dict[str,object]) -> UUID:
+async def call(
+    context: VerifiedTenantTransaction, query: str, parameters: dict[str, object]
+) -> UUID:
     context.require_scope(context.scope)
     # Query strings are fixed at call sites. Parameters never become SQL or logs.
     try:
-        result=(await context.session.execute(text(query),parameters)).scalar_one()
-        if not isinstance(result,UUID):
+        result = (await context.session.execute(text(query), parameters)).scalar_one()
+        if not isinstance(result, UUID):
             raise FinancialValidation("Financial operation returned no identity")
         return result
     except DBAPIError as error:
-        state=getattr(error.orig,"sqlstate",None)
-        if state in {"40001","23505"}:
+        state = getattr(error.orig, "sqlstate", None)
+        if state in {"40001", "23505"}:
             raise FinancialConflict("Financial revision/identity conflict") from None
-        if state=="42501":
+        if state == "42501":
             raise FinancialAccessDenied("Source access denied") from None
-        if state in {"23514","23502","23503","22003","22P02","22007","22008"}:
+        if state in {"23514", "23502", "23503", "22003", "22P02", "22007", "22008"}:
             raise FinancialValidation("Financial constraint rejected the operation") from None
         raise
 
 
-async def get_account(context: VerifiedTenantTransaction, scope: WorkspaceScope, account_id: UUID) -> Account:
-    check_scope(context,scope)
-    row=(await context.session.execute(text("SELECT * FROM app.accounts WHERE tenant_id=:tenant AND id=:id AND source_workspace_id=ANY(CAST(:ids AS uuid[]))"),{"tenant":context.scope.tenant_id,"id":account_id,"ids":list(scope.workspace_ids)})).mappings().one_or_none()
+async def get_account(
+    context: VerifiedTenantTransaction, scope: WorkspaceScope, account_id: UUID
+) -> Account:
+    check_scope(context, scope)
+    row = (
+        (
+            await context.session.execute(
+                text(
+                    "SELECT * FROM app.accounts WHERE tenant_id=:tenant AND id=:id AND source_workspace_id=ANY(CAST(:ids AS uuid[]))"
+                ),
+                {
+                    "tenant": context.scope.tenant_id,
+                    "id": account_id,
+                    "ids": list(scope.workspace_ids),
+                },
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
     if row is None:
         raise FinancialAccessDenied("Source access denied")
-    authorize_source(context,scope,row["source_workspace_id"])
+    authorize_source(context, scope, row["source_workspace_id"])
     return account_entity(row)
 
 
-async def list_accounts(context: VerifiedTenantTransaction, scope: WorkspaceScope, limit: int=50, offset: int=0) -> list[Account]:
-    check_scope(context,scope)
-    pagination(limit,offset)
-    rows=(await context.session.execute(text("SELECT * FROM app.accounts WHERE tenant_id=:tenant AND source_workspace_id=ANY(CAST(:ids AS uuid[])) ORDER BY id LIMIT :limit OFFSET :offset"),{"tenant":context.scope.tenant_id,"ids":list(scope.workspace_ids),"limit":limit,"offset":offset})).mappings().all()
+async def list_accounts(
+    context: VerifiedTenantTransaction, scope: WorkspaceScope, limit: int = 50, offset: int = 0
+) -> list[Account]:
+    check_scope(context, scope)
+    pagination(limit, offset)
+    rows = (
+        (
+            await context.session.execute(
+                text(
+                    "SELECT * FROM app.accounts WHERE tenant_id=:tenant AND source_workspace_id=ANY(CAST(:ids AS uuid[])) ORDER BY id LIMIT :limit OFFSET :offset"
+                ),
+                {
+                    "tenant": context.scope.tenant_id,
+                    "ids": list(scope.workspace_ids),
+                    "limit": limit,
+                    "offset": offset,
+                },
+            )
+        )
+        .mappings()
+        .all()
+    )
     return [account_entity(row) for row in rows]
 
 
 def pagination(limit: int, offset: int) -> None:
-    if type(limit) is not int or type(offset) is not int or not 1<=limit<=100 or not 0<=offset<=10000:
+    if (
+        type(limit) is not int
+        or type(offset) is not int
+        or not 1 <= limit <= 100
+        or not 0 <= offset <= 10000
+    ):
         raise FinancialValidation("Pagination exceeds bounds")
 
 
-TRANSACTION_SELECT=("SELECT t.*,v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category "
-                    "FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision ")
+TRANSACTION_SELECT = (
+    "SELECT t.*,v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category "
+    "FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision "
+)
 
 # Bound authorized headers before current-version lookups. Both relations still
 # apply RLS in one statement snapshot. Existing current-version/source FKs ensure
@@ -115,7 +190,7 @@ FROM page t JOIN LATERAL (
 ORDER BY t.id
 """
 
-DETAIL_SELECT="""
+DETAIL_SELECT = """
 SELECT t.*,v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category,
   (SELECT jsonb_build_object('id',c.id,'revision',c.revision,'source_revision',c.source_revision,
     'purpose',c.purpose,'category',c.category,'economic_type',c.economic_type,'tax_review_status',c.tax_review_status,
@@ -131,93 +206,255 @@ WHERE t.tenant_id=:tenant AND t.id=:id AND t.source_workspace_id=ANY(CAST(:ids A
 """
 
 
-async def detail_row(context: VerifiedTenantTransaction, scope: WorkspaceScope, transaction_id: UUID) -> RowMapping:
-    check_scope(context,scope)
-    row=(await context.session.execute(text(DETAIL_SELECT),{"tenant":context.scope.tenant_id,"id":transaction_id,"ids":list(scope.workspace_ids)})).mappings().one_or_none()
+async def detail_row(
+    context: VerifiedTenantTransaction, scope: WorkspaceScope, transaction_id: UUID
+) -> RowMapping:
+    check_scope(context, scope)
+    row = (
+        (
+            await context.session.execute(
+                text(DETAIL_SELECT),
+                {
+                    "tenant": context.scope.tenant_id,
+                    "id": transaction_id,
+                    "ids": list(scope.workspace_ids),
+                },
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
     if row is None:
         raise FinancialAccessDenied("Source access denied")
-    authorize_source(context,scope,row["source_workspace_id"])
+    authorize_source(context, scope, row["source_workspace_id"])
     return row
 
 
-async def get_transaction(context: VerifiedTenantTransaction, scope: WorkspaceScope, transaction_id: UUID) -> Transaction:
-    check_scope(context,scope)
-    row=(await context.session.execute(text(TRANSACTION_SELECT+"WHERE t.tenant_id=:tenant AND t.id=:id AND t.source_workspace_id=ANY(CAST(:ids AS uuid[]))"),{"tenant":context.scope.tenant_id,"id":transaction_id,"ids":list(scope.workspace_ids)})).mappings().one_or_none()
+async def get_transaction(
+    context: VerifiedTenantTransaction, scope: WorkspaceScope, transaction_id: UUID
+) -> Transaction:
+    check_scope(context, scope)
+    row = (
+        (
+            await context.session.execute(
+                text(
+                    TRANSACTION_SELECT
+                    + "WHERE t.tenant_id=:tenant AND t.id=:id AND t.source_workspace_id=ANY(CAST(:ids AS uuid[]))"
+                ),
+                {
+                    "tenant": context.scope.tenant_id,
+                    "id": transaction_id,
+                    "ids": list(scope.workspace_ids),
+                },
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
     if row is None:
         raise FinancialAccessDenied("Source access denied")
-    authorize_source(context,scope,row["source_workspace_id"])
+    authorize_source(context, scope, row["source_workspace_id"])
     return transaction_entity(row)
 
 
-async def list_transactions(context: VerifiedTenantTransaction, scope: WorkspaceScope, limit: int=50, offset: int=0) -> list[Transaction]:
-    check_scope(context,scope)
-    pagination(limit,offset)
-    rows=(await context.session.execute(text(TRANSACTION_PAGE_SELECT),{"tenant":context.scope.tenant_id,"ids":list(scope.workspace_ids),"limit":limit,"offset":offset})).mappings().all()
+async def list_transactions(
+    context: VerifiedTenantTransaction, scope: WorkspaceScope, limit: int = 50, offset: int = 0
+) -> list[Transaction]:
+    check_scope(context, scope)
+    pagination(limit, offset)
+    rows = (
+        (
+            await context.session.execute(
+                text(TRANSACTION_PAGE_SELECT),
+                {
+                    "tenant": context.scope.tenant_id,
+                    "ids": list(scope.workspace_ids),
+                    "limit": limit,
+                    "offset": offset,
+                },
+            )
+        )
+        .mappings()
+        .all()
+    )
     return [transaction_entity(row) for row in rows]
 
 
-async def create_connection(context: VerifiedTenantTransaction, scope: WorkspaceScope, workspace_id: UUID, external_id: str, *, namespace_id: UUID) -> Connection:
-    authorize_source(context,scope,workspace_id)
-    text_value(external_id,128)
-    result=await call(context,"SELECT app.finance_connection(:workspace,:namespace,:external)",{"workspace":workspace_id,"namespace":namespace_id,"external":external_id})
-    return Connection(result,workspace_id,context.scope.user_id,external_id)
+async def create_connection(
+    context: VerifiedTenantTransaction,
+    scope: WorkspaceScope,
+    workspace_id: UUID,
+    external_id: str,
+    *,
+    namespace_id: UUID,
+) -> Connection:
+    authorize_source(context, scope, workspace_id)
+    text_value(external_id, 128)
+    result = await call(
+        context,
+        "SELECT app.finance_connection(:workspace,:namespace,:external)",
+        {"workspace": workspace_id, "namespace": namespace_id, "external": external_id},
+    )
+    return Connection(result, workspace_id, context.scope.user_id, external_id)
 
 
-async def create_account(context: VerifiedTenantTransaction, scope: WorkspaceScope, workspace_id: UUID, connection_id: UUID, value: AccountInput) -> Account:
-    authorize_source(context,scope,workspace_id)
-    connection=(await context.session.execute(text("SELECT workspace_id FROM app.connections WHERE tenant_id=:tenant AND id=:id AND workspace_id=ANY(CAST(:ids AS uuid[]))"),{"tenant":context.scope.tenant_id,"id":connection_id,"ids":list(scope.workspace_ids)})).scalar_one_or_none()
+async def create_account(
+    context: VerifiedTenantTransaction,
+    scope: WorkspaceScope,
+    workspace_id: UUID,
+    connection_id: UUID,
+    value: AccountInput,
+) -> Account:
+    authorize_source(context, scope, workspace_id)
+    connection = (
+        await context.session.execute(
+            text(
+                "SELECT workspace_id FROM app.connections WHERE tenant_id=:tenant AND id=:id AND workspace_id=ANY(CAST(:ids AS uuid[]))"
+            ),
+            {
+                "tenant": context.scope.tenant_id,
+                "id": connection_id,
+                "ids": list(scope.workspace_ids),
+            },
+        )
+    ).scalar_one_or_none()
     if connection is None:
         raise FinancialAccessDenied("Connection access denied")
-    authorize_source(context,scope,connection)
-    result=await call(context,"SELECT app.finance_account(:workspace,:connection,CAST(:data AS jsonb))",{"workspace":workspace_id,"connection":connection_id,"data":json.dumps(asdict(value))})
-    return await get_account(context,scope,result)
+    authorize_source(context, scope, connection)
+    result = await call(
+        context,
+        "SELECT app.finance_account(:workspace,:connection,CAST(:data AS jsonb))",
+        {"workspace": workspace_id, "connection": connection_id, "data": json.dumps(asdict(value))},
+    )
+    return await get_account(context, scope, result)
 
 
-async def import_transaction(context: VerifiedTenantTransaction, scope: WorkspaceScope, account_id: UUID, external_id: str, value: SourceFacts, expected_source_revision: int=0) -> Transaction:
-    account=await get_account(context,scope,account_id)
-    text_value(external_id,128)
-    if type(expected_source_revision) is not int or not 0<=expected_source_revision<=2147483647:
+async def import_transaction(
+    context: VerifiedTenantTransaction,
+    scope: WorkspaceScope,
+    account_id: UUID,
+    external_id: str,
+    value: SourceFacts,
+    expected_source_revision: int = 0,
+) -> Transaction:
+    account = await get_account(context, scope, account_id)
+    text_value(external_id, 128)
+    if type(expected_source_revision) is not int or not 0 <= expected_source_revision <= 2147483647:
         raise FinancialValidation("Source revision exceeds bounds")
-    result=await call(context,"SELECT app.finance_import(:workspace,:account,:external,:expected,CAST(:data AS jsonb))",{"workspace":account.source_workspace_id,"account":account_id,"external":external_id,"expected":expected_source_revision,"data":json.dumps(value.to_json())})
-    return await get_transaction(context,scope,result)
+    result = await call(
+        context,
+        "SELECT app.finance_import(:workspace,:account,:external,:expected,CAST(:data AS jsonb))",
+        {
+            "workspace": account.source_workspace_id,
+            "account": account_id,
+            "external": external_id,
+            "expected": expected_source_revision,
+            "data": json.dumps(value.to_json()),
+        },
+    )
+    return await get_transaction(context, scope, result)
 
 
-async def finalize_allocations(context: VerifiedTenantTransaction, scope: WorkspaceScope, transaction_id: UUID, source_revision: int, allocation_revision: int, entries: tuple[Allocation,...]) -> UUID:
-    source=await get_transaction(context,scope,transaction_id)
-    validate_allocations(source.facts.normalized(),entries)
+async def finalize_allocations(
+    context: VerifiedTenantTransaction,
+    scope: WorkspaceScope,
+    transaction_id: UUID,
+    source_revision: int,
+    allocation_revision: int,
+    entries: tuple[Allocation, ...],
+) -> UUID:
+    source = await get_transaction(context, scope, transaction_id)
+    validate_allocations(source.facts.normalized(), entries)
     for entry in entries:
         # Targets require independent Owner permission, not source sharing.
         from fincopilot_api.workspace_authorization import authorize_workspace
-        await authorize_workspace(context,entry.workspace_id,"manage_settings")
-    return await call(context,"SELECT app.finance_finalize(:workspace,:id,:source,:allocation,CAST(:parts AS jsonb))",{"workspace":source.source_workspace_id,"id":transaction_id,"source":source_revision,"allocation":allocation_revision,"parts":json.dumps([entry.to_json() for entry in entries])})
+
+        await authorize_workspace(context, entry.workspace_id, "manage_settings")
+    return await call(
+        context,
+        "SELECT app.finance_finalize(:workspace,:id,:source,:allocation,CAST(:parts AS jsonb))",
+        {
+            "workspace": source.source_workspace_id,
+            "id": transaction_id,
+            "source": source_revision,
+            "allocation": allocation_revision,
+            "parts": json.dumps([entry.to_json() for entry in entries]),
+        },
+    )
 
 
-async def classify(context: VerifiedTenantTransaction, scope: WorkspaceScope, transaction_id: UUID, source_revision: int, classification_revision: int,
-                   value: ClassificationInput, provenance: Provenance="user_confirmed", confidence: Decimal | None=None, model_version: str | None=None) -> UUID:
-    source=await get_transaction(context,scope,transaction_id)
+async def classify(
+    context: VerifiedTenantTransaction,
+    scope: WorkspaceScope,
+    transaction_id: UUID,
+    source_revision: int,
+    classification_revision: int,
+    value: ClassificationInput,
+    provenance: Provenance = "user_confirmed",
+    confidence: Decimal | None = None,
+    model_version: str | None = None,
+) -> UUID:
+    source = await get_transaction(context, scope, transaction_id)
     validate_confidence(confidence)
-    text_value(model_version,100,True)
-    if provenance=="accountant_reviewed" or (provenance=="user_confirmed" and (confidence is not None or model_version is not None)):
+    text_value(model_version, 100, True)
+    if provenance == "accountant_reviewed" or (
+        provenance == "user_confirmed" and (confidence is not None or model_version is not None)
+    ):
         raise FinancialValidation("Unsupported classification authority")
-    data={**asdict(value),"source_revision":source_revision,"classification_revision":classification_revision,"provenance":provenance,
-          "confidence":str(confidence) if confidence is not None else None,"model_version":model_version}
-    return await call(context,"SELECT app.finance_classify(:workspace,:id,CAST(:data AS jsonb))",{"workspace":source.source_workspace_id,"id":transaction_id,"data":json.dumps(data)})
+    data = {
+        **asdict(value),
+        "source_revision": source_revision,
+        "classification_revision": classification_revision,
+        "provenance": provenance,
+        "confidence": str(confidence) if confidence is not None else None,
+        "model_version": model_version,
+    }
+    return await call(
+        context,
+        "SELECT app.finance_classify(:workspace,:id,CAST(:data AS jsonb))",
+        {"workspace": source.source_workspace_id, "id": transaction_id, "data": json.dumps(data)},
+    )
 
 
-async def record_balance(context: VerifiedTenantTransaction, scope: WorkspaceScope, account_id: UUID, snapshot_ref: str, value: BalanceInput) -> UUID:
-    account=await get_account(context,scope,account_id)
-    text_value(snapshot_ref,128)
-    expected=Money(0,account.details.currency,account.details.currency_exponent)
-    for amount in (value.current,value.available,value.credit_limit,value.available_credit):
+async def record_balance(
+    context: VerifiedTenantTransaction,
+    scope: WorkspaceScope,
+    account_id: UUID,
+    snapshot_ref: str,
+    value: BalanceInput,
+) -> UUID:
+    account = await get_account(context, scope, account_id)
+    text_value(snapshot_ref, 128)
+    expected = Money(0, account.details.currency, account.details.currency_exponent)
+    for amount in (value.current, value.available, value.credit_limit, value.available_credit):
         if amount is not None:
             expected.compatible(amount)
-    if account.details.account_type in {"credit_card","loan"}:
+    if account.details.account_type in {"credit_card", "loan"}:
         if value.available is not None:
             raise FinancialValidation("Available credit is not available cash")
     elif value.credit_limit is not None or value.available_credit is not None:
         raise FinancialValidation("Cash accounts cannot contain credit availability")
-    data: dict[str,Any]={"currency":expected.currency,"currency_exponent":expected.currency_exponent,
-                        "observed_at":value.observed_at.astimezone(timezone.utc).isoformat() if value.observed_at is not None else None}
-    for name,amount in [("current_minor",value.current),("available_minor",value.available),("credit_limit_minor",value.credit_limit),("available_credit_minor",value.available_credit)]:
-        data[name]=str(amount.amount_minor) if amount is not None else None
-    return await call(context,"SELECT app.finance_balance(:workspace,:account,:ref,CAST(:data AS jsonb))",{"workspace":account.source_workspace_id,"account":account_id,"ref":snapshot_ref,"data":json.dumps(data)})
+    data: dict[str, Any] = {
+        "currency": expected.currency,
+        "currency_exponent": expected.currency_exponent,
+        "observed_at": value.observed_at.astimezone(timezone.utc).isoformat()
+        if value.observed_at is not None
+        else None,
+    }
+    for name, amount in [
+        ("current_minor", value.current),
+        ("available_minor", value.available),
+        ("credit_limit_minor", value.credit_limit),
+        ("available_credit_minor", value.available_credit),
+    ]:
+        data[name] = str(amount.amount_minor) if amount is not None else None
+    return await call(
+        context,
+        "SELECT app.finance_balance(:workspace,:account,:ref,CAST(:data AS jsonb))",
+        {
+            "workspace": account.source_workspace_id,
+            "account": account_id,
+            "ref": snapshot_ref,
+            "data": json.dumps(data),
+        },
+    )

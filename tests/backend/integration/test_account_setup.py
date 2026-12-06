@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import account_setup, finance, privacy
+from fincopilot_api import account_setup, connectors, finance, privacy
 from fincopilot_api.connectors import ConnectorFailure
 from fincopilot_api.finance_contracts import AccountView
 from fincopilot_api.providers.quiltt import ConnectorSnapshot
@@ -168,20 +168,31 @@ async def test_discovery_rejects_forgery_stale_revocation_without_effect(
         selected = second_tenant[0]
     if change == "issuer":
         value = value.model_copy(update={"issuer": "quiltt"})
-    if change in {"cancelled", "expired", "config"}:
+    if change == "cancelled":
+        intent, attempt = await begin(ledger)
+        async with tenant_transaction(factory, actor) as context:
+            await connectors.cancel(context, attempt.id, intent.nonce, GENERATION)
+        verified = (attempt.id, account_setup.DiscoverAccounts(issuer="mock", nonce=intent.nonce))
+        value = verified[1]
+    if change in {"expired", "config"}:
         with migration_engine.begin() as db:
-            if change == "cancelled":
-                db.execute(
-                    text("UPDATE app.connector_attempts SET state='cancelled' WHERE id=:id"),
-                    {"id": verified[0]},
-                )
             if change == "expired":
+                # Isolated fixture clock shift, using the existing harness pattern;
+                # no runtime privilege or product trigger changes.
                 db.execute(
-                    text(
-                        "UPDATE app.connector_attempts SET created_at=clock_timestamp()-interval '6 minutes',expires_at=clock_timestamp()-interval '1 minute' WHERE id=:id"
-                    ),
-                    {"id": verified[0]},
+                    text("ALTER TABLE app.connector_attempts DISABLE TRIGGER connector_identity")
                 )
+                try:
+                    db.execute(
+                        text(
+                            "UPDATE app.connector_attempts SET created_at=created_at-interval '10 minutes',expires_at=expires_at-interval '10 minutes' WHERE id=:id"
+                        ),
+                        {"id": verified[0]},
+                    )
+                finally:
+                    db.execute(
+                        text("ALTER TABLE app.connector_attempts ENABLE TRIGGER connector_identity")
+                    )
             if change == "config":
                 db.execute(
                     text(

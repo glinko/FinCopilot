@@ -254,6 +254,56 @@ http
       send(200, { enabled: false });
       return;
     }
+    // P1-06 UI contract only; never evidence of database authorization.
+    if (
+      state.connector &&
+      (url.pathname.startsWith("/api/v1/account-discovery/") ||
+        url.pathname.endsWith("/designation"))
+    ) {
+      if (
+        !active ||
+        req.headers["x-tenant-id"] !== active.tenant_id ||
+        req.headers["x-session-generation"] !== proof() ||
+        (req.method === "POST" && req.headers["x-csrf-token"] !== proof()) ||
+        state.connectorAttempt?.state !== "verified"
+      ) {
+        send(403, {});
+        return;
+      }
+      if (req.method === "GET") {
+        send(200, state.accountDesignation ?? null);
+        return;
+      }
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      const body = JSON.parse(raw);
+      if (url.pathname.startsWith("/api/v1/account-discovery/")) {
+        if (body.nonce !== state.connectorNonce) {
+          send(404, {});
+          return;
+        }
+        send(200, {
+          items: state.connectorAttempt.accounts.map((item) => ({
+            stage_id: item.id,
+            account_id: item.id,
+            state: "imported",
+          })),
+        });
+        return;
+      }
+      state.accountDesignation = {
+        id: "99999999-9999-4999-8999-999999999999",
+        tenant_id: active.tenant_id,
+        account_id: url.pathname.split("/")[4],
+        source_workspace_id: state.connectorAttempt.workspace_id,
+        revision: body.expected_revision + 1,
+        designation: body.designation,
+        target_workspace_id: body.target_workspace_id,
+        recorded_at: "2026-12-05T00:00:00Z",
+      };
+      send(200, state.accountDesignation);
+      return;
+    }
     // P1-05 browser-only fake; real authorization is tested with PostgreSQL/BFF.
     if (url.pathname.startsWith("/api/v1/connectors") && state.connector) {
       if (

@@ -128,8 +128,11 @@ BEGIN
     IF s.state<>'verified' OR s.expires_at<=clock_timestamp() OR s.empty_verified_at IS NULL
       OR s.tenant_version<>auth.tenant_version OR s.membership_version<>auth.membership_version
       OR s.workspace_version<>ws.version OR s.owner_membership_id IS DISTINCT FROM member
-      OR s.context_generation<>c.generation OR s.configuration_generation<>c.configuration_generation
-      OR s.profile_generation<>p.generation THEN
+      OR s.context_generation IS DISTINCT FROM c.generation
+      OR s.configuration_generation IS DISTINCT FROM c.configuration_generation
+      OR s.profile_generation IS DISTINCT FROM p.generation
+      OR (SELECT count(*) FROM app.provider_profile_scopes WHERE tenant_id=c.tenant_id AND context_id=c.id)<>1
+      OR p.authorized_user_id IS DISTINCT FROM app.tenant_actor_id() THEN
       RAISE EXCEPTION 'Stale source' USING ERRCODE='42501'; END IF;
     -- Session revocation after a verified receipt does not erase its identity proof.
     -- No new remote query or browser token is issued by this function.
@@ -137,7 +140,7 @@ BEGIN
       INTO items FROM app.sandbox_connector_accounts WHERE tenant_id=s.tenant_id AND attempt_id=s.id;
   ELSE RAISE EXCEPTION 'Source denied' USING ERRCODE='42501'; END IF;
   SELECT * INTO cfg FROM app.provider_configurations WHERE tenant_id=c.tenant_id AND id=c.configuration_id FOR SHARE;
-  IF cfg.adapter<>p_issuer OR cfg.status<>'active' OR items IS NULL OR jsonb_array_length(items)>100 THEN
+  IF c.state<>'active' OR cfg.adapter<>p_issuer OR cfg.status<>'active' OR items IS NULL OR jsonb_array_length(items)>100 THEN
     RAISE EXCEPTION 'Source denied' USING ERRCODE='42501'; END IF;
   RETURN jsonb_build_object('context',c.id,'workspace',COALESCE(a.workspace_id,s.workspace_id),
     'profile',c.profile_id,'configuration',cfg.id,'reference',cfg.configuration_ref,

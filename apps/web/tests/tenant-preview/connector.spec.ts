@@ -37,6 +37,21 @@ test("explicit synthetic permission, keyboard modal, verified IDs, no durable br
   await expect(
     page.getByText(/2 synthetic account identities verified/),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Set up verified accounts" }).click();
+  const setup = page.getByRole("region", { name: "Verified account setup" });
+  await expect(
+    setup.getByRole("heading", { name: "Connected account 2" }),
+  ).toBeVisible();
+  await setup
+    .getByRole("button", { name: "Edit account usage" })
+    .first()
+    .click();
+  await setup.getByLabel("Usage", { exact: true }).selectOption("mixed");
+  await setup.getByRole("button", { name: "Save account usage" }).click();
+  await expect(setup.getByText(/Account usage saved/)).toBeVisible();
+  await expect(
+    setup.getByText(/Selecting a workspace grants no access/).first(),
+  ).toBeVisible();
   expect(
     await page.evaluate(() => [localStorage.length, sessionStorage.length]),
   ).toEqual([0, 0]);

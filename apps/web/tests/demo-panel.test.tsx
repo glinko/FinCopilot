@@ -18,6 +18,7 @@ vi.mock("@/components/workspace-provider", () => ({
   useWorkspaces: () => ({
     tenantScope,
     isCurrent,
+    items: [],
     reload: fixture.reload,
     scope: { mode: "workspace", workspace_ids: [fixture.workspace] },
     status: "ready",

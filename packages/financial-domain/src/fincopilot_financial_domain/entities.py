@@ -1,4 +1,5 @@
 """Immutable canonical identities/observations independent of storage and HTTP."""
+
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Literal
@@ -49,7 +50,7 @@ class Transaction:
     source_revision: int
     allocation_revision: int
     classification_revision: int
-    allocation_state: Literal["unresolved","finalized","needs_review"]
+    allocation_state: Literal["unresolved", "finalized", "needs_review"]
     facts: SourceFacts
 
 
@@ -59,7 +60,7 @@ class AllocationSet:
     transaction_id: UUID
     revision: int
     source_revision: int
-    entries: tuple[Allocation,...]
+    entries: tuple[Allocation, ...]
 
 
 @dataclass(frozen=True, slots=True)
