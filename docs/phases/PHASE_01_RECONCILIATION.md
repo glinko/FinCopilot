@@ -200,3 +200,16 @@ and step closure belong in the P1-07 report; no vendor-hosted repair, production
 rights, runtime activation or deployment is claimed by this design decision.
 Downstream sync/coverage/enrichment/privacy consumers must retain these boundaries.
 The mandatory denominator and whole-phase acceptance remain separate decisions.
+## P1-07 verified implementation checkpoint
+
+P1-07 is implementer_verified completed at7b9b2c4 under the approved step policy
+and accepted bounded ADR-019. Eight Phase1 steps are closed; no denominator,
+milestone, phase acceptance or runtime publication is inferred. Native380 units,
+228 PG (+20 permitted broker skips), clean/recovery/restore and96 UI/12 browser
+checks are recorded in the source-bound report. Earlier failed checks remain there.
+Independent source control, connectivity, authorization, coverage and enrichment
+replace any implicit readiness inference. Fixed acquisition gates serialize local
+disconnect; revocation, original source IDs and financial facts remain authoritative.
+P1-09/11/12/14/15/16/19/20/21 consumers retain the documented handoff and vendor E2E
+limit. Phase2/3 draft specs still require reconciliation/approval; no new phase pack,
+implementation baseline or automatic phase promotion is introduced.

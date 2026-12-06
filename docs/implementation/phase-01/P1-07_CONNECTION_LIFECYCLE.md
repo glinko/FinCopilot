@@ -1,6 +1,6 @@
 # P1-07 — Connection Lifecycle
 
-Status: in_progress | Phase: 1 | Criticality: high
+Status: completed (implementer_verified at 7b9b2c4) | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -49,19 +49,19 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-07-TEST-001 | F1-030 disconnect stops applicable sync; repair and stale/out-of-order status cases. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-07-TEST-002 | Unknown enums and denied refresh do not imply new bank data. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-07-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-07-TEST-001 | F1-030 disconnect stops applicable sync; repair and stale/out-of-order status cases. | Requirements/invariants enforced; actual command, environment and exit code retained | Verified: [report](reports/P1-07_REPORT.md) |
+| P1-07-TEST-002 | Unknown enums and denied refresh do not imply new bank data. | Requirements/invariants enforced; actual command, environment and exit code retained | Verified: [report](reports/P1-07_REPORT.md) |
+| P1-07-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Verified: [report](reports/P1-07_REPORT.md) |
 
 Source integration coverage: F1-010,F1-017,F1-030,F1-034. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 

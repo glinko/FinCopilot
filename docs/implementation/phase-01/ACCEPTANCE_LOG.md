@@ -103,3 +103,24 @@ Phase 1 has seven validly closed steps; no denominator or phase acceptance is
 inferred. P1-26 still requires independent phase review. The new migration is
 pinned to the completed source. P1-07 is the next candidate on a fresh request;
 no task batch, GitHub push/merge/Actions, runtime enablement or deployment occurred.
+## P1-07 — verified step completion, 2026-12-06
+
+Execution: maintainer «Продолжай» and explicit bounded Sandbox repair approval:
+«Да, разрешаю этот ограниченный Sandbox repair». The latter accepts ADR-019 design;
+step closure is implementer_verified under STEP_ACCEPTANCE_POLICY, not invented
+independent review or human task acceptance. Verified source:
+7b9b2c4a674a43b28529a12607f1301b0fd08fb0, codex/p1-07-lifecycle.
+
+380 native units,228 PostgreSQL (+20 permitted broker skips), clean1/recovery1,
+protected restore and DB-loss checks passed;96 UI tests and12 production browser
+checks pass with unchanged web/client source. See [report](reports/P1-07_REPORT.md)
+for intermediate failures, fixes and exact receipts. Source lifecycle, acquisition
+control, explicit local disconnect and bounded repair preserve original identities/
+history and independent unknown coverage/enrichment. Vendor-hosted repair remains
+pre-enablement work, not a claimed experiment.
+
+All required checks/documents are complete, no open design question remains, and
+migration0017 is pinned while16 predecessor bytes remain unchanged. Phase1 now has
+eight closed steps, no approved numerical denominator or phase acceptance. P1-26
+independent phase closure remains. P1-09 is the next candidate on a fresh request;
+no second implementation task, GitHub push/merge/Actions or deployment occurred.

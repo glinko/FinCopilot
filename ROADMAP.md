@@ -1,14 +1,14 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-06 account discovery/designation is completed (implementer_verified at a75df39) on
-`codex/p1-06-accounts`; see [report](docs/implementation/phase-01/reports/P1-06_REPORT.md).
-Seven Phase 1 steps are closed under their recorded acceptance routes. No deployment or Phase 1 closure is claimed.
+Current implementation: P1-07 source lifecycle and bounded Sandbox repair is completed (implementer_verified at 7b9b2c4) on
+`codex/p1-07-lifecycle`; see [report](docs/implementation/phase-01/reports/P1-07_REPORT.md).
+Eight Phase 1 steps are closed under their recorded acceptance routes. No deployment or Phase 1 closure is claimed.
 
-Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. Seven Phase1 steps are closed; no new phase, task batch or deployment is authorized.
+Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. Eight Phase1 steps are closed; no new phase, task batch or deployment is authorized.
 
-Current coordination: advisory dependencies. P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 remains 15/16 accepted. P1-01/02/03/08/04/05 accepted; P1-06 verified completed; P1-04 source ee51f48. Maintainer authorized rollout to the existing fincopilot.rootnode.cv review/synthetic system, then one P1-05 Connector task stopped at review. See [rollout plan](docs/implementation/review-environment/P1-04_ROLLOUT.md) and [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md). Runtime e6686e1 is deployed/healthy at p104_0013; see the P1-04 publication receipt. P1-05 accepted at009fec3: Mock + opt-in Quiltt Sandbox under accepted ADR-018;368 units,181 PostgreSQL (+20 permitted broker skips),86 UI tests and11 browser checks passed. No external runtime activation or new live bank-link E2E is claimed. No Connector/live banking/customer-data activation.
+Current coordination: advisory dependencies. P0-09/P0-14/P0-16 accepted with follow-ups; Phase0 remains 15/16 accepted. P1-01/02/03/08/04/05 accepted; P1-06/07 verified completed; P1-04 source ee51f48. Maintainer authorized rollout to the existing fincopilot.rootnode.cv review/synthetic system, then one P1-05 Connector task stopped at review. See [rollout plan](docs/implementation/review-environment/P1-04_ROLLOUT.md) and [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md). Runtime e6686e1 is deployed/healthy at p104_0013; see the P1-04 publication receipt. P1-05 accepted at009fec3: Mock + opt-in Quiltt Sandbox under accepted ADR-018;368 units,181 PostgreSQL (+20 permitted broker skips),86 UI tests and11 browser checks passed. No external runtime activation or new live bank-link E2E is claimed. No Connector/live banking/customer-data activation.
 
-Version 0.2 | Evidence refresh | 2026-12-04
+Version 0.2 | Evidence refresh | 2026-12-06
 
 This document tracks phase intent, documentation readiness and implementation evidence. Read it with [PROJECT_VISION.md](PROJECT_VISION.md), [AGENTS.md](AGENTS.md) and the [Phase Planning Protocol](docs/implementation/PHASE_PLANNING_PROTOCOL.md). The manifest, source-bound acceptance reports and publication receipts are authoritative. Planned work, local implementation, acceptance and deployment are separate states.
 
@@ -17,7 +17,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |15/16 task acceptances; P0-16 completion assessment accepted with explicit follow-ups; P0-15 separate acceptance pending; no automatic stop to authorized next audit |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06 verified completed; P1-04 runtime published; P1-05/06 source complete with recorded limits; phase closure requires independent review/acceptance |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06/07 verified completed; P1-04 runtime published; P1-05/06/07 source complete with recorded limits; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |

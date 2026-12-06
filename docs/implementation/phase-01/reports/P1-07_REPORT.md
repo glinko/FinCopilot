@@ -1,6 +1,11 @@
 # P1-07 — Connection lifecycle
 
-Status: in_progress. Base fb1a0ca; branch codex/p1-07-lifecycle.
+Status: completed. Closure mode: implementer_verified under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md). Implemented/tested source:
+7b9b2c4a674a43b28529a12607f1301b0fd08fb0; base fb1a0ca; branch codex/p1-07-lifecycle.
+ADR-019 design was explicitly approved by the maintainer. Final required checks
+and documents pass; no unresolved plan question or deviation remains. This is
+not independent phase acceptance or a fabricated human acceptance of this step.
 Continuation selects one Phase 1 task after completed P1-06. P1-04 prerequisite
 is accepted at ee51f48; actual Profile/session, source/consent and scoped binding
 interfaces inspected. CR-0001 remains closed. Two unrelated root transfer files
@@ -114,6 +119,7 @@ PostgreSQL and browser final results are recorded separately when they finish.
 | Async repair/disconnect/refresh and uncertainty | New operations/CONNECTION_LIFECYCLE_RUNBOOK.md; CONNECTOR_RUNBOOK, README | Done; no new vendor-hosted E2E claim |
 | Selected Connection.at/schema enums/SDK reconnect | QUILTT_INTEGRATION, SDK_AUDIT and ADAPTER_GUIDE | Done; SDK asset/CSP/locks unchanged |
 | New metadata/capability and source control | ACCESS_CONTROL, CONSENT_MODEL, THREAT_MODEL, DATA_CLASSIFICATION, DATA_RETENTION | Done; no new retention duration/data purpose |
+| Residual populated-Profile capability risk | management/RISK_REGISTER.md RISK-17 | Done; accepted synthetic boundary, operator/P1-25 vendor proof before enablement |
 | BFF contract and UI consumer | Actual exported OpenAPI and generated TypeScript | Checked against current source |
 | Task execution and design reconciliation | Task/report/manifest, phase reconciliation | Updated; closure awaits final checks |
 | Source progress without runtime publication | ROADMAP, pack README, acceptance log and customer-safe description | Update after final verified source; keep runtime e6686e1/p104_0013 |
@@ -186,3 +192,117 @@ validity, so namespace revocation also denies repair completion and queues the
 captured capability for cleanup. A synthetic namespace-revocation negative extends
 the existing consent/configuration/disconnect matrix; no new provider call or access
 right is introduced. Final verification must include this last predicate/test.
+
+## Final verification receipts
+
+Verified implementation: 7b9b2c4a674a43b28529a12607f1301b0fd08fb0, branch
+codex/p1-07-lifecycle; base fb1a0caeca035a9291457446101c2f02a804f675.
+All checks use synthetic data/ports on Windows or the existing isolated Linux
+verification checkout; no shared/live database or provider credentials are used.
+
+| Check | Exact command / receipt | Exit | Actual result |
+|---|---|---|---|
+| Final native Python/locks/type/format/repository/infra | `uv run --frozen --no-sync python scripts/ci-check.py python`; /tmp/fincopilot-p107-python13.log | 0 | 380 units, strict unit evidence, mypy88; repository120 (one Windows-only DPAPI skip) and infra22+22 pass; immutable predecessor hashes preserved |
+| Full preceding PG regression | `python3 scripts/verify-backend.py --isolated-only`; /tmp/fincopilot-p107-postgres8.log | 0 | 227 passed,20 permitted broker skips; strict profile evidence; clean1/recovery1; protected restore, p107 upgrade/idempotence/RLS and bounded DB-loss readiness503/liveness200 passed |
+| Final PG including namespace and exact repair lifetime | `python3 scripts/verify-backend.py --isolated-only`; /tmp/fincopilot-p107-postgres13.log | 0 | 228 passed,20 permitted broker skips; strict248-case evidence; clean1/recovery1; protected restore/upgrade/RLS/ACL/IDs/exact totals and bounded DB-loss checks passed |
+| Production browser UI | `python3 scripts/verify-tenant-frontend.py`; /tmp/fincopilot-p107-browser8.log | 0 | 12 passed, production web fingerprint verified; only owned loopback preview removed |
+| Windows web regression | `pnpm --filter @fincopilot/web test` | 0 | 96 passed; no new storage/identity leakage |
+| Web lint and types | `pnpm --filter @fincopilot/web run lint`; `... run typecheck`; client `run typecheck` | 0 | One pre-existing unused-variable warning only; no errors |
+| API/client parity | `.venv/Scripts/python.exe scripts/export-openapi.py --check`; client `run check:generated` | 0 | Actual OpenAPI and generated TypeScript agree |
+| Web build | `pnpm --filter @fincopilot/web run build`; native browser image fingerprint/build | 0 | Production build and browser image valid |
+
+Browser source at9992050 and final7b9b2c4 has an empty web/client diff (exit0).
+Later changes affect backend SQL/closed diagnostics, PG tests and documentation;
+actual12-browser/96-UI evidence remains current. Native final Python and all PG
+profiles ran on7b9b2c4. This table is final; earlier checkpoints preserve failed
+runs and superseded candidates rather than rewriting their evidence.
+
+## Limits and downstream attention
+
+| Item | Impact / owner / revisit |
+|---|---|
+| No new vendor-hosted repair E2E | Synthetic Quiltt port/SDK tests prove local contracts only; operator/P1-25 must verify the configured Sandbox and real cleanup before external enablement |
+| Remote replacement identities | Repair remains unconfirmed; future identity reconciliation/cutover must supply evidence, not amount/name/suffix matching |
+| Coverage/enrichment remain unknown | P1-11/12/14/15/16/19 consume independent current source evidence; connectivity alone cannot complete them |
+| Upstream authorization and deletion | Local disconnect is not bank revocation or erasure; P1-21 owns broader verified lifecycle/restore handling |
+| Existing broker-profile exclusions |20 explicit permitted skips in the existing isolated DB profile; no hidden skip or new transport claim |
+| Phase/source versus runtime | P1-26 independent phase closure and deployment authorization remain separate; P0-09/14 follow-ups retain accepted status and attention |
+
+No further provider rights, purchases, production access, infrastructure or new
+phase execution is proposed. No unresolved design approval remains after ADR-019;
+ordinary step completion is recorded after actual final verification and documentation.
+
+### Final namespace-check revision
+
+68aefc6 reached45 passing cases and then failed the first repair reservation with
+a closed ConnectorFailure; the joined financial source/namespace validation path
+did not pass. Its driver code was not retained, so this is not claimed to be a
+verified timeout/root cause. Replaced that extra financial-source join with the
+namespace ID pinned from the already-authorized canonical source during reserve.
+The repair row has a tenant-scoped namespace FK and the independent cleanup check
+reads that exact namespace directly. Added the required (tenant_id,id) parent
+unique key after inspecting the existing triple-key namespace contract. Original
+source/control/Owner/consent/binding/Profile generation and exact inventory checks
+remain; the namespace-negative test is unchanged. A safe SQLSTATE-only exception
+note in the happy repair test preserves the original exception class for diagnosis.
+The f1921a9 intermediate FK lacked that parent pair; aaf2c83 contains the complete
+scoped key and is the next final candidate. No final completion is inferred from
+the preceding227-pass revision or from successful unit tests alone.
+
+f1921a9's native migration confirmed InvalidForeignKey: the namespace tenant/id
+pair required its own unique constraint. aaf2c83 includes it. That replay passed46
+cases (including the first repair/restart) before another repair start failed in
+the closed transaction wrapper. Split the remaining combined validation expression
+into separate protected indexed lookups, preserving every authorization/consent/
+namespace/generation/inventory condition. Candidate10b80c6 also attaches SQLSTATE
+only to closed exceptions for diagnosis; driver text, SQL parameters and provider
+payloads remain excluded and HTTP error bodies are unchanged. All direct tests
+retain ConnectorFailure's type. Native Python12 passed380 units and current
+lint/type/format/repository/infra checks; final PostgreSQL12 is running.
+
+PostgreSQL12 reached51 passing cases and retained SQLSTATE23514 at the next repair
+reservation. The precise intermittent cause is the strict existing five-minute
+CHECK: repair omitted explicit created_at while computing expires_at with another
+clock_timestamp(), allowing microseconds beyond created_at+5min. Candidate7b9b2c4
+uses one stamp for both fields, following the already-working initial-connect
+pattern. The CHECK and timeouts are unchanged. The actual PG happy-path test now
+asserts expires_at-created_at equals exactly five minutes. All five namespace/
+consent/config/disconnect/replacement negatives had passed on12; this timestamp
+fix resolves the identified constraint defect. Earlier unlabelled late reservation
+failures are not reclassified as proven planner failures. Native Python13 and the
+complete isolated PostgreSQL13 replay verify the final candidate before closure.
+## Final acceptance mapping and closure
+
+| Requirement | Final evidence |
+|---|---|
+| P1-07-TEST-001 / F1-010,017,030 |23 actual lifecycle PG cases: generation/revision/out-of-order checks, first-disconnect/import race, source acquisition denial, preserved account IDs/facts, nonce/browser/Owner/consent/config/namespace checks and repair restart/cancellation |
+| P1-07-TEST-002 / F1-034 |12 enum units; unknown status is not healthy; unsupported refresh advances no provider observation and invokes no vendor mutation; exact-intent replay/cooldown verified |
+| P1-07-TEST-003 |Actual restricted role/RLS, tenant/actor/private-writer/DML negatives and BFF confirmation/CSRF/revision roundtrip; SDK rejects substituted/overlapping capabilities, UI discards old scope |
+| Five-minute repair/cleanup |Single creation/expiry stamp satisfies unchanged CHECK exactly; actual PG assertion equals300 seconds. One issuance, restart escrow and independent cleanup pass without revoking populated Profile/history |
+| Financial/migration integrity |Original facts/IDs, nulls, exact supported currency totals and allocations retain actual regression/restore proof; all16 predecessor hashes unchanged; new0017 pinned after verification |
+| API/UI/docs |Actual OpenAPI/generated client agree;96 UI and12 browser checks; lifecycle/runbook/provider/access/consent/threat/retention/classification/risk/roadmap/task/report/manifest updated |
+| Completion authority |Maintainer-approved plan and ADR-019, no unresolved decision, actual mandatory evidence. Implementer_verified step closure; phase P1-26 remains independent |
+
+Final task state is completed; intermediate in_progress/pending references above
+are dated execution checkpoints, superseded by these final receipts. The timestamp
+CHECK defect was fixed without weakening the CHECK, timeouts, tests, scanner
+thresholds or authorization. Required documentation is complete; RISK-17 records
+the bounded capability and external verification handoff. General metadata-lease
+history/shared/multiple-connection Profiles remain outside this restricted repair
+flow; do not silently broaden it or replace unproved identities.
+
+Only this step is closed. P1-09 normalization is the next candidate after a fresh
+continuation, not started here. Phase0 stays15/16 accepted with its historical
+follow-ups. Phase1 source progress is eight closed steps with no approved mandatory
+denominator. Published runtime is unchanged; no GitHub push/merge/Actions, provider
+experiment, deployment or infrastructure change occurred. Unrelated root transfer
+files are preserved. Final documentation/source projection validation follows.
+
+Final local documentation checks returned0: repository hygiene/syntax568 text
+files, safe-YAML schema/IDs/paths/states/DAG and closure counts for both packs,
+17 immutable hashes with all16 predecessor pins unchanged, public phase inventory
+still[0], and new contract/runbook links. Repository unittest replay120 passed its
+profile with21 Windows platform/tool skips; actual Linux checks are separately
+recorded above. Actual OpenAPI/generated-client parity and git diff --check pass.
+No product/test source changed after7b9b2c4. The customer-safe committed projection
+is checked next from a clean temporary worktree, preserving unrelated root files.

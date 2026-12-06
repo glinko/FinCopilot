@@ -11,7 +11,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Seven steps are closed, including verified synthetic account discovery and separate versioned usage designation. Connector live-E2E limits remain recorded. Normal steps complete after checks within the approved plan; phases require independent acceptance. No phase-wide numerical progress before denominator approval."
+      "Eight steps are closed, including source lifecycle, local disconnect and bounded synthetic Sandbox repair. History, connectivity, authorization and enrichment remain independent. Vendor-hosted Connector/repair checks precede enablement. Phases require independent acceptance; no phase-wide numerical progress before denominator approval."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -170,6 +170,11 @@
       "accepted": true,
       "evidence": "implementer-verified-P1-06-account-discovery-designation",
       "revision": "a75df39c7c2747aaa0c91adabbf37cbff0e298de"
+    },
+    "P1-07": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-07-source-lifecycle",
+      "revision": "7b9b2c4a674a43b28529a12607f1301b0fd08fb0"
     }
   },
   "report_summaries": {
@@ -186,7 +191,8 @@
     "P1-02": "Maintainer accepted verified synthetic Sandbox scope at 80d6be9: actual FinGoal enrichment on 168 owned Mock transactions, isolation/revocation and cleanup. Optional refresh disabled; webhook delivery and broader rights remain unverified.",
     "P1-03": "Maintainer accepted typed read-only Quiltt client, routing contracts and provider-composition design at f480e5f. Source cutover, dispatch and priced budgets remain future work.",
     "P1-08": "Maintainer accepted scoped provider storage at f7dd34e with recorded runtime/rights limits. Persistent independent route/source refs and migration/recovery evidence retained; no dispatcher activated.",
-    "P1-04": "Maintainer accepted explicit Profile contexts, idempotent lifecycle and mediated one-use synthetic sessions at ee51f48. Rollout authorized for the existing review/synthetic system; Connector/financial processing/live-smoke limits retained."
+    "P1-04": "Maintainer accepted explicit Profile contexts, idempotent lifecycle and mediated one-use synthetic sessions at ee51f48. Rollout authorized for the existing review/synthetic system; Connector/financial processing/live-smoke limits retained.",
+    "P1-07": "Source lifecycle and bounded repair verified with synthetic ports and actual PostgreSQL isolation. Local disconnect preserves history; temporary tokens use independent cleanup. Unknown coverage/enrichment and replaced identities remain explicit. Vendor-hosted repair checks precede external enablement; runtime publication is separate."
   },
   "tests": {
     "P0-07": [
@@ -237,6 +243,7 @@
     }
   ],
   "changelog": [
+    "2026-12-06: P1-07 source lifecycle and bounded synthetic Sandbox repair verified under delegated step completion. Phase acceptance and publication remain separate.",
     "2026-12-05: Authorized Debian security updates and C-only system-linked runtime verified locally for review. Fresh API61 High/17 CVEs; new transitive advisories remain blocking.",
     "2026-12-05: P0-14 branch published and one hosted workflow authorized. Identity correction passed hosted checks; a separate preview image-inspection compatibility blocker remains.",
     "2026-12-05: P0-14 current-platform risk conditionally accepted; alternative runtime declined. Security follow-up retained; current hosted-startup correction requires review.",
