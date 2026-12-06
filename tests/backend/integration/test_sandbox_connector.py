@@ -171,6 +171,11 @@ async def launch(ledger, sandbox, value=None):
             import re
 
             state = getattr(origin.orig, "sqlstate", "unknown")
+            # Identify only the static local function, never the SQL arguments
+            # or driver context. This helps distinguish bounded query timeouts.
+            operation = re.match(r"SELECT app\.(sandbox_[a-z_]{1,64})\(", origin.statement or "")
+            if operation:
+                error.add_note("Connector function " + operation.group(1))
             message = getattr(getattr(origin.orig, "diag", None), "message_primary", "") or ""
             if state.startswith("42") and re.fullmatch(r'[A-Za-z0-9_ ."():,\-]+', message):
                 error.add_note(f"Connector schema failure {state}: {message}")

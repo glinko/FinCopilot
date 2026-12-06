@@ -194,3 +194,23 @@ SQL/task/connection/retry limits, strict required cases and zero-skip workers
 policy. This is test-run sizing, not an application/scanner threshold exception.
 The next run includes the exact-event revocation assertion and corrected OpenAPI
 requestBody-description placement (wire behavior unchanged).
+
+
+Real broker attempt2 atb92f204 exited1 during collection: Git checkout under
+umask077 made updated tracked test files0600, unreadable to the distinct non-root
+runner UID. Native host Python483 still passed, but no integration case ran in
+this attempt. Restore group/other read bits only on verified regular tracked
+source paths inside the isolated checkout; ignored configuration/secrets remain
+untouched. No runtime role, container user or authorization assertion is weakened.
+The same unchanged source is rerun; receipt /tmp/fincopilot-p110-workers2.log.
+
+
+Real broker attempt3 atb92f204 exited1 after45 passed on the existing first
+Sandbox repair fixture: SQLSTATE57014 in initial Connector setup. The same full
+PG path passed the isolated253-case run; no transient/root-cause conclusion is
+inferred from that. Existing P1-07 report records prior planner-related timeouts,
+but this occurrence is not automatically relabeled as that defect. Add a test-only
+static sandbox function-name note to the existing sanitized diagnostic; never
+print SQL arguments, provider responses or driver context. Per-SQL deadlines,
+assertions, RLS and worker roles remain unchanged. A fresh full run must determine
+whether the failure repeats and preserve the exact operation if it does.
