@@ -691,6 +691,7 @@ async def test_existing_mock_port_uses_same_writer_without_rescaling_or_currency
         clear_sync_metadata(migration_engine, workspace.tenant_id)
         with migration_engine.begin() as db:
             for table in [
+                "provider_route_revisions",
                 "account_external_refs",
                 "provider_source_bindings",
                 "provider_profiles",
