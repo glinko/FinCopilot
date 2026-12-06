@@ -1,6 +1,12 @@
 # Phase 0 — Implementation Pack
 
-> Current status (2026-12-05): P0-09/P0-14 accepted; P0-14 has follow-ups rather than blocked status. Dependency lists recommend sequencing under the [maintainer decision](../MAINTAINER_CONTINUATION_DECISION.md), which supersedes historical hard-gate wording below. P0-16 is explicitly assigned.
+Current acceptance refresh2026-12-06: P0-15 is maintainer-confirmed for the existing
+implementation with F16-01/02 retained; [record](P0-15_ACCEPTANCE.md). All16 Phase0
+tasks now have scoped acceptance. Missing demo/setup evidence and security/browser
+follow-ups remain; this is not fully passing DoD or production readiness. Historical
+checkpoints below preserve their original evidence.
+
+> Historical status (2026-12-05): P0-09/P0-14 accepted; P0-14 has follow-ups rather than blocked status. Dependency lists recommend sequencing under the [maintainer decision](../MAINTAINER_CONTINUATION_DECISION.md), which supersedes historical hard-gate wording below. P0-16 is explicitly assigned.
 
 Version 0.1 | English | Proposed task specifications, not completed implementation.
 

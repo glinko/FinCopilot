@@ -139,3 +139,15 @@ was created and vendor delivery, rotation/retry and external enablement remain
 unverified. Unsupported/unmapped/Profile-wide events are explicit failures; no
 financial import, complete history, source removal or current connection state is
 inferred from a notification. Direct Plaid webhooks remain disabled.
+
+
+## Finicity/MX Sandbox proposal — 2026-12-06
+
+[Email assessment](QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md) distinguishes Connector
+fallback during linking from replacement of an existing source and from automatic
+Environment-wide enrichment. Current ConnectorConnection/ConnectorAccount DTOs
+accept only MOCK; MX/Finicity app use requires an explicitly scoped Sandbox
+extension and actual source/identity/isolation/history checks. Existing enrichment
+query selects FinGoal only. No Dashboard toggle, provider enablement or live/billable
+processing was performed; current Dashboard settings are unverified after session
+expiry. FOLLOWUP-QUILTT-MULTI-01 records the proposed bounded verification.

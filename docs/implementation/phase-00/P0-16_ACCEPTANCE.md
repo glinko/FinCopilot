@@ -26,3 +26,14 @@ Phase 0, a successful current hosted browser suite or a clean scan follows.
 The current instruction authorizes P1-01; full pack material decisions, subsequent
 task acceptance, live provider/customer data, paid usage, infrastructure, deployment
 and Phase 2 remain separate. No fresh provider calls or secrets are needed for this audit.
+
+
+## Subsequent P0-15 maintainer confirmation — 2026-12-06
+
+The maintainer confirms acceptance of the existing P0-15 implementation while
+reporting its stale roadmap status. [Current acceptance record](P0-15_ACCEPTANCE.md) supersedes
+only the current effect of the earlier in_progress/separate-acceptance wording.
+Phase0 now16/16 scoped task acceptances; F16-01/02 and failed security/browser
+checks remain explicit. No missing check is relabeled passed or new deployment,
+phase authority or production readiness inferred. The earlier15/16 record was
+correct at its recorded checkpoint; no historical acceptance date is fabricated.

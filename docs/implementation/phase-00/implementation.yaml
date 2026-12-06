@@ -206,7 +206,7 @@ tasks:
   report: reports/P0-14_REPORT.md
 - id: P0-15
   name: Integration & Demo
-  status: in_progress
+  status: completed
   criticality: high
   review_required: true
   dependencies:

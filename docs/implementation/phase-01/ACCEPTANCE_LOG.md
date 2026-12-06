@@ -215,3 +215,13 @@ no denominator, phase acceptance or next-phase authority inferred. P1-26 remains
 independent. P1-12 is next only on a fresh continuation; no second task, P1-11
 push/main merge/Actions or deployment. Existing main CI failures remain recorded
 follow-ups; no thresholds/detectors or current Debian platform changed.
+
+
+## P1-11 — maintainer confirmation, 2026-12-06
+
+Maintainer: «P1-11 принимаю» against4a6e3119bb30fb165c14e76a09d59c747178bb42;
+verified implementation/tests1518d2edb2ba9a754a5358615710fb88e447222d.
+Confirms the recorded implementation and limitations without rewriting its
+original implementer_verified closure. No new task is assigned by the provider
+email assessment. P1-12 remains pending; no push/main merge, deployment, provider
+toggle, paid or live-data activation follows from this acceptance.

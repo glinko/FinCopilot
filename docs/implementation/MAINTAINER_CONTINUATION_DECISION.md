@@ -76,3 +76,14 @@ approved execution plan. STEP_ACCEPTANCE_POLICY.md is authoritative for this
 change; independent phase acceptance remains mandatory. This supersedes earlier
 per-step review stops without waiving actual checks, source/consent invariants,
 material-change decisions, independent phase closure or deployment authorization.
+
+
+## Subsequent P0-15 maintainer confirmation — 2026-12-06
+
+The maintainer confirms acceptance of the existing P0-15 implementation while
+reporting its stale roadmap status. [Current acceptance record](phase-00/P0-15_ACCEPTANCE.md) supersedes
+only the current effect of the earlier in_progress/separate-acceptance wording.
+Phase0 now16/16 scoped task acceptances; F16-01/02 and failed security/browser
+checks remain explicit. No missing check is relabeled passed or new deployment,
+phase authority or production readiness inferred. The earlier15/16 record was
+correct at its recorded checkpoint; no historical acceptance date is fabricated.

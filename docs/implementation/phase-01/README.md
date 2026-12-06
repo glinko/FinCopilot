@@ -37,7 +37,9 @@ Version 0.2 | P1-01 reconciliation for review | 2026-12-05 | Runtime baseline `b
 The maintainer accepted P0-16 at `bfc08aef14960fd1fa505956334e09de218e3fed`
 and authorized the proposed next P1-01 audit: [decision](../phase-00/P0-16_ACCEPTANCE.md).
 P0-09/P0-14/P0-16 are accepted with explicit follow-ups. P0-15 remains implemented
-with separate acceptance/evidence follow-ups; current Phase 0 count is 15/16.
+with separate acceptance/evidence follow-ups; that historical Phase0 count was15/16.
+The2026-12-06 [P0-15 confirmation](../phase-00/P0-15_ACCEPTANCE.md) now makes16/16
+scoped task acceptances, retaining F16-01/02 and all failed/missing evidence.
 This is not an automatic task-order block to the authorized P1-01 audit.
 
 ## Current execution and review scope

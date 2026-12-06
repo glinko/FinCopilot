@@ -1,7 +1,7 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-11 initial/history synchronization is implementer-verified
-at1518d2e:496 native units,296 actual PostgreSQL/broker cases without omissions,
+Current implementation: P1-11 initial/history synchronization is maintainer-confirmed
+at4a6e311 (verified product1518d2e):496 native units,296 actual PostgreSQL/broker cases without omissions,
 clean migration/protected restore/DB-loss checks pass. Eleven Phase1 steps closed;
 phase acceptance remains independent and no numerical denominator is inferred.
 Accepted P1-10 history is in main946d257; runtime23ea159/p110_0018 is healthy,
@@ -12,11 +12,11 @@ on a fresh continuation; no second implementation task started.
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
-accepted scope and follow-ups. Phase0 remains15/16 accepted. Phase1 has eleven closed
+accepted scope and follow-ups. Phase0 now16/16 scoped task acceptances; F16-01/02 remain. Phase1 has eleven closed
 steps; P1-10 is explicitly maintainer-confirmed and deployed at23ea159/p110_0018.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
-P1-11 is verified local source under the delegated step policy; provider
+P1-11 is verified, now maintainer-confirmed local source; provider
 activation, publication and independent phase acceptance remain separate. Historical checkpoints below retain their
 original source-bound facts. Current main CI has green quality/backend jobs and
 recorded preview/history-scan failures; no thresholds or detectors were weakened.
@@ -29,7 +29,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
-| 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |15/16 task acceptances; P0-16 completion assessment accepted with explicit follow-ups; P0-15 separate acceptance pending; no automatic stop to authorized next audit |
+| 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
 | 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06/07/09/10/11 verified completed; P1-10 runtime published at23ea159/p110_0018; P1-11 source only; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
@@ -114,7 +114,7 @@ and distinguish the published snapshot from that original baseline.
 | P0-11 | Accepted; handoff4ea4c48, application/test e22ea15, worker harness ad5ee42 | RISK-13 shared broker startup review before enablement; separate rollout gate |
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
 | P0-14 | Maintainer accepted current implementation; further attention required | Local full regression passed previously; exact-image audit covers17 CVEs/61 High matches with no approved dispositions or suppressions. Maintainer deferred targeted SQLite/infocmp fixes on2026-12-05. Operator binary/native limitation and hosted preview compatibility remain; [audit](docs/security/P0-14_CVE_APPLICABILITY_AUDIT.md), [report](docs/implementation/phase-00/reports/P0-14_REPORT.md) |
-| P0-15 | In progress under explicit assignment; full review gated | Six-persona catalog, atomic Personal+Business onboarding, scoped Today/Accounts reads, exact cash summary and reset-after-refresh passed local unit/isolated PostgreSQL; hosted identity, synthetic UI and worker checks passed at source-bound revisions. [Report](docs/implementation/phase-00/reports/P0-15_REPORT.md); full new-demo E2E/clean setup evidence remain open; P0-14 is accepted and dependency sequencing is advisory. |
+| P0-15 | Maintainer-accepted existing implementation with follow-ups | Six-persona catalog, atomic Personal+Business onboarding, scoped Today/Accounts reads, exact cash summary and reset-after-refresh passed local unit/isolated PostgreSQL; hosted identity, synthetic UI and worker checks passed at source-bound revisions. [Report](docs/implementation/phase-00/reports/P0-15_REPORT.md); full new-demo E2E/clean setup evidence remain F16-01/02; [maintainer confirmation](docs/implementation/phase-00/P0-15_ACCEPTANCE.md) corrects stale in_progress. No missing check is claimed passed. |
 | P0-16 | Accepted by maintainer at bfc08ae | [25-criterion/test/WL matrix](docs/implementation/phase-00/reports/PHASE_00_COMPLETION_REPORT.md) and [Phase 1 handoff](docs/implementation/phase-00/reports/PHASE_01_HANDOFF.md); main CI quality/integration passed, browser/security failed with follow-ups; accepted assessment with follow-ups; P1-01 audit authorized |
 
 Infrastructure bootstrap update (2026-12-02 UTC): separately authorized tooling
@@ -143,6 +143,7 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | FOLLOWUP-P009-01 | Phase 1/provider approval | Resume provider comparison, FinGoal enrichment/business/webhook/refresh and cost/data-use-rights research | Deferred by maintainer acceptance of existing Phase0 Sandbox scope; capabilities/rights not inferred | Provider owner/maintainer; before affected P1-02/P1-03/P1-15 approval, expanded Sandbox capability, live/paid/customer-data use; carry into Phase0 closure |
 | FOLLOWUP-SECRET-BASELINE-01 | CI / historical source metadata | Review4 existing generic-detector alerts: one marked synthetic fixture and3 independently rehashed public source digests; no new P1-10 findings | Further attention required; no scanner rule/threshold changed, no new credential exposure | Maintainer/CI owner; [P1-10 evidence](docs/implementation/phase-01/reports/P1-10_REPORT.md), before claiming full-history security green |
 | FOLLOWUP-CI-PREVIEW-01 | CI tenant preview | Hosted identity scenarios pass; subsequent preview fails before browser scenarios on main b573271; investigate actual reusable-image inspection/tool compatibility and reproduce | Further attention required; no scenario claimed passing or assertions weakened | CI owner; [rollout receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md), before full browser-green claim |
+| FOLLOWUP-QUILTT-MULTI-01 | Quiltt Sandbox capability expansion | Assess Finicity/MX connectivity and extended history; compare MX enrichment separately from FinGoal; adapt Mock-only contracts before app use | Proposed; no settings changed or vendor fallback success claimed | Provider/integration owner; [assessment](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md), on explicit Sandbox extension assignment |
 | PLAN-03-001 | Phase 3 | Review provisional expense intelligence specification; later reconcile against Phase 1–2 and prepare pack | Proposed | Planning agent; Phase 1 lookahead, Phase 2 milestones |
 | PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
 | PLAN-05-001 | Phase 5 | Create first AI Copilot specification with tool boundaries and evaluation gates | Proposed | Planning agent; Phase 3 lookahead |

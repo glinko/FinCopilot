@@ -7,7 +7,7 @@
   "phase_descriptions": {
     "0": [
       "Build a trustworthy foundation for the product: architecture, identity, workspaces and exact financial records.",
-      "A secure foundation on which future financial features can be built."
+      "All16 foundation tasks are accepted within their recorded scopes. Fresh-setup/full-demo E2E and security/browser follow-ups remain; task acceptance is not production readiness."
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
@@ -188,8 +188,13 @@
     },
     "P1-11": {
       "accepted": true,
-      "evidence": "implementer-verified-P1-11-initial-history-sync",
-      "revision": "1518d2edb2ba9a754a5358615710fb88e447222d"
+      "evidence": "maintainer-confirmation-P1-11-initial-history-sync",
+      "revision": "4a6e3119bb30fb165c14e76a09d59c747178bb42"
+    },
+    "P0-15": {
+      "accepted": true,
+      "evidence": "maintainer-confirmation-P0-15-current-with-followups",
+      "revision": "5d21a458cbe7e9e70162124f4db9ed36952fa0b6"
     }
   },
   "report_summaries": {
@@ -201,7 +206,7 @@
     "P0-10": "Maintainer accepted the deterministic six-persona synthetic engine and scoped activation/reset at reviewed source; deployment remains separate.",
     "P0-11": "Maintainer accepted the verified synthetic consent, audit, RLS, worker revocation and privacy controls; application rollout remains separate.",
     "P0-14": "Maintainer accepted current Debian/system-linked Psycopg implementation with further attention required: runtime CVEs, operator support and hosted browser compatibility. Failed security checks remain visible; follow-ups do not block independent development.",
-    "P0-15": "Synthetic integration implemented and locally verified; remaining new-demo E2E and clean setup evidence is tracked in P0-16. P0-14 is accepted and no longer a dependency blocker. P0-15 acceptance is pending.",
+    "P0-15": "Maintainer confirmed acceptance of the existing synthetic integration. Fresh setup and full populated demo browser evidence remain F16-01/02; these missing checks are not recorded as passed.",
     "P0-16": "Maintainer accepted the completion assessment, criteria matrix and Phase 1 handoff at bfc08ae. Known failed security/browser checks and demo verification follow-ups remain explicit. P1-01 architecture audit authorized.",
     "P1-02": "Maintainer accepted verified synthetic Sandbox scope at 80d6be9: actual FinGoal enrichment on 168 owned Mock transactions, isolation/revocation and cleanup. Optional refresh disabled; webhook delivery and broader rights remain unverified.",
     "P1-03": "Maintainer accepted typed read-only Quiltt client, routing contracts and provider-composition design at f480e5f. Source cutover, dispatch and priced budgets remain future work.",
@@ -210,7 +215,7 @@
     "P1-07": "Source lifecycle and bounded repair verified with synthetic ports and actual PostgreSQL isolation. Local disconnect preserves history; temporary tokens use independent cleanup. Unknown coverage/enrichment and replaced identities remain explicit. Vendor-hosted repair checks precede external enablement; runtime publication is separate.",
     "P1-09": "Exact source amount/sign, supported currency, date precision and schema/rule provenance verified with synthetic golden cases and actual restricted PostgreSQL writers. Minimal quarantine decisions flag gaps; no economic inference, new store or live importer. Durable quarantine/checkpoints remain ingestion work; runtime publication is separate.",
     "P1-10": "Maintainer confirmed the verified minimized webhook inbox and recoverable notification handoff. Accepted history is integrated in main and published to the existing review/synthetic runtime. Receiver/worker remain default-off; vendor delivery and external enablement remain separate.",
-    "P1-11": "Bounded initial/history pages, exact bank facts, separate provenance/minimal issues and sealed checkpoint/outbox commit atomically under current source/consent checks. Recovery, duplicate deliveries, source mapping and prior user decisions verified on synthetic data. Local source only; importer remains opt-in."
+    "P1-11": "Maintainer confirmed verified initial/history synchronization: bounded exact bank pages, separate provenance/minimal issues and atomic sealed checkpoint/outbox under current source/consent checks. Local source only; importer remains opt-in."
   },
   "tests": {
     "P0-07": [
@@ -266,6 +271,10 @@
     "P1-11": [
       "No new vendor-hosted bank-page import, production use, deployed worker or external provider activation claimed.",
       "Available pages exhausted does not prove complete history, deletion, source ordering or valid economic classification. Incremental reconciliation and privacy lifecycle remain assigned."
+    ],
+    "P0-15": [
+      "Fresh setup journey and full six-persona/two-user/consent/restart/reset browser verification remain F16-01/02. Existing component/integration evidence does not substitute for those missing journeys.",
+      "Scoped task acceptance does not make security/browser CI green or establish production readiness."
     ]
   },
   "changes": [
@@ -277,6 +286,7 @@
     }
   ],
   "changelog": [
+    "2026-12-06: Maintainer confirmed P1-11 and clarified P0-15 acceptance. Stale P0-15 in_progress corrected; F16-01/02 remain explicit missing evidence. Quiltt multi-aggregator proposal assessed; no settings changed.",
     "2026-12-06: P1-11 initial/history synchronization verified under delegated step completion. P1-10 accepted history merged into main and published to the existing review/synthetic runtime; P1-11 remains local source.",
     "2026-12-06: P1-10 verified webhook inbox and recoverable notification handoff closed under delegated step completion. Receiver activation, vendor delivery and financial ingestion remain separate.",
     "2026-12-06: P1-09 exact transaction normalization verified under delegated step completion. Source metadata and uncertainty preserved; runtime ingestion and publication remain separate.",

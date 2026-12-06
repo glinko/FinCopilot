@@ -1,7 +1,21 @@
-# P0-15 — Integration & Demo: preliminary readiness report
+# P0-15 — Integration & Demo: accepted implementation with follow-ups
+## Current acceptance — 2026-12-06
 
+Status: completed; maintainer_accepted. The maintainer confirms the prior intended
+acceptance of the existing implementation while asking why the roadmap still
+shows in_progress. This clarification is recorded now, without inventing an
+earlier acceptance date. Accepted implementation5d21a458cbe7e9e70162124f4db9ed36952fa0b6;
+current reviewed repository4a6e3119bb30fb165c14e76a09d59c747178bb42.
+See [scope and retained follow-ups](../P0-15_ACCEPTANCE.md).
 
-## Current maintainer decision — 2026-12-05
+F16-01/02 still require fresh setup and full populated demo browser evidence.
+No missing test is claimed passed; no new product/migration/security change
+is made here. Phase0 now16/16 task acceptances within their recorded scopes,
+not a fully passing phase DoD or production-readiness claim. Earlier in_progress,
+blocked and acceptance-pending statements below are source-bound history and are
+superseded only as current coordination state.
+
+## Historical maintainer decision — 2026-12-05
 
 P0-14 is now accepted; dependency order no longer gates this task. P0-15 remains `in_progress` because its own new-demo E2E and clean setup evidence is incomplete. Explicitly assigned P0-16 will consolidate remaining evidence and follow-ups. See [effective decision](../../MAINTAINER_CONTINUATION_DECISION.md). Conflicting status/dispatch statements below are historical and superseded.
 
@@ -294,3 +308,18 @@ shared service, existing deployment, Actions setting, branch protection or billi
 changed. A subsequent eligible/explicitly bounded assignment is required to
 implement beyond this preliminary checkpoint. This report does not accept itself
 or any prerequisite.
+
+## Acceptance-metadata verification, 2026-12-06
+
+This bounded correction also records explicit P1-11 maintainer confirmation and
+the requested Quiltt provider assessment. No P1-12 or new provider implementation.
+Initial Windows progress tests exposed three obsolete expected15/16 counts and
+the existing Linux-only fcntl case; actual result1 passed/4 failed, not a passing
+suite. Updated expected count to16/16 and reopened count to15/16, retaining the
+invalid-counter rejection and independent-predecessor acceptance assertions.
+Four platform-compatible cases then passed; the fcntl case is verified natively
+below rather than made a Windows passing test. No validator was relaxed.
+
+Windows repository hygiene602 text files and repository unittest120 (21 existing
+tool/platform skips) passed. Targeted test lint/format and git diff checks passed.
+Native committed projection/count/manifest checks follow in the final receipt.

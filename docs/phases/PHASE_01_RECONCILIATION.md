@@ -1,5 +1,12 @@
 # Phase 1 — Source reconciliation
 
+Latest acceptance refresh2026-12-06: [P0-15 confirmed](../implementation/phase-00/P0-15_ACCEPTANCE.md),
+Phase0 now16/16 scoped task acceptances with F16-01/02 retained. P1-11 is
+maintainer-confirmed at4a6e311 (tested product1518d2e); eleven Phase1 steps closed,
+no numerical denominator/phase acceptance inferred. Source0019 is local; runtime
+remains23ea159/0018. Earlier baseline/status statements below are historical.
+No provider toggle, migration, deployment or new task starts in this refresh.
+
 Version 0.2 | P1-01 review candidate | 2026-12-05
 
 ## Current baseline and authority

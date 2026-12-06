@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | 0 — Product & Technical Foundation |
-| Status | Proposed; implementation not verified |
+| Status | Maintainer-accepted current implementation; F16-01/02 verification follow-ups retained; see [acceptance](P0-15_ACCEPTANCE.md) |
 | Criticality | High |
 | Source | [PHASE_00_FOUNDATION.md](../../phases/PHASE_00_FOUNDATION.md), sections 0.9–0.10, 0.13, 0.17–0.18 |
 | Hard dependencies for acceptance | P0-02, P0-03, P0-04, P0-05, P0-06, P0-07, P0-08, P0-09, P0-10, P0-11, P0-12, P0-13, P0-14 |

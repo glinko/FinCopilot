@@ -274,3 +274,29 @@ zero findings. This preserves the four historical full-scan alerts and does not
 make main CI green. Actual application/test/tooling parity against1518d2e passed.
 This subsequent receipt-only edit changes no product, test, migration or projection
 contract. No runtime progress artifact or P1-11 application was published.
+
+
+## Maintainer confirmation and documentation reconciliation — 2026-12-06
+
+Maintainer explicitly accepts P1-11 at4a6e3119bb30fb165c14e76a09d59c747178bb42,
+retaining verified implementation1518d2e and every recorded limit. Original
+delegated closure evidence remains. The same instruction confirms intended P0-15
+acceptance; its [new record](../../phase-00/P0-15_ACCEPTANCE.md) corrects manifest/
+public metadata with F16-01/02 retained, not newly passing tests. Phase0 now16
+scoped task acceptances, Phase1 eleven; no new denominator or readiness claim.
+
+The [Quiltt proposal](../../../providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md)
+records the requested email assessment. Finicity/MX connectivity/history and MX
+enrichment have different effects. Existing Mock-only Connector DTOs/lineage
+need a bounded Sandbox extension before app use; no accepted P1-11 capability
+is relabeled broken or expanded. Dashboard shows login, so no current switches
+were verified or changed. Follow-up FOLLOWUP-QUILTT-MULTI-01 is a proposal, not
+P1-12 implementation, paid/live activation or deployment authorization.
+
+Documentation-only impact: task acceptance/status/projection/roadmap/reconciliation
+and provider notes updated. Product source, API/client, schema, dependencies, ADRs,
+security/financial semantics and runtime settings unchanged. Existing progress
+unit-test count fixtures now reflect16/16 and retain invalid-counter/reopening
+checks; no financial/provider assertion was weakened. Only relevant document,
+manifest and projection checks are rerun; previous unit/PG/broker results retain
+their actual verified source. Hosted metadata awaits main publication.
