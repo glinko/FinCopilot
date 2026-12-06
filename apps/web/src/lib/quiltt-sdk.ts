@@ -14,11 +14,21 @@ export type QuilttSdk = {
     id: string,
     options: { onExitSuccess: Exit; onExitAbort: Exit; onExitError: Exit },
   ) => { open: () => void };
+  reconnect?: (
+    id: string,
+    options: {
+      connectionId: string;
+      onExitSuccess: Exit;
+      onExitAbort: Exit;
+      onExitError: Exit;
+    },
+  ) => { open: () => void };
 };
 const URL = "https://cdn.quiltt.io/v1/connector.js";
 export const SDK_INTEGRITY =
   "sha384-gS5nKxQhfTK14W0YOofQNkEcUFXEpZjpUmsx7XjWkv9s5MEg8vLj4eg4UgsGqbpO";
 let pending: Promise<QuilttSdk> | null = null;
+let activeLaunch: symbol | null = null;
 
 export function loadPinnedQuiltt(): Promise<QuilttSdk> {
   if (
@@ -73,9 +83,18 @@ export function openQuiltt(
   success: (connection: string) => void,
   cancel: () => void,
   failure: () => void,
+  repairConnection?: string,
 ): () => void {
+  if (activeLaunch !== null) {
+    launch.session_token = "";
+    throw new Error("Another Sandbox connection flow is active");
+  }
+  const owner = Symbol("sandbox-flow");
+  activeLaunch = owner;
   let finished = false;
   const clear = () => {
+    if (activeLaunch !== owner) return;
+    activeLaunch = null;
     sdk.authenticate(null);
     sdk.resetConnector(launch.connector_id);
   };
@@ -85,13 +104,15 @@ export function openQuiltt(
     clear();
     action();
   };
-  const connector = sdk.connect(launch.connector_id, {
-    onExitSuccess: (metadata) =>
+  const options = {
+    onExitSuccess: (metadata: Metadata) =>
       exit(() => {
         if (
           metadata.connectorId !== launch.connector_id ||
           metadata.profileId !== launch.profile_id ||
-          !/^conn_[A-Za-z0-9]{1,120}$/.test(metadata.connectionId ?? "")
+          !/^conn_[A-Za-z0-9]{1,120}$/.test(metadata.connectionId ?? "") ||
+          (repairConnection !== undefined &&
+            metadata.connectionId !== repairConnection)
         ) {
           failure();
           return;
@@ -100,8 +121,20 @@ export function openQuiltt(
       }),
     onExitAbort: () => exit(cancel),
     onExitError: () => exit(failure),
-  });
+  };
+  if (repairConnection !== undefined && typeof sdk.reconnect !== "function") {
+    launch.session_token = "";
+    clear();
+    throw new Error("Sandbox repair SDK unavailable");
+  }
   try {
+    const connector =
+      repairConnection === undefined
+        ? sdk.connect(launch.connector_id, options)
+        : sdk.reconnect!(launch.connector_id, {
+            ...options,
+            connectionId: repairConnection,
+          });
     sdk.authenticate(launch.session_token);
     launch.session_token = "";
     connector.open();

@@ -29,6 +29,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from fincopilot_api import privacy
+from fincopilot_api.connection_lifecycle import RepairStart
 from fincopilot_api.connectors import ConnectorFailure, ConnectorModel, Proof, db_failure, digest
 from fincopilot_api.database import session_scope
 from fincopilot_api.identity import Principal
@@ -176,6 +177,11 @@ class SandboxLaunch(SandboxView):
     session_token: str = Field(repr=False)
 
 
+class SandboxRepairLaunch(SandboxLaunch):
+    connection_id: UUID
+    source_connection_id: str
+
+
 class SandboxConnector:
     def __init__(
         self,
@@ -239,7 +245,36 @@ class SandboxConnector:
         if not isinstance(value, dict):
             raise ConnectorFailure(503)
         self.registry.resolve(value["source"])
+        if value.get("purpose") == "repair":
+            repair = (
+                (
+                    await context.session.execute(
+                        text(
+                            "SELECT connection_id,account_ids FROM app.connection_repairs WHERE tenant_id=:tenant AND attempt_id=:id"
+                        ),
+                        {"tenant": context.scope.tenant_id, "id": identity},
+                    )
+                )
+                .mappings()
+                .one_or_none()
+            )
+            if repair is None:
+                raise ConnectorFailure(404)
+            value["repair_connection"] = repair["connection_id"]
+            value["repair_accounts"] = repair["account_ids"]
         return value
+
+    @staticmethod
+    def repair_inventory(value: dict[str, Any], snapshot: ConnectorSnapshot) -> None:
+        if (
+            len(snapshot.connections) != 1
+            or snapshot.connections[0].id != value["external_connection_id"]
+            or not snapshot.accounts
+            or len(snapshot.accounts) != len({a.id for a in snapshot.accounts})
+            or {a.id for a in snapshot.accounts} != set(value["repair_accounts"])
+            or any(a.connection.id != value["external_connection_id"] for a in snapshot.accounts)
+        ):
+            raise ConnectorFailure(409)
 
     async def view(self, context: VerifiedTenantTransaction, value: dict[str, Any]) -> SandboxView:
         accounts = (
@@ -285,43 +320,82 @@ class SandboxConnector:
         )
 
     async def start(
-        self, actor: Principal, tenant: UUID, value: SandboxStart, generation: str
+        self,
+        actor: Principal,
+        tenant: UUID,
+        value: SandboxStart | RepairStart,
+        generation: str,
+        *,
+        repair_connection: UUID | None = None,
     ) -> SandboxLaunch:
         if not value.confirmed:
             raise ConnectorFailure(422)
         if not self.cleanup_healthy or time.monotonic() - self.heartbeat > 25:
             raise ConnectorFailure(503)
         async with self.transaction(actor, tenant) as context:
-            await privacy.grant(
-                context, value.workspace_id, "financial_data", privacy.POLICY_VERSION
-            )
-            identity = (
-                await context.session.execute(
-                    text(
-                        "SELECT app.sandbox_connector_reserve(:cfg,:ws,:request,:nonce,:browser,:connector)"
-                    ),
-                    {
-                        "cfg": self.config.configuration_id,
-                        "ws": value.workspace_id,
-                        "request": value.request_id,
-                        "nonce": digest(value.nonce, "nonce"),
-                        "browser": digest(generation, "browser"),
-                        "connector": self.config.connector_id,
-                    },
+            if repair_connection is not None:
+                if (
+                    not isinstance(value, RepairStart)
+                    or value.consent_version != "sandbox-repair-v1"
+                ):
+                    raise ConnectorFailure(422)
+                identity = (
+                    await context.session.execute(
+                        text(
+                            "SELECT app.sandbox_repair_reserve(:cfg,:connection,:revision,:request,:nonce,:browser,:connector)"
+                        ),
+                        {
+                            "cfg": self.config.configuration_id,
+                            "connection": repair_connection,
+                            "revision": value.expected_revision,
+                            "request": value.request_id,
+                            "nonce": digest(value.nonce, "nonce"),
+                            "browser": digest(generation, "browser"),
+                            "connector": self.config.connector_id,
+                        },
+                    )
+                ).scalar_one()
+            else:
+                if not isinstance(value, SandboxStart):
+                    raise ConnectorFailure(422)
+                await privacy.grant(
+                    context, value.workspace_id, "financial_data", privacy.POLICY_VERSION
                 )
-            ).scalar_one()
+                identity = (
+                    await context.session.execute(
+                        text(
+                            "SELECT app.sandbox_connector_reserve(:cfg,:ws,:request,:nonce,:browser,:connector)"
+                        ),
+                        {
+                            "cfg": self.config.configuration_id,
+                            "ws": value.workspace_id,
+                            "request": value.request_id,
+                            "nonce": digest(value.nonce, "nonce"),
+                            "browser": digest(generation, "browser"),
+                            "connector": self.config.connector_id,
+                        },
+                    )
+                ).scalar_one()
             data = await self.data(context, identity, value.nonce, generation)
+            if (data.get("purpose") == "repair") != (repair_connection is not None):
+                raise ConnectorFailure(404)
         claim = None
         upstream = None
         captured = False
         try:
             if data["state"] == "reserved":
                 source = data["source"]
-                if source["state"] in {"creating", "uncertain"}:
+                if repair_connection is not None:
+                    if source["state"] != "active":
+                        raise ConnectorFailure(404)
+                elif isinstance(value, SandboxStart) and source["state"] in {
+                    "creating",
+                    "uncertain",
+                }:
                     await self.profiles.reconcile(
                         actor, tenant, value.workspace_id, UUID(data["context_id"])
                     )
-                else:
+                elif isinstance(value, SandboxStart):
                     await self.profiles.create(
                         actor,
                         tenant,
@@ -363,7 +437,9 @@ class SandboxConnector:
             await self.port.check(upstream)
             if data["empty_verified_at"] is None:
                 snapshot = await self.reader.connector_snapshot(self.financial_session(upstream))
-                if snapshot.connections or snapshot.accounts:
+                if repair_connection is not None:
+                    self.repair_inventory(data, snapshot)
+                elif snapshot.connections or snapshot.accounts:
                     raise ConnectorFailure(404)
             async with self.transaction(actor, tenant) as context:
                 await context.session.execute(
@@ -372,6 +448,15 @@ class SandboxConnector:
                 )
                 data = await self.data(context, identity, value.nonce, generation)
                 result = await self.view(context, data)
+            if repair_connection is not None:
+                return SandboxRepairLaunch(
+                    **result.model_dump(),
+                    connector_id=self.config.connector_id,
+                    profile_id=upstream.user_id,
+                    session_token=upstream.token.get_secret_value(),
+                    connection_id=repair_connection,
+                    source_connection_id=data["external_connection_id"],
+                )
             return SandboxLaunch(
                 **result.model_dump(),
                 connector_id=self.config.connector_id,
@@ -413,11 +498,17 @@ class SandboxConnector:
         identity: UUID,
         value: SandboxCallback,
         generation: str,
+        *,
+        repair_connection: UUID | None = None,
     ) -> SandboxView:
         async with self.transaction(actor, tenant) as context:
             data = await self.data(context, identity, value.nonce, generation)
         if data["state"] != "issued" or data["empty_verified_at"] is None:
             raise ConnectorFailure(409)
+        if (data.get("purpose") == "repair") != (repair_connection is not None):
+            raise ConnectorFailure(404)
+        if repair_connection is not None and data.get("repair_connection") != repair_connection:
+            raise ConnectorFailure(404)
         if (
             value.connector_id != self.config.connector_id
             or value.profile_id != data["source"]["external_id"]
@@ -428,6 +519,28 @@ class SandboxConnector:
         receipt: ConnectorSnapshot = await self.reader.connector_snapshot(
             self.financial_session(upstream)
         )
+        if repair_connection is not None:
+            self.repair_inventory(data, receipt)
+            status = receipt.connections[0].status
+            if value.connection_id != data["external_connection_id"] or status not in {
+                "SYNCED",
+                "SYNCING",
+            }:
+                raise ConnectorFailure(409)
+            async with self.transaction(actor, tenant) as context:
+                await context.session.execute(
+                    text(
+                        "SELECT app.sandbox_repair_finish(:id,:nonce,:browser,:connection,:status,:observed)"
+                    ),
+                    {
+                        **self.proofs(identity, value.nonce, generation),
+                        "connection": value.connection_id,
+                        "status": status,
+                        "observed": receipt.connections[0].at,
+                    },
+                )
+                # The token is now queued for cleanup, not another authorization.
+                return await self.view(context, {**data, "state": "verified"})
         if (
             len(receipt.connections) != 1
             or receipt.connections[0].id != value.connection_id

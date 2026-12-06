@@ -35,7 +35,7 @@ SCHEMA = """query { transaction: __type(name:"TransactionRemoteDataFingoalEnrich
  response: __type(name:"RemoteDataFingoalEnrichedTransaction") {fields {name type {kind name ofType {kind name ofType {kind name}}}}} }"""
 ACCOUNTS = """query {profile {id} accounts {id kind currencyCode provider
  balance {at available current limit}}}"""
-CONNECTOR = """query {profile {id} connections {id provider status}
+CONNECTOR = """query {profile {id} connections {id provider status at}
  accounts {id kind currencyCode provider connection {id}}}"""
 TRANSACTIONS = """query($after:String) {profile {id} transactions(first:25,after:$after,sort:DATE_ASC) {
  count edges {node {id amount currencyCode date entryType status provider account {id}
@@ -129,6 +129,7 @@ class ConnectorConnection(DataModel):
     id: Annotated[str, Field(pattern=r"^conn_[A-Za-z0-9]{1,120}$")]
     provider: Literal["MOCK"]
     status: Annotated[str, Field(pattern=r"^[A-Z_]{1,64}$")]
+    at: AwareDatetime | None = None
 
 
 class ConnectorConnectionRef(DataModel):

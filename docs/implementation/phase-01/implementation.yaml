@@ -78,7 +78,7 @@ tasks:
   report: reports/P1-06_REPORT.md
 - id: P1-07
   name: Connection Lifecycle
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

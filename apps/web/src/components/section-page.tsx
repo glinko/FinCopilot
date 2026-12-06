@@ -5,6 +5,7 @@ import type { Section } from "@/lib/navigation";
 import { DemoPanel } from "./demo-panel";
 import { ConnectorPanel } from "./connector-panel";
 import { QuilttPanel } from "./quiltt-panel";
+import { ConnectionsPanel } from "./connections-panel";
 
 export function SectionPage({ section }: { section: Section }) {
   const today = section.href === "/today";
@@ -90,6 +91,7 @@ export function SectionPage({ section }: { section: Section }) {
         <>
           <ConnectorPanel />
           <QuilttPanel />
+          <ConnectionsPanel />
           <DemoPanel view="accounts" />
         </>
       ) : (

@@ -12,6 +12,7 @@ from starlette.middleware.cors import CORSMiddleware
 from fincopilot_api import __version__
 from fincopilot_api.account_setup_routes import router as account_setup_router
 from fincopilot_api.auth_routes import auth
+from fincopilot_api.connection_routes import router as connection_router
 from fincopilot_api.connector_routes import router as connector_router
 from fincopilot_api.database import create_database
 from fincopilot_api.errors import (
@@ -55,6 +56,7 @@ def base_app() -> FastAPI:
     app.include_router(connector_router)
     app.include_router(sandbox_connector_router)
     app.include_router(account_setup_router)
+    app.include_router(connection_router)
     app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
     return app

@@ -165,6 +165,16 @@ class ProviderGateway:
         adapter, provider_context = await self._namespace(
             context, scope, row["workspace_id"], row["provider_namespace_id"]
         )
+        try:
+            await context.session.execute(
+                text("SELECT app.lifecycle_require_acquisition(:id)"), {"id": connection_id}
+            )
+        except Exception as error:
+            from sqlalchemy.exc import DBAPIError
+
+            if isinstance(error, DBAPIError) and getattr(error.orig, "sqlstate", None) == "42501":
+                raise ProviderError(ErrorCode.DISCONNECTED) from None
+            raise
         return _Binding(adapter, provider_context, row["workspace_id"], row["external_id"])
 
     async def capabilities(
