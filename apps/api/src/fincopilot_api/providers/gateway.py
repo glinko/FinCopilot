@@ -6,6 +6,7 @@ from uuid import UUID
 from fincopilot_financial_domain.entities import Connection as CanonicalConnection
 from fincopilot_financial_domain.errors import FinancialAccessDenied
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from fincopilot_api import finance, privacy
@@ -169,10 +170,8 @@ class ProviderGateway:
             await context.session.execute(
                 text("SELECT app.lifecycle_require_acquisition(:id)"), {"id": connection_id}
             )
-        except Exception as error:
-            from sqlalchemy.exc import DBAPIError
-
-            if isinstance(error, DBAPIError) and getattr(error.orig, "sqlstate", None) == "42501":
+        except DBAPIError as error:
+            if getattr(error.orig, "sqlstate", None) == "42501":
                 raise ProviderError(ErrorCode.DISCONNECTED) from None
             raise
         return _Binding(adapter, provider_context, row["workspace_id"], row["external_id"])

@@ -161,7 +161,21 @@ def intent(workspace):
 async def launch(ledger, sandbox, value=None):
     _, actor, _, workspace, *_ = ledger
     value = value or intent(workspace)
-    return value, await sandbox[0].start(actor, workspace.tenant_id, value, GENERATION)
+    try:
+        return value, await sandbox[0].start(actor, workspace.tenant_id, value, GENERATION)
+    except ConnectorFailure as error:
+        # Temporary schema-only diagnosis: never print query parameters or a
+        # driver payload. This branch does not turn a failure into a success.
+        origin = error.__context__
+        if isinstance(origin, DBAPIError):
+            import re
+
+            state = getattr(origin.orig, "sqlstate", "unknown")
+            message = getattr(getattr(origin.orig, "diag", None), "message_primary", "") or ""
+            if state.startswith("42") and re.fullmatch(r'[A-Za-z0-9_ ."():,\-]+', message):
+                raise AssertionError(f"Schema diagnosis {state}: {message}") from None
+            raise AssertionError(f"Schema diagnosis SQLSTATE {state}") from None
+        raise
 
 
 def callback(value, launch, **changes):

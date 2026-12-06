@@ -10,6 +10,7 @@ from fincopilot_api import finance, privacy
 from fincopilot_api.connectors import ConnectorFailure
 from fincopilot_api.providers.contracts import ProviderError
 from fincopilot_api.providers.quiltt import ConnectorSnapshot
+from fincopilot_api.sandbox_connector import SandboxConnector
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied
 from sqlalchemy import text
@@ -306,7 +307,12 @@ async def test_sandbox_repair_reuses_exact_ids_and_escrow_cleanup_without_profil
     )
     assert launch.connection_id == connection and launch.source_connection_id == "conn_Synthetic"
     assert launch.session_token and launch.session_token not in repr(launch)
-    result = await sandbox[0].complete(
+    # Recovery uses the durable attempt and encrypted escrow, never a second mint.
+    restarted = SandboxConnector(
+        sandbox[0].factory, sandbox[0].config, port=sandbox[1], reader=sandbox[2]
+    )
+    await restarted.tick()
+    result = await restarted.complete(
         actor,
         workspace.tenant_id,
         launch.id,
@@ -328,6 +334,50 @@ async def test_sandbox_repair_reuses_exact_ids_and_escrow_cleanup_without_profil
             )
         ).scalar_one() == account
     assert sandbox[1].creations == 1 and sandbox[1].revocations == 2
+
+
+@pytest.mark.parametrize("change", ["replacement", "disconnect", "consent", "configuration"])
+async def test_sandbox_repair_rechecks_identity_and_authority_before_finish(
+    ledger, sandbox, source, migration_engine, change
+):
+    factory, actor, _, workspace, *_ = ledger
+    connection, _ = source
+    value = repair(0, True)
+    started = await sandbox[0].start(
+        actor, workspace.tenant_id, value, GENERATION, repair_connection=connection
+    )
+    proof = callback(value, started)
+    if change == "replacement":
+        proof = callback(value, started, connection_id="conn_Replacement")
+    elif change == "configuration":
+        with migration_engine.begin() as db:
+            db.execute(
+                text("UPDATE app.provider_configurations SET generation=generation+1 WHERE id=:id"),
+                {"id": sandbox[0].config.configuration_id},
+            )
+    else:
+        async with tenant_transaction(factory, actor) as context:
+            if change == "disconnect":
+                current = await lifecycle.current(context, connection)
+                await lifecycle.disconnect(context, connection, action(current.revision))
+            else:
+                for consent in await privacy.list_consents(context, limit=100):
+                    if consent.purpose == "financial_data" and consent.workspace_id == workspace.id:
+                        await privacy.revoke(context, consent.id)
+    with pytest.raises(ConnectorFailure):
+        await sandbox[0].complete(
+            actor, workspace.tenant_id, started.id, proof, GENERATION, repair_connection=connection
+        )
+    # The cleanup capability is independent of withdrawn financial consent.
+    await sandbox[0].tick()
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(
+                text("SELECT state FROM app.sandbox_connector_attempts WHERE id=:id"),
+                {"id": started.id},
+            ).scalar_one()
+            != "verified"
+        )
 
 
 async def test_sandbox_cancel_retains_populated_profile_and_source_history(ledger, sandbox, source):
@@ -399,4 +449,20 @@ async def test_bff_lifecycle_confirmation_csrf_scope_and_revision(privacy_http):
     ).status_code == 403
     done = await client.post(path + "/disconnect", json=value, headers=headers)
     assert done.status_code == 200 and done.json()["local_disconnected"]
-    assert not (await client.get(path, headers=headers)).json()["acquisition_enabled"]
+    current = (await client.get(path, headers=headers)).json()
+    assert not current["acquisition_enabled"]
+    request = repair(current["revision"]).model_dump(mode="json")
+    assert (
+        await client.post(path + "/repair", json={**request, "confirmed": False}, headers=headers)
+    ).status_code == 422
+    started = await client.post(path + "/repair", json=request, headers=headers)
+    assert started.status_code == 200 and started.json()["state"] == "open"
+    finish = await client.post(
+        path + f"/repair/{started.json()['id']}/complete",
+        json={"nonce": request["nonce"]},
+        headers=headers,
+    )
+    assert finish.status_code == 200 and finish.json()["state"] == "verified"
+    current = (await client.get(path, headers=headers)).json()
+    assert current["acquisition_enabled"] and current["connectivity"] == "syncing"
+    assert current["coverage"] == current["enrichment"] == "unknown"

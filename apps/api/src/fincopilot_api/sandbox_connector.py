@@ -435,7 +435,9 @@ class SandboxConnector:
                 raise ConnectorFailure(409)
             upstream = self.session(identity, data)
             await self.port.check(upstream)
-            if data["empty_verified_at"] is None:
+            # A retry must re-prove a populated Profile before re-exposing its
+            # token; a previous repair launch is not current inventory evidence.
+            if repair_connection is not None or data["empty_verified_at"] is None:
                 snapshot = await self.reader.connector_snapshot(self.financial_session(upstream))
                 if repair_connection is not None:
                     self.repair_inventory(data, snapshot)
