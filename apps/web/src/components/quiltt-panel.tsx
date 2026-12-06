@@ -87,6 +87,7 @@ function QuilttAttempt({
       alive.current = false;
       current.current?.abort();
       sdkCleanup.current?.();
+      sdkCleanup.current = null;
       const value = known.current,
         proof = intent.current;
       if (value && value.state !== "verified" && proof) {
@@ -156,7 +157,10 @@ function QuilttAttempt({
           },
         );
         if (!data) checkResponse(response.status);
-        if (!alive.current || !isCurrent()) return;
+        if (!alive.current || !isCurrent()) {
+          if (data) data.session_token = "";
+          return;
+        }
         const view: Attempt = {
           id: data!.id,
           workspace_id: data!.workspace_id,

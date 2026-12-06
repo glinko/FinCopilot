@@ -1,5 +1,8 @@
 """Sandbox-only launch capabilities; ordinary financial endpoints never return tokens."""
 
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 from uuid import UUID
 
@@ -9,6 +12,7 @@ from fincopilot_financial_domain.errors import (
     FinancialConflict,
     FinancialValidation,
 )
+from sqlalchemy import text
 
 from fincopilot_api.browser_tenants import browser_tenant_transaction
 from fincopilot_api.connectors import AttemptProof, ConnectorFailure
@@ -32,6 +36,23 @@ router = APIRouter(
     responses={code: {"model": ErrorEnvelope} for code in (401, 403, 404, 409, 422, 503)},
 )
 CurrentUser = Annotated[Principal, Depends(require_principal)]
+
+
+@asynccontextmanager
+async def network_browser_guard(
+    request: Request, principal: Principal, tenant: UUID
+) -> AsyncIterator[None]:
+    async with browser_tenant_transaction(request, principal, tenant) as context:
+        # Only this outer BFF/tenant guard waits on bounded network work. Source
+        # transactions retain their normal financial statement/lock/idle limits.
+        await context.session.execute(
+            text("SELECT set_config('idle_in_transaction_session_timeout','50000',true)")
+        )
+        try:
+            async with asyncio.timeout(40):
+                yield
+        except TimeoutError:
+            raise ConnectorFailure(503) from None
 
 
 class SandboxAvailability(ApiModel):
@@ -73,7 +94,7 @@ async def start(
     request: Request, principal: CurrentUser, tenant: SelectedTenant, value: SandboxStart
 ) -> SandboxLaunch:
     try:
-        async with browser_tenant_transaction(request, principal, tenant):
+        async with network_browser_guard(request, principal, tenant):
             return await service(request, tenant).start(
                 principal, tenant, value, request.headers["x-session-generation"]
             )
@@ -121,7 +142,7 @@ async def complete(
     value: SandboxCallback,
 ) -> SandboxView:
     try:
-        async with browser_tenant_transaction(request, principal, tenant):
+        async with network_browser_guard(request, principal, tenant):
             return await service(request, tenant).complete(
                 principal, tenant, attempt_id, value, request.headers["x-session-generation"]
             )

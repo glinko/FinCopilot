@@ -1,0 +1,13 @@
+# Optional reviewed opt-in only. Not selected by default development/review scripts.
+# Host file: owned/readable by container UID10001, mode0600; no bank/customer data.
+services:
+  api:
+    environment:
+      SANDBOX_CONNECTOR_FILE: /run/secrets/quiltt-connector.private.json
+    volumes:
+      - type: bind
+        source: ${QUILTT_CONNECTOR_FILE:?Explicit protected Quiltt Sandbox descriptor required}
+        target: /run/secrets/quiltt-connector.private.json
+        read_only: true
+        bind:
+          create_host_path: false

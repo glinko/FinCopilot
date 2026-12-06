@@ -10,6 +10,7 @@ from financial_fixture import tenant_transaction
 from fincopilot_api import privacy
 from fincopilot_api.connectors import ConnectorFailure
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
+from fincopilot_api.providers.profile_client import SessionInvalid
 from fincopilot_api.providers.quiltt import ConnectorSnapshot, QuilttClient, QuilttConfig
 from fincopilot_api.sandbox_connector import (
     SandboxCallback,
@@ -505,6 +506,29 @@ async def test_same_intent_concurrency_never_mints_two_sessions(ledger, sandbox)
     assert sandbox[1].issues == sandbox[1].creations == 1
 
 
+async def test_restart_after_lost_revoke_receipt_records_invalidated_not_deleted(
+    ledger, sandbox, migration_engine, monkeypatch
+):
+    value, result = await launch(ledger, sandbox)
+    service, port, _ = sandbox
+    await service.cancel(ledger[1], ledger[3].tenant_id, result.id, value.nonce, GENERATION)
+
+    async def already_invalid(session):
+        raise SessionInvalid()
+
+    monkeypatch.setattr(port, "revoke", already_invalid)
+    await service.tick()
+    assert service.cleanup_healthy
+    with migration_engine.connect() as db:
+        row = db.execute(
+            text(
+                "SELECT ciphertext,cleanup_outcome FROM app.sandbox_connector_sessions WHERE attempt_id=:id"
+            ),
+            {"id": result.id},
+        ).one()
+        assert row.ciphertext is None and row.cleanup_outcome == "invalidated"
+
+
 async def test_bff_opt_in_default_off_and_rotation_withdraws_capability(
     privacy_http, sandbox, migration_engine
 ):
@@ -544,3 +568,61 @@ async def test_bff_opt_in_default_off_and_rotation_withdraws_capability(
             ).scalar_one()
             == "cancelled"
         )
+
+
+async def test_bff_guard_survives_network_wait_without_changing_financial_timeouts(
+    privacy_http, sandbox, monkeypatch
+):
+    client, login, actor, _, workspace, _ = privacy_http
+    headers = await login(actor)
+    client._transport.app.state.sandbox_connector = sandbox[0]
+    original = sandbox[2].connector_snapshot
+
+    async def slow(session):
+        await asyncio.sleep(6)
+        return await original(session)
+
+    monkeypatch.setattr(sandbox[2], "connector_snapshot", slow)
+    response = await client.post(
+        "/api/v1/connectors/quiltt", headers=headers, json=intent(workspace).model_dump(mode="json")
+    )
+    assert response.status_code == 200, response.text
+    async with tenant_transaction(sandbox[0].factory, actor) as context:
+        assert (
+            await context.session.execute(text("SHOW idle_in_transaction_session_timeout"))
+        ).scalar_one() == "5s"
+
+
+@pytest.mark.parametrize("change", ["tenant_member", "workspace", "owner_membership"])
+async def test_source_generations_cannot_revive_a_browser_token(
+    ledger, sandbox, migration_engine, change
+):
+    value, result = await launch(ledger, sandbox)
+    service, port, _ = sandbox
+    with migration_engine.begin() as db:
+        params = {"tenant": ledger[3].tenant_id, "actor": ledger[1].id, "workspace": ledger[3].id}
+        if change == "tenant_member":
+            db.execute(
+                text(
+                    "UPDATE app.tenant_memberships SET version=version+1 WHERE tenant_id=:tenant AND user_id=:actor"
+                ),
+                params,
+            )
+        elif change == "workspace":
+            db.execute(
+                text(
+                    "UPDATE app.workspaces SET version=version+1 WHERE tenant_id=:tenant AND id=:workspace"
+                ),
+                params,
+            )
+        else:
+            db.execute(
+                text(
+                    "UPDATE app.memberships SET id=gen_random_uuid() WHERE tenant_id=:tenant AND workspace_id=:workspace AND user_id=:actor"
+                ),
+                params,
+            )
+    with pytest.raises(ConnectorFailure):
+        await service.status(ledger[1], ledger[3].tenant_id, result.id, value.nonce, GENERATION)
+    await service.tick()
+    assert port.revocations == 1

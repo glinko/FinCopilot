@@ -2,7 +2,7 @@
 
 Status: in_progress, single authorized continuation after accepted P1-04 rollout | Phase: 1 | Criticality: high
 
-Current Mock candidate and pending Quiltt contract are recorded in
+Current Mock + opt-in Quiltt candidate and accepted Sandbox contract are recorded in
 [report](reports/P1-05_REPORT.md) and [ADR-018](../../decisions/ADR-018-sandbox-connector-boundary.md).
 Historical planning/dependency language below grants no additional rights; the
 maintainer advisory-dependency decision applies. Full real-provider scope is not

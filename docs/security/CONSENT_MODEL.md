@@ -125,3 +125,16 @@ revive an old context. Cancel withdraws a local attempt/Profile, not the separat
 consent or recorded history. No real bank, external enrichment or Profile-wide
 browser token is authorized. The Quiltt-specific sandbox-connect-v1 contract is
 still proposed in ADR-018 and is not implemented pending maintainer decision.
+
+
+## ADR-018 accepted Sandbox opt-in
+
+Maintainer selected Mock + Quiltt Sandbox. Strict checked sandbox-connect-v1 is
+recorded per attempt, in addition to current Owner/tenant rights and the existing
+phase0-synthetic-v1 financial_data grant. UI states the existing synthetic
+accounts/balances/transactions read scope and the narrower identity-only result
+of this step. There is no new global real-data/enrichment purpose or automatic
+rollout consent. Exact underlying consent revision and exclusivity are pinned.
+Cancel, logout or tenant change withdraw attempts; processing consent and
+deleting data remain distinct. A maintenance capability authorizes revocation
+only, never new provider financial reads after consent loss.

@@ -1,3 +1,72 @@
+# P1-05 current continuation after ADR-018 approval
+
+Maintainer option1 resolves the previous approval boundary. Mock + opt-in Quiltt
+Sandbox implementation is complete in the candidate; final latest-source native
+checks are pending before review. Base169071b, same branch codex/p1-05-connector.
+No task acceptance/deployment/merge/Actions is inferred. Published runtime remains
+e6686e1/p104_0013. Earlier checkpoints below are preserved as source-bound history.
+
+Current implementation adds p105_0015 after unaccepted p105_0014 (all13 accepted
+migration hashes unchanged). Five FORCE-RLS tables isolate attempt, minimal account
+IDs, user/cleanup audit, encrypted revocation escrow and private cleanup control.
+A separate per-config256-bit capability authorizes cleanup without impersonating
+an actor or granting financial access. AES-GCM binds tenant/config/env/attempt;
+sealed expiry and metadata must agree. Restart, unknown mint/no duplicate POST,
+failed revoke, missing/wrong key, partial scope, stale session/consent/config,
+callback substitution/replay and SDK expiry/cancel paths are explicit.
+
+Known cleanup outcomes distinguish204 revoked,401 invalidated and actual sealed
+provider expiry; none imply Profile deletion. Unknown issuance is not automatically
+cleared by a local timer: preserve claim/state and require provider/operator
+resolution, never reissue POST. Short local attempt TTL is not upstream token TTL.
+
+Opt-in UI uses exact SRI-pinned low-level SDK, no SessionManager/storage, no token
+URLs/logging; binds SDK hints to expected connector/Profile and independently
+verified MOCK connection/account membership. Parent global CSP blocks SDK telemetry
+on SPA navigation too. Scope loss/expiry/exit clear SDK; BFF tenant/logout withdraw
+old generations. A special40-second network deadline/50-second idle BFF guard
+avoids an idle connection dying during launch/complete; normal financial locks,
+statement and idle timeouts remain unchanged. Separate source transactions still
+recheck current rights before any staged result. No canonical financial import.
+
+No key was installed on the review VM and no external runtime was enabled. Optional
+native descriptor/Compose override require explicit protected file, approved active
+quiltt/sandbox config, operator-installed cleanup hash and independent secrets.
+API Auth header omission was verified read-only against the existing Sandbox key:
+Auth body pins apiVersion, financial API still requires the exact header, conflicting
+Auth headers denied. Live Account.connection introspection confirmed its relationship.
+Initial urllib metadata probe403 was not counted as provider success; the existing
+fixed direct transport returned200. No change to prior refresh403 diagnosis.
+
+Actual intermediate evidence:
+- dece8ce real PG:170 passed +20 permitted broker skips; clean1/recovery1 and
+  protected restore/upgrade p105_0015, source/ACL/RLS/history/money invariants passed.
+- 21f9957 real PG:176 passed +20 permitted broker skips; clean1/recovery1 and same
+  restore/readiness fault/owned resource cleanup passed. Later invalidated401 and
+  bounded BFF-wait changes require the final rerun below.
+- Local SDK/component focused:8 passed; earlier full web82 passed before final
+  component addition. Final all-web and native browser evidence follow below.
+- Source82-file mypy/ruff and pinned Profile/Quiltt/Vault tests passed; web production
+  build passed. OpenAPI/generated contract checks match current routes.
+
+No fresh live Profile/session/bank-link was created: the earlier automatic-review
+restriction was not retried through an alternate mechanism. Existing P1-02 live
+Sandbox experiment and current read-only contract probes remain separate from new
+source-bound fixture evidence. This is an implementation review candidate, not a
+claim of newly demonstrated vendor-hosted E2E or customer/production readiness.
+
+Required current contracts: CONNECTOR_RUNBOOK, QUILTT_CONNECTOR_SDK_AUDIT,
+PROVIDER_PROFILES, security classification/access/consent/retention/threat model,
+OpenAPI/client and opt-in configuration. Existing ADR-018 is accepted; full task
+acceptance remains independent. Phase1 count stays5 accepted, denominator/CSV
+optionality unresolved; no invented percentage or phase milestone. P1-06/P1-21
+handoff covers staged source identities and ordered FK/escrow/key recovery/deletion.
+Phase2/3 drafts and prior follow-ups remain unchanged; one task only.
+
+---
+
+## Prior Mock checkpoint at169071b (historical)
+
 # P1-05 — Connector integration
 
 ## Status and review

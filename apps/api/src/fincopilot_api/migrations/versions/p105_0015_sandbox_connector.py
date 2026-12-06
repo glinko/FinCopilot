@@ -37,7 +37,7 @@ def upgrade() -> None:
         "sandbox_connector_data(uuid,text,text)",
         "sandbox_connector_claim(uuid,text,text)",
         "sandbox_connector_capture(uuid,uuid,text,timestamptz)",
-        "sandbox_connector_failed(uuid,uuid,boolean)",
+        "sandbox_connector_failed(uuid,uuid,text)",
         "sandbox_connector_ready(uuid,text,text)",
         "sandbox_connector_finish(uuid,text,text,text,jsonb)",
         "sandbox_connector_cancel(uuid,text,text)",
@@ -66,6 +66,8 @@ CREATE TABLE app.sandbox_connector_attempts (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL,
  actor_user_id uuid NOT NULL, workspace_id uuid NOT NULL, context_id uuid NOT NULL,
  configuration_id uuid NOT NULL, request_id uuid NOT NULL,
+ tenant_version integer NOT NULL CHECK(tenant_version>0), membership_version integer NOT NULL CHECK(membership_version>0),
+ workspace_version integer NOT NULL CHECK(workspace_version>0), owner_membership_id uuid NOT NULL,
  connector_id text NOT NULL CHECK(connector_id ~ '^[a-z0-9]{6,30}$'),
  nonce_digest text NOT NULL CHECK(nonce_digest ~ '^[a-f0-9]{64}$'),
  browser_digest text NOT NULL CHECK(browser_digest ~ '^[a-f0-9]{64}$'),
@@ -85,7 +87,7 @@ CREATE TABLE app.sandbox_connector_sessions (
  issue_claim uuid NOT NULL UNIQUE, issued_at timestamptz NOT NULL,
  uncertainty_until timestamptz NOT NULL, ciphertext text CHECK(length(ciphertext) BETWEEN 32 AND 32768),
  provider_expires_at timestamptz, cleanup_claim uuid, cleanup_claimed_at timestamptz,
- cleanup_outcome text CHECK(cleanup_outcome IN ('revoked','provider_expired','issuance_window_elapsed')),
+ cleanup_outcome text CHECK(cleanup_outcome IN ('revoked','invalidated','provider_expired')),
  CHECK(provider_expires_at IS NULL OR provider_expires_at<=uncertainty_until)
 );
 CREATE TABLE app.sandbox_connector_accounts (
@@ -100,7 +102,7 @@ CREATE TABLE app.sandbox_connector_events (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL, attempt_id uuid NOT NULL,
  actor_kind text NOT NULL CHECK(actor_kind IN ('user','cleanup')),
  action text NOT NULL CHECK(action IN ('reserved','issuing','captured','ready','verified','cancelled',
-   'revoked','provider_expired','issuance_window_elapsed')),
+   'revoked','invalidated','provider_expired')),
  occurred_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  FOREIGN KEY(tenant_id,attempt_id) REFERENCES app.sandbox_connector_attempts(tenant_id,id)
 );
@@ -120,10 +122,10 @@ REVOKE ALL ON FUNCTION app.sandbox_connector_event(uuid,text,text) FROM PUBLIC,f
 CREATE FUNCTION app.sandbox_connector_valid(p_id uuid) RETURNS boolean LANGUAGE sql STABLE
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
  SELECT EXISTS(SELECT 1 FROM app.sandbox_connector_attempts a
- JOIN app.tenants t ON t.id=a.tenant_id AND t.status='active'
- JOIN app.tenant_memberships tm ON tm.tenant_id=a.tenant_id AND tm.user_id=a.actor_user_id AND tm.status='active'
- JOIN app.workspaces w ON w.tenant_id=a.tenant_id AND w.id=a.workspace_id AND w.owner_user_id=a.actor_user_id
- JOIN app.memberships m ON m.tenant_id=w.tenant_id AND m.workspace_id=w.id AND m.user_id=a.actor_user_id AND m.role='Owner'
+ JOIN app.tenants t ON t.id=a.tenant_id AND t.status='active' AND t.version=a.tenant_version
+ JOIN app.tenant_memberships tm ON tm.tenant_id=a.tenant_id AND tm.user_id=a.actor_user_id AND tm.status='active' AND tm.version=a.membership_version
+ JOIN app.workspaces w ON w.tenant_id=a.tenant_id AND w.id=a.workspace_id AND w.owner_user_id=a.actor_user_id AND w.version=a.workspace_version
+ JOIN app.memberships m ON m.tenant_id=w.tenant_id AND m.workspace_id=w.id AND m.user_id=a.actor_user_id AND m.role='Owner' AND m.id=a.owner_membership_id
  JOIN app.provider_profile_contexts c ON c.tenant_id=a.tenant_id AND c.id=a.context_id
  JOIN app.provider_configurations cfg ON cfg.tenant_id=a.tenant_id AND cfg.id=a.configuration_id
  JOIN app.provider_profiles p ON p.tenant_id=c.tenant_id AND p.id=c.profile_id
@@ -151,16 +153,16 @@ GRANT EXECUTE ON FUNCTION app.sandbox_connector_visible(uuid,uuid) TO fincopilot
 
 CREATE FUNCTION app.sandbox_connector_require(p_id uuid,p_nonce text,p_browser text)
  RETURNS app.sandbox_connector_attempts LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE a app.sandbox_connector_attempts;
+DECLARE a app.sandbox_connector_attempts; auth record;
 BEGIN
- PERFORM * FROM app.verify_tenant(app.current_tenant_id());
+ SELECT * INTO auth FROM app.verify_tenant(app.current_tenant_id());
  SELECT * INTO a FROM app.sandbox_connector_attempts WHERE id=p_id AND tenant_id=app.current_tenant_id()
    AND actor_user_id=app.tenant_actor_id();
  IF NOT FOUND OR a.nonce_digest IS DISTINCT FROM p_nonce OR a.browser_digest IS DISTINCT FROM p_browser THEN
    RAISE EXCEPTION 'Connector denied' USING ERRCODE='42501'; END IF;
  PERFORM app.profile_require(a.context_id,a.workspace_id);
  SELECT * INTO a FROM app.sandbox_connector_attempts WHERE id=p_id FOR UPDATE;
- IF a.expires_at<=clock_timestamp() OR a.state='cancelled' THEN
+ IF a.expires_at<=clock_timestamp() OR a.state='cancelled' OR a.tenant_version<>auth.tenant_version OR a.membership_version<>auth.membership_version THEN
    RAISE EXCEPTION 'Connector denied' USING ERRCODE='42501'; END IF;
  IF a.state IN ('issued','verified') AND NOT app.sandbox_connector_valid(a.id) THEN
    RAISE EXCEPTION 'Connector denied' USING ERRCODE='42501'; END IF;
@@ -171,7 +173,7 @@ CREATE FUNCTION app.sandbox_connector_reserve(p_cfg uuid,p_workspace uuid,p_requ
  p_nonce text,p_browser text,p_connector text) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER
  SET search_path=pg_catalog,pg_temp AS $$
 DECLARE a app.sandbox_connector_attempts; cfg app.provider_configurations; ctx uuid; c app.provider_profile_contexts;
- stamp timestamptz;
+ stamp timestamptz; auth record; ws_version integer; owner_membership uuid;
 BEGIN
  PERFORM app.finance_require_owner(p_workspace); PERFORM app.privacy_require_consent(p_workspace,'financial_data');
  PERFORM pg_advisory_xact_lock(hashtextextended('sandbox-connector:'||p_cfg::text,0));
@@ -194,11 +196,15 @@ BEGIN
  ctx=app.profile_reserve(p_cfg,p_workspace,p_request); c=app.profile_require(ctx,p_workspace);
  IF c.state<>'reserved' OR c.profile_id IS NOT NULL THEN
    RAISE EXCEPTION 'Fresh Profile required' USING ERRCODE='42501'; END IF;
+ SELECT * INTO auth FROM app.verify_tenant(app.current_tenant_id());
+ SELECT w.version,m.id INTO ws_version,owner_membership FROM app.workspaces w JOIN app.memberships m
+ ON m.tenant_id=w.tenant_id AND m.workspace_id=w.id AND m.user_id=w.owner_user_id AND m.role='Owner'
+ WHERE w.tenant_id=cfg.tenant_id AND w.id=p_workspace;
  stamp=clock_timestamp();
  INSERT INTO app.sandbox_connector_attempts(tenant_id,actor_user_id,workspace_id,configuration_id,context_id,
- request_id,nonce_digest,browser_digest,connector_id,configuration_generation,created_at,expires_at)
+ request_id,nonce_digest,browser_digest,connector_id,configuration_generation,created_at,expires_at,tenant_version,membership_version,workspace_version,owner_membership_id)
  VALUES(cfg.tenant_id,app.tenant_actor_id(),p_workspace,p_cfg,ctx,p_request,p_nonce,p_browser,p_connector,
- cfg.generation,stamp,stamp+interval '5 minutes') RETURNING * INTO a;
+ cfg.generation,stamp,stamp+interval '5 minutes',auth.tenant_version,auth.membership_version,ws_version,owner_membership) RETURNING * INTO a;
  PERFORM app.sandbox_connector_event(a.id,'reserved','user'); RETURN a.id;
 END $$;
 
@@ -237,7 +243,7 @@ BEGIN
  IF NOT app.sandbox_connector_valid(a.id) THEN RAISE EXCEPTION 'Exclusive Profile required' USING ERRCODE='42501'; END IF;
  claim=gen_random_uuid();
  INSERT INTO app.sandbox_connector_sessions(attempt_id,issue_claim,issued_at,uncertainty_until)
- VALUES(a.id,claim,clock_timestamp(),clock_timestamp()+interval '90012 seconds');
+ VALUES(a.id,claim,clock_timestamp(),clock_timestamp()+interval '90060 seconds');
  UPDATE app.sandbox_connector_attempts SET state='issuing' WHERE id=a.id;
  PERFORM app.sandbox_connector_event(a.id,'issuing','user'); RETURN claim;
 END $$;
@@ -268,15 +274,16 @@ BEGIN
  PERFORM app.sandbox_connector_event(p_id,'ready','user');
 END $$;
 
-CREATE FUNCTION app.sandbox_connector_failed(p_id uuid,p_claim uuid,p_revoked boolean) RETURNS void LANGUAGE plpgsql
+CREATE FUNCTION app.sandbox_connector_failed(p_id uuid,p_claim uuid,p_outcome text) RETURNS void LANGUAGE plpgsql
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM 1 FROM app.sandbox_connector_sessions WHERE attempt_id=p_id AND issue_claim=p_claim FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Issue claim denied' USING ERRCODE='42501'; END IF;
  UPDATE app.sandbox_connector_attempts SET state='cancelled' WHERE id=p_id AND state IN ('issuing','issued');
- IF p_revoked THEN
-   UPDATE app.sandbox_connector_sessions SET ciphertext=NULL,cleanup_outcome='revoked' WHERE attempt_id=p_id;
-   PERFORM app.sandbox_connector_event(p_id,'revoked','cleanup');
+ IF p_outcome IS NOT NULL THEN
+   IF p_outcome NOT IN ('revoked','invalidated') THEN RAISE EXCEPTION 'Invalid cleanup proof' USING ERRCODE='23514'; END IF;
+   UPDATE app.sandbox_connector_sessions SET ciphertext=NULL,cleanup_outcome=p_outcome WHERE attempt_id=p_id;
+   PERFORM app.sandbox_connector_event(p_id,p_outcome,'cleanup');
  END IF;
  PERFORM app.sandbox_connector_event(p_id,'cancelled','cleanup');
 END $$;
@@ -338,6 +345,7 @@ BEGIN
    RAISE EXCEPTION 'Cleanup capability denied' USING ERRCODE='42501'; END IF;
  SELECT s.* INTO v FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts q ON q.id=s.attempt_id
  WHERE q.tenant_id=p_tenant AND q.configuration_id=p_cfg AND s.cleanup_outcome IS NULL
+ AND s.ciphertext IS NOT NULL
  AND (s.cleanup_claimed_at IS NULL OR s.cleanup_claimed_at<clock_timestamp()-interval '30 seconds')
  AND (q.state IN ('verified','cancelled') OR q.expires_at<=clock_timestamp() OR NOT app.sandbox_connector_valid(q.id))
  ORDER BY s.issued_at LIMIT 1 FOR UPDATE OF s SKIP LOCKED;
@@ -346,18 +354,17 @@ BEGIN
  claim=gen_random_uuid();
  UPDATE app.sandbox_connector_sessions SET cleanup_claim=claim,cleanup_claimed_at=clock_timestamp() WHERE attempt_id=a.id;
  RETURN jsonb_build_object('id',a.id,'claim',claim,'ciphertext',v.ciphertext,
- 'expires_at',COALESCE(v.provider_expires_at,v.uncertainty_until),'known',v.provider_expires_at IS NOT NULL);
+ 'expires_at',v.provider_expires_at,'known',v.provider_expires_at IS NOT NULL);
 END $$;
 
 CREATE FUNCTION app.sandbox_connector_cleared(p_id uuid,p_claim uuid,p_outcome text) RETURNS void LANGUAGE plpgsql
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
- IF p_outcome NOT IN ('revoked','provider_expired','issuance_window_elapsed') THEN
+ IF p_outcome NOT IN ('revoked','invalidated','provider_expired') THEN
    RAISE EXCEPTION 'Invalid cleanup outcome' USING ERRCODE='23514'; END IF;
  UPDATE app.sandbox_connector_sessions SET ciphertext=NULL,cleanup_outcome=p_outcome,
  cleanup_claim=NULL,cleanup_claimed_at=NULL WHERE attempt_id=p_id AND cleanup_claim=p_claim AND cleanup_outcome IS NULL
- AND (p_outcome='revoked' OR (p_outcome='provider_expired' AND provider_expires_at<=clock_timestamp())
- OR (p_outcome='issuance_window_elapsed' AND provider_expires_at IS NULL AND uncertainty_until<=clock_timestamp()));
+ AND (p_outcome IN ('revoked','invalidated') OR (p_outcome='provider_expired' AND provider_expires_at<=clock_timestamp()));
  IF NOT FOUND THEN RAISE EXCEPTION 'Cleanup conflict' USING ERRCODE='40001'; END IF;
  PERFORM app.sandbox_connector_event(p_id,p_outcome,'cleanup');
 END $$;

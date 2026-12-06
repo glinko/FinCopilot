@@ -35,6 +35,7 @@ from fincopilot_api.identity import Principal
 from fincopilot_api.providers.profile_client import (
     ProfilePort,
     QuilttProfileClient,
+    SessionInvalid,
     UpstreamSession,
 )
 from fincopilot_api.providers.profiles import ProfileManager, ProfileRegistry
@@ -339,9 +340,10 @@ class SandboxConnector:
                     ).scalar_one()
                     data = await self.data(context, identity, value.nonce, generation)
                 source = data["source"]
-                upstream = await self.port.issue(
-                    ProfileReceipt(id=source["external_id"], uuid=UUID(source["remote_uuid"]))
-                )
+                async with asyncio.timeout(30):
+                    upstream = await self.port.issue(
+                        ProfileReceipt(id=source["external_id"], uuid=UUID(source["remote_uuid"]))
+                    )
                 async with session_scope(self.factory) as session, session.begin():
                     await session.execute(
                         text("SELECT app.sandbox_connector_capture(:id,:claim,:cipher,:expires)"),
@@ -378,19 +380,24 @@ class SandboxConnector:
             )
         except BaseException:
             if claim is not None:
-                revoked = False
+                outcome = None
                 if upstream is not None and not captured:
                     try:
                         await self.port.revoke(upstream)
-                        revoked = True
+                        outcome = "revoked"
+                    except SessionInvalid:
+                        outcome = "invalidated"
                     except Exception:
                         pass
                 with suppress(Exception):
                     async with session_scope(self.factory) as session, session.begin():
                         await session.execute(
-                            text("SELECT app.sandbox_connector_failed(:id,:claim,:revoked)"),
-                            {"id": identity, "claim": claim, "revoked": revoked},
+                            text("SELECT app.sandbox_connector_failed(:id,:claim,:outcome)"),
+                            {"id": identity, "claim": claim, "outcome": outcome},
                         )
+            elif data["state"] == "issued":
+                with suppress(Exception):
+                    await self.cancel(actor, tenant, identity, value.nonce, generation)
             raise
 
     async def status(
@@ -481,12 +488,11 @@ class SandboxConnector:
             if upstream.expires_at <= datetime.now(timezone.utc):
                 outcome = "provider_expired"
             else:
-                await self.port.revoke(upstream)
-                outcome = "revoked"
-        elif not item["known"] and datetime.fromisoformat(item["expires_at"]) <= datetime.now(
-            timezone.utc
-        ):
-            outcome = "issuance_window_elapsed"
+                try:
+                    await self.port.revoke(upstream)
+                    outcome = "revoked"
+                except SessionInvalid:
+                    outcome = "invalidated"
         else:
             return  # Unknown issuance is not retried and not called revoked.
         async with session_scope(self.factory) as session, session.begin():

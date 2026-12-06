@@ -53,3 +53,12 @@ using normal backup/maintenance/migration/validation gates. Preserve identities,
 data and existing exposure policy. No real banking/customer data is authorized.
 After rollout verification, select the next single P1-05 Connector task and stop
 at review; do not silently accept it or deploy its unreviewed implementation.
+
+
+## P1-05 design approval (not task acceptance)
+
+Against169071b, maintainer selected option1: Mock + Quiltt Sandbox, explicit user
+consent, new verified Profile, memory-only browser token and temporary encrypted
+server storage for revocation. ADR-018 is accepted for this bounded implementation.
+Resume P1-05 and stop at review. This does not accept P1-05 source, deploy it, enable
+customer data or authorize another task.

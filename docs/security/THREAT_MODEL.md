@@ -88,3 +88,21 @@ and completion/cancel races. No real token, external SDK, bank credential or
 financial payload crosses this boundary. Modal state/proofs clear on scope loss;
 unknown results remain errors/status checks. The pending ADR-018 explicitly
 separates future Profile-wide token exposure from this closed Mock boundary.
+
+
+## P1-05 approved Sandbox bearer boundary
+
+Profile-wide token disclosure requires fresh remotely verified empty exclusive
+Profile and current source scope. Fixed server queries verify Profile and each
+account connection independently. AES-GCM binds escrow to tenant/config/env/
+attempt; sealed expiry is checked before forgetting a known token. Separate
+cleanup capability/leased claim prevents arbitrary cross-config escrow retrieval;
+no user impersonation, financial imports or direct runtime DML. Durable issue
+claims prevent uncertain POST retries. Process loss after revoke can recover
+via explicit invalidated401 outcome. Outages delay cleanup and block issuance.
+
+Host SDK bytes are SRI-pinned; debug-query/framed launch denied, SDK state cleared
+on exit/expiry/scope loss, no app browser storage or token URLs. Global parent
+CSP blocks vendor telemetry even after SPA navigation. The vendor iframe remains
+a distinct processor/deployment boundary, not certified by a parent-script audit.
+See QUILTT_CONNECTOR_SDK_AUDIT and CONNECTOR_RUNBOOK for actual evidence/limits.

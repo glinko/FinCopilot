@@ -10,7 +10,7 @@ encrypted recovery. Task/source acceptance is recorded separately.
 distinguish source acceptance, deployed runtime and final task acceptance.
 Current review release is `review-20261205-p104-e6686e1`, schema `p104_0013`; see the
 [P1-04 publication receipt](docs/implementation/review-environment/P1-04_PUBLICATION_RECEIPT.md).
-P1-05 Mock Connector development is separate and not deployed; see its
+P1-05 Mock + opt-in Quiltt Sandbox Connector development is separate and not deployed; see its
 [runbook](docs/operations/CONNECTOR_RUNBOOK.md).
 
 Read-only financial intelligence for personal, household and small-business

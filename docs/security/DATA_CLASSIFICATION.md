@@ -70,3 +70,16 @@ Treat these as restricted authorization/source metadata; no balances, transactio
 bank identifiers or tokens are collected. UI holds nonce/request only in memory;
 no storage/URL/analytics export. Existing protected backups inherit this scope.
 Audit receives only local target/action references. See the Connector runbook.
+
+
+## Approved P1-05 Sandbox extension
+
+Restricted attempt records add exact Sandbox opt-in, source generations and SDK
+identity metadata. Session ciphertext is a secret despite encryption; independent
+vault key and cleanup capability live only in protected operator configuration.
+Runtime direct session/control reads are denied; operator control stores only a
+cleanup-key hash. A separate minimal event stream distinguishes user and cleanup
+actors without impersonation or payloads. Account staging contains external IDs,
+kind and nullable currency only; no financial facts. Special authorized launch
+response alone returns a transient Profile token and expected SDK metadata.
+See Connector runbook/SDK audit for memory and vendor trust boundaries.

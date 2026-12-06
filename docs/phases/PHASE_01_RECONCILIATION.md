@@ -146,3 +146,15 @@ independent Mock work is not blocked by task ordering and does not close the
 required real-provider path. P1-06 must map staged source identities explicitly;
 P1-21 covers new descendants. Phase2/3 contracts and the unapproved mandatory
 pack denominator remain unchanged; no new milestone percentage is asserted.
+
+
+## P1-05 ADR-018 decision and bounded extension
+
+Maintainer option1 accepts Mock + Quiltt Sandbox client-token/purpose/temporary
+revocation escrow design at169071b. P1-DEC-02/03 are resolved only for this bounded
+fresh exclusive synthetic Profile flow; broader retention, processing, commercial
+rights and real-customer policy remain open. Candidate reuses P1-04/ProfileRegistry,
+BFF/consent and versioned read client; appends p105_0015 and protected opt-in control,
+pinned SDK, scoped source verification and cleanup. No unreviewed deployment or
+financial import. See P1-05 report/runbook/SDK audit for tested-source evidence and
+unverified new live E2E. Phase2/3/mandatory denominator are unchanged.

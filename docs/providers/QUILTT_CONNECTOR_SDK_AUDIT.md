@@ -1,0 +1,51 @@
+# P1-05 Connector SDK audit
+
+Authority: accepted ADR-018 (maintainer option1 against169071b). The application
+uses the documented low-level [JavaScript API](https://www.quiltt.dev/connector/javascript)
+without React SDK SessionManager/storage utilities. No new npm dependency.
+
+Audited asset: `https://cdn.quiltt.io/v1/connector.js`,64,085 bytes,
+SHA256 `298c6ff1a3baed8d503fec6950b651885c071596b7bc038d161240a6f4f43fe6`.
+Browser SRI:
+`sha384-gS5nKxQhfTK14W0YOofQNkEcUFXEpZjpUmsx7XjWkv9s5MEg8vLj4eg4UgsGqbpO`.
+This is an exact asset pin despite the vendor's mutable v1 URL. No fallback to
+unpinned content. Changes fail loading before the server mints a session; inspect
+the new bytes and repeat storage/callback/CSP tests before changing the hash.
+
+Static inspection of these bytes found no localStorage, sessionStorage, indexedDB
+or document.cookie calls. `authenticate` sets an in-memory engine token; options
+are sent to the expected vendor iframe by postMessage. Token is not placed in its
+URL. Callback metadata is an untrusted hint, not source/ownership evidence. The
+vendor SDK accepts a broader domain family than the application callback contract;
+FinCopilot additionally checks Connector/Profile identity and server-owned source
+connection/account membership, nonce, current rights/generations and expiry.
+
+SDK debug can include message data/token prefixes. FinCopilot refuses SDK launch
+in debug-query mode or a framed parent. Its wrapper logs no token or metadata,
+clears the mutable launch response token after authenticate, then clears SDK
+authentication/Connector on exit, error, expiry and unmount. Late/repeated events
+cannot restore an old attempt. API responses are no-store; no token enters browser
+storage, query strings, app telemetry, ordinary financial endpoints or database
+plaintext. Crypto-at-rest lives only in the revocation vault, under an independent
+key. This does not promise physical erasure from JavaScript memory before GC.
+
+The pinned parent SDK contains Honeybadger error reporting. Global document CSP
+allows parent connect-src self only, so it cannot send notices or financial
+payloads there. The policy is global because SPA navigation to Accounts does not
+install a new document policy. Only the pinned CDN script and Quiltt iframe hosts
+are allowed for this integration; browser script SRI/CORS enforce the bytes. Vendor
+iframe internals, its own processors and deployment are a separate vendor trust
+boundary, not certified by this audit. No customer-data or production right.
+
+Live read-only checks using the existing protected Sandbox key confirmed Auth
+introspection mode/version and the Account.connection schema field. The financial
+API supplies the exact version header; Auth omits it and instead supplies apiVersion
+in key introspection. This source-compatible correction preserves all identity/
+Environment checks and rejects a conflicting Auth version header. See the
+[REST contract](https://www.quiltt.dev/api-reference/rest). Session fields and
+revoke/introspection paths remain fixed, not arbitrary HTTP inputs.
+
+Evidence: SDK wrapper/component tests, real PostgreSQL/BFF fixture suites and
+source-bound command results in [P1-05 report](../implementation/phase-01/reports/P1-05_REPORT.md).
+These do not claim a new live vendor-hosted bank-link E2E run; P1-02's actual
+synthetic experiment remains separate historical evidence.

@@ -49,6 +49,13 @@ class ProfileTransportFailure(ProviderError):
         self.retry_after_seconds = retry_after_seconds
 
 
+class SessionInvalid(ProfileTransportFailure):
+    """Auth rejected a known session with HTTP401; not a Profile deletion proof."""
+
+    def __init__(self) -> None:
+        super().__init__(ErrorCode.DENIED)
+
+
 class QuilttProfileClient:
     """One attempt per call. Ambiguous writes are reconciled by the durable gateway."""
 
@@ -123,6 +130,13 @@ class QuilttProfileClient:
                 )
                 response = await self._http.handle_async_request(request)
                 try:
+                    if (
+                        response.status_code == 401
+                        and host == "auth.quiltt.io"
+                        and method == "DELETE"
+                        and path == "/v1/users/session"
+                    ):
+                        raise SessionInvalid()
                     if response.status_code in {401, 403}:
                         raise ProfileTransportFailure(ErrorCode.DENIED)
                     if response.status_code in {404, 410}:

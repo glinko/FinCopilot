@@ -7,7 +7,7 @@ from uuid import uuid4
 import httpx2 as httpx
 import pytest
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
-from fincopilot_api.providers.profile_client import QuilttProfileClient
+from fincopilot_api.providers.profile_client import QuilttProfileClient, SessionInvalid
 from fincopilot_api.providers.profiles import ProfileRegistry
 from fincopilot_api.providers.quiltt import VERSION, ProfileReceipt, QuilttConfig
 from pydantic import SecretStr
@@ -25,6 +25,21 @@ async def test_real_auth_header_contract_missing_header_allowed_conflict_denied(
     await port.verify_environment()
     await port.aclose()
 
+
+async def test_known_session_http401_is_invalidity_proof_not_successful_profile_deletion():
+    receipt = ProfileReceipt(id="p_Synthetic", uuid=uuid4())
+
+    def handler(request):
+        return httpx.Response(401)
+
+    port = client(handler)
+    session = port._session(token(receipt), receipt)
+    with pytest.raises(SessionInvalid):
+        await port.revoke(session)
+    await port.aclose()
+
+
+async def test_auth_conflicting_header_is_rejected_even_with_expected_body():
     async def conflicting(request):
         return httpx.Response(200, json=environment(), headers={"Quiltt-Version": "2025-01-01"})
 

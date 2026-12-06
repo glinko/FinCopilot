@@ -113,3 +113,25 @@ source attempts/staging; runtime direct DML remains denied. Narrow proof-checked
 source lookup avoids broadening Profile table read privileges. Cancel allows
 local withdrawal after consent loss, without granting financial read access.
 See [Connector runbook](../operations/CONNECTOR_RUNBOOK.md) for lock/recovery rules.
+
+
+## P1-05 approved client capability and maintenance
+
+ADR-018 authorizes fresh exclusively owned Sandbox Profiles only. Current BFF,
+Owner, exact consent/config/Profile/context snapshots, nonce, issuer, Connector
+and expiry bind launch/verification. Multiple scopes, old leases/source bindings
+prevent disclosure and trigger cleanup; callback accounts are never trusted.
+Default registry/runtime opt-in is absent. Tenant rotation/logout withdraw the
+server generation; each changed persistence rechecks source rights.
+
+Encrypted revocation escrow capture authenticates a durable random issue claim,
+even after source loss. Cleanup requires a separate256-bit capability whose hash
+is operator-installed for the exact tenant/config. It receives only one leased
+configuration-bound ciphertext and cannot grant financial access; no actor
+impersonation or administrator bypass. User/cleanup audit kinds are explicit.
+Runtime direct DML and direct escrow/control SELECT remain denied. Cleanup
+capability, lease ID or issue claim never enters an API response.
+
+Sandbox attempts also pin tenant/membership/workspace versions and the original
+Owner-membership ID. Quick revoke/regrant or membership replacement cannot revive
+a browser capability between cleanup ticks; current status alone is insufficient.

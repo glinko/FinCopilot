@@ -81,3 +81,18 @@ backup recovery and revocation suppression. No retention duration or external
 erasure guarantee is introduced. No provider token is persisted in this slice;
 ADR-018 temporary encrypted Quiltt cleanup storage remains an unimplemented
 proposal. Tests delete only their disposable tenant's descendants in FK order.
+
+
+## P1-05 temporary Sandbox token escrow
+
+Approved ADR-018 exception: AES-GCM encrypted session payload solely for bounded
+revocation/restart recovery. Erase ciphertext after verified204 revoke, known
+token401 invalidation, or actual sealed provider expiry matching metadata; do not
+claim Profile deletion. Five-minute local expiry merely queues cleanup. Failed
+revoke, mismatched keys/tampered expiry or unknown mint retain unresolved records
+and prevent new issuance. Unknown mint is not retried or automatically cleared after a local window;
+provider-verified/operator recovery is required. Minimal audit/history remains
+subject to P1-21; no indefinite-retention or customer erasure promise is added.
+Delete events/accounts/sessions before attempts/controls and Profile/consent
+parents. Protected restore must include vault/cleanup keys and process restored
+revocations before enablement. Default deployment contains no provider keys.

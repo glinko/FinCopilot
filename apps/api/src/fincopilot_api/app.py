@@ -98,7 +98,10 @@ def create_app(
             app.state.sandbox_connector = SandboxConnector(
                 app.state.sessions, load_connector_config(settings.sandbox_connector_file)
             )
-            if app.state.sandbox_connector.config.vault_key == settings.session_encryption_key:
+            if settings.session_encryption_key in (
+                app.state.sandbox_connector.config.vault_key,
+                app.state.sandbox_connector.config.cleanup_key,
+            ):
                 raise ValueError("Independent Connector vault key required")
             await app.state.sandbox_connector.tick()
             connector_task = asyncio.create_task(app.state.sandbox_connector.run())

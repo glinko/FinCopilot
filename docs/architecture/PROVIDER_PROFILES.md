@@ -132,3 +132,15 @@ are separate from canonical accounts and imported facts. See the
 [Connector contract/runbook](../operations/CONNECTOR_RUNBOOK.md). Real Quiltt
 browser token/cleanup policy remains ADR-018 proposed, not silently inherited
 from the metadata lease or this Mock implementation.
+
+
+## P1-05 accepted ADR-018 consumer
+
+Optional Sandbox Connector reuses ProfileRegistry/ProfileManager and independent
+durable intents. Exact empty/exclusive source proof permits transient browser
+capability; encrypted receipt is retained for revocation only. General metadata
+leases still never expose tokens. New per-attempt purpose, private cleanup
+control and audit are isolated from canonical financial source imports. Actual
+Auth API omits a version header: body apiVersion is verified before issuance;
+financial API still requires the pinned header and conflicting Auth headers fail.
+See Connector runbook, SDK audit and source-bound P1-05 report.
