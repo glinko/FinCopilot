@@ -214,3 +214,11 @@ static sandbox function-name note to the existing sanitized diagnostic; never
 print SQL arguments, provider responses or driver context. Per-SQL deadlines,
 assertions, RLS and worker roles remain unchanged. A fresh full run must determine
 whether the failure repeats and preserve the exact operation if it does.
+
+
+Broker attempt4 at50c8030 repeated57014 after47 passing cases. Static operation
+label confirms sandbox_connector_claim during initial connection setup (before
+any P1-10 receipt). The test-only diagnostic now extracts bounded SQL/PLpgSQL
+function names from the driver stack, discarding all statements/arguments/context
+text. This will identify the inner predicate before a compatible performance
+fix; prior accepted migration bytes and per-query deadlines remain unchanged.

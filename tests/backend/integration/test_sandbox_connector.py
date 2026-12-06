@@ -176,6 +176,12 @@ async def launch(ledger, sandbox, value=None):
             operation = re.match(r"SELECT app\.(sandbox_[a-z_]{1,64})\(", origin.statement or "")
             if operation:
                 error.add_note("Connector function " + operation.group(1))
+            context = getattr(getattr(origin.orig, "diag", None), "context", "") or ""
+            functions = re.findall(
+                r'(?:PL/pgSQL|SQL) function "?([A-Za-z_][A-Za-z0-9_.]{0,100})', context
+            )
+            if functions:
+                error.add_note("Connector function stack " + " -> ".join(functions[:8]))
             message = getattr(getattr(origin.orig, "diag", None), "message_primary", "") or ""
             if state.startswith("42") and re.fullmatch(r'[A-Za-z0-9_ ."():,\-]+', message):
                 error.add_note(f"Connector schema failure {state}: {message}")
