@@ -87,13 +87,14 @@ ALTER TABLE app.sandbox_connector_attempts ADD CHECK((purpose='connect' AND poli
 ALTER TABLE app.provider_source_bindings ADD UNIQUE(tenant_id,connection_id,id);
 CREATE TABLE app.connection_repairs (
  attempt_id uuid PRIMARY KEY,
- tenant_id uuid NOT NULL, connection_id uuid NOT NULL, binding_id uuid NOT NULL,
+ tenant_id uuid NOT NULL, connection_id uuid NOT NULL, binding_id uuid NOT NULL, namespace_id uuid NOT NULL,
  input_revision integer NOT NULL CHECK(input_revision>=0),
  generation integer NOT NULL, binding_generation integer NOT NULL, profile_generation integer NOT NULL,
  context_generation integer NOT NULL, configuration_generation integer NOT NULL,
  account_ids text[] NOT NULL CHECK(cardinality(account_ids) BETWEEN 1 AND 100),
  FOREIGN KEY(tenant_id,connection_id) REFERENCES app.connection_lifecycle(tenant_id,connection_id) ON DELETE CASCADE,
  FOREIGN KEY(tenant_id,attempt_id) REFERENCES app.sandbox_connector_attempts(tenant_id,id) ON DELETE CASCADE,
+ FOREIGN KEY(tenant_id,namespace_id) REFERENCES app.provider_namespaces(tenant_id,id),
  FOREIGN KEY(tenant_id,connection_id,binding_id) REFERENCES app.provider_source_bindings(tenant_id,connection_id,id) ON DELETE CASCADE
 );
 """
@@ -312,10 +313,8 @@ BEGIN
  AND cfg.status='active' AND cfg.adapter='quiltt' AND cfg.environment='sandbox' AND cfg.generation=r.configuration_generation
  AND a.configuration_id=cfg.id
  AND a.expires_at>clock_timestamp()
- AND EXISTS(SELECT 1 FROM app.connections source
-   JOIN app.provider_namespaces ns ON ns.tenant_id=source.tenant_id AND ns.id=source.provider_namespace_id
-   WHERE source.tenant_id=a.tenant_id AND source.id=l.connection_id
-   AND source.workspace_id=a.workspace_id AND ns.status='active')
+ AND EXISTS(SELECT 1 FROM app.provider_namespaces ns
+   WHERE ns.tenant_id=a.tenant_id AND ns.id=r.namespace_id AND ns.status='active')
  AND EXISTS(SELECT 1 FROM app.tenants t
    JOIN app.tenant_memberships tm ON tm.tenant_id=t.id AND tm.user_id=a.actor_user_id
    JOIN app.workspaces w ON w.tenant_id=t.id AND w.id=a.workspace_id
@@ -373,9 +372,9 @@ BEGIN
    clock_timestamp()+interval '5 minutes',b.external_connection_id) RETURNING id INTO identity;
  UPDATE app.connection_lifecycle SET generation=generation+1,revision=revision+1,pending_attempt=identity,
    next_action_at=clock_timestamp()+interval '30 seconds' WHERE connection_id=c.id RETURNING * INTO l;
- INSERT INTO app.connection_repairs(attempt_id,tenant_id,connection_id,binding_id,input_revision,generation,binding_generation,
+ INSERT INTO app.connection_repairs(attempt_id,tenant_id,connection_id,binding_id,namespace_id,input_revision,generation,binding_generation,
    profile_generation,context_generation,configuration_generation,account_ids)
- VALUES(identity,c.tenant_id,c.id,b.id,p_revision,l.generation,b.generation,p.generation,ctx.generation,cfg.generation,ids);
+ VALUES(identity,c.tenant_id,c.id,b.id,c.provider_namespace_id,p_revision,l.generation,b.generation,p.generation,ctx.generation,cfg.generation,ids);
  IF NOT app.sandbox_connector_valid(identity) THEN RAISE EXCEPTION 'Whole source denied' USING ERRCODE='42501'; END IF;
  PERFORM app.sandbox_connector_event(identity,'reserved','user'); RETURN identity;
 END $$;

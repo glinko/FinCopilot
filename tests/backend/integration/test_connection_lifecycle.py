@@ -337,9 +337,17 @@ async def test_sandbox_repair_reuses_exact_ids_and_escrow_cleanup_without_profil
     factory, actor, _, workspace, *_ = ledger
     connection, account = source
     value = repair(0, True)
-    launch = await sandbox[0].start(
-        actor, workspace.tenant_id, value, GENERATION, repair_connection=connection
-    )
+    try:
+        launch = await sandbox[0].start(
+            actor, workspace.tenant_id, value, GENERATION, repair_connection=connection
+        )
+    except ConnectorFailure as error:
+        origin = error.__context__
+        if isinstance(origin, DBAPIError):
+            error.add_note(
+                f"Repair SQLSTATE {getattr(origin.orig, 'sqlstate', 'unknown')}; closed status {error.status}"
+            )
+        raise
     assert launch.connection_id == connection and launch.source_connection_id == "conn_Synthetic"
     assert launch.session_token and launch.session_token not in repr(launch)
     # Recovery uses the durable attempt and encrypted escrow, never a second mint.
