@@ -53,7 +53,7 @@ CREATE TABLE app.connection_lifecycle (
  tenant_id uuid NOT NULL, workspace_id uuid NOT NULL, connection_id uuid PRIMARY KEY,
  revision integer NOT NULL DEFAULT 0 CHECK(revision>=0), generation integer NOT NULL DEFAULT 1 CHECK(generation>0),
  control text NOT NULL DEFAULT 'enabled' CHECK(control IN ('enabled','disconnected')),
- authorization text NOT NULL DEFAULT 'unknown' CHECK(authorization IN ('unknown','authorized','expired','revoked')),
+ source_authorization text NOT NULL DEFAULT 'unknown' CHECK(source_authorization IN ('unknown','authorized','expired','revoked')),
  connectivity text NOT NULL DEFAULT 'unknown' CHECK(connectivity IN ('unknown','initializing','syncing','active','needs_repair','degraded','disconnecting','disconnected')),
  coverage text NOT NULL DEFAULT 'unknown' CHECK(coverage IN ('unknown','initial','partial','complete')),
  enrichment text NOT NULL DEFAULT 'unknown' CHECK(enrichment IN ('unknown','pending','partial','complete','failed')),
@@ -133,7 +133,7 @@ BEGIN
  -- Preserve the existing explicitly authorized legacy Mock port until observed.
  IF NOT FOUND AND c.provider='mock' THEN RETURN; END IF;
  IF l.connection_id IS NULL OR l.control<>'enabled' OR l.pending_attempt IS NOT NULL
-   OR l.authorization IN ('expired','revoked') OR l.connectivity NOT IN ('initializing','syncing','active') THEN
+   OR l.source_authorization IN ('expired','revoked') OR l.connectivity NOT IN ('initializing','syncing','active') THEN
    RAISE EXCEPTION 'Acquisition paused' USING ERRCODE='42501'; END IF;
 END $$;
 CREATE FUNCTION app.lifecycle_view(p_id uuid) RETURNS jsonb
@@ -143,12 +143,12 @@ BEGIN
  c=app.lifecycle_source(p_id);
  SELECT * INTO l FROM app.connection_lifecycle WHERE connection_id=c.id;
  allowed=CASE WHEN l.connection_id IS NULL THEN c.provider='mock' ELSE
-   l.control='enabled' AND l.pending_attempt IS NULL AND l.authorization NOT IN ('expired','revoked')
+   l.control='enabled' AND l.pending_attempt IS NULL AND l.source_authorization NOT IN ('expired','revoked')
    AND l.connectivity IN ('initializing','syncing','active') END;
  RETURN jsonb_build_object('id',c.id,'tenant_id',c.tenant_id,'workspace_id',c.workspace_id,'provider',c.provider,
    'environment',CASE c.provider WHEN 'mock' THEN 'synthetic' ELSE 'sandbox' END,
    'revision',COALESCE(l.revision,0),'generation',COALESCE(l.generation,1),'control',COALESCE(l.control,'enabled'),
-   'authorization',COALESCE(l.authorization,'unknown'),'connectivity',COALESCE(l.connectivity,'unknown'),
+   'authorization',COALESCE(l.source_authorization,'unknown'),'connectivity',COALESCE(l.connectivity,'unknown'),
    'coverage',COALESCE(l.coverage,'unknown'),'enrichment',COALESCE(l.enrichment,'unknown'),
    'provider_observed_at',l.provider_observed_at,'acquisition_enabled',allowed,'next_action_at',l.next_action_at);
 END $$;
@@ -157,8 +157,8 @@ CREATE FUNCTION app.lifecycle_observe(p_id uuid,p_generation integer,p_revision 
 DECLARE l app.connection_lifecycle; mapped text;
 BEGIN
  l=app.lifecycle_ensure(p_id);
- IF l.generation<>p_generation OR l.revision<>p_revision OR l.control='disconnected'
-   OR l.pending_attempt IS NOT NULL OR l.authorization IN ('expired','revoked') THEN RETURN false; END IF;
+ IF l.generation IS DISTINCT FROM p_generation OR l.revision IS DISTINCT FROM p_revision OR l.control='disconnected'
+   OR l.pending_attempt IS NOT NULL OR l.source_authorization IN ('expired','revoked') THEN RETURN false; END IF;
  IF p_raw IS NULL OR p_raw !~ '^[A-Z_]{1,64}$' THEN RAISE EXCEPTION 'Invalid status' USING ERRCODE='23514'; END IF;
  IF l.provider_observed_at IS NOT NULL AND (p_at IS NULL OR p_at<l.provider_observed_at) THEN RETURN false; END IF;
  mapped=CASE p_raw WHEN 'INITIALIZING' THEN 'initializing' WHEN 'SYNCING' THEN 'syncing'
@@ -194,7 +194,7 @@ BEGIN
      RAISE EXCEPTION 'Intent conflict' USING ERRCODE='40001'; END IF;
    RETURN a;
  END IF;
- IF l.revision<>p_revision THEN RAISE EXCEPTION 'Stale lifecycle revision' USING ERRCODE='40001'; END IF;
+ IF l.revision IS DISTINCT FROM p_revision THEN RAISE EXCEPTION 'Stale lifecycle revision' USING ERRCODE='40001'; END IF;
  IF p_action<>'disconnect' AND l.next_action_at>clock_timestamp() THEN RAISE EXCEPTION 'Cooldown' USING ERRCODE='P0003'; END IF;
  IF p_action='repair' AND c.provider<>'mock' THEN RAISE EXCEPTION 'Unsupported repair' USING ERRCODE='23514'; END IF;
  IF p_action='repair' THEN
@@ -270,7 +270,7 @@ BEGIN
    control=CASE WHEN p_cancel THEN control ELSE 'enabled' END,
    mock_status=CASE WHEN p_cancel THEN mock_status ELSE 'SYNCING' END,
    connectivity=CASE WHEN p_cancel THEN connectivity ELSE 'syncing' END,
-   authorization=CASE WHEN p_cancel THEN authorization ELSE 'unknown' END WHERE connection_id=p_id;
+   source_authorization=CASE WHEN p_cancel THEN source_authorization ELSE 'unknown' END WHERE connection_id=p_id;
  RETURN jsonb_build_object('id',a.id,'connection_id',p_id,'state',a.state,'expires_at',a.expires_at);
 END $$;
 """
@@ -322,7 +322,7 @@ BEGIN
      RAISE EXCEPTION 'Repair intent conflict' USING ERRCODE='40001'; END IF;
    PERFORM app.sandbox_connector_require(a.id,p_nonce,p_browser); RETURN a.id;
  END IF;
- IF l.revision<>p_revision THEN RAISE EXCEPTION 'Stale lifecycle revision' USING ERRCODE='40001'; END IF;
+ IF l.revision IS DISTINCT FROM p_revision THEN RAISE EXCEPTION 'Stale lifecycle revision' USING ERRCODE='40001'; END IF;
  IF l.next_action_at>clock_timestamp() THEN RAISE EXCEPTION 'Cooldown' USING ERRCODE='P0003'; END IF;
  SELECT * INTO b FROM app.provider_source_bindings WHERE tenant_id=c.tenant_id AND connection_id=c.id AND status='verified';
  IF NOT FOUND OR b.configuration_id<>p_cfg OR c.provider<>'quiltt' THEN RAISE EXCEPTION 'Repair denied' USING ERRCODE='42501'; END IF;
@@ -364,7 +364,7 @@ BEGIN
  SELECT * INTO l FROM app.connection_lifecycle WHERE connection_id=r.connection_id FOR UPDATE;
  IF l.generation<>r.generation OR l.pending_attempt IS DISTINCT FROM a.id THEN RAISE EXCEPTION 'Repair stale' USING ERRCODE='42501'; END IF;
  UPDATE app.sandbox_connector_attempts SET state='verified' WHERE id=a.id;
- UPDATE app.connection_lifecycle SET pending_attempt=NULL,control='enabled',authorization='unknown',revision=revision+1,
+ UPDATE app.connection_lifecycle SET pending_attempt=NULL,control='enabled',source_authorization='unknown',revision=revision+1,
    connectivity=CASE p_status WHEN 'SYNCED' THEN 'active' ELSE 'syncing' END,
    raw_status=p_status,provider_observed_at=p_at,checked_at=clock_timestamp() WHERE connection_id=r.connection_id;
  PERFORM app.sandbox_connector_event(a.id,'verified','user');

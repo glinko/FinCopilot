@@ -203,7 +203,7 @@ async def test_newer_observation_wins_and_revoked_authorization_cannot_be_overri
     with migration_engine.begin() as db:
         db.execute(
             text(
-                "UPDATE app.connection_lifecycle SET authorization='revoked' WHERE connection_id=:id"
+                "UPDATE app.connection_lifecycle SET source_authorization='revoked' WHERE connection_id=:id"
             ),
             {"id": connection.id},
         )

@@ -13,72 +13,76 @@ type Sandbox = components["schemas"]["SandboxRepairLaunch"];
 type Mock = components["schemas"]["MockRepairView"];
 
 export function ConnectionsPanel() {
-  const { tenantScope, selection, status } = useWorkspaces();
+  const { tenantScope, selection, status, items } = useWorkspaces();
+  const workspaceVersions = items
+    .map((item) => `${item.id}:${item.role}:${item.version}`)
+    .join(",");
   return status === "ready" ? (
     <ConnectionList
-      key={`${tenantScope.tenant}:${tenantScope.sessionGeneration}:${selection}`}
+      key={`${tenantScope.tenant}:${tenantScope.actor}:${tenantScope.tenantVersion}:${tenantScope.membershipVersion}:${tenantScope.sessionGeneration}:${selection}:${workspaceVersions}`}
     />
   ) : null;
 }
 
 function ConnectionList() {
   const { tenantScope, selection, isCurrent } = useWorkspaces();
+  const pinned = useRef({ tenantScope, selection, isCurrent });
   const [rows, setRows] = useState<View[]>([]);
   const [message, setMessage] = useState("");
   const [more, setMore] = useState(false);
-  const [working, setWorking] = useState(false);
+  const [working, setWorking] = useState(true);
   const control = useRef<AbortController | null>(null);
-  const load = useCallback(
-    async (offset = 0) => {
-      control.current?.abort();
-      const request = new AbortController();
-      control.current = request;
-      setWorking(true);
-      setMessage("");
-      try {
-        const result = await workspaceApi(tenantScope).GET(
-          "/api/v1/connections",
-          {
-            params: {
-              query: {
-                limit: 50,
-                offset,
-                workspace_id: selection === "unified" ? undefined : selection,
-              },
+  const load = useCallback(async (offset = 0) => {
+    const { tenantScope, selection, isCurrent } = pinned.current;
+    control.current?.abort();
+    const request = new AbortController();
+    control.current = request;
+    setWorking(true);
+    setMessage("");
+    try {
+      const result = await workspaceApi(tenantScope).GET(
+        "/api/v1/connections",
+        {
+          params: {
+            query: {
+              limit: 50,
+              offset,
+              workspace_id: selection === "unified" ? undefined : selection,
             },
-            cache: "no-store",
-            signal: AbortSignal.any([
-              request.signal,
-              AbortSignal.timeout(10000),
-            ]),
           },
-        );
-        if (!result.data) checkResponse(result.response.status);
-        if (request.signal.aborted || !isCurrent()) return;
-        if (result.data!.some((row) => row.tenant_id !== tenantScope.tenant))
-          throw new Error("Source scope changed");
-        setRows((old) =>
-          offset
-            ? [...old, ...result.data!].filter(
-                (row, i, all) => all.findIndex((r) => r.id === row.id) === i,
-              )
-            : result.data!,
-        );
-        setMore(result.data!.length === 50);
-      } catch {
-        if (!request.signal.aborted && isCurrent()) {
-          setRows([]);
-          setMessage("Connection access could not be confirmed.");
-        }
-      } finally {
-        if (!request.signal.aborted && isCurrent()) setWorking(false);
+          cache: "no-store",
+          signal: AbortSignal.any([request.signal, AbortSignal.timeout(10000)]),
+        },
+      );
+      if (!result.data) checkResponse(result.response.status);
+      if (request.signal.aborted || !isCurrent()) return;
+      if (result.data!.some((row) => row.tenant_id !== tenantScope.tenant))
+        throw new Error("Source scope changed");
+      setRows((old) =>
+        offset
+          ? [...old, ...result.data!].filter(
+              (row, i, all) => all.findIndex((r) => r.id === row.id) === i,
+            )
+          : result.data!,
+      );
+      setMore(result.data!.length === 50);
+    } catch {
+      if (!request.signal.aborted && isCurrent()) {
+        setRows([]);
+        setMessage("Connection access could not be confirmed.");
       }
-    },
-    [tenantScope, selection, isCurrent],
-  );
+    } finally {
+      if (!request.signal.aborted && isCurrent()) setWorking(false);
+    }
+  }, []);
   useEffect(() => {
-    void load();
-    return () => control.current?.abort();
+    const timer = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      control.current?.abort();
+    };
   }, [load]);
   return (
     <section className="panel" aria-label="Connection lifecycle">
@@ -90,6 +94,9 @@ function ConnectionList() {
       <button type="button" disabled={working} onClick={() => void load()}>
         Reload connections
       </button>
+      {working && !rows.length && (
+        <p role="status">Checking connection access…</p>
+      )}
       {message && <p role="alert">{message}</p>}
       {!working && !rows.length && !message && (
         <p>
@@ -115,12 +122,16 @@ function ConnectionList() {
 
 function ConnectionCard({ initial, index }: { initial: View; index: number }) {
   const { tenantScope, isCurrent } = useWorkspaces();
-  const [view, setView] = useState(initial);
+  const [override, setView] = useState<View | null>(null);
+  const view =
+    override && override.revision >= initial.revision ? override : initial;
+  const pinned = useRef({ tenantScope, connection: initial.id });
   const [message, setMessage] = useState("");
   const [working, setWorking] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [attempt, setAttempt] = useState<Mock | Sandbox | null>(null);
-  const [ready, setReady] = useState(true);
+  const [now, setNow] = useState(() => Date.now());
+  const ready = !view.next_action_at || Date.parse(view.next_action_at) <= now;
   const intent = useRef<Proof | null>(null);
   const known = useRef<Mock | Sandbox | null>(null);
   const actionIntent = useRef<{
@@ -130,7 +141,6 @@ function ConnectionCard({ initial, index }: { initial: View; index: number }) {
   } | null>(null);
   const control = useRef<AbortController | null>(null);
   const sdkCleanup = useRef<(() => void) | null>(null);
-  useEffect(() => setView(initial), [initial]);
   useEffect(() => {
     if (!attempt) return;
     const timer = window.setTimeout(
@@ -152,9 +162,8 @@ function ConnectionCard({ initial, index }: { initial: View; index: number }) {
       0,
       Date.parse(view.next_action_at ?? "") - Date.now(),
     );
-    setReady(!Number.isFinite(delay) || delay <= 0);
     const timer = window.setTimeout(
-      () => setReady(true),
+      () => setNow(Date.now()),
       Number.isFinite(delay) ? delay : 0,
     );
     return () => window.clearTimeout(timer);
@@ -165,6 +174,7 @@ function ConnectionCard({ initial, index }: { initial: View; index: number }) {
       sdkCleanup.current?.();
       const value = known.current,
         proof = intent.current;
+      const { tenantScope, connection } = pinned.current;
       if (value && proof)
         void csrfHeaders(tenantScope)
           .then((headers) =>
@@ -173,7 +183,7 @@ function ConnectionCard({ initial, index }: { initial: View; index: number }) {
               {
                 headers,
                 params: {
-                  path: { connection_id: initial.id, attempt_id: value.id },
+                  path: { connection_id: connection, attempt_id: value.id },
                 },
                 body: { nonce: proof.nonce },
                 signal: AbortSignal.timeout(4000),
@@ -392,7 +402,7 @@ function ConnectionCard({ initial, index }: { initial: View; index: number }) {
   return (
     <article aria-label={`Connection ${index}`}>
       <h3>
-        Connection {index} · {view.provider} / {view.environment}
+        Connection {index} Ã‚Â· {view.provider} / {view.environment}
       </h3>
       <p>
         Application acquisition:{" "}

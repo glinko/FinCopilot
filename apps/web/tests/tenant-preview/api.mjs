@@ -254,6 +254,136 @@ http
       send(200, { enabled: false });
       return;
     }
+    // P1-07 contract preview only. PostgreSQL/BFF tests prove actual authorization.
+    if (
+      url.pathname === "/api/v1/connections" ||
+      url.pathname.startsWith("/api/v1/connections/")
+    ) {
+      if (
+        !active ||
+        req.headers["x-tenant-id"] !== active.tenant_id ||
+        req.headers["x-session-generation"] !== proof()
+      ) {
+        send(403, {});
+        return;
+      }
+      if (!state.lifecycle) {
+        send(200, []);
+        return;
+      }
+      if (!state.life)
+        state.life = {
+          id: "12121212-1212-4212-8212-121212121212",
+          tenant_id: active.tenant_id,
+          workspace_id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+          provider: "mock",
+          environment: "synthetic",
+          revision: 0,
+          generation: 1,
+          control: "enabled",
+          authorization: "unknown",
+          connectivity: "unknown",
+          coverage: "unknown",
+          enrichment: "unknown",
+          provider_observed_at: null,
+          acquisition_enabled: true,
+          repair_available: true,
+          refresh: "unsupported",
+          next_action_at: null,
+        };
+      if (req.method === "GET") {
+        send(
+          200,
+          url.pathname === "/api/v1/connections" ? [state.life] : state.life,
+        );
+        return;
+      }
+      if (req.headers["x-csrf-token"] !== proof()) {
+        send(403, {});
+        return;
+      }
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      const body = raw ? JSON.parse(raw) : {};
+      if (url.pathname.endsWith("/check")) {
+        state.life.connectivity = "active";
+        state.life.revision++;
+        send(200, state.life);
+        return;
+      }
+      if (url.pathname.endsWith("/disconnect")) {
+        state.life.control = "disconnected";
+        state.life.acquisition_enabled = false;
+        state.life.revision++;
+        send(200, {
+          connection_id: state.life.id,
+          local_disconnected: true,
+          upstream_authorization: "unconfirmed",
+        });
+        return;
+      }
+      if (url.pathname.endsWith("/refresh")) {
+        state.life.revision++;
+        state.life.next_action_at = new Date(Date.now() + 30000).toISOString();
+        send(200, {
+          status: "unsupported",
+          reason: "refresh_not_enabled",
+          next_action_at: state.life.next_action_at,
+        });
+        return;
+      }
+      if (url.pathname.endsWith("/repair")) {
+        if (
+          !body.confirmed ||
+          Object.keys(body).some(
+            (key) =>
+              ![
+                "nonce",
+                "confirmed",
+                "consent_version",
+                "request_id",
+                "expected_revision",
+              ].includes(key),
+          )
+        ) {
+          send(422, {});
+          return;
+        }
+        state.life.revision++;
+        state.life.generation++;
+        state.life.acquisition_enabled = false;
+        state.repairNonce = body.nonce;
+        state.repair = {
+          id: "34343434-3434-4434-8434-343434343434",
+          connection_id: state.life.id,
+          state: "open",
+          expires_at: new Date(Date.now() + 300000).toISOString(),
+        };
+        send(200, state.repair);
+        return;
+      }
+      if (body.nonce !== state.repairNonce) {
+        send(404, {});
+        return;
+      }
+      if (url.pathname.endsWith("/complete")) {
+        state.repair.state = "verified";
+        state.life.control = "enabled";
+        state.life.connectivity = "syncing";
+        state.life.acquisition_enabled = true;
+        state.life.revision++;
+        send(200, state.repair);
+        return;
+      }
+      if (url.pathname.endsWith("/cancel")) {
+        state.repair.state = "cancelled";
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      send(404, {});
+      return;
+    }
     // P1-06 UI contract only; never evidence of database authorization.
     if (
       state.connector &&

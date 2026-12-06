@@ -28,6 +28,45 @@ function launch(): components["schemas"]["SandboxLaunch"] {
   };
 }
 
+it("repairs only the exact existing connection and clears a substituted callback", async () => {
+  const { openQuiltt } = await import("@/lib/quiltt-sdk");
+  const api = {
+    ...sdk(),
+    reconnect: vi.fn().mockReturnValue({ open: vi.fn() }),
+  };
+  const value = launch(),
+    failed = vi.fn();
+  openQuiltt(api, value, vi.fn(), vi.fn(), failed, "conn_Original");
+  expect(api.connect).not.toHaveBeenCalled();
+  expect(value.session_token).toBe("");
+  const options = api.reconnect.mock.calls[0][1];
+  expect(options.connectionId).toBe("conn_Original");
+  options.onExitSuccess({
+    connectorId: value.connector_id,
+    profileId: value.profile_id,
+    connectionId: "conn_Replaced",
+  });
+  expect(failed).toHaveBeenCalledOnce();
+  expect(api.authenticate).toHaveBeenLastCalledWith(null);
+});
+
+it("never overwrites an active SDK Profile session with a second flow", async () => {
+  const { openQuiltt } = await import("@/lib/quiltt-sdk");
+  const api = sdk(),
+    first = launch(),
+    second = { ...launch(), session_token: "second-synthetic-capability" };
+  const cleanup = openQuiltt(api, first, vi.fn(), vi.fn(), vi.fn());
+  expect(() => openQuiltt(api, second, vi.fn(), vi.fn(), vi.fn())).toThrow(
+    /active/,
+  );
+  expect(second.session_token).toBe("");
+  expect(api.authenticate).not.toHaveBeenCalledWith(
+    "second-synthetic-capability",
+  );
+  cleanup();
+  expect(api.authenticate).toHaveBeenLastCalledWith(null);
+});
+
 it("pins the audited asset with SRI/CORS and refuses load/integrity failures before authentication", async () => {
   const { loadPinnedQuiltt, SDK_INTEGRITY } = await import("@/lib/quiltt-sdk");
   const result = loadPinnedQuiltt();
