@@ -350,6 +350,15 @@ async def test_sandbox_repair_reuses_exact_ids_and_escrow_cleanup_without_profil
         raise
     assert launch.connection_id == connection and launch.source_connection_id == "conn_Synthetic"
     assert launch.session_token and launch.session_token not in repr(launch)
+    async with tenant_transaction(factory, actor) as context:
+        assert (
+            await context.session.execute(
+                text(
+                    "SELECT expires_at-created_at FROM app.sandbox_connector_attempts WHERE id=:id"
+                ),
+                {"id": launch.id},
+            )
+        ).scalar_one() == timedelta(minutes=5)
     # Recovery uses the durable attempt and encrypted escrow, never a second mint.
     restarted = SandboxConnector(
         sandbox[0].factory, sandbox[0].config, port=sandbox[1], reader=sandbox[2]

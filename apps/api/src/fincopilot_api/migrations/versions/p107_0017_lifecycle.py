@@ -349,7 +349,7 @@ CREATE FUNCTION app.sandbox_repair_reserve(p_cfg uuid,p_connection uuid,p_revisi
  RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE l app.connection_lifecycle; c app.connections; b app.provider_source_bindings;
  ctx app.provider_profile_contexts; p app.provider_profiles; cfg app.provider_configurations; a app.sandbox_connector_attempts;
- auth record; ws app.workspaces; member uuid; ids text[]; identity uuid;
+ auth record; ws app.workspaces; member uuid; ids text[]; identity uuid; stamp timestamptz;
 BEGIN
  SELECT * INTO auth FROM app.verify_tenant(app.current_tenant_id());
  c=app.lifecycle_source(p_connection); l=app.lifecycle_ensure(c.id);
@@ -373,12 +373,13 @@ BEGIN
  ids=ARRAY(SELECT external_id::text FROM app.account_external_refs WHERE tenant_id=c.tenant_id AND binding_id=b.id ORDER BY external_id);
  IF cardinality(ids) NOT BETWEEN 1 AND 100 OR ctx.state<>'active' THEN RAISE EXCEPTION 'Whole source required' USING ERRCODE='42501'; END IF;
  UPDATE app.sandbox_connector_attempts SET state='cancelled' WHERE context_id=ctx.id AND purpose='repair' AND state IN ('reserved','issuing','issued') AND expires_at<=clock_timestamp();
+ stamp=clock_timestamp();
  INSERT INTO app.sandbox_connector_attempts(tenant_id,actor_user_id,workspace_id,context_id,configuration_id,request_id,
    tenant_version,membership_version,workspace_version,owner_membership_id,connector_id,nonce_digest,browser_digest,
-   policy_version,purpose,context_generation,profile_generation,configuration_generation,expires_at,external_connection_id)
+   policy_version,purpose,context_generation,profile_generation,configuration_generation,created_at,expires_at,external_connection_id)
  VALUES(c.tenant_id,app.tenant_actor_id(),c.workspace_id,ctx.id,p_cfg,p_request,auth.tenant_version,auth.membership_version,
    ws.version,member,p_connector,p_nonce,p_browser,'sandbox-repair-v1','repair',ctx.generation,p.generation,cfg.generation,
-   clock_timestamp()+interval '5 minutes',b.external_connection_id) RETURNING id INTO identity;
+   stamp,stamp+interval '5 minutes',b.external_connection_id) RETURNING id INTO identity;
  UPDATE app.connection_lifecycle SET generation=generation+1,revision=revision+1,pending_attempt=identity,
    next_action_at=clock_timestamp()+interval '30 seconds' WHERE connection_id=c.id RETURNING * INTO l;
  INSERT INTO app.connection_repairs(attempt_id,tenant_id,connection_id,binding_id,namespace_id,input_revision,generation,binding_generation,
