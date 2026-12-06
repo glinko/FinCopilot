@@ -141,3 +141,15 @@ Primary implementation references: [FastAPI composition](https://fastapi.tiangol
 [openapi-fetch](https://openapi-ts.dev/openapi-fetch/).
 
 CR-0001 P0-03 adds authenticated `/api/v1/tenants` and `/api/v1/tenants/{tenant_id}/settings` metadata reads. See [tenant contracts](TENANTS.md). These do not declare legacy financial endpoints tenant-aware; active sessions/workspaces are now connected through05/06; financial source implementation is now under07 review gates.
+
+
+## P1-10 provider-authenticated receiver
+
+`POST /webhooks/v1/quiltt/{endpoint_id}` is a default-off raw-body route with
+subscription-specific verification, separate from browser/OIDC financial access.
+Its OpenAPI header/body contract documents the wire shape; implementation verifies
+bytes before parsing instead of allowing request-model decoding first. A204 means
+the whole minimized scoped batch committed, never imported facts or complete
+history. [Webhook security](../security/WEBHOOK_SECURITY.md) defines exact errors,
+limits, resolution and enablement; actual generated JSON/TypeScript include the
+additive route. No production/public subscription or direct Plaid endpoint exists.

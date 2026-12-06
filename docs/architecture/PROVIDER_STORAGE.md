@@ -144,3 +144,14 @@ P1-11/12/13 must persist minimal authorized issues, metadata and coverage with
 facts/checkpoints/outbox atomically under current source generations. Existing
 restricted writers remain mandatory; references in a normalized result are not
 proof of ownership/consent. See [contract](TRANSACTION_NORMALIZATION.md).
+
+## P1-10 verified-notification consumer
+
+P1-10 appends subscription/delivery state and fixed restricted receipt/claim/consume
+functions in p110_0018, reusing immutable webhook_events and scoped source mappings.
+It stores no raw financial payload and grants no financial DML or new consent.
+Current authorization proof is locked at receipt and rechecked by dispatcher and
+notification worker. A ready notification is only a durable wakeup, not imported
+facts or complete history. See [inbox contract](WEBHOOK_INBOX.md) and
+[verification/enablement](../security/WEBHOOK_SECURITY.md). Existing P1-08 statements
+about missing delivery state describe its historical checkpoint.

@@ -125,3 +125,17 @@ FinGoal remoteData is not a bank-fact source. Unselected authorization/posting/
 provider-revision timestamps stay unknown; no undocumented GraphQL fields are added.
 See [contract and official source](../architecture/TRANSACTION_NORMALIZATION.md).
 This is no new live Sandbox experiment, runtime route or durable ingestion writer.
+
+## P1-10 webhook boundary
+
+The default-off receiver now verifies the documented version1 raw-body signature,
+timestamp/rotation limits and exact configured SANDBOX Environment before parsing.
+Selected verified connection/account/Profile-with-connection notices resolve through
+existing owned source mappings; no incoming tenant/owner claim is trusted. Events
+are minimized and committed before204, with recoverable at-least-once notification
+handoff. See [security](../security/WEBHOOK_SECURITY.md) and
+[inbox/consumer contract](../architecture/WEBHOOK_INBOX.md). No hosted subscription
+was created and vendor delivery, rotation/retry and external enablement remain
+unverified. Unsupported/unmapped/Profile-wide events are explicit failures; no
+financial import, complete history, source removal or current connection state is
+inferred from a notification. Direct Plaid webhooks remain disabled.

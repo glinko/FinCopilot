@@ -68,6 +68,16 @@ CREATE TABLE app.webhook_deliveries (
  CHECK((claim_id IS NULL)=(lease_until IS NULL))
 );
 CREATE INDEX webhook_dispatch_pending ON app.webhook_deliveries(subscription_id,state,lease_until,event_id);
+CREATE FUNCTION app.webhook_delivery_guard() RETURNS trigger LANGUAGE plpgsql
+ SECURITY INVOKER SET search_path=pg_catalog AS $$ BEGIN
+ IF (to_jsonb(NEW)-'state'-'attempts'-'claim_id'-'lease_until'-'completed_at') IS DISTINCT FROM
+    (to_jsonb(OLD)-'state'-'attempts'-'claim_id'-'lease_until'-'completed_at')
+  OR NEW.attempts<OLD.attempts THEN
+  RAISE EXCEPTION 'Immutable notification proof' USING ERRCODE='23514'; END IF;
+ RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION app.webhook_delivery_guard() FROM PUBLIC,fincopilot_app;
+CREATE TRIGGER delivery_guard BEFORE UPDATE ON app.webhook_deliveries
+ FOR EACH ROW EXECUTE FUNCTION app.webhook_delivery_guard();
 """
 
 

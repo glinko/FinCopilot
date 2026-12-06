@@ -157,3 +157,16 @@ Repair cannot create grants, migrate ownership, substitute a connection/account 
 restore revoked consent. Current generation is checked before protected commit.
 Cleanup-only disconnect/cancellation preserves its narrow post-consent-loss path.
 See [lifecycle contract](../architecture/CONNECTION_LIFECYCLE.md) and ADR-019.
+
+## P1-10 provider-authenticated metadata boundary
+
+Webhooks use subscription-specific raw-body authentication, not an impersonated
+browser user. The operator-controlled endpoint resolves exact tenant/configuration/
+Environment/Profile/binding; narrow database functions independently lock actual
+source authorizer, workspace Owner/member, current consent and source state. They
+write only minimal notifications. Runtime direct subscription/delivery reads/DML
+and private helpers are denied; existing inbox RLS remains source-owner-only.
+The separate restricted worker can only consume an assigned active subscription's
+exact claim after current proof checks, producing a durable wakeup. No financial
+table grant, tenant-admin bypass or new end-user permission is introduced.
+[Detailed contract](WEBHOOK_SECURITY.md).

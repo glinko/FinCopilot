@@ -382,3 +382,41 @@ async def test_receipt_authorization_locks_serialize_with_revocation(
             task.cancel()
     assert await gateway.dispatch_once(endpoint, Capture()) == 0
     assert state(migration_engine, endpoint)[0][0] == "suppressed"
+
+
+async def test_retry_budget_and_captured_proof_are_durable(inbox, migration_engine):
+    gateway, endpoint, notice, _ = inbox
+    await gateway.receive(endpoint, (notice,))
+    with migration_engine.begin() as db:
+        with pytest.raises(DBAPIError):
+            with db.begin_nested():
+                db.execute(
+                    text(
+                        "UPDATE app.webhook_deliveries SET source_proof='{}'::jsonb WHERE subscription_id=:id"
+                    ),
+                    {"id": endpoint.id},
+                )
+    for attempt in range(10):
+        assert await gateway.dispatch_once(endpoint, Capture(fail=True)) == 0
+        assert state(migration_engine, endpoint)[0][1] == attempt + 1
+        expire(migration_engine, endpoint)
+    assert await gateway.dispatch_once(endpoint, Capture()) == 0
+    assert state(migration_engine, endpoint)[0][:2] == ("dead_letter", 10)
+    await gateway.receive(endpoint, (notice,))
+    assert state(migration_engine, endpoint)[0][0] == "dead_letter"
+
+
+async def test_regrant_does_not_rebind_suppressed_event_but_new_notice_can_progress(inbox, ledger):
+    gateway, endpoint, notice, _ = inbox
+    await gateway.receive(endpoint, (notice,))
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await privacy.revoke_consent(context, ledger[3].id, "financial_data")
+    assert await gateway.dispatch_once(endpoint, Capture()) == 0
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await privacy.grant(context, ledger[3].id, "financial_data", privacy.POLICY_VERSION)
+    await gateway.receive(endpoint, (notice,))
+    assert await gateway.dispatch_once(endpoint, Capture()) == 0
+    later = notice.model_copy(update={"external_id": "evt_new_grant"})
+    await gateway.receive(endpoint, (later,))
+    captured = Capture()
+    assert await gateway.dispatch_once(endpoint, captured) == 1 and len(captured.hints) == 1

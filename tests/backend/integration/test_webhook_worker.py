@@ -113,3 +113,13 @@ async def test_persistent_notification_queue_duplicates_revocation_and_worker_sc
             for queue in app.conf.task_queues:
                 queue.bind(connection.channel()).purge()
         app.close()
+        diagnostics = log.read_text(encoding="utf-8", errors="replace")
+        for marker in (
+            config.broker_url,
+            config.database_url,
+            endpoint.keys[0].secret.get_secret_value(),
+            notice.profile_id,
+            notice.record_id,
+        ):
+            if marker in diagnostics:
+                pytest.fail("Private marker found in notification diagnostics", pytrace=False)

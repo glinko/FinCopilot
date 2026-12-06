@@ -159,3 +159,13 @@ attempt. Local disconnect, repair cancellation, upstream bank authorization,
 financial consent withdrawal and data deletion are separate operations. The
 independent cleanup capability can revoke captured tokens after consent loss;
 it cannot acquire financial data. See [lifecycle contract](../architecture/CONNECTION_LIFECYCLE.md).
+
+## P1-10 receipt versus processing consent
+
+A signed webhook is never a consent grant. Minimized synthetic notification
+receipt checks the existing exact financial_data grant/Owner/source, captures its
+ID/revision and source/tenant/member/workspace generations, and holds conflicting
+locks through commit. Claim/consumption require the same current proof. Revocation
+suppresses prior receipts; a new grant cannot rebind them. A ready wakeup still
+requires fresh authorization before future P1-11/12 financial persistence. No new
+purpose, Profile-wide authority, real-data processing or retention policy is added.

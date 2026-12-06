@@ -137,3 +137,16 @@ metrics port. Review the [telemetry privacy contract](../security/TELEMETRY.md).
 Checked official references: [Celery ACK/retry settings](https://docs.celeryq.dev/en/stable/userguide/configuration.html),
 [Celery tasks](https://docs.celeryq.dev/en/stable/userguide/tasks.html),
 [RabbitMQ poison-message handling](https://www.rabbitmq.com/docs/quorum-queues#poison-message-handling).
+
+## P1-10 separate opt-in notification worker
+
+The P0-12 demo worker and its two fixed demo functions remain unchanged. A separate
+`python -m fincopilot_api.worker.webhooks` factory/entrypoint consumes only
+fincopilot.provider_notification.v1 on its own persistent quorum queue. The worker
+role gains only worker.webhook_consume for an active, explicitly assigned tenant-
+scoped principal/subscription/claim, with current source/consent proof checks.
+No app-table read/write, impersonation or financial importer is added. Ready means
+durable notification wakeup only. Publisher/consumer are not started automatically.
+See [setup and recovery](../architecture/WEBHOOK_INBOX.md). The strict worker test
+profile now requires the new real notification case; backend-current permits its
+single enumerated broker-only omission, while workers permits no omissions.

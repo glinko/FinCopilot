@@ -65,3 +65,27 @@ phase review remains mandatory. Existing provider/security follow-ups remain.
 
 Implementation/tests pending. No source revision/test result beyond the baseline
 is claimed. Stop after this one task or a real decision/technical blocker.
+
+
+## Intermediate verification and corrections
+
+Windows selected webhook/client/worker/provider units:111 passed, exit0. The
+first Unicode static vector failed because the fixture reader used the Windows
+legacy text encoding; explicit UTF-8 fixed the reader, leaving vector bytes and
+expected Node/OpenSSL signature unchanged. Full Windows units initially reported
+478 passed,2 platform skips and3 failures: new route absent from the explicit
+API inventory (fixed), existing portal O_NOFOLLOW and progress fcntl requirements
+(native Linux verification required). Four changed production modules pass strict
+Windows mypy; full Windows mypy retains13 POSIX-only symbol errors in3 unchanged
+files. No platform assertions were weakened. Current webhook/API selection45
+passed, exit0.
+
+First native Python run stopped on the repository evidence fixture's hardcoded20
+broker omissions. The new real notification test increases the explicit catalog
+to21; its exact expected count was updated, with no minimum reduction or broad
+skip/xfail rule. The workers profile requires this new case and permits no skips.
+At9fdd566 native Python checks then passed483 units, strict XML evidence,95-module
+mypy and existing repository/infrastructure checks; log /tmp/fincopilot-p110-python2.log.
+PostgreSQL verification at that source is in progress. Subsequent proof-immutability/
+retry/regrant tests and detailed wire-schema documentation require a fresh native
+run before closure. No current/future native result is inferred from those edits.

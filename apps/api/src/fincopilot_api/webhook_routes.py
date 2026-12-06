@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request, Response
 from starlette.requests import ClientDisconnect
 
+from fincopilot_api.contracts import ErrorEnvelope
 from fincopilot_api.providers.webhooks import (
     MAX_BYTES,
     WebhookFailure,
@@ -15,10 +16,46 @@ from fincopilot_api.providers.webhooks import (
     verify,
 )
 
-router = APIRouter(tags=["provider-webhooks"])
+router = APIRouter(
+    tags=["provider-webhooks"],
+    responses={code: {"model": ErrorEnvelope} for code in (400, 401, 404, 409, 413, 415, 422, 503)},
+)
 
 
-@router.post("/webhooks/v1/quiltt/{endpoint_id}", status_code=204, response_class=Response)
+@router.post(
+    "/webhooks/v1/quiltt/{endpoint_id}",
+    status_code=204,
+    response_class=Response,
+    description="Default-off Quiltt subscription receiver. Verify unchanged raw bytes before parsing; acknowledge only a committed scoped notification batch. No browser/OIDC financial authorization.",
+    openapi_extra={
+        "parameters": [
+            {
+                "in": "header",
+                "name": "Quiltt-Timestamp",
+                "required": True,
+                "schema": {"type": "string", "pattern": "^[1-9][0-9]{0,10}$"},
+            },
+            {
+                "in": "header",
+                "name": "Quiltt-Signature",
+                "required": True,
+                "schema": {"type": "string", "minLength": 44, "maxLength": 44},
+            },
+        ],
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["environment", "eventTypes", "events"],
+                    },
+                    "description": "Exact provider JSON bytes, at most256KiB; at most100 events. Never reserialize for signature verification.",
+                }
+            },
+        },
+    },
+)
 async def quiltt_webhook(request: Request, endpoint_id: UUID) -> Response:
     gateway: WebhookGateway | None = getattr(request.app.state, "webhook_gateway", None)
     if gateway is None or endpoint_id not in gateway.endpoints:

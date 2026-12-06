@@ -147,3 +147,19 @@ authorization cache. Current non-bypass writers still deny foreign, stale, revok
 or disconnected sources; future ingestion rechecks current consent/generations
 before atomic facts/metadata/issues/checkpoint persistence. No new network/HTTP
 surface, credentials, raw issue archive or production processing is enabled.
+
+## P1-10 receiver/notification delta
+
+New optional boundary: fixed Quiltt raw HTTP route → signature/timestamp/bounds
+verification → exact operator/config/Environment/Profile/source resolution →
+minimal durable inbox → lease-fenced publisher → restricted notification consumer.
+Default-off registry and unchanged proxy preserve current activation state.
+Wrong key/environment, future/replayed requests, duplicate headers/JSON, oversized
+requests, spoofed tenant metadata and ambiguous refs cannot produce a receipt.
+Current source/Owner/consent checks and captured generations prevent stale/revoked
+notification work; no event directly mutates facts, connectivity, history coverage
+or a cursor. Crash/lost-publish receipts recover with fenced claims/idempotent
+wakeups, bounded retries and durable terminal state. No raw body/secret diagnostics.
+See [verification](WEBHOOK_SECURITY.md) and [inbox](../architecture/WEBHOOK_INBOX.md).
+Hosted delivery/rights, future importer atomicity and P1-21 retention/deletion/
+restore suppression remain explicit enablement/consumer obligations.

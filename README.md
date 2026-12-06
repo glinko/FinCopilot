@@ -1,5 +1,10 @@
 # Financial Copilot
 
+P1-10 adds a default-off Quiltt webhook receiver, minimized durable inbox and
+recoverable notification handoff. See [webhook security](docs/security/WEBHOOK_SECURITY.md)
+and [operation/consumer contract](docs/architecture/WEBHOOK_INBOX.md). Verified
+notifications never directly import bank facts or declare complete history.
+
 The separate approved [review environment and progress portal work](docs/implementation/review-environment/README.md)
 is deployed at [Financial Copilot](https://fincopilot.rootnode.cv/) and the
 [Project Development Portal](https://fincopilot.rootnode.cv/roadmap/). Final independent

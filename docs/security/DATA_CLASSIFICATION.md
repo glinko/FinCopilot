@@ -112,3 +112,17 @@ external reference when available and static reason; never raw payloads, tokens
 or invalid bank text. No logging, new API projection, telemetry label or durable
 archive is introduced. Future ingestion/privacy consumers must preserve this
 classification; references alone grant no access.
+
+## P1-10 minimized notification inventory
+
+Private operational webhook_subscriptions contain exact tenant/configuration/
+Environment references, generation and optional assigned worker principal; signing
+keys live only in a protected operator file. Existing immutable webhook_events
+retain scoped event ID/type, semantic digest and receipt/verification times. New
+webhook_deliveries retain local proof references/generations, actual event time,
+optional date range, state/attempt/lease and opaque local claim. No raw payload,
+provider token, monetary amount, merchant, balance or arbitrary metadata is stored
+or queued. Queue hints contain four local UUID references only. Both new relations
+FORCE RLS with no runtime table grants; source-owner inbox reads retain their RLS.
+See [security](WEBHOOK_SECURITY.md); these records remain subject to future scoped
+retention/export/deletion/restore handling in P1-21.

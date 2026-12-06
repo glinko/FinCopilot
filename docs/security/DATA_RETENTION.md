@@ -124,3 +124,14 @@ it does not retain raw records or implement durable quarantine, deletion/export
 or checkpoint progress. No new retention period is chosen. P1-11/12/13 and P1-21
 must coordinate durable minimal issues, source/rule/timing metadata and authorized
 retention/deletion across future stores and backups before that runtime is enabled.
+
+## P1-10 inbox and transport handoff
+
+No retention duration or erasure promise is added. Minimized immutable receipts
+and delivery/proof/claim state are private operational data; raw requests remain
+transient verification input and are never archived/logged/queued. Failed transport
+queues contain validated local notification references only; malformed messages
+are discarded. P1-21 must cover subscription/inbox/delivery metadata, queued/failed
+hints and restored receipts in authorized ordered export/deletion and suppression.
+The inbox-to-delivery CASCADE enables scoped maintenance but is not erasure evidence
+or authority to delete a parent. Production/customer-data activation remains gated.
