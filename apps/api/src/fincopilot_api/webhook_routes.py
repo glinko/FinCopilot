@@ -44,13 +44,13 @@ router = APIRouter(
         ],
         "requestBody": {
             "required": True,
+            "description": "Exact provider JSON bytes, at most256KiB; at most100 events. Never reserialize for signature verification.",
             "content": {
                 "application/json": {
                     "schema": {
                         "type": "object",
                         "required": ["environment", "eventTypes", "events"],
                     },
-                    "description": "Exact provider JSON bytes, at most256KiB; at most100 events. Never reserialize for signature verification.",
                 }
             },
         },

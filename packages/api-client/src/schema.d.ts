@@ -7433,9 +7433,9 @@ export interface operations {
             };
             cookie?: never;
         };
+        /** @description Exact provider JSON bytes, at most256KiB; at most100 events. Never reserialize for signature verification. */
         requestBody: {
             content: {
-                /** @description Exact provider JSON bytes, at most256KiB; at most100 events. Never reserialize for signature verification. */
                 "application/json": Record<string, never>;
             };
         };

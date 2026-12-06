@@ -11246,7 +11246,6 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "description": "Exact provider JSON bytes, at most256KiB; at most100 events. Never reserialize for signature verification.",
               "schema": {
                 "required": [
                   "environment",
@@ -11257,6 +11256,7 @@
               }
             }
           },
+          "description": "Exact provider JSON bytes, at most256KiB; at most100 events. Never reserialize for signature verification.",
           "required": true
         },
         "responses": {
