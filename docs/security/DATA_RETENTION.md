@@ -71,7 +71,7 @@ expiry/recovery; no successful cleanup is invented. Synthetic fixtures remove
 only their owned rows. See [lifecycle/recovery contract](../architecture/PROVIDER_PROFILES.md).
 
 
-## P1-05 Connector descendants
+## P1-05 Mock-only descendants checkpoint (historical)
 
 Mock attempt and staged identity rows preserve restricted synthetic idempotency/
 audit history. Five-minute attempt expiry bounds authorization, not retention.

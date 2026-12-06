@@ -115,7 +115,7 @@ P1-05/21 must approve actual Connector/browser exposure, finer purposes and righ
 See [Profile contract](../architecture/PROVIDER_PROFILES.md).
 
 
-## P1-05 explicit Mock attempt
+## P1-05 pre-approval Mock checkpoint (historical)
 
 The checked Connect demo bank action sends strict confirmed=true and the existing
 phase0-synthetic-v1 policy. It grants/reuses local synthetic financial_data consent

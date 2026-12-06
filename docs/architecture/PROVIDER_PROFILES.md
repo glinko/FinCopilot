@@ -122,7 +122,7 @@ and restored-revocation suppression. These metadata contexts authorize none of
 that future financial processing. P1-22 owns priced quotas and operations policy.
 
 
-## P1-05 consumer candidate
+## P1-05 original Mock consumer checkpoint (historical)
 
 The Mock Connector reuses independent explicit Profile intents and exact scope/
 consent generations; no user/workspace identity is reinterpreted as remote UUID.
