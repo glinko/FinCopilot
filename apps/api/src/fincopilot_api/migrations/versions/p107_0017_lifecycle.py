@@ -281,35 +281,51 @@ REPAIR = r"""
 -- The original empty-Profile predicate is retained byte-for-byte behind a wrapper.
 ALTER FUNCTION app.sandbox_connector_valid(uuid) RENAME TO sandbox_connect_valid;
 REVOKE ALL ON FUNCTION app.sandbox_connect_valid(uuid) FROM PUBLIC,fincopilot_app;
-CREATE FUNCTION app.sandbox_connector_valid(p_id uuid) RETURNS boolean LANGUAGE sql STABLE
+CREATE FUNCTION app.sandbox_connector_valid(p_id uuid) RETURNS boolean LANGUAGE plpgsql STABLE
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
- SELECT CASE a.purpose WHEN 'connect' THEN app.sandbox_connect_valid(a.id) ELSE EXISTS(
- SELECT 1 FROM app.connection_repairs r
- JOIN app.connection_lifecycle l ON l.tenant_id=r.tenant_id AND l.connection_id=r.connection_id
- JOIN app.provider_source_bindings b ON b.tenant_id=r.tenant_id AND b.id=r.binding_id
- JOIN app.provider_profile_contexts c ON c.tenant_id=a.tenant_id AND c.id=a.context_id
- JOIN app.provider_profile_scopes s ON s.tenant_id=c.tenant_id AND s.context_id=c.id AND s.workspace_id=a.workspace_id
- JOIN app.consents x ON x.tenant_id=s.tenant_id AND x.id=s.consent_id
- JOIN app.provider_profiles p ON p.tenant_id=c.tenant_id AND p.id=c.profile_id
- JOIN app.provider_configurations cfg ON cfg.tenant_id=p.tenant_id AND cfg.id=p.configuration_id
- JOIN app.tenants t ON t.id=a.tenant_id AND t.status='active' AND t.version=a.tenant_version
- JOIN app.tenant_memberships tm ON tm.tenant_id=t.id AND tm.user_id=a.actor_user_id AND tm.status='active' AND tm.version=a.membership_version
- JOIN app.workspaces w ON w.tenant_id=a.tenant_id AND w.id=a.workspace_id AND w.version=a.workspace_version AND w.owner_user_id=a.actor_user_id
- JOIN app.memberships m ON m.tenant_id=w.tenant_id AND m.workspace_id=w.id AND m.user_id=a.actor_user_id AND m.role='Owner' AND m.id=a.owner_membership_id
- WHERE r.attempt_id=a.id AND l.generation=r.generation AND l.pending_attempt=a.id
+DECLARE a app.sandbox_connector_attempts; r app.connection_repairs; l app.connection_lifecycle;
+ b app.provider_source_bindings; c app.provider_profile_contexts; p app.provider_profiles; cfg app.provider_configurations;
+BEGIN
+ SELECT * INTO a FROM app.sandbox_connector_attempts WHERE id=p_id;
+ IF NOT FOUND THEN RETURN false; END IF;
+ -- Dispatch before planning the populated-Profile checks. A shared SQL CASE
+ -- planned both large RLS predicates even for initial connect and timed out.
+ IF a.purpose='connect' THEN RETURN app.sandbox_connect_valid(a.id); END IF;
+ SELECT * INTO r FROM app.connection_repairs WHERE tenant_id=a.tenant_id AND attempt_id=a.id;
+ SELECT * INTO l FROM app.connection_lifecycle WHERE tenant_id=a.tenant_id AND connection_id=r.connection_id;
+ SELECT * INTO b FROM app.provider_source_bindings WHERE tenant_id=a.tenant_id AND id=r.binding_id;
+ SELECT * INTO c FROM app.provider_profile_contexts WHERE tenant_id=a.tenant_id AND id=a.context_id;
+ SELECT * INTO p FROM app.provider_profiles WHERE tenant_id=a.tenant_id AND id=c.profile_id;
+ SELECT * INTO cfg FROM app.provider_configurations WHERE tenant_id=a.tenant_id AND id=p.configuration_id;
+ RETURN COALESCE(r.attempt_id IS NOT NULL AND l.connection_id IS NOT NULL AND b.id IS NOT NULL
+ AND c.id IS NOT NULL AND p.id IS NOT NULL AND cfg.id IS NOT NULL
+ AND l.generation=r.generation AND l.pending_attempt=a.id
  AND b.status='verified' AND b.generation=r.binding_generation AND b.connection_id=l.connection_id
- AND b.workspace_id=w.id AND b.profile_id=p.id AND b.configuration_id=cfg.id
+ AND b.workspace_id=a.workspace_id AND b.profile_id=p.id AND b.configuration_id=cfg.id
  AND c.state='active' AND c.generation=r.context_generation AND c.actor_user_id=a.actor_user_id
  AND p.status='active' AND p.generation=r.profile_generation AND p.authorized_user_id=a.actor_user_id
  AND cfg.status='active' AND cfg.adapter='quiltt' AND cfg.environment='sandbox' AND cfg.generation=r.configuration_generation
+ AND a.configuration_id=cfg.id
  AND a.expires_at>clock_timestamp()
- AND x.revoked_at IS NULL AND x.grantor_user_id=a.actor_user_id AND x.revision=s.consent_revision
- AND x.purpose='financial_data' AND x.policy_version='phase0-synthetic-v1'
+ AND EXISTS(SELECT 1 FROM app.tenants t
+   JOIN app.tenant_memberships tm ON tm.tenant_id=t.id AND tm.user_id=a.actor_user_id
+   JOIN app.workspaces w ON w.tenant_id=t.id AND w.id=a.workspace_id
+   JOIN app.memberships m ON m.tenant_id=t.id AND m.workspace_id=w.id AND m.user_id=a.actor_user_id
+   WHERE t.id=a.tenant_id AND t.status='active' AND t.version=a.tenant_version
+   AND tm.status='active' AND tm.version=a.membership_version
+   AND w.version=a.workspace_version AND w.owner_user_id=a.actor_user_id
+   AND m.role='Owner' AND m.id=a.owner_membership_id)
+ AND EXISTS(SELECT 1 FROM app.provider_profile_scopes s
+   JOIN app.consents x ON x.tenant_id=s.tenant_id AND x.id=s.consent_id
+   WHERE s.tenant_id=a.tenant_id AND s.context_id=c.id AND s.workspace_id=a.workspace_id
+   AND x.revoked_at IS NULL AND x.grantor_user_id=a.actor_user_id AND x.revision=s.consent_revision
+   AND x.purpose='financial_data' AND x.policy_version='phase0-synthetic-v1')
  AND (SELECT count(*) FROM app.provider_profile_scopes WHERE context_id=c.id)=1
  AND (SELECT count(*) FROM app.provider_source_bindings WHERE profile_id=p.id)=1
  AND NOT EXISTS(SELECT 1 FROM app.provider_profile_leases WHERE context_id=c.id)
  AND r.account_ids=ARRAY(SELECT external_id::text FROM app.account_external_refs WHERE tenant_id=r.tenant_id AND binding_id=b.id ORDER BY external_id)
- ) END FROM app.sandbox_connector_attempts a WHERE a.id=p_id
+ ,false);
+END
 $$;
 REVOKE ALL ON FUNCTION app.sandbox_connector_valid(uuid) FROM PUBLIC,fincopilot_app;
 CREATE FUNCTION app.sandbox_repair_reserve(p_cfg uuid,p_connection uuid,p_revision integer,p_request uuid,p_nonce text,p_browser text,p_connector text)
