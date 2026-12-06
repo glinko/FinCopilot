@@ -9,6 +9,7 @@ depends_on = None
 
 
 def upgrade() -> None:
+    op.execute(INITIAL_SCOPE)
     op.execute(SCHEMA)
     for table in ("webhook_subscriptions", "webhook_deliveries"):
         op.execute(f"ALTER TABLE app.{table} ENABLE ROW LEVEL SECURITY")
@@ -30,6 +31,52 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     raise RuntimeError("Inbox history requires forward repair or protected restore")
+
+
+INITIAL_SCOPE = r"""
+-- Preserve every P1-05 empty-Profile predicate. The original ten-way SQL join
+-- repeatedly hit statement_timeout inside sandbox_connector_claim under the
+-- real broker profile. Separate indexed lookups retain the STABLE snapshot and
+-- private SECURITY DEFINER/ACL contract without increasing any query deadline.
+CREATE OR REPLACE FUNCTION app.sandbox_connect_valid(p_id uuid) RETURNS boolean
+ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE a app.sandbox_connector_attempts; c app.provider_profile_contexts;
+ cfg app.provider_configurations; p app.provider_profiles;
+BEGIN
+ SELECT * INTO a FROM app.sandbox_connector_attempts WHERE id=p_id;
+ IF NOT FOUND THEN RETURN false; END IF;
+ SELECT * INTO c FROM app.provider_profile_contexts WHERE tenant_id=a.tenant_id AND id=a.context_id;
+ SELECT * INTO cfg FROM app.provider_configurations WHERE tenant_id=a.tenant_id AND id=a.configuration_id;
+ SELECT * INTO p FROM app.provider_profiles WHERE tenant_id=c.tenant_id AND id=c.profile_id;
+ IF NOT COALESCE(c.id IS NOT NULL AND cfg.id IS NOT NULL AND p.id IS NOT NULL
+  AND c.state='active' AND c.generation=a.context_generation
+  AND p.status='active' AND p.generation=a.profile_generation
+  AND cfg.status='active' AND cfg.adapter='quiltt' AND cfg.environment='sandbox'
+  AND cfg.generation=a.configuration_generation AND a.expires_at>clock_timestamp(),false) THEN RETURN false; END IF;
+ PERFORM 1 FROM app.tenants WHERE id=a.tenant_id AND status='active' AND version=a.tenant_version;
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM 1 FROM app.tenant_memberships WHERE tenant_id=a.tenant_id AND user_id=a.actor_user_id
+  AND status='active' AND version=a.membership_version;
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM 1 FROM app.workspaces WHERE tenant_id=a.tenant_id AND id=a.workspace_id
+  AND owner_user_id=a.actor_user_id AND version=a.workspace_version;
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM 1 FROM app.memberships WHERE tenant_id=a.tenant_id AND workspace_id=a.workspace_id
+  AND user_id=a.actor_user_id AND role='Owner' AND id=a.owner_membership_id;
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM 1 FROM app.provider_profile_scopes s JOIN app.consents x
+  ON (x.tenant_id,x.id)=(s.tenant_id,s.consent_id)
+  WHERE s.tenant_id=a.tenant_id AND s.context_id=a.context_id AND s.workspace_id=a.workspace_id
+   AND x.revoked_at IS NULL AND x.grantor_user_id=a.actor_user_id AND x.revision=s.consent_revision
+   AND x.purpose='financial_data' AND x.policy_version='phase0-synthetic-v1';
+ IF NOT FOUND THEN RETURN false; END IF;
+ IF (SELECT count(*) FROM app.provider_profile_scopes WHERE context_id=c.id)<>1 THEN RETURN false; END IF;
+ IF EXISTS(SELECT 1 FROM app.provider_profile_leases WHERE context_id=c.id) THEN RETURN false; END IF;
+ IF EXISTS(SELECT 1 FROM app.provider_source_bindings WHERE profile_id=c.profile_id) THEN RETURN false; END IF;
+ RETURN true;
+END $$;
+REVOKE ALL ON FUNCTION app.sandbox_connect_valid(uuid) FROM PUBLIC,fincopilot_app;
+"""
 
 
 SCHEMA = r"""

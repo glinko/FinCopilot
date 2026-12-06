@@ -222,3 +222,22 @@ any P1-10 receipt). The test-only diagnostic now extracts bounded SQL/PLpgSQL
 function names from the driver stack, discarding all statements/arguments/context
 text. This will identify the inner predicate before a compatible performance
 fix; prior accepted migration bytes and per-query deadlines remain unchanged.
+
+
+## Confirmed prerequisite predicate and compatible fix
+
+Broker attempt5 atbf9be07 reproduced57014 after47 cases. Sanitized driver stack:
+sandbox_connect_valid → app.sandbox_connector_valid → app.sandbox_connector_claim.
+This confirms the old initial empty-Profile validity predicate, not a webhook
+receiver/financial effect. Its original SQL is a ten-way join plus exclusivity
+subqueries. P1-10 appends CREATE OR REPLACE of that private boolean in the still
+unaccepted p110_0018 migration, using separate protected indexed lookups under
+the same STABLE/security-definer/search-path/ACL contract. All original tenant/
+member/Owner versions, context/Profile/config generations and active states,
+current exact scoped financial consent, expiry, one scope, no lease and no source
+binding conditions remain. Missing/null records fail closed; no new permission.
+The populated-Profile repair function is untouched. No applied predecessor byte,
+SQL/task timeout, scanner threshold or negative assertion changes. This is a
+compatible prerequisite performance correction inside the selected task, not a
+new financial/consent/architecture decision. Earlier0018 migration receipts are
+historical; full current migration/recovery and broker checks must be repeated.

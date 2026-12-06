@@ -113,3 +113,10 @@ history loss. Roll back enablement by disabling subscriptions with a generation
 advance and removing opt-in consumers/configuration; preserve durable receipts.
 Use a reviewed additive forward fix or protected isolated recovery. Never reset
 a shared database or infer upstream disconnection/deletion from a disabled inbox.
+
+P1-10 validation also exposed repeated57014 inside the existing initial
+`sandbox_connect_valid` predicate. The additive migration replaces only its
+ten-way SQL join with sequential indexed protected checks, preserving every
+Owner/tenant/member/consent/generation/expiry/empty-Profile condition, STABLE
+snapshot and private ACL. No previous migration byte or SQL/task deadline changes;
+populated-Profile repair and token/consent contracts remain unchanged.
