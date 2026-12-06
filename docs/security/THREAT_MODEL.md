@@ -136,3 +136,14 @@ used as a shortcut. A remote inventory may change after verification; this remai
 a synthetic-only bounded capability, requiring vendor E2E before external enablement.
 See [runbook](../operations/CONNECTION_LIFECYCLE_RUNBOOK.md). No production rights,
 customer-data access or provider permission is established by fixture tests.
+## P1-09 untrusted bank-field normalization
+
+The pure boundary rejects non-exact amounts, unsupported currency/exponent,
+ambiguous date precision, bounds and mismatched account references without
+truncation, rounding or guessed classifications. Duplicate page identities yield
+gaps; successful/empty pages prove no history completeness or authoritative absence.
+Enrichment cannot overwrite bank facts. Scoped references are metadata, never an
+authorization cache. Current non-bypass writers still deny foreign, stale, revoked
+or disconnected sources; future ingestion rechecks current consent/generations
+before atomic facts/metadata/issues/checkpoint persistence. No new network/HTTP
+surface, credentials, raw issue archive or production processing is enabled.

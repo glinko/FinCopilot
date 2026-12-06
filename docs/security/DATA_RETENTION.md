@@ -117,3 +117,10 @@ revoke/invalidation/validated-expiry cleanup rules; five-minute app expiry is
 not token expiry or an erasure promise. Broader deletion/export and restored
 revocation processing remain P1-21. Use forward migration repair/protected restore,
 never reset a shared database or discard unresolved issuance evidence.
+## P1-09 quarantine decisions
+
+The normalizer returns in-memory minimal issue decisions and a coverage gap;
+it does not retain raw records or implement durable quarantine, deletion/export
+or checkpoint progress. No new retention period is chosen. P1-11/12/13 and P1-21
+must coordinate durable minimal issues, source/rule/timing metadata and authorized
+retention/deletion across future stores and backups before that runtime is enabled.

@@ -103,3 +103,12 @@ it is not returned by lifecycle lists or logged. Only the explicit Sandbox
 launch response carries the memory-only capability and expected SDK identities.
 Encrypted revocation escrow remains secret under the existing policy. No new
 financial fields, customer records, raw payloads or monetary calculations are added.
+## P1-09 internal normalization results
+
+Normalized bank facts, scoped canonical/external references, source/rule versions
+and timing/description remain restricted financial data. Private value repr/str
+suppresses fields. Quarantine decisions retain only scope, position, a validated
+external reference when available and static reason; never raw payloads, tokens
+or invalid bank text. No logging, new API projection, telemetry label or durable
+archive is introduced. Future ingestion/privacy consumers must preserve this
+classification; references alone grant no access.

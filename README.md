@@ -186,3 +186,11 @@ requires accepted ADR-019 full-Profile proof and healthy independent token clean
 Refresh is explicitly unsupported and never claims new bank data. See the
 [contract](docs/architecture/CONNECTION_LIFECYCLE.md) and
 [error runbook](docs/operations/CONNECTION_LIFECYCLE_RUNBOOK.md).
+## Transaction normalization (P1-09)
+
+The internal bank normalizer reuses exact Money/SourceFacts with explicit source
+scope and versioning. It returns accepted facts and minimal quarantine decisions;
+bad records cannot silently round, default currency, infer economic type or imply
+complete history. Date-only values stay separate from actual UTC timestamps.
+Durable issue handling and runtime sync are later ingestion tasks. See the
+[normalization contract](docs/architecture/TRANSACTION_NORMALIZATION.md).

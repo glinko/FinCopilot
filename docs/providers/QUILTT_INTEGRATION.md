@@ -113,3 +113,15 @@ launch and after callback. Replaced identities remain unconfirmed. See the
 and accepted ADR-019 limits. No refresh mutation is attempted: the recorded Sandbox
 403/feature entitlement limit remains, and unsupported feedback cannot claim new
 transactions. Offline synthetic port tests do not establish live repair success.
+## P1-09 bank normalization boundary
+
+The transaction query adds the documented description field; it is separate from
+merchant/category interpretation. Date-only scalar validation rejects midnight
+timestamps before transport coercion. Pure bank normalization consumes exact
+selected values, preserves the current2026-04-01 source version and applies the
+verified debit-negative convention once. Missing currency, unsupported exponent,
+fractional minor units, overflow and malformed records return explicit gaps.
+FinGoal remoteData is not a bank-fact source. Unselected authorization/posting/
+provider-revision timestamps stay unknown; no undocumented GraphQL fields are added.
+See [contract and official source](../architecture/TRANSACTION_NORMALIZATION.md).
+This is no new live Sandbox experiment, runtime route or durable ingestion writer.

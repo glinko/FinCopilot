@@ -135,3 +135,12 @@ metadata and acquisition wrappers without rewriting those identities. Repair
 pins the existing verified binding, exact account inventory and all relevant
 generations. New provider identities require explicit future reconciliation,
 not an automatic source switch. See [lifecycle contract](CONNECTION_LIFECYCLE.md).
+## P1-09 normalization handoff
+
+Internal normalized values now carry source/rule versions and separate temporal
+metadata; no table or storage permission changes. Quarantine decisions are in
+memory only and do not certify durable issue handling or history completeness.
+P1-11/12/13 must persist minimal authorized issues, metadata and coverage with
+facts/checkpoints/outbox atomically under current source generations. Existing
+restricted writers remain mandatory; references in a normalized result are not
+proof of ownership/consent. See [contract](TRANSACTION_NORMALIZATION.md).

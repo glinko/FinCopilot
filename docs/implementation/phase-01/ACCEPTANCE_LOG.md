@@ -131,3 +131,20 @@ Maintainer: «Принял. Едем дальше» against cfe770a1ab93f3d5fb15
 the original implementer_verified closure/evidence is retained. Select one P1-09
 normalization task under the current phase and step policy. No deployment, live
 experiment, push/merge/Actions, new currency/rounding policy or task batch is implied.
+## P1-09 — verified step completion, 2026-12-06
+
+Authorization: maintainer «Принял. Едем дальше» after P1-07. Closure mode:
+implementer_verified under STEP_ACCEPTANCE_POLICY, not a fabricated human review.
+Implemented/tested source:582f818c1049c9f62390f9cd4878c428e362a281,
+codex/p1-09-normalization. Exact normalization reuses approved Money/SourceFacts,
+preserves source/rule/time provenance and separates minimal quarantine decisions
+and gaps from history/interpretation. No approved financial/access policy changed.
+
+443 native units,236 PG (+20 permitted broker skips), clean1/recovery1/protected
+restore and DB-loss checks passed; actual OpenAPI/client remain unchanged. See
+[report](reports/P1-09_REPORT.md). No new UI/browser pass or live vendor experiment
+is claimed. Persistent quarantine/sync/checkpoints remain P1-11/12/13 work, no new
+runtime importer is enabled. All required current checks/docs are complete and no
+question/departure remains. Nine Phase1 steps are closed without a numerical phase
+denominator or phase acceptance. P1-26 remains independent; P1-10 is the next
+candidate on a fresh invocation. No push/merge/Actions, deployment or task batch.

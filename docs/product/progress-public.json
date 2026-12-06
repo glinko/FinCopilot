@@ -11,7 +11,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Eight steps are closed, including source lifecycle, local disconnect and bounded synthetic Sandbox repair. History, connectivity, authorization and enrichment remain independent. Vendor-hosted Connector/repair checks precede enablement. Phases require independent acceptance; no phase-wide numerical progress before denominator approval."
+      "Nine steps are closed, including exact transaction normalization and source lifecycle. Invalid records yield explicit gaps; bank facts remain separate from enrichment and interpretation. Runtime ingestion and vendor-hosted enablement checks remain assigned. Phases require independent acceptance; no phase-wide numerical progress before denominator approval."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -175,6 +175,11 @@
       "accepted": true,
       "evidence": "implementer-verified-P1-07-source-lifecycle",
       "revision": "7b9b2c4a674a43b28529a12607f1301b0fd08fb0"
+    },
+    "P1-09": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-09-exact-normalization",
+      "revision": "582f818c1049c9f62390f9cd4878c428e362a281"
     }
   },
   "report_summaries": {
@@ -192,7 +197,8 @@
     "P1-03": "Maintainer accepted typed read-only Quiltt client, routing contracts and provider-composition design at f480e5f. Source cutover, dispatch and priced budgets remain future work.",
     "P1-08": "Maintainer accepted scoped provider storage at f7dd34e with recorded runtime/rights limits. Persistent independent route/source refs and migration/recovery evidence retained; no dispatcher activated.",
     "P1-04": "Maintainer accepted explicit Profile contexts, idempotent lifecycle and mediated one-use synthetic sessions at ee51f48. Rollout authorized for the existing review/synthetic system; Connector/financial processing/live-smoke limits retained.",
-    "P1-07": "Source lifecycle and bounded repair verified with synthetic ports and actual PostgreSQL isolation. Local disconnect preserves history; temporary tokens use independent cleanup. Unknown coverage/enrichment and replaced identities remain explicit. Vendor-hosted repair checks precede external enablement; runtime publication is separate."
+    "P1-07": "Source lifecycle and bounded repair verified with synthetic ports and actual PostgreSQL isolation. Local disconnect preserves history; temporary tokens use independent cleanup. Unknown coverage/enrichment and replaced identities remain explicit. Vendor-hosted repair checks precede external enablement; runtime publication is separate.",
+    "P1-09": "Exact source amount/sign, supported currency, date precision and schema/rule provenance verified with synthetic golden cases and actual restricted PostgreSQL writers. Minimal quarantine decisions flag gaps; no economic inference, new store or live importer. Durable quarantine/checkpoints remain ingestion work; runtime publication is separate."
   },
   "tests": {
     "P0-07": [
@@ -243,6 +249,7 @@
     }
   ],
   "changelog": [
+    "2026-12-06: P1-09 exact transaction normalization verified under delegated step completion. Source metadata and uncertainty preserved; runtime ingestion and publication remain separate.",
     "2026-12-06: P1-07 source lifecycle and bounded synthetic Sandbox repair verified under delegated step completion. Phase acceptance and publication remain separate.",
     "2026-12-05: Authorized Debian security updates and C-only system-linked runtime verified locally for review. Fresh API61 High/17 CVEs; new transitive advisories remain blocking.",
     "2026-12-05: P0-14 branch published and one hosted workflow authorized. Identity correction passed hosted checks; a separate preview image-inspection compatibility blocker remains.",

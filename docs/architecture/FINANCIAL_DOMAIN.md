@@ -141,3 +141,12 @@ no missing version is fabricated. Detail/get statement snapshots remain unchange
 The bounded shape avoids the measured cancellation of the ordinary join after
 consent RLS, without altering SQL timeouts, role privilege or JIT configuration.
 Full-page ordering/completeness and revoked-source filtering are real-PG tests.
+## P1-09 normalization consumer
+
+The pure [normalization contract](TRANSACTION_NORMALIZATION.md) reuses these exact
+Money/SourceFacts types without changing currency support, rounding, SQL writers
+or API. Bank amount/sign is applied once; date-only and actual UTC timestamps,
+schema/rule metadata and scoped identities stay separate. Invalid records return
+minimal quarantine decisions and a gap; history remains unknown. Normalized values
+grant no access. P1-11/12/13 must preserve metadata and durable issue/coverage state
+atomically at authorized persistence; no facts-only Quiltt importer is enabled.

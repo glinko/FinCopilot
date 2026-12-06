@@ -1,6 +1,6 @@
 # P1-09 — Transaction Normalization
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: completed (implementer_verified at582f818) | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-03, P1-08. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended sequencing: P1-03 and P1-08, accepted at f480e5f/f7dd34e with actual interfaces verified. The maintainer continuation authorizes this one Phase1 task under the current approved baseline and advisory dependency policy. Existing financial/source/consent invariants and separate phase/deployment gates remain.
 
 ## Pre-implementation audit
 
@@ -49,19 +49,19 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-09-TEST-001 | Golden provider fixtures for debit/credit/card/refund/financing, exponent/large money. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-09-TEST-002 | Date precision/nulls/unsupported currency/invalid decimal and payload bounds. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-09-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-09-TEST-001 | Golden provider fixtures for debit/credit/card/refund/financing, exponent/large money. | Requirements/invariants enforced; actual command, environment and exit code retained | Verified: [report](reports/P1-09_REPORT.md) |
+| P1-09-TEST-002 | Date precision/nulls/unsupported currency/invalid decimal and payload bounds. | Requirements/invariants enforced; actual command, environment and exit code retained | Verified: [report](reports/P1-09_REPORT.md) |
+| P1-09-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Verified: [report](reports/P1-09_REPORT.md) |
 
 Source integration coverage: F1-014,F1-027,F1-028. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 
@@ -73,4 +73,4 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-09_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+Write `reports/P1-09_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migration was needed; existing17 immutable revisions and current data remain unchanged. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.

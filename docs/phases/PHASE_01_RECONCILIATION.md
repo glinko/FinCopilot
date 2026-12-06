@@ -213,3 +213,20 @@ disconnect; revocation, original source IDs and financial facts remain authorita
 P1-09/11/12/14/15/16/19/20/21 consumers retain the documented handoff and vendor E2E
 limit. Phase2/3 draft specs still require reconciliation/approval; no new phase pack,
 implementation baseline or automatic phase promotion is introduced.
+## P1-09 verified normalization checkpoint
+
+P1-09 is implementer_verified completed at582f818 under the approved step policy.
+Nine Phase1 steps are closed; no approved denominator, numerical milestone, phase
+acceptance or runtime publication is inferred. Existing USD/EUR exact money/sign,
+SourceFacts, original identities, classifications and authorization are reused.
+New pure values preserve date-only versus actual UTC timestamps and schema/rule
+provenance; invalid inputs yield minimal quarantine decisions and coverage gaps,
+never complete history or inferred economics. No migration or currency/rounding
+policy change.443 units and236 actual PG checks (+20 permitted broker skips),
+clean/recovery/restore and API parity pass; see the source-bound report.
+
+P1-11/12/13 must implement authorized atomic facts plus metadata/issues/coverage/
+checkpoint persistence; this step enables no facts-only live Quiltt importer.
+P1-15/16 own enrichment/interpretation and P1-21 durable issue privacy. Phase2/3
+draft consumers retain date/currency/source/readiness reconciliation; no new
+phase pack/implementation authorization. P1-26 independent phase gate remains.
