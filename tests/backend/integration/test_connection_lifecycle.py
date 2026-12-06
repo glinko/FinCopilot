@@ -371,7 +371,9 @@ async def test_sandbox_repair_reuses_exact_ids_and_escrow_cleanup_without_profil
     assert sandbox[1].creations == 1 and sandbox[1].revocations == 2
 
 
-@pytest.mark.parametrize("change", ["replacement", "disconnect", "consent", "configuration"])
+@pytest.mark.parametrize(
+    "change", ["replacement", "disconnect", "consent", "configuration", "namespace"]
+)
 async def test_sandbox_repair_rechecks_identity_and_authority_before_finish(
     ledger, sandbox, source, migration_engine, change
 ):
@@ -384,12 +386,22 @@ async def test_sandbox_repair_rechecks_identity_and_authority_before_finish(
     proof = callback(value, started)
     if change == "replacement":
         proof = callback(value, started, connection_id="conn_Replacement")
-    elif change == "configuration":
+    elif change in {"configuration", "namespace"}:
         with migration_engine.begin() as db:
-            db.execute(
-                text("UPDATE app.provider_configurations SET generation=generation+1 WHERE id=:id"),
-                {"id": sandbox[0].config.configuration_id},
-            )
+            if change == "configuration":
+                db.execute(
+                    text(
+                        "UPDATE app.provider_configurations SET generation=generation+1 WHERE id=:id"
+                    ),
+                    {"id": sandbox[0].config.configuration_id},
+                )
+            else:
+                db.execute(
+                    text(
+                        "UPDATE app.provider_namespaces SET status='revoked' WHERE id=(SELECT provider_namespace_id FROM app.connections WHERE id=:id)"
+                    ),
+                    {"id": connection},
+                )
     else:
         async with tenant_transaction(factory, actor) as context:
             if change == "disconnect":

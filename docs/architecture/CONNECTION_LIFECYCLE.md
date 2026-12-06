@@ -63,6 +63,9 @@ in flight before delivering/importing results. Original protected financial writ
 retain their namespace lock/recheck at persistence. Lifecycle source locks serialize
 local disconnect independently; namespace revocation must not wait on a provider
 callback running in the same transaction.
+Existing repair attempts also require their canonical source namespace to remain
+active. Revocation invalidates launch/completion and makes captured tokens eligible
+for the independent cleanup process; no new financial read is needed for cleanup.
 
 Actions carry strict expected_revision and actor-bound request_id. An exact
 retry reuses the durable result; conflicting intent/revision fails. Refresh and

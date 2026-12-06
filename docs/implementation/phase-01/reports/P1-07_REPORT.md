@@ -180,3 +180,9 @@ preflight namespace check to a current nonlocking read. Existing gateway post-ca
 checks deny revoked results; original protected writers still lock/recheck namespace
 at persistence. Local lifecycle advisory/row locks and all permission criteria are
 unchanged. No timeout increase, test skip or assertion change was used.
+
+The same inspection adds active canonical namespace evidence to independent repair
+validity, so namespace revocation also denies repair completion and queues the
+captured capability for cleanup. A synthetic namespace-revocation negative extends
+the existing consent/configuration/disconnect matrix; no new provider call or access
+right is introduced. Final verification must include this last predicate/test.

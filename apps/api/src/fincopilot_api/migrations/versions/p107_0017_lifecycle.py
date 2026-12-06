@@ -312,6 +312,10 @@ BEGIN
  AND cfg.status='active' AND cfg.adapter='quiltt' AND cfg.environment='sandbox' AND cfg.generation=r.configuration_generation
  AND a.configuration_id=cfg.id
  AND a.expires_at>clock_timestamp()
+ AND EXISTS(SELECT 1 FROM app.connections source
+   JOIN app.provider_namespaces ns ON ns.tenant_id=source.tenant_id AND ns.id=source.provider_namespace_id
+   WHERE source.tenant_id=a.tenant_id AND source.id=l.connection_id
+   AND source.workspace_id=a.workspace_id AND ns.status='active')
  AND EXISTS(SELECT 1 FROM app.tenants t
    JOIN app.tenant_memberships tm ON tm.tenant_id=t.id AND tm.user_id=a.actor_user_id
    JOIN app.workspaces w ON w.tenant_id=t.id AND w.id=a.workspace_id
