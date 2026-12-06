@@ -1,5 +1,12 @@
 # Phase 1 — Financial Data Foundation
 
+Current completed step: P1-06, implementer_verified at `a75df39` under the
+[step policy](../STEP_ACCEPTANCE_POLICY.md). Verified metadata discovery and
+versioned designation passed native unit/PG/migration/recovery/browser checks;
+see [report](reports/P1-06_REPORT.md). Seven Phase 1 steps are closed; runtime
+publication and independent phase acceptance remain separate. P1-07 is the next
+candidate on a fresh continuation; no second task starts in this run.
+
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
 Phase1+ steps close by verified implementation within the approved plan, without
 independent acceptance when no questions/deviations remain. Phase completion
@@ -7,7 +14,7 @@ P1-26 requires independent review and authorized phase acceptance. P1-25 is an
 ordinary testing step, not a phase approval gate. One step per invocation remains.
 
 P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
-limits. Phase1 accepted steps:6; no mandatory denominator is inferred. Original
+limits. Phase1 closed steps:7; no mandatory denominator is inferred. Original
 review checkpoints below are historical. Runtime remains e6686e1/p104_0013.
 
 Current continuation: P1-08 accepted at `f7dd34e`, supplying persistent provider

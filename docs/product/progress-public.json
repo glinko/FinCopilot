@@ -11,7 +11,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Six implementation steps are accepted, including Mock and opt-in Sandbox Connector code with recorded live-E2E limits. Normal steps complete after verified checks within the approved plan; phases require independent acceptance. No phase-wide numerical progress before denominator approval."
+      "Seven steps are closed, including verified synthetic account discovery and separate versioned usage designation. Connector live-E2E limits remain recorded. Normal steps complete after checks within the approved plan; phases require independent acceptance. No phase-wide numerical progress before denominator approval."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -165,6 +165,11 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P1-05-mock-quiltt-sandbox",
       "revision": "009fec37a66b68e6b70c7eb73164a093e64f1d16"
+    },
+    "P1-06": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-06-account-discovery-designation",
+      "revision": "a75df39c7c2747aaa0c91adabbf37cbff0e298de"
     }
   },
   "report_summaries": {

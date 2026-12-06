@@ -170,3 +170,20 @@ deviations remain; phase completion and its P1-26 carrier keep independent revie
 acceptance. Tests, actual financial/consent/provider rights, approved exceptions,
 new-phase authorization, denominator approval and deployment remain unchanged.
 No P1-06 implementation or runtime publication in this documentation-only update.
+
+
+## P1-06 verified implementation checkpoint
+
+P1-06 is implementer_verified completed at a75df39 under the approved step policy;
+see its source-bound report and acceptance log. Seven Phase 1 steps are closed.
+Account metadata consumes verified bounded source inventories and preserves
+Profile/configuration/connection/account refs. Independent designation history
+adds no access grant or source ownership/workspace change. Native migration and
+protected historical restore preserve old facts/IDs/currencies/history/ACL/RLS.
+
+Phase 2 must consume canonical provenance and versioned designation independently
+of original source usage. No analytics/tax semantics, new financial purpose,
+provider query or commercial/data right is introduced. Existing vendor live-E2E
+limits and P1-07/11/14/17/20/21 work remain assigned. Mandatory denominator is still
+not approved; no planning milestone/next-phase baseline is newly authorized.
+Runtime publication and independent phase acceptance remain separate.

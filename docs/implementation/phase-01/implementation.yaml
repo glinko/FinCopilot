@@ -67,7 +67,7 @@ tasks:
   report: reports/P1-05_REPORT.md
 - id: P1-06
   name: Account Discovery and Attribution
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:

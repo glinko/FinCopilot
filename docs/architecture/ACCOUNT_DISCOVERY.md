@@ -14,12 +14,20 @@ Sandbox also pins tenant/member/workspace versions, original Owner membership
 and exclusively owned Profile scope. A completed server receipt is required;
 callback account IDs or client-supplied source metadata cannot be imported.
 
-The existing P1-05 snapshot is a complete bounded inventory, not a transaction
+The existing P1-05 snapshot is a complete bounded inventory for its verified
+selected connection, not a transaction
 page or incremental checkpoint. Import processes every item atomically, including
 inventories larger than the normal 50-row account listing page. Current receipt
 limit is 100; overflow fails before staging/import, without silent truncation.
 A future paginated adapter must collect/validate every authorized page before
 issuing a receipt. No new provider pagination API/live vendor E2E is claimed.
+
+The [official GraphQL reference](https://www.quiltt.dev/api-reference/graphql),
+checked 2026-12-05, defines root `accounts` as a list with filter/search/sort,
+without Relay cursor arguments. The [pagination guide](https://www.quiltt.dev/api/graphql/pagination)
+describes paginated connections such as transactions. The existing P1-05 query
+uses the account list; its local 100-item receipt limit is a fail-closed safety
+bound, not an assumed provider page size. No provider query/schema changed here.
 
 Canonical namespace identifies tenant/adapter/environment/configuration. A source
 binding additionally identifies authorized Profile and connection; external

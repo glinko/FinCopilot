@@ -80,3 +80,26 @@ phase closure. Actual plan deviations and explicit requested step reviews still
 need the corresponding maintainer decision. Not a blanket phase/batch authorization.
 Accepted Phase1 steps now6. P1-06 is the next candidate for a later continuation,
 not implemented in this documentation-only run.
+
+
+## P1-06 — verified step completion, 2026-12-05
+
+Execution authorization: maintainer «Отлично! Поехали дальше» after adopting the
+step/phase policy at810b95f. This is delegated implementer_verified completion,
+not a fabricated independent review or new human acceptance. Completed source
+`a75df39c7c2747aaa0c91adabbf37cbff0e298de`; product/unit/PG evidence atde9434d
+remains current because the later commit changes only a browser-test locator.
+Full native Python368, PostgreSQL205 (+20 permitted broker skips), clean1/recovery1
+and protected restore passed; UI90/build/client checks and browser11 passed.
+
+Scope: verified synthetic account inventories, scoped canonical refs and separate
+versioned usage/authorized target selection. Ownership, source workspace, access
+and financial facts remain independent. Unknown currencies are held for review;
+no new live vendor E2E or production coverage/rights are claimed. Mandatory checks
+and documents are complete; no unresolved plan departure/question requires a
+separate step review. See [report](reports/P1-06_REPORT.md).
+
+Phase 1 has seven validly closed steps; no denominator or phase acceptance is
+inferred. P1-26 still requires independent phase review. The new migration is
+pinned to the completed source. P1-07 is the next candidate on a fresh request;
+no task batch, GitHub push/merge/Actions, runtime enablement or deployment occurred.

@@ -1,6 +1,6 @@
 # P1-06 — Account Discovery and Attribution
 
-Status: in_progress | Phase: 1 | Criticality: critical
+Status: completed; implementer_verified at a75df39 | Phase: 1 | Criticality: critical
 
 ## Objective
 
@@ -49,19 +49,19 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-06-TEST-001 | F1-003–005 multiple/business/mixed scenarios with exact documented limitations. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-06-TEST-002 | Forged namespace/grant and tenant/account moves denied; repeat discovery idempotent. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-06-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-06-TEST-001 | F1-003–005 multiple/business/mixed scenarios with exact documented limitations. | Requirements/invariants enforced; actual command, environment and exit code retained | [report](reports/P1-06_REPORT.md): native PostgreSQL and browser evidence |
+| P1-06-TEST-002 | Forged namespace/grant and tenant/account moves denied; repeat discovery idempotent. | Requirements/invariants enforced; actual command, environment and exit code retained | [report](reports/P1-06_REPORT.md): native PostgreSQL and browser evidence |
+| P1-06-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | [report](reports/P1-06_REPORT.md): native PostgreSQL and browser evidence |
 
 Source integration coverage: F1-003,F1-004,F1-005,F1-017,F1-032. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 
