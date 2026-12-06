@@ -323,3 +323,12 @@ below rather than made a Windows passing test. No validator was relaxed.
 Windows repository hygiene602 text files and repository unittest120 (21 existing
 tool/platform skips) passed. Targeted test lint/format and git diff checks passed.
 Native committed projection/count/manifest checks follow in the final receipt.
+
+Native receipt2f2fc71f, clean `/srv/fincopilot/p015-verification`: five existing
+progress tests passed in1.39s, exit0, including actual POSIX snapshot failure/
+preservation. `review-sync.generate` and `ProgressSnapshot.validate_consistency`
+passed committed16/16, completed P0-15 with retained limitations and unknown
+Phase1 percentages. Formatter88 files/110 unchanged debt/all19 migration pins
+passed; default Gitleaks4a6e311..2f2fc71 delta had zero findings. Application,
+schema, publisher, infrastructure and lock source equal the accepted baseline.
+No runtime snapshot was published; the existing timer consumes main only.
