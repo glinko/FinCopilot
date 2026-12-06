@@ -156,3 +156,10 @@ approved public phase denominator selection. Repository unittest rerun:120 cases
 21 platform/tool skips, exit0. Product/test/infra diff after a75df39 is empty.
 `git diff --check` passes. No further product rerun is needed for documentation-only
 closure changes.
+
+The customer-safe roadmap generator was also validated in memory from a clean
+temporary worktree at6c29666, including the seven-step Phase 1 outcome. The primary
+workspace intentionally contains two unrelated untracked transfer artifacts; its
+release guard refused to label that dirty source as a committed export. Those
+artifacts were preserved. The clean committed-source projection passed; no snapshot
+was published and the verified temporary worktree was removed.
