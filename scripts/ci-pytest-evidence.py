@@ -13,6 +13,9 @@ from pathlib import Path
 
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
+    "test_webhook_worker": {
+        "test_persistent_notification_queue_duplicates_revocation_and_worker_scope",
+    },
     "test_workers": {
         "test_durable_duplicate_and_scoped_worker_privileges",
         "test_real_broker_duplicate_delivery",

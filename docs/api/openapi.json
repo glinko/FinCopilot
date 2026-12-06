@@ -11207,6 +11207,42 @@
           "operations"
         ]
       }
+    },
+    "/webhooks/v1/quiltt/{endpoint_id}": {
+      "post": {
+        "operationId": "quiltt_webhook_webhooks_v1_quiltt__endpoint_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "endpoint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Endpoint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Quiltt Webhook",
+        "tags": [
+          "provider-webhooks"
+        ]
+      }
     }
   }
 }

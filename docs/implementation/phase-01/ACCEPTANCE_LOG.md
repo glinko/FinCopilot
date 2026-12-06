@@ -148,3 +148,12 @@ runtime importer is enabled. All required current checks/docs are complete and n
 question/departure remains. Nine Phase1 steps are closed without a numerical phase
 denominator or phase acceptance. P1-26 remains independent; P1-10 is the next
 candidate on a fresh invocation. No push/merge/Actions, deployment or task batch.
+
+
+## P1-09 — maintainer confirmation
+
+Maintainer: «Принял. Давай дальше» against
+`d324d3767fb6ceab62f2ccc458321b8ae3051d0f` (tested product582f818).
+Confirms P1-09 and its documented limits. Continue exactly one P1-10 webhook
+gateway task; no push/merge/Actions, public receiver/subscription, deployment,
+new infrastructure or live data is authorized.

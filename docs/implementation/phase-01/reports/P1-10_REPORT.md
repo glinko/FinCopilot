@@ -1,0 +1,67 @@
+# P1-10 — Webhook gateway
+
+Status: in_progress. Closure route: STEP_ACCEPTANCE_POLICY.md after current
+verification, unchanged plan and no unresolved decisions. Not independent review.
+Base d324d3767fb6ceab62f2ccc458321b8ae3051d0f; branch codex/p1-10-webhooks.
+Maintainer «Принял. Давай дальше» confirms P1-09 and continues one step.
+
+## Selection, audit and baseline
+
+Phase1 continuation; P1-03 accepted f480e5f and P1-08 accepted f7dd34e.
+P1-09 verified source582f818 and follow-up confirmation retained. Root AGENTS0.5,
+step/advisory policies, execution/lifecycle/planning protocols, vision, roadmap,
+current phase/task/manifest/reconciliation, closed CR-0001 and accepted source/
+provider/worker ADRs inspected. No nested instruction file or competing P1-10
+claim found. Unrelated root SOURCE-CHECKSUMS.json and transfer instructions remain
+untracked; another historical provider-comparison worktree is untouched.
+
+Baseline Windows command:
+`.venv/Scripts/python.exe -m pytest -q tests/backend/unit/test_quiltt_client.py tests/backend/unit/test_worker.py tests/backend/unit/test_provider_contract.py`
+exited0:71 passed. Existing inbox is immutable source-bound metadata with no
+receiver, claims or dispatcher. Worker demo is intentionally not a generic importer.
+Existing current consent/source/owner gates are retained; no financial facts are
+written from webhook content.
+
+## Plan and reconciliation
+
+Reuse FastAPI, PostgreSQL inbox, Celery transport and existing restricted roles.
+Add exact Quiltt v1 raw-body HMAC-SHA256/Base64 verification with symmetric300s
+window, duplicate-header/size/JSON bounds and bounded current/previous key rotation.
+Resolve only operator-configured subscription/environment/configuration and
+verified Profile/source mappings; signed payload tenant/ownership metadata grants
+nothing. Append missing subscription/delivery state and fixed limited writers;
+current tenant/Owner/membership/consent/namespace/source generations are checked
+at receipt, claim and consumption. Durable minimized inbox commits before204;
+lease-fenced dispatcher recovers missing publication and permits safe duplicates.
+A separate opt-in notification worker records an idempotent durable wakeup only;
+P1-11/12 own imports and may not interpret events as source revisions/removals.
+No default receiver activation, public exposure, subscription creation, financial
+writer, new purpose/retention duration, vendor call or dependency change.
+
+Migration: append p110_0018 after p107_0017, preserve all17 predecessor hashes.
+No shared DB migration/reset. Run exact signature vectors independently generated
+from Ruby/OpenSSL-compatible construction; negative/replay/rotation/privacy tests,
+real restricted PostgreSQL scope/concurrency/crash/recovery and relevant backend
+regressions. Reuse existing isolated harness; verify native capacity before runs.
+Rollback: disable opt-in consumers; retain history, forward-fix or protected restore.
+
+## Documentation impact
+
+Create security/WEBHOOK_SECURITY.md and architecture/WEBHOOK_INBOX.md. Update
+provider-storage/Quiltt integration, data inventory/retention/threat/access/consent
+notes, setup/schema/client/environment instructions as changed. Update task/report/
+manifest/acceptance/roadmap/public narrative after actual checks. No new retention
+period or legal/commercial claim; external delivery stays unverified until enabled.
+
+## Rolling-wave assessment
+
+Nine closed Phase1 steps at base, projected ten only after verification. Mandatory
+denominator remains unapproved; no50/75-percent milestone inferred. Phase2/3
+draft specifications exist; reconcile scoped wakeups, source ordering/gaps and
+privacy at their planning gates. No new pack/phase authority. P1-26 independent
+phase review remains mandatory. Existing provider/security follow-ups remain.
+
+## Checkpoint
+
+Implementation/tests pending. No source revision/test result beyond the baseline
+is claimed. Stop after this one task or a real decision/technical blocker.

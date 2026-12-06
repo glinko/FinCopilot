@@ -46,6 +46,7 @@ def validate_database_url(
 
 
 class Settings(EnvironmentSettings):
+    webhook_config_file: Path | None = None
     sandbox_connector_file: Path | None = None
     database_url: SecretStr
     redis_url: SecretStr

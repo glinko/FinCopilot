@@ -33,6 +33,7 @@ from fincopilot_api.synthetic_routes import router as synthetic_router
 from fincopilot_api.telemetry.metrics import Telemetry
 from fincopilot_api.telemetry.server import MetricsConfig, MetricsServer
 from fincopilot_api.tenant_routes import router as tenant_router
+from fincopilot_api.webhook_routes import router as webhook_router
 from fincopilot_api.workspace_routes import router as workspace_router
 
 
@@ -57,6 +58,7 @@ def base_app() -> FastAPI:
     app.include_router(sandbox_connector_router)
     app.include_router(account_setup_router)
     app.include_router(connection_router)
+    app.include_router(webhook_router)
     app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
     return app
@@ -92,6 +94,13 @@ def create_app(
         app.state.oidc = OIDC(settings)
         app.state.sessions_store = Sessions(settings, cache)
         app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
+        app.state.webhook_gateway = None
+        if settings.webhook_config_file is not None:
+            from fincopilot_api.providers.webhooks import WebhookGateway, load_webhook_config
+
+            app.state.webhook_gateway = WebhookGateway(
+                app.state.sessions, load_webhook_config(settings.webhook_config_file)
+            )
         app.state.sandbox_connector = None
         connector_task = None
         if settings.sandbox_connector_file is not None:

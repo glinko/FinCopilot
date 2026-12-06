@@ -109,7 +109,7 @@ tasks:
   report: reports/P1-09_REPORT.md
 - id: P1-10
   name: Webhook Gateway
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:

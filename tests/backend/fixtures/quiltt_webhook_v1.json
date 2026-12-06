@@ -1,0 +1,16 @@
+{
+  "generator": "Node crypto.createHmac, independently generated from Quiltt Ruby message construction, 2026-12-06",
+  "key": "synthetic_subscription_secret_for_offline_vectors",
+  "vectors": [
+    {
+      "body": "{\"environment\":{\"id\":\"env_synthetic\",\"mode\":\"SANDBOX\"},\"eventTypes\":[\"connection.synced.successful\"],\"events\":[{\"id\":\"evt_synthetic\",\"at\":\"2026-12-06T12:00:00Z\",\"type\":\"connection.synced.successful\",\"profile\":{\"id\":\"p_synthetic\"},\"record\":{\"id\":\"conn_synthetic\"}}]}",
+      "timestamp": "1796558400",
+      "signature": "t4EAlEZeyyFTWqOjw37bwp8pJ7m0UZh4gUiE8C4la0Y="
+    },
+    {
+      "body": "{\n \"environment\":{\"id\":\"env_synthetic\",\"mode\":\"SANDBOX\"},\"eventTypes\":[\"connection.synced.successful\"],\"events\":[{\"id\":\"evt_unicode\",\"at\":\"2026-12-06T12:00:00Z\",\"type\":\"connection.synced.successful\",\"profile\":{\"id\":\"p_synthetic\"},\"record\":{\"id\":\"conn_synthetic\",\"ignored\":\"café\"}}]\n}",
+      "timestamp": "1796558400",
+      "signature": "GPhO6N/YQNRpZ2oB2PQaYHpmZ4O+9el4LiAGOAIENtk="
+    }
+  ]
+}
