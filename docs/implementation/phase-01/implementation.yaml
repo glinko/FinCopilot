@@ -98,7 +98,7 @@ tasks:
   report: reports/P1-08_REPORT.md
 - id: P1-09
   name: Transaction Normalization
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

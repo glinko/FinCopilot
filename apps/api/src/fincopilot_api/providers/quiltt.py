@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -38,7 +39,7 @@ ACCOUNTS = """query {profile {id} accounts {id kind currencyCode provider
 CONNECTOR = """query {profile {id} connections {id provider status at}
  accounts {id kind currencyCode provider connection {id}}}"""
 TRANSACTIONS = """query($after:String) {profile {id} transactions(first:25,after:$after,sort:DATE_ASC) {
- count edges {node {id amount currencyCode date entryType status provider account {id}
+ count edges {node {id amount currencyCode date description entryType status provider account {id}
  remoteData {fingoal {enrichment {timestamp response {category isRecurring transactionTags}}}}}}
  pageInfo {hasNextPage endCursor}}}"""
 
@@ -173,11 +174,21 @@ class Transaction(DataModel):
     amount: Decimal
     currency_code: StrictStr | None = Field(alias="currencyCode")
     date: date
+    description: StrictStr | None = None
     entry_type: Literal["CREDIT", "DEBIT"] = Field(alias="entryType")
     status: Literal["PENDING", "POSTED"]
     provider: Identifier
     account: AccountRef
     remote_data: RemoteData | None = Field(alias="remoteData")
+
+    @field_validator("date", mode="before")
+    @classmethod
+    def date_only(cls, value: object) -> object:
+        if type(value) is date or (
+            type(value) is str and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value)
+        ):
+            return value
+        raise ValueError("Expected a date-only scalar")
 
     @field_validator("amount", mode="before")
     @classmethod

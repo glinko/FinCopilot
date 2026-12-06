@@ -1,0 +1,18 @@
+{
+  "fixture_version": "synthetic-normalization-v1",
+  "cases": [
+    {"scenario": "grocery_purchase", "account_type": "checking", "currency": "USD", "amount": -85.00, "entryType": "DEBIT", "status": "POSTED", "expected_minor": "-8500"},
+    {"scenario": "salary_deposit", "account_type": "checking", "currency": "USD", "amount": 2500.00, "entryType": "CREDIT", "status": "POSTED", "expected_minor": "250000"},
+    {"scenario": "purchase_refund", "account_type": "checking", "currency": "USD", "amount": 40.00, "entryType": "CREDIT", "status": "POSTED", "expected_minor": "4000"},
+    {"scenario": "credit_card_purchase", "account_type": "credit_card", "currency": "USD", "amount": -120.00, "entryType": "DEBIT", "status": "POSTED", "expected_minor": "-12000"},
+    {"scenario": "credit_card_repayment", "account_type": "credit_card", "currency": "USD", "amount": 500.00, "entryType": "CREDIT", "status": "POSTED", "expected_minor": "50000"},
+    {"scenario": "loan_draw_liability_side", "account_type": "loan", "currency": "USD", "amount": -1000.00, "entryType": "DEBIT", "status": "POSTED", "expected_minor": "-100000"},
+    {"scenario": "financing_deposit_asset_side", "account_type": "checking", "currency": "USD", "amount": 1000.00, "entryType": "CREDIT", "status": "POSTED", "expected_minor": "100000"},
+    {"scenario": "loan_repayment_liability_side", "account_type": "loan", "currency": "USD", "amount": 500.00, "entryType": "CREDIT", "status": "POSTED", "expected_minor": "50000"},
+    {"scenario": "separate_eur_account", "account_type": "savings", "currency": "EUR", "amount": -19.95, "entryType": "DEBIT", "status": "POSTED", "expected_minor": "-1995"},
+    {"scenario": "above_javascript_exact_range", "account_type": "checking", "currency": "USD", "amount": -9007199254740993.01, "entryType": "DEBIT", "status": "POSTED", "expected_minor": "-900719925474099301"},
+    {"scenario": "maximum_minor", "account_type": "checking", "currency": "USD", "amount": 92233720368547758.07, "entryType": "CREDIT", "status": "POSTED", "expected_minor": "9223372036854775807"},
+    {"scenario": "minimum_minor", "account_type": "checking", "currency": "USD", "amount": -92233720368547758.08, "entryType": "DEBIT", "status": "POSTED", "expected_minor": "-9223372036854775808"},
+    {"scenario": "zero_authorization", "account_type": "credit_card", "currency": "USD", "amount": -0.00, "entryType": "DEBIT", "status": "PENDING", "expected_minor": "0"}
+  ]
+}

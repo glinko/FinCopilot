@@ -124,3 +124,10 @@ migration0017 is pinned while16 predecessor bytes remain unchanged. Phase1 now h
 eight closed steps, no approved numerical denominator or phase acceptance. P1-26
 independent phase closure remains. P1-09 is the next candidate on a fresh request;
 no second implementation task, GitHub push/merge/Actions or deployment occurred.
+## P1-07 — maintainer confirmation
+
+Maintainer: «Принял. Едем дальше» against cfe770a1ab93f3d5fb15b7bc188ce245ae2a2091
+(verified product7b9b2c4). This confirms the recorded P1-07 result and limitations;
+the original implementer_verified closure/evidence is retained. Select one P1-09
+normalization task under the current phase and step policy. No deployment, live
+experiment, push/merge/Actions, new currency/rounding policy or task batch is implied.
