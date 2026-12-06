@@ -16,7 +16,9 @@ P1-05 Mock Connector development is separate and not deployed; see its
 Read-only financial intelligence for personal, household and small-business
 workspaces. Development, tests and demonstrations use synthetic data.
 
-Phase0 is active. Historical original-scope P0-01 through P0-06 acceptance is preserved.
+Current Phase1 authority and acceptance are recorded in the
+[acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md). The following
+Phase0 checkpoints are source-bound history, not the current task count.
 **P0-01–07 are accepted; the maintainer closed the foundational CR-0001 gate.**
 See the [revision-bound closure](docs/implementation/phase-00/CR-0001_CLOSURE.md)
 and [approval history](docs/implementation/phase-00/CR-0001_APPROVAL.md). P0-08 source

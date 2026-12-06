@@ -74,7 +74,7 @@ Phase2 draft exists. Reconcile canonical currency/source revision/removal/covera
 ## P1-05 current continuation
 
 After accepted P1-04 publication (e6686e1/p104_0013), P1-05 is in progress on
-codex/p1-05-connector. Independent Mock/API/UI work and real database/browser
-checks are being recorded in its report. ADR-018 is pending for actual Quiltt
+codex/p1-05-connector. Independent Mock/API/UI work passed363 native units,158 PostgreSQL checks
+(+20 permitted broker skips), clean/recovery and11 browser tests; see its report. ADR-018 is pending for actual Quiltt
 browser tokens/finer consent/temporary encrypted cleanup storage. No unreviewed
 P1-05 code is deployed and no acceptance is inferred from successful Mock checks.

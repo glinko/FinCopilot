@@ -55,9 +55,9 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-05-TEST-001 | F1-002 successful synthetic Connector browser flow. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-05-TEST-002 | Callback substitution/replay, stale generation and subset token exposure denied. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-05-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-05-TEST-001 | F1-002 successful synthetic Connector browser flow. | Requirements/invariants enforced; actual command, environment and exit code retained | Mock:11/11 browser preview + real PG/BFF path; actual Quiltt pending ADR-018. [Report](reports/P1-05_REPORT.md) |
+| P1-05-TEST-002 | Callback substitution/replay, stale generation and subset token exposure denied. | Requirements/invariants enforced; actual command, environment and exit code retained | Real PG Mock negatives and UI late-response checks passed; no real browser token path or scope proof claimed. [Report](reports/P1-05_REPORT.md) |
+| P1-05-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Real non-bypass PG/Redis-backed BFF passed, including consent/expiry/config/cancel race and direct-DML denial. [Report](reports/P1-05_REPORT.md) |
 
 Source integration coverage: F1-002,F1-032,F1-039. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
