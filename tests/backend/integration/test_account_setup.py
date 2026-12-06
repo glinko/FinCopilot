@@ -265,7 +265,7 @@ async def test_designation_history_does_not_move_source_ownership_or_grant_acces
     with migration_engine.begin() as db:
         db.execute(
             text(
-                "INSERT INTO app.memberships(tenant_id,workspace_id,user_id,role) VALUES(:tenant,:workspace,:user,'Accountant')"
+                "INSERT INTO app.memberships(id,tenant_id,workspace_id,user_id,role) VALUES(gen_random_uuid(),:tenant,:workspace,:user,'Accountant')"
             ),
             {"tenant": personal.tenant_id, "workspace": business.id, "user": stranger.id},
         )
