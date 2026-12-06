@@ -161,7 +161,21 @@ def intent(workspace):
 async def launch(ledger, sandbox, value=None):
     _, actor, _, workspace, *_ = ledger
     value = value or intent(workspace)
-    return value, await sandbox[0].start(actor, workspace.tenant_id, value, GENERATION)
+    try:
+        return value, await sandbox[0].start(actor, workspace.tenant_id, value, GENERATION)
+    except ConnectorFailure as error:
+        # Only a driver code and structural identifiers, never SQL parameters,
+        # provider responses or raw financial payloads, belong in test output.
+        origin = error.__context__
+        if isinstance(origin, DBAPIError):
+            import re
+
+            state = getattr(origin.orig, "sqlstate", "unknown")
+            message = getattr(getattr(origin.orig, "diag", None), "message_primary", "") or ""
+            if state.startswith("42") and re.fullmatch(r'[A-Za-z0-9_ ."():,\-]+', message):
+                raise AssertionError(f"Connector schema failure {state}: {message}") from None
+            raise AssertionError(f"Connector SQLSTATE {state}; closed status {error.status}") from None
+        raise
 
 
 def callback(value, launch, **changes):

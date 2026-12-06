@@ -263,6 +263,20 @@ function ConnectionCard({ initial, index }: { initial: View; index: number }) {
           if ("session_token" in result.data!) result.data!.session_token = "";
           throw new Error("Repair source changed");
         }
+        if (result.data!.state === "verified") {
+          // An exact retry can return the committed result of a lost response.
+          intent.current = null;
+          known.current = null;
+          setAttempt(null);
+          setConfirmed(false);
+          await reload(signal);
+          setMessage(
+            "Repair was already verified. History and enrichment remain independently assessed.",
+          );
+          return;
+        }
+        if (result.data!.state === "cancelled")
+          throw new Error("Repair was cancelled");
         const stored =
           "session_token" in result.data!
             ? { ...result.data!, session_token: "" }

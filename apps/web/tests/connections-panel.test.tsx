@@ -130,6 +130,31 @@ it("unsupported refresh does not imply a new bank observation", async () => {
   expect(screen.getByText(/Provider observation: unknown/)).toBeInTheDocument();
 });
 
+it("does not reopen a repair when a retry returns an already committed result", async () => {
+  f.post.mockResolvedValue(
+    ok({
+      id: "attempt",
+      connection_id: "connection",
+      state: "verified",
+      expires_at: new Date(Date.now() + 300000).toISOString(),
+    }),
+  );
+  render(<ConnectionsPanel />);
+  const user = userEvent.setup();
+  const card = await screen.findByRole("article", { name: "Connection 1" });
+  await user.click(within(card).getByRole("checkbox"));
+  await user.click(
+    within(card).getByRole("button", { name: "Repair connection" }),
+  );
+  await within(card).findByText(/Repair was already verified/);
+  expect(
+    within(card).queryByRole("button", { name: "Verify Mock repair" }),
+  ).not.toBeInTheDocument();
+  expect(
+    within(card).getByText(/History coverage: unknown/),
+  ).toBeInTheDocument();
+});
+
 it("drops a delayed source response after the current context is lost", async () => {
   let finish!: (value: unknown) => void;
   f.get.mockImplementation(
