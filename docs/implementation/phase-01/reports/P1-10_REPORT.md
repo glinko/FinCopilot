@@ -1,7 +1,10 @@
 # P1-10 — Webhook gateway
 
-Status: in_progress. Closure route: STEP_ACCEPTANCE_POLICY.md after current
-verification, unchanged plan and no unresolved decisions. Not independent review.
+Status: completed. Closure mode: implementer_verified under STEP_ACCEPTANCE_POLICY.md.
+Verified application/test source: `f4bc688af4b66d95c9950163f5f9c7072aac3be6`.
+Approved-plan conformance: complete, with the compatible prerequisite query
+optimization documented below; no unresolved scope/consent/architecture question.
+This is delegated step completion, not independent phase review or invented human acceptance.
 Base d324d3767fb6ceab62f2ccc458321b8ae3051d0f; branch codex/p1-10-webhooks.
 Maintainer «Принял. Давай дальше» confirms P1-09 and continues one step.
 
@@ -241,3 +244,110 @@ SQL/task timeout, scanner threshold or negative assertion changes. This is a
 compatible prerequisite performance correction inside the selected task, not a
 new financial/consent/architecture decision. Earlier0018 migration receipts are
 historical; full current migration/recovery and broker checks must be repeated.
+
+
+## Secret-scan boundary
+
+Installed only the repository-pinned checksum-verified Gitleaks8.30.1 into ignored
+private artifacts. The unchanged canary/default-detector check passed. Full fetched
+history scan exited1 on4 pre-existing generic-api-key findings: a clearly marked
+synthetic offline unit-test literal in c6d683d and3 public source hashes in the
+P1-01 baseline snapshot at7f27f5d. All3 hashes were independently recomputed from
+that snapshot's baseline revision; no values or raw detector matches are exposed.
+None belongs to the P1-10 change range. The complete d324d37..HEAD P1-10 history
+scan passed with unchanged default detectors and no findings. Private reports:
+artifacts/ci-security/p110-secrets.json and p110-delta-secrets.json on the verifier.
+No allowlist, scanner threshold, history rewrite or suppression was added. The
+global historical detector alerts remain a targeted baseline follow-up before
+claiming an all-green security job; they are not a new credential exposure or a
+reason to rewrite accepted unrelated work. Container/dependency scans were not
+rerun: dependencies and base images remain unchanged and P0-14 follow-ups retained.
+
+
+## Final worker receipt
+
+Atf4bc688 (full source SHA recorded at closure), native Python6 exited0:483 units
+with strict XML,95-module mypy, format80 and repository/infrastructure checks.
+`python3 scripts/verify-workers.py` attempt6 exited0:274 passed in500.69 seconds,
+strict workers XML274 and zero omissions. This includes the actual separate
+notification process, persistent broker handoff, duplicates, wrong principal/
+tenant/claim, exact queued-event revocation and private diagnostics checks, plus
+all existing broker/financial/source/consent regressions. Installed worker/source
+hash audit passed; nonce-owned worker resources were cleaned, live stack unchanged.
+Logs: /tmp/fincopilot-p110-python6.log and /tmp/fincopilot-p110-workers6.log.
+The compatible initial-Profile predicate correction passed with original per-SQL/
+task deadlines and all negative conditions. No claim of external Quiltt delivery.
+Current SQL requires refreshed clean/recovery/restore evidence; backend attempt3
+is running on the same immutable source before final step closure.
+
+
+## Final current-source migration and closure receipt
+
+At the verified source above, `python3 scripts/verify-backend.py --isolated-only`
+exited0:253 passed +21 exact permitted broker omissions in291.74 seconds,
+strict274-case evidence; clean1/recovery1; protected0006 dump/restore→p110_0018
+upgrade/idempotence, Owner/ACL fidelity, stable IDs/history/nulls/exact currency
+totals and runtime RLS; bounded readiness503/liveness200 after stopping only the
+isolated database. Receipt: /tmp/fincopilot-p110-postgres3.log. The full workers
+profile separately executed all274 without skips; no missing mandatory broker
+case is hidden by the backend profile. Original source/live services were untouched.
+
+| Final check / exact command | Environment / source receipt | Exit | Actual result |
+|---|---|---|---|
+| `uv run --frozen --no-sync python scripts/ci-check.py python` | Existing isolated Linux checkout, f4bc688; python6 log |0|483 units, strict XML,95-module mypy, lint/format80, frozen locks,120 repository cases (1 Windows-only DPAPI skip),22+22 infrastructure checks |
+| `python3 scripts/verify-workers.py` | f4bc688; workers6 log |0|274 passed, zero omissions,500.69s; actual persistent broker/new worker, duplicates/revocation/privacy and legacy regressions |
+| `python3 scripts/verify-backend.py --isolated-only` | f4bc688; postgres3 log |0|253 +21 permitted omissions; clean1/recovery1/protected restore and DB-loss pass |
+| `.venv/Scripts/python.exe -m pytest -q tests/backend/unit/test_api.py tests/backend/unit/test_webhook_verification.py` | Windows, final API/schema code |0|45 passed |
+| `.venv/Scripts/python.exe scripts/export-openapi.py --check` | Windows, final wire schema |0|Actual schema agrees |
+| `pnpm --filter @fincopilot/api-client run check:generated`; `pnpm --filter @fincopilot/api-client run typecheck`; `pnpm --filter @fincopilot/web run typecheck` | Windows |0|Generated contract and consuming types pass |
+| Pinned Gitleaks canary and full P1-10 commit-range scan | Native verifier; unchanged default detectors |0|Canary works; no P1-10 secret findings |
+| Full fetched-history Gitleaks | Native verifier, restricted report |1|4 verified pre-existing synthetic/public-hash alerts; explicitly retained follow-up, no suppression/global green claim |
+
+No frontend behavior changed; no new browser/vendor-hosted test is claimed. Prior
+UI/browser receipts remain historical. No container/dependency upgrade or scanner
+threshold change. Final documentation/hygiene/projection validation follows below.
+
+## Acceptance mapping
+
+| Criterion / obligation | Current evidence |
+|---|---|
+| P1-10-TEST-001; F1-008/009/010 | Independent static Node/OpenSSL-compatible byte vectors, bad signatures/headers/replay/future/rotation/size/JSON negatives; duplicate receipt/semantic conflict and out-of-order hints never overwrite facts/status/coverage |
+| P1-10-TEST-002; F1-035 | Real whole-batch PG commit before HTTP204; restarted service sees pending receipt; simulated lost publication receipt, expired claims, stale ACK and bounded exhaustion retain durable state; actual persistent queue before consumer startup yields idempotent ready wakeup |
+| P1-10-TEST-003 | Exact environment/config/Profile/source resolution, unknown/foreign refs reject atomically; current tenant/member/Owner/consent/namespace/source generations checked at receipt/claim/consumer; consent revoke serialization/regrant fencing; wrong worker principal/tenant/claim denied |
+| F1-039 | DataModel/closed error diagnostics, minimized actual HTTP storage, no raw archive/queue body; actual separate-worker log private-marker checks pass |
+| Provider/consent contracts | Only documented selected scoped Sandbox hints; no browser impersonation, implicit grant, source switch, raw financial update, live banking or additional purpose |
+| Compatibility/migrations |17 predecessor hashes unchanged; additive0018, private initial-Profile predicate keeps all old conditions; fresh/nonempty/protected restore/role/RLS tests pass with original SQL/task limits |
+| Required docs/closure | Security/inbox contracts, setup/API/client/provider/worker/privacy notes and source-bound coordination updated; ordinary delegated completion applies; phase closure remains independent |
+
+## Final limitations and handoff
+
+Receiver/notification worker are opt-in and remain unactivated. Vendor-hosted
+subscription/delivery/rotation/retry and rights checks must precede external use.
+Unsupported/profile-wide/unmapped events fail explicitly; whole batches are atomic.
+A ready hint is not ingestion, complete history, a source revision, current
+connectivity, confirmed removal or a new consent. P1-11/12/13 must apply current
+scope, authoritative retrieval, canonical identities and atomic facts/provenance/
+issues/checkpoints/outbox. P1-18/21/22 retain event delivery, privacy/restore and
+operational follow-ups. The four historical scanner alerts remain a targeted
+baseline disposition; no actual secret value is included in this report.
+
+Ten Phase1 steps now close under their recorded routes. No approved numerical
+denominator/50/75-percent milestone, phase acceptance or next-phase authority.
+P1-26 requires independent phase acceptance. P1-11 is the next candidate on a
+fresh continuation; no second task started. No GitHub push, project-branch/main
+merge, hosted Actions, runtime progress publication, deployment, new infrastructure
+or vendor mutation occurred. Two unrelated user transfer files remain untouched.
+
+
+## Final documentation validation
+
+After closure edits, Windows repository unittest discovery exited0:120 cases,
+21 existing platform/tool skips. `scripts/check_repository.py --syntax` exited0
+with587 text files and no findings. Safe YAML checks verified both manifests'
+schema, unique IDs, paths, allowed states and DAG; Phase0 remains15 completed,
+Phase1 has10. P1-11 remains pending; P1-26 independent review remains required.
+All17 predecessor hashes and formatter-debt values match base; the actually tested
+18th migration is now pinned. Contract/spec relative links resolve. Public pack
+inventory remains [0], Phase1 narrative says ten closed steps with no numerical
+denominator. `git diff --check` and application/test/tooling/schema/lock parity
+against f4bc688 exited0. Committed progress projection is verified separately below.

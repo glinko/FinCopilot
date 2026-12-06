@@ -157,3 +157,24 @@ Maintainer: «Принял. Давай дальше» against
 Confirms P1-09 and its documented limits. Continue exactly one P1-10 webhook
 gateway task; no push/merge/Actions, public receiver/subscription, deployment,
 new infrastructure or live data is authorized.
+
+
+## P1-10 — verified step completion, 2026-12-06
+
+Authorization: maintainer «Принял. Давай дальше» after accepted P1-09. Closure mode:
+implementer_verified under STEP_ACCEPTANCE_POLICY; no independent/human acceptance
+is fabricated. Verified source `f4bc688af4b66d95c9950163f5f9c7072aac3be6`, codex/p1-10-webhooks.
+483 native units,274 actual PG/broker cases (zero omissions), fresh migration,
+protected restore and DB-loss checks pass. Exact raw-byte signature verification,
+scoped minimized durable receipt and fenced idempotent notification handoff are
+implemented; all17 predecessors remain immutable. The compatible initial-Profile
+predicate optimization retains every access/consent/empty-Profile condition and
+original SQL/task limits. [Report](reports/P1-10_REPORT.md) preserves failed attempts
+and the final receipts, including4 pre-existing public/synthetic history alerts
+with unchanged detector rules and a clean P1-10 secret delta.
+
+No approved-plan departure/question remains. Default-off receiver/worker, vendor
+pre-enablement checks and P1-11/12/13/18/21/22 consumer boundaries remain explicit.
+Ten Phase1 steps closed without numerical denominator or phase acceptance; P1-26
+remains independent. P1-11 is next on a fresh continuation. No task batch, GitHub
+push/main merge/Actions, public receiver/subscription or deployment performed.

@@ -11,7 +11,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Nine steps are closed, including exact transaction normalization and source lifecycle. Invalid records yield explicit gaps; bank facts remain separate from enrichment and interpretation. Runtime ingestion and vendor-hosted enablement checks remain assigned. Phases require independent acceptance; no phase-wide numerical progress before denominator approval."
+      "Ten steps are closed, including verified webhook notifications, source lifecycle and exact transaction normalization. Bank facts remain separate from enrichment and interpretation. Notification receipt is not complete history or financial ingestion. External enablement and phase acceptance remain separate; no phase-wide numerical progress before denominator approval."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -180,6 +180,11 @@
       "accepted": true,
       "evidence": "implementer-verified-P1-09-exact-normalization",
       "revision": "582f818c1049c9f62390f9cd4878c428e362a281"
+    },
+    "P1-10": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-10-minimized-webhook-inbox",
+      "revision": "f4bc688af4b66d95c9950163f5f9c7072aac3be6"
     }
   },
   "report_summaries": {
@@ -198,7 +203,8 @@
     "P1-08": "Maintainer accepted scoped provider storage at f7dd34e with recorded runtime/rights limits. Persistent independent route/source refs and migration/recovery evidence retained; no dispatcher activated.",
     "P1-04": "Maintainer accepted explicit Profile contexts, idempotent lifecycle and mediated one-use synthetic sessions at ee51f48. Rollout authorized for the existing review/synthetic system; Connector/financial processing/live-smoke limits retained.",
     "P1-07": "Source lifecycle and bounded repair verified with synthetic ports and actual PostgreSQL isolation. Local disconnect preserves history; temporary tokens use independent cleanup. Unknown coverage/enrichment and replaced identities remain explicit. Vendor-hosted repair checks precede external enablement; runtime publication is separate.",
-    "P1-09": "Exact source amount/sign, supported currency, date precision and schema/rule provenance verified with synthetic golden cases and actual restricted PostgreSQL writers. Minimal quarantine decisions flag gaps; no economic inference, new store or live importer. Durable quarantine/checkpoints remain ingestion work; runtime publication is separate."
+    "P1-09": "Exact source amount/sign, supported currency, date precision and schema/rule provenance verified with synthetic golden cases and actual restricted PostgreSQL writers. Minimal quarantine decisions flag gaps; no economic inference, new store or live importer. Durable quarantine/checkpoints remain ingestion work; runtime publication is separate.",
+    "P1-10": "Exact Quiltt raw-byte verification, scoped minimized inbox and recoverable notification handoff verified with synthetic HTTP, restricted PostgreSQL and real broker/worker checks. No direct financial effect or implicit source/consent grant. Receiver/worker remain default-off; vendor delivery, ingestion, privacy lifecycle and runtime publication remain assigned."
   },
   "tests": {
     "P0-07": [
@@ -216,6 +222,10 @@
     ],
     "P0-11": [
       "Linux296 unit tests passed; PostgreSQL108 plus clean/recovery/restore passed; real broker128 tests passed without skips; pinned web70 tests and build passed."
+    ],
+    "P1-10": [
+      "483 native unit tests and274 PostgreSQL/broker cases passed with zero worker-profile skips.",
+      "Fresh migration, protected restore and bounded DB-loss checks passed; actual schema/client and consuming types verified."
     ]
   },
   "limitations": {
@@ -238,6 +248,10 @@
     "P0-11": [
       "Synthetic whole-source workspace scope; production/provider/deletion/retention and external assurance remain separately gated.",
       "Shared opt-in broker startup readiness needs owner review before enablement; only disposable test startup was changed."
+    ],
+    "P1-10": [
+      "Default-off receiver and notification worker; no vendor-hosted delivery, production use or runtime publication claimed.",
+      "Ready notification is not imported data, complete history or source ordering/removal evidence; ingestion and privacy consumers remain separate."
     ]
   },
   "changes": [
@@ -249,6 +263,7 @@
     }
   ],
   "changelog": [
+    "2026-12-06: P1-10 verified webhook inbox and recoverable notification handoff closed under delegated step completion. Receiver activation, vendor delivery and financial ingestion remain separate.",
     "2026-12-06: P1-09 exact transaction normalization verified under delegated step completion. Source metadata and uncertainty preserved; runtime ingestion and publication remain separate.",
     "2026-12-06: P1-07 source lifecycle and bounded synthetic Sandbox repair verified under delegated step completion. Phase acceptance and publication remain separate.",
     "2026-12-05: Authorized Debian security updates and C-only system-linked runtime verified locally for review. Fresh API61 High/17 CVEs; new transitive advisories remain blocking.",

@@ -1,12 +1,13 @@
 # Phase 1 — Financial Data Foundation
 
-Current completed step: P1-09, implementer_verified at `582f818` under the
-[step policy](../STEP_ACCEPTANCE_POLICY.md). Exact bank normalization, source/rule/
-temporal metadata and minimal quarantine decisions passed native unit/PG/restore
-checks; see [report](reports/P1-09_REPORT.md). Nine Phase1 steps are closed.
-Runtime ingestion, durable quarantine, publication and independent phase acceptance
-remain separate. P1-10 webhook gateway is the next candidate on a fresh request;
-no second task starts in this run.
+Current completed step: P1-10 webhook gateway, implementer_verified at
+`f4bc688af4b66d95c9950163f5f9c7072aac3be6` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
+Exact verification, minimized durable inbox and fenced notification handoff passed
+483 native units,274 real PG/broker checks (zero skips) and migration/restore checks.
+See [report](reports/P1-10_REPORT.md). Ten Phase1 steps are closed. Receiver/worker
+remain default-off; vendor delivery, ingestion, publication and independent phase
+acceptance stay separate. P1-11 initial/history sync is the next single candidate
+on a fresh continuation; no second task starts here.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
 Phase1+ steps close by verified implementation within the approved plan, without
@@ -15,7 +16,7 @@ P1-26 requires independent review and authorized phase acceptance. P1-25 is an
 ordinary testing step, not a phase approval gate. One step per invocation remains.
 
 P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
-limits. Phase1 closed steps:9; no mandatory denominator is inferred. Original
+limits. Phase1 closed steps:10; no mandatory denominator is inferred. Original
 review checkpoints below are historical. Runtime remains e6686e1/p104_0013.
 
 Current continuation: P1-08 accepted at `f7dd34e`, supplying persistent provider

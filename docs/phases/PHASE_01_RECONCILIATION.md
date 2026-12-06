@@ -230,3 +230,23 @@ checkpoint persistence; this step enables no facts-only live Quiltt importer.
 P1-15/16 own enrichment/interpretation and P1-21 durable issue privacy. Phase2/3
 draft consumers retain date/currency/source/readiness reconciliation; no new
 phase pack/implementation authorization. P1-26 independent phase gate remains.
+
+
+## P1-10 verified inbox checkpoint
+
+P1-10 closes implementer_verified at `f4bc688af4b66d95c9950163f5f9c7072aac3be6` under the step policy.
+Exact documented raw-byte verification and tenant/config/Environment/Profile/source
+resolution precede minimized atomic receipt. Lease-fenced recoverable notification
+handoff rechecks current Owner/consent/generations; a ready wakeup never updates
+facts, source status, completeness, identity or a cursor. No vendor subscription,
+public receiver or live import is activated. The additive0018 query optimization
+keeps all original initial-Profile conditions and SQL/task limits;17 predecessors
+are unchanged.483 units,274 real PG/broker cases with zero omissions and fresh/
+protected restore/DB-loss checks pass; see [report](../implementation/phase-01/reports/P1-10_REPORT.md).
+
+Ten steps closed, no approved numerical denominator/milestone or phase acceptance.
+P1-11/12/13/18/21/22 keep authoritative retrieval, atomic persistence, ordering,
+privacy/restore and operations handoff. Four existing synthetic/public-hash history
+scanner alerts require targeted disposition; no new secret finding or rule change.
+Phase2/3 draft contracts still consume canonical facts/readiness, not notifications;
+no new specification/pack/phase authority. P1-26 independent phase gate remains.

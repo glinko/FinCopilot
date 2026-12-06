@@ -1,6 +1,6 @@
 # P1-10 — Webhook Gateway
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
+Status: Completed, implementer_verified at `f4bc688af4b66d95c9950163f5f9c7072aac3be6` | Phase: 1 | Criticality: critical
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-03, P1-08. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended dependencies P1-03 and P1-08 are maintainer-accepted and their actual client/storage interfaces verified. This single task follows the authorized continuation and step-completion policies; no whole-phase acceptance, deployment or future-phase authority is inferred. See [report](reports/P1-10_REPORT.md) and [acceptance log](ACCEPTANCE_LOG.md).
 
 ## Pre-implementation audit
 
@@ -39,7 +39,7 @@ Verify branch/base revision, clean ownership and accepted dependency revisions. 
 
 ## Deliverables
 
-Code/configuration/tests required by the functional requirements, source-bound task report, and maintained contracts/runbooks: WEBHOOK_SECURITY and durable inbox/dispatcher contract. Reuse existing document paths where equivalent; draft new ADRs only at unused IDs with maintainer review.
+Code/configuration/tests required by the functional requirements, source-bound task report, and maintained contracts/runbooks: [WEBHOOK_SECURITY](../../security/WEBHOOK_SECURITY.md) and [durable inbox/dispatcher contract](../../architecture/WEBHOOK_INBOX.md). Reuse existing document paths where equivalent; draft new ADRs only at unused IDs with maintainer review.
 
 ## Security requirements
 
@@ -49,23 +49,23 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-10-TEST-001 | F1-008–010 duplicate/invalid/out-of-order events, replay/future timestamp. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-10-TEST-002 | Crash after inbox commit before enqueue; unscoped event cannot schedule financial effect. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-10-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-10-TEST-001 | F1-008–010 duplicate/invalid/out-of-order events, replay/future timestamp. | Requirements/invariants enforced; actual command, environment and exit code retained | [Current evidence](reports/P1-10_REPORT.md) |
+| P1-10-TEST-002 | Crash after inbox commit before enqueue; unscoped event cannot schedule financial effect. | Requirements/invariants enforced; actual command, environment and exit code retained | [Current evidence](reports/P1-10_REPORT.md) |
+| P1-10-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | [Current evidence](reports/P1-10_REPORT.md) |
 
 Source integration coverage: F1-008,F1-009,F1-010,F1-035,F1-039. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 
-Unassigned task implementation, Phase2 analytics, production release, provider purchases/agreements, new infrastructure, live customer data, automatic task acceptance and future-phase execution. Optional direct Plaid/manual/CSV work requires its own approved scope; no adapter is added to satisfy a directory diagram.
+Unassigned task implementation, Phase2 analytics, production release, provider purchases/agreements, new infrastructure, live customer data, unverified task/phase acceptance and future-phase execution. Optional direct Plaid/manual/CSV work requires its own approved scope; no adapter is added to satisfy a directory diagram.
 
 ## Documentation and ADR updates
 
@@ -73,4 +73,4 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-10_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+Write `reports/P1-10_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. This authorized implementation appends p110_0018, preserving all17 applied predecessors; shared migration/deployment requires separate authorization. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
