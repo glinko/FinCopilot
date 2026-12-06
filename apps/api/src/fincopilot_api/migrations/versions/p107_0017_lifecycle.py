@@ -304,7 +304,7 @@ BEGIN
  SELECT * INTO c FROM app.provider_profile_contexts WHERE tenant_id=a.tenant_id AND id=a.context_id;
  SELECT * INTO p FROM app.provider_profiles WHERE tenant_id=a.tenant_id AND id=c.profile_id;
  SELECT * INTO cfg FROM app.provider_configurations WHERE tenant_id=a.tenant_id AND id=p.configuration_id;
- RETURN COALESCE(r.attempt_id IS NOT NULL AND l.connection_id IS NOT NULL AND b.id IS NOT NULL
+ IF NOT COALESCE(r.attempt_id IS NOT NULL AND l.connection_id IS NOT NULL AND b.id IS NOT NULL
  AND c.id IS NOT NULL AND p.id IS NOT NULL AND cfg.id IS NOT NULL
  AND l.generation=r.generation AND l.pending_attempt=a.id
  AND b.status='verified' AND b.generation=r.binding_generation AND b.connection_id=l.connection_id
@@ -313,27 +313,35 @@ BEGIN
  AND p.status='active' AND p.generation=r.profile_generation AND p.authorized_user_id=a.actor_user_id
  AND cfg.status='active' AND cfg.adapter='quiltt' AND cfg.environment='sandbox' AND cfg.generation=r.configuration_generation
  AND a.configuration_id=cfg.id
- AND a.expires_at>clock_timestamp()
- AND EXISTS(SELECT 1 FROM app.provider_namespaces ns
-   WHERE ns.tenant_id=a.tenant_id AND ns.id=r.namespace_id AND ns.status='active')
- AND EXISTS(SELECT 1 FROM app.tenants t
-   JOIN app.tenant_memberships tm ON tm.tenant_id=t.id AND tm.user_id=a.actor_user_id
-   JOIN app.workspaces w ON w.tenant_id=t.id AND w.id=a.workspace_id
-   JOIN app.memberships m ON m.tenant_id=t.id AND m.workspace_id=w.id AND m.user_id=a.actor_user_id
-   WHERE t.id=a.tenant_id AND t.status='active' AND t.version=a.tenant_version
-   AND tm.status='active' AND tm.version=a.membership_version
-   AND w.version=a.workspace_version AND w.owner_user_id=a.actor_user_id
-   AND m.role='Owner' AND m.id=a.owner_membership_id)
- AND EXISTS(SELECT 1 FROM app.provider_profile_scopes s
+ AND a.expires_at>clock_timestamp(),false) THEN RETURN false; END IF;
+ -- Keep each protected lookup separate, including namespace availability.
+ -- A combined expression can plan every RLS subquery on each new session.
+ PERFORM 1 FROM app.provider_namespaces ns
+   WHERE ns.tenant_id=a.tenant_id AND ns.id=r.namespace_id AND ns.status='active';
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM 1 FROM app.tenants t WHERE t.id=a.tenant_id AND t.status='active' AND t.version=a.tenant_version;
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM 1 FROM app.tenant_memberships tm WHERE tm.tenant_id=a.tenant_id AND tm.user_id=a.actor_user_id
+   AND tm.status='active' AND tm.version=a.membership_version;
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM 1 FROM app.workspaces w WHERE w.tenant_id=a.tenant_id AND w.id=a.workspace_id
+   AND w.version=a.workspace_version AND w.owner_user_id=a.actor_user_id;
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM 1 FROM app.memberships m WHERE m.tenant_id=a.tenant_id AND m.workspace_id=a.workspace_id
+   AND m.user_id=a.actor_user_id AND m.role='Owner' AND m.id=a.owner_membership_id;
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM 1 FROM app.provider_profile_scopes s
    JOIN app.consents x ON x.tenant_id=s.tenant_id AND x.id=s.consent_id
    WHERE s.tenant_id=a.tenant_id AND s.context_id=c.id AND s.workspace_id=a.workspace_id
    AND x.revoked_at IS NULL AND x.grantor_user_id=a.actor_user_id AND x.revision=s.consent_revision
-   AND x.purpose='financial_data' AND x.policy_version='phase0-synthetic-v1')
- AND (SELECT count(*) FROM app.provider_profile_scopes WHERE context_id=c.id)=1
- AND (SELECT count(*) FROM app.provider_source_bindings WHERE profile_id=p.id)=1
- AND NOT EXISTS(SELECT 1 FROM app.provider_profile_leases WHERE context_id=c.id)
- AND r.account_ids=ARRAY(SELECT external_id::text FROM app.account_external_refs WHERE tenant_id=r.tenant_id AND binding_id=b.id ORDER BY external_id)
- ,false);
+   AND x.purpose='financial_data' AND x.policy_version='phase0-synthetic-v1';
+ IF NOT FOUND THEN RETURN false; END IF;
+ IF (SELECT count(*) FROM app.provider_profile_scopes WHERE context_id=c.id)<>1 THEN RETURN false; END IF;
+ IF (SELECT count(*) FROM app.provider_source_bindings WHERE profile_id=p.id)<>1 THEN RETURN false; END IF;
+ IF EXISTS(SELECT 1 FROM app.provider_profile_leases WHERE context_id=c.id) THEN RETURN false; END IF;
+ IF r.account_ids IS DISTINCT FROM ARRAY(SELECT external_id::text FROM app.account_external_refs
+   WHERE tenant_id=r.tenant_id AND binding_id=b.id ORDER BY external_id) THEN RETURN false; END IF;
+ RETURN true;
 END
 $$;
 REVOKE ALL ON FUNCTION app.sandbox_connector_valid(uuid) FROM PUBLIC,fincopilot_app;
