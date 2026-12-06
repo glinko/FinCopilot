@@ -2,17 +2,25 @@
 
 import asyncio
 import json
+import os
+import subprocess
+import sys
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import datetime, timezone
 from decimal import Decimal
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
 from fincopilot_api import connection_lifecycle, finance, initial_sync, privacy
-from fincopilot_api.initial_sync import BankPage, CursorVault, SyncHint, claim_once, execute_page
+from fincopilot_api.initial_sync import BankPage, CursorVault, SyncHint, claim_once
+from fincopilot_api.initial_sync import execute_page as run_page
+from fincopilot_api.providers.webhooks import WebhookConfig, WebhookGateway
+from fincopilot_api.worker.initial_sync import create_sync_worker, dispatch_pending
 from fincopilot_api.worker.store import TerminalFailure, TransientFailure, database
+from fincopilot_api.worker.webhooks import execute_hint
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.models import Allocation, ClassificationInput
 from fincopilot_financial_domain.money import Money
@@ -22,9 +30,32 @@ from test_connection_lifecycle import source as source
 from test_finance import ledger as ledger
 from test_financial_tenants import second_tenant as second_tenant
 from test_sandbox_connector import sandbox as sandbox
+from test_webhook_inbox import Capture
+from test_webhook_inbox import inbox as inbox
 from test_workers import service as service
+from test_workers import until
 
 pytestmark = pytest.mark.integration
+
+
+async def execute_page(*args, **kwargs):
+    try:
+        return await run_page(*args, **kwargs)
+    except TerminalFailure as error:
+        cause = error.__context__
+        diagnostic = {"type": type(cause).__name__}
+        if isinstance(cause, DBAPIError):
+            diagnostic["sqlstate"] = getattr(cause.orig, "sqlstate", None)
+            detail = getattr(cause.orig, "diag", None)
+            diagnostic["constraint"] = getattr(detail, "constraint_name", None)
+            diagnostic["column"] = getattr(detail, "column_name", None)
+            diagnostic["functions"] = [
+                line
+                for line in (getattr(detail, "context", "") or "").splitlines()
+                if line.startswith("PL/pgSQL function")
+            ]
+        print(json.dumps(diagnostic))  # Structural diagnostics only; no SQL/data/parameters.
+        raise
 
 
 @pytest.fixture
@@ -73,8 +104,15 @@ async def sync_source(ledger, sandbox, source, service, migration_engine):
                 ),
                 params,
             )
+            db.execute(
+                text(
+                    "DELETE FROM app.transaction_allocations WHERE set_id IN (SELECT id FROM app.allocation_sets WHERE transaction_id IN ("
+                    + transactions
+                    + "))"
+                ),
+                params,
+            )
             for table in [
-                "transaction_allocations",
                 "allocation_sets",
                 "classifications",
                 "transaction_versions",
@@ -407,6 +445,103 @@ async def test_unordered_history_and_incomplete_snapshots_preserve_confirmed_sta
         current = await finance.get_transaction(context, scope, transaction)
         assert current.facts.normalized().amount_minor == -1000 and current.source_revision == 1
         assert current.allocation_revision == 1 and current.classification_revision == 1
+
+
+async def test_verified_historical_wakeup_real_broker_crash_and_duplicate_recovery(
+    sync_source, ledger, inbox, migration_engine, tmp_path
+):
+    _, config, vault = sync_source
+    old_gateway, endpoint, notice, _ = inbox
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE app.webhook_subscriptions SET worker_principal_id=:principal,generation=generation+1 WHERE id=:id"
+            ),
+            {"principal": config.principal_id, "id": endpoint.id},
+        )
+    endpoint = endpoint.model_copy(update={"generation": 2})
+    gateway = WebhookGateway(old_gateway.factory, WebhookConfig(endpoints=(endpoint,)))
+    await gateway.receive(
+        endpoint,
+        (notice.model_copy(update={"event_type": "connection.synced.successful.historical"}),),
+    )
+    collected = Capture()
+    await gateway.dispatch_once(endpoint, collected)
+    assert execute_hint(config, collected.hints[0]) == "ready"
+    app = create_sync_worker(config, vault, pages, kind="historical")
+    engine = database(config)
+    try:
+        with engine.begin() as db:
+            assert (
+                db.execute(
+                    text("SELECT worker.sync_seed(:principal,:tenant,'initial')"),
+                    {"principal": config.principal_id, "tenant": ledger[3].tenant_id},
+                ).scalar_one()
+                == 0
+            )
+    finally:
+        engine.dispose()
+    assert dispatch_pending(app, config, ledger[3].tenant_id, "historical") == 1
+    with migration_engine.connect() as db:
+        run = db.execute(
+            text("SELECT id FROM app.sync_runs WHERE tenant_id=:tenant"),
+            {"tenant": ledger[3].tenant_id},
+        ).scalar_one()
+    hint = SyncHint(tenant_id=ledger[3].tenant_id, run_id=run, kind="historical")
+    app.sync_publish(hint)
+    marker = tmp_path / "committed-before-ack.marker"
+    log = tmp_path / "initial-history-worker.log"
+    descriptor = os.open(log, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(descriptor, "wb") as output:
+        process = subprocess.Popen(
+            [sys.executable, str(Path(__file__).with_name("initial_sync_probe.py"))],
+            env={
+                **os.environ,
+                "FINCOPILOT_WORKER_PRINCIPAL_ID": str(config.principal_id),
+                "FINCOPILOT_WORKER_INSTANCE_ID": config.instance_id,
+                "P111_TEST_CRASH": "1",
+                "P111_TEST_MARKER": str(marker),
+            },
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    try:
+
+        def completed():
+            with migration_engine.connect() as db:
+                return (
+                    db.execute(
+                        text("SELECT status FROM app.sync_runs WHERE id=:id"), {"id": run}
+                    ).scalar_one()
+                    == "complete"
+                )
+
+        until(completed)
+        assert marker.exists() and tuple(counts(migration_engine, hint)) == (2, 2, 2, 0)
+        app.sync_publish(hint)
+        assert await execute_page(config, hint, vault, pages) == "idle"
+        assert tuple(counts(migration_engine, hint)) == (2, 2, 2, 0)
+        assert dispatch_pending(app, config, ledger[3].tenant_id, "historical") == 0
+        with migration_engine.begin() as db:
+            for query in [
+                "UPDATE app.sync_work SET active=true WHERE run_id=:run",
+                "UPDATE app.sync_work SET source_proof='{}'::jsonb WHERE run_id=:run",
+                "UPDATE app.sync_observations SET description='rewritten' WHERE run_id=:run",
+            ]:
+                with pytest.raises(DBAPIError), db.begin_nested():
+                    db.execute(text(query), {"run": run})
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
+        with app.connection_for_write() as connection:
+            for queue in app.conf.task_queues:
+                queue.bind(connection.channel()).purge()
+        app.close()
 
 
 async def test_corrupt_page_rolls_back_facts_metadata_checkpoint_and_outbox(

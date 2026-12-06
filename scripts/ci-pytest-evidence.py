@@ -24,6 +24,7 @@ WORKER_CASES = {
         "test_same_source_schedules_and_deliveries_are_serialized",
         "test_unordered_history_and_incomplete_snapshots_preserve_confirmed_state",
         "test_corrupt_page_rolls_back_facts_metadata_checkpoint_and_outbox",
+        "test_verified_historical_wakeup_real_broker_crash_and_duplicate_recovery",
     },
     "test_webhook_worker": {
         "test_persistent_notification_queue_duplicates_revocation_and_worker_scope",

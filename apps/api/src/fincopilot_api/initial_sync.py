@@ -330,13 +330,32 @@ async def execute_page(
                 delay = max(1, supplied)
         if isinstance(error, DBAPIError):
             transient = _db_transient(error)
+        failure_code = "temporarily_unavailable" if transient else "unknown_failure"
+        if isinstance(error, ProviderError) and error.code in {
+            ErrorCode.DENIED,
+            ErrorCode.DISCONNECTED,
+        }:
+            failure_code = "access_changed"
+        if isinstance(error, DBAPIError) and getattr(error.orig, "sqlstate", None) == "42501":
+            failure_code = "access_changed"
+        if isinstance(error, TerminalFailure):
+            failure_code = {
+                "invalid_checkpoint": "checkpoint_invalid",
+                "missing_checkpoint": "checkpoint_invalid",
+                "profile_inventory_changed": "scope_changed",
+                "reader_scope_denied": "access_changed",
+                "reader_configuration_denied": "access_changed",
+                "invalid_page": "invalid_page",
+                "invalid_pagination": "invalid_page",
+                "wrong_sync_route": "invalid_page",
+            }.get(str(error), "unknown_failure")
         try:
             with engine.begin() as db:
                 db.execute(
                     text(
-                        "SELECT worker.sync_failed(:principal,:tenant,:run,:lease,:terminal,:delay)"
+                        "SELECT worker.sync_failed(:principal,:tenant,:run,:lease,:terminal,:delay,:code)"
                     ),
-                    {**parameters, "terminal": not transient, "delay": delay},
+                    {**parameters, "terminal": not transient, "delay": delay, "code": failure_code},
                 )
         except DBAPIError:
             pass  # Lease expiry is the durable fallback; never release another claim.

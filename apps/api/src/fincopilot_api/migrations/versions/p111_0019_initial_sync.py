@@ -28,7 +28,7 @@ def upgrade() -> None:
     for signature in (
         "sync_claim(uuid,uuid,uuid)",
         "sync_commit(uuid,uuid,uuid,uuid,integer,jsonb,bytea,text,text,boolean)",
-        "sync_failed(uuid,uuid,uuid,uuid,boolean,integer)",
+        "sync_failed(uuid,uuid,uuid,uuid,boolean,integer,text)",
         "sync_pending(uuid,uuid,text)",
         "sync_seed(uuid,uuid,text)",
     ):
@@ -52,7 +52,13 @@ CREATE TABLE app.sync_work (
  lease_id uuid, lease_until timestamptz, not_before timestamptz NOT NULL DEFAULT clock_timestamp(), page_revision integer NOT NULL DEFAULT 0 CHECK(page_revision>=0),
  attempts integer NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 5),
  accepted_count bigint NOT NULL DEFAULT 0 CHECK(accepted_count>=0),
+ created_count bigint NOT NULL DEFAULT 0 CHECK(created_count>=0),
  issue_count bigint NOT NULL DEFAULT 0 CHECK(issue_count>=0),
+ observed_from date, observed_through date, last_committed_at timestamptz,
+ error_code text CHECK(error_code IN ('temporarily_unavailable','access_changed','invalid_page',
+ 'retry_exhausted','scope_changed','checkpoint_invalid','unknown_failure')),
+ CHECK((observed_from IS NULL)=(observed_through IS NULL)),
+ CHECK(observed_from IS NULL OR observed_through>=observed_from),
  exhausted boolean NOT NULL DEFAULT false,
  FOREIGN KEY(tenant_id,binding_id,run_id) REFERENCES app.sync_runs(tenant_id,binding_id,id),
  FOREIGN KEY(tenant_id,principal_id) REFERENCES worker.principals(tenant_id,id),
@@ -61,6 +67,15 @@ CREATE TABLE app.sync_work (
  CHECK((lease_id IS NULL)=(lease_until IS NULL))
 );
 CREATE UNIQUE INDEX sync_one_active_source ON app.sync_work(tenant_id,connection_id) WHERE active;
+CREATE FUNCTION app.sync_work_guard() RETURNS trigger LANGUAGE plpgsql
+ SET search_path=pg_catalog AS $$ BEGIN
+ IF ROW(NEW.run_id,NEW.tenant_id,NEW.binding_id,NEW.connection_id,NEW.actor_id,NEW.principal_id,NEW.source_proof)
+  IS DISTINCT FROM ROW(OLD.run_id,OLD.tenant_id,OLD.binding_id,OLD.connection_id,OLD.actor_id,OLD.principal_id,OLD.source_proof)
+  OR (NOT OLD.active AND NEW.active) OR (OLD.exhausted AND NOT NEW.exhausted) THEN
+  RAISE EXCEPTION 'Immutable sync authority' USING ERRCODE='23514'; END IF;
+ RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION app.sync_work_guard() FROM PUBLIC,fincopilot_app;
+CREATE TRIGGER sync_work_guard BEFORE UPDATE ON app.sync_work FOR EACH ROW EXECUTE FUNCTION app.sync_work_guard();
 CREATE TABLE app.sync_pages (
  run_id uuid NOT NULL REFERENCES app.sync_work(run_id), tenant_id uuid NOT NULL, binding_id uuid NOT NULL, revision integer NOT NULL CHECK(revision>0),
  request_digest text NOT NULL CHECK(request_digest ~ '^[0-9a-f]{64}$'),
@@ -96,6 +111,11 @@ CREATE TABLE app.sync_issues (
  FOREIGN KEY(tenant_id,binding_id,run_id) REFERENCES app.sync_runs(tenant_id,binding_id,id),
  FOREIGN KEY(run_id,page_revision) REFERENCES app.sync_pages(run_id,revision)
 );
+CREATE FUNCTION app.sync_observation_guard() RETURNS trigger LANGUAGE plpgsql
+ SET search_path=pg_catalog AS $$ BEGIN RAISE EXCEPTION 'Immutable sync observation' USING ERRCODE='23514'; END $$;
+REVOKE ALL ON FUNCTION app.sync_observation_guard() FROM PUBLIC,fincopilot_app;
+CREATE TRIGGER sync_observation_guard BEFORE UPDATE ON app.sync_observations FOR EACH ROW EXECUTE FUNCTION app.sync_observation_guard();
+CREATE TRIGGER sync_issue_guard BEFORE UPDATE ON app.sync_issues FOR EACH ROW EXECUTE FUNCTION app.sync_observation_guard();
 """
 
 # Source proof is a new fixed private function; predecessors remain immutable.
@@ -212,8 +232,9 @@ BEGIN
  PERFORM app.sync_source_lock(w.tenant_id,w.binding_id);
  SELECT * INTO r FROM app.sync_runs WHERE id=w.run_id;
  RETURN jsonb_build_object('id',w.run_id,'kind',r.kind,'stage',r.status,'pages',w.page_revision,
-  'accepted',w.accepted_count,'issues',w.issue_count,'available_pages_exhausted',w.exhausted,
-  'history_coverage',CASE WHEN w.issue_count>0 THEN 'partial' ELSE 'unknown' END,
+  'accepted',w.accepted_count,'created',w.created_count,'issues',w.issue_count,'available_pages_exhausted',w.exhausted,
+  'observed_from',w.observed_from,'observed_through',w.observed_through,'last_committed_at',w.last_committed_at,
+  'error_code',w.error_code,'history_coverage',CASE WHEN w.issue_count>0 OR (w.page_revision>0 AND NOT w.exhausted) THEN 'partial' ELSE 'unknown' END,
   'total',NULL,'percentage',NULL,'scope','all_available');
 END $$;
 
@@ -246,7 +267,8 @@ BEGIN
  BEGIN proof=app.sync_source_lock(p_tenant,w.binding_id);
  EXCEPTION WHEN insufficient_privilege THEN proof=NULL; END;
  IF proof IS DISTINCT FROM w.source_proof OR w.attempts>=5 THEN
-  UPDATE app.sync_work SET active=false,lease_id=NULL,lease_until=NULL WHERE run_id=w.run_id;
+  UPDATE app.sync_work SET active=false,lease_id=NULL,lease_until=NULL,
+   error_code=CASE WHEN proof IS DISTINCT FROM w.source_proof THEN 'access_changed' ELSE 'retry_exhausted' END WHERE run_id=w.run_id;
   UPDATE app.sync_runs SET status=CASE WHEN proof IS DISTINCT FROM w.source_proof THEN 'cancelled' ELSE 'failed' END,
    started_at=COALESCE(started_at,clock_timestamp()),finished_at=clock_timestamp() WHERE id=w.run_id;
   RETURN NULL;
@@ -283,7 +305,7 @@ CREATE FUNCTION worker.sync_commit(p_principal uuid,p_tenant uuid,p_run uuid,p_l
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE w app.sync_work; proof jsonb; r app.sync_runs; b app.provider_source_bindings;
  item jsonb; account uuid; tx uuid; expected integer; revision integer; accepted integer; issues integer;
- old app.transaction_versions; canonical_external text;
+ old app.transaction_versions; canonical_external text; created integer=0; from_day date; through_day date;
 BEGIN
  w=worker.sync_access(p_principal,p_tenant,p_run);
  proof=app.sync_source_lock(p_tenant,w.binding_id);
@@ -298,6 +320,9 @@ BEGIN
   OR (p_exhausted AND p_next_digest IS NOT NULL) THEN
   RAISE EXCEPTION 'Invalid sync page' USING ERRCODE='23514'; END IF;
  accepted=jsonb_array_length(p_page->'accepted');issues=jsonb_array_length(p_page->'issues');
+ IF (SELECT count(DISTINCT (value->>'position')::integer) FROM jsonb_array_elements(
+   (p_page->'accepted')||(p_page->'issues')))<>accepted+issues THEN
+  RAISE EXCEPTION 'Ambiguous sync positions' USING ERRCODE='23514'; END IF;
  IF accepted+issues>100 OR (NOT p_exhausted AND accepted+issues=0) OR
   p_next_digest=p_request_digest OR EXISTS(SELECT 1 FROM app.sync_pages WHERE run_id=w.run_id
   AND request_digest=p_next_digest) THEN RAISE EXCEPTION 'Invalid pagination' USING ERRCODE='23514'; END IF;
@@ -331,7 +356,10 @@ BEGIN
     CONTINUE;
    END IF;
   END IF;
+  IF expected IS NULL THEN created=created+1; END IF;
   tx=app.finance_import(b.workspace_id,account,canonical_external,COALESCE(expected,0),item->'facts');
+  from_day=LEAST(from_day,(item->'facts'->>'transaction_date')::date);
+  through_day=GREATEST(through_day,(item->'facts'->>'transaction_date')::date);
   SELECT source_revision INTO revision FROM app.transactions WHERE id=tx AND tenant_id=p_tenant;
   INSERT INTO app.transaction_external_refs(tenant_id,workspace_id,account_id,binding_id,transaction_id,external_id,proof_digest)
   VALUES(p_tenant,b.workspace_id,account,b.id,tx,item->>'external_id',
@@ -352,7 +380,7 @@ BEGIN
   INSERT INTO app.sync_issues(run_id,tenant_id,binding_id,page_revision,position,reason)
   VALUES(w.run_id,p_tenant,w.binding_id,p_revision+1,(item->>'position')::integer,item->>'reason');
  END LOOP;
- UPDATE app.sync_pages SET accepted_count=accepted,issue_count=issues WHERE run_id=w.run_id AND revision=p_revision+1;
+ UPDATE app.sync_pages s SET accepted_count=accepted,issue_count=issues WHERE s.run_id=w.run_id AND s.revision=p_revision+1;
  INSERT INTO app.sync_checkpoints(tenant_id,binding_id,stream,revision,run_id,binding_generation,profile_generation,
   configuration_generation,consent_id,consent_revision,sealed_cursor)
  VALUES(p_tenant,b.id,r.kind,1,r.id,r.binding_generation,r.profile_generation,r.configuration_generation,
@@ -363,20 +391,26 @@ BEGIN
  INSERT INTO app.event_outbox(tenant_id,binding_id,run_id,event_type,idempotency_key)
  VALUES(p_tenant,b.id,r.id,'source.page_committed.v1',gen_random_uuid());
  UPDATE app.sync_work SET page_revision=page_revision+1,attempts=0,lease_id=NULL,lease_until=NULL,
-  accepted_count=accepted_count+accepted,issue_count=issue_count+issues,exhausted=p_exhausted,active=NOT p_exhausted
+  accepted_count=accepted_count+accepted,created_count=created_count+created,issue_count=issue_count+issues,
+  observed_from=LEAST(observed_from,from_day),observed_through=GREATEST(observed_through,through_day),
+  last_committed_at=clock_timestamp(),error_code=NULL,exhausted=p_exhausted,active=NOT p_exhausted
   WHERE run_id=w.run_id;
  UPDATE app.sync_runs SET status=CASE WHEN p_exhausted THEN 'complete' ELSE 'running' END,
   finished_at=CASE WHEN p_exhausted THEN clock_timestamp() ELSE NULL END WHERE id=w.run_id;
  RETURN CASE WHEN p_exhausted THEN 'complete' ELSE 'more' END;
 END $$;
-CREATE FUNCTION worker.sync_failed(p_principal uuid,p_tenant uuid,p_run uuid,p_lease uuid,p_terminal boolean,p_delay integer)
+CREATE FUNCTION worker.sync_failed(p_principal uuid,p_tenant uuid,p_run uuid,p_lease uuid,p_terminal boolean,p_delay integer,p_code text)
  RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE w app.sync_work;
 BEGIN
  w=worker.sync_access(p_principal,p_tenant,p_run);
  IF w.lease_id IS DISTINCT FROM p_lease THEN RETURN; END IF;
- IF p_delay IS NULL OR p_delay NOT BETWEEN 0 AND 86400 THEN RAISE EXCEPTION 'Invalid sync delay' USING ERRCODE='23514'; END IF;
- UPDATE app.sync_work SET lease_id=NULL,lease_until=NULL,not_before=clock_timestamp()+make_interval(secs=>p_delay),active=NOT(p_terminal OR attempts>=5) WHERE run_id=w.run_id;
+ IF p_delay IS NULL OR p_delay NOT BETWEEN 0 AND 86400 OR p_terminal IS NULL OR p_code IS NULL OR
+  p_code NOT IN ('temporarily_unavailable','access_changed','invalid_page','scope_changed','checkpoint_invalid','unknown_failure')
+  THEN RAISE EXCEPTION 'Invalid sync failure' USING ERRCODE='23514'; END IF;
+ UPDATE app.sync_work SET lease_id=NULL,lease_until=NULL,not_before=clock_timestamp()+make_interval(secs=>p_delay),
+  error_code=CASE WHEN attempts>=5 THEN 'retry_exhausted' ELSE p_code END,
+  active=NOT(p_terminal OR attempts>=5) WHERE run_id=w.run_id;
  IF p_terminal OR w.attempts>=5 THEN UPDATE app.sync_runs SET status='failed',finished_at=clock_timestamp() WHERE id=w.run_id; END IF;
 END $$;
 CREATE FUNCTION worker.sync_pending(p_principal uuid,p_tenant uuid,p_kind text) RETURNS SETOF uuid
