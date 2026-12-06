@@ -220,8 +220,8 @@ BEGIN
   WHERE f.tenant_id=p_tenant AND f.binding_id=b.id AND selected.transactions_binding_id<>b.id) THEN
   RAISE EXCEPTION 'Source route not selected' USING ERRCODE='42501'; END IF;
  SELECT encode(sha256(convert_to(COALESCE(jsonb_agg(jsonb_build_array(z.id,z.generation,f.account_id,f.external_id,
-  COALESCE((SELECT transactions_binding_id FROM app.provider_route_revisions route WHERE route.tenant_id=f.tenant_id
-   AND route.account_id=f.account_id ORDER BY route.revision DESC LIMIT 1),f.binding_id))
+  CASE WHEN z.id=b.id THEN COALESCE((SELECT transactions_binding_id FROM app.provider_route_revisions route WHERE route.tenant_id=f.tenant_id
+   AND route.account_id=f.account_id ORDER BY route.revision DESC LIMIT 1),f.binding_id) ELSE NULL END)
   ORDER BY z.id,f.account_id)::text,'[]'),'UTF8')),'hex') INTO mapping
  FROM app.provider_source_bindings z LEFT JOIN app.account_external_refs f ON f.tenant_id=z.tenant_id AND f.binding_id=z.id
  WHERE z.tenant_id=p_tenant AND z.profile_id=p.id;
@@ -384,14 +384,14 @@ BEGIN
    JOIN app.transactions t ON t.tenant_id=f.tenant_id AND t.id=f.transaction_id
    WHERE f.tenant_id=p_tenant AND f.binding_id=b.id AND f.account_id=account AND f.external_id=item->>'external_id';
   IF NOT FOUND THEN
-   IF EXISTS(SELECT 1 FROM app.transactions t WHERE t.tenant_id=p_tenant AND t.account_id=account
-    AND NOT EXISTS(SELECT 1 FROM app.transaction_external_refs f WHERE f.tenant_id=p_tenant
-     AND f.account_id=account AND f.binding_id=b.id AND f.transaction_id=t.id)) THEN
+   IF NOT EXISTS(SELECT 1 FROM app.accounts a JOIN app.connections c
+    ON c.tenant_id=a.tenant_id AND c.id=a.connection_id WHERE a.tenant_id=p_tenant AND a.id=account
+    AND c.external_id=b.external_connection_id AND a.external_id=item->>'account') THEN
     INSERT INTO app.sync_issues(run_id,tenant_id,binding_id,page_revision,position,reason)
     VALUES(w.run_id,p_tenant,w.binding_id,p_revision+1,(item->>'position')::integer,'source_mapping_requires_reconciliation');
     accepted=accepted-1;issues=issues+1;CONTINUE;
    END IF;
-   canonical_external='source_'||encode(sha256(convert_to(b.id::text||':'||(item->>'external_id'),'UTF8')),'hex');
+   canonical_external=item->>'external_id';
   END IF;
   SELECT source_revision INTO expected FROM app.transactions WHERE tenant_id=p_tenant
    AND account_id=account AND external_id=canonical_external;

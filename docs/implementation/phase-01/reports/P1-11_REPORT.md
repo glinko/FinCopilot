@@ -131,3 +131,14 @@ scoped references and legacy IDs stay unchanged. Existing operation routing is
 honored for banking only; unrelated enrichment routing does not change bank proof.
 Synthetic Mock coverage exercises both missing and proved alias mappings.
 Task/native PostgreSQL matrix and supported upgrade/recovery remain pending.
+
+52f0c57 worker run6 passed108 cases, then the context mutation fixture attempted
+an invalid generation-only transition. The existing immutable-context trigger
+correctly rejected it; use its supported active-to-revoked transition instead.
+No context guard was relaxed. The identity proposal above was superseded before
+acceptance: retain the accepted original scoped bank key when exact original
+connection/account location is verified, or require explicit transaction mapping
+for a changed source. Binding-derived keys would have broken idempotence with the
+legacy Mock gateway and were removed. Unrelated unmapped legacy rows do not block
+new original-source facts. Synthetic coverage checks legacy-gateway idempotence,
+unproved/proved changed-source aliases and actual banking route selection.

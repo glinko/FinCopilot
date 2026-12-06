@@ -153,11 +153,11 @@ atomically at authorized persistence; no facts-only Quiltt importer is enabled.
 
 ## P1-11 source identity adapter
 
-Legacy financial IDs/keys are preserved. New initial/history records use a
-binding-scoped opaque internal transaction external_id key while retaining the
-exact bank external ID in scoped transaction_external_refs. Canonical UUIDs and
+Legacy financial IDs/keys are preserved. Initial/history records retain the
+original scoped bank key when the verified upstream connection/account references
+exactly match the canonical source location. A changed source location requires
+an explicit transaction continuity reference before writing. Canonical UUIDs and
 proved mappings remain authoritative; no amount/date/text-based cross-source
-merge or silent duplicate effect is allowed. Unmapped existing legacy/source
-history requires explicit continuity reconciliation. Public Mock-only imports
+merge or silent duplicate effect is allowed. Public Mock-only imports
 retain their original contract; Sandbox facts enter only through the guarded
 atomic [page writer](INITIAL_HISTORY_SYNC.md).

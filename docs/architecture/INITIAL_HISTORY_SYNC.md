@@ -57,11 +57,12 @@ global route revision; unrelated enrichment changes do not cancel valid banking.
 Automatic source selection/cutover UI is not implemented here.
 
 Existing proved transaction references resolve canonical identity before writing.
-For a new source record, the legacy internal key is binding-scoped (source_ plus
-SHA-256 of binding UUID and exact upstream transaction ID); the original upstream
-ID remains immutable in transaction_external_refs. Existing IDs are never rewritten.
-Unmapped legacy/other-source records in the same canonical account produce
+Otherwise the original scoped bank key is usable only when the verified upstream
+connection and account references exactly match the canonical source location.
+This preserves idempotence with the existing Mock gateway and all legacy IDs.
+A changed source location without a proved transaction reference produces
 source_mapping_requires_reconciliation until actual continuity mappings exist.
+Unrelated legacy records do not prevent new records from the original source.
 Equal money/date/text cannot create a cross-source alias or a duplicate effect.
 Identical facts are idempotent. A conflicting already-known source record becomes
 source_revision_requires_reconciliation; initial/history traversal has no reliable
