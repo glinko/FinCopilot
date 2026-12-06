@@ -178,3 +178,17 @@ pre-enablement checks and P1-11/12/13/18/21/22 consumer boundaries remain explic
 Ten Phase1 steps closed without numerical denominator or phase acceptance; P1-26
 remains independent. P1-11 is next on a fresh continuation. No task batch, GitHub
 push/main merge/Actions, public receiver/subscription or deployment performed.
+
+## P1-10 — maintainer confirmation and rollout authority, 2026-12-06
+
+Maintainer explicitly accepts P1-10 against `a1fa6a0` (tested application revision
+`f4bc688af4b66d95c9950163f5f9c7072aac3be6`): «V1.10 я принимаю» and requests
+merging project branches into main, deployment and continuation with P1-11.
+V1.10/V1.11 refer to the current P1-10/P1-11 sequence. Preserve original delegated
+closure and all recorded limitations. All fetched branch tips are ancestors of
+the accepted P1-10 history; integration can fast-forward main without discarding
+history or deleting branches. Authorization includes pushing main and its normal
+push-triggered CI, updating the existing fincopilot.rootnode.cv review/synthetic
+release, then implementing exactly one P1-11 step. It does not enable provider
+credentials, subscriptions, webhooks, workers, live banking or phase acceptance.
+Operational plan/receipts: [P1-10 rollout](../review-environment/P1-10_ROLLOUT.md).
