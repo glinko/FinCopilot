@@ -46,7 +46,9 @@ test("explicit synthetic permission, keyboard modal, verified IDs, no durable br
     .getByRole("button", { name: "Edit account usage" })
     .first()
     .click();
-  await setup.getByLabel("Usage", { exact: true }).selectOption("mixed");
+  await setup
+    .getByRole("combobox", { name: "Usage", exact: true })
+    .selectOption("mixed");
   await setup.getByRole("button", { name: "Save account usage" }).click();
   await expect(setup.getByText(/Account usage saved/)).toBeVisible();
   await expect(
