@@ -121,3 +121,18 @@ no source access and a stale revision cannot overwrite a newer decision. Source
 owner/consent RLS governs reads; runtime DML/internal receipt execution is denied.
 The token cleanup boundary stays unchanged; no populated Profile token is minted.
 See [account contract](../architecture/ACCOUNT_DISCOVERY.md) and P1-06 test evidence.
+## P1-07 existing-Profile repair boundary
+
+Accepted ADR-019 adds an opt-in populated Sandbox Profile capability. Defences:
+sole source Owner/full exact inventory proof on every launch and after callback,
+no subset/shared/unmapped scope, pinned tenant/member/Owner/consent/config/Profile/
+binding/source generations, nonce/browser proof, one active memory-only SDK launch,
+durable one-use issuance and authenticated encrypted cleanup. Foreign/replaced IDs,
+unknown enums and stale callbacks fail closed. Acquisition gates serialize with
+local disconnect at gateway and protected financial writers. Cooldowns bound new
+intents without blocking disconnect. Refresh denial cannot fabricate freshness.
+Repair cancellation preserves the populated Profile; no broader Profile revoke is
+used as a shortcut. A remote inventory may change after verification; this remains
+a synthetic-only bounded capability, requiring vendor E2E before external enablement.
+See [runbook](../operations/CONNECTION_LIFECYCLE_RUNBOOK.md). No production rights,
+customer-data access or provider permission is established by fixture tests.

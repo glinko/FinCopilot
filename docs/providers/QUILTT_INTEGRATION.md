@@ -102,3 +102,14 @@ provenance, precedence and budgets in P1-15/16/22. They must not silently merge
 conflicting categories or overwrite user confirmation. Multi-enricher dispatch is
 not implemented by the current primary-route contract. Unknown upstream processing
 state is represented as unknown, never assumed disabled before external processing.
+## P1-07 repair/status checkpoint
+
+The selected Connection schema now includes nullable provider `at`; it is not
+replaced by local time. Only the nine documented ConnectionStatus values map to
+known lifecycle states; additive unknowns stay unknown. SDK reconnect targets the
+existing remote connection, with full Profile inventory checked before every
+launch and after callback. Replaced identities remain unconfirmed. See the
+[lifecycle contract](../architecture/CONNECTION_LIFECYCLE.md) for official sources
+and accepted ADR-019 limits. No refresh mutation is attempted: the recorded Sandbox
+403/feature entitlement limit remains, and unsupported feedback cannot claim new
+transactions. Offline synthetic port tests do not establish live repair success.

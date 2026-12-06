@@ -221,6 +221,8 @@ class SandboxConnector:
             async with verified_tenant_transaction(self.factory, actor, tenant) as context:
                 yield context
         except DBAPIError as error:
+            if getattr(error.orig, "sqlstate", None) == "P0003":
+                raise ConnectorFailure(429) from None
             raise db_failure(error) from None
         except TenantAccessDenied:
             raise ConnectorFailure(404) from None

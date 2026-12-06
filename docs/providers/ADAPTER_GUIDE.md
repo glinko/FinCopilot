@@ -142,3 +142,12 @@ project credentials, entitlements and documentation access; enrichment access on
 if investigated. Store those in ignored private configuration or approved secret
 storage, never a report or chat. Bank passwords, card numbers, CVV/SSN and
 production-provider secrets are neither required nor permitted for Phase 0.
+## P1-07 lifecycle gate
+
+Existing gateway acquisitions now require the current source lifecycle gate in
+addition to namespace/Owner/consent checks. Protected source writers repeat that
+gate and serialize with local disconnect, even before a lifecycle row exists.
+New adapters/workers must preserve this check before calls and persistence; a
+callback or external SYNCED enum does not grant authority or complete history.
+Repair is bound to the original verified source, not a provider-routing cutover.
+See [contract](../architecture/CONNECTION_LIFECYCLE.md).

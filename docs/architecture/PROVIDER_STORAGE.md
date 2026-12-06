@@ -127,3 +127,11 @@ canonical metadata atomically. Quiltt/sandbox is permitted only at this metadata
 boundary. Existing provider_lock_source, transaction and balance ingestion paths
 are not generalized here. Designation history is independent of original source
 usage, legal ownership, grants and route/enrichment selection.
+## P1-07 source acquisition consumer
+
+Lifecycle state is separate from provider route revisions, canonical bank facts
+and immutable external refs. p107_0017 adds source-scoped control/action/repair
+metadata and acquisition wrappers without rewriting those identities. Repair
+pins the existing verified binding, exact account inventory and all relevant
+generations. New provider identities require explicit future reconciliation,
+not an automatic source switch. See [lifecycle contract](CONNECTION_LIFECYCLE.md).

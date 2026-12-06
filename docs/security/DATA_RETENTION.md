@@ -107,3 +107,13 @@ workspace is a metadata reference, never an access grant. Full provider dependen
 cleanup/export/deletion (including staging, refs, bindings and backups) remains
 P1-21 and must be verified end to end before promising deletion. No customer data
 or external processing is enabled by these local synthetic metadata writers.
+## P1-07 lifecycle and cancellation
+
+Local disconnect and repair cancellation retain historical accounts/facts and
+do not claim bank revocation or deletion. New lifecycle/action/repair rows inherit
+restricted source handling; source deletion cascades their compound FK children.
+No retention duration is changed. Existing encrypted token escrow keeps actual
+revoke/invalidation/validated-expiry cleanup rules; five-minute app expiry is
+not token expiry or an erasure promise. Broader deletion/export and restored
+revocation processing remain P1-21. Use forward migration repair/protected restore,
+never reset a shared database or discard unresolved issuance evidence.

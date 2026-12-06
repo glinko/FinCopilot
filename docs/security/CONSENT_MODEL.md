@@ -148,3 +148,14 @@ It creates no provider session and contacts no institution. Original revoked
 consent cannot be replaced by a fresh grant to revive the receipt. Designation
 rechecks source consent; choosing an owned business/household context neither
 creates a grant nor extends bank authorization, processing purpose or data rights.
+## P1-07 explicit repair
+
+Accepted ADR-019 permits bounded existing-Profile synthetic Sandbox repair only.
+Strict lifecycle-synthetic-v1 / sandbox-repair-v1 confirmation is independent of
+the existing current financial_data grant; it never silently creates/replaces
+that grant. Original Profile scope consent and current Owner/generations are
+required before launch and completion. Revocation/regrant cannot revive an old
+attempt. Local disconnect, repair cancellation, upstream bank authorization,
+financial consent withdrawal and data deletion are separate operations. The
+independent cleanup capability can revoke captured tokens after consent loss;
+it cannot acquire financial data. See [lifecycle contract](../architecture/CONNECTION_LIFECYCLE.md).

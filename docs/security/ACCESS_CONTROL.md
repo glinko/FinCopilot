@@ -146,3 +146,14 @@ Designation uses current source Owner/consent plus authorized target Owner/type
 and expected revision. Business/household target selection confers no account or
 transaction access to workspace members; source workspace and ownership are
 unchanged. GET/history RLS follows actual source visibility, never target membership.
+## P1-07 source lifecycle extension
+
+Connection lifecycle/action/repair metadata is tenant/source bound with FORCE RLS;
+runtime direct DML and predecessor writer EXECUTE are denied. Fixed functions
+recheck actual source Owner, tenant, consent, namespace and pinned revisions.
+Gateway and financial writers serialize acquisition with local disconnect through
+the same source lock. Existing history access is independent of acquisition control.
+Repair cannot create grants, migrate ownership, substitute a connection/account or
+restore revoked consent. Current generation is checked before protected commit.
+Cleanup-only disconnect/cancellation preserves its narrow post-consent-loss path.
+See [lifecycle contract](../architecture/CONNECTION_LIFECYCLE.md) and ADR-019.

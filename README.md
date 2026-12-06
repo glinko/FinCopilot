@@ -176,3 +176,13 @@ mixed and unknown designation with history and revision checks. Choosing a works
 does not change legal ownership or share source records. Missing/unsupported currency
 is explicitly held for review. See [account contract](docs/architecture/ACCOUNT_DISCOVERY.md).
 Balances/transactions and runtime/provider activation remain separate work.
+## Connection lifecycle (P1-07)
+
+The Accounts section separates local acquisition control, provider connectivity,
+upstream authorization, history coverage and enrichment. **Disconnect locally**
+preserves history and stops applicable new acquisition. **Repair connection**
+requires explicit confirmation; Mock is synthetic, and optional Quiltt Sandbox
+requires accepted ADR-019 full-Profile proof and healthy independent token cleanup.
+Refresh is explicitly unsupported and never claims new bank data. See the
+[contract](docs/architecture/CONNECTION_LIFECYCLE.md) and
+[error runbook](docs/operations/CONNECTION_LIFECYCLE_RUNBOOK.md).

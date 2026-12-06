@@ -93,3 +93,13 @@ separate from user designation. New history stores tenant/account/source workspa
 actor/revision, designation, optional authorized target and timestamp. It contains
 no bank identifiers, provider tokens, balances, transactions or inferred ownership.
 Neutral labels are generated locally. Audit records only local account/action IDs.
+## P1-07 lifecycle metadata
+
+Restricted source metadata adds independent lifecycle dimensions, nullable actual
+provider observation time, local generation/revision/control and actor-bound
+action/repair proofs. Nonce/browser digests remain protected metadata. Exact
+external account inventory is held server-side to prove whole-Profile scope;
+it is not returned by lifecycle lists or logged. Only the explicit Sandbox
+launch response carries the memory-only capability and expected SDK identities.
+Encrypted revocation escrow remains secret under the existing policy. No new
+financial fields, customer records, raw payloads or monetary calculations are added.

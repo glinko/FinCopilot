@@ -13,7 +13,7 @@ Quiltt repair uses the existing connection and its populated Profile. Its SDK
 still requires a Profile-wide token. Replacing that Profile to satisfy the empty
 check would lose verified identity and is not an acceptable repair implementation.
 
-Proposed bounded extension for synthetic Sandbox only:
+Accepted bounded extension for synthetic Sandbox only:
 
 - Explicit repair consent and current BFF/Owner/tenant/source generations.
 - Exact existing configured Sandbox Profile, one authorized source workspace and
@@ -27,9 +27,9 @@ Proposed bounded extension for synthetic Sandbox only:
 - No production/customer data, new providers, payments, runtime activation,
   external mutation experiment or deployment is authorized by a design decision.
 
-Alternative: implement Mock repair, durable lifecycle/local disconnect and honest
-Quiltt unavailable/approval feedback now; retain external browser repair as an
-unapproved follow-up. Do not label that alternative a verified Quiltt repair.
+Considered alternative: implement Mock repair and leave Quiltt repair unavailable.
+The maintainer authorized the bounded extension instead. Tests using a synthetic
+Quiltt port do not establish a new vendor-hosted repair experiment.
 
 Cancellation of repair withdraws only that attempt/token, never the entire source
 Profile or historical data. P1-05 cancellation retains its original fresh-Profile

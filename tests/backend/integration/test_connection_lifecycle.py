@@ -1,5 +1,6 @@
 """Actual runtime role/RLS and source-generation checks; synthetic sources only."""
 
+import asyncio
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -122,6 +123,40 @@ async def test_mock_repair_is_explicit_revision_nonce_scoped_and_does_not_comple
     with pytest.raises(ConnectorFailure):
         async with tenant_transaction(factory, actor) as context:
             await lifecycle.mock_finish(context, connection.id, started.id, value.nonce, GENERATION)
+
+
+async def test_first_disconnect_serializes_against_an_inflight_financial_writer(ledger):
+    factory, actor, _, _, _, _, _, connection, cash, *_ = ledger
+    entered = asyncio.Event()
+
+    async def writer():
+        entered.set()
+        async with tenant_transaction(factory, actor) as context:
+            scope = await resolve_scope(context, "unified", None)
+            await finance.import_transaction(context, scope, cash.id, "disconnect-race", facts())
+
+    task = None
+    try:
+        async with tenant_transaction(factory, actor) as context:
+            # No prior lifecycle row exists. The uncommitted first disconnect
+            # must still exclude a writer on a separate database connection.
+            await lifecycle.disconnect(context, connection.id, action(0))
+            task = asyncio.create_task(writer())
+            await entered.wait()
+            await asyncio.sleep(0.05)
+            assert not task.done()
+        with pytest.raises(FinancialAccessDenied):
+            await asyncio.wait_for(task, timeout=5)
+        async with tenant_transaction(factory, actor) as context:
+            assert not (
+                await context.session.execute(
+                    text("SELECT id FROM app.transactions WHERE account_id=:id"), {"id": cash.id}
+                )
+            ).all()
+    finally:
+        if task is not None and not task.done():
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
 
 async def test_refresh_is_unsupported_idempotent_and_cooldown_is_real(ledger):

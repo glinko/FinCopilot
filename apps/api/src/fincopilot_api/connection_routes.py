@@ -68,7 +68,12 @@ async def connections(
                         text(
                             "SELECT id FROM app.connections WHERE tenant_id=:tenant AND (CAST(:workspace AS uuid) IS NULL OR workspace_id=:workspace) ORDER BY id LIMIT :limit OFFSET :offset"
                         ),
-                        {"tenant": tenant, "limit": limit, "offset": offset, "workspace": workspace_id},
+                        {
+                            "tenant": tenant,
+                            "limit": limit,
+                            "offset": offset,
+                            "workspace": workspace_id,
+                        },
                     )
                 )
                 .scalars()

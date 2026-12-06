@@ -144,3 +144,12 @@ control and audit are isolated from canonical financial source imports. Actual
 Auth API omits a version header: body apiVersion is verified before issuance;
 financial API still requires the pinned header and conflicting Auth headers fail.
 See Connector runbook, SDK audit and source-bound P1-05 report.
+## P1-07 bounded repair consumer
+
+Accepted [ADR-019](../decisions/ADR-019-sandbox-repair-boundary.md) permits explicit
+existing populated Sandbox Profile repair under full-inventory/source scope proof.
+Initial P1-05 empty-Profile linking remains separate. Repair reuses durable issuance
+and encrypted revocation escrow, never a general metadata lease. Cancel withdraws
+only the repair attempt/token; populated Profile/history remains. Pinned exact
+identities and generations prevent stale restoration or implicit provider cutover.
+See [lifecycle contract](CONNECTION_LIFECYCLE.md) and operations runbook.

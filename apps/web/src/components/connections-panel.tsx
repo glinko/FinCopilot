@@ -391,12 +391,12 @@ function ConnectionCard({ initial, index }: { initial: View; index: number }) {
         await reload(signal);
       }
     } catch {
-      if (!signal.aborted && isCurrent())
+      if (isCurrent())
         setMessage(
           "The result is unconfirmed. Reload status before retrying; no success is assumed.",
         );
     } finally {
-      if (!signal.aborted && isCurrent()) setWorking(false);
+      if (isCurrent()) setWorking(false);
     }
   }
   return (

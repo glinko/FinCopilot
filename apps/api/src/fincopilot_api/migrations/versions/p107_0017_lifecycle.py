@@ -88,6 +88,7 @@ ALTER TABLE app.provider_source_bindings ADD UNIQUE(tenant_id,connection_id,id);
 CREATE TABLE app.connection_repairs (
  attempt_id uuid PRIMARY KEY,
  tenant_id uuid NOT NULL, connection_id uuid NOT NULL, binding_id uuid NOT NULL,
+ input_revision integer NOT NULL CHECK(input_revision>=0),
  generation integer NOT NULL, binding_generation integer NOT NULL, profile_generation integer NOT NULL,
  context_generation integer NOT NULL, configuration_generation integer NOT NULL,
  account_ids text[] NOT NULL CHECK(cardinality(account_ids) BETWEEN 1 AND 100),
@@ -287,6 +288,8 @@ CREATE FUNCTION app.sandbox_connector_valid(p_id uuid) RETURNS boolean LANGUAGE 
  JOIN app.connection_lifecycle l ON l.tenant_id=r.tenant_id AND l.connection_id=r.connection_id
  JOIN app.provider_source_bindings b ON b.tenant_id=r.tenant_id AND b.id=r.binding_id
  JOIN app.provider_profile_contexts c ON c.tenant_id=a.tenant_id AND c.id=a.context_id
+ JOIN app.provider_profile_scopes s ON s.tenant_id=c.tenant_id AND s.context_id=c.id AND s.workspace_id=a.workspace_id
+ JOIN app.consents x ON x.tenant_id=s.tenant_id AND x.id=s.consent_id
  JOIN app.provider_profiles p ON p.tenant_id=c.tenant_id AND p.id=c.profile_id
  JOIN app.provider_configurations cfg ON cfg.tenant_id=p.tenant_id AND cfg.id=p.configuration_id
  JOIN app.tenants t ON t.id=a.tenant_id AND t.status='active' AND t.version=a.tenant_version
@@ -299,7 +302,9 @@ CREATE FUNCTION app.sandbox_connector_valid(p_id uuid) RETURNS boolean LANGUAGE 
  AND c.state='active' AND c.generation=r.context_generation AND c.actor_user_id=a.actor_user_id
  AND p.status='active' AND p.generation=r.profile_generation AND p.authorized_user_id=a.actor_user_id
  AND cfg.status='active' AND cfg.adapter='quiltt' AND cfg.environment='sandbox' AND cfg.generation=r.configuration_generation
- AND a.expires_at>clock_timestamp() AND app.profile_scope_visible(a.tenant_id,a.context_id,a.workspace_id)
+ AND a.expires_at>clock_timestamp()
+ AND x.revoked_at IS NULL AND x.grantor_user_id=a.actor_user_id AND x.revision=s.consent_revision
+ AND x.purpose='financial_data' AND x.policy_version='phase0-synthetic-v1'
  AND (SELECT count(*) FROM app.provider_profile_scopes WHERE context_id=c.id)=1
  AND (SELECT count(*) FROM app.provider_source_bindings WHERE profile_id=p.id)=1
  AND NOT EXISTS(SELECT 1 FROM app.provider_profile_leases WHERE context_id=c.id)
@@ -318,7 +323,7 @@ BEGIN
  SELECT * INTO a FROM app.sandbox_connector_attempts WHERE tenant_id=c.tenant_id AND actor_user_id=app.tenant_actor_id() AND request_id=p_request;
  IF FOUND THEN
    IF a.purpose<>'repair' OR a.nonce_digest IS DISTINCT FROM p_nonce OR a.browser_digest IS DISTINCT FROM p_browser
-      OR NOT EXISTS(SELECT 1 FROM app.connection_repairs WHERE attempt_id=a.id AND connection_id=c.id) THEN
+      OR NOT EXISTS(SELECT 1 FROM app.connection_repairs WHERE attempt_id=a.id AND connection_id=c.id AND input_revision=p_revision) THEN
      RAISE EXCEPTION 'Repair intent conflict' USING ERRCODE='40001'; END IF;
    PERFORM app.sandbox_connector_require(a.id,p_nonce,p_browser); RETURN a.id;
  END IF;
@@ -343,9 +348,9 @@ BEGIN
    clock_timestamp()+interval '5 minutes',b.external_connection_id) RETURNING id INTO identity;
  UPDATE app.connection_lifecycle SET generation=generation+1,revision=revision+1,pending_attempt=identity,
    next_action_at=clock_timestamp()+interval '30 seconds' WHERE connection_id=c.id RETURNING * INTO l;
- INSERT INTO app.connection_repairs(attempt_id,tenant_id,connection_id,binding_id,generation,binding_generation,
+ INSERT INTO app.connection_repairs(attempt_id,tenant_id,connection_id,binding_id,input_revision,generation,binding_generation,
    profile_generation,context_generation,configuration_generation,account_ids)
- VALUES(identity,c.tenant_id,c.id,b.id,l.generation,b.generation,p.generation,ctx.generation,cfg.generation,ids);
+ VALUES(identity,c.tenant_id,c.id,b.id,p_revision,l.generation,b.generation,p.generation,ctx.generation,cfg.generation,ids);
  IF NOT app.sandbox_connector_valid(identity) THEN RAISE EXCEPTION 'Whole source denied' USING ERRCODE='42501'; END IF;
  PERFORM app.sandbox_connector_event(identity,'reserved','user'); RETURN identity;
 END $$;

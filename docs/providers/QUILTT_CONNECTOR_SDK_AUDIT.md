@@ -52,3 +52,12 @@ synthetic experiment remains separate historical evidence.
 
 Final read-only direct CDN GET returned200 with ACAO* and the same audited hash;
 raw bytes match the committed SRI. Source-bound final validation is in the report.
+## P1-07 reconnect extension
+
+Accepted ADR-019 adds the same pinned SDK's documented reconnect invocation with
+the exact existing connectionId. Script URL/integrity/CSP/provider configuration
+are unchanged. Wrapper permits one active SDK flow, rejects substituted callback
+connection/Profile/Connector IDs, clears the token on every exit/factory failure
+and never stores it in browser persistence. Backend whole-inventory/generation
+proof remains authoritative. New SDK unit negatives and the lifecycle runbook
+cover this extension; synthetic browser fixtures do not prove vendor-hosted repair.

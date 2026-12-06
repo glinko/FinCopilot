@@ -31,11 +31,12 @@ no live configuration, customer data or provider credential is read/changed.
    lifecycle/error/security/retention/roadmap documentation. No package/base-image,
    infrastructure, scanner threshold, Actions, push, merge or deployment changes.
 
-An actual boundary decision is proposed in [ADR-019](../../../decisions/ADR-019-sandbox-repair-boundary.md):
+An actual boundary decision was raised in [ADR-019](../../../decisions/ADR-019-sandbox-repair-boundary.md):
 existing populated-Profile browser repair extends the fresh-only P1-05 capability.
-Do independent work now; do not silently accept that decision or simulate provider
-success. Completion route follows STEP_ACCEPTANCE_POLICY; real pending decision
-is distinguished from routine self-verification.
+Maintainer approved: «Да, разрешаю этот ограниченный Sandbox repair». ADR-019 is
+accepted for this bounded implementation; no deployment or live provider experiment
+is implied. Completion route follows STEP_ACCEPTANCE_POLICY; routine verification
+does not require a second approval of the same design.
 
 ## Planning and documentation
 
@@ -45,3 +46,34 @@ coverage, immutable identity and explicit disconnect-versus-deletion affect P1-1
 11/12/14/19/21 and future analytics; record handoff without implementing them.
 Maintain lifecycle runbook, source/gateway contracts, access/consent/threat/retention,
 API/client, task/report/manifest and roadmap facts. Actual validation follows.
+
+## Implementation and intermediate checks
+
+Durable source control, independent dimensions, exact nine-enum mapping and
+generation/revision checks are implemented with FORCE RLS and private predecessor
+writer wrappers. Gateway/protected writers serialize applicable acquisition with
+disconnect. Mock and bounded Quiltt repair reuse canonical IDs and consent;
+populated Profile cancellation does not withdraw its entire context. Temporary
+tokens reuse P1-05 issuance/escrow/crash cleanup, with fresh whole-inventory proof
+on every repair launch/retry and post-callback. SDK has one active memory-only
+launch. Unsupported refresh cannot advance freshness. No original bank facts or
+financial calculations change.
+
+Intermediate failures are retained rather than passing claims:
+
+- d2f455c native isolated migration failed before tests: reserved SQL identifier
+  authorization. Renamed the DB column source_authorization; public typed field
+  stays authorization. Owned isolated resources were cleaned.
+- 978af23 migration succeeded; 12 existing tests passed, then initial Sandbox
+  setup failed with a closed ConnectorFailure. Investigating schema-only driver
+  diagnostics without query parameters/tokens; existing assertions remain.
+- 7c8c106 native Python formatter rejected one route dictionary; expanded it to
+  the required format. No formatting baseline or immutable pin was weakened.
+- Windows full mypy reports 13 pre-existing POSIX-only API errors in portal_storage,
+  portal_scan and telemetry/server. Native Linux remains authoritative; no ignore
+  was introduced. Changed route modules previously typechecked locally.
+
+Windows web checks: lint exit0 (one existing review-profile.mjs unused-variable
+warning); web/client typechecks exit0; full suite95 passed; generated client and
+local OpenAPI agree; production webpack build exit0. Native/PG/browser final
+evidence is still pending; step remains in_progress.

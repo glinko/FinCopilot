@@ -208,3 +208,12 @@ Actual checks, failed runs and limits belong in the
 [P1-05 report](../implementation/phase-01/reports/P1-05_REPORT.md). Browser fixture
 tests demonstrate UI behavior; the separate real PostgreSQL/Redis BFF suite
 demonstrates server isolation. Neither proves a live Quiltt bank connection.
+## P1-07 repair purpose
+
+Existing populated-Profile repair follows accepted ADR-019 and the separate
+[lifecycle runbook](CONNECTION_LIFECYCLE_RUNBOOK.md). Initial connect retains
+ADR-018 empty-Profile proof and original cancellation. Both purposes share durable
+issuance/escrow/cleanup; the legacy empty_verified_at column denotes whole-inventory
+readiness for repair, not emptiness. Repair cancellation does not revoke the
+populated Profile. Apply current source generations and avoid replacing identity
+when the vendor reconnect flow returns a different connection/account ID.
