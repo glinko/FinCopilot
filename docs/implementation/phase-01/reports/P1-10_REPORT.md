@@ -179,3 +179,18 @@ A duplicate earlier ready hint may also be suppressed after revocation; counting
 all suppressed rows could race or observe the wrong event. The stronger assertion
 changes no application code or access gate and requires current real-broker
 verification before closure.
+
+
+## Real broker attempt1 — aggregate timeout, not passing evidence
+
+At5bcbad2, final native Python checks passed483 units and the unchanged strict
+checks. `python3 scripts/verify-workers.py` exited1 when the outer full-suite
+600-second budget expired; it produced no complete pytest/XML verdict. This is
+incomplete/failed broker evidence, not a successful run or provider issue.
+/tmp/fincopilot-p110-workers1.log retains the sanitized receipt; only nonce-owned
+resources were removed. The full integration inventory has grown from128 to274
+cases. Increase only its aggregate command budget to900 seconds, preserving all
+SQL/task/connection/retry limits, strict required cases and zero-skip workers
+policy. This is test-run sizing, not an application/scanner threshold exception.
+The next run includes the exact-event revocation assertion and corrected OpenAPI
+requestBody-description placement (wire behavior unchanged).

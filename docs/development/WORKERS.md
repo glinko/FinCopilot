@@ -150,3 +150,7 @@ durable notification wakeup only. Publisher/consumer are not started automatical
 See [setup and recovery](../architecture/WEBHOOK_INBOX.md). The strict worker test
 profile now requires the new real notification case; backend-current permits its
 single enumerated broker-only omission, while workers permits no omissions.
+
+The274-case full isolated worker profile has a900-second aggregate execution
+budget after a600-second run timed out. Per-SQL/task/retry limits and strict
+zero-skip worker evidence remain unchanged; this does not relax application SLOs.
