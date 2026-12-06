@@ -61,9 +61,9 @@ draft specifications exist; reconcile scoped wakeups, source ordering/gaps and
 privacy at their planning gates. No new pack/phase authority. P1-26 independent
 phase review remains mandatory. Existing provider/security follow-ups remain.
 
-## Checkpoint
+## Initial checkpoint (historical)
 
-Implementation/tests pending. No source revision/test result beyond the baseline
+At report creation, implementation/tests were pending. No source revision/test result beyond the baseline
 is claimed. Stop after this one task or a real decision/technical blocker.
 
 
@@ -105,3 +105,77 @@ threaded broker call. This uses the installed pinned Kombu/py-amqp transport
 options and will be exercised by the real notification broker case. No timeout
 or retry gate was relaxed. The final worker-only transport edit leaves SQL,
 financial/API writers and migrations identical to4e11704.
+
+
+## Native PostgreSQL/recovery receipt
+
+At4e11704042611c518e4d2d9b36e1352dcb5447ef,
+`uv run --frozen --no-sync python scripts/ci-check.py python` exited0:483 units,
+strict XML,95-module mypy, format80 and existing repository/infrastructure checks.
+`python3 scripts/verify-backend.py --isolated-only` exited0:253 passed +21 explicitly
+permitted broker omissions, strict274-case current evidence; clean1/recovery1;
+protected0006 pg_dump/restore→p110_0018 upgrade/idempotence, stable IDs/history/
+nulls/exact currencies/Owner ACL/RLS; stopped-test-DB readiness503/liveness200.
+Only nonce-owned test resources were removed. Logs:
+/tmp/fincopilot-p110-python3.log and /tmp/fincopilot-p110-postgres2.log.
+The only later application edit is bounded notification publisher socket/confirm
+waits; SQL/API/migrations and PG cases remain identical. Final source5bcbad2
+is now running native Python and the full real broker/worker suite. Completion
+remains pending its actual results; no hosted provider verification is implied.
+
+
+## Implemented contract and source handoff
+
+Migration p110_0018 adds maintenance-only subscription configuration, immutable
+receipt proof and bounded delivery/claim state around the existing append-only
+webhook_events. Fixed SQL functions permit minimized receipt, claim, publication
+and restricted-worker ready state only; all17 earlier migrations remain unchanged.
+No financial writer, inferred source ordering/removal, new purpose or raw archive.
+
+providers/webhooks.py implements exact signature verification, protected config,
+minimized event selection and the durable service; webhook_routes.py adds the
+default-off raw HTTP boundary. A separate worker/webhooks.py factory and explicit
+webhook_dispatcher.py one-shot command use the existing Celery/RabbitMQ/tooling
+without changing the demo worker or starting a scheduler. OpenAPI and generated
+TypeScript document the additive wire boundary.40 new unit cases and17 PG cases
+cover static independent signatures, bounds, atomicity, ambiguity/staleness, proof
+immutability, retry exhaustion and consent regrant. One new real broker case is
+mandatory in workers and is the21st exact backend-current-only permitted omission;
+thresholds/negative checks remain unchanged.
+
+P1-11/12 must consume ready wakeups under fresh authorization and persist actual
+facts/provenance/issues/checkpoints/outbox atomically. Ready is not imported history
+or current source status. P1-13 owns source/identity/removal reconciliation, P1-18
+financial events, P1-21 export/deletion/queued/backup suppression, and P1-22 lag/
+capacity/safe replay. Unsupported/profile-wide/unmapped events are explicit errors;
+no automatic tenant fan-out, mapping or bank-field effect. External Sandbox
+delivery/subscription/rotation/retry still needs the documented enablement checks;
+no vendor-hosted experiment, provider rights or production readiness is claimed.
+
+## Documentation gate and planning assessment
+
+Created WEBHOOK_SECURITY and WEBHOOK_INBOX contracts with actual limits, scope,
+wire verification, recovery and operator/consumer handoff. Updated README, env
+comments, actual OpenAPI/client, provider-storage/Quiltt notes, worker runbook,
+access/consent/data inventory/retention/threat notes. Both new documents' relative
+links resolve; safe manifests validate schema/paths/states/DAG. Dependency/base
+image/infra files match base; no new external service, public exposure or period
+of retention. Existing risk register and incident/compliance gates are unchanged:
+RISK-06/07 and downstream enablement/privacy obligations remain assigned.
+
+Phase2/3 drafts are checked for source facts, coverage/freshness, event ordering
+and readiness contracts. Notifications cannot serve as their authoritative financial
+input or proof of complete history. No new baseline/spec/pack or scope decision is
+needed for this compatible boundary. Nine closed steps at base; ten only after
+actual P1-10 verification. No approved numerical denominator/50/75-percent milestone
+is inferred. P1-26 independent phase acceptance remains mandatory. Public progress
+will preserve [0] pack inventory; final coordination updates follow the broker
+receipt. No next task, project-branch merge, GitHub push/Actions, runtime publication
+or deployment is authorized/performed in this invocation.
+
+
+Final test self-review pins the revocation assertion to the exact queued event ID.
+A duplicate earlier ready hint may also be suppressed after revocation; counting
+all suppressed rows could race or observe the wrong event. The stronger assertion
+changes no application code or access gate and requires current real-broker
+verification before closure.

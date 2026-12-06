@@ -91,7 +91,22 @@ async def test_persistent_notification_queue_duplicates_revocation_and_worker_sc
                 {"tenant": endpoint.tenant_id},
             )
         await publisher.publish(collected.hints[0])
-        until(lambda: sum(r[0] == "suppressed" for r in state(migration_engine, endpoint)) == 1)
+
+        def revoked_notice_suppressed():
+            with migration_engine.connect() as db:
+                return (
+                    db.execute(
+                        text(
+                            "SELECT state FROM app.webhook_deliveries WHERE subscription_id=:subscription AND event_id=:event"
+                        ),
+                        {"subscription": endpoint.id, "event": collected.hints[0].event_id},
+                    ).scalar_one()
+                    == "suppressed"
+                )
+
+        # A duplicate of the earlier ready notification may also be suppressed
+        # after revocation. Assert this exact queued event, not a global count.
+        until(revoked_notice_suppressed)
         with migration_engine.connect() as db:
             assert (
                 db.execute(
