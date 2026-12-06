@@ -158,3 +158,15 @@ BFF/consent and versioned read client; appends p105_0015 and protected opt-in co
 pinned SDK, scoped source verification and cleanup. No unreviewed deployment or
 financial import. See P1-05 report/runbook/SDK audit for tested-source evidence and
 unverified new live E2E. Phase2/3/mandatory denominator are unchanged.
+
+
+## Current acceptance and governance amendment
+
+Maintainer accepted P1-05 at009fec3 with its published limits, including still
+unverified new live vendor-hosted E2E before enablement. Phase1 accepted steps:6.
+STEP_ACCEPTANCE_POLICY replaces independent review at every ordinary step with
+verified implementer completion within the approved plan when no questions or
+deviations remain; phase completion and its P1-26 carrier keep independent review/
+acceptance. Tests, actual financial/consent/provider rights, approved exceptions,
+new-phase authorization, denominator approval and deployment remain unchanged.
+No P1-06 implementation or runtime publication in this documentation-only update.

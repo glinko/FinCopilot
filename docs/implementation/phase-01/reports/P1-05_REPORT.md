@@ -1,3 +1,21 @@
+# P1-05 — accepted outcome
+
+Status: completed. Closure mode: maintainer_accepted. The maintainer explicitly
+accepted source009fec37a66b68e6b70c7eb73164a093e64f1d16 (implementation070669f,
+extra native unit evidence d2b8b04), then authorized the new step/phase acceptance
+policy. See the [acceptance log](../ACCEPTANCE_LOG.md) and
+[step acceptance policy](../../STEP_ACCEPTANCE_POLICY.md).
+Current code/fixture/read-only checks are accepted with their stated limits; new
+live vendor-hosted E2E is still a pre-enablement check and is not reported passed.
+Runtime remains e6686e1/p104_0013. No new live provider activation or deployment.
+The two p105 migrations are now pinned as accepted, not rewritten. Phase1 has6
+accepted steps; denominator/phase acceptance remain separate. Original submission
+and all earlier evidence below are historical and retained without alteration.
+
+---
+
+## Original review submission at009fec3
+
 # P1-05 — Mock + opt-in Quiltt Sandbox — review
 
 Status: review. Independent task acceptance pending.

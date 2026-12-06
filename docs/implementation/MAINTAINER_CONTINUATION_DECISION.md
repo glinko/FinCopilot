@@ -66,3 +66,13 @@ the earlier statement above that no Phase 1 work was yet authorized. Preserve th
 rest of the scope boundaries and actual failed/missing evidence. Explicit assignment
 of P1-01 takes precedence over automatic earliest-incomplete-phase selection;
 P0-15 follow-ups do not reroute this run or require redundant permission.
+
+
+## Subsequent step/phase acceptance rule
+
+The maintainer accepted P1-05 at009fec3 and explicitly removed mandatory independent
+acceptance of normal Phase1+ steps when there are no questions/departures from the
+approved execution plan. STEP_ACCEPTANCE_POLICY.md is authoritative for this
+change; independent phase acceptance remains mandatory. This supersedes earlier
+per-step review stops without waiving actual checks, source/consent invariants,
+material-change decisions, independent phase closure or deployment authorization.

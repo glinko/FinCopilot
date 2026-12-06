@@ -11,7 +11,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Architecture audit, Sandbox evidence, typed client/composition, provider storage and Profile lifecycle are accepted. Connector is next; phase-wide numerical progress is not published before denominator approval."
+      "Six implementation steps are accepted, including Mock and opt-in Sandbox Connector code with recorded live-E2E limits. Normal steps complete after verified checks within the approved plan; phases require independent acceptance. No phase-wide numerical progress before denominator approval."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -160,6 +160,11 @@
       "accepted": true,
       "evidence": "maintainer-acceptance-P1-04-profile-lifecycle",
       "revision": "ee51f48a4737eda3e4572a62b41dc9b2179a0583"
+    },
+    "P1-05": {
+      "accepted": true,
+      "evidence": "maintainer-acceptance-P1-05-mock-quiltt-sandbox",
+      "revision": "009fec37a66b68e6b70c7eb73164a093e64f1d16"
     }
   },
   "report_summaries": {

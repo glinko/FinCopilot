@@ -14,6 +14,13 @@ Status: Proposed | Phase: <N> | Criticality: <level>
 ## Test scenarios
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
+## Acceptance route
+Follow [STEP_ACCEPTANCE_POLICY.md](STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+
+step: review_required=false; implementer verifies plan conformance, checks and
+documentation, then records completed if no questions/deviations remain. Phase
+closure carrier: review_required=true, independent review/acceptance mandatory.
+Actual pending decisions or explicitly requested step review remain review.
+
 ## Acceptance criteria
 - [ ] Observable outcome with evidence
 ## Out of scope

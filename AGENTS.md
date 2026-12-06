@@ -4,11 +4,13 @@
 > Effective maintainer amendment (2026-12-05): [advisory task dependencies](docs/implementation/MAINTAINER_CONTINUATION_DECISION.md). Dependency lists recommend sequencing; open predecessor follow-ups do not automatically block technically independent work. Accepted tasks retain completion with visible follow-ups. Concrete technical obstacles, financial/access/consent invariants and truthful test evidence still apply. This amendment supersedes conflicting dependency dispatch rules below.
 
 
-**Version:** 0.4 | **Scope:** Repository-wide | **Audience:** Codex, other coding agents, maintainers, and future development orchestration tools
+> Effective maintainer rule: [step completion / phase acceptance](docs/implementation/STEP_ACCEPTANCE_POLICY.md). In Phase1+, close verified steps within the approved plan without separate independent acceptance when no questions or deviations remain. Independent review/acceptance is mandatory for phases and their closure carriers. Criticality alone is not an extra step gate; unresolved decisions and explicit requested reviews still apply. This rule supersedes older blanket step-review bans below.
+
+**Version:** 0.5 | **Scope:** Repository-wide | **Audience:** Codex, other coding agents, maintainers, and future development orchestration tools
 
 ## 0. Universal development entry point
 
-**`Continue development.`** (or **`Продолжай разработку.`**) is an explicit request to discover the current approved phase and select or resume exactly one eligible implementation task. No phase number, task ID, or previous chat is required. Follow Section 13 and the continuation algorithm in `docs/implementation/EXECUTION_PROTOCOL.md`. Inspect before editing; stop at review, a blocker, or a phase approval gate. This invocation does not authorize infrastructure changes, acceptance, deployment or multi-task execution. A request merely to inspect status remains read-only.
+**`Continue development.`** (or **`Продолжай разработку.`**) is an explicit request to discover the current approved phase and select or resume exactly one eligible implementation task. No phase number, task ID, or previous chat is required. Follow Section 13 and the continuation algorithm in `docs/implementation/EXECUTION_PROTOCOL.md`. Inspect before editing; stop after one verified step completion, a real decision/blocker, or a phase approval gate. Normal Phase1+ step completion follows the delegated policy; this invocation does not authorize phase acceptance, infrastructure changes, deployment or multi-task execution. A request merely to inspect status remains read-only.
 
 ### CR-0001 gate
 
@@ -121,7 +123,7 @@ Default mode is **one assigned or safely selected task per reviewable change set
 4. Validate dependencies, authorization and environment. If blocked, document the reason and affected requirements. Proceed only with independent in-scope work permitted by the protocol. Do not invent credentials, test evidence, approvals or provider capabilities.
 5. Implement the smallest coherent change satisfying the task. Follow existing conventions, preserve compatibility and keep tests with changes. Fix prerequisite defects only within authorized scope; otherwise propose a separate task. Do not introduce unrelated refactoring or future-phase functionality.
 6. Run relevant task checks, integration/security/financial invariants and regression tests. Record exact commands, environment, exit codes and actual results. Verify the diff for secrets, data leakage, access violations, migration problems and unintended changes.
-7. Write/update the task report and manifest state. Submit the change for review. The implementing agent cannot unilaterally accept its own work. Stop after the assigned task; do not automatically implement the next task.
+7. Write/update the task report and manifest state. For a Phase1+ step within the approved plan, with no unresolved question/deviation and current mandatory evidence, record implementer_verified closure and set completed under STEP_ACCEPTANCE_POLICY.md. Use review for a phase closure, real pending decision or explicitly requested review. Independent phase acceptance remains mandatory. Stop after the assigned task; do not automatically implement the next task.
 
 If no task ID is specified, use continuation mode only when the maintainer explicitly requests development to continue. Otherwise inspect and report status without implementing. If a task specification or prerequisite is absent, report the gap instead of guessing the contract.
 
@@ -143,8 +145,8 @@ Resolve relative paths from the manifest directory. Validate IDs, unique tasks, 
 | `ready` | Hard dependencies accepted, interfaces verified, no known blocker; eligible for full implementation |
 | `in_progress` | Authorized implementation or documented preliminary work in progress |
 | `blocked` | Required prerequisite, approval, credential or technical condition is missing |
-| `review` | Deliverables and mandatory checks ready for independent acceptance |
-| `completed` | Accepted by an authorized independent reviewer against the actual code revision |
+| `review` | Awaiting required phase review, a real decision, or explicitly requested step review |
+| `completed` | Verified revision closed under the step policy, or accepted by the authorized phase reviewer/maintainer |
 | `reopened` | Regression or newly discovered deficiency invalidates prior acceptance |
 
 `dependencies` are hard prerequisites for full readiness and final acceptance. `start_dependencies` authorize preliminary work only when satisfied and explicitly assigned; they do not waive hard dependencies. A continuation request authorizes selection of a full task only; preliminary-only work requires explicit assignment or an approved scheduling policy. Preliminary work may be recorded as `in_progress` with its limited scope in the report, but must not be reported as `ready` for full implementation, `review` or `completed` until the hard dependency gate is satisfied. This distinction enables early provider research (P0-09), threat modeling (P0-11), CI scaffolding (P0-14) and limited integration work (P0-15). Security and test enforcement must start early regardless of the final acceptance date of their dedicated tasks.
@@ -162,7 +164,7 @@ Record:
 - Exact test commands, exit codes, environment, CI references, and evidence for each mandatory acceptance criterion.
 - Security and financial invariant checks, deviations, ADR references, unresolved risks and limitations.
 - Deferred items, reasons, blocker owners or needed decisions, and concrete handoff to dependent tasks.
-- Reviewer decision and revision when accepted; keep review evidence separate from agent self-assessment.
+- Closure mode, implemented/tested revision and policy/decision reference; distinguish implementer_verified completion, maintainer acceptance and independent phase review.
 
 Do not invent commit hashes. If the report is included in the same commit as the implementation, record the final revision externally in PR/review metadata, not as a self-referential hash. Do not falsely claim a test ran, a provider was verified, or a PR merged. Missing credentials or external failures are explicit blockers or reviewed exceptions, not passing tests. No secrets or customer financial data in reports.
 
@@ -174,7 +176,7 @@ The automation described here is a target operating model, not a currently imple
 
 ### Stage A — Manual, manifest-driven execution (default)
 
-A maintainer assigns a task or invokes continuation mode; Codex selects at most one eligible task, executes it using Section 4, tests and writes a report. Independent review determines acceptance. A new invocation is required for further work. Use this stage until the process and its artifacts are reliable.
+A maintainer assigns a task or invokes continuation mode; Codex selects at most one eligible task, executes it using Section 4, tests and writes a report. Normal Phase1+ steps close by verified implementer completion under the approved plan; phases require independent acceptance. A new invocation is required for further work. Use this stage until the process and its artifacts are reliable.
 
 ### Stage B — Deterministic validation and task selection (proposed)
 
@@ -186,7 +188,7 @@ An authorized scheduler may select an eligible task in the approved phase and cr
 
 ### Stage D — Parallel execution and independent review (proposed)
 
-Add parallelism only after single-task orchestration is reliable. Use separate branches/worktrees or isolated clones and per-run test resources. Avoid simultaneous changes to migrations, shared domain contracts, OpenAPI generated clients, dependency lockfiles, the same manifest/report or security boundaries unless coordinated. Serialize integration of these changes. CI and a separate reviewer validate each task against the intended merge revision; a human maintainer retains approval for critical or material decisions. Do not accept stale review evidence after relevant changes.
+Add parallelism only after single-task orchestration is reliable. Use separate branches/worktrees or isolated clones and per-run test resources. Avoid simultaneous changes to migrations, shared domain contracts, OpenAPI generated clients, dependency lockfiles, the same manifest/report or security boundaries unless coordinated. Serialize integration of these changes. CI and task checks validate each intended source revision; independent review is mandatory for phases and requested exceptions under STEP_ACCEPTANCE_POLICY.md. The maintainer retains decisions on actual departures from the approved plan. Do not accept stale review evidence after relevant changes.
 
 ### Stage E — Phase-level automation (proposed)
 
@@ -194,7 +196,7 @@ After all mandatory task reports and approvals are present, run a dedicated comp
 
 ### Automation safety requirements
 
-Follow the detailed automation controls in `docs/implementation/EXECUTION_PROTOCOL.md`: atomic task claims, revision pinning, isolated worktrees, bounded retries and budgets, independent review, scoped authorization, sanitized audit records and fail-closed recovery. The manual continuation mode does not implement a scheduler or change these controls.
+Follow the detailed automation controls in `docs/implementation/EXECUTION_PROTOCOL.md`: atomic task claims, revision pinning, isolated worktrees, bounded retries and budgets, phase/required review, scoped authorization, sanitized audit records and fail-closed recovery. The manual continuation mode does not implement a scheduler or change these controls.
 
 ## 8. Architecture and engineering conventions
 
@@ -240,9 +242,9 @@ Use the accepted lint, type, unit, integration, browser and security tooling. Ru
 
 ## 12. Review, escalation and phase closure
 
-Routine, compatible implementation choices inside an assigned task can be made autonomously and recorded. Seek maintainer review before material changes to scope, architecture, financial semantics, security, consent, provider contracts, data retention, external services, paid usage, licensing, public visibility or deployment. Do not silently change an accepted ADR or approval policy. Preserve existing user changes; do not force-push, reset, clean, merge or alter branch protection without explicit authorization.
+Routine, compatible implementation choices inside an assigned task can be made autonomously and recorded. Seek the maintainer decision before material departures from the approved scope, architecture, financial semantics, security/consent/provider/retention contract, external services, paid usage, licensing, exposure or deployment authorization. Implementing already-approved behavior in these areas does not itself require another step review. Do not silently change an accepted ADR or approval policy. Preserve existing user changes; do not force-push, reset, clean, merge or alter branch protection without explicit authorization.
 
-A reviewer must verify acceptance against the intended source revision, not only read an agent summary. For critical financial/security changes require maintainer acceptance. If required tests are unavailable, record exactly why, what can still be verified, the risk and next action. An explicitly approved sandbox exception may permit synthetic-only Phase 0 progress where allowed by the execution protocol; it must never be reported as a successful provider experiment. Mandatory security and financial integrity gates cannot be waived for convenience.
+Independent reviewers must verify phase acceptance against the intended source revision, not only read an agent summary. Normal Phase1+ steps may be closed by the implementer under STEP_ACCEPTANCE_POLICY.md; financial/security criticality alone does not require separate acceptance when the approved plan already covers the work. Unresolved questions or changes to that plan require the maintainer decision, not a redundant second approval after resolution. If required tests are unavailable, record exactly why, what can still be verified, the risk and next action. An explicitly approved sandbox exception may permit synthetic-only Phase 0 progress where allowed by the execution protocol; it must never be reported as a successful provider experiment. Mandatory security and financial integrity gates cannot be waived for convenience.
 
 Phase closure requires the phase's own Definition of Done, mandatory task acceptance, regression evidence, reviewed exceptions and handoff documentation. Use P0-16 for Phase 0 closure. A completed phase does not authorize production deployment or the next phase. Reconcile the next phase with actual code and reports first.
 
@@ -253,7 +255,7 @@ Phase closure requires the phase's own Definition of Done, mandatory task accept
 - **`Report development status.`** Read-only inspection of progress, reviews, blockers, eligible work and planning readiness.
 - **`Review phase planning.`** Read-only planning assessment; **`Prepare phase documentation for Phase N.`** authorizes a bounded documentation-only planning run, not implementation or approval. See the planning protocol.
 
-Never silently treat review as acceptance. Do not resume another live agent's run or overwrite user changes. A completed phase requires accepted closure evidence and explicit authorization before implementing the next phase. If a future phase has no approved pack, propose reconciliation and a task pack rather than inventing implementation requirements. Missing or conflicting evidence fails closed. The continuation algorithm defines deterministic selection, interrupted-run recovery, approval gates and checkpoint reporting. No persistent process or orchestration service is implied by these prompts.
+Do not treat phase review as acceptance. An ordinary Phase1+ step at review may be verified and closed under STEP_ACCEPTANCE_POLICY.md with explicit source/evidence recording. Do not resume another live agent's run or overwrite user changes. A completed phase requires accepted closure evidence and explicit authorization before implementing the next phase. If a future phase has no approved pack, propose reconciliation and a task pack rather than inventing implementation requirements. Missing or conflicting evidence fails closed. The continuation algorithm defines deterministic selection, interrupted-run recovery, approval gates and checkpoint reporting. No persistent process or orchestration service is implied by these prompts.
 
 ## 14. Maintaining these instructions
 

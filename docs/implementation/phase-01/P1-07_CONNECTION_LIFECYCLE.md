@@ -35,7 +35,7 @@ Verify branch/base revision, clean ownership and accepted dependency revisions. 
 1. Complete and record the audit, contract mapping, affected docs and applicable decisions.
 2. Implement only this task's smallest compatible change; coordinate shared migrations/API/locks and preserve unrelated work.
 3. Execute the test matrix below plus relevant existing regression/security tests on isolated synthetic resources.
-4. Record actual evidence, remaining limitations and source-bound handoff; stop for independent review.
+4. Record actual evidence, remaining limitations and source-bound handoff. Apply [step completion policy](../STEP_ACCEPTANCE_POLICY.md): close this step after verification if the plan is unchanged and no questions remain; otherwise request the actual decision/review.
 
 ## Deliverables
 
@@ -61,7 +61,7 @@ Source integration coverage: F1-010,F1-017,F1-030,F1-034. See [traceability](TRA
 - [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
 - [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
 - [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Independent authorized reviewer accepts the identified implementation revision; implementing agent cannot self-accept.
+- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 
@@ -73,4 +73,4 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-07_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+Write `reports/P1-07_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.

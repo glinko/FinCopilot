@@ -2,7 +2,10 @@
 
 ## Status and review
 Status: pending / in_progress / blocked / review / completed / reopened
-Reviewer / approval reference: pending
+Closure mode: implementer_verified / maintainer_accepted / independent_phase_acceptance
+Verified implementation/test revision and policy/decision reference:
+Approved-plan conformance and unresolved questions/deviations:
+Independent reviewer / approval reference: required for phase/explicit review only
 ## Git and environment
 Base commit SHA: unknown
 Implementation revision or PR: pending
@@ -16,7 +19,7 @@ Selection reason and verified dependency evidence:
 Resume ownership / active claim check:
 Completed steps and changed files:
 Outstanding work and next safe action:
-Pending independent review / blockers / approvals:
+Pending phase/explicit review / actual questions, deviations or approvals:
 ## Implementation plan and scope
 ## Implemented components and modified files
 ## Contracts, migrations and rollback / forward-fix
@@ -60,4 +63,4 @@ If no action is needed, record checked phases, prior evidence and reason. Do not
 
 ## Handoff to dependent tasks
 ## Review outcome
-Do not mark completed without review. Never include credentials, raw provider payloads or real financial data.
+Normal Phase1+ steps may be completed by the implementer only with current evidence, approved-plan conformance and no unresolved questions/deviations; phases require independent review/acceptance. Follow STEP_ACCEPTANCE_POLICY.md. Never include credentials, raw provider payloads or real financial data.

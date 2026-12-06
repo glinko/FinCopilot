@@ -2,6 +2,10 @@
 
 Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
 
+This task carries independent **phase** review/acceptance under
+[STEP_ACCEPTANCE_POLICY.md](../STEP_ACCEPTANCE_POLICY.md). It remains
+review_required=true; the ordinary-step completion delegation cannot close Phase1.
+
 ## Objective
 
 Independently verify every Phase1 DoD item against accepted revisions and exact provider/CI/regression evidence; reconcile unresolved proposals.

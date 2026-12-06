@@ -1,5 +1,15 @@
 # Phase 1 — Financial Data Foundation
 
+Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
+Phase1+ steps close by verified implementation within the approved plan, without
+independent acceptance when no questions/deviations remain. Phase completion
+P1-26 requires independent review and authorized phase acceptance. P1-25 is an
+ordinary testing step, not a phase approval gate. One step per invocation remains.
+
+P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
+limits. Phase1 accepted steps:6; no mandatory denominator is inferred. Original
+review checkpoints below are historical. Runtime remains e6686e1/p104_0013.
+
 Current continuation: P1-08 accepted at `f7dd34e`, supplying persistent provider
 storage. P1-04 is accepted at ee51f48: explicit Profile contexts and mediated one-use synthetic
 sessions; see [current report](reports/P1-04_REPORT.md),
@@ -73,8 +83,8 @@ Phase2 draft exists. Reconcile canonical currency/source revision/removal/covera
 
 ## P1-05 current continuation
 
-After accepted P1-04 publication (e6686e1/p104_0013), P1-05 is at review on
+After accepted P1-04 publication (e6686e1/p104_0013), P1-05 was submitted for review on
 codex/p1-05-connector. Independent Mock/API/UI work passed363 native units,158 PostgreSQL checks
 (+20 permitted broker skips), clean/recovery and11 browser tests; see its report. ADR-018 is accepted for opt-in Quiltt browser tokens, explicit per-attempt consent
-and temporary encrypted cleanup storage; the extension passed source-bound checks and is at review. Current totals:368 native units,181 PG (+20 permitted broker skips),86 UI and11 browser tests. No unreviewed
+and temporary encrypted cleanup storage; the extension passed source-bound checks and was subsequently maintainer-accepted at009fec3. Current totals:368 native units,181 PG (+20 permitted broker skips),86 UI and11 browser tests. No unreviewed
 P1-05 code is deployed and no acceptance is inferred from successful Mock checks.

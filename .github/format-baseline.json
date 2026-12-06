@@ -151,6 +151,8 @@
     "apps/api/src/fincopilot_api/migrations/versions/p0cr_0007_finance.py": "6e74d414b3bc2e4030ad8f5168a0433b502d39d675345da29295c7a5f7ff65ea",
     "apps/api/src/fincopilot_api/migrations/versions/review_0008_portal.py": "f8936d7915bdf3d0ebac281bd79d672ecf5d06160a6c937861356b98f57e5ef0",
     "apps/api/src/fincopilot_api/migrations/versions/p108_0012_provider_storage.py": "0241ea9664720eea7d0521f4d7e40f6eb3198912ae7bf015f13d7e916ca76fc0",
-    "apps/api/src/fincopilot_api/migrations/versions/p104_0013_profiles.py": "b8c0ce8d1325b8fa41b5f236d5987a9dfc5298b4d9c1aac483f2f4b1b5baaf21"
+    "apps/api/src/fincopilot_api/migrations/versions/p104_0013_profiles.py": "b8c0ce8d1325b8fa41b5f236d5987a9dfc5298b4d9c1aac483f2f4b1b5baaf21",
+    "apps/api/src/fincopilot_api/migrations/versions/p105_0014_connector.py": "28eb59e80fc5d62c0def89e204745c1f44debb44d60941eb3de4cb7224e7bfda",
+    "apps/api/src/fincopilot_api/migrations/versions/p105_0015_sandbox_connector.py": "5c5420940422d56ffabda9454b2d375af60f94c61382aca0bc59268ab4ad2b4d"
   }
 }

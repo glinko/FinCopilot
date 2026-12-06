@@ -1,5 +1,7 @@
 # Phase Planning Protocol — Rolling Wave Planning
 
+> Current acceptance rule: [STEP_ACCEPTANCE_POLICY.md](STEP_ACCEPTANCE_POLICY.md). Phase1+ steps within the approved plan close after verified checks/documentation without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance stays mandatory. This supersedes conflicting blanket step-review wording; real decision and authorization gates remain.
+
 
 > Effective maintainer amendment (2026-12-05): [advisory task dependencies](MAINTAINER_CONTINUATION_DECISION.md). Dependency lists recommend sequencing; open predecessor follow-ups do not automatically block technically independent work. Accepted tasks retain completion with visible follow-ups. Concrete technical obstacles, financial/access/consent invariants and truthful test evidence still apply. This amendment supersedes conflicting dependency dispatch rules below.
 
@@ -8,7 +10,7 @@ Version 0.1 | Scope: all Financial Copilot phases, human and agent workflows | E
 
 ## 1. Purpose and authority
 
-Maintain a continuous planning horizon without prematurely freezing the implementation of distant phases. Agents must proactively identify incomplete phase documentation, incompatible requirements and missing implementation packs. This protocol supplements root `AGENTS.md`, `EXECUTION_PROTOCOL.md` and `DOCUMENTATION_LIFECYCLE.md`. It applies even to older phase/task documents that do not explicitly reference it. It does not override accepted product requirements, financial invariants, security controls, independent acceptance, or authorization limits.
+Maintain a continuous planning horizon without prematurely freezing the implementation of distant phases. Agents must proactively identify incomplete phase documentation, incompatible requirements and missing implementation packs. This protocol supplements root `AGENTS.md`, `EXECUTION_PROTOCOL.md` and `DOCUMENTATION_LIFECYCLE.md`. It applies even to older phase/task documents that do not explicitly reference it. It does not override accepted product requirements, financial invariants, security controls, independent acceptance, or authorization limits; ordinary Phase1+ step completion follows STEP_ACCEPTANCE_POLICY.md.
 
 `PROJECT_VISION.md` defines product intent. `ROADMAP.md` records planning readiness and open proposals. Phase specifications define requirements; accepted ADRs resolve architecture decisions. The manifest and accepted reports are authoritative evidence for task coordination and acceptance; code, tests and migrations are evidence of actual behavior. A discrepancy must be recorded and reconciled, not silently resolved by editing a status or weakening requirements.
 
@@ -40,14 +42,14 @@ Readiness evidence must identify document paths and revisions (commit SHA when a
 
 ## 4. Mandatory trigger checks
 
-On each development start/resumption, before the selected task and before requesting review, inspect the roadmap, relevant manifests, acceptance reports, existing phase specifications and open planning proposals. Reuse previous assessment evidence when its inputs are unchanged. During implementation, repeat the impacted checks when a new contract, risk or material decision appears. At independent acceptance, confirm the actual milestone reached; at phase closure, perform the full handoff.
+On each development start/resumption, before the selected task and before requesting review, inspect the roadmap, relevant manifests, acceptance reports, existing phase specifications and open planning proposals. Reuse previous assessment evidence when its inputs are unchanged. During implementation, repeat the impacted checks when a new contract, risk or material decision appears. At valid step completion under STEP_ACCEPTANCE_POLICY.md, confirm the actual milestone reached; at phase closure, perform the full handoff.
 
 | Trigger | Required assessment / output |
 |---|---|
 | First authorized development run or recovery after a long gap | Inventory all roadmap phases; verify actual file/pack existence, readiness, active phase and evidence; reconcile stale roadmap entries or propose corrections |
 | Each task start and pre-review | Check current readiness, N+1, N+2, outstanding proposals, changed dependencies and milestone crossings; record concise evidence |
-| 50% of current phase mandatory tasks independently accepted | Review N+1 specification for completeness, compatibility, missing decisions and risks; propose needed revisions; assess N+2 for missing/stale standalone draft |
-| 75% independently accepted | Propose N+1 implementation pack (or revision if already present), including remaining assumptions, dependency and acceptance coverage; propose N+2 draft/revision if needed; identify planning work that may delay handoff |
+| 50% of current phase mandatory tasks validly completed | Review N+1 specification for completeness, compatibility, missing decisions and risks; propose needed revisions; assess N+2 for missing/stale standalone draft |
+| 75% validly completed | Propose N+1 implementation pack (or revision if already present), including remaining assumptions, dependency and acceptance coverage; propose N+2 draft/revision if needed; identify planning work that may delay handoff |
 | Architecture, schema, API, event, financial semantics, data permissions, provider, infrastructure or product decision changes materially | Trace the impact to all affected phases, not merely N+1/N+2; identify reuse, migration, compatibility and documentation changes; escalate material conflicts before affected code is written |
 | New reusable component or important discovery | Assess downstream reuse and whether scope/contract or roadmap amendments are useful; propose rather than silently expand scope |
 | Phase closure or transition | Check final phase acceptance, consolidate unresolved planning actions, reconcile next phase against accepted implementation and prepare/refresh its pack; require explicit authorization before any next-phase coding |
@@ -55,9 +57,9 @@ On each development start/resumption, before the selected task and before reques
 
 ### 4.1 Progress and milestone semantics
 
-Compute `accepted mandatory tasks / total mandatory tasks` from the current approved phase manifest and verified independent acceptance evidence. Count a task only when its acceptance is current and valid for the relevant revision; `review`, `in_progress`, `blocked` and unverified `completed` do not count. Include mandatory closure tasks in the denominator. Exclude optional tasks only when optionality is explicitly approved and traceable; if no reliable distinction exists, treat all manifest tasks as mandatory pending clarification. Do not treat missing manifest or zero denominator as 100%; progress is unknown. Do not weight by hours, lines of code or agent confidence. Use exact comparisons (50% and 75% inclusive), not display rounding.
+Compute `accepted mandatory tasks / total mandatory tasks` from the current approved phase manifest and verified completion evidence under STEP_ACCEPTANCE_POLICY.md. Count a task only when its acceptance is current and valid for the relevant revision; `review`, `in_progress`, `blocked` and unverified `completed` do not count. Include mandatory closure tasks in the denominator. Exclude optional tasks only when optionality is explicitly approved and traceable; if no reliable distinction exists, treat all manifest tasks as mandatory pending clarification. Do not treat missing manifest or zero denominator as 100%; progress is unknown. Do not weight by hours, lines of code or agent confidence. Use exact comparisons (50% and 75% inclusive), not display rounding.
 
-Assess a milestone once when first crossed and again if relevant evidence changes. If several milestones were missed, assess all now. Before sending a task to review, calculate a clearly labeled projected count assuming that task is independently accepted; use it for advance proposals, never to mark a milestone actually reached. Example: with 16 mandatory Phase 0 tasks, 8 accepted triggers 50%, 12 accepted triggers 75%. If the twelfth task is only in review, 75% is projected, not reached. Record denominator revisions and recalculate if the approved task graph changes. A percentage never overrides phase acceptance criteria or safety gates.
+Assess a milestone once when first crossed and again if relevant evidence changes. If several milestones were missed, assess all now. Before sending a task to review, calculate a clearly labeled projected count assuming that task is completed under its applicable closure route; use it for advance proposals, never to mark a milestone actually reached. Example: with 16 mandatory Phase 0 tasks, 8 accepted triggers 50%, 12 accepted triggers 75%. If the twelfth task is only in review, 75% is projected, not reached. Record denominator revisions and recalculate if the approved task graph changes. A percentage never overrides phase acceptance criteria or safety gates.
 
 ### 4.2 Proposal lifecycle and scope
 

@@ -62,3 +62,21 @@ consent, new verified Profile, memory-only browser token and temporary encrypted
 server storage for revocation. ADR-018 is accepted for this bounded implementation.
 Resume P1-05 and stop at review. This does not accept P1-05 source, deploy it, enable
 customer data or authorize another task.
+
+
+## P1-05 — accepted; new step/phase acceptance policy
+
+Maintainer: «Принято. Надо изменить условия приемки…». Accepted source:
+009fec37a66b68e6b70c7eb73164a093e64f1d16; implementation070669f and unit evidence
+d2b8b04. Closure mode: maintainer_accepted. Accepted current Mock + opt-in Quiltt
+Sandbox code and recorded checks/limits. New live vendor-hosted E2E is not claimed;
+required verification before external enablement remains. No deployment, provider
+activation, customer-data rights, push/merge/Actions or next implementation task.
+
+The same instruction authorizes STEP_ACCEPTANCE_POLICY.md: normal Phase1+ steps
+with current checks, no questions and no departures from the approved plan may
+close by implementer verification; independent review/acceptance is required at
+phase closure. Actual plan deviations and explicit requested step reviews still
+need the corresponding maintainer decision. Not a blanket phase/batch authorization.
+Accepted Phase1 steps now6. P1-06 is the next candidate for a later continuation,
+not implemented in this documentation-only run.

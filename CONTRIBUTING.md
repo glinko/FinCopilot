@@ -26,9 +26,14 @@ authorization, monetary precision, consent or source-data provenance to pass a
 test. Follow [SECURITY.md](SECURITY.md) for a suspected issue.
 
 Before review, inspect the diff, run relevant tests, update required documentation
-and the task report, and set the task to `review` only when evidence is complete.
-The implementer does not accept its own work or automatically begin another task.
-An independent reviewer records acceptance against the actual reviewed revision.
+and the task report, and record the applicable closure route against complete evidence.
+For Phase1+ steps within the approved plan and without unresolved questions or
+deviations, the implementer records verified completion and may set completed
+without independent step acceptance. Phases/closure carriers require independent
+review and authorized phase acceptance. See
+[step policy](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Actual plan changes
+and explicit requested reviews still need the corresponding decision. Stop after
+one task; no automatic second task, merge or deployment.
 
 P0-14 adds the [CI parity commands and security scan policy](docs/operations/CI.md).
 Run the applicable `scripts/ci-check.py` stages on the pinned Linux workspace;

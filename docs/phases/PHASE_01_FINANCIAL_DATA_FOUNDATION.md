@@ -1979,7 +1979,7 @@ Each ADR must record context, alternatives, decision, consequences, status, evid
 
 ## 1.30. Implementation Tasks for Codex
 
-Treat each task as an independently verifiable work package. Do not assign the entire phase as one unrestricted code generation task. Implement each task against the actual repository and Phase 0 contracts, with tests, migrations, documentation, and a reviewable pull request.
+Treat each task as a separately verifiable work package; ordinary step completion follows docs/implementation/STEP_ACCEPTANCE_POLICY.md, while phase review/acceptance remains independent. Do not assign the entire phase as one unrestricted code generation task. Implement each task against the actual repository and Phase 0 contracts, with tests, migrations, documentation, and a reviewable pull request.
 
 ### 1.30.1. Task breakdown and dependencies
 

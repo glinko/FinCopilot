@@ -1,3 +1,4 @@
+# Ordinary step completion / independent phase gate: ../STEP_ACCEPTANCE_POLICY.md.
 # Task order is advisory; current acceptance/continuation is in ACCEPTANCE_LOG.md.
 schema_version: 1
 phase: 1
@@ -18,7 +19,7 @@ tasks:
   name: Architecture Audit
   status: completed
   criticality: high
-  review_required: true
+  review_required: false
   dependencies: []
   start_dependencies: []
   specification: P1-01_ARCHITECTURE_AUDIT.md
@@ -27,7 +28,7 @@ tasks:
   name: Provider Sandbox Setup
   status: completed
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-01
   start_dependencies: []
@@ -37,7 +38,7 @@ tasks:
   name: Quiltt API Client
   status: completed
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-02
   start_dependencies: []
@@ -47,7 +48,7 @@ tasks:
   name: Provider Profile Management
   status: completed
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-03
   - P1-08
@@ -56,9 +57,9 @@ tasks:
   report: reports/P1-04_REPORT.md
 - id: P1-05
   name: Bank Connector Integration
-  status: review
+  status: completed
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-04
   start_dependencies: []
@@ -68,7 +69,7 @@ tasks:
   name: Account Discovery and Attribution
   status: pending
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-05
   - P1-08
@@ -79,7 +80,7 @@ tasks:
   name: Connection Lifecycle
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-04
   start_dependencies: []
@@ -89,7 +90,7 @@ tasks:
   name: Financial Database Extensions
   status: completed
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-01
   start_dependencies: []
@@ -99,7 +100,7 @@ tasks:
   name: Transaction Normalization
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-03
   - P1-08
@@ -110,7 +111,7 @@ tasks:
   name: Webhook Gateway
   status: pending
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-03
   - P1-08
@@ -121,7 +122,7 @@ tasks:
   name: Initial and Historical Sync
   status: pending
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-06
   - P1-09
@@ -133,7 +134,7 @@ tasks:
   name: Incremental Synchronization
   status: pending
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-10
   - P1-11
@@ -144,7 +145,7 @@ tasks:
   name: Transaction Reconciliation
   status: pending
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-09
   - P1-12
@@ -155,7 +156,7 @@ tasks:
   name: Balance Synchronization
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-06
   - P1-08
@@ -166,7 +167,7 @@ tasks:
   name: FinGoal Enrichment
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-11
   - P1-13
@@ -177,7 +178,7 @@ tasks:
   name: Internal Financial Taxonomy
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-09
   - P1-08
@@ -188,7 +189,7 @@ tasks:
   name: Personal and Business Attribution
   status: pending
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-13
   - P1-16
@@ -199,7 +200,7 @@ tasks:
   name: Domain Event System
   status: pending
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-08
   - P1-10
@@ -210,7 +211,7 @@ tasks:
   name: Data Quality Engine
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-13
   - P1-14
@@ -221,7 +222,7 @@ tasks:
   name: Financial API and Frontend
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-06
   - P1-07
@@ -237,7 +238,7 @@ tasks:
   name: Privacy and Data Lifecycle
   status: pending
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-07
   - P1-08
@@ -249,7 +250,7 @@ tasks:
   name: Observability and Usage Control
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-03
   - P1-12
@@ -260,7 +261,7 @@ tasks:
   name: Manual Accounts and CSV Import
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-09
   - P1-13
@@ -271,7 +272,7 @@ tasks:
   name: Extended Mock Provider
   status: pending
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-09
   - P1-10
@@ -282,7 +283,7 @@ tasks:
   name: Security and Integration Testing
   status: pending
   criticality: critical
-  review_required: true
+  review_required: false
   dependencies:
   - P1-01
   - P1-02

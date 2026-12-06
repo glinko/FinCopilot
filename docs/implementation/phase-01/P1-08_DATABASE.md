@@ -45,7 +45,7 @@ Verify branch/base revision, clean ownership and accepted dependency revisions. 
 1. Complete and record the audit, contract mapping, affected docs and applicable decisions.
 2. Implement only this task's smallest compatible change; coordinate shared migrations/API/locks and preserve unrelated work.
 3. Execute the test matrix below plus relevant existing regression/security tests on isolated synthetic resources.
-4. Record actual evidence, remaining limitations and source-bound handoff; stop for independent review.
+4. Record actual evidence, remaining limitations and source-bound handoff. Apply [step completion policy](../STEP_ACCEPTANCE_POLICY.md): close this step after verification if the plan is unchanged and no questions remain; otherwise request the actual decision/review.
 
 ## Deliverables
 
@@ -71,7 +71,7 @@ Source integration coverage: F1-014,F1-028,F1-029,F1-037. See [traceability](TRA
 - [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
 - [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
 - [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Independent authorized reviewer accepts the identified implementation revision; implementing agent cannot self-accept.
+- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 
