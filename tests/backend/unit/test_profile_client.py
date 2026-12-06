@@ -17,6 +17,23 @@ TOKEN = "synthetic-session-canary-987654321"
 ENV = "env_Synthetic"
 
 
+async def test_real_auth_header_contract_missing_header_allowed_conflict_denied():
+    async def missing(request):
+        return httpx.Response(200, json=environment())
+
+    port = client(missing)
+    await port.verify_environment()
+    await port.aclose()
+
+    async def conflicting(request):
+        return httpx.Response(200, json=environment(), headers={"Quiltt-Version": "2025-01-01"})
+
+    port = client(conflicting)
+    with pytest.raises(ProviderError):
+        await port.verify_environment()
+    await port.aclose()
+
+
 def reply(value, status=200):
     return httpx.Response(status, json=value, headers={"Quiltt-Version": VERSION})
 

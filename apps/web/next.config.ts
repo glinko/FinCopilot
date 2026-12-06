@@ -26,6 +26,19 @@ const config: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.quiltt.io/v1/connector.js; " +
+              "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; " +
+              "frame-src https://*.quiltt.io https://*.quiltt.app; object-src 'none'; base-uri 'self'; " +
+              "form-action 'self'; frame-ancestors 'none'",
+          },
+        ],
+      },
+      {
+        source: "/:path*",
+        headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Frame-Options", value: "DENY" },

@@ -19,6 +19,7 @@ def config(**changes):
         environment_id="env_Synthetic",
         provider=QuilttConfig(reference="fixture", api_key=SecretStr("synthetic-api-canary")),
         vault_key=SecretStr("e" * 64),
+        cleanup_key=SecretStr("f" * 64),
         **changes,
     )
 

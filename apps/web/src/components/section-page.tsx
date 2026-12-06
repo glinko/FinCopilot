@@ -4,6 +4,7 @@ import { Button } from "@fincopilot/ui";
 import type { Section } from "@/lib/navigation";
 import { DemoPanel } from "./demo-panel";
 import { ConnectorPanel } from "./connector-panel";
+import { QuilttPanel } from "./quiltt-panel";
 
 export function SectionPage({ section }: { section: Section }) {
   const today = section.href === "/today";
@@ -88,6 +89,7 @@ export function SectionPage({ section }: { section: Section }) {
       ) : section.label === "Accounts" ? (
         <>
           <ConnectorPanel />
+          <QuilttPanel />
           <DemoPanel view="accounts" />
         </>
       ) : (

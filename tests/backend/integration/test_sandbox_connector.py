@@ -1,5 +1,8 @@
 """Real non-bypass PostgreSQL/BFF with an explicit synthetic Quiltt port."""
 
+import asyncio
+import hashlib
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 import pytest
@@ -81,6 +84,7 @@ async def sandbox(ledger, migration_engine):
             reference="sandbox_fixture", api_key=SecretStr("synthetic-api-key-never-for-network")
         ),
         vault_key=SecretStr("e" * 64),
+        cleanup_key=SecretStr("f" * 64),
     )
     with migration_engine.begin() as db:
         db.execute(
@@ -91,6 +95,17 @@ async def sandbox(ledger, migration_engine):
             {"id": cfg.configuration_id, "tenant": cfg.tenant_id},
         )
     port = Port()
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO app.sandbox_connector_controls(tenant_id,configuration_id,capability_digest) VALUES(:tenant,:cfg,:digest)"
+            ),
+            {
+                "tenant": cfg.tenant_id,
+                "cfg": cfg.configuration_id,
+                "digest": hashlib.sha256(cfg.cleanup_key.get_secret_value().encode()).hexdigest(),
+            },
+        )
     reader = Reader(cfg.provider)
     service = SandboxConnector(factory, cfg, port=port, reader=reader)
     await service.tick()
@@ -119,6 +134,7 @@ async def sandbox(ledger, migration_engine):
                     )
             for table in (
                 "sandbox_connector_attempts",
+                "sandbox_connector_controls",
                 "provider_profile_leases",
                 "provider_profile_scopes",
                 "provider_profile_contexts",
@@ -351,6 +367,142 @@ async def test_runtime_cannot_read_ciphertext_or_forge_staging(ledger, sandbox):
             async with tenant_transaction(factory, actor) as context:
                 await context.session.execute(text(sql))
         assert error.value.orig.sqlstate == "42501"
+
+
+async def test_cleanup_control_cannot_be_forged_by_runtime_or_another_configuration(
+    ledger, sandbox
+):
+    service, _, _ = sandbox
+    value, result = await launch(ledger, sandbox)
+    await service.cancel(ledger[1], ledger[3].tenant_id, result.id, value.nonce, GENERATION)
+    with pytest.raises(DBAPIError) as error:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await context.session.execute(
+                text("SELECT app.sandbox_connector_cleanup(:tenant,:cfg,:key)"),
+                {
+                    "tenant": service.config.tenant_id,
+                    "cfg": service.config.configuration_id,
+                    "key": "a" * 64,
+                },
+            )
+    assert error.value.orig.sqlstate == "42501"
+    await service.tick()
+    assert sandbox[1].revocations == 1
+
+
+async def test_existing_remote_data_prevents_first_browser_token_release(
+    ledger, sandbox, migration_engine
+):
+    service, port, reader = sandbox
+    reader.connected = True
+    with pytest.raises(ConnectorFailure):
+        await launch(ledger, sandbox)
+    await service.tick()
+    assert port.issues == 1 and port.revocations == 1
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(text("SELECT count(*) FROM app.sandbox_connector_accounts")).scalar_one()
+            == 0
+        )
+        assert (
+            db.execute(
+                text("SELECT empty_verified_at FROM app.sandbox_connector_attempts")
+            ).scalar_one()
+            is None
+        )
+
+
+async def test_local_attempt_expiry_revokes_instead_of_assuming_provider_expiry(
+    ledger, sandbox, migration_engine
+):
+    _, result = await launch(ledger, sandbox)
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE app.sandbox_connector_attempts SET created_at=created_at-interval '10 minutes', "
+                "expires_at=expires_at-interval '10 minutes' WHERE id=:id"
+            ),
+            {"id": result.id},
+        )
+    await sandbox[0].tick()
+    assert sandbox[1].revocations == 1
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(
+                text(
+                    "SELECT cleanup_outcome FROM app.sandbox_connector_sessions WHERE attempt_id=:id"
+                ),
+                {"id": result.id},
+            ).scalar_one()
+            == "revoked"
+        )
+
+
+async def test_cipher_and_provider_expiry_must_agree_before_forgetting_token(
+    ledger, sandbox, migration_engine
+):
+    value, result = await launch(ledger, sandbox)
+    service, port, _ = sandbox
+    await service.cancel(ledger[1], ledger[3].tenant_id, result.id, value.nonce, GENERATION)
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE app.sandbox_connector_sessions SET provider_expires_at=clock_timestamp()-interval '1 minute' WHERE attempt_id=:id"
+            ),
+            {"id": result.id},
+        )
+    await service.tick()
+    assert not service.cleanup_healthy and port.revocations == 0
+    with migration_engine.connect() as db:
+        assert db.execute(
+            text(
+                "SELECT ciphertext IS NOT NULL AND cleanup_outcome IS NULL FROM app.sandbox_connector_sessions WHERE attempt_id=:id"
+            ),
+            {"id": result.id},
+        ).scalar_one()
+
+
+async def test_actual_expired_sealed_session_clears_with_expiry_outcome(
+    ledger, sandbox, migration_engine
+):
+    value, result = await launch(ledger, sandbox)
+    service, port, _ = sandbox
+    await service.cancel(ledger[1], ledger[3].tenant_id, result.id, value.nonce, GENERATION)
+    with migration_engine.begin() as db:
+        cipher = db.execute(
+            text("SELECT ciphertext FROM app.sandbox_connector_sessions WHERE attempt_id=:id"),
+            {"id": result.id},
+        ).scalar_one()
+        session = service.vault.open(result.id, cipher)
+        expired = (datetime.now(timezone.utc) - timedelta(minutes=1)).replace(microsecond=0)
+        session = session.model_copy(
+            update={"expires_at": expired, "expiration": int(expired.timestamp())}
+        )
+        db.execute(
+            text(
+                "UPDATE app.sandbox_connector_sessions SET ciphertext=:cipher,provider_expires_at=:expiry WHERE attempt_id=:id"
+            ),
+            {"id": result.id, "cipher": service.vault.seal(result.id, session), "expiry": expired},
+        )
+    await service.tick()
+    assert port.revocations == 0
+    with migration_engine.connect() as db:
+        row = db.execute(
+            text(
+                "SELECT ciphertext,cleanup_outcome FROM app.sandbox_connector_sessions WHERE attempt_id=:id"
+            ),
+            {"id": result.id},
+        ).one()
+        assert row.ciphertext is None and row.cleanup_outcome == "provider_expired"
+
+
+async def test_same_intent_concurrency_never_mints_two_sessions(ledger, sandbox):
+    value = intent(ledger[3])
+    results = await asyncio.gather(
+        launch(ledger, sandbox, value), launch(ledger, sandbox, value), return_exceptions=True
+    )
+    assert any(not isinstance(v, Exception) for v in results)
+    assert sandbox[1].issues == sandbox[1].creations == 1
 
 
 async def test_bff_opt_in_default_off_and_rotation_withdraws_capability(

@@ -250,6 +250,10 @@ http
       );
       return;
     }
+    if (url.pathname === "/api/v1/connectors/quiltt" && req.method === "GET") {
+      send(200, { enabled: false });
+      return;
+    }
     // P1-05 browser-only fake; real authorization is tested with PostgreSQL/BFF.
     if (url.pathname.startsWith("/api/v1/connectors") && state.connector) {
       if (

@@ -1,0 +1,145 @@
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, it, vi } from "vitest";
+import { QuilttPanel } from "@/components/quiltt-panel";
+
+const f = vi.hoisted(() => ({
+  post: vi.fn(),
+  load: vi.fn(),
+  open: vi.fn(),
+  clear: vi.fn(),
+  enabled: true,
+  scope: {
+    tenant: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    sessionGeneration: "a".repeat(64),
+  },
+}));
+const workspace = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const current = () => true;
+vi.mock("@/components/workspace-provider", () => ({
+  useWorkspaces: () => ({
+    tenantScope: f.scope,
+    isCurrent: current,
+    selection: workspace,
+    items: [{ id: workspace, name: "Synthetic home", role: "Owner" }],
+  }),
+}));
+vi.mock("@/lib/workspaces", () => ({
+  workspaceApi: () => ({
+    GET: async () => ({ data: { enabled: f.enabled } }),
+    POST: f.post,
+  }),
+  csrfHeaders: async () => ({ "X-CSRF-Token": "synthetic" }),
+  checkResponse: () => {
+    throw new Error("unavailable");
+  },
+}));
+vi.mock("@/lib/quiltt-sdk", () => ({
+  loadPinnedQuiltt: f.load,
+  openQuiltt: f.open,
+}));
+const result = () => ({
+  id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  workspace_id: workspace,
+  issuer: "quiltt",
+  environment: "sandbox",
+  state: "issued",
+  expires_at: new Date(Date.now() + 300000).toISOString(),
+  accounts: [],
+  connector_id: "syntheticfixture",
+  profile_id: "p_Synthetic",
+  session_token: "synthetic-browser-canary",
+});
+beforeEach(() => {
+  f.scope = {
+    tenant: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    sessionGeneration: "a".repeat(64),
+  };
+  f.enabled = true;
+  f.load.mockReset().mockResolvedValue({});
+  f.open.mockReset().mockReturnValue(f.clear);
+  f.clear.mockReset();
+  f.post.mockReset();
+});
+async function start() {
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("checkbox"));
+  await user.click(screen.getByRole("button", { name: "Open Quiltt Sandbox" }));
+  return user;
+}
+
+it("stays unavailable by default without fetching SDK or issuing a session", async () => {
+  f.enabled = false;
+  const view = render(<QuilttPanel />);
+  await act(async () => {});
+  expect(view.container).toBeEmptyDOMElement();
+  expect(f.load).not.toHaveBeenCalled();
+  expect(f.post).not.toHaveBeenCalled();
+});
+
+it("requires explicit Sandbox consent and submits only the bound callback hint", async () => {
+  f.post.mockImplementation(async (path: string) => ({
+    data: path.endsWith("/complete")
+      ? {
+          ...result(),
+          state: "verified",
+          accounts: [{ id: "1", kind: "DEPOSITORY", currency: null }],
+        }
+      : result(),
+    response: { status: 200 },
+  }));
+  render(<QuilttPanel />);
+  expect(
+    await screen.findByRole("button", { name: "Open Quiltt Sandbox" }),
+  ).toBeDisabled();
+  await start();
+  await screen.findByText(/Quiltt Sandbox is open/);
+  const launchBody = f.post.mock.calls[0][1].body;
+  expect(launchBody).toMatchObject({
+    confirmed: true,
+    consent_version: "sandbox-connect-v1",
+    workspace_id: workspace,
+  });
+  await act(async () => {
+    f.open.mock.calls[0][2]("conn_Synthetic");
+  });
+  await screen.findByText(/1 Quiltt Sandbox account identities verified/);
+  expect(f.post.mock.calls[1][1].body).toEqual({
+    nonce: launchBody.nonce,
+    issuer: "quiltt",
+    connector_id: "syntheticfixture",
+    profile_id: "p_Synthetic",
+    connection_id: "conn_Synthetic",
+  });
+  expect(f.clear).toHaveBeenCalled();
+  expect(localStorage.length + sessionStorage.length).toBe(0);
+});
+
+it("SDK load/integrity failure prevents token issuance", async () => {
+  f.load.mockRejectedValue(new Error("integrity"));
+  render(<QuilttPanel />);
+  await start();
+  await screen.findByRole("alert");
+  expect(f.post).not.toHaveBeenCalled();
+  expect(f.open).not.toHaveBeenCalled();
+});
+
+it("ignores a token response from a superseded BFF generation", async () => {
+  let resolve!: (value: unknown) => void;
+  f.post.mockImplementation(
+    () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  );
+  const view = render(<QuilttPanel />);
+  await start();
+  await waitFor(() => expect(f.post).toHaveBeenCalled());
+  f.scope = { ...f.scope, sessionGeneration: "b".repeat(64) };
+  view.rerender(<QuilttPanel />);
+  await act(async () => {
+    resolve({ data: result(), response: { status: 200 } });
+  });
+  expect(f.open).not.toHaveBeenCalled();
+  expect(await screen.findByRole("checkbox")).not.toBeChecked();
+});

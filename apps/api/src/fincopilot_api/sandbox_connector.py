@@ -61,14 +61,24 @@ class SandboxConfig(DataModel):
     environment_id: Annotated[str, Field(pattern=r"^env_[A-Za-z0-9]{1,100}$")]
     provider: QuilttConfig
     vault_key: SecretStr
+    cleanup_key: SecretStr
 
     @model_validator(mode="after")
     def independent_key(self) -> "SandboxConfig":
-        if self.vault_key == self.provider.api_key:
+        if (
+            len(
+                {
+                    self.vault_key.get_secret_value(),
+                    self.cleanup_key.get_secret_value(),
+                    self.provider.api_key.get_secret_value(),
+                }
+            )
+            != 3
+        ):
             raise ValueError("Independent vault key required")
         return self
 
-    @field_validator("vault_key")
+    @field_validator("vault_key", "cleanup_key")
     @classmethod
     def key(cls, value: SecretStr) -> SecretStr:
         if not re.fullmatch(r"[a-f0-9]{64}", value.get_secret_value()):
@@ -78,7 +88,12 @@ class SandboxConfig(DataModel):
 
 def load_connector_config(path: Path) -> SandboxConfig:
     # Explicit operator file only; never load a general .env or follow symlinks.
-    if not path.is_absolute() or path.is_symlink() or ".." in path.parts:
+    if (
+        not hasattr(os, "O_NOFOLLOW")
+        or not path.is_absolute()
+        or path.is_symlink()
+        or ".." in path.parts
+    ):
         raise ConnectorFailure(503)
     descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
     try:
@@ -313,6 +328,8 @@ class SandboxConnector:
                         self.config.configuration_id,
                         value.request_id,
                     )
+                if not self.cleanup_healthy or time.monotonic() - self.heartbeat > 25:
+                    raise ConnectorFailure(503)
                 async with self.transaction(actor, tenant) as context:
                     claim = (
                         await context.session.execute(
@@ -443,21 +460,33 @@ class SandboxConnector:
         async with session_scope(self.factory) as session, session.begin():
             item = (
                 await session.execute(
-                    text("SELECT app.sandbox_connector_cleanup(:tenant,:cfg)"),
-                    {"tenant": self.config.tenant_id, "cfg": self.config.configuration_id},
+                    text("SELECT app.sandbox_connector_cleanup(:tenant,:cfg,:capability)"),
+                    {
+                        "tenant": self.config.tenant_id,
+                        "cfg": self.config.configuration_id,
+                        "capability": self.config.cleanup_key.get_secret_value(),
+                    },
                 )
             ).scalar_one()
         if item is None:
             return
         identity = UUID(item["id"])
-        if datetime.fromisoformat(item["expires_at"]) <= datetime.now(timezone.utc):
-            outcome = "provider_expired" if item["known"] else "issuance_window_elapsed"
-        elif item["ciphertext"]:
+        if item["ciphertext"]:
             upstream = self.vault.open(identity, item["ciphertext"])
-            if upstream.environment_id != self.config.environment_id:
+            if (
+                upstream.environment_id != self.config.environment_id
+                or upstream.expires_at != datetime.fromisoformat(item["expires_at"])
+            ):
                 raise ConnectorFailure(503)
-            await self.port.revoke(upstream)
-            outcome = "revoked"
+            if upstream.expires_at <= datetime.now(timezone.utc):
+                outcome = "provider_expired"
+            else:
+                await self.port.revoke(upstream)
+                outcome = "revoked"
+        elif not item["known"] and datetime.fromisoformat(item["expires_at"]) <= datetime.now(
+            timezone.utc
+        ):
+            outcome = "issuance_window_elapsed"
         else:
             return  # Unknown issuance is not retried and not called revoked.
         async with session_scope(self.factory) as session, session.begin():

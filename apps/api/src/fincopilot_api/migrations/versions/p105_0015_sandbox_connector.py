@@ -16,6 +16,7 @@ def upgrade() -> None:
         "sandbox_connector_accounts",
         "sandbox_connector_events",
         "sandbox_connector_sessions",
+        "sandbox_connector_controls",
     ):
         op.execute(f"ALTER TABLE app.{table} ENABLE ROW LEVEL SECURITY")
         op.execute(f"ALTER TABLE app.{table} FORCE ROW LEVEL SECURITY")
@@ -23,7 +24,7 @@ def upgrade() -> None:
         op.execute(
             f"CREATE POLICY maintenance ON app.{table} TO fincopilot_migrator USING(true) WITH CHECK(true)"
         )
-        if table != "sandbox_connector_sessions":
+        if table not in {"sandbox_connector_sessions", "sandbox_connector_controls"}:
             op.execute(f"GRANT SELECT ON app.{table} TO fincopilot_app")
             target = "id" if table == "sandbox_connector_attempts" else "attempt_id"
             op.execute(
@@ -41,7 +42,7 @@ def upgrade() -> None:
         "sandbox_connector_finish(uuid,text,text,text,jsonb)",
         "sandbox_connector_cancel(uuid,text,text)",
         "sandbox_connector_withdraw_browser(text)",
-        "sandbox_connector_cleanup(uuid,uuid)",
+        "sandbox_connector_cleanup(uuid,uuid,text)",
         "sandbox_connector_cleared(uuid,uuid,text)",
     ):
         op.execute(f"REVOKE ALL ON FUNCTION app.{signature} FROM PUBLIC")
@@ -55,6 +56,12 @@ def downgrade() -> None:
 
 
 SCHEMA = r"""
+CREATE TABLE app.sandbox_connector_controls (
+ tenant_id uuid NOT NULL, configuration_id uuid NOT NULL,
+ capability_digest text NOT NULL CHECK(capability_digest ~ '^[a-f0-9]{64}$'),
+ PRIMARY KEY(tenant_id,configuration_id),
+ FOREIGN KEY(tenant_id,configuration_id) REFERENCES app.provider_configurations(tenant_id,id)
+);
 CREATE TABLE app.sandbox_connector_attempts (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL,
  actor_user_id uuid NOT NULL, workspace_id uuid NOT NULL, context_id uuid NOT NULL,
@@ -167,6 +174,7 @@ DECLARE a app.sandbox_connector_attempts; cfg app.provider_configurations; ctx u
  stamp timestamptz;
 BEGIN
  PERFORM app.finance_require_owner(p_workspace); PERFORM app.privacy_require_consent(p_workspace,'financial_data');
+ PERFORM pg_advisory_xact_lock(hashtextextended('sandbox-connector:'||p_cfg::text,0));
  SELECT * INTO a FROM app.sandbox_connector_attempts WHERE tenant_id=app.current_tenant_id()
    AND actor_user_id=app.tenant_actor_id() AND request_id=p_request;
  IF FOUND THEN
@@ -208,6 +216,12 @@ CREATE FUNCTION app.sandbox_connector_claim(p_id uuid,p_nonce text,p_browser tex
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE a app.sandbox_connector_attempts; c app.provider_profile_contexts; p app.provider_profiles; claim uuid;
 BEGIN
+ SELECT * INTO a FROM app.sandbox_connector_attempts WHERE id=p_id AND tenant_id=app.current_tenant_id()
+   AND actor_user_id=app.tenant_actor_id();
+ IF NOT FOUND THEN RAISE EXCEPTION 'Connector denied' USING ERRCODE='42501'; END IF;
+ PERFORM app.finance_require_owner(a.workspace_id);
+ PERFORM app.privacy_require_consent(a.workspace_id,'financial_data');
+ PERFORM pg_advisory_xact_lock(hashtextextended('sandbox-connector:'||a.configuration_id::text,0));
  a=app.sandbox_connector_require(p_id,p_nonce,p_browser);
  IF a.state<>'reserved' THEN RAISE EXCEPTION 'Issuance already claimed' USING ERRCODE='40001'; END IF;
  IF EXISTS(SELECT 1 FROM app.sandbox_connector_sessions v JOIN app.sandbox_connector_attempts q ON q.id=v.attempt_id
@@ -232,6 +246,8 @@ END $$;
 CREATE FUNCTION app.sandbox_connector_capture(p_id uuid,p_claim uuid,p_cipher text,p_expires timestamptz)
  RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
+ IF p_cipher IS NULL OR p_cipher !~ '^[-A-Za-z0-9_=]+$' OR length(p_cipher) NOT BETWEEN 32 AND 32768 THEN
+   RAISE EXCEPTION 'Invalid sealed receipt' USING ERRCODE='23514'; END IF;
  UPDATE app.sandbox_connector_sessions SET ciphertext=p_cipher,provider_expires_at=p_expires
  WHERE attempt_id=p_id AND issue_claim=p_claim AND ciphertext IS NULL AND cleanup_outcome IS NULL
  AND p_expires>issued_at AND p_expires<=uncertainty_until;
@@ -313,10 +329,13 @@ BEGIN
  END LOOP;
 END $$;
 
-CREATE FUNCTION app.sandbox_connector_cleanup(p_tenant uuid,p_cfg uuid) RETURNS jsonb LANGUAGE plpgsql
+CREATE FUNCTION app.sandbox_connector_cleanup(p_tenant uuid,p_cfg uuid,p_capability text) RETURNS jsonb LANGUAGE plpgsql
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE v app.sandbox_connector_sessions; a app.sandbox_connector_attempts; claim uuid;
 BEGIN
+ IF NOT EXISTS(SELECT 1 FROM app.sandbox_connector_controls WHERE tenant_id=p_tenant AND configuration_id=p_cfg
+   AND capability_digest=encode(sha256(convert_to(p_capability,'UTF8')),'hex')) THEN
+   RAISE EXCEPTION 'Cleanup capability denied' USING ERRCODE='42501'; END IF;
  SELECT s.* INTO v FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts q ON q.id=s.attempt_id
  WHERE q.tenant_id=p_tenant AND q.configuration_id=p_cfg AND s.cleanup_outcome IS NULL
  AND (s.cleanup_claimed_at IS NULL OR s.cleanup_claimed_at<clock_timestamp()-interval '30 seconds')
