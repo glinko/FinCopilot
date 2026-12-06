@@ -92,6 +92,7 @@ def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
     document = openapi_document()
     assert document == openapi_document()
     assert set(document["paths"]) == {
+        "/webhooks/v1/quiltt/{endpoint_id}",
         "/health",
         "/ready",
         "/api/v1/meta",
