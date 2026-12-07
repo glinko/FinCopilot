@@ -9,6 +9,8 @@ Local schema0022 is separate from the healthy published P1-10 application
 23ea159/p110_0018, review/synthetic. Current development is Phase1; portal progress
 publication is metadata only and retains the separate runtime release. See the
 [task report](docs/implementation/phase-01/reports/P1-14_REPORT.md).
+Portal-only progress was published from6bd9111 at2026-12-07T11:57:14Z: Phase1,
+checkpointP1-14, stale=false. Existing runtime images and release markers are unchanged.
 Quiltt Sandbox Finicity/MX/history configuration is verified separately; MX
 enrichment remains off and new-upstream app/E2E remains a follow-up.
 
