@@ -257,3 +257,26 @@ privacy/restore and operations handoff. Four existing synthetic/public-hash hist
 scanner alerts require targeted disposition; no new secret finding or rule change.
 Phase2/3 draft contracts still consume canonical facts/readiness, not notifications;
 no new specification/pack/phase authority. P1-26 independent phase gate remains.
+
+## PLAN-P1-HISTORY-001 — proposed planning delta, 2026-12-07
+
+Fresh baseline: committed P1-15 closureea26035, tested sourceb106f1b;15 closed
+steps. Deployed financial runtime remains P1-14/schema0022 with checklist8e9ca1c.
+The prior ten-step checkpoint above remains historical evidence. This delta
+incorporates the [source plan](../implementation/phase-01/HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md),
+not new implementation or material policy approval.
+
+| Area | Verified reuse / remaining gap | Proposed owner / next action |
+|---|---|---|
+| History reads | Existing finance repository queries PostgreSQL without provider SDK; P1-20 must preserve zero-call reads and scoped/stale states | HIST-03; P1-19/20 API/UI owner, verify outage and negative-access scenarios |
+| Sync | Current bank-only query first:25; per-page inventory/authority and existing atomic checkpoints retained; no proven changed-range feed/removal semantics | HIST-01/02; provider/sync owners, establish selected-version contract before bounded run/cursor/reconciliation changes |
+| Enrichment | P1-15 immutable observations/effective results accepted atb106f1b; rights/causal freshness/upstream billing remain qualified | HIST-04; enrichment owner, version-bound reuse and once-only effect checks without claiming free upstream work |
+| Storage/privacy | Existing scoped authorization/recovery is reusable; full storage/key evidence, per-class retention/export/erasure and restore suppression remain decisions/work | HIST-05/06; security/privacy owners via P1-21/25, no invented encryption, RPO/RTO, retention or client-data rights |
+| Operations | Existing cooldown/coalescing/backoff remain; full ancillary-call/cost baseline is missing | HIST-07; P1-22 owner, measure identical synthetic scenarios and distinguish counts/estimates/invoices before budgets/cadence |
+
+Task addenda and traceability map all seven sections to existing P1 IDs, preserving
+closed reports/criteria and the26-task graph. New policy/provider/retention or
+infrastructure decisions constrain affected uses; independent synthetic work is
+not blocked by unrelated open sections. Phase2/3 reuse qualified local history,
+versions/readiness and authorized events under PLAN-02-001/03-001. No mandatory
+denominator, numerical milestone or next-phase approval is added.

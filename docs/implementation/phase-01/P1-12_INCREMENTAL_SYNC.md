@@ -74,3 +74,16 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-12_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. Additive0020 was verified on isolated synthetic databases; shared deployment remains separate. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+
+
+## PLAN-P1-HISTORY-001 — proposed planning follow-up
+
+HIST-01 / HIST-02 / HIST-07: **Bounded changed-range follow-up**. See the [source plan](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+and its [planning integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+Propose an explicit run/source/filter/revision-bound scope and cursor, atomic page/checkpoint/outbox persistence, range coalescing and qualified periodic reconciliation for missed/old changes. Preserve inventory/authority/consent checks and cooldown. Test late corrections/date changes, pending-to-posted, explicit removal, paging changes and crash/revocation races against an exact full-reference result; measure all ancillary calls before setting a cadence.
+
+Status: proposed. This addendum preserves the task's existing status, accepted
+revision/evidence and mandatory criteria. It is planning input for an explicitly
+authorized follow-up or affected future step; material policy/contract changes
+need their own decision. Section IDs are not new tasks or hard dependencies.

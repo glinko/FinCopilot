@@ -150,3 +150,24 @@ restricted PostgreSQL category cases cover exact unknown/mapping releases, late
 observations, protected confirmations, source revision and Owner conflict repair.
 Reconciliation regression additionally protects manual decisions on shadows.
 These are internal synthetic checks; no browser/provider capability is inferred.
+
+## Proposed history/synchronization coverage — PLAN-P1-HISTORY-001
+
+These are proposed follow-ups from the [source plan](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md),
+not new task IDs, executed checks or changes to closed acceptance criteria.
+Detailed scenarios/readiness remain in HIST sections4–10 of that plan.
+
+| Section | Existing scope / owner steps | Planned verification / decision coverage |
+|---|---|---|
+| HIST-01 | P1-03/10/12 | Selected-version filter/timezone/page/range/correction/removal evidence and actual chain storage/use rights; unsupported/unknown remains explicit. |
+| HIST-02 | P1-12 follow-up; P1-03/10/13 | Exact equivalence to full-reference reconciliation; old corrections/date changes, pending→posted, explicit removals, duplicate/reordered/lost wakeups, changing pages, commit crashes and consent/route races; no inferred deletion. |
+| HIST-03 | P1-19/20 | Zero provider calls for local history, outage-tolerant authorized reads, scoped denial and distinct local/source freshness/gaps/job status. |
+| HIST-04 | P1-15 follow-up; P1-19/22 | Repeated unchanged history has no new send/effect; bank/canonical/schema/route revisions fence reuse, stale results rejected, bank facts and confirmed classification retained. |
+| HIST-05 | P1-21/25 | Actual at-rest/in-transit/key-custody evidence, protected restore/DB-loss and negative tenant/source access; RPO/RTO/infrastructure decisions remain open. |
+| HIST-06 | P1-21 | Reviewed retention matrix, scoped ordered erasure/export, partial external failure, queue effects and restore-time revocation/deletion suppression before service. |
+| HIST-07 | P1-22; compatible sync follow-ups | All ancillary request/retry/schema/inventory/enrichment/refresh counts; identical1/24-month/10,000-record synthetic before/after baseline; estimate versus invoice and budget/cadence decisions. |
+
+P1-25 must assess adopted changes against real DB/broker and financial/security
+obligations, without presenting these planned scenarios as passes. P1-26 performs
+independent phase acceptance and carries unresolved rights/privacy/readiness to
+Phase2/3. [Integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).

@@ -78,3 +78,16 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-26_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop at review/blocker; do not dispatch another task.
+
+
+## PLAN-P1-HISTORY-001 — proposed planning follow-up
+
+HIST-01–07: **Independent phase handoff**. See the [source plan](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+and its [planning integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+Independently reconcile adopted/deferred history proposals, provider/contract evidence, actual storage/key/recovery controls and remaining retention/cadence/budget decisions against the intended revision. Carry qualified local history/enrichment/freshness into Phase2/3. Proposal inclusion, checklist counts and individual step completion do not approve the denominator, phase, deployment or live/paid use.
+
+Status: proposed. This addendum preserves the task's existing status, accepted
+revision/evidence and mandatory criteria. It is planning input for an explicitly
+authorized follow-up or affected future step; material policy/contract changes
+need their own decision. Section IDs are not new tasks or hard dependencies.

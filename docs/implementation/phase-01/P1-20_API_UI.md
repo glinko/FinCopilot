@@ -84,3 +84,16 @@ Maintainer requested independent provider switching/composition. See
 
 Provider composition handoff: expose provider/capability/readiness and controlled migration state clearly, while financial UI remains based on canonical APIs. No client-supplied route/reference/feature flag grants access. Changing enrichment must not rewrite bank history or user confirmation. Present any required bank reauthorization/cutover and pending/unknown results honestly; no one-click seamless migration claim until implemented and tested.
 This amends the design handoff; no implementation of this task is claimed by P1-03.
+
+
+## PLAN-P1-HISTORY-001 — proposed planning follow-up
+
+HIST-03: **Read local history without provider calls**. See the [source plan](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+and its [planning integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+Plan lists/details/filters against the canonical PostgreSQL repository, with zero provider calls on opening/reopening history. Refresh requests a separate bounded job. Verify authorized stored-history reads during provider outage, cross-tenant/source denial and visible stale/partial states. Local retention, permission to view and permission to acquire new facts remain independent.
+
+Status: proposed. This addendum preserves the task's existing status, accepted
+revision/evidence and mandatory criteria. It is planning input for an explicitly
+authorized follow-up or affected future step; material policy/contract changes
+need their own decision. Section IDs are not new tasks or hard dependencies.

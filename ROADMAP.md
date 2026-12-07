@@ -14,7 +14,9 @@ P1-17 is next only on a fresh continuation; no second task started.
 Accepted P1-14 history is on main. The separately accepted Phase1 checklist runtime
 remains8e9ca1c/p114_0022, review/synthetic; [runtime receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 All26 tasks are approved for display independently of a numerical denominator.
-P1-15/P1-16 are local source work; no new application/provider/worker activation.
+P1-15 is on main; P1-16 is local source work; no new application/provider/worker activation.
+Quiltt Sandbox Finicity/MX/history configuration is preserved; MX enrichment
+remains off, with new-upstream app/E2E still a follow-up.
 Source progress selects Phase1/checkpointP1-16 with16 verified completions and no
 percentage. The previous15:40Z metadata receipt showed15 completions; current
 metadata verification/publication is recorded in the P1-16 report.
@@ -31,9 +33,8 @@ accepted scopes and follow-ups. Phase0 has16/16 scoped task acceptances; F16-01/
 remain. Phase1 has sixteen verified closed steps. Current checklist runtime is
 8e9ca1c/p114_0022 with accepted P1-14 history; P1-15/P1-16 are source work.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
-[publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
-P1-11 is verified, now maintainer-confirmed local source; provider
-activation, publication and independent phase acceptance remain separate. Historical checkpoints below retain their
+[publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+Provider activation and independent phase acceptance remain separate. Historical checkpoints below retain their
 original source-bound facts. Current main CI has green quality/backend jobs and
 recorded preview/history-scan failures; no thresholds or detectors were weakened.
 
@@ -70,11 +71,6 @@ Current P1-01 review artifacts: [report](docs/implementation/phase-01/reports/P1
 The public progress projection still counts only the approved Phase 0 task pack;
 its earliest unfinished phase is not a prohibition on the explicitly authorized audit.
 No Phase 1 completion percentage is published before its task denominator is approved.
-The separately approved Phase1 checklist displays all26 curated steps and verified
-completion checkmarks without a counting denominator. See the
-[checklist receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
-The daily09:00 America/New_York documentation upkeep established by that workflow
-does not authorize application deployment, a new task or phase acceptance.
 
 ## 2. Initial planning horizon
 
@@ -160,7 +156,7 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | P0DOC-003 | Phase0/UI | Consolidate reviewed tokens/components/accessibility into docs/design/DESIGN_SYSTEM.md before UI grows | Proposed; provisional foundation documented in UI_FOUNDATION.md | Maintainer/P0-04 or next UI flow; no final brand approval implied |
 | P0DOC-004 | Phase0/P0-06→07 | Propose docs/product/GLOSSARY.md for canonical workspace/source/attribution/permission vocabulary before financial semantics expand | Proposed; required current semantics already in workspace/source contract | Maintainer/P0-07; no new financial rule or implementation task authorized |
 | PLAN-01-001 | Phase 1 | Reconcile tenant/config/source/worker contracts, provider capability evidence and consent/cursor/event ordering; prepare traceable pack | Authorized documentation run; provisional reconciliation and26-task draft prepared for planning review; no implementation approval | Maintainer; review P1-DEC-01–08 and pack, repeat delta at accepted Phase0 closure before execution |
-| PLAN-P1-HISTORY-001 | Phase1 history/storage/sync | HIST-01 provider range/change contract; HIST-07 call/cost baseline; HIST-03 local reads; HIST-05/06 storage/erasure | Proposed supplied correction assessed in [P1-16 report](docs/implementation/phase-01/reports/P1-16_REPORT.md); no new task IDs, hard edges or execution approval | Provider owner: HIST-01 before range optimization; P1-19/20 local-read consumers; P1-21/25 privacy/storage before real data; P1-22 budgets; maintainer to authorize expanded research |
+| PLAN-P1-HISTORY-001 | Phase1/P1-03/10/12/15/19/20/21/22/25/26 | [Local history and bounded synchronization plan](docs/implementation/phase-01/HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md); seven sections below, preserving completed steps and financial/access invariants | Proposed; incorporated into roadmap/development planning on maintainer request, no new implementation or policy approval | Maintainer and section owners; verify capabilities/rights and baseline before optimization, storage/retention decisions before affected client use; [integration report](docs/implementation/phase-01/reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md) |
 | PLAN-02-001 | Phase 2 | Preserve provisional currency/coverage/freshness/removal rules and deterministic analytics; reconcile after Phase1 canonical/event evidence | Phase0 N+2 lookahead recorded in P0-13; specification/pack approval still pending | Maintainer/planning run; Phase1 milestones or material contract changes |
 | FOLLOWUP-P009-01 | Phase 1/provider approval | Resume provider comparison, FinGoal enrichment/business/webhook/refresh and cost/data-use-rights research | Deferred by maintainer acceptance of existing Phase0 Sandbox scope; capabilities/rights not inferred | Provider owner/maintainer; before affected P1-02/P1-03/P1-15 approval, expanded Sandbox capability, live/paid/customer-data use; carry into Phase0 closure |
 | FOLLOWUP-SECRET-BASELINE-01 | CI / historical source metadata | Review4 existing generic-detector alerts: one marked synthetic fixture and3 independently rehashed public source digests; no new P1-10 findings | Further attention required; no scanner rule/threshold changed, no new credential exposure | Maintainer/CI owner; [P1-10 evidence](docs/implementation/phase-01/reports/P1-10_REPORT.md), before claiming full-history security green |
@@ -175,4 +171,34 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 
 ## 5. Maintenance and approval
 
+Direct requests in the roadmap-maintenance chat trigger documentation, planning
+and compatible hosted-metadata updates in that request. The existing daily09:00
+America/New_York check is additional control, not the primary update mechanism.
+
 Follow the Phase Planning Protocol for readiness definitions, thresholds, proposal handling, reconciliation and independent approval. Preserve phase task IDs and accepted evidence. A planning draft is not authorization to change code, provision infrastructure, access financial data or begin the next phase. Read-only status requests may identify stale roadmap fields but must not silently edit them. Where planning and code work conflict, keep the affected dependency blocked and request a decision. Do not block an unrelated current task merely because an optional later-phase proposal is pending.
+
+## 6. Proposed history and synchronization work — PLAN-P1-HISTORY-001
+
+Source: [maintainer-supplied plan](docs/implementation/phase-01/HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md).
+HIST identifiers are proposal sections, not manifest task IDs. All seven remain
+proposed; existing completed steps retain their source-bound acceptance. No
+phase denominator, implementation batch or provider/paid/live use is approved.
+
+| Section | Planned result | Existing step / owner | Next action and readiness evidence |
+|---|---|---|---|
+| HIST-01 | Verified changed-range and storage-rights contract | P1-03/10/12; provider owner | Dated documented/demonstrated/unsupported/unknown matrix for filters, signed ranges, page limits, ordering, old corrections/removals and applicable rights. Missing capability keeps that optimization off. |
+| HIST-02 | Changed-range ingestion with safe reconciliation | Follow-up to completed P1-12; P1-03/10/13, sync owner | Propose run/filter-bound cursors and qualified catch-up/sweep; prove exact result equivalence, crash/revocation safety and no deletion from missing/incomplete pages. Cadence awaits evidence/decision. |
+| HIST-03 | Local PostgreSQL reads with honest freshness | P1-19/20; API/UI owner | Zero provider calls for history reads/reopens; authorized stored history survives provider outage; separate local-write time, source freshness, gaps and job state. |
+| HIST-04 | Reuse qualified enrichment observations | Follow-up to completed P1-15; P1-19/22, enrichment owner | Reconcile against accepted b106f1b results; verify version/route/schema-bound reuse and no duplicate send/effect for unchanged history. No upstream billing saving is assumed. |
+| HIST-05 | Proven storage/key/recovery protection | P1-21/25; security/infrastructure owner | Inventory volumes/WAL/exports/copies/keys; evidence for encryption/TLS, key custody and recovery/negative access. Infrastructure changes and RPO/RTO remain separate decisions. |
+| HIST-06 | Scoped retention/export/erasure and restore suppression | P1-21; privacy owner | Propose per-data-class rights/purpose/retention matrix and ordered erasure/export; verify partial failure, revocation and deletion after restore. No universal or indefinite retention period. |
+| HIST-07 | Measured calls, quotas and cost model | P1-22 and sync follow-ups; operations owner | Compare identical 1/24-month and10,000-transaction synthetic scenarios, counting inventory/schema/retries/enrichment/refresh. Separate request counts, contractual estimates and invoices before budget/cadence decisions. |
+
+Recommended sequence: HIST-01 and a minimal HIST-07 baseline; documentary
+HIST-05/06 audit can proceed independently; then an explicitly assigned HIST-02
+follow-up. HIST-03 can use existing local reads independently in P1-20; HIST-04
+builds on closed P1-15. Required protection/retention decisions precede affected
+real-data use, followed by P1-25 regression and independent P1-26 acceptance.
+This adds no hard dependency edges or release dates. P1-16 remains the next
+normal development candidate on a fresh continuation. Phase2/3 reuse qualified
+local history/readiness under existing PLAN-02-001/03-001; no new phase is started.

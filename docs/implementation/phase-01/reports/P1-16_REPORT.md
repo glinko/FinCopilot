@@ -197,3 +197,30 @@ Source directories/tests/harnesses/lockfiles are byte-identical to tested8fb771d
 Committed snapshot is Phase1/checkpointP1-16,26 visible/16 completed,null mandatory/
 percentage; counting phases[0] and task visibility[0,1] remain unchanged. Windows
 repository hygiene exits0,642 files/no findings; concurrent design work is excluded.
+
+## Accepted planning-baseline integration and publication guard
+
+The first metadata publication parsed the staged snapshot with the deployed API,
+then stopped before writing: live sourceeb9d257 was not in this branch's ancestry.
+No guard was disabled and no live progress/state was replaced. Read-only discovery
+found the separate maintainer-authorized history-planning integration now on
+main/origin/main at291fdfdef6643f6ba5b854ea160721ce204d3207. It already includes the
+supplied unchanged plan, ten proposed task addenda, traceability/register and
+publication receipts. P1-15 source is now on main, still not deployed.
+
+Actual maintainer answer: «Да, локальное слияние и обновление /roadmap» authorizes
+only local feature-branch baseline integration and progress-only publication,
+without push/main mutation/application deployment. Created isolated worktree
+`C:/Users/admin/.codex/worktrees/p116-history-integration/FinCopilot`, branch
+`codex/p1-16-history-integration`, from verified65af0dd. Merged accepted main291fdfd;
+four documentation/curation conflicts retain both P1-16 closure/ADR-020 and all
+HIST-01–07 proposals/addenda. Counting phases[0], visibility[0,1],16 completions,
+unknown denominator and independent P1-26 remain. No new task/edge/policy.
+
+`git diff8fb771d -- apps packages tests scripts infrastructure compose.yaml
+uv.lock pyproject.toml` is empty after integration: financial code, migrations,
+test source, installed modules and harness inputs remain fully tested8fb771d.
+Main/origin/main remain291fdfd. Original working tree/branch and all concurrent
+design/transfer/plan artifacts remain untouched. Latest committed projection,
+scanner and source comparison are repeated on the merged baseline before metadata
+publication; original failed ancestry check remains evidence, not a success.

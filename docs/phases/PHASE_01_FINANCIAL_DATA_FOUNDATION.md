@@ -1,5 +1,15 @@
 # Phase 1 — Financial Data Foundation
 
+> Planning update2026-12-07: [PLAN-P1-HISTORY-001](../implementation/phase-01/HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+> is incorporated as seven proposed history/storage/sync follow-ups in the
+> [roadmap register](../../ROADMAP.md#6-proposed-history-and-synchronization-work--plan-p1-history-001)
+> and existing task addenda. Current verified source closes P1-15 atb106f1b;
+> the deployed financial runtime remains P1-14/schema0022. Local PostgreSQL reads
+> are reused; changed-range ingestion, enrichment reuse, storage/key evidence,
+> retention/export/erasure and measured budgets need their recorded verification
+> and applicable decisions. This note approves no new mandatory task, denominator,
+> retention period, infrastructure/provider change, implementation batch or phase.
+
 > P1-01 reconciliation update (2026-12-05): P0-16 is accepted and the bounded
 > architecture audit is authorized. Use the [current source reconciliation](PHASE_01_RECONCILIATION.md)
 > and [extension map](../architecture/PHASE_01_EXTENSION_MAP.md). Task dependencies

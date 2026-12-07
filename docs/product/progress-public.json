@@ -15,7 +15,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Sixteen steps are closed, including stable category identities, versioned exact mappings and protected confirmations with explicit Owner conflict correction. Bank facts and independent purpose/tax decisions are preserved. Application enablement, production rights and independent phase acceptance remain separate; numerical progress awaits denominator approval."
+      "Sixteen steps are closed, including stable category identities, versioned exact mappings and protected confirmations with explicit Owner conflict correction. Bank facts and independent purpose/tax decisions are preserved. Application enablement, production rights and independent phase acceptance remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -350,7 +350,8 @@
     ],
     "P1-10": [
       "Receiver and notification worker remain default-off. The accepted application is published to review/synthetic; vendor-hosted delivery and production use remain unverified.",
-      "Ready notification is not imported data, complete history or source ordering/removal evidence; ingestion and privacy consumers remain separate."
+      "Ready notification is not imported data, complete history or source ordering/removal evidence; ingestion and privacy consumers remain separate.",
+      "PLAN-P1-HISTORY-001 / HIST-01 / HIST-02 (proposed planning follow-up): Qualified webhook ranges. Check signed range metadata independently for each event type, duplicates, reordered/lost events and missing ranges. A notification is only a wakeup until its range/completeness semantics are demonstrated. Unknown/missing metadata never proves no changes or authoritative deletion."
     ],
     "P1-11": [
       "No new vendor-hosted bank-page import, production use, deployed worker or external provider activation claimed.",
@@ -362,7 +363,8 @@
     ],
     "P1-12": [
       "No verified provider change feed or refresh mutation; overlapping available-data snapshots preserve gaps and never infer removal. P1-13 owns authoritative corrections and identity reconciliation.",
-      "Poller/consumers remain unactivated; actual new-aggregator app use, production pricing/budgets and customer-data rights remain separate."
+      "Poller/consumers remain unactivated; actual new-aggregator app use, production pricing/budgets and customer-data rights remain separate.",
+      "PLAN-P1-HISTORY-001 / HIST-01 / HIST-02 / HIST-07 (proposed planning follow-up): Bounded changed-range follow-up. Propose an explicit run/source/filter/revision-bound scope and cursor, atomic page/checkpoint/outbox persistence, range coalescing and qualified periodic reconciliation for missed/old changes. Preserve inventory/authority/consent checks and cooldown. Test late corrections/date changes, pending-to-posted, explicit removal, paging changes and crash/revocation races against an exact full-reference result; measure all ancillary calls before setting a cadence."
     ],
     "P1-13": [
       "No verified Quiltt change ordering/removal protocol or new live-aggregator E2E. Explicit Mock removals and Owner-selected observed versions are synthetic-only verified scope.",
@@ -374,7 +376,29 @@
     ],
     "P1-15": [
       "Selected-field completeness is not full upstream processing or causal bank-revision alignment. Profile Insights and production/commercial/data-use rights remain unverified.",
-      "Internal service only; no application/provider/worker activation, duplicate direct submission or paid refresh. Delivery, readiness/UI and privacy lifecycle remain separate steps."
+      "Internal service only; no application/provider/worker activation, duplicate direct submission or paid refresh. Delivery, readiness/UI and privacy lifecycle remain separate steps.",
+      "PLAN-P1-HISTORY-001 / HIST-04 (proposed planning follow-up): Enrichment reuse follow-up. Reconcile against the now-closed b106f1b observations/effective-result contract. Reuse only results matching bank/source/canonical/schema/route versions and supported timestamps; verify unchanged rereads create no new processing/send effect, stale results are rejected and confirmed classifications survive. Reading existing remoteData is distinct from paid submission or upstream automatic enrichment; no cost saving or production right is inferred."
+    ],
+    "P1-03": [
+      "PLAN-P1-HISTORY-001 / HIST-01 (proposed planning follow-up): Provider contract and storage rights. Record documented/demonstrated/unsupported/unknown date filters, timezone boundaries, page limits, ordering, corrections/removals and applicable storage/use rights. Verify the selected version and scoped Sandbox before enabling an optimization; retain unknown rights/capabilities as explicit limits."
+    ],
+    "P1-19": [
+      "PLAN-P1-HISTORY-001 / HIST-03 / HIST-04 (proposed planning follow-up): Qualified local-history freshness. Keep local write time, trustworthy source freshness, history coverage/gaps, enrichment coverage and background-work status distinct. Provider outage must not erase authorized stored facts or turn partial history into complete/fresh data. Readiness for later analytics must carry those qualifications."
+    ],
+    "P1-20": [
+      "PLAN-P1-HISTORY-001 / HIST-03 (proposed planning follow-up): Read local history without provider calls. Plan lists/details/filters against the canonical PostgreSQL repository, with zero provider calls on opening/reopening history. Refresh requests a separate bounded job. Verify authorized stored-history reads during provider outage, cross-tenant/source denial and visible stale/partial states. Local retention, permission to view and permission to acquire new facts remain independent."
+    ],
+    "P1-21": [
+      "PLAN-P1-HISTORY-001 / HIST-05 / HIST-06 (proposed planning follow-up): Storage protection, retention and erasure. Inventory live volumes/WAL/exports/backups/keys, prove actual encryption/TLS and separate key custody, and propose explicit RPO/RTO rather than claiming defaults. Define per-data-class rights/purpose/retention and scoped export/ordered erasure across observations, mappings, work/outbox/queues and derivatives. Verify partial external failure remains pending/failed and restored backups apply newer revocation/deletion suppression before service. No blanket seven-year or indefinite retention policy, infrastructure change or new client-data right is adopted."
+    ],
+    "P1-22": [
+      "PLAN-P1-HISTORY-001 / HIST-04 / HIST-07 (proposed planning follow-up): Measured provider calls and budgets. Measure attempts/retries, inventory/schema checks, pages/records and changed/unchanged observations, enrichment reads/submissions and forced refresh separately. Benchmark identical synthetic 1/24-month and 10,000-transaction scenarios. Distinguish measured requests, versioned contractual rate-card estimates and actual invoices; no fixed savings claim. Keep private scoped usage ledgers authorized, public labels bounded, and privacy/revoke/delete work independent of financial sync quotas."
+    ],
+    "P1-25": [
+      "PLAN-P1-HISTORY-001 / HIST-02 / HIST-03 / HIST-04 / HIST-05 / HIST-06 / HIST-07 (proposed planning follow-up): History optimization regression plan. Before adopting the affected optimizations, require exact result equivalence against full-reference reconciliation, zero-call local reads, unchanged enrichment idempotency, actual restricted DB/broker crash/revocation/pagination negatives, scoped export/deletion and protected restore-time anti-resurrection. Retain existing evidence and failures; planned scenarios here are not executed tests or automatic task-completion claims."
+    ],
+    "P1-26": [
+      "PLAN-P1-HISTORY-001 / HIST-01–07 (proposed planning follow-up): Independent phase handoff. Independently reconcile adopted/deferred history proposals, provider/contract evidence, actual storage/key/recovery controls and remaining retention/cadence/budget decisions against the intended revision. Carry qualified local history/enrichment/freshness into Phase2/3. Proposal inclusion, checklist counts and individual step completion do not approve the denominator, phase, deployment or live/paid use."
     ],
     "P1-16": [
       "Internal source service only; no application, HTTP/UI, provider or worker activation. Legacy free-text confirmations remain protected without guessing stable IDs.",
@@ -391,6 +415,7 @@
   ],
   "changelog": [
     "2026-12-07: P1-16 stable taxonomy and protected category-only decisions verified under delegated step completion. All373 actual PostgreSQL/broker scenarios pass without omissions; runtime publication remains separate.",
+    "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01–07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
     "2026-12-07: P1-15 embedded FinGoal observations verified under delegated step completion, with immutable provenance, explicit local routes and preserved confirmed choices. Accepted P1-14 history is on main and published review/synthetic; P1-15 remains source work.",
     "2026-12-07: Phase1 task checklist prepared separately from numerical progress approval. Verified step completions retain evidence; the phase denominator and percentage remain unknown. Runtime publication is tracked separately.",
     "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",

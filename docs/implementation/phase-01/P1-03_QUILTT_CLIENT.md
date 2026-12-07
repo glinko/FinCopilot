@@ -90,3 +90,16 @@ rights and upstream automatic enrichment must inform decisions, without automati
 unapproved egress or double processing. P1-03 supplies typed routing contracts and
 reviewable [ADR-016](../../decisions/ADR-016-provider-composition.md); persistent
 routing/source migration/enrichment history and cost execution remain in P1-08/13/15/22.
+
+
+## PLAN-P1-HISTORY-001 — proposed planning follow-up
+
+HIST-01: **Provider contract and storage rights**. See the [source plan](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+and its [planning integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+Record documented/demonstrated/unsupported/unknown date filters, timezone boundaries, page limits, ordering, corrections/removals and applicable storage/use rights. Verify the selected version and scoped Sandbox before enabling an optimization; retain unknown rights/capabilities as explicit limits.
+
+Status: proposed. This addendum preserves the task's existing status, accepted
+revision/evidence and mandatory criteria. It is planning input for an explicitly
+authorized follow-up or affected future step; material policy/contract changes
+need their own decision. Section IDs are not new tasks or hard dependencies.

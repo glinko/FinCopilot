@@ -24,6 +24,21 @@ independent acceptance when no questions/deviations remain. Phase completion
 P1-26 requires independent review and authorized phase acceptance. P1-25 is an
 ordinary testing step, not a phase approval gate. One step per invocation remains.
 
+## Current planning
+
+Current planning addition: [PLAN-P1-HISTORY-001](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+is incorporated as seven proposed sections in the
+[roadmap register](../../../ROADMAP.md#6-proposed-history-and-synchronization-work--plan-p1-history-001),
+existing task addenda and [traceability](TRACEABILITY.md). P1-12/15 remain completed;
+their optimizations are visible future follow-ups. P1-19/20 plan zero-call local
+history/freshness, P1-21 storage/retention/export/erasure, P1-22 measured usage/cost,
+and P1-25/26 verification/handoff. Section IDs add no tasks or denominator and
+grant no implementation, infrastructure, retention, provider or paid/live authority.
+See the [integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+Documentation/roadmap updates follow direct maintainer requests in the current
+upkeep chat; daily09:00 America/New_York checking remains additional control.
+
 ## Historical checkpoints
 
 The following source-bound records preserve earlier checkpoints and publication
