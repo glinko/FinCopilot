@@ -1,6 +1,7 @@
 # Roadmap Phase 1 checklist and documentation upkeep
 
-Status: in_progress. Explicit maintainer request, 2026-12-07: keep documentation
+Status: review; source verified, source-bound publication approval pending.
+Explicit maintainer request, 2026-12-07: keep documentation
 and the hosted roadmap current; display Phase1 steps like Phase0, with verified
 completion checkmarks. This bounded portal correction does not execute P1-15.
 Base `eef4c36d57c85735353db1ac198511c840594a7d`, branch
@@ -65,3 +66,54 @@ connection. Strict existing host-key verification and noninteractive operator
 login pass. Use a separate roadmap-checklist verification checkout; do not change
 the concurrently active P1-15 checkout/tests. No runtime changes, metadata
 publication or authenticated hosted-browser verification performed.
+
+## Final implementation evidence
+
+Verified product/source revision: `c365b749003c334201497faff5899a0abd5eaae2`.
+Later report/runbook changes do not change the tested API/exporter/frontend/tests.
+Task/phase states and approval inventories are preserved: public_pack_phases=[0],
+public_task_phases=[0,1]. Candidate source has26 listed Phase1 steps,14 verified
+closed steps, mandatory=null, progress=null, checkpointP1-14. P1-15 code from the
+other chat is excluded; source acceptance and deployment are not claimed here.
+
+| Check | Command / environment | Exit | Result |
+|---|---|---|---|
+| Native snapshot/publisher | In isolated `/srv/fincopilot/roadmap-checklist-verification`, `PYTHONPATH=apps/api/src:packages/financial-domain/src /srv/fincopilot/p015-verification/.venv/bin/python -m pytest tests/backend/unit/test_progress_snapshot.py tests/repository/test_roadmap_publisher.py -q` |0|39 passed,12 subtests, zero omissions |
+| Frontend regression | Windows Node24.22.3/pnpm10.34.9, `pnpm --filter @fincopilot/web test -- tests/project-portal.test.tsx` |0|Vitest actually ran all17 files/97 tests; all passed |
+| Frontend types | Same pins, `pnpm --filter @fincopilot/web typecheck` |0|TypeScript passes |
+| Frontend lint | Same pins, `pnpm --filter @fincopilot/web exec eslint src/components/project-portal.tsx src/lib/portal.ts tests/project-portal.test.tsx` |0|Pass |
+| Production build | Same pins, `pnpm --filter @fincopilot/web build` |0|Next production compilation, TypeScript,17 pages and trace collection pass; no app start/deployment |
+| Python quality | Existing Python3.12 environment, `python -m ruff check` / `python -m ruff format --check` on changed three Python files; `python -m mypy apps/api/src/fincopilot_api/progress.py` |0|Pass |
+| Scanner | Native unchanged `verify_secret_scanner` and Gitleaks task commit delta eef4c36..c365b74 |0|Synthetic canary/default detector pass; zero new findings; no full-history security-green claim |
+| Runtime compatibility | Read-only helper invokes the actual deployed API ProgressSnapshot parser against candidate bytes via stdin |0|Old reader rejects the unapproved-denominator list, as expected; publication must wait for compatible runtime |
+| Hosted baseline | Actual deployed `read_snapshot('/progress')` and normal TLS HTTPS `/roadmap/` |0|Sourceb5fd5c6, checkpointP1-14, stale=false; HTTP200. No authenticated browser journey claimed |
+
+The first incremental verification bundle used eef4c36 as its prerequisite, but
+the accepted runtime checkout had only b5fd5c6. Fetch refused without live changes.
+Rebuilding the bundle from the actual available b5fd5c6 prerequisite succeeded.
+An initial local commit lacked configured author identity; it failed without a
+commit. Retried with the existing repository's Codex author identity as per-command
+settings, without altering global Git configuration. Build-generated next-env
+changes are removed from the review diff; no lockfile/dependency/source upgrade.
+
+## Publication handoff and remaining gate
+
+The existing [deployment runbook](../../../operations/REVIEW_DEPLOYMENT_RUNBOOK.md)
+requires an independently accepted, source-bound release before promotion. This
+bounded correction remains under INFRA-REVIEW-01's source/publication gate;
+ordinary Phase1 financial step closure policy is not a portal release approval.
+Request maintainer approval of this concrete checked revision for publication.
+Then use the normal guarded existing review release path: stage source-bound
+API/web images and compatible projection, check capacity/health, take/prove the
+consistent encrypted recovery snapshot under the operation lock, retain all22
+applied migration fingerprints (no new migration), release exact images, validate
+the deployed reader/list and real authenticated browser, record actual receipt.
+Preserve financial/provider/worker state, identities, notes/uploads and schedules.
+Rollback restores the compatible old progress/sync-state pair before an old
+reader; preserve the recovery set and never reset data.
+
+No main merge, push, Actions run, app/image restart, provider call, financial DB
+read/write, schedule change on the VM or metadata promotion occurred. Existing
+hosted CI/security follow-ups, F16-01/02, PLAN-02-001/03-001 and independent phase
+acceptance remain visible and unchanged. Daily Codex documentation upkeep is
+active; systemd publisher installation remains separate and unperformed.
