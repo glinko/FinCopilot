@@ -1,5 +1,12 @@
 # P1-18 — Domain Event System
 
+Maintainer acceptance confirmed 2026-12-07: «Принял. Запуш, слей в main,
+продолжай 19». Accepted branch tip:
+`d31c8d4ecf2057db701a9ad5083a87ce6938afa3`, with verified executable core716c2db
+and test revisionb2bc556 as recorded below. Push/main integration and exactly
+P1-19 are authorized by this new instruction; deployment is not authorized.
+Historical execution and publication evidence below remains unchanged.
+
 Status: completed, implementer_verified at `b2bc55647895e04917238c992531219ad941f80e`. Explicit assignment 2026-12-07. Maintainer accepted P1-17
 at `d4f1764ef6350e46d4caf7db499b4f997c928333` in the same invocation.
 Base: that revision; branch `codex/p1-18-domain-events`, worktree

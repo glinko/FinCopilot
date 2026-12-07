@@ -1,5 +1,12 @@
 # Phase 1 acceptance and scoped continuation log
 
+## P1-18 — maintainer confirmation, 2026-12-07
+
+«Принял. Запуш, слей в main, продолжай 19» accepts tip
+`d31c8d4ecf2057db701a9ad5083a87ce6938afa3`, authorizes its push/main integration
+and exactly P1-19. The verified core/test/publication revisions in the original
+closure remain authoritative; no application deployment or phase acceptance.
+
 ## P1-18 — implementer_verified,2026-12-07
 
 Source b2bc55647895e04917238c992531219ad941f80e:613 native units,421 full restricted PG/broker cases without
