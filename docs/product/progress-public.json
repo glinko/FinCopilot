@@ -11,7 +11,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Thirteen steps are closed, including observed-bank revisions, pending/posting/removal and confirmed canonical identity, incremental rereads and notifications. History and confirmed decisions remain; ambiguous matches require review. Source enablement, production rights and independent phase acceptance remain separate; numerical progress awaits denominator approval."
+      "Fourteen steps are closed, including exact balance observations, independent balance-source selection and observed transaction reconciliation. History, original unknowns and qualified timestamps remain visible. Application/source enablement, production rights and independent phase acceptance remain separate; numerical progress awaits denominator approval."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -205,6 +205,11 @@
       "accepted": true,
       "evidence": "implementer-verified-P1-13-observed-reconciliation",
       "revision": "74b42d947fd790ece78c7293b3080513cc088dfe"
+    },
+    "P1-14": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-14-balance-observations",
+      "revision": "f13a2e569bc3e7a808feaf6ffb8d148557074597"
     }
   },
   "report_summaries": {
@@ -227,7 +232,8 @@
     "P1-10": "Maintainer confirmed the verified minimized webhook inbox and recoverable notification handoff. Accepted history is integrated in main and published to the existing review/synthetic runtime. Receiver/worker remain default-off; vendor delivery and external enablement remain separate.",
     "P1-11": "Maintainer confirmed verified initial/history synchronization: bounded exact bank pages, separate provenance/minimal issues and atomic sealed checkpoint/outbox under current source/consent checks. Local source only; importer remains opt-in.",
     "P1-12": "Verified durable local/notification/periodic requests, captured coalescing barriers, atomic existing page persistence and shared source/configuration cooldown. Restricted PostgreSQL and real broker recovery passed. Opt-in local source only; no deployed poller, provider refresh or unsupported source revision/removal claim.",
-    "P1-13": "Observed bank versions, explicit canonical identity and transaction-source choices preserve history and confirmed decisions. Atomic revision/currency/allocation and authorization guards verified on synthetic records; no fuzzy merge or snapshot deletion inference."
+    "P1-13": "Observed bank versions, explicit canonical identity and transaction-source choices preserve history and confirmed decisions. Atomic revision/currency/allocation and authorization guards verified on synthetic records; no fuzzy merge or snapshot deletion inference.",
+    "P1-14": "Exact, idempotent balance observations retain source record time, retrieval time and original unknowns. Explicit confirmed balance-source choices are independent of transaction selection; alternate copies are not summed. Restricted PostgreSQL and access/revocation checks passed on synthetic records."
   },
   "tests": {
     "P0-07": [
@@ -262,6 +268,11 @@
       "505 native units;321 actual restricted PostgreSQL/broker cases, zero omissions.",
       "Current253 plus68 exact broker omissions covered by dedicated worker profile;clean1/recovery1, protected0006-to0021 restore/upgrade and database-loss probes pass.",
       "Original pagination/reset budgets, exact currency totals and concurrent source/reference deletion cases pass."
+    ],
+    "P1-14": [
+      "529 native units;339 actual restricted PostgreSQL/broker cases, zero omissions.",
+      "Current271 and68 exact broker omissions covered by the worker profile;clean1/recovery1 and protected0006-to0022 restore/upgrade/DB-loss checks pass.",
+      "All18 balance SQL cases execute: exact values, replay/concurrency, atomicity, source selection/history, wrong authority and revoked/stale work."
     ]
   },
   "limitations": {
@@ -304,6 +315,10 @@
     "P1-13": [
       "No verified Quiltt change ordering/removal protocol or new live-aggregator E2E. Explicit Mock removals and Owner-selected observed versions are synthetic-only verified scope.",
       "Source choice fences financial commits; operators stop old polling separately. Both source rights, vendor retirement and full privacy/readiness/UI remain separate."
+    ],
+    "P1-14": [
+      "Internal service and protected Sandbox reader are source work; no timer/consumer, paid refresh or new live vendor E2E is activated.",
+      "Unknown account semantics retain original facts without invented cash/debt. Full scoped erasure and restore suppression remain P1-21; production rights and phase acceptance remain separate."
     ]
   },
   "changes": [
@@ -315,6 +330,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",
     "2026-12-07: P1-13 observed transaction reconciliation verified under delegated completion. Canonical identities/history, explicit review and native reference integrity retained; application/provider activation separate.",
     "2026-12-07: Maintainer confirmed P1-12. Current development phase and latest accepted checkpoint are tracked separately from approved numerical progress; Phase1 active, P1-12 completed.",
     "2026-12-07: P1-12 incremental rereads, durable coalescing and shared cooldown verified under delegated step completion. Quiltt Sandbox Finicity/MX/history configured separately; MX enrichment remains off. Application publication and new-aggregator E2E remain separate.",
@@ -336,6 +352,6 @@
   ],
   "development": {
     "current_phase": 1,
-    "checkpoint": "P1-13"
+    "checkpoint": "P1-14"
   }
 }

@@ -281,3 +281,26 @@ No unresolved plan departure/question; thirteen verified steps, no numerical pha
 progress or phase acceptance. P1-26 remains independent. P1-14 is next on fresh
 continuation. No second task, main integration/Actions or application rollout.
 All synthetic/provider/network/retention limitations remain source-bound.
+
+
+## P1-13 — maintainer confirmation, 2026-12-07
+
+Maintainer: «Принял. Продолжай» confirms checkpoint
+524525c730e9606abf61fead476441a749a08bf3; tested source74b42d9 and the original
+implementer_verified closure/limits remain intact. This assigns one next step,
+P1-14, without main integration, application rollout or phase acceptance.
+
+## P1-14 — verified step completion, 2026-12-07
+
+Implementer_verified under STEP_ACCEPTANCE_POLICY at
+f13a2e569bc3e7a808feaf6ffb8d148557074597; [report](reports/P1-14_REPORT.md).
+529 native units;339 actual restricted PG/broker cases,zero omissions; current271
+plus68 exact broker omissions covered by workers;clean1/recovery1, protected0006
+through0022 restore/upgrade/idempotence/owner/ACL/data/RLS and DB-loss probes pass.
+Exact provenance/record time, original unknowns, idempotent observations, current
+selection and independent confirmed balance-source cutover are verified. All21
+predecessors unchanged;0022 pinned after checks. Failed/cancelled candidates remain
+in the report. No new live provider E2E or production rights are claimed.
+Fourteen steps closed, no numerical denominator or independent phase acceptance;
+P1-26 remains independent. P1-15 is next on fresh continuation. No second task,
+GitHub push/main merge/Actions or application deployment.

@@ -133,3 +133,12 @@ Each original§1.31 checklist item remains mandatory; this table maps the implem
 | Phase2 handoff | P1-26 |
 
 Original Sandbox Ready versus Production Ready gates and all handoff artifacts in§1.32 are retained in P1-26. P0-09's existing unknown provider/commercial items are inputs, not accepted exceptions. The proposal does not remove a mandatory requirement to compensate for unavailable entitlement or data rights.
+
+
+P1-14 scoped evidence: [balance contract and golden cases](../../architecture/BALANCE_SYNCHRONIZATION.md)
+and [verified report](reports/P1-14_REPORT.md). F1-027/F1-028 cover exact amounts,
+unknowns and verified account semantics; F1-040 covers qualified provider time,
+authorized history/current selection and independent confirmed source provenance.
+Actual restricted PostgreSQL/HTTP, replay/concurrency/revocation and migration
+checks complement synthetic wire tests. Integrated Phase1/Phase2 acceptance and
+new live upstream capability verification remain separate.

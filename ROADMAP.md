@@ -1,13 +1,14 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-13 observed transaction reconciliation is verified at
-74b42d947fd790ece78c7293b3080513cc088dfe.505 native units,321 actual restricted PG/broker cases without omissions,
-current253/68 exact broker omissions, clean/protected restore/DB-loss checks pass.
-Thirteen Phase1 steps closed; P1-14 is next only on a fresh continuation.
-Local schema0021 is separate from the healthy published P1-10 application
-23ea159/p110_0018, review/synthetic. Provider/network activation remains separate.
-Current development is Phase1; portal-only progress is published atbd0c70f with
-checkpoint P1-13 while runtime images remain the P1-10 release. See the [task report](docs/implementation/phase-01/reports/P1-13_REPORT.md).
+Current implementation: P1-14 balance observations and independent balance-source
+selection verified at f13a2e569bc3e7a808feaf6ffb8d148557074597.529 native units,
+339 actual restricted PG/broker cases without omissions; current271/68 exact broker
+omissions, clean/protected0022 restore and DB-loss checks pass. Fourteen Phase1 steps
+closed. P1-15 FinGoal enrichment is next only on a fresh continuation.
+Local schema0022 is separate from the healthy published P1-10 application
+23ea159/p110_0018, review/synthetic. Current development is Phase1; portal progress
+publication is metadata only and retains the separate runtime release. See the
+[task report](docs/implementation/phase-01/reports/P1-14_REPORT.md).
 Quiltt Sandbox Finicity/MX/history configuration is verified separately; MX
 enrichment remains off and new-upstream app/E2E remains a follow-up.
 

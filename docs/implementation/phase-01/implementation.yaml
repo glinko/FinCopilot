@@ -152,7 +152,7 @@ tasks:
   report: reports/P1-13_REPORT.md
 - id: P1-14
   name: Balance Synchronization
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

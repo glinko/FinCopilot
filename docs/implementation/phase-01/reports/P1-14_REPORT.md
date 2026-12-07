@@ -2,7 +2,7 @@
 
 ## Status and source
 
-Status: in_progress. Continuation selects one task, P1-14; P1-13 was explicitly
+Status: completed. Continuation selects one task, P1-14; P1-13 was explicitly
 accepted by the maintainer on this invocation. Base: `524525c`, branch
 `codex/p1-14-balance-sync`. No other active implementation claim; the two existing
 untracked transfer artifacts are preserved. No push, Actions or application
@@ -109,15 +109,88 @@ target and actual native Linux gate pass, with no ignores added for these errors
    observations retain exact originals with unknown canonical amounts instead
    of failing the batch or guessing checking/cash. New SQL checks bound all raw
    values and preserve this distinction. Mandatory profiles will be rerun.
+   87ddab7 Python exit0,529 units. Its backend build was explicitly cancelled
+   (SIGINT/exit-2) before creating test containers when the final loan rule was
+   tightened: generic loan availability/limit remains original-only, with no
+   inference of revolving borrowing capacity. The superseded builder finished;
+   no orphan builder or test resource remained before the next checkout.
+5. ddc6c50 Python exit0,529 units. Backend exit1:30 passed,1 failed. The consent
+   test attempted a direct update without the mandated consent revision; immutable
+   history correctly rejected the fixture mutation. No consent protection was
+   weakened. f13a2e5 changes the test to the real versioned Owner revocation and
+   makes invalid multi-account batches exercise post-first-insert rollback, rather
+   than merely the duplicate-account input guard. Product source is unchanged.
+6. Verified candidate `f13a2e569` (full source revision recorded at closure): native
+   Python exit0,529 units; backend-current271 actual passes/68 exact permitted
+   broker omissions, all18 new balance cases execute; evidence gate passes.
+   Clean creation/idempotence1 pass. Recovery and workers are still pending here.
 
 Private evidence under `/srv/fincopilot/deployment-records/p114-{python,backend,workers}*.log`;
 only sanitized summaries enter this report. Original SQL/task/aggregate deadlines,
 assertions, nonce cleanup and scanner thresholds remain enforced. No customer
 records, live DB reset, paid refresh or provider experiment is performed.
 
-## Verification, closure and handoff
+## Historical checkpoint before final verification
 
 Mandatory current SQL/worker/migration evidence and final secret/diff checks remain
 pending. No completion or independent phase acceptance is claimed here. Once they
 pass without an unresolved question/departure, the ordinary step completion policy
 applies. P1-15 is a later invocation; no second task has started.
+
+
+## Final verified evidence and closure
+
+Closure mode: implementer_verified under STEP_ACCEPTANCE_POLICY. Exact tested
+source: `f13a2e569bc3e7a808feaf6ffb8d148557074597`; branch
+codex/p1-14-balance-sync, base524525c730e9606abf61fead476441a749a08bf3.
+No plan departure, outstanding task question or explicit independent step-review
+request remains. Independent phase acceptance is not claimed; P1-26 remains gated.
+All earlier failed/cancelled candidates above remain historical evidence.
+
+Final existing-VM native commands, in order, all exit0:
+
+| Check | Command | Actual evidence |
+|---|---|---|
+| Python | `.venv/bin/python scripts/ci-check.py python` |529 units, zero omissions; lint/mypy/repository/toolchain/format gates pass.99 checked Python files,108 unchanged legacy debt files; all original baseline entries retained. |
+| Real PG | `python3 scripts/verify-backend.py --isolated-only` |271 actual current passes,68 exact existing broker omissions; clean1/recovery1, protected0006-to0022 upgrade/idempotence/owner/ACL/IDs/history/nulls/exact currency totals/RLS; source DB unchanged. DB-loss readiness503/liveness200. |
+| Broker | `python3 scripts/verify-workers.py` |339 actual PG/broker cases, zero omissions; all68 omitted cases execute. Installed-source hashes match. |
+| Consumers | Node24.22.3 `node packages/api-client/generate.mjs --check`; `pnpm --filter @fincopilot/api-client typecheck`; `pnpm --filter @fincopilot/web typecheck` |All exit0, generated contract and consumers agree. |
+| Secrets | Gitleaks8.30.1 task delta524525c..source, unchanged detector/canary |Exit0, zero findings; canary/generic-key detection retained. Prior four full-history findings remain separate, not full security green. |
+
+Private logs: p114-python6.log, p114-backend6.log, p114-workers6.log under the
+existing deployment-records directory. All owned nonce containers/networks were
+cleaned; original SQL/task/aggregate deadlines and assertions remain unchanged.
+
+| Acceptance / scenario | Evidence |
+|---|---|
+| P1-14-TEST-001 / F1-027,F1-028 | Exact USD/EUR, large integers/context-independent Decimal, null versus zero, card/loan debt signs and capacity distinction; actual SQL golden cases and original-value relationship checks. Unknown canonical types retain raw exact observations without invented cash/debt. |
+| P1-14-TEST-002 / F1-040 | Serial/concurrent replay and conflict; atomic multi-account rollback after first insert; source record time versus retrieval, old/untimed observations, authorized history; independent confirmed-source cutover and rollback without changing transaction selection. |
+| P1-14-TEST-003 | Actual app-role denials for wrong Owner/tenant/direct writes; real versioned consent revocation, stale binding/configuration/lifecycle/account semantics; authenticated HTTP history/current cash and revoked visibility. Pre-fetch/post-fetch Profile inventory fencing in synthetic wire tests. |
+| Migration/API/docs |0022 additive;21 predecessors unchanged; null-only legacy provenance and exact supported recovery; OpenAPI/client and balance contract updated. |
+| Closure |Required checks and documentation complete, approved plan unchanged; delegated step completion applies. |
+
+## Limitations, documentation and handoff
+
+Synthetic/offline verification is not a new live Quiltt or aggregator experiment.
+The bounded internal service and protected reader are implemented; no public write
+API, timer/consumer, provider refresh, subscription or live banking is activated.
+A source choice changes selection, not paid vendor links or existing fetch callers.
+Both source rights must be verified at selection; unknown canonical types cannot
+be treated as known cash/debt aliases. Original observations remain, and later
+metadata correction must preserve structural type/currency history. Full scoped
+erasure/restore suppression remains P1-21. No new retention purpose is introduced.
+
+Created BALANCE_SYNCHRONIZATION contract/golden cases; updated API contracts and
+README, task/report/traceability/manifest, acceptance log, roadmap and curated
+public progress. No accepted ADR is superseded or new vendor capability inferred.
+Fourteen steps are closed; no approved mandatory denominator, percentage or phase
+acceptance is inferred. PLAN-02-001/PLAN-03-001 still require Phase2/3 reconciliation:
+analytics must consume selected source facts, qualified time, currency and ownership
+without adding alternate copies. This is input/handoff, not Phase2 implementation.
+
+Append0022 is pinned after verification. Rollback is protected restore or reviewed
+forward repair, preserving observations and source-choice history. Apply migration
+before new read projection when a rollout is separately authorized. Actual deployed
+application remains P1-10/23ea159/p110_0018, review/synthetic. P1-11 through P1-14
+remain source work. No GitHub push, main merge, Actions or application deployment.
+P1-15 FinGoal enrichment is next on a fresh invocation. Stop after this one step.
