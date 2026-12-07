@@ -139,3 +139,25 @@ one broker guard (full expected collection400); collection is not passing eviden
 Windows OpenAPI export check exits0 with unchanged actual schema. No HTTP/client,
 dependency/lockfile, runtime image or infrastructure input change. Full native
 current/clean/recovery/broker checks remain in progress against this source.
+
+## Corrected actual PostgreSQL checkpoint
+
+At8f897d2 the unchanged backend harness current profile exits0:329 passed,
+71 exactly enumerated broker omissions,383.04s; validator confirms400 collected
+cases. All26 new attribution cases pass, including exact mixed atomic rollback,
+manual conflict/review queue, current minimal projection, direct source denial
+*after grant*, six authority/input invalidations, read/revoke and source/grant
+races, and wrong-workspace/version anchor FK rejection. The same maximum24-month
+reset/persona scenarios pass with the original statement and harness timeouts.
+The shared indexed anchor resolves the observed regression without weakening
+lineage, RLS, assertions or budgets. Clean1/2.10s and recovery1/1.41s pass without
+omissions; protected restore/DB-loss completion and full400-case broker evidence
+are recorded below when actually complete. Step stays in_progress meanwhile.
+
+The backend harness subsequently exits0: protected isolated pg_dump/restore at0006
+upgrades/idempotently reachesp117_0025 with owner/ACL fidelity, stable identities,
+history/nulls/exact currency totals and runtime RLS preserved. Controlled isolated
+DB loss returns sanitized readiness503/liveness200. Only owned resources removed.
+The full400-case PostgreSQL/Redis/RabbitMQ profile now runs against the same8f897d2;
+installed API/domain attribution, worker/provider and telemetry hashes match that
+source. No test deadline, scanner threshold, source RLS or live service changed.
