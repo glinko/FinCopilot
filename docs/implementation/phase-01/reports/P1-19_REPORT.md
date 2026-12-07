@@ -1,6 +1,6 @@
 # P1-19 — Data Quality Engine
 
-Status: review; source `dccfa6c5077028a2719ff721847cd89a685efa24`, not accepted. Explicit assignment 2026-12-07 after maintainer acceptance
+Status: completed, maintainer_accepted at `17792b52a01ec1f5a0ec2709e95bf4f5327cd5ee`; tested source dccfa6c. Explicit assignment 2026-12-07 after maintainer acceptance
 of P1-18 tipd31c8d4. Accepted code/test/history was pushed on
 `codex/p1-18-domain-events` and fast-forwarded/pushed to main at
 `c7b98a8ed2829d19376314608cb410c0b90dfe55`; main and origin/main agree.
@@ -235,3 +235,14 @@ state and publication receipt:
 `/srv/fincopilot/deployment-records/p119-85455ba6-publication/`.
 Only progress metadata changed; no application/schema/provider activation.
 The local review branch remains unpushed; origin/main stays accepted c7b98a8.
+
+
+## Maintainer acceptance and separate repair assignment
+
+2026-12-07: maintainer explicitly accepts 17792b52a01ec1f5a0ec2709e95bf4f5327cd5ee and assigns repair of the
+large-demo reset timeout plus full regression without increasing SQL deadlines.
+Original failed profiles and focused successful evidence remain unchanged.
+0027 is pinned after this actual acceptance;19 closed/26 visible, no denominator,
+phase acceptance or application rollout. The review exception is resolved by the
+maintainer. Current repair evidence is in [P1-18_DEMO_RESET_REPAIR.md](P1-18_DEMO_RESET_REPAIR.md).
+No P1-20 implementation is started. No new full-profile pass is inferred here.

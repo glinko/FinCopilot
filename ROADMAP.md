@@ -1,43 +1,20 @@
 # Financial Copilot — Development Roadmap
 
-Current task: P1-19 Data Quality Engine, review at source `dccfa6c5077028a2719ff721847cd89a685efa24` on
-codex/p1-19-data-quality.639 native units/120 typed modules and all17 focused
-real PostgreSQL/broker quality cases pass; task-only backend16/one exact broker
-omission, clean/recovery/protected0027 restore and DB-loss checks pass. Readiness
-separates source clocks, local writes, history completeness, cash, currency,
-classifications/enrichment and actual source/consent authority. Unknown proof
-remains unknown. See [report](docs/implementation/phase-01/reports/P1-19_REPORT.md)
-and [contract](docs/architecture/DATA_QUALITY.md).
-
-Full regression remains red: existing maximum24-month multiple-business demo
-reset times out57014 on accepted main c7b98a8 too, without P1-19. The accepted
-P1-18 remains completed with this newly observed attention item; no dependency
-is blocked or auto-reopened. P1-19 closure awaits this concrete regression decision.
-Bounded reset profiling/repair is a priority before0026+ rollout and final phase
-integration. P1-20 is not started;18 steps closed,26 visible, no approved numerical
-denominator/percentage or phase acceptance.
-
-Accepted history through P1-18 was pushed/fast-forwarded to main c7b98a8. Its
-automatic CI47910135669 has security/hosted failures, quality/PG-worker green.
-No all-green claim. P1-19 remains local source. Financial application is unchanged
-8e9ca1c/p114_0022 review/synthetic;0027 is not deployed. Progress-only metadata
-refresh is recorded separately; source checkpoint remains last completed P1-18,
-with the P1-19 review state visible. No application/provider/worker activation.
-
-Actual progress refresh2026-12-07T21:46:23Z from85455ba: Phase1/checkpointP1-18,
-18 closed/26 visible, P1-19 review, no percentage,stale=false,HTTPS200. All six
-service/image/start-time/release markers remain unchanged; protected receipt is
-recorded in the P1-19 report. Application remains p114_0022.
-
-All HIST-01–07 and PLAN-02/03 proposals retained. P1-20 owns local-history
-transport/UI, P1-21 privacy/storage and P1-22 measured usage/cost. Independent
-P1-26 review remains. No new phase, infrastructure or implementation batch.
+Current assigned work: bounded large-demo reset timeout repair and full local
+regression, preserving SQL deadlines. Branch codex/fix-demo-reset-timeout,
+base17792b5. See [repair report](docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
+P1-19 is maintainer-accepted at17792b5 (tested dccfa6c);19 steps closed/26 visible,
+no approved numerical denominator or phase acceptance. Existing reset failures
+remain historical failures until an actual repaired full profile succeeds.
+P1-20 is not started. All HIST-01–07 and PLAN-02/03 proposals retained.
+Application remains8e9ca1c/schema0022 review/synthetic; no app deployment,
+provider activation, GitHub push/merge or Actions run in this repair assignment.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
 accepted scopes and follow-ups. Phase0 has16/16 scoped task acceptances; F16-01/02
-remain. Phase1 has eighteen verified closed steps. Current checklist runtime is
+remain. Phase1 has nineteen closed steps, including maintainer-accepted P1-19. Current checklist runtime is
 8e9ca1c/p114_0022 with accepted P1-14 history; P1-15/P1-16/P1-17/P1-18 are source work.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).

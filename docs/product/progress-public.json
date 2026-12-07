@@ -260,6 +260,11 @@
       "accepted": true,
       "evidence": "implementer-verified-P1-18-domain-events",
       "revision": "b2bc55647895e04917238c992531219ad941f80e"
+    },
+    "P1-19": {
+      "accepted": true,
+      "evidence": "maintainer-accepted-P1-19-data-quality",
+      "revision": "17792b52a01ec1f5a0ec2709e95bf4f5327cd5ee"
     }
   },
   "report_summaries": {
@@ -288,7 +293,7 @@
     "P1-16": "Stable hierarchical categories, immutable scoped mappings and category-only Owner decisions; manual confirmations protected, unknowns and conflicts explicit.",
     "P1-17": "Independent purpose review, exact mixed allocations, uncertain transfer evidence and explicit revocable business-part disclosure to a scoped Accountant; private source access remains closed.",
     "P1-18": "Versioned minimal envelopes extend the existing outbox atomically. Fenced leases, source/consent generation checks and a restricted receipt consumer prevent duplicate effects or replay after revocation/deletion.",
-    "P1-19": "Bounded database-first quality/readiness implementation is under review. Task-focused source/consent, clocks, cash/currency, coverage/sample and provider-outage checks pass; full regression retains an existing maximum-demo reset timeout reproduced on accepted main."
+    "P1-19": "Maintainer-accepted database-first quality/readiness with scoped clocks, cash/currency, coverage/sample and source/consent qualifications. Large-demo reset repair and full regression are separately assigned."
   },
   "tests": {
     "P0-07": [
@@ -412,7 +417,7 @@
     ],
     "P1-19": [
       "PLAN-P1-HISTORY-001 / HIST-03 / HIST-04 (proposed planning follow-up): Qualified local-history freshness. Keep local write time, trustworthy source freshness, history coverage/gaps, enrichment coverage and background-work status distinct. Provider outage must not erase authorized stored facts or turn partial history into complete/fresh data. Readiness for later analytics must carry those qualifications.",
-      "Review remains open for an existing maximum-demo reset timeout reproduced on accepted main without P1-19. No dependency is marked blocked and no failed check is reported as passing.",
+      "Maintainer accepted P1-19; an existing maximum-demo reset timeout reproduced on accepted main is separately assigned for repair. No dependency is marked blocked and no failed check is reported as passing.",
       "Internal source only; no HTTP/UI/application deployment/provider call/cache. Current bank-history completeness/source-sync and causal enrichment alignment remain unknown; explicit caller age policy required. Quality never grants access or implements future analytics/obligations."
     ],
     "P1-20": [
@@ -455,6 +460,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: Maintainer accepted P1-19 scoped result;19 steps closed. Assigned one demo-reset performance repair and full local regression with unchanged SQL timeouts. Historical failures retained; no app rollout or next task.",
     "2026-12-07: Accepted P1-18 pushed and integrated into main c7b98a8. P1-19 quality implementation entered review after focused checks; full regression retains an existing demo-reset timeout reproduced on accepted main. No application deployment or phase acceptance.",
     "2026-12-07: P1-18 transactional domain events and recoverable authorization-bound receipt delivery verified under delegated step completion. P1-17 maintainer acceptance confirmed. Financial application deployment and independent phase acceptance remain separate.",
     "2026-12-07: P1-17 independent purpose review, uncertain transfers and explicit limited Sandbox business disclosures verified under delegated step completion and accepted ADR-021. Existing source RLS/ownership preserved; application publication and real-data use remain separate.",
@@ -484,6 +490,6 @@
   ],
   "development": {
     "current_phase": 1,
-    "checkpoint": "P1-18"
+    "checkpoint": "P1-19"
   }
 }

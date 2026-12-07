@@ -1,6 +1,6 @@
 # P1-19 — Data Quality Engine
 
-Status: review; implemented/tested source `dccfa6c5077028a2719ff721847cd89a685efa24`, not accepted | Phase: 1 | Criticality: high
+Status: completed, maintainer_accepted at `17792b52a01ec1f5a0ec2709e95bf4f5327cd5ee`; tested source dccfa6c | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -100,3 +100,8 @@ block or report full CI passing. Decide the bounded reset-performance repair or
 explicit handling of this baseline failure before P1-19 closure. This concrete
 failed check is the reason for a review exception under STEP_ACCEPTANCE_POLICY,
 not a restored blanket independent-review gate. P1-20 is not started.
+
+Maintainer accepted this scoped result2026-12-07 and separately assigned the
+reset-performance repair/full regression. Historical failures above stay failures;
+the review item is resolved by explicit maintainer acceptance, not a fabricated
+all-green result. See the report acceptance addendum.

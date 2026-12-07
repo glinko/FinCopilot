@@ -1,5 +1,17 @@
 # Phase 1 acceptance and scoped continuation log
 
+## P1-19 — maintainer_accepted,2026-12-07
+
+Maintainer: «P1-19 принимаю. Исправь таймаут удаления большого демонабора и
+прогони полную регрессию, не увеличивая SQL-таймауты.» Accepted tip 17792b52a01ec1f5a0ec2709e95bf4f5327cd5ee,
+tested implementation dccfa6c.639 native units,17 real PostgreSQL/broker task cases
+and protected0027 restore remain actual evidence. Historical full-profile reset
+failures remain failures; acceptance does not relabel them as passes.0027 pinned.
+19 closed steps,26 visible,no approved denominator/phase acceptance. Separately
+assigned exactly one bounded demo-reset performance repair with full local
+regression and unchanged SQL deadlines; P1-20 is not assigned. No push/merge,
+Actions, application rollout, provider use or infrastructure change authorized.
+
 ## P1-18 — maintainer confirmation, 2026-12-07
 
 «Принял. Запуш, слей в main, продолжай 19» accepts tip

@@ -207,9 +207,9 @@ tasks:
   report: reports/P1-18_REPORT.md
 - id: P1-19
   name: Data Quality Engine
-  status: review
+  status: completed
   criticality: high
-  review_required: true
+  review_required: false
   dependencies:
   - P1-13
   - P1-14
