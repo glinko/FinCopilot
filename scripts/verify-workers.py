@@ -170,6 +170,7 @@ def main():
                 "reconciliation",
                 "balance_sync",
                 "enrichment",
+                "taxonomy",
                 "finance",
                 "providers.quiltt",
                 "providers.normalization",
@@ -178,6 +179,12 @@ def main():
             ):
                 path = STACK.ROOT / "apps/api/src/fincopilot_api" / (name.replace(".", "/") + ".py")
                 hashes["fincopilot_api." + name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            hashes["fincopilot_financial_domain.taxonomy"] = hashlib.sha256(
+                (
+                    STACK.ROOT
+                    / "packages/financial-domain/src/fincopilot_financial_domain/taxonomy.py"
+                ).read_bytes()
+            ).hexdigest()
             audit = (
                 "import importlib.util,hashlib,json; from pathlib import Path; expected=json.loads("
                 + repr(json.dumps(hashes))

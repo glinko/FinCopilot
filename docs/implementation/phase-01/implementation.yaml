@@ -174,7 +174,7 @@ tasks:
   report: reports/P1-15_REPORT.md
 - id: P1-16
   name: Internal Financial Taxonomy
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

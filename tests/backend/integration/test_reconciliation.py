@@ -275,6 +275,35 @@ async def test_explicit_mock_removal_retains_history_and_absence_never_removes(
         )
 
 
+async def test_confirmed_category_on_shadow_prevents_implicit_reconciliation_loss(
+    recon_source, ledger, migration_engine
+):
+    from fincopilot_api import taxonomy
+
+    seen = await ingest(
+        ledger,
+        recon_source,
+        ("category-one", "-5.00", "posted"),
+        ("category-two", "-5.00", "posted"),
+    )
+    one, two = await transactions(ledger)
+    observation = next(o for o in seen if UUID(o["transaction_id"]) == two.id)
+    try:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await taxonomy.confirm(context, two.id, 1, 0, 0, "expenses.food.dining", uuid4())
+        with pytest.raises(FinancialConflict):
+            await apply(ledger, recon_source, observation, one.id, 1, "same_transaction")
+        assert len(await transactions(ledger)) == 2
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            assert (await taxonomy.effective(context, two.id)).confirmed
+    finally:
+        with migration_engine.begin() as db:
+            db.execute(
+                text("DELETE FROM app.category_decisions WHERE tenant_id=:tenant"),
+                {"tenant": ledger[3].tenant_id},
+            )
+
+
 async def test_identical_genuine_purchases_stay_distinct_until_explicit_confirmation(
     recon_source, ledger
 ):

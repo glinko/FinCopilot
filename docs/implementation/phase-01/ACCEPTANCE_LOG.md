@@ -1,5 +1,13 @@
 # Phase 1 acceptance and scoped continuation log
 
+## P1-15 — maintainer confirmation,2026-12-07
+
+«принял. продолжай по плану. сверься с корректировками и если есть более
+приоритетные задачи сообщи» confirms1774b74 with verified financial sourceb106f1b
+and its stated limitations. Select exactly P1-16 after priority/correction audit;
+no new push/main merge, application deployment or provider activation authority.
+The actual precedence answer is recorded in [ADR-020](../../decisions/ADR-020-category-confirmation-precedence.md).
+
 ## P1-01 — accepted, 2026-12-05
 
 Maintainer response to the P1-01 review: «Принял. Двигаемся дальше».

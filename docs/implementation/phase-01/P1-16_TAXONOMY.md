@@ -1,5 +1,10 @@
 # P1-16 — Internal Financial Taxonomy
 
+Execution amendment2026-12-07: [ADR-020](../../decisions/ADR-020-category-confirmation-precedence.md)
+records the maintainer's actual choice: confirmations are protected; manual
+conflicts require explicit Owner correction. The proposed accountant-first
+ordering below is not adopted. No accountant writer/permission is introduced.
+
 Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
 
 ## Objective
