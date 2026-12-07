@@ -1,7 +1,8 @@
 # PLAN-P1-HISTORY-001 — roadmap and development-plan integration
 
-Status: in_progress; documentation integration verified and local merge
-authorized, hosted metadata publication is being verified. The proposal remains proposed.
+Status: completed for the requested documentation/roadmap integration; local
+merge authorized and hosted metadata published. HIST-01–07 remain proposed
+follow-ups, with material policies and implementation approval separate.
 Authority: maintainer requested reading HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md
 and updating the roadmap/development plans in this chat. Direct requests are the
 primary upkeep trigger; the existing daily09:00 America/New_York check remains
@@ -59,7 +60,9 @@ work. The next development candidate remains P1-16 on a fresh continuation.
 ## Checks and publication evidence
 
 Product implementation, provider calls, infrastructure changes and app deployment
-are outside this planning run. No live metadata has been replaced yet.
+are outside this planning run. At the initial verification checkpoint, no live
+metadata had been replaced; the actual publication receipt below supersedes that
+checkpoint without rewriting the original test/failure evidence.
 
 Windows working-tree projection/publisher checks:24 passed,14 Linux-only skips,
 1 POSIX case deselected,6 subtests. Repository syntax hygiene passes632 text
@@ -132,3 +135,40 @@ receipt,26-task visibility,7 proposed HIST sections and null counting denominato
 are preserved. Native merged-source checks pass39 tests/12 subtests; actual
 deployed reader and ancestry validation both pass. The final normalized committed
 source is checked again below before publication.
+
+## Actual metadata publication receipt
+
+Published2026-12-07T15:45:04.072927Z from committed normalized source
+`eb9d25718439be36d0e481534b7ba9a05463ecc5`, previous published source
+`87107e29397b4c58d70c097f75f3b1c2ab78425d`. The authorized mergef116258 preserves
+that ancestry; the publisher's ancestry check was retained and passed.
+
+Final native checks at the exact published source exit0:39 passed/12 subtests,
+zero omissions. The unchanged default scanner/canary and task delta scan exit0,
+zero new findings. Actual deployed API parser accepted the staged committed
+projection before any replacement. Under operation→snapshot locks the publisher
+saved the previous pair in a protected0700 directory with0600 recovery files,
+atomically replaced only progress.json/sync-state.json, and read the live files
+back using the actual deployed reader. Failure would restore both previous files.
+
+Verified live projection: Phase1/checkpointP1-15,26 listed steps,15 verified
+completions,7 proposed HIST sections in the phase outcome and10 corresponding
+task-detail addenda. Mandatory/progress remain null; stale=false. Canonical
+normal-TLS `/roadmap/` returns200. No new authenticated browser journey is
+claimed for this metadata-only update; the existing tested UI renders these
+validated fields. P1-12/15 completion receipts and all original acceptance/test
+evidence are preserved; proposed improvements are not marked implemented.
+
+Exact steady-service container IDs/images/start times and release/deployment
+marker hashes compare equal before/after. Runtime remains the accepted checklist
+release8e9ca1c/schema0022; P1-15/schema0023 is source-only. No application restart,
+maintenance, migration, financial DB access, provider/worker activation, schedule
+change, main merge/push or Actions run occurred. Protected previous pair and
+minimal receipt: `/srv/fincopilot/deployment-records/history-plan-eb9d257-publication/`.
+
+Direct-request upkeep is recorded in ROADMAP/README/ROADMAP_AUTOMATION and the
+existing heartbeat prompt. Daily09:00 America/New_York remains ACTIVE as
+additional drift control; no second automation or systemd publisher was created.
+Next implementation remains a separately invoked P1-16; HIST follow-up execution,
+provider semantics/rights, storage/retention/budget decisions and independent
+phase acceptance keep their explicit gates.
