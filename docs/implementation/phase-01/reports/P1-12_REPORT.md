@@ -1,6 +1,8 @@
 # P1-12 — Incremental synchronization
 
-Status: in_progress. Continuation selects exactly one full Phase1 task after
+Status: completed; implementer_verified under STEP_ACCEPTANCE_POLICY.
+Verified implementation/tests: `edfe27f4940a958052c195119fedd8c68c030eb3`.
+Continuation selects exactly one full Phase1 task after
 explicit P1-11 maintainer acceptance. Base8d16ea82177fde500ea18845ad2358ba8a9c7988,
 branch codex/p1-12-incremental-sync. Two untracked user transfer files preserved.
 No live implementation claim/competing run found; only root AGENTS applies.
@@ -16,7 +18,7 @@ are reusable actual interfaces. Nineteen migrations are pinned and unchanged.
 Windows baseline `.venv/Scripts/python.exe -m pytest
 tests/backend/unit/test_initial_sync.py tests/backend/unit/test_webhook_verification.py -q`:
 exit0,53 passed. Native P1-11 product1518d2e has496 units,296 actual PG/broker,
-clean/recovery/database-loss evidence; product source remains identical to that
+clean/recovery/database-loss evidence; product source before this task matched that
 baseline. Later acceptance projection5-case native checks pass at2f2fc71.
 Existing main CI preview/history-alert failures remain, not newly passing checks.
 
@@ -73,10 +75,107 @@ changes. No new retention duration, consent purpose, provider right or accepted
 ADR is invented. P1-13 handles source revisions/removal, P1-18 outbox delivery,
 P1-19 readiness, P1-20 UI, P1-21 privacy/restore, P1-22 global prices/budgets.
 
-Phase0 now16 scoped task acceptances with retained follow-ups; Phase1 eleven,
-projected twelve only after verification. Approved mandatory denominator is still
+Phase0 now16 scoped task acceptances with retained follow-ups; Phase1 twelve
+verified closed steps. Approved mandatory denominator is still
 unknown, so no50/75-percent milestone/phase acceptance. Phase2/3 specifications
 remain provisional; PLAN-02-001/03-001 remain. Reliable re-reading and explicit
 gaps must feed later deterministic analytics without implying complete history.
 No material plan departure currently required. Stop after this one verified step
 or actual decision; do not implement P1-13.
+
+## Intermediate verification
+
+edfe27f native `.venv/bin/python scripts/ci-check.py python` exited0:497 units,
+zero unit omissions; source type/lint/format/frozen-lock and repository/infrastructure
+checks pass. Windows14 initial/cursor units and102-source Linux-target mypy pass;
+initial unused test import was removed before the clean lint rerun. Twelve new
+actual integration cases are collected, not yet claimed passed. The strict worker
+manifest includes all twelve; ordinary backend has55 exact broker omissions,
+which must all execute with zero omissions in the actual worker profile. No skip
+is converted into passing evidence. Worker image source hash audit matches edfe27f.
+
+Actual OpenAPI export check exited0; no HTTP schema or generated client change.
+New0020 remains unpinned until actual PostgreSQL/recovery verification succeeds.
+
+Actual native worker run atedfe27f4940a958052c195119fedd8c68c030eb3:
+`python3 scripts/verify-workers.py` exited0,308 passed in576.82s; strict worker
+JUnit308/zero omissions and installed-source audit passed. All twelve new cases
+and296 prior cases ran against real restricted PostgreSQL/RabbitMQ/prefork workers.
+Nonce-owned test containers/network cleaned; live review unchanged. Protected
+diagnostics: deployment-records/p112-workers1.log. Current/clean/protected recovery
+verification at the same source is running, not yet claimed passed.
+
+## Delivered components and criterion mapping
+
+New0020 migration adds FORCE-RLS policies/requests/source and provider cooldowns,
+fixed Owner enrollment/status/request/stop, current-principal polling and private
+wrappers around the accepted page worker seams. incremental_sync.py is the small
+internal Owner API; initial_sync.py adds the separate authenticated stream kind.
+worker/initial_sync.py adds a dedicated queue/task and opt-in polling command.
+No public financial API, direct bank SDK, dependency or infrastructure change.
+
+| Obligation | Actual sourceedfe27f evidence |
+|---|---|
+| F1-011, P1-12-TEST-001 | Due reconciliation with no webhook imports new available facts idempotently; a fresh pass starts from the beginning |
+| F1-010/012 | Old notification times do not order bank facts; changed unordered snapshot stays an explicit gap; page failure leaves barrier/checkpoint safe |
+| Event coalescing | Duplicate local intent is one receipt; requests during acquisition stay beyond the captured barrier and trigger another pass; active initial work delays but retains them |
+| F1-034/035, P1-12-TEST-002 |37-second Retry-After survives cancellation/new run/different binding; five transient attempts open the bounded shared breaker, close polling and cannot be bypassed by fresh enrollment |
+| Recovery/delivery | Real persistent incremental queue, process crash after first page commit/before ACK, redelivery and duplicate ready notification complete without duplicate financial effects |
+| F1-029/038, P1-12-TEST-003 | Actual Owner/tenant/principal/private helper/direct-read denials; consent/config/principal revocation before poll has no effect; regrant cannot resume old proof |
+| Financial/page invariants | Existing canonical identity/exact money/history/user decisions preserved; late bad metadata rolls back entire page; no snapshot deletion or fictitious completeness |
+| Compatibility | Same page writer and schemas reused,19 predecessor pins unchanged, source/API/client/lock boundaries retained; clean/recovery matrix follows |
+
+tests/backend/integration/test_incremental_sync.py exercises the twelve cases;
+the probe supports the real incremental consumer. Existing P1-11 simulated-clock
+recovery now advances both its per-run and new shared deadlines; assertions and
+actual rate limits are retained. The new unit proves an initial cursor cannot
+be reused as incremental. CI evidence lists enumerate all55 broker-only ordinary-
+backend omissions, with none permitted in the actual worker profile.
+
+New incremental contract and extended sync operations runbook describe the exact
+barrier/cursor, stop, cooldown and recovery semantics. Provider storage/inbox,
+access, consent, data inventory/retention/threat model and README were updated.
+Bank facts/reconciliation, retention/export and priced global usage remain their
+existing downstream tasks; no new duration, consent purpose or real-data right.
+Actual configured Finicity/MX receipt stays separate from unverified app use.
+
+## Final native database and recovery receipt
+
+The intermediate pending statements above describe earlier checkpoints and are
+superseded by these actual results at verified source
+`edfe27f4940a958052c195119fedd8c68c030eb3`:
+
+| Command / profile | Environment | Actual result |
+|---|---|---|
+| `.venv/bin/python scripts/ci-check.py python` | Existing isolated native Linux verification checkout | Exit0;497 units, lint/type/format/frozen-lock and repository/infrastructure gates pass |
+| `python3 scripts/verify-workers.py` | Restricted PostgreSQL, RabbitMQ and actual prefork consumers | Exit0;308 passed, zero omissions; installed source hash audit matches |
+| `python3 scripts/verify-backend.py --isolated-only` | Nonce-isolated synthetic PostgreSQL/Redis | Exit0; current253 passed/55 exact broker omissions; clean1 passed; recovery1 passed |
+| Protected nonempty0006 backup/restore and upgrade, within backend harness | Separate source and restored databases | Upgraded restored copy to p112_0020; idempotence, owner/ACL fidelity, stable IDs/history/nulls/exact currency totals and runtime RLS pass; original source unchanged |
+| Database-loss probes, within backend harness | Only nonce-owned test PostgreSQL stopped | Bounded sanitized readiness503 and liveness200 pass |
+| OpenAPI export check | Local existing environment | Exit0; no HTTP schema/client change |
+
+Protected logs on the existing dev VM: `deployment-records/p112-python1.log`,
+`p112-workers1.log`, `p112-backend1.log`. All55 ordinary-profile broker omissions
+executed in the strict308-case worker profile; they are not substituted for passes.
+Harness cleanup removed only its own test containers/network. Nineteen predecessor
+migration hashes are unchanged;0020 is now pinned as the twentieth immutable
+migration after actual PostgreSQL/restore verification. Format debt is unchanged.
+
+## Completion and next handoff
+
+Close as implementer_verified under STEP_ACCEPTANCE_POLICY: the approved plan is
+unchanged, mandatory task checks pass and no unresolved decision remains. This
+is delegated step completion, not invented human/independent phase acceptance.
+P1-26 remains an independent phase gate. Twelve Phase1 steps are closed; no
+unapproved percentage denominator or Phase2 execution authority is inferred.
+P1-13 remains pending for a fresh continuation. Its work includes authoritative
+source revisions/removals and identity reconciliation; unordered changed facts
+currently remain explicit gaps rather than overwriting accepted facts.
+
+No poller, consumer, receiver, vendor subscription or new bank link is activated.
+No GitHub push/main merge/Actions or application deployment was performed for
+P1-12. Existing runtime remains the separately published P1-10 review/synthetic
+release. New Sandbox aggregator configuration is verified separately; actual
+Finicity/MX application use and fallback E2E remain FOLLOWUP-QUILTT-MULTI-01.
+The committed projection and secret-delta verification receipt will be appended
+after committing this metadata, without changing the tested application source.

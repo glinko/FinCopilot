@@ -1,18 +1,20 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-11 initial/history synchronization is maintainer-confirmed
-at4a6e311 (verified product1518d2e):496 native units,296 actual PostgreSQL/broker cases without omissions,
-clean migration/protected restore/DB-loss checks pass. Eleven Phase1 steps closed;
-phase acceptance remains independent and no numerical denominator is inferred.
-Accepted P1-10 history is in main946d257; runtime23ea159/p110_0018 is healthy,
-review/synthetic; [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
-P1-11 is local source only, not deployed or pushed. P1-12 is the next candidate
-on a fresh continuation; no second implementation task started.
+Current implementation: P1-12 incremental synchronization is implementer-verified
+atedfe27f:497 native units,308 actual PostgreSQL/broker cases without omissions,
+clean migration/protected restore/DB-loss checks pass. Twelve Phase1 steps closed;
+no phase acceptance or numerical denominator inferred. P1-13 is next only on a
+fresh continuation. P1-11 is maintainer-confirmed at4a6e311 (tested1518d2e).
+Local source now includes0020; runtime remains23ea159/p110_0018, review/synthetic;
+[publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
+Quiltt Sandbox Finicity/MX/history and a separate test Connector are configured;
+MX enrichment stays off. New-upstream app/E2E verification remains a follow-up.
+No P1-11/12 main publication, app deployment or deployed worker activation.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
-accepted scope and follow-ups. Phase0 now16/16 scoped task acceptances; F16-01/02 remain. Phase1 has eleven closed
+accepted scope and follow-ups. Phase0 now16/16 scoped task acceptances; F16-01/02 remain. Phase1 has twelve closed
 steps; P1-10 is explicitly maintainer-confirmed and deployed at23ea159/p110_0018.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
@@ -30,7 +32,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06/07/09/10/11 verified completed; P1-10 runtime published at23ea159/p110_0018; P1-11 source only; phase closure requires independent review/acceptance |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06/07/09/10/11/12 verified completed; P1-10 runtime published at23ea159/p110_0018; P1-11/12 source only; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
@@ -143,7 +145,7 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | FOLLOWUP-P009-01 | Phase 1/provider approval | Resume provider comparison, FinGoal enrichment/business/webhook/refresh and cost/data-use-rights research | Deferred by maintainer acceptance of existing Phase0 Sandbox scope; capabilities/rights not inferred | Provider owner/maintainer; before affected P1-02/P1-03/P1-15 approval, expanded Sandbox capability, live/paid/customer-data use; carry into Phase0 closure |
 | FOLLOWUP-SECRET-BASELINE-01 | CI / historical source metadata | Review4 existing generic-detector alerts: one marked synthetic fixture and3 independently rehashed public source digests; no new P1-10 findings | Further attention required; no scanner rule/threshold changed, no new credential exposure | Maintainer/CI owner; [P1-10 evidence](docs/implementation/phase-01/reports/P1-10_REPORT.md), before claiming full-history security green |
 | FOLLOWUP-CI-PREVIEW-01 | CI tenant preview | Hosted identity scenarios pass; subsequent preview fails before browser scenarios on main b573271; investigate actual reusable-image inspection/tool compatibility and reproduce | Further attention required; no scenario claimed passing or assertions weakened | CI owner; [rollout receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md), before full browser-green claim |
-| FOLLOWUP-QUILTT-MULTI-01 | Quiltt Sandbox capability expansion | Assess Finicity/MX connectivity and extended history; compare MX enrichment separately from FinGoal; adapt Mock-only contracts before app use | Proposed; no settings changed or vendor fallback success claimed | Provider/integration owner; [assessment](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md), on explicit Sandbox extension assignment |
+| FOLLOWUP-QUILTT-MULTI-01 | Quiltt Sandbox capability expansion | Finicity/MX and extended history enabled on a separate test Connector; compare MX enrichment separately and adapt Mock-only app contracts before use | Configuration verified; actual synthetic bank/fallback/history E2E and app extension remain open; MX enrichment off | Provider/integration owner; [receipt](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md), before new-upstream app use |
 | PLAN-03-001 | Phase 3 | Review provisional expense intelligence specification; later reconcile against Phase 1–2 and prepare pack | Proposed | Planning agent; Phase 1 lookahead, Phase 2 milestones |
 | PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
 | PLAN-05-001 | Phase 5 | Create first AI Copilot specification with tool boundaries and evaluation gates | Proposed | Planning agent; Phase 3 lookahead |

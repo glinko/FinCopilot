@@ -1,6 +1,6 @@
 # Incremental reads and recovery — P1-12
 
-Implementation under verification; [source-bound report](../implementation/phase-01/reports/P1-12_REPORT.md).
+Implementation verified atedfe27f; [source-bound report](../implementation/phase-01/reports/P1-12_REPORT.md).
 Reuse the [atomic page writer](INITIAL_HISTORY_SYNC.md), not a second financial
 store. Add0020 after0019, preserving all19 predecessor bytes and canonical IDs.
 

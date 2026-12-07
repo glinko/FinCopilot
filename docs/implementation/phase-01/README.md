@@ -1,12 +1,12 @@
 # Phase 1 — Financial Data Foundation
 
-Current completed step: P1-11 initial/history synchronization, implementer_verified
-at `1518d2edb2ba9a754a5358615710fb88e447222d` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
-496 native units,296 actual PG/broker cases (zero omissions), clean migration,
-protected restore and DB-loss checks pass. See [report](reports/P1-11_REPORT.md).
-Eleven Phase1 steps are closed. The importer remains opt-in and unactivated;
-P1-11 is local source, separate from the existing published P1-10 runtime.
-P1-12 incremental sync is next on a fresh invocation; no second task started.
+Current completed step: P1-12 incremental synchronization, implementer_verified
+at `edfe27f4940a958052c195119fedd8c68c030eb3` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
+497 native units,308 actual PG/broker cases (zero omissions), clean migration,
+protected restore and DB-loss checks pass. See [report](reports/P1-12_REPORT.md).
+Twelve Phase1 steps are closed. Polling/consumers remain opt-in and unactivated;
+local0020 source is separate from the published P1-10 runtime. P1-11 is now also
+maintainer-confirmed. P1-13 is next only on a fresh invocation; no second task.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
 Phase1+ steps close by verified implementation within the approved plan, without
@@ -15,11 +15,12 @@ P1-26 requires independent review and authorized phase acceptance. P1-25 is an
 ordinary testing step, not a phase approval gate. One step per invocation remains.
 
 P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
-limits. Phase1 closed steps:11; no mandatory denominator is inferred. Original
+limits. Phase1 closed steps:12; no mandatory denominator is inferred. Original
 review checkpoints below are historical. Runtime is now23ea159/p110_0018,
 review/synthetic; [actual publication receipt](../review-environment/P1-10_PUBLICATION_RECEIPT.md).
 Maintainer accepted P1-10, authorized its publication and exactly P1-11. That
-one step is now verified; no phase acceptance or task batch is inferred.
+step was verified and confirmed; a subsequent continuation verified P1-12. No
+phase acceptance or implementation batch is inferred.
 
 Current continuation: P1-08 accepted at `f7dd34e`, supplying persistent provider
 storage. P1-04 is accepted at ee51f48: explicit Profile contexts and mediated one-use synthetic

@@ -1,5 +1,12 @@
 # Quiltt / FinGoal Sandbox capabilities and rights
 
+Later configuration receipt2026-12-07 UTC: Finicity/MX and their extended history
+are enabled, with a separate FinCopilot Multi-provider Sandbox Connector. MX
+enrichment remains off, FinGoal remains enabled. [Actual receipt and remaining
+contract checks](QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md). No new bank/Profile was
+linked and no fallback/history import result is inferred. The P1-02 evidence
+below retains its original date, owned Mock scope and cleanup results.
+
 P1-02 evidence date: 2026-12-05. Current owned Sandbox and enabled Mock/FinGoal
 configuration were verified after user login. See [actual commands and results](../implementation/phase-01/reports/P1-02_REPORT.md).
 No production rights or real-business coverage are inferred from these results.

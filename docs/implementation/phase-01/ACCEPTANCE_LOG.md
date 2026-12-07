@@ -225,3 +225,28 @@ Confirms the recorded implementation and limitations without rewriting its
 original implementer_verified closure. No new task is assigned by the provider
 email assessment. P1-12 remains pending; no push/main merge, deployment, provider
 toggle, paid or live-data activation follows from this acceptance.
+
+
+## P1-12 — verified step completion, 2026-12-07
+
+Authorization: maintainer continuation after P1-11 acceptance and authorized
+Quiltt Sandbox configuration. Exactly one implementation task. Closure mode:
+implementer_verified under STEP_ACCEPTANCE_POLICY; no human/independent step
+acceptance fabricated. Verified implementation/tests
+`edfe27f4940a958052c195119fedd8c68c030eb3`, branch
+`codex/p1-12-incremental-sync`; [source-bound report](reports/P1-12_REPORT.md).
+
+497 native units,308 actual restricted PostgreSQL/broker cases with zero
+omissions, current253/55 exact broker omissions, clean1/recovery1, protected
+nonempty0006-to0020 restore/upgrade and DB-loss checks pass. Durable incremental
+snapshot requests/coalescing and shared Retry-After/circuit cooldown preserve
+source/consent/lease proof and atomic page/checkpoint behavior. Nineteen prior
+migrations unchanged;0020 pinned after verification. Changed unordered facts
+remain explicit gaps pending P1-13; no unproved removal or complete-history claim.
+
+No plan departure/question remains. Twelve Phase1 steps closed, no numerical
+phase denominator or phase acceptance. P1-26 remains independent; P1-13 awaits
+a fresh continuation. No second implementation task, GitHub push/main merge/
+Actions or application deployment; all new polling/consumption remains opt-in.
+Finicity/MX/history Sandbox configuration is separately verified, MX enrichment
+off, actual new-aggregator application/fallback E2E still a follow-up.
