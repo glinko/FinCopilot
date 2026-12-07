@@ -1,5 +1,10 @@
 # P1-17 — Personal and Business Attribution
 
+Maintainer acceptance confirmation (2026-12-07): «Принял P1-17. Продолжай
+P1-18 из ветки codex/p1-17-attribution…». Accepted source:
+`d4f1764ef6350e46d4caf7db499b4f997c928333`. This supplements the verified
+step closure below; historical implementation/test evidence is preserved.
+
 Status: in_progress. Explicit assignment2026-12-07 after maintainer acceptance of
 P1-16 at2e1b3331d30a7dc3fece184367d0418c0fbcd789. Base/clean integrated worktree:
 `C:/Users/admin/.codex/worktrees/p116-history-integration/FinCopilot`; new branch

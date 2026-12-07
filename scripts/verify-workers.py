@@ -172,6 +172,7 @@ def main():
                 "enrichment",
                 "taxonomy",
                 "attribution",
+                "domain_events",
                 "finance",
                 "providers.quiltt",
                 "providers.normalization",
