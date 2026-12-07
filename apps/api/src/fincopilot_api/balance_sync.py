@@ -114,9 +114,9 @@ def normalize(
             current, available, limit = raw["current"], raw["available"], raw["limit"]
             current = -current if debt and current is not None else current
             credit = available if debt else None
-            if debt and limit is not None and limit > 0:
-                raise FinancialValidation("Unverified liability limit convention")
-            credit_limit = -limit if debt and limit is not None else None
+            # Capacity is nonnegative, unlike signed outstanding debt. Quiltt's
+            # guide shows a negative limit; its schema also permits positive.
+            credit_limit = abs(limit) if debt and limit is not None else None
             available = None if debt else available
         elif scope.adapter == "mock" and isinstance(row, ProviderBalance):
             value = row.value

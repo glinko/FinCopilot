@@ -106,7 +106,6 @@ def test_timestamp_record_identity_and_fingerprint_without_bank_id():
         (scope(exponent=3), account()),
         (scope(kind="other"), account()),
         (scope(kind="credit_card"), account()),
-        (scope(kind="credit_card"), account("CREDIT", limit="15000")),
         (scope(kind="credit_card"), account("CREDIT", current="-92233720368547758.08")),
     ],
 )
@@ -133,6 +132,17 @@ def test_mock_is_minor_units_not_scaled_twice():
         ),
     )
     assert row["current_minor"] == "9007199254740993" and row["observed_at"] is None
+
+
+@pytest.mark.parametrize("limit", ["15000", "-15000", "0", None])
+def test_credit_capacity_magnitude_preserves_original_sign(limit):
+    (row,) = normalize(scope("credit_card"), (account("CREDIT", limit=limit),))
+    assert row["credit_limit_minor"] == (
+        str(abs(int(Decimal(limit) * 100))) if limit is not None else None
+    )
+    assert row["raw_values"]["limit"] == (
+        str(int(Decimal(limit) * 100)) if limit is not None else None
+    )
 
 
 @pytest.mark.parametrize("expanded", [False, True])

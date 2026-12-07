@@ -1,5 +1,7 @@
 """Actual non-bypass PostgreSQL balance persistence and source choice."""
 
+import asyncio
+import json
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -88,6 +90,57 @@ async def test_repeat_conflict_and_out_of_order_selection(selected, ledger, migr
         and rows[2][2] == NOW
         and rows[2][3:] == ("unknown", "unknown")
     )
+
+
+async def test_concurrent_replays_have_one_observation(selected, ledger, migration_engine):
+    scope = await prepare(ledger, selected)
+    a, b = await asyncio.gather(
+        commit(ledger, scope, mock(scope)), commit(ledger, scope, mock(scope))
+    )
+    assert a == b and len(a) == 1
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(
+                text("SELECT count(*) FROM app.balance_snapshots WHERE binding_id=:id"),
+                {"id": selected},
+            ).scalar_one()
+            == 1
+        )
+
+
+@pytest.mark.parametrize("invalid", ["currency", "raw"])
+async def test_sql_batch_atomicity_and_forged_facts_reject(
+    selected, ledger, migration_engine, invalid
+):
+    scope = await prepare(ledger, selected)
+    first = balance_sync.normalize(scope, (mock(scope),))[0]
+    second = balance_sync.normalize(scope, (mock(scope, "second"),))[0]
+    if invalid == "currency":
+        second["currency"] = "EUR"
+    else:
+        second["raw_values"]["current"] = "999"
+    with pytest.raises(DBAPIError) as error:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await context.session.scalar(
+                text(
+                    "SELECT app.balance_commit(:binding,CAST(:proof AS jsonb),CAST(:rows AS jsonb),:retrieved)"
+                ),
+                {
+                    "binding": selected,
+                    "proof": json.dumps(scope.proof),
+                    "rows": json.dumps([first, second]),
+                    "retrieved": NOW,
+                },
+            )
+    assert error.value.orig.sqlstate == "23514"
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(
+                text("SELECT count(*) FROM app.balance_snapshots WHERE binding_id=:id"),
+                {"id": selected},
+            ).scalar_one()
+            == 0
+        )
 
 
 @pytest.mark.parametrize(
@@ -189,6 +242,9 @@ async def test_balance_cutover_independent_of_transaction_source(selected, recon
             canonical.accounts[0].id,
             uuid4(),
         )
+        await reconciliation.choose_source(
+            context, canonical.binding, canonical.accounts[0].id, 0, uuid4()
+        )
         key = uuid4()
         first = await balance_sync.choose_source(
             context, canonical.accounts[0].id, incoming.binding, 0, key
@@ -210,9 +266,12 @@ async def test_balance_cutover_independent_of_transaction_source(selected, recon
         assert history == [(11100, False), (22200, True)]
         assert (
             await context.session.scalar(
-                text("SELECT count(*) FROM app.reconciliation_source_choices")
+                text(
+                    "SELECT binding_id FROM app.reconciliation_source_choices WHERE account_id=:id ORDER BY revision DESC LIMIT 1"
+                ),
+                {"id": canonical.accounts[0].id},
             )
-        ) == 0
+        ) == canonical.binding
         await balance_sync.choose_source(
             context, canonical.accounts[0].id, canonical.binding, 1, uuid4()
         )
@@ -245,6 +304,64 @@ async def test_unconfirmed_mapping_and_stale_choice_revision_deny(selected, reco
                 context, canonical.accounts[0].id, canonical.binding, 0, uuid4()
             )
     assert error.value.orig.sqlstate == "40001"
+
+
+@pytest.mark.parametrize(
+    "kind,wire,currency,limit",
+    [
+        ("credit_card", "CREDIT", "USD", "-15000"),
+        ("credit_card", "CREDIT", "USD", "15000"),
+        ("loan", "LOAN", "EUR", None),
+    ],
+)
+async def test_quiltt_debt_original_signs_exact_sql(
+    selected, recon_source, ledger, migration_engine, kind, wire, currency, limit
+):
+    initial = await prepare(ledger, recon_source[0])
+    # Fictional fixture semantics, before any observation exists. No live account
+    # or vendor capability is altered by this synthetic golden case.
+    with migration_engine.begin() as db:
+        db.execute(
+            text("UPDATE app.accounts SET account_type=:kind,currency=:currency WHERE id=:id"),
+            {"kind": kind, "currency": currency, "id": initial.accounts[0].id},
+        )
+    scope = await prepare(ledger, recon_source[0])
+    row = Account.model_validate(
+        {
+            "id": scope.accounts[0].external_id,
+            "kind": wire,
+            "currencyCode": currency,
+            "provider": "MOCK",
+            "balance": {
+                "id": "bal_synthetic_debt",
+                "at": NOW,
+                "source": "SYNC",
+                "current": Decimal("-2134.34"),
+                "available": Decimal("12665.66"),
+                "limit": Decimal(limit) if limit is not None else None,
+            },
+        }
+    )
+    (observation,) = await commit(ledger, scope, row)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        result = (
+            await context.session.execute(
+                text(
+                    "SELECT currency,current_minor,available_minor,available_credit_minor,credit_limit_minor,raw_values FROM app.balance_snapshots WHERE id=:id"
+                ),
+                {"id": observation},
+            )
+        ).one()
+        assert result[:5] == (
+            currency,
+            213434,
+            None,
+            1266566,
+            1500000 if limit is not None else None,
+        )
+        assert result[5]["current"] == "-213434" and result[5]["limit"] == (
+            str(int(Decimal(limit) * 100)) if limit is not None else None
+        )
 
 
 async def test_service_fetch_outside_transaction_and_recheck(selected, ledger, migration_engine):

@@ -146,9 +146,9 @@ BEGIN
   debt=a.account_type IN ('credit_card','loan');
   IF adapter='quiltt' THEN
    IF (row->>'current_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN -1 ELSE 1 END)*(row->'raw_values'->>'current')::bigint
-    OR (row->>'available_minor')::bigint IS DISTINCT FROM CASE WHEN debt THEN NULL::bigint ELSE (row->'raw_values'->>'available')::bigint END
-    OR (row->>'available_credit_minor')::bigint IS DISTINCT FROM CASE WHEN debt THEN (row->'raw_values'->>'available')::bigint ELSE NULL::bigint END
-    OR (row->>'credit_limit_minor')::bigint IS DISTINCT FROM CASE WHEN debt THEN -(row->'raw_values'->>'limit')::bigint ELSE NULL::bigint END THEN
+    OR (row->>'available_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN NULL::bigint ELSE (row->'raw_values'->>'available')::bigint END)
+    OR (row->>'available_credit_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN (row->'raw_values'->>'available')::bigint ELSE NULL::bigint END)
+    OR (row->>'credit_limit_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN abs((row->'raw_values'->>'limit')::bigint) ELSE NULL::bigint END) THEN
     RAISE EXCEPTION 'Balance normalization mismatch' USING ERRCODE='23514'; END IF;
   ELSIF ROW((row->>'current_minor')::bigint,(row->>'available_minor')::bigint,(row->>'credit_limit_minor')::bigint,(row->>'available_credit_minor')::bigint)
    IS DISTINCT FROM ROW((row->'raw_values'->>'current')::bigint,(row->'raw_values'->>'available')::bigint,(row->'raw_values'->>'limit')::bigint,(row->'raw_values'->>'available_credit')::bigint) THEN
@@ -230,8 +230,13 @@ CREATE VIEW app.balance_history WITH (security_invoker=true) AS
    ON m.tenant_id=s.tenant_id AND m.source_account_id=s.account_id
  )
  SELECT h.*,CASE WHEN choice.id IS NULL THEN h.account_id=h.display_account_id
-  ELSE h.account_id=choice.source_account_id AND h.binding_id IS NOT DISTINCT FROM choice.binding_id END AS source_current
- FROM history h LEFT JOIN LATERAL (
+  ELSE h.account_id=choice.source_account_id AND h.binding_id IS NOT DISTINCT FROM choice.binding_id
+   AND ROW(origin.source_workspace_id,origin.currency,origin.currency_exponent,origin.account_type)
+    IS NOT DISTINCT FROM ROW(target.source_workspace_id,target.currency,target.currency_exponent,target.account_type)
+   AND (origin.ownership='unknown' OR target.ownership='unknown' OR origin.ownership=target.ownership) END AS source_current
+ FROM history h JOIN app.accounts origin ON origin.tenant_id=h.tenant_id AND origin.id=h.account_id
+ JOIN app.accounts target ON target.tenant_id=h.tenant_id AND target.id=h.display_account_id
+ LEFT JOIN LATERAL (
   SELECT c.* FROM app.balance_source_choices c WHERE c.tenant_id=h.tenant_id AND c.account_id=h.display_account_id
    ORDER BY c.revision DESC LIMIT 1
  ) choice ON true;

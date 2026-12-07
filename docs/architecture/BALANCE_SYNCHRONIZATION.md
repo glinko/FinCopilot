@@ -22,9 +22,9 @@ Quiltt values follow its documented normalized sign convention, not an upstream
 Plaid/MX convention. Current checking/savings is signed asset cash; current credit
 card/loan becomes signed debt-positive (a negative debt denotes an overpayment).
 Quiltt liability `available` is exposed as available credit, never cash. The
-documented negative liability limit becomes a nonnegative credit limit; an
-unexpected positive liability limit is rejected pending verified capability
-evidence. Asset overdraft limits remain in original values and are not presented
+liability limit becomes a nonnegative capacity magnitude, retaining the original
+sign (the guide shows a negative limit; the schema also permits positive values).
+Asset overdraft limits remain in original values and are not presented
 as spendable cash. `other` accounts require verified semantics before normalization.
 
 | Provider/account | Source current | Source available | Source limit | Canonical current / available cash / available credit / credit limit |
