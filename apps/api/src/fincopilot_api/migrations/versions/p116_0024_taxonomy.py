@@ -102,7 +102,7 @@ BEGIN
  proof=app.sync_source_lock(app.current_tenant_id(),p_binding);
  SELECT * INTO b FROM app.provider_source_bindings WHERE tenant_id=app.current_tenant_id() AND id=p_binding;
  SELECT * INTO cfg FROM app.provider_configurations WHERE tenant_id=b.tenant_id AND id=b.configuration_id;
- IF cfg.adapter NOT IN ('mock','quiltt') OR p_schema IS DISTINCT FROM CASE WHEN cfg.adapter='quiltt' THEN 'quiltt/2026-04-01/fingoal-selected-v1' ELSE 'mock/enrichment-v1' END
+ IF cfg.adapter NOT IN ('mock','quiltt') OR p_schema IS DISTINCT FROM (CASE WHEN cfg.adapter='quiltt' THEN 'quiltt/2026-04-01/fingoal-selected-v1' ELSE 'mock/enrichment-v1' END)
   OR p_expected IS NULL OR p_expected<0 OR p_expected>=2147483647 OR p_key IS NULL
   OR jsonb_typeof(p_entries) IS DISTINCT FROM 'object' OR octet_length(p_entries::text)>32768 THEN
   RAISE EXCEPTION 'Invalid category mapping' USING ERRCODE='23514'; END IF;
