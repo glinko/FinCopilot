@@ -166,6 +166,7 @@ def main():
             }
             for name in (
                 "initial_sync",
+                "incremental_sync",
                 "providers.quiltt",
                 "providers.normalization",
                 "providers.sync_pages",
@@ -201,7 +202,7 @@ def main():
             # consent races and real worker failures; per-SQL/task limits stay fixed.
             print(
                 STACK.redact(
-                    # The full profile now has274 cases including Phase1 source
+                    # The full profile now has308 cases including Phase1 source
                     # lifecycle and notification races. Keep every per-SQL/task
                     # and retry deadline; bound the aggregate suite at15 minutes.
                     compose("exec", "-T", "runner", "python", "-c", runner, timeout=900),

@@ -146,3 +146,10 @@ export/deletion and restored-work suppression; stopping acquisition, closing a
 run or removing a protected file is not deletion. Preserve history/keys for
 authorized recovery; never revive closed authority or replay after consent loss.
 No customer data or production provider processing is enabled.
+## P1-12 polling privacy handoff
+
+Policies, request receipts and source/configuration cooldown metadata add no
+retention period. P1-21 must cover ordered erasure/export and restored polling/
+request suppression, alongside P1-11 derivatives. Stopping polling/cancelling a
+run is not data deletion; new enrollment cannot revive closed captured proof.
+FK cleanup remains scoped maintenance, not a new runtime deletion permission.

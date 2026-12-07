@@ -130,3 +130,11 @@ notification types are not reinterpreted as initial/history commands. The actual
 import independently fetches bank-only pages and commits through the atomic
 [sync boundary](INITIAL_HISTORY_SYNC.md). Notification time is never source order,
 a removal or completeness proof. No receiver/worker is enabled by this handoff.
+## P1-12 generic-notification consumer
+
+An opt-in polling policy can consume ready connection.synced.successful notices
+assigned to its actual worker principal, with current subscription/source proof.
+Event UUID deduplicates a minimal refresh intent. Late/duplicate timestamps do
+not order financial facts; a periodic overlapping snapshot also runs without
+notifications. Initial/history notifications keep their separate consumer.
+See [incremental contract](INCREMENTAL_SYNC.md); no subscription is enabled here.

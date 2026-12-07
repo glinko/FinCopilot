@@ -180,3 +180,13 @@ claims/retries/cooldowns recover broker/process loss without raw-data messages.
 Default-off operation and customer/production gates remain. Vendor-hosted Basic
 read validation, deployment/usage budgets and P1-21 erasure remain pre-enablement
 work, not claimed experiments or production readiness.
+## P1-12 polling/coalescing/cooldown threats
+
+Mitigate lost/reordered/duplicate hints with durable request UUIDs, captured run
+barriers and periodic overlapping reads. Failed pages cannot acknowledge later
+requests or advance a financial checkpoint. Current source/consent proof and
+fenced leases apply before acquisition/persistence. Fixed source/configuration
+cooldown prevents fresh runs/bindings bypassing429; exhaustion closes polling for
+Owner attention. Direct old fixed-writer entry points are private after wrapping,
+so workers cannot bypass the new guards. Actual negative/race/recovery evidence
+belongs to the [P1-12 report](../implementation/phase-01/reports/P1-12_REPORT.md).

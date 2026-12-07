@@ -167,3 +167,10 @@ restricted source-bound page writer may use the existing private canonical core
 for Sandbox facts, atomically with provenance/issues/checkpoint/outbox. No generic
 Sandbox financial-DML grant or key/worker activation. See the
 [sync contract](INITIAL_HISTORY_SYNC.md); P1-13/18/19/21/22 handoffs remain separate.
+## P1-12 polling handoff
+
+Additive0020 stores owner-enrolled immutable polling proof, minimal idempotent
+refresh request barriers and source/configuration-wide cooldown counters. These
+are FORCE-RLS, fixed-function-only records. P1-11 page/cursor/observation/outbox
+storage is reused; a request barrier is not a provider change cursor or outbox
+delivery acknowledgement. See [incremental contract](INCREMENTAL_SYNC.md).

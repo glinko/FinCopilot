@@ -29,7 +29,7 @@ from fincopilot_api.worker.store import TerminalFailure, TransientFailure, datab
 class SyncHint(DataModel):
     tenant_id: UUID
     run_id: UUID
-    kind: Literal["initial", "historical"]
+    kind: Literal["initial", "historical", "incremental"]
 
 
 class SyncAccount(DataModel):
@@ -58,7 +58,7 @@ class SyncClaim(DataModel):
     profile_uuid: UUID | None
     inventory: tuple[InventoryRef, ...] = Field(max_length=100)
     accounts: tuple[SyncAccount, ...] = Field(min_length=1, max_length=100)
-    kind: Literal["initial", "historical"]
+    kind: Literal["initial", "historical", "incremental"]
     lease: UUID
     revision: StrictInt = Field(ge=0)
     cursor: str | None

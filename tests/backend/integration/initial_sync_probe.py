@@ -44,16 +44,19 @@ async def crash_after_commit(*args, **kwargs):
 
 
 if __name__ == "__main__":
+    kind = os.environ.get("P111_TEST_KIND", "historical")
+    if kind not in transport.QUEUES:
+        raise ValueError("Invalid synthetic test queue")
     transport.execute_page = crash_after_commit
     app = transport.create_sync_worker(
-        load_worker_config(), CursorVault(bytes(range(32))), reader, kind="historical"
+        load_worker_config(), CursorVault(bytes(range(32))), reader, kind=kind
     )
     app.start(
         [
             "--quiet",
             "worker",
             "--loglevel=WARNING",
-            "--queues=" + transport.QUEUES["historical"],
+            "--queues=" + transport.QUEUES[kind],
             "--concurrency=1",
             "--without-gossip",
             "--without-mingle",

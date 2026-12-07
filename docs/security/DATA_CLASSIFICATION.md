@@ -141,3 +141,11 @@ revision-bound. Queue hints contain tenant/run UUIDs and a closed kind. No token
 API key, bank payload, balance or merchant enters a message/log. Worker-only0600
 configuration holds approved Sandbox API and cursor keys; Basic headers remain
 server-side. No Session token is issued for this reader.
+## P1-12 polling derivatives
+
+Owner/principal/source-proof polling policy, request UUID/sequence/reason, active/
+last run references and source/provider cooldown counts/deadlines are private
+operational/authorization metadata. No raw financial body, bank text, cursor or
+provider error message is added. All new tables FORCE RLS without runtime table
+grants; fixed status requires actual current source Owner rights. See
+[contract](../architecture/INCREMENTAL_SYNC.md).

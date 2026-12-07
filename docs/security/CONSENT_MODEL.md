@@ -181,3 +181,10 @@ outbox. Public finance_import retains its Mock-only boundary. Server-only Basic
 Profile reads use a verified single-owner Sandbox context and exact current remote
 inventory; no token is exposed/issued, new browser purpose or production rights
 are inferred. See [sync contract](../architecture/INITIAL_HISTORY_SYNC.md).
+## P1-12 enrolled polling
+
+Owner-enrolled polling retains exact existing source/consent proof and assigned
+tenant principal. Manual/notification/periodic hints confer no access or new
+purpose. Every acquisition/commit rechecks current authority; regrant cannot
+refresh an old job/policy. Stop/cancel fences captured work without deleting facts.
+No provider refresh, real-data or additional enrichment consent is inferred.

@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import os
+import time
 from pathlib import Path
 from typing import Any, Literal
 from uuid import UUID
@@ -25,7 +26,12 @@ from fincopilot_api.worker.contracts import WorkerConfig
 from fincopilot_api.worker.store import TransientFailure, database
 
 TASK = "fincopilot.initial_history_page.v1"
-QUEUES = {"initial": "fincopilot.initial_sync.v1", "historical": "fincopilot.history_backfill.v1"}
+INCREMENTAL_TASK = "fincopilot.incremental_page.v1"
+QUEUES = {
+    "initial": "fincopilot.initial_sync.v1",
+    "historical": "fincopilot.history_backfill.v1",
+    "incremental": "fincopilot.incremental_sync.v1",
+}
 FAILED = "fincopilot.initial_history.failed.v1"
 
 
@@ -34,12 +40,13 @@ def create_sync_worker(
     vault: CursorVault,
     readers: ReaderFactory,
     *,
-    kind: Literal["initial", "historical"],
+    kind: Literal["initial", "historical", "incremental"],
 ) -> Celery:
     """One bounded consumer per kind; history cannot take initial/privacy slots."""
     if kind not in QUEUES:
         raise ValueError("Invalid sync queue")
     queue = QUEUES[kind]
+    task_name = INCREMENTAL_TASK if kind == "incremental" else TASK
     exchange = make_exchange("fincopilot.initial_history", type="direct", durable=True)
     dead = make_exchange("fincopilot.initial_history.failed", type="direct", durable=True)
     app = Celery("fincopilot-initial-history", broker=config.broker_url, backend=None)
@@ -68,7 +75,7 @@ def create_sync_worker(
                 },
             ),
         ),
-        task_routes={TASK: {"queue": queue, "routing_key": queue}},
+        task_routes={task_name: {"queue": queue, "routing_key": queue}},
         task_default_delivery_mode="persistent",
         broker_transport_options={"confirm_publish": True},
         task_acks_late=True,
@@ -102,7 +109,7 @@ def create_sync_worker(
             channel = connection.channel()
             failed.bind(channel).declare()
             app.send_task(
-                TASK,
+                task_name,
                 args=[hint.model_dump(mode="json")],
                 connection=connection,
                 queue=queue,
@@ -111,7 +118,7 @@ def create_sync_worker(
                 retry=False,
             )
 
-    @app.task(bind=True, name=TASK, max_retries=3, shared=False)  # type: ignore[untyped-decorator]
+    @app.task(bind=True, name=task_name, max_retries=3, shared=False)  # type: ignore[untyped-decorator]
     def consume(task: Any, envelope: object) -> None:
         try:
             if type(envelope) is not dict or set(envelope) != {"tenant_id", "run_id", "kind"}:
@@ -140,7 +147,7 @@ def create_sync_worker(
 
     app.finalize()
     for name in tuple(app.tasks):
-        if name != TASK:
+        if name != task_name:
             app.tasks.unregister(name)
     # A closed local callable, never a module path or broker-supplied factory.
     app.sync_publish = publish
@@ -148,17 +155,26 @@ def create_sync_worker(
 
 
 def dispatch_pending(
-    app: Celery, config: WorkerConfig, tenant_id: UUID, kind: Literal["initial", "historical"]
+    app: Celery,
+    config: WorkerConfig,
+    tenant_id: UUID,
+    kind: Literal["initial", "historical", "incremental"],
 ) -> int:
     """Explicit bounded recovery poll; DB leases/proofs decide whether work can run."""
     engine = database(config)
     try:
         _guard(engine, config)
         with engine.begin() as db:
-            db.execute(
-                text("SELECT worker.sync_seed(:principal,:tenant,:kind)"),
-                {"principal": config.principal_id, "tenant": tenant_id, "kind": kind},
-            )
+            if kind == "incremental":
+                db.execute(
+                    text("SELECT worker.incremental_poll(:principal,:tenant)"),
+                    {"principal": config.principal_id, "tenant": tenant_id},
+                )
+            else:
+                db.execute(
+                    text("SELECT worker.sync_seed(:principal,:tenant,:kind)"),
+                    {"principal": config.principal_id, "tenant": tenant_id, "kind": kind},
+                )
             runs = (
                 db.execute(
                     text("SELECT worker.sync_pending(:principal,:tenant,:kind)"),
@@ -179,18 +195,25 @@ def main() -> None:
     from fincopilot_api.worker.webhooks import load_worker_config
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["worker", "dispatch"])
-    parser.add_argument("--kind", choices=["initial", "historical"], required=True)
+    parser.add_argument("action", choices=["worker", "dispatch", "poll"])
+    parser.add_argument("--kind", choices=list(QUEUES), required=True)
     parser.add_argument("--tenant", type=UUID)
     args = parser.parse_args()
     try:
         runtime = load_sync_runtime(Path(os.environ["FINCOPILOT_SYNC_CONFIG_FILE"]))
         config = load_worker_config()
         app = create_sync_worker(config, runtime.vault(), runtime.reader, kind=args.kind)
-        if args.action == "dispatch":
+        if args.action in {"dispatch", "poll"}:
             if args.tenant is None:
                 raise ValueError
-            dispatch_pending(app, config, args.tenant, args.kind)
+            if args.action == "poll":
+                if args.kind != "incremental":
+                    raise ValueError
+                while True:
+                    dispatch_pending(app, config, args.tenant, args.kind)
+                    time.sleep(30)
+            else:
+                dispatch_pending(app, config, args.tenant, args.kind)
         else:
             app.start(
                 [

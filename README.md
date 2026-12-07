@@ -212,3 +212,11 @@ Sandbox facts require the restricted page writer. See the
 [synthetic recovery/run commands](docs/operations/INITIAL_SYNC_RUNBOOK.md).
 No provider importer, credentials or new HTTP/UI operation is enabled in default
 Compose/review. Actual verification status is in the task report.
+## Incremental synchronization (opt-in development/synthetic)
+
+P1-12 adds explicit owner-enrolled polling, local rereads and recoverable generic
+notification hints. Use the existing protected sync registry and separate
+incremental consumer; no service/provider is enabled by installing source.
+See [contract](docs/architecture/INCREMENTAL_SYNC.md) and
+[commands/recovery](docs/operations/INITIAL_SYNC_RUNBOOK.md). A page cursor is not
+a change-feed checkpoint; available-page completion never proves removal/history.

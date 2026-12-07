@@ -307,6 +307,18 @@ async def test_interrupted_page_retries_keep_checkpoint_and_fence_expired_claim(
             ),
             {"run": hint.run_id},
         )
+        db.execute(
+            text(
+                "UPDATE app.sync_source_cooldowns SET not_before=clock_timestamp()-interval '1 second' WHERE tenant_id=:tenant"
+            ),
+            {"tenant": hint.tenant_id},
+        )
+        db.execute(
+            text(
+                "UPDATE app.sync_provider_cooldowns SET not_before=clock_timestamp()-interval '1 second' WHERE tenant_id=:tenant"
+            ),
+            {"tenant": hint.tenant_id},
+        )
     assert await execute_page(config, hint, vault, pages) == "complete"
     assert tuple(counts(migration_engine, hint)) == (2, 2, 2, 1)
 

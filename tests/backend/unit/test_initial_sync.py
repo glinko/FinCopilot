@@ -39,6 +39,16 @@ def claim():
     )
 
 
+def test_initial_checkpoint_cannot_be_reused_as_incremental_position():
+    original = claim()
+    vault = CursorVault(bytes(range(32)))
+    encoded = base64.b64encode(vault.seal(original, "synthetic_page")).decode()
+    continuation = original.model_copy(update={"revision": 1, "cursor": encoded})
+    assert vault.open(continuation) == "synthetic_page"
+    with pytest.raises(TerminalFailure):
+        vault.open(continuation.model_copy(update={"kind": "incremental"}))
+
+
 def bank(identity="synthetic_transaction", **changes):
     return {
         "id": identity,

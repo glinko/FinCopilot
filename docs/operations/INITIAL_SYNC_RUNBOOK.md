@@ -93,3 +93,42 @@ keys and the original data. Schema0019 refuses destructive downgrade; use a
 reviewed additive forward repair or protected isolated restore. P1-21 must handle
 ordered authorized erasure/export and restore suppression for all new derivatives;
 no duration, deletion completion or customer-data readiness is promised here.
+
+## Incremental polling — P1-12
+
+See [request/cooldown contract](../architecture/INCREMENTAL_SYNC.md). Explicit
+Owner enrollment through incremental_sync.enroll binds a current source, assigned
+tenant worker principal, idempotency UUID and interval (default900 seconds).
+It neither starts a service nor enables a provider. A local incremental_sync.request
+rereads available data; it does not call unsupported Quiltt refresh mutations.
+
+Using the same protected registry and development/synthetic instance guard:
+
+```text
+python -m fincopilot_api.worker.initial_sync worker --kind incremental
+python -m fincopilot_api.worker.initial_sync dispatch --kind incremental --tenant <UUID>
+python -m fincopilot_api.worker.initial_sync poll --kind incremental --tenant <UUID>
+```
+
+The optional poll process dispatches bounded due/recovery work every30 seconds;
+terminate it to stop recurrence. An error exits with sanitized diagnostics and
+durable state remains for the next authorized invocation. No process/timer is
+installed here. Keep incremental and privacy capacity separate from history.
+
+Status shows requested/completed barriers, active/last runs, next due, shared
+cooldown and static error. Later requests need another pass. A completed traversal
+with normalization/revision issues is not complete/reconciled history. Check both
+policy and authorized run status; P1-13 owns unresolved changed-source facts.
+
+Retry-After applies across bindings using the same tenant/provider configuration,
+including initial/history work. Do not manually reset cooldown or cursor state.
+Exhausted/terminal policies need investigation, current-owner stop/cancel of prior
+work if necessary, then a fresh enrollment UUID. Explicit stop fences the active
+pass; retry a concurrent-state conflict instead of guessing another run. Regrant
+never rebinds an old proof. None of these actions deletes financial history.
+
+The new Finicity/MX Dashboard Connector remains a separate Sandbox test capability;
+its configuration is not proof that this app's Mock-only linking contract accepts
+either upstream. Verify that extension independently before app use. Live banking,
+production data, external paid processing and deployed worker activation remain
+outside these commands' authorization.

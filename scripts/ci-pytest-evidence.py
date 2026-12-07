@@ -13,6 +13,20 @@ from pathlib import Path
 
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
+    "test_incremental_sync": {
+        "test_lost_notification_periodic_snapshot_recovers_available_changes",
+        "test_inflight_requests_coalesce_without_crossing_captured_barrier",
+        "test_initial_import_delays_but_does_not_drop_incremental_request",
+        "test_retry_after_survives_stop_new_run_and_other_binding",
+        "test_circuit_and_retry_exhaustion_require_explicit_new_policy",
+        "test_revoked_polling_authority_cannot_resume[consent]",
+        "test_revoked_polling_authority_cannot_resume[configuration]",
+        "test_revoked_polling_authority_cannot_resume[principal]",
+        "test_polling_owner_tenant_principal_and_private_writers_denied",
+        "test_page_failure_keeps_poll_barrier_checkpoint_and_circuit_state",
+        "test_unordered_changed_snapshot_is_gap_not_stale_overwrite",
+        "test_generic_verified_notice_real_broker_crash_and_duplicate_recovery",
+    },
     "test_initial_sync": {
         "test_all_available_pages_partial_history_exact_metadata_and_idempotence",
         "test_interrupted_page_retries_keep_checkpoint_and_fence_expired_claim",

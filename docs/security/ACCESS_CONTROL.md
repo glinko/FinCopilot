@@ -181,3 +181,11 @@ claim/commit/recovery; stale leases and roots cannot write. Only the narrow page
 writer can import Sandbox facts through the existing private canonical core.
 Public Mock import stays restricted, and private core helpers remain uncallable
 by the worker/app roles. No direct financial SELECT/DML or public key exposure.
+## P1-12 polling and cooldown
+
+Enrollment/refresh/status/stop are fixed functions requiring current source Owner
+and tenant proof. Worker polling derives actor only from immutable enrolled state
+and its assigned actual principal. New operational tables expose no runtime DML
+or direct reads; private predecessor writers cannot bypass shared cooldown.
+Stop fences captured work; new consent/enrollment does not refresh old proof.
+See [incremental contract](../architecture/INCREMENTAL_SYNC.md).

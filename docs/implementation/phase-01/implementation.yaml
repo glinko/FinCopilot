@@ -132,7 +132,7 @@ tasks:
   report: reports/P1-11_REPORT.md
 - id: P1-12
   name: Incremental Synchronization
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:
