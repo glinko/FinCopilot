@@ -5,11 +5,11 @@ import json
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import balance_sync, connection_lifecycle, reconciliation
+from fincopilot_api import balance_sync, connection_lifecycle, privacy, reconciliation
 from fincopilot_api.providers.contracts import ProviderBalance
 from fincopilot_api.providers.quiltt import Account
 from fincopilot_financial_domain.models import BalanceInput
@@ -130,9 +130,32 @@ async def test_concurrent_replays_have_one_observation(selected, ledger, migrati
 async def test_sql_batch_atomicity_and_forged_facts_reject(
     selected, ledger, migration_engine, invalid
 ):
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO app.account_external_refs(tenant_id,workspace_id,connection_id,binding_id,account_id,external_id,proof_digest) VALUES(:tenant,:workspace,:connection,:binding,:account,'card',repeat('f',64))"
+            ),
+            {
+                "tenant": ledger[3].tenant_id,
+                "workspace": ledger[3].id,
+                "connection": ledger[7].id,
+                "binding": selected,
+                "account": ledger[9].id,
+            },
+        )
     scope = await prepare(ledger, selected)
+    assert len(scope.accounts) == 2
     first = balance_sync.normalize(scope, (mock(scope),))[0]
-    second = balance_sync.normalize(scope, (mock(scope, "second"),))[0]
+    second = balance_sync.normalize(
+        scope,
+        (
+            ProviderBalance(
+                scope.accounts[1].external_id,
+                "second",
+                BalanceInput(Money(12345, "USD", 2), None, observed_at=NOW),
+            ),
+        ),
+    )[0]
     if invalid == "currency":
         second["currency"] = "EUR"
     else:
@@ -166,6 +189,9 @@ async def test_sql_batch_atomicity_and_forged_facts_reject(
 )
 async def test_stale_work_cannot_persist(selected, ledger, migration_engine, change):
     scope = await prepare(ledger, selected)
+    if change == "consent":
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await privacy.revoke(context, UUID(str(scope.proof["consent"])))
     with migration_engine.begin() as db:
         if change == "binding":
             db.execute(
@@ -182,10 +208,7 @@ async def test_stale_work_cannot_persist(selected, ledger, migration_engine, cha
                 {"id": selected},
             )
         elif change == "consent":
-            db.execute(
-                text("UPDATE app.consents SET revoked_at=clock_timestamp() WHERE id=:id"),
-                {"id": scope.proof["consent"]},
-            )
+            pass  # Revoked through the real versioned Owner operation above.
         elif change == "semantics":
             db.execute(
                 text("UPDATE app.accounts SET usage='personal' WHERE id=:id"),
