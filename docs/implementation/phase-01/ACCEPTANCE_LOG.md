@@ -332,3 +332,13 @@ No unresolved plan departure/question. Fifteen steps closed, no numerical phase
 denominator or independent phase acceptance; P1-26 remains independent. P1-16 is
 next only on a fresh continuation. P1-15 is source work: no push/merge/Actions or
 application/provider/worker activation. Standing progress-metadata refresh only.
+
+P1-15 publication handoff: combined source87107e2 incorporates the independently
+accepted/published8e9ca1c Phase1 checklist without changing its API/exporter/UI,
+or the verifiedb106f1b financial code/migrations/integration tests. Fresh combined
+568-unit/97-web/type checks and39 native projection/publisher tests pass; unchanged
+scanner/canary and task delta have zero new findings. At15:40:44Z only metadata
+was refreshed: live Phase1/P1-15,26 listed/15 completed, no denominator/percentage,
+stale=false, HTTPS200. Exact runtime/release markers/images/start times unchanged;
+application stays8e9ca1c/schema0022 review/synthetic. No new deployment or phase
+acceptance; see the [full receipt](reports/P1-15_REPORT.md).

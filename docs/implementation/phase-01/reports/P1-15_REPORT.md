@@ -248,3 +248,40 @@ artifacts are untouched/uncommitted. No main merge/push of that separate release
 or P1-15 is implied. Financial code/migrations/integration tests remain exactly
 b106f1b; only the already accepted progress API/exporter/UI baseline is integrated.
 Fresh combined projection/quality checks and compatible metadata refresh follow.
+
+### Combined verification and actual metadata receipt
+
+At merged source87107e29397b4c58d70c097f75f3b1c2ab78425d:
+
+- Native `scripts/ci-check.py python`: exit0,568 units without omissions; format
+  102 checked/108 unchanged debt, mypy/repository/infrastructure gates pass.
+- `pnpm --filter @fincopilot/web test`: exit0,17 files/97 tests.
+- `pnpm --filter @fincopilot/web typecheck`: exit0. The API/progress exporter/UI
+  and their tests are byte-identical to the accepted checklist baseline6837ec9;
+  the financial modules, migrations, integration tests and harnesses are unchanged
+  from fully verifiedb106f1b. No unnecessary financial-suite replay was substituted
+  for this source comparison or the new relevant tests.
+- Unchanged secret scanner/canary and full taskeef4c36..87107e2 commit delta:
+  exit0,zero new findings. Existing full-history/main CI follow-ups remain.
+- Native committed projection/publisher regressions: exit0,39 tests/12 subtests,
+  zero omissions. Phase1 lists26 tasks with15 verified completions and null
+  mandatory/progress; P1-15 selected, P1-16 pending/P1-26 independent. Counting
+  inventory[0] and separately approved task visibility[0,1] are retained.
+
+Published only progress.json/sync-state.json at
+2026-12-07T15:40:44.932162Z, source87107e2, previous8e9ca1c. Actual deployed API
+parsed staged bytes and read the new live snapshot: Phase1/checkpointP1-15,
+26 listed/15 completed, stale=false, no percentage. Canonical HTTPS/roadmap/200
+with normal TLS verification. Existing operation→sync locks, protected prior pair,
+atomic replacement and rollback were used. Exact six service IDs, images/start
+times and release/deployment marker hashes are unchanged. Runtime remains the
+independently accepted8e9ca1c/p114_0022 review/synthetic release, not P1-15 code.
+Its actual Settings confirm review/synthetic. No bank DB read/write, migration,
+app restart, new probe, provider/worker activation or schedule change in this
+metadata refresh. No new authenticated browser journey claimed.
+
+Protected recovery pair/minimal receipt:
+deployment-records/p115-87107e29-publication/. All owned verification processes
+and Sandbox harnesses finished; other workflows and all three unrelated untracked
+files are preserved. The combined source is locally committed; no P1-15/main
+push/merge or new Actions run. This ends exactly one verified implementation step.
