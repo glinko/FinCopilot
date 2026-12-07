@@ -78,6 +78,14 @@ class BalanceView(ApiModel):
     available_credit: MoneyValue | None
     observed_at: UtcDatetime | None
     recorded_at: UtcDatetime
+    source_account_id: UUID | None = None
+    binding_id: UUID | None = None
+    source_current: bool = True
+    retrieved_at: UtcDatetime | None = None
+    timestamp_source: Literal["provider_record", "unknown"] = "unknown"
+    timestamp_precision: Literal["instant", "unknown"] = "unknown"
+    provider_source: str | None = None
+    rule_version: str | None = None
 
 
 class CashSummaryGroup(ApiModel):

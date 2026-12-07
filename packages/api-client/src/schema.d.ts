@@ -1148,6 +1148,8 @@ export interface components {
              * @enum {string}
              */
             balance_kind: "cash" | "debt" | "other";
+            /** Binding Id */
+            binding_id?: string | null;
             credit_limit: components["schemas"]["MoneyValue"] | null;
             current: components["schemas"]["MoneyValue"] | null;
             /**
@@ -1157,16 +1159,41 @@ export interface components {
             id: string;
             /** Observed At */
             observed_at: string | null;
+            /** Provider Source */
+            provider_source?: string | null;
             /**
              * Recorded At
              * Format: date-time
              */
             recorded_at: string;
+            /** Retrieved At */
+            retrieved_at?: string | null;
+            /** Rule Version */
+            rule_version?: string | null;
+            /** Source Account Id */
+            source_account_id?: string | null;
+            /**
+             * Source Current
+             * @default true
+             */
+            source_current: boolean;
             /**
              * Tenant Id
              * Format: uuid
              */
             tenant_id: string;
+            /**
+             * Timestamp Precision
+             * @default unknown
+             * @enum {string}
+             */
+            timestamp_precision: "instant" | "unknown";
+            /**
+             * Timestamp Source
+             * @default unknown
+             * @enum {string}
+             */
+            timestamp_source: "provider_record" | "unknown";
         };
         /** BrandSettings */
         BrandSettings: {

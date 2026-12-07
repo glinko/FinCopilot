@@ -36,7 +36,7 @@ SCHEMA = """query { transaction: __type(name:"TransactionRemoteDataFingoalEnrich
  fields {name type {kind name ofType {kind name ofType {kind name}}}}}
  response: __type(name:"RemoteDataFingoalEnrichedTransaction") {fields {name type {kind name ofType {kind name ofType {kind name}}}}} }"""
 ACCOUNTS = """query {profile {id} accounts {id kind currencyCode provider
- balance {at available current limit}}}"""
+ balance {id at source available current limit}}}"""
 CONNECTOR = """query {profile {id} connections {id provider status at}
  accounts {id kind currencyCode provider connection {id}}}"""
 TRANSACTIONS = """query($after:String) {profile {id} transactions(first:25,after:$after,sort:DATE_ASC) {
@@ -114,6 +114,8 @@ def exact(value: object) -> Decimal | None:
 
 
 class Balance(DataModel):
+    id: Identifier | None = None
+    source: Annotated[str, Field(strict=True, min_length=1, max_length=64)] | None = None
     at: AwareDatetime | None
     available: Decimal | None
     current: Decimal | None
@@ -366,7 +368,7 @@ class QuilttClient:
                 method != "POST"
                 or path != "/v1/graphql"
                 or not payload
-                or payload.get("query") not in {BANK_TRANSACTIONS, CONNECTOR}
+                or payload.get("query") not in {BANK_TRANSACTIONS, CONNECTOR, ACCOUNTS}
             )
         ):
             raise QuilttFailure(ErrorCode.INVALID_REQUEST)
@@ -479,7 +481,7 @@ class QuilttClient:
         except ValidationError:
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
 
-    async def accounts(self, session: ProfileSession) -> tuple[Account, ...]:
+    async def accounts(self, session: ProfileSession | ServerProfile) -> tuple[Account, ...]:
         data = await self._query(session, ACCOUNTS)
         try:
             rows = data["accounts"]

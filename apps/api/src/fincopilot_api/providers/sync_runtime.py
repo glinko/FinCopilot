@@ -11,6 +11,7 @@ from uuid import UUID
 
 from pydantic import ConfigDict, Field, SecretStr, ValidationError, field_validator, model_validator
 
+from fincopilot_api.balance_sync import BalanceReader, BalanceScope
 from fincopilot_api.initial_sync import BankReader, CursorVault, SyncClaim
 from fincopilot_api.providers.profile_client import QuilttProfileClient
 from fincopilot_api.providers.quiltt import (
@@ -20,7 +21,7 @@ from fincopilot_api.providers.quiltt import (
     ServerProfile,
     unique_object,
 )
-from fincopilot_api.providers.sync_pages import QuilttBankReader
+from fincopilot_api.providers.sync_pages import QuilttBalanceReader, QuilttBankReader
 from fincopilot_api.worker.store import TerminalFailure
 
 
@@ -52,6 +53,36 @@ class SyncRuntime(DataModel):
 
     def vault(self) -> CursorVault:
         return CursorVault(bytes.fromhex(self.cursor_key.get_secret_value()))
+
+    @asynccontextmanager
+    async def balance_reader(self, scope: BalanceScope) -> AsyncIterator[BalanceReader]:
+        source = next(
+            (
+                s
+                for s in self.sources
+                if (s.tenant_id, s.binding_id) == (scope.tenant, scope.binding)
+            ),
+            None,
+        )
+        if (
+            source is None
+            or (scope.adapter, scope.environment) != ("quiltt", "sandbox")
+            or source.provider.reference != scope.configuration_ref
+        ):
+            raise TerminalFailure("reader_configuration_denied")
+        profiles = QuilttProfileClient(source.provider, source.environment_id)
+        client = QuilttClient(source.provider)
+        try:
+            await profiles.verify_environment()
+            yield QuilttBalanceReader(
+                client,
+                ServerProfile(
+                    configuration_ref=scope.configuration_ref, profile_id=scope.profile_id
+                ),
+            )
+        finally:
+            await client.aclose()
+            await profiles.aclose()
 
     @asynccontextmanager
     async def reader(self, claim: SyncClaim) -> AsyncIterator[BankReader]:

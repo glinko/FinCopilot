@@ -1,0 +1,311 @@
+"""Actual non-bypass PostgreSQL balance persistence and source choice."""
+
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from uuid import uuid4
+
+import pytest
+from financial_fixture import tenant_transaction
+from fincopilot_api import balance_sync, reconciliation
+from fincopilot_api.providers.contracts import ProviderBalance
+from fincopilot_api.providers.quiltt import Account
+from fincopilot_financial_domain.models import BalanceInput
+from fincopilot_financial_domain.money import Money
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from test_initial_sync import ledger as ledger
+from test_initial_sync import sandbox as sandbox
+from test_initial_sync import second_tenant as second_tenant
+from test_initial_sync import service as service
+from test_initial_sync import source as source
+from test_initial_sync import sync_source as sync_source
+from test_privacy import privacy_http as privacy_http
+from test_reconciliation import mock_binding as mock_binding
+from test_reconciliation import recon_source as recon_source
+
+pytestmark = pytest.mark.integration
+NOW = datetime(2026, 12, 7, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+async def selected(mock_binding, ledger, migration_engine):
+    try:
+        yield mock_binding[0]
+    finally:
+        with migration_engine.begin() as db:
+            params = {"tenant": ledger[3].tenant_id}
+            db.execute(
+                text("DELETE FROM app.balance_source_choices WHERE tenant_id=:tenant"), params
+            )
+            db.execute(
+                text(
+                    "DELETE FROM app.balance_snapshots WHERE tenant_id=:tenant AND binding_id IS NOT NULL"
+                ),
+                params,
+            )
+
+
+async def prepare(ledger, binding):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        return await balance_sync.prepare(context, binding)
+
+
+async def commit(ledger, scope, *rows):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        return await balance_sync.commit(context, scope, rows, NOW)
+
+
+def mock(scope, key="synthetic", amount=12345, at=NOW):
+    return ProviderBalance(
+        scope.accounts[0].external_id,
+        key,
+        BalanceInput(Money(amount, "USD", 2) if amount is not None else None, None, observed_at=at),
+    )
+
+
+async def test_repeat_conflict_and_out_of_order_selection(selected, ledger, migration_engine):
+    scope = await prepare(ledger, selected)
+    first = await commit(ledger, scope, mock(scope, amount=9007199254740993))
+    assert await commit(ledger, scope, mock(scope, amount=9007199254740993)) == first
+    with pytest.raises(DBAPIError) as error:
+        await commit(ledger, scope, mock(scope, amount=2))
+    assert error.value.orig.sqlstate == "40001"
+    await commit(ledger, scope, mock(scope, "older", 50, NOW - timedelta(days=2)))
+    await commit(ledger, scope, mock(scope, "unknown", None, None))
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        rows = (
+            await context.session.execute(
+                text(
+                    "SELECT current_minor,observed_at,retrieved_at,timestamp_source,timestamp_precision FROM app.balance_history WHERE display_account_id=:id AND source_current ORDER BY observed_at DESC NULLS LAST,recorded_at DESC"
+                ),
+                {"id": scope.accounts[0].id},
+            )
+        ).all()
+    assert len(rows) == 3 and rows[0][0] == 9007199254740993 and rows[0][1] == NOW
+    assert (
+        rows[2][0] is rows[2][1] is None
+        and rows[2][2] == NOW
+        and rows[2][3:] == ("unknown", "unknown")
+    )
+
+
+@pytest.mark.parametrize(
+    "change", ["binding", "configuration", "consent", "lifecycle", "semantics"]
+)
+async def test_stale_work_cannot_persist(selected, ledger, migration_engine, change):
+    scope = await prepare(ledger, selected)
+    with migration_engine.begin() as db:
+        if change == "binding":
+            db.execute(
+                text(
+                    "UPDATE app.provider_source_bindings SET generation=generation+1 WHERE id=:id"
+                ),
+                {"id": selected},
+            )
+        elif change == "configuration":
+            db.execute(
+                text(
+                    "UPDATE app.provider_configurations SET generation=generation+1 WHERE id=(SELECT configuration_id FROM app.provider_source_bindings WHERE id=:id)"
+                ),
+                {"id": selected},
+            )
+        elif change == "consent":
+            db.execute(
+                text("UPDATE app.consents SET revoked_at=clock_timestamp() WHERE id=:id"),
+                {"id": scope.proof["consent"]},
+            )
+        elif change == "semantics":
+            db.execute(
+                text("UPDATE app.accounts SET usage='personal' WHERE id=:id"),
+                {"id": scope.accounts[0].id},
+            )
+        else:
+            db.execute(
+                text(
+                    "UPDATE app.connection_lifecycle SET control='disconnected' WHERE connection_id=(SELECT connection_id FROM app.provider_source_bindings WHERE id=:id)"
+                ),
+                {"id": selected},
+            )
+    with pytest.raises(DBAPIError) as error:
+        await commit(ledger, scope, mock(scope))
+    assert error.value.orig.sqlstate == "42501"
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(
+                text("SELECT count(*) FROM app.balance_snapshots WHERE binding_id=:id"),
+                {"id": selected},
+            ).scalar_one()
+            == 0
+        )
+
+
+async def test_wrong_owner_cross_tenant_and_direct_writes_denied(selected, ledger, second_tenant):
+    scope = await prepare(ledger, selected)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        with pytest.raises(DBAPIError) as error:
+            await context.session.execute(
+                text("UPDATE app.balance_snapshots SET current_minor=0 WHERE account_id=:id"),
+                {"id": scope.accounts[0].id},
+            )
+        assert error.value.orig.sqlstate == "42501"
+    async with tenant_transaction(ledger[0], ledger[2]) as context:
+        with pytest.raises(DBAPIError) as error:
+            await balance_sync.prepare(context, selected)
+        assert error.value.orig.sqlstate == "42501"
+    async with tenant_transaction(second_tenant[0], ledger[1]) as context:
+        with pytest.raises(DBAPIError) as error:
+            await balance_sync.prepare(context, selected)
+        assert error.value.orig.sqlstate == "42501"
+
+
+async def test_balance_cutover_independent_of_transaction_source(selected, recon_source, ledger):
+    canonical = await prepare(ledger, selected)
+    incoming = await prepare(ledger, recon_source[0])
+    await commit(ledger, canonical, mock(canonical, amount=11100))
+    row = Account.model_validate(
+        {
+            "id": incoming.accounts[0].external_id,
+            "kind": "DEPOSITORY",
+            "currencyCode": "USD",
+            "provider": "MOCK",
+            "balance": {
+                "id": "bal_synthetic",
+                "at": NOW,
+                "source": "SYNC",
+                "current": Decimal("222.00"),
+                "available": None,
+                "limit": None,
+            },
+        }
+    )
+    await commit(ledger, incoming, row)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await reconciliation.link_accounts(
+            context,
+            incoming.binding,
+            incoming.accounts[0].id,
+            canonical.binding,
+            canonical.accounts[0].id,
+            uuid4(),
+        )
+        key = uuid4()
+        first = await balance_sync.choose_source(
+            context, canonical.accounts[0].id, incoming.binding, 0, key
+        )
+        assert (
+            await balance_sync.choose_source(
+                context, canonical.accounts[0].id, incoming.binding, 0, key
+            )
+            == first
+        )
+        history = (
+            await context.session.execute(
+                text(
+                    "SELECT current_minor,source_current FROM app.balance_history WHERE display_account_id=:id ORDER BY current_minor"
+                ),
+                {"id": canonical.accounts[0].id},
+            )
+        ).all()
+        assert history == [(11100, False), (22200, True)]
+        assert (
+            await context.session.scalar(
+                text("SELECT count(*) FROM app.reconciliation_source_choices")
+            )
+        ) == 0
+        await balance_sync.choose_source(
+            context, canonical.accounts[0].id, canonical.binding, 1, uuid4()
+        )
+        assert (
+            await context.session.scalar(
+                text(
+                    "SELECT current_minor FROM app.balance_history WHERE display_account_id=:id AND source_current"
+                ),
+                {"id": canonical.accounts[0].id},
+            )
+            == 11100
+        )
+
+
+async def test_unconfirmed_mapping_and_stale_choice_revision_deny(selected, recon_source, ledger):
+    canonical = await prepare(ledger, selected)
+    with pytest.raises(DBAPIError) as error:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await balance_sync.choose_source(
+                context, canonical.accounts[0].id, recon_source[0], 0, uuid4()
+            )
+    assert error.value.orig.sqlstate == "42501"
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await balance_sync.choose_source(
+            context, canonical.accounts[0].id, canonical.binding, 0, uuid4()
+        )
+    with pytest.raises(DBAPIError) as error:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await balance_sync.choose_source(
+                context, canonical.accounts[0].id, canonical.binding, 0, uuid4()
+            )
+    assert error.value.orig.sqlstate == "40001"
+
+
+async def test_service_fetch_outside_transaction_and_recheck(selected, ledger, migration_engine):
+    @asynccontextmanager
+    async def readers(scope):
+        class Reader:
+            async def fetch(self, selected_scope):
+                assert selected_scope == scope
+                with migration_engine.begin() as db:
+                    db.execute(
+                        text(
+                            "UPDATE app.provider_source_bindings SET generation=generation+1 WHERE id=:id"
+                        ),
+                        {"id": selected},
+                    )
+                return (mock(scope),)
+
+        yield Reader()
+
+    with pytest.raises(DBAPIError) as error:
+        await balance_sync.synchronize(ledger[0], ledger[1], ledger[3].tenant_id, selected, readers)
+    assert error.value.orig.sqlstate == "42501"
+
+
+async def test_public_history_current_cash_and_revoked_visibility(selected, ledger, privacy_http):
+    scope = await prepare(ledger, selected)
+    await commit(ledger, scope, mock(scope, amount=10000))
+    await commit(ledger, scope, mock(scope, "late", 20000, NOW - timedelta(days=1)))
+    client, login, actor, stranger, workspace, _ = privacy_http
+    headers = await login(actor)
+    params = {"mode": "workspace", "workspace_id": str(workspace.id)}
+    response = await client.get(
+        "/api/v1/accounts/" + str(scope.accounts[0].id) + "/balances",
+        params=params,
+        headers=headers,
+    )
+    assert response.status_code == 200
+    history = response.json()
+    assert len(history) == 2 and all(
+        row["binding_id"] == str(selected) and row["timestamp_source"] == "provider_record"
+        for row in history
+    )
+    response = await client.get("/api/v1/summary/cash", params=params, headers=headers)
+    assert response.status_code == 200
+    assert response.json()["groups"][0]["known_current_minor"] == "10000"
+    headers = await login(stranger)
+    assert (
+        await client.get(
+            "/api/v1/accounts/" + str(scope.accounts[0].id) + "/balances",
+            params=params,
+            headers=headers,
+        )
+    ).status_code in {403, 404}
+    async with tenant_transaction(ledger[0], actor) as context:
+        await context.session.execute(
+            text("SELECT app.privacy_revoke(:id)"), {"id": scope.proof["consent"]}
+        )
+        assert (
+            await context.session.scalar(
+                text("SELECT count(*) FROM app.balance_history WHERE display_account_id=:id"),
+                {"id": scope.accounts[0].id},
+            )
+            == 0
+        )

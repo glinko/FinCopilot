@@ -342,6 +342,18 @@
             "title": "Balance Kind",
             "type": "string"
           },
+          "binding_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Binding Id"
+          },
           "credit_limit": {
             "anyOf": [
               {
@@ -379,14 +391,83 @@
             ],
             "title": "Observed At"
           },
+          "provider_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Source"
+          },
           "recorded_at": {
             "format": "date-time",
             "title": "Recorded At",
             "type": "string"
           },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "rule_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Version"
+          },
+          "source_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Account Id"
+          },
+          "source_current": {
+            "default": true,
+            "title": "Source Current",
+            "type": "boolean"
+          },
           "tenant_id": {
             "format": "uuid",
             "title": "Tenant Id",
+            "type": "string"
+          },
+          "timestamp_precision": {
+            "default": "unknown",
+            "enum": [
+              "instant",
+              "unknown"
+            ],
+            "title": "Timestamp Precision",
+            "type": "string"
+          },
+          "timestamp_source": {
+            "default": "unknown",
+            "enum": [
+              "provider_record",
+              "unknown"
+            ],
+            "title": "Timestamp Source",
             "type": "string"
           }
         },

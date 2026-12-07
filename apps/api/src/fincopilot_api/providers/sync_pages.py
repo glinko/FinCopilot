@@ -1,7 +1,9 @@
 """Source adapters for the initial/history executor; no token issuance or routing."""
 
+from fincopilot_api.balance_sync import BalanceScope
 from fincopilot_api.initial_sync import BankPage, SyncClaim
-from fincopilot_api.providers.quiltt import ProfileSession, QuilttClient, ServerProfile
+from fincopilot_api.providers.contracts import ProviderBalance
+from fincopilot_api.providers.quiltt import Account, ProfileSession, QuilttClient, ServerProfile
 from fincopilot_api.worker.store import TerminalFailure
 
 
@@ -13,27 +15,44 @@ class QuilttBankReader:
         self._session = session
 
     async def fetch(self, claim: SyncClaim, cursor: str | None) -> BankPage:
-        if (
-            (claim.adapter, claim.environment) != ("quiltt", "sandbox")
-            or claim.profile_id != self._session.profile_id
-            or claim.configuration_ref != self._session.configuration_ref
-        ):
-            raise TerminalFailure("reader_scope_denied")
-        # The token is Profile-wide: do not fetch bank facts for an unknown or
-        # newly expanded inventory, even though only mapped accounts can commit.
-        snapshot = await self._client.connector_snapshot(self._session)
-        expected = {(item.connection, item.account) for item in claim.inventory}
-        actual = {(item.connection.id, item.id) for item in snapshot.accounts}
-        if (
-            not expected
-            or actual != expected
-            or len(actual) != len(snapshot.accounts)
-            or {item.id for item in snapshot.connections} != {item[0] for item in expected}
-            or any(
-                item.status not in {"SYNCED", "SYNCING", "INITIALIZING"}
-                for item in snapshot.connections
-            )
-        ):
-            raise TerminalFailure("profile_inventory_changed")
+        await check_inventory(self._client, self._session, claim)
         page = await self._client.bank_transaction_page(self._session, cursor)
         return BankPage(page.rows, page.page_info.end_cursor if page.page_info.has_next else None)
+
+
+async def check_inventory(
+    client: QuilttClient, session: ProfileSession | ServerProfile, claim: SyncClaim | BalanceScope
+) -> None:
+    if (
+        (claim.adapter, claim.environment) != ("quiltt", "sandbox")
+        or claim.profile_id != session.profile_id
+        or claim.configuration_ref != session.configuration_ref
+    ):
+        raise TerminalFailure("reader_scope_denied")
+    # Profile-wide facts require an exact single-Owner inventory before reading.
+    snapshot = await client.connector_snapshot(session)
+    expected = {(item.connection, item.account) for item in claim.inventory}
+    actual = {(item.connection.id, item.id) for item in snapshot.accounts}
+    if (
+        not expected
+        or actual != expected
+        or len(actual) != len(snapshot.accounts)
+        or {item.id for item in snapshot.connections} != {item[0] for item in expected}
+        or any(
+            item.status not in {"SYNCED", "SYNCING", "INITIALIZING"}
+            for item in snapshot.connections
+        )
+    ):
+        raise TerminalFailure("profile_inventory_changed")
+
+
+class QuilttBalanceReader:
+    def __init__(self, client: QuilttClient, session: ProfileSession | ServerProfile):
+        self._client, self._session = client, session
+
+    async def fetch(self, scope: BalanceScope) -> tuple[Account | ProviderBalance, ...]:
+        await check_inventory(self._client, self._session, scope)
+        rows = await self._client.accounts(self._session)
+        if {a.id for a in rows} != {a.account for a in scope.inventory}:
+            raise TerminalFailure("profile_inventory_changed")
+        return rows

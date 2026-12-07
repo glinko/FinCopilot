@@ -168,6 +168,7 @@ def main():
                 "initial_sync",
                 "incremental_sync",
                 "reconciliation",
+                "balance_sync",
                 "finance",
                 "providers.quiltt",
                 "providers.normalization",

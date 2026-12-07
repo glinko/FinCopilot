@@ -132,10 +132,10 @@ async def cash_summary(
             FROM app.accounts a
             -- Confirmed alternative source copies are provenance, not additional cash.
             LEFT JOIN LATERAL (
-                SELECT s.current_minor,s.observed_at FROM app.balance_snapshots s
-                WHERE s.tenant_id=a.tenant_id AND s.account_id=a.id
+                SELECT s.current_minor,s.observed_at FROM app.balance_history s
+                WHERE s.tenant_id=a.tenant_id AND s.display_account_id=a.id AND s.source_current
                   AND s.source_workspace_id=a.source_workspace_id
-                ORDER BY s.recorded_at DESC,s.id DESC LIMIT 1
+                ORDER BY s.observed_at DESC NULLS LAST,s.recorded_at DESC,s.id DESC LIMIT 1
             ) b ON true
             WHERE a.tenant_id=:tenant
               AND a.source_workspace_id=ANY(CAST(:ids AS uuid[]))
@@ -230,7 +230,7 @@ async def balances(
             (
                 await context.session.execute(
                     text(
-                        "SELECT * FROM app.balance_snapshots WHERE tenant_id=:tenant AND account_id=:id AND source_workspace_id=:workspace ORDER BY recorded_at DESC,id LIMIT :limit OFFSET :offset"
+                        "SELECT * FROM app.balance_history WHERE tenant_id=:tenant AND display_account_id=:id AND source_workspace_id=:workspace ORDER BY recorded_at DESC,id LIMIT :limit OFFSET :offset"
                     ),
                     {
                         "tenant": context.scope.tenant_id,
@@ -256,6 +256,14 @@ async def balances(
                 available_credit=money_value(finance.money(row, "available_credit_minor")),
                 observed_at=row["observed_at"],
                 recorded_at=row["recorded_at"],
+                source_account_id=row["account_id"],
+                binding_id=row["binding_id"],
+                source_current=row["source_current"],
+                retrieved_at=row["retrieved_at"],
+                timestamp_source=row["timestamp_source"] or "unknown",
+                timestamp_precision=row["timestamp_precision"] or "unknown",
+                provider_source=row["provider_source"],
+                rule_version=row["rule_version"],
             )
             for row in rows
         ]
