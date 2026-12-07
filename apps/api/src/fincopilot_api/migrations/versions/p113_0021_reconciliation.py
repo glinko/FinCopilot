@@ -138,7 +138,7 @@ CREATE TRIGGER reconciliation_choice_immutable BEFORE UPDATE ON app.reconciliati
 
 FUNCTIONS = r"""
 CREATE FUNCTION app.reconciliation_excluded(p_tenant uuid,p_workspaces uuid[],p_kind text) RETURNS SETOF uuid
- LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
  PERFORM * FROM app.verify_tenant(p_tenant);
  IF p_tenant IS DISTINCT FROM app.current_tenant_id() OR p_workspaces IS NULL OR
   cardinality(p_workspaces)>10000 OR p_kind IS NULL OR p_kind NOT IN ('account','transaction') THEN

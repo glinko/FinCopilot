@@ -180,3 +180,15 @@ reference-only links are excluded from the set. Direct evidence tables remain
 private. A specific negative verifies a different workspace Owner receives no IDs.
 No statement timeout, page/oracle assertion, ordering or authorization predicate
 was relaxed. Required profiles must now pass at the repaired source.
+
+
+The scoped exclusion reader is STABLE so its actual identity/data SELECTs use the
+same statement snapshot as bank headers/current versions, rather than mixing a
+new alias with an older bank version during concurrent confirmation. Existing
+verify_tenant is still called for its tenant/membership validation and locks; its
+volatile nested SELECT does not change the stable reader's data snapshot. This
+follows PostgreSQL's documented function snapshot semantics. The current backend
+profile was allowed to finish atbd68105 before source change; only its owning test
+driver was paused at the profile boundary so the subsequent worker build can test
+the final source. No running test's checkout/image is changed. Final source needs
+its own worker and backend receipts; no mixed-source all-green claim.

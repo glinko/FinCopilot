@@ -58,7 +58,7 @@ canonical IDs and alternative source history are retained. Current account/cash
 lists exclude proved alternative copies; balances are not summed across them.
 New balance acquisition/authoritative balance routing remains P1-14.
 
-A versioned source choice gives a canonical account one selected acquisition
+A versioned source choice gives a canonical account one selected financial-commit
 binding for transaction pages. It does not choose its accounts, balances or
 enrichment provider; those capability routes remain independent under ADR-016. Cutover and rollback require explicit Owner intent plus expected choice
 revision and current source proofs. Old sources remain provenance/read-only input:
@@ -117,3 +117,20 @@ Owner workspace and current financial-data consent and omits nullable reference-
 only links. Base account/transaction RLS still filters every returned source row;
 large offsets do not repeat a separate identity lookup for every bank header.
 No raw private identity table or foreign canonical ID is exposed by this reader.
+
+
+Before operating a cutover, explicitly stop the old opt-in polling policies and
+consumers using the existing P1-12 controls, then choose the new transaction source
+and validate its overlap. The source choice fences financial commits, including
+already acquired late pages; it does not itself cancel network acquisition, revoke
+vendor authorizations or retire paid institution links. Restoring an old source
+choice likewise does not start its processes. Current synthetic reconciliation
+requires both binding scopes to remain verifiable; production retirement/retention
+rights and new vendor E2E remain separately reviewed operating work. Do not infer
+successful vendor disconnection or continued source rights from an identity UUID.
+
+
+The batched exclusion reader is STABLE: identities, bank headers and current bank
+versions use one statement snapshot during concurrent reconciliation. Tenant and
+membership validation/locks remain through the existing verify_tenant call.
+See [PostgreSQL function snapshot semantics](https://www.postgresql.org/docs/17/xfunc-volatility.html).
