@@ -34,7 +34,7 @@ activation, publication and independent phase acceptance remain separate. Histor
 original source-bound facts. Current main CI has green quality/backend jobs and
 recorded preview/history-scan failures; no thresholds or detectors were weakened.
 
-Version 0.2 | Evidence refresh | 2026-12-06
+Version 0.2 | Evidence refresh | 2026-12-07
 
 This document tracks phase intent, documentation readiness and implementation evidence. Read it with [PROJECT_VISION.md](PROJECT_VISION.md), [AGENTS.md](AGENTS.md) and the [Phase Planning Protocol](docs/implementation/PHASE_PLANNING_PROTOCOL.md). The manifest, source-bound acceptance reports and publication receipts are authoritative. Planned work, local implementation, acceptance and deployment are separate states.
 
@@ -43,7 +43,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06/07/09/10/11/12/13 verified completed; P1-10 runtime published at23ea159/p110_0018; P1-11/12/13 source only; phase closure requires independent review/acceptance |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-15 closed with source-bound evidence; accepted P1-14 history/checklist published at8e9ca1c/p114_0022; P1-15 remains source work; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
@@ -67,6 +67,11 @@ Current P1-01 review artifacts: [report](docs/implementation/phase-01/reports/P1
 The public progress projection still counts only the approved Phase 0 task pack;
 its earliest unfinished phase is not a prohibition on the explicitly authorized audit.
 No Phase 1 completion percentage is published before its task denominator is approved.
+The separately approved Phase1 checklist displays all26 curated steps and verified
+completion checkmarks without a counting denominator. See the
+[checklist receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+The daily09:00 America/New_York documentation upkeep established by that workflow
+does not authorize application deployment, a new task or phase acceptance.
 
 ## 2. Initial planning horizon
 

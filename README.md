@@ -15,11 +15,11 @@ encrypted recovery. Task/source acceptance is recorded separately.
 distinguish source acceptance, deployed runtime and final task acceptance.
 Latest recorded review release is `review-20261207-rmck-8e9ca1c`, schema `p114_0022`;
 see the [roadmap checklist publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
-Phase1 has14 verified closed steps. P1-15 development in a separate branch is not
-part of this accepted-history baseline. Provider workers and external enablement
+Phase1 has15 verified closed source steps. P1-15 is not part of this published
+financial-runtime baseline; its progress metadata is updated separately. Provider workers and external enablement
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
 The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)
-is published with26 listed steps and14 completion checkmarks. Its task list does not
+is published with26 listed steps and source-bound completion checkmarks. Its task list does not
 approve a numerical phase denominator. Daily documentation upkeep is scheduled
 for09:00 America/New_York in the maintainer's Codex chat.
 
