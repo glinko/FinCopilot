@@ -221,3 +221,13 @@ conflict; no guessed confidence or economic/tax meaning. Forced-RLS fixed functi
 Owner/consent checks and reconciliation-before-row lock order protect persistence.
 Reconciliation atomically refuses to hide a source with category decisions. No
 network capability, additional writer role or administrative bypass is introduced.
+
+### P1-17 purpose overwrite, false transfer and disclosure resurrection
+
+Independent purpose CAS/manual fingerprints and exact allocation writer preserve
+other dimensions and old valid state. Opposite-amount/date candidates are uncertain
+and cannot merge facts or silently alter totals. Separate explicit allowlist grants
+prevent business attribution from granting personal source access. Exact source,
+consent and membership generations plus locked reads/revocation fence stale proofs,
+role return and races. No global hidden counts, raw source IDs or admin bypass.
+The source RLS boundary stays intact; synthetic-only guard gates the new reader.

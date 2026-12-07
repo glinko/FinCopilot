@@ -446,7 +446,11 @@ def migration_engine():
                             f"SELECT jsonb_agg(to_jsonb(item)-'tenant_id' ORDER BY item.id) FROM app.{table} item"
                         )
                     ).scalar_one()
-                    assert observed == original_workspace[table]
+                    expected = original_workspace[table]
+                    if table == "memberships":
+                        # 0025 preserves every old field and adds the exact initial fence.
+                        expected = [{**item, "disclosure_version": 1} for item in expected]
+                    assert observed == expected
                 connection.execute(
                     text("DELETE FROM app.tenant_memberships WHERE tenant_id=:id"),
                     {"id": second_tenant},

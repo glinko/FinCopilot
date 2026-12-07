@@ -75,3 +75,12 @@ for this candidate's verification and separate acceptance status.
 
 See [migration/recovery runbook](../development/WORKSPACES.md), [API](../api/WORKSPACES.md),
 and [06 report](../implementation/phase-00/reports/P0-06_CR-0001_REMEDIATION.md).
+
+## P1-17 narrow Accountant projection exception
+
+The generic Owner-only table above still governs metadata and original source
+finance. Accepted [ADR-021](../decisions/ADR-021-limited-business-projection.md)
+adds only a separately granted internal synthetic business projection to one
+existing same-tenant Accountant. Membership alone reveals nothing. Fixed allowlist
+read/list cannot expose personal account IDs/balance/history or hidden counts.
+No role-management/invitation/source-sharing or accountant writer is introduced.

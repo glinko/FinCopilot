@@ -169,3 +169,11 @@ Money, bank facts, purpose, economic type, allocations or tax state. Manual cate
 decisions have independent CAS/history. Existing confirmed free text is protected;
 conflict requires explicit Owner correction under ADR-020. Source correction marks
 the category for re-review; category confirmation cannot reconfirm other dimensions.
+
+## P1-17 independent purpose review
+
+[Attribution/disclosure](ATTRIBUTION_DISCLOSURE.md) adds source/version-bound Owner
+purpose receipts and uncertain transfer reviews. Explicit splits call the existing
+atomic signed writer; no category/economic/tax reconfirmation or bank mutation.
+Candidate confirmation is relationship evidence, never canonical identity merge or
+reporting exclusion. Disclosure is a separate ADR-021 grant, not an allocation effect.

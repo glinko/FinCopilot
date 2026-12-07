@@ -171,3 +171,11 @@ P1-25 must assess adopted changes against real DB/broker and financial/security
 obligations, without presenting these planned scenarios as passes. P1-26 performs
 independent phase acceptance and carries unresolved rights/privacy/readiness to
 Phase2/3. [Integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+## P1-17 source evidence
+
+F1-023–026/033: [P1-17 report](reports/P1-17_REPORT.md) and
+[attribution/disclosure contract](../../architecture/ATTRIBUTION_DISCLOSURE.md)
+bind exact mixed allocations, independent Owner purpose/rejection history, uncertain
+transfers and explicit limited grants. Test claims/status are only in the report;
+proposed HIST scenarios remain proposals, not executed evidence or new phase gates.

@@ -246,6 +246,37 @@ async def test_membership_alone_never_grants_source_or_business_projection(revie
             )
 
 
+async def test_owner_review_queue_is_local_qualified_and_clears_only_current_feedback(
+    reviewed, ledger, monkeypatch
+):
+    from fincopilot_api.providers.quiltt import QuilttClient
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Review queue must not contact provider")
+
+    monkeypatch.setattr(QuilttClient, "__init__", forbidden)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        window = await attribution.review_queue(context, (ledger[3].id,))
+        assert not window.incomplete and [r.transaction_id for r in window.items] == [reviewed.id]
+    await decide(ledger, reviewed)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        assert (await attribution.review_queue(context, (ledger[3].id,))).items == ()
+        await finance.import_transaction(
+            context,
+            await resolve_scope(context, "unified", None),
+            ledger[8].id,
+            "transaction",
+            facts(-120100),
+            1,
+        )
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        assert (
+            (await attribution.review_queue(context, (ledger[3].id,)))
+            .items[0]
+            .assessment.needs_review
+        )
+
+
 async def test_projection_is_exact_allowlist_and_scoped_business_part_only(reviewed, ledger):
     await expense(ledger, reviewed)
     key = uuid4()
@@ -401,7 +432,9 @@ async def test_explicit_revocation_serializes_with_read_and_leaves_bank_access(r
         ).facts == reviewed.facts
 
 
-@pytest.mark.parametrize("operation", ["snapshot", "history", "review", "grant", "context"])
+@pytest.mark.parametrize(
+    "operation", ["snapshot", "history", "review", "grant", "context", "queue"]
+)
 async def test_other_owner_cross_tenant_and_revoked_source_denials(
     reviewed, ledger, second_tenant, operation
 ):
@@ -421,6 +454,8 @@ async def test_other_owner_cross_tenant_and_revoked_source_denials(
                 await attribution.grant(
                     context, reviewed.id, row["input_token"], ledger[4].id, ledger[2].id, uuid4()
                 )
+            elif operation == "queue":
+                await attribution.review_queue(context, (ledger[3].id,))
             else:
                 await attribution.candidates(context, (ledger[3].id,))
 

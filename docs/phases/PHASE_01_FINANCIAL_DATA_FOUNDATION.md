@@ -1709,6 +1709,11 @@ Do not store bank passwords, full card numbers, CVV, full account numbers, SSN, 
 
 ### 1.25.2. Cross-workspace authorization
 
+P1-17 amendment2026-12-07: accepted [ADR-021](../decisions/ADR-021-limited-business-projection.md)
+authorizes a bounded internal synthetic-only explicit grant and allowlist projection.
+Generic source RLS/Owner APIs stay unchanged; no role administration, HTTP/UI or
+real-data disclosure approval. Actual source evidence is in the P1-17 report.
+
 Consider an owner who buys $1,200 of equipment for an LLC using a personal credit card. The same card contains a $185 grocery purchase and a $240 medical payment.
 
 ```mermaid

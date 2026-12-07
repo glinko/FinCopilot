@@ -91,6 +91,17 @@ final ruff/format pass and `mypy --platform linux` passes114 source modules.
 Native installed-source audit now includes both new modules; exact broker-only
 omission roster adds only the new reconciliation test (70→71), with no skip/xfail
 permission in the full worker profile. Native checks remain pending.
+
+Nativefe7c250 Python quality exits0:604 units/zero omissions,114 typed modules,
+111 format inputs/108 unchanged debt and original24 immutable migration pins.
+First backend migration compiles/installs0025, then its preservation fixture
+correctly detects the new memberships.disclosure_version column. Update the
+expected legacy membership snapshot with exactly default1 while comparing every
+old field unchanged; no discarded comparison or relaxed isolation. No PG/worker
+passing result is claimed from that failed candidate. Add the required bounded
+Owner review-queue seam and its local/negative tests before the corrected run.
+One single-module Windows mypy invocation omitted sibling source roots and
+reported import-untyped; full configured mypy immediately passes114 modules.
 No current step completion or new provider verification claimed. Record actual
 decision, commands/source/results/criteria and final metadata separately. Ordinary
 closure follows step policy only after requirements/checks/docs and real questions

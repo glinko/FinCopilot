@@ -215,3 +215,13 @@ existing acquisition proof. Snapshot reuses enrichment-history source authority.
 Category suggestions grant no business disclosure, accountant access, external
 processing or tax rights. Revoked consent denies category reads/writes; it is not
 a physical-erasure receipt. No new consent purpose or browser token is introduced.
+
+### P1-17 disclosure intent and revocation
+
+Purpose/allocation confirmation creates no disclosure. The separate explicit Owner
+grant captures current source financial_data consent ID/revision and narrow ADR-021
+intent; no new legal purpose/production right. Recipient read checks that exact
+grant, source consent, both active tenant-member generations and exact business
+membership/version. Regrant never revives captured old proof. Owner can revoke a
+projection after source consent withdrawal, independently of disconnect/erase.
+No Profile/browser token or external processing consent is introduced.

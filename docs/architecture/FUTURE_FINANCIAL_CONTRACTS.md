@@ -45,3 +45,11 @@ ownership. Disconnect/revoke/delete/retention are distinct future reviewed contr
 Safe exact money/sign/currency/null/provenance/revision/conservation semantics are
 reused rather than recalculated by connectors, jobs, UI or automation. Current07
 implements no live provider, webhook processing, consent workflow or worker.
+
+## P1-17 bounded implementation checkpoint
+
+Purpose/transfer review and limited business disclosure now have an internal source
+contract in [ATTRIBUTION_DISCLOSURE](ATTRIBUTION_DISCLOSURE.md). This does not claim
+full Phase2 matching or Phase3 expense/tax intelligence. Broad source sharing,
+accountant mutation/enrollment, public transport, real-data rights and complete
+privacy/export lifecycle remain separately assigned. Preserve qualified inputs.

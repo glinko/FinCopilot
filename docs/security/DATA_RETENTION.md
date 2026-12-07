@@ -186,3 +186,13 @@ Source-version FK cascade preserves already authorized owned synthetic demo rese
 it does not grant application DELETE. Normal source corrections retain versions
 and manual history. Revocation denies access rather than promising physical erase.
 See [taxonomy contract](../architecture/FINANCIAL_TAXONOMY.md).
+
+## P1-17 derivative lifecycle
+
+Purpose/transfer decisions, business grants/minimal snapshots/revocations and
+membership disclosure generations follow existing financial-derived purposes.
+No new duration or complete erasure promise. P1-21 must include them in scoped
+export, ordered erase and restore-time suppression; authority revocation blocks
+read without pretending to delete history. Source-version cascade supports only
+existing authorized owned synthetic reset, with no runtime DELETE grant. Preserve
+receipts on normal source corrections; see the attribution/disclosure contract.

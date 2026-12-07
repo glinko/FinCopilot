@@ -86,6 +86,36 @@ class CandidateWindow:
     rule_version: str = "attribution-v1"
 
 
+@dataclass(frozen=True, slots=True)
+class ReviewItem:
+    transaction_id: UUID
+    assessment: Attribution
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewWindow:
+    items: tuple[ReviewItem, ...]
+    incomplete: bool
+
+
+async def review_queue(
+    context: VerifiedTenantTransaction, workspaces: tuple[UUID, ...], limit: int = 100
+) -> ReviewWindow:
+    context.require_scope(context.scope)
+    value = await context.session.scalar(
+        text("SELECT app.transfer_context(CAST(:ids AS uuid[]),:limit)"),
+        {"ids": list(workspaces), "limit": limit},
+    )
+    if not isinstance(value, dict):
+        raise FinancialValidation("Invalid review window")
+    items = []
+    for row in value["rows"][:limit]:
+        view = await assessment(context, UUID(row["id"]))
+        if view.needs_review:
+            items.append(ReviewItem(UUID(row["id"]), view))
+    return ReviewWindow(tuple(items), value["incomplete"])
+
+
 async def candidates(
     context: VerifiedTenantTransaction, workspaces: tuple[UUID, ...], limit: int = 100
 ) -> CandidateWindow:

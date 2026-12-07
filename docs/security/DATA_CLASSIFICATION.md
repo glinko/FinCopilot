@@ -176,3 +176,11 @@ Raw provider/manual labels, mapping entries, scoped observation IDs and category
 decisions are financial-derived private data, not public catalogue metadata.
 Keep them out of logs/metrics/reports. Stable catalogue codes/labels alone contain
 no customer facts. No new provider disclosure or collection is introduced.
+
+## P1-17 review and projection data
+
+Purpose/transfer receipts, revision digests, recipient/grant metadata and projection
+amount/date/merchant are private financial derivatives. An approved business
+projection is still scoped private data, never public dashboard metadata. Do not
+log snapshots, digests, identifiers, notes or amounts; no raw provider payload,
+personal remainder, account balance or supporting files are added to the projection.

@@ -219,3 +219,13 @@ Snapshot also reuses enrichment-history source checks. Four forced-RLS private
 tables have no app direct access; fixed functions use restricted execution/search
 paths. Cross-tenant, non-Owner and revoked consent must fail on the real database.
 Reserved accountant provenance introduces no accountant permission or writer.
+
+## P1-17 explicit derivative disclosure
+
+Owner snapshots/review queues/history and both sides of transfer review retain
+current tenant/source/consent authorization. ADR-021 separately authorizes one
+minimal synthetic business snapshot per explicit Owner grant to an existing active
+Accountant. Private helper execution and direct table access stay revoked; original
+financial RLS is unchanged. Reader locks/checks both authority generations, exact
+business membership/disclosure version, consent and source input digest. Revocation
+is independent; no admin bypass, global hidden count or arbitrary source filter.
