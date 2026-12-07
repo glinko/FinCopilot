@@ -14,7 +14,12 @@ SPEC.loader.exec_module(SYNC)
 def test_progress_uses_actual_manifest_and_no_future_percentages():
     snapshot = SYNC.generate(ROOT)
     assert len(snapshot.phases) == 9 and snapshot.current_phase == 1
-    assert snapshot.checkpoint == "P1-12"
+    assert (
+        snapshot.checkpoint
+        == json.loads((ROOT / "docs/product/progress-public.json").read_text(encoding="utf-8"))[
+            "development"
+        ]["checkpoint"]
+    )
     assert snapshot.phases[1].status == "in_progress"
     assert snapshot.phases[1].mandatory is None and not snapshot.phases[1].tasks
     assert snapshot.phases[0].accepted == 16 and snapshot.phases[0].progress == 100
@@ -29,7 +34,7 @@ def test_progress_uses_actual_manifest_and_no_future_percentages():
     [
         {"current_phase": True, "checkpoint": "P1-12"},
         {"current_phase": 8, "checkpoint": "P1-12"},
-        {"current_phase": 1, "checkpoint": "P1-13"},
+        {"current_phase": 1, "checkpoint": "P1-26"},
         {"current_phase": 0, "checkpoint": "P1-12"},
         {"current_phase": 1, "checkpoint": "P1-99"},
     ],
@@ -43,7 +48,7 @@ def test_development_position_rejects_unstarted_phase_or_unaccepted_checkpoint(p
 
 def test_development_position_requires_checkpoint_acceptance():
     public = json.loads((ROOT / "docs/product/progress-public.json").read_text())
-    public["acceptance"]["P1-12"]["accepted"] = False
+    public["acceptance"][public["development"]["checkpoint"]]["accepted"] = False
     with pytest.raises(ValueError):
         SYNC.development_position(ROOT, public)
 
