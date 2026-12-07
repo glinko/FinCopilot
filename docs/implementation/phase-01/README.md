@@ -5,8 +5,11 @@ no approved denominator/phase acceptance.639 native units,17 focused real
 PostgreSQL/broker quality cases and protected0027 restore remain actual evidence.
 The prior full reset failures remain failures; no all-green claim.
 
-Current assigned work: bounded demo-reset performance repair and full local
-regression, preserving SQL deadlines. Branch codex/fix-demo-reset-timeout;
+Current review: demo-reset repair verified with fixed128-row statements and
+atomic completion guard, unchanged1500ms SQL deadline. Full current361/79 exact
+broker omissions and full worker440/zero skips,639 units/97 web/12 preview cases,
+clean/protected0028 restore and broker probes pass. Hosted OIDC enrollment/A/B
+E2E remains red; no overall all-green claim. Branch codex/fix-demo-reset-timeout;
 [repair report](reports/P1-18_DEMO_RESET_REPAIR.md). P1-20 is not started.
 No push/merge/Actions/application deployment or provider activation assigned.
 Live app remains8e9ca1c/schema p114_0022 review/synthetic; source0027 not deployed.

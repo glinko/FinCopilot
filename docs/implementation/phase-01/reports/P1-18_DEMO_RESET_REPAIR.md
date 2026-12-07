@@ -1,6 +1,7 @@
 # P1-18 follow-up — large synthetic demo reset performance repair
 
-Status: in_progress. Explicit maintainer assignment2026-12-07: repair the
+Status: review. Reset repair verified; overall regression retains one OIDC E2E
+failure. Explicit maintainer assignment2026-12-07: repair the
 large-demo reset timeout and run full regression without increasing SQL timeouts.
 One bounded repair, no P1-20. P1-19 separately accepted at17792b5; original focused
 and failed full-profile evidence preserved in its report. No phase acceptance,
@@ -139,3 +140,79 @@ direct runtime denial. No role/schema/function grant changes. Repeat full worker
 and native quality at the test revision. Successful full backend/clean/recovery/
 restore/rabbit evidence remains source-equivalent: only this enumerated broker-
 only test function changes, with no executable API/migration/harness change.
+
+Final full worker source2d240798100d378c8e52c7fbeffc870ded3a9879:
+native Python exit0/639 units16.78s,121 typed modules, all guards/lint/format;
+full installed-source PostgreSQL/RabbitMQ profile exit0/440 passes,zero skips,
+788.97s within the unchanged900s limit. This includes all prior79 broker cases,
+new128-row/partial-COMMIT/finalization rollback checks, exact tombstones and
+actual worker ACL denial through OID metadata plus direct runtime denial.
+Identity/browser profiles are next; no overall all-profile completion yet.
+
+## Final result and actual full regression
+
+Implemented/migration core52fb9322dbf2b352ffb9888732ca2d59fc876181; final
+test revision2d240798100d378c8e52c7fbeffc870ded3a9879. The only intervening
+test change is the enumerated broker-only ACL query; all API/migration/harness
+blobs match52fb932. Web/client/transport inputs match tested29cfd54. Final source
+equivalence checks are recorded separately after metadata validation. Failed
+candidates/profiles above remain failures, never retrospective passes.
+
+| Command / profile | Exit | Actual result |
+|---|---|---|
+| `.venv/bin/python scripts/ci-check.py python` at2d24079 |0|639 units16.78s;121 typed modules; repository/guard/lint/format pass,107 unchanged debt files |
+| `.venv/bin/python scripts/ci-check.py web` at29cfd54, unchanged web inputs |0|97 tests; lint/types/OpenAPI/generated client/optimized Next build pass |
+| `python3 scripts/verify-backend.py --isolated-only` at52fb932 |0|361 pass/79 exact broker omissions,479.59s;440 collected cases; all six maximum24-month/persona projections and resets pass |
+| Clean/recovery/restore/database-loss stages of that backend command |0|Clean1/2.89s; recovery1/1.63s;0006→0028 protected restore/upgrade/idempotence, owner/ACL/stable IDs/history/nulls/exact money/runtime RLS; readiness503/liveness200 |
+| `python3 scripts/verify-rabbitmq-health.py` at52fb932 |0|Actual cold broker/cookie ownership/three diagnostic probes pass |
+| `python3 scripts/verify-workers.py` at2d24079 |0|440 pass/zero skips788.97s; real DB roles, broker, workers, installed source hash audit, crash/retry/revoke/delivery regressions |
+| `python3 scripts/verify-tenant-identity.py` at2d24079 |1|Real isolated OIDC flow fails at explicit synthetic enrollment and A/B selection, generic Error; no all-green identity claim |
+| `python3 scripts/verify-tenant-frontend.py` at2d24079 with normal coordinator tool PATH |0|12 Playwright contract-preview cases,1.1m; this uses a synthetic session fixture and is not hosted OIDC evidence |
+
+All complete profiles were executed, not silently replaced by focused selections.
+Full worker/identity ran through reset-verify3.py; after identity failure, the
+remaining preview ran independently through reset-browser.py with the same tool
+PATH. Protected logs reset3-{python,workers,identity}-0.log,
+reset2-{backend,rabbit}-0.log, reset-web-0.log and reset4-browser-0.log. Initial
+standalone preview invocation without the coordinator's tool PATH failed with a
+generic suppressed prerequisite error; configured rerun passes all12 without
+source/fixture/test changes. No new browser/identity source changes were made.
+
+The hosted OIDC failure is separate from the repaired reset: its reported step
+precedes workspace/financial seeding/reset, and identity/session/tenant/web/harness
+inputs are unchanged by this repair. The precise assertion/control failure is
+not established from the sanitized generic diagnostic. Do not claim a particular
+root cause or baseline success without evidence. Main's earlier hosted CI failure
+remains historical, not proof of an identical cause. Next bounded follow-up:
+diagnose the synthetic enrollment/A/B E2E control/selection step; no authorization
+or consent rule should be loosened to pass it. Owner: maintainer/assigned E2E repair,
+before independent phase acceptance or a rollout requiring this identity evidence.
+
+## Scope, safety and documentation review
+
+The reset timeout is repaired in the canonical authenticated service: fixed128-row
+SQL statements plus existing finalization share one atomic savepoint/transaction.
+SQL1500ms/lock1000ms/idle5000ms and full600/900s test budgets/resources remain
+unchanged. No original27 migration, original event/proof/finalizer function,
+source fact, fixture size, money assertion, security grant or scanner threshold
+was weakened. New0028 has no direct table DELETE/marker grant to app/worker;
+worker EXECUTE is actually false, and partial COMMIT raises required23514.
+Finalization failure after multiple batches restores exact source/history/outbox/
+stream/dataset fingerprints while the outer transaction remains usable.
+
+Documentation lifecycle: updated synthetic operation contract, domain-event
+atomicity handoff, access control and retention/WAL/backup boundaries; task report,
+P1-19 acceptance/log/manifest/pin and current README/roadmap/public metadata.
+No HTTP/OpenAPI/client/env/dependency change; public endpoint/CLI remains unchanged.
+Marker cannot survive logical COMMIT; no physical-erasure claim. Downgrade fails
+closed: use a compatible reviewed forward repair or protected restore.0028 is
+unpublished and unpinned pending repair review;27 accepted migrations stay pinned.
+
+P1-19 is accepted,19 closed/26 visible, no numerical denominator/phase acceptance.
+All HIST proposals and PLAN-02/03 remain. P1-20 is not started; P1-21/22 and
+independent P1-25/26 integration/phase handoff retain their scope. No new phase or
+task batch. The repair is submitted for review with actual remaining OIDC E2E
+failure; no overall all-green-regression/CI claim. No push/merge, Actions,
+application/schema deployment, provider operation or new infrastructure.
+Live application remains8e9ca1c/schema0022 review/synthetic. Progress-only
+publication and final metadata checks, if completed, are recorded below.

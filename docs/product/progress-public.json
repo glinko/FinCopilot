@@ -357,7 +357,7 @@
     "P1-19": [
       "639 native units and120 typed modules pass.",
       "Task-focused real PostgreSQL:16 pass/one exact worker omission; real broker/worker:17 pass/zero skips. Clean/protected0027 restore and DB-loss checks pass.",
-      "Original full profiles failed on the maximum24-month demo reset, also reproduced on accepted main. Maintainer accepted the scoped P1-19 result and separately assigned reset repair and full local regression; historical failures remain failures."
+      "Subsequent assigned reset repair passes full current361/79 exact broker omissions and full real-worker440/zero skips. Original failed profiles remain historical. Hosted OIDC enrollment/A/B E2E is still red; no overall all-green or phase acceptance claim."
     ]
   },
   "limitations": {
@@ -448,7 +448,7 @@
       "Internal synthetic source work only. Subscriptions default disabled; no live enrollment, scheduler, application deployment, provider/worker activation, new HTTP/UI or external AI consumers.",
       "Broker carries four opaque references. The current consumer records a receipt and has no direct financial table access. A future reader must reauthorize its actual recipient/purpose independently.",
       "Physical deletion tombstones and replay suppression do not prove every production erasure/export/restore stage; P1-21/P1-25 retain that work. Historical delivery is not automatically backfilled.",
-      "Subsequent native verification reproduced an existing maximum24-month demo reset SQL timeout on accepted main too. Acceptance retained with a profiling/repair follow-up before a0026+ rollout; no dependency marked blocked."
+      "Subsequent native verification reproduced an existing maximum24-month demo reset SQL timeout on accepted main too. Acceptance retained. A source-only0028 bounded reset repair now passes full PG/worker regression and is under review before rollout; no dependency marked blocked."
     ]
   },
   "changes": [
@@ -460,6 +460,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: Maintainer-accepted P1-19 retained. Bounded atomic demo-reset repair passes full PostgreSQL/worker regression with unchanged1500ms SQL timeout; source review pending. Hosted OIDC enrollment/A/B E2E remains a separate failed check. No application rollout.",
     "2026-12-07: Maintainer accepted P1-19 scoped result;19 steps closed. Assigned one demo-reset performance repair and full local regression with unchanged SQL timeouts. Historical failures retained; no app rollout or next task.",
     "2026-12-07: Accepted P1-18 pushed and integrated into main c7b98a8. P1-19 quality implementation entered review after focused checks; full regression retains an existing demo-reset timeout reproduced on accepted main. No application deployment or phase acceptance.",
     "2026-12-07: P1-18 transactional domain events and recoverable authorization-bound receipt delivery verified under delegated step completion. P1-17 maintainer acceptance confirmed. Financial application deployment and independent phase acceptance remain separate.",

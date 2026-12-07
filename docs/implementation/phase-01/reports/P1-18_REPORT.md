@@ -198,6 +198,15 @@ and final phase integration. Repair/profiling needs its own bounded assignment;
 statement limits, fixtures and assertions remain unchanged. Live review app is
 still p114_0022; no0026 rollout was made by this invocation.
 
+The maintainer subsequently assigned this repair after accepting P1-19.
+Additive0028 now verifies the authenticated bounded reset under the unchanged
+1500ms SQL limit: full current361/79 exact broker omissions and full worker440/
+zero skips pass, plus clean/protected restore. Original event/finalizer functions
+stay unchanged; source-only repair remains under review and is not deployed.
+Separate hosted OIDC enrollment/A/B E2E failure remains; see the complete
+[repair evidence](P1-18_DEMO_RESET_REPAIR.md). Historical failed/full successful
+P1-18 profiles retain their original revisions/results; no task is reopened.
+
 ## Final committed metadata and progress-only publication
 
 Closure metadata revision `4dac044c461651988728d5e6246202f0c8de745c` passed the

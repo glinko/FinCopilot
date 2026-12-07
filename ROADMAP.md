@@ -1,14 +1,20 @@
 # Financial Copilot — Development Roadmap
 
-Current assigned work: bounded large-demo reset timeout repair and full local
-regression, preserving SQL deadlines. Branch codex/fix-demo-reset-timeout,
-base17792b5. See [repair report](docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
-P1-19 is maintainer-accepted at17792b5 (tested dccfa6c);19 steps closed/26 visible,
-no approved numerical denominator or phase acceptance. Existing reset failures
-remain historical failures until an actual repaired full profile succeeds.
-P1-20 is not started. All HIST-01–07 and PLAN-02/03 proposals retained.
-Application remains8e9ca1c/schema0022 review/synthetic; no app deployment,
-provider activation, GitHub push/merge or Actions run in this repair assignment.
+Current review: large-demo reset repair on codex/fix-demo-reset-timeout,
+verified core52fb932/test2d24079.128-row SQL batches retain one atomic transaction
+and the1500ms SQL limit; deferred completion prevents partial COMMIT. Full current
+361/79 exact broker omissions and full worker440/zero skips pass;639 unit,97 web,
+12 preview browser cases, clean/protected0028 restore and broker probes pass.
+Hosted OIDC E2E still fails at synthetic enrollment/A/B selection: overall
+regression is not all green. See [repair report](docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
+
+P1-19 is maintainer-accepted at17792b5/tested dccfa6c;19 closed/26 visible,
+no approved numerical denominator/phase acceptance. Original reset failures stay
+historical;0028 is an implemented source-only repair under review, not deployed.
+P1-20 is not started. HIST-01–07/PLAN-02/03 proposals remain. Next bounded follow-up:
+diagnose the hosted enrollment/A/B E2E without weakening authorization.
+Application remains8e9ca1c/schema0022 review/synthetic. No push/merge, Actions,
+provider activation, new infrastructure or application deployment in this repair.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 

@@ -246,3 +246,10 @@ Original failed profiles and focused successful evidence remain unchanged.
 phase acceptance or application rollout. The review exception is resolved by the
 maintainer. Current repair evidence is in [P1-18_DEMO_RESET_REPAIR.md](P1-18_DEMO_RESET_REPAIR.md).
 No P1-20 implementation is started. No new full-profile pass is inferred here.
+
+Subsequent assigned reset repair now has combined source-bound full regression:
+core52fb932 current361/79 broker omissions and test2d24079 full worker440/zero
+skips pass, including all P1-19 cases. This is new integrated-source evidence,
+not a rewrite of the historical main/reset failures. Separate hosted OIDC E2E
+still fails at enrollment/A/B selection; see the reset repair report. P1-19's
+maintainer acceptance is retained; phase acceptance/deployment remain separate.
