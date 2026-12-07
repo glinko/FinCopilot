@@ -188,3 +188,12 @@ tenant principal. Manual/notification/periodic hints confer no access or new
 purpose. Every acquisition/commit rechecks current authority; regrant cannot
 refresh an old job/policy. Stop/cancel fences captured work without deleting facts.
 No provider refresh, real-data or additional enrichment consent is inferred.
+
+
+### P1-13 reconciliation consent fence
+
+Selecting a previously observed bank version rechecks its immutable source proof
+and independently rechecks canonical source scope. Revoke/regrant cannot validate
+an older observation. Identity confirmation/cutover is explicit Owner intent, not
+a new financial-data consent or browser-token grant. No existing bank authorization
+is transferred to another provider. Both source scopes remain required.

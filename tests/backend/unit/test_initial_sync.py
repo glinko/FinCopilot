@@ -68,6 +68,30 @@ def normalize(rows):
     return normalized_page(claim(), BankPage(tuple(rows), None), datetime.now(timezone.utc))
 
 
+def test_quiltt_removed_status_cannot_fabricate_removal_evidence():
+    page = normalize([bank(status="REMOVED")])
+    assert page["accepted"] == []
+    assert page["issues"] == [{"position": 0, "reason": "invalid_status"}]
+
+
+def test_mock_explicit_removed_fact_is_retained_for_scoped_reconciliation():
+    from datetime import date
+
+    from fincopilot_api.providers.contracts import ProviderTransaction
+    from fincopilot_financial_domain.models import SourceFacts
+    from fincopilot_financial_domain.money import Money
+
+    source = claim().model_copy(update={"adapter": "mock", "environment": "synthetic"})
+    fact = SourceFacts(Money(-1000, "USD", 2), "debit_negative", date(2026, 12, 1), "removed")
+    page = normalized_page(
+        source,
+        BankPage((ProviderTransaction("acct_synthetic", "explicit_tombstone", fact),), None),
+        datetime.now(timezone.utc),
+    )
+    assert page["issues"] == []
+    assert page["accepted"][0]["facts"]["status"] == "removed"
+
+
 def runtime_descriptor():
     return {
         "cursor_key": bytes(range(32)).hex(),

@@ -153,3 +153,13 @@ retention period. P1-21 must cover ordered erasure/export and restored polling/
 request suppression, alongside P1-11 derivatives. Stopping polling/cancelling a
 run is not data deletion; new enrollment cannot revive closed captured proof.
 FK cleanup remains scoped maintenance, not a new runtime deletion permission.
+
+
+### P1-13 evidence lifecycle handoff
+
+Minimal bank observations and explicit reconciliation/identity/source-choice
+receipts follow existing bank-data purposes and protected synthetic backup rules.
+No new duration or right is introduced. Observation/decision rows follow page/run
+removal; independent identity/source-choice history must be included in P1-21
+scoped deletion/export/restore-suppression validation. This task makes no complete
+deletion promise and installs no new retention job.

@@ -189,3 +189,14 @@ and its assigned actual principal. New operational tables expose no runtime DML
 or direct reads; private predecessor writers cannot bypass shared cooldown.
 Stop fences captured work; new consent/enrollment does not refresh old proof.
 See [incremental contract](../architecture/INCREMENTAL_SYNC.md).
+
+
+### P1-13 observed-version reconciliation
+
+All five reconciliation evidence tables are forced-RLS/private; app/worker roles
+have no direct table access. Fixed operations recheck actual Owner, tenant, consent
+and complete current source proof; account/transaction identity requires separately
+authorized source and canonical bindings. A link never grants access. Canonical
+current predicates check tenant membership and actual source workspace ownership
+before excluding confirmed historical aliases; they expose no foreign canonical
+identifier. Confirmed shadows remain historical/read-only to financial writers.

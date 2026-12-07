@@ -190,3 +190,14 @@ cooldown prevents fresh runs/bindings bypassing429; exhaustion closes polling fo
 Owner attention. Direct old fixed-writer entry points are private after wrapping,
 so workers cannot bypass the new guards. Actual negative/race/recovery evidence
 belongs to the [P1-12 report](../implementation/phase-01/reports/P1-12_REPORT.md).
+
+
+### P1-13 ambiguity, stale bank facts and source substitution
+
+A similar amount/date/merchant never merges records. Fixed operations select only
+immutable worker-observed bank facts; current consent/full source proof, canonical
+revision and source choice fence stale or unselected-source writes. Independent
+source authorization is mandatory even after identity confirmation. Removed bank
+facts cannot resurrect from posted snapshots, ambiguous captures remain separate,
+and a shadow with independent decisions cannot be silently discarded. No public
+mutation route or arbitrary bank-amount input is introduced.

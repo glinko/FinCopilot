@@ -62,3 +62,25 @@ and PLAN-02-001/03-001 remain; do not infer50/75% or new phase authorization.
 
 Pending implementation/evidence. Stop after this task under delegated step policy;
 P1-26 remains independent. No main push/merge, Actions or app rollout authorized.
+
+
+## Intermediate verification and refinement
+
+Initial implementation checkpoint e585228: native Linux full Python gate exited0,
+503 units/zero omissions, all type/lint/frozen-lock/repository/infrastructure checks
+pass. The Windows full-unit exploratory run had495 passed/2 skipped/6 failures:
+POSIX O_NOFOLLOW/fcntl and a default-codepage document read, not financial failures.
+The required native run passes those real POSIX cases. No skip/assertion weakening.
+Windows targeted initial/normalization/domain baseline112 and CI-evidence10 pass.
+
+During local review added a captured canonical revision for already confirmed
+source aliases, not just the shadow's revision, so competing canonical changes
+cannot be rebased through a stale second-provider observation. Scoped external
+identity receipts also support a new reference that has not been imported as a
+shadow record. This preserves original raw references and avoids a guessed merge.
+Added explicit Mock-versus-Quiltt removal units plus partial/multiple capture and
+page rollback integration scenarios. All eleven new worker case IDs are explicitly
+enumerated; ordinary backend permits66 exact broker omissions, all required in the
+strict actual-worker profile. Two new removal units/ten CI-evidence tests pass.
+The complete PostgreSQL/broker, fresh migration and protected restore checks for
+the final refined source remain pending; no earlier-source run substitutes for it.

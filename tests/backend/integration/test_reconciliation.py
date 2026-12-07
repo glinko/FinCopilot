@@ -359,3 +359,53 @@ async def test_reconciliation_runtime_cannot_read_or_mutate_private_evidence(rec
         with pytest.raises(DBAPIError):
             async with tenant_transaction(ledger[0], ledger[1]) as context:
                 await context.session.execute(text(f"SELECT * FROM app.{table}"))
+
+
+async def test_partial_and_multiple_captures_are_not_automatically_paired(recon_source, ledger):
+    await ingest(ledger, recon_source, ("authorization", "-75.00", "pending"))
+    await ingest(
+        ledger,
+        recon_source,
+        ("first-capture", "-45.00", "posted"),
+        ("second-capture", "-30.00", "posted"),
+    )
+    current = await transactions(ledger)
+    assert len(current) == 3
+    assert sorted(t.facts.normalized().amount_minor for t in current) == [-7500, -4500, -3000]
+    assert sorted(t.facts.status for t in current) == ["pending", "posted", "posted"]
+
+
+async def test_page_failure_rolls_back_bank_observations_facts_and_checkpoint(
+    recon_source, ledger, migration_engine, monkeypatch
+):
+    from fincopilot_api import initial_sync
+    from fincopilot_api.worker.store import TerminalFailure
+
+    original = initial_sync.normalized_page
+
+    def invalid_metadata(*args):
+        result = original(*args)
+        result["accepted"][0]["rule"] = "x" * 101
+        return result
+
+    monkeypatch.setattr(initial_sync, "normalized_page", invalid_metadata)
+    hint = await start(ledger, recon_source)
+    with pytest.raises(TerminalFailure):
+        await execute_page(
+            recon_source[1], hint, recon_source[2], snapshot(("new-bank-tx", "-10.00", "posted"))
+        )
+    with migration_engine.connect() as db:
+        for table in (
+            "reconciliation_observations",
+            "sync_pages",
+            "sync_checkpoints",
+            "event_outbox",
+        ):
+            assert (
+                db.execute(
+                    text(f"SELECT count(*) FROM app.{table} WHERE tenant_id=:tenant"),
+                    {"tenant": ledger[3].tenant_id},
+                ).scalar_one()
+                == 0
+            )
+    assert await transactions(ledger) == []

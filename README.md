@@ -220,3 +220,9 @@ incremental consumer; no service/provider is enabled by installing source.
 See [contract](docs/architecture/INCREMENTAL_SYNC.md) and
 [commands/recovery](docs/operations/INITIAL_SYNC_RUNBOOK.md). A page cursor is not
 a change-feed checkpoint; available-page completion never proves removal/history.
+
+
+P1-13 adds explicit internal reconciliation of observed bank versions and proved
+source identity with preserved history; no new provider operation or public API
+is activated. See [transaction lifecycle](docs/architecture/TRANSACTION_LIFECYCLE.md)
+and [task evidence](docs/implementation/phase-01/reports/P1-13_REPORT.md).

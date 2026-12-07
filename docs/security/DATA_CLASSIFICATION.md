@@ -149,3 +149,12 @@ operational/authorization metadata. No raw financial body, bank text, cursor or
 provider error message is added. All new tables FORCE RLS without runtime table
 grants; fixed status requires actual current source Owner rights. See
 [contract](../architecture/INCREMENTAL_SYNC.md).
+
+
+### P1-13 minimal bank observations
+
+Reconciliation observations contain sensitive normalized SourceFacts, scoped
+references, normalization/schema versions and immutable acquisition proof, not raw
+provider/enrichment payloads. Decision/identity/source-choice receipts contain
+UUIDs, static operations, revisions, actor and actual recorded timestamps. All are
+private RLS-protected financial/audit records; do not log their financial payloads.

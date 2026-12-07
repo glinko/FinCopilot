@@ -61,7 +61,7 @@ CREATE TABLE app.reconciliation_observations (
  workspace_id uuid NOT NULL, binding_id uuid NOT NULL, run_id uuid NOT NULL,
  page_revision integer NOT NULL, position integer NOT NULL CHECK(position BETWEEN 0 AND 99),
  account_id uuid NOT NULL, external_id varchar(128) NOT NULL,
- transaction_id uuid, source_revision integer, facts jsonb NOT NULL,
+ transaction_id uuid, source_revision integer, canonical_transaction_id uuid, canonical_revision integer, facts jsonb NOT NULL,
  source_schema_version varchar(100) NOT NULL, rule_version varchar(100) NOT NULL,
  source_proof jsonb NOT NULL, observed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  UNIQUE(run_id,page_revision,position),
@@ -69,8 +69,10 @@ CREATE TABLE app.reconciliation_observations (
  FOREIGN KEY(tenant_id,binding_id,run_id) REFERENCES app.sync_runs(tenant_id,binding_id,id) ON DELETE CASCADE,
  FOREIGN KEY(tenant_id,account_id) REFERENCES app.accounts(tenant_id,id),
  FOREIGN KEY(tenant_id,transaction_id) REFERENCES app.transactions(tenant_id,id),
+ FOREIGN KEY(tenant_id,canonical_transaction_id) REFERENCES app.transactions(tenant_id,id),
  CHECK(jsonb_typeof(facts)='object' AND octet_length(facts::text)<=4096),
- CHECK((transaction_id IS NULL)=(source_revision IS NULL))
+ CHECK((transaction_id IS NULL)=(source_revision IS NULL)),
+ CHECK((canonical_transaction_id IS NULL)=(canonical_revision IS NULL))
 );
 CREATE INDEX reconciliation_binding_observations ON app.reconciliation_observations(tenant_id,binding_id,observed_at,id);
 CREATE TABLE app.reconciliation_account_links (
@@ -97,13 +99,14 @@ CREATE TABLE app.reconciliation_source_choices (
 );
 CREATE TABLE app.reconciliation_transaction_links (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL, workspace_id uuid NOT NULL,
- transaction_id uuid NOT NULL, canonical_transaction_id uuid NOT NULL,
- binding_id uuid NOT NULL, observation_id uuid NOT NULL,
+ transaction_id uuid, canonical_transaction_id uuid NOT NULL,
+ binding_id uuid NOT NULL, account_id uuid NOT NULL, external_id varchar(128) NOT NULL, observation_id uuid NOT NULL,
  kind text NOT NULL CHECK(kind IN ('pending_posted','same_transaction')),
  actor_id uuid NOT NULL, recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  FOREIGN KEY(tenant_id,transaction_id) REFERENCES app.transactions(tenant_id,id),
  FOREIGN KEY(tenant_id,canonical_transaction_id) REFERENCES app.transactions(tenant_id,id),
- UNIQUE(tenant_id,transaction_id), CHECK(transaction_id<>canonical_transaction_id)
+ UNIQUE(tenant_id,transaction_id), UNIQUE(tenant_id,binding_id,account_id,external_id),
+ CHECK(transaction_id IS NULL OR transaction_id<>canonical_transaction_id)
 );
 CREATE TABLE app.reconciliation_decisions (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL, binding_id uuid NOT NULL,
@@ -252,12 +255,14 @@ BEGIN
   AND account_id=t.account_id ORDER BY revision DESC LIMIT 1;
  IF chosen IS NOT NULL AND chosen<>o.binding_id THEN RAISE EXCEPTION 'Source is not selected' USING ERRCODE='42501'; END IF;
  SELECT canonical_transaction_id INTO mapped FROM app.reconciliation_transaction_links WHERE tenant_id=o.tenant_id
-  AND transaction_id=o.transaction_id;
+  AND binding_id=o.binding_id AND account_id=o.account_id AND external_id=o.external_id;
  target=COALESCE(mapped,o.transaction_id);
  IF p_operation IN ('revise','remove') AND target IS DISTINCT FROM t.id THEN
   RAISE EXCEPTION 'Unproved transaction identity' USING ERRCODE='42501'; END IF;
  IF o.transaction_id<>t.id AND v.recorded_at>o.observed_at THEN
   RAISE EXCEPTION 'Observation predates canonical revision' USING ERRCODE='40001'; END IF;
+ IF o.canonical_transaction_id=t.id AND o.canonical_revision IS DISTINCT FROM p_expected THEN
+  RAISE EXCEPTION 'Stale canonical observation' USING ERRCODE='40001'; END IF;
  IF target=t.id THEN
   IF o.transaction_id=t.id AND o.source_revision<>p_expected THEN RAISE EXCEPTION 'Stale bank observation' USING ERRCODE='40001'; END IF;
  ELSE
@@ -284,9 +289,10 @@ BEGIN
  IF p_operation<>'same_transaction' THEN
   PERFORM app.finance_import_pre_lifecycle(o.workspace_id,t.account_id,t.external_id,p_expected,o.facts);
  END IF;
- IF shadow.id IS NOT NULL AND mapped IS NULL THEN
+ IF mapped IS NULL AND (shadow.id IS NOT NULL OR target IS DISTINCT FROM t.id) THEN
   INSERT INTO app.reconciliation_transaction_links(tenant_id,workspace_id,transaction_id,canonical_transaction_id,
-   binding_id,observation_id,kind,actor_id) VALUES(o.tenant_id,o.workspace_id,shadow.id,t.id,o.binding_id,o.id,p_operation,app.tenant_actor_id());
+   binding_id,account_id,external_id,observation_id,kind,actor_id)
+  VALUES(o.tenant_id,o.workspace_id,shadow.id,t.id,o.binding_id,o.account_id,o.external_id,o.id,p_operation,app.tenant_actor_id());
  END IF;
  SELECT source_revision INTO resulting FROM app.transactions WHERE tenant_id=o.tenant_id AND id=t.id;
  INSERT INTO app.reconciliation_decisions(tenant_id,binding_id,observation_id,canonical_binding_id,transaction_id,
@@ -316,7 +322,8 @@ CREATE FUNCTION worker.sync_commit(p_principal uuid,p_tenant uuid,p_run uuid,p_l
  p_page jsonb,p_cursor bytea,p_request_digest text,p_next_digest text,p_exhausted boolean) RETURNS text
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE w app.sync_work; item jsonb; filtered jsonb='[]'; extra jsonb='[]'; result text;
- account uuid; tx uuid; rev integer; chosen uuid; canonical_account uuid; observations jsonb='[]';
+ account uuid; tx uuid; rev integer; canonical_tx uuid; canonical_rev integer;
+ chosen uuid; canonical_account uuid; observations jsonb='[]';
 BEGIN
  w=worker.sync_access(p_principal,p_tenant,p_run);
  -- Original writer still verifies lease/source/positions/bounds and commits the checkpoint.
@@ -334,12 +341,18 @@ BEGIN
    SELECT id,source_revision INTO tx,rev FROM app.transactions WHERE tenant_id=p_tenant AND account_id=account
     AND external_id=item->>'external_id';
   END IF;
-  observations=observations||jsonb_build_array(jsonb_build_object('item',item,'account',account,'transaction',tx,'revision',rev));
+  SELECT t.id,t.source_revision INTO canonical_tx,canonical_rev FROM app.reconciliation_transaction_links l
+   JOIN app.transactions t ON t.tenant_id=l.tenant_id AND t.id=l.canonical_transaction_id
+   WHERE l.tenant_id=p_tenant AND l.binding_id=w.binding_id AND l.account_id=account AND l.external_id=item->>'external_id';
+  IF NOT FOUND THEN canonical_tx=tx;canonical_rev=rev; END IF;
+  observations=observations||jsonb_build_array(jsonb_build_object('item',item,'account',account,'transaction',tx,'revision',rev,
+   'canonical',canonical_tx,'canonical_revision',canonical_rev));
   SELECT canonical_account_id INTO canonical_account FROM app.reconciliation_account_links WHERE tenant_id=p_tenant AND account_id=account;
   SELECT binding_id INTO chosen FROM app.reconciliation_source_choices WHERE tenant_id=p_tenant
    AND account_id=COALESCE(canonical_account,account) ORDER BY revision DESC LIMIT 1;
   IF item->'facts'->>'status'='removed' OR (chosen IS NOT NULL AND chosen<>w.binding_id)
-   OR EXISTS(SELECT 1 FROM app.reconciliation_transaction_links WHERE tenant_id=p_tenant AND transaction_id=tx) THEN
+   OR EXISTS(SELECT 1 FROM app.reconciliation_transaction_links WHERE tenant_id=p_tenant
+    AND binding_id=w.binding_id AND account_id=account AND external_id=item->>'external_id') THEN
    extra=extra||jsonb_build_array(jsonb_build_object('position',item->'position','reason','source_revision_requires_reconciliation'));
   ELSE filtered=filtered||jsonb_build_array(item); END IF;
  END LOOP;
@@ -353,9 +366,11 @@ BEGIN
     AND f.account_id=(item->>'account')::uuid AND f.external_id=item->'item'->>'external_id';
   END IF;
   INSERT INTO app.reconciliation_observations(tenant_id,workspace_id,binding_id,run_id,page_revision,position,
-   account_id,external_id,transaction_id,source_revision,facts,source_schema_version,rule_version,source_proof)
+   account_id,external_id,transaction_id,source_revision,canonical_transaction_id,canonical_revision,
+   facts,source_schema_version,rule_version,source_proof)
   SELECT p_tenant,b.workspace_id,w.binding_id,w.run_id,p_revision+1,(item->'item'->>'position')::integer,
-   (item->>'account')::uuid,item->'item'->>'external_id',tx,rev,item->'item'->'facts',
+   (item->>'account')::uuid,item->'item'->>'external_id',tx,rev,
+   COALESCE((item->>'canonical')::uuid,tx),COALESCE((item->>'canonical_revision')::integer,rev),item->'item'->'facts',
    item->'item'->>'schema',item->'item'->>'rule',w.source_proof
    FROM app.provider_source_bindings b WHERE b.id=w.binding_id;
  END LOOP;

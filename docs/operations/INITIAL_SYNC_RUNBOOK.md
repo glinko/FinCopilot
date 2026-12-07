@@ -132,3 +132,15 @@ its configuration is not proof that this app's Mock-only linking contract accept
 either upstream. Verify that extension independently before app use. Live banking,
 production data, external paid processing and deployed worker activation remain
 outside these commands' authorization.
+
+
+## P1-13 explicit reconciliation
+
+After applying0021, page transactions also retain minimal normalized bank
+observations. `reconciliation.candidates` is a bounded internal Owner query;
+`apply` selects an observed version with expected source revision and request UUID.
+No amount parameter exists. `link_accounts` and `choose_source` require independently
+authorized scopes and explicit identity/cutover intent. See the
+[lifecycle contract](../architecture/TRANSACTION_LIFECYCLE.md). No HTTP action or
+scheduled repair is activated. Stop consumers for rollback; preserve evidence and
+use forward repair/protected isolated restore. Never infer deletion from absence.

@@ -61,7 +61,7 @@ class PytestEvidence(unittest.TestCase):
 
     def test_backend_allows_only_enumerated_worker_omissions(self):
         self.write(self.fixture("backend-current", skips=True))
-        self.assertEqual(GUARD.validate(self.report, "backend-current"), (128, 64))
+        self.assertEqual(GUARD.validate(self.report, "backend-current"), (128, 66))
 
     def test_full_worker_suite_and_migration_recovery_require_real_cases(self):
         for profile in ("workers", "backend-clean", "backend-recovery", "unit"):

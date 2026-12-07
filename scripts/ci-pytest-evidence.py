@@ -14,6 +14,8 @@ from pathlib import Path
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
     "test_reconciliation": {
+        "test_partial_and_multiple_captures_are_not_automatically_paired",
+        "test_page_failure_rolls_back_bank_observations_facts_and_checkpoint",
         "test_pending_posted_preserves_identity_decisions_history_and_revalidates_allocations",
         "test_source_revision_cas_and_competing_observation_cannot_overwrite",
         "test_explicit_mock_removal_retains_history_and_absence_never_removes",

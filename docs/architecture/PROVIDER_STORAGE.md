@@ -174,3 +174,13 @@ refresh request barriers and source/configuration-wide cooldown counters. These
 are FORCE-RLS, fixed-function-only records. P1-11 page/cursor/observation/outbox
 storage is reused; a request barrier is not a provider change cursor or outbox
 delivery acknowledgement. See [incremental contract](INCREMENTAL_SYNC.md).
+
+
+## P1-13 reconciliation evidence
+
+Additive0021 stores immutable normalized bank observations, explicit canonical
+account/transaction identity decisions and versioned source choices. Original refs
+and bank versions remain; only confirmed aliases are excluded from current lists.
+Fixed Owner selection rechecks both source scopes and never accepts arbitrary
+amounts. [Lifecycle contract](TRANSACTION_LIFECYCLE.md) defines CAS, cutover/rollback,
+partial capture/absence limits and privacy handoff. No new provider wire field.
