@@ -92,9 +92,15 @@ class AccountEvidence:
     history_end: date | None = None
     history_generation_verified: bool = False
     connection_state: str = "unknown"
+    balance_kind: Literal["cash", "debt", "other"] = "other"
+    available_cash_present: bool = False
 
     def __post_init__(self) -> None:
         Money(0, self.currency, self.exponent)
+        if self.balance_kind not in {"cash", "debt", "other"} or (
+            self.available_cash_present and self.balance_kind != "cash"
+        ):
+            raise FinancialValidation("Credit or unknown balance is not available cash")
         for value in (self.balance_as_of, self.source_synced_at, self.local_ingestion_at):
             if value is not None:
                 aware(value)
@@ -269,6 +275,18 @@ def assess(
             ),
         )
     )
+    cash_accounts = tuple(a for a in accounts if a.balance_kind == "cash")
+    cash_available = bool(cash_accounts) and all(a.available_cash_present for a in cash_accounts)
+    metrics.append(
+        (
+            "known_available_cash",
+            Metric(
+                sum(a.available_cash_present for a in cash_accounts),
+                len(cash_accounts),
+                "selected_authorized_cash_accounts_only",
+            ),
+        )
+    )
     balance_state = (
         "missing"
         if any(not a.balance_present for a in accounts)
@@ -286,6 +304,7 @@ def assess(
             ("selected_authorized_scope_only",),
         ),
         Dimension("balance_freshness", balance_state),
+        Dimension("cash_availability", "satisfied" if cash_available else "unknown"),
         Dimension("history_freshness_and_coverage", history_state),
         Dimension(
             "structural_consistency", "satisfied", ("persisted_constraints_current_sample_only",)
@@ -366,6 +385,9 @@ def assess(
         ):
             missing.append("fresh_known_balances")
             blocked |= balance_state == "missing"
+        if request.capability == "safe_to_spend" and not cash_available:
+            blocked = True
+            missing.append("known_available_cash_not_credit")
     if any(a.connection_state not in {"unknown", "active", "synthetic"} for a in accounts):
         warnings.append("provider_unavailable_stored_facts_retained")
     if request.capability != "account_overview" and not aligned_known:

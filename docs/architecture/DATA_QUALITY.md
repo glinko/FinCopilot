@@ -11,7 +11,13 @@ A verified tenant transaction and freshly resolved source workspace scope are
 mandatory. Existing source RLS filters before the account/transaction limit.
 Canonical confirmed aliases are excluded using P1-13; uncertain transactions are
 not merged. Up to25 accounts and100 current posted records in an explicit period
-(at most3660 days) are evaluated. An extra row detects overflow; its reference is
+(at most3660 days) are evaluated. First, at most101 authorized canonical headers
+are materialized; their current versions are fetched with bounded indexed lateral
+lookups. The first100 headers are filtered to posted records in the requested
+period. Thus truncation covers headers outside the period or pending/removed
+records too; a sparse/empty period sample never establishes complete absence.
+Enrichment is looked up separately after bounding, not joined across all history.
+An extra row detects overflow; its reference is
 never returned. Account/record truncation flags qualify the result. No hidden or
 revoked source count, excluded-ID list, upstream profile reference or bank payload
 is returned. Business allocations/grants do not authorize source quality reads;
@@ -52,6 +58,10 @@ explicitly **in-sample** values. Local write/retrieval time is never promoted to
 a reliable source clock. A future source timestamp yields unknown, not recent.
 Unknown current remains unknown; an older non-null balance is not backfilled.
 Credit/debt semantics and selected source selection remain P1-14 authoritative.
+Current-balance presence and available-cash presence are separate booleans; a
+real available zero is known, NULL remains unknown. Credit/debt capacity is never
+available cash. Safe-to-Spend inputs require known available cash independently
+of current balances; no monetary value or calculation is returned by quality.
 
 Current source_readiness ranges lack generation-bound completeness proof; current
 sync completion is local processing evidence. This collector deliberately emits

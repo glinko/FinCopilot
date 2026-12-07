@@ -86,3 +86,13 @@ success; security/dependency/image scan and hosted identity/browser jobs failure
 aggregate gate failure. No new workflow dispatch/retry or unrelated repair. This
 is not an all-green-main claim. Scope remains the assigned P1-19; source/runtime
 and existing P0-14/security/hosted follow-ups stay explicit.
+
+Failed candidatec1964e5: native python1 exit0/637 units,120 typed modules;
+backend1 exit1/120 passes at the102-header sample scenario (QueryCanceled57014).
+The combined current-version/enrichment query incurred excessive RLS planning/
+execution before LIMIT. Reused the accepted finance-page pattern: materialized
+bounded canonical headers, indexed lateral current versions with OFFSET0, then
+posted/period filtering and separately bounded enrichment lookup. Header overflow
+is explicit even for sparse/empty period samples. No timeout, assertion, sample
+fixture or authorization is relaxed. Explicit available-cash versus current/debt
+presence is also required for F1-027; unknown availability is never zero/cash.

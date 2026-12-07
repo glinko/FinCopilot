@@ -53,15 +53,15 @@ class QualityReport:
 
 
 ACCOUNTS = """
-SELECT a.id,a.provider,a.currency,a.currency_exponent,a.source_workspace_id,
- b.current_minor IS NOT NULL AS balance_present,b.observed_at,b.binding_id,
+SELECT a.id,a.provider,a.currency,a.currency_exponent,a.source_workspace_id,a.account_type,
+ b.current_minor IS NOT NULL AS balance_present,b.available_minor IS NOT NULL AS available_known,b.observed_at,b.binding_id,
  b.timestamp_source,b.timestamp_precision,
  COALESCE(l.connectivity,'unknown') AS connectivity,COALESCE(l.control,'enabled') AS control,
  COALESCE(l.source_authorization,'unknown') AS upstream_authorization,
  r.status AS sync_state
 FROM app.accounts a
 LEFT JOIN LATERAL (
- SELECT h.current_minor,h.observed_at,h.binding_id,h.timestamp_source,h.timestamp_precision
+ SELECT h.current_minor,h.available_minor,h.observed_at,h.binding_id,h.timestamp_source,h.timestamp_precision
  FROM app.balance_history h WHERE h.tenant_id=a.tenant_id AND h.display_account_id=a.id
  AND h.source_workspace_id=a.source_workspace_id AND h.source_current
  ORDER BY h.observed_at DESC NULLS LAST,h.recorded_at DESC,h.id DESC LIMIT 1
@@ -79,24 +79,29 @@ ORDER BY a.id LIMIT 26
 """
 
 RECORDS = """
+WITH headers AS MATERIALIZED (
+ SELECT t.* FROM app.transactions t
+ WHERE t.tenant_id=:tenant AND t.account_id=ANY(CAST(:accounts AS uuid[]))
+  AND t.source_workspace_id=ANY(CAST(:workspaces AS uuid[]))
+  AND t.id NOT IN (SELECT app.reconciliation_excluded(:tenant,CAST(:workspaces AS uuid[]),'transaction'))
+ ORDER BY t.id LIMIT 101
+)
 SELECT t.id,t.account_id,t.source_revision,t.classification_revision,t.allocation_revision,
- t.allocation_state,v.transaction_date,v.recorded_at,
- e.status AS enrichment_status,e.observed_at AS enrichment_observed_at,e.retrieved_at AS enrichment_received_at
-FROM app.transactions t JOIN app.transaction_versions v
- ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
-LEFT JOIN LATERAL (
- SELECT o.status,o.observed_at,o.retrieved_at FROM app.transaction_enrichments o
- WHERE o.tenant_id=t.tenant_id AND COALESCE(o.canonical_transaction_id,o.transaction_id)=t.id
- AND COALESCE(o.canonical_revision,o.source_revision)=t.source_revision
+ t.allocation_state,v.transaction_date,v.recorded_at,v.status
+FROM headers t JOIN LATERAL (
+ SELECT v.transaction_date,v.recorded_at,v.status FROM app.transaction_versions v
+ WHERE v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
+  AND v.source_workspace_id=t.source_workspace_id OFFSET 0
+) v ON true ORDER BY t.id
+"""
+
+ENRICHMENT = """
+SELECT o.status,o.observed_at,o.retrieved_at FROM app.transaction_enrichments o
+WHERE o.tenant_id=:tenant AND COALESCE(o.canonical_transaction_id,o.transaction_id)=:target
+ AND COALESCE(o.canonical_revision,o.source_revision)=:revision
  AND o.route_revision=(SELECT max(r.revision) FROM app.provider_route_revisions r
   WHERE r.tenant_id=o.tenant_id AND r.account_id=o.account_id)
- ORDER BY o.result_revision DESC,o.recorded_at DESC,o.id DESC LIMIT 1
-) e ON true
-WHERE t.tenant_id=:tenant AND t.account_id=ANY(CAST(:accounts AS uuid[]))
- AND t.source_workspace_id=ANY(CAST(:workspaces AS uuid[])) AND v.status='posted'
- AND v.transaction_date BETWEEN :start AND :end
- AND t.id NOT IN (SELECT app.reconciliation_excluded(:tenant,CAST(:workspaces AS uuid[]),'transaction'))
-ORDER BY t.id LIMIT 101
+ORDER BY o.result_revision DESC,o.recorded_at DESC,o.id DESC LIMIT 1
 """
 
 
@@ -150,6 +155,25 @@ async def evaluate(
         enrichment_times: dict[UUID, list[datetime]] = {key: [] for key in ids}
         received_times: dict[UUID, list[datetime]] = {key: [] for key in ids}
         for row in records[:MAX_RECORDS]:
+            if (
+                row["status"] != "posted"
+                or not request.start <= row["transaction_date"] <= request.end
+            ):
+                continue
+            enrichment = (
+                (
+                    await context.session.execute(
+                        text(ENRICHMENT),
+                        {
+                            "tenant": context.scope.tenant_id,
+                            "target": row["id"],
+                            "revision": row["source_revision"],
+                        },
+                    )
+                )
+                .mappings()
+                .one_or_none()
+            )
             purpose_raw = await attribution.snapshot(context, row["id"])
             category_raw = None
             try:
@@ -190,8 +214,8 @@ async def evaluate(
                     category_suggested=category.state == "suggested"
                     if category is not None
                     else None,
-                    enrichment_observed=row["enrichment_status"] in {"partial", "complete"}
-                    if row["enrichment_status"] is not None
+                    enrichment_observed=enrichment["status"] in {"partial", "complete"}
+                    if enrichment is not None
                     else None,
                     # P1-15 explicitly records upstream alignment as unknown.
                     enrichment_aligned=None,
@@ -207,8 +231,12 @@ async def evaluate(
                 ("enrichment_observed_at", enrichment_times),
                 ("enrichment_received_at", received_times),
             ):
-                if row[name] is not None:
-                    target[row["account_id"]].append(row[name])
+                if enrichment is not None:
+                    value = enrichment[
+                        "observed_at" if name == "enrichment_observed_at" else "retrieved_at"
+                    ]
+                    if value is not None:
+                        target[row["account_id"]].append(value)
         observations = []
         grouped: dict[tuple[str, int], tuple[list[AccountEvidence], list[RecordEvidence]]] = {}
         for row in selected:
@@ -226,6 +254,13 @@ async def evaluate(
                 source_synced_at=None,
                 local_ingestion_at=max(local_times[key], default=None),
                 last_transaction_date=max(days[key], default=None),
+                balance_kind="cash"
+                if row["account_type"] in {"checking", "savings"}
+                else "debt"
+                if row["account_type"] in {"credit_card", "loan"}
+                else "other",
+                available_cash_present=row["available_known"]
+                and row["account_type"] in {"checking", "savings"},
                 # Unbound source_readiness ranges/local run completion cannot
                 # prove provider history coverage or a bank sync timestamp.
                 connection_state=row["control"]

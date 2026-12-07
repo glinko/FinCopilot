@@ -98,6 +98,57 @@ async def test_newer_unknown_balance_never_backfills_old_value(ledger):
     assert account.evidence.balance_as_of == NOW and account.evidence.balance_present is False
 
 
+async def test_zero_available_is_known_and_credit_capacity_is_never_cash(ledger):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        await finance.record_balance(
+            context,
+            scope,
+            ledger[8].id,
+            "zero-cash",
+            BalanceInput(
+                Money(0, "USD", 2), Money(0, "USD", 2), observed_at=NOW - timedelta(seconds=1)
+            ),
+        )
+        await finance.record_balance(
+            context,
+            scope,
+            ledger[9].id,
+            "credit",
+            BalanceInput(
+                Money(2500, "USD", 2),
+                None,
+                Money(100000, "USD", 2),
+                Money(97500, "USD", 2),
+                observed_at=NOW,
+            ),
+        )
+    result = await evaluate(ledger, replace(REQUEST, capability="account_overview"))
+    accounts = {row.account_id: row.evidence for row in result.accounts}
+    assert (
+        accounts[ledger[8].id].available_cash_present
+        and accounts[ledger[8].id].balance_kind == "cash"
+    )
+    assert (
+        not accounts[ledger[9].id].available_cash_present
+        and accounts[ledger[9].id].balance_kind == "debt"
+    )
+    assert dict(result.groups[0].metrics)["known_available_cash"].denominator == 1
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await finance.record_balance(
+            context,
+            await resolve_scope(context, "unified", None),
+            ledger[8].id,
+            "unknown-cash",
+            BalanceInput(Money(1, "USD", 2), None, observed_at=NOW),
+        )
+    result = await evaluate(ledger, replace(REQUEST, capability="safe_to_spend"))
+    assert (
+        result.status == "not_ready"
+        and "known_available_cash_not_credit" in result.groups[0].missing_requirements
+    )
+
+
 async def test_current_confirmed_categories_and_purposes_use_posted_period_denominator(
     ledger, migration_engine
 ):

@@ -31,6 +31,8 @@ def complete_account():
         history_start=REQUEST.start,
         history_end=REQUEST.end,
         history_generation_verified=True,
+        balance_kind="cash",
+        available_cash_present=True,
     )
 
 
@@ -154,6 +156,29 @@ def test_provider_outage_retains_qualified_stored_evidence():
     )
     assert result.status == "ready_with_warnings"
     assert "provider_unavailable_stored_facts_retained" in result.warnings
+
+
+def test_current_balance_does_not_fabricate_missing_available_cash():
+    result = assess(
+        (replace(complete_account(), available_cash_present=False),),
+        (record(),),
+        replace(REQUEST, capability="safe_to_spend"),
+        POLICY,
+    )
+    assert (
+        result.status == "not_ready"
+        and "known_available_cash_not_credit" in result.missing_requirements
+    )
+
+
+def test_credit_and_unknown_account_semantics_do_not_supply_spending_cash():
+    debt = replace(complete_account(), balance_kind="debt", available_cash_present=False)
+    result = assess((debt,), (record(),), replace(REQUEST, capability="safe_to_spend"), POLICY)
+    assert (
+        result.status == "not_ready" and dict(result.metrics)["known_available_cash"].ratio is None
+    )
+    with pytest.raises(FinancialValidation):
+        replace(debt, available_cash_present=True)
 
 
 @pytest.mark.parametrize(
