@@ -212,7 +212,9 @@ async def test_wrong_owner_cross_tenant_and_direct_writes_denied(selected, ledge
         assert error.value.orig.sqlstate == "42501"
 
 
-async def test_balance_cutover_independent_of_transaction_source(selected, recon_source, ledger):
+async def test_balance_cutover_independent_of_transaction_source(
+    selected, recon_source, ledger, migration_engine
+):
     canonical = await prepare(ledger, selected)
     incoming = await prepare(ledger, recon_source[0])
     await commit(ledger, canonical, mock(canonical, amount=11100))
@@ -264,14 +266,6 @@ async def test_balance_cutover_independent_of_transaction_source(selected, recon
             )
         ).all()
         assert history == [(11100, False), (22200, True)]
-        assert (
-            await context.session.scalar(
-                text(
-                    "SELECT binding_id FROM app.reconciliation_source_choices WHERE account_id=:id ORDER BY revision DESC LIMIT 1"
-                ),
-                {"id": canonical.accounts[0].id},
-            )
-        ) == canonical.binding
         await balance_sync.choose_source(
             context, canonical.accounts[0].id, canonical.binding, 1, uuid4()
         )
@@ -283,6 +277,19 @@ async def test_balance_cutover_independent_of_transaction_source(selected, recon
                 {"id": canonical.accounts[0].id},
             )
             == 11100
+        )
+    # Private transaction-choice metadata stays unreadable to the app role.
+    # Inspect only through this synthetic fixture's migration connection after
+    # the Owner transaction has committed.
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(
+                text(
+                    "SELECT binding_id FROM app.reconciliation_source_choices WHERE account_id=:id ORDER BY revision DESC LIMIT 1"
+                ),
+                {"id": canonical.accounts[0].id},
+            ).scalar_one()
+            == canonical.binding
         )
 
 
