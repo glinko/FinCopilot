@@ -1,25 +1,29 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-14 balance observations and independent balance-source
-selection verified at f13a2e569bc3e7a808feaf6ffb8d148557074597.529 native units,
-339 actual restricted PG/broker cases without omissions; current271/68 exact broker
-omissions, clean/protected0022 restore and DB-loss checks pass. Fourteen Phase1 steps
-closed. P1-15 FinGoal enrichment is next only on a fresh continuation.
-Accepted history is now published asb5fd5c6/p114_0022, review/synthetic. Current
-development is Phase1; the deployed application includes P1-14, while later work
-keeps separate source/publication gates. See the
-[task report](docs/implementation/phase-01/reports/P1-14_REPORT.md).
-The2026-12-07T13:37:06Z [publication receipt](docs/implementation/review-environment/P1-14_PUBLICATION_RECEIPT.md)
-records healthy app/progress/release markers, preserved data/recovery and current
-hosted CI follow-ups. Phase1/checkpointP1-14; no financial worker/provider activation.
+Current implementation: P1-15 embedded FinGoal enrichment verified at
+`b106f1b0d8d99bf42826cf3d995189bcbd2e58d8`:557 native units and357 actual
+PostgreSQL/broker cases without omissions. Current288/69 exact broker omissions,
+clean/protected0023 restore and DB-loss checks pass. Fifteen Phase1 steps closed;
+no numerical denominator or independent phase acceptance inferred. Actual owned
+Sandbox category/tags, unknown recurring and strict Profile isolation verified.
+See [report](docs/implementation/phase-01/reports/P1-15_REPORT.md) and
+[field/rights contract](docs/providers/FINGOAL_ENRICHMENT.md). P1-16 is next only on
+a fresh continuation; no second task started.
+
+Accepted P1-14 history is merged/pushed to main and published asb5fd5c6/p114_0022,
+review/synthetic. P1-15 remains local source, with separate application/activation
+authorization. The [publication receipt](docs/implementation/review-environment/P1-14_PUBLICATION_RECEIPT.md)
+records preserved data/recovery, healthy runtime and hosted CI follow-ups. Source
+progress now tracks Phase1/checkpointP1-15; application release remains P1-14.
 Quiltt Sandbox Finicity/MX/history configuration is verified separately; MX
 enrichment remains off and new-upstream app/E2E remains a follow-up.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
-accepted scope and follow-ups. Phase0 now16/16 scoped task acceptances; F16-01/02 remain. Phase1 has thirteen closed
-steps; P1-10 is explicitly maintainer-confirmed and deployed at23ea159/p110_0018.
+accepted scopes and follow-ups. Phase0 has16/16 scoped task acceptances; F16-01/02
+remain. Phase1 has fifteen verified closed steps. Deployed accepted history is
+P1-14/b5fd5c6/p114_0022; P1-15 implementation is source work.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
 P1-11 is verified, now maintainer-confirmed local source; provider

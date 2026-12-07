@@ -1,20 +1,29 @@
 # Phase 1 — Financial Data Foundation
 
-Current completed step: P1-14 balance synchronization, implementer_verified at
-`f13a2e569bc3e7a808feaf6ffb8d148557074597` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
-529 native units,339 actual restricted PG/broker cases without omissions, current
-271/68 exact broker omissions, clean/protected0022 restore and DB-loss checks pass.
-See [report](reports/P1-14_REPORT.md) and [balance contract](../../architecture/BALANCE_SYNCHRONIZATION.md).
-Fourteen Phase1 steps closed; no denominator or phase acceptance inferred. Internal
-balance service/source choice is ready for composition; callers/provider activation
-remain separate. Source0022 is separate from the published P1-10 application.
-P1-15 FinGoal enrichment is next on a fresh invocation; no second task started.
+Current completed step: P1-15 embedded FinGoal observations, implementer_verified
+at `b106f1b0d8d99bf42826cf3d995189bcbd2e58d8` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
+557 native units,357 restricted PG/broker cases without omissions, current288/69
+exact broker omissions, clean/protected0023 restore and DB-loss checks pass.
+Actual owned Sandbox selected fields/isolation/repeat/cleanup verified; unknowns
+and confirmed decisions retained. See [report](reports/P1-15_REPORT.md) and
+[contract](../../providers/FINGOAL_ENRICHMENT.md). Fifteen steps closed; no denominator
+or phase acceptance inferred. P1-16 is next on a fresh invocation.
+
+Accepted P1-14 history is on main and deployed asb5fd5c6/p114_0022, review/synthetic;
+[receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). P1-15 remains source
+work; public/source progress and application release are separate. No provider,
+financial worker or new upstream service is activated by this step.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
 Phase1+ steps close by verified implementation within the approved plan, without
 independent acceptance when no questions/deviations remain. Phase completion
 P1-26 requires independent review and authorized phase acceptance. P1-25 is an
 ordinary testing step, not a phase approval gate. One step per invocation remains.
+
+## Historical checkpoints
+
+The following source-bound records preserve earlier checkpoints and publication
+states; the current status above and manifest govern continuation.
 
 P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
 limits. Phase1 closed steps:14; no mandatory denominator is inferred. Original

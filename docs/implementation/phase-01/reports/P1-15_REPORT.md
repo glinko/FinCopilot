@@ -1,8 +1,9 @@
 # P1-15 — FinGoal enrichment
 
-Status: in_progress. Explicit continuation after accepted P1-14 main integration
-and successful existing review/synthetic deployment. Baseeef4c36, branch
-codex/p1-15-fingoal-enrichment; one implementation task, no subagents. User transfer
+Status: completed, implementer_verified under STEP_ACCEPTANCE_POLICY. Verified
+sourceb106f1b0d8d99bf42826cf3d995189bcbd2e58d8. Explicit continuation after accepted
+P1-14 main integration and successful review/synthetic deployment. Base: eef4c36,
+branchcodex/p1-15-fingoal-enrichment; one implementation task, no subagents. User transfer
 artifacts and historical branches/worktrees preserved.
 
 ## Audit, baseline and plan
@@ -47,6 +48,9 @@ main Actions quality/PG jobs pass; security history and hosted repository-snapsh
 follow-ups remain explicit in the P1-14 publication receipt, outside this step.
 
 ## Evidence, closure and handoff
+
+The attempt states below are historical. The final verified result and closure
+at the end govern current status; no earlier failed/cancelled run is relabelled.
 
 Windows baseline selected provider/client/sync tests:68 passed, exit0. Candidate
 0b91e4f initial native Python check stopped at an evidence-fixture expectation
@@ -101,3 +105,118 @@ changes require final current-source validation before closure.
 
 Final SQL/security/migration/worker and revision checks remain pending. No step
 completion or phase acceptance claimed yet.
+
+### Subsequent candidate evidence
+
+Worker6ecb81b stopped with254 pass/1 failure in278.56s: the new alias scenario
+successfully linked/read/stored/corrected bank versions, then its synthetic
+profile-revocation fixture tried changing status without increasing generation.
+The native identity guard correctly rejected23514. Fix5b00a9b increments generation
+with revocation; no guard or assertion weakened. Candidate7e5959d native quality
+passes556 units, current288/69 exact broker omissions, clean1/recovery1 and protected
+restore/DB-loss probes. Its owned backend child exited0; the dispatcher was stopped
+only after cleanup and before rerunning the already-known stale worker fixture.
+The dispatcher's resulting shell exit1 is cancellation, not a passing worker run.
+
+Final implementation62af9b9b22bf34a4f86efc7493e3659b5da1c7bf includes that fixture
+fix and hashes typed observation timestamps by epoch so equivalent timezone
+representations replay once. Its native Python/quality stage exits0:556 units,
+no omissions; all format/mypy/repository/infra checks pass. Unchanged Gitleaks
+policy/canary passes; taskeef4c36..62af9b9 delta exits0 with zero findings. Existing
+full-history findings remain. Final current/clean/recovery/workers are in progress.
+
+Windows OpenAPI check exits0, unchanged actual schema; repository hygiene exits0,
+629 text files/no findings. Windows projection regression cannot run its Linux
+fcntl scenario (10 pass/1 unavailable-by-failure); publisher unittest17 collected,
+14 platform omissions. These are not integration passes. Native556 includes the
+Linux projection test; final committed projection/publisher verification remains.
+
+### Current final verification checkpoint
+
+Actual database/financial core62af9b9: final backend exits0, current288 pass/69
+enumerated broker omissions in355.55s; clean1/recovery1; protected0006→0023 restore,
+idempotence, owners/ACL/data/RLS and stopped-DB503/live200 pass. Full cleanup done.
+After its child exited0, a serialized source handoff checked that only the Quiltt
+client, enrichment reader and their unit file differ at
+b106f1b0d8d99bf42826cf3d995189bcbd2e58d8: malformed wire/schema responses now stay
+failed, whereas known selected-schema absence is unsupported. The database core,
+migration, integration tests and harnesses are byte-identical. Latest native
+quality exits0,557 units without omissions; Windows selected60 and mypy108 pass.
+Protected source mapping is p115-step-handoff.json; no source changed during a
+running backend check. The worker starts only after the handoff/quality completes.
+
+Worker4 could not start: another existing operation obtained the shared VM
+verification lock between stages. No test was run or passed in that attempt.
+The bounded worker5 wrapper waits for the same lock without changing/terminating
+its owner, then executes the unchanged full357-case profile againstb106f1b. No
+lock/test/timeout policy bypass. Six application services remain healthy. Final
+worker and committed-metadata evidence are pending; task staysin_progress.
+
+## Final verified result and delegated closure
+
+Full native worker run againstb106f1b exits0:357 passed in639.39s, zero omissions,
+xfails or substitutions. Installed enrichment/provider/worker/telemetry hashes
+match that checkout. The unchanged fail-closed evidence validator verifies all
+required cases, including the new confirmed-alias/current-bank/source-revocation
+scenario. Only nonce-owned test resources were removed; live services untouched.
+
+| Command / environment | Tested revision | Actual result |
+|---|---|---|
+| `.venv/bin/python scripts/ci-check.py python`, native Linux VM | b106f1b | exit0;557 units, zero omissions; ruff, format, mypy108, repository/infrastructure gates pass |
+| `python3 scripts/verify-backend.py --isolated-only`, native isolated PG/Redis | 62af9b9 | exit0;288 current/69 exact broker omissions, clean1/recovery1; protected0006→0023 restore/upgrade/idempotence/owner/ACL/data/RLS, stopped-DB503/live200 pass |
+| `python3 scripts/verify-workers.py`, native isolated PG/Redis/RabbitMQ | b106f1b | exit0;357/357, no omissions;639.39s under original900s budget |
+| `.venv/Scripts/python.exe -m pytest -q tests/backend/unit/test_enrichment.py tests/backend/unit/test_quiltt_client.py`, Windows | b106f1b | exit0;60 passed |
+| `.venv/Scripts/python.exe -m mypy --platform linux`, Windows | b106f1b | exit0;108 modules |
+| `.venv/Scripts/python.exe scripts/export-openapi.py --check` | source62af9b9; routes unchanged atb106f1b | exit0; actual schema unchanged |
+| `scripts/experiment-fingoal-sandbox.py` start/serve/observe/cleanup/purge-status with both explicit guards, Windows | selected client15e1a0e; later error-only refinement unit-verified | exit0 strict actual selected-schema/partial/category/tags/repeat/bank-identity/cross-Profile control; four owned Profiles purged/404, old Sessions401 |
+
+Database/enrichment core, migration, integration tests and verification harnesses
+are identical between62af9b9 andb106f1b; only reader/client failure discrimination
+and its unit test changed. Latest557-unit quality and the full357-case installed
+worker profile verify the final source. No failure or old source is presented as
+an actual successful final-source run. Original600s backend/900s worker budgets,
+scanner policy and financial/access assertions remain unchanged.
+
+Acceptance mapping:
+
+- TEST-001 / F1-019/020: actual permitted Sandbox selected fields, partial/unknown
+  preservation, schema absence versus malformed failure, pending/unsupported/
+  failed/removed states, replay/concurrency/equivalent timezones, late records,
+  stale bank/route/generation rejection and independent bank import pass.
+- TEST-002 / F1-022: actual cross-Profile NOT_FOUND denial; exact Profile inventory
+  fence; Profile Insights explicitly unsupported; confirmed user category and
+  original bank facts preserved. No guessed confidence/model/merchant/tax treatment.
+- TEST-003 / F1-032: actual wrong Owner/tenant/direct DML denial, revocation during
+  read, current source/alias identity proof, canonical revision fencing and
+  history denial after incoming Profile revocation pass. Invalid direct fixed-
+  writer payloads roll back before run/result/outbox; duplicate results emit once.
+
+Changed source: bounded `enrichment.py`; additive0023; existing Quiltt client,
+reader/runtime wiring; fixed worker source audit/evidence roster; owned opt-in
+Sandbox probe; unit/PG/alias tests. Required provider/storage/acquisition/security/
+consent/classification/retention/threat docs are maintained. No new public API,
+dependency, raw provider archive, data purpose, upstream setting or ADR change.
+
+All22 predecessor migration hashes and original formatting-debt mappings remain
+unchanged. Pin0023 after this verification. Rollback is protected restore or a
+reviewed forward repair preserving financial/enrichment history. No demo reset,
+new infrastructure, customer data or production provider authority.
+
+No unresolved departure/question remains for this approved step. Close as
+implementer_verified, not human/independent phase acceptance. Fifteen Phase1
+steps closed; no approved mandatory denominator or phase acceptance inferred.
+P1-26 remains independently reviewed. P1-16 is next only on a fresh invocation:
+stable taxonomy/unknown fallback and an explicit classification-precedence
+decision; provider labels must never erase user/accountant correction rights.
+P1-18 owns delivery, P1-19 qualified completeness/freshness, P1-20 public UI/API,
+P1-21 scoped deletion/export/restore suppression. Profile Insights, upstream causal
+alignment, external-import entitlement and production/commercial/data-use rights
+remain unverified; no automatic re-enrichment or paid refresh is activated.
+
+Accepted P1-14 history is already merged/pushed to main and deployed asb5fd5c6,
+schema0022, review/synthetic; [publication receipt](../../review-environment/P1-14_PUBLICATION_RECEIPT.md).
+P1-15 is local source work in this invocation. No P1-15 push/main merge/Actions or
+application rollout. Latest main workflow47833010129 still has passing quality/PG
+jobs and failed security/hosted-identity jobs; inherited follow-ups remain distinct
+from these successful task checks. Only the standing progress-metadata refresh
+follows closure; it is not application/provider activation or phase promotion.

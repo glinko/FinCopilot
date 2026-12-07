@@ -11,7 +11,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Fourteen steps are closed, including exact balance observations, independent balance-source selection and observed transaction reconciliation. History, original unknowns and qualified timestamps remain visible. Application/source enablement, production rights and independent phase acceptance remain separate; numerical progress awaits denominator approval."
+      "Fifteen steps are closed, including versioned existing FinGoal observations, independent balance-source selection and observed transaction reconciliation. Original facts, unknowns and confirmed classifications are preserved. Application enablement, production rights and independent phase acceptance remain separate; numerical progress awaits denominator approval."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -210,6 +210,11 @@
       "accepted": true,
       "evidence": "implementer-verified-P1-14-balance-observations",
       "revision": "f13a2e569bc3e7a808feaf6ffb8d148557074597"
+    },
+    "P1-15": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-15-embedded-enrichment",
+      "revision": "b106f1b0d8d99bf42826cf3d995189bcbd2e58d8"
     }
   },
   "report_summaries": {
@@ -233,7 +238,8 @@
     "P1-11": "Maintainer confirmed verified initial/history synchronization: bounded exact bank pages, separate provenance/minimal issues and atomic sealed checkpoint/outbox under current source/consent checks. Local source only; importer remains opt-in.",
     "P1-12": "Verified durable local/notification/periodic requests, captured coalescing barriers, atomic existing page persistence and shared source/configuration cooldown. Restricted PostgreSQL and real broker recovery passed. Opt-in local source only; no deployed poller, provider refresh or unsupported source revision/removal claim.",
     "P1-13": "Observed bank versions, explicit canonical identity and transaction-source choices preserve history and confirmed decisions. Atomic revision/currency/allocation and authorization guards verified on synthetic records; no fuzzy merge or snapshot deletion inference.",
-    "P1-14": "Exact, idempotent balance observations retain source record time, retrieval time and original unknowns. Explicit confirmed balance-source choices are independent of transaction selection; alternate copies are not summed. Restricted PostgreSQL and access/revocation checks passed on synthetic records."
+    "P1-14": "Exact, idempotent balance observations retain source record time, retrieval time and original unknowns. Explicit confirmed balance-source choices are independent of transaction selection; alternate copies are not summed. Restricted PostgreSQL and access/revocation checks passed on synthetic records.",
+    "P1-15": "Existing permitted FinGoal category, recurring and tags are recorded as immutable source/schema/route/canonical-version observations. Pending, partial, unsupported and failed stay distinct; user decisions and bank facts are preserved. Scoped Sandbox and restricted database checks passed."
   },
   "tests": {
     "P0-07": [
@@ -273,6 +279,11 @@
       "529 native units;339 actual restricted PostgreSQL/broker cases, zero omissions.",
       "Current271 and68 exact broker omissions covered by the worker profile;clean1/recovery1 and protected0006-to0022 restore/upgrade/DB-loss checks pass.",
       "All18 balance SQL cases execute: exact values, replay/concurrency, atomicity, source selection/history, wrong authority and revoked/stale work."
+    ],
+    "P1-15": [
+      "557 native units;357 actual restricted PostgreSQL/broker cases, zero omissions.",
+      "Current288/69 enumerated broker-only omissions, clean1/recovery1 and protected0006-to0023 restore/upgrade/DB-loss pass.",
+      "Fresh owned Mock-only Sandbox selected-schema/read/repeat/foreign-Profile control passed; all four disposable Profiles purged and Sessions revoked."
     ]
   },
   "limitations": {
@@ -319,6 +330,10 @@
     "P1-14": [
       "Internal service and protected Sandbox reader are source work; no timer/consumer, paid refresh or new live vendor E2E is activated.",
       "Unknown account semantics retain original facts without invented cash/debt. Full scoped erasure and restore suppression remain P1-21; production rights and phase acceptance remain separate."
+    ],
+    "P1-15": [
+      "Selected-field completeness is not full upstream processing or causal bank-revision alignment. Profile Insights and production/commercial/data-use rights remain unverified.",
+      "Internal service only; no application/provider/worker activation, duplicate direct submission or paid refresh. Taxonomy/precedence, delivery, readiness/UI and privacy lifecycle remain separate steps."
     ]
   },
   "changes": [
@@ -330,6 +345,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: P1-15 embedded FinGoal observations verified under delegated step completion, with immutable provenance, explicit local routes and preserved confirmed choices. Accepted P1-14 history is on main and published review/synthetic; P1-15 remains source work.",
     "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",
     "2026-12-07: P1-13 observed transaction reconciliation verified under delegated completion. Canonical identities/history, explicit review and native reference integrity retained; application/provider activation separate.",
     "2026-12-07: Maintainer confirmed P1-12. Current development phase and latest accepted checkpoint are tracked separately from approved numerical progress; Phase1 active, P1-12 completed.",
@@ -352,6 +368,6 @@
   ],
   "development": {
     "current_phase": 1,
-    "checkpoint": "P1-14"
+    "checkpoint": "P1-15"
   }
 }

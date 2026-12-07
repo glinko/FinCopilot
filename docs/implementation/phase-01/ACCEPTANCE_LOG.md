@@ -312,3 +312,23 @@ Maintainer accepted checkpointd583443 with «Принял. Слей в main за
 unchanged. Authorizes main integration/push and the existing review/synthetic
 rollout through0022, then exactly P1-15; no phase acceptance, real banking or new
 provider/worker activation. See [rollout plan](../review-environment/P1-14_ROLLOUT.md).
+
+## P1-15 — verified step completion, 2026-12-07
+
+Implementer_verified under STEP_ACCEPTANCE_POLICY at
+`b106f1b0d8d99bf42826cf3d995189bcbd2e58d8`; [report](reports/P1-15_REPORT.md).
+557 native units,357 actual PG/broker cases without omissions; current288/69
+exact broker-only omissions, clean1/recovery1/protected0006→0023 restore/upgrade/
+idempotence/owner/ACL/data/RLS/DB-loss pass. Database core/migration/integration
+tests at62af9b9 are identical; the final client/reader error refinement has latest
+quality and full installed-source worker evidence. Fresh selected-field Sandbox
+contract/repeat/foreign-Profile controls pass; four owned Profiles purged.
+
+Original bank facts and confirmed categories remain; partial/unknowns, local
+source/canonical/schema/route versions, late results and atomic once-only events
+are verified. All22 predecessors and formatting-debt mappings unchanged;0023
+pinned after checks. Failed/cancelled/busy attempts are retained in the report.
+No unresolved plan departure/question. Fifteen steps closed, no numerical phase
+denominator or independent phase acceptance; P1-26 remains independent. P1-16 is
+next only on a fresh continuation. P1-15 is source work: no push/merge/Actions or
+application/provider/worker activation. Standing progress-metadata refresh only.
