@@ -164,6 +164,10 @@ async def test_existing_financial_writers_emit_classification_allocation_balance
     }
     revisions = [row["aggregate_revision"] for row in events]
     assert revisions == list(range(1, len(revisions) + 1))
+    await imported(ledger, external="pending", amount=-125000, expected=2)
+    assert "transaction.review_requested" in {
+        row["event_type"] for row in rows(migration_engine, subscription[1], tx.id)
+    }
 
 
 async def test_broker_receipt_commit_serializes_before_successful_revocation(
@@ -317,6 +321,19 @@ async def test_runtime_cannot_read_publish_enroll_or_cross_route(
     ledger, subscription, migration_engine
 ):
     await imported(ledger)
+    for workspace, principal in ((uuid4(), subscription[3]), (ledger[3].id, uuid4())):
+        with pytest.raises(DBAPIError), migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "INSERT INTO app.event_subscriptions(id,tenant_id,workspace_id,principal_id) VALUES(:id,:tenant,:workspace,:principal)"
+                ),
+                {
+                    "id": uuid4(),
+                    "tenant": subscription[1],
+                    "workspace": workspace,
+                    "principal": principal,
+                },
+            )
     for query in (
         "SELECT * FROM app.event_subscriptions",
         "SELECT * FROM app.event_receipts",
@@ -339,6 +356,11 @@ async def test_broker_receipt_duplicate_reorder_and_privilege_negatives(
     tx = await imported(ledger)
     _, capture = await dispatch(subscription)
     hint = capture.hints[0]
+    expire(migration_engine, subscription[2])
+    _, reclaimed = await dispatch(subscription)
+    with pytest.raises(TerminalFailure):
+        execute_hint(config, hint)
+    hint = reclaimed.hints[0]
     assert execute_hint(config, hint) == "completed"
     assert execute_hint(config, hint) == "duplicate"
     for change in (

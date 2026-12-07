@@ -56,3 +56,12 @@ and phase handoff after verification. Independent P1-26 phase gate preserved.
 ## Validation, acceptance and handoff
 
 Pending implementation and actual native evidence. No closure claimed.
+
+Failed candidates preserved, not acceptance evidence: `d113cfb` native quality
+exit0/613 units; backend1 exit1/120 passes due a nullable test UUID lacking an
+explicit SQL cast. `9e63df8` quality exit0/613 units; backend2 exit1/123 passes,
+1 enumerated broker omission: correction event proof captured the old bank head.
+Existing finance writers insert history before switching the head. Corrected
+emission to use the initial history insert and subsequent current-head update,
+with posted/allocation-review transitions in that same transaction. Final native
+checks remain required; original25 migrations and all financial writers intact.

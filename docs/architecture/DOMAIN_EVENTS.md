@@ -35,10 +35,10 @@ there is no generic app financial event reader or public event producer.
 | connection.created/status_changed/disconnected | Connection insert/update/delete and lifecycle mutation |
 | account.discovered/updated/usage_changed | Authorized account insert/update |
 | balance.updated | Persisted balance observation; account aggregate |
-| transaction.created/updated/posted/removed | Immutable bank-version insert; posted requires previous pending version |
+| transaction.created/updated/posted/removed | Initial bank-version insert and subsequent head switch; posted requires previous pending version |
 | transaction.enriched | Persisted enrichment revision; bank facts unchanged |
 | transaction.classified/allocated | Classification/allocation head change; category/purpose review receipts |
-| transaction.review_requested | Reserved for an explicit review-request producer |
+| transaction.review_requested | Existing allocation state transitions to needs_review |
 | consent.revoked | Existing financial_data consent revocation |
 | sync.completed/failed | Persisted terminal sync-run transition |
 | data_quality.issue_detected | Existing bounded sync issue insert; run aggregate |

@@ -90,7 +90,9 @@ CREATE TABLE app.event_subscriptions(
  workspace_id uuid NOT NULL,principal_id uuid NOT NULL,generation integer NOT NULL DEFAULT 1 CHECK(generation>0),
  purpose text NOT NULL DEFAULT 'financial_data' CHECK(purpose='financial_data'),
  consumer text NOT NULL DEFAULT 'receipt.v1' CHECK(consumer='receipt.v1'),
- enabled boolean NOT NULL DEFAULT false,UNIQUE(tenant_id,id)
+ enabled boolean NOT NULL DEFAULT false,UNIQUE(tenant_id,id),
+ FOREIGN KEY(tenant_id,workspace_id) REFERENCES app.workspaces(tenant_id,id) ON DELETE CASCADE,
+ FOREIGN KEY(tenant_id,principal_id) REFERENCES worker.principals(tenant_id,id) ON DELETE CASCADE
 );
 CREATE TABLE app.event_deliveries(
  tenant_id uuid NOT NULL,subscription_id uuid NOT NULL,event_id uuid NOT NULL,
@@ -99,6 +101,7 @@ CREATE TABLE app.event_deliveries(
  attempts integer NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 10),
  claim_id uuid,lease_until timestamptz,completed_at timestamptz,
  PRIMARY KEY(subscription_id,event_id),
+ UNIQUE(tenant_id,subscription_id,event_id),
  FOREIGN KEY(tenant_id,subscription_id) REFERENCES app.event_subscriptions(tenant_id,id) ON DELETE CASCADE,
  FOREIGN KEY(tenant_id,event_id) REFERENCES app.event_outbox(tenant_id,id) ON DELETE CASCADE,
  CHECK((claim_id IS NULL)=(lease_until IS NULL))
@@ -111,7 +114,7 @@ CREATE TABLE app.event_receipts(
  aggregate_type text NOT NULL,aggregate_id uuid NOT NULL,aggregate_revision bigint NOT NULL,
  completed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(subscription_id,event_id),
- FOREIGN KEY(subscription_id,event_id) REFERENCES app.event_deliveries(subscription_id,event_id) ON DELETE CASCADE
+ FOREIGN KEY(tenant_id,subscription_id,event_id) REFERENCES app.event_deliveries(tenant_id,subscription_id,event_id) ON DELETE CASCADE
 );
 -- Revoke/restore of otherwise identical status never revives an old delivery.
 ALTER TABLE worker.principals ADD COLUMN event_generation bigint NOT NULL DEFAULT 1 CHECK(event_generation>0);
@@ -207,7 +210,7 @@ BEGIN
 END $$;
 
 CREATE FUNCTION app.event_capture() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE row jsonb;prior jsonb;ws uuid;conn uuid;aggregate uuid;kind text;etype text;tx app.transactions;run app.sync_runs;
+DECLARE row jsonb;prior jsonb;ws uuid;conn uuid;aggregate uuid;kind text;etype text;tx app.transactions;run app.sync_runs;bank app.transaction_versions;
 BEGIN
  IF TG_OP='DELETE' THEN row=to_jsonb(OLD); ELSE row=to_jsonb(NEW); END IF;
  IF TG_OP='UPDATE' THEN prior=to_jsonb(OLD);IF row=prior THEN RETURN NEW;END IF;END IF;
@@ -240,15 +243,22 @@ BEGIN
  ELSE
   IF TG_TABLE_NAME='transactions' THEN
    IF TG_OP='UPDATE' THEN
-    IF row->>'classification_revision' IS DISTINCT FROM prior->>'classification_revision' THEN etype='transaction.classified';
+    tx=NEW;
+    IF row->>'source_revision' IS DISTINCT FROM prior->>'source_revision' THEN
+     SELECT * INTO bank FROM app.transaction_versions WHERE tenant_id=tx.tenant_id AND transaction_id=tx.id AND revision=tx.source_revision;
+     etype=CASE WHEN bank.status='removed' THEN 'transaction.removed' ELSE 'transaction.updated' END;
+    ELSIF row->>'classification_revision' IS DISTINCT FROM prior->>'classification_revision' THEN etype='transaction.classified';
     ELSIF row->>'allocation_revision' IS DISTINCT FROM prior->>'allocation_revision' OR row->>'allocation_state' IS DISTINCT FROM prior->>'allocation_state' THEN etype='transaction.allocated';
     ELSE RETURN NEW;END IF;
-   ELSE etype='financial_data.deleted';END IF;
-   tx=OLD;
+   ELSE tx=OLD;etype='financial_data.deleted';END IF;
   ELSE
    aggregate=(row->>'transaction_id')::uuid;
    SELECT * INTO tx FROM app.transactions WHERE tenant_id=(row->>'tenant_id')::uuid AND id=aggregate;
    IF TG_TABLE_NAME='transaction_versions' THEN
+    -- Existing writers insert history before switching the head. Initial
+    -- history matches the default head; corrections emit at the head update.
+    IF (row->>'revision')::integer<>tx.source_revision THEN RETURN NEW;END IF;
+    bank=NEW;
     etype=CASE WHEN row->>'status'='removed' THEN 'transaction.removed' WHEN (row->>'revision')::integer=1 THEN 'transaction.created' ELSE 'transaction.updated' END;
    ELSIF TG_TABLE_NAME='transaction_enrichments' THEN etype='transaction.enriched';
    ELSIF TG_TABLE_NAME IN ('purpose_reviews','category_decisions') THEN etype='transaction.classified';
@@ -259,9 +269,17 @@ BEGIN
  END IF;
  IF ws IS NOT NULL AND aggregate IS NOT NULL THEN
   PERFORM app.event_emit((row->>'tenant_id')::uuid,ws,conn,kind,aggregate,etype,NULL);
-  IF TG_TABLE_NAME='transaction_versions' AND row->>'status'='posted' AND EXISTS(
-   SELECT 1 FROM app.transaction_versions WHERE tenant_id=tx.tenant_id AND transaction_id=tx.id AND revision=(row->>'revision')::integer-1 AND status='pending') THEN
+  IF bank.status='posted' AND EXISTS(
+   SELECT 1 FROM app.transaction_versions WHERE tenant_id=tx.tenant_id AND transaction_id=tx.id AND revision=bank.revision-1 AND status='pending') THEN
    PERFORM app.event_emit(tx.tenant_id,ws,conn,kind,aggregate,'transaction.posted',NULL);
+  END IF;
+  IF TG_TABLE_NAME='transactions' AND TG_OP='UPDATE' THEN
+   IF etype<>'transaction.allocated' AND (row->>'allocation_revision' IS DISTINCT FROM prior->>'allocation_revision' OR row->>'allocation_state' IS DISTINCT FROM prior->>'allocation_state') THEN
+    PERFORM app.event_emit(tx.tenant_id,ws,conn,kind,aggregate,'transaction.allocated',NULL);
+   END IF;
+   IF row->>'allocation_state'='needs_review' AND prior->>'allocation_state' IS DISTINCT FROM 'needs_review' THEN
+    PERFORM app.event_emit(tx.tenant_id,ws,conn,kind,aggregate,'transaction.review_requested',NULL);
+   END IF;
   END IF;
  END IF;
  IF TG_OP='DELETE' THEN RETURN OLD;END IF;RETURN NEW;
