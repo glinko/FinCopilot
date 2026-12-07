@@ -21,10 +21,13 @@ Mock observations already contain minor-unit Money: do not scale them again.
 Quiltt values follow its documented normalized sign convention, not an upstream
 Plaid/MX convention. Current checking/savings is signed asset cash; current credit
 card/loan becomes signed debt-positive (a negative debt denotes an overpayment).
-Quiltt liability `available` is exposed as available credit, never cash. The
-liability limit becomes a nonnegative capacity magnitude, retaining the original
+Quiltt card `available` is exposed as available credit, never cash. Its
+limit becomes a nonnegative capacity magnitude, retaining the original
 sign (the guide shows a negative limit; the schema also permits positive values).
-Asset overdraft limits remain in original values and are not presented
+Loan availability/limit remains original-only: the generic loan kind does not
+prove a revolving facility or available borrowing capacity. No capacity is
+derived by subtracting a debt from a limit. Asset overdraft limits remain original-only
+and are not presented
 as spendable cash. For canonical `other` accounts, retain exact original values
 and timestamps but leave all canonical monetary slots unknown. Generic Quiltt
 DEPOSITORY does not prove checking versus savings; P1-06 deliberately keeps such

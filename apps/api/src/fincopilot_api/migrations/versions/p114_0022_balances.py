@@ -154,8 +154,8 @@ BEGIN
   ELSIF adapter='quiltt' THEN
    IF (row->>'current_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN -1 ELSE 1 END)*(row->'raw_values'->>'current')::bigint
     OR (row->>'available_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN NULL::bigint ELSE (row->'raw_values'->>'available')::bigint END)
-    OR (row->>'available_credit_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN (row->'raw_values'->>'available')::bigint ELSE NULL::bigint END)
-    OR (row->>'credit_limit_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN abs((row->'raw_values'->>'limit')::bigint) ELSE NULL::bigint END) THEN
+    OR (row->>'available_credit_minor')::bigint IS DISTINCT FROM (CASE WHEN a.account_type='credit_card' THEN (row->'raw_values'->>'available')::bigint ELSE NULL::bigint END)
+    OR (row->>'credit_limit_minor')::bigint IS DISTINCT FROM (CASE WHEN a.account_type='credit_card' THEN abs((row->'raw_values'->>'limit')::bigint) ELSE NULL::bigint END) THEN
     RAISE EXCEPTION 'Balance normalization mismatch' USING ERRCODE='23514'; END IF;
   ELSIF ROW((row->>'current_minor')::bigint,(row->>'available_minor')::bigint,(row->>'credit_limit_minor')::bigint,(row->>'available_credit_minor')::bigint)
    IS DISTINCT FROM ROW((row->'raw_values'->>'current')::bigint,(row->'raw_values'->>'available')::bigint,(row->'raw_values'->>'limit')::bigint,(row->'raw_values'->>'available_credit')::bigint) THEN

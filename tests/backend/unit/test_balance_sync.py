@@ -70,7 +70,8 @@ def test_debt_positive_overpayment_and_unknown(kind, wire, value, expected):
     (row,) = normalize(scope(kind), (account(wire, value, "12665.66", "-15000"),))
     assert row["current_minor"] == expected
     assert row["available_minor"] is None
-    assert row["available_credit_minor"] == "1266566" and row["credit_limit_minor"] == "1500000"
+    assert row["available_credit_minor"] == ("1266566" if kind == "credit_card" else None)
+    assert row["credit_limit_minor"] == ("1500000" if kind == "credit_card" else None)
     assert (
         row["raw_values"]["current"] == str(int(Decimal(value) * 100))
         if value is not None

@@ -389,7 +389,7 @@ async def test_quiltt_debt_original_signs_exact_sql(
             currency,
             213434,
             None,
-            1266566,
+            1266566 if kind == "credit_card" else None,
             1500000 if limit is not None else None,
         )
         assert result[5]["current"] == "-213434" and result[5]["limit"] == (

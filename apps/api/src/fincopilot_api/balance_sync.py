@@ -117,10 +117,11 @@ def normalize(
             source = balance.source if balance else None
             current, available, limit = raw["current"], raw["available"], raw["limit"]
             current = -current if debt and current is not None else current
-            credit = available if debt else None
+            revolving = account.account_type == "credit_card"
+            credit = available if revolving else None
             # Capacity is nonnegative, unlike signed outstanding debt. Quiltt's
             # guide shows a negative limit; its schema also permits positive.
-            credit_limit = abs(limit) if debt and limit is not None else None
+            credit_limit = abs(limit) if revolving and limit is not None else None
             available = None if debt else available
             if account.account_type == "other":
                 # Preserve original facts without inventing asset/debt semantics.
