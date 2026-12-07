@@ -48,5 +48,46 @@ follow-ups remain explicit in the P1-14 publication receipt, outside this step.
 
 ## Evidence, closure and handoff
 
-Implementation, required actual SQL/security/contract tests, migration recovery and
-final checks pending. No completion, new live enrichment or phase acceptance claimed.
+Windows baseline selected provider/client/sync tests:68 passed, exit0. Candidate
+0b91e4f initial native Python check stopped at an evidence-fixture expectation
+still counting68 broker cases; the new alias scenario makes69. Fixed the expected
+count and retained fail-closed full-worker requirements in6ecb81b. Native Python
+quality/format/mypy/repository/infra checks then pass,549 units without omissions.
+Native actual PG/broker/migration profiles are still running; no pass assumed.
+
+Fresh Windows Sandbox SDK/normalizer experiment2026-12-07:
+
+- Verified current key's Environment/mode/version and Dashboard Sandbox FinGoal
+  Enabled. Existing verified Connector permits Mock Data and balances/transactions
+  only, no Account Numbers. No upstream setting/key/production change.
+- Created exactly two fresh owned empty Profiles, journaled encrypted before POST;
+  connected only A through Mock-only Connector. Actual new selected schema and
+  transaction read returned category/tags, recurringNULL, hence partial. Wrapper
+  time preserved; repeated results and normalized bank identity identical.
+- First probe's negative branch accepted any ProviderError; this was insufficient
+  to prove denial. Both Profiles' Sessions revoked/401, deletion completed and
+  eventual404/404 confirmed; encrypted journal removed. The first negative result
+  is not retained as conclusive authorization evidence.
+- Tightened the probe to accept only explicit denial or successful null result.
+  A second owned pair exposed actual GraphQL HTTP200 NOT_FOUND/pathtransaction,
+  null transaction. Arbitrary errors stay invalid; exact scoped response now maps
+  to denied. Seven regression modes cover outage/path/missing-key/foreign-Profile/
+  mixed-error/partial-data controls. Windows selected unit regression59 passed;
+  ruff and Linux-platform mypy108 modules pass, exit0.
+- Strict repeat experiment after the client fix exits0: schemaverified, partial,
+  categorypresent, tagssupplied, recurringabsent, repeatstable, bankidentityequal,
+  crossprofiledenied. No Profile Insights, confidence, direct submissions or
+  refresh. Live SDK observation and offline actual DB persistence are separate
+  evidence, not a claimed live provider-to-database E2E.
+- Second pair deletion/revocation succeeds; last purge check410/410 means pending,
+  not complete. Its encrypted ownership journal is retained until both404. Both
+  loopback harnesses stopped; no resource outside these owned pairs was changed.
+
+Documentation assessed at planning and implementation: new selected field/rights
+contract, provider note, storage/acquisition handoff and security/access/consent/
+classification/retention/threat additions. No new purpose, right, retention period,
+public API/OpenAPI surface, dependency, architecture or deployment policy. No ADR
+change required. Phase2/3 planning proposals remain; no denominator/phase approval.
+
+Required actual SQL/security/migration evidence and final revision checks remain
+pending. No step completion or phase acceptance claimed yet.

@@ -464,15 +464,35 @@ class QuilttClient:
             )
         else:
             secret = session.token
-        data = self._data(
-            await self._request(
-                "POST",
-                "/v1/graphql",
-                secret,
-                {"query": query, "variables": variables or {}},
-                auth=auth,
-            )
+        body = await self._request(
+            "POST",
+            "/v1/graphql",
+            secret,
+            {"query": query, "variables": variables or {}},
+            auth=auth,
         )
+        # Quiltt masks an absent/foreign transaction with a scoped GraphQL error
+        # at HTTP200. Never mistake arbitrary errors or partial data for denial.
+        errors, selected = body.get("errors"), body.get("data")
+        if (
+            query == ENRICHMENT_TRANSACTION
+            and isinstance(errors, list)
+            and errors
+            and all(
+                isinstance(error, dict)
+                and error.get("path") == ["transaction"]
+                and isinstance(error.get("extensions"), dict)
+                and error["extensions"].get("code") == "NOT_FOUND"
+                for error in errors
+            )
+            and isinstance(selected, dict)
+            and "transaction" in selected
+            and selected["transaction"] is None
+            and isinstance(selected.get("profile"), dict)
+            and selected["profile"].get("id") == session.profile_id
+        ):
+            raise QuilttFailure(ErrorCode.DENIED)
+        data = self._data(body)
         if (
             not isinstance(data.get("profile"), dict)
             or data["profile"].get("id") != session.profile_id

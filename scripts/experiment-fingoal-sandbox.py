@@ -10,7 +10,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fincopilot_api.enrichment import EnrichmentScope, observed
-from fincopilot_api.providers.contracts import ProviderError
+from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.profile_client import QuilttProfileClient
 from fincopilot_api.providers.quiltt import QuilttClient, QuilttConfig, ServerProfile, Transaction
 from fincopilot_financial_domain.money import Money
@@ -101,10 +101,11 @@ async def check(config, module, legacy, state):
                 ServerProfile(configuration_ref=config.reference, profile_id=b["id"]), original.id
             )
             denied = foreign is None
-        except ProviderError:
-            denied = True
+        except ProviderError as error:
+            # A timeout/schema/provider outage is not authorization evidence.
+            denied = error.code == ErrorCode.DENIED
         if not denied:
-            raise ValueError("Cross Profile data exposed")
+            raise ValueError("Cross Profile control not verified")
         return {
             "selected_schema_verified": True,
             "actual_result_status": result.status,

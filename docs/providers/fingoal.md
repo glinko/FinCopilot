@@ -1,5 +1,14 @@
 # FinGoal — Quiltt Sandbox integration checkpoint
 
+## P1-15 selected-field integration — 2026-12-07
+
+The [runtime field/rights contract](FINGOAL_ENRICHMENT.md) defines existing-result
+reads, source/canonical revision proof, explicit local routes and immutable
+observations. Fresh owned Mock-only SDK verification returned actual category/tags,
+absent recurring, stable repeat and denied cross-Profile access. This proves
+selected coverage, not production rights. Exact SQL/contract checks and cleanup:
+[P1-15 report](../implementation/phase-01/reports/P1-15_REPORT.md).
+
 ## P1-02 actual synthetic enrichment — 2026-12-05
 
 Current owned Sandbox/FinGoal managed configuration was reverified. An isolated

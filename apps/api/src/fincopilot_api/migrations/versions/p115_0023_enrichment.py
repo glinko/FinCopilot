@@ -124,6 +124,8 @@ BEGIN
    AND account_id=source.account_id AND canonical_account_id=t.account_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'Enrichment identity denied' USING ERRCODE='42501'; END IF;
   canonical_proof=app.sync_source_lock(b.tenant_id,account_link.canonical_binding_id);
+  IF account_link.source_proof IS DISTINCT FROM proof OR account_link.canonical_proof IS DISTINCT FROM canonical_proof THEN
+   RAISE EXCEPTION 'Stale enrichment identity proof' USING ERRCODE='42501'; END IF;
  END IF;
  SELECT * INTO v FROM app.transaction_versions WHERE tenant_id=b.tenant_id AND transaction_id=t.id AND revision=t.source_revision;
  SELECT * INTO sv FROM app.transaction_versions WHERE tenant_id=b.tenant_id AND transaction_id=source.id AND revision=source.source_revision;

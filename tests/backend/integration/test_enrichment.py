@@ -1,6 +1,7 @@
 """Actual Owner/consent/version-bound enrichment SQL, with synthetic bank records."""
 
 import asyncio
+import json
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
@@ -277,3 +278,63 @@ async def test_route_cas_independent_bank_routes_and_history_after_disable(enric
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         await enrichment.configure(context, enriched[0], ledger[8].id, 2, False, uuid4())
         assert not (await enrichment.history(context, enriched[1].id))[0]["selected_route"]
+
+
+@pytest.mark.parametrize("invalid", ["raw", "coverage", "naive_time"])
+async def test_direct_fixed_writer_rejects_invalid_payload_atomically(
+    enriched, ledger, migration_engine, invalid
+):
+    scope = await prepare(ledger, enriched)
+    value = json.loads(complete().model_dump_json())
+    if invalid == "raw":
+        value["raw_payload"] = {"unnecessary": "synthetic"}
+    elif invalid == "coverage":
+        value["category"] = None
+    else:
+        value["observed_at"] = "2026-12-07T00:00:00"
+    with pytest.raises(DBAPIError) as error:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await context.session.scalar(
+                text(
+                    "SELECT app.enrichment_commit(:binding,:target,CAST(:proof AS jsonb),CAST(:value AS jsonb),:now)"
+                ),
+                {
+                    "binding": scope.binding,
+                    "target": scope.canonical,
+                    "proof": json.dumps(scope.proof),
+                    "value": json.dumps(value),
+                    "now": NOW,
+                },
+            )
+    assert error.value.orig.sqlstate == "23514"
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(
+                text(
+                    "SELECT count(*) FROM app.sync_runs WHERE binding_id=:id AND kind='enrichment'"
+                ),
+                {"id": scope.binding},
+            ).scalar_one()
+            == 0
+        )
+
+
+async def test_consent_revoked_during_read_cannot_persist_or_regrant_old_work(enriched, ledger):
+    @asynccontextmanager
+    async def readers(scope):
+        class Reader:
+            async def fetch(self, scope):
+                async with tenant_transaction(ledger[0], ledger[1]) as context:
+                    await privacy.revoke(context, UUID(str(scope.proof["source"]["consent"])))
+                return complete()
+
+        yield Reader()
+
+    with pytest.raises(DBAPIError) as error:
+        await enrichment.synchronize(
+            ledger[0], ledger[1], ledger[3].tenant_id, enriched[0], enriched[1].id, readers
+        )
+    assert error.value.orig.sqlstate == "42501"
+    with pytest.raises(DBAPIError):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await enrichment.history(context, enriched[1].id)

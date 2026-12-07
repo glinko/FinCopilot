@@ -184,3 +184,13 @@ and bank versions remain; only confirmed aliases are excluded from current lists
 Fixed Owner selection rechecks both source scopes and never accepts arbitrary
 amounts. [Lifecycle contract](TRANSACTION_LIFECYCLE.md) defines CAS, cutover/rollback,
 partial capture/absence limits and privacy handoff. No new provider wire field.
+
+## P1-15 enrichment observations
+
+Additive0023 reuses routes/results/runs/outbox. Nine nullable columns bind original
+and canonical bank versions, replay identity, recurring/tags, retrieval time,
+closed reason and scoped proof; no backfill. Private forced-RLS request receipts
+support explicit CAS/idempotent local embedded-route selection, preserving bank
+binding fields and upstream Environment settings. Fixed Owner/consent functions
+recheck both alias source authorities. No direct DML, Profile Insights or external
+submission. See [contract](../providers/FINGOAL_ENRICHMENT.md).

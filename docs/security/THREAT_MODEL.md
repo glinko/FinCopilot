@@ -201,3 +201,13 @@ source authorization is mandatory even after identity confirmation. Removed bank
 facts cannot resurrect from posted snapshots, ambiguous captures remain separate,
 and a shadow with independent decisions cannot be silently discarded. No public
 mutation route or arbitrary bank-amount input is introduced.
+
+### P1-15 stale/foreign enrichment and overcollection
+
+Fixed minimal reads verify schema/exact Profile inventory; bank identity and
+current source/canonical/route proof fence stale or substituted results. Alias
+rights remain independent. Digest uniqueness and atomic run/result/outbox writes
+prevent duplicate effects. Bank-only import survives enrichment failure. Unknown
+upstream causal alignment/confidence stays explicit; no confirmed-class overwrite,
+Profile Insights or direct duplicate submission. Contract/native SQL evidence is
+synthetic-only; production/data-use rights remain separate.

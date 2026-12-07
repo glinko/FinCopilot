@@ -132,3 +132,13 @@ direct app/worker DML and arbitrary financial reads remain denied. P1-18 owns
 outbox delivery, P1-19 readiness, P1-20 UI and P1-21 retention/export/erasure/
 restore suppression. No new retention period or deletion guarantee is claimed.
 See the [recovery runbook](../operations/INITIAL_SYNC_RUNBOOK.md).
+
+## P1-15 independent enrichment consumer
+
+Bank-only acquisition remains unchanged. A separate explicit bounded service
+reads permitted existing FinGoal results after import and stores immutable
+source/route/canonical-version observations. Outage/schema/partial states do not
+roll back a bank page. The fixed Basic allowlist additionally permits that selected
+transaction read after schema/inventory verification. No arbitrary queries,
+browser scope change, duplicate direct submission or worker activation. See
+[contract](../providers/FINGOAL_ENRICHMENT.md).

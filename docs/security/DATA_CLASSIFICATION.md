@@ -161,3 +161,11 @@ private RLS-protected financial/audit records; do not log their financial payloa
 
 The private transaction anchor contains only tenant/transaction UUID pairs for
 native reference integrity; it is not another bank-fact store or access grant.
+
+### P1-15 derived enrichment
+
+Provider category/recurring/tags are sensitive financial-derived evidence,
+separate from bank facts and confirmed classifications. Times, local versions,
+route, closed reason and proof are private provenance. No raw payload/value logs.
+Missing confidence/model/merchant remains NULL; Profile Insights are never read.
+Synthetic Mock evidence is labelled mock, not claimed as actual FinGoal data.

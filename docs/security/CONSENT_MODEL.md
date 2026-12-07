@@ -189,6 +189,15 @@ purpose. Every acquisition/commit rechecks current authority; regrant cannot
 refresh an old job/policy. Stop/cancel fences captured work without deleting facts.
 No provider refresh, real-data or additional enrichment consent is inferred.
 
+### P1-15 permitted embedded results
+
+Only selected existing fields in the approved owned synthetic Sandbox. Current
+financial_data consent/full source proof are checked before read and locked and
+rechecked before persistence; regrant/generation change cannot refresh old proof.
+History checks incoming alias source rights independently. Local embedded selection
+grants no new external/paid/Profile Insight/production/AI/advertising rights and
+does not stop Environment processing. See [contract](../providers/FINGOAL_ENRICHMENT.md).
+
 
 ### P1-13 reconciliation consent fence
 

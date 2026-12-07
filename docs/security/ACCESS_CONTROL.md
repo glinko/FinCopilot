@@ -200,3 +200,13 @@ authorized source and canonical bindings. A link never grants access. Canonical
 current predicates check tenant membership and actual source workspace ownership
 before excluding confirmed historical aliases; they expose no foreign canonical
 identifier. Confirmed shadows remain historical/read-only to financial writers.
+
+### P1-15 enrichment scope
+
+Fixed prepare/commit/configure/history require current tenant, actual Owner,
+financial_data consent, acquisition lifecycle and source proof. Alias adoption
+requires independent source/canonical authority and equal bank versions; a link
+grants no access. Commit rechecks proof after network I/O. History checks every
+included source. Private route receipts grant no app access; existing result
+RLS/append-only restrictions remain. Profile Insights are unsupported: no
+subset-to-Profile-wide data or token flow.

@@ -167,3 +167,12 @@ deletion promise and installs no new retention job.
 Private UUID reference anchors are removed after their observation/link/decision
 children and before physical bank-record deletion. They follow the same scoped
 bank-data deletion/restore rules; no independent retention purpose is added.
+
+## P1-15 enrichment lifecycle handoff
+
+Selected observations and route receipts reuse existing financial-derived
+purposes, with no new duration. P1-21 must include them and run/outbox/proof
+derivatives in ordered erasure/export and restored-work suppression before bank
+versions/mappings are removed. Disable/revoke fences access/acquisition, not
+history retention. No delete grant/erasure promise. Encrypted experiment journals
+remain until vendor purge is actually confirmed.

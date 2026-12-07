@@ -14,7 +14,7 @@ from fincopilot_api.enrichment import (
     validate_result,
 )
 from fincopilot_api.providers import quiltt as q
-from fincopilot_api.providers.contracts import ProviderError
+from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.sync_pages import QuilttEnrichmentReader
 from fincopilot_api.worker.store import TerminalFailure
 from fincopilot_financial_domain.errors import FinancialConflict, FinancialValidation
@@ -186,3 +186,57 @@ async def test_actual_selected_read_contract_and_profile_fence(mode):
 def test_profile_insights_have_no_unverified_collection_path():
     with pytest.raises(ProviderError):
         profile_insights()
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "not_found",
+        "outage",
+        "wrong_path",
+        "missing_key",
+        "foreign_profile",
+        "mixed",
+        "partial_data",
+    ],
+)
+async def test_only_exact_scoped_not_found_is_denial(mode):
+    selected = scope()
+
+    def respond(request):
+        import json
+
+        if json.loads(request.content)["query"] == q.SCHEMA:
+            return reply(schema())
+        error = {"path": ["transaction"], "extensions": {"code": "NOT_FOUND"}}
+        data = {"profile": {"id": selected.profile_id}, "transaction": None}
+        errors = [error]
+        if mode == "outage":
+            error["extensions"]["code"] = "UNAVAILABLE"
+        if mode == "wrong_path":
+            error["path"] = ["profile"]
+        if mode == "missing_key":
+            data.pop("transaction")
+        if mode == "foreign_profile":
+            data["profile"]["id"] = "p_foreign"
+        if mode == "mixed":
+            errors.append({"path": ["transaction"], "extensions": {"code": "UNAVAILABLE"}})
+        if mode == "partial_data":
+            data["transaction"] = transaction()
+        return httpx.Response(
+            200, headers={"Quiltt-Version": q.VERSION}, json={"data": data, "errors": errors}
+        )
+
+    client = q.QuilttClient(config(), httpx.MockTransport(respond))
+    try:
+        await client.verify_schema()
+        with pytest.raises(ProviderError) as failure:
+            await client.enrichment_transaction(
+                q.ServerProfile(configuration_ref="fixture", profile_id=selected.profile_id),
+                selected.external_id,
+            )
+        assert failure.value.code == (
+            ErrorCode.DENIED if mode == "not_found" else ErrorCode.INVALID_RESPONSE
+        )
+    finally:
+        await client.aclose()
