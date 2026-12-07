@@ -285,3 +285,37 @@ polling before cutover; source choice fences financial commits, not vendor links
 or network processes. Full vendor retirement/rights/E2E, P1-18 delivery, P1-19/20
 readiness/review/UI and P1-21 privacy lifecycle remain explicit handoffs. No new paid
 call/provider activation or retention purpose/period. Not production readiness.
+
+
+## Committed metadata and portal publication receipt
+
+Closure metadata `bd0c70f2981d16295a1d8f037415cf85364dd35f` preserves the tested
+financial/API/worker/test/tooling source74b42d9 unchanged. Safe-YAML checks pass
+schema1/unique IDs/status/spec/report paths/dependency DAG: Phase0 sixteen scoped
+completions, Phase1 thirteen, P1-14 pending and P1-26 independent. All21 migration
+hashes match;20 predecessors and legacy-format entries unchanged. Native final
+format gate:92 checked files/110 unchanged debt; unchanged detector/canary passes,
+Gitleaks8.30.1 new range099fecc..bd0c70f exits0/zero findings. The existing four
+full-history alerts remain FOLLOWUP-SECRET-BASELINE-01; no full-security-green claim.
+
+Windows final repository hygiene exits0/613 text files; repository tests exit0,
+99 passed/21 platform omissions/41 subtests (native Linux equivalents already
+passed in the full Python gate). Native committed metadata/projection regressions
+exit0:28 passed/12 subtests,zero omissions. Projection is committed Phase1/P1-13,
+Phase0 sixteen scoped tasks; only public_pack_phases=[0], no Phase1 percentage.
+The first local draft of a closure-helper string had a quoting SyntaxError before
+execution; it changed no task status. Direct structured file edits replaced it.
+
+At2026-12-07T03:39:38.790627Z published only progress.json/sync-state.json from
+bd0c70f, previous9003bd3. The actual deployed API parsed the staged snapshot and
+then read live current_phase1/checkpointP1-13/stale=false. Canonical HTTPS/roadmap/
+returns200 with normal TLS verification. Existing operation→sync locks, protected
+previous pair and atomic replacement/rollback were used. Exact six service IDs,
+images/start times and release/deployment marker hashes are unchanged; app remains
+P1-10 review-20261206-p110-23ea159/p110_0018. No migration, DB data access, application
+restart, worker/subscription/provider activation or schedule change occurred.
+Protected recovery pair/minimal receipt: deployment-records/p113-bd0c70f-publication/.
+No authenticated browser journey is claimed; frontend already maps the validated
+current phase/checkpoint. Automatic main polling remains an uninstalled candidate;
+this authorized one-off metadata refresh is not timer activation or main promotion.
+No GitHub push/main merge/Actions. Stop after P1-13; P1-14 is the next candidate.

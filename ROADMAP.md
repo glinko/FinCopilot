@@ -6,8 +6,8 @@ current253/68 exact broker omissions, clean/protected restore/DB-loss checks pas
 Thirteen Phase1 steps closed; P1-14 is next only on a fresh continuation.
 Local schema0021 is separate from the healthy published P1-10 application
 23ea159/p110_0018, review/synthetic. Provider/network activation remains separate.
-Current development is Phase1; portal-only progress can show a newer checkpoint
-without replacing runtime images. See the [task report](docs/implementation/phase-01/reports/P1-13_REPORT.md).
+Current development is Phase1; portal-only progress is published atbd0c70f with
+checkpoint P1-13 while runtime images remain the P1-10 release. See the [task report](docs/implementation/phase-01/reports/P1-13_REPORT.md).
 Quiltt Sandbox Finicity/MX/history configuration is verified separately; MX
 enrichment remains off and new-upstream app/E2E remains a follow-up.
 
