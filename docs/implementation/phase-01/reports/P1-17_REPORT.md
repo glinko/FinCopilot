@@ -131,3 +131,11 @@ by all derivatives, keeping exact transitive scoped FKs/cascade and five forced-
 private tables. Original reset/600s/900s timeouts stay unchanged. Add the anchor's
 actual wrong-workspace/revision constraints and post-grant source-denial assertions.
 Repeat full native checks on the corrected source, including the same max fixture.
+
+Corrected source8f897d2101b910e2281f4551f7c5e5edae6c3c94 has606 native units,
+114 typed modules,111 checked format inputs/108 unchanged debt and24 unchanged
+migration pins, exit0. New source-constraint coverage is26 attribution cases plus
+one broker guard (full expected collection400); collection is not passing evidence.
+Windows OpenAPI export check exits0 with unchanged actual schema. No HTTP/client,
+dependency/lockfile, runtime image or infrastructure input change. Full native
+current/clean/recovery/broker checks remain in progress against this source.
