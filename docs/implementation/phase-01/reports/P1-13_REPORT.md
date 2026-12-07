@@ -192,3 +192,30 @@ profile was allowed to finish atbd68105 before source change; only its owning te
 driver was paused at the profile boundary so the subsequent worker build can test
 the final source. No running test's checkout/image is changed. Final source needs
 its own worker and backend receipts; no mixed-source all-green claim.
+
+
+## Bulk-reset regression and equivalent referential guards
+
+Atbd68105, backend current passed the original large global-pagination check,
+then failed maximum24-month multiple-business demo reset with57014 under the
+unchanged deadline:215 passed/53 exact broker omissions before --maxfail=1.
+p113-backend3.log retains it. Clean/recovery and the next worker stage did not run.
+The paused owning driver was resumed to collect this actual failure and exited1;
+no suspended process or modified running test checkout was left behind.
+
+Five new metadata-to-transactions FKs added per-row RI work to every unrelated
+bulk demo reset. Preserve the same tenant/transaction reference invariant with
+DB BEFORE INSERT checks under parent FOR KEY SHARE locks, immutable metadata,
+parent referenced-ID update guard and a set-based AFTER DELETE transition-table
+guard. Keep tenant/account/run FKs and actual privacy/role isolation. This checks
+references on their writes and rejects dangling parent deletion as one batch,
+rather than adding five scans to every unrelated bank-header removal. Index both
+observation references, link canonical reference and decision transaction.
+
+New actual PG scenario rejects missing and foreign-tenant references, rejects
+changing a referenced canonical UUID and races an uncommitted reference insertion
+against parent deletion: the parent waits for the key lock then must reject23503.
+No table access grant, timeout, fixture bound or expected assertion is lowered.
+This is a compatible constraint implementation change, not a waived integrity
+criterion. Thirteen new worker cases are enumerated; ordinary broker omissions68.
+Full repaired source Python/backend/worker and protected recovery still pending.

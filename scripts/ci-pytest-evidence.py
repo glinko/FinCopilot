@@ -14,6 +14,7 @@ from pathlib import Path
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
     "test_reconciliation": {
+        "test_scoped_reference_constraints_and_concurrent_parent_deletion",
         "test_reconnection_reference_maps_without_recreating_canonical_account_or_transaction",
         "test_partial_and_multiple_captures_are_not_automatically_paired",
         "test_page_failure_rolls_back_bank_observations_facts_and_checkpoint",

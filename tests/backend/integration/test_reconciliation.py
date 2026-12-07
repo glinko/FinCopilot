@@ -542,3 +542,78 @@ async def test_reconnection_reference_maps_without_recreating_canonical_account_
             db.execute(
                 text("DELETE FROM app.provider_source_bindings WHERE id=:id"), {"id": rebound}
             )
+
+
+async def test_scoped_reference_constraints_and_concurrent_parent_deletion(
+    recon_source, ledger, second_tenant, migration_engine
+):
+    observed = (await ingest(ledger, recon_source, ("protected-reference", "-10.00", "posted")))[-1]
+    canonical = UUID(observed["transaction_id"])
+    insert = text(
+        "INSERT INTO app.reconciliation_transaction_links(tenant_id,workspace_id,transaction_id,canonical_transaction_id,binding_id,account_id,external_id,observation_id,kind,actor_id) VALUES(:tenant,:workspace,:transaction,:canonical,:binding,:account,:external,:observation,'same_transaction',:actor)"
+    )
+    params = {
+        "tenant": ledger[3].tenant_id,
+        "workspace": ledger[3].id,
+        "canonical": canonical,
+        "binding": recon_source[0],
+        "account": UUID(observed["account_id"]),
+        "external": "synthetic-reference-proof",
+        "observation": UUID(observed["id"]),
+        "actor": ledger[1].id,
+    }
+    for identity in (uuid4(), second_tenant[4].id):
+        with pytest.raises(DBAPIError) as error:
+            with migration_engine.begin() as db:
+                db.execute(insert, {**params, "transaction": identity})
+        assert getattr(error.value.orig, "sqlstate", None) == "23503"
+    with pytest.raises(DBAPIError) as error:
+        with migration_engine.begin() as db:
+            db.execute(
+                text("UPDATE app.transactions SET id=:new WHERE tenant_id=:tenant AND id=:id"),
+                {"new": uuid4(), "tenant": ledger[3].tenant_id, "id": canonical},
+            )
+    assert getattr(error.value.orig, "sqlstate", None) == "23503"
+
+    from test_finance import facts
+
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        fresh = await finance.import_transaction(
+            context, scope, ledger[8].id, "key-lock-source", facts(-1000)
+        )
+    entered = threading.Event()
+
+    def remove_parent():
+        try:
+            with migration_engine.begin() as db:
+                db.execute(text("SET CONSTRAINTS ALL DEFERRED"))
+                db.execute(
+                    text(
+                        "DELETE FROM app.transaction_versions WHERE tenant_id=:tenant AND transaction_id=:id"
+                    ),
+                    {"tenant": ledger[3].tenant_id, "id": fresh.id},
+                )
+                entered.set()
+                db.execute(
+                    text("DELETE FROM app.transactions WHERE tenant_id=:tenant AND id=:id"),
+                    {"tenant": ledger[3].tenant_id, "id": fresh.id},
+                )
+            return "deleted"
+        except DBAPIError as error:
+            return getattr(error.orig, "sqlstate", None)
+
+    with migration_engine.begin() as db:
+        db.execute(insert, {**params, "transaction": fresh.id})
+        deleting = asyncio.create_task(asyncio.to_thread(remove_parent))
+        assert await asyncio.to_thread(entered.wait, 5)
+        assert not deleting.done()
+    assert await deleting == "23503"
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(
+                text("SELECT count(*) FROM app.transactions WHERE tenant_id=:tenant AND id=:id"),
+                {"tenant": ledger[3].tenant_id, "id": fresh.id},
+            ).scalar_one()
+            == 1
+        )

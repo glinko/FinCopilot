@@ -134,3 +134,13 @@ The batched exclusion reader is STABLE: identities, bank headers and current ban
 versions use one statement snapshot during concurrent reconciliation. Tenant and
 membership validation/locks remain through the existing verify_tenant call.
 See [PostgreSQL function snapshot semantics](https://www.postgresql.org/docs/17/xfunc-volatility.html).
+
+
+Transaction-reference integrity is enforced in the database on metadata insertion
+under parent key-share locks, with immutable evidence, a referenced-ID update
+guard and an AFTER DELETE transition-table check. Missing/foreign-tenant parents
+and concurrent dangling deletion are rejected23503. Tenant/account/run FKs remain.
+The set-based parent check avoids per-metadata-FK work for every unrelated demo
+transaction removed by a bulk reset. Deletion requires referenced evidence cleanup
+first; the complete scoped privacy lifecycle remains P1-21. No reset deadline or
+integrity criterion is waived by this implementation choice.
