@@ -106,3 +106,21 @@ PLAN-P1-HISTORY-001 with owner/revisit conditions; supplied proposed plan and tw
 unrelated transfer artifacts remain unmodified/untracked. No plan section becomes
 a new task, hard dependency or numerical denominator. No completion or new vendor
 verification claimed while required native checks are pending.
+
+## Corrected native checkpoint —8fb771d
+
+`python3 scripts/verify-backend.py --isolated-only` current profile:303 passed,
+70 exactly enumerated broker omissions,375.93s; evidence validator verifies373
+collected cases. All15 new taxonomy cases pass against restricted PostgreSQL,
+including actual concurrent Owner CAS/replay, wrong Owner/tenant/revoked consent,
+direct table denial, exact mapping revisions/retraction, late observations,
+101 newer pending observations, manual conflict/Owner correction, source re-review
+and scoped synthetic reset. Clean profile:1 pass,1.90s,zero omissions. Recovery,
+protected restore and the full373-case broker run remain pending; no task closure.
+
+Backend harness subsequently exits0: recovery1/zero omissions,1.19s; protected
+pg_dump/restore at0006 upgrades/idempotently reachesp116_0024 with owner/ACL,
+stable IDs/history/nulls/exact currency totals and runtime RLS intact. Owned
+database-loss probe returns sanitized readiness503/liveness200. Its nonce-owned
+resources were removed; live application services untouched. Full broker profile
+is now running at the same8fb771d; no source checkout/change between stages.
