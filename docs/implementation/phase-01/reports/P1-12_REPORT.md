@@ -179,3 +179,39 @@ release. New Sandbox aggregator configuration is verified separately; actual
 Finicity/MX application use and fallback E2E remain FOLLOWUP-QUILTT-MULTI-01.
 The committed projection and secret-delta verification receipt will be appended
 after committing this metadata, without changing the tested application source.
+
+
+## Committed metadata and secret verification receipt
+
+Metadata checkpoint `f03f483804cbaf979a42797a0ee1ad54bfb336b1` retains the
+verified application/tests/tooling of edfe27f unchanged. Local
+`.venv/Scripts/python.exe scripts/check_repository.py --syntax` exited0 (607
+text files); `-m pytest tests/repository -q` exited0,99 passed/21 platform-specific
+omissions/41 subtests. The native Python gate already covers the Linux versions.
+Safe-YAML manifest schema, unique IDs/status/spec/report paths, dependency graph,
+Phase0 sixteen scoped completions, Phase1 twelve and P1-13 pending checks pass.
+P1-26 independent review remains enabled. All20 migration hashes verify; all19
+predecessors and110 legacy-format debt entries remain unchanged.
+
+On the clean committed native checkout, `ci-check.py::check_format` exited0:
+90 files formatted,110 unchanged legacy debt,20 immutable migrations.
+`ci-check.py::verify_secret_scanner` exited0: the public-hash allowance remains
+scoped and adjacent generic/synthetic canaries are detected. Gitleaks8.30.1
+`git --config .gitleaks.toml --redact=100 --no-banner
+--log-opts=8d16ea82177fde500ea18845ad2358ba8a9c7988..HEAD` with restricted JSON
+report exited0, zero new findings. Existing four full-history alerts remain
+FOLLOWUP-SECRET-BASELINE-01; this is not a full-history/security-green claim.
+
+`review-sync.generate` plus `ProgressSnapshot.validate_consistency` on the clean
+committed native tree passed: Phase0 sixteen scoped acceptances, Phase1 twelve-
+step narrative, only approved Phase0 public pack, no Phase1 percentage, P1-12
+acceptance bound to edfe27f. Native `-m pytest
+ tests/backend/unit/test_progress_snapshot.py -q` exited0,5 passed, zero omissions.
+The first disposable verification helper used the wrong dictionary key
+`acceptances` instead of actual `acceptance`; it stopped with KeyError after the
+successful scanner checks. Correcting that helper (outside tracked source) made
+the full final check pass; no application/test/projection assertion was weakened.
+
+This receipt is documentation-only. New source remains local. The live roadmap
+publisher follows main and cannot publish these local changes until separately
+authorized integration; no live roadmap update is claimed here.
