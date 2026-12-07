@@ -60,3 +60,24 @@ work. The next development candidate remains P1-16 on a fresh continuation.
 Pending. Product implementation, provider calls, infrastructure changes and app
 deployment are outside this planning run. No success is assumed for pending
 projection, documentation or publication checks.
+
+Windows working-tree projection/publisher checks:24 passed,14 Linux-only skips,
+1 POSIX case deselected,6 subtests. Repository syntax hygiene passes632 text
+files; source plan is byte-identical to the supplied file (SHA256
+c9f6b080d9d8b4012f3f5268ab246c421e17b43ef2b70f887703521cbf397dec).
+Local links and unchanged26-task/15-completed manifest, acceptance/test receipts,
+counting inventory and exact accepted checklist-file reuse checks pass.
+
+Initial committed native check at96583a5 reports4 failed/35 passed/12 subtests:
+the curated progress JSON was modified and tested locally but omitted from that
+commit's explicit staging list. The checks correctly caught absent visible-phase
+metadata. No live publication occurred. Stage that exact validated JSON and repeat
+the native check; no assertion or product contract is weakened.
+
+Read-only merge-tree inspection shows the newer P1-15/planning branch and the
+published checklist branch share the earlier base but not each other's ancestry.
+The live snapshot source8e9ca1c is not an ancestor of this planning branch. A
+local merge with6837ec9 would resolve only README, ROADMAP, Phase1 README and
+curated JSON conflicts using this newer checked state; accepted product files
+already match. No merge was performed. AGENTS section12 requires explicit merge
+authorization, and the publisher's ancestry check must not be disabled.
