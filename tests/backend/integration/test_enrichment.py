@@ -3,6 +3,7 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
@@ -338,3 +339,28 @@ async def test_consent_revoked_during_read_cannot_persist_or_regrant_old_work(en
     with pytest.raises(DBAPIError):
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             await enrichment.history(context, enriched[1].id)
+
+
+async def test_explicit_removed_fact_is_not_applicable_without_network(enriched, ledger):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await finance.import_transaction(
+            context,
+            await resolve_scope(context, "unified", None),
+            ledger[8].id,
+            "synthetic-enrichment",
+            replace(enriched[1].facts, status="removed"),
+            expected_source_revision=1,
+        )
+
+    @asynccontextmanager
+    async def forbidden_reader(scope):
+        raise AssertionError("Removed facts must not trigger a provider read")
+        yield  # pragma: no cover
+
+    await enrichment.synchronize(
+        ledger[0], ledger[1], ledger[3].tenant_id, enriched[0], enriched[1].id, forbidden_reader
+    )
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        row = (await enrichment.history(context, enriched[1].id))[0]
+        assert row["status"] == "not_applicable" and row["reason"] == "removed"
+        assert row["category"] is row["observed_at"] is None

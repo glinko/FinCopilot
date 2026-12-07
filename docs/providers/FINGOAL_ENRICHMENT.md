@@ -71,6 +71,9 @@ History exposes local-version/selected-route flags and does not choose a confirm
 classification. One minimal `transaction.enrichment.updated` outbox row is atomic
 with each new result; delivery remains P1-18. No bank fact, allocation or confirmed
 classification is modified; P1-16 owns taxonomy.
+An observation run's `complete` means that observation was persisted; consumers
+must use the result's own status/unknowns for enrichment coverage. Route flags are
+local source-account selection, not a global precedence across canonical aliases.
 
 `enrichment.configure` is an explicit Owner/CAS/request-bound choice to consume
 embedded results for an already mapped account. It preserves account, balance
