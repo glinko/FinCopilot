@@ -120,7 +120,7 @@ def test_invalid_or_fabricated_coverage_rejects(result):
         validate_result(result)
 
 
-@pytest.mark.parametrize("mode", ["available", "unsupported", "expanded"])
+@pytest.mark.parametrize("mode", ["available", "unsupported", "expanded", "malformed"])
 async def test_actual_selected_read_contract_and_profile_fence(mode):
     selected = scope()
     queries = []
@@ -149,6 +149,8 @@ async def test_actual_selected_read_contract_and_profile_fence(mode):
             }
         elif query == q.SCHEMA:
             assert request.headers["Authorization"].startswith("Bearer ")
+            if mode == "malformed":
+                return httpx.Response(200, headers={"Quiltt-Version": q.VERSION}, content=b"{")
             data = schema() if mode != "unsupported" else {"transaction": None, "response": None}
         else:
             assert query == q.ENRICHMENT_TRANSACTION and payload["variables"] == {
@@ -172,6 +174,11 @@ async def test_actual_selected_read_contract_and_profile_fence(mode):
             with pytest.raises(TerminalFailure):
                 await reader.fetch(selected)
             assert queries == [q.CONNECTOR]
+        elif mode == "malformed":
+            with pytest.raises(ProviderError) as invalid:
+                await reader.fetch(selected)
+            assert invalid.value.code == ErrorCode.INVALID_RESPONSE
+            assert queries == [q.CONNECTOR, q.SCHEMA]
         elif mode == "unsupported":
             result = await reader.fetch(selected)
             assert result.status == "unsupported" and queries == [q.CONNECTOR, q.SCHEMA]

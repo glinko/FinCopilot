@@ -57,6 +57,13 @@ class QuilttFailure(ProviderError):
         self.retry_after_seconds = retry_after_seconds
 
 
+class QuilttSchemaUnavailable(QuilttFailure):
+    """Selected metadata is unavailable; distinct from malformed wire responses."""
+
+    def __init__(self) -> None:
+        super().__init__(ErrorCode.INVALID_RESPONSE)
+
+
 class DataModel(BaseModel):
     model_config = ConfigDict(extra="ignore", frozen=True, hide_input_in_errors=True)
 
@@ -437,7 +444,7 @@ class QuilttClient:
             ):
                 raise ValueError
         except (KeyError, TypeError, ValueError):
-            raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
+            raise QuilttSchemaUnavailable() from None
         self._enrichment_verified = True
 
     @staticmethod
