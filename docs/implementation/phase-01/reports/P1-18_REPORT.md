@@ -81,3 +81,14 @@ with one statement transition-table insert of exact minimal tombstones; absent
 current source authority is represented by NULL proof and terminal suppressed
 receipt deliveries. No reset limit/fixture/assertion is relaxed. Added actual
 bulk deletion/replay coverage and required CI identities for core event cases.
+
+`716c2db` quality exit0/613 units; backend5 exit0:343 passes/78 exact broker
+omissions,444.56s; clean1/2.61s, recovery1/1.26s, protected0026 restore and DB-loss
+checks pass. Workers5 exit1/314 passes: the old page-rollback test assumed the
+entire outbox was initially empty, ignoring8 legitimate setup domain events.
+Changed only that broker test to compare the complete outbox before/after failure
+(all fields, both envelope kinds), keeping zero facts/pages/checkpoints and
+actual SQL22001 rollback. This is stronger than filtering/removing setup events.
+No executable source, migration, harness, other test or timeout changed. Repeat
+native quality/full-worker checks at the test revision; retain the unchanged
+core backend5 evidence with exact source/test-scope equivalence checks.

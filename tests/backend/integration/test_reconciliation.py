@@ -603,6 +603,14 @@ async def test_page_failure_rolls_back_bank_observations_facts_and_checkpoint(
 
     monkeypatch.setattr(initial_sync, "normalized_page", invalid_metadata)
     hint = await start(ledger, recon_source)
+    # P1-18 records earlier connection/account lifecycle events too. A failed
+    # page must preserve the complete pre-existing outbox, not pretend it empty.
+    outbox_query = text(
+        "SELECT to_jsonb(e) FROM app.event_outbox e WHERE tenant_id=:tenant ORDER BY id"
+    )
+    params = {"tenant": ledger[3].tenant_id}
+    with migration_engine.connect() as db:
+        before_outbox = db.execute(outbox_query, params).scalars().all()
     with pytest.raises(TerminalFailure):
         await execute_page(
             recon_source[1], hint, recon_source[2], snapshot(("new-bank-tx", "-10.00", "posted"))
@@ -612,7 +620,6 @@ async def test_page_failure_rolls_back_bank_observations_facts_and_checkpoint(
             "reconciliation_observations",
             "sync_pages",
             "sync_checkpoints",
-            "event_outbox",
         ):
             assert (
                 db.execute(
@@ -621,6 +628,7 @@ async def test_page_failure_rolls_back_bank_observations_facts_and_checkpoint(
                 ).scalar_one()
                 == 0
             )
+        assert db.execute(outbox_query, params).scalars().all() == before_outbox
     assert await transactions(ledger) == []
 
 
