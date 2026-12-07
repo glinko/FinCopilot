@@ -241,3 +241,14 @@ revisions cause conflict. An unavailable enrichment snapshot is unknown evidence
 never permission to bypass its access checks. Results are ephemeral evidence,
 not transferable grants or reusable authorization. See
 [DATA_QUALITY](../architecture/DATA_QUALITY.md).
+
+## 0028 bounded synthetic reset
+
+The new fixed batch repeats the legacy reset's environment/instance/verified
+tenant/actor/actual Owner/registered Mock-source checks. Existing source locks
+persist across all batches; no table DELETE grant, admin bypass or consent change.
+Only app EXECUTE on the bounded function is granted. Completion guard/forced-RLS
+marker are private to the migration role; worker/public execution and table access
+remain denied. Deferred completion rejects partial COMMIT, including direct SQL
+batch calls. The finalizer deletes the marker with its dataset, leaving no
+committed marker/extra retained financial record. See the synthetic contract.

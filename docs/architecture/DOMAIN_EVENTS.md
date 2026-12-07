@@ -119,3 +119,15 @@ Roll forward with a reviewed repair or use protected restore; downgrade raises.
 P1-19/20 can use this seam for database-first quality/freshness invalidation
 under their own contracts. It establishes no provider history rights/cadence,
 extra enrichment usage or next-phase implementation approval.
+
+## 0028 synthetic reset performance follow-up
+
+Only the authenticated synthetic reset caller changes: fixed128-record deletion
+statements inside the same transaction and existing finalizer. Original0026
+event/proof/delete functions are unchanged. Each removed record keeps its exact
+next aggregate revision and minimal tombstone; active deliveries remain suppressed.
+No event is skipped/coalesced or emitted outside the financial transaction.
+Rollback of any batch/finalization restores source records, outbox and streams.
+A deferred private completion constraint also rejects direct partial batch COMMIT.
+See the [synthetic reset contract](../development/SYNTHETIC_DATA.md) and
+[repair evidence](../implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).

@@ -88,3 +88,27 @@ negatives and exact tombstones/suppression cases remain unchanged. Worker profil
 now audits installed synthetic.service and explicitly checks missing EXECUTE on
 quality/reset/guard functions; two new case identities are mandatory CI evidence.
 Local Ruff/mypy121 modules pass; full native evidence remains pending.
+
+## Current full-regression checkpoint
+
+Executable/test revision29cfd54c0dd9855c7f7d3eae9fa313dc57b32bff.
+Original complete profiles, not the diagnostic/focused adapter, are invoked
+sequentially by `/srv/fincopilot/deployment-records/reset-verify.py` in the existing
+isolated checkout; logs reset-{python,web,backend,rabbit,workers,identity,browser}-0.log
+in deployment-records. Resource contention retries only, no assertion/failure
+retry or deadline increase. Native Python exit0:639 units16.91s,121 typed modules,
+121 formatted files and107 unchanged old debt files (the changed synthetic
+service is now formatted; baseline mappings unchanged). Web exit0:97 tests,
+lint/TypeScript/OpenAPI/client checks and optimized Next build. Full PostgreSQL,
+broker/worker and isolated identity/browser profiles are still running/pending;
+no result inferred. No source edit after this test revision, only documentation.
+
+Candidate29cfd54 full backend exited1:136 passes/one broker omission,119.95s,
+then new direct-partial-commit test received42702 instead of required23514 and
+fixture cleanup failed. The batch variable `connections` conflicted with the
+implicit whole-row name of app.connections. Renamed all new batch arrays to
+v_connection_ids/v_account_ids/v_transaction_ids, consistent with the accepted
+finalizer. This is not a passing guard/reset result; the exact23514 expectation
+and all fixture/source/timeout limits remain intact. Repeat native Python/full
+backend and subsequent profiles on the corrected source. Web97/build/schema
+evidence remains applicable only with verified unchanged web/client/API contracts.

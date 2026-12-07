@@ -35,7 +35,7 @@ CREATE CONSTRAINT TRIGGER demo_reset_complete AFTER INSERT ON app.demo_reset_bat
 
 CREATE FUNCTION app.demo_reset_batch(p_id uuid,p_instance text) RETURNS integer LANGUAGE plpgsql
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE d app.demo_datasets;resource record;connections uuid[];accounts uuid[];targets uuid[];removed_count integer;
+DECLARE d app.demo_datasets;resource record;v_connection_ids uuid[];v_account_ids uuid[];v_transaction_ids uuid[];removed_count integer;
 BEGIN
  -- Exactly the existing reset's environment, actor, provenance and source gates.
  PERFORM app.demo_require_environment(p_instance);
@@ -50,30 +50,30 @@ BEGIN
    AND c.namespace=d.owner_user_id AND c.provider='mock' FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Demo provenance denied' USING ERRCODE='42501'; END IF;
  END LOOP;
- SELECT coalesce(array_agg(connection_id),'{}'::uuid[]) INTO connections FROM app.demo_resources
+ SELECT coalesce(array_agg(connection_id),'{}'::uuid[]) INTO v_connection_ids FROM app.demo_resources
   WHERE tenant_id=d.tenant_id AND dataset_id=d.id;
  IF EXISTS(SELECT 1 FROM app.connections WHERE tenant_id=d.tenant_id AND provider_namespace_id=d.namespace_id
-  AND NOT(id=ANY(connections))) THEN RAISE EXCEPTION 'Unregistered source retained' USING ERRCODE='42501'; END IF;
+  AND NOT(id=ANY(v_connection_ids))) THEN RAISE EXCEPTION 'Unregistered source retained' USING ERRCODE='42501'; END IF;
  -- Locks persist across batches, blocking new account/transaction FK inserts.
- PERFORM id FROM app.accounts WHERE tenant_id=d.tenant_id AND connection_id=ANY(connections) ORDER BY id FOR UPDATE;
- SELECT coalesce(array_agg(id),'{}'::uuid[]) INTO accounts FROM app.accounts
-  WHERE tenant_id=d.tenant_id AND connection_id=ANY(connections);
- SELECT coalesce(array_agg(id),'{}'::uuid[]) INTO targets FROM (
-  SELECT id FROM app.transactions WHERE tenant_id=d.tenant_id AND account_id=ANY(accounts)
+ PERFORM id FROM app.accounts WHERE tenant_id=d.tenant_id AND connection_id=ANY(v_connection_ids) ORDER BY id FOR UPDATE;
+ SELECT coalesce(array_agg(id),'{}'::uuid[]) INTO v_account_ids FROM app.accounts
+  WHERE tenant_id=d.tenant_id AND connection_id=ANY(v_connection_ids);
+ SELECT coalesce(array_agg(id),'{}'::uuid[]) INTO v_transaction_ids FROM (
+  SELECT id FROM app.transactions WHERE tenant_id=d.tenant_id AND account_id=ANY(v_account_ids)
   ORDER BY id LIMIT 128 FOR UPDATE
  ) bounded;
- removed_count=cardinality(targets);
+ removed_count=cardinality(v_transaction_ids);
  IF removed_count=0 THEN RETURN 0; END IF;
  SET CONSTRAINTS ALL DEFERRED;
  INSERT INTO app.demo_reset_batches VALUES(d.tenant_id,d.id) ON CONFLICT DO NOTHING;
  UPDATE app.transactions SET active_allocation_set_id=NULL,effective_classification_id=NULL,
-  allocation_state='unresolved' WHERE tenant_id=d.tenant_id AND id=ANY(targets);
+  allocation_state='unresolved' WHERE tenant_id=d.tenant_id AND id=ANY(v_transaction_ids);
  DELETE FROM app.transaction_allocations WHERE tenant_id=d.tenant_id AND set_id IN
-  (SELECT id FROM app.allocation_sets WHERE tenant_id=d.tenant_id AND transaction_id=ANY(targets));
- DELETE FROM app.allocation_sets WHERE tenant_id=d.tenant_id AND transaction_id=ANY(targets);
- DELETE FROM app.classifications WHERE tenant_id=d.tenant_id AND transaction_id=ANY(targets);
- DELETE FROM app.transaction_versions WHERE tenant_id=d.tenant_id AND transaction_id=ANY(targets);
- DELETE FROM app.transactions WHERE tenant_id=d.tenant_id AND id=ANY(targets);
+  (SELECT id FROM app.allocation_sets WHERE tenant_id=d.tenant_id AND transaction_id=ANY(v_transaction_ids));
+ DELETE FROM app.allocation_sets WHERE tenant_id=d.tenant_id AND transaction_id=ANY(v_transaction_ids);
+ DELETE FROM app.classifications WHERE tenant_id=d.tenant_id AND transaction_id=ANY(v_transaction_ids);
+ DELETE FROM app.transaction_versions WHERE tenant_id=d.tenant_id AND transaction_id=ANY(v_transaction_ids);
+ DELETE FROM app.transactions WHERE tenant_id=d.tenant_id AND id=ANY(v_transaction_ids);
  RETURN removed_count;
 END $$;
 REVOKE ALL ON FUNCTION app.demo_reset_batch(uuid,text) FROM PUBLIC;

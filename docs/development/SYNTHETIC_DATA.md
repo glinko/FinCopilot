@@ -108,3 +108,26 @@ real PostgreSQL concurrent/idempotent activation, actor/tenant reset isolation,
 environment/membership/CSRF negatives, ground-truth nonexposure, clean migration/
 upgrade/restore and actual API-client consistency. Exact evidence and limits:
 [P0-10 report](../implementation/phase-00/reports/P0-10_REPORT.md).
+
+## Fixed-budget reset follow-up (0028)
+
+The authenticated service now drains registered demo transactions in fixed
+128-row SQL batches, then invokes the unchanged registry/source finalizer. Every
+batch and finalization share one savepoint and outer transaction; no batch is
+committed or retried independently. Each statement retains1500ms, lock1000ms and
+idle5000ms. Original24-month fixtures and aggregate test budgets are unchanged.
+
+The batch function repeats the existing instance/tenant/actor/Owner/registered
+Mock-source checks and locks sources/accounts through transaction completion.
+Other tenants, other owners and unregistered namespace sources remain denied.
+No general DELETE grant is introduced. A private deferred completion marker
+rejects COMMIT unless the original finalizer removes the dataset. Direct SQL
+batch callers therefore cannot commit partial reset; markers never survive a
+committed transaction. A final-stage error rolls back all prior batches and
+their domain tombstones/revisions. Call the service rather than using the legacy
+finalizer as a standalone large deletion operation.
+
+Additive0028 preserves all27 accepted migrations and existing event/finalizer
+functions. App code requires0028 before activation; deployment remains separate.
+Use reviewed forward repair or protected restore for rollback. Actual evidence:
+[reset repair report](../implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
