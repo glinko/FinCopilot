@@ -15,7 +15,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Eighteen steps are closed, including minimal transactional domain events, source/consent generation checks and recoverable idempotent receipt delivery. Original bank facts and independent access grants remain authoritative. Source work and application activation remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
+      "Nineteen steps are closed, including transactional domain events and qualified database-first data readiness. Original bank facts and independent access grants remain authoritative. Source work and application activation remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -357,7 +357,7 @@
     "P1-19": [
       "639 native units and120 typed modules pass.",
       "Task-focused real PostgreSQL:16 pass/one exact worker omission; real broker/worker:17 pass/zero skips. Clean/protected0027 restore and DB-loss checks pass.",
-      "Full profile remains red: unchanged maximum24-month demo reset times out on accepted main too. No all-green CI or task acceptance claimed."
+      "Original full profiles failed on the maximum24-month demo reset, also reproduced on accepted main. Maintainer accepted the scoped P1-19 result and separately assigned reset repair and full local regression; historical failures remain failures."
     ]
   },
   "limitations": {

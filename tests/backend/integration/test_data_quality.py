@@ -382,11 +382,11 @@ def test_worker_cannot_execute_human_quality_authorization(service, ledger):
         with engine.connect() as db:
             assert db.execute(
                 text(
-                    "SELECT has_function_privilege(current_user,'app.quality_lock(uuid[])','EXECUTE'),"
-                    "has_function_privilege(current_user,'app.demo_reset_batch(uuid,text)','EXECUTE'),"
-                    "has_function_privilege(current_user,'app.demo_reset_complete()','EXECUTE')"
+                    "SELECT count(*),bool_and(NOT has_function_privilege(current_user,p.oid,'EXECUTE')) "
+                    "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+                    "WHERE n.nspname='app' AND p.proname IN ('quality_lock','demo_reset_batch','demo_reset_complete')"
                 )
-            ).one() == (False, False, False)
+            ).one() == (3, True)
         with engine.begin() as db, pytest.raises(DBAPIError):
             db.execute(
                 text("SELECT app.quality_lock(CAST(:ids AS uuid[]))"), {"ids": [ledger[8].id]}

@@ -112,3 +112,30 @@ finalizer. This is not a passing guard/reset result; the exact23514 expectation
 and all fixture/source/timeout limits remain intact. Repeat native Python/full
 backend and subsequent profiles on the corrected source. Web97/build/schema
 evidence remains applicable only with verified unchanged web/client/API contracts.
+
+Corrected source52fb9322dbf2b352ffb9888732ca2d59fc876181:
+native Python exit0,639 units17.71s/121 typed modules/121 formatted files/107
+unchanged debt files; full backend exit0,361 passes/79 exact broker omissions
+479.59s,440 collected identities, including both new guard/rollback cases and
+all unchanged maximum24-month scenarios. Clean1/2.89s and recovery1/1.63s pass;
+protected0006→0028 pg_dump/restore/upgrade/idempotence, owner/ACL/stable IDs/history/
+nulls/exact currency totals/runtime RLS and isolated readiness503/liveness200 pass.
+Original broker cold-start/cookie/three diagnostics exit0. Full worker/identity/
+browser profiles remain running/pending; no omissions or final result inferred.
+
+After the initial successful web build only its known generated next-env.d.ts
+append appeared in the owned VM checkout. Under the common lock, verified exact
+original blob/two references and five Next-generated lines, archived that generated
+file privately, then restored only the original blob before source checkout.
+No user file/reset/clean was used. Web inputs, API routes/contracts and client
+must remain byte-equivalent to tested29cfd54; only SQL variable names changed
+before the corrected native backend profile.
+
+Full worker52fb932 exited1,129 passes104.61s: the new ACL introspection by function
+name requires schema app USAGE, intentionally unavailable to the worker. This is
+a test-query error, not a reason to grant access. Resolve the three function OIDs
+through pg_catalog and assert count3/all EXECUTE false, preserving the original
+direct runtime denial. No role/schema/function grant changes. Repeat full worker
+and native quality at the test revision. Successful full backend/clean/recovery/
+restore/rabbit evidence remains source-equivalent: only this enumerated broker-
+only test function changes, with no executable API/migration/harness change.

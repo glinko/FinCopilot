@@ -187,6 +187,15 @@ it does not grant application DELETE. Normal source corrections retain versions
 and manual history. Revocation denies access rather than promising physical erase.
 See [taxonomy contract](../architecture/FINANCIAL_TAXONOMY.md).
 
+## Bounded synthetic reset completion markers (0028)
+
+The private reset marker can exist only inside an uncommitted reset transaction.
+Deferred completion rejects partial COMMIT; the finalizer removes it with the
+owned dataset, or rollback restores the entire operation. No new logical retained
+record, duration or erasure right is introduced. Existing outbox/tombstone history
+and physical WAL/backup/restore obligations remain P1-21; successful demo cleanup
+does not establish complete physical erasure or a production retention policy.
+
 ## P1-17 derivative lifecycle
 
 Purpose/transfer decisions, business grants/minimal snapshots/revocations and

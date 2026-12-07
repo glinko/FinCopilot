@@ -23,7 +23,7 @@ The running financial code/schema remains P1-14/0022. Provider workers and exter
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
 The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)
 was published with26 listed steps and14 completion checkmarks; the current
-planning projection adds verified P1-15/16/17/18 and proposed HIST-01–07 while retaining
+planning projection adds verified P1-15/16/17/18/19 and proposed HIST-01–07 while retaining
 the checklist. Its task list does not
 approve a numerical phase denominator. Daily documentation upkeep is scheduled
 for09:00 America/New_York in the maintainer's Codex chat as additional control;
