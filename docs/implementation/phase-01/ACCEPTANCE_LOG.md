@@ -259,3 +259,25 @@ verified implementation/tests edfe27f4940a958052c195119fedd8c68c030eb3.
 Preserve the original implementer_verified closure and all limitations. The
 accompanying outdated roadmap report assigns a bounded portal/progress correction,
 not P1-13, phase acceptance, application rollout or main integration.
+
+
+## P1-13 — verified step completion, 2026-12-07
+
+Maintainer continuation after accepted portal correction selected exactly one
+Phase1 task. Implementer_verified under STEP_ACCEPTANCE_POLICY, no human or
+independent phase acceptance invented. Verified source `74b42d947fd790ece78c7293b3080513cc088dfe`, branch
+codex/p1-13-transaction-reconciliation; [report](reports/P1-13_REPORT.md).
+
+505 native units,321 actual restricted PG/broker cases (zero omissions), current
+253/68 exact broker omissions, clean1/recovery1/protected0006→0021/DB-loss pass.
+Observed bank versions, explicit pending/posting/removal/identity and transaction-
+source choices preserve canonical IDs/history/user decisions, revalidate material
+allocations and retain exact currency totals. Source and reference deletion races
+pass.20 predecessors unchanged;0021 pinned after verification. Pagination/reset
+regressions fixed under original budgets using scoped batch reads and consolidated
+native FKs. All failed/cancelled attempts remain in the report.
+
+No unresolved plan departure/question; thirteen verified steps, no numerical phase
+progress or phase acceptance. P1-26 remains independent. P1-14 is next on fresh
+continuation. No second task, main integration/Actions or application rollout.
+All synthetic/provider/network/retention limitations remain source-bound.

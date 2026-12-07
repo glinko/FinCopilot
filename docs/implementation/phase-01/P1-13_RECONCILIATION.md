@@ -1,6 +1,6 @@
 # P1-13 — Transaction Reconciliation
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
+Status: completed; implementer_verified at74b42d947fd790ece78c7293b3080513cc088dfe | Phase: 1 | Criticality: critical
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-09, P1-12. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended predecessors: P1-09, P1-12; actual interfaces verified. Start dependencies: none; this pack grants no preliminary implementation authority. Current states/evidence are recorded in the manifest/report. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
 
 ## Pre-implementation audit
 
@@ -49,23 +49,23 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-13-TEST-001 | F1-013–018 exact golden lifecycle results, no double count or lost genuine purchase. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-13-TEST-002 | F1-038 partial snapshot cannot remove; competing source revision atomically rejects stale state. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-13-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-13-TEST-001 | F1-013–018 exact golden lifecycle results, no double count or lost genuine purchase. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified source](reports/P1-13_REPORT.md) |
+| P1-13-TEST-002 | F1-038 partial snapshot cannot remove; competing source revision atomically rejects stale state. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified source](reports/P1-13_REPORT.md) |
+| P1-13-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | [Verified source](reports/P1-13_REPORT.md) |
 
 Source integration coverage: F1-013,F1-014,F1-015,F1-016,F1-017,F1-018,F1-038. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 
-Unassigned task implementation, Phase2 analytics, production release, provider purchases/agreements, new infrastructure, live customer data, automatic task acceptance and future-phase execution. Optional direct Plaid/manual/CSV work requires its own approved scope; no adapter is added to satisfy a directory diagram.
+Unassigned task implementation, Phase2 analytics, production release, provider purchases/agreements, new infrastructure, live customer data, unverified acceptance and future-phase execution. Optional direct Plaid/manual/CSV work requires its own approved scope; no adapter is added to satisfy a directory diagram.
 
 ## Documentation and ADR updates
 
@@ -73,7 +73,7 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-13_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+Write `reports/P1-13_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. Additive0021 passed isolated clean/protected recovery verification; shared deployment is separate. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
 
 
 ## P1-03 provider composition amendment — review proposal

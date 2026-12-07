@@ -1,26 +1,20 @@
 # Financial Copilot — Development Roadmap
 
-Active development: P1-13 transaction reconciliation is in progress. Twelve
-Phase1 steps are closed; the last accepted checkpoint is P1-12. The current-phase
-portal correction is maintainer-accepted and published at9003bd3 (Phase1/P1-12),
-separate from the unchanged P1-10 application release. See the
-[publication receipt](docs/implementation/review-environment/reports/ROADMAP_PHASE_TRACKING_FIX.md).
-
-Current implementation: P1-12 incremental synchronization is implementer-verified
-atedfe27f:497 native units,308 actual PostgreSQL/broker cases without omissions,
-clean migration/protected restore/DB-loss checks pass. Twelve Phase1 steps closed;
-no phase acceptance or numerical denominator inferred. P1-13 is next only on a
-fresh continuation. P1-11 is maintainer-confirmed at4a6e311 (tested1518d2e).
-Local source now includes0020; runtime remains23ea159/p110_0018, review/synthetic;
-[publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
-Quiltt Sandbox Finicity/MX/history and a separate test Connector are configured;
-MX enrichment stays off. New-upstream app/E2E verification remains a follow-up.
-No P1-11/12 main publication, app deployment or deployed worker activation.
+Current implementation: P1-13 observed transaction reconciliation is verified at
+74b42d947fd790ece78c7293b3080513cc088dfe.505 native units,321 actual restricted PG/broker cases without omissions,
+current253/68 exact broker omissions, clean/protected restore/DB-loss checks pass.
+Thirteen Phase1 steps closed; P1-14 is next only on a fresh continuation.
+Local schema0021 is separate from the healthy published P1-10 application
+23ea159/p110_0018, review/synthetic. Provider/network activation remains separate.
+Current development is Phase1; portal-only progress can show a newer checkpoint
+without replacing runtime images. See the [task report](docs/implementation/phase-01/reports/P1-13_REPORT.md).
+Quiltt Sandbox Finicity/MX/history configuration is verified separately; MX
+enrichment remains off and new-upstream app/E2E remains a follow-up.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
-accepted scope and follow-ups. Phase0 now16/16 scoped task acceptances; F16-01/02 remain. Phase1 has twelve closed
+accepted scope and follow-ups. Phase0 now16/16 scoped task acceptances; F16-01/02 remain. Phase1 has thirteen closed
 steps; P1-10 is explicitly maintainer-confirmed and deployed at23ea159/p110_0018.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
@@ -38,7 +32,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06/07/09/10/11/12 verified completed; P1-10 runtime published at23ea159/p110_0018; P1-11/12 source only; phase closure requires independent review/acceptance |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed tasks; denominator not approved) | P1-01/02/03/08/04/05 accepted; P1-06/07/09/10/11/12/13 verified completed; P1-10 runtime published at23ea159/p110_0018; P1-11/12/13 source only; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |

@@ -1,12 +1,12 @@
 # Phase 1 — Financial Data Foundation
 
-Current completed step: P1-12 incremental synchronization, implementer_verified
-at `edfe27f4940a958052c195119fedd8c68c030eb3` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
-497 native units,308 actual PG/broker cases (zero omissions), clean migration,
-protected restore and DB-loss checks pass. See [report](reports/P1-12_REPORT.md).
-Twelve Phase1 steps are closed. Polling/consumers remain opt-in and unactivated;
-local0020 source is separate from the published P1-10 runtime. P1-11 is now also
-maintainer-confirmed. P1-13 is next only on a fresh invocation; no second task.
+Current completed step: P1-13 observed transaction reconciliation, implementer_verified
+at `74b42d947fd790ece78c7293b3080513cc088dfe` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
+505 native units,321 actual PG/broker cases (zero omissions), clean migration,
+protected restore and DB-loss checks pass. See [report](reports/P1-13_REPORT.md).
+Thirteen Phase1 steps closed; no denominator or phase acceptance inferred.
+Polling/consumers remain opt-in. Local0021 source is separate from the published
+P1-10 application. P1-14 is next only on a fresh invocation; no second task started.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
 Phase1+ steps close by verified implementation within the approved plan, without
@@ -15,7 +15,7 @@ P1-26 requires independent review and authorized phase acceptance. P1-25 is an
 ordinary testing step, not a phase approval gate. One step per invocation remains.
 
 P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
-limits. Phase1 closed steps:12; no mandatory denominator is inferred. Original
+limits. Phase1 closed steps:13; no mandatory denominator is inferred. Original
 review checkpoints below are historical. Runtime is now23ea159/p110_0018,
 review/synthetic; [actual publication receipt](../review-environment/P1-10_PUBLICATION_RECEIPT.md).
 Maintainer accepted P1-10, authorized its publication and exactly P1-11. That

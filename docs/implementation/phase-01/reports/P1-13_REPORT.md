@@ -1,6 +1,7 @@
 # P1-13 — Transaction reconciliation
 
-Status: in_progress. Exactly one full Phase1 task selected on maintainer
+Status: completed; implementer_verified under STEP_ACCEPTANCE_POLICY.
+Verified implementation/tests: 74b42d947fd790ece78c7293b3080513cc088dfe. Exactly one full Phase1 task selected on maintainer
 continuation. Base099fecc (full revision in Git), branch
 codex/p1-13-transaction-reconciliation. Two untracked transfer files preserved.
 No concurrent implementation claim/nested agent instructions found.
@@ -242,3 +243,45 @@ now remove orphan UUID anchors after their child metadata, preserving original
 bank/lease/checkpoint assertions. The new integrity scenario checks missing and
 actual foreign-tenant parent IDs, referenced-ID mutation, and a parent delete racing
 an uncommitted reference insert. Direct-table denial includes the UUID anchor.
+
+
+## Final verified closure
+
+All final evidence is bound to `74b42d947fd790ece78c7293b3080513cc088dfe`, native-FK source, branch
+codex/p1-13-transaction-reconciliation. Earlier failures/cancelled candidates stay
+above and are superseded only by these actual final-source results:
+
+| Command/profile | Exit | Actual final result |
+|---|---|---|
+| `.venv/bin/python scripts/ci-check.py python` |0|505 units,zero omissions;104-source types/lint/frozen locks, repository/bootstrap/infrastructure and93-file format gates pass |
+| `python3 scripts/verify-backend.py --isolated-only`, current |0|253 passed/68 exact broker omissions in319.64s; strict321-case collection |
+| Same harness clean/recovery |0|1 clean/1 recovery; protected nonempty0006 pg_dump/restore then0021 upgrade/idempotence, owner/ACL fidelity, stable IDs/history/nulls/exact separate-currency totals and runtime RLS pass; original source unchanged |
+| Same harness DB-loss |0|Bounded sanitized readiness503/liveness200; only nonce-owned test PostgreSQL stopped |
+| `python3 scripts/verify-workers.py` |0|321 actual restricted PG/broker cases in582.50s,zero omissions, all13 P1-13 cases; installed-source audit and nonce-only cleanup pass |
+| Actual OpenAPI export check |0|HTTP schema/generated client unchanged |
+
+Protected logs: deployment-records/p113-python5.log, p113-backend5.log,
+p113-workers5.log. The large pagination oracle and every maximal24-month persona
+import/reset pass under original statement/harness deadlines. All68 ordinary
+broker omissions executed in the strict worker profile; no omission is called a
+pass. Native composite FK checks reject missing/actual foreign-tenant parents,
+referenced-ID changes and concurrent deletion after uncommitted reference insertion.
+No permission, expected assertion, deadline, scanner rule or fixture bound was
+weakened. All20 predecessor migrations unchanged;0021 pinned after actual final
+clean/recovery/worker evidence. Legacy format debt remains unchanged.
+
+Close this ordinary step under delegated completion: approved plan unchanged,
+mandatory checks/docs complete and no unresolved question/plan departure remains.
+No independent/human acceptance invented; independent phase gateP1-26 retained.
+Thirteen Phase1 steps are closed, mandatory denominator still unknown. P1-14 awaits
+a fresh continuation; no second implementation task, main push/merge/Actions or
+application rollout. Portal-only progress may be refreshed under its standing
+accepted update scope; actual receipt follows. Current runtime remains P1-10.
+
+Quiltt selected fields still prove no source ordering/removal protocol. Explicit
+Mock removals and Owner selection of observed bank versions are the verified
+synthetic contract. Both binding scopes must remain verifiable. Operators stop old
+polling before cutover; source choice fences financial commits, not vendor links
+or network processes. Full vendor retirement/rights/E2E, P1-18 delivery, P1-19/20
+readiness/review/UI and P1-21 privacy lifecycle remain explicit handoffs. No new paid
+call/provider activation or retention purpose/period. Not production readiness.
