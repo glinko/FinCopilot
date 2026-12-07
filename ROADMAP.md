@@ -24,6 +24,11 @@ No all-green claim. P1-19 remains local source. Financial application is unchang
 refresh is recorded separately; source checkpoint remains last completed P1-18,
 with the P1-19 review state visible. No application/provider/worker activation.
 
+Actual progress refresh2026-12-07T21:46:23Z from85455ba: Phase1/checkpointP1-18,
+18 closed/26 visible, P1-19 review, no percentage,stale=false,HTTPS200. All six
+service/image/start-time/release markers remain unchanged; protected receipt is
+recorded in the P1-19 report. Application remains p114_0022.
+
 All HIST-01–07 and PLAN-02/03 proposals retained. P1-20 owns local-history
 transport/UI, P1-21 privacy/storage and P1-22 measured usage/cost. Independent
 P1-26 review remains. No new phase, infrastructure or implementation batch.

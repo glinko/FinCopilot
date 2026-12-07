@@ -15,6 +15,11 @@ P1-19 is local source on codex/p1-19-data-quality; no app/provider/worker activa
 Application remains8e9ca1c/schema p114_0022 review/synthetic. Progress metadata is
 updated separately with checkpointP1-18 and P1-19 review, not a19th acceptance.
 
+Actual progress publication2026-12-07T21:46:23Z from85455ba is verified:
+Phase1/checkpointP1-18,18 closed/26 visible,P1-19 review,no percentage,stale=false,
+HTTPS200. Runtime services/images/start times/release markers are unchanged;
+the report preserves the protected receipt.
+
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
 Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;
