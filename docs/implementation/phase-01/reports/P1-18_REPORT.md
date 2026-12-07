@@ -65,3 +65,10 @@ Existing finance writers insert history before switching the head. Corrected
 emission to use the initial history insert and subsequent current-head update,
 with posted/allocation-review transitions in that same transaction. Final native
 checks remain required; original25 migrations and all financial writers intact.
+
+`2951799` quality exit0/613 units; backend3 exit1/127 passes,1 enumerated broker
+omission: direct operator workspace owner change/restore does not advance the
+existing optimistic API version. Added an independent monotonic workspace event
+generation, included in the new event proof, rather than weakening the negative
+test or changing existing API versions. Protected upgrade comparison requires
+the exact initial generation1 while preserving every original workspace field.

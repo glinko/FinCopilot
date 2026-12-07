@@ -119,10 +119,12 @@ CREATE TABLE app.event_receipts(
 -- Revoke/restore of otherwise identical status never revives an old delivery.
 ALTER TABLE worker.principals ADD COLUMN event_generation bigint NOT NULL DEFAULT 1 CHECK(event_generation>0);
 ALTER TABLE app.provider_namespaces ADD COLUMN event_generation bigint NOT NULL DEFAULT 1 CHECK(event_generation>0);
+ALTER TABLE app.workspaces ADD COLUMN event_generation bigint NOT NULL DEFAULT 1 CHECK(event_generation>0);
 CREATE FUNCTION app.event_generation() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$
  BEGIN NEW.event_generation=OLD.event_generation+1;RETURN NEW;END $$;
 CREATE TRIGGER event_generation BEFORE UPDATE ON worker.principals FOR EACH ROW EXECUTE FUNCTION app.event_generation();
 CREATE TRIGGER event_generation BEFORE UPDATE ON app.provider_namespaces FOR EACH ROW EXECUTE FUNCTION app.event_generation();
+CREATE TRIGGER event_generation BEFORE UPDATE ON app.workspaces FOR EACH ROW EXECUTE FUNCTION app.event_generation();
 """
 
 
@@ -186,7 +188,7 @@ BEGIN
  semantics=jsonb_build_array(account.id,account.usage,account.ownership,account.account_type,account.currency,account.currency_exponent,
   (SELECT revision FROM app.event_streams WHERE tenant_id=p_tenant AND aggregate_type='account' AND aggregate_id=account.id),
   (SELECT jsonb_agg(jsonb_build_array(r.id,r.revision) ORDER BY r.revision) FROM app.provider_route_revisions r WHERE r.tenant_id=p_tenant AND r.account_id=account.id));
- roots=jsonb_build_array(t.version,w.version,tm.version,wm.id,wm.disclosure_version,x.id,x.revision,n.id,n.event_generation,l.generation,source,semantics,provider_roots);
+ roots=jsonb_build_array(t.version,w.version,w.event_generation,tm.version,wm.id,wm.disclosure_version,x.id,x.revision,n.id,n.event_generation,l.generation,source,semantics,provider_roots);
  RETURN jsonb_build_object('generation',encode(sha256(convert_to(roots::text,'UTF8')),'hex'));
 END $$;
 """

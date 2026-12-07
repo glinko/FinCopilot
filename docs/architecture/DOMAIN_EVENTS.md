@@ -72,7 +72,9 @@ workspace memberships, financial_data consent UUID/revision, source identity/
 bank revision, namespace generation and applicable provider configuration,
 profile, binding, context/scope and lifecycle generations. Restoring a status
 or regranting consent never revives an old proof. Worker principal revoke/restore
-also changes a monotonic generation. Private proof functions never set actor/
+also changes a monotonic generation. Workspace generation advances even on an
+operator owner change/restore; the existing optimistic API version alone does
+not track that path. Private proof functions never set actor/
 tenant GUCs, impersonate an Owner or grant financial table access.
 
 Broker transport contains only four opaque UUIDs: tenant, subscription, event,

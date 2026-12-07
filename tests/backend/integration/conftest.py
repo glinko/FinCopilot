@@ -447,6 +447,9 @@ def migration_engine():
                         )
                     ).scalar_one()
                     expected = original_workspace[table]
+                    if table == "workspaces":
+                        # 0026 preserves old fields and adds a monotonic event fence.
+                        expected = [{**item, "event_generation": 1} for item in expected]
                     if table == "memberships":
                         # 0025 preserves every old field and adds the exact initial fence.
                         expected = [{**item, "disclosure_version": 1} for item in expected]
