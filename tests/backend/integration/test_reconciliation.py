@@ -14,7 +14,11 @@ from fincopilot_api import connection_lifecycle, finance, privacy, reconciliatio
 from fincopilot_api.initial_sync import BankPage
 from fincopilot_api.providers.contracts import ProviderTransaction
 from fincopilot_api.workspace_authorization import resolve_scope
-from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
+from fincopilot_financial_domain.errors import (
+    FinancialAccessDenied,
+    FinancialConflict,
+    FinancialValidation,
+)
 from fincopilot_financial_domain.models import Allocation, ClassificationInput
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
@@ -162,6 +166,17 @@ async def transactions(ledger):
         )
 
 
+async def current_totals(ledger):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        rows = await context.session.execute(
+            text(
+                "SELECT t.currency,t.currency_exponent,sum(v.amount_minor)::text FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision WHERE t.tenant_id=:tenant AND v.status<>'removed' AND app.reconciliation_current(t.tenant_id,t.id,'transaction') GROUP BY t.currency,t.currency_exponent"
+            ),
+            {"tenant": ledger[3].tenant_id},
+        )
+        return {(currency, exponent): int(amount) for currency, exponent, amount in rows}
+
+
 async def apply(ledger, selected, observed, target, revision, operation="revise", key=None):
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         return await reconciliation.apply(
@@ -203,6 +218,7 @@ async def test_pending_posted_preserves_identity_decisions_history_and_revalidat
     )
     assert current[0].source_revision == 2 and current[0].classification_revision == 1
     assert current[0].allocation_state == "needs_review"
+    assert await current_totals(ledger) == {("USD", 2): -9000}
     with migration_engine.connect() as db:
         assert db.execute(
             text(
@@ -238,13 +254,16 @@ async def test_source_revision_cas_and_competing_observation_cannot_overwrite(re
 async def test_explicit_mock_removal_retains_history_and_absence_never_removes(
     mock_binding, ledger, migration_engine
 ):
-    await ingest(ledger, mock_binding, ("bank-tx", "-1000", "posted"))
+    initial = await ingest(ledger, mock_binding, ("bank-tx", "-1000", "posted"))
     original = (await transactions(ledger))[0]
+    with pytest.raises(FinancialValidation):
+        await apply(ledger, mock_binding, initial[-1], original.id, 1, "remove")
     await ingest(ledger, mock_binding)  # Exhausted empty snapshot is not deletion evidence.
     assert (await transactions(ledger))[0].facts.status == "posted"
     removed = (await ingest(ledger, mock_binding, ("bank-tx", "-1000", "removed")))[-1]
     await apply(ledger, mock_binding, removed, original.id, 1, "remove")
     assert (await transactions(ledger))[0].facts.status == "removed"
+    assert await current_totals(ledger) == {}
     with migration_engine.connect() as db:
         assert (
             db.execute(
@@ -263,10 +282,12 @@ async def test_identical_genuine_purchases_stay_distinct_until_explicit_confirma
     )
     current = await transactions(ledger)
     assert len(current) == 2 and len({t.id for t in current}) == 2
+    assert await current_totals(ledger) == {("USD", 2): -1000}
     one, two = current
     observation = next(o for o in seen if UUID(o["transaction_id"]) == two.id)
     await apply(ledger, recon_source, observation, one.id, 1, "same_transaction")
     assert [t.id for t in await transactions(ledger)] == [one.id]
+    assert await current_totals(ledger) == {("USD", 2): -500}
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         scope = await resolve_scope(context, "unified", None)
         assert (await finance.get_transaction(context, scope, two.id)).id == two.id
