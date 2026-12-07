@@ -3,3 +3,6 @@
 c43f6d17b65baed175c2d6013cf79e9254865bfb:docs/implementation/review-environment/reports/INFRA-REVIEW-01.md:generic-api-key:240
 # Historical resource-budget prose; not a credential.
 0ed9df8591a9ec47ffd9f6ebe20eb9126ce5238c:docs/development/INFRASTRUCTURE.md:generic-api-key:153
+# Reviewed public batch-size prose ('fixed128-row'), not an issued credential.
+# This exact historical finding only; detector/rules/other lines stay active.
+032b093c59059962a2a1df7045ea812a1d2fc0a0:docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md:generic-api-key:193

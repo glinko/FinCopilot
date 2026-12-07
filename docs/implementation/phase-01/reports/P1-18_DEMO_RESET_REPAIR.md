@@ -190,8 +190,8 @@ before independent phase acceptance or a rollout requiring this identity evidenc
 
 ## Scope, safety and documentation review
 
-The reset timeout is repaired in the canonical authenticated service: fixed128-row
-SQL statements plus existing finalization share one atomic savepoint/transaction.
+The canonical reset uses SQL batches containing at most128 rows. All batches
+and existing finalization share one atomic savepoint/transaction.
 SQL1500ms/lock1000ms/idle5000ms and full600/900s test budgets/resources remain
 unchanged. No original27 migration, original event/proof/finalizer function,
 source fact, fixture size, money assertion, security grant or scanner threshold
@@ -216,3 +216,12 @@ failure; no overall all-green-regression/CI claim. No push/merge, Actions,
 application/schema deployment, provider operation or new infrastructure.
 Live application remains8e9ca1c/schema0022 review/synthetic. Progress-only
 publication and final metadata checks, if completed, are recorded below.
+
+Final historical secret scan initially flagged the public prose `fixed128-row`
+after the words authenticated service in commit032b093 line193 as generic-api-key
+(entropy3.58496). This is the12-character batch-size description written in this
+report, not a credential. Rephrased current prose and recorded only that exact
+historical finding fingerprint in .gitleaksignore, following its existing reviewed
+false-positive convention. No file/rule/commit allowlist or detector/entropy/
+scanner threshold change. Actual adjacent generic-key/canary detection remains
+required; final scan result is recorded after rerun.
