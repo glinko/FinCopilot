@@ -7,8 +7,10 @@ Current completed step: P1-14 balance synchronization, implementer_verified at
 See [report](reports/P1-14_REPORT.md) and [balance contract](../../architecture/BALANCE_SYNCHRONIZATION.md).
 Fourteen Phase1 steps closed; no denominator or phase acceptance inferred. Internal
 balance service/source choice is ready for composition; callers/provider activation
-remain separate. Source0022 is separate from the published P1-10 application.
-P1-15 FinGoal enrichment is next on a fresh invocation; no second task started.
+remain separate. Accepted source0022 is published atb5fd5c6; see the
+[P1-14 receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md).
+Separate P1-15 FinGoal enrichment development is active but remains unclosed and
+is not included in this accepted-history portal candidate.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
 Phase1+ steps close by verified implementation within the approved plan, without
@@ -18,13 +20,13 @@ ordinary testing step, not a phase approval gate. One step per invocation remain
 
 P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
 limits. Phase1 closed steps:14; no mandatory denominator is inferred. Original
-review checkpoints below are historical. Runtime is now23ea159/p110_0018,
-review/synthetic; [actual publication receipt](../review-environment/P1-10_PUBLICATION_RECEIPT.md).
+review checkpoints below are historical. Latest recorded runtime isb5fd5c6/p114_0022,
+review/synthetic; [actual publication receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md).
 Maintainer accepted P1-10, authorized its publication and exactly P1-11. That
 step was verified and confirmed; a subsequent continuation verified P1-12. No
 phase acceptance or implementation batch is inferred.
 
-Current continuation: P1-08 accepted at `f7dd34e`, supplying persistent provider
+Historical continuation: P1-08 accepted at `f7dd34e`, supplying persistent provider
 storage. P1-04 is accepted at ee51f48: explicit Profile contexts and mediated one-use synthetic
 sessions; see [current report](reports/P1-04_REPORT.md),
 [Profile contract](../../architecture/PROVIDER_PROFILES.md) and
@@ -32,7 +34,7 @@ sessions; see [current report](reports/P1-04_REPORT.md),
 Earlier P1-01/P1-02 checkpoints below remain source-bound history.
 
 
-Current continuation: P1-01 accepted at `17f4119`; P1-02 Sandbox verification is at review under the [acceptance log](ACCEPTANCE_LOG.md). Current owned Sandbox/FinGoal enrichment, isolation and cleanup are verified; optional refresh is disabled and webhook delivery/real-data rights remain unverified. See [current checkpoint](reports/P1-02_REPORT.md). Earlier P1-01-only authorization wording below describes the prior audit run.
+Historical continuation: P1-01 accepted at `17f4119`; P1-02 Sandbox verification was at review under the [acceptance log](ACCEPTANCE_LOG.md). Its subsequent scoped acceptance and limits are recorded there. Earlier P1-01-only authorization wording below describes the prior audit run.
 
 
 Version 0.2 | P1-01 reconciliation for review | 2026-12-05 | Runtime baseline `bfc08ae`

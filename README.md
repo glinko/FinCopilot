@@ -13,10 +13,15 @@ isolated review profile, validated repository snapshots, protected uploads and
 encrypted recovery. Task/source acceptance is recorded separately.
 [Accepted source and publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md)
 distinguish source acceptance, deployed runtime and final task acceptance.
-Current review release is `review-20261205-p104-e6686e1`, schema `p104_0013`; see the
-[P1-04 publication receipt](docs/implementation/review-environment/P1-04_PUBLICATION_RECEIPT.md).
-P1-05 Mock + opt-in Quiltt Sandbox Connector development is separate and not deployed; see its
-[runbook](docs/operations/CONNECTOR_RUNBOOK.md).
+Latest recorded review release is `review-20261207-p114-b5fd5c6`, schema `p114_0022`;
+see the [P1-14 publication receipt](docs/implementation/review-environment/P1-14_PUBLICATION_RECEIPT.md).
+Phase1 has14 verified closed steps. P1-15 development in a separate branch is not
+part of this accepted-history baseline. Provider workers and external enablement
+retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
+The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)
+is a separate API/web source change awaiting publication. Its task list does not
+approve a numerical phase denominator. Daily documentation upkeep is scheduled
+for09:00 America/New_York in the maintainer's Codex chat.
 
 Read-only financial intelligence for personal, household and small-business
 workspaces. Development, tests and demonstrations use synthetic data.

@@ -99,8 +99,8 @@ class ProgressSnapshot(PublicModel):
                 for t in phase.tasks
             )
             if phase.mandatory is None:
-                if phase.tasks or phase.accepted or phase.progress is not None:
-                    raise ValueError("Undefined pack cannot have numerical progress")
+                if phase.accepted != accepted or phase.progress is not None:
+                    raise ValueError("Unapproved denominator cannot have percentage progress")
             elif (
                 phase.mandatory != len(phase.tasks)
                 or phase.accepted != accepted
@@ -111,7 +111,7 @@ class ProgressSnapshot(PublicModel):
                 if task.status == "completed" and (
                     not task.acceptance or not task.acceptance.accepted
                 ):
-                    raise ValueError("Missing independent acceptance evidence")
+                    raise ValueError("Missing verified completion evidence")
         raw = self.model_dump_json()
         if re.search(r"192\.168\.|postgresql://|secretapikey|PRIVATE KEY|password=", raw, re.I):
             raise ValueError("Unsafe public snapshot")

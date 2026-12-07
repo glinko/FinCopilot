@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 from fincopilot_api.progress import read_snapshot
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -21,12 +22,76 @@ def test_progress_uses_actual_manifest_and_no_future_percentages():
         ]["checkpoint"]
     )
     assert snapshot.phases[1].status == "in_progress"
-    assert snapshot.phases[1].mandatory is None and not snapshot.phases[1].tasks
+    phase = snapshot.phases[1]
+    manifest = yaml.safe_load(
+        (ROOT / "docs/implementation/phase-01/implementation.yaml").read_text()
+    )
+    assert [t.id for t in phase.tasks] == [t["id"] for t in manifest["tasks"]]
+    assert phase.mandatory is None and phase.progress is None
+    assert phase.accepted == sum(t["status"] == "completed" for t in manifest["tasks"])
+    assert phase.accepted > 0
+    assert all(
+        t.acceptance and t.acceptance.accepted for t in phase.tasks if t.status == "completed"
+    )
     assert snapshot.phases[0].accepted == 16 and snapshot.phases[0].progress == 100
     assert all(p.progress is None for p in snapshot.phases[1:])
     raw = snapshot.model_dump_json()
     assert "192.168." not in raw and "postgresql" not in raw
     assert snapshot.changes[0]["status"] == "closed"
+
+
+@pytest.mark.parametrize("field,value", [("progress", 53.85), ("accepted", 0), ("mandatory", 26)])
+def test_visible_tasks_do_not_approve_a_denominator_or_fabricate_progress(field, value):
+    snapshot = SYNC.generate(ROOT)
+    setattr(snapshot.phases[1], field, value)
+    with pytest.raises(ValueError):
+        snapshot.validate_consistency()
+
+
+def test_visible_phase_reopened_step_loses_checkmark_without_a_percentage():
+    snapshot = SYNC.generate(ROOT)
+    phase = snapshot.phases[1]
+    task = next(t for t in phase.tasks if t.status == "completed")
+    task.status = "reopened"
+    task.acceptance = None
+    phase.accepted -= 1
+    snapshot.validate_consistency()
+    assert phase.progress is None and phase.mandatory is None
+    task.status = "completed"
+    with pytest.raises(ValueError):
+        snapshot.validate_consistency()
+
+
+@pytest.mark.parametrize("inventory", [[0, 1, 1], [0, True], [1], [0, 9], "0,1", [0, 2]])
+def test_invalid_or_missing_visible_phase_inventory_fails_closed(monkeypatch, inventory):
+    public = json.loads((ROOT / "docs/product/progress-public.json").read_text())
+    public["public_task_phases"] = inventory
+    original = Path.read_text
+
+    def read(path, *args, **kwargs):
+        if path == ROOT / "docs/product/progress-public.json":
+            return json.dumps(public)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read)
+    with pytest.raises(ValueError):
+        SYNC.generate(ROOT)
+
+
+def test_legacy_public_inventory_keeps_future_tasks_hidden(monkeypatch):
+    public = json.loads((ROOT / "docs/product/progress-public.json").read_text())
+    public.pop("public_task_phases")
+    original = Path.read_text
+
+    def read(path, *args, **kwargs):
+        if path == ROOT / "docs/product/progress-public.json":
+            return json.dumps(public)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read)
+    snapshot = SYNC.generate(ROOT)
+    assert snapshot.phases[1].tasks == []
+    assert snapshot.phases[1].progress is None
 
 
 @pytest.mark.parametrize(

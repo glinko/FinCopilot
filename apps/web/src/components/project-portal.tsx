@@ -22,7 +22,7 @@ export function ProjectPortal() {
     [error, setError] = useState(""),
     [refresh, setRefresh] = useState(0);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
-  const [phase, setPhase] = useState<number | null>(0),
+  const [phase, setPhase] = useState<number | null | undefined>(undefined),
     [task, setTask] = useState<string | null>(null),
     [target, setTarget] = useState("project");
   useEffect(() => {
@@ -77,6 +77,8 @@ export function ProjectPortal() {
   const current = data?.snapshot.phases.find(
     (p) => p.id === data.snapshot.current_phase,
   );
+  const expandedPhase =
+    phase === undefined ? data?.snapshot.current_phase : phase;
   return (
     <div className="pp-shell">
       <a className="pp-skip" href="#project-main">
@@ -176,6 +178,9 @@ export function ProjectPortal() {
                 value={project}
                 onChange={(e) => {
                   setData(null);
+                  setPhase(undefined);
+                  setTask(null);
+                  setTarget("project");
                   setProject(e.target.value);
                 }}
               >
@@ -209,8 +214,11 @@ export function ProjectPortal() {
                     {current?.progress ?? "—"}
                     <em>{current?.progress !== null ? "%" : ""}</em>
                     <small>
-                      {current?.accepted} of {current?.mandatory ?? "undefined"}{" "}
-                      mandatory tasks accepted
+                      {current?.mandatory
+                        ? `${current.accepted} of ${current.mandatory} mandatory tasks accepted`
+                        : current?.tasks.length
+                          ? `${current.accepted} steps completed · phase total awaits approval`
+                          : "Phase total awaits approval"}
                     </small>
                   </strong>
                 </div>
@@ -263,7 +271,8 @@ export function ProjectPortal() {
                 {data.snapshot.phases.map((p) => (
                   <section
                     className={
-                      "pp-phase " + (phase === p.id ? "pp-expanded" : "")
+                      "pp-phase " +
+                      (expandedPhase === p.id ? "pp-expanded" : "")
                     }
                     id={"phase-" + p.id}
                     key={p.id}
@@ -271,10 +280,10 @@ export function ProjectPortal() {
                     <button
                       className="pp-phase-toggle"
                       aria-label={`${String(p.id).padStart(2, "0")} ${p.title} — ${label(p.status)}`}
-                      aria-expanded={phase === p.id}
+                      aria-expanded={expandedPhase === p.id}
                       aria-controls={"phase-body-" + p.id}
                       onClick={() => {
-                        setPhase(phase === p.id ? null : p.id);
+                        setPhase(expandedPhase === p.id ? null : p.id);
                         setTarget("phase:" + p.id);
                       }}
                     >
@@ -290,12 +299,15 @@ export function ProjectPortal() {
                         <small>
                           {p.mandatory
                             ? p.accepted + "/" + p.mandatory + " accepted"
-                            : "Detailed tasks not yet defined"}
+                            : p.tasks.length
+                              ? p.accepted +
+                                " steps completed · total awaits approval"
+                              : "Detailed tasks not yet defined"}
                         </small>
                       </span>
                       <ChevronRight className="pp-chevron" size={17} />
                     </button>
-                    {phase === p.id && (
+                    {expandedPhase === p.id && (
                       <div id={"phase-body-" + p.id} className="pp-phase-body">
                         <p>
                           <strong>Expected outcome</strong> · {p.outcome}
@@ -328,6 +340,13 @@ export function ProjectPortal() {
                             phase. No completion percentage is claimed.
                           </p>
                         )}
+                        {!!p.tasks.length && p.mandatory === null && (
+                          <p className="pp-empty">
+                            Listed steps show the current plan and verified
+                            completions. The phase total awaits approval; no
+                            completion percentage is claimed.
+                          </p>
+                        )}
                         {p.tasks.map((t) => (
                           <div className="pp-task" key={t.id}>
                             <button
@@ -342,14 +361,14 @@ export function ProjectPortal() {
                               <span
                                 className={
                                   "pp-task-check " +
-                                  (t.status === "completed"
+                                  (t.status === "completed" &&
+                                  t.acceptance?.accepted
                                     ? "pp-check-done"
                                     : "")
                                 }
                               >
-                                {t.status === "completed" && (
-                                  <Check size={12} />
-                                )}
+                                {t.status === "completed" &&
+                                  t.acceptance?.accepted && <Check size={12} />}
                               </span>
                               <code>{t.id}</code>
                               <strong>{t.title}</strong>
@@ -370,7 +389,15 @@ export function ProjectPortal() {
                                     <dt>Acceptance</dt>
                                     <dd>
                                       {t.acceptance?.accepted
-                                        ? "Independently accepted"
+                                        ? t.acceptance.evidence?.startsWith(
+                                            "implementer-verified-",
+                                          )
+                                          ? "Verified step completion"
+                                          : t.acceptance.evidence?.startsWith(
+                                                "maintainer-",
+                                              )
+                                            ? "Maintainer accepted"
+                                            : "Verified completion"
                                         : "Not accepted"}
                                     </dd>
                                   </div>
