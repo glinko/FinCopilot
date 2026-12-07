@@ -79,9 +79,10 @@ Fresh Windows Sandbox SDK/normalizer experiment2026-12-07:
   crossprofiledenied. No Profile Insights, confidence, direct submissions or
   refresh. Live SDK observation and offline actual DB persistence are separate
   evidence, not a claimed live provider-to-database E2E.
-- Second pair deletion/revocation succeeds; last purge check410/410 means pending,
-  not complete. Its encrypted ownership journal is retained until both404. Both
-  loopback harnesses stopped; no resource outside these owned pairs was changed.
+- Second pair deletion/revocation succeeded;410/410 and410/404 were recorded as
+  pending, not complete. Final purge check exits0 with404/404; encrypted journal
+  removed only then. All four owned Profiles are purged, both pairs' old Sessions
+  denied, both loopback harnesses stopped. No other Profile/resource was changed.
 
 Documentation assessed at planning and implementation: new selected field/rights
 contract, provider note, storage/acquisition handoff and security/access/consent/
@@ -89,5 +90,14 @@ classification/retention/threat additions. No new purpose, right, retention peri
 public API/OpenAPI surface, dependency, architecture or deployment policy. No ADR
 change required. Phase2/3 planning proposals remain; no denominator/phase approval.
 
-Required actual SQL/security/migration evidence and final revision checks remain
-pending. No step completion or phase acceptance claimed yet.
+Candidate6ecb81b native backend exits0: current283 pass/69 exact broker-only
+omissions (including the new confirmed-alias scenario), clean1/recovery1; protected
+0006→0023 dump/restore/upgrade/idempotence/owner/ACL/data/RLS and stopped-DB503/live200
+pass. Owned test containers/network removed; application untouched. Full worker
+profile is running. Final candidatebd34791 adds the strict observed NOT_FOUND
+normalization, seven negative wire modes, four direct-writer/consent-race cases,
+removed/no-network coverage, current alias account-proof equality and docs; these
+changes require final current-source validation before closure.
+
+Final SQL/security/migration/worker and revision checks remain pending. No step
+completion or phase acceptance claimed yet.

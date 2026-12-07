@@ -157,7 +157,7 @@ END $$;
 CREATE FUNCTION app.enrichment_commit(p_binding uuid,p_target uuid,p_proof jsonb,p_result jsonb,p_retrieved timestamptz)
  RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE scope jsonb; proof jsonb; b app.provider_source_bindings; r app.provider_route_revisions;
- cfg app.provider_configurations; digest text; existing uuid; result uuid; run uuid; key uuid; next_revision integer;
+ cfg app.provider_configurations; selected_schema text; digest text; existing uuid; result uuid; run uuid; key uuid; next_revision integer;
  stage text; category text; recurring boolean; tags jsonb; observed timestamptz; reason text; moment timestamptz=clock_timestamp();
 BEGIN
  scope=app.enrichment_prepare(p_binding,p_target);proof=scope->'proof';
@@ -193,7 +193,9 @@ BEGIN
  SELECT * INTO b FROM app.provider_source_bindings WHERE tenant_id=app.current_tenant_id() AND id=p_binding;
  SELECT * INTO cfg FROM app.provider_configurations WHERE tenant_id=b.tenant_id AND id=b.configuration_id;
  SELECT * INTO r FROM app.provider_route_revisions WHERE id=(proof->>'route')::uuid;
- digest=encode(sha256(convert_to(jsonb_build_array(b.id,scope->'transaction',p_target,scope->'source_revision',scope->'canonical_revision',r.revision,p_result)::text,'UTF8')),'hex');
+ selected_schema=CASE WHEN cfg.adapter='quiltt' THEN 'quiltt/2026-04-01/fingoal-selected-v1' ELSE 'mock/enrichment-v1' END;
+ digest=encode(sha256(convert_to(jsonb_build_array(b.id,cfg.id,cfg.adapter,cfg.environment,selected_schema,
+  scope->'transaction',p_target,scope->'source_revision',scope->'canonical_revision',r.revision,p_result)::text,'UTF8')),'hex');
  PERFORM pg_advisory_xact_lock(hashtextextended('enrichment:'||b.tenant_id::text||':'||b.id::text||':'||p_target::text,0));
  SELECT id INTO existing FROM app.transaction_enrichments WHERE tenant_id=b.tenant_id AND binding_id=b.id AND record_digest=digest;
  IF FOUND THEN RETURN existing; END IF;
@@ -211,7 +213,7 @@ BEGIN
   canonical_transaction_id,canonical_revision,run_id,record_digest,recurring,tags,retrieved_at,failure_code,scope_proof)
  VALUES(b.tenant_id,b.workspace_id,b.id,r.account_id,b.configuration_id,CASE WHEN cfg.adapter='quiltt' THEN 'fingoal' ELSE 'mock' END,
   (scope->>'transaction')::uuid,(scope->>'source_revision')::integer,r.revision,next_revision,
-  CASE WHEN cfg.adapter='quiltt' THEN 'quiltt/2026-04-01/fingoal-selected-v1' ELSE 'mock/enrichment-v1' END,
+  selected_schema,
   NULL,stage,category,NULL,NULL,observed,p_target,(scope->>'canonical_revision')::integer,run,digest,recurring,tags,p_retrieved,reason,proof)
  RETURNING id INTO result;
  INSERT INTO app.event_outbox(tenant_id,binding_id,run_id,event_type,idempotency_key)
