@@ -1,6 +1,7 @@
 # PLAN-P1-HISTORY-001 — roadmap and development-plan integration
 
-Status: in_progress; documentation-only integration, proposal remains proposed.
+Status: review; requested documentation integration verified, hosted metadata
+publication awaits explicit local-merge authorization. The proposal remains proposed.
 Authority: maintainer requested reading HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md
 and updating the roadmap/development plans in this chat. Direct requests are the
 primary upkeep trigger; the existing daily09:00 America/New_York check remains
@@ -57,9 +58,8 @@ work. The next development candidate remains P1-16 on a fresh continuation.
 
 ## Checks and publication evidence
 
-Pending. Product implementation, provider calls, infrastructure changes and app
-deployment are outside this planning run. No success is assumed for pending
-projection, documentation or publication checks.
+Product implementation, provider calls, infrastructure changes and app deployment
+are outside this planning run. No live metadata has been replaced yet.
 
 Windows working-tree projection/publisher checks:24 passed,14 Linux-only skips,
 1 POSIX case deselected,6 subtests. Repository syntax hygiene passes632 text
@@ -81,3 +81,29 @@ local merge with6837ec9 would resolve only README, ROADMAP, Phase1 README and
 curated JSON conflicts using this newer checked state; accepted product files
 already match. No merge was performed. AGENTS section12 requires explicit merge
 authorization, and the publisher's ancestry check must not be disabled.
+
+Final verified planning/projection revision:
+`935f122699961d6d5dff2967762e2cea3e33043a`. Native Linux command in isolated
+`/srv/fincopilot/history-plan-verification`:
+`PYTHONPATH=apps/api/src:packages/financial-domain/src /srv/fincopilot/p015-verification/.venv/bin/python -m pytest tests/backend/unit/test_progress_snapshot.py tests/repository/test_roadmap_publisher.py -q`
+exits0:39 passed,12 subtests,zero omissions. The actual deployed API model parses
+the committed candidate via stdin:26 tasks,15 completed steps,7 proposed HIST
+sections, null denominator/percentage. Gitleaks deltaea26035..935f122 exits0,
+zero findings; unchanged canary/default detector passes. No full security-green,
+provider, legal or storage-encryption verification is inferred.
+
+The remaining publication gate is narrowly scoped: authorize a local merge of
+6837ec9 (the accepted/published checklist lineage) into this isolated planning
+branch, resolving the four documentation/JSON conflicts with the newer checked
+planning state. No main merge/push, application rollout, provider activation or
+phase/retention/denominator approval is needed or requested. Once authorized,
+verify the merged source/digest and actual deployed reader, then publish only
+progress.json/sync-state.json under operation→snapshot locks with protected
+previous-pair recovery. Runtime images/start times and release/deployment marker
+hashes must stay equal. Report actual publication evidence after that action.
+
+Documentation impact checks pass: source plan preserved, one planning proposal,
+seven proposed sections, ten existing task addenda, traceability and Phase1
+specification/reconciliation/current summaries updated together. No manifest
+status, task graph, hard dependency, completed report or acceptance criterion was
+changed. PLAN-02-001/03-001 and source-only P1-15 limitations are retained.
