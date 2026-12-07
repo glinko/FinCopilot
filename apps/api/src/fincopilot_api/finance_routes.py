@@ -130,6 +130,7 @@ async def cash_summary(
             SELECT a.id,a.ownership,a.currency,a.currency_exponent,
                    b.current_minor,b.observed_at
             FROM app.accounts a
+            -- Confirmed alternative source copies are provenance, not additional cash.
             LEFT JOIN LATERAL (
                 SELECT s.current_minor,s.observed_at FROM app.balance_snapshots s
                 WHERE s.tenant_id=a.tenant_id AND s.account_id=a.id
@@ -138,6 +139,7 @@ async def cash_summary(
             ) b ON true
             WHERE a.tenant_id=:tenant
               AND a.source_workspace_id=ANY(CAST(:ids AS uuid[]))
+              AND app.reconciliation_current(a.tenant_id,a.id,'account')
               AND a.account_type IN ('checking','savings')
             ORDER BY a.id LIMIT 10001
         """),

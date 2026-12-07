@@ -167,6 +167,8 @@ def main():
             for name in (
                 "initial_sync",
                 "incremental_sync",
+                "reconciliation",
+                "finance",
                 "providers.quiltt",
                 "providers.normalization",
                 "providers.sync_pages",

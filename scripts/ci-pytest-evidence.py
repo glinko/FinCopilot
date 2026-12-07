@@ -13,6 +13,17 @@ from pathlib import Path
 
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
+    "test_reconciliation": {
+        "test_pending_posted_preserves_identity_decisions_history_and_revalidates_allocations",
+        "test_source_revision_cas_and_competing_observation_cannot_overwrite",
+        "test_explicit_mock_removal_retains_history_and_absence_never_removes",
+        "test_identical_genuine_purchases_stay_distinct_until_explicit_confirmation",
+        "test_confirmed_cross_provider_account_and_transaction_identity_cutover_and_rollback",
+        "test_reconciliation_denies_wrong_or_revoked_authority[owner]",
+        "test_reconciliation_denies_wrong_or_revoked_authority[tenant]",
+        "test_reconciliation_denies_wrong_or_revoked_authority[consent]",
+        "test_reconciliation_runtime_cannot_read_or_mutate_private_evidence",
+    },
     "test_incremental_sync": {
         "test_lost_notification_periodic_snapshot_recovers_available_changes",
         "test_inflight_requests_coalesce_without_crossing_captured_barrier",

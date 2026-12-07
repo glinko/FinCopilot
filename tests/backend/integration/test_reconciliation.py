@@ -1,0 +1,361 @@
+"""Actual scoped PostgreSQL reconciliation of fictional observed bank records."""
+
+from contextlib import asynccontextmanager
+from dataclasses import replace
+from datetime import date
+from uuid import UUID, uuid4
+
+import pytest
+from financial_fixture import tenant_transaction
+from fincopilot_api import connection_lifecycle, finance, privacy, reconciliation
+from fincopilot_api.initial_sync import BankPage
+from fincopilot_api.providers.contracts import ProviderTransaction
+from fincopilot_api.workspace_authorization import resolve_scope
+from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
+from fincopilot_financial_domain.models import Allocation, ClassificationInput
+from fincopilot_financial_domain.money import Money
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from test_initial_sync import clear_sync_metadata, execute_page, record, start
+from test_initial_sync import ledger as ledger
+from test_initial_sync import sandbox as sandbox
+from test_initial_sync import second_tenant as second_tenant
+from test_initial_sync import service as service
+from test_initial_sync import source as source
+from test_initial_sync import sync_source as sync_source
+
+pytestmark = pytest.mark.integration
+
+
+def cleanup(engine, tenant):
+    with engine.begin() as db:
+        for table in (
+            "reconciliation_decisions",
+            "reconciliation_transaction_links",
+            "reconciliation_source_choices",
+            "reconciliation_account_links",
+            "reconciliation_observations",
+        ):
+            db.execute(text(f"DELETE FROM app.{table} WHERE tenant_id=:tenant"), {"tenant": tenant})
+
+
+@pytest.fixture
+async def recon_source(sync_source, ledger, migration_engine):
+    try:
+        yield sync_source
+    finally:
+        cleanup(migration_engine, ledger[3].tenant_id)
+
+
+@pytest.fixture
+async def mock_binding(recon_source, ledger, migration_engine):
+    factory, actor, _, workspace, _, _, _, connection, cash, _ = ledger
+    cfg, profile, binding = uuid4(), uuid4(), uuid4()
+    tenant = workspace.tenant_id
+    with migration_engine.begin() as db:
+        reference = db.execute(
+            text("SELECT configuration_ref FROM app.provider_namespaces WHERE id=:id"),
+            {"id": factory.kw["info"]["namespace_id"]},
+        ).scalar_one()
+        params = dict(
+            tenant=tenant,
+            cfg=cfg,
+            profile=profile,
+            binding=binding,
+            actor=actor.id,
+            workspace=workspace.id,
+            connection=connection.id,
+            account=cash.id,
+            ref=reference,
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.provider_configurations(id,tenant_id,adapter,environment,configuration_ref,status) VALUES(:cfg,:tenant,'mock','synthetic',:ref,'active')"
+            ),
+            params,
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.provider_profiles(id,tenant_id,configuration_id,authorized_user_id,external_id) VALUES(:profile,:tenant,:cfg,:actor,'synthetic-reconciliation-profile')"
+            ),
+            params,
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,profile_id,configuration_id,external_connection_id,status,proof_digest) VALUES(:binding,:tenant,:workspace,:connection,:profile,:cfg,'connection','verified',repeat('d',64))"
+            ),
+            params,
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.account_external_refs(tenant_id,workspace_id,connection_id,binding_id,account_id,external_id,proof_digest) VALUES(:tenant,:workspace,:connection,:binding,:account,'cash',repeat('e',64))"
+            ),
+            params,
+        )
+    async with tenant_transaction(factory, actor) as context:
+        view = await connection_lifecycle.current(context, connection.id)
+        await context.session.execute(
+            text("SELECT app.lifecycle_observe(:id,:generation,:revision,'SYNCED',NULL)"),
+            {"id": connection.id, "generation": view.generation, "revision": view.revision},
+        )
+    try:
+        yield binding, recon_source[1], recon_source[2]
+    finally:
+        cleanup(migration_engine, tenant)
+        clear_sync_metadata(migration_engine, tenant)
+        with migration_engine.begin() as db:
+            db.execute(
+                text("DELETE FROM app.account_external_refs WHERE binding_id=:binding"), params
+            )
+            db.execute(text("DELETE FROM app.provider_source_bindings WHERE id=:binding"), params)
+            db.execute(text("DELETE FROM app.provider_profiles WHERE id=:profile"), params)
+            db.execute(text("DELETE FROM app.provider_configurations WHERE id=:cfg"), params)
+
+
+def snapshot(*values):
+    @asynccontextmanager
+    async def reader(claim):
+        class Reader:
+            async def fetch(self, scope, cursor):
+                assert cursor is None
+                rows = []
+                for identity, amount, status in values:
+                    if scope.adapter == "mock":
+                        from test_finance import facts
+
+                        rows.append(
+                            ProviderTransaction(
+                                scope.accounts[0].external_id,
+                                identity,
+                                replace(
+                                    facts(int(amount)),
+                                    status=status,
+                                    transaction_date=date(2026, 12, 1),
+                                ),
+                            )
+                        )
+                    else:
+                        row = record(scope, identity, amount)
+                        row["status"] = status.upper()
+                        rows.append(row)
+                return BankPage(tuple(rows), None)
+
+        yield Reader()
+
+    return reader
+
+
+async def ingest(ledger, selected, *values):
+    hint = await start(ledger, selected)
+    assert await execute_page(selected[1], hint, selected[2], snapshot(*values)) == "complete"
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        return await reconciliation.candidates(context, selected[0], 100)
+
+
+async def transactions(ledger):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        return await finance.list_transactions(
+            context, await resolve_scope(context, "unified", None), 100
+        )
+
+
+async def apply(ledger, selected, observed, target, revision, operation="revise", key=None):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        return await reconciliation.apply(
+            context, UUID(observed["id"]), selected[0], target, revision, operation, key or uuid4()
+        )
+
+
+async def test_pending_posted_preserves_identity_decisions_history_and_revalidates_allocations(
+    recon_source, ledger, migration_engine
+):
+    await ingest(ledger, recon_source, ("pending-authorization", "-75.00", "pending"))
+    pending = (await transactions(ledger))[0]
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        await finance.finalize_allocations(
+            context, scope, pending.id, 1, 0, (Allocation(ledger[3].id, Money(-7500, "USD", 2)),)
+        )
+        await finance.classify(
+            context,
+            scope,
+            pending.id,
+            1,
+            0,
+            ClassificationInput("personal", "Dining", "expense", "not_reviewed"),
+        )
+    observed = (await ingest(ledger, recon_source, ("posted-with-tip", "-90.00", "posted")))[-1]
+    assert len(await transactions(ledger)) == 2  # No amount/date/merchant inference.
+    key = uuid4()
+    decision = await apply(ledger, recon_source, observed, pending.id, 1, "pending_posted", key)
+    assert (
+        await apply(ledger, recon_source, observed, pending.id, 1, "pending_posted", key)
+        == decision
+    )
+    current = await transactions(ledger)
+    assert (
+        len(current) == 1
+        and current[0].id == pending.id
+        and current[0].facts.normalized().amount_minor == -9000
+    )
+    assert current[0].source_revision == 2 and current[0].classification_revision == 1
+    assert current[0].allocation_state == "needs_review"
+    with migration_engine.connect() as db:
+        assert db.execute(
+            text(
+                "SELECT amount_minor FROM app.transaction_versions WHERE transaction_id=:id ORDER BY revision"
+            ),
+            {"id": pending.id},
+        ).scalars().all() == [-7500, -9000]
+        assert (
+            db.execute(
+                text("SELECT provenance FROM app.classifications WHERE transaction_id=:id"),
+                {"id": pending.id},
+            ).scalar_one()
+            == "user_confirmed"
+        )
+    with pytest.raises(FinancialConflict):
+        await apply(ledger, recon_source, observed, pending.id, 2, "pending_posted")
+
+
+async def test_source_revision_cas_and_competing_observation_cannot_overwrite(recon_source, ledger):
+    await ingest(ledger, recon_source, ("bank-tx", "-10.00", "posted"))
+    original = (await transactions(ledger))[0]
+    first = (await ingest(ledger, recon_source, ("bank-tx", "-11.00", "posted")))[-1]
+    second = (await ingest(ledger, recon_source, ("bank-tx", "-12.00", "posted")))[-1]
+    assert (await transactions(ledger))[0].facts.normalized().amount_minor == -1000
+    await apply(ledger, recon_source, first, original.id, 1)
+    with pytest.raises(FinancialConflict):
+        await apply(ledger, recon_source, second, original.id, 1)
+    with pytest.raises(FinancialConflict):
+        await apply(ledger, recon_source, second, original.id, 2)
+    assert (await transactions(ledger))[0].facts.normalized().amount_minor == -1100
+
+
+async def test_explicit_mock_removal_retains_history_and_absence_never_removes(
+    mock_binding, ledger, migration_engine
+):
+    await ingest(ledger, mock_binding, ("bank-tx", "-1000", "posted"))
+    original = (await transactions(ledger))[0]
+    await ingest(ledger, mock_binding)  # Exhausted empty snapshot is not deletion evidence.
+    assert (await transactions(ledger))[0].facts.status == "posted"
+    removed = (await ingest(ledger, mock_binding, ("bank-tx", "-1000", "removed")))[-1]
+    await apply(ledger, mock_binding, removed, original.id, 1, "remove")
+    assert (await transactions(ledger))[0].facts.status == "removed"
+    with migration_engine.connect() as db:
+        assert (
+            db.execute(
+                text("SELECT count(*) FROM app.transaction_versions WHERE transaction_id=:id"),
+                {"id": original.id},
+            ).scalar_one()
+            == 2
+        )
+
+
+async def test_identical_genuine_purchases_stay_distinct_until_explicit_confirmation(
+    recon_source, ledger
+):
+    seen = await ingest(
+        ledger, recon_source, ("coffee-one", "-5.00", "posted"), ("coffee-two", "-5.00", "posted")
+    )
+    current = await transactions(ledger)
+    assert len(current) == 2 and len({t.id for t in current}) == 2
+    one, two = current
+    observation = next(o for o in seen if UUID(o["transaction_id"]) == two.id)
+    await apply(ledger, recon_source, observation, one.id, 1, "same_transaction")
+    assert [t.id for t in await transactions(ledger)] == [one.id]
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        assert (await finance.get_transaction(context, scope, two.id)).id == two.id
+        with pytest.raises(FinancialConflict):
+            await finance.classify(
+                context,
+                scope,
+                two.id,
+                1,
+                0,
+                ClassificationInput("personal", "Coffee", "expense", "not_reviewed"),
+            )
+
+
+async def test_confirmed_cross_provider_account_and_transaction_identity_cutover_and_rollback(
+    mock_binding, recon_source, ledger
+):
+    await ingest(ledger, mock_binding, ("old-external", "-1000", "posted"))
+    original = (await transactions(ledger))[0]
+    observed = (await ingest(ledger, recon_source, ("new-external", "-10.00", "posted")))[-1]
+    incoming = UUID(observed["account_id"])
+    with pytest.raises(FinancialAccessDenied):
+        await apply(ledger, mock_binding, observed, original.id, 1, "same_transaction")
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await reconciliation.link_accounts(
+            context, recon_source[0], incoming, mock_binding[0], original.account_id, uuid4()
+        )
+        key = uuid4()
+        selected = await reconciliation.choose_source(
+            context, recon_source[0], original.account_id, 0, key
+        )
+        assert (
+            await reconciliation.choose_source(
+                context, recon_source[0], original.account_id, 0, key
+            )
+            == selected
+        )
+    await apply(ledger, mock_binding, observed, original.id, 1, "same_transaction")
+    assert [t.id for t in await transactions(ledger)] == [original.id]
+    correction = (await ingest(ledger, recon_source, ("new-external", "-12.00", "posted")))[-1]
+    await apply(ledger, mock_binding, correction, original.id, 1)
+    assert (await transactions(ledger))[0].facts.normalized().amount_minor == -1200
+    stale_source = (await ingest(ledger, mock_binding, ("old-external", "-1300", "posted")))[-1]
+    with pytest.raises(FinancialAccessDenied):
+        await apply(ledger, mock_binding, stale_source, original.id, 2)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await reconciliation.choose_source(
+            context, mock_binding[0], original.account_id, 1, uuid4()
+        )
+    await apply(ledger, mock_binding, stale_source, original.id, 2)
+    assert (await transactions(ledger))[0].facts.normalized().amount_minor == -1300
+
+
+@pytest.mark.parametrize("change", ["owner", "tenant", "consent"])
+async def test_reconciliation_denies_wrong_or_revoked_authority(
+    recon_source, ledger, second_tenant, change
+):
+    observed = (await ingest(ledger, recon_source, ("bank-tx", "-10.00", "posted")))[-1]
+    factory, actor = ledger[0], ledger[1]
+    if change == "owner":
+        actor = ledger[2]
+    if change == "tenant":
+        factory = second_tenant[0]
+    if change == "consent":
+        async with tenant_transaction(factory, actor) as context:
+            for consent in await privacy.list_consents(context, limit=100):
+                if consent.workspace_id == ledger[3].id and consent.purpose == "financial_data":
+                    await privacy.revoke(context, consent.id)
+    with pytest.raises((DBAPIError, FinancialAccessDenied)):
+        async with tenant_transaction(factory, actor) as context:
+            await reconciliation.candidates(context, recon_source[0])
+    with pytest.raises((DBAPIError, FinancialAccessDenied)):
+        async with tenant_transaction(factory, actor) as context:
+            await reconciliation.apply(
+                context,
+                UUID(observed["id"]),
+                recon_source[0],
+                UUID(observed["transaction_id"]),
+                1,
+                "revise",
+                uuid4(),
+            )
+
+
+async def test_reconciliation_runtime_cannot_read_or_mutate_private_evidence(recon_source, ledger):
+    for table in (
+        "reconciliation_observations",
+        "reconciliation_decisions",
+        "reconciliation_transaction_links",
+        "reconciliation_account_links",
+        "reconciliation_source_choices",
+    ):
+        with pytest.raises(DBAPIError):
+            async with tenant_transaction(ledger[0], ledger[1]) as context:
+                await context.session.execute(text(f"SELECT * FROM app.{table}"))

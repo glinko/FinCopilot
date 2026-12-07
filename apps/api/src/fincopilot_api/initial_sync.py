@@ -220,7 +220,7 @@ def normalized_page(claim: SyncClaim, page: BankPage, retrieved_at: datetime) ->
                 )
                 == item.external_id
             )
-            if item.facts.status == "removed":
+            if item.facts.status == "removed" and claim.adapter != "mock":
                 issues.append({"position": position, "reason": "invalid_status"})
                 continue
             times = item.times
