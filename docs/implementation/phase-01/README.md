@@ -1,27 +1,25 @@
 # Phase 1 — Financial Data Foundation
 
-Current completed step: P1-16 Internal Financial Taxonomy, implementer_verified
-at `8fb771d1f930bfefcaf867b1df7e0c10e7aed698`. Stable39-code catalogue, exact
-versioned mappings and protected category-only confirmations follow accepted
-[ADR-020](../../decisions/ADR-020-category-confirmation-precedence.md).
-Native585 units,303 current/70 exact broker omissions, clean1/recovery1/protected
-0024 restore and full373 PG/broker scenarios without omissions pass. See
-[report](reports/P1-16_REPORT.md) and [contract](../../architecture/FINANCIAL_TAXONOMY.md).
-Sixteen steps closed; no numerical denominator or phase acceptance inferred.
-P1-17 is next on a fresh continuation. No second task is implemented here.
-
-Final integrated baseline: `codex/p1-16-history-integration`, combining accepted
-main291fdfd planning with tested P1-16. Progress-only source6c8f192 was published
-at17:01Z: Phase1/checkpointP1-16,26 visible/16 completed,stale=false,no percentage.
-App remains8e9ca1c/p114_0022; see the actual receipt in the P1-16 report. Resume from
-this integrated worktree; the older original checkout preserves concurrent design work.
+Current completed step: P1-17 Personal and Business Attribution, implementer_verified
+at6d58dcbfeb7562c00d4bf736e2b833c1cf9f193b, financial core8f897d2. Independent
+purpose review, exact mixed allocations, uncertain transfers and separate limited
+business disclosure follow accepted ADR-020/021.606 native units and402 distinct
+restricted PG cases pass across the source-bound matrix:400 full PG/broker without
+omissions plus final331 current/71 exact broker omissions for two added card cases;
+clean/recovery/protected0025 restore and DB-loss checks pass. See
+[report](reports/P1-17_REPORT.md) and [contract](../../architecture/ATTRIBUTION_DISCLOSURE.md).
+Seventeen steps closed; no numerical denominator/phase acceptance inferred.
+P1-18 is next on a fresh continuation; no second task started. Current branch is
+codex/p1-17-attribution in the integrated worktree, preserving all HIST proposals.
+Progress-only publication/reader evidence is recorded in the report separately
+from the unchanged8e9ca1c/p114_0022 review/synthetic application runtime.
 
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
 Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;
 [current receipt](../review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 All26 steps are approved for display, independently of denominator/phase approval.
-P1-15/P1-16 remain source work. This step updates the verified checkmark while preserving
+P1-15/P1-16/P1-17 remain source work. This step updates the verified checkmark while preserving
 that runtime; no financial worker, upstream service or provider is activated.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary

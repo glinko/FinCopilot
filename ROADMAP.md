@@ -1,38 +1,37 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-16 Internal Financial Taxonomy verified at
-`8fb771d1f930bfefcaf867b1df7e0c10e7aed698`:585 native units and373 actual
-PostgreSQL/broker cases without omissions. Current303/70 exact broker omissions,
-clean1/recovery1/protected0024 restore and database-loss checks pass. Stable
-category IDs, exact versioned mappings and protected confirmations follow the
-maintainer's explicit Owner conflict-resolution decision. See
-[report](docs/implementation/phase-01/reports/P1-16_REPORT.md) and
-[taxonomy contract](docs/architecture/FINANCIAL_TAXONOMY.md).
-Sixteen Phase1 steps closed; no denominator or independent phase acceptance inferred.
-P1-17 is next only on a fresh continuation; no second task started.
+Current implementation: P1-17 Personal and Business Attribution, verified at
+6d58dcbfeb7562c00d4bf736e2b833c1cf9f193b with financial core8f897d2.606 native
+units and402 distinct actual restricted PG cases pass across the source-bound
+matrix. Full400 PG/broker cases have zero omissions; final331 current/71 exact
+broker omissions include the two added card cases. Clean/recovery/protected0025
+restore, ACL/RLS, exact history and DB-loss checks pass with unchanged deadlines.
+Independent purpose review, exact splits, uncertain transfer evidence and explicit
+limited business grants follow accepted ADR-021; source access/ownership remain
+separate. See [report](docs/implementation/phase-01/reports/P1-17_REPORT.md) and
+[contract](docs/architecture/ATTRIBUTION_DISCLOSURE.md).
+Seventeen Phase1 steps closed; no numerical denominator or phase acceptance.
+P1-18 is next only on a fresh continuation; no second task started.
 
-Accepted P1-14 history is on main. The separately accepted Phase1 checklist runtime
-remains8e9ca1c/p114_0022, review/synthetic; [runtime receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
-All26 tasks are approved for display independently of a numerical denominator.
-P1-15 is on main; P1-16 is local source work; no new application/provider/worker activation.
-Quiltt Sandbox Finicity/MX/history configuration is preserved; MX enrichment
-remains off, with new-upstream app/E2E still a follow-up.
-Source progress selects Phase1/checkpointP1-16 with16 verified completions and no
-percentage. The actual17:01Z progress-only publication from6c8f192 replaces the
-15-completion planning snapshoteb9d257:26 visible/16 completed,stale=false,no
-percentage. Runtime/service/release markers remain unchanged. See the P1-16 report.
+P1-15 is on main; P1-16/P1-17 remain local source work. The financial application
+is still8e9ca1c/p114_0022 review/synthetic; no new worker/provider/role enrollment,
+HTTP/UI or application activation. All26 tasks are approved for display separately
+from numerical progress. Source metadata selects Phase1/checkpointP1-17,17 verified
+completions and no percentage. Actual metadata publication is recorded in the
+P1-17 report; this does not deploy its financial code.
 
-Corrections: PLAN-P1-HISTORY-001 is registered as proposed, with provider-range/
-cost research and P1-19/20/21/22/25 handoffs. No higher-priority eligible Sandbox
-task supersedes P1-16/P1-17. Storage/retention/erasure proof is a priority before
-real data. Existing security/hosted-CI follow-ups remain; thresholds stay unchanged.
+All proposed HIST-01–07 register/spec/traceability handoffs are preserved. Current
+work reads stored PostgreSQL data without provider/paid submissions. No more urgent
+eligible Sandbox task supersedes the selected sequence; storage/retention/erasure
+proof remains a priority before real data. Security/hosted-CI follow-ups and
+independent P1-26 phase acceptance remain; no threshold/policy is waived.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
 accepted scopes and follow-ups. Phase0 has16/16 scoped task acceptances; F16-01/02
-remain. Phase1 has sixteen verified closed steps. Current checklist runtime is
-8e9ca1c/p114_0022 with accepted P1-14 history; P1-15/P1-16 are source work.
+remain. Phase1 has seventeen verified closed steps. Current checklist runtime is
+8e9ca1c/p114_0022 with accepted P1-14 history; P1-15/P1-16/P1-17 are source work.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Provider activation and independent phase acceptance remain separate. Historical checkpoints below retain their
@@ -48,7 +47,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-16 closed with source-bound evidence; accepted P1-14 history/checklist published at8e9ca1c/p114_0022; P1-15/P1-16 remain source work; phase closure requires independent review/acceptance |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-17 closed with source-bound evidence; accepted P1-14 history/checklist published at8e9ca1c/p114_0022; P1-15/P1-16/P1-17 remain source work; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |

@@ -5,7 +5,7 @@ synthetic-only grant in [ADR-021](../../decisions/ADR-021-limited-business-proje
 Existing source RLS/Owner APIs stay unchanged; no role administration, HTTP/UI or
 real-data disclosure is authorized. F1-033 verifies the actual limited reader.
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
+Status: completed, implementer_verified at `6d58dcbfeb7562c00d4bf736e2b833c1cf9f193b` | Phase: 1 | Criticality: critical
 
 ## Objective
 
@@ -17,7 +17,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-13, P1-16. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended task dependencies: P1-13, P1-16, verified against actual interfaces/reports. Start dependencies: none. Current completion evidence is in the manifest/report; the original planning draft did not itself authorize execution. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
 
 ## Pre-implementation audit
 
@@ -54,19 +54,19 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-17-TEST-001 | F1-023–026 exact mixed splits, purpose corrections and candidate uncertainty. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-17-TEST-002 | F1-033 accountant sees only permitted business projection; concurrent source change keeps old valid state or conflict. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-17-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-17-TEST-001 | F1-023–026 exact mixed splits, purpose corrections and candidate uncertainty. | Requirements/invariants enforced; actual command, environment and exit code retained | [Actual evidence](reports/P1-17_REPORT.md) |
+| P1-17-TEST-002 | F1-033 accountant sees only permitted business projection; concurrent source change keeps old valid state or conflict. | Requirements/invariants enforced; actual command, environment and exit code retained | [Actual evidence](reports/P1-17_REPORT.md) |
+| P1-17-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | [Actual evidence](reports/P1-17_REPORT.md) |
 
 Source integration coverage: F1-023,F1-024,F1-025,F1-026,F1-033. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 

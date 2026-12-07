@@ -1,5 +1,18 @@
 # Phase 1 acceptance and scoped continuation log
 
+## P1-17 — implementer_verified,2026-12-07
+
+Verified test revision6d58dcbfeb7562c00d4bf736e2b833c1cf9f193b; financial core
+8f897d2101b910e2281f4551f7c5e5edae6c3c94. Native606 units;400 full restricted
+PG/broker cases without omissions at unchanged core; final331 current/71 exact
+broker omissions plus clean/recovery/restore verify the two added card cases.
+ADR-021 records the actual maintainer's bounded synthetic disclosure decision.
+No unresolved plan question remains; closure follows STEP_ACCEPTANCE_POLICY.md,
+not an independent human/phase review. [Report](reports/P1-17_REPORT.md) preserves
+failed candidates, exact revisions, limits and publication evidence. Seventeen
+steps closed; no denominator/percentage or phase acceptance. P1-18 pending for a
+fresh invocation. No push/main merge, Actions, application/provider activation.
+
 ## P1-16 — maintainer confirmation and P1-17 assignment,2026-12-07
 
 «Принял P1-16. Продолжай P1-17 из ветки codex/p1-16-history-integration,

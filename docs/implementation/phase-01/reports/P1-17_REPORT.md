@@ -177,3 +177,86 @@ still runs frozen8f897d2. After its cleanup, repeat the current/clean/recovery
 profile on this test-only revision, retaining actual source-bound broker evidence
 for byte-identical executable inputs. Do not claim these added cases passed until
 they actually execute, or relabel the earlier400-case worker run as402 cases.
+
+Full worker harness at8f897d2101b910e2281f4551f7c5e5edae6c3c94 exits0:
+400 passed in672.05s, zero skips/xfails/omissions. Installed new API/domain and
+existing worker/provider/telemetry source hashes match. The new purpose-on-shadow
+reconciliation guard and all71 broker cases execute successfully under the
+original900s limit. Nonce-owned resources removed; live stack untouched.
+
+After that cleanup, the serial native handoff loads test-only6d58dcb. Static
+`git diff8f897d2` verifies all apps/packages/migrations/scripts/infrastructure,
+conftest, broker cases and roster are identical; only two additional non-broker
+card scenarios and documentation differ. Repeat current/clean/recovery against
+that source. Its added cases are not broker omissions and must actually pass;
+the already successful unchanged71-case broker evidence remains source-bound.
+
+## Final verified source and delegated completion
+
+Final test revision6d58dcbfeb7562c00d4bf736e2b833c1cf9f193b exits0 in native
+Python and backend harnesses:606 units/zero omissions/114 modules;331 current PG
+cases and71 exactly enumerated broker omissions in389.67s; clean1/2.09s and
+recovery1/1.24s; protected0006→0025 restore/upgrade/idempotence, owner/ACL/data/
+RLS and isolated readiness503/liveness200. Both added card scenarios actually pass.
+Owned resources cleaned, original/live data untouched.
+
+Financial/migration/harness core remains byte-identical to8f897d2, whose full400
+PG/broker cases passed672.05s without omissions. The final delta adds only two
+non-broker test functions plus their AccountInput import and documentation; all
+previous test functions and broker cases/roster remain unchanged. Therefore402
+distinct restricted PG cases are actually exercised across this source-bound
+matrix, including all71 broker-only cases. No claim that402 ran in the earlier
+400-case command. Original statement, backend600s and worker900s limits remain.
+
+| Command / environment | Actual source | Result |
+|---|---|---|
+| `.venv/bin/python scripts/ci-check.py python`, existing native VM |6d58dcb|exit0;606 units,no omissions;114 typed modules,111 format inputs/108 unchanged debt,24 predecessor migration pins, repository/infrastructure checks pass|
+| `python3 scripts/verify-backend.py --isolated-only`, isolated PostgreSQL/Redis |6d58dcb|exit0;331 current/71 exact omissions,389.67s;clean1/recovery1/protected0025 restore/DB-loss pass|
+| `python3 scripts/verify-workers.py`, isolated PG/Redis/RabbitMQ |8f897d2,identical executable inputs|exit0;400/400,672.05s,zero omissions;installed API/domain/provider/worker/telemetry hashes match|
+| Configured `mypy --platform linux`,Windows |8f897d2 code|exit0;114 modules;single-file import-root mistake above is not passing evidence|
+| New pure attribution cases plus evidence-roster checks,Windows |same pure code|21 pure cases pass;earlier19+10 roster cases/12 subtests pass;latest complete606-unit native gate includes all pure cases|
+| `scripts/export-openapi.py --check`,Windows |unchanged public routes|exit0;actual schema/client surface unchanged|
+| Unchanged native scanner/canary and redacted Gitleaks `git --log-opts=eef4c36..HEAD` |6d58dcb|exit0;zero new-range findings;historical/main CI follow-ups remain|
+
+Acceptance mapping:
+
+- TEST-001 / F1-023–026: exact signed mixed split and matching business context,
+  invalid atomic rollback, purpose correction/rejection/manual conflict/source
+  re-review and local queue pass. Personal-card business purchase and business-card
+  personal purchase keep actual ownership/usage/bank facts unchanged. Basic paired/
+  one-sided transfer uncertainty/rejection/history/CAS passes without canonical
+  merge, economic/tax/category change, invented counterpart or reporting exclusion.
+- TEST-002 / F1-033: actual non-bypass Accountant read sees only explicit granted
+  business portion/date/merchant/purpose; membership alone reveals nothing. Exact
+  allowlist, post-grant direct source/account/finance denial, source/grant race and
+  locked read/revoke ordering pass. No original balance/history/count/scope leak.
+- TEST-003: wrong Owner/tenant/revoked consent, private tables/helpers and unknown/
+  foreign grant denials pass. Source, allocation, purpose, consent regrant, workspace
+  role return and tenant-member generations cannot revive old grants. Source-anchor
+  wrong workspace/revision is rejected by actual FK constraints. Sparse/indexed
+  cascade preserves original maximum24-month reset checks, source versions and RLS.
+- All24 predecessor migrations stay immutable; append0025 only and pin its tested
+  bytes on closure. No changed source RLS, account ownership, exact-money engine,
+  external provider, dependency/lockfile or runtime image. Forward-fix/verified
+  isolated restore only; no destructive downgrade or reset of shared data.
+
+Documentation: accepted ADR-021 and attribution/disclosure/review contract; updated
+financial domain/provider storage/future contracts, source/consent/access/privacy/
+retention/threat, phase reconciliation/spec, traceability, acceptance/manifest and
+current roadmap. All HIST proposals/addenda survive without new IDs/edges/authority.
+P1-18/19/20/21/22/25/26 handoffs and PLAN-02-001/03-001 remain explicit. Minimal
+projection is a derivative, never authority to query or aggregate personal sources.
+
+Limits: internal synthetic-only service; no HTTP/UI/enrollment/accountant writer,
+live banking/data-use rights, paid/provider/worker activation or deployment.
+No tax determination; Phase2 full matching/reporting and P1-21 scoped export/
+erase/restore suppression remain assigned, with no new retention duration/promise.
+Original working-tree design/transfer artifacts are untouched; main/origin/main
+remain291fdfd. No push/main merge or GitHub Actions run.
+
+Closure mode: implementer_verified under STEP_ACCEPTANCE_POLICY.md after actual
+ADR-021 maintainer answer and verified mandatory checks/docs, not independent phase
+or fabricated human acceptance. Set P1-17 completed; seventeen steps closed,26
+visible and mandatory denominator/percentage unknown. P1-26 retains independent
+phase review. P1-18 stays pending for a fresh invocation; stop after this task.
+Final committed metadata/secret/projection checks and progress-only receipt follow.
