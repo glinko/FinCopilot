@@ -3,6 +3,7 @@ import { chromium } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createServer, request as httpRequest } from "node:http";
+import { progressPresentation } from "./tenant-progress-contract.mjs";
 const input = JSON.parse(readFileSync(0, "utf8"));
 const origin = "http://localhost:13000",
   issuer = "http://localhost:18080";
@@ -20,7 +21,10 @@ function control(op, extra = {}) {
     timeout: 20000,
   });
   if (result.status !== 0) {
-    const diagnostic = /^fixture-control-(sql-[A-Z0-9]{5}|guard|command|control)$/m.exec(result.stderr || "");
+    const diagnostic =
+      /^fixture-control-(sql-[A-Z0-9]{5}|guard|command|control)$/m.exec(
+        result.stderr || "",
+      );
     if (diagnostic) stage += " " + diagnostic[1];
   }
   require(result.status === 0 && result.stdout.trim() === "ok");
@@ -276,11 +280,12 @@ try {
   await page
     .getByRole("option", { name: "Harbor", exact: true })
     .waitFor({ state: "attached" });
-  const items = (await api(page, "/api/v1/tenants")).data.items;
   stage = "A B tenant membership inventory";
+  const items = (await api(page, "/api/v1/tenants")).data.items;
   require(items.length === 2);
   const a = items.find((t) => t.slug === "fincopilot").id,
     b = items.find((t) => t.slug === "harbor-review").id;
+  stage = "A B tenant selection request";
   let active = await choose(page, a);
   stage = "A B selected session rotation";
   require(
@@ -618,22 +623,23 @@ try {
   const actualPhase = actualSnapshot.phases.find(
     (candidate) => candidate.id === actualSnapshot.current_phase,
   );
-  require(actualPhase && Number.isFinite(actualPhase.progress));
+  const expectedAcceptance = progressPresentation(actualPhase);
   stage = "portal repository snapshot rendering";
   const acceptanceCard = page.locator(".pp-stats > div").filter({
     has: page.getByText("Current phase acceptance", { exact: true }),
   });
   await acceptanceCard
     .getByText(
-      `${actualPhase.accepted} of ${actualPhase.mandatory} mandatory tasks accepted`,
+      expectedAcceptance.label,
       { exact: true },
     )
     .waitFor();
   require(
     (await acceptanceCard.locator("strong").evaluate(
       (element) => element.childNodes[0].textContent.trim(),
-    )) === String(actualPhase.progress),
+    )) === expectedAcceptance.value,
   );
+  require((await acceptanceCard.locator("em").textContent()) === expectedAcceptance.suffix);
   stage = "portal persistent feedback submission";
   const portalHeaders = {
     "X-Session-Generation": portalProof.session_generation,

@@ -39,3 +39,23 @@ No new graph task/count, phase promotion or app deployment.
 ## Validation
 
 Pending reproduction/correction; no success claimed before actual execution.
+
+Windows baseline startup guards:8 tests/3 POSIX-only skips pass; generated control
+template compiles. Diagnostic36c214c source, unchanged product API/UI and existing
+owned infrastructure: full hosted flow passes login/no-enrollment, explicit A/B
+control/selection/session rotation, workspace and real financial negatives; later
+fails at portal repository snapshot API. Prior generic A/B failure did not recur
+in this diagnostic run; its exact original cause is not yet established.
+
+Found a deterministic stale E2E assertion: it requires a finite current-phase
+percentage and mandatory-task denominator. The accepted Phase1 contract explicitly
+has mandatory/progress null until denominator approval; the actual current snapshot
+is Phase1 with19 accepted steps. Product UI correctly renders an em dash and
+completed-step label. Update only E2E expectations to validate both approved and
+unapproved states strictly, including null percentage/no percent suffix and
+evidence-consistent accepted counts. Six Node contract tests cover both states,
+empty scope and rejection of invented/malformed percentages or counts; CI web
+stage now runs them. No product percentages or approval policy are changed.
+Safe control diagnostics/substep names preserve all original authorization,
+membership/CSRF/session-rotation/registration/logout checks; no skip/retry added.
+Repeat the full hosted path and require actual repeat evidence for A/B behavior.

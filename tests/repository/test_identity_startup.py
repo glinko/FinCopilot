@@ -1,14 +1,17 @@
 """Hosted identity fixture permissions and closed startup failure diagnostics."""
 
+import ast
 import importlib.util
 import json
 import os
+import re
 import stat
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,6 +66,39 @@ class RealmPermissions(unittest.TestCase):
 
 
 class StartupDiagnostics(unittest.TestCase):
+    def test_control_failure_exposes_only_category_or_sqlstate(self):
+        outer = ast.parse((ROOT / "scripts/verify-tenant-identity.py").read_text())
+        template = next(
+            node.value
+            for node in ast.walk(outer)
+            if isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and node.value.startswith("import sys,json,re,hashlib,importlib.util")
+        )
+        generated = ast.parse(template)
+        function = next(
+            node
+            for node in generated.body
+            if isinstance(node, ast.FunctionDef) and node.name == "safe_failure"
+        )
+        for error, expected in (
+            (IDENTITY.S.StackError("ERROR: 23505\nprivate fixture payload"), "sql-23505"),
+            (IDENTITY.S.StackError("private command/URL/token payload"), "command"),
+            (AssertionError("private ownership metadata"), "guard"),
+            (ValueError("private untrusted metadata"), "control"),
+        ):
+            with self.subTest(category=expected):
+                stream = StringIO()
+                env = {"re": re, "s": IDENTITY.S, "sys": SimpleNamespace(stderr=stream)}
+                exec(
+                    compile(
+                        ast.Module(body=[function], type_ignores=[]), "generated-failure", "exec"
+                    ),
+                    env,
+                )
+                env["safe_failure"](type(error), error, None)
+                self.assertEqual(stream.getvalue(), "fixture-control-" + expected + "\n")
+
     def fixture(self, service="keycloak"):
         return {
             "Config": {

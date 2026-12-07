@@ -131,6 +131,7 @@ def python_checks() -> None:
 
 
 def web_checks() -> None:
+    run(["node", "--test", "tests/browser-contracts/tenant-progress.test.mjs"])
     run(["pnpm", "install", "--frozen-lockfile", "--offline", "--ignore-scripts"])
     for package, command in (
         ("web", "lint"),
