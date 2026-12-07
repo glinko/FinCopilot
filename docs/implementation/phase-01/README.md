@@ -10,6 +10,12 @@ Native585 units,303 current/70 exact broker omissions, clean1/recovery1/protecte
 Sixteen steps closed; no numerical denominator or phase acceptance inferred.
 P1-17 is next on a fresh continuation. No second task is implemented here.
 
+Final integrated baseline: `codex/p1-16-history-integration`, combining accepted
+main291fdfd planning with tested P1-16. Progress-only source6c8f192 was published
+at17:01Z: Phase1/checkpointP1-16,26 visible/16 completed,stale=false,no percentage.
+App remains8e9ca1c/p114_0022; see the actual receipt in the P1-16 report. Resume from
+this integrated worktree; the older original checkout preserves concurrent design work.
+
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
 Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;

@@ -224,3 +224,33 @@ Main/origin/main remain291fdfd. Original working tree/branch and all concurrent
 design/transfer/plan artifacts remain untouched. Latest committed projection,
 scanner and source comparison are repeated on the merged baseline before metadata
 publication; original failed ancestry check remains evidence, not a success.
+
+### Merged verification and actual publication receipt
+
+At6c8f192710a6dc1243cdc54da6edba611017d5da, final native source/metadata checks
+exit0: financial/test/harness bytes equal8fb771d; main291fdfd is an ancestor;
+all ten existing proposed task limitations and the unchanged source plan survive.
+106 format inputs/108 unchanged debt,24 actual migration pins, unchanged scanner/
+canary and taskeef4c36..HEAD zero secret findings pass. Committed Linux projection/
+publisher cases pass39 tests/12 subtests,zero omissions. YAML/paths/DAG/phase gate
+and16 completed/26 visible/null denominator checks pass. Isolated merged repository
+syntax/hygiene passes641 files,no findings. These are not new financial-suite runs;
+the exact executable inputs retain585-unit/373-PG-worker verification above.
+
+Actual progress-only publication2026-12-07T17:01:34.068554Z:
+source6c8f192710a6dc1243cdc54da6edba611017d5da, previouseb9d257. The actual deployed
+API parsed staged bytes and read Phase1/checkpointP1-16,26 visible/16 completed,
+stale=false and no percentage. All HIST proposals remain visible. Canonical
+HTTPS/roadmap/200 with normal TLS verification. Existing operation→sync locks,
+protected prior-pair archive, atomic replacement and rollback were retained.
+Exact six service IDs/images/start times and release/deployment marker hashes
+are unchanged. Runtime remains8e9ca1c/p114_0022 review/synthetic; no financial DB
+read/write, migration, app restart, worker/provider activation or schedule change.
+
+Protected recovery pair/minimal receipt:
+`deployment-records/p116-6c8f1927-publication/`. Application_deployed=false.
+Final handoff is the clean isolated `codex/p1-16-history-integration` branch/worktree
+above; continue from this integrated baseline, not the older original checkout.
+The original checkout stays on65af0dd with parallel design edits and untracked
+artifacts intact. Main/origin/main still291fdfd. No push, main merge, Actions or
+application deployment was performed. Exactly P1-16 is completed; P1-17 pending.

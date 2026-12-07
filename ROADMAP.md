@@ -18,8 +18,9 @@ P1-15 is on main; P1-16 is local source work; no new application/provider/worker
 Quiltt Sandbox Finicity/MX/history configuration is preserved; MX enrichment
 remains off, with new-upstream app/E2E still a follow-up.
 Source progress selects Phase1/checkpointP1-16 with16 verified completions and no
-percentage. The previous15:40Z metadata receipt showed15 completions; current
-metadata verification/publication is recorded in the P1-16 report.
+percentage. The actual17:01Z progress-only publication from6c8f192 replaces the
+15-completion planning snapshoteb9d257:26 visible/16 completed,stale=false,no
+percentage. Runtime/service/release markers remain unchanged. See the P1-16 report.
 
 Corrections: PLAN-P1-HISTORY-001 is registered as proposed, with provider-range/
 cost research and P1-19/20/21/22/25 handoffs. No higher-priority eligible Sandbox
