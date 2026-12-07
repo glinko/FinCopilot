@@ -220,3 +220,31 @@ application rollout. Latest main workflow47833010129 still has passing quality/P
 jobs and failed security/hosted-identity jobs; inherited follow-ups remain distinct
 from these successful task checks. Only the standing progress-metadata refresh
 follows closure; it is not application/provider activation or phase promotion.
+
+## Shared checklist integration and metadata publication
+
+Financial implementationb106f1b was verified as above; committed closureea26035
+passed102-file format/108 unchanged debt, unchanged scanner/canary and zero new
+Gitleaks delta findings. Native committed projection/publisher regressions passed
+28 tests/12 subtests. Safe YAML/status/path/DAG checks confirmed16 Phase0 and15
+Phase1 completions, P1-16 pending/P1-26 independent,23 actual migration pins and
+unchanged original debt. These checks did not claim application deployment.
+
+Initial metadata publication stopped before writing: its exact-image guard
+detected the newer independently accepted checklist release8e9ca1c. Another
+maintainer-approved roadmap-maintenance workflow had published that release
+at15:16:44Z, retaining schema0022. Actual source/release markers and its receipt
+confirm this; actual Settings stillreview/synthetic. No rollback/overwrite was
+attempted, and the initial progress/sync-state files were left unchanged.
+
+Integrated the already accepted checklist baseline6837ec9 (approval846b2fb,
+release8e9ca1c) locally into this feature branch. Three documentation/curation
+conflicts retain both its explicitly approved public_task_phases=[0,1] and P1-15
+completion; public_pack_phases=[0] remains, so no numerical denominator/phase
+approval. The new checklist, actual newer runtime and daily documentation upkeep
+are preserved. Current top-level docs were reconciled; the newly appeared
+untracked HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md and two initial transfer
+artifacts are untouched/uncommitted. No main merge/push of that separate release
+or P1-15 is implied. Financial code/migrations/integration tests remain exactly
+b106f1b; only the already accepted progress API/exporter/UI baseline is integrated.
+Fresh combined projection/quality checks and compatible metadata refresh follow.

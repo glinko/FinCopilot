@@ -1,7 +1,7 @@
 # PLAN-P1-HISTORY-001 — roadmap and development-plan integration
 
-Status: review; requested documentation integration verified, hosted metadata
-publication awaits explicit local-merge authorization. The proposal remains proposed.
+Status: in_progress; documentation integration verified and local merge
+authorized, hosted metadata publication is being verified. The proposal remains proposed.
 Authority: maintainer requested reading HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md
 and updating the roadmap/development plans in this chat. Direct requests are the
 primary upkeep trigger; the existing daily09:00 America/New_York check remains
@@ -107,3 +107,20 @@ seven proposed sections, ten existing task addenda, traceability and Phase1
 specification/reconciliation/current summaries updated together. No manifest
 status, task graph, hard dependency, completed report or acceptance criterion was
 changed. PLAN-02-001/03-001 and source-only P1-15 limitations are retained.
+
+## Maintainer authorization and current-source reconciliation
+
+Maintainer replied «все подтверждаю и разрешаю» to the specific local-merge and
+metadata-publication question. This authorizes the bounded integration/publication;
+it does not authorize main changes, app rollout or the material HIST policies.
+On resumption, the neighboring workflow had already integrated6837ec9 and
+published P1-15 metadata from87107e29397b4c58d70c097f75f3b1c2ab78425d.
+Use that latest published descendant as the local merge input, preserving the
+live15-step checkpoint rather than reverting to the older14-step snapshot.
+
+The authorized local merge brings in87107e2. Three README/ROADMAP/Phase1 README
+conflicts retain the newer checked planning text; curated JSON merges without a
+conflict and remains byte-identical to935f122. Executable inputs also remain
+identical to the previously verified planning revision. The newer P1-15 report's
+integration/publication narrative is preserved automatically. The ancestry check
+remains enforced; no main merge/push or application/provider activation occurs.

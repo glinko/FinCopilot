@@ -2,6 +2,10 @@
   "public_pack_phases": [
     0
   ],
+  "public_task_phases": [
+    0,
+    1
+  ],
   "project": "Financial Copilot",
   "description": "Read-only financial intelligence for personal, household and small-business finances. Review data is synthetic.",
   "phase_descriptions": {
@@ -397,6 +401,7 @@
   "changelog": [
     "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01–07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
     "2026-12-07: P1-15 embedded FinGoal observations verified under delegated step completion, with immutable provenance, explicit local routes and preserved confirmed choices. Accepted P1-14 history is on main and published review/synthetic; P1-15 remains source work.",
+    "2026-12-07: Phase1 task checklist prepared separately from numerical progress approval. Verified step completions retain evidence; the phase denominator and percentage remain unknown. Runtime publication is tracked separately.",
     "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",
     "2026-12-07: P1-13 observed transaction reconciliation verified under delegated completion. Canonical identities/history, explicit review and native reference integrity retained; application/provider activation separate.",
     "2026-12-07: Maintainer confirmed P1-12. Current development phase and latest accepted checkpoint are tracked separately from approved numerical progress; Phase1 active, P1-12 completed.",
