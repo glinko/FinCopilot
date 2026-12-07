@@ -169,3 +169,10 @@ separate from bank facts and confirmed classifications. Times, local versions,
 route, closed reason and proof are private provenance. No raw payload/value logs.
 Missing confidence/model/merchant remains NULL; Profile Insights are never read.
 Synthetic Mock evidence is labelled mock, not claimed as actual FinGoal data.
+
+## P1-16 derived labels
+
+Raw provider/manual labels, mapping entries, scoped observation IDs and category
+decisions are financial-derived private data, not public catalogue metadata.
+Keep them out of logs/metrics/reports. Stable catalogue codes/labels alone contain
+no customer facts. No new provider disclosure or collection is introduced.

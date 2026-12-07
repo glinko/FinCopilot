@@ -161,3 +161,11 @@ proved mappings remain authoritative; no amount/date/text-based cross-source
 merge or silent duplicate effect is allowed. Public Mock-only imports
 retain their original contract; Sandbox facts enter only through the guarded
 atomic [page writer](INITIAL_HISTORY_SYNC.md).
+
+## P1-16 category-only decisions
+
+[Taxonomy](FINANCIAL_TAXONOMY.md) adds stable category identities without changing
+Money, bank facts, purpose, economic type, allocations or tax state. Manual category
+decisions have independent CAS/history. Existing confirmed free text is protected;
+conflict requires explicit Owner correction under ADR-020. Source correction marks
+the category for re-review; category confirmation cannot reconfirm other dimensions.

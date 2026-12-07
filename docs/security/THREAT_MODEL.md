@@ -211,3 +211,13 @@ prevent duplicate effects. Bank-only import survives enrichment failure. Unknown
 upstream causal alignment/confidence stays explicit; no confirmed-class overwrite,
 Profile Insights or direct duplicate submission. Contract/native SQL evidence is
 synthetic-only; production/data-use rights remain separate.
+
+### P1-16 category overwrite and mapping substitution
+
+Manual category CAS/history and legacy-manual fingerprints prevent silent overwrite;
+source changes require re-review. Exact tenant/binding/schema mapping releases cannot
+be substituted across providers. Ambiguous/tied latest observations fail to a visible
+conflict; no guessed confidence or economic/tax meaning. Forced-RLS fixed functions,
+Owner/consent checks and reconciliation-before-row lock order protect persistence.
+Reconciliation atomically refuses to hide a source with category decisions. No
+network capability, additional writer role or administrative bypass is introduced.

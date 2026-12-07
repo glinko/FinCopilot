@@ -194,3 +194,12 @@ support explicit CAS/idempotent local embedded-route selection, preserving bank
 binding fields and upstream Environment settings. Fixed Owner/consent functions
 recheck both alias source authorities. No direct DML, Profile Insights or external
 submission. See [contract](../providers/FINGOAL_ENRICHMENT.md).
+
+## P1-16 taxonomy storage
+
+Additive0024 adds private forced-RLS catalogue, mapping releases/entries and manual
+category decisions. Fixed functions expose only scoped reads and Owner/consent
+CAS writes; no direct app DML. Existing enrichment observations remain immutable.
+Reconciliation refuses to hide a shadow with protected category history. See
+[taxonomy](FINANCIAL_TAXONOMY.md) for exact matching, unknown/conflict states and
+source-version/synthetic-reset lifecycle. No provider acquisition is added.

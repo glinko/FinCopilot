@@ -785,6 +785,11 @@ These external labels are illustrative rather than literal enum values. Unknown 
 
 ### 1.12.4. Classification priority
 
+Accepted category amendment,2026-12-07: [ADR-020](../decisions/ADR-020-category-confirmation-precedence.md)
+protects existing confirmations and requires explicit Owner correction for manual
+conflicts. The accountant-first proposal below is not adopted for P1-16. No
+accountant writer/role is introduced; other dimensions keep their own contracts.
+
 Proposed default precedence within a single classification dimension:
 
 1. Authorized accountant-reviewed classification.

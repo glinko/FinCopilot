@@ -210,3 +210,12 @@ grants no access. Commit rechecks proof after network I/O. History checks every
 included source. Private route receipts grant no app access; existing result
 RLS/append-only restrictions remain. Profile Insights are unsupported: no
 subset-to-Profile-wide data or token flow.
+
+## P1-16 category boundary
+
+Catalogue requires a verified tenant. Mapping publication reuses sync source locks;
+category snapshot/confirm/history require actual Owner and financial_data consent.
+Snapshot also reuses enrichment-history source checks. Four forced-RLS private
+tables have no app direct access; fixed functions use restricted execution/search
+paths. Cross-tenant, non-Owner and revoked consent must fail on the real database.
+Reserved accountant provenance introduces no accountant permission or writer.

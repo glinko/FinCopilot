@@ -206,3 +206,12 @@ and independently rechecks canonical source scope. Revoke/regrant cannot validat
 an older observation. Identity confirmation/cutover is explicit Owner intent, not
 a new financial-data consent or browser-token grant. No existing bank authorization
 is transferred to another provider. Both source scopes remain required.
+
+### P1-16 category consent
+
+Category decisions and mapping releases use existing financial_data purposes.
+Owner operations check current consent; source mapping publication retains the
+existing acquisition proof. Snapshot reuses enrichment-history source authority.
+Category suggestions grant no business disclosure, accountant access, external
+processing or tax rights. Revoked consent denies category reads/writes; it is not
+a physical-erasure receipt. No new consent purpose or browser token is introduced.

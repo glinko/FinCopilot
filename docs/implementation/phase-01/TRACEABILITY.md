@@ -142,3 +142,11 @@ authorized history/current selection and independent confirmed source provenance
 Actual restricted PostgreSQL/HTTP, replay/concurrency/revocation and migration
 checks complement synthetic wire tests. Integrated Phase1/Phase2 acceptance and
 new live upstream capability verification remain separate.
+
+## P1-16 implementation evidence
+
+F1-021/022/025: [report](reports/P1-16_REPORT.md), pure taxonomy unit cases and
+restricted PostgreSQL category cases cover exact unknown/mapping releases, late
+observations, protected confirmations, source revision and Owner conflict repair.
+Reconciliation regression additionally protects manual decisions on shadows.
+These are internal synthetic checks; no browser/provider capability is inferred.

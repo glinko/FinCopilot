@@ -176,3 +176,13 @@ derivatives in ordered erasure/export and restored-work suppression before bank
 versions/mappings are removed. Disable/revoke fences access/acquisition, not
 history retention. No delete grant/erasure promise. Encrypted experiment journals
 remain until vendor purge is actually confirmed.
+
+## P1-16 taxonomy handoff
+
+Mapping releases/entries and category decisions reuse existing financial-derived
+purposes; no new duration or deletion right. P1-21 must include these records in
+scoped export, ordered erase and restore suppression before real-data enablement.
+Source-version FK cascade preserves already authorized owned synthetic demo reset;
+it does not grant application DELETE. Normal source corrections retain versions
+and manual history. Revocation denies access rather than promising physical erase.
+See [taxonomy contract](../architecture/FINANCIAL_TAXONOMY.md).

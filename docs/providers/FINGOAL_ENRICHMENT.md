@@ -119,3 +119,12 @@ reviewed forward repair or verified protected restore, never dropping history.
 P1-21 must erase/export observations, route receipts, run/outbox/proof derivatives
 before their referenced versions/mappings and suppress restored work. No new
 retention period or erasure promise; stopping selection is not deletion.
+
+## P1-16 local consumer
+
+[Taxonomy](../architecture/FINANCIAL_TAXONOMY.md) consumes existing selected-route
+observations locally. Exact schema-scoped versioned mappings never submit data to
+FinGoal or change upstream Environment configuration. Late/tied/multiple-source
+results retain uncertainty. Mapped output remains a suggestion; user/accountant
+confirmations are protected and conflicts require explicit Owner correction.
+No new provider capability or causal bank-revision alignment is inferred.
