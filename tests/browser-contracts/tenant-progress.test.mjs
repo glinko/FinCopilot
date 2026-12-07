@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { progressPresentation } from "../../apps/web/tests/tenant-progress-contract.mjs";
+import { phaseForTask, progressPresentation } from "../../apps/web/tests/tenant-progress-contract.mjs";
 
 function phase(count = 26, accepted = 19) {
   return {
@@ -39,4 +39,13 @@ test("completed counts and denominators must match actual task evidence", () => 
   assert.throws(() => progressPresentation({ ...phase(), mandatory: 27, progress: 70 }));
   const missing = phase(); missing.tasks[0].acceptance = null;
   assert.throws(() => progressPresentation(missing));
+});
+test("historical task resolves to its own phase when another phase is current", () => {
+  const previous = { id: 0, tasks: [{ id: "P0-07" }] };
+  assert.equal(phaseForTask({ current_phase: 1, phases: [previous, { id: 1, tasks: [{ id: "P1-19" }] }] }, "P0-07"), previous);
+});
+test("missing, duplicated or invalid task phases fail instead of choosing a default", () => {
+  for (const phases of [[], [{ id: 0, tasks: [] }], [{ id: 0, tasks: [{ id: "P0-07" }] }, { id: 1, tasks: [{ id: "P0-07" }] }], [{ id: "0", tasks: [{ id: "P0-07" }] }]]) {
+    assert.throws(() => phaseForTask({ phases }, "P0-07"));
+  }
 });

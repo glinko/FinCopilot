@@ -22,3 +22,11 @@ export function progressPresentation(phase) {
     label: `${phase.accepted} of ${phase.mandatory} mandatory tasks accepted`,
   };
 }
+
+export function phaseForTask(snapshot, taskId) {
+  const phases = snapshot.phases.filter((phase) => phase.tasks.some((task) => task.id === taskId));
+  if (phases.length !== 1 || !Number.isInteger(phases[0].id) || phases[0].id < 0 || phases[0].id > 99) {
+    throw new Error("Task phase is missing or ambiguous");
+  }
+  return phases[0];
+}

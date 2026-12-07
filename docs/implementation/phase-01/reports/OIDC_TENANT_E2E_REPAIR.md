@@ -59,3 +59,14 @@ stage now runs them. No product percentages or approval policy are changed.
 Safe control diagnostics/substep names preserve all original authorization,
 membership/CSRF/session-rotation/registration/logout checks; no skip/retry added.
 Repeat the full hosted path and require actual repeat evidence for A/B behavior.
+
+Candidate244f3be full hosted run again passes enrollment/A/B/session and the now
+correct unknown-denominator snapshot checks, then times out at roadmap draft/
+expansion setup. The E2E assumes P0-07 is visible by default, but the accepted
+Phase1 UI correctly opens the current phase and keeps historical Phase0 collapsed.
+Resolve the target task's unique phase from the actual snapshot, explicitly open
+that phase, then assert both phase/task remain expanded on tab return. No product
+default, draft, scroll or filter requirement changes. Two more Node cases cover
+historical task lookup and missing/duplicate/invalid phase rejection. Original
+generic A/B failure has not recurred in either diagnostic/candidate run; no exact
+original cause is falsely claimed from the coarse historical label.

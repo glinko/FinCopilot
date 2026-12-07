@@ -3,7 +3,7 @@ import { chromium } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createServer, request as httpRequest } from "node:http";
-import { progressPresentation } from "./tenant-progress-contract.mjs";
+import { phaseForTask, progressPresentation } from "./tenant-progress-contract.mjs";
 const input = JSON.parse(readFileSync(0, "utf8"));
 const origin = "http://localhost:13000",
   issuer = "http://localhost:18080";
@@ -671,11 +671,20 @@ try {
   await page
     .getByRole("heading", { name: "Internal hosted sentinel", exact: true })
     .waitFor();
-  stage = "healthy roadmap tab return preserves draft expansion and scroll";
+  stage = "historical roadmap task phase expansion";
+  const taskPhase = phaseForTask(actualSnapshot, "P0-07");
+  const phaseToggle = page.locator(
+    `#phase-${taskPhase.id} > button[aria-controls="phase-body-${taskPhase.id}"]`,
+  );
+  if ((await phaseToggle.getAttribute("aria-expanded")) !== "true") {
+    await phaseToggle.click();
+  }
   const taskToggle = page.getByRole("button", {
     name: /P0-07 Financial Domain Model/,
   });
   await taskToggle.click();
+  require((await phaseToggle.getAttribute("aria-expanded")) === "true");
+  stage = "healthy roadmap tab return preserves draft expansion and scroll";
   await page
     .getByRole("combobox", { name: "Author", exact: true })
     .selectOption("me");
@@ -718,6 +727,7 @@ try {
   );
   stage = "portal retained task expansion";
   require((await taskToggle.getAttribute("aria-expanded")) === "true");
+  require((await phaseToggle.getAttribute("aria-expanded")) === "true");
   stage = "portal retained author filter";
   require(
     (await page
