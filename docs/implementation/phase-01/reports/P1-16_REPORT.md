@@ -38,6 +38,16 @@ not a reason to stop this independent synthetic task. No more urgent eligible
 task was found under current Sandbox-only scope. Existing security/hosted-CI
 follow-ups remain visible, with no waived tests or lowered scanner thresholds.
 
+| Supplied correction | Current assessment and handoff |
+|---|---|
+| HIST-01 provider date/range/change contract | Proposed provider-owner research; verify pagination, changed/removed semantics and rights before optimizing requests |
+| HIST-02 bounded changed-range sync | Proposed after HIST-01 evidence; retain reconciliation fallback, never infer deletion from an incomplete snapshot or invent a cadence |
+| HIST-03 database-first history/freshness | P1-19/20 handoff; categories already use local stored observations, no network on read |
+| HIST-04 reuse paid enrichment | P1-15/19/22 handoff; reading existing selected fields differs from new direct paid submission; P1-16 adds none |
+| HIST-05 storage/TLS/keys/restore | P1-21/25 documentary/readiness priority before real data; no new infrastructure authority |
+| HIST-06 retention/export/erasure/restore suppression | P1-21 priority before real data; category derivatives explicitly included, no premature deletion promise |
+| HIST-07 call/budget/cost baseline | Proposed provider/P1-22 research before expanded usage; no paid experiment or new timer authorized |
+
 ## Implementation plan and compatibility
 
 Versioned stable hierarchical category catalogue and exact, source/schema-scoped
@@ -56,6 +66,43 @@ deductibility. Fifteen closed steps; no numerical denominator/phase acceptance.
 
 ## Validation and closure
 
-Implementation, meaningful unit/actual PostgreSQL authorization/concurrency/
-mapping-version/manual-correction tests, restore and final documentation checks
-pending. No completion or new vendor verification claimed.
+Financial implementationfdb814b adds a pure39-code catalogue/projection, internal
+taxonomy service and additivep116_0024. Four private forced-RLS tables retain exact
+mapping releases and category-only decisions. Fixed functions use Owner/tenant/
+consent/source checks and CAS/idempotency. Reconciliation preserves manual category
+decisions on would-be shadows. No HTTP/OpenAPI/UI/worker/acquisition surface changes.
+
+Native Python quality at6b9236b: `scripts/ci-check.py python`, exit0,585 unit cases,
+zero omissions; format107 checked/108 unchanged debt, mypy and repository/infra
+checks pass. Windows selected taxonomy/evidence regressions:27 tests plus12
+subtests, exit0. Repository syntax/hygiene:641 text files, exit0/no findings;
+this is hygiene, not a security certification.
+
+First native backend candidatefdb814b failed during migration compilation:
+PL/pgSQL's IF/CASE parsing required parentheses around the schema CASE expression.
+Fixed in6b9236bb5921a27f3767e7a806d810a82f3b29f3 without changing checks or scope.
+A local commit initially lacked identity and therefore did not advance the bundle;
+the second dispatch ran the same oldfdb814b and failed identically. This duplicate
+is not a new-source check. The corrected dispatch explicitly verified6b9236b;
+actual PostgreSQL, clean/recovery and full broker checks remain pending.
+
+Candidate6b9236b then compiled SQL but correctly failed PostgreSQL DDL ordering:
+seed insertion queued deferred self-FK events, so later ALTER TABLE RLS was denied
+as ObjectInUse. Fix8fb771d seeds after security DDL; constraints/RLS stay intact.
+The failure is retained, not counted as a passing integration result. Corrected
+native quality/backend/workers dispatch is bound to8fb771d.
+
+At8fb771d the repeated native quality exits0 again:585 units/zero omissions and
+the unchanged lint/type/repository/format gates. Windows
+`scripts/export-openapi.py --check` exits0; actual public schema is unchanged.
+`git diff1774b74` confirms existing finance/app/client, lockfile and runtime base
+image paths are unchanged. Final PG/worker and committed progress checks remain
+pending; the implemented precedence decision is already supplied by the maintainer.
+
+Documentation created: FINANCIAL_TAXONOMY and accepted ADR-020. Updated domain,
+provider storage/FinGoal handoff, access/classification/consent/retention/threat,
+phase precedence amendment/reconciliation and traceability. ROADMAP registers
+PLAN-P1-HISTORY-001 with owner/revisit conditions; supplied proposed plan and two
+unrelated transfer artifacts remain unmodified/untracked. No plan section becomes
+a new task, hard dependency or numerical denominator. No completion or new vendor
+verification claimed while required native checks are pending.
