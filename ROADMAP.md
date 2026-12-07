@@ -24,6 +24,11 @@ is added. P1-19/20 retain database-first history/quality, P1-21 privacy/storage 
 P1-22 measured usage/cost. PLAN-02/03 remain proposals. Security/hosted-CI follow-ups
 and independent P1-26 acceptance remain; no threshold or policy waived.
 
+Actual progress-only publication2026-12-07T20:12:10Z from4dac044c: Phase1/
+P1-18,26 visible/18 closed,stale=false,mandatory/progress null,HTTPS200. All six
+service/image/start-time/release markers are unchanged. The P1-18 report retains
+the protected publication receipt; financial source schema0026 is not deployed.
+
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their

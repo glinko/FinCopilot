@@ -15,6 +15,11 @@ review/synthetic application. Its actual reader/publication evidence is recorded
 separately in the report after publication; the previous P1-17 receipt remains
 in its report. No financial worker or provider activation.
 
+Actual progress-only publication2026-12-07T20:12:10Z from4dac044c: Phase1/
+P1-18,26 visible/18 closed,stale=false,mandatory/progress null,HTTPS200. All six
+service/image/start-time/release markers are unchanged. The P1-18 report retains
+the protected publication receipt; financial source schema0026 is not deployed.
+
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
 Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;

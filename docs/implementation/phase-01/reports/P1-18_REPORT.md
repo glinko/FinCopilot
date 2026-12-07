@@ -176,3 +176,40 @@ No push/main merge, Actions, application deployment, provider purchase/activatio
 new live subscription/scheduler or new infrastructure. Application remains
 8e9ca1c/schema p114_0022, review/synthetic; source schema0026 is not deployed.
 Independent P1-26 phase review/acceptance remains mandatory. Stop after P1-18.
+
+## Final committed metadata and progress-only publication
+
+Closure metadata revision `4dac044c461651988728d5e6246202f0c8de745c` passed the
+native protected `p118-final-check.py b2bc55647895e04917238c992531219ad941f80e`:
+exit0; source/core/harness and broker-only AST equivalence; all26 immutable
+migration pins (old25 unchanged), unchanged108 debt baseline, schema1 manifest
+IDs/paths/DAG,16 foundation/18 Phase1 closures, P1-19 pending, independent P1-26
+gate, HIST proposals and null numerical denominator retained. Actual snapshot/
+publisher checks:39 pass,12 subtests,4.63s. Unchanged scanner binary/policy/canary
+passes; redacted Gitleaks `eef4c36..HEAD` has zero new findings. Local
+`python -X utf8 scripts/check_repository.py --syntax` exits0,656 text files,
+zero errors; this heuristic is not a security certification.
+
+Progress-only command, exit0:
+`/srv/fincopilot/p015-verification/.venv/bin/python
+/srv/fincopilot/deployment-records/p118-publish.py
+4dac044c461651988728d5e6246202f0c8de745c`.
+The first system-`python3` invocation lacked the project module and exited1 at
+import before staging/writes; the project-venv invocation above succeeded.
+
+Actual publication2026-12-07T20:12:10.438121Z (15:12 America/New_York), source
+`4dac044c461651988728d5e6246202f0c8de745c`, previous
+`97f3828af8ce249ee515bf4379f6c34a597c3224`. Current deployed reader:
+Phase1/checkpointP1-18,26 visible tasks/18 closures, mandatory/progress null,
+stale=false. Canonical `https://fincopilot.rootnode.cv/roadmap/` returns200 with
+normal TLS verification. Actual deployed API parsed the staged committed
+snapshot before replacement; operation/sync locks, ancestry and rollback guards
+were retained. Protected previous pair and minimal receipt:
+`/srv/fincopilot/deployment-records/p118-4dac044c-publication/`.
+
+All six review service IDs, image IDs, start times, health and release/deployment
+marker hashes are unchanged. No financial DB read/write/migration, application
+restart/deployment, worker/provider activation, schedule change or GitHub action.
+Application remains the separately recorded8e9ca1c/p114_0022 review/synthetic
+release; new source schema0026 is not deployed. Publication/receipt metadata
+does not change the verified executable or test revision.
