@@ -13,6 +13,7 @@ from pathlib import Path
 
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
+    "test_data_quality": {"test_worker_cannot_execute_human_quality_authorization"},
     "test_domain_events": {
         "test_broker_receipt_commit_serializes_before_successful_revocation",
         "test_broker_receipt_duplicate_reorder_and_privilege_negatives",
@@ -119,6 +120,18 @@ MIGRATION = (
 )
 RECOVERY = ("tests.backend.integration.prepare_recovery", "test_checkpoint")
 REQUIRED_INTEGRATION = BROKER_TESTS | {
+    (
+        "tests.backend.integration.test_data_quality",
+        "test_local_success_and_empty_history_are_not_bank_completeness",
+    ),
+    (
+        "tests.backend.integration.test_data_quality",
+        "test_foreign_tenant_admin_and_no_consent_never_leak_account_references",
+    ),
+    (
+        "tests.backend.integration.test_data_quality",
+        "test_quality_locks_authorization_through_commit_and_revoke_removes_all_counts",
+    ),
     (
         "tests.backend.integration.test_domain_events",
         "test_atomic_rollback_idempotent_source_retry_and_strict_envelope",

@@ -173,6 +173,7 @@ def main():
                 "taxonomy",
                 "attribution",
                 "domain_events",
+                "data_quality",
                 "finance",
                 "providers.quiltt",
                 "providers.normalization",
@@ -191,6 +192,12 @@ def main():
                 (
                     STACK.ROOT
                     / "packages/financial-domain/src/fincopilot_financial_domain/attribution.py"
+                ).read_bytes()
+            ).hexdigest()
+            hashes["fincopilot_financial_domain.quality"] = hashlib.sha256(
+                (
+                    STACK.ROOT
+                    / "packages/financial-domain/src/fincopilot_financial_domain/quality.py"
                 ).read_bytes()
             ).hexdigest()
             audit = (

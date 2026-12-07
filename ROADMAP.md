@@ -1,6 +1,8 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-18 Domain Event System, verified at
+Current implementation: P1-19 Data Quality Engine in_progress on
+`codex/p1-19-data-quality`, base/main c7b98a8 after explicit maintainer acceptance
+and authorized push/fast-forward integration. Last verified step: P1-18, at
 b2bc55647895e04917238c992531219ad941f80e.613 native units;421 full restricted PostgreSQL/RabbitMQ cases,
 zero omissions.343 current cases/78 exact broker omissions, clean/recovery,
 protected0026 restore and DB-loss checks pass with unchanged limits. Minimal
@@ -9,9 +11,9 @@ and idempotent receipt-only consumption retain source facts and independent
 financial access. See [report](docs/implementation/phase-01/reports/P1-18_REPORT.md)
 and [event contract](docs/architecture/DOMAIN_EVENTS.md).
 Eighteen Phase1 steps closed; no numerical denominator or phase acceptance.
-P1-19 is next only on a fresh invocation; no second task started.
+P1-19 is explicitly assigned; only that implementation task is active.
 
-P1-15 is on main; P1-16/P1-17/P1-18 remain local source work. The financial
+Accepted P1-01 through P1-18 history is on main c7b98a8. P1-19 is local work. The financial
 application remains8e9ca1c/p114_0022 review/synthetic. No new worker/provider/
 subscription enrollment, HTTP/UI or application deployment. All26 tasks are
 approved for display separately from numerical progress. The source projection
