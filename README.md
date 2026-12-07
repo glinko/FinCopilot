@@ -13,13 +13,13 @@ isolated review profile, validated repository snapshots, protected uploads and
 encrypted recovery. Task/source acceptance is recorded separately.
 [Accepted source and publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md)
 distinguish source acceptance, deployed runtime and final task acceptance.
-Latest recorded review release is `review-20261207-p114-b5fd5c6`, schema `p114_0022`;
-see the [P1-14 publication receipt](docs/implementation/review-environment/P1-14_PUBLICATION_RECEIPT.md).
+Latest recorded review release is `review-20261207-rmck-8e9ca1c`, schema `p114_0022`;
+see the [roadmap checklist publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Phase1 has14 verified closed steps. P1-15 development in a separate branch is not
 part of this accepted-history baseline. Provider workers and external enablement
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
 The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)
-is a separate API/web source change awaiting publication. Its task list does not
+is published with26 listed steps and14 completion checkmarks. Its task list does not
 approve a numerical phase denominator. Daily documentation upkeep is scheduled
 for09:00 America/New_York in the maintainer's Codex chat.
 

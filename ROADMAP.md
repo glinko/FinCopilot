@@ -6,7 +6,10 @@ selection verified at f13a2e569bc3e7a808feaf6ffb8d148557074597.529 native units,
 omissions, clean/protected0022 restore and DB-loss checks pass. Fourteen Phase1 steps
 closed. P1-15 FinGoal enrichment is in progress in a separate development branch;
 it has no verified completion receipt in this accepted-history baseline.
-Accepted history is now published asb5fd5c6/p114_0022, review/synthetic. Current
+Accepted financial history remains P1-14; the roadmap correction is now published
+as8e9ca1c/p114_0022, review/synthetic. See its
+[publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+Current
 development is Phase1; the deployed application includes P1-14, while later work
 keeps separate source/publication gates. See the
 [task report](docs/implementation/phase-01/reports/P1-14_REPORT.md).
@@ -20,7 +23,8 @@ Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/S
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
 accepted scope and follow-ups. Phase0 now16/16 scoped task acceptances; F16-01/02 remain. Phase1 has fourteen closed
-steps; P1-14 is the latest verified closed step and is deployed atb5fd5c6/p114_0022.
+steps; P1-14 is the latest verified closed step in this release baseline, now
+published with the checklist correction at8e9ca1c/p114_0022.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/P1-14_PUBLICATION_RECEIPT.md).
 Provider activation and independent phase acceptance remain separate. Historical checkpoints below retain their
@@ -36,7 +40,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed listed tasks; denominator not approved) | P1-01 through P1-14 closed with source-bound evidence; accepted history published atb5fd5c6/p114_0022; separate P1-15 development remains unclosed; phase closure requires independent review/acceptance |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 proposed listed tasks; denominator not approved) | P1-01 through P1-14 closed with source-bound evidence; history/checklist published at8e9ca1c/p114_0022; separate P1-15 development excluded from this release; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
@@ -61,8 +65,8 @@ The public progress projection still counts only the approved Phase 0 task pack;
 its earliest unfinished phase is not a prohibition on the explicitly authorized audit.
 No Phase 1 completion percentage is published before its task denominator is approved.
 The Phase1 checklist now has curated P1-01 through P1-26 descriptions and verified
-completion evidence, independently of the counting denominator. This source change
-awaits a compatible API/web publication; see the [checklist report](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md).
+completion evidence, independently of the counting denominator. The compatible
+API/web and checklist are published; see the [checklist receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Daily09:00 America/New_York upkeep checks documentation against recorded evidence;
 it does not authorize app deployment or phase acceptance.
 

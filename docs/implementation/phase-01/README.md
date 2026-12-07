@@ -7,8 +7,8 @@ Current completed step: P1-14 balance synchronization, implementer_verified at
 See [report](reports/P1-14_REPORT.md) and [balance contract](../../architecture/BALANCE_SYNCHRONIZATION.md).
 Fourteen Phase1 steps closed; no denominator or phase acceptance inferred. Internal
 balance service/source choice is ready for composition; callers/provider activation
-remain separate. Accepted source0022 is published atb5fd5c6; see the
-[P1-14 receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md).
+remain separate. Accepted source0022 is published with the roadmap checklist
+at8e9ca1c; see the [checklist receipt](../review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Separate P1-15 FinGoal enrichment development is active but remains unclosed and
 is not included in this accepted-history portal candidate.
 
@@ -20,8 +20,8 @@ ordinary testing step, not a phase approval gate. One step per invocation remain
 
 P1-05 is maintainer-accepted at009fec3 with its stated pre-enablement/live-E2E
 limits. Phase1 closed steps:14; no mandatory denominator is inferred. Original
-review checkpoints below are historical. Latest recorded runtime isb5fd5c6/p114_0022,
-review/synthetic; [actual publication receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md).
+review checkpoints below are historical. Latest recorded runtime is8e9ca1c/p114_0022,
+review/synthetic; [actual publication receipt](../review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Maintainer accepted P1-10, authorized its publication and exactly P1-11. That
 step was verified and confirmed; a subsequent continuation verified P1-12. No
 phase acceptance or implementation batch is inferred.

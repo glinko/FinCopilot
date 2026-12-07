@@ -34,3 +34,8 @@ Read-only preflight found six healthy review services atb5fd5c6/P1-14, fresh
 progress,6.58GB disk free and about4GB available memory. Separate P1-15 validation
 owns the shared resource window; wait for its lock rather than interrupting it.
 No release has occurred merely by writing this plan.
+
+Published at2026-12-07T15:16:44.790615Z asreview-20261207-rmck-8e9ca1c.
+See the [actual receipt](ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md); the checked
+API/web, source-bound projection and normal-HTTPS browser proof are recorded
+there. This plan's original preflight and approval limits remain unchanged.

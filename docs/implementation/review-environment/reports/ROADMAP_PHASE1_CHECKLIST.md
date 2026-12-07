@@ -1,6 +1,8 @@
 # Roadmap Phase 1 checklist and documentation upkeep
 
-Status: review; source verified, source-bound publication approval pending.
+Status: completed within the bounded requested correction; maintainer-accepted
+and published. Decision: «принял. подтверждаю» against846b2fb. See the
+[actual publication receipt](../ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Explicit maintainer request, 2026-12-07: keep documentation
 and the hosted roadmap current; display Phase1 steps like Phase0, with verified
 completion checkmarks. This bounded portal correction does not execute P1-15.
@@ -97,6 +99,11 @@ settings, without altering global Git configuration. Build-generated next-env
 changes are removed from the review diff; no lockfile/dependency/source upgrade.
 
 ## Publication handoff and remaining gate
+
+Historical pre-publication handoff follows. The maintainer subsequently accepted
+the exact revision and authorized publication; the receipt above supersedes the
+pending gate for this correction only. Original implementation/failure evidence
+is preserved; overall INFRA-REVIEW-01 and phase acceptance are not inferred.
 
 The existing [deployment runbook](../../../operations/REVIEW_DEPLOYMENT_RUNBOOK.md)
 requires an independently accepted, source-bound release before promotion. This
