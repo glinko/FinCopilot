@@ -160,20 +160,6 @@ async def evaluate(
                 or not request.start <= row["transaction_date"] <= request.end
             ):
                 continue
-            enrichment = (
-                (
-                    await context.session.execute(
-                        text(ENRICHMENT),
-                        {
-                            "tenant": context.scope.tenant_id,
-                            "target": row["id"],
-                            "revision": row["source_revision"],
-                        },
-                    )
-                )
-                .mappings()
-                .one_or_none()
-            )
             purpose_raw = await attribution.snapshot(context, row["id"])
             category_raw = None
             try:
@@ -185,6 +171,25 @@ async def evaluate(
                 # Accepted enrichment-history authority can be unavailable while
                 # local bank/source consent remains valid. Do not bypass it or
                 # erase stored facts; this dimension is explicitly unknown.
+            # The snapshot's accepted enrichment-history check locks every
+            # included source and the route. Status/timestamps require that
+            # authority too; direct table RLS alone is not sufficient.
+            enrichment = None
+            if category_raw is not None:
+                enrichment = (
+                    (
+                        await context.session.execute(
+                            text(ENRICHMENT),
+                            {
+                                "tenant": context.scope.tenant_id,
+                                "target": row["id"],
+                                "revision": row["source_revision"],
+                            },
+                        )
+                    )
+                    .mappings()
+                    .one_or_none()
+                )
             if any(
                 purpose_raw[key] != row[key]
                 for key in ("source_revision", "classification_revision", "allocation_revision")

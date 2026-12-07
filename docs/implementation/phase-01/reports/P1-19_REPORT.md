@@ -96,3 +96,29 @@ posted/period filtering and separately bounded enrichment lookup. Header overflo
 is explicit even for sparse/empty period samples. No timeout, assertion, sample
 fixture or authorization is relaxed. Explicit available-cash versus current/debt
 presence is also required for F1-027; unknown availability is never zero/cash.
+
+Candidate118cf97f4398289535d26d1118630de8f379f1ed: native python2 exit0,
+639 units/17.57s,120 typed modules,119 formatted files and108 unchanged debt files.
+Backend2 exit1:215 pass/44 broker skips before fail-fast,206.98s. All new
+non-broker quality tests passed, including the102-header bound and outage cases.
+The later existing maximum24-month demo pagination test failed during reset with
+SQL57014; accepted reset/event writer migrations are unchanged. This is not a
+passing integration profile. A bounded fresh isolated backend3/worker3 repeat
+uses the exact same source/fixtures/timeouts; evidence is recorded separately.
+
+Backend3 also exited1 on the unchanged118cf97 source:306 pass/65 exact broker
+skips before fail-fast,415.82s. The earlier pagination/reset case passed this
+time; `test_maximum_24_month_demo_imports_and_resets_for_each_persona[multiple_businesses]`
+then timed out57014 during reset. No quality case failed. No further blind retry
+is authorized by this evidence: compare the full accepted-main c7b98a8 baseline
+under the same harness, collect sanitized SQL function context on failure, then
+run the full current-source worker profile independently. Status remains
+in_progress; the unexecuted closure plan is not completion or test evidence.
+
+Final source inspection found that status/timestamp lookup preceded the accepted
+enrichment-history authority check. Moved that lookup after successful category
+snapshot/source-route locking; denial now makes the observation metric and both
+timestamps unknown too. Strengthened the outage negative accordingly; no accepted
+history/RLS function or grant changed. Windows Ruff check/format and full mypy
+pass/120 modules. This refinement needs fresh native source-bound evidence;
+118cf97 quality/PG results are not silently attributed to the newer code.

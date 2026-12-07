@@ -122,3 +122,10 @@ Consumer handoff: P1-17/P1-19 can invoke the bounded service explicitly and rend
 source/time metadata; P1-21 handles scoped erasure; Phase2 must separate cash,
 liabilities, available credit, currencies and ownership and apply an explicit
 freshness policy. No Phase2 calculation or UI workflow is implemented here.
+
+P1-19 now implements that bounded internal quality consumer. See
+[DATA_QUALITY](DATA_QUALITY.md): selected observation only, no backfill of unknown
+values, explicit trustworthy source clock and caller-supplied age policy.
+Current-balance presence and available-cash presence remain independent; an
+available zero is known, missing availability is unknown, and credit capacity is
+never cash. Quality returns qualifications, not amounts or a Safe-to-Spend result.

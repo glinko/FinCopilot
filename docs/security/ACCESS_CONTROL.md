@@ -229,3 +229,15 @@ Accountant. Private helper execution and direct table access stay revoked; origi
 financial RLS is unchanged. Reader locks/checks both authority generations, exact
 business membership/disclosure version, consent and source input digest. Revocation
 is independent; no admin bypass, global hidden count or arbitrary source filter.
+
+## P1-19 quality evidence
+
+Quality uses current source Owner and financial_data consent, independently of
+business attribution/disclosure. Additive0027 grants the app only EXECUTE on a
+fixed, bounded `quality_lock(uuid[])`; no direct UPDATE/financial access is added
+and workers receive no EXECUTE. Existing RLS filters before limits/denominators.
+Authorization roots remain locked through the calling transaction; changed source
+revisions cause conflict. An unavailable enrichment snapshot is unknown evidence,
+never permission to bypass its access checks. Results are ephemeral evidence,
+not transferable grants or reusable authorization. See
+[DATA_QUALITY](../architecture/DATA_QUALITY.md).

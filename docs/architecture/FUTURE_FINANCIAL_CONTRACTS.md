@@ -53,3 +53,14 @@ contract in [ATTRIBUTION_DISCLOSURE](ATTRIBUTION_DISCLOSURE.md). This does not c
 full Phase2 matching or Phase3 expense/tax intelligence. Broad source sharing,
 accountant mutation/enrollment, public transport, real-data rights and complete
 privacy/export lifecycle remain separately assigned. Preserve qualified inputs.
+
+## P1-19 bounded quality handoff
+
+[DATA_QUALITY](DATA_QUALITY.md) defines the internal database-first readiness
+contract. Consumers must bind capability, source Owner/consent scope, purpose,
+currency, period, explicit age policy and evaluation time. Stored-history reads
+make no provider calls; local ingestion or successful background work does not
+prove bank freshness or complete history. Current coverage/alignment proof remains
+unknown where unavailable. P1-20 owns transport and visible qualifications;
+P1-21 owns retention/export/erase, P1-22 paid usage, and Phase2 owns analytics.
+An ephemeral quality result never grants access or replaces current authorization.

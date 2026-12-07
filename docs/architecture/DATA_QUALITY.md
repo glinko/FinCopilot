@@ -78,6 +78,10 @@ rolls back only its read savepoint and reports unknown evidence, preserving
 source/purpose data; it never bypasses P1-15/16 gates or exposes protected provider
 observations. Source authorization itself cannot be downgraded this way: its roots
 are verified/locked before collection, and denied source access returns no data.
+Enrichment status and observation/retrieval timestamps are read only after the
+same accepted enrichment-history check has locked its source/route authority;
+direct table RLS alone is insufficient. If that check denies access, their
+metrics/timestamps also become unknown rather than exposing protected metadata.
 
 ## Denominators, currencies and status
 

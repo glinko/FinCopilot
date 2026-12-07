@@ -367,7 +367,10 @@ async def test_upstream_outage_preserves_bank_facts_without_bypassing_enrichment
     result = await evaluate(ledger)
     assert result.accounts and dict(result.groups[0].metrics)["canonical_records"].denominator == 1
     assert dict(result.groups[0].metrics)["categorized"].ratio is None
+    assert dict(result.groups[0].metrics)["enrichment_observed"].ratio is None
     assert dict(result.groups[0].metrics)["enrichment_aligned"].ratio is None
+    assert all(a.last_enrichment_observed_at_in_sample is None for a in result.accounts)
+    assert all(a.last_enrichment_received_at_in_sample is None for a in result.accounts)
     assert state(migration_engine, ledger) == before
 
 
