@@ -184,6 +184,20 @@ new live subscription/scheduler or new infrastructure. Application remains
 8e9ca1c/schema p114_0022, review/synthetic; source schema0026 is not deployed.
 Independent P1-26 phase review/acceptance remains mandatory. Stop after P1-18.
 
+## Subsequent attention item from P1-19 verification
+
+2026-12-07: the unchanged accepted main c7b98a8 full native profile reproduced
+SQL57014 in `test_maximum_24_month_demo_imports_and_resets_for_each_persona[multiple_businesses]`
+during `app.demo_reset`,290 pass/64 exact broker omissions before fail-fast,
+398.98s. P1-19 source118cf97 full backend and worker profiles reproduce it too;
+see [P1-19 evidence](P1-19_REPORT.md). The precise slow statement/root cause is
+not yet established. Original successful source-bound P1-18 matrices above remain
+historical facts; no acceptance is erased or dependency marked blocked. Accepted
+P1-18 now carries this performance follow-up before a0026+ application rollout
+and final phase integration. Repair/profiling needs its own bounded assignment;
+statement limits, fixtures and assertions remain unchanged. Live review app is
+still p114_0022; no0026 rollout was made by this invocation.
+
 ## Final committed metadata and progress-only publication
 
 Closure metadata revision `4dac044c461651988728d5e6246202f0c8de745c` passed the

@@ -15,7 +15,10 @@ encrypted recovery. Task/source acceptance is recorded separately.
 distinguish source acceptance, deployed runtime and final task acceptance.
 Latest recorded review release is `review-20261207-rmck-8e9ca1c`, schema `p114_0022`;
 see the [roadmap checklist publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
-Phase1 has18 verified closed steps through P1-18 at verified sourceb2bc556/schema0026;
+Phase1 has18 verified closed steps through P1-18, integrated into main c7b98a8.
+P1-19 quality/readiness is implemented and under review: focused checks pass,
+full regression retains an existing demo-reset timeout reproduced on main.
+See the [P1-19 report](docs/implementation/phase-01/reports/P1-19_REPORT.md).
 this remains source work. See the
 [verified domain event report](docs/implementation/phase-01/reports/P1-18_REPORT.md).
 The running financial code/schema remains P1-14/0022. Provider workers and external enablement

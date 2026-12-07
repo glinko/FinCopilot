@@ -1,6 +1,6 @@
 # P1-19 — Data Quality Engine
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: review; implemented/tested source `dccfa6c5077028a2719ff721847cd89a685efa24`, not accepted | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-13, P1-14. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended dependencies: P1-13, P1-14, verified against actual accepted interfaces and reports. Explicit maintainer assignment authorized P1-19. No predecessor is reopened or marked blocked. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
 
 ## Pre-implementation audit
 
@@ -49,18 +49,18 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-19-TEST-001 | F1-040 stale balances/history and no reliable timestamps block/qualify capability. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-19-TEST-002 | F1-028 grouped currency, missing coverage, restricted account IDs/counts and zero denominators. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-19-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-19-TEST-001 | F1-040 stale balances/history and no reliable timestamps block/qualify capability. | Requirements/invariants enforced; actual command, environment and exit code retained | [Actual evidence and limits](reports/P1-19_REPORT.md) |
+| P1-19-TEST-002 | F1-028 grouped currency, missing coverage, restricted account IDs/counts and zero denominators. | Requirements/invariants enforced; actual command, environment and exit code retained | [Actual evidence and limits](reports/P1-19_REPORT.md) |
+| P1-19-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | [Actual evidence and limits](reports/P1-19_REPORT.md) |
 
 Source integration coverage: F1-027,F1-028,F1-032,F1-040. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
 - [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
 - [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
@@ -73,7 +73,7 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-19_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+Write `reports/P1-19_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. The original draft alone authorized no migration; explicit assignment authorized additive0027, now task-focused verified. Its acceptance pin remains pending review. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
 
 
 ## PLAN-P1-HISTORY-001 — proposed planning follow-up
@@ -87,3 +87,16 @@ Status: proposed. This addendum preserves the task's existing status, accepted
 revision/evidence and mandatory criteria. It is planning input for an explicitly
 authorized follow-up or affected future step; material policy/contract changes
 need their own decision. Section IDs are not new tasks or hard dependencies.
+
+
+## Actual review item
+
+Implementation and17 task-specific real PostgreSQL/broker cases are verified at
+dccfa6c5077028a2719ff721847cd89a685efa24. Full regression is red on the unchanged maximum24-month demo reset;
+the identical failure reproduces on accepted main c7b98a8 without P1-19. See the
+report for both failed profiles and focused migration/restore evidence. Keep
+P1-18 accepted with this newly observed follow-up; do not invent a dependency
+block or report full CI passing. Decide the bounded reset-performance repair or
+explicit handling of this baseline failure before P1-19 closure. This concrete
+failed check is the reason for a review exception under STEP_ACCEPTANCE_POLICY,
+not a restored blanket independent-review gate. P1-20 is not started.

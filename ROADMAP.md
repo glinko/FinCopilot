@@ -1,35 +1,32 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-19 Data Quality Engine in_progress on
-`codex/p1-19-data-quality`, base/main c7b98a8 after explicit maintainer acceptance
-and authorized push/fast-forward integration. Last verified step: P1-18, at
-b2bc55647895e04917238c992531219ad941f80e.613 native units;421 full restricted PostgreSQL/RabbitMQ cases,
-zero omissions.343 current cases/78 exact broker omissions, clean/recovery,
-protected0026 restore and DB-loss checks pass with unchanged limits. Minimal
-transactional outbox envelopes, source/consent generation fences, bounded leases
-and idempotent receipt-only consumption retain source facts and independent
-financial access. See [report](docs/implementation/phase-01/reports/P1-18_REPORT.md)
-and [event contract](docs/architecture/DOMAIN_EVENTS.md).
-Eighteen Phase1 steps closed; no numerical denominator or phase acceptance.
-P1-19 is explicitly assigned; only that implementation task is active.
+Current task: P1-19 Data Quality Engine, review at source `dccfa6c5077028a2719ff721847cd89a685efa24` on
+codex/p1-19-data-quality.639 native units/120 typed modules and all17 focused
+real PostgreSQL/broker quality cases pass; task-only backend16/one exact broker
+omission, clean/recovery/protected0027 restore and DB-loss checks pass. Readiness
+separates source clocks, local writes, history completeness, cash, currency,
+classifications/enrichment and actual source/consent authority. Unknown proof
+remains unknown. See [report](docs/implementation/phase-01/reports/P1-19_REPORT.md)
+and [contract](docs/architecture/DATA_QUALITY.md).
 
-Accepted P1-01 through P1-18 history is on main c7b98a8. P1-19 is local work. The financial
-application remains8e9ca1c/p114_0022 review/synthetic. No new worker/provider/
-subscription enrollment, HTTP/UI or application deployment. All26 tasks are
-approved for display separately from numerical progress. The source projection
-selects Phase1/checkpointP1-18,18 completions and no percentage. Actual progress-only
-publication is recorded separately in the report; previous P1-17/97f3828 evidence
-is preserved in its report. Source schema0026 is not a deployed schema.
+Full regression remains red: existing maximum24-month multiple-business demo
+reset times out57014 on accepted main c7b98a8 too, without P1-19. The accepted
+P1-18 remains completed with this newly observed attention item; no dependency
+is blocked or auto-reopened. P1-19 closure awaits this concrete regression decision.
+Bounded reset profiling/repair is a priority before0026+ rollout and final phase
+integration. P1-20 is not started;18 steps closed,26 visible, no approved numerical
+denominator/percentage or phase acceptance.
 
-All proposed HIST-01–07 addenda/traceability are retained. No provider/paid request
-is added. P1-19/20 retain database-first history/quality, P1-21 privacy/storage and
-P1-22 measured usage/cost. PLAN-02/03 remain proposals. Security/hosted-CI follow-ups
-and independent P1-26 acceptance remain; no threshold or policy waived.
+Accepted history through P1-18 was pushed/fast-forwarded to main c7b98a8. Its
+automatic CI47910135669 has security/hosted failures, quality/PG-worker green.
+No all-green claim. P1-19 remains local source. Financial application is unchanged
+8e9ca1c/p114_0022 review/synthetic;0027 is not deployed. Progress-only metadata
+refresh is recorded separately; source checkpoint remains last completed P1-18,
+with the P1-19 review state visible. No application/provider/worker activation.
 
-Actual progress-only publication2026-12-07T20:12:10Z from4dac044c: Phase1/
-P1-18,26 visible/18 closed,stale=false,mandatory/progress null,HTTPS200. All six
-service/image/start-time/release markers are unchanged. The P1-18 report retains
-the protected publication receipt; financial source schema0026 is not deployed.
+All HIST-01–07 and PLAN-02/03 proposals retained. P1-20 owns local-history
+transport/UI, P1-21 privacy/storage and P1-22 measured usage/cost. Independent
+P1-26 review remains. No new phase, infrastructure or implementation batch.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 

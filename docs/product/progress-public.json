@@ -287,7 +287,8 @@
     "P1-15": "Existing permitted FinGoal category, recurring and tags are recorded as immutable source/schema/route/canonical-version observations. Pending, partial, unsupported and failed stay distinct; user decisions and bank facts are preserved. Scoped Sandbox and restricted database checks passed.",
     "P1-16": "Stable hierarchical categories, immutable scoped mappings and category-only Owner decisions; manual confirmations protected, unknowns and conflicts explicit.",
     "P1-17": "Independent purpose review, exact mixed allocations, uncertain transfer evidence and explicit revocable business-part disclosure to a scoped Accountant; private source access remains closed.",
-    "P1-18": "Versioned minimal envelopes extend the existing outbox atomically. Fenced leases, source/consent generation checks and a restricted receipt consumer prevent duplicate effects or replay after revocation/deletion."
+    "P1-18": "Versioned minimal envelopes extend the existing outbox atomically. Fenced leases, source/consent generation checks and a restricted receipt consumer prevent duplicate effects or replay after revocation/deletion.",
+    "P1-19": "Bounded database-first quality/readiness implementation is under review. Task-focused source/consent, clocks, cash/currency, coverage/sample and provider-outage checks pass; full regression retains an existing maximum-demo reset timeout reproduced on accepted main."
   },
   "tests": {
     "P0-07": [
@@ -347,6 +348,11 @@
       "613 native units; full421-case restricted PostgreSQL/RabbitMQ profile passes without omissions.",
       "Isolated343 current cases plus78 exact broker omissions; clean/recovery, protected0026 upgrade/restore, ACL/RLS, exact facts/history and database-loss checks pass.",
       "Rollback, publish ambiguity, lease recovery, duplicates/reordering, owner/consent/principal revoke-restore, forged/cross-tenant claims and bulk deletion covered; existing SQL/600s/900s limits preserved."
+    ],
+    "P1-19": [
+      "639 native units and120 typed modules pass.",
+      "Task-focused real PostgreSQL:16 pass/one exact worker omission; real broker/worker:17 pass/zero skips. Clean/protected0027 restore and DB-loss checks pass.",
+      "Full profile remains red: unchanged maximum24-month demo reset times out on accepted main too. No all-green CI or task acceptance claimed."
     ]
   },
   "limitations": {
@@ -405,7 +411,9 @@
       "PLAN-P1-HISTORY-001 / HIST-01 (proposed planning follow-up): Provider contract and storage rights. Record documented/demonstrated/unsupported/unknown date filters, timezone boundaries, page limits, ordering, corrections/removals and applicable storage/use rights. Verify the selected version and scoped Sandbox before enabling an optimization; retain unknown rights/capabilities as explicit limits."
     ],
     "P1-19": [
-      "PLAN-P1-HISTORY-001 / HIST-03 / HIST-04 (proposed planning follow-up): Qualified local-history freshness. Keep local write time, trustworthy source freshness, history coverage/gaps, enrichment coverage and background-work status distinct. Provider outage must not erase authorized stored facts or turn partial history into complete/fresh data. Readiness for later analytics must carry those qualifications."
+      "PLAN-P1-HISTORY-001 / HIST-03 / HIST-04 (proposed planning follow-up): Qualified local-history freshness. Keep local write time, trustworthy source freshness, history coverage/gaps, enrichment coverage and background-work status distinct. Provider outage must not erase authorized stored facts or turn partial history into complete/fresh data. Readiness for later analytics must carry those qualifications.",
+      "Review remains open for an existing maximum-demo reset timeout reproduced on accepted main without P1-19. No dependency is marked blocked and no failed check is reported as passing.",
+      "Internal source only; no HTTP/UI/application deployment/provider call/cache. Current bank-history completeness/source-sync and causal enrichment alignment remain unknown; explicit caller age policy required. Quality never grants access or implements future analytics/obligations."
     ],
     "P1-20": [
       "PLAN-P1-HISTORY-001 / HIST-03 (proposed planning follow-up): Read local history without provider calls. Plan lists/details/filters against the canonical PostgreSQL repository, with zero provider calls on opening/reopening history. Refresh requests a separate bounded job. Verify authorized stored-history reads during provider outage, cross-tenant/source denial and visible stale/partial states. Local retention, permission to view and permission to acquire new facts remain independent."
@@ -434,7 +442,8 @@
     "P1-18": [
       "Internal synthetic source work only. Subscriptions default disabled; no live enrollment, scheduler, application deployment, provider/worker activation, new HTTP/UI or external AI consumers.",
       "Broker carries four opaque references. The current consumer records a receipt and has no direct financial table access. A future reader must reauthorize its actual recipient/purpose independently.",
-      "Physical deletion tombstones and replay suppression do not prove every production erasure/export/restore stage; P1-21/P1-25 retain that work. Historical delivery is not automatically backfilled."
+      "Physical deletion tombstones and replay suppression do not prove every production erasure/export/restore stage; P1-21/P1-25 retain that work. Historical delivery is not automatically backfilled.",
+      "Subsequent native verification reproduced an existing maximum24-month demo reset SQL timeout on accepted main too. Acceptance retained with a profiling/repair follow-up before a0026+ rollout; no dependency marked blocked."
     ]
   },
   "changes": [
@@ -446,6 +455,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: Accepted P1-18 pushed and integrated into main c7b98a8. P1-19 quality implementation entered review after focused checks; full regression retains an existing demo-reset timeout reproduced on accepted main. No application deployment or phase acceptance.",
     "2026-12-07: P1-18 transactional domain events and recoverable authorization-bound receipt delivery verified under delegated step completion. P1-17 maintainer acceptance confirmed. Financial application deployment and independent phase acceptance remain separate.",
     "2026-12-07: P1-17 independent purpose review, uncertain transfers and explicit limited Sandbox business disclosures verified under delegated step completion and accepted ADR-021. Existing source RLS/ownership preserved; application publication and real-data use remain separate.",
     "2026-12-07: P1-16 stable taxonomy and protected category-only decisions verified under delegated step completion. All373 actual PostgreSQL/broker scenarios pass without omissions; runtime publication remains separate.",

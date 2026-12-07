@@ -1,24 +1,19 @@
 # Phase 1 — Financial Data Foundation
 
-Current completed step: P1-18 Domain Event System, implementer_verified at
-b2bc55647895e04917238c992531219ad941f80e.613 native units and421 full restricted PostgreSQL/RabbitMQ cases pass
-without omissions;343 current/78 exact broker omissions, clean/recovery,
-protected0026 restore, ACL/RLS/exact-history and DB-loss checks pass. Transactional
-minimal envelopes, source/consent generation fences and recoverable receipt-only
-delivery extend the existing outbox. See [report](reports/P1-18_REPORT.md) and
-[contract](../../architecture/DOMAIN_EVENTS.md).18 steps closed; no numerical
-denominator/phase acceptance. P1-19 is next only on a fresh invocation; no second
-task started. Branch codex/p1-18-domain-events retains all HIST proposals.
+Current task P1-19 Data Quality Engine is review at `dccfa6c5077028a2719ff721847cd89a685efa24`; not accepted.
+639 native units,120 typed modules;17 focused real PostgreSQL/broker cases,
+clean/recovery/protected0027 restore and DB-loss checks pass. Full regression
+fails on the unchanged maximum24-month demo reset, reproduced on accepted main
+c7b98a8 without P1-19. See [report](reports/P1-19_REPORT.md) for failed profiles
+and [quality contract](../../architecture/DATA_QUALITY.md). This actual failure
+is the concrete review item; no blanket independent step gate is restored.
 
-Progress-only publication is distinct from the unchanged8e9ca1c/p114_0022
-review/synthetic application. Its actual reader/publication evidence is recorded
-separately in the report after publication; the previous P1-17 receipt remains
-in its report. No financial worker or provider activation.
-
-Actual progress-only publication2026-12-07T20:12:10Z from4dac044c: Phase1/
-P1-18,26 visible/18 closed,stale=false,mandatory/progress null,HTTPS200. All six
-service/image/start-time/release markers are unchanged. The P1-18 report retains
-the protected publication receipt; financial source schema0026 is not deployed.
+P1-18 acceptance/history was pushed and integrated into main c7b98a8.18 steps
+remain closed,26 visible; no numerical denominator/phase acceptance. P1-18 remains
+completed with the reset follow-up; no dependency marked blocked. P1-20 not started.
+P1-19 is local source on codex/p1-19-data-quality; no app/provider/worker activation.
+Application remains8e9ca1c/schema p114_0022 review/synthetic. Progress metadata is
+updated separately with checkpointP1-18 and P1-19 review, not a19th acceptance.
 
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted

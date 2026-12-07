@@ -1,11 +1,11 @@
 # P1-19 — Data Quality Engine
 
-Status: in_progress. Explicit assignment 2026-12-07 after maintainer acceptance
+Status: review; source `dccfa6c5077028a2719ff721847cd89a685efa24`, not accepted. Explicit assignment 2026-12-07 after maintainer acceptance
 of P1-18 tipd31c8d4. Accepted code/test/history was pushed on
 `codex/p1-18-domain-events` and fast-forwarded/pushed to main at
 `c7b98a8ed2829d19376314608cb410c0b90dfe55`; main and origin/main agree.
 Automatic push CI: https://github.com/glinko/FinCopilot/actions/runs/47910135669
-(in_progress at startup; no success inferred). No manual workflow dispatch or
+(in_progress at startup; final failure recorded below). No manual workflow dispatch or
 application deployment. Root checkout's unrelated design/roadmap edits preserved.
 
 ## Audit, baseline and reconciliation
@@ -68,7 +68,7 @@ or production-readiness claim.
 
 ## Validation, acceptance and handoff
 
-Pending implementation and required actual P1-19 evidence. No closure claimed.
+Actual task-focused evidence and full-suite failures are recorded below. No completion or acceptance claimed.
 
 Implementation checkpoint: explicit-policy pure evaluator, bounded source-RLS
 collector and additive0027 fixed authorization lock. No source-time/completeness
@@ -109,8 +109,8 @@ uses the exact same source/fixtures/timeouts; evidence is recorded separately.
 Backend3 also exited1 on the unchanged118cf97 source:306 pass/65 exact broker
 skips before fail-fast,415.82s. The earlier pagination/reset case passed this
 time; `test_maximum_24_month_demo_imports_and_resets_for_each_persona[multiple_businesses]`
-then timed out57014 during reset. No quality case failed. No further blind retry
-is authorized by this evidence: compare the full accepted-main c7b98a8 baseline
+then timed out57014 during reset. No quality case failed. Stopped repeating the
+full current run and compared the full accepted-main c7b98a8 baseline
 under the same harness, collect sanitized SQL function context on failure, then
 run the full current-source worker profile independently. Status remains
 in_progress; the unexecuted closure plan is not completion or test evidence.
@@ -122,3 +122,93 @@ timestamps unknown too. Strengthened the outage negative accordingly; no accepte
 history/RLS function or grant changed. Windows Ruff check/format and full mypy
 pass/120 modules. This refinement needs fresh native source-bound evidence;
 118cf97 quality/PG results are not silently attributed to the newer code.
+
+
+## Final source, actual focused validation and review
+
+Source dccfa6c5077028a2719ff721847cd89a685efa24; branch codex/p1-19-data-quality. The implementation is ready for
+the concrete regression decision below; no source closure or new migration pin
+is claimed. Native CPython3.12/PostgreSQL/Redis/RabbitMQ, existing isolated tmpfs
+harnesses, actual restricted app/worker roles, synthetic-only fixtures and common
+resource lock. No statement/600s/900s deadline, fixture, assertion or full CI
+validator was weakened. The final driver explicitly selects task cases; it is
+not a full-suite success and is not substituted for the failed full profiles.
+
+Final protected driver/log:
+`/srv/fincopilot/deployment-records/p119-focused.py` / `p119-focused.log`.
+The driver delegates original resource creation/ownership/cleanup and clean/
+recovery/restore/database-loss checks to the existing harnesses. Only its declared
+current/worker test selection and its separate17-case identity validator differ;
+original committed full-profile collection validators remain unchanged.
+
+| Command / check | Actual result |
+|---|---|
+| `.venv/bin/python scripts/ci-check.py python` at final source | Exit0;639 units,120 typed modules, lint/format/repository guards;108 old debt files unchanged |
+| Task-only current PostgreSQL `tests/backend/integration/test_data_quality.py` | Exit0;16 pass/one exact broker-only omission;17 unique identities verified, no unexpected failure/skip |
+| Original clean/recovery/pg_dump/restore/database-loss stages in the task-focused backend driver | Exit0; clean migration/idempotence, protected0006→0027 upgrade/restore/owner/ACL/stable IDs/history/nulls/exact currency totals/runtime RLS; isolated readiness503/liveness200 |
+| Task-only real worker/broker profile, same test module | Exit0;17 pass/zero skips, all unique identities verified; installed worker/API/domain source hashes match |
+| Full backend2/backend3 at118cf97 | FAIL, preserved above; new quality cases pass, existing maximum-demo reset times out57014 |
+| Full accepted-main c7b98a8 baseline | FAIL;290 pass/64 broker skips,398.98s, same multiple_businesses24-month reset test/57014; no P1-19 source present |
+| Full actual worker profile at118cf97 | FAIL;371 pass/zero skips before fail-fast,562.48s, same maximum24-month reset/57014; protected log p119-workers4-0.log |
+
+Final focused durations: current16/one exact omission26.65s; clean2.86s;
+recovery1.31s; real broker/worker17 cases27.61s. Native units639/17.57s.
+The whole explicit focused driver exited0 and cleaned its own resources.
+
+Accepted-main comparison used the original full harness with read-only sanitized
+SQL-context collection only: `p119-diagnose.py` / `p119-baseline-main.log`.
+The failure reproduces without0027/new quality modules/tests, proving it is an
+existing baseline issue. It does not establish the precise slow statement or a
+fix; no repeat success, source acceptance or full-suite pass is fabricated.
+
+## Acceptance mapping and security/financial review
+
+| Requirement | Actual evidence / outstanding item |
+|---|---|
+| P1-19-TEST-001/F1-040 | Source clocks versus local writes; missing/stale/future timestamps; unknown history completeness; explicit age policy and per-capability status |
+| P1-19-TEST-002/F1-028/F1-032 | Separate currencies, Decimal ratios, zero/unknown denominator, canonical header/account limits, pending/removed exclusion, hidden scope filtered before counts and provider-outage stored-fact availability |
+| F1-027 | Current presence separate from known available cash, real available zero versus NULL and credit/debt capacity |
+| P1-19-TEST-003 | Actual tenant/Owner/consent/source checks, foreign/Accountant/direct-worker denial; in-flight consent serialization, expired context, changed revision conflict and no hidden references/counts |
+| Provider authority | Enrichment status/timestamps queried only after accepted history source/route locks; denied category/observation evidence unknown, no bypass |
+| Financial facts | Existing taxonomy/attribution projectors preserve confirmations; exact before/after source/history/classification/outbox unchanged; no financial amounts/sums/FX or analytics calculation returned |
+| Migration/rollback |0027 adds one fixed bounded app EXECUTE function only; no table UPDATE or worker grant,26 accepted migrations unchanged. Downgrade drops only its function without CASCADE/data loss; no deployment performed |
+| Full regression | Still red on an existing main reset timeout. This criterion and final closure remain unchecked; no auto-acceptance or P1-18 reopening |
+
+## Documentation impact and planning handoff
+
+Created architecture/DATA_QUALITY.md; updated BALANCE_SYNCHRONIZATION.md,
+FUTURE_FINANCIAL_CONTRACTS.md and security/ACCESS_CONTROL.md for clocks, cash,
+explicit source/route locks, unknown metadata and qualified future consumers.
+Maintained task/report/manifest, README/ROADMAP and curated public metadata.
+No HTTP/OpenAPI/client/env/dependency/role/retained quality record change; no ADR
+or retention-duration decision needed for this compatible internal contract.
+
+Implementation files: domain `quality.py`, API `data_quality.py`, additive
+`p119_0027_quality.py`, unit/integration `test_data_quality.py`. Existing
+`scripts/ci-pytest-evidence.py` now requires three core quality identities and
+enumerates exactly one new broker-only case; its repository fixture changes
+78→79 permitted broker identities without reducing collection minimums.
+`scripts/verify-workers.py` audits installed API/domain quality module hashes.
+
+18 steps remain closed,26 visible; P1-19 review, no denominator/percentage or
+phase acceptance. All proposed HIST-01–07 and PLAN-02/03 remain intact. HIST-03/04
+are addressed only at the qualified local-read boundary; HIST-01/02 own trustworthy
+acquisition/coverage proof. P1-20 owns transport/UI and local-history zero-call
+reads, P1-21 privacy/export/erase/restore, P1-22 measured paid usage. No future
+obligations, recurrence, tax/health, Safe-to-Spend/forecast algorithm or complete
+bank uniqueness/reconciliation is inferred. No new phase implementation authority.
+
+The higher-priority follow-up before a future0026+ rollout is bounded profiling
+and repair of the existing maximum-demo reset within unchanged SQL limits. Owner:
+maintainer/assigned repair; revisit before rollout and P1-25/P1-26 integration.
+Accepted P1-18 remains completed with attention needed; no manifest dependency
+block is introduced. P1-19 is review because of this actual failed regression,
+not blanket criticality or independent acceptance of every normal step.
+
+P1-18 acceptance/history was pushed and main fast-forwarded to c7b98a8. Automatic
+main CI47910135669 failed security/hosted jobs, quality/PostgreSQL/worker passed;
+no threshold change, unrelated repair or retry. P1-19 is local source only.
+Financial app remains8e9ca1c/schema p114_0022 review/synthetic;0027 is not deployed.
+Standing progress-only refresh, if performed, is recorded separately. No new
+infrastructure, provider/paid/network call, worker/subscription activation,
+application deployment or next task. Independent P1-26 phase gate remains.
