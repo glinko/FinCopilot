@@ -185,7 +185,7 @@ tasks:
   report: reports/P1-16_REPORT.md
 - id: P1-17
   name: Personal and Business Attribution
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:

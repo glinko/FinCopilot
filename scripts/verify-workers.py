@@ -6,10 +6,10 @@ import hashlib
 import importlib.util
 import json
 import os
-from pathlib import Path
 import secrets
 import socket
 import tempfile
+from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location("dev_stack", Path(__file__).with_name("dev-stack.py"))
 STACK = importlib.util.module_from_spec(SPEC)
@@ -171,6 +171,7 @@ def main():
                 "balance_sync",
                 "enrichment",
                 "taxonomy",
+                "attribution",
                 "finance",
                 "providers.quiltt",
                 "providers.normalization",
@@ -183,6 +184,12 @@ def main():
                 (
                     STACK.ROOT
                     / "packages/financial-domain/src/fincopilot_financial_domain/taxonomy.py"
+                ).read_bytes()
+            ).hexdigest()
+            hashes["fincopilot_financial_domain.attribution"] = hashlib.sha256(
+                (
+                    STACK.ROOT
+                    / "packages/financial-domain/src/fincopilot_financial_domain/attribution.py"
                 ).read_bytes()
             ).hexdigest()
             audit = (

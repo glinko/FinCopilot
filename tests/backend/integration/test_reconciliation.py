@@ -304,6 +304,35 @@ async def test_confirmed_category_on_shadow_prevents_implicit_reconciliation_los
             )
 
 
+async def test_confirmed_purpose_on_shadow_prevents_implicit_reconciliation_loss(
+    recon_source, ledger, migration_engine
+):
+    from fincopilot_api import attribution
+
+    seen = await ingest(
+        ledger, recon_source, ("purpose-one", "-5.00", "posted"), ("purpose-two", "-5.00", "posted")
+    )
+    one, two = await transactions(ledger)
+    observation = next(o for o in seen if UUID(o["transaction_id"]) == two.id)
+    try:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            row = await attribution.snapshot(context, two.id)
+            await attribution.review(
+                context, two.id, row["input_token"], 0, "personal", "confirmed", uuid4()
+            )
+        with pytest.raises(FinancialConflict):
+            await apply(ledger, recon_source, observation, one.id, 1, "same_transaction")
+        assert len(await transactions(ledger)) == 2
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            assert (await attribution.assessment(context, two.id)).confirmed
+    finally:
+        with migration_engine.begin() as db:
+            db.execute(
+                text("DELETE FROM app.purpose_reviews WHERE tenant_id=:tenant"),
+                {"tenant": ledger[3].tenant_id},
+            )
+
+
 async def test_identical_genuine_purchases_stay_distinct_until_explicit_confirmation(
     recon_source, ledger
 ):

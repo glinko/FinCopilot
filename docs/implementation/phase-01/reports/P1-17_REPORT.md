@@ -1,0 +1,97 @@
+# P1-17 — Personal and Business Attribution
+
+Status: in_progress. Explicit assignment2026-12-07 after maintainer acceptance of
+P1-16 at2e1b3331d30a7dc3fece184367d0418c0fbcd789. Base/clean integrated worktree:
+`C:/Users/admin/.codex/worktrees/p116-history-integration/FinCopilot`; new branch
+`codex/p1-17-attribution`. Exactly P1-17, no agents, push/main merge, Actions,
+application deployment, infrastructure change or new provider experiment.
+
+## Audit and baseline
+
+Read AGENTS0.5, execution/lifecycle/planning and step policies, vision/roadmap,
+Phase1 §§1.14/1.20.3/1.25.2, task/manifest/traceability, accepted CR-0001 closure,
+ADR-014/020 and existing financial/privacy/workspace services and restricted
+writers. P1-13 preserves canonical source identity; P1-16 stable taxonomy/manual
+confirmation protection is maintainer-accepted. Reuse their actual services and
+version fences, not just manifest flags. Preserve all24 accepted migration hashes.
+
+Windows baseline with this worktree's API/domain on PYTHONPATH:
+`C:/Users/admin/FinCopilot/.venv/Scripts/python.exe -m pytest
+tests/backend/unit/test_financial_domain.py tests/backend/unit/test_taxonomy.py -q`:
+exit0,52 passed. Prior585-unit/373-PG-worker evidence at8fb771d is historical,
+not a new execution. Native existing isolated harness/compact-VM resource lock and
+unchanged600/900s budgets will verify changed SQL and affected broker paths.
+
+## Reconciliation and plan
+
+Reuse exact signed Money/atomic allocation sets and source/classification CAS;
+no second allocation engine or automatic purpose/economic/tax rewrite. Add a pure
+versioned attribution assessment, Owner review receipts and basic uncertain
+transfer candidates. Candidates never merge sources, move money, confirm economic
+type or disappear from reporting. Owner purpose feedback must not reconfirm old
+category/economic/tax decisions merely by copying a full legacy classification.
+Source/decision changes must produce needs_review/conflict with old history intact.
+
+Actual missing decision: P1-DEC-04 disclosure remains explicitly pending in phase
+reconciliation. All current financial services are Owner-only; Accountant role is
+reserved but denies financial data, with no projection or grant service. The
+[concrete ADR-021 proposal](../../../decisions/ADR-021-limited-business-projection.md)
+defines a separate explicit grant and minimal allocated expense snapshot for an
+existing same-tenant Accountant, internal synthetic-only. Obtain the actual
+maintainer decision before implementing that access seam; independent Owner
+assessment/review/candidate work may proceed. Do not call denial-only behavior a
+passing positive F1-033 path or create role administration/provider rights.
+
+Append0025 only if needed; keep existing source writers and RLS unchanged.
+Review/source/allocation and recipient/consent races require real PostgreSQL,
+negative direct/table/list tests and atomic rollback. Forward-fix/restore only,
+no reset of shared state or destructive downgrade. No HTTP/OpenAPI/UI planned
+in this internal foundation step; P1-20 owns views.
+
+## Documentation and rolling planning
+
+Create attribution/disclosure/review contract; maintain domain/source lifecycle,
+privacy/access/consent/retention/threat, phase reconciliation, traceability and
+handoffs with actual implementation. ADR-021 is proposed until answered.
+PLAN-P1-HISTORY-001/HIST-01–07 remains proposed as integrated on accepted main:
+use local PostgreSQL evidence, zero provider calls on reads, no repeated paid
+enrichment. Freshness/rights/storage/retention/cost proposals remain assigned to
+P1-19/20/21/22/25/26; no new task/edge/denominator or cadence.
+
+Sixteen steps closed, projected17 only after actual completion. Mandatory
+denominator remains unknown, so no percentage/milestone claim. PLAN-02-001 and
+PLAN-03-001 remain: future analytics/expense intelligence must qualify source and
+review uncertainty, preserve currency, ownership and access boundaries, and never
+equate categories/business allocation with deductibility. No new phase execution.
+
+## Validation, closure and handoff
+
+Implementation and new unit/actual DB/worker/recovery/security checks pending.
+
+Actual maintainer answer to the concrete ADR-021 proposal: «Да, реализовать
+ограниченную проекцию». Record accepted bounded Sandbox grant, without source
+RLS changes, accountant mutation/role administration, HTTP/UI, deployment or
+real-data rights. Source/date/purpose/allocation and recipient/consent generations
+must invalidate old disclosures. Implement only this accepted seam; no extra
+independent approval of the same decision is required.
+
+First implementation checkpoint: pure attribution/transfer rules, fixed internal
+service and additive0025 (four forced-RLS receipt/projection tables, monotonic
+workspace-membership disclosure generation, source/consent/version-bound grants,
+private allowlist reader and reconciliation history guard). No legacy source RLS,
+financial scalar writer, category, tax or economic decision is widened/rewritten.
+Grant eligibility additionally requires a current independently confirmed expense,
+posted debit and explicit finalized business allocation; it is never a tax claim.
+
+Windows new pure cases:19 passed. Evidence-roster plus pure cases:29 tests/12
+subtests pass. Integration collection finds23 new attribution cases, not executed
+yet; one additional broker reconciliation guard case is enumerated separately.
+Initial local style/type findings were corrected before native verification;
+final ruff/format pass and `mypy --platform linux` passes114 source modules.
+Native installed-source audit now includes both new modules; exact broker-only
+omission roster adds only the new reconciliation test (70→71), with no skip/xfail
+permission in the full worker profile. Native checks remain pending.
+No current step completion or new provider verification claimed. Record actual
+decision, commands/source/results/criteria and final metadata separately. Ordinary
+closure follows step policy only after requirements/checks/docs and real questions
+are resolved; P1-26 retains independent phase acceptance. Stop after this task.

@@ -1,5 +1,14 @@
 # Phase 1 acceptance and scoped continuation log
 
+## P1-16 — maintainer confirmation and P1-17 assignment,2026-12-07
+
+«Принял P1-16. Продолжай P1-17 из ветки codex/p1-16-history-integration,
+учитывая актуальные корректировки плана» confirms integrated2e1b333 and the
+verified financial source8fb771d with its recorded limits. Exactly P1-17 starts
+from that clean baseline on codex/p1-17-attribution. HIST proposals stay proposed;
+no push/main merge, Actions, application deployment or provider activation granted.
+Open P1-DEC-04 disclosure is reconciled in the P1-17 report/ADR-021 proposal.
+
 ## P1-16 — implementer_verified,2026-12-07
 
 Verified financial source `8fb771d1f930bfefcaf867b1df7e0c10e7aed698` under
