@@ -74,3 +74,16 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-10_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. This authorized implementation appends p110_0018, preserving all17 applied predecessors; shared migration/deployment requires separate authorization. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+
+
+## PLAN-P1-HISTORY-001 — proposed planning follow-up
+
+HIST-01 / HIST-02: **Qualified webhook ranges**. See the [source plan](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+and its [planning integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+Check signed range metadata independently for each event type, duplicates, reordered/lost events and missing ranges. A notification is only a wakeup until its range/completeness semantics are demonstrated. Unknown/missing metadata never proves no changes or authoritative deletion.
+
+Status: proposed. This addendum preserves the task's existing status, accepted
+revision/evidence and mandatory criteria. It is planning input for an explicitly
+authorized follow-up or affected future step; material policy/contract changes
+need their own decision. Section IDs are not new tasks or hard dependencies.

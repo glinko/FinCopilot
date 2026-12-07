@@ -13,10 +13,20 @@ isolated review profile, validated repository snapshots, protected uploads and
 encrypted recovery. Task/source acceptance is recorded separately.
 [Accepted source and publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md)
 distinguish source acceptance, deployed runtime and final task acceptance.
-Current review release is `review-20261205-p104-e6686e1`, schema `p104_0013`; see the
-[P1-04 publication receipt](docs/implementation/review-environment/P1-04_PUBLICATION_RECEIPT.md).
-P1-05 Mock + opt-in Quiltt Sandbox Connector development is separate and not deployed; see its
-[runbook](docs/operations/CONNECTOR_RUNBOOK.md).
+Latest recorded review release is `review-20261207-rmck-8e9ca1c`, schema `p114_0022`;
+see the [roadmap checklist publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+Phase1 has15 verified closed steps at sourceea26035; P1-15/schema0023 is source-only,
+while the running financial code/schema remains P1-14/0022. Provider workers and external enablement
+retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
+The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)
+was published with26 listed steps and14 completion checkmarks; the current
+planning projection adds verified P1-15 and proposed HIST-01–07 while retaining
+the checklist. Its task list does not
+approve a numerical phase denominator. Daily documentation upkeep is scheduled
+for09:00 America/New_York in the maintainer's Codex chat as additional control;
+direct requests in that chat trigger the primary updates. See the proposed
+[history/storage/sync plan](docs/implementation/phase-01/HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+and [integration report](docs/implementation/phase-01/reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
 
 Read-only financial intelligence for personal, household and small-business
 workspaces. Development, tests and demonstrations use synthetic data.

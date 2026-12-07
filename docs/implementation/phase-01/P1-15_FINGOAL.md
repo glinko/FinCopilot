@@ -84,3 +84,16 @@ Maintainer requested independent provider switching/composition. See
 
 Independent enrichment handoff: consume embedded FinGoal results once and distinguish them from an external enrichment request. Route enrichment independently of account/transaction acquisition using canonical transaction/source revision, provider/configuration and known integration/model/policy versions. Preserve old results and user-confirmed decisions. Do not automatically re-enrich/backfill or retry ambiguous writes. Quiltt enrichment applies Environment-wide; local selection does not stop upstream processing/cost. Direct Plaid-to-Quiltt enrichment/import requires separate actual endpoint/entitlement/rights and mapping verification; imported enrichment copies must not become duplicate bank facts.
 This amends the design handoff; no implementation of this task is claimed by P1-03.
+
+
+## PLAN-P1-HISTORY-001 — proposed planning follow-up
+
+HIST-04: **Enrichment reuse follow-up**. See the [source plan](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+and its [planning integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+Reconcile against the now-closed b106f1b observations/effective-result contract. Reuse only results matching bank/source/canonical/schema/route versions and supported timestamps; verify unchanged rereads create no new processing/send effect, stale results are rejected and confirmed classifications survive. Reading existing remoteData is distinct from paid submission or upstream automatic enrichment; no cost saving or production right is inferred.
+
+Status: proposed. This addendum preserves the task's existing status, accepted
+revision/evidence and mandatory criteria. It is planning input for an explicitly
+authorized follow-up or affected future step; material policy/contract changes
+need their own decision. Section IDs are not new tasks or hard dependencies.

@@ -74,3 +74,16 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-21_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+
+
+## PLAN-P1-HISTORY-001 — proposed planning follow-up
+
+HIST-05 / HIST-06: **Storage protection, retention and erasure**. See the [source plan](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+and its [planning integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+Inventory live volumes/WAL/exports/backups/keys, prove actual encryption/TLS and separate key custody, and propose explicit RPO/RTO rather than claiming defaults. Define per-data-class rights/purpose/retention and scoped export/ordered erasure across observations, mappings, work/outbox/queues and derivatives. Verify partial external failure remains pending/failed and restored backups apply newer revocation/deletion suppression before service. No blanket seven-year or indefinite retention policy, infrastructure change or new client-data right is adopted.
+
+Status: proposed. This addendum preserves the task's existing status, accepted
+revision/evidence and mandatory criteria. It is planning input for an explicitly
+authorized follow-up or affected future step; material policy/contract changes
+need their own decision. Section IDs are not new tasks or hard dependencies.

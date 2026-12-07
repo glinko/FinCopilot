@@ -1,5 +1,16 @@
 # Accepted-state roadmap publication
 
+Primary upkeep is a direct maintainer request in the roadmap-maintenance chat:
+perform that requested documentation/planning update and compatible metadata
+publication in the same run. The existing daily09:00 America/New_York heartbeat
+is additional drift control. Its prompt was updated2026-12-07; the schedule and
+ACTIVE state are unchanged. It does not substitute for direct-request work.
+
+PLAN-P1-HISTORY-001/HIST-01–07 remain proposed planning input. Publish them as
+qualified phase outcome/task-detail/changelog text, keeping the UI's "Approved
+changes" cards for accepted changes. Preserve all completed task evidence and
+visible task lists when projecting a newer source; no new denominator is implied.
+
 P0-14 candidate; installation/activation awaits independent source acceptance.
 This is a metadata publisher, not a development scheduler or app deployment.
 The maintainer authorized automatic `/roadmap` updates after task acceptance.
@@ -9,12 +20,40 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 `docs/product/progress-public.json` records `development.current_phase` and
 `development.checkpoint` separately from `public_pack_phases`. The exporter checks
 the started implementation manifest and completed checkpoint/report/acceptance.
-Phase1 can therefore be current with checkpoint P1-12 while its numerical
+Phase1 can therefore be current with checkpoint P1-14 while its numerical
 percentage remains unknown. Public counting inventory is not phase execution
 approval; never add an unapproved denominator merely to move the phase badge.
 Older source trees without this metadata retain the legacy export behavior.
 
-Current live verification and any progress-only publication are recorded in
+`public_task_phases` explicitly selects customer-visible task lists; it defaults
+to `public_pack_phases` for older sources. The maintainer requested the Phase1
+checklist on2026-12-07, so the curated visibility inventory is[0,1] while approved
+counting inventory remains[0]. Each completed listed step still needs a completed
+manifest entry, existing report and source-bound completion receipt. Listed tasks
+do not approve the pack's mandatory denominator or imply independent acceptance.
+The phase can report14 verified completions while mandatory/progress remain null.
+
+The updated schema1 reader permits that distinction and is published at8e9ca1c;
+the reader before that release rejected it. Publish compatible API/web before
+new snapshots in later releases, and
+update any trusted exporter/model installation through its source-approval gate.
+Never publish incompatible metadata or change a denominator to satisfy an old
+reader. For rollback, restore the previous compatible progress/sync-state pair
+before reverting the reader. See the [checklist report](../implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md).
+
+Daily documentation/roadmap upkeep is scheduled in the maintainer's existing
+Codex chat for09:00 America/New_York (automation
+`d9520651-16cd-4ef3-9108-08d9ef017e80`, ACTIVE at creation/view verification).
+It reconciles factual summaries and checks the hosted projection. It may use
+only an already approved compatible metadata path; it cannot deploy apps,
+activate this uninstalled systemd publisher, approve tasks/phases, alter
+infrastructure or extend provider/financial authority. Meaningful changes and
+required actions are reported; unchanged follow-ups are not repeated. The app's
+Scheduled view on this device contains the automation; it is not a Pages schedule.
+
+Current API/web/checklist publication is recorded in the
+[checklist receipt](../implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+Historical progress-only publication is recorded in the
 [phase tracking correction](../implementation/review-environment/reports/ROADMAP_PHASE_TRACKING_FIX.md).
 The previously documented publisher is still an uninstalled candidate; neither
 source commits nor a one-off snapshot refresh constitute timer activation.

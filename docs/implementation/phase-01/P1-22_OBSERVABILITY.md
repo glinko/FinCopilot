@@ -84,3 +84,16 @@ Maintainer requested independent provider switching/composition. See
 
 Provider cost handoff: record acquisition/enrichment processing chain and operation volume by approved scope without financial values/identifiers in labels. Use actual versioned price units/currency/effective dates, quotas/bundles and budget approvals; unknown prices are not zero. Prefer bounded incremental work and explicit reprocessing idempotence over duplicate provider calls. Do not dispatch data to extra providers merely to compare results/prices, and account for Environment-wide upstream enrichment that already occurs before local routing selection.
 This amends the design handoff; no implementation of this task is claimed by P1-03.
+
+
+## PLAN-P1-HISTORY-001 — proposed planning follow-up
+
+HIST-04 / HIST-07: **Measured provider calls and budgets**. See the [source plan](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
+and its [planning integration report](reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md).
+
+Measure attempts/retries, inventory/schema checks, pages/records and changed/unchanged observations, enrichment reads/submissions and forced refresh separately. Benchmark identical synthetic 1/24-month and 10,000-transaction scenarios. Distinguish measured requests, versioned contractual rate-card estimates and actual invoices; no fixed savings claim. Keep private scoped usage ledgers authorized, public labels bounded, and privacy/revoke/delete work independent of financial sync quotas.
+
+Status: proposed. This addendum preserves the task's existing status, accepted
+revision/evidence and mandatory criteria. It is planning input for an explicitly
+authorized follow-up or affected future step; material policy/contract changes
+need their own decision. Section IDs are not new tasks or hard dependencies.
