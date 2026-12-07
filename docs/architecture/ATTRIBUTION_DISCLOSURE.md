@@ -31,6 +31,10 @@ Source/allocation changes require re-review. Old decisions remain pinned. A new
 purpose decision cannot reconfirm an old economic or tax decision on a new bank
 revision. A current rejection can acknowledge a hint while purpose stays unknown;
 it does not create a confirmed purpose. History is limit1–100, offset0–10000.
+The Owner-only local review queue uses the same bounded100-record source window,
+returns current needs_review assessments with source IDs and explicit incomplete
+state, and removes an item only when current feedback resolves it. This window
+does not claim global queue exhaustion; P1-20 owns public pagination/UI.
 
 Pure rule version `attribution-v1` flags business purpose on personal usage,
 personal purpose on business usage and uncertain category/usage discrepancies.

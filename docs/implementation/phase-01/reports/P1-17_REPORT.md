@@ -102,6 +102,21 @@ passing result is claimed from that failed candidate. Add the required bounded
 Owner review-queue seam and its local/negative tests before the corrected run.
 One single-module Windows mypy invocation omitted sibling source roots and
 reported import-untyped; full configured mypy immediately passes114 modules.
+
+Corrected25d8c4a Python quality exits0 again604 units/114 modules/unchanged24 pins.
+Its PG stage passes30 cases then the positive recipient projection fails42501.
+Root cause: reconciliation_current also requires the *current actor* to be source
+Owner, so it cannot authorize a recipient's approved derivative. Keep that helper
+and all source RLS unchanged. In the fixed private projection reader, after checking
+the exact recipient/grant and independently locked source/business Owner grantor,
+test only canonical-link exclusion; never impersonate Owner or change actor GUC.
+Actual full recipient/source-denial/race checks are repeated after this correction.
+
+Final pure-rule audit also keeps legacy confirmed business purpose with missing
+allocation in the review queue and labels rejected nonqualifying transfer history
+as evidence_no_longer_matches.21 pure tests pass; these are conservative review/
+explanation fixes, not financial rewriting or new rights. No SQL stage was passed
+by the failed candidates; their cleanup completed and no worker run was claimed.
 No current step completion or new provider verification claimed. Record actual
 decision, commands/source/results/criteria and final metadata separately. Ordinary
 closure follows step policy only after requirements/checks/docs and real questions

@@ -51,7 +51,9 @@ def test_category_hint_is_never_confirmed_purpose_or_tax_fact():
 
 
 def test_owner_confirmation_acknowledges_discrepancy_without_changing_usage():
-    source = row(decision=decision(), review=decision(), review_revision=1)
+    source = row(
+        decision=decision(), review=decision(), review_revision=1, allocation_state="finalized"
+    )
     result = assess(source, "expenses.food.groceries")
     assert result.purpose == "business" and result.confirmed and not result.needs_review
     assert result.reasons == ("business_on_personal",) and source["usage"] == "personal"
@@ -137,3 +139,28 @@ def test_window_overflow_and_duplicate_id_fail_closed():
     for rows in [[row()] * 2, [row(str(i)) for i in range(101)]]:
         with pytest.raises(FinancialValidation):
             transfer_candidates(rows, [])
+
+
+def test_legacy_business_purpose_without_allocation_stays_in_review_queue():
+    source = row(
+        usage="business",
+        legacy={"purpose": "business", "provenance": "user_confirmed", "source_revision": 1},
+    )
+    view = assess(source)
+    assert view.purpose == "business" and view.confirmed and view.needs_review
+    assert "allocation_required" in view.reasons
+
+
+def test_rejected_nonqualifying_history_does_not_claim_current_opposite_amounts():
+    rows = [row("a", "-100"), row("b", "110")]
+    old = {
+        "left_id": "a",
+        "right_id": "b",
+        "left_token": "a",
+        "right_token": "b",
+        "revision": 2,
+        "state": "rejected",
+    }
+    view = transfer_candidates(rows, [old])[0]
+    assert view.state == "rejected" and not view.eligible
+    assert view.reasons == ("evidence_no_longer_matches",)

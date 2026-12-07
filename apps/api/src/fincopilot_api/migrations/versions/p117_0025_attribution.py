@@ -311,7 +311,9 @@ DECLARE g app.business_projections;token text;BEGIN
  PERFORM 1 FROM app.consents WHERE tenant_id=g.tenant_id AND id=g.consent_id AND revision=g.consent_revision AND workspace_id=g.workspace_id AND grantor_user_id=g.grantor_id AND purpose='financial_data' AND revoked_at IS NULL FOR SHARE;
  IF NOT FOUND THEN RETURN NULL;END IF;
  PERFORM 1 FROM app.transactions WHERE tenant_id=g.tenant_id AND id=g.transaction_id FOR SHARE;
- IF NOT app.reconciliation_current(g.tenant_id,g.transaction_id,'transaction') THEN RETURN NULL;END IF;
+ -- Source ownership was checked against the grantor above. The recipient remains
+ -- the actual actor: never reuse an Owner-only predicate or impersonate that Owner.
+ IF EXISTS(SELECT 1 FROM app.reconciliation_transaction_links WHERE tenant_id=g.tenant_id AND transaction_id=g.transaction_id) THEN RETURN NULL;END IF;
  token=app.attribution_raw(g.transaction_id)->>'input_token';
  IF token IS DISTINCT FROM g.input_token THEN RETURN NULL;END IF;
  RETURN g.projection||jsonb_build_object('id',g.id);

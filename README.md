@@ -15,12 +15,14 @@ encrypted recovery. Task/source acceptance is recorded separately.
 distinguish source acceptance, deployed runtime and final task acceptance.
 Latest recorded review release is `review-20261207-rmck-8e9ca1c`, schema `p114_0022`;
 see the [roadmap checklist publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
-Phase1 has15 verified closed steps at sourceea26035; P1-15/schema0023 is source-only,
-while the running financial code/schema remains P1-14/0022. Provider workers and external enablement
+Phase1 has16 verified closed steps through maintainer-accepted P1-16 at2e1b333;
+P1-15/16 financial source throughschema0024 is not deployed. P1-17 is in progress
+on codex/p1-17-attribution; [current evidence](docs/implementation/phase-01/reports/P1-17_REPORT.md).
+The running financial code/schema remains P1-14/0022. Provider workers and external enablement
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
 The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)
 was published with26 listed steps and14 completion checkmarks; the current
-planning projection adds verified P1-15 and proposed HIST-01–07 while retaining
+planning projection adds verified P1-15/16 and proposed HIST-01–07 while retaining
 the checklist. Its task list does not
 approve a numerical phase denominator. Daily documentation upkeep is scheduled
 for09:00 America/New_York in the maintainer's Codex chat as additional control;

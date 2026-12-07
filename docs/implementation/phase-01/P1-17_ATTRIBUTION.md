@@ -1,5 +1,10 @@
 # P1-17 — Personal and Business Attribution
 
+Execution amendment2026-12-07: the maintainer accepted the bounded internal
+synthetic-only grant in [ADR-021](../../decisions/ADR-021-limited-business-projection.md).
+Existing source RLS/Owner APIs stay unchanged; no role administration, HTTP/UI or
+real-data disclosure is authorized. F1-033 verifies the actual limited reader.
+
 Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
 
 ## Objective

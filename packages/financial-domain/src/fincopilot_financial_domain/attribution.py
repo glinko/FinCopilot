@@ -50,6 +50,11 @@ def assess(row: dict[str, Any], category: str = "uncategorized") -> Attribution:
         reasons.append("business_on_personal")
     if usage == "business" and purpose in {"personal", "mixed"}:
         reasons.append("personal_on_business")
+    missing_allocation = (
+        purpose in {"business", "mixed"} and row.get("allocation_state") != "finalized"
+    )
+    if missing_allocation:
+        reasons.append("allocation_required")
     if purpose == "unknown":
         if usage == "personal" and category in {
             "expenses.software",
@@ -73,7 +78,11 @@ def assess(row: dict[str, Any], category: str = "uncategorized") -> Attribution:
     state = (
         "needs_review" if stale else latest["state"] if current_review and latest else "candidate"
     )
-    needs_review = stale or (not current_review and (purpose == "unknown" or bool(reasons)))
+    needs_review = (
+        stale
+        or missing_allocation
+        or (not current_review and (purpose == "unknown" or bool(reasons)))
+    )
     return Attribution(
         purpose,
         confirmed and not stale and purpose != "unknown",
@@ -156,6 +165,8 @@ def transfer_candidates(
         reason = (
             "inputs_changed"
             if old and not unchanged
+            else "evidence_no_longer_matches"
+            if not eligible
             else "opposite_equal_amount"
             if b
             else "counterparty_not_observed"
