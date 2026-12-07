@@ -12,7 +12,7 @@ from fincopilot_financial_domain.errors import (
     FinancialConflict,
     FinancialValidation,
 )
-from fincopilot_financial_domain.models import Allocation, ClassificationInput
+from fincopilot_financial_domain.models import AccountInput, Allocation, ClassificationInput
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -622,3 +622,84 @@ async def test_version_anchor_preserves_exact_source_workspace_and_revision(
                     },
                 )
         assert error.value.orig.sqlstate == "23503"
+
+
+async def test_business_purchase_on_personal_card_preserves_ownership_and_partial_disclosure(
+    reviewed, ledger
+):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        tx = await finance.import_transaction(
+            context, scope, ledger[9].id, "personal-card-laptop", facts()
+        )
+        await finance.classify(
+            context,
+            scope,
+            tx.id,
+            1,
+            0,
+            ClassificationInput("unknown", None, "expense", "not_reviewed"),
+        )
+    await decide(ledger, tx, "mixed", split=parts(ledger))
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        view = await attribution.assessment(context, tx.id)
+        assert view.confirmed and "business_on_personal" in view.reasons
+        account = await finance.get_account(
+            context, await resolve_scope(context, "unified", None), ledger[9].id
+        )
+        assert account.details.ownership == "individual" and account.details.usage == "personal"
+        assert (
+            await finance.get_transaction(
+                context, await resolve_scope(context, "unified", None), tx.id
+            )
+        ).facts == tx.facts
+    assert (await visible(ledger, await share(ledger, tx)))["amount_minor"] == "-84000"
+
+
+async def test_personal_purchase_on_business_card_stays_private_after_review(reviewed, ledger):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await privacy.grant(context, ledger[4].id, "financial_data", privacy.POLICY_VERSION)
+        scope = await resolve_scope(context, "unified", None)
+        connection = await finance.create_connection(
+            context,
+            scope,
+            ledger[4].id,
+            "business-source",
+            namespace_id=ledger[0].kw["info"]["namespace_id"],
+        )
+        card = await finance.create_account(
+            context,
+            scope,
+            ledger[4].id,
+            connection.id,
+            AccountInput(
+                "business-card",
+                "Synthetic business card",
+                "USD",
+                2,
+                "credit_card",
+                "business",
+                "business",
+            ),
+        )
+        tx = await finance.import_transaction(
+            context, scope, card.id, "personal-groceries", facts(-15000)
+        )
+    await decide(ledger, tx, "personal")
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        view = await attribution.assessment(context, tx.id)
+        assert view.confirmed and "personal_on_business" in view.reasons
+        account = await finance.get_account(
+            context, await resolve_scope(context, "unified", None), card.id
+        )
+        assert account.details.ownership == "business" and account.details.usage == "business"
+    with pytest.raises(FinancialValidation):
+        await share(ledger, tx)
+    async with tenant_transaction(ledger[0], ledger[2]) as context:
+        assert await attribution.projections(context, ledger[4].id) == []
+        assert (
+            await context.session.scalar(
+                text("SELECT count(*) FROM app.transactions WHERE id=:id"), {"id": tx.id}
+            )
+            == 0
+        )

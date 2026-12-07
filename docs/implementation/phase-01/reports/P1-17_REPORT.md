@@ -161,3 +161,19 @@ DB loss returns sanitized readiness503/liveness200. Only owned resources removed
 The full400-case PostgreSQL/Redis/RabbitMQ profile now runs against the same8f897d2;
 installed API/domain attribution, worker/provider and telemetry hashes match that
 source. No test deadline, scanner threshold, source RLS or live service changed.
+
+Downstream impact: projection snapshots are permission-bound derivatives, not new
+bank facts. P1-18/19/20/21 consumers/cache/export paths must recheck tenant/actor/
+grant generations, avoid Owner-wide totals or unrelated personal counts, and never
+double count a business allocation with its original source. Phase2/3 planning
+retains qualified currency/review/coverage and tax-evidence requirements. No new
+phase pack, graph edge, milestone denominator, paid call or implementation task.
+
+Final coverage audit adds two test-only F1-024/025 scenarios: an actual personal
+credit-card business split with partial disclosure, and a personal purchase on an
+actual business-use card with no projection. They assert unchanged ownership/usage
+and bank facts; no production code/migration/harness changes. Full broker profile
+still runs frozen8f897d2. After its cleanup, repeat the current/clean/recovery
+profile on this test-only revision, retaining actual source-bound broker evidence
+for byte-identical executable inputs. Do not claim these added cases passed until
+they actually execute, or relabel the earlier400-case worker run as402 cases.

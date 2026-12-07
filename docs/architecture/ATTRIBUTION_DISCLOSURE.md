@@ -129,3 +129,11 @@ Never delete manual receipts to permit reconciliation. P1-18/19/20 consume the
 qualified internal contracts without network on history reads. P1-21/22/25/26 retain
 privacy/usage/integrated/phase checks. HIST-01–07 remain proposals, not new task IDs,
 hard edges, provider capability claims or new scope approval.
+
+The stored projection is an immutable permission-bound derivative, never a second
+authoritative bank store. Later business analytics must not add its allocated
+amount to the original transaction again or reuse Owner-wide totals for a recipient.
+P1-18 events should carry opaque scoped references rather than financial payloads;
+consumers/caches/exports must recheck current grants and generations. Business
+recipient cache scope must include tenant, actor and grant authority, not only the
+business workspace. Broader analytics/disclosure/export remains separately planned.
