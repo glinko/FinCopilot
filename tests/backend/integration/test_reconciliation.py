@@ -604,7 +604,8 @@ async def test_page_failure_rolls_back_bank_observations_facts_and_checkpoint(
     monkeypatch.setattr(initial_sync, "normalized_page", invalid_metadata)
     hint = await start(ledger, recon_source)
     # P1-18 records earlier connection/account lifecycle events too. A failed
-    # page must preserve the complete pre-existing outbox, not pretend it empty.
+    # page must preserve existing events. Only the separately committed terminal
+    # sync.failed control event may be added; no failed page/financial events.
     outbox_query = text(
         "SELECT to_jsonb(e) FROM app.event_outbox e WHERE tenant_id=:tenant ORDER BY id"
     )
@@ -628,7 +629,16 @@ async def test_page_failure_rolls_back_bank_observations_facts_and_checkpoint(
                 ).scalar_one()
                 == 0
             )
-        assert db.execute(outbox_query, params).scalars().all() == before_outbox
+        after_outbox = db.execute(outbox_query, params).scalars().all()
+        before = {row["id"]: row for row in before_outbox}
+        after = {row["id"]: row for row in after_outbox}
+        assert all(after.get(key) == value for key, value in before.items())
+        added = [row for key, row in after.items() if key not in before]
+        assert len(added) == 1
+        assert added[0]["event_version"] == 1 and added[0]["event_type"] == "sync.failed"
+        assert added[0]["aggregate_type"] == "sync"
+        assert added[0]["aggregate_id"] == str(hint.run_id)
+        assert added[0]["binding_id"] is None and added[0]["run_id"] is None
     assert await transactions(ledger) == []
 
 

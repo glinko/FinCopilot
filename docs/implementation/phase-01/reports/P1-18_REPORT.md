@@ -92,3 +92,12 @@ actual SQL22001 rollback. This is stronger than filtering/removing setup events.
 No executable source, migration, harness, other test or timeout changed. Repeat
 native quality/full-worker checks at the test revision; retain the unchanged
 core backend5 evidence with exact source/test-scope equivalence checks.
+
+Inspection of the existing `run_page` failure path confirms that
+`worker.sync_failed` separately commits one terminal run update after page
+rollback. Its required `sync.failed` envelope is legitimate, not a leaked bank
+write. The final test preserves every pre-existing outbox row byte-for-value,
+requires exactly one added version1 control envelope bound to `hint.run_id`, and
+still requires zero observations/pages/checkpoints/transactions. It permits no
+other new envelope. Executable source and broker-omitted test bodies stay equal
+to716c2db; final quality/full broker evidence is required at this test revision.
