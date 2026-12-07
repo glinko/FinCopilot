@@ -179,6 +179,7 @@ BEGIN
  SELECT a0.* INTO c FROM app.accounts a0 JOIN app.account_external_refs f
   ON f.tenant_id=a0.tenant_id AND f.account_id=a0.id WHERE a0.tenant_id=app.current_tenant_id() AND a0.id=p_canonical AND f.binding_id=p_canonical_binding;
  IF a.id IS NULL OR c.id IS NULL OR a.source_workspace_id<>c.source_workspace_id OR
+  a.currency IS NULL OR a.currency_exponent IS NULL OR c.currency IS NULL OR c.currency_exponent IS NULL OR
   ROW(a.currency,a.currency_exponent) IS DISTINCT FROM ROW(c.currency,c.currency_exponent) OR
   EXISTS(SELECT 1 FROM app.reconciliation_account_links WHERE tenant_id=app.current_tenant_id()
    AND (account_id=p_canonical OR canonical_account_id=p_account)) THEN
@@ -326,6 +327,7 @@ DECLARE w app.sync_work; item jsonb; filtered jsonb='[]'; extra jsonb='[]'; resu
  chosen uuid; canonical_account uuid; observations jsonb='[]';
 BEGIN
  w=worker.sync_access(p_principal,p_tenant,p_run);
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||p_tenant::text,0));
  -- Original writer still verifies lease/source/positions/bounds and commits the checkpoint.
  IF jsonb_typeof(p_page->'accepted') IS DISTINCT FROM 'array' OR jsonb_typeof(p_page->'issues') IS DISTINCT FROM 'array'
   OR octet_length(p_page::text)>524288 OR jsonb_array_length(p_page->'accepted')+jsonb_array_length(p_page->'issues')>100

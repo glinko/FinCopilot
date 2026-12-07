@@ -84,3 +84,16 @@ enumerated; ordinary backend permits66 exact broker omissions, all required in t
 strict actual-worker profile. Two new removal units/ten CI-evidence tests pass.
 The complete PostgreSQL/broker, fresh migration and protected restore checks for
 the final refined source remain pending; no earlier-source run substitutes for it.
+
+
+Documentation housekeeping within the required roadmap update: restored proper
+UTF-8 punctuation from the last known correct aec8f28 ROADMAP content while
+retaining the accepted active-phase/publication notice. A previous Windows
+codepage read had double-encoded its punctuation. New document reads/writes use
+explicit UTF-8. Source progress regression now checks the curated accepted
+checkpoint as it advances; its pending-checkpoint negative uses P1-26 and still
+rejects uncompleted work. No runtime/exporter security check was relaxed.
+The reconnect test additionally exercises a new proved source reference that
+cannot be auto-imported from the original account location; explicit confirmation
+preserves both canonical account and transaction IDs, then accepts a new observed
+revision. Twelve new actual worker cases are enumerated, ordinary omissions67.

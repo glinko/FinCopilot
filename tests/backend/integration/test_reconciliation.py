@@ -409,3 +409,56 @@ async def test_page_failure_rolls_back_bank_observations_facts_and_checkpoint(
                 == 0
             )
     assert await transactions(ledger) == []
+
+
+async def test_reconnection_reference_maps_without_recreating_canonical_account_or_transaction(
+    mock_binding, ledger, migration_engine
+):
+    await ingest(ledger, mock_binding, ("original-reference", "-1000", "posted"))
+    original = (await transactions(ledger))[0]
+    rebound = uuid4()
+    tenant = ledger[3].tenant_id
+    with migration_engine.begin() as db:
+        params = {"old": mock_binding[0], "new": rebound}
+        db.execute(
+            text(
+                "INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,profile_id,configuration_id,external_connection_id,status,proof_digest) SELECT :new,tenant_id,workspace_id,connection_id,profile_id,configuration_id,'synthetic-reconnected','verified',repeat('f',64) FROM app.provider_source_bindings WHERE id=:old"
+            ),
+            params,
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.account_external_refs(tenant_id,workspace_id,connection_id,binding_id,account_id,external_id,proof_digest) SELECT tenant_id,workspace_id,connection_id,:new,account_id,'cash-reconnected',repeat('a',64) FROM app.account_external_refs WHERE binding_id=:old"
+            ),
+            params,
+        )
+    selected = (rebound, mock_binding[1], mock_binding[2])
+    try:
+        observed = (await ingest(ledger, selected, ("reconnected-reference", "-1000", "posted")))[
+            -1
+        ]
+        assert (
+            observed["transaction_id"] is None
+        )  # No original source-location proof, no guessed import.
+        await apply(ledger, mock_binding, observed, original.id, 1, "same_transaction")
+        changed = (await ingest(ledger, selected, ("reconnected-reference", "-1100", "posted")))[-1]
+        await apply(ledger, mock_binding, changed, original.id, 1)
+        current = await transactions(ledger)
+        assert (
+            len(current) == 1
+            and current[0].id == original.id
+            and current[0].account_id == original.account_id
+        )
+        assert (
+            current[0].facts.normalized().amount_minor == -1100 and current[0].source_revision == 2
+        )
+    finally:
+        cleanup(migration_engine, tenant)
+        clear_sync_metadata(migration_engine, tenant)
+        with migration_engine.begin() as db:
+            db.execute(
+                text("DELETE FROM app.account_external_refs WHERE binding_id=:id"), {"id": rebound}
+            )
+            db.execute(
+                text("DELETE FROM app.provider_source_bindings WHERE id=:id"), {"id": rebound}
+            )

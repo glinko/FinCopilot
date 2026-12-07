@@ -1,4 +1,10 @@
-# Financial Copilot â€” Development Roadmap
+# Financial Copilot — Development Roadmap
+
+Active development: P1-13 transaction reconciliation is in progress. Twelve
+Phase1 steps are closed; the last accepted checkpoint is P1-12. The current-phase
+portal correction is maintainer-accepted and published at9003bd3 (Phase1/P1-12),
+separate from the unchanged P1-10 application release. See the
+[publication receipt](docs/implementation/review-environment/reports/ROADMAP_PHASE_TRACKING_FIX.md).
 
 Current implementation: P1-12 incremental synchronization is implementer-verified
 atedfe27f:497 native units,308 actual PostgreSQL/broker cases without omissions,
@@ -36,8 +42,8 @@ This document tracks phase intent, documentation readiness and implementation ev
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
-| 5 | AI Financial Copilot | 2â€“4 | `concept` | Not prepared | Not verified; not authorized by this file |
-| 6 | Gamification, Engagement & Monetization | 4â€“5 | `concept` | Not prepared | Not verified; not authorized by this file |
+| 5 | AI Financial Copilot | 2–4 | `concept` | Not prepared | Not verified; not authorized by this file |
+| 6 | Gamification, Engagement & Monetization | 4–5 | `concept` | Not prepared | Not verified; not authorized by this file |
 | 7 | Production Readiness & Controlled Beta | All relevant preceding gates | `concept` | Not prepared | Not verified; not authorized by this file |
 | 8 | Platform Expansion | Beta evidence | `concept` | Not prepared | Not verified; not authorized by this file |
 
@@ -79,10 +85,10 @@ The chronological entries below preserve historical checkpoints. The current
 coordination summary above and source-bound manifests/reports supersede earlier
 state statements; original failures and limited approvals remain evidence.
 
-**CR-0001 foundational gate closed â€” 2026-12-03:** maintainer accepted the
+**CR-0001 foundational gate closed — 2026-12-03:** maintainer accepted the
 P0-07 tenant financial implementation and explicitly authorized closure.
 See [accepted revision/evidence](docs/implementation/phase-00/CR-0001_CLOSURE.md).
-P0-01â€“08 are accepted; P0-08 source `da9e59c` is separately preserved. Its required
+P0-01–08 are accepted; P0-08 source `da9e59c` is separately preserved. Its required
 provider runtime/tests were reused exactly for local P0-10 validation; no new
 deployment follows from either acceptance or local reuse.
 P0-12 source `7f7dd24` is maintainer-accepted on `phase-00/p0-12`; its hard prerequisites
@@ -103,18 +109,18 @@ Update the following fields after repository discovery and when relevant evidenc
 - Phase closure/Phase1 authorization: not reached. At the actual75% milestone, the maintainer authorized PLAN-01-001 documentation preparation. [Provisional reconciliation](docs/phases/PHASE_01_RECONCILIATION.md), [draft26-task pack](docs/implementation/phase-01/README.md) and [planning report](docs/implementation/phase-01/reports/PHASE_01_PLANNING_REPORT.md) await independent review. The approved mandatory denominator remains unknown for Phase1; public progress deliberately excludes the draft pack. Final reconciliation at Phase0 closure, pack/spec approval and explicit Phase1 execution remain mandatory. Phase2 N+2 contract questions are retained.
 - Infrastructure: unchanged4GiB/20GiB. Review rollout used a fresh proven encrypted recovery point, applied additive p012_0009 and resumed its existing protected backup/scan schedules; financial data/security unchanged. Original dev resources and owner-deferred dev backups remain separate; future deployments retain approval/recovery gates.
 
-The [initial reconciliation](docs/phases/PHASE_00_RECONCILIATION.md) and P0-01â€“03
+The [initial reconciliation](docs/phases/PHASE_00_RECONCILIATION.md) and P0-01–03
 reports describe their historical foundation scope. Later accepted tenant/finance,
 worker and observability work is recorded above; preserve its source revisions
 and distinguish the published snapshot from that original baseline.
 
 | Tasks | Current coordination status | Remaining gate |
 |---|---|---|
-| P0-01â€“08 | Accepted; P0-08 preserved at da9e59c and reused locally | Separate future deployment gate |
+| P0-01–08 | Accepted; P0-08 preserved at da9e59c and reused locally | Separate future deployment gate |
 | P0-09 | Accepted for existing Phase0 Sandbox scope | [Maintainer decision and FOLLOWUP-P009-01](docs/implementation/phase-00/reports/P0-09_REPORT.md); return to comparison, FinGoal/business/webhook/refresh and costs/rights research before affected Phase1 approvals or expanded use |
 | P0-10 | Accepted; source53932d7 / handoff835894f; published main22923a2 | Separate deployment gate |
 | P0-11 | Accepted; handoff4ea4c48, application/test e22ea15, worker harness ad5ee42 | RISK-13 shared broker startup review before enablement; separate rollout gate |
-| P0-12â€“13 | Accepted at recorded source revisions | No new deployment authorization inferred |
+| P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
 | P0-14 | Maintainer accepted current implementation; further attention required | Local full regression passed previously; exact-image audit covers17 CVEs/61 High matches with no approved dispositions or suppressions. Maintainer deferred targeted SQLite/infocmp fixes on2026-12-05. Operator binary/native limitation and hosted preview compatibility remain; [audit](docs/security/P0-14_CVE_APPLICABILITY_AUDIT.md), [report](docs/implementation/phase-00/reports/P0-14_REPORT.md) |
 | P0-15 | Maintainer-accepted existing implementation with follow-ups | Six-persona catalog, atomic Personal+Business onboarding, scoped Today/Accounts reads, exact cash summary and reset-after-refresh passed local unit/isolated PostgreSQL; hosted identity, synthetic UI and worker checks passed at source-bound revisions. [Report](docs/implementation/phase-00/reports/P0-15_REPORT.md); full new-demo E2E/clean setup evidence remain F16-01/02; [maintainer confirmation](docs/implementation/phase-00/P0-15_ACCEPTANCE.md) corrects stale in_progress. No missing check is claimed passed. |
 | P0-16 | Accepted by maintainer at bfc08ae | [25-criterion/test/WL matrix](docs/implementation/phase-00/reports/PHASE_00_COMPLETION_REPORT.md) and [Phase 1 handoff](docs/implementation/phase-00/reports/PHASE_01_HANDOFF.md); main CI quality/integration passed, browser/security failed with follow-ups; accepted assessment with follow-ups; P1-01 audit authorized |
@@ -137,16 +143,16 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | INFRA-REVIEW-01 | Separate infrastructure / collaboration | Review deployment and persistent customer progress portal, independent of AWS | Source80c5aa6 accepted for publication; deployed; final independent task acceptance pending; excluded from Phase0 denominator | Maintainer; [publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md) |
 | CR-0001-PLAN | Phase0 checkpoint / downstream phases | Tenant-isolation reconciliation, targeted remediation and recovery | Foundational gate closed by maintainer; shared cutover separately gated | [Closure](docs/implementation/phase-00/CR-0001_CLOSURE.md); future task requirements retained |
 | P0DOC-001 | Phase0/P0-04 | Propose consolidated product requirements/decision log when actual UI/product choices are made | Proposed; optional for current task | Maintainer/P0-04; revisit before UI/workspace flows; see P0-01 report |
-| P0DOC-002 | Phase0/P0-11 | Consolidate compact-stack, privacy, provider and lifecycle risks | Delivered with accepted P0-11; actual isolation/consent races verified, no general production capacity claim | Maintainer/security; retain RISK-01â€“13 and qualified future gates |
+| P0DOC-002 | Phase0/P0-11 | Consolidate compact-stack, privacy, provider and lifecycle risks | Delivered with accepted P0-11; actual isolation/consent races verified, no general production capacity claim | Maintainer/security; retain RISK-01–13 and qualified future gates |
 | P0DOC-003 | Phase0/UI | Consolidate reviewed tokens/components/accessibility into docs/design/DESIGN_SYSTEM.md before UI grows | Proposed; provisional foundation documented in UI_FOUNDATION.md | Maintainer/P0-04 or next UI flow; no final brand approval implied |
-| P0DOC-004 | Phase0/P0-06â†’07 | Propose docs/product/GLOSSARY.md for canonical workspace/source/attribution/permission vocabulary before financial semantics expand | Proposed; required current semantics already in workspace/source contract | Maintainer/P0-07; no new financial rule or implementation task authorized |
-| PLAN-01-001 | Phase 1 | Reconcile tenant/config/source/worker contracts, provider capability evidence and consent/cursor/event ordering; prepare traceable pack | Authorized documentation run; provisional reconciliation and26-task draft prepared for planning review; no implementation approval | Maintainer; review P1-DEC-01â€“08 and pack, repeat delta at accepted Phase0 closure before execution |
+| P0DOC-004 | Phase0/P0-06→07 | Propose docs/product/GLOSSARY.md for canonical workspace/source/attribution/permission vocabulary before financial semantics expand | Proposed; required current semantics already in workspace/source contract | Maintainer/P0-07; no new financial rule or implementation task authorized |
+| PLAN-01-001 | Phase 1 | Reconcile tenant/config/source/worker contracts, provider capability evidence and consent/cursor/event ordering; prepare traceable pack | Authorized documentation run; provisional reconciliation and26-task draft prepared for planning review; no implementation approval | Maintainer; review P1-DEC-01–08 and pack, repeat delta at accepted Phase0 closure before execution |
 | PLAN-02-001 | Phase 2 | Preserve provisional currency/coverage/freshness/removal rules and deterministic analytics; reconcile after Phase1 canonical/event evidence | Phase0 N+2 lookahead recorded in P0-13; specification/pack approval still pending | Maintainer/planning run; Phase1 milestones or material contract changes |
 | FOLLOWUP-P009-01 | Phase 1/provider approval | Resume provider comparison, FinGoal enrichment/business/webhook/refresh and cost/data-use-rights research | Deferred by maintainer acceptance of existing Phase0 Sandbox scope; capabilities/rights not inferred | Provider owner/maintainer; before affected P1-02/P1-03/P1-15 approval, expanded Sandbox capability, live/paid/customer-data use; carry into Phase0 closure |
 | FOLLOWUP-SECRET-BASELINE-01 | CI / historical source metadata | Review4 existing generic-detector alerts: one marked synthetic fixture and3 independently rehashed public source digests; no new P1-10 findings | Further attention required; no scanner rule/threshold changed, no new credential exposure | Maintainer/CI owner; [P1-10 evidence](docs/implementation/phase-01/reports/P1-10_REPORT.md), before claiming full-history security green |
 | FOLLOWUP-CI-PREVIEW-01 | CI tenant preview | Hosted identity scenarios pass; subsequent preview fails before browser scenarios on main b573271; investigate actual reusable-image inspection/tool compatibility and reproduce | Further attention required; no scenario claimed passing or assertions weakened | CI owner; [rollout receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md), before full browser-green claim |
 | FOLLOWUP-QUILTT-MULTI-01 | Quiltt Sandbox capability expansion | Finicity/MX and extended history enabled on a separate test Connector; compare MX enrichment separately and adapt Mock-only app contracts before use | Configuration verified; actual synthetic bank/fallback/history E2E and app extension remain open; MX enrichment off | Provider/integration owner; [receipt](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md), before new-upstream app use |
-| PLAN-03-001 | Phase 3 | Review provisional expense intelligence specification; later reconcile against Phase 1â€“2 and prepare pack | Proposed | Planning agent; Phase 1 lookahead, Phase 2 milestones |
+| PLAN-03-001 | Phase 3 | Review provisional expense intelligence specification; later reconcile against Phase 1–2 and prepare pack | Proposed | Planning agent; Phase 1 lookahead, Phase 2 milestones |
 | PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
 | PLAN-05-001 | Phase 5 | Create first AI Copilot specification with tool boundaries and evaluation gates | Proposed | Planning agent; Phase 3 lookahead |
 | PLAN-06-001 | Phase 6 | Create first engagement/monetization specification with user protection and commercial assumptions | Proposed | Planning agent; Phase 4 lookahead |
