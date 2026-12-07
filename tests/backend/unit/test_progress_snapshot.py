@@ -13,12 +13,39 @@ SPEC.loader.exec_module(SYNC)
 
 def test_progress_uses_actual_manifest_and_no_future_percentages():
     snapshot = SYNC.generate(ROOT)
-    assert len(snapshot.phases) == 9 and snapshot.current_phase == 0
+    assert len(snapshot.phases) == 9 and snapshot.current_phase == 1
+    assert snapshot.checkpoint == "P1-12"
+    assert snapshot.phases[1].status == "in_progress"
+    assert snapshot.phases[1].mandatory is None and not snapshot.phases[1].tasks
     assert snapshot.phases[0].accepted == 16 and snapshot.phases[0].progress == 100
     assert all(p.progress is None for p in snapshot.phases[1:])
     raw = snapshot.model_dump_json()
     assert "192.168." not in raw and "postgresql" not in raw
     assert snapshot.changes[0]["status"] == "closed"
+
+
+@pytest.mark.parametrize(
+    "position",
+    [
+        {"current_phase": True, "checkpoint": "P1-12"},
+        {"current_phase": 8, "checkpoint": "P1-12"},
+        {"current_phase": 1, "checkpoint": "P1-13"},
+        {"current_phase": 0, "checkpoint": "P1-12"},
+        {"current_phase": 1, "checkpoint": "P1-99"},
+    ],
+)
+def test_development_position_rejects_unstarted_phase_or_unaccepted_checkpoint(position):
+    public = json.loads((ROOT / "docs/product/progress-public.json").read_text())
+    public["development"] = position
+    with pytest.raises(ValueError):
+        SYNC.development_position(ROOT, public)
+
+
+def test_development_position_requires_checkpoint_acceptance():
+    public = json.loads((ROOT / "docs/product/progress-public.json").read_text())
+    public["acceptance"]["P1-12"]["accepted"] = False
+    with pytest.raises(ValueError):
+        SYNC.development_position(ROOT, public)
 
 
 def test_reopened_does_not_retain_prior_acceptance_in_progress():

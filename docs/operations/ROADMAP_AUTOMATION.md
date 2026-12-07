@@ -4,6 +4,21 @@ P0-14 candidate; installation/activation awaits independent source acceptance.
 This is a metadata publisher, not a development scheduler or app deployment.
 The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
+## Current development position
+
+`docs/product/progress-public.json` records `development.current_phase` and
+`development.checkpoint` separately from `public_pack_phases`. The exporter checks
+the started implementation manifest and completed checkpoint/report/acceptance.
+Phase1 can therefore be current with checkpoint P1-12 while its numerical
+percentage remains unknown. Public counting inventory is not phase execution
+approval; never add an unapproved denominator merely to move the phase badge.
+Older source trees without this metadata retain the legacy export behavior.
+
+Current live verification and any progress-only publication are recorded in
+[phase tracking correction](../implementation/review-environment/reports/ROADMAP_PHASE_TRACKING_FIX.md).
+The previously documented publisher is still an uninstalled candidate; neither
+source commits nor a one-off snapshot refresh constitute timer activation.
+
 ## Trigger and trust boundary
 
 The dedicated five-minute systemd timer fetches only `glinko/FinCopilot` main.
@@ -92,7 +107,7 @@ pair, not an unbounded history of private repository data. Checkout temporary fi
 are removed at exit; the private bare mirror remains on the VM.
 
 Disable only `fincopilot-roadmap-pull.timer` and wait for its one-shot to finish.
-To restore previous metadata, acquire operation→snapshot locks and atomically copy
+To restore previous metadata, acquire operationâ†’snapshot locks and atomically copy
 the saved pair, retaining0600 recovery files. Never restore release/deployment
 markers as part of this procedure. Resolve a changed Git history with maintainer
 review rather than disabling the ancestry check. Revoke the dedicated GitHub key

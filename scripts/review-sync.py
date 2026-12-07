@@ -12,7 +12,58 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
-from fincopilot_api.progress import ProgressSnapshot
+from fincopilot_api.progress import Acceptance, ProgressSnapshot
+
+
+def development_position(root: Path, public: dict) -> tuple[int, str] | None:
+    """Current approved work is independent of a published counting denominator."""
+    position = public.get("development")
+    if position is None:
+        return None  # Preserve compatibility with older accepted source trees.
+    if not isinstance(position, dict) or set(position) != {"current_phase", "checkpoint"}:
+        raise ValueError("Invalid development position")
+    phase, checkpoint = position["current_phase"], position["checkpoint"]
+    if (
+        type(phase) is not int
+        or phase not in range(9)
+        or not isinstance(checkpoint, str)
+        or not re.fullmatch(r"P[0-8]-[0-9]{2}", checkpoint)
+        or int(checkpoint[1]) > phase
+    ):
+        raise ValueError("Invalid development position")
+    base = root / f"docs/implementation/phase-{phase:02}"
+    manifest = base / "implementation.yaml"
+    if manifest.is_symlink() or not manifest.is_file():
+        raise ValueError("Missing current implementation phase")
+    data = yaml.safe_load(manifest.read_text())
+    if (
+        data.get("schema_version") != 1
+        or data.get("phase") != phase
+        or data.get("status") not in {"in_progress", "completed"}
+    ):
+        raise ValueError("Current phase has not started")
+    checkpoint_base = root / f"docs/implementation/phase-{int(checkpoint[1]):02}"
+    checkpoint_manifest = checkpoint_base / "implementation.yaml"
+    if checkpoint_manifest.is_symlink() or not checkpoint_manifest.is_file():
+        raise ValueError("Missing checkpoint manifest")
+    checkpoint_data = yaml.safe_load(checkpoint_manifest.read_text())
+    if checkpoint_data.get("schema_version") != 1 or checkpoint_data.get("phase") != int(
+        checkpoint[1]
+    ):
+        raise ValueError("Invalid checkpoint manifest")
+    matches = [t for t in checkpoint_data["tasks"] if t["id"] == checkpoint]
+    if len(matches) != 1 or matches[0]["status"] != "completed":
+        raise ValueError("Checkpoint has not completed")
+    acceptance = Acceptance.model_validate(public["acceptance"].get(checkpoint))
+    report = checkpoint_base / matches[0]["report"]
+    if (
+        not acceptance.accepted
+        or report.is_symlink()
+        or not report.resolve().is_relative_to(root.resolve())
+        or not report.is_file()
+    ):
+        raise ValueError("Missing checkpoint acceptance evidence")
+    return phase, checkpoint
 
 
 def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
@@ -71,6 +122,7 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
     )
     if len(rows) != 9:
         raise ValueError("Roadmap phase inventory changed; reconcile exporter")
+    position = development_position(root, public)
     phases = []
     checkpoint = "No accepted implementation"
     current = None
@@ -138,6 +190,7 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
                     if tasks and accepted == len(tasks)
                     else "in_progress"
                     if any(t["status"] != "pending" for t in tasks)
+                    or (position is not None and position[0] == n)
                     else "not_started"
                 ),
                 "dependencies": [int(d) for d in re.findall(r"\d+", deps)],
@@ -159,8 +212,12 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
             "validation_status": "valid",
             "project": public["project"],
             "description": public["description"],
-            "current_phase": current if current is not None else max(public_phases),
-            "checkpoint": checkpoint,
+            "current_phase": position[0]
+            if position is not None
+            else current
+            if current is not None
+            else max(public_phases),
+            "checkpoint": position[1] if position is not None else checkpoint,
             "phases": phases,
             "changes": public["changes"],
             "changelog": public["changelog"],

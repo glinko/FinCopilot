@@ -250,3 +250,12 @@ a fresh continuation. No second implementation task, GitHub push/main merge/
 Actions or application deployment; all new polling/consumption remains opt-in.
 Finicity/MX/history Sandbox configuration is separately verified, MX enrichment
 off, actual new-aggregator application/fallback E2E still a follow-up.
+
+
+## P1-12 — maintainer confirmation, 2026-12-07
+
+Maintainer: «Принято» against aec8f28bd4e6ae501fbd75dcd82f4ecb9370c07e;
+verified implementation/tests edfe27f4940a958052c195119fedd8c68c030eb3.
+Preserve the original implementer_verified closure and all limitations. The
+accompanying outdated roadmap report assigns a bounded portal/progress correction,
+not P1-13, phase acceptance, application rollout or main integration.

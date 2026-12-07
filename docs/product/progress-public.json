@@ -198,8 +198,8 @@
     },
     "P1-12": {
       "accepted": true,
-      "evidence": "implementer-verified-P1-12-incremental-snapshots",
-      "revision": "edfe27f4940a958052c195119fedd8c68c030eb3"
+      "evidence": "maintainer-confirmation-P1-12-incremental-snapshots",
+      "revision": "aec8f28bd4e6ae501fbd75dcd82f4ecb9370c07e"
     }
   },
   "report_summaries": {
@@ -300,6 +300,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: Maintainer confirmed P1-12. Current development phase and latest accepted checkpoint are tracked separately from approved numerical progress; Phase1 active, P1-12 completed.",
     "2026-12-07: P1-12 incremental rereads, durable coalescing and shared cooldown verified under delegated step completion. Quiltt Sandbox Finicity/MX/history configured separately; MX enrichment remains off. Application publication and new-aggregator E2E remain separate.",
     "2026-12-06: Maintainer confirmed P1-11 and clarified P0-15 acceptance. Stale P0-15 in_progress corrected; F16-01/02 remain explicit missing evidence. Quiltt multi-aggregator proposal assessed; no settings changed.",
     "2026-12-06: P1-11 initial/history synchronization verified under delegated step completion. P1-10 accepted history merged into main and published to the existing review/synthetic runtime; P1-11 remains local source.",
@@ -316,5 +317,9 @@
     "2026-12-03: P0-12 synthetic worker source accepted; shared deployment remains gated.",
     "2026-12-03: Separate review environment and progress portal plan approved.",
     "2026-12-03: Review source approved for publication and deployed; final independent work-item acceptance remains pending."
-  ]
+  ],
+  "development": {
+    "current_phase": 1,
+    "checkpoint": "P1-12"
+  }
 }
