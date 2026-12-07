@@ -215,3 +215,13 @@ the full final check pass; no application/test/projection assertion was weakened
 This receipt is documentation-only. New source remains local. The live roadmap
 publisher follows main and cannot publish these local changes until separately
 authorized integration; no live roadmap update is claimed here.
+
+
+## Subsequent maintainer confirmation and roadmap publication
+
+Maintainer accepted aec8f28 with «Принято»; original tested source remains edfe27f.
+The accompanying portal correction published newer development metadata at9003bd3
+on2026-12-07 while retaining the P1-10 application/runtime. Current phase is now1,
+accepted checkpointP1-12. See the [separate publication receipt](../../review-environment/reports/ROADMAP_PHASE_TRACKING_FIX.md).
+Original no-publication statements above describe this task's earlier completion;
+this later metadata-only operation is not P1-12 application deployment.
