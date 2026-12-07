@@ -17,7 +17,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-09, P1-08. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended task dependencies: P1-09, P1-08, verified in the task report. Start dependencies: none. The manifest/report record this step's completed state; the original planning draft did not itself authorize execution. Phase closure and new-phase authorization retain separate gates.
 
 ## Pre-implementation audit
 
@@ -78,4 +78,4 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-16_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+The completed `reports/P1-16_REPORT.md` records baseline, tested revision, additive0024 migration/recovery, acceptance evidence, documentation, risks and handoff. The original planning draft was not execution authorization; the maintainer's continuation and ADR-020 decision govern this completed implementation. Stop after this verified step; do not dispatch another task.
