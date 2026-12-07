@@ -70,3 +70,11 @@ default, draft, scroll or filter requirement changes. Two more Node cases cover
 historical task lookup and missing/duplicate/invalid phase rejection. Original
 generic A/B failure has not recurred in either diagnostic/candidate run; no exact
 original cause is falsely claimed from the coarse historical label.
+
+Candidate9513101 full run fails earlier at admin/feature financial fallback after
+switching to tenant B. The original check reads only body.length, hiding an error
+HTTP response behind generic Error. Added closed HTTP-status/step diagnostics;
+the positive requirement is strictly200 plus an actual empty array, with session
+read/mismatch labeling and a separate second-tenant-selection stage. No 4xx/5xx
+is accepted as an empty list, and no authentication/financial authority is weakened.
+This is an unresolved intermittent A/B path; need actual status before a fix.

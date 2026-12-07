@@ -125,6 +125,7 @@ async function api(page, path, options = {}) {
 }
 async function session(page) {
   const r = await api(page, "/api/auth/session");
+  if (r.status !== 200) stage += " session HTTP " + r.status;
   require(r.status === 200);
   return r.data;
 }
@@ -148,6 +149,7 @@ async function choose(page, tenant) {
     name,
   );
   const s = await session(page);
+  if (s.active_tenant?.tenant_id !== tenant) stage += " selected session mismatch";
   require(s.active_tenant?.tenant_id === tenant);
   return s;
 }
@@ -327,6 +329,7 @@ try {
     ).status === 403,
   );
   const old = active;
+  stage = "A B second tenant selection";
   active = await choose(page, b);
   require(
     active.user.id === principal &&
@@ -340,11 +343,11 @@ try {
     ).status === 409,
   );
   stage = "admin and feature cannot open financial fallback";
-  for (const path of ["/api/v1/accounts", "/api/v1/transactions"])
-    require(
-      (await api(page, path + "?mode=unified", { headers: proofs(active, b) }))
-        .data.length === 0,
-    );
+  for (const path of ["/api/v1/accounts", "/api/v1/transactions"]) {
+    const response = await api(page, path + "?mode=unified", { headers: proofs(active, b) });
+    stage = "empty admin financial " + path.split("/").at(-1) + " HTTP " + response.status;
+    require(response.status === 200 && Array.isArray(response.data) && response.data.length === 0);
+  }
   stage = "tenant scoped workspace creation selectors and settings";
   active = await choose(page, a);
   const spaces = [];
