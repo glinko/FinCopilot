@@ -69,13 +69,17 @@ def development_position(root: Path, public: dict) -> tuple[int, str] | None:
 def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
     public = json.loads((root / "docs/product/progress-public.json").read_text())
     public_phases = public.get("public_pack_phases", [0])
-    if (
-        not isinstance(public_phases, list)
-        or any(type(n) is not int or n not in range(9) for n in public_phases)
-        or len(set(public_phases)) != len(public_phases)
-        or 0 not in public_phases
-    ):
-        raise ValueError("Invalid approved public pack inventory")
+    task_phases = public.get("public_task_phases", public_phases)
+    for label, inventory in (("approved public pack", public_phases), ("public task", task_phases)):
+        if (
+            not isinstance(inventory, list)
+            or any(type(n) is not int or n not in range(9) for n in inventory)
+            or len(set(inventory)) != len(inventory)
+            or 0 not in inventory
+        ):
+            raise ValueError(f"Invalid {label} inventory")
+    if not set(public_phases).issubset(task_phases):
+        raise ValueError("Approved packs must have visible tasks")
     source = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root
     )
@@ -131,14 +135,16 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
         tasks = []
         base = root / f"docs/implementation/phase-{n:02}"
         spec = base / "implementation.yaml"
-        # Draft planning packs are not an approved implementation denominator.
-        # Add a phase here only when its pack approval is independently recorded.
-        if spec.exists() and n in public_phases:
+        # Display approval is separate from approval of a counting denominator.
+        counted = n in public_phases
+        if n in task_phases:
+            if spec.is_symlink() or not spec.is_file():
+                raise ValueError("Missing public task manifest")
             data = yaml.safe_load(spec.read_text())
             if data["schema_version"] != 1 or data["phase"] != n:
                 raise ValueError("Unsupported manifest")
             for t in data["tasks"]:
-                if t.get("mandatory", True) is not True:
+                if counted and t.get("mandatory", True) is not True:
                     raise ValueError("Reconcile optional-task counting before publishing this pack")
                 # Include only reviewed public fields, not any raw report text/path.
                 if not (base / t["specification"]).resolve().is_relative_to(root.resolve()):
@@ -163,7 +169,7 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
                         "acceptance": acceptance if t["status"] == "completed" else None,
                         "report_summary": public["report_summaries"].get(
                             t["id"],
-                            "Accepted foundational task."
+                            "Verified task completion within the recorded scope."
                             if t["status"] == "completed"
                             else "Implementation has not been accepted.",
                         ),
@@ -175,7 +181,7 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
                     }
                 )
         accepted = sum(t["status"] == "completed" and t["acceptance"] is not None for t in tasks)
-        if tasks and accepted != len(tasks) and current is None:
+        if counted and tasks and accepted != len(tasks) and current is None:
             current = n
         descriptions = public["phase_descriptions"][number]
         phases.append(
@@ -187,7 +193,7 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
                 "documentation": re.sub(r"`([^`]+)`.*", r"\1", readiness),
                 "status": (
                     "completed"
-                    if tasks and accepted == len(tasks)
+                    if counted and tasks and accepted == len(tasks)
                     else "in_progress"
                     if any(t["status"] != "pending" for t in tasks)
                     or (position is not None and position[0] == n)
@@ -197,8 +203,8 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
                 "dependency_summary": deps,
                 "tasks": tasks,
                 "accepted": accepted,
-                "mandatory": len(tasks) or None,
-                "progress": round(100 * accepted / len(tasks), 2) if tasks else None,
+                "mandatory": len(tasks) if counted and tasks else None,
+                "progress": round(100 * accepted / len(tasks), 2) if counted and tasks else None,
                 "last_updated": None,
             }
         )

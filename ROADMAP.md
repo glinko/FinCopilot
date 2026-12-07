@@ -10,11 +10,14 @@ See [report](docs/implementation/phase-01/reports/P1-15_REPORT.md) and
 [field/rights contract](docs/providers/FINGOAL_ENRICHMENT.md). P1-16 is next only on
 a fresh continuation; no second task started.
 
-Accepted P1-14 history is merged/pushed to main and published asb5fd5c6/p114_0022,
-review/synthetic. P1-15 remains local source, with separate application/activation
-authorization. The [publication receipt](docs/implementation/review-environment/P1-14_PUBLICATION_RECEIPT.md)
-records preserved data/recovery, healthy runtime and hosted CI follow-ups. Source
-progress now tracks Phase1/checkpointP1-15; application release remains P1-14.
+Accepted P1-14 history was merged/pushed to main and published asb5fd5c6/p114_0022;
+[original receipt](docs/implementation/review-environment/P1-14_PUBLICATION_RECEIPT.md).
+The separately accepted Phase1 checklist is now published as8e9ca1c, schema0022,
+review/synthetic; [current receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+Its26 listed tasks/checkmarks are independently approved for display; the mandatory
+denominator and percentage remain unknown. P1-15 remains local source with separate
+application/activation authorization. Source progress tracks Phase1/checkpointP1-15;
+this step preserves the newer checklist runtime and its release markers.
 Quiltt Sandbox Finicity/MX/history configuration is verified separately; MX
 enrichment remains off and new-upstream app/E2E remains a follow-up.
 
@@ -22,8 +25,8 @@ Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/S
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
 accepted scopes and follow-ups. Phase0 has16/16 scoped task acceptances; F16-01/02
-remain. Phase1 has fifteen verified closed steps. Deployed accepted history is
-P1-14/b5fd5c6/p114_0022; P1-15 implementation is source work.
+remain. Phase1 has fifteen verified closed steps. Current checklist runtime is
+8e9ca1c/p114_0022 with accepted P1-14 history; P1-15 is source work.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
 P1-11 is verified, now maintainer-confirmed local source; provider

@@ -4,7 +4,7 @@ export type Task = {
   description: string;
   status: string;
   dependencies: string[];
-  acceptance: { accepted: boolean } | null;
+  acceptance: { accepted: boolean; evidence?: string } | null;
   report_summary: string;
   tests: string[];
   limitations: string[];

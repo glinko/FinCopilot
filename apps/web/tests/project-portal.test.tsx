@@ -106,6 +106,45 @@ it("renders the nine supplied phases, accepted checkpoint and separate unpublish
   expect(screen.getByText("P0-07", { selector: "strong" })).toBeInTheDocument();
 });
 
+it("opens the current phase checklist without inventing a percentage or independent acceptance", async () => {
+  const user = userEvent.setup();
+  data.snapshot.current_phase = 1;
+  const phase = data.snapshot.phases[1];
+  phase.status = "in_progress";
+  phase.tasks = data.snapshot.phases[0].tasks.slice(0, 3).map((task, i) => ({
+    ...task,
+    id: "P1-0" + (i + 1),
+    status: i < 2 ? "completed" : "in_progress",
+    acceptance:
+      i < 2
+        ? { accepted: true, evidence: "implementer-verified-P1-0" + (i + 1) }
+        : null,
+  }));
+  phase.accepted = 2;
+  render(<ProjectPortal />);
+  const completed = await screen.findByRole("button", { name: /P1-01/ });
+  const pending = screen.getByRole("button", { name: /P1-03/ });
+  expect(completed.querySelector(".pp-check-done")).not.toBeNull();
+  expect(pending.querySelector(".pp-check-done")).toBeNull();
+  expect(screen.queryByRole("progressbar")).toBeNull();
+  expect(
+    screen.getByText("2 steps completed · phase total awaits approval"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/Listed steps show the current plan/),
+  ).toBeInTheDocument();
+  await user.click(completed);
+  expect(screen.getByText("Verified step completion")).toBeInTheDocument();
+  expect(screen.queryByText("Independently accepted")).toBeNull();
+  const foundation = screen.getByRole("button", { name: /00 Foundation/ });
+  await user.click(foundation);
+  await act(async () => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+  await waitFor(() =>
+    expect(foundation).toHaveAttribute("aria-expanded", "true"),
+  );
+  expect(screen.queryByRole("button", { name: /P1-01/ })).toBeNull();
+});
+
 it("revalidates progress and notes while preserving expanded tasks, filters and drafts", async () => {
   const user = userEvent.setup();
   render(<ProjectPortal />);

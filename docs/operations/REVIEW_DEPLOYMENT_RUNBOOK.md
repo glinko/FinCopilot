@@ -1,8 +1,17 @@
 # Review deployment and recovery runbook
 
-Current release: review-20261205-p104-e6686e1 at source e6686e1, schema p104_0013, published healthy 2026-12-05 23:30 UTC. See [P1-04 receipt](../implementation/review-environment/P1-04_PUBLICATION_RECEIPT.md). Six services remain healthy, review/synthetic only, no worker/provider activation. Scan/backup jobs now pin /srv/fincopilot/review-source-e6686e1; the earlier P0-13 deployment details below are historical. Preserve existing identities, explicit consent requirements and exposure policies.
+Latest recorded verified release: `review-20261207-rmck-8e9ca1c`,
+source `8e9ca1cc301d3bace7531427df6dd7ce83f1808c`, schema `p114_0022`;
+see [checklist receipt](../implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+Its immutable checkout is `/srv/fincopilot/review-source-8e9ca1c`. Provider workers
+remain disabled. The [Phase1 checklist correction](../implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)
+was accepted at846b2fb and published with compatible API/web and the task-list
+snapshot. No schema change occurred. Keep that compatibility in later releases.
+Preserve identities, consent, review data and exposure policies.
 
-Current release: review-20261204-p013-ccf448c; accepted runtime422ed73 with
+Historical release: review-20261205-p104-e6686e1 at source e6686e1, schema p104_0013, published healthy 2026-12-05 23:30 UTC. See [P1-04 receipt](../implementation/review-environment/P1-04_PUBLICATION_RECEIPT.md). Six services were healthy, review/synthetic only, no worker/provider activation. Scan/backup jobs then pinned /srv/fincopilot/review-source-e6686e1; the earlier P0-13 deployment details below are historical. Preserve existing identities, explicit consent requirements and exposure policies.
+
+Historical release: review-20261204-p013-ccf448c; accepted runtime422ed73 with
 acceptance-only release metadata atccf448c. See the
 [P0-13 publication receipt](../implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
 Schema is p012_0009, metrics are private, worker/RabbitMQ remain disabled.

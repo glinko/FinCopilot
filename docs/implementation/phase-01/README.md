@@ -9,10 +9,13 @@ and confirmed decisions retained. See [report](reports/P1-15_REPORT.md) and
 [contract](../../providers/FINGOAL_ENRICHMENT.md). Fifteen steps closed; no denominator
 or phase acceptance inferred. P1-16 is next on a fresh invocation.
 
-Accepted P1-14 history is on main and deployed asb5fd5c6/p114_0022, review/synthetic;
-[receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). P1-15 remains source
-work; public/source progress and application release are separate. No provider,
-financial worker or new upstream service is activated by this step.
+Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
+[receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
+Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;
+[current receipt](../review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+All26 steps are approved for display, independently of denominator/phase approval.
+P1-15 remains source work. This step updates its verified checkmark while preserving
+that runtime; no financial worker, upstream service or provider is activated.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
 Phase1+ steps close by verified implementation within the approved plan, without

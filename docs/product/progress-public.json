@@ -2,6 +2,10 @@
   "public_pack_phases": [
     0
   ],
+  "public_task_phases": [
+    0,
+    1
+  ],
   "project": "Financial Copilot",
   "description": "Read-only financial intelligence for personal, household and small-business finances. Review data is synthetic.",
   "phase_descriptions": {
@@ -58,7 +62,33 @@
     "P0-13": "Operational health, diagnostics and observability.",
     "P0-14": "Automated quality and controlled delivery using accepted revisions.",
     "P0-15": "An integrated synthetic demonstration of accepted capabilities.",
-    "P0-16": "Independent verification of the Phase 0 completion criteria."
+    "P0-16": "Independent verification of the Phase 0 completion criteria.",
+    "P1-01": "Reconcile the financial data plan with accepted architecture and actual implementation.",
+    "P1-02": "Verify owned synthetic Sandbox capabilities, isolation and cleanup with explicit provider limits.",
+    "P1-03": "Typed read-only Quiltt client and independently selectable provider composition contracts.",
+    "P1-04": "Explicit tenant-scoped provider Profile contexts and mediated temporary sessions.",
+    "P1-05": "Consent-based Mock and opt-in Quiltt Sandbox bank connection flow.",
+    "P1-06": "Discover accounts and record usage and attribution independently of ownership and access.",
+    "P1-07": "Scoped connection lifecycle, repair and disconnect while preserving financial history.",
+    "P1-08": "Tenant-isolated provider storage, scoped identities and versioned source mappings.",
+    "P1-09": "Exact transaction normalization with original bank facts, provenance and uncertainty preserved.",
+    "P1-10": "Minimized authenticated webhook inbox and recoverable notification handoff.",
+    "P1-11": "Bounded initial and historical synchronization with atomic persistence and durable checkpoints.",
+    "P1-12": "Incremental rereads, durable request coalescing and shared source cooldown.",
+    "P1-13": "Observed transaction versions, explicit canonical identity and confirmed source selection.",
+    "P1-14": "Exact balance observations and independent confirmed balance-source selection.",
+    "P1-15": "Scoped, versioned FinGoal enrichment kept separate from bank facts and confirmed user decisions.",
+    "P1-16": "Internal financial taxonomy with explainable mappings and preserved source classifications.",
+    "P1-17": "User-reviewed personal and business attribution with exact allocations and independent access controls.",
+    "P1-18": "Scoped durable domain events with idempotency and recovery guarantees.",
+    "P1-19": "Qualified data quality, freshness, coverage and reconciliation signals.",
+    "P1-20": "Authorized financial APIs and frontend views using the accepted data contracts.",
+    "P1-21": "Consent, scoped privacy operations and verified financial data lifecycle controls.",
+    "P1-22": "Bounded operational visibility and provider usage controls without financial payload leakage.",
+    "P1-23": "Planned manual accounts and CSV import; scope and optionality remain subject to approval.",
+    "P1-24": "Extended synthetic provider scenarios for lifecycle, recovery and financial edge cases.",
+    "P1-25": "Integrated financial, security and regression verification against the intended source.",
+    "P1-26": "Independent Phase 1 completion review, reconciliation and authorized handoff."
   },
   "acceptance": {
     "P0-01": {
@@ -346,6 +376,7 @@
   ],
   "changelog": [
     "2026-12-07: P1-15 embedded FinGoal observations verified under delegated step completion, with immutable provenance, explicit local routes and preserved confirmed choices. Accepted P1-14 history is on main and published review/synthetic; P1-15 remains source work.",
+    "2026-12-07: Phase1 task checklist prepared separately from numerical progress approval. Verified step completions retain evidence; the phase denominator and percentage remain unknown. Runtime publication is tracked separately.",
     "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",
     "2026-12-07: P1-13 observed transaction reconciliation verified under delegated completion. Canonical identities/history, explicit review and native reference integrity retained; application/provider activation separate.",
     "2026-12-07: Maintainer confirmed P1-12. Current development phase and latest accepted checkpoint are tracked separately from approved numerical progress; Phase1 active, P1-12 completed.",
