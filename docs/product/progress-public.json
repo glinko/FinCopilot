@@ -425,9 +425,5 @@
   "development": {
     "current_phase": 1,
     "checkpoint": "P1-15"
-  },
-  "public_task_phases": [
-    0,
-    1
-  ]
+  }
 }

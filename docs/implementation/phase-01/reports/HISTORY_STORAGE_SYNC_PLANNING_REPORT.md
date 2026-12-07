@@ -120,7 +120,15 @@ live15-step checkpoint rather than reverting to the older14-step snapshot.
 
 The authorized local merge brings in87107e2. Three README/ROADMAP/Phase1 README
 conflicts retain the newer checked planning text; curated JSON merges without a
-conflict and remains byte-identical to935f122. Executable inputs also remain
+text conflict, retaining the proposed plan and prior checklist changelog. Executable inputs remain
 identical to the previously verified planning revision. The newer P1-15 report's
 integration/publication narrative is preserved automatically. The ancestry check
 remains enforced; no main merge/push or application/provider activation occurs.
+
+Post-merge inspection caught a duplicated public_task_phases key produced by the
+automatic JSON merge. Normalized the curated JSON and verified unique keys before
+publication; no live data was changed by that intermediate commit. The15-step
+receipt,26-task visibility,7 proposed HIST sections and null counting denominator
+are preserved. Native merged-source checks pass39 tests/12 subtests; actual
+deployed reader and ancestry validation both pass. The final normalized committed
+source is checked again below before publication.
