@@ -1,8 +1,11 @@
 """Actual scoped PostgreSQL reconciliation of fictional observed bank records."""
 
+import asyncio
+import json
+import threading
 from contextlib import asynccontextmanager
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
 
 import pytest
@@ -291,6 +294,43 @@ async def test_confirmed_cross_provider_account_and_transaction_identity_cutover
         await reconciliation.link_accounts(
             context, recon_source[0], incoming, mock_binding[0], original.account_id, uuid4()
         )
+    from fincopilot_api import initial_sync
+    from fincopilot_api.worker.store import database
+    from test_finance import facts
+
+    late_hint = await start(ledger, mock_binding)
+    claim = initial_sync.claim_once(mock_binding[1], late_hint)
+    assert claim is not None
+    page = BankPage(
+        (ProviderTransaction(claim.accounts[0].external_id, "late-old-source", facts(-1300)),), None
+    )
+    payload = initial_sync.normalized_page(claim, page, datetime.now(timezone.utc))
+    reached_commit = threading.Event()
+
+    def commit_late_page():
+        engine = database(mock_binding[1])
+        try:
+            with engine.begin() as db:
+                reached_commit.set()
+                return db.execute(
+                    text(
+                        "SELECT worker.sync_commit(:principal,:tenant,:run,:lease,:revision,CAST(:page AS jsonb),:cursor,:request,NULL,true)"
+                    ),
+                    {
+                        "principal": mock_binding[1].principal_id,
+                        "tenant": claim.tenant,
+                        "run": claim.id,
+                        "lease": claim.lease,
+                        "revision": claim.revision,
+                        "page": json.dumps(payload, default=lambda value: value.isoformat()),
+                        "cursor": mock_binding[2].seal(claim, None),
+                        "request": initial_sync.cursor_digest(None),
+                    },
+                ).scalar_one()
+        finally:
+            engine.dispose()
+
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
         key = uuid4()
         selected = await reconciliation.choose_source(
             context, recon_source[0], original.account_id, 0, key
@@ -301,6 +341,13 @@ async def test_confirmed_cross_provider_account_and_transaction_identity_cutover
             )
             == selected
         )
+        late_page = asyncio.create_task(asyncio.to_thread(commit_late_page))
+        assert await asyncio.to_thread(reached_commit.wait, 5)
+        assert not late_page.done()  # Source choice and page commit share the actual DB fence.
+    assert await late_page == "complete"
+    assert (
+        len(await transactions(ledger)) == 2
+    )  # The unselected late source created no extra bank fact.
     await apply(ledger, mock_binding, observed, original.id, 1, "same_transaction")
     assert [t.id for t in await transactions(ledger)] == [original.id]
     correction = (await ingest(ledger, recon_source, ("new-external", "-12.00", "posted")))[-1]
