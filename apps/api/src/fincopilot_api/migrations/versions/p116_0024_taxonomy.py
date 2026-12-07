@@ -10,7 +10,6 @@ depends_on = None
 
 def upgrade() -> None:
     op.execute(SCHEMA)
-    op.execute(SEED)
     op.execute(FUNCTIONS)
     for table in (
         "category_taxonomy",
@@ -27,6 +26,8 @@ def upgrade() -> None:
         op.execute(
             f"CREATE TRIGGER provider_append_only BEFORE UPDATE ON app.{table} FOR EACH ROW EXECUTE FUNCTION app.provider_reject_update()"
         )
+    # Seed after DDL: the deferred catalogue FK queues trigger events until commit.
+    op.execute(SEED)
     for signature in (
         "taxonomy_catalogue(integer)",
         "taxonomy_publish_mapping(uuid,text,integer,jsonb,uuid)",
