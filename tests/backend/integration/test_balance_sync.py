@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import balance_sync, reconciliation
+from fincopilot_api import balance_sync, connection_lifecycle, reconciliation
 from fincopilot_api.providers.contracts import ProviderBalance
 from fincopilot_api.providers.quiltt import Account
 from fincopilot_financial_domain.models import BalanceInput
@@ -19,15 +19,33 @@ from sqlalchemy.exc import DBAPIError
 from test_initial_sync import ledger as ledger
 from test_initial_sync import sandbox as sandbox
 from test_initial_sync import second_tenant as second_tenant
-from test_initial_sync import service as service
 from test_initial_sync import source as source
-from test_initial_sync import sync_source as sync_source
 from test_privacy import privacy_http as privacy_http
 from test_reconciliation import mock_binding as mock_binding
 from test_reconciliation import recon_source as recon_source
 
 pytestmark = pytest.mark.integration
 NOW = datetime(2026, 12, 7, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+async def sync_source(ledger, sandbox, source, migration_engine):
+    # Balance synchronization has no broker dependency. Reuse the actual
+    # Sandbox/Owner source setup, without the transaction worker fixture which
+    # intentionally skips when its separate broker profile is unavailable.
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        view = await connection_lifecycle.current(context, source[0])
+        await context.session.execute(
+            text("SELECT app.lifecycle_observe(:id,:generation,:revision,'SYNCED',NULL)"),
+            {"id": source[0], "generation": view.generation, "revision": view.revision},
+        )
+        binding = await context.session.scalar(
+            text("SELECT id FROM app.provider_source_bindings WHERE connection_id=:id"),
+            {"id": source[0]},
+        )
+    # Existing account-alias fixtures consume only the binding in this module;
+    # no WorkerConfig or worker execution is simulated.
+    yield binding, None, None
 
 
 @pytest.fixture
@@ -216,6 +234,14 @@ async def test_balance_cutover_independent_of_transaction_source(
     selected, recon_source, ledger, migration_engine
 ):
     canonical = await prepare(ledger, selected)
+    # This golden case models a verified checking alias; the shared fixture's
+    # generic DEPOSITORY record intentionally has canonical type other.
+    original = await prepare(ledger, recon_source[0])
+    with migration_engine.begin() as db:
+        db.execute(
+            text("UPDATE app.accounts SET account_type='checking' WHERE id=:id"),
+            {"id": original.accounts[0].id},
+        )
     incoming = await prepare(ledger, recon_source[0])
     await commit(ledger, canonical, mock(canonical, amount=11100))
     row = Account.model_validate(
@@ -391,6 +417,44 @@ async def test_service_fetch_outside_transaction_and_recheck(selected, ledger, m
     with pytest.raises(DBAPIError) as error:
         await balance_sync.synchronize(ledger[0], ledger[1], ledger[3].tenant_id, selected, readers)
     assert error.value.orig.sqlstate == "42501"
+
+
+async def test_unknown_quiltt_account_keeps_exact_original_not_inferred_cash(
+    selected, recon_source, ledger
+):
+    scope = await prepare(ledger, recon_source[0])
+    assert scope.accounts[0].account_type == "other"
+    row = Account.model_validate(
+        {
+            "id": scope.accounts[0].external_id,
+            "kind": "DEPOSITORY",
+            "currencyCode": "USD",
+            "provider": "MOCK",
+            "balance": {
+                "id": "bal_unknown",
+                "at": None,
+                "source": "SYNC",
+                "current": Decimal("123.45"),
+                "available": None,
+                "limit": None,
+            },
+        }
+    )
+    (identity,) = await commit(ledger, scope, row)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        result = (
+            await context.session.execute(
+                text(
+                    "SELECT current_minor,available_minor,raw_values,timestamp_source FROM app.balance_snapshots WHERE id=:id"
+                ),
+                {"id": identity},
+            )
+        ).one()
+    assert (
+        result[0] is result[1] is None
+        and result[2]["current"] == "12345"
+        and result[3] == "unknown"
+    )
 
 
 async def test_public_history_current_cash_and_revoked_visibility(selected, ledger, privacy_http):

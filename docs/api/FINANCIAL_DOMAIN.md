@@ -73,3 +73,13 @@ null) for the verified Owner/tenant, so the reset control survives refresh
 without browser storage. It returns no source records, counts or balances.
 `POST /api/v1/demo/activate` and `/reset` remain the existing scoped
 synthetic lifecycle. See the [integration demo runbook](../development/INTEGRATION_DEMO.md).
+## P1-14 balance observations
+
+The balance-history response now includes source account/binding, selected-source
+flag, retrieval time, provider timestamp source/precision and normalization rule.
+Existing monetary fields retain exact minor-unit strings and null values. Cash
+summary selects one authoritative observation by provider record time, preserving
+ownership and currency groups; alternate source copies are never added together.
+See [balance contract](../architecture/BALANCE_SYNCHRONIZATION.md). This is a
+source change requiring `p114_0022`, not a claim about the deployed P1-10 runtime.
+

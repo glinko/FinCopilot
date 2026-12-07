@@ -81,18 +81,22 @@ def normalize(
         if external not in mapped:
             continue
         account = mapped[external]
-        if account.currency is None or account.exponent is None or account.account_type == "other":
+        if account.currency is None or account.exponent is None:
             raise FinancialValidation("Balance account semantics unavailable")
         unit = Money(0, account.currency, account.exponent)
         debt = account.account_type in {"credit_card", "loan"}
         identity = source = None
         if scope.adapter == "quiltt" and isinstance(row, Account):
-            if row.currency_code != account.currency or row.kind != (
-                "CREDIT"
-                if account.account_type == "credit_card"
-                else "LOAN"
-                if debt
-                else "DEPOSITORY"
+            if row.currency_code != account.currency or (
+                account.account_type != "other"
+                and row.kind
+                != (
+                    "CREDIT"
+                    if account.account_type == "credit_card"
+                    else "LOAN"
+                    if debt
+                    else "DEPOSITORY"
+                )
             ):
                 raise FinancialValidation("Balance account semantics mismatch")
             balance = row.balance
@@ -118,6 +122,9 @@ def normalize(
             # guide shows a negative limit; its schema also permits positive.
             credit_limit = abs(limit) if debt and limit is not None else None
             available = None if debt else available
+            if account.account_type == "other":
+                # Preserve original facts without inventing asset/debt semantics.
+                current = available = credit = credit_limit = None
         elif scope.adapter == "mock" and isinstance(row, ProviderBalance):
             value = row.value
             for money_amount in (

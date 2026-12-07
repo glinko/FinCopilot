@@ -104,7 +104,6 @@ def test_timestamp_record_identity_and_fingerprint_without_bank_id():
         (scope(), account(current="1.001")),
         (scope(), account(currency="EUR")),
         (scope(exponent=3), account()),
-        (scope(kind="other"), account()),
         (scope(kind="credit_card"), account()),
         (scope(kind="credit_card"), account("CREDIT", current="-92233720368547758.08")),
     ],
@@ -132,6 +131,22 @@ def test_mock_is_minor_units_not_scaled_twice():
         ),
     )
     assert row["current_minor"] == "9007199254740993" and row["observed_at"] is None
+
+
+def test_unknown_canonical_type_preserves_raw_without_inventing_cash_or_debt():
+    (row,) = normalize(
+        scope(kind="other"), (account("FUTURE_KIND", current="123.45", available="1", limit="5"),)
+    )
+    assert all(
+        row[key] is None
+        for key in (
+            "current_minor",
+            "available_minor",
+            "credit_limit_minor",
+            "available_credit_minor",
+        )
+    )
+    assert row["raw_values"] == {"current": "12345", "available": "100", "limit": "500"}
 
 
 @pytest.mark.parametrize("limit", ["15000", "-15000", "0", None])

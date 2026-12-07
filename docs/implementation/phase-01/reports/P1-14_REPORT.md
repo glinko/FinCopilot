@@ -49,7 +49,75 @@ is not approved, so 13 closed steps is a count, not a percent. Phase2/3 planning
 items PLAN-02-001/PLAN-03-001 retain their reconciliation gates. P1-15 enrichment
 and Phase2 analytics will consume separate bank facts/provenance, not mutate them.
 
+## Implementation and migration
+
+`balance_sync.py` supplies prepare/normalize/commit and the two-transaction bounded
+service operation. The protected registry supplies a server-only balance reader;
+the shared inventory fence runs before financial reads and checks returned IDs.
+Quiltt's fixed Basic query allowlist now includes the selected account/balance
+query only. No arbitrary GraphQL, session issuance or remoteData field is added.
+
+Append0022 derives the reviewed static acquisition SQL for the balance capability,
+then adds locked account-semantics proof; it does not edit the original0019 guard.
+Balances retain source proof/record ID/source/raw exact values and rule, provider
+time/precision separately from retrieval and recording. SQL validates the original
+to canonical relationship too. Serial/concurrent replays reserve the same scoped
+identity; conflicting facts fail, and a failed batch rolls back all rows.
+
+New forced-RLS, SELECT-only source-choice metadata independently records explicit
+Owner choices over confirmed account aliases. Both source scopes are checked;
+known conflicting ownership, currency/type/workspace mismatch and stale revisions
+deny. The invoker balance-history view retains authorized alternatives without
+adding them together; current selection and cash summary use record time, not
+arrival order. Current metadata changes cannot turn a known business account into
+personal cash through an old alias. Unknown bank values remain null. Prior choice
+and observation history remain; source choice does not cancel explicit fetchers.
+
+Existing snapshots receive only nullable provenance columns. Updated recovery
+assertions compare every predecessor value exactly and separately assert all nine
+new fields are present together and null for legacy rows. Unexpected additional
+columns or nonnull fabricated metadata still fail. The two touched legacy harness
+files are formatted rather than added to a formatting exemption. All preexisting
+format-baseline entries and 21 applied migration hashes remain unchanged.
+
+OpenAPI and TypeScript client were regenerated. Native Node24.22.3/pnpm checked
+generation and API-client/web types successfully. Windows default Node22 was
+rejected by pnpm's engine gate; no engine pin was lowered. A direct generation
+check also passed, but the supported Node24 check is the validation evidence.
+Default Windows mypy reports existing POSIX-only platform attributes; the Linux
+target and actual native Linux gate pass, with no ignores added for these errors.
+
+## Verification history (append-only)
+
+1. d78d11c: native Python exit0,526 units and unchanged repository/format gates.
+   Isolated backend exit1 before test execution: PL/pgSQL IF needed parenthesized
+   CASE expressions in SQL normalization checks. All nonce resources cleaned.
+2. aa3409c: native Python exit0,529 units. Migration itself succeeds, but the old
+   whole-row preservation comparison fails on the nine new null columns before
+   test execution. This is not evidence of changed original financial values.
+3. 3b6c368: adds the explicit null-only additive projection to both supported
+   upgrade and protected restore checks, preserves original comparisons and keeps
+   private transaction-choice assertions on the migration fixture connection.
+   Python exit0,529 units. Backend has253 actual passes,85 omissions:17 new
+   balance cases inherited the transaction fixture's broker-only skip. The
+   unchanged evidence gate correctly rejects these additional omissions, exit1;
+   no passing current profile is claimed. All owned resources are cleaned.
+4. The balance tests now reuse actual source/Owner/Sandbox fixtures without a
+   transaction-worker dependency. No broker or WorkerConfig is simulated, and
+   the accepted68 broker omission list is unchanged. Verified-kind golden cases
+   explicitly declare their fictional canonical type; generic DEPOSITORY/other
+   observations retain exact originals with unknown canonical amounts instead
+   of failing the batch or guessing checking/cash. New SQL checks bound all raw
+   values and preserve this distinction. Mandatory profiles will be rerun.
+
+Private evidence under `/srv/fincopilot/deployment-records/p114-{python,backend,workers}*.log`;
+only sanitized summaries enter this report. Original SQL/task/aggregate deadlines,
+assertions, nonce cleanup and scanner thresholds remain enforced. No customer
+records, live DB reset, paid refresh or provider experiment is performed.
+
 ## Verification, closure and handoff
 
-Pending current implementation, mandatory test matrix, migration preservation and
-security checks. No completion or independent acceptance is claimed here.
+Mandatory current SQL/worker/migration evidence and final secret/diff checks remain
+pending. No completion or independent phase acceptance is claimed here. Once they
+pass without an unresolved question/departure, the ordinary step completion policy
+applies. P1-15 is a later invocation; no second task has started.

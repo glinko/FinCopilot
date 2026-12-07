@@ -14,7 +14,7 @@ it does not claim those workflows are already wired or deployed.
 Only USD/2 and EUR/2 are supported by the accepted Money registry. Finite Decimal
 major units become signed int64 minor units without rounding or context-dependent
 arithmetic. Floats, fractional minor units, overflow, unknown/mismatched currency,
-unverified account kinds and duplicate/unmapped inventory fail closed. There is
+conflicting verified kinds and duplicate/unmapped inventory fail closed. There is
 no foreign exchange conversion. Empty/incomplete results never imply deletion.
 
 Mock observations already contain minor-unit Money: do not scale them again.
@@ -25,7 +25,13 @@ Quiltt liability `available` is exposed as available credit, never cash. The
 liability limit becomes a nonnegative capacity magnitude, retaining the original
 sign (the guide shows a negative limit; the schema also permits positive values).
 Asset overdraft limits remain in original values and are not presented
-as spendable cash. `other` accounts require verified semantics before normalization.
+as spendable cash. For canonical `other` accounts, retain exact original values
+and timestamps but leave all canonical monetary slots unknown. Generic Quiltt
+DEPOSITORY does not prove checking versus savings; P1-06 deliberately keeps such
+types unknown. No cash/debt inference or aggregation follows from that record.
+Verified canonical account semantics are needed before selecting it as a known
+checking/savings/credit/loan alias. This is retained uncertainty, not a stop to
+persisting authorized original observations.
 
 | Provider/account | Source current | Source available | Source limit | Canonical current / available cash / available credit / credit limit |
 |---|---:|---:|---:|---|

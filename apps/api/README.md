@@ -34,3 +34,9 @@ It preserves the public API/OpenAPI contract: the optional metrics listener is
 separate and has no published Compose port or tenant/customer route.
 
 CR-0001 P0-03 adds verified organization context and safe metadata alongside the preserved legacy workspace/financial boundary. See [tenant foundation](../../docs/development/TENANT_FOUNDATION.md). This partial stack is isolated-test only; no shared DB migration or live image replacement yet.
+
+P1-14 adds the bounded internal `balance_sync.synchronize` service and independent
+balance-source selection. See [balance semantics and freshness](../../docs/architecture/BALANCE_SYNCHRONIZATION.md)
+for exact signs, replay, time provenance, synthetic/Sandbox limits and migration
+ordering. Balance history exposes additive source/time metadata; no scheduled
+fetcher or public financial write API is activated by this step.

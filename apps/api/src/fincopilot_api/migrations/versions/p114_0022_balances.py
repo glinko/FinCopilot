@@ -131,20 +131,27 @@ BEGIN
  FOR row IN SELECT value FROM jsonb_array_elements(p_rows) LOOP
   SELECT a0.* INTO a FROM app.accounts a0 JOIN app.account_external_refs f ON f.tenant_id=a0.tenant_id AND f.account_id=a0.id
    WHERE f.tenant_id=b.tenant_id AND f.binding_id=b.id AND f.external_id=row->>'account';
-  IF NOT FOUND OR a.account_type='other' OR a.currency IS NULL OR a.currency_exponent IS NULL
+  IF NOT FOUND OR a.currency IS NULL OR a.currency_exponent IS NULL
    OR jsonb_typeof(row) IS DISTINCT FROM 'object'
    OR NOT row ?& ARRAY['current_minor','available_minor','credit_limit_minor','available_credit_minor','observed_at','raw_values']
    OR jsonb_typeof(row->'currency_exponent') IS DISTINCT FROM 'number'
    OR row->>'currency' IS DISTINCT FROM a.currency OR (row->>'currency_exponent')::integer IS DISTINCT FROM a.currency_exponent
    OR row->>'snapshot_ref' IS NULL OR row->>'snapshot_ref' !~ '^balance-v1:[a-f0-9]{64}$'
    OR jsonb_typeof(row->'raw_values') IS DISTINCT FROM 'object' OR octet_length((row->'raw_values')::text)>1024
+   OR NOT (row->'raw_values') ?& ARRAY['current','available','limit']
+   OR EXISTS(SELECT 1 FROM jsonb_object_keys(row->'raw_values') k WHERE k NOT IN ('current','available','limit','available_credit'))
    OR EXISTS(SELECT 1 FROM jsonb_each(row) e WHERE e.key IN ('current_minor','available_minor','credit_limit_minor','available_credit_minor')
       AND (jsonb_typeof(e.value) NOT IN ('null','string') OR (jsonb_typeof(e.value)='string' AND e.value#>>'{}' !~ '^-?(0|[1-9][0-9]*)$')))
    OR EXISTS(SELECT 1 FROM jsonb_each(row->'raw_values') e WHERE jsonb_typeof(e.value) NOT IN ('null','string')
       OR (jsonb_typeof(e.value)='string' AND e.value#>>'{}' !~ '^-?(0|[1-9][0-9]*)$')) THEN
    RAISE EXCEPTION 'Invalid balance facts' USING ERRCODE='23514'; END IF;
+  PERFORM (e.value#>>'{}')::bigint FROM jsonb_each(row->'raw_values') e WHERE jsonb_typeof(e.value)='string';
   debt=a.account_type IN ('credit_card','loan');
-  IF adapter='quiltt' THEN
+  IF adapter='quiltt' AND a.account_type='other' THEN
+   IF row->>'current_minor' IS NOT NULL OR row->>'available_minor' IS NOT NULL OR
+    row->>'available_credit_minor' IS NOT NULL OR row->>'credit_limit_minor' IS NOT NULL THEN
+    RAISE EXCEPTION 'Balance semantics unavailable' USING ERRCODE='23514'; END IF;
+  ELSIF adapter='quiltt' THEN
    IF (row->>'current_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN -1 ELSE 1 END)*(row->'raw_values'->>'current')::bigint
     OR (row->>'available_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN NULL::bigint ELSE (row->'raw_values'->>'available')::bigint END)
     OR (row->>'available_credit_minor')::bigint IS DISTINCT FROM (CASE WHEN debt THEN (row->'raw_values'->>'available')::bigint ELSE NULL::bigint END)
