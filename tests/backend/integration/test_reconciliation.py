@@ -450,7 +450,7 @@ async def test_confirmed_alias_enrichment_keeps_both_sources_and_current_bank_re
         with migration_engine.begin() as db:
             db.execute(
                 text(
-                    "UPDATE app.provider_profiles SET status='revoked' WHERE id=(SELECT profile_id FROM app.provider_source_bindings WHERE id=:id)"
+                    "UPDATE app.provider_profiles SET status='revoked',generation=generation+1 WHERE id=(SELECT profile_id FROM app.provider_source_bindings WHERE id=:id)"
                 ),
                 {"id": recon_source[0]},
             )
