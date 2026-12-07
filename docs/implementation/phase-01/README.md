@@ -1,20 +1,21 @@
 # Phase 1 — Financial Data Foundation
 
-Current completed step: P1-15 embedded FinGoal observations, implementer_verified
-at `b106f1b0d8d99bf42826cf3d995189bcbd2e58d8` under the [step policy](../STEP_ACCEPTANCE_POLICY.md).
-557 native units,357 restricted PG/broker cases without omissions, current288/69
-exact broker omissions, clean/protected0023 restore and DB-loss checks pass.
-Actual owned Sandbox selected fields/isolation/repeat/cleanup verified; unknowns
-and confirmed decisions retained. See [report](reports/P1-15_REPORT.md) and
-[contract](../../providers/FINGOAL_ENRICHMENT.md). Fifteen steps closed; no denominator
-or phase acceptance inferred. P1-16 is next on a fresh invocation.
+Current completed step: P1-16 Internal Financial Taxonomy, implementer_verified
+at `8fb771d1f930bfefcaf867b1df7e0c10e7aed698`. Stable39-code catalogue, exact
+versioned mappings and protected category-only confirmations follow accepted
+[ADR-020](../../decisions/ADR-020-category-confirmation-precedence.md).
+Native585 units,303 current/70 exact broker omissions, clean1/recovery1/protected
+0024 restore and full373 PG/broker scenarios without omissions pass. See
+[report](reports/P1-16_REPORT.md) and [contract](../../architecture/FINANCIAL_TAXONOMY.md).
+Sixteen steps closed; no numerical denominator or phase acceptance inferred.
+P1-17 is next on a fresh continuation. No second task is implemented here.
 
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
 Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;
 [current receipt](../review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 All26 steps are approved for display, independently of denominator/phase approval.
-P1-15 remains source work. This step updates its verified checkmark while preserving
+P1-15/P1-16 remain source work. This step updates the verified checkmark while preserving
 that runtime; no financial worker, upstream service or provider is activated.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary

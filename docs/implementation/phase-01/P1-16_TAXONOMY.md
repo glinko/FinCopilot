@@ -5,7 +5,7 @@ records the maintainer's actual choice: confirmations are protected; manual
 conflicts require explicit Owner correction. The proposed accountant-first
 ordering below is not adopted. No accountant writer/permission is introduced.
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: completed, implementer_verified at `8fb771d1f930bfefcaf867b1df7e0c10e7aed698` | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -54,19 +54,19 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-16-TEST-001 | F1-021/022 unknown provider label and repeated/late enrichment. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-16-TEST-002 | Mapping-version migration and manual conflict/source revision re-review cases. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-16-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-16-TEST-001 | F1-021/022 unknown provider label and repeated/late enrichment. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified source evidence](reports/P1-16_REPORT.md) |
+| P1-16-TEST-002 | Mapping-version migration and manual conflict/source revision re-review cases. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified source evidence](reports/P1-16_REPORT.md) |
+| P1-16-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | [Verified source evidence](reports/P1-16_REPORT.md) |
 
 Source integration coverage: F1-021,F1-022,F1-025. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 

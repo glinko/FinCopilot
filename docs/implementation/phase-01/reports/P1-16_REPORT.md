@@ -124,3 +124,63 @@ stable IDs/history/nulls/exact currency totals and runtime RLS intact. Owned
 database-loss probe returns sanitized readiness503/liveness200. Its nonce-owned
 resources were removed; live application services untouched. Full broker profile
 is now running at the same8fb771d; no source checkout/change between stages.
+
+## Final source verification and delegated closure
+
+Full worker harness exits0 at `8fb771d1f930bfefcaf867b1df7e0c10e7aed698`:
+373 passed in647.35s, zero omissions/xfails/substitutions. Installed API taxonomy,
+financial-domain taxonomy, source/provider/worker/telemetry hashes match that
+checkout. The new reconciliation case confirms that a shadow's protected category
+cannot be silently hidden by duplicate confirmation. Only nonce-owned verification
+resources were removed. Original backend600s/worker900s budgets and assertions
+remain unchanged; no GitHub Actions run or lowered security threshold.
+
+| Command / environment | Source | Actual result |
+|---|---|---|
+| `.venv/bin/python scripts/ci-check.py python`, existing native Linux checkout |8fb771d|exit0;585 units,zero omissions; ruff/format/mypy111/repository/infrastructure gates pass;108 unchanged debt files|
+| `python3 scripts/verify-backend.py --isolated-only`, isolated PostgreSQL/Redis |8fb771d|exit0;303 current pass/70 exact broker omissions,375.93s; clean1/recovery1,zero omissions; protected0006→0024 upgrade/idempotence/owner/ACL/data/RLS and readiness503/liveness200 pass|
+| `python3 scripts/verify-workers.py`, isolated PostgreSQL/Redis/RabbitMQ |8fb771d|exit0;373/373,647.35s,zero omissions; installed source matches|
+| `.venv/Scripts/python.exe -m pytest tests/repository/test_ci_pytest_evidence.py tests/backend/unit/test_taxonomy.py -q`, Windows |8fb771d source|exit0;27 tests/12 subtests|
+| `.venv/Scripts/python.exe scripts/export-openapi.py --check`, Windows |8fb771d|exit0;actual public schema unchanged|
+| Unchanged native secret scanner/canary plus redacted Gitleaks `git --log-opts=eef4c36..HEAD`, protected report |8fb771d|exit0;zero delta findings;known historical/main CI follow-ups remain|
+
+Acceptance mapping:
+
+- P1-16-TEST-001 / F1-021/022: unknown exact labels preserve raw evidence and
+  Uncategorized; source/schema/route/latest usable observations and mapped
+  suggestions retain provenance, late/tied/multi-source/overflow uncertainty.
+  Local projection/read never contacts a provider. No extra paid acquisition.
+- P1-16-TEST-002 / F1-022/025: immutable replacement/retraction mapping releases,
+  source-versioned manual history, same-key replay/competing CAS, protected legacy
+  user/accountant labels, explicit Owner conflict correction and source re-review
+  pass. Category-only correction leaves purpose/economic/tax/allocation and bank
+  facts unchanged. Protected decisions cannot disappear through reconciliation.
+- P1-16-TEST-003: actual non-bypass Owner/tenant/revoked-consent/direct-table
+  negatives and invalid fixed-function payloads fail atomically. Authorized owned
+  synthetic reset removes only its derivatives; unrelated ledger records remain.
+- Additive0024 clean/recovery path verified;23 predecessor migrations unchanged.
+  Pin0024 on closure, preserve all original format-debt mappings. No API/client,
+  runtime image, lockfile or worker activation change; source modules remain exactly
+  the tested8fb771d in later documentation/metadata commits.
+
+Documentation impact is resolved by the catalogue/precedence/domain/provider and
+security/lifecycle records listed above. Rollback: revert callers or forward-fix
+additively; no destructive downgrade or deleting decisions to allow a merge.
+New nullable/provenance defaults are not invented. Export/erase/restore suppression
+for all category derivatives stays assigned to P1-21 before real-data use. Legacy
+free-text confirmations retain their text without guessed stable IDs. Upstream
+causal alignment remains unknown; categories do not grant disclosure or tax rights.
+
+Closure mode: `implementer_verified`, under STEP_ACCEPTANCE_POLICY.md, with actual
+maintainer ADR-020 choice resolved and no remaining plan question/deviation. This
+is an ordinary verified step, not independent phase acceptance or a human review
+claim. Sixteen Phase1 steps completed; no mandatory denominator/percentage. P1-17
+remains pending for a fresh continuation; P1-26 retains independent phase review.
+PLAN-02-001/03-001 and PLAN-P1-HISTORY-001 remain proposed, with scoped handoffs;
+no missing optional future pack or accepted predecessor follow-up blocks this step.
+
+Committed closure metadata/scanner/projection verification and authorized
+progress-only publication follow. App remains8e9ca1c/p114_0022 review/synthetic;
+no push/main merge, Actions, migration/deployment or new provider experiment.
+Parallel UI_FOUNDATION/DESIGN_SYSTEM changes and the three pre-existing unrelated
+untracked artifacts are preserved and excluded from this task's commits.

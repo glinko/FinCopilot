@@ -1,35 +1,35 @@
 # Financial Copilot — Development Roadmap
 
-Current implementation: P1-15 embedded FinGoal enrichment verified at
-`b106f1b0d8d99bf42826cf3d995189bcbd2e58d8`:557 native units and357 actual
-PostgreSQL/broker cases without omissions. Current288/69 exact broker omissions,
-clean/protected0023 restore and DB-loss checks pass. Fifteen Phase1 steps closed;
-no numerical denominator or independent phase acceptance inferred. Actual owned
-Sandbox category/tags, unknown recurring and strict Profile isolation verified.
-See [report](docs/implementation/phase-01/reports/P1-15_REPORT.md) and
-[field/rights contract](docs/providers/FINGOAL_ENRICHMENT.md). P1-16 is next only on
-a fresh continuation; no second task started.
+Current implementation: P1-16 Internal Financial Taxonomy verified at
+`8fb771d1f930bfefcaf867b1df7e0c10e7aed698`:585 native units and373 actual
+PostgreSQL/broker cases without omissions. Current303/70 exact broker omissions,
+clean1/recovery1/protected0024 restore and database-loss checks pass. Stable
+category IDs, exact versioned mappings and protected confirmations follow the
+maintainer's explicit Owner conflict-resolution decision. See
+[report](docs/implementation/phase-01/reports/P1-16_REPORT.md) and
+[taxonomy contract](docs/architecture/FINANCIAL_TAXONOMY.md).
+Sixteen Phase1 steps closed; no denominator or independent phase acceptance inferred.
+P1-17 is next only on a fresh continuation; no second task started.
 
-Accepted P1-14 history was merged/pushed to main and published asb5fd5c6/p114_0022;
-[original receipt](docs/implementation/review-environment/P1-14_PUBLICATION_RECEIPT.md).
-The separately accepted Phase1 checklist is now published as8e9ca1c, schema0022,
-review/synthetic; [current receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
-Its26 listed tasks/checkmarks are independently approved for display; the mandatory
-denominator and percentage remain unknown. P1-15 remains local source with separate
-application/activation authorization. Source progress tracks Phase1/checkpointP1-15;
-this step preserves the newer checklist runtime and its release markers.
-The15:40Z metadata receipt confirms26 listed/15 completed steps, checkpointP1-15
-and fresh status with no percentage. Combined baseline checks pass568 Python and
-97 web tests; financial/DB/worker evidence remains357/357 at unchangedb106f1b.
-Quiltt Sandbox Finicity/MX/history configuration is verified separately; MX
-enrichment remains off and new-upstream app/E2E remains a follow-up.
+Accepted P1-14 history is on main. The separately accepted Phase1 checklist runtime
+remains8e9ca1c/p114_0022, review/synthetic; [runtime receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+All26 tasks are approved for display independently of a numerical denominator.
+P1-15/P1-16 are local source work; no new application/provider/worker activation.
+Source progress selects Phase1/checkpointP1-16 with16 verified completions and no
+percentage. The previous15:40Z metadata receipt showed15 completions; current
+metadata verification/publication is recorded in the P1-16 report.
+
+Corrections: PLAN-P1-HISTORY-001 is registered as proposed, with provider-range/
+cost research and P1-19/20/21/22/25 handoffs. No higher-priority eligible Sandbox
+task supersedes P1-16/P1-17. Storage/retention/erasure proof is a priority before
+real data. Existing security/hosted-CI follow-ups remain; thresholds stay unchanged.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
 accepted scopes and follow-ups. Phase0 has16/16 scoped task acceptances; F16-01/02
-remain. Phase1 has fifteen verified closed steps. Current checklist runtime is
-8e9ca1c/p114_0022 with accepted P1-14 history; P1-15 is source work.
+remain. Phase1 has sixteen verified closed steps. Current checklist runtime is
+8e9ca1c/p114_0022 with accepted P1-14 history; P1-15/P1-16 are source work.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md).
 P1-11 is verified, now maintainer-confirmed local source; provider
@@ -46,7 +46,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-15 closed with source-bound evidence; accepted P1-14 history/checklist published at8e9ca1c/p114_0022; P1-15 remains source work; phase closure requires independent review/acceptance |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-16 closed with source-bound evidence; accepted P1-14 history/checklist published at8e9ca1c/p114_0022; P1-15/P1-16 remain source work; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |

@@ -15,7 +15,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Fifteen steps are closed, including versioned existing FinGoal observations, independent balance-source selection and observed transaction reconciliation. Original facts, unknowns and confirmed classifications are preserved. Application enablement, production rights and independent phase acceptance remain separate; numerical progress awaits denominator approval."
+      "Sixteen steps are closed, including stable category identities, versioned exact mappings and protected confirmations with explicit Owner conflict correction. Bank facts and independent purpose/tax decisions are preserved. Application enablement, production rights and independent phase acceptance remain separate; numerical progress awaits denominator approval."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -245,6 +245,11 @@
       "accepted": true,
       "evidence": "implementer-verified-P1-15-embedded-enrichment",
       "revision": "b106f1b0d8d99bf42826cf3d995189bcbd2e58d8"
+    },
+    "P1-16": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-16-financial-taxonomy",
+      "revision": "8fb771d1f930bfefcaf867b1df7e0c10e7aed698"
     }
   },
   "report_summaries": {
@@ -269,7 +274,8 @@
     "P1-12": "Verified durable local/notification/periodic requests, captured coalescing barriers, atomic existing page persistence and shared source/configuration cooldown. Restricted PostgreSQL and real broker recovery passed. Opt-in local source only; no deployed poller, provider refresh or unsupported source revision/removal claim.",
     "P1-13": "Observed bank versions, explicit canonical identity and transaction-source choices preserve history and confirmed decisions. Atomic revision/currency/allocation and authorization guards verified on synthetic records; no fuzzy merge or snapshot deletion inference.",
     "P1-14": "Exact, idempotent balance observations retain source record time, retrieval time and original unknowns. Explicit confirmed balance-source choices are independent of transaction selection; alternate copies are not summed. Restricted PostgreSQL and access/revocation checks passed on synthetic records.",
-    "P1-15": "Existing permitted FinGoal category, recurring and tags are recorded as immutable source/schema/route/canonical-version observations. Pending, partial, unsupported and failed stay distinct; user decisions and bank facts are preserved. Scoped Sandbox and restricted database checks passed."
+    "P1-15": "Existing permitted FinGoal category, recurring and tags are recorded as immutable source/schema/route/canonical-version observations. Pending, partial, unsupported and failed stay distinct; user decisions and bank facts are preserved. Scoped Sandbox and restricted database checks passed.",
+    "P1-16": "Stable hierarchical categories, immutable scoped mappings and category-only Owner decisions; manual confirmations protected, unknowns and conflicts explicit."
   },
   "tests": {
     "P0-07": [
@@ -314,6 +320,11 @@
       "557 native units;357 actual restricted PostgreSQL/broker cases, zero omissions.",
       "Current288/69 enumerated broker-only omissions, clean1/recovery1 and protected0006-to0023 restore/upgrade/DB-loss pass.",
       "Fresh owned Mock-only Sandbox selected-schema/read/repeat/foreign-Profile control passed; all four disposable Profiles purged and Sessions revoked."
+    ],
+    "P1-16": [
+      "585 native units;373 actual restricted PostgreSQL/broker cases, zero omissions.",
+      "Current303/70 exact broker omissions, clean1/recovery1 and protected0006-to0024 restore/upgrade/DB-loss pass.",
+      "Exact mapping revisions, manual conflict/Owner correction, source re-review, tenant/consent/concurrency and scoped synthetic reset verified locally; no new vendor call."
     ]
   },
   "limitations": {
@@ -363,7 +374,11 @@
     ],
     "P1-15": [
       "Selected-field completeness is not full upstream processing or causal bank-revision alignment. Profile Insights and production/commercial/data-use rights remain unverified.",
-      "Internal service only; no application/provider/worker activation, duplicate direct submission or paid refresh. Taxonomy/precedence, delivery, readiness/UI and privacy lifecycle remain separate steps."
+      "Internal service only; no application/provider/worker activation, duplicate direct submission or paid refresh. Delivery, readiness/UI and privacy lifecycle remain separate steps."
+    ],
+    "P1-16": [
+      "Internal source service only; no application, HTTP/UI, provider or worker activation. Legacy free-text confirmations remain protected without guessing stable IDs.",
+      "Mapped provider output remains a suggestion with unknown upstream causal alignment. Full privacy/export/erasure and restore suppression remain P1-21; category does not imply business purpose or deductibility."
     ]
   },
   "changes": [
@@ -375,6 +390,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: P1-16 stable taxonomy and protected category-only decisions verified under delegated step completion. All373 actual PostgreSQL/broker scenarios pass without omissions; runtime publication remains separate.",
     "2026-12-07: P1-15 embedded FinGoal observations verified under delegated step completion, with immutable provenance, explicit local routes and preserved confirmed choices. Accepted P1-14 history is on main and published review/synthetic; P1-15 remains source work.",
     "2026-12-07: Phase1 task checklist prepared separately from numerical progress approval. Verified step completions retain evidence; the phase denominator and percentage remain unknown. Runtime publication is tracked separately.",
     "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",
@@ -399,6 +415,6 @@
   ],
   "development": {
     "current_phase": 1,
-    "checkpoint": "P1-15"
+    "checkpoint": "P1-16"
   }
 }

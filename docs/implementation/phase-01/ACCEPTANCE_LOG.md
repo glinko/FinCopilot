@@ -1,5 +1,17 @@
 # Phase 1 acceptance and scoped continuation log
 
+## P1-16 — implementer_verified,2026-12-07
+
+Verified financial source `8fb771d1f930bfefcaf867b1df7e0c10e7aed698` under
+[step policy](../STEP_ACCEPTANCE_POLICY.md). Native585 units,303 current cases
+with70 exact broker omissions, clean1/recovery1/protected0024 upgrade and full373
+PG/broker cases without omissions pass. Source secret delta/canary pass unchanged.
+ADR-020 records the actual maintainer choice; no unanswered precedence question or
+plan departure remains. This is delegated step closure, not independent phase
+acceptance, push/main merge, Actions or application/provider activation. Metadata
+verification/publication is recorded in the [report](reports/P1-16_REPORT.md).
+P1-17 remains pending for a fresh continuation; no second task started.
+
 ## P1-15 — maintainer confirmation,2026-12-07
 
 «принял. продолжай по плану. сверься с корректировками и если есть более
