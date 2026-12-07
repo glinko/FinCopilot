@@ -139,7 +139,7 @@ async def cash_summary(
             ) b ON true
             WHERE a.tenant_id=:tenant
               AND a.source_workspace_id=ANY(CAST(:ids AS uuid[]))
-              AND app.reconciliation_current(a.tenant_id,a.id,'account')
+              AND a.id NOT IN (SELECT app.reconciliation_excluded(:tenant,CAST(:ids AS uuid[]),'account'))
               AND a.account_type IN ('checking','savings')
             ORDER BY a.id LIMIT 10001
         """),

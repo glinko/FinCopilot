@@ -97,3 +97,86 @@ The reconnect test additionally exercises a new proved source reference that
 cannot be auto-imported from the original account location; explicit confirmation
 preserves both canonical account and transaction IDs, then accepts a new observed
 revision. Twelve new actual worker cases are enumerated, ordinary omissions67.
+
+
+## Actual first integration receipt and final-source verification checkpoint
+
+At e585228, `python3 scripts/verify-workers.py` exited0:317 passed in579.03s,
+zero omissions; installed-source audit and nonce-only cleanup passed. This includes
+all308 prior integration cases and the first9 P1-13 cases. It does not validate
+later canonical-capture/ref mapping/cutover refinements.
+
+Final source is1e78d9b (full SHA to be recorded after validation). Native
+`.venv/bin/python scripts/ci-check.py python` exited0:505 units,zero omissions,
+104-source type/lint/frozen-lock gates, repository/bootstrap/infrastructure checks
+and93 formatted files/110 unchanged legacy-format entries pass. Twenty migration
+pins remain unchanged; new0021 remains unpinned until actual final PG/recovery.
+Windows removal/CI evidence targeted26 tests/12 subtests pass; OpenAPI export check
+exited0 with unchanged HTTP schema/client. All12 new integration cases collect.
+
+Pending at this checkpoint: final320-case restricted PostgreSQL/broker profile,
+current/clean/protected recovery/database-loss profiles, final source secret scan
+and committed projection validation. Do not substitute the first-source317 pass.
+
+## Delivered criterion mapping
+
+| Requirement | Implementation / exact scenario |
+|---|---|
+| F1-013 pending/posting | Explicit pending75→posted90 on stable canonical UUID, original versions/shadow history, retained user confirmation, invalidated allocation and exact current USD total |
+| F1-014 revisions | Owner selects only bank-observed facts; current base/canonical revision CAS rejects competing or rebased stale observations |
+| F1-015 removals | Explicit Mock tombstone only; empty/exhausted snapshot preserves current record, fabricated removal rejected, retained removed revision excluded from active totals |
+| F1-016 identical purchases | Separate canonical records and exact total until explicit identity confirmation; shadow read-only history retained |
+| F1-017 reconnection | New source reference without an importable original-location proof maps to original canonical account/transaction, then accepts observed revision |
+| F1-018 source overlap | Independent Mock/Quiltt account/source proofs and explicit identity; versioned source choice/rollback, exact canonical count, late old-source page cannot import new facts |
+| F1-038 partial/stale | No inferred partial/multiple-capture pairing, no snapshot deletion; atomic late page failure rolls back observations/facts/checkpoint/outbox |
+| Authorization | Wrong Owner/tenant and revoked consent deny; direct private evidence reads denied; source proof and selected-source checks fence all new effects |
+
+The final-source tests, not this mapping alone, must provide passing evidence.
+Financial transactions and facts retain original source rows; canonical selection
+is explicit, never a rewritten external ID. Both source scopes remain required.
+No financial HTTP route or new provider capability is claimed. Cutover/rollback
+never copies another source's cursor or changes existing bank authorizations.
+
+
+Rolling-wave refresh: actual Phase2 provisional specification §§2.0/canonical
+transactions, pending/removed/duplicate catalog and provenance; actual Phase3
+provisional §§3.0/3.2/3.4 source-revision, exclusion and review-invalidation rules
+were checked against this lifecycle. Both remain provisional and need future
+reconciliation/packs under PLAN-02-001/03-001. Future analytics must consume the
+confirmed canonical projection and independently scoped identity/decision history,
+exclude removed facts from active totals and revalidate allocations/reviews after
+material revisions. A provider's original identity metadata is not the selected
+replacement source; resolve its explicit source-choice/receipt. No future-phase
+specification or denominator is silently approved and no Phase2 code is started.
+
+
+## Final-source worker receipt
+
+Verified implementation/tests `1e78d9b7956f4d2395639d430824297a9dd33d6d`:
+`python3 scripts/verify-workers.py` passed320 cases in597.67s; strict worker
+JUnit320/zero omissions and installed-source parity pass. All308 original cases
+plus all12 P1-13 cases executed on real restricted PostgreSQL/RabbitMQ, including
+the actual source-choice/page-commit fence and exact per-currency golden totals.
+No scanner/time limit was lowered. Protected diagnostic: p113-workers2.log.
+Final current/clean/protected restore/database-loss verification follows at the
+same frozen source; those results are not yet claimed passed.
+
+
+## Large-pagination regression and compatible query repair
+
+At1e78d9b, final worker320 passed, but the separate current backend profile failed
+its maximum synthetic pagination test with QueryCanceled under the original
+statement deadline (124 passed/36 exact broker omissions before --maxfail=1).
+Protected log p113-backend2.log preserves the failure. No clean/restore success
+is inferred from that interrupted run.
+
+The row-wise reconciliation_current predicate added repeated Owner/consent/identity
+lookups inside the global header scan, causing excessive work for large offsets.
+Replace it in current account/transaction/cash listings with one uncorrelated,
+bounded, scoped exclusion-set query before pagination. The fixed private reader
+returns only shadow IDs in the actual tenant's Owner workspaces with current
+financial-data consent; base table RLS and global UUID ordering remain. Nullable
+reference-only links are excluded from the set. Direct evidence tables remain
+private. A specific negative verifies a different workspace Owner receives no IDs.
+No statement timeout, page/oracle assertion, ordering or authorization predicate
+was relaxed. Required profiles must now pass at the repaired source.

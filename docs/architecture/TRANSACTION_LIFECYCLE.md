@@ -59,7 +59,8 @@ lists exclude proved alternative copies; balances are not summed across them.
 New balance acquisition/authoritative balance routing remains P1-14.
 
 A versioned source choice gives a canonical account one selected acquisition
-binding. Cutover and rollback require explicit Owner intent plus expected choice
+binding for transaction pages. It does not choose its accounts, balances or
+enrichment provider; those capability routes remain independent under ADR-016. Cutover and rollback require explicit Owner intent plus expected choice
 revision and current source proofs. Old sources remain provenance/read-only input:
 pages retain observations/issues but cannot import financial changes from the
 unselected binding. Reconciliation from an unselected source is denied. Bank
@@ -90,3 +91,29 @@ minimal `source.reconciled.v1` outbox hint; P1-19/20 surface ambiguity/source ga
 and confirmed canonical histories. Future analytics must use the canonical current
 projection, preserve per-currency totals and exclude removed facts from active
 financial totals. Historical source rows remain separately available under RLS.
+
+
+For a reconnected external reference without an importable original-location
+proof, the observation may have no shadow transaction. Explicit identity
+confirmation stores its scoped binding/account/external-reference link directly;
+a later observation can address the existing canonical UUID without recreating
+its account or transaction. Confirmed aliases capture the canonical revision as
+well as any shadow revision. Page commit and explicit identity/source-choice
+operations share a tenant-scoped transaction lock after the worker work-row lock,
+before source locks; no network acquisition occurs while this lock is held.
+Thus a source choice cannot change between the page's selection check and commit.
+
+Canonical account/provider/reference fields retain original identity provenance.
+P1-20 must resolve source-choice/decision receipts for the current selected provider
+and current bank-version provenance; do not relabel the original namespace or
+assume its provider field describes the selected replacement. Full source-specific
+vendor cutover, readiness/coverage and pricing validation remain external operating
+work. These synthetic contracts do not prove actual Finicity/MX fallback or import.
+
+
+Current list queries retrieve the authorized exclusion IDs once per statement,
+then filter before the global LIMIT/OFFSET. The fixed reader checks tenant, actual
+Owner workspace and current financial-data consent and omits nullable reference-
+only links. Base account/transaction RLS still filters every returned source row;
+large offsets do not repeat a separate identity lookup for every bank header.
+No raw private identity table or foreign canonical ID is exposed by this reader.

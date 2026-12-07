@@ -33,6 +33,7 @@ def upgrade() -> None:
         "reconciliation_choose_source(uuid,uuid,integer,uuid)",
         "reconciliation_apply(uuid,uuid,uuid,integer,text,uuid)",
         "reconciliation_current(uuid,uuid,text)",
+        "reconciliation_excluded(uuid,uuid[],text)",
     ):
         op.execute(f"REVOKE ALL ON FUNCTION app.{signature} FROM PUBLIC")
         op.execute(f"GRANT EXECUTE ON FUNCTION app.{signature} TO fincopilot_app")
@@ -136,6 +137,27 @@ CREATE TRIGGER reconciliation_choice_immutable BEFORE UPDATE ON app.reconciliati
 """
 
 FUNCTIONS = r"""
+CREATE FUNCTION app.reconciliation_excluded(p_tenant uuid,p_workspaces uuid[],p_kind text) RETURNS SETOF uuid
+ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM * FROM app.verify_tenant(p_tenant);
+ IF p_tenant IS DISTINCT FROM app.current_tenant_id() OR p_workspaces IS NULL OR
+  cardinality(p_workspaces)>10000 OR p_kind IS NULL OR p_kind NOT IN ('account','transaction') THEN
+  RAISE EXCEPTION 'Identity projection denied' USING ERRCODE='42501'; END IF;
+ IF p_kind='transaction' THEN
+  RETURN QUERY WITH allowed AS MATERIALIZED (SELECT w.id FROM app.workspaces w
+   WHERE w.tenant_id=p_tenant AND w.id=ANY(p_workspaces) AND w.owner_user_id=app.tenant_actor_id()
+   AND app.privacy_has_consent(w.id,'financial_data'))
+  SELECT l.transaction_id FROM app.reconciliation_transaction_links l JOIN allowed w ON w.id=l.workspace_id
+   WHERE l.tenant_id=p_tenant AND l.transaction_id IS NOT NULL;
+ ELSE
+  RETURN QUERY WITH allowed AS MATERIALIZED (SELECT w.id FROM app.workspaces w
+   WHERE w.tenant_id=p_tenant AND w.id=ANY(p_workspaces) AND w.owner_user_id=app.tenant_actor_id()
+   AND app.privacy_has_consent(w.id,'financial_data'))
+  SELECT l.account_id FROM app.reconciliation_account_links l JOIN allowed w ON w.id=l.workspace_id
+   WHERE l.tenant_id=p_tenant;
+ END IF;
+END $$;
+
 CREATE FUNCTION app.reconciliation_current(p_tenant uuid,p_id uuid,p_kind text) RETURNS boolean
  LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
  SELECT p_tenant=app.current_tenant_id() AND app.tenant_is_member(p_tenant) AND

@@ -289,6 +289,18 @@ async def test_identical_genuine_purchases_stay_distinct_until_explicit_confirma
     assert [t.id for t in await transactions(ledger)] == [one.id]
     assert await current_totals(ledger) == {("USD", 2): -500}
     async with tenant_transaction(ledger[0], ledger[1]) as context:
+        hidden = await context.session.scalars(
+            text("SELECT app.reconciliation_excluded(:tenant,CAST(:ids AS uuid[]),'transaction')"),
+            {"tenant": ledger[3].tenant_id, "ids": [ledger[3].id]},
+        )
+        assert set(hidden) == {two.id}
+    async with tenant_transaction(ledger[0], ledger[2]) as context:
+        hidden = await context.session.scalars(
+            text("SELECT app.reconciliation_excluded(:tenant,CAST(:ids AS uuid[]),'transaction')"),
+            {"tenant": ledger[3].tenant_id, "ids": [ledger[3].id]},
+        )
+        assert list(hidden) == []
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
         scope = await resolve_scope(context, "unified", None)
         assert (await finance.get_transaction(context, scope, two.id)).id == two.id
         with pytest.raises(FinancialConflict):

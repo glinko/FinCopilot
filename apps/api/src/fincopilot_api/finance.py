@@ -141,7 +141,8 @@ async def list_accounts(
             await context.session.execute(
                 text(
                     "SELECT * FROM app.accounts WHERE tenant_id=:tenant AND source_workspace_id=ANY(CAST(:ids AS uuid[])) "
-                    "AND app.reconciliation_current(tenant_id,id,'account') ORDER BY id LIMIT :limit OFFSET :offset"
+                    "AND id NOT IN (SELECT app.reconciliation_excluded(:tenant,CAST(:ids AS uuid[]),'account')) "
+                    "ORDER BY id LIMIT :limit OFFSET :offset"
                 ),
                 {
                     "tenant": context.scope.tenant_id,
@@ -179,7 +180,7 @@ TRANSACTION_PAGE_SELECT = """
 WITH page AS MATERIALIZED (
   SELECT t.* FROM app.transactions t
   WHERE t.tenant_id=:tenant AND t.source_workspace_id=ANY(CAST(:ids AS uuid[]))
-    AND app.reconciliation_current(t.tenant_id,t.id,'transaction')
+    AND t.id NOT IN (SELECT app.reconciliation_excluded(:tenant,CAST(:ids AS uuid[]),'transaction'))
   ORDER BY t.id LIMIT :limit OFFSET :offset
 )
 SELECT t.*,v.source_amount_minor,v.source_sign,v.transaction_date,v.status,v.merchant_name,v.provider_category
