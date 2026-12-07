@@ -1,5 +1,30 @@
 # Quiltt multi-aggregator Sandbox proposal — 2026-12-06
 
+## Authorized configuration receipt — 2026-12-07 UTC
+
+Maintainer: «Подключай то что стоит добавить и едем дальше», then completed the
+requested Dashboard sign-in. Actual existing Environment visibly marked Sandbox.
+Finicity and MX were initially unconfigured; both were provisioned with credentials
+managed by Quiltt, activated, and independently observed as Enabled afterward.
+Extended Transactions History persisted enabled on both detail pages. MX
+Enrichment remained off; the integrations list confirms MX enrichment Disabled
+and existing FinGoal Enabled. No credential values were exposed/replaced.
+
+Created/published a separate Connector named FinCopilot Multi-provider Sandbox:
+Finicity + MX only, Account Balances & Transactions as the sole required product;
+numbers/owners/statements/investments/liabilities and express mode stayed off.
+The detail page confirms both providers and the product after publication. Existing
+Transactions with Email Auth remains Mock-only. The new Connector requires a
+server-supplied authenticated session; anonymous Dashboard preview is disabled.
+No Profile/session was created, no existing bank disconnected, no institution
+linked, no webhook/subscription, production/billing or deployed app setting changed.
+
+This verifies configuration, not a successful fallback or 24-month data import.
+FOLLOWUP-QUILTT-MULTI-01 remains for actual isolated synthetic-bank contracts,
+identity/isolation/history/revocation and cleanup before app use. The approved
+Mock-only app boundary is preserved while one P1-12 task proceeds independently.
+The earlier proposal below is the historical assessment, not today's status.
+
 Requested assessment of the maintainer-supplied Quiltt onboarding email. Proposal
 only: no Dashboard integration/toggle, Connector product, Profile, subscription,
 credential, paid service or runtime setting was changed. The existing Dashboard
