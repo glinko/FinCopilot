@@ -42,7 +42,7 @@ there is no generic app financial event reader or public event producer.
 | consent.revoked | Existing financial_data consent revocation |
 | sync.completed/failed | Persisted terminal sync-run transition |
 | data_quality.issue_detected | Existing bounded sync issue insert; run aggregate |
-| financial_data.deleted | Physical canonical transaction removal only |
+| financial_data.deleted | Exact removed canonical identities captured by an atomic statement transition table |
 
 Triggers run inside the existing financial transaction. Invalid allocations,
 failed pages/reviews and rollback also remove events, increments and deliveries.
@@ -53,6 +53,9 @@ historical effect needs a separate reviewed contract.
 
 Revocation/deletion controls are durably recorded; absent current authorization
 suppresses consumption. This receipt consumer cannot recreate financial data.
+Physical deletion captures all removed IDs with one statement transition table;
+its new receipt deliveries are suppressed at creation because no current source
+proof remains. It does not perform an authorization query per removed bank row.
 Production deletion stages, retention of opaque identifiers, exports, restore
 suppression and cache invalidation remain P1-21/P1-25 work. This event proves no
 broader deletion promise. Limited business grants stay independently scoped

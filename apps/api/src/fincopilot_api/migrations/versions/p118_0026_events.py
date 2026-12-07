@@ -34,6 +34,7 @@ def upgrade() -> None:
         "event_proof(uuid,uuid,uuid,text,uuid)",
         "event_emit(uuid,uuid,uuid,text,uuid,text,uuid)",
         "event_capture()",
+        "event_deleted()",
         "event_subscription_guard()",
         "event_principal(uuid,uuid)",
         "event_claim(uuid,uuid,integer)",
@@ -290,7 +291,7 @@ CREATE TRIGGER domain_event AFTER INSERT OR UPDATE OR DELETE ON app.connections 
 CREATE TRIGGER domain_event AFTER INSERT OR UPDATE ON app.connection_lifecycle FOR EACH ROW EXECUTE FUNCTION app.event_capture();
 CREATE TRIGGER domain_event AFTER INSERT OR UPDATE ON app.accounts FOR EACH ROW EXECUTE FUNCTION app.event_capture();
 CREATE TRIGGER domain_event AFTER INSERT ON app.transaction_versions FOR EACH ROW EXECUTE FUNCTION app.event_capture();
-CREATE TRIGGER domain_event AFTER UPDATE OR DELETE ON app.transactions FOR EACH ROW EXECUTE FUNCTION app.event_capture();
+CREATE TRIGGER domain_event AFTER UPDATE ON app.transactions FOR EACH ROW EXECUTE FUNCTION app.event_capture();
 CREATE TRIGGER domain_event AFTER INSERT ON app.balance_snapshots FOR EACH ROW EXECUTE FUNCTION app.event_capture();
 CREATE TRIGGER domain_event AFTER INSERT ON app.transaction_enrichments FOR EACH ROW EXECUTE FUNCTION app.event_capture();
 CREATE TRIGGER domain_event AFTER INSERT ON app.category_decisions FOR EACH ROW EXECUTE FUNCTION app.event_capture();
@@ -298,6 +299,36 @@ CREATE TRIGGER domain_event AFTER INSERT ON app.purpose_reviews FOR EACH ROW EXE
 CREATE TRIGGER domain_event AFTER UPDATE ON app.consents FOR EACH ROW EXECUTE FUNCTION app.event_capture();
 CREATE TRIGGER domain_event AFTER UPDATE ON app.sync_runs FOR EACH ROW EXECUTE FUNCTION app.event_capture();
 CREATE TRIGGER domain_event AFTER INSERT ON app.sync_issues FOR EACH ROW EXECUTE FUNCTION app.event_capture();
+
+-- Capture exact removed identities once per statement. Deleted rows have no
+-- current financial proof. Per-row proof queries broke the maximum reset budget.
+CREATE FUNCTION app.event_deleted() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+BEGIN
+ WITH streams AS (
+  INSERT INTO app.event_streams AS s(tenant_id,aggregate_type,aggregate_id,revision)
+   SELECT tenant_id,'transaction',id,1 FROM removed WHERE true
+   ON CONFLICT(tenant_id,aggregate_type,aggregate_id) DO UPDATE SET revision=s.revision+1
+   RETURNING tenant_id,aggregate_id,revision
+ ), entries AS (
+  SELECT gen_random_uuid() AS eid,t.tenant_id,t.source_workspace_id,t.id,a.connection_id,s.revision
+  FROM removed t JOIN streams s ON s.tenant_id=t.tenant_id AND s.aggregate_id=t.id
+   LEFT JOIN app.accounts a ON a.tenant_id=t.tenant_id AND a.source_workspace_id=t.source_workspace_id AND a.id=t.account_id
+ ), events AS (
+  INSERT INTO app.event_outbox(id,tenant_id,event_type,idempotency_key,event_version,workspace_id,connection_id,
+    aggregate_type,aggregate_id,aggregate_revision,correlation_id,purpose,authorization_proof)
+   SELECT eid,tenant_id,'financial_data.deleted',eid,1,source_workspace_id,connection_id,
+    'transaction',id,revision,eid,'financial_data',NULL FROM entries
+   RETURNING tenant_id,id,workspace_id
+ )
+ INSERT INTO app.event_deliveries(tenant_id,subscription_id,event_id,subscription_generation,principal_generation,state,completed_at)
+  SELECT e.tenant_id,s.id,e.id,s.generation,p.event_generation,'suppressed',clock_timestamp()
+  FROM events e JOIN app.event_subscriptions s ON s.tenant_id=e.tenant_id AND s.workspace_id=e.workspace_id
+   JOIN worker.principals p ON p.tenant_id=s.tenant_id AND p.id=s.principal_id
+  WHERE s.enabled AND p.status='active';
+ RETURN NULL;
+END $$;
+CREATE TRIGGER domain_deletions AFTER DELETE ON app.transactions REFERENCING OLD TABLE AS removed
+ FOR EACH STATEMENT EXECUTE FUNCTION app.event_deleted();
 """
 
 

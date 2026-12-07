@@ -349,6 +349,38 @@ async def test_runtime_cannot_read_publish_enroll_or_cross_route(
     assert (await dispatch(subscription))[0] == 1
 
 
+async def test_bulk_physical_deletion_keeps_atomic_tombstones_and_no_replay(
+    ledger, subscription, migration_engine
+):
+    transactions = [await imported(ledger, external="bulk-" + str(i)) for i in range(3)]
+    ids = [row.id for row in transactions]
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "DELETE FROM app.transaction_versions WHERE transaction_id=ANY(CAST(:ids AS uuid[]))"
+            ),
+            {"ids": ids},
+        )
+        assert set(
+            db.execute(
+                text(
+                    "DELETE FROM app.transactions WHERE id=ANY(CAST(:ids AS uuid[])) RETURNING id"
+                ),
+                {"ids": ids},
+            )
+            .scalars()
+            .all()
+        ) == set(ids)
+    for tx in transactions:
+        events = rows(migration_engine, subscription[1], tx.id)
+        assert [event["aggregate_revision"] for event in events] == [1, 2]
+        assert events[-1]["event_type"] == "financial_data.deleted"
+        assert events[-1]["authorization_proof"] is None
+    assert (await dispatch(subscription))[0] == 0
+    assert len(deliveries(migration_engine, subscription[2])) == 6
+    assert all(row[1] == "suppressed" for row in deliveries(migration_engine, subscription[2]))
+
+
 async def test_broker_receipt_duplicate_reorder_and_privilege_negatives(
     service, ledger, subscription, migration_engine
 ):

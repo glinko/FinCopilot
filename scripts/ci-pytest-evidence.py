@@ -119,6 +119,22 @@ MIGRATION = (
 )
 RECOVERY = ("tests.backend.integration.prepare_recovery", "test_checkpoint")
 REQUIRED_INTEGRATION = BROKER_TESTS | {
+    (
+        "tests.backend.integration.test_domain_events",
+        "test_atomic_rollback_idempotent_source_retry_and_strict_envelope",
+    ),
+    (
+        "tests.backend.integration.test_domain_events",
+        "test_dispatch_crash_windows_reclaim_fences_and_bounded_poison",
+    ),
+    (
+        "tests.backend.integration.test_domain_events",
+        "test_competing_dispatchers_claim_once_and_reordering_suppresses_old_revision",
+    ),
+    (
+        "tests.backend.integration.test_domain_events",
+        "test_bulk_physical_deletion_keeps_atomic_tombstones_and_no_replay",
+    ),
     MIGRATION,
     (
         "tests.backend.integration.test_finance",

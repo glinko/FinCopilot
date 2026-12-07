@@ -1,5 +1,10 @@
 # Embedded FinGoal observations — P1-15
 
+P1-18 preserves the original run-bound `transaction.enrichment.updated` receipt
+and adds a version1 `transaction.enriched` envelope in the same transaction.
+See [DOMAIN_EVENTS](../architecture/DOMAIN_EVENTS.md). Its opaque internal
+delivery causes no additional provider request or enrichment submission.
+
 Approved owned synthetic/Sandbox scope only. Consume existing Quiltt results;
 no direct FinGoal submission, mutation, paid refresh, production key or automatic
 worker/fallback activation. This implements [P1-15](../implementation/phase-01/P1-15_FINGOAL.md),

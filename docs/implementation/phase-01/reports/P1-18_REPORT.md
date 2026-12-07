@@ -72,3 +72,12 @@ existing optimistic API version. Added an independent monotonic workspace event
 generation, included in the new event proof, rather than weakening the negative
 test or changing existing API versions. Protected upgrade comparison requires
 the exact initial generation1 while preserving every original workspace field.
+
+`380a6dd` quality exit0/613 units; backend4 exit1/198 passes,43 exact broker
+omissions plus teardown error. New task negatives passed, but maximum24-month
+demo removal exceeded the unchanged SQL timeout57014; the follow-on cleanup FK
+error is not a passing result. Replaced per-transaction DELETE proof/emission
+with one statement transition-table insert of exact minimal tombstones; absent
+current source authority is represented by NULL proof and terminal suppressed
+receipt deliveries. No reset limit/fixture/assertion is relaxed. Added actual
+bulk deletion/replay coverage and required CI identities for core event cases.

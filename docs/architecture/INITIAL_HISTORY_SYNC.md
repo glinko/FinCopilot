@@ -1,5 +1,10 @@
 # Initial/history synchronization â€” P1-11
 
+P1-18 retains the original page/run outbox rows and adds separate version1
+financial envelopes in the same outbox, transactionally emitted at source writes.
+See [domain event and replay contract](DOMAIN_EVENTS.md). An event/receipt does
+not establish complete provider history or authorize a new financial reader.
+
 Implementation verified at1518d2e; actual results/revision are recorded in
 the [task report](../implementation/phase-01/reports/P1-11_REPORT.md). This is a
 bounded source importer, not incremental reconciliation or activation of a vendor.

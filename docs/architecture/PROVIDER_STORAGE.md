@@ -20,7 +20,7 @@ defines the actually tested scope and source revision.
 | Independent operation selection | New append-only `provider_route_revisions` per canonical account: separate banking bindings and enrichment configuration, optional actual enrichment binding, revision and explicit embedded/external processing state |
 | Sync execution and retrieval state | New `sync_runs`, `sync_checkpoints`: source-bound idempotency, binding/profile/configuration generations, exact consent ID/revision, run and bounded sealed cursor |
 | Verified event inbox | New `webhook_events`: deduplication key, type, receipt/verification time and digest only; provider-specific authentication/resolution belongs to P1-10 |
-| Internal event publication | New `event_outbox`: source/run-bound idempotent metadata; P1-18 owns event schemas/claim/ack/delivery state |
+| Internal event publication | Existing `event_outbox` retains source/run-bound idempotent provider rows; P1-18 adds version1 financial envelopes and recoverable receipt delivery, see [DOMAIN_EVENTS](DOMAIN_EVENTS.md) |
 | Independent versioned enrichment | New `transaction_enrichments`: canonical source revision, selected processor configuration/route revision, result revision, optional actual integration/category/merchant/confidence/schema/model/observation; no bank-fact writer |
 | Coverage/readiness | New `source_readiness`: unknown by default, nullable coverage/freshness, reason/revision; P1-19 owns calculation/eligibility |
 | Account grants, taxonomy/mappings, merchants, profile insights, quality findings, transfer candidates, deletion/usage events | Not speculative duplicate tables here. Their owning P1-06/15/16/17/19/21/22 tasks must add reviewed contracts where existing tables cannot satisfy them |
