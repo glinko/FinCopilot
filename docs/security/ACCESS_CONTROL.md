@@ -193,7 +193,7 @@ See [incremental contract](../architecture/INCREMENTAL_SYNC.md).
 
 ### P1-13 observed-version reconciliation
 
-All five reconciliation evidence tables are forced-RLS/private; app/worker roles
+All six reconciliation evidence/UUID-anchor tables are forced-RLS/private; app/worker roles
 have no direct table access. Fixed operations recheck actual Owner, tenant, consent
 and complete current source proof; account/transaction identity requires separately
 authorized source and canonical bindings. A link never grants access. Canonical

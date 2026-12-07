@@ -78,7 +78,7 @@ namespace. It is not token portability, a vendor disconnect or a deletion promis
 Polling/consumers and these operations are opt-in; this implementation installs
 no service, timer, subscription or provider configuration. Rollback stops consumers
 and preserves0021 evidence; use additive forward repair or protected isolated
-restore, never downgrade/reset a non-demo ledger. New evidence tables are FORCE-RLS,
+restore, never downgrade/reset a non-demo ledger. New evidence tables, including a minimal UUID reference anchor, are FORCE-RLS,
 with no app/worker direct DML/read grants and fixed scoped entry points only.
 Operations store static enums/UUID receipts, never arbitrary financial log payloads.
 
@@ -136,11 +136,16 @@ membership validation/locks remain through the existing verify_tenant call.
 See [PostgreSQL function snapshot semantics](https://www.postgresql.org/docs/17/xfunc-volatility.html).
 
 
-Transaction-reference integrity is enforced in the database on metadata insertion
-under parent key-share locks, with immutable evidence, a referenced-ID update
-guard and an AFTER DELETE transition-table check. Missing/foreign-tenant parents
-and concurrent dangling deletion are rejected23503. Tenant/account/run FKs remain.
-The set-based parent check avoids per-metadata-FK work for every unrelated demo
-transaction removed by a bulk reset. Deletion requires referenced evidence cleanup
-first; the complete scoped privacy lifecycle remains P1-21. No reset deadline or
-integrity criterion is waived by this implementation choice.
+Transaction references use native composite foreign keys through one minimal
+private `reconciliation_transaction_roots` anchor per tenant/transaction UUID.
+Its own native FK points to the existing bank transaction; all observation/link/
+decision references point to this anchor. A private insert trigger reserves anchors
+without copying bank facts. Native referential integrity protects missing/foreign
+parents, referenced-ID updates and concurrent deletion at supported PostgreSQL
+isolation levels. One parent FK replaces five independent parent checks during
+unrelated bulk demo resets. Tenant/account/run FKs remain. Evidence and anchors
+must be cleaned in order before deleting referenced financial records; full scoped
+privacy deletion/restore suppression remains P1-21. No reset deadline or integrity
+criterion is waived. All six private tables remain forced-RLS with no app/worker
+direct table access. Existing test cleanups remove anchors only after their child
+metadata; no bank fact or runtime permission is bypassed.

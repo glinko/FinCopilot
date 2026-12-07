@@ -61,6 +61,7 @@ def clear_sync_metadata(engine, tenant):
             "sync_work",
             "sync_runs",
             "transaction_external_refs",
+            "reconciliation_transaction_roots",
         ]:
             db.execute(text(f"DELETE FROM app.{table} WHERE tenant_id=:tenant"), {"tenant": tenant})
 
@@ -113,6 +114,7 @@ async def sync_source(ledger, sandbox, source, service, migration_engine):
                 "sync_work",
                 "sync_runs",
                 "transaction_external_refs",
+                "reconciliation_transaction_roots",
             ]:
                 db.execute(
                     text(f"DELETE FROM app.{table} WHERE tenant_id=:tenant"),

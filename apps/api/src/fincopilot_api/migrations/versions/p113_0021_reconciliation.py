@@ -13,6 +13,7 @@ def upgrade() -> None:
     op.execute(FUNCTIONS)
     op.execute(PAGES)
     for table in (
+        "reconciliation_transaction_roots",
         "reconciliation_observations",
         "reconciliation_decisions",
         "reconciliation_account_links",
@@ -57,6 +58,11 @@ def downgrade() -> None:
 
 
 SCHEMA = r"""
+CREATE TABLE app.reconciliation_transaction_roots (
+ tenant_id uuid NOT NULL, transaction_id uuid NOT NULL,
+ PRIMARY KEY(tenant_id,transaction_id),
+ FOREIGN KEY(tenant_id,transaction_id) REFERENCES app.transactions(tenant_id,id)
+);
 CREATE TABLE app.reconciliation_observations (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL,
  workspace_id uuid NOT NULL, binding_id uuid NOT NULL, run_id uuid NOT NULL,
@@ -69,6 +75,8 @@ CREATE TABLE app.reconciliation_observations (
  FOREIGN KEY(run_id,page_revision) REFERENCES app.sync_pages(run_id,revision) ON DELETE CASCADE,
  FOREIGN KEY(tenant_id,binding_id,run_id) REFERENCES app.sync_runs(tenant_id,binding_id,id) ON DELETE CASCADE,
  FOREIGN KEY(tenant_id,account_id) REFERENCES app.accounts(tenant_id,id),
+ FOREIGN KEY(tenant_id,transaction_id) REFERENCES app.reconciliation_transaction_roots(tenant_id,transaction_id),
+ FOREIGN KEY(tenant_id,canonical_transaction_id) REFERENCES app.reconciliation_transaction_roots(tenant_id,transaction_id),
  CHECK(jsonb_typeof(facts)='object' AND octet_length(facts::text)<=4096),
  CHECK((transaction_id IS NULL)=(source_revision IS NULL)),
  CHECK((canonical_transaction_id IS NULL)=(canonical_revision IS NULL))
@@ -102,6 +110,8 @@ CREATE TABLE app.reconciliation_transaction_links (
  binding_id uuid NOT NULL, account_id uuid NOT NULL, external_id varchar(128) NOT NULL, observation_id uuid NOT NULL,
  kind text NOT NULL CHECK(kind IN ('pending_posted','same_transaction')),
  actor_id uuid NOT NULL, recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ FOREIGN KEY(tenant_id,transaction_id) REFERENCES app.reconciliation_transaction_roots(tenant_id,transaction_id),
+ FOREIGN KEY(tenant_id,canonical_transaction_id) REFERENCES app.reconciliation_transaction_roots(tenant_id,transaction_id),
  UNIQUE(tenant_id,transaction_id), UNIQUE(tenant_id,binding_id,account_id,external_id),
  CHECK(transaction_id IS NULL OR transaction_id<>canonical_transaction_id)
 );
@@ -113,6 +123,7 @@ CREATE TABLE app.reconciliation_decisions (
  operation text NOT NULL CHECK(operation IN ('revise','remove','pending_posted','same_transaction')),
  actor_id uuid NOT NULL, request_id uuid NOT NULL, source_proof jsonb NOT NULL,
  canonical_proof jsonb NOT NULL, recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ FOREIGN KEY(tenant_id,transaction_id) REFERENCES app.reconciliation_transaction_roots(tenant_id,transaction_id),
  UNIQUE(tenant_id,request_id), UNIQUE(observation_id)
 );
 
@@ -120,15 +131,15 @@ CREATE INDEX reconciliation_observation_transaction ON app.reconciliation_observ
 CREATE INDEX reconciliation_observation_canonical ON app.reconciliation_observations(tenant_id,canonical_transaction_id);
 CREATE INDEX reconciliation_link_canonical ON app.reconciliation_transaction_links(tenant_id,canonical_transaction_id);
 CREATE INDEX reconciliation_decision_transaction ON app.reconciliation_decisions(tenant_id,transaction_id);
--- Enforce transaction references without one RI trigger per metadata FK on every
--- unrelated bulk demo deletion. Root tenant/id pairing is checked under key locks.
+-- One native parent FK anchors all minimal audit references, avoiding five
+-- independent parent RI checks on every unrelated bulk demo transaction removal.
 CREATE FUNCTION app.reconciliation_reference_guard() RETURNS trigger LANGUAGE plpgsql
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE ref uuid; data jsonb=to_jsonb(NEW); BEGIN
  FOREACH ref IN ARRAY ARRAY[(data->>'transaction_id')::uuid,(data->>'canonical_transaction_id')::uuid] LOOP
   IF ref IS NULL THEN CONTINUE; END IF;
-  PERFORM 1 FROM app.transactions WHERE tenant_id=NEW.tenant_id AND id=ref FOR KEY SHARE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Missing scoped transaction reference' USING ERRCODE='23503'; END IF;
+  INSERT INTO app.reconciliation_transaction_roots(tenant_id,transaction_id)
+   VALUES(NEW.tenant_id,ref) ON CONFLICT DO NOTHING;
  END LOOP;
  RETURN NEW; END $$;
 REVOKE ALL ON FUNCTION app.reconciliation_reference_guard() FROM PUBLIC,fincopilot_app;
@@ -138,33 +149,6 @@ CREATE TRIGGER reconciliation_link_reference BEFORE INSERT ON app.reconciliation
  FOR EACH ROW EXECUTE FUNCTION app.reconciliation_reference_guard();
 CREATE TRIGGER reconciliation_decision_reference BEFORE INSERT ON app.reconciliation_decisions
  FOR EACH ROW EXECUTE FUNCTION app.reconciliation_reference_guard();
-CREATE FUNCTION app.reconciliation_delete_guard() RETURNS trigger LANGUAGE plpgsql
- SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
- IF NOT EXISTS(SELECT 1 FROM removed_reconciliation_transactions) THEN RETURN NULL; END IF;
- IF EXISTS(WITH removed AS MATERIALIZED (SELECT tenant_id,id FROM removed_reconciliation_transactions)
-  SELECT 1 FROM app.reconciliation_observations o JOIN removed d ON d.tenant_id=o.tenant_id
-   AND (d.id=o.transaction_id OR d.id=o.canonical_transaction_id)
-  UNION ALL SELECT 1 FROM app.reconciliation_transaction_links l JOIN removed d ON d.tenant_id=l.tenant_id
-   AND (d.id=l.transaction_id OR d.id=l.canonical_transaction_id)
-  UNION ALL SELECT 1 FROM app.reconciliation_decisions r JOIN removed d ON d.tenant_id=r.tenant_id AND d.id=r.transaction_id) THEN
-  RAISE EXCEPTION 'Referenced transaction cannot be removed' USING ERRCODE='23503'; END IF;
- RETURN NULL; END $$;
-REVOKE ALL ON FUNCTION app.reconciliation_delete_guard() FROM PUBLIC,fincopilot_app;
-CREATE TRIGGER reconciliation_preserve_referenced_transactions AFTER DELETE ON app.transactions
- REFERENCING OLD TABLE AS removed_reconciliation_transactions
- FOR EACH STATEMENT EXECUTE FUNCTION app.reconciliation_delete_guard();
-CREATE FUNCTION app.reconciliation_id_guard() RETURNS trigger LANGUAGE plpgsql
- SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
- IF NEW.id IS DISTINCT FROM OLD.id AND (EXISTS(SELECT 1 FROM app.reconciliation_observations
-  WHERE tenant_id=OLD.tenant_id AND (transaction_id=OLD.id OR canonical_transaction_id=OLD.id))
-  OR EXISTS(SELECT 1 FROM app.reconciliation_transaction_links WHERE tenant_id=OLD.tenant_id
-   AND (transaction_id=OLD.id OR canonical_transaction_id=OLD.id))
-  OR EXISTS(SELECT 1 FROM app.reconciliation_decisions WHERE tenant_id=OLD.tenant_id AND transaction_id=OLD.id)) THEN
-  RAISE EXCEPTION 'Referenced transaction identity cannot change' USING ERRCODE='23503'; END IF;
- RETURN NEW; END $$;
-REVOKE ALL ON FUNCTION app.reconciliation_id_guard() FROM PUBLIC,fincopilot_app;
-CREATE TRIGGER reconciliation_preserve_transaction_id BEFORE UPDATE OF id ON app.transactions
- FOR EACH ROW EXECUTE FUNCTION app.reconciliation_id_guard();
 CREATE FUNCTION app.reconciliation_immutable() RETURNS trigger LANGUAGE plpgsql
  SECURITY INVOKER SET search_path=pg_catalog AS $$ BEGIN
  RAISE EXCEPTION 'Immutable reconciliation evidence' USING ERRCODE='23514'; END $$;

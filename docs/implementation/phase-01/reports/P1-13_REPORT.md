@@ -219,3 +219,26 @@ No table access grant, timeout, fixture bound or expected assertion is lowered.
 This is a compatible constraint implementation change, not a waived integrity
 criterion. Thirteen new worker cases are enumerated; ordinary broker omissions68.
 Full repaired source Python/backend/worker and protected recovery still pending.
+
+
+## Final native-FK reference design
+
+The custom insert/key-lock and parent transition-check candidate was superseded
+before acceptance by a minimal UUID reference anchor. Native composite FKs protect
+all audit references through one tenant/transaction root, whose single native FK
+points to app.transactions. This preserves PostgreSQL's own cross-tenant, key-update
+and concurrent-deletion/isolation guarantees, while avoiding five independent
+parent RI checks on every unrelated demo transaction. No bank facts are copied and
+no table/permission/timeout is weakened. Six private tables remain forced-RLS.
+
+The candidate26b89a2 Python gate passed505 units, but its obsolete backend profile
+was explicitly cancelled via SIGINT to its uniquely verified owned verifier PID;
+the harness performs its normal nonce cleanup. No passing backend/worker evidence
+is claimed for that superseded design. The owning driver exits on cancellation;
+no application/test-service scheduling change or suspended process is retained.
+
+Final native-FK source will rerun all required profiles. Old P1-11 cleanup helpers
+now remove orphan UUID anchors after their child metadata, preserving original
+bank/lease/checkpoint assertions. The new integrity scenario checks missing and
+actual foreign-tenant parent IDs, referenced-ID mutation, and a parent delete racing
+an uncommitted reference insert. Direct-table denial includes the UUID anchor.

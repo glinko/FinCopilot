@@ -158,3 +158,6 @@ references, normalization/schema versions and immutable acquisition proof, not r
 provider/enrichment payloads. Decision/identity/source-choice receipts contain
 UUIDs, static operations, revisions, actor and actual recorded timestamps. All are
 private RLS-protected financial/audit records; do not log their financial payloads.
+
+The private transaction anchor contains only tenant/transaction UUID pairs for
+native reference integrity; it is not another bank-fact store or access grant.

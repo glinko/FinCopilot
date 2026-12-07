@@ -42,6 +42,7 @@ def cleanup(engine, tenant):
             "reconciliation_source_choices",
             "reconciliation_account_links",
             "reconciliation_observations",
+            "reconciliation_transaction_roots",
         ):
             db.execute(text(f"DELETE FROM app.{table} WHERE tenant_id=:tenant"), {"tenant": tenant})
 
@@ -431,6 +432,7 @@ async def test_reconciliation_denies_wrong_or_revoked_authority(
 async def test_reconciliation_runtime_cannot_read_or_mutate_private_evidence(recon_source, ledger):
     for table in (
         "reconciliation_observations",
+        "reconciliation_transaction_roots",
         "reconciliation_decisions",
         "reconciliation_transaction_links",
         "reconciliation_account_links",
