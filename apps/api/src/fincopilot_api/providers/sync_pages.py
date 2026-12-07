@@ -1,9 +1,17 @@
 """Source adapters for the initial/history executor; no token issuance or routing."""
 
 from fincopilot_api.balance_sync import BalanceScope
+from fincopilot_api.enrichment import EnrichmentResult, EnrichmentScope
 from fincopilot_api.initial_sync import BankPage, SyncClaim
-from fincopilot_api.providers.contracts import ProviderBalance
-from fincopilot_api.providers.quiltt import Account, ProfileSession, QuilttClient, ServerProfile
+from fincopilot_api.providers.contracts import ErrorCode, ProviderBalance
+from fincopilot_api.providers.quiltt import (
+    Account,
+    ProfileSession,
+    QuilttClient,
+    QuilttFailure,
+    ServerProfile,
+    Transaction,
+)
 from fincopilot_api.worker.store import TerminalFailure
 
 
@@ -21,7 +29,9 @@ class QuilttBankReader:
 
 
 async def check_inventory(
-    client: QuilttClient, session: ProfileSession | ServerProfile, claim: SyncClaim | BalanceScope
+    client: QuilttClient,
+    session: ProfileSession | ServerProfile,
+    claim: SyncClaim | BalanceScope | EnrichmentScope,
 ) -> None:
     if (
         (claim.adapter, claim.environment) != ("quiltt", "sandbox")
@@ -56,3 +66,18 @@ class QuilttBalanceReader:
         if {a.id for a in rows} != {a.account for a in scope.inventory}:
             raise TerminalFailure("profile_inventory_changed")
         return rows
+
+
+class QuilttEnrichmentReader:
+    def __init__(self, client: QuilttClient, session: ProfileSession | ServerProfile):
+        self._client, self._session = client, session
+
+    async def fetch(self, scope: EnrichmentScope) -> Transaction | EnrichmentResult | None:
+        await check_inventory(self._client, self._session, scope)
+        try:
+            await self._client.verify_schema()
+        except QuilttFailure as error:
+            if error.code == ErrorCode.INVALID_RESPONSE:
+                return EnrichmentResult(status="unsupported", reason="schema_unsupported")
+            raise
+        return await self._client.enrichment_transaction(self._session, scope.external_id)

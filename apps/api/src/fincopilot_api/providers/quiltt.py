@@ -46,6 +46,9 @@ TRANSACTIONS = """query($after:String) {profile {id} transactions(first:25,after
 BANK_TRANSACTIONS = """query($after:String) {profile {id} transactions(first:25,after:$after,sort:DATE_ASC) {
  edges {node {id amount currencyCode date description entryType status provider account {id}}}
  pageInfo {hasNextPage endCursor}}}"""
+ENRICHMENT_TRANSACTION = """query($id:ID!) {profile {id} transaction(id:$id) {
+ id amount currencyCode date entryType status provider account {id}
+ remoteData {fingoal {enrichment {timestamp response {category isRecurring transactionTags}}}}}}"""
 
 
 class QuilttFailure(ProviderError):
@@ -368,7 +371,8 @@ class QuilttClient:
                 method != "POST"
                 or path != "/v1/graphql"
                 or not payload
-                or payload.get("query") not in {BANK_TRANSACTIONS, CONNECTOR, ACCOUNTS}
+                or payload.get("query")
+                not in {BANK_TRANSACTIONS, CONNECTOR, ACCOUNTS, ENRICHMENT_TRANSACTION}
             )
         ):
             raise QuilttFailure(ErrorCode.INVALID_REQUEST)
@@ -383,7 +387,14 @@ class QuilttClient:
             or path != "/v1/graphql"
             or not payload
             or payload.get("query")
-            not in {SCHEMA, ACCOUNTS, TRANSACTIONS, BANK_TRANSACTIONS, CONNECTOR}
+            not in {
+                SCHEMA,
+                ACCOUNTS,
+                TRANSACTIONS,
+                BANK_TRANSACTIONS,
+                CONNECTOR,
+                ENRICHMENT_TRANSACTION,
+            }
         ):
             raise QuilttFailure(ErrorCode.INVALID_REQUEST)
         try:
@@ -530,6 +541,20 @@ class QuilttClient:
                 ),
                 page_info=info,
             )
+        except (KeyError, ValueError, TypeError):
+            raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
+
+    async def enrichment_transaction(
+        self, session: ProfileSession | ServerProfile, external_id: str
+    ) -> Transaction | None:
+        if not self._enrichment_verified:
+            raise QuilttFailure(ErrorCode.UNSUPPORTED)
+        if type(external_id) is not str or not 1 <= len(external_id) <= 128:
+            raise QuilttFailure(ErrorCode.INVALID_REQUEST)
+        data = await self._query(session, ENRICHMENT_TRANSACTION, {"id": external_id})
+        try:
+            row = data["transaction"]
+            return None if row is None else Transaction.model_validate(row)
         except (KeyError, ValueError, TypeError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
 

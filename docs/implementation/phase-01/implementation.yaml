@@ -163,7 +163,7 @@ tasks:
   report: reports/P1-14_REPORT.md
 - id: P1-15
   name: FinGoal Enrichment
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

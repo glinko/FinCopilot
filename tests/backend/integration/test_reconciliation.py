@@ -398,6 +398,79 @@ async def test_confirmed_cross_provider_account_and_transaction_identity_cutover
     assert (await transactions(ledger))[0].facts.normalized().amount_minor == -1300
 
 
+async def test_confirmed_alias_enrichment_keeps_both_sources_and_current_bank_revision(
+    mock_binding, recon_source, ledger, migration_engine
+):
+    from fincopilot_api import enrichment
+    from fincopilot_api.enrichment import EnrichmentResult
+
+    await ingest(ledger, mock_binding, ("old-enrichment", "-1000", "posted"))
+    original = (await transactions(ledger))[0]
+    incoming = (await ingest(ledger, recon_source, ("new-enrichment", "-10.00", "posted")))[-1]
+    try:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await enrichment.configure(
+                context, recon_source[0], UUID(incoming["account_id"]), 0, True, uuid4()
+            )
+        with pytest.raises(DBAPIError):
+            async with tenant_transaction(ledger[0], ledger[1]) as context:
+                await enrichment.prepare(context, recon_source[0], original.id)
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await reconciliation.link_accounts(
+                context,
+                recon_source[0],
+                UUID(incoming["account_id"]),
+                mock_binding[0],
+                original.account_id,
+                uuid4(),
+            )
+        await apply(ledger, mock_binding, incoming, original.id, 1, "same_transaction")
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            scope = await enrichment.prepare(context, recon_source[0], original.id)
+            assert scope.transaction != scope.canonical == original.id
+            result = EnrichmentResult(
+                status="partial",
+                category="Synthetic source category",
+                observed_at=datetime.now(timezone.utc),
+            )
+            await enrichment.commit(context, scope, result, datetime.now(timezone.utc))
+            assert len(await enrichment.history(context, original.id)) == 1
+        correction = (await ingest(ledger, recon_source, ("new-enrichment", "-12.00", "posted")))[
+            -1
+        ]
+        await apply(ledger, mock_binding, correction, original.id, 1)
+        with pytest.raises(DBAPIError) as stale:
+            async with tenant_transaction(ledger[0], ledger[1]) as context:
+                await enrichment.commit(context, scope, result, datetime.now(timezone.utc))
+        assert stale.value.orig.sqlstate == "40001"
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            assert not (await enrichment.history(context, original.id))[0][
+                "matches_current_revision"
+            ]
+        with migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "UPDATE app.provider_profiles SET status='revoked' WHERE id=(SELECT profile_id FROM app.provider_source_bindings WHERE id=:id)"
+                ),
+                {"id": recon_source[0]},
+            )
+        with pytest.raises(DBAPIError) as revoked:
+            async with tenant_transaction(ledger[0], ledger[1]) as context:
+                await enrichment.history(context, original.id)
+        assert revoked.value.orig.sqlstate == "42501"
+    finally:
+        with migration_engine.begin() as db:
+            for table in (
+                "transaction_enrichments",
+                "enrichment_route_requests",
+                "provider_route_revisions",
+            ):
+                db.execute(
+                    text(f"DELETE FROM app.{table} WHERE tenant_id=:tenant"),
+                    {"tenant": ledger[3].tenant_id},
+                )
+
+
 @pytest.mark.parametrize("change", ["owner", "tenant", "consent"])
 async def test_reconciliation_denies_wrong_or_revoked_authority(
     recon_source, ledger, second_tenant, change
