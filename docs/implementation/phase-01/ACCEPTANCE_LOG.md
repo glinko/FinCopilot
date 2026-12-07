@@ -304,3 +304,11 @@ in the report. No new live provider E2E or production rights are claimed.
 Fourteen steps closed, no numerical denominator or independent phase acceptance;
 P1-26 remains independent. P1-15 is next on fresh continuation. No second task,
 GitHub push/main merge/Actions or application deployment.
+
+## P1-14 — maintainer confirmation and publication authority, 2026-12-07
+
+Maintainer accepted checkpointd583443 with «Принял. Слей в main задеплой и
+продолжай». Tested implementationf13a2e569 and original delegated closure remain
+unchanged. Authorizes main integration/push and the existing review/synthetic
+rollout through0022, then exactly P1-15; no phase acceptance, real banking or new
+provider/worker activation. See [rollout plan](../review-environment/P1-14_ROLLOUT.md).
