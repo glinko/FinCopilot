@@ -174,6 +174,7 @@ def main():
                 "attribution",
                 "domain_events",
                 "data_quality",
+                "synthetic.service",
                 "finance",
                 "providers.quiltt",
                 "providers.normalization",

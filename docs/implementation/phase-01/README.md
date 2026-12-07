@@ -1,24 +1,17 @@
 # Phase 1 — Financial Data Foundation
 
-Current task P1-19 Data Quality Engine is review at `dccfa6c5077028a2719ff721847cd89a685efa24`; not accepted.
-639 native units,120 typed modules;17 focused real PostgreSQL/broker cases,
-clean/recovery/protected0027 restore and DB-loss checks pass. Full regression
-fails on the unchanged maximum24-month demo reset, reproduced on accepted main
-c7b98a8 without P1-19. See [report](reports/P1-19_REPORT.md) for failed profiles
-and [quality contract](../../architecture/DATA_QUALITY.md). This actual failure
-is the concrete review item; no blanket independent step gate is restored.
+P1-19 maintainer-accepted at17792b5, tested dccfa6c;19 closed steps/26 visible,
+no approved denominator/phase acceptance.639 native units,17 focused real
+PostgreSQL/broker quality cases and protected0027 restore remain actual evidence.
+The prior full reset failures remain failures; no all-green claim.
 
-P1-18 acceptance/history was pushed and integrated into main c7b98a8.18 steps
-remain closed,26 visible; no numerical denominator/phase acceptance. P1-18 remains
-completed with the reset follow-up; no dependency marked blocked. P1-20 not started.
-P1-19 is local source on codex/p1-19-data-quality; no app/provider/worker activation.
-Application remains8e9ca1c/schema p114_0022 review/synthetic. Progress metadata is
-updated separately with checkpointP1-18 and P1-19 review, not a19th acceptance.
-
-Actual progress publication2026-12-07T21:46:23Z from85455ba is verified:
-Phase1/checkpointP1-18,18 closed/26 visible,P1-19 review,no percentage,stale=false,
-HTTPS200. Runtime services/images/start times/release markers are unchanged;
-the report preserves the protected receipt.
+Current assigned work: bounded demo-reset performance repair and full local
+regression, preserving SQL deadlines. Branch codex/fix-demo-reset-timeout;
+[repair report](reports/P1-18_DEMO_RESET_REPAIR.md). P1-20 is not started.
+No push/merge/Actions/application deployment or provider activation assigned.
+Live app remains8e9ca1c/schema p114_0022 review/synthetic; source0027 not deployed.
+The previous progress receipt remains historical; new publication is recorded
+only when actually performed.
 
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted

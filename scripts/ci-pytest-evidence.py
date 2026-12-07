@@ -121,6 +121,14 @@ MIGRATION = (
 RECOVERY = ("tests.backend.integration.prepare_recovery", "test_checkpoint")
 REQUIRED_INTEGRATION = BROKER_TESTS | {
     (
+        "tests.backend.integration.test_demo_reset_batches",
+        "test_batch_cannot_commit_partial_reset_and_cannot_read_private_marker",
+    ),
+    (
+        "tests.backend.integration.test_demo_reset_batches",
+        "test_finalizer_sql_failure_rolls_back_all_batches_inside_live_outer_transaction",
+    ),
+    (
         "tests.backend.integration.test_data_quality",
         "test_local_success_and_empty_history_are_not_bank_completeness",
     ),
