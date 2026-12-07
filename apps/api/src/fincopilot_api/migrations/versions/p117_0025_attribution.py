@@ -13,6 +13,7 @@ def upgrade() -> None:
     op.execute(FUNCTIONS)
     op.execute(DISCLOSURE)
     for table in (
+        "attribution_source_versions",
         "purpose_reviews",
         "transfer_reviews",
         "business_projections",
@@ -62,6 +63,12 @@ CREATE FUNCTION app.membership_disclosure_version() RETURNS trigger LANGUAGE plp
  IF NEW IS DISTINCT FROM OLD THEN NEW.disclosure_version=OLD.disclosure_version+1; END IF;
  RETURN NEW; END $$;
 CREATE TRIGGER disclosure_generation BEFORE UPDATE ON app.memberships FOR EACH ROW EXECUTE FUNCTION app.membership_disclosure_version();
+-- One indexed bank-version parent for all derivatives, including empty histories.
+CREATE TABLE app.attribution_source_versions(
+ tenant_id uuid NOT NULL,workspace_id uuid NOT NULL,transaction_id uuid NOT NULL,source_revision integer NOT NULL,
+ PRIMARY KEY(tenant_id,workspace_id,transaction_id,source_revision),
+ FOREIGN KEY(tenant_id,workspace_id,transaction_id,source_revision) REFERENCES app.transaction_versions(tenant_id,source_workspace_id,transaction_id,revision) ON DELETE CASCADE
+);
 CREATE TABLE app.purpose_reviews(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL,workspace_id uuid NOT NULL,transaction_id uuid NOT NULL,
  source_revision integer NOT NULL,allocation_revision integer NOT NULL,revision integer NOT NULL CHECK(revision>0),
@@ -69,7 +76,7 @@ CREATE TABLE app.purpose_reviews(
  state text NOT NULL CHECK(state IN ('confirmed','rejected')),legacy_digest text NOT NULL,input_token text NOT NULL,
  request_id uuid NOT NULL,request_digest text NOT NULL,actor_id uuid NOT NULL,recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  UNIQUE(tenant_id,id),UNIQUE(tenant_id,transaction_id,revision),UNIQUE(tenant_id,request_id),
- FOREIGN KEY(tenant_id,workspace_id,transaction_id,source_revision) REFERENCES app.transaction_versions(tenant_id,source_workspace_id,transaction_id,revision) ON DELETE CASCADE,
+ FOREIGN KEY(tenant_id,workspace_id,transaction_id,source_revision) REFERENCES app.attribution_source_versions(tenant_id,workspace_id,transaction_id,source_revision) ON DELETE CASCADE,
  FOREIGN KEY(tenant_id,actor_id) REFERENCES app.tenant_memberships(tenant_id,user_id)
 );
 CREATE TABLE app.transfer_reviews(
@@ -80,8 +87,8 @@ CREATE TABLE app.transfer_reviews(
  recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  CHECK((right_id IS NULL)=(right_token IS NULL) AND (right_id IS NULL)=(right_workspace IS NULL) AND (right_id IS NULL)=(right_source IS NULL)),
  CHECK(right_id IS NULL OR left_id<right_id),UNIQUE(tenant_id,pair_key,revision),UNIQUE(tenant_id,request_id),
- FOREIGN KEY(tenant_id,left_workspace,left_id,left_source) REFERENCES app.transaction_versions(tenant_id,source_workspace_id,transaction_id,revision) ON DELETE CASCADE,
- FOREIGN KEY(tenant_id,right_workspace,right_id,right_source) REFERENCES app.transaction_versions(tenant_id,source_workspace_id,transaction_id,revision) ON DELETE CASCADE,
+ FOREIGN KEY(tenant_id,left_workspace,left_id,left_source) REFERENCES app.attribution_source_versions(tenant_id,workspace_id,transaction_id,source_revision) ON DELETE CASCADE,
+ FOREIGN KEY(tenant_id,right_workspace,right_id,right_source) REFERENCES app.attribution_source_versions(tenant_id,workspace_id,transaction_id,source_revision) ON DELETE CASCADE,
  FOREIGN KEY(tenant_id,actor_id) REFERENCES app.tenant_memberships(tenant_id,user_id)
 );
 CREATE TABLE app.business_projections(
@@ -91,12 +98,16 @@ CREATE TABLE app.business_projections(
  recipient_version integer NOT NULL,tenant_version integer NOT NULL,consent_id uuid NOT NULL,consent_revision integer NOT NULL,
  projection jsonb NOT NULL,request_id uuid NOT NULL,recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  UNIQUE(tenant_id,id),UNIQUE(tenant_id,request_id),
- FOREIGN KEY(tenant_id,workspace_id,transaction_id,source_revision) REFERENCES app.transaction_versions(tenant_id,source_workspace_id,transaction_id,revision) ON DELETE CASCADE,
+ FOREIGN KEY(tenant_id,workspace_id,transaction_id,source_revision) REFERENCES app.attribution_source_versions(tenant_id,workspace_id,transaction_id,source_revision) ON DELETE CASCADE,
  FOREIGN KEY(tenant_id,business_id,recipient_id,membership_id) REFERENCES app.memberships(tenant_id,workspace_id,user_id,id),
  FOREIGN KEY(tenant_id,grantor_id) REFERENCES app.tenant_memberships(tenant_id,user_id),
  FOREIGN KEY(tenant_id,consent_id) REFERENCES app.consents(tenant_id,id)
 );
 CREATE INDEX business_projection_recipient ON app.business_projections(tenant_id,business_id,recipient_id,id);
+CREATE INDEX purpose_source_version ON app.purpose_reviews(tenant_id,workspace_id,transaction_id,source_revision);
+CREATE INDEX transfer_left_version ON app.transfer_reviews(tenant_id,left_workspace,left_id,left_source);
+CREATE INDEX transfer_right_version ON app.transfer_reviews(tenant_id,right_workspace,right_id,right_source);
+CREATE INDEX projection_source_version ON app.business_projections(tenant_id,workspace_id,transaction_id,source_revision);
 CREATE TABLE app.projection_revocations(
  tenant_id uuid NOT NULL,projection_id uuid PRIMARY KEY,actor_id uuid NOT NULL,recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  FOREIGN KEY(tenant_id,projection_id) REFERENCES app.business_projections(tenant_id,id) ON DELETE CASCADE,
@@ -165,6 +176,7 @@ BEGIN
    OR (p_purpose='business' AND personal_count>0) OR (p_purpose='mixed' AND personal_count=0) OR (p_purpose='personal' AND business_count>0)
    THEN RAISE EXCEPTION 'Purpose requires matching explicit allocations' USING ERRCODE='23514'; END IF;
  END IF;
+ INSERT INTO app.attribution_source_versions VALUES(t.tenant_id,t.source_workspace_id,t.id,t.source_revision) ON CONFLICT DO NOTHING;
  INSERT INTO app.purpose_reviews(tenant_id,workspace_id,transaction_id,source_revision,allocation_revision,revision,purpose,state,legacy_digest,input_token,request_id,request_digest,actor_id)
  VALUES(t.tenant_id,t.source_workspace_id,t.id,t.source_revision,t.allocation_revision,p_expected+1,p_purpose,p_state,input->>'legacy_digest',p_token,p_key,digest,app.tenant_actor_id()) RETURNING id INTO result;
  RETURN result;
@@ -224,6 +236,8 @@ BEGIN
   OR (a->'legacy'->>'provenance' IN ('user_confirmed','accountant_reviewed') AND a->'legacy'->>'source_revision'=a->>'source_revision' AND a->'legacy'->>'economic_type' IN ('transfer','credit_card_repayment','owner_related')));
  END IF;
  IF p_state='confirmed' AND eligible IS DISTINCT FROM true THEN RAISE EXCEPTION 'Transfer evidence no longer qualifies' USING ERRCODE='23514'; END IF;
+ INSERT INTO app.attribution_source_versions VALUES(app.current_tenant_id(),(a->>'workspace_id')::uuid,p_left,(a->>'source_revision')::integer) ON CONFLICT DO NOTHING;
+ IF p_right IS NOT NULL THEN INSERT INTO app.attribution_source_versions VALUES(app.current_tenant_id(),(b->>'workspace_id')::uuid,p_right,(b->>'source_revision')::integer) ON CONFLICT DO NOTHING;END IF;
  INSERT INTO app.transfer_reviews(tenant_id,left_id,right_id,left_workspace,right_workspace,left_source,right_source,left_token,right_token,pair_key,revision,state,request_id,actor_id)
  VALUES(app.current_tenant_id(),p_left,p_right,(a->>'workspace_id')::uuid,(b->>'workspace_id')::uuid,(a->>'source_revision')::integer,(b->>'source_revision')::integer,p_left_token,p_right_token,pair,p_expected+1,p_state,p_key,app.tenant_actor_id()) RETURNING id INTO result;
  RETURN result;
@@ -282,6 +296,7 @@ BEGIN
  IF amount IS NULL OR amount>=0 THEN RAISE EXCEPTION 'Confirmed business allocation required' USING ERRCODE='23514';END IF;
  SELECT * INTO c FROM app.consents WHERE tenant_id=t.tenant_id AND grantor_user_id=app.tenant_actor_id() AND workspace_id=t.source_workspace_id AND purpose='financial_data' AND revoked_at IS NULL FOR SHARE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Projection consent denied' USING ERRCODE='42501';END IF;
+ INSERT INTO app.attribution_source_versions VALUES(t.tenant_id,t.source_workspace_id,t.id,t.source_revision) ON CONFLICT DO NOTHING;
  INSERT INTO app.business_projections(tenant_id,workspace_id,transaction_id,source_revision,input_token,business_id,recipient_id,membership_id,membership_version,grantor_id,grantor_version,recipient_version,tenant_version,consent_id,consent_revision,projection,request_id)
  VALUES(t.tenant_id,t.source_workspace_id,t.id,t.source_revision,p_token,p_business,p_recipient,m.id,m.disclosure_version,app.tenant_actor_id(),grantor_version,recipient_version,tv,c.id,c.revision,
  jsonb_build_object('business_id',p_business,'amount_minor',amount::text,'currency',input->>'currency','currency_exponent',(input->>'currency_exponent')::integer,'date',input->>'date','merchant',input->'merchant','purpose','business'),p_key) RETURNING id INTO result;

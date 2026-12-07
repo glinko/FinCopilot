@@ -104,7 +104,7 @@ source-consent withdrawal; it does not disconnect or erase the original account.
 The narrow SECURITY DEFINER reader checks recipient and grant before deriving
 anything from private rows; it never expands financial RLS. Grant/revoke/read use
 the same reconciliation lock and current row/consent/membership share locks, so
-revocation completes after earlier authorized reads or denies later ones. All four
+revocation completes after earlier authorized reads or denies later ones. All five
 new tables have forced RLS, append-only updates and no app direct DML/SELECT. Grant
 and read also require the existing DB guard's `data_mode=synthetic`.
 
@@ -116,6 +116,12 @@ no new legal right/retention duration is accepted. P1-21 must include all record
 and membership generations in scoped export/ordered erasure/restore suppression.
 Source-version cascades preserve existing authorized owned synthetic reset; no
 runtime DELETE/erasure promise. No production disclosure is enabled.
+
+A sparse private attribution_source_versions parent holds only actually referenced
+bank-version keys. All derivatives reference it through exact tenant/workspace/
+transaction/revision FKs, and it references the immutable bank version. Indexed
+children preserve transitive lineage/cascade integrity while reducing FK action
+fanout for large unreviewed synthetic histories. No constraint/timeout is disabled.
 
 Preserve all24 predecessors;0025 appends the schema. Downgrade is unsupported:
 revert callers or forward-fix with retained history and verified isolated recovery.

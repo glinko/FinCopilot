@@ -207,7 +207,8 @@ source-version/synthetic-reset lifecycle. No provider acquisition is added.
 ## P1-17 private attribution derivatives
 
 Additive0025 stores append-only purpose/transfer reviews, explicit minimal business
-projections and revocations; all four tables have forced RLS and fixed functions
+projections and revocations through a sparse indexed source-version parent; all
+five tables have forced RLS and fixed functions
 only. A membership disclosure generation prevents role-loss/return resurrection.
 No provider binding, raw remote payload, source RLS or bank writer is widened.
 Source-version cascades support owned synthetic reset; see

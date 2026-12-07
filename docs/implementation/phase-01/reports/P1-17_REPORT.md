@@ -121,3 +121,13 @@ No current step completion or new provider verification claimed. Record actual
 decision, commands/source/results/criteria and final metadata separately. Ordinary
 closure follows step policy only after requirements/checks/docs and real questions
 are resolved; P1-26 retains independent phase acceptance. Stop after this task.
+
+At02db174 native Python passes606 units/114 modules/unchanged24 pins. The PG stage
+passes271 cases (including all new grant/recipient/revocation cases), with57 known
+broker omissions, then fails the existing maximum24-month family reset with57014
+in275.85s. This is not a passing full profile. New direct source-version FKs expand
+per-bank-row cascade fanout; use one sparse indexed source-version anchor shared
+by all derivatives, keeping exact transitive scoped FKs/cascade and five forced-RLS
+private tables. Original reset/600s/900s timeouts stay unchanged. Add the anchor's
+actual wrong-workspace/revision constraints and post-grant source-denial assertions.
+Repeat full native checks on the corrected source, including the same max fixture.

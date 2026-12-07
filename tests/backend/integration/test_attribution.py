@@ -47,6 +47,7 @@ async def reviewed(ledger, migration_engine):
                 "business_projections",
                 "transfer_reviews",
                 "purpose_reviews",
+                "attribution_source_versions",
                 "category_decisions",
             ]:
                 db.execute(
@@ -301,6 +302,21 @@ async def test_projection_is_exact_allowlist_and_scoped_business_part_only(revie
     assert value["currency"] == "USD" and value["date"] == "2026-11-25"
     async with tenant_transaction(ledger[0], ledger[2]) as context:
         assert await attribution.projections(context, ledger[4].id) == [value]
+        assert (
+            await context.session.scalar(
+                text("SELECT count(*) FROM app.transactions WHERE id=:id"), {"id": reviewed.id}
+            )
+        ) == 0
+        assert (
+            await context.session.scalar(
+                text("SELECT count(*) FROM app.accounts WHERE id=:id"), {"id": ledger[8].id}
+            )
+        ) == 0
+    with pytest.raises(FinancialAccessDenied):
+        async with tenant_transaction(ledger[0], ledger[2]) as context:
+            await finance.get_transaction(
+                context, await resolve_scope(context, "unified", None), reviewed.id
+            )
 
 
 async def test_grant_requires_independent_current_expense_and_purpose_confirmation(
@@ -484,6 +500,7 @@ async def test_private_tables_helpers_and_foreign_projection_deny(reviewed, ledg
         "transfer_reviews",
         "business_projections",
         "projection_revocations",
+        "attribution_source_versions",
     ]:
         for command in ["SELECT * FROM", "DELETE FROM"]:
             with pytest.raises(DBAPIError) as error:
@@ -585,3 +602,23 @@ async def test_one_sided_explicit_transfer_has_no_fabricated_partner(reviewed, l
         window = await attribution.candidates(context, (ledger[3].id,))
         assert len(window.candidates) == 1 and window.candidates[0].right is None
         await attribution.review_transfer(context, window.candidates[0], "rejected", uuid4())
+
+
+async def test_version_anchor_preserves_exact_source_workspace_and_revision(
+    reviewed, ledger, migration_engine
+):
+    for workspace, revision in [(ledger[4].id, 1), (ledger[3].id, 99)]:
+        with pytest.raises(DBAPIError) as error:
+            with migration_engine.begin() as db:
+                db.execute(
+                    text(
+                        "INSERT INTO app.attribution_source_versions VALUES(:tenant,:ws,:tx,:revision)"
+                    ),
+                    {
+                        "tenant": ledger[3].tenant_id,
+                        "ws": workspace,
+                        "tx": reviewed.id,
+                        "revision": revision,
+                    },
+                )
+        assert error.value.orig.sqlstate == "23503"
