@@ -21,15 +21,16 @@ def fingerprints(engine, tenant):
         return {
             table: db.scalar(
                 text(
-                    f"SELECT md5(coalesce(jsonb_agg(to_jsonb(x) ORDER BY id)::text,'[]')) FROM app.{table} x WHERE tenant_id=:tenant"
+                    f"SELECT md5(coalesce(jsonb_agg(to_jsonb(x) ORDER BY {order})::text,'[]')) FROM app.{table} x WHERE tenant_id=:tenant"
                 ),
                 {"tenant": tenant},
             )
-            for table in (
-                "transactions",
-                "transaction_versions",
-                "event_outbox",
-                "demo_datasets",
+            for table, order in (
+                ("transactions", "id"),
+                ("transaction_versions", "id"),
+                ("event_outbox", "id"),
+                ("demo_datasets", "id"),
+                ("event_streams", "aggregate_type,aggregate_id"),
             )
         }
 
