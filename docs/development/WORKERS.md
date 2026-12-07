@@ -1,5 +1,15 @@
 # P0-12 synthetic worker
 
+P1-18 adds a separate opt-in `fincopilot_api.worker.events` entry point and
+`EventDispatcher.dispatch_once` for protected operator configuration. See
+[domain event contract](../architecture/DOMAIN_EVENTS.md). Existing worker URLs,
+principal and synthetic environment guards apply. Queue `fincopilot.domain_events.v1`
+is durable quorum JSON, with its own failed queue and receipt-only SQL function.
+There is no enabled subscription, scheduler or live worker deployment by default.
+Expired60s leases recover on the next bounded dispatch;10 failed claims become
+dead_letter. Never repair by editing source authorization/proof or replaying a
+payload from logs. Existing queues and demo/provider scopes remain separate.
+
 `fincopilot_api.worker` uses the existing modular-monolith package, running in a
 separate Celery 5.7.0 process/container. Only `fincopilot.synthetic_demo.v1` exists;
 no financial job, user impersonation, bank synchronization or external AI call.

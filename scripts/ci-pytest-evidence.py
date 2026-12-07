@@ -14,6 +14,7 @@ from pathlib import Path
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
     "test_domain_events": {
+        "test_broker_receipt_commit_serializes_before_successful_revocation",
         "test_broker_receipt_duplicate_reorder_and_privilege_negatives",
         "test_broker_late_claim_cannot_recreate_revoked_or_deleted_data[consent]",
         "test_broker_late_claim_cannot_recreate_revoked_or_deleted_data[deleted]",

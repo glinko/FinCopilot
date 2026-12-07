@@ -347,7 +347,10 @@ async def test_checkpoint_inbox_outbox_replays_are_source_scoped(substrate, migr
         )
         assert (
             db.execute(
-                text("SELECT count(*) FROM app.event_outbox WHERE tenant_id=:tenant"), params
+                text(
+                    "SELECT count(*) FROM app.event_outbox WHERE tenant_id=:tenant AND event_version IS NULL"
+                ),
+                params,
             ).scalar_one()
             == 1
         )

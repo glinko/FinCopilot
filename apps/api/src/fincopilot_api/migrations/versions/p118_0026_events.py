@@ -131,7 +131,7 @@ CREATE FUNCTION app.event_proof(p_tenant uuid,p_workspace uuid,p_connection uuid
 DECLARE t app.tenants;w app.workspaces;tm app.tenant_memberships;wm app.memberships;x app.consents;
  c app.connections;n app.provider_namespaces;l app.connection_lifecycle;b app.provider_source_bindings;
  cfg app.provider_configurations;p app.provider_profiles;ctx app.provider_profile_contexts;
- roots jsonb;provider_roots jsonb='[]';source integer;
+ roots jsonb;provider_roots jsonb='[]';source integer;account app.accounts;semantics jsonb;
 BEGIN
  SELECT * INTO t FROM app.tenants WHERE id=p_tenant AND status='active' FOR SHARE;
  IF NOT FOUND THEN RETURN NULL; END IF;
@@ -147,15 +147,17 @@ BEGIN
  SELECT * INTO c FROM app.connections WHERE tenant_id=p_tenant AND workspace_id=w.id AND id=p_connection AND status='synthetic' FOR SHARE;
  IF NOT FOUND THEN RETURN NULL; END IF;
  SELECT * INTO n FROM app.provider_namespaces WHERE tenant_id=p_tenant AND id=c.provider_namespace_id AND status='active' FOR SHARE;
- IF NOT FOUND THEN RETURN NULL; END IF;
+ IF NOT FOUND OR n.provider<>c.provider THEN RETURN NULL; END IF;
  SELECT * INTO l FROM app.connection_lifecycle WHERE tenant_id=p_tenant AND connection_id=c.id FOR SHARE;
  IF FOUND AND (l.control<>'enabled' OR l.pending_attempt IS NOT NULL OR l.source_authorization IN ('expired','revoked')) THEN RETURN NULL; END IF;
  IF p_kind='transaction' THEN
-  SELECT source_revision INTO source FROM app.transactions WHERE tenant_id=p_tenant AND source_workspace_id=w.id AND id=p_aggregate FOR SHARE;
+  SELECT source_revision,account_id INTO source,account.id FROM app.transactions WHERE tenant_id=p_tenant AND source_workspace_id=w.id AND id=p_aggregate FOR SHARE;
   IF NOT FOUND THEN RETURN NULL; END IF;
   IF EXISTS(SELECT 1 FROM app.reconciliation_transaction_links WHERE tenant_id=p_tenant AND transaction_id=p_aggregate) THEN RETURN NULL; END IF;
+  SELECT * INTO account FROM app.accounts WHERE tenant_id=p_tenant AND source_workspace_id=w.id AND id=account.id AND connection_id=c.id FOR SHARE;
+  IF NOT FOUND THEN RETURN NULL; END IF;
  ELSIF p_kind='account' THEN
-  PERFORM 1 FROM app.accounts WHERE tenant_id=p_tenant AND source_workspace_id=w.id AND connection_id=c.id AND id=p_aggregate FOR SHARE;
+  SELECT * INTO account FROM app.accounts WHERE tenant_id=p_tenant AND source_workspace_id=w.id AND connection_id=c.id AND id=p_aggregate FOR SHARE;
   IF NOT FOUND THEN RETURN NULL; END IF;
  ELSIF p_kind='sync' THEN
   PERFORM 1 FROM app.sync_runs WHERE tenant_id=p_tenant AND workspace_id=w.id AND id=p_aggregate FOR SHARE;
@@ -178,7 +180,10 @@ BEGIN
   provider_roots=provider_roots||jsonb_build_array(jsonb_build_array(b.id,b.generation,p.id,p.generation,cfg.id,cfg.generation,ctx.id,ctx.generation));
  END LOOP;
  IF n.provider<>'mock' AND provider_roots='[]'::jsonb THEN RETURN NULL; END IF;
- roots=jsonb_build_array(t.version,w.version,tm.version,wm.id,wm.disclosure_version,x.id,x.revision,n.id,n.event_generation,l.generation,source,provider_roots);
+ semantics=jsonb_build_array(account.id,account.usage,account.ownership,account.account_type,account.currency,account.currency_exponent,
+  (SELECT revision FROM app.event_streams WHERE tenant_id=p_tenant AND aggregate_type='account' AND aggregate_id=account.id),
+  (SELECT jsonb_agg(jsonb_build_array(r.id,r.revision) ORDER BY r.revision) FROM app.provider_route_revisions r WHERE r.tenant_id=p_tenant AND r.account_id=account.id));
+ roots=jsonb_build_array(t.version,w.version,tm.version,wm.id,wm.disclosure_version,x.id,x.revision,n.id,n.event_generation,l.generation,source,semantics,provider_roots);
  RETURN jsonb_build_object('generation',encode(sha256(convert_to(roots::text,'UTF8')),'hex'));
 END $$;
 """

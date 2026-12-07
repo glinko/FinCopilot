@@ -14,6 +14,8 @@ from fincopilot_api.domain_events import DomainEnvelope, EventDispatcher
 from fincopilot_api.worker.events import EventPublisher, create_event_worker, execute_hint
 from fincopilot_api.worker.store import TerminalFailure, database
 from fincopilot_api.workspace_authorization import resolve_scope
+from fincopilot_financial_domain.models import Allocation, BalanceInput, ClassificationInput
+from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_finance import facts, imported
@@ -65,7 +67,7 @@ def rows(engine, tenant, aggregate=None):
         return (
             db.execute(
                 text(
-                    "SELECT id AS event_id,event_type,event_version,tenant_id,workspace_id,connection_id,aggregate_type,aggregate_id,aggregate_revision,correlation_id,purpose,authorization_proof,recorded_at AS occurred_at FROM app.event_outbox WHERE tenant_id=:tenant AND event_version=1 AND (:aggregate IS NULL OR aggregate_id=CAST(:aggregate AS uuid)) ORDER BY aggregate_revision"
+                    "SELECT id AS event_id,event_type,event_version,tenant_id,workspace_id,connection_id,aggregate_type,aggregate_id,aggregate_revision,correlation_id,purpose,authorization_proof,recorded_at AS occurred_at FROM app.event_outbox WHERE tenant_id=:tenant AND event_version=1 AND (CAST(:aggregate AS uuid) IS NULL OR aggregate_id=CAST(:aggregate AS uuid)) ORDER BY aggregate_revision"
                 ),
                 {"tenant": tenant, "aggregate": str(aggregate) if aggregate else None},
             )
@@ -121,6 +123,96 @@ async def test_atomic_rollback_idempotent_source_retry_and_strict_envelope(
     assert event.event_type == "transaction.created" and event.authorization_proof
     assert set(event.authorization_proof) == {"generation"}
     assert (await dispatch(subscription))[0] == 1
+
+
+async def test_existing_financial_writers_emit_classification_allocation_balance_and_posting(
+    ledger, subscription, migration_engine
+):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        tx = await finance.import_transaction(
+            context, scope, ledger[8].id, "pending", replace(facts(), status="pending"), 0
+        )
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        await finance.import_transaction(context, scope, ledger[8].id, "pending", facts(), 1)
+        await finance.classify(
+            context,
+            scope,
+            tx.id,
+            2,
+            0,
+            ClassificationInput(purpose="personal", economic_type="expense"),
+        )
+        await finance.finalize_allocations(
+            context, scope, tx.id, 2, 0, (Allocation(ledger[3].id, Money(-120000, "USD", 2)),)
+        )
+        await finance.record_balance(
+            context, scope, ledger[8].id, "observation", BalanceInput(Money(12345, "USD", 2), None)
+        )
+    events = rows(migration_engine, subscription[1], tx.id)
+    types = {row["event_type"] for row in events}
+    assert {
+        "transaction.created",
+        "transaction.updated",
+        "transaction.posted",
+        "transaction.classified",
+        "transaction.allocated",
+    } <= types
+    assert "balance.updated" in {
+        row["event_type"] for row in rows(migration_engine, subscription[1], ledger[8].id)
+    }
+    revisions = [row["aggregate_revision"] for row in events]
+    assert revisions == list(range(1, len(revisions) + 1))
+
+
+async def test_broker_receipt_commit_serializes_before_successful_revocation(
+    service, ledger, subscription, migration_engine
+):
+    config = replace(service[0], principal_id=subscription[3])
+    await imported(ledger)
+    _, capture = await dispatch(subscription)
+    hint = capture.hints[0]
+    with migration_engine.connect() as db:
+        consent = db.execute(
+            text(
+                "SELECT id FROM app.consents WHERE tenant_id=:tenant AND purpose='financial_data' AND revoked_at IS NULL"
+            ),
+            {"tenant": subscription[1]},
+        ).scalar_one()
+
+    async def revoke():
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await privacy.revoke(context, consent)
+
+    engine = database(config)
+    revoking = None
+    try:
+        with engine.begin() as db:
+            assert (
+                db.execute(
+                    text(
+                        "SELECT worker.event_consume(:principal,:tenant,:subscription,:event,:claim)"
+                    ),
+                    {
+                        "principal": config.principal_id,
+                        "tenant": hint.tenant_id,
+                        "subscription": hint.subscription_id,
+                        "event": hint.event_id,
+                        "claim": hint.claim_id,
+                    },
+                ).scalar_one()
+                == "completed"
+            )
+            revoking = asyncio.create_task(revoke())
+            await asyncio.sleep(0.1)
+            assert not revoking.done()
+        await asyncio.wait_for(revoking, 5)
+        assert execute_hint(config, hint) == "suppressed"
+    finally:
+        if revoking is not None and not revoking.done():
+            await asyncio.wait_for(revoking, 5)
+        engine.dispose()
 
 
 async def test_dispatch_crash_windows_reclaim_fences_and_bounded_poison(
@@ -185,7 +277,7 @@ async def test_revoke_restore_never_revives_pending_delivery(
                     {"ws": ledger[3].id, "user": ledger[1].id, "role": role},
                 )
         elif root == "namespace":
-            for status in ("disabled", "active"):
+            for status in ("revoked", "active"):
                 db.execute(
                     text(
                         "UPDATE app.provider_namespaces SET status=:status WHERE tenant_id=:tenant"
