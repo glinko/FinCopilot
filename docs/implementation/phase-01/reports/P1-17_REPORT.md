@@ -260,3 +260,34 @@ or fabricated human acceptance. Set P1-17 completed; seventeen steps closed,26
 visible and mandatory denominator/percentage unknown. P1-26 retains independent
 phase review. P1-18 stays pending for a fresh invocation; stop after this task.
 Final committed metadata/secret/projection checks and progress-only receipt follow.
+
+## Committed metadata and actual publication
+
+At97f3828af8ce249ee515bf4379f6c34a597c3224 native committed checks exit0:
+110 format inputs/108 unchanged debt; all25 migration pins match actual bytes,
+all24 predecessor pins and original debt mappings unchanged. Full taskeef4c36..HEAD
+secret delta has zero findings; unchanged scanner/canary still rejects adjacent
+synthetic keys. Linux projection/publisher regressions pass39 tests/12 subtests,
+zero omissions. Safe YAML/spec/report/path/DAG checks confirm16 Phase0 and17 Phase1
+completed steps, P1-18 pending/P1-26 independent,26 visible and null mandatory/
+percentage. All ten HIST proposal limitations and the source plan remain unchanged.
+Static source comparison proves executable/migration/harness inputs equal8f897d2;
+AST comparison preserves every old attribution test function and adds exactly the
+two actually executed card scenarios. Windows hygiene passes649 files/no findings.
+
+Actual progress-only publication2026-12-07T18:33:35.417642Z:
+source97f3828af8ce249ee515bf4379f6c34a597c3224, previous6c8f192. The deployed API
+parsed staged bytes and read Phase1/checkpointP1-17,26 visible/17 completed,
+stale=false,no percentage. Canonical HTTPS/roadmap/200 with normal TLS verification.
+Existing operation→sync locks, protected previous pair and atomic replacement/
+rollback retained. Exact six service IDs/images/start times and release/deployment
+marker hashes are unchanged: app8e9ca1c/p114_0022 review/synthetic, not P1-17 code.
+No financial DB access/migration, app restart, provider/worker activation, timer,
+GitHub push/main merge or Actions. Protected receipt/recovery pair:
+`deployment-records/p117-97f3828a-publication/`.
+
+Final handoff: clean `codex/p1-17-attribution` in the integrated worktree above.
+Main/origin/main remain291fdfd; original checkout/design/transfer artifacts remain
+untouched. Exactly P1-17 closed; P1-18 requires a fresh invocation. No phase or
+production acceptance inferred. Later receipt commits change documentation only;
+published source97f3828 continues to identify the actual tested metadata snapshot.

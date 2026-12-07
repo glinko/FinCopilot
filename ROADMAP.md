@@ -20,6 +20,10 @@ from numerical progress. Source metadata selects Phase1/checkpointP1-17,17 verif
 completions and no percentage. Actual metadata publication is recorded in the
 P1-17 report; this does not deploy its financial code.
 
+Actual18:33Z progress-only publication from97f3828: Phase1/checkpointP1-17,
+26 visible/17 completed,stale=false,no percentage; HTTPS200. Runtime/service/release
+markers remain unchanged. The P1-17 report records the protected receipt.
+
 All proposed HIST-01–07 register/spec/traceability handoffs are preserved. Current
 work reads stored PostgreSQL data without provider/paid submissions. No more urgent
 eligible Sandbox task supersedes the selected sequence; storage/retention/erasure

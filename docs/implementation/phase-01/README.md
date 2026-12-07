@@ -14,6 +14,10 @@ codex/p1-17-attribution in the integrated worktree, preserving all HIST proposal
 Progress-only publication/reader evidence is recorded in the report separately
 from the unchanged8e9ca1c/p114_0022 review/synthetic application runtime.
 
+Progress-only source97f3828 was actually published at18:33Z: Phase1/P1-17,
+26 visible/17 completed,stale=false,no percentage. All six runtime services/images/
+release markers stay unchanged; the report preserves the actual publication receipt.
+
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
 Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;
