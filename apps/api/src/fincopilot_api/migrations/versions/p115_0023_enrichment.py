@@ -195,7 +195,8 @@ BEGIN
  SELECT * INTO r FROM app.provider_route_revisions WHERE id=(proof->>'route')::uuid;
  selected_schema=CASE WHEN cfg.adapter='quiltt' THEN 'quiltt/2026-04-01/fingoal-selected-v1' ELSE 'mock/enrichment-v1' END;
  digest=encode(sha256(convert_to(jsonb_build_array(b.id,cfg.id,cfg.adapter,cfg.environment,selected_schema,
-  scope->'transaction',p_target,scope->'source_revision',scope->'canonical_revision',r.revision,p_result)::text,'UTF8')),'hex');
+  scope->'transaction',p_target,scope->'source_revision',scope->'canonical_revision',r.revision,
+  stage,category,recurring,tags,extract(epoch FROM observed),reason)::text,'UTF8')),'hex');
  PERFORM pg_advisory_xact_lock(hashtextextended('enrichment:'||b.tenant_id::text||':'||b.id::text||':'||p_target::text,0));
  SELECT id INTO existing FROM app.transaction_enrichments WHERE tenant_id=b.tenant_id AND binding_id=b.id AND record_digest=digest;
  IF FOUND THEN RETURN existing; END IF;

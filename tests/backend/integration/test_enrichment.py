@@ -110,6 +110,9 @@ async def test_replay_partial_late_and_atomic_outbox_preserve_confirmed_decision
         )
     first = await store(ledger, scope, complete())
     assert await store(ledger, scope, complete()) == first
+    assert (
+        await store(ledger, scope, complete(NOW.astimezone(timezone(timedelta(hours=5))))) == first
+    )
     await store(
         ledger,
         scope,
