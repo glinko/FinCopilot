@@ -16,6 +16,11 @@ Live app remains8e9ca1c/schema p114_0022 review/synthetic; source0027 not deploy
 The previous progress receipt remains historical; new publication is recorded
 only when actually performed.
 
+Actual progress-only publication2026-12-07T23:04:27Z fromddc7da0 is verified:
+Phase1/P1-19,19 closed/26 visible,no percentage,stale=false,HTTPS200, exact runtime
+markers/images/start times unchanged. Reset repair review/OIDC failure remain
+explicit; protected receipt is in the repair report.
+
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
 Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;

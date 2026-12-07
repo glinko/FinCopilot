@@ -16,6 +16,11 @@ diagnose the hosted enrollment/A/B E2E without weakening authorization.
 Application remains8e9ca1c/schema0022 review/synthetic. No push/merge, Actions,
 provider activation, new infrastructure or application deployment in this repair.
 
+Actual progress-only publication2026-12-07T23:04:27Z fromddc7da0: Phase1/
+checkpointP1-19,19 closed/26 visible,no percentage,stale=false,HTTPS200. Runtime
+service/image/start-time/release markers unchanged. Repair review and separate
+OIDC failure are visible in the current curation; the report retains the receipt.
+
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their

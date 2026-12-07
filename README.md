@@ -16,8 +16,10 @@ distinguish source acceptance, deployed runtime and final task acceptance.
 Latest recorded review release is `review-20261207-rmck-8e9ca1c`, schema `p114_0022`;
 see the [roadmap checklist publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Phase1 has19 closed steps through maintainer-accepted P1-19 at17792b5,
-with tested source dccfa6c/schema0027. A bounded large-demo reset performance
-repair and full local regression are assigned without increasing SQL timeouts.
+with tested source dccfa6c/schema0027. A bounded large-demo reset repair now passes
+full PG/worker regression at unchanged SQL deadlines and is under review;
+hosted OIDC enrollment/A/B E2E still fails separately. Overall regression is not
+all green. Source0028 is not deployed.
 See the [repair report](docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
 The running financial code/schema remains P1-14/0022. Provider workers and external enablement
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).

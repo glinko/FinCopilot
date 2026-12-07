@@ -225,3 +225,29 @@ historical finding fingerprint in .gitleaksignore, following its existing review
 false-positive convention. No file/rule/commit allowlist or detector/entropy/
 scanner threshold change. Actual adjacent generic-key/canary detection remains
 required; final scan result is recorded after rerun.
+
+## Final metadata validation and progress-only publication
+
+At committed metadata ddc7da0caa9be5dba2c4368ed2b3dc2424f41c04, exact executable/
+migration/test diff against tested2d24079 is empty. Final native checker exited0:
+core52fb932 equivalence plus AST proof of only the enumerated broker-only ACL
+test change; unchanged web29cfd54 inputs; current OpenAPI check passes. All27
+accepted migration digests and baseline mapping entries match; new0028 remains
+unpinned for review, and107 unchanged debt files are distinguished from the
+newly formatted service. Phase manifests/schema/paths/cycles and P1-19 completion,
+P1-20 pending/P1-26 independent gate verified; HIST plan/proposals preserved.
+39 progress/publisher tests plus12 subtests pass4.36s. Unchanged pinned scanner/
+generic-key/canary controls pass; historical task-delta Gitleaks scan has zero
+findings after the single reviewed prose fingerprint (not a full CI/image scan).
+Windows repository hygiene exit0/666 text files, no link/syntax/heuristic errors.
+
+Standing progress-only refresh actually completed2026-12-07T23:04:27.565398Z:
+source ddc7da0, previous85455ba; Phase1/checkpointP1-19,19 closed/26 visible,
+mandatory/progress null, deployed reader stale=false and canonical HTTPS200.
+Actual deployed API validated/read the snapshot. All six service IDs/images/
+start times and release/deployment markers remain exactly unchanged. Protected
+prior snapshot/state and receipt:
+`/srv/fincopilot/deployment-records/reset-ddc7da0c-publication/`.
+No app migration/deployment;0028 is local source only. Main/origin remain the
+previously accepted c7b98a8, with their historical security/hosted CI failures.
+Stop at this repair review; remaining OIDC E2E is visible, not a passing check.
