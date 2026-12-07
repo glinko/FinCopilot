@@ -470,7 +470,18 @@ project=PROJECT;nonce=NONCE;cmd=json.load(sys.stdin)
 ids=s.docker('ps','-q','--filter','label=com.docker.compose.project='+project).split()
 assert len(ids)==6
 assert all(x['Config']['Labels'].get('cv.fincopilot.test-run')==nonce for x in json.loads(s.docker('inspect',*ids)))
-def compose(*args,stdin=None): return s.docker('compose','--project-name',project,'--env-file',ENV,'-f',COMPOSE,*args,stdin=stdin)
+def safe_failure(kind,error,traceback):
+ category='guard' if issubclass(kind,AssertionError) else 'control'
+ if isinstance(error,s.StackError):
+  state=re.search(r'ERROR:\\s+([A-Z0-9]{5})\\b',str(error))
+  category='sql-'+state.group(1) if state else 'command'
+ sys.stderr.write('fixture-control-'+category+'\\n')
+sys.excepthook=safe_failure
+def compose(*args,stdin=None):
+ if 'psql' in args:
+  index=args.index('psql')+1
+  args=(*args[:index],'-v','VERBOSITY=sqlstate',*args[index:])
+ return s.docker('compose','--project-name',project,'--env-file',ENV,'-f',COMPOSE,*args,stdin=stdin)
 if cmd['op'] in ('enroll','revoke','suspend','seed_finance','seed_portal','portal_reviewer'):
  sql="SELECT id FROM app.tenants WHERE slug='fincopilot';"
  tenant=compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-XAtqc',sql).strip()

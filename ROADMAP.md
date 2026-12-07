@@ -1,25 +1,13 @@
 # Financial Copilot — Development Roadmap
 
-Current review: large-demo reset repair on codex/fix-demo-reset-timeout,
-verified core52fb932/test2d24079.128-row SQL batches retain one atomic transaction
-and the1500ms SQL limit; deferred completion prevents partial COMMIT. Full current
-361/79 exact broker omissions and full worker440/zero skips pass;639 unit,97 web,
-12 preview browser cases, clean/protected0028 restore and broker probes pass.
-Hosted OIDC E2E still fails at synthetic enrollment/A/B selection: overall
-regression is not all green. See [repair report](docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
-
-P1-19 is maintainer-accepted at17792b5/tested dccfa6c;19 closed/26 visible,
-no approved numerical denominator/phase acceptance. Original reset failures stay
-historical;0028 is an implemented source-only repair under review, not deployed.
-P1-20 is not started. HIST-01–07/PLAN-02/03 proposals remain. Next bounded follow-up:
-diagnose the hosted enrollment/A/B E2E without weakening authorization.
-Application remains8e9ca1c/schema0022 review/synthetic. No push/merge, Actions,
-provider activation, new infrastructure or application deployment in this repair.
-
-Actual progress-only publication2026-12-07T23:04:27Z fromddc7da0: Phase1/
-checkpointP1-19,19 closed/26 visible,no percentage,stale=false,HTTPS200. Runtime
-service/image/start-time/release markers unchanged. Repair review and separate
-OIDC failure are visible in the current curation; the report retains the receipt.
+Current assigned work: OIDC registration and tenant A/B E2E diagnosis/repair,
+branch codex/fix-oidc-tenant-e2e, base8008b4a. See [report](docs/implementation/phase-01/reports/OIDC_TENANT_E2E_REPAIR.md).
+Reset repair is maintainer-accepted at8008b4a;0028 pinned, SQL1500ms unchanged.
+Historical OIDC failure stays failed until an actual corrected full run passes.
+P1-19 remains accepted;19 closed/26 visible, no approved denominator/phase
+acceptance. P1-20 not started. HIST/PLAN proposals and independent P1-26 remain.
+No push/merge/Actions/application rollout/provider activation assigned.
+Application remains8e9ca1c/schema0022 review/synthetic; source0028 not deployed.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 

@@ -1,5 +1,15 @@
 # Phase 1 acceptance and scoped continuation log
 
+## Reset repair — maintainer_accepted,2026-12-07
+
+Maintainer: «Фикс reset принимаю. Разберись с падением OIDC E2E на регистрации
+и выборе tenant A/B, исправь причину и повтори проверки.» Accepts tip8008b4a59289e08c2bc4a32fce0ef6048ce7e27b;
+verified core52fb932/test2d24079. Full PG/worker440 cases and unchanged1500ms
+SQL evidence retained;0028 pinned after acceptance. Historical OIDC failure stays
+failed. Assigns one OIDC A/B E2E repair; no push/merge/Actions/application rollout
+or P1-20.19 closed steps; no new graph count/denominator/phase acceptance.
+See [repair](reports/OIDC_TENANT_E2E_REPAIR.md).
+
 ## P1-19 — maintainer_accepted,2026-12-07
 
 Maintainer: «P1-19 принимаю. Исправь таймаут удаления большого демонабора и

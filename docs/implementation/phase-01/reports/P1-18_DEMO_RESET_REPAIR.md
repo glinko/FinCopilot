@@ -1,7 +1,7 @@
 # P1-18 follow-up — large synthetic demo reset performance repair
 
-Status: review. Reset repair verified; overall regression retains one OIDC E2E
-failure. Explicit maintainer assignment2026-12-07: repair the
+Status: completed, maintainer_accepted at8008b4a. Reset repair verified; the
+historical overall regression retains one OIDC E2E failure. Explicit maintainer assignment2026-12-07: repair the
 large-demo reset timeout and run full regression without increasing SQL timeouts.
 One bounded repair, no P1-20. P1-19 separately accepted at17792b5; original focused
 and failed full-profile evidence preserved in its report. No phase acceptance,
@@ -251,3 +251,11 @@ prior snapshot/state and receipt:
 No app migration/deployment;0028 is local source only. Main/origin remain the
 previously accepted c7b98a8, with their historical security/hosted CI failures.
 Stop at this repair review; remaining OIDC E2E is visible, not a passing check.
+
+
+## Maintainer acceptance and next bounded assignment
+
+Maintainer accepted reset tip8008b4a2026-12-07 and assigned the remaining OIDC
+registration/A/B E2E repair.0028 now pinned; original evidence stays historical.
+No deployment/phase approval or P1-20 inferred.
+See [OIDC repair](OIDC_TENANT_E2E_REPAIR.md).

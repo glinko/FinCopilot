@@ -19,6 +19,10 @@ function control(op, extra = {}) {
     encoding: "utf8",
     timeout: 20000,
   });
+  if (result.status !== 0) {
+    const diagnostic = /^fixture-control-(sql-[A-Z0-9]{5}|guard|command|control)$/m.exec(result.stderr || "");
+    if (diagnostic) stage += " " + diagnostic[1];
+  }
   require(result.status === 0 && result.stdout.trim() === "ok");
 }
 async function context() {
@@ -265,17 +269,20 @@ try {
   const replay = await c.newPage();
   require(callback && (await replay.goto(callback)).status() === 401);
   await replay.close();
-  stage = "explicit synthetic enrollment and A B selection";
+  stage = "explicit synthetic enrollment control";
   control("enroll");
+  stage = "A B tenant option refresh";
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await page
     .getByRole("option", { name: "Harbor", exact: true })
     .waitFor({ state: "attached" });
   const items = (await api(page, "/api/v1/tenants")).data.items;
+  stage = "A B tenant membership inventory";
   require(items.length === 2);
   const a = items.find((t) => t.slug === "fincopilot").id,
     b = items.find((t) => t.slug === "harbor-review").id;
   let active = await choose(page, a);
+  stage = "A B selected session rotation";
   require(
     active.user.id === principal &&
       active.session_generation !== initial.session_generation &&
