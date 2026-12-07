@@ -196,7 +196,7 @@ tasks:
   report: reports/P1-17_REPORT.md
 - id: P1-18
   name: Domain Event System
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:

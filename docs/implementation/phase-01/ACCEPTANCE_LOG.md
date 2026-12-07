@@ -1,5 +1,19 @@
 # Phase 1 acceptance and scoped continuation log
 
+## P1-18 — implementer_verified,2026-12-07
+
+Source b2bc55647895e04917238c992531219ad941f80e:613 native units,421 full restricted PG/broker cases without
+omissions;343 current/78 exact broker omissions plus clean/recovery/protected0026
+restore and DB-loss checks. Minimal transactional envelopes, current source/
+consent generations, fenced replay and receipt-only worker follow the approved
+plan; no financial access/ownership/consent contract broadened. Closure follows
+STEP_ACCEPTANCE_POLICY.md, not independent phase acceptance. [Report](reports/P1-18_REPORT.md)
+retains failed candidates and exact evidence.18 closed steps; no denominator or
+phase acceptance. P1-19 pending. No push/merge, Actions or application deployment.
+
+Maintainer confirmed P1-17 atd4f1764ef6350e46d4caf7db499b4f997c928333 in the explicit
+P1-18 assignment. Its original source-bound implementation evidence is retained.
+
 ## P1-17 — implementer_verified,2026-12-07
 
 Verified test revision6d58dcbfeb7562c00d4bf736e2b833c1cf9f193b; financial core

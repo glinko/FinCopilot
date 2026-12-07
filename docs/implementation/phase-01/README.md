@@ -1,29 +1,26 @@
 # Phase 1 — Financial Data Foundation
 
-Current completed step: P1-17 Personal and Business Attribution, implementer_verified
-at6d58dcbfeb7562c00d4bf736e2b833c1cf9f193b, financial core8f897d2. Independent
-purpose review, exact mixed allocations, uncertain transfers and separate limited
-business disclosure follow accepted ADR-020/021.606 native units and402 distinct
-restricted PG cases pass across the source-bound matrix:400 full PG/broker without
-omissions plus final331 current/71 exact broker omissions for two added card cases;
-clean/recovery/protected0025 restore and DB-loss checks pass. See
-[report](reports/P1-17_REPORT.md) and [contract](../../architecture/ATTRIBUTION_DISCLOSURE.md).
-Seventeen steps closed; no numerical denominator/phase acceptance inferred.
-P1-18 is next on a fresh continuation; no second task started. Current branch is
-codex/p1-17-attribution in the integrated worktree, preserving all HIST proposals.
-Progress-only publication/reader evidence is recorded in the report separately
-from the unchanged8e9ca1c/p114_0022 review/synthetic application runtime.
+Current completed step: P1-18 Domain Event System, implementer_verified at
+b2bc55647895e04917238c992531219ad941f80e.613 native units and421 full restricted PostgreSQL/RabbitMQ cases pass
+without omissions;343 current/78 exact broker omissions, clean/recovery,
+protected0026 restore, ACL/RLS/exact-history and DB-loss checks pass. Transactional
+minimal envelopes, source/consent generation fences and recoverable receipt-only
+delivery extend the existing outbox. See [report](reports/P1-18_REPORT.md) and
+[contract](../../architecture/DOMAIN_EVENTS.md).18 steps closed; no numerical
+denominator/phase acceptance. P1-19 is next only on a fresh invocation; no second
+task started. Branch codex/p1-18-domain-events retains all HIST proposals.
 
-Progress-only source97f3828 was actually published at18:33Z: Phase1/P1-17,
-26 visible/17 completed,stale=false,no percentage. All six runtime services/images/
-release markers stay unchanged; the report preserves the actual publication receipt.
+Progress-only publication is distinct from the unchanged8e9ca1c/p114_0022
+review/synthetic application. Its actual reader/publication evidence is recorded
+separately in the report after publication; the previous P1-17 receipt remains
+in its report. No financial worker or provider activation.
 
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
 Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;
 [current receipt](../review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 All26 steps are approved for display, independently of denominator/phase approval.
-P1-15/P1-16/P1-17 remain source work. This step updates the verified checkmark while preserving
+P1-15/P1-16/P1-17/P1-18 remain source work. This step updates the verified checkmark while preserving
 that runtime; no financial worker, upstream service or provider is activated.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary

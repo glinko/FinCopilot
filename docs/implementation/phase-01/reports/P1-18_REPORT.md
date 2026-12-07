@@ -1,6 +1,6 @@
 # P1-18 — Domain Event System
 
-Status: in_progress. Explicit assignment 2026-12-07. Maintainer accepted P1-17
+Status: completed, implementer_verified at `b2bc55647895e04917238c992531219ad941f80e`. Explicit assignment 2026-12-07. Maintainer accepted P1-17
 at `d4f1764ef6350e46d4caf7db499b4f997c928333` in the same invocation.
 Base: that revision; branch `codex/p1-18-domain-events`, worktree
 `C:/Users/admin/.codex/worktrees/p116-history-integration/FinCopilot`.
@@ -55,7 +55,7 @@ and phase handoff after verification. Independent P1-26 phase gate preserved.
 
 ## Validation, acceptance and handoff
 
-Pending implementation and actual native evidence. No closure claimed.
+Final source-bound validation and delegated step closure are recorded below; failed candidates remain historical evidence.
 
 Failed candidates preserved, not acceptance evidence: `d113cfb` native quality
 exit0/613 units; backend1 exit1/120 passes due a nullable test UUID lacking an
@@ -101,3 +101,78 @@ requires exactly one added version1 control envelope bound to `hint.run_id`, and
 still requires zero observations/pages/checkpoints/transactions. It permits no
 other new envelope. Executable source and broker-omitted test bodies stay equal
 to716c2db; final quality/full broker evidence is required at this test revision.
+
+
+## Remaining failed test candidate
+
+`19c4e53` quality6 exit0/613 units; workers6 exit1/314 passes,358.13s.
+Exact equality correctly exposed the single separately committed `sync.failed`
+control event. Final b2bc556 requires this exact run-bound event plus unchanged
+prior rows, with no failed-page bank effects. No source/harness/timeout changed.
+
+## Final validation and closure
+
+Verified test revision: `b2bc55647895e04917238c992531219ad941f80e`; executable/migration core716c2db8ec144f4910b1175b3aefb6a2b99a01c4. No implementation changes after this
+matrix; closure/publication metadata is committed separately. Closure follows
+STEP_ACCEPTANCE_POLICY.md: approved plan retained, no unresolved decision or
+deviation. This is implementer verification, not independent phase acceptance.
+
+Native existing isolated VM, fixed common resource lock, pinned CPython3.12/
+PostgreSQL/Redis/RabbitMQ test tooling, synthetic records and non-bypass app/worker
+roles. Exact commands were invoked sequentially by protected
+`/srv/fincopilot/deployment-records/p118-verify5.py` (core backend) and `p118-verify7.py` (final quality/full worker) in
+`/srv/fincopilot/p015-verification`; logs `p118-python7-0.log`,
+`p118-backend5-0.log`, `p118-workers7-0.log` in that protected directory.
+
+| Command / check | Exit | Actual result |
+|---|---|---|
+| `.venv/bin/python scripts/ci-check.py python` | 0 |613 units;117 typed modules; lint/format/repository/contract/guard checks pass;108 old debt files unchanged |
+| `python3 scripts/verify-backend.py --isolated-only` at unchanged core716c2db | 0 |343 pass,78 exact broker omissions,444.56s current profile; clean1/2.61s, recovery1/1.26s |
+| Protected restore and DB loss in that same backend command | 0 |0006 dump/restore upgrade/idempotence to0026; owner/ACL, stable IDs/history/nulls/exact currency totals and runtime RLS preserved; isolated DB-loss readiness503/liveness200 |
+| `python3 scripts/verify-workers.py` | 0 |421 pass,zero omissions,741.07s; actual broker/entrypoint/persistent delivery and existing real crash/retry/revocation regressions; installed source hashes verified |
+
+The backend5 matrix remains applicable: final source/harness/migration blobs equal716c2db; AST comparison proves only the already enumerated broker-only page-rollback test changed, now verified by the full worker profile. No backend rerun at the final test revision is claimed.
+
+P1-18-TEST-001: actual rollback/idempotent source retry, corrected bank-head ordering,
+concurrent claim, bounded10-attempt poison handling, expired lease/reclaimed token,
+ambiguous publication injection, duplicate/reordered receipts and persistent real
+broker startup/repeated delivery. Injection is not described as an OS-level
+dispatcher kill; existing full worker crash/restart tests remain executed.
+P1-18-TEST-002/003: actual worker principal/DB role, forged tenant/subscription/
+event/claim, direct financial/private-table denial, consent/owner/membership/
+namespace/principal/subscription change-restore, in-flight receipt-before-revoke
+serialization and physical bulk deletion negatives. Source F1-008/010/029/031/035
+are covered at the task boundary plus existing integration regressions; no full
+production erasure promise is inferred from these tests.
+
+Exactly25 prior migration hashes/financial writers preserved;0026 is pinned only
+after verification. No reset/scanner assertion, amount, fixture, deadline or
+600/900s aggregate budget weakened. New statement-level deletion capture keeps
+the unchanged maximum24-month reset tests. Default-disabled subscriptions, no
+financial writer/SELECT grant, raw bank payload, public event producer or actor
+impersonation. Receipt scope never grants Accountant access under ADR-021.
+
+## Documentation impact and handoff
+
+| Trigger | Artifact | Disposition |
+|---|---|---|
+| Versioned envelope, proof, replay and delivery | architecture/DOMAIN_EVENTS.md; development/WORKERS.md | Maintained schema/catalog, fixed receipt scope, operator/replay controls and source-only activation boundaries |
+| Shared provider outbox extension | architecture/PROVIDER_STORAGE.md; INITIAL_HISTORY_SYNC.md; providers/FINGOAL_ENRICHMENT.md | Legacy run-bound rows/keys retained; new envelopes do not submit provider calls or duplicate enrichment |
+| Additive schema and protected restore |0026, exact initial generation fixture, immutable baseline | Bank facts untouched; forward repair/protected restore only; downgrade deliberately fails |
+| Verified step/current planning | task/report/manifest/acceptance log, README/ROADMAP, progress curation |18 closed steps,26 visible, no approved denominator/percentage; actual progress publication recorded separately |
+| HTTP/client/environment | Existing interfaces and placeholder examples | No transport/env/dependency change; no speculative endpoints/clients/roles |
+
+Required task documentation checks passed; no new ADR/material decision needed
+for this compatible implementation of the approved event foundation. Rolling-wave
+assessment:18 verified steps after closure, mandatory denominator unknown;
+PLAN-P1-HISTORY-001/HIST-01–07 and proposed PLAN-02/03 preserved. No next-phase
+implementation authority inferred. P1-19 remains pending for a fresh invocation:
+database-first qualified freshness/coverage/uniqueness/reconciliation. P1-21 owns
+production retention/export/erasure/restore suppression of new metadata; P1-22
+owns paid usage/budgets. A future consumer must use independently authorized
+repositories and actual recipient/purpose checks, not treat a receipt as a grant.
+
+No push/main merge, Actions, application deployment, provider purchase/activation,
+new live subscription/scheduler or new infrastructure. Application remains
+8e9ca1c/schema p114_0022, review/synthetic; source schema0026 is not deployed.
+Independent P1-26 phase review/acceptance remains mandatory. Stop after P1-18.

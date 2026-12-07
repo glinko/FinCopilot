@@ -15,7 +15,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Seventeen steps are closed, including exact purpose/allocation review, uncertain transfer candidates and separately granted limited synthetic business expense projections. Original bank facts, ownership and private account access are preserved. Source work and application activation remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
+      "Eighteen steps are closed, including minimal transactional domain events, source/consent generation checks and recoverable idempotent receipt delivery. Original bank facts and independent access grants remain authoritative. Source work and application activation remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -255,6 +255,11 @@
       "accepted": true,
       "evidence": "implementer-verified-P1-17-attribution-disclosure",
       "revision": "6d58dcbfeb7562c00d4bf736e2b833c1cf9f193b"
+    },
+    "P1-18": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-18-domain-events",
+      "revision": "b2bc55647895e04917238c992531219ad941f80e"
     }
   },
   "report_summaries": {
@@ -281,7 +286,8 @@
     "P1-14": "Exact, idempotent balance observations retain source record time, retrieval time and original unknowns. Explicit confirmed balance-source choices are independent of transaction selection; alternate copies are not summed. Restricted PostgreSQL and access/revocation checks passed on synthetic records.",
     "P1-15": "Existing permitted FinGoal category, recurring and tags are recorded as immutable source/schema/route/canonical-version observations. Pending, partial, unsupported and failed stay distinct; user decisions and bank facts are preserved. Scoped Sandbox and restricted database checks passed.",
     "P1-16": "Stable hierarchical categories, immutable scoped mappings and category-only Owner decisions; manual confirmations protected, unknowns and conflicts explicit.",
-    "P1-17": "Independent purpose review, exact mixed allocations, uncertain transfer evidence and explicit revocable business-part disclosure to a scoped Accountant; private source access remains closed."
+    "P1-17": "Independent purpose review, exact mixed allocations, uncertain transfer evidence and explicit revocable business-part disclosure to a scoped Accountant; private source access remains closed.",
+    "P1-18": "Versioned minimal envelopes extend the existing outbox atomically. Fenced leases, source/consent generation checks and a restricted receipt consumer prevent duplicate effects or replay after revocation/deletion."
   },
   "tests": {
     "P0-07": [
@@ -336,6 +342,11 @@
       "606 native unit cases;402 distinct restricted PostgreSQL cases verified across the source-bound matrix.",
       "Full400-case PostgreSQL/broker profile at unchanged financial core, zero omissions; final331 current cases plus71 exact broker omissions verify the two added card scenarios.",
       "Clean/recovery and protected0025 restore, ACL/RLS, exact facts/history and database-loss readiness checks pass with unchanged timeouts."
+    ],
+    "P1-18": [
+      "613 native units; full421-case restricted PostgreSQL/RabbitMQ profile passes without omissions.",
+      "Isolated343 current cases plus78 exact broker omissions; clean/recovery, protected0026 upgrade/restore, ACL/RLS, exact facts/history and database-loss checks pass.",
+      "Rollback, publish ambiguity, lease recovery, duplicates/reordering, owner/consent/principal revoke-restore, forged/cross-tenant claims and bulk deletion covered; existing SQL/600s/900s limits preserved."
     ]
   },
   "limitations": {
@@ -419,6 +430,11 @@
       "Internal synthetic-only source service; no application deployment, HTTP/UI, role enrollment, accountant mutation, provider or worker activation. A separate explicit grant is required after attribution.",
       "Projection reveals only the authorized business portion/date/merchant/purpose. Source/consent/membership changes invalidate old grants. Full export/erase/restore suppression remains P1-21; no production or tax determination.",
       "Transfer confirmation is reviewed relationship evidence, never an automatic canonical merge or reporting exclusion. Bounded review/candidate windows preserve incomplete/unknown state; Phase2 owns full matching."
+    ],
+    "P1-18": [
+      "Internal synthetic source work only. Subscriptions default disabled; no live enrollment, scheduler, application deployment, provider/worker activation, new HTTP/UI or external AI consumers.",
+      "Broker carries four opaque references. The current consumer records a receipt and has no direct financial table access. A future reader must reauthorize its actual recipient/purpose independently.",
+      "Physical deletion tombstones and replay suppression do not prove every production erasure/export/restore stage; P1-21/P1-25 retain that work. Historical delivery is not automatically backfilled."
     ]
   },
   "changes": [
@@ -430,6 +446,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: P1-18 transactional domain events and recoverable authorization-bound receipt delivery verified under delegated step completion. P1-17 maintainer acceptance confirmed. Financial application deployment and independent phase acceptance remain separate.",
     "2026-12-07: P1-17 independent purpose review, uncertain transfers and explicit limited Sandbox business disclosures verified under delegated step completion and accepted ADR-021. Existing source RLS/ownership preserved; application publication and real-data use remain separate.",
     "2026-12-07: P1-16 stable taxonomy and protected category-only decisions verified under delegated step completion. All373 actual PostgreSQL/broker scenarios pass without omissions; runtime publication remains separate.",
     "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01–07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
@@ -457,6 +474,6 @@
   ],
   "development": {
     "current_phase": 1,
-    "checkpoint": "P1-17"
+    "checkpoint": "P1-18"
   }
 }
