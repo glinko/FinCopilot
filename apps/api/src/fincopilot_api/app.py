@@ -31,6 +31,7 @@ from fincopilot_api.privacy_admission import PrivacyAdmissionMiddleware
 from fincopilot_api.privacy_lifecycle_routes import router as privacy_lifecycle_router
 from fincopilot_api.privacy_routes import router as privacy_router
 from fincopilot_api.privacy_storage import PrivacyUnavailable
+from fincopilot_api.privacy_worker_guard import PrivacySession
 from fincopilot_api.routes import router
 from fincopilot_api.sandbox_connector_routes import router as sandbox_connector_router
 from fincopilot_api.sessions import Sessions
@@ -113,6 +114,7 @@ def create_app(
         app.state.sessions = async_sessionmaker(
             engine,
             expire_on_commit=False,
+            sync_session_class=PrivacySession,
             info={"privacy_control_file": settings.privacy_control_file},
         )
         app.state.webhook_gateway = None

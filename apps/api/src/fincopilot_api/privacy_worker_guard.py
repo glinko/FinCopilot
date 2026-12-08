@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Engine, event
+from sqlalchemy.orm import ORMExecuteState, Session, SessionTransaction
+from sqlalchemy.util import await_only
 
 from fincopilot_api.privacy_storage import (
     PrivacyControl,
@@ -21,6 +23,7 @@ from fincopilot_api.privacy_storage import (
 
 _KEY = "fincopilot_privacy_transaction_authority"
 _OPTION = "fincopilot_privacy_guard_configuration"
+_SESSION_KEY = "fincopilot_privacy_session_authority"
 _HEAD = (
     "SELECT p.seq,p.mac,g.environment,g.data_mode,g.project,g.instance_id "
     "FROM app.privacy_authority_head() p CROSS JOIN infra.environment_guard g WHERE g.singleton"
@@ -31,6 +34,81 @@ _HEAD = (
 class _Authority:
     control: PrivacyControl
     lock: AbstractContextManager[None]
+
+
+@dataclass(repr=False)
+class _SessionAuthority:
+    transaction: SessionTransaction
+    authority: _Authority
+
+
+def _release_session(session: Session) -> None:
+    authority = session.info.pop(_SESSION_KEY, None)
+    if isinstance(authority, _SessionAuthority):
+        authority.authority.lock.__exit__(None, None, None)
+
+
+class PrivacySession(Session):
+    """Wait for first-SQL authority before reserving a database pool slot."""
+
+    def close(self) -> None:
+        try:
+            super().close()
+        finally:
+            # after_transaction_end can be skipped if physical cleanup raises.
+            # The Engine's separate lease still protects any live connection.
+            _release_session(self)
+
+    def invalidate(self) -> None:
+        try:
+            super().invalidate()
+        finally:
+            _release_session(self)
+
+    def reset(self) -> None:
+        try:
+            super().reset()
+        finally:
+            _release_session(self)
+
+
+@event.listens_for(PrivacySession, "do_orm_execute")
+def before_session_sql(state: ORMExecuteState) -> None:
+    from fincopilot_api.privacy_admission import FINANCIAL_REQUEST
+
+    if not FINANCIAL_REQUEST.get():
+        return
+    session = state.session
+    configuration = session.get_bind().engine.get_execution_options().get(_OPTION)
+    if configuration is None or not configuration[2]:
+        return
+    transaction = session.get_transaction()
+    if transaction is None:
+        transaction = session.begin()
+    existing = session.info.get(_SESSION_KEY)
+    if isinstance(existing, _SessionAuthority):
+        if existing.transaction is not transaction:
+            raise PrivacyUnavailable()
+        return
+    control = load_control(Path(configuration[0]))
+    if control.instance_id != configuration[1]:
+        raise PrivacyUnavailable()
+    # AsyncSession executes this public Session event in its greenlet. Waiting
+    # here precedes checkout; Engine.begin still verifies the actual DB head.
+    held = await_only(SuppressionJournal(control).acquire_async(wait_seconds=configuration[3]))
+    try:
+        session.info[_SESSION_KEY] = _SessionAuthority(transaction, _Authority(control, held))
+    except BaseException:
+        held.__exit__(None, None, None)
+        raise
+
+
+@event.listens_for(PrivacySession, "after_transaction_end")
+def after_session_transaction(session: Session, transaction: SessionTransaction) -> None:
+    authority = session.info.get(_SESSION_KEY)
+    if isinstance(authority, _SessionAuthority) and authority.transaction is transaction:
+        # Root transaction end follows owned connection close/pool checkin.
+        _release_session(session)
 
 
 def _head_matches(connection: Any, journal: SuppressionJournal, instance_id: str) -> bool:

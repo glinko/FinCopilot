@@ -195,6 +195,26 @@ BATCH_INVARIANTS = frozenset(
             "test_async_financial_transactions_serialize_authority_and_recheck_failed_intent",
         ),
         (
+            "tests.backend.integration.test_privacy_http_guard",
+            "test_configured_privacy_preserves_metadata_denials_during_financial_session_fanout",
+        ),
+        (
+            "tests.backend.integration.test_privacy_http_guard",
+            "test_admitted_financial_waiters_leave_pool_available_for_metadata",
+        ),
+        (
+            "tests.backend.integration.test_privacy_http_guard",
+            "test_session_cleanup_failure_releases_authority_after_physical_close[runtime]",
+        ),
+        (
+            "tests.backend.integration.test_privacy_http_guard",
+            "test_session_cleanup_failure_releases_authority_after_physical_close[cancelled]",
+        ),
+        (
+            "tests.backend.integration.test_privacy_http_guard",
+            "test_session_connection_failure_before_checkout_does_not_strand_authority",
+        ),
+        (
             "tests.backend.integration.test_privacy_lifecycle",
             "test_erasure_preflight_conflict_keeps_intent_job_head_and_foreign_attribution_unchanged",
         ),

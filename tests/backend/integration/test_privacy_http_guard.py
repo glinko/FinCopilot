@@ -155,3 +155,66 @@ async def test_admitted_financial_waiters_leave_pool_available_for_metadata(
         results = await asyncio.gather(*tasks)
     assert results == [1, 1, 1]
     assert code == 404, "Metadata HTTP status=" + str(code)
+
+
+@pytest.mark.parametrize("failure", ["runtime", "cancelled"])
+async def test_session_cleanup_failure_releases_authority_after_physical_close(
+    lifecycle_http, lifecycle_control, monkeypatch, failure
+):
+    from fincopilot_api.privacy_admission import FINANCIAL_REQUEST
+
+    app = lifecycle_http[4]
+    session = app.state.sessions()
+    token = FINANCIAL_REQUEST.set(True)
+    try:
+        assert await session.scalar(text("SELECT 1")) == 1
+        connection = (await session.connection()).sync_connection
+        original = connection.close
+        error = RuntimeError if failure == "runtime" else asyncio.CancelledError
+
+        def close_then_fail():
+            original()
+            raise error("Synthetic connection cleanup failure")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(connection, "close", close_then_fail)
+            with pytest.raises(error):
+                await session.close()
+    finally:
+        await session.close()
+        FINANCIAL_REQUEST.reset(token)
+
+    def available():
+        with SuppressionJournal(load_control(lifecycle_control)).lock():
+            return True
+
+    assert await asyncio.to_thread(available)
+    assert app.state.engine.sync_engine.pool.checkedout() == 0
+
+
+async def test_session_connection_failure_before_checkout_does_not_strand_authority(
+    lifecycle_http, lifecycle_control, monkeypatch
+):
+    from fincopilot_api.privacy_admission import FINANCIAL_REQUEST
+
+    app = lifecycle_http[4]
+    token = FINANCIAL_REQUEST.set(True)
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("Synthetic connection unavailable")
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(app.state.engine.sync_engine, "connect", unavailable)
+            async with app.state.sessions() as session:
+                with pytest.raises(RuntimeError):
+                    await session.scalar(text("SELECT 1"))
+    finally:
+        FINANCIAL_REQUEST.reset(token)
+
+    def available():
+        with SuppressionJournal(load_control(lifecycle_control)).lock():
+            return True
+
+    assert await asyncio.to_thread(available)
+    assert app.state.engine.sync_engine.pool.checkedout() == 0
