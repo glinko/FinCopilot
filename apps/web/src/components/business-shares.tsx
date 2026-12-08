@@ -233,6 +233,9 @@ function ScopedShares({
               <p>Date: {row.date} · Purpose: business</p>
               <p>Business reference: {row.business_id}</p>
               <p>Entry reference: {row.id}</p>
+              <Link href={"/settings/privacy?projection=" + row.id}>
+                Export this permitted entry
+              </Link>
               <Link
                 href={
                   projectionId
