@@ -189,7 +189,8 @@ DECLARE c app.connections;BEGIN
  IF c.provider='manual' THEN PERFORM app.finance_require_owner(c.workspace_id);PERFORM app.privacy_require_consent(c.workspace_id,'financial_data');RETURN;END IF;
  PERFORM app.lifecycle_require_acquisition_pre_manual(p_id);
 END $$;
-REVOKE ALL ON FUNCTION app.lifecycle_require_acquisition(uuid) FROM PUBLIC,fincopilot_app;
+REVOKE ALL ON FUNCTION app.lifecycle_require_acquisition(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.lifecycle_require_acquisition(uuid) TO fincopilot_app;
 ALTER FUNCTION app.lifecycle_view(uuid) RENAME TO lifecycle_view_pre_manual;
 REVOKE ALL ON FUNCTION app.lifecycle_view_pre_manual(uuid) FROM PUBLIC,fincopilot_app;
 CREATE FUNCTION app.lifecycle_view(p_id uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$

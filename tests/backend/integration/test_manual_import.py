@@ -70,6 +70,38 @@ async def imported(ledger, value, *, expected=None, acknowledged=None, identity=
 async def test_manual_stable_identity_replay_and_exact_financial_events(ledger, migration_engine):
     current = await account(ledger)
     assert current.provider == "manual"
+    # Replacing this established gateway entrypoint must preserve its app ACL,
+    # while its implementation predecessor remains inaccessible to callers.
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        assert await context.session.scalar(text("SELECT current_user")) == "fincopilot_app"
+        assert (
+            await context.session.execute(
+                text(
+                    "SELECT has_function_privilege(current_user,"
+                    "'app.lifecycle_require_acquisition(uuid)','EXECUTE'),"
+                    "has_function_privilege(current_user,"
+                    "'app.lifecycle_require_acquisition_pre_manual(uuid)','EXECUTE')"
+                )
+            )
+        ).one() == (True, False)
+        # The previous Mock source still passes acquisition through this port.
+        await context.session.execute(
+            text("SELECT app.lifecycle_require_acquisition(:id)"), {"id": ledger[7].id}
+        )
+    with pytest.raises(DBAPIError) as private:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await context.session.execute(
+                text("SELECT app.lifecycle_require_acquisition_pre_manual(:id)"),
+                {"id": ledger[7].id},
+            )
+    assert private.value.orig.sqlstate == "42501"
+    with pytest.raises(DBAPIError) as foreign:
+        async with tenant_transaction(ledger[0], ledger[2]) as context:
+            await context.session.execute(
+                text("SELECT app.lifecycle_require_acquisition(:id)"),
+                {"id": current.connection_id},
+            )
+    assert foreign.value.orig.sqlstate == "42501"
     value = request(current.id)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         preview = await manual_import.preview(context, value)
