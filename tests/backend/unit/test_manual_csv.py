@@ -128,3 +128,33 @@ def test_router_schema_references_real_typed_contracts():
         "manual"
         in document["components"]["schemas"]["AccountView"]["properties"]["provider"]["enum"]
     )
+
+
+@pytest.mark.parametrize(
+    "header,value",
+    [
+        ("unused", "000-00-0000"),
+        ("unused", "0000000000000000"),
+        ("Social Security Number", "000000000"),
+        ("Social Security No", "000000000"),
+    ],
+)
+def test_prohibited_values_in_unmapped_columns_are_rejected_without_echo(header, value):
+    parsed = parse_csv(
+        "date,description,amount," + header + "\n2026-12-01,Synthetic,-1.00," + value + "\n",
+        mapping(),
+        "USD",
+    )
+    assert not parsed.rows
+    assert [issue.reason for issue in parsed.issues] == ["sensitive_field"]
+    assert value not in repr(parsed)
+
+
+def test_ordinary_unmapped_columns_do_not_restrict_exact_large_financial_amounts():
+    parsed = parse_csv(
+        "date,description,amount,unused\n2026-12-01,Synthetic,-90071992547409.93,ordinary metadata\n",
+        mapping(),
+        "USD",
+    )
+    assert not parsed.issues
+    assert parsed.rows[0].facts.normalized().amount_minor == -9007199254740993

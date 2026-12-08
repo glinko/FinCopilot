@@ -27,8 +27,10 @@ class ParsedCsv:
 
 
 SENSITIVE = re.compile(
-    r"(?:ssn|socialsecurity|accountnumber|cardnumber|routingnumber|password|secret|cvv|cvc|taxid|ein)$"
+    r"(?:ssn|socialsecurity(?:number|no)?|accountnumber|cardnumber|routingnumber|password|secret|cvv|cvc|taxid|ein)$"
 )
+
+SENSITIVE_NUMBER = re.compile(r"\b\d{3}-\d{2}-\d{4}\b|\b\d{12,19}\b")
 
 
 def unsafe_text(value: str) -> bool:
@@ -37,7 +39,7 @@ def unsafe_text(value: str) -> bool:
         not stripped
         or stripped[0] in "=+-@"
         or any(ord(c) < 32 and c != " " for c in value)
-        or re.search(r"\b\d{3}-\d{2}-\d{4}\b|\b\d{12,19}\b", value) is not None
+        or SENSITIVE_NUMBER.search(value) is not None
     )
 
 
@@ -83,6 +85,7 @@ def parse_csv(content: str, mapping: CsvMapping, currency: str) -> ParsedCsv:
         ]
         if not set(selected).issubset(header):
             return failure("mapping_missing")
+        unused = [i for i, column in enumerate(header) if column not in selected]
         rows: list[ParsedRow] = []
         issues: list[CsvIssue] = []
         for number, cells in enumerate(reader, 1):
@@ -90,6 +93,9 @@ def parse_csv(content: str, mapping: CsvMapping, currency: str) -> ParsedCsv:
                 return failure("file_limit")
             if len(cells) != len(header) or any(len(cell) > 255 for cell in cells):
                 issues.append(CsvIssue(row=number, reason="invalid_row"))
+                continue
+            if any(SENSITIVE_NUMBER.search(cells[i]) for i in unused):
+                issues.append(CsvIssue(row=number, reason="sensitive_field"))
                 continue
             value = dict(zip(header, cells, strict=True))
             try:
