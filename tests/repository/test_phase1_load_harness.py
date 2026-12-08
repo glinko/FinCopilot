@@ -4,10 +4,13 @@ import ast
 import copy
 import hashlib
 import importlib.util
+import json
 import os
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -301,6 +304,45 @@ class Phase1LoadHarness(unittest.TestCase):
         self.assertEqual(
             len(HARNESS.validate_observations("profile", [profile, profile], FIXTURE)), 2
         )
+
+    def test_diagnostics_retain_only_literal_trusted_validation_reasons(self):
+        source = "def validate():\n raise ValueError('Closed safe reason')\n"
+        reasons = HARNESS.literal_validation_reasons(source)
+        self.assertEqual(reasons, frozenset({"Closed safe reason"}))
+        accepted = HARNESS.closed_exception(ValueError("Closed safe reason"), reasons)
+        rejected = HARNESS.closed_exception(
+            ValueError("private SQL/parameters/token must stay hidden"), reasons
+        )
+        self.assertEqual(accepted["validator_reason"], "Closed safe reason")
+        self.assertEqual(rejected["validator_reason"], "unclassified")
+        self.assertNotIn("private SQL", json.dumps(rejected))
+        dynamic = "def validate(value):\n raise ValueError(value)\n"
+        self.assertEqual(HARNESS.literal_validation_reasons(dynamic), frozenset())
+
+    def test_actual_junit_rejection_returns_precise_closed_reason(self):
+        self.xml("capacity", name="test_wrong_case")
+        source = (ROOT / "scripts/ci-pytest-evidence.py").read_text()
+        program = HARNESS.evidence_program(source, "capacity")
+        program = program.replace(
+            "Path('/tmp/p125-junit.xml')", "Path(" + repr(str(self.path)) + ")"
+        )
+        output = StringIO()
+        with redirect_stdout(output):
+            exec(compile(program, "<unit-evidence>", "exec"), {})
+        value = json.loads(output.getvalue())
+        self.assertEqual(
+            value,
+            {
+                "valid": False,
+                "exception_type": "ValueError",
+                "validator_reason": "Unexpected Phase1 load collection",
+            },
+        )
+        self.xml("capacity")
+        output = StringIO()
+        with redirect_stdout(output):
+            exec(compile(program, "<unit-evidence>", "exec"), {})
+        self.assertEqual(json.loads(output.getvalue()), {"valid": True, "cases": 1, "skipped": 0})
 
     def test_installed_audit_program_is_valid_python_not_shell_interpolation(self):
         hashes = {
