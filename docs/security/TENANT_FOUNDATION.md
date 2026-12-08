@@ -1,5 +1,12 @@
 # Tenant foundation security boundary
 
+2026-12-08 product decision: [tenant administration](../product/TENANT_ADMINISTRATION.md)
+is approved in scope for participants, tenant roles, invitations and safe settings,
+without other users' financial access. The [delivery plan](../implementation/TENANT_ADMINISTRATION_PLAN.md)
+is draft; no runtime directory or membership/configuration writer is introduced
+by this documentation. Preserve the historical foundation evidence below and its
+separate trusted-maintenance boundary until a verified implementation replaces it.
+
 Current06 source extends accepted03/04/05 with tenant-consistent workspace roots,
 compound FKs, immutable associations, Owner policies, within-tenant Unified and
 fresh browser generation/CSRF through commit. Source privacy is independent of

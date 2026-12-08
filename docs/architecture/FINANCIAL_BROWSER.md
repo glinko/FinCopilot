@@ -1,5 +1,13 @@
 # Financial history API and browser — P1-20
 
+[END-USER-2026-12-08](../product/END_USER_ACCESS.md) consolidates context-specific
+data, actions and limits; [PLAN-END-USER-001](../implementation/END_USER_ACCESS_PLAN.md)
+maps future dashboards to Phase 2. Personal/Household/Business context and Unified
+selection do not alter source, consent or actual-recipient proofs. Reuse current
+local read/review and exact eight-field recipient APIs; no broad sharing writer,
+source-bank mutation or computed cross-context write authority is added. Full
+analytics, broader household access and privacy execution retain their own gates.
+
 Source scope: synthetic development, existing canonical PostgreSQL and accepted
 P1-13/14/16/17/19 services. This document does not activate a provider, financial
 worker, production banking, export or deletion service.

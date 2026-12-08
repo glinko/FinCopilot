@@ -1,5 +1,13 @@
 # Financial domain dictionary
 
+The [end-user context contract](END_USER_ACCESS.md), recorded 2026-12-08, separates
+Personal, Household and Business purpose from authorization. Household means an
+explicit financial context, not permission to every member's private account.
+Business means a selected entity context, not automatic accounting/tax treatment
+or personal-source disclosure. Unified remains a computed same-tenant authorized
+selection; it does not create ownership, consent or a bulk-write permission.
+The historical implementation vocabulary below retains its source-bound scope.
+
 Implemented vocabulary for P0-06/07. See [domain contract](../architecture/FINANCIAL_DOMAIN.md).
 
 | Term | Meaning and boundary |

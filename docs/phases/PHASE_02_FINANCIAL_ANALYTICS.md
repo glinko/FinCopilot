@@ -190,6 +190,16 @@ A $120 business purchase on a personal credit card, later paid from personal che
 
 ## 2.6. Analytics scope, authorization and ownership
 
+The 2026-12-08 [end-user context contract](../product/END_USER_ACCESS.md) consolidates
+Personal, Household, Business and Unified data/actions/limits. Reconcile its
+[PLAN-END-USER-001 mapping](../implementation/END_USER_ACCESS_PLAN.md) with existing
+P2-01/02/15/16/17 and integration/privacy work before pack approval. This records
+context boundaries, not new household sharing, recipient roles or execution
+authorization. Current source APIs remain Owner/consent-bound; the narrow actual-
+recipient ADR-021/022 path stays separate. Household relationship and business
+attribution do not grant source access. Unified remains a computed same-tenant
+authorized selection, with writes resolved to an exact permitted resource.
+
 ### 2.6.1. Scope contract
 
 Illustrative internal request:
@@ -217,7 +227,16 @@ The server must resolve the requested scope against current identity, membership
 | Business | Entity cash, revenue-like inflows, operating outflows, confirmed allocations | Bank movements establish accounting profit or deductible expenses |
 | Unified | Authorized side-by-side views and de-duplicated observed totals | Consolidated cash can be freely spent across entities |
 
-Joint accounts must not be duplicated when two members grant access. Do not combine private account balances into business or household views merely because a transaction is shared. A scoped business expense disclosure may show only the approved allocation, category, date and supporting fields, without the account's full amount or other activity when those details are not authorized.
+Joint accounts must not be duplicated when two members have separately authorized
+access under an approved sharing/identity contract; this requirement does not
+implement general household sharing. Do not combine private account balances
+into business or household views merely because a transaction is shared. A scoped
+business disclosure shows only its explicitly approved fields. The current
+[ADR-021](../decisions/ADR-021-limited-business-projection.md)/[ADR-022](../decisions/ADR-022-business-projection-read-surface.md)
+recipient projection is exactly id, business_id, amount_minor, currency,
+currency_exponent, date, merchant and purpose=business; category, source account,
+full source amount, personal remainder, balances and notes are excluded. Expanded
+fields or analytical inclusion need a separate reviewed scope/provenance contract.
 
 In unified reports, preserve entity-level cash movements and identify cross-context flows. A transfer eliminated from consolidated economic metrics may still be present in both entities' liquidity reports. If only one side is visible, do not retrieve or reveal the other side without authorization. Use an unresolved or known-external label based on permitted evidence.
 
@@ -659,6 +678,15 @@ Measure insight precision, evidence consistency and usefulness before adding eng
 
 ## 2.15. Dashboard and user flows
 
+The maintainer accepted [DESIGN-DASHBOARDS-2026-12-08](../design/mockups/README.md)
+as the English overview reference; [open the standalone preview](../design/mockups/role-dashboards.html).
+Use its Personal/Household/Business/Unified examples and separate tenant/system
+administration views during reconciliation and existing EUSR/TADM/SADM task
+mapping. Preserve the exact limited-recipient screen and all role/coverage/action
+boundaries. Local review selectors and simulated mutations are not production
+authorization logic. This design acceptance does not approve the Phase 2 pack,
+alter task counts or enable unimplemented capabilities.
+
 ### 2.15.1. Today
 
 The first screen prioritizes context and clarity: workspace selector, data freshness, key cash/expense metrics, optional planning estimate, upcoming commitments and a short list of actionable insights. A user without linked accounts should see an informative empty state and demo option, not zero-valued financial health metrics.
@@ -700,6 +728,55 @@ Show upcoming calendar, known income and required payments, user-provided reserv
 Use the existing design system and mobile-responsive web shell. Support keyboard navigation, focus management, screen readers, readable number formatting, accessible alternatives to charts and high contrast. Never communicate financial risk solely with red/green. No sensitive information in URL query strings, analytics trackers or client error reports. Workspace changes cancel or invalidate previous requests and clear scope-sensitive client state before displaying the next workspace.
 
 For each screen implement loading, empty, partial, stale, authorization denied, connection repair, retry, and full data states. A failed API response must not render as $0 or empty transaction history. Provide synthetic demos for all six Phase 0 personas.
+
+Use the [English end-user copy and context matrix](../product/END_USER_ACCESS.md)
+for Personal, Household, Business and Unified. Preserve period/currency/basis,
+freshness, authorized coverage and permitted calculation evidence; do not enable
+unimplemented sharing/export/erasure or expose hidden-source names/counts. EUSR
+references map existing proposed P2 work and are not extra dispatched task IDs.
+
+### 2.15.6. Separate tenant administration track — 2026-12-08
+
+The maintainer approved [tenant administration product scope](../product/TENANT_ADMINISTRATION.md):
+participants, tenant roles, invitations and safe organization settings, with no
+access to other users' finances. Include [PLAN-TENANT-ADMIN-001](../implementation/TENANT_ADMINISTRATION_PLAN.md)
+in Phase 2 reconciliation as a separate proposed delivery track alongside the
+financial dashboard work. Its TADM references are planning slices, not approved
+P2 task IDs or changes to the existing table/manifest/denominator.
+
+Use a separate administration surface with English copy, current tenant/admin
+authorization and minimal administrative history. `tenant_admin` is independent
+of financial Owner/source/consent permissions; no participant finances, source
+inventory, financial counts or cross-tenant information enter this dashboard.
+System operations remain a separately authorized P1-22 concern. CLASSIC/MODERN
+presentation choices grant no role or access.
+
+Reconcile existing identity/session, membership lifecycle, invitation recipient
+binding, narrow writers/RLS, audit/privacy, settings validation and revocation
+before coding. Assign reviewed implementation tasks and explicit execution
+authorization under the existing phase gate. This approved product decision does
+not approve the full Phase 2 specification, accept its task pack or reopen Phase 1.
+
+### 2.15.7. Separate system administration track — 2026-12-08
+
+Carry [SYSTEM-ADMIN-2026-12-08](../product/SYSTEM_ADMINISTRATION.md) and
+[PLAN-SYSTEM-ADMIN-001](../implementation/SYSTEM_ADMINISTRATION_PLAN.md) into Phase 2
+reconciliation alongside tenant administration. Reuse P0-13/P1-22 technical
+diagnostics; do not duplicate the observability stack or route operations through
+financial Owner/source APIs. Scope the console by separately granted operations
+principal, environment and capability. No tenant/portal role implies this access.
+
+The proposed console covers sanitized technical health/events, incidents,
+runbooks, approved tenant operations metadata and measured usage/cost provenance.
+Financial data, participant directories, source/consent inventories, impersonation,
+shell/SQL and protected backup contents are excluded. Conditional job/queue/policy
+controls require a reviewed action catalog; deployment, infrastructure, paid usage
+and tenant lifecycle retain separate authorization. Use English UI and explicit
+stale/unknown/denied/uncertain-action states.
+
+SADM references are planning slices, not approved P2 IDs. Assign the reviewed
+scope during pack preparation without changing accepted task states or progress
+counts. No full Phase 2 approval or system-console execution is granted here.
 
 ## 2.16. Analytics data model and persistence
 

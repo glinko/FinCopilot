@@ -1,5 +1,45 @@
 # UI foundation and route map
 
+The maintainer accepted the [English dashboard overview reference](mockups/README.md)
+on 2026-12-08. Its [standalone preview](mockups/role-dashboards.html) and preserved
+source cover system administration, tenant administration, Personal, Household,
+Business, Unified and the restricted business recipient. Implementing agents must
+use this accepted overview with the role/API contracts and SADM/TADM/EUSR plans.
+Reviewer audience/state selectors and local mutation examples are not product
+permission controls. Design acceptance does not enable routes or approve a phase.
+
+The 2026-12-08 [end-user matrix and English copy](../product/END_USER_ACCESS.md)
+define Personal, Household, Business and Unified dashboard boundaries, with
+[draft mapping into existing Phase 2 tasks](../implementation/END_USER_ACCESS_PLAN.md).
+Expose only permitted contexts and evidence, explicit period/currency/reporting
+basis, freshness and coverage. Context/presentation selection grants no source,
+household or recipient permission. Unified writes resolve an exact resource;
+partial/unknown/denied/conflict states never become zero or hidden-source metadata.
+Do not add live controls for planned analytics/sharing/privacy features. Tenant
+and system administration retain their separate authority and navigation.
+
+System administration has a documented [role/data/action boundary and English
+copy](../product/SYSTEM_ADMINISTRATION.md) and [draft delivery track](../implementation/SYSTEM_ADMINISTRATION_PLAN.md),
+dated 2026-12-08. Its planned console is distinct from tenant administration and
+financial Today: authorized environment, technical health/usage, incidents,
+runbooks and minimum tenant operations metadata. Current operations grants are
+required; no role-switching grant, financial widgets, customer lookup or payload
+viewer is introduced. Candidate repair controls remain absent until their exact
+action catalog/API is approved and verified. Preserve stale/unknown health and
+uncertain action outcomes; all new labels/messages are English. This is not an
+implemented route or a change to the current route map.
+
+Tenant administration scope was approved on 2026-12-08; implementation is pending.
+See the [role, data/action matrix and English dashboard copy](../product/TENANT_ADMINISTRATION.md)
+and [draft delivery track](../implementation/TENANT_ADMINISTRATION_PLAN.md).
+The proposed administration surface contains participants, tenant roles,
+invitations, safe organization settings and minimal administrative history. It is
+separate from financial Today and system operations, requires current tenant-admin
+permission, and contains no participant financial widgets or impersonation action.
+Do not add an active route/control or a role-switching capability from this design
+record. All new interface copy for this scope is English. Existing route evidence
+below remains source-bound and does not establish administration implementation.
+
 P1-20 source extension: the [financial browser](../architecture/FINANCIAL_BROWSER.md)
 defines current account/history/review/quality, connection lifecycle and privacy
 navigation. ADR-022 adds read-only `/business-shares` and opaque detail links for

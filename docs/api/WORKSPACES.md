@@ -1,5 +1,13 @@
 # Workspace API
 
+The [end-user context contract](../product/END_USER_ACCESS.md), dated 2026-12-08,
+documents Personal/Household/Business and computed Unified semantics. It creates
+no new workspace role, sharing writer or route. Current metadata/Owner scope
+resolution does not grant financial-data consent; recipient shares use their
+separate ADR-021/022 route without requiring source ownership. Unified writes must
+resolve an exact authorized resource through an existing action contract; no
+wildcard tenant, stored Unified workspace or bulk permission is introduced.
+
 Current CR-0001 source: tenant-isolated Owner operations for independent06 review.
 Shared VM still runs original07; partial tenant deployment remains prohibited.
 See [tenant session protocol](TENANTS.md) and [access policy](../security/WORKSPACE_ACCESS.md).

@@ -6,6 +6,24 @@ Status: completed; implementer_verified at4ee0c06 | Phase: 1 | Criticality: high
 
 Reuse closed low-cardinality telemetry; add provider/webhook/sync/quality/privacy lag/error metrics and restricted operations dashboard/runbook.
 
+### System administration planning boundary — 2026-12-08
+
+The maintainer-accepted [System administrator overview](../../design/mockups/README.md)
+is a design reference for diagnostic presentation and unknown/stale states only.
+Its separate incident and conditional recovery examples do not add write controls
+or console implementation to this task. Use the role contracts and existing
+P1-22 scope when adapting the accepted overview.
+
+Reconcile the [system administrator role boundary](../../product/SYSTEM_ADMINISTRATION.md)
+and [PLAN-SYSTEM-ADMIN-001](../SYSTEM_ADMINISTRATION_PLAN.md) when defining restricted
+diagnostic views. Reuse operator-only sanitized telemetry, minimum technical
+projections, freshness/unknown semantics and existing private-network access.
+No financial/source/consent inventory, arbitrary payload/command access or public
+metrics listener is authorized. The separate system-console track, incident
+writes, tenant registry and conditional operational controls need their own
+reviewed contracts and scoped implementation assignment; they are not silently
+added to P1-22 by this planning update. Existing task state/acceptance is unchanged.
+
 ## Context and source requirements
 
 Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md) §§1.23–1.24; original task ID1.30.1 is preserved. Apply the approved CR-0001 amendment and accepted ADR-014/015. Read [pack gates](README.md), [provisional reconciliation](../../phases/PHASE_01_RECONCILIATION.md), root AGENTS, [execution protocol](../EXECUTION_PROTOCOL.md), [documentation lifecycle](../DOCUMENTATION_LIFECYCLE.md), actual accepted dependency reports and relevant source before editing.
