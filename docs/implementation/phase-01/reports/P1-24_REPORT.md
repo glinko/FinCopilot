@@ -183,3 +183,27 @@ byte equivalent BEFORE Owner review. Keep the explicit reviewed link/decision,
 one canonical account/transaction and exact event/quality/issue assertions.
 Do not change source inputs to manufacture an unknown transaction, and do not
 relax identity, bank-history, financial or permission checks. Native repeat needed.
+
+## First native exact10000 attempt: closed transient failure under investigation
+
+Root's isolated golden candidate69e1d05 fails after201.25s during execute_page
+at test_mock_golden.py:89 with the worker's closed SyncTemporaryFailure. Log:
+/srv/fincopilot/deployment-records/p124-golden-check.log. No golden pass is
+claimed; the final financial fingerprint was not reached. Existing SQL, lease,
+provider and harness deadlines remain unchanged. No automatic retry is added.
+
+The production worker intentionally suppresses raw DB errors from its public
+exception. The original cause still exists in the Python exception context.
+Add a test-only bounded, cycle-safe structural diagnostic on failure: zero-based
+replay/page, five-character SQLSTATE, identifier-only PL/pgSQL function names
+and constraint name. Do not stringify driver errors, SQL statements, parameters,
+request/cursor/lease values or financial payloads. This enables the next native
+attempt to identify the exact failing boundary before choosing an actual fix.
+No production source or database writer is changed on an unverified hypothesis.
+
+Local diagnostic checks: an AST-loaded helper exercises wrapped SQLSTATE/function
+extraction, excludes sentinel secret SQL/params/messages, empty non-DB errors,
+invalid SQLSTATE rejection and a cyclic cause/constraint chain:5 checks pass,
+exit0. Ruff check/format and git diff --check pass, exit0. Native cause/result
+remains pending. Immutable source audit also confirms scenario source rows are
+already cached once per finite stage; this is not a repeated10k source generator.
