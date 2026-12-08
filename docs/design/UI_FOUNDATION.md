@@ -1,5 +1,16 @@
 # UI foundation and route map
 
+Tenant administration scope was approved on 2026-12-08; implementation is pending.
+See the [role, data/action matrix and English dashboard copy](../product/TENANT_ADMINISTRATION.md)
+and [draft delivery track](../implementation/TENANT_ADMINISTRATION_PLAN.md).
+The proposed administration surface contains participants, tenant roles,
+invitations, safe organization settings and minimal administrative history. It is
+separate from financial Today and system operations, requires current tenant-admin
+permission, and contains no participant financial widgets or impersonation action.
+Do not add an active route/control or a role-switching capability from this design
+record. All new interface copy for this scope is English. Existing route evidence
+below remains source-bound and does not establish administration implementation.
+
 P1-20 source extension: the [financial browser](../architecture/FINANCIAL_BROWSER.md)
 defines current account/history/review/quality, connection lifecycle and privacy
 navigation. ADR-022 adds read-only `/business-shares` and opaque detail links for

@@ -4,6 +4,15 @@
 
 ## 1. Architecture and invariants
 
+The 2026-12-08 [tenant administration decision](../product/TENANT_ADMINISTRATION.md)
+adds approved product scope for participant, tenant-role, invitation and safe
+organization-settings management. Its [delivery plan](../implementation/TENANT_ADMINISTRATION_PLAN.md)
+remains draft. Administrative APIs must use current tenant-admin authority and
+separate narrow writers/audit; they must not call financial Owner resolvers with
+substituted identities or broaden source grants. Role loss and membership lifecycle
+changes invalidate access without transferring ownership or deleting financial
+facts. ADR-014 and the foundational financial/privacy invariants remain unchanged.
+
 ```mermaid
 flowchart TD
     ID[OIDC identity] --> CT[Verified tenant context]

@@ -1,5 +1,18 @@
 # Tenant metadata and verified backend context — P0-03 / CR-0001
 
+## Approved administration scope, not an implemented API
+
+On 2026-12-08 the maintainer approved [tenant administration product scope](../product/TENANT_ADMINISTRATION.md).
+Participant management, tenant-role changes, invitations and organization-settings
+writes require their own contracts under [PLAN-TENANT-ADMIN-001](../implementation/TENANT_ADMINISTRATION_PLAN.md).
+They do not exist as product routes at the inspected main baseline. Do not infer
+endpoint names, generate client DTOs or grant broad table writes from this plan.
+Existing metadata reads, selected-tenant/session checks and independent financial
+permissions remain authoritative. A tenant-wide administrative history will need
+its own minimum-field projection; the own-user audit API is not broadened here.
+
+## Historical foundation and current route evidence
+
 These are additive foundation contracts, tested on the isolated synthetic stack.
 The shared VM application remains on the original P0-07 image/database; no partial
 tenant deployment is allowed. [Approval](../implementation/phase-00/CR-0001_APPROVAL.md)

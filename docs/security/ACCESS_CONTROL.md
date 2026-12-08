@@ -1,5 +1,20 @@
 # Access and audit controls — P0-11
 
+## Approved tenant administration scope — implementation pending
+
+The maintainer's 2026-12-08 [product decision](../product/TENANT_ADMINISTRATION.md)
+approves participant, tenant-role, invitation and safe organization-settings
+management for a current same-tenant `tenant_admin`. These future administration
+permissions require separate verified APIs, narrow writers, audit and revocation
+controls under the [draft plan](../implementation/TENANT_ADMINISTRATION_PLAN.md).
+They do not grant workspace/source/consent permissions, participant finances,
+financial counts, global identity management or impersonation. Last-active-admin
+protection and invitation race/identity checks are mandatory acceptance criteria.
+The current own-user security-audit surface is not widened to all tenant events.
+The source-bound implementation matrix below remains the current baseline.
+
+## Current implemented access baseline
+
 P1-20 adds the [financial browser](../architecture/FINANCIAL_BROWSER.md) over the
 same locked BFF/current-generation/source-Owner/financial_data authority. Its
 filters, cursor, bank history, category/purpose writes and quality reads do not

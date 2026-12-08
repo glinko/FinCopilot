@@ -701,6 +701,28 @@ Use the existing design system and mobile-responsive web shell. Support keyboard
 
 For each screen implement loading, empty, partial, stale, authorization denied, connection repair, retry, and full data states. A failed API response must not render as $0 or empty transaction history. Provide synthetic demos for all six Phase 0 personas.
 
+### 2.15.6. Separate tenant administration track — 2026-12-08
+
+The maintainer approved [tenant administration product scope](../product/TENANT_ADMINISTRATION.md):
+participants, tenant roles, invitations and safe organization settings, with no
+access to other users' finances. Include [PLAN-TENANT-ADMIN-001](../implementation/TENANT_ADMINISTRATION_PLAN.md)
+in Phase 2 reconciliation as a separate proposed delivery track alongside the
+financial dashboard work. Its TADM references are planning slices, not approved
+P2 task IDs or changes to the existing table/manifest/denominator.
+
+Use a separate administration surface with English copy, current tenant/admin
+authorization and minimal administrative history. `tenant_admin` is independent
+of financial Owner/source/consent permissions; no participant finances, source
+inventory, financial counts or cross-tenant information enter this dashboard.
+System operations remain a separately authorized P1-22 concern. CLASSIC/MODERN
+presentation choices grant no role or access.
+
+Reconcile existing identity/session, membership lifecycle, invitation recipient
+binding, narrow writers/RLS, audit/privacy, settings validation and revocation
+before coding. Assign reviewed implementation tasks and explicit execution
+authorization under the existing phase gate. This approved product decision does
+not approve the full Phase 2 specification, accept its task pack or reopen Phase 1.
+
 ## 2.16. Analytics data model and persistence
 
 Extend the Phase 0–1 data model; names below are provisional. Reuse existing `transfer_candidates`, `classifications`, `allocations`, `review` and event tables where applicable.
