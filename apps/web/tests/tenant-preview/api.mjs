@@ -519,6 +519,27 @@ http
       send(200, attempt);
       return;
     }
+    // Empty read-only P1-21 presentation. Real OIDC, job creation and workers
+    // are exercised separately; this fixture grants no action or export proof.
+    if (
+      req.method === "GET" &&
+      ["/api/v1/privacy/jobs", "/api/v1/privacy/action"].includes(url.pathname)
+    ) {
+      if (
+        !active ||
+        req.headers["x-tenant-id"] !== active.tenant_id ||
+        req.headers["x-session-generation"] !== proof()
+      ) {
+        send(404, {});
+        return;
+      }
+      if (url.pathname === "/api/v1/privacy/action") {
+        send(404, {});
+      } else {
+        send(200, { tenant_id: active.tenant_id, items: [], next_offset: null });
+      }
+      return;
+    }
     // Read-only empty consent state for the implemented P0-11 Privacy page.
     // This fixture cannot grant/revoke consent or prove backend authorization.
     if (url.pathname === "/api/v1/consents" && req.method === "GET") {
