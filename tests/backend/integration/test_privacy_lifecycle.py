@@ -447,6 +447,7 @@ async def test_replayed_source_revoke_suppresses_old_restored_consent(
             and row.revoked_at is None
         )
         await privacy.revoke(context, consent.id)
+        await privacy.revoke(context, consent.id)
     # Explicit synthetic operator simulation of an older financial snapshot;
     # root additionally exercises a genuine private dump/restore boundary.
     with migration_engine.begin() as db:
@@ -560,6 +561,8 @@ async def test_projection_revoke_replay_keeps_grant_denied_with_source_consent_a
         before = db.execute(text("SELECT seq,mac FROM app.privacy_authority")).one()
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         await attribution.revoke(context, projection)
+        await attribution.revoke(context, projection)
+    assert SuppressionJournal(load_control(lifecycle_control)).verified()[1].seq == before.seq + 1
     with migration_engine.begin() as db:
         db.execute(
             text("DELETE FROM app.projection_revocations WHERE projection_id=:id"),
