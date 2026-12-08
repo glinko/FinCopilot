@@ -189,6 +189,39 @@ async def test_actual_privacy_export_runtime_persistent_restart_and_duplicate_de
         await asyncio.to_thread(runtime.stop, process)
         assert receipt(migration_engine, job["id"]) == first
 
+        # A real idle consumer, not a GET/download or an execute_hint call,
+        # must erase expired ciphertext even when nobody returns to this job.
+        process = await asyncio.to_thread(runtime.start, app, "export")
+        assert runtime.queue(app, "export") == 0
+        with migration_engine.begin() as db:
+            assert (
+                db.scalar(
+                    text("SELECT count(*) FROM app.privacy_chunks WHERE job_id=:id"),
+                    {"id": UUID(job["id"])},
+                )
+                > 0
+            )
+            db.execute(
+                text(
+                    "UPDATE app.privacy_jobs SET artifact_expires_epoch="
+                    "extract(epoch FROM clock_timestamp())::bigint-1 WHERE id=:id"
+                ),
+                {"id": UUID(job["id"])},
+            )
+        await asyncio.to_thread(
+            until, lambda: receipt(migration_engine, job["id"]).status == "expired"
+        )
+        with migration_engine.connect() as db:
+            assert (
+                db.scalar(
+                    text("SELECT count(*) FROM app.privacy_chunks WHERE job_id=:id"),
+                    {"id": UUID(job["id"])},
+                )
+                == 0
+            )
+        assert runtime.queue(app, "export") == 0
+        await asyncio.to_thread(runtime.stop, process)
+
         # A second durable job is revoked while queued, before the consumer starts.
         _, later, _ = await request_job(lifecycle_http, ledger)
         denied = await claim(ledger, later["id"])
