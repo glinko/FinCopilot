@@ -16,6 +16,15 @@ Hard task dependencies: P1-07, P1-08, P1-12. Start dependencies: none; this pack
 
 ## Pre-implementation audit
 
+P1-20 handoff: accepted ADR-022 exposes only read/list presentation of existing
+ADR-021 synthetic grants. Include projection/authority records and disclosure
+generations in the lifecycle inventory. Export/erasure/restored-backup suppression
+must preserve independent source Owner consent and recipient grant scope; a
+recipient must never obtain the personal source or remainder through a lifecycle
+operation. Existing grant/role writers remain internal, with no real-data or new
+retention-duration approval. This is an affected-contract handoff, not P1-21
+implementation or authorization to change infrastructure/policy.
+
 Verify branch/base revision, clean ownership and accepted dependency revisions. Inspect existing financial domain, provider contracts/gateway, namespace, consent and worker seams; classify reuse/adapt/missing/conflict. Run relevant existing baseline checks, record failures, unavailable environments and required decisions before changes. No manifest flag substitutes for evidence.
 
 ## Functional requirements

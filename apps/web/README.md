@@ -1,5 +1,12 @@
 # Next.js preview
 
+P1-20 source adds canonical account/history/review/quality views and approved
+read-only `/business-shares` pages for existing narrow grants. Recipient pages
+require tenant/session scope without requiring ownership of a source workspace.
+Grant/revoke/enrollment remain internal; privacy export/erasure remains P1-21.
+See [financial browser contracts](../../docs/architecture/FINANCIAL_BROWSER.md).
+The actual OIDC harness covers both Owner and recipient flows on synthetic data.
+
 P0-05 source connects the Organization chooser to explicit CSRF-protected server
 selection and generation-bound settings reads. Only a previously explicit server
 selection may resume on reload. P0-06 reconnects Owner workspace forms/selector

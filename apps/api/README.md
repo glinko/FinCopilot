@@ -1,5 +1,11 @@
 # FastAPI foundation
 
+P1-20 source adds the bounded local financial history/review/readiness API and
+ADR-022 read-only recipient projections. Existing grant/consent/membership proofs
+remain authoritative; source Owner APIs do not gain an Accountant bypass.
+See [financial browser contracts](../../docs/architecture/FINANCIAL_BROWSER.md).
+Source verification and runtime deployment remain separate.
+
 CR-0001 current source adds active browser tenant sessions and generation-bound
 metadata. P0-06 workspace routes require verified tenant/browser generation and
 Owner permission.0007 replaces financial writers/repositories with verified

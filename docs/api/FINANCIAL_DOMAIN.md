@@ -3,7 +3,10 @@
 Current extension: [P1-20 financial browser](../architecture/FINANCIAL_BROWSER.md)
 adds bounded canonical history/filter/detail, protected category/purpose review and
 explicit-policy local readiness under `/api/v1/financial`. Existing endpoints below
-remain compatible. Foundational CR-0001 was [closed by the maintainer](../implementation/phase-00/CR-0001_CLOSURE.md);
+remain compatible. ADR-022 separately approves read/list `/api/v1/business-projections`
+for existing narrow synthetic grants, without source access or sharing mutations;
+its exact recipient contract is in the financial browser document above.
+Foundational CR-0001 was [closed by the maintainer](../implementation/phase-00/CR-0001_CLOSURE.md);
 the old draft checkpoint below is historical, not a current freeze or deployment claim.
 
 **CR-0001 source work in progress:**0007 financial routes now use the verified

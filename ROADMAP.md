@@ -1,11 +1,10 @@
 # Financial Copilot — Development Roadmap
 
-Current development: P1-20 is at review on codex/p1-20-financial-ui from8aa5c96.
-Owner financial API/UI is verified; the limited recipient API/UI extension awaits
-the actual ADR-021 decision. This is not a blanket independent step-review gate.
-Bounded local financial API/UI implementation and verification are tracked in its
-[report](docs/implementation/phase-01/reports/P1-20_REPORT.md). It is not deployed
-or counted as completed; the publication below remains the actual runtime.
+Current development: P1-20 is resumed on codex/p1-20-financial-ui after the
+maintainer approved ADR-022's narrow recipient read/list API/UI. Owner financial
+API/UI and the new actual-recipient surface are in verification; original source
+review evidence remains in the [report](docs/implementation/phase-01/reports/P1-20_REPORT.md).
+No completion or deployment is inferred before the new checks finish.
 
 Current publication: accepted main91255b1 deployed review/synthetic, schema0028.
 Maintainer accepted18a9402; tested product798e3b8 remains unchanged.

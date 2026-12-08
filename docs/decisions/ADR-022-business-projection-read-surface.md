@@ -1,6 +1,6 @@
 # ADR-022 — Read-only limited business projection API/UI
 
-Status: accepted maintainer decision,2026-12-08. Authority: after the explicit
+Status: accepted maintainer decision,2026-12-07. Authority: after the explicit
 P1-20 question about extending ADR-021's internal projection to API/UI, the
 maintainer answered «Да. Разрешить». Resume baseline48fe5a59731e60044fe767502e4674cc8168b9b1.
 This supplements ADR-021's internal-only delivery boundary; its financial,

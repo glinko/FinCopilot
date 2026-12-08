@@ -1,5 +1,13 @@
 # UI foundation and route map
 
+P1-20 source extension: the [financial browser](../architecture/FINANCIAL_BROWSER.md)
+defines current account/history/review/quality, connection lifecycle and privacy
+navigation. ADR-022 adds read-only `/business-shares` and opaque detail links for
+existing grants, bound directly to tenant/session scope without requiring source
+workspace ownership. Grant/revoke/enrollment, async export/erasure and analytics
+remain separate. Earlier availability statements below are historical; source
+verification is distinct from the deployed application version.
+
 Current06 source adapts existing Owner workspace forms and selector within the
 verified Organization context; no redesign or feature-derived financial grant.
 Onboarding/settings mount only below a verified tenant boundary and workspace

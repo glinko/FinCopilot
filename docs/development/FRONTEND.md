@@ -1,5 +1,11 @@
 # Frontend setup and verification
 
+P1-20 source: see the [financial browser contract](../architecture/FINANCIAL_BROWSER.md)
+for the current local-history and narrow recipient surfaces. Run
+`python3 scripts/verify-tenant-identity.py` for real isolated OIDC/Owner/recipient
+flows and `python3 scripts/verify-tenant-frontend.py` for strict synthetic preview
+contracts. Both use disposable resources and never activate/deploy the app.
+
 **P0-05 current-source amendment:** the organization chooser now performs an
 explicit CSRF-protected server selection, and scope keys include server session
 generation. Actor/generation/active-tenant snapshots are compared around reads;

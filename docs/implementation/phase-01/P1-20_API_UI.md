@@ -1,6 +1,6 @@
 # P1-20 — Financial API and Frontend
 
-Status: review; actual ADR-021 API/UI decision pending; see [report](reports/P1-20_REPORT.md) | Phase: 1 | Criticality: high
+Status: in_progress; ADR-022 recipient read/list API/UI approved; see [report](reports/P1-20_REPORT.md) | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -22,6 +22,7 @@ Verify branch/base revision, clean ownership and accepted dependency revisions. 
 
 - Extend existing typed API/client/BFF/shell with connection/account/transaction history/classification/allocation/review/readiness views.
 - Implement bounded server filters/search/stable pagination, revision-conflict save/cancel, accessible loading/partial/empty/error/stale states and privacy navigation.
+- Per accepted ADR-022, present already issued ADR-021 synthetic grants through read/list API and tenant-bound recipient pages. Preserve the exact eight-field allowlist and source/consent/membership invalidation; no sharing writer, role enrollment or bank/source navigation.
 
 ## Technical requirements and architecture constraints
 

@@ -8,6 +8,12 @@ It resolves the open disclosure part of P1-DEC-04, separately from accepted ADR-
 
 ## Accepted bounded Sandbox contract
 
+Delivery-boundary addendum: accepted [ADR-022](ADR-022-business-projection-read-surface.md)
+supplements the original internal-only scope with P1-20 read/list API/UI for
+existing synthetic grants. The original decision below remains historical;
+financial/field/consent/source/membership restrictions are unchanged. No new
+grant/revoke/enrollment writer or real-data rights are authorized.
+
 Implement an internal synthetic-only service, without HTTP/UI, invitations, role
 administration, bank/provider activation, production processing or export endpoints.
 Retain current source RLS/Owner-only financial APIs without widening their policies.

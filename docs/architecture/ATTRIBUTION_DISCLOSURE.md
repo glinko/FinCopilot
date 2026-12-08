@@ -1,9 +1,12 @@
 # Attribution, review and limited business disclosure — P1-17
 
 Internal contracts: `fincopilot_financial_domain.attribution`,
-`fincopilot_api.attribution`, additive `p117_0025`. Source work only; no new HTTP,
-UI, export, account enrollment or activation. [ADR-021](../decisions/ADR-021-limited-business-projection.md)
-records the actual bounded Sandbox disclosure decision. Source APIs/RLS remain
+`fincopilot_api.attribution`, additive `p117_0025`. P1-17 originally delivered no
+HTTP/UI. P1-20 adds only the maintainer-approved read/list API and recipient pages
+under [ADR-022](../decisions/ADR-022-business-projection-read-surface.md); see the
+[financial browser](FINANCIAL_BROWSER.md). Grant/revoke/enrollment remain internal,
+and export/activation are separate. [ADR-021](../decisions/ADR-021-limited-business-projection.md)
+records the original bounded Sandbox disclosure decision. Source APIs/RLS remain
 Owner-only; [ADR-020](../decisions/ADR-020-category-confirmation-precedence.md)
 category protection stays independent.
 

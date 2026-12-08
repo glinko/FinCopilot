@@ -96,9 +96,30 @@ reject late results. Errors clear private history; failed saves do not invent su
 
 `/settings/privacy` continues explicit consent listing/revocation. Async protected
 exports, deletion/retention/restore suppression remain P1-21; no placeholder button
-claims those operations completed. ADR-021's limited business disclosure remains
-internal-only unless the maintainer separately approves this task's API/UI extension.
-No new Accountant enrollment or broad source grant is implied.
+claims those operations completed. The maintainer approved the limited recipient
+read surface in [ADR-022](../decisions/ADR-022-business-projection-read-surface.md),
+supplementing ADR-021's original internal-only delivery scope.
+
+`GET /api/v1/business-projections/{projection_id}` and
+`GET /api/v1/business-projections?business_id=…&limit=25&offset=0` call the
+existing fixed recipient functions as the actual authenticated actor. The list
+returns at most25 visible entries and an optional next_offset, bounded at10000;
+there is no source lookup, hidden count or tenant-wide business directory.
+Each entry contains exactly opaque id, business_id, amount_minor, currency,
+currency_exponent, date, merchant and purpose=business. Typed DTOs reject extra
+fields. Original bank amount, personal remainder, account/transaction/Profile
+identities, category, balances, tags and notes are absent. Unknown, foreign and
+invalidated direct IDs return404. Every read rechecks the current grant, consent,
+source digest and membership disclosure generation; responses are no-store.
+
+`/business-shares` opens a same-site opaque link/reference. A permitted detail
+links to the bounded list for the already disclosed business ID. These pages use
+tenant/session scope directly: an Accountant need not own any source workspace.
+They show only the granted business portion, with no editor, export, source-bank
+navigation or deduction claim. Scope changes discard old responses/state; focus
+and verified-session events reauthorize and remove data on denial. Creation and
+revocation of grants remain internal; no new Accountant enrollment, role writer,
+general sharing mutation or broad source access is implied.
 
 ## Schema, rollback and handoff
 

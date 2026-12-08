@@ -4,8 +4,11 @@ P1-20 adds the [financial browser](../architecture/FINANCIAL_BROWSER.md) over th
 same locked BFF/current-generation/source-Owner/financial_data authority. Its
 filters, cursor, bank history, category/purpose writes and quality reads do not
 grant access. Enrichment evidence has its independent accepted gate; denial makes
-it unknown while retaining authorized bank facts. ADR-021 recipient disclosure
-stays internal until a separately recorded API/UI decision. No new role/table grant.
+it unknown while retaining authorized bank facts. ADR-022 records the approved
+read/list API/UI for existing ADR-021 recipient grants. Its eight-field projection
+requires the actual recipient and current independent grant/consent/source/
+membership proofs, without a source-Owner resolver or identity substitution.
+No tenant-wide directory, grant/role writer, source access or new table grant.
 
 Scope: current synthetic application, not production certification. Authorization
 is verified identity AND active tenant/member AND source permission AND applicable

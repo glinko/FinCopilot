@@ -1,6 +1,6 @@
 # P1-20 — Financial API and Frontend
 
-Resume2026-12-08: maintainer explicitly approved the pending read-only recipient
+Resume2026-12-07: maintainer explicitly approved the pending read-only recipient
 API/UI extension, «Да. Разрешить»; [ADR-022](../../../decisions/ADR-022-business-projection-read-surface.md)
 records the bounded decision. Resuming exactly P1-20 from48fe5a5 on the same clean
 codex/p1-20-financial-ui worktree; no other source claim or user edits touched.
@@ -9,7 +9,9 @@ existing grants, with actual HTTP/DB and UI negatives. No grant/role writer,
 migration, provider call, new infrastructure, push or deployment. Prior review
 and test records below remain historical; closure awaits new verification.
 
-Status: review, pending a real ADR-021 API/UI decision. Closure is not recorded;
+## Historical pre-approval review checkpoint
+
+Status at48fe5a5: review, pending a real ADR-021 API/UI decision. Closure is not recorded;
 no independent step review is imposed under STEP_ACCEPTANCE_POLICY. This task
 is not completed while that scope question remains. Continuation after maintainer acceptance of the main
 review/synthetic publication. Base8aa5c965bb30a335d2cf25aa57c24abf14c154c2;
@@ -279,3 +281,102 @@ snapshot consistency passes:Phase1/checkpointP1-19,19 completed/26 visible, unkn
 percentage, P1-20 review and P1-26 independent phase carrier. No hosted metadata
 publication is performed for this unclosed step. This receipt-only addition does
 not alter any tested product, fixture, task state, grant or dependency.
+
+## ADR-022 implementation and first checks
+
+Product candidate3d56f66724541e9f37486763d7a294b6bbfca5ed adds exactly the
+approved read/list router, strict eight-field DTO/OpenAPI/client, tenant-only
+recipient pages and read-only navigation. No migrations, roles, grants, provider
+requests, dependencies, SQL/resource limits or scanner changes. Grant/revoke and
+role enrollment remain internal; source Owner APIs stay unchanged.
+
+Windows: targeted Vitest6/6 passes6.85s; full web typecheck exit0; lint exit0
+with only the pre-existing review-profile.mjs unused-error warning. Full Ruff
+check exit0; Linux-platform mypy124 modules exit0. Initial strict Literal field
+configuration was corrected to an explicit before-validator after import failure;
+17 DTO/API unit checks pass, no result inferred from failed import. Two prior
+Testing Library-only exact:true options were removed because string role names
+are already exact and that library does not support the Playwright option.
+Playwright exact accessible-name selectors remain unchanged.
+
+First native focused run at3d56f66: exit1,3 pass and1 failure before remaining
+cases. Test tenant switch incorrectly sent the old X-Tenant-Id while its body
+selected another tenant; existing BFF correctly returned404. Test-only fix34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6
+omits that optional old selector while retaining Origin/CSRF and generation; it
+still asserts actual foreign-tenant-admin denial. Added the share landing to the
+strict preview route inventory. Failure log retained at
+/srv/fincopilot/deployment-records/p120-recipient-focused.log. New verification
+uses separate p120-recipient2-* logs; no failed evidence is overwritten.
+
+Actual OIDC harness now registers a fictional recipient without automatic
+enrollment, explicitly enrolls only its synthetic maintenance fixture, creates
+its grant through existing restricted functions as the real Owner, and verifies
+only its business portion is readable. It retains the original Owner flows and
+zero-API5xx assertion; recipient source denials and consent-withdrawal removal
+must pass before closure. This fixture is not a product grant/enrollment endpoint.
+
+## ADR-022 current verified source
+
+At34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6 on the existing native verification
+checkout, the repeated focused recipient HTTP/PG harness exits0:8/8 actual tests,
+zero skips,13.62s; strict exact-case XML validation, source hash verification,
+DB-loss readiness503/live200 and owned cleanup pass. Full
+`.venv/bin/python scripts/ci-check.py python` exits0:657 unit cases/19.31s,
+zero omissions;124 typed modules;129 formatted files checked,107 unchanged legacy
+debt files and all28 immutable migrations preserved; repository/infrastructure
+checks and locked offline dependency checks pass. Full
+`.venv/bin/python scripts/ci-check.py web` exits0:8 Node contracts,112 Vitest
+cases/37.70s, lint/typecheck, actual OpenAPI/client generation equivalence and
+production build including both business-shares routes pass. Existing lint warning
+remains; no baseline/lock/threshold was relaxed. Exact generated-only Next env
+declarations were archived privately and the tracked original restored before
+runtime fingerprinting; no source reset or broad cleanup was used.
+
+Logs: /srv/fincopilot/deployment-records/p120-recipient2-{focused,python,web,normalize}.log.
+Actual OIDC/recipient browser and full current database checks are still pending
+at this checkpoint. No passing result or task closure is inferred for them.
+
+Documentation impact: accepted ADR-022 and ADR-021 delivery addendum, strict
+OpenAPI/client, FINANCIAL_BROWSER/ATTRIBUTION_DISCLOSURE/ACCESS_CONTROL, API/web
+readmes and task coordination/report are maintained. No new migration, retention
+policy or real-data right is required by this read-only delivery boundary. P1-21
+must include projection/authority records in scoped export/erasure and restore
+suppression. Phase2/3 must preserve independent grant scopes and avoid adding a
+business portion to its original source amount. PLAN-02-001/PLAN-03-001 remain
+planning proposals: prepare/reconcile the Phase2 pack before phase handoff; no
+numerical mandatory denominator, new phase or second task is authorized here.
+
+## Actual ADR-022 recipient browser evidence
+
+At34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6,
+`python3 scripts/verify-tenant-identity.py` exits0 on its fresh nonce-owned real
+PG/Redis/Keycloak/API/web/gateway stack. New recipient assertions are unconditional
+in apps/web/tests/tenant-identity.mjs before its passed=true return:
+
+- A separately registered fictional user has no automatic tenant enrollment.
+  The fixture explicitly grants only same-tenant Accountant membership; it creates
+  no recipient-owned source workspace and exposes no enrollment/grant endpoint.
+- Fixture imports the separate signed-120000 source, confirms expense and atomic
+  mixed-84000 business/-36000 personal allocation, then issues an existing fixed
+  grant as the actual source/business Owner, with current financial_data consent.
+- Actual BFF recipient GET/list returns exactly the eight approved fields and
+  signed-84000 USD2, no source amount/remainder/IDs. The recipient list/detail page
+  displays exactly −840.00 USD and the synthetic merchant with no source-bank
+  name, edit/save/export/connect controls or source navigation.
+- Known Owner account, original transaction and bank-history reads return404 as
+  the actual recipient. Membership never becomes source ownership.
+- Owner consent withdrawal causes focus revalidation to remove the visible
+  merchant/amount; direct grant404 and permitted list empty are verified.
+- Existing Owner connect/import/repair/disconnect, local history/filters, huge
+  exact Money, keyboard category save,422 invalid allocation/no effect, valid
+  atomic save,409 preserved draft/cancel and A/B history negatives remain green.
+  Existing OIDC/PKCE/registration/no implicit enrollment, tenant generation/CSRF,
+  portal/drafts, revocation/suspension, logout/replay and actual TTL checks pass.
+  The final existing assertion requires zero browser API5xx; no assertions were
+  weakened or conditionalized. Only disposable fixture resources were removed.
+
+Log: /srv/fincopilot/deployment-records/p120-recipient2-identity.log. The script's
+printed summary retains its broad existing labels; the exact new unconditional
+Node assertions above, source revision and successful exit identify recipient
+coverage. Full current PostgreSQL and strict preview checks are still pending
+at this checkpoint; no worker execution or shared runtime rollout is inferred.
