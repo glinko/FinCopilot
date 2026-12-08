@@ -2,7 +2,7 @@
 
 Date: 2026-12-08 (America/New_York).
 Status: maintainer-authorized documentation/checklist preparation; validation and
-native verification and metadata publication pending. No Phase02 implementation/phase
+native verification passed; metadata publication pending. No Phase02 implementation/phase
 acceptance, external provider or worker activation is claimed.
 
 ## Authority, baseline and decisions
@@ -86,7 +86,9 @@ resource resize or external service is selected.
 |---|---|---|
 | Source references | Original Modern manifest SHA-256 checks and staged-byte comparison | Passed: eight original source hashes and exact staged bytes; imported reference attributes preserve original Markdown hard breaks |
 | Pack/docs/projection | Task-local structural/link/English/scope validation and current ProgressSnapshot | Passed: 37 unique pending tasks, acyclic closure, 675 links, 44 MODERN stories, unchanged P0/P1 acceptance/checkpoint and null Phase02 denominator |
-| Progress unit tests | Windows: root `.venv/Scripts/python.exe -m pytest tests/backend/unit/test_progress_snapshot.py -q -k "not failed_sync_preserves"`; API `PYTHONPATH` set | Exit0: 24 passed, 1 POSIX-lock case deselected; native full module pending |
+| Progress unit tests | Windows: root `.venv/Scripts/python.exe -m pytest tests/backend/unit/test_progress_snapshot.py -q -k "not failed_sync_preserves"`; API `PYTHONPATH` set | Exit0: 24 passed, 1 POSIX-lock case deselected; Linux full module exit0: 25 passed/5.29s |
+| Publisher trust boundaries | Linux: `python -m unittest tests.repository.test_roadmap_publisher -q` in isolated source checkout | Exit0: 17 tests/3.553s, including real Git/locks and rollback |
+| Committed projection | Isolated Linux checkout, `review-sync.py --source-commit` exact committed SHA | Exit0: committed source with binary references; compatible 37-step snapshot generated |
 | Python style | `ruff check` and `ruff format --check` for exporter and progress tests | Exit0, two files already formatted |
 | Repository hygiene/whitespace | `python scripts/check_repository.py`; `git diff --cached --check` | Exit0: 805 text files, six binary/large references skipped; whitespace passed |
 | Hosted compatibility/publication | Existing authorized metadata-only path, actual deployed reader and HTTPS | Pending |
