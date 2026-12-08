@@ -2,7 +2,7 @@
 
 ## Status and assignment
 
-Status: in_progress. No closure or native verification claimed.
+Status: in_progress. Focused native PG and unit/web checks pass; full integration, recovery and browser evidence remains pending. See root checkpoints below.
 Base: 9e386715177c55a8098488ca23fecce5e6065dee, merged accepted P1-21/22/24 and
 current planning. Branch codex/p1-23-manual-csv; new isolated p123-manual worktree.
 The maintainer explicitly selected this optional step alongside P1-25; root
@@ -186,3 +186,10 @@ Native source860d1e1c2c730572fbb3b88737674dcebb6501c9: `python3 scripts/verify-b
 Native preparation failure is retained: initial capacity source24dce4a stopped BEFORE pytest because operator Git checkout used umask077 and a new test source reached DockerCOPY as0600. No capacity result claimed; installed-source audit refused and ownedcleanup passed. Root staging now uses umask022 and restores only tracked source file modes644/755 from exact Git tree;467 files normalized, ignored private files unchanged. Sourcehash guards remain. The initial focusedb552 run then found actual namespace id NotNullViolation,1failure7.84s; explicitgen_random_uuid fix is in successful860 source.
 
 Fresh signed APT update/exact companion simulation exits0; fresh test builda0de1cf exits0 after builder-only libc-dev-bin=u5 pin. This repairs accepted configuration buildability; runtime glibc upgrade/scanner debt remains separate. The subsequent focused verification builds the final installed source and confirms testsource hashes. Full native load/matrix/regression, clean/recovery/true privacy restore, real OIDC/browser and final format/secret checks are still pending; do not infer them from focused passes.
+
+
+## Verified unit/frontend and source review checkpoint
+
+At source8df19d9, final Linux units825/58.35s pass with strict evidence and zero skips. Full Windows web126tests/21files/110.41s pass on pinnedNode24.22.3/pnpm10.34.9; productionNextbuild passes (21routes, /accounts/manual present), web/clientTypeScript0errors, ESLint0errors/one unchanged legacywarning. Build-generated next-env additions were discarded back to their previously clean tracked content; no user edits were reverted.
+
+A plain Windows mypy invocation reports26 Linux-OS attribute errors in5unchanged native modules; the correct nativeLinux run passes142sourcefiles, and actualOpenAPI equivalence passes. No assertions or typing checks were disabled. Independent source review of P1-23 atb273cfd found no further confirmed defect; this does not replace pending full PG/broker/golden/restore/OIDC checks or task/phase acceptance.

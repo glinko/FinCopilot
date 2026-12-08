@@ -160,3 +160,10 @@ After a real P1-23 namespace UUID prerequisite fix, source860d1e1 executes7manua
 Current root combines all final helper/matrix files, closed protected-plan/error-rate validation and the P1-23 changes.41small units pass14.39s;15CI-evidence repositorytests/0.922s and12load-harness tests/0.167s pass; Ruff/hygiene781files pass. Actual fullLinux unit attempt before route-inventory update was809pass/1inventoryfailure55.11s, fixed targeted1pass; final combined rerun pending. Capacity now runs source8df19d9 using the matching immutable installed-source image and existing golden768MiB/512MiB limits. No1M capacity,50-clientSLO or other load result is yet established.
 
 Connection latency starts after semaphore admission; total elapsed/throughput includes queue waiting. Protected EXPLAIN rows/cost are estimates, never actual execution statistics. Preserve these measurement boundaries, historical provider limitations and unresolved full repeated-erasure recovery in phase handoff.
+
+
+## Measurement transport defect and verified unit/frontend checkpoint
+
+Capacity-v3 atb273cfd has pytest_exit_code0 but observations_count0. Closed diagnostic identifies ValueError/Incomplete load measurements at observation_validation; no failed/skipped XML problem and ownedcleanup=true. The harness incorrectly relies on human pytest stdout lines for structured metrics. Preserve the failed receipt; no numeric capacity or1M fit is inferred. A fixed private bounded structured measurement channel is being implemented without changing datasets, SQL/task deadlines, closed schema or strictJUnit requirements.
+
+Full nativeLinux825units/58.35s pass with strict source-bound evidence/no skips; web126/110.41s and productionbuild pass, TypeScript0errors, ESLint0errors/oneunchangedwarning. NativeLinuxmypy passes142files and actualOpenAPI matches. The earlier plainWindowsmypy OS-attribute mismatch is recorded in P1-23, not silently called a pass. Full PG/broker/golden/restore/OIDC/load results remain pending.

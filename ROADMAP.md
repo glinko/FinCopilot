@@ -1,31 +1,31 @@
 # Financial Copilot — Development Roadmap
 
-Current source: P1-21 privacy lifecycle, P1-22 usage/budgets/observability and
-P1-24 deterministic Mock scenarios are completed under STEP_ACCEPTANCE_POLICY at
-4ee0c06 after the expressly authorized three-task batch and accepted ADR-023.
-[Combined evidence](docs/implementation/phase-01/reports/P1-21_22_24_BATCH.md) and
-[acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md).
+Accepted source: the maintainer accepted P1-21/P1-22/P1-24 at9812b54.
+Main4895818 was published as review-20261208-p12124-4895818/schema0031;
+[verified receipt](docs/implementation/review-environment/P1-21-24_PUBLICATION.md).
+Six services are healthy in review/synthetic; provider/worker/privacy processing
+activation remains unchanged/default-off, distinct from published code.
 
-23 source steps closed/26 visible; Phase1 staysin_progress with unknown mandatory
-denominator/percentage. Next eligible task: P1-25 security/integration verification,
-not yet started. P1-23 CSV/manual is optional/unselected; P1-26 remains independent
-phase acceptance. Prepare/reconcile the Phase2 pack before phase handoff under
-PLAN-02-001; Phase3 remains provisional. No new phase or fourth implementation task.
+23 source steps closed/26 visible; Phase1 stays in_progress with unknown mandatory
+denominator/percentage. The maintainer explicitly assigned P1-25 and selected
+optional P1-23 in parallel, in codex/p1-23-25-integration. Both are in_progress,
+not accepted or included in that runtime release. See [P1-23 report](docs/implementation/phase-01/reports/P1-23_REPORT.md)
+and [P1-25 report](docs/implementation/phase-01/reports/P1-25_REPORT.md).
+Focused realPG8, Linux units825 and web126/build pass; full combined load/PG/broker/
+recovery/OIDC evidence is still in progress. No new phase or independent phase
+acceptance is inferred. P1-26 remains the separate completion gate.
 
-Verified:784 Linux units,524 actual PG/RabbitMQ/worker cases/zero omissions,118web
-units, production build, real Keycloak/action reauth,12 strict preview and exact
-10000/two-replay golden. Clean schema, protected0006-to0031 restore/ACL/data/RLS,
-independent privacy-journal restore and DB-loss checks pass. External/provider
-and backup erasure confirmations remain manual; repeat-erasure replay conflicts
-require explicit operator repair. Prices/invoices and production rights stay separate.
+Accepted prior-batch evidence remains source-bound:784Linux units,524actualPG/
+RabbitMQ cases,118web, realKeycloak/12preview, exact10k/two-replay golden and real
+legacy/privacy restore. Those earlier results are not relabelled as new full
+regression. Manual external/backup confirmations, repeat-erasure replay repair,
+provider/commercial rights and P0-09/P0-14/P0-16 follow-ups remain visible.
 
-Current application remains review-20261207-p119-91255b1/schema0028; no main push,
-Actions, application/provider/worker deployment was performed for this batch.
-Latest progress-only publication0e854a5 confirms Phase1/P1-24,23closed/26visible,
-unknown percentage, stale=false and HTTPS200. The actual deployed reader validated
-it; six healthy runtime IDs/images/start times and release markers are unchanged.
-[Publication receipt](docs/implementation/phase-01/reports/P1-21_22_24_BATCH.md).
-P0-09/P0-14/P0-16 retain accepted research/security/demo follow-ups.
+Published roadmap is Phase1/P1-24,23closed/26visible, percentage unknown; its source
+can advance independently from the actual4895818 application release. CI48135580488
+failed at fresh image build due to an exact Debian companion dependency; a minimal
+builder-only pin has passed signedAPT/fresh-build checks in the P1-25 branch.
+Hosted CI is not reported green and scanner thresholds are unchanged.
 
 Historical checkpoints below retain their original source-bound facts.
 
@@ -38,7 +38,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01–22 and P1-24 closed:23 source steps; P1-25 ready, optional P1-23 unselected, P1-26 independent acceptance pending. Last confirmed app is P1-19 at91255b1/0028; newer batch publication authorized/preparing, not confirmed successful; provider/worker activation remains separately gated |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01–22 and P1-24 closed:23 source steps; P1-25 and explicitly selected optional P1-23 in_progress in their integration branch; P1-26 independent acceptance pending. Verified app4895818/0031 review/synthetic; provider/worker/privacy activation remains separately gated |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
