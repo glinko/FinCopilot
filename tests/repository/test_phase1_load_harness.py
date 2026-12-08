@@ -30,6 +30,15 @@ FIXTURE = hashlib.sha256(
 ).hexdigest()
 
 
+def plan():
+    return {
+        "scope": "authorized_owner_rls",
+        "node_types": ["Index Scan", "Limit", "Nested Loop"],
+        "estimated_rows": 250,
+        "estimated_cost": 123.45,
+    }
+
+
 def capacity():
     relations = {
         name: {"data_bytes": 512, "index_bytes": 512, "total_bytes": 1024}
@@ -50,6 +59,7 @@ def capacity():
         unrecycled_wal_projection_bytes=200000,
         conservative_planning_bytes=1024 * 1024 * 1024,
         planning_is_guaranteed_bound=False,
+        protected_plan=plan(),
     )
 
 
@@ -239,6 +249,58 @@ class Phase1LoadHarness(unittest.TestCase):
                 HARNESS.validate_observations("api", [{**value, **changes}], FIXTURE)
         with self.assertRaises(ValueError):
             HARNESS.validate_observations("api", [value, value], FIXTURE)
+
+    def test_actual_plan_summary_accepts_only_closed_nodes_and_finite_estimates(self):
+        self.assertEqual(HARNESS.validate_plan(plan()), plan())
+        changes = [
+            {"Filter": "forbidden raw predicate"},
+            {"Plans": []},
+            {"scope": "different"},
+            {"node_types": ["private-account-identifier"]},
+            {"node_types": ["Limit", "Limit"]},
+            {"node_types": []},
+            {"estimated_rows": True},
+            {"estimated_rows": -1},
+            {"estimated_cost": float("nan")},
+            {"estimated_cost": float("inf")},
+            {"estimated_cost": "123.45"},
+        ]
+        for change in changes:
+            with self.subTest(keys=list(change)), self.assertRaises(ValueError):
+                HARNESS.validate_plan({**plan(), **change})
+        with self.assertRaises(ValueError):
+            HARNESS.validate_capacity(
+                {**capacity(), "protected_plan": {**plan(), "Filter": "raw"}}, FIXTURE
+            )
+
+    def test_current_error_rate_and_provider_attempt_counters_are_numeric_and_consistent(self):
+        row = {
+            "profile": "api",
+            "operations": 50,
+            "failures": 2,
+            "error_rate": 0.04,
+            "provider_acquisition_attempts": 0,
+        }
+        self.assertEqual(HARNESS.validate_observations("api", [row], FIXTURE), [row])
+        for changes in (
+            {"error_rate": 2},
+            {"error_rate": 0.0},
+            {"error_rate": float("nan")},
+            {"provider_acquisition_attempts": True},
+            {"provider_acquisition_attempts": -1},
+        ):
+            with self.subTest(changes=list(changes)), self.assertRaises(ValueError):
+                HARNESS.validate_observations("api", [{**row, **changes}], FIXTURE)
+        profile = {
+            "profile": "profile",
+            "operations": 500,
+            "failures": 0,
+            "error_rate": 0.0,
+            "protected_plan": plan(),
+        }
+        self.assertEqual(
+            len(HARNESS.validate_observations("profile", [profile, profile], FIXTURE)), 2
+        )
 
     def test_installed_audit_program_is_valid_python_not_shell_interpolation(self):
         hashes = {
