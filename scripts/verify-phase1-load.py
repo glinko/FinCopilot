@@ -844,7 +844,11 @@ try:
   for tag in ('failure','error','skipped'):
    for problem in case.findall(tag):
     detail=''.join(problem.itertext())
-    rows.append({'kind':tag,'types':sorted(set(re.findall(r'psycopg\.errors\.([A-Za-z]+)',detail)))})
+    rows.append({'kind':tag,'types':sorted(set(re.findall(r'psycopg\.errors\.([A-Za-z]+)',detail))),
+     'case':case.get('name','') if re.fullmatch(r'test_[a-z_0-9]{1,120}',case.get('name','')) else 'parameterized',
+     'locations':re.findall(r'(p125_load_cases\.py|p125_load_support\.py):([0-9]+):',detail)[-8:],
+     'functions':re.findall(r'PL/pgSQL function ([A-Za-z0-9_.]+)\([^\n]*?\) line ([0-9]+)',detail)[-8:],
+     'statement_timeout':'due to statement timeout' in detail})
 except Exception: pass
 print(json.dumps({'problems':rows[:10]}))
 """
