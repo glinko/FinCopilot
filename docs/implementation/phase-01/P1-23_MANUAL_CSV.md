@@ -1,6 +1,6 @@
 # P1-23 — Manual Accounts and CSV Import
 
-Status: in_progress; explicitly selected optional step, source/native verification pending | Phase: 1 | Criticality: high
+Status: review; explicitly selected optional step, implementation and required verification ready | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -56,9 +56,9 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-23-TEST-001 | Malformed/oversize/formula/date/decimal inputs, preview cancellation and temp cleanup. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-23-TEST-002 | Repeat import stable-ID idempotency; genuine identical manual purchases not merged. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-23-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-23-TEST-001 | Malformed/oversize/formula/date/decimal inputs, preview cancellation and temp cleanup. | Requirements/invariants enforced; actual command, environment and exit code retained | Parser in846 Linux units; manual UI10/128 web tests; scoped PG7; report below |
+| P1-23-TEST-002 | Repeat import stable-ID idempotency; genuine identical manual purchases not merged. | Requirements/invariants enforced; actual command, environment and exit code retained | Actual scoped PG cases and complete531-case worker regression; report below |
+| P1-23-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Actual BFF/PG negatives, Owner/recipient privacy checks and real OIDC regression; report below |
 
 Source integration coverage: F1-016,F1-028,F1-039. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 

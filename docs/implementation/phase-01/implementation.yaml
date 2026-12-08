@@ -257,7 +257,7 @@ tasks:
   report: reports/P1-22_REPORT.md
 - id: P1-23
   name: Manual Accounts and CSV Import
-  status: in_progress
+  status: review
   criticality: high
   review_required: false
   dependencies:

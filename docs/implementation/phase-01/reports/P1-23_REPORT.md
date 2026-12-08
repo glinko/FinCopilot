@@ -2,9 +2,10 @@
 
 ## Status and assignment
 
-Status: in_progress. Implementation and current/golden/clean/recovery/privacy-restore
-backend profiles pass; full workers and final-source browser checks remain pending.
-Final UI128/build passes. See exact sources, historical failures and checkpoints below.
+Status: review. Implementation, unit/frontend/build, actual PG/broker and final-source
+OIDC/preview/recovery checks pass. P1-25 load investigations remain a separate lane;
+this report does not accept either task or Phase1. See exact source boundaries and
+historical failures below. Current integration: codex/p1-23-25-integration.
 Base: 9e386715177c55a8098488ca23fecce5e6065dee, merged accepted P1-21/22/24 and
 current planning. Branch codex/p1-23-manual-csv; new isolated p123-manual worktree.
 The maintainer explicitly selected this optional step alongside P1-25; root
@@ -252,3 +253,37 @@ still-clean original native source before switching revisions. They remain in
 validated-receipt summary was retained. Later UI/reference-load-only changes do
 not relabel these files as a different execution revision. The final API/domain,
 ordinary integration cases and full-backend/worker harness inputs are unchanged.
+
+## Review handoff — 2026-12-08
+
+P1-23 implementation is ready for review. The final API/domain/0032 body equals
+the verifiedfc799d7 source; final UI36cfc89/63a158a is present in testedfb063a1.
+Later changes are P1-25 test/diagnostic files and documentation. Exact evidence:
+
+- Linux846 unit tests/57.39s, zero omissions, strict sanitized export:fb063a1.
+- Full actual PG/RabbitMQ531 tests/1069.85s, zero omissions:fc799d7; all current
+  profile broker omissions actually executed. Separate exact10k replay and
+  clean/legacy-upgrade/genuine-privacy-restore profiles pass at the same source.
+- Final scoped `verify-backend.py --isolated-only --task-checks`:
+  8 tests/27.07s, zero omissions atfb063a1. Seven exercise manual source, BFF,
+  replay/concurrency/permissions/export/erasure; the extra case retains the known
+  repeated-erasure quarantine boundary. DB-down readiness503/liveness200 passes.
+- Pinned Windows web128/21files/114.71s, including10 manual UI cases, TypeScript
+  and production build:final UI36cfc89, integrated unchanged. Two stale-list
+  tests reproduced failure before the focused UI fix.
+- Actual final-source Keycloak OIDC/PKCE/registration, A/B tenant selection,
+  session/CSRF/revocation, exact huge money/null balances, admin/foreign denial,
+  forced reauthentication/one-use export and mobile privacy controls:exit0 atfb063a1.
+  Separate tenant preview12 passed/1.1min, exit0. These are isolated synthetic
+  resources, not the published review realm or a new production capability.
+- Linux mypy142 files, actual OpenAPI comparison and repository160 checks
+  pass atfb063a1 (one disclosed platform omission). New0032 fingerprint is
+  registered; all31 predecessors remain immutable. Gitleaks history/canary
+  checks pass with only reviewed exact historical false-positive exceptions.
+
+No raw upload/filename or source ID is archived; manual facts stay distinct from
+verified bank provenance, balances/history remain unknown, and recipient scope
+does not expand. Existing first100-account picker and default-off privacy rollout
+limits are explicit. No new CSV export, retention period, external provider call,
+role or activation was introduced. App release4895818 remains review/synthetic;
+this manual feature is not deployed. P1-23 remains `review`, not `completed`.
