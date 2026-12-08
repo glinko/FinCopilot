@@ -132,6 +132,18 @@ async function session(page) {
   require(r.status === 200);
   return r.data;
 }
+async function parallelSessions(page, expected) {
+  const responses = await Promise.all(
+    Array.from({ length: 4 }, () => api(page, "/api/auth/session")),
+  );
+  stage += " HTTP " + responses.map((response) => response.status).join(" ");
+  require(responses.every((response) => response.status === 200));
+  require(responses.every(({ data }) =>
+    data.user.id === expected.user.id &&
+    data.session_generation === expected.session_generation &&
+    JSON.stringify(data.active_tenant) === JSON.stringify(expected.active_tenant),
+  ));
+}
 function proofs(s, tenant) {
   return {
     "X-CSRF-Token": s.csrf_token,
@@ -264,6 +276,8 @@ try {
   const initial = await session(page),
     principal = initial.user.id;
   require(initial.active_tenant === null);
+  stage = "concurrent unenrolled session reads";
+  await parallelSessions(page, initial);
   require((await api(page, "/api/v1/tenants")).data.items.length === 0);
   require(
     (await page.evaluate(() => localStorage.length + sessionStorage.length)) ===
@@ -292,6 +306,8 @@ try {
     b = items.find((t) => t.slug === "harbor-review").id;
   stage = "A B tenant selection request";
   let active = await choose(page, a);
+  stage = "concurrent explicitly selected session reads";
+  await parallelSessions(page, active);
   stage = "A B selected session rotation";
   require(
     active.user.id === principal &&
