@@ -25,6 +25,8 @@ fresh full OIDC flows with zero browser API5xx and12 preview cases. Full Postgre
 passes366 current cases plus79 exact broker omissions; all445 cases pass in the
 real-worker profile without skips. Clean/recovery/protected0028 restore pass.
 Source/metadata checks pass; the repair is ready for review. Source0028 is not deployed.
+Progress-only metadata is published froma7bc3e94; Phase1/P1-19,19 completions,
+stale=false and HTTPS200 verified, with unchanged application runtime.
 The running financial code/schema remains P1-14/0022. Provider workers and external enablement
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
 The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)

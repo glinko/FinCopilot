@@ -21,7 +21,10 @@ Live app stays8e9ca1c/schema p114_0022 review/synthetic; source0028 not deployed
 Historical progress-only publication2026-12-07T23:04:27Z fromddc7da0 remains
 verified:Phase1/P1-19,19 closed/26 visible,no percentage,stale=false,HTTPS200,
 unchanged runtime markers/images/start times. That receipt reflected reset review
-and failed OIDC before this assignment; no new publication is claimed yet.
+and failed OIDC before this assignment. New progress-only publication froma7bc3e94
+at2026-12-08T01:18:41Z succeeds with the same Phase1/P1-19 counts, stale=false and
+HTTPS200; actual API parsing and unchanged runtime markers/images/start times
+verified. [Receipt](reports/OIDC_TENANT_E2E_REPAIR.md). No app rollout.
 
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted

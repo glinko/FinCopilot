@@ -272,3 +272,31 @@ approval policy is introduced. Stop at this bounded repair; no P1-20 dispatched.
 Compatible progress-only publication is not claimed performed until its receipt
 below; original runtime/source/phase distinctions and pending security follow-ups
 remain visible. No new credentials are required for this repair.
+
+
+## Actual compatible progress-only publication
+
+Final a7bc3e941ba86fd7685993b70d9c3f34f3eb050c source check exits0 again:
+code798 exact, scanner/canary and secret delta0,39 progress/publisher cases plus12
+subtests/4.41s,671-file hygiene,28 immutable migrations, graph/plan and committed
+snapshot checks pass. No new functional test rerun was required for metadata.
+
+Under existing [roadmap authorization](../../../operations/ROADMAP_AUTOMATION.md),
+progress-only publication at2026-12-08T01:18:41.820006Z (Dec7 America/New_York)
+actually succeeded from a7bc3e941ba86fd7685993b70d9c3f34f3eb050c, previous
+ddc7da0caa9be5dba2c4368ed2b3dc2424f41c04. The actual deployed API model parsed the
+staged snapshot before writing and then read its mounted result:Phase1/P1-19,
+19 accepted/26 visible, mandatory/progress null, stale=false, HTTPS200 with normal
+certificate verification. The six healthy service IDs/images/start times and
+release/deployment marker hashes are identical before/after. Application
+publication=false; runtime remains8e9ca1c/schema p114_0022. No rollout/migration,
+provider/worker enablement, ingress, timer/publisher installation or policy change.
+
+Protected receipt and previous rollback pair:
+`/srv/fincopilot/deployment-records/oidc-a7bc3e94-publication/receipt.json`,
+`progress.json`, `sync-state.json`. Strict source ancestry checked before atomic
+write; rollback-on-failure retained. This receipt is recorded in a later Markdown-
+only commit; published source is a7bc3e94, not an invented self-referential hash.
+Code and public curation are unchanged after that publication. Original failed
+runs remain historical; new evidence does not claim a GitHub Actions/security
+job, independent phase acceptance or deployed financial feature.

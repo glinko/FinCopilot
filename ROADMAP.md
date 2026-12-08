@@ -11,6 +11,8 @@ P1-19 remains accepted;19 closed/26 visible, no approved denominator/phase
 acceptance. P1-20 not started. HIST/PLAN proposals and independent P1-26 remain.
 No push/merge/Actions/application rollout/provider activation assigned.
 Application remains8e9ca1c/schema0022 review/synthetic; source0028 not deployed.
+Actual progress-only publication a7bc3e94:Phase1/P1-19,19/26 visible, no approved
+percentage,stale=false,HTTPS200; runtime unchanged. Receipt in the repair report.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 
