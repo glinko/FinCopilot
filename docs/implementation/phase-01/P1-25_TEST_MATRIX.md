@@ -92,13 +92,13 @@ and existing app1500ms, worker3000ms and pool limits remain unchanged.
 | profile | test_profile_twenty_five_thousand_actual_writer_replay | One25000-record source; two complete500-page50-row actual writer passes, exact IDs/versions/events/reference totals |
 | connections | test_hundred_logical_connections_use_bounded_actual_sync | 100 logical source connections offered; at most3 execution slots, actual observed peak/backlog geometry recorded |
 | webhooks | test_thousand_signed_webhook_events_real_broker_handoff | 10 signed raw-body requests ×100 events; durable inbox and actual RabbitMQ/CLI handoff for1000 notices |
-| aggregate | test_million_aggregate_exact_scoped_currency_results | 1000000 constrained fixture records; current authorized250-row reference folds, distinct USD/EUR totals and repeatability |
+| aggregate | test_million_aggregate_exact_scoped_currency_results | 1000000 constrained fixture records; current authorized50-row reference folds, distinct USD/EUR totals and repeatability |
 | api | test_fifty_authenticated_api_clients_preserve_local_reads | 50 independent authenticated ASGI clients, real BFF/PG and10000 fixture rows, provider acquisition forbidden |
 
 The capacity/aggregate/API fixture setup directly inserts canonical facts using
 maintenance authority with every constraint and event trigger enabled. This is
 explicitly setup, not provider acquisition or an end-to-end ingestion benchmark.
-Each setup transaction contains at most25 records and uses a local1500ms statement
+Each selected setup transaction contains at most10 records and uses a local1500ms statement
 budget. Setup and measured operations are timed separately. The actual25000 writer
 case is the end-to-end ingestion load evidence. These inputs do not change the
 accepted Mock scenario10000 ceiling or its golden oracle.
@@ -116,15 +116,22 @@ Future production monthly99.9% availability is not demonstrated by these runs.
 The first capacity case writes only a technical0600 receipt at
 `/tmp/p125-capacity.json`. Root must copy it before destroying the owned profile.
 It records the exact fixture file SHA256, observed PG/table/index sizes and actual
-WAL LSN growth. The planning envelope for1M is baseline DB + twice linearly
-projected relation growth + all projected WAL unrecycled. This is conservative
-planning, not a mathematically guaranteed filesystem bound. The owned volume cap
-is the actual enforced ceiling. No unrelated image/log/history pruning is allowed.
+WAL LSN growth. The default conservative envelope for1M remains baseline DB +
+twice projected relation growth + all projected WAL unrecycled. A separately
+selected `checkpoint-bounded` test model uses baseline DB + projected relation
+growth +10% relation headroom (rounded up) +192MiB checkpoint reserve. It requires
+actual PG max/min WAL64/32MiB, fsync/full-page writes on, archive mode off and no
+slots; the test reads and verifies settings without changing the server. Both
+models also retain the harness's buffers/connection settings. Neither projection
+is a guaranteed filesystem bound; the owned volume cap is the enforced ceiling.
+No unrelated image/log/history pruning is allowed.
 
 The1M profile requires the copied receipt via
 `FINCOPILOT_P125_CAPACITY_RECEIPT` and root's measured/approved owned volume budget
 via `FINCOPILOT_P125_VOLUME_LIMIT_BYTES`; it checks the fixture hash and byte
-budget before setup. This is not production capacity approval. Parent-supplied
+budget before setup. `FINCOPILOT_P125_BUDGET_MODEL` selects `conservative` (default)
+or the explicit `checkpoint-bounded` model; observations retain actual settings
+and the calculated minimum. This is not production capacity approval. Parent-supplied
 host figures (6GiB total,4.3GiB available, initially6.2GiB disk free) are not a new
 measurement by this lane. After the fresh build root reported5270736896 free
 bytes and retains4GB reserve. No1M provisioning/execution is inferred from that.

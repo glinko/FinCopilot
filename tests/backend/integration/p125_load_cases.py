@@ -31,6 +31,12 @@ from fincopilot_api.worker.webhooks import QUEUE as NOTICE_QUEUE
 from fincopilot_api.worker.webhooks import NotificationPublisher, create_notification_worker
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.models import AccountInput
+from p125_capacity_budget import (
+    REFERENCE_PAGE_ROWS,
+    SETUP_BATCH_ROWS,
+    expected_postgres_settings,
+    minimum_volume_bytes,
+)
 from p125_load_support import (
     TARGETS,
     Measurement,
@@ -81,14 +87,14 @@ async def exact_aggregate(ledger, maximum=1000000):
     groups = {}
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         after = None
-        for _ in range(maximum // 250 + 2):
+        for _ in range(maximum // REFERENCE_PAGE_ROWS + 2):
             rows = (
                 await context.session.execute(
                     text("""SELECT t.id,v.currency,v.currency_exponent,v.amount_minor
              FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
              WHERE t.source_workspace_id=:workspace AND v.status='posted' AND (CAST(:after AS uuid) IS NULL OR t.id>CAST(:after AS uuid))
-             AND app.reconciliation_current(t.tenant_id,t.id,'transaction') ORDER BY t.id LIMIT 250"""),
-                    {"workspace": ledger[3].id, "after": after},
+             AND app.reconciliation_current(t.tenant_id,t.id,'transaction') ORDER BY t.id LIMIT :page_size"""),
+                    {"workspace": ledger[3].id, "after": after, "page_size": REFERENCE_PAGE_ROWS},
                 )
             ).all()
             if not rows:
@@ -114,8 +120,8 @@ async def protected_plan(ledger):
           SELECT t.id,v.currency,v.currency_exponent,v.amount_minor FROM app.transactions t
           JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
           WHERE t.source_workspace_id=:workspace AND v.status='posted' AND app.reconciliation_current(t.tenant_id,t.id,'transaction')
-          ORDER BY t.id LIMIT 250"""),
-                {"workspace": ledger[3].id},
+          ORDER BY t.id LIMIT :page_size"""),
+                {"workspace": ledger[3].id, "page_size": REFERENCE_PAGE_ROWS},
             )
         )[0]["Plan"]
     pending, names = [value], set()
@@ -128,6 +134,33 @@ async def protected_plan(ledger):
         "node_types": sorted(names),
         "estimated_rows": value["Plan Rows"],
         "estimated_cost": value["Total Cost"],
+    }
+
+
+def aggregate_budget(engine, receipt, budget, model):
+    """Verify the chosen test-only volume model against actual PG settings."""
+    required = minimum_volume_bytes(receipt, model)
+    assert budget >= required > receipt["database_bytes"]
+    expected = expected_postgres_settings(model)
+    names = [name for name in expected if name != "replication_slots"]
+    with engine.connect() as db:
+        actual = dict(
+            db.execute(
+                text(
+                    "SELECT name,current_setting(name) FROM unnest(CAST(:names AS text[])) names(name)"
+                ),
+                {"names": names},
+            ).all()
+        )
+        if model == "checkpoint-bounded":
+            actual["replication_slots"] = db.scalar(
+                text("SELECT count(*) FROM pg_replication_slots")
+            )
+    assert actual == expected, "Actual PostgreSQL settings do not match the chosen volume model"
+    return {
+        "budget_model": model,
+        "minimum_volume_bytes": required,
+        "actual_postgres_settings": actual,
     }
 
 
@@ -144,6 +177,7 @@ async def test_capacity_ten_thousand_before_million(ledger, migration_engine):
         ledger[8].id,
         eur.id,
         10000,
+        batch=SETUP_BATCH_ROWS,
     )
     after = footprint(migration_engine)
     report = capacity_record(migration_engine, before, after, time.perf_counter() - started)
@@ -367,7 +401,8 @@ async def test_million_aggregate_exact_scoped_currency_results(ledger, migration
         receipt["fixture_sha256"] == hashlib.sha256(Path(support.__file__).read_bytes()).hexdigest()
     )
     budget = int(os.environ["FINCOPILOT_P125_VOLUME_LIMIT_BYTES"])
-    assert budget >= receipt["conservative_planning_bytes"] > receipt["database_bytes"]
+    model = os.environ.get("FINCOPILOT_P125_BUDGET_MODEL", "conservative")
+    budget_evidence = aggregate_budget(migration_engine, receipt, budget, model)
     eur = await eur_account(ledger)
     setup = time.perf_counter()
     await asyncio.to_thread(
@@ -378,6 +413,7 @@ async def test_million_aggregate_exact_scoped_currency_results(ledger, migration
         ledger[8].id,
         eur.id,
         TARGETS["aggregate"],
+        batch=SETUP_BATCH_ROWS,
     )
     setup = time.perf_counter() - setup
     measurement = Measurement("aggregate", TARGETS["aggregate"])
@@ -409,6 +445,7 @@ async def test_million_aggregate_exact_scoped_currency_results(ledger, migration
             currency_groups=2,
             footprint=footprint(migration_engine)["relations"],
             protected_plan=await protected_plan(ledger),
+            **budget_evidence,
         )
     )
 
@@ -427,6 +464,7 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
         ledger[8].id,
         eur.id,
         10000,
+        batch=SETUP_BATCH_ROWS,
     )
     setup = time.perf_counter() - setup
     fixture_client, login, _, settings, app = lifecycle_http

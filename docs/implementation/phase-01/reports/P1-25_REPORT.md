@@ -167,3 +167,43 @@ Connection latency starts after semaphore admission; total elapsed/throughput in
 Capacity-v3 atb273cfd has pytest_exit_code0 but observations_count0. Closed diagnostic identifies ValueError/Incomplete load measurements at observation_validation; no failed/skipped XML problem and ownedcleanup=true. The harness incorrectly relies on human pytest stdout lines for structured metrics. Preserve the failed receipt; no numeric capacity or1M fit is inferred. A fixed private bounded structured measurement channel is being implemented without changing datasets, SQL/task deadlines, closed schema or strictJUnit requirements.
 
 Full nativeLinux825units/58.35s pass with strict source-bound evidence/no skips; web126/110.41s and productionbuild pass, TypeScript0errors, ESLint0errors/oneunchangedwarning. NativeLinuxmypy passes142files and actualOpenAPI matches. The earlier plainWindowsmypy OS-attribute mismatch is recorded in P1-23, not silently called a pass. Full PG/broker/golden/restore/OIDC/load results remain pending.
+
+## Bounded SQL geometry and explicit checkpoint test model
+
+Root reports capacity-v5 passed at8786566:10000-record setup36.1069s,
+projected relation growth2620620800 bytes, baseline DB16586419 bytes and
+actual generated WAL43237608 bytes. The unchanged conservative projection is
+9581588819 bytes. These are coordinator native measurements, not a new execution
+by this lane and not proof that1M fits or passes. Earlier failed capacity receipts
+remain failures. A genuine restricted fold/setup statement timeout motivated this
+bounded test-only adaptation; per-statement/SQL/pool limits are unchanged.
+
+Assigned revision from8786566 now uses the shared test budget module's50-row
+reference page and10-row setup batch in all three maintenance fixture callers.
+The fold iteration bound and actual RLS EXPLAIN limit follow the same constant.
+All target counts10000/25000/100/1000/1000000/50, both complete writer replays,
+double aggregate fold, exact money/events/IDs and existing SLO assertions remain.
+The setup writer itself, product APIs, migrations and privacy contracts are not
+edited by this lane.
+
+The1M test keeps the exact raw capacity geometry/helper hash checks and verifies
+the shared `minimum_volume_bytes` for `FINCOPILOT_P125_BUDGET_MODEL` (default
+conservative). For explicitly selected checkpoint-bounded execution it reads actual
+PG settings, including max/min WAL64/32MiB, fsync/full-page writes on, archive mode
+off and no replication slots, and records the verified settings/model/minimum.
+It never sets server configuration. Root alone schedules the disposable hard-capped
+PG3256MiB/tmpfs3000MiB candidate after live memory checks, fixed1GiB reserve and
+768MiB low-memory watchdog; this candidate is not a successful1M run. No unrelated
+image/history pruning, production resource change or task/SQL timeout increase is
+authorized by this test patch. Native retry remains pending here.
+
+Local owned-source validation against the peer's exact shared module661c081:
+`python -m pytest -q tests/backend/unit/test_p125_bounded_load.py tests/backend/unit/test_p125_load_support.py`
+passes15/1.75s, exit0. These execute the actual extracted fold/EXPLAIN/budget
+functions with finite query/settings doubles, including151 records across all
+50-row pages, exact per-currency totals, insufficient budget and every incorrect
+actual setting. They do not measure PG performance or capacity.
+`python -m pytest --collect-only -q tests/backend/integration/p125_load_cases.py`
+collects all6 explicit cases/2.41s, exit0. Ruff and diff checks pass. The peer's
+stdlib module was copied only for local validation and is excluded from this
+lane's commit; root integrates its independent661c081 before this source.
