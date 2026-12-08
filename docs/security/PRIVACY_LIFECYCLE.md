@@ -70,8 +70,11 @@ Artifacts use independently keyed AES-GCM bounded chunks in the existing
 financial PostgreSQL store. Associated data bind job, tenant, requester, scope,
 ordinal and expiry. No bearer download URL or browser storage is used. The
 configured expiry is at most one hour. Expiry cleanup commits before a download
-is denied. Explicit restricted-worker expiry also removes expired chunks in
-bounded batches. Request receipts can remain without plaintext or ciphertext
+is denied. The existing dedicated privacy worker parent timer sweeps its registered
+principal's assigned tenant every10seconds, at most25expired artifacts per tick,
+even when its queue is idle. Downloads deny exact expiry independently. Physical
+purge resumes when that worker and verified authority are available; no outage
+cleanup SLA is claimed. Request receipts can remain without plaintext or ciphertext
 artifacts; their separate retention policy is not invented here.
 
 Erasure blocks source consent, bindings, event delivery and connector leases

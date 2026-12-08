@@ -478,6 +478,7 @@ async def test_private_job_tables_and_worker_capabilities_are_not_app_grants(
             "SELECT * FROM app.privacy_jobs",
             "SELECT * FROM app.privacy_intents",
             "SELECT worker.privacy_claim(:id,:id,:id,:id)",
+            "SELECT worker.privacy_expire_assigned(:id,25)",
         ):
             with pytest.raises(DBAPIError) as error:
                 async with context.session.begin_nested():

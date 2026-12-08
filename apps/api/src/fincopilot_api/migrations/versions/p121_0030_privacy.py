@@ -33,7 +33,7 @@ DO $$ DECLARE item record; BEGIN
    'privacy_authorize','privacy_job_value','privacy_apply_intent_internal','privacy_record_revoke','privacy_existing',
    'privacy_request','privacy_get','privacy_list','privacy_download','privacy_expire','privacy_worker','privacy_claim',
    'privacy_aggregate','privacy_cross_scope','privacy_erase','privacy_export_read','privacy_export_write','privacy_export_rows',
-   'privacy_replay_intent','privacy_record_projection_revoke','privacy_projection_revoke_scope','privacy_fail','privacy_transaction_erase_step','privacy_delivery_uncertain') LOOP
+   'privacy_replay_intent','privacy_record_projection_revoke','privacy_projection_revoke_scope','privacy_fail','privacy_transaction_erase_step','privacy_delivery_uncertain','privacy_expire_assigned') LOOP
   EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC,fincopilot_app',item.signature);
  END LOOP;
 END $$;
@@ -47,7 +47,7 @@ DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_worker') 
  GRANT USAGE ON SCHEMA app TO fincopilot_worker;
  GRANT EXECUTE ON FUNCTION app.privacy_authority_head(),worker.privacy_claim(uuid,uuid,uuid,uuid),
  worker.privacy_export_read(uuid,uuid,uuid,uuid),worker.privacy_export_write(uuid,uuid,uuid,uuid,integer,text,bytea,integer,boolean),
- worker.privacy_erase(uuid,uuid,uuid,uuid),worker.privacy_fail(uuid,uuid,uuid,uuid,text),worker.privacy_aggregate(uuid,uuid),worker.privacy_expire(uuid,uuid,integer)
+ worker.privacy_erase(uuid,uuid,uuid,uuid),worker.privacy_fail(uuid,uuid,uuid,uuid,text),worker.privacy_aggregate(uuid,uuid),worker.privacy_expire(uuid,uuid,integer),worker.privacy_expire_assigned(uuid,integer)
  TO fincopilot_worker;
 END IF; END $$;
 """)
@@ -417,6 +417,13 @@ DECLARE j app.privacy_jobs;removed integer=0;BEGIN
   DELETE FROM app.privacy_chunks WHERE tenant_id=p_tenant AND job_id=j.id;
   UPDATE app.privacy_jobs SET status='expired',reason='expired',revision=revision+1,updated_at=clock_timestamp() WHERE id=j.id;removed=removed+1;
  END LOOP;RETURN removed;
+END $$;
+CREATE FUNCTION worker.privacy_expire_assigned(p_principal uuid,p_limit integer) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE tenant uuid;BEGIN
+ SELECT tenant_id INTO tenant FROM worker.principals WHERE id=p_principal AND db_role=session_user AND status='active';
+ IF NOT FOUND THEN RAISE EXCEPTION 'Privacy worker denied' USING ERRCODE='42501';END IF;
+ PERFORM app.privacy_worker(p_principal,tenant);
+ RETURN worker.privacy_expire(p_principal,tenant,p_limit);
 END $$;
 """
 
