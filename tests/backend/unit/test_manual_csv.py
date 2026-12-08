@@ -99,6 +99,19 @@ async def test_stream_limit_precedes_json_decode_or_authentication():
     assert "x" * 20 not in response.text
 
 
+@pytest.mark.parametrize("source", ["000-00-0000", "0000000000000000", "=sensitive_formula", " "])
+def test_forbidden_source_id_is_not_hashed_or_echoed(source):
+    parsed = parse_csv(
+        "date,description,amount,id\n2026-12-01,Synthetic shop,-1.00," + source + "\n",
+        mapping(source_id_column="id"),
+        "USD",
+    )
+    assert not parsed.rows
+    assert parsed.issues[0].reason == "invalid_source_id"
+    if source.strip():
+        assert source.strip() not in parsed.issues[0].model_dump_json()
+
+
 def test_router_schema_references_real_typed_contracts():
     app = FastAPI()
     app.include_router(router)

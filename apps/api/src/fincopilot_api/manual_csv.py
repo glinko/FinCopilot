@@ -107,7 +107,7 @@ def parse_csv(content: str, mapping: CsvMapping, currency: str) -> ParsedCsv:
                 if len(description) > 200 or unsafe_text(description):
                     raise ValueError("invalid_text")
                 source = value[mapping.source_id_column] if mapping.source_id_column else None
-                if source is not None and (not source.strip() or any(ord(c) < 32 for c in source)):
+                if source is not None and unsafe_text(source):
                     raise ValueError("invalid_source_id")
                 try:
                     facts = SourceFacts(

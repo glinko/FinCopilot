@@ -223,4 +223,29 @@ DECLARE rows jsonb;item jsonb;result jsonb='[]';source app.manual_import_rows;BE
  END LOOP;RETURN result;
 END $$;
 REVOKE ALL ON FUNCTION app.privacy_export_rows(uuid,uuid,uuid,integer,text) FROM PUBLIC,fincopilot_app;
+-- A stable-ID replay may produce arbitrarily many request receipts per account.
+-- Bound those children before the existing privacy account-parent phase.
+ALTER FUNCTION worker.privacy_erase(uuid,uuid,uuid,uuid) RENAME TO privacy_erase_pre_manual;
+REVOKE ALL ON FUNCTION worker.privacy_erase_pre_manual(uuid,uuid,uuid,uuid) FROM PUBLIC,fincopilot_app;
+CREATE FUNCTION worker.privacy_erase(p_principal uuid,p_tenant uuid,p_id uuid,p_claim uuid) RETURNS jsonb
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE claim jsonb;j app.privacy_jobs;removed integer;BEGIN
+ claim=worker.privacy_claim(p_principal,p_tenant,p_id,p_claim);IF claim ? 'terminal' THEN RETURN claim;END IF;
+ SELECT * INTO j FROM app.privacy_jobs WHERE tenant_id=p_tenant AND id=p_id FOR UPDATE;
+ IF j.kind<>'delete' THEN RAISE EXCEPTION 'Privacy operation denied' USING ERRCODE='42501';END IF;
+ IF NOT app.privacy_cross_scope(p_tenant,j.workspace_id) THEN
+  DELETE FROM app.manual_import_batches WHERE ctid IN(SELECT ctid FROM app.manual_import_batches WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
+  GET DIAGNOSTICS removed=ROW_COUNT;
+  IF removed>0 THEN
+   UPDATE app.privacy_jobs SET local_state='running',reason='working',revision=revision+1,updated_at=clock_timestamp() WHERE id=p_id;
+   RETURN jsonb_build_object('continue',true);
+  END IF;
+ END IF;
+ RETURN worker.privacy_erase_pre_manual(p_principal,p_tenant,p_id,p_claim);
+END $$;
+REVOKE ALL ON FUNCTION worker.privacy_erase(uuid,uuid,uuid,uuid) FROM PUBLIC,fincopilot_app;
+DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_worker') THEN
+ REVOKE ALL ON FUNCTION worker.privacy_erase_pre_manual(uuid,uuid,uuid,uuid) FROM fincopilot_worker;
+ GRANT EXECUTE ON FUNCTION worker.privacy_erase(uuid,uuid,uuid,uuid) TO fincopilot_worker;
+END IF;END $$;
 """

@@ -11,7 +11,7 @@ from sqlalchemy import text
 
 from fincopilot_api import finance
 from fincopilot_api.finance_contracts import AccountView
-from fincopilot_api.manual_csv import ParsedCsv, parse_csv
+from fincopilot_api.manual_csv import ParsedCsv, parse_csv, unsafe_text
 from fincopilot_api.manual_import_contracts import (
     CsvConfirmRequest,
     CsvImportReceipt,
@@ -45,6 +45,8 @@ async def create_account(
     context: VerifiedTenantTransaction, value: ManualAccountCreate
 ) -> AccountView:
     context.require_scope(context.scope)
+    if unsafe_text(value.name):
+        raise FinancialValidation("Invalid manual account name")
     details = AccountInput(
         str(value.request_id),
         value.name,

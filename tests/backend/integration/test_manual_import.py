@@ -1,5 +1,6 @@
 """Actual restricted manual writers, duplicate review, privacy and BFF boundaries."""
 
+import asyncio
 import json
 from uuid import uuid4
 
@@ -11,6 +12,7 @@ from fincopilot_api.manual_import_contracts import (
     CsvPreviewRequest,
     ManualAccountCreate,
 )
+from fincopilot_api.worker.privacy import execute_hint
 from fincopilot_financial_domain.errors import FinancialConflict, FinancialValidation
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -160,6 +162,51 @@ async def test_foreign_owner_provider_account_and_revocation_cannot_import(ledge
     assert denied.value.orig.sqlstate == "42501"
 
 
+async def test_concurrent_same_request_commits_once_and_account_payload_is_cas(
+    ledger, migration_engine
+):
+    current = await account(ledger)
+    value = request(current.id)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        before = await manual_import.preview(context, value)
+    identity = uuid4()
+    first, second = await asyncio.gather(
+        imported(ledger, value, expected=before, identity=identity),
+        imported(ledger, value, expected=before, identity=identity),
+    )
+    assert first == second and first.created == 2
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.transactions WHERE account_id=:id"),
+                {"id": current.id},
+            )
+            == 2
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.manual_import_batches WHERE account_id=:id"),
+                {"id": current.id},
+            )
+            == 1
+        )
+    with pytest.raises(DBAPIError) as denied:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await manual_import.confirm(
+                context,
+                CsvConfirmRequest(
+                    **value.model_copy(
+                        update={"csv_text": CSV.replace("20.01", "20.02")}
+                    ).model_dump(),
+                    request_id=identity,
+                    confirmed=True,
+                    preview_digest=before.digest,
+                    acknowledged_rows=[],
+                ),
+            )
+    assert denied.value.orig.sqlstate == "40001"
+
+
 async def test_actual_bff_manual_endpoints_reject_wrong_tenant_and_validate_stream(
     lifecycle_http, ledger
 ):
@@ -247,4 +294,88 @@ async def test_manual_provenance_export_and_erasure_follow_existing_privacy(
                 {"ids": receipt.transactions},
             )
             == 0
+        )
+
+
+async def test_privacy_erases_receipts_in_128_row_steps_and_preserves_other_scope(
+    lifecycle_http, lifecycle_worker, lifecycle_control, ledger, migration_engine
+):
+    current = await account(ledger)
+    receipt = await imported(ledger, request(current.id))
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await privacy.grant(context, ledger[4].id, "financial_data", privacy.POLICY_VERSION)
+    other = await account(ledger, workspace=ledger[4].id)
+    other_receipt = await imported(ledger, request(other.id))
+    # Finite synthetic receipt fixture, not a claim that300 imports ran. All
+    # erasure calls below use the real registered worker/job/current authority.
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO app.manual_import_batches(tenant_id,workspace_id,account_id,request_id,actor_id,input_digest,receipt) SELECT :tenant,:workspace,:account,gen_random_uuid(),:actor,repeat('b',64),'{}'::jsonb FROM generate_series(1,300)"
+            ),
+            {
+                "tenant": current.tenant_id,
+                "workspace": current.source_workspace_id,
+                "account": current.id,
+                "actor": ledger[1].id,
+            },
+        )
+    _, job, _ = await request_job(
+        lifecycle_http,
+        ledger,
+        {
+            "kind": "delete",
+            "scope": {"kind": "workspace", "workspace_id": str(ledger[3].id)},
+            "request_id": str(uuid4()),
+        },
+    )
+    hint = await claim(ledger, job["id"])
+    assert (
+        await asyncio.to_thread(execute_hint, lifecycle_worker, lifecycle_control, hint)
+        == "continue"
+    )
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.manual_import_batches WHERE account_id=:id"),
+                {"id": current.id},
+            )
+            == 301 - 128
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.transactions WHERE id=ANY(:ids)"),
+                {"ids": receipt.transactions},
+            )
+            == 2
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.manual_import_batches WHERE account_id=:id"),
+                {"id": other.id},
+            )
+            == 1
+        )
+    assert await finish(lifecycle_worker, lifecycle_control, hint) == "waiting_backup"
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.manual_import_batches WHERE account_id=:id"),
+                {"id": current.id},
+            )
+            == 0
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.manual_import_rows WHERE account_id=:id"),
+                {"id": current.id},
+            )
+            == 0
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.transactions WHERE id=ANY(:ids)"),
+                {"ids": other_receipt.transactions},
+            )
+            == 2
         )
