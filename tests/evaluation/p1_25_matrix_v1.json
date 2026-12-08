@@ -1,0 +1,499 @@
+{
+  "schema_version": 1,
+  "source_requirement": "docs/phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md#1281-financial-integration-test-catalog",
+  "audited_base": "9e386715177c55a8098488ca23fecce5e6065dee",
+  "evidence_status": "mapped_execution_pending_at_p1_25_revision",
+  "rows": [
+    {
+      "id": "F1-001",
+      "scenario": "Create provider profile",
+      "expected": "Correct authorized user/context mapping",
+      "selectors": [
+        "tests/backend/integration/test_profile_management.py::test_profile_context_is_explicit_and_idempotent"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": "Fixture/real database evidence does not prove live-bank capability."
+    },
+    {
+      "id": "F1-002",
+      "scenario": "Connect bank",
+      "expected": "Verified backend connection",
+      "selectors": [
+        "tests/backend/integration/test_sandbox_connector.py::test_account_connection_is_verified_not_just_success_callback"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": "Fixture/real database evidence does not prove live-bank capability."
+    },
+    {
+      "id": "F1-003",
+      "scenario": "Discover multiple accounts",
+      "expected": "All accounts exposed within authorized scope are imported",
+      "selectors": [
+        "tests/backend/integration/test_account_setup.py::test_complete_inventory_beyond_default_list_page_is_not_truncated"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": "Fixture/real database evidence does not prove live-bank capability."
+    },
+    {
+      "id": "F1-004",
+      "scenario": "Connect business account",
+      "expected": "Correct workspace attribution and independent ownership",
+      "selectors": [
+        "tests/backend/integration/test_attribution.py::test_personal_purchase_on_business_card_stays_private_after_review"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": "Internal synthetic business account/workspace proof; real business institution coverage remains unverified."
+    },
+    {
+      "id": "F1-005",
+      "scenario": "Designate mixed-use account",
+      "expected": "Independent transaction purpose supported",
+      "selectors": [
+        "tests/backend/integration/test_account_setup.py::test_designation_history_does_not_move_source_ownership_or_grant_access"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-006",
+      "scenario": "Initial synchronization",
+      "expected": "Available recent data stored",
+      "selectors": [
+        "tests/backend/integration/test_initial_sync.py::test_all_available_pages_partial_history_exact_metadata_and_idempotence"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-007",
+      "scenario": "Historical backfill",
+      "expected": "Every available page in scope processed",
+      "selectors": [
+        "tests/backend/integration/test_initial_sync.py::test_verified_historical_wakeup_real_broker_crash_and_duplicate_recovery"
+      ],
+      "selection": "exact_case",
+      "layer": "actual_broker",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-008",
+      "scenario": "Repeated webhook",
+      "expected": "No duplicate financial effect",
+      "selectors": [
+        "tests/backend/integration/test_webhook_inbox.py::test_atomic_durable_receipt_duplicates_and_out_of_order_are_only_hints",
+        "tests/backend/integration/test_webhook_worker.py::test_persistent_notification_queue_duplicates_revocation_and_worker_scope"
+      ],
+      "selection": "exact_cases",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-009",
+      "scenario": "Invalid webhook signature",
+      "expected": "Request rejected; no work scheduled",
+      "selectors": [
+        "tests/backend/unit/test_webhook_verification.py::test_http_verify_before_parse_commit_before_ack_default_off_and_private_errors"
+      ],
+      "selection": "exact_case",
+      "layer": "deterministic_unit",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-010",
+      "scenario": "Out-of-order webhook",
+      "expected": "No state corruption or stale overwrite",
+      "selectors": [
+        "tests/backend/integration/test_domain_events.py::test_competing_dispatchers_claim_once_and_reordering_suppresses_old_revision"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-011",
+      "scenario": "Lost webhook",
+      "expected": "Scheduled reconciliation recovers available changes",
+      "selectors": [
+        "tests/backend/integration/test_incremental_sync.py::test_lost_notification_periodic_snapshot_recovers_available_changes"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-012",
+      "scenario": "Failure during pagination",
+      "expected": "No false removals or lost checkpoint",
+      "selectors": [
+        "tests/backend/integration/test_initial_sync.py::test_interrupted_page_retries_keep_checkpoint_and_fence_expired_claim"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-013",
+      "scenario": "Pending to posted",
+      "expected": "Verified purchase not counted twice",
+      "selectors": [
+        "tests/backend/integration/test_reconciliation.py::test_pending_posted_preserves_identity_decisions_history_and_revalidates_allocations"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-014",
+      "scenario": "Transaction amount correction",
+      "expected": "New source revision; allocations revalidated",
+      "selectors": [
+        "tests/backend/integration/test_finance.py::test_source_correction_reopens_and_preserves_history"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-015",
+      "scenario": "Provider removes transaction",
+      "expected": "Verified removal excluded from active totals",
+      "selectors": [
+        "tests/backend/integration/test_reconciliation.py::test_explicit_mock_removal_retains_history_and_absence_never_removes"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-016",
+      "scenario": "Two genuine identical purchases",
+      "expected": "Both records retained",
+      "selectors": [
+        "tests/backend/integration/test_reconciliation.py::test_identical_genuine_purchases_stay_distinct_until_explicit_confirmation"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-017",
+      "scenario": "Account reconnects",
+      "expected": "Verified canonical account identity preserved",
+      "selectors": [
+        "tests/backend/integration/test_reconciliation.py::test_reconnection_reference_maps_without_recreating_canonical_account_or_transaction"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": "Fixture/real database evidence does not prove live-bank capability."
+    },
+    {
+      "id": "F1-018",
+      "scenario": "Same account through two providers",
+      "expected": "Confirmed duplicates not counted twice",
+      "selectors": [
+        "tests/backend/integration/test_reconciliation.py::test_confirmed_cross_provider_account_and_transaction_identity_cutover_and_rollback"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-019",
+      "scenario": "FinGoal unavailable",
+      "expected": "Valid bank facts still persisted",
+      "selectors": [
+        "tests/backend/integration/test_enrichment.py::test_unavailable_distinct_does_not_block_bank_import[result0]",
+        "tests/backend/integration/test_enrichment.py::test_unavailable_distinct_does_not_block_bank_import[result1]",
+        "tests/backend/integration/test_enrichment.py::test_unavailable_distinct_does_not_block_bank_import[result2]"
+      ],
+      "selection": "exact_cases",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": "Real synthetic Quiltt/managed FinGoal observations are separately historical P1-02 evidence, not live/provider outage verification."
+    },
+    {
+      "id": "F1-020",
+      "scenario": "Late enrichment arrives",
+      "expected": "Existing transaction enriched without duplication",
+      "selectors": [
+        "tests/backend/integration/test_enrichment.py::test_replay_partial_late_and_atomic_outbox_preserve_confirmed_decisions"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": "Real synthetic Quiltt/managed FinGoal observations are separately historical P1-02 evidence, not live/provider outage verification."
+    },
+    {
+      "id": "F1-021",
+      "scenario": "Unknown provider category",
+      "expected": "Uncategorized fallback without import failure",
+      "selectors": [
+        "tests/backend/integration/test_taxonomy.py::test_mapping_releases_exact_unknown_late_and_explicit_retraction"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-022",
+      "scenario": "User changes category",
+      "expected": "Automatic enrichment preserves confirmed decision",
+      "selectors": [
+        "tests/backend/integration/test_taxonomy.py::test_category_only_confirmation_conflict_and_owner_correction_preserve_dimensions"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-023",
+      "scenario": "Mixed transaction",
+      "expected": "Finalized allocations exactly reconcile",
+      "selectors": [
+        "tests/backend/integration/test_attribution.py::test_atomic_mixed_review_preserves_bank_category_economic_and_tax"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-024",
+      "scenario": "Business purchase on personal card",
+      "expected": "Attribution recorded without changing ownership",
+      "selectors": [
+        "tests/backend/integration/test_attribution.py::test_business_purchase_on_personal_card_preserves_ownership_and_partial_disclosure"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-025",
+      "scenario": "Personal purchase on business card",
+      "expected": "Potential discrepancy flagged for review",
+      "selectors": [
+        "tests/backend/integration/test_attribution.py::test_personal_purchase_on_business_card_stays_private_after_review"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-026",
+      "scenario": "Internal transfer",
+      "expected": "Candidate generated; no premature confirmed classification",
+      "selectors": [
+        "tests/backend/integration/test_attribution.py::test_transfer_candidates_never_merge_or_reclassify_and_keep_stale_history"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-027",
+      "scenario": "Missing available balance",
+      "expected": "Value remains unknown",
+      "selectors": [
+        "tests/backend/integration/test_data_quality.py::test_zero_available_is_known_and_credit_capacity_is_never_cash"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-028",
+      "scenario": "Multiple currencies",
+      "expected": "No invalid cross-currency summation",
+      "selectors": [
+        "tests/backend/integration/test_data_quality.py::test_currencies_are_separate_and_never_aggregated"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-029",
+      "scenario": "Consent revoked during sync",
+      "expected": "Prohibited late data cannot be committed",
+      "selectors": [
+        "tests/backend/integration/test_initial_sync.py::test_current_consent_at_schedule_start_commit_and_regrant[schedule]",
+        "tests/backend/integration/test_initial_sync.py::test_current_consent_at_schedule_start_commit_and_regrant[start]",
+        "tests/backend/integration/test_initial_sync.py::test_current_consent_at_schedule_start_commit_and_regrant[commit]",
+        "tests/backend/integration/test_initial_sync.py::test_current_consent_at_schedule_start_commit_and_regrant[regrant]"
+      ],
+      "selection": "exact_cases",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-030",
+      "scenario": "Disconnect bank",
+      "expected": "Applicable new synchronization stops",
+      "selectors": [
+        "tests/backend/integration/test_connection_lifecycle.py::test_local_disconnect_persists_blocks_writes_and_old_callbacks_preserves_history"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": "Fixture/real database evidence does not prove live-bank capability."
+    },
+    {
+      "id": "F1-031",
+      "scenario": "Delete financial data",
+      "expected": "Required local and external deletion stages tracked and verified",
+      "selectors": [
+        "tests/backend/integration/test_privacy_lifecycle.py::test_owner_erase_after_revocation_preserves_other_scope_and_has_truthful_backup_receipt"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": "Local erasure and truthful external/backup pending stages; no external destructive call or backup expiry claimed."
+    },
+    {
+      "id": "F1-032",
+      "scenario": "Access another user's connection ID",
+      "expected": "Denied without information disclosure",
+      "selectors": [
+        "tests/backend/integration/test_sandbox_connector.py::test_partial_profile_stale_generation_actor_and_tenant_cannot_obtain_token"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-033",
+      "scenario": "Accountant views business expense",
+      "expected": "Only authorized limited projection exposed",
+      "selectors": [
+        "tests/backend/integration/test_attribution.py::test_projection_is_exact_allowlist_and_scoped_business_part_only"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-034",
+      "scenario": "Provider rate limit",
+      "expected": "Bounded policy-respecting retry",
+      "selectors": [
+        "tests/backend/integration/test_incremental_sync.py::test_retry_after_survives_stop_new_run_and_other_binding"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-035",
+      "scenario": "Worker restarts during import",
+      "expected": "Safe recovery without repeated financial effects",
+      "selectors": [
+        "tests/backend/integration/test_initial_sync.py::test_verified_historical_wakeup_real_broker_crash_and_duplicate_recovery"
+      ],
+      "selection": "exact_case",
+      "layer": "actual_broker",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-036",
+      "scenario": "Import 10,000 records",
+      "expected": "No loss or confirmed duplicates in complete mock dataset",
+      "selectors": [
+        "tests/backend/integration/test_mock_golden.py::test_ten_thousand_golden_pages_replay_keeps_ids_versions_events"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-037",
+      "scenario": "Permission changes",
+      "expected": "Authorization caches and reads updated correctly",
+      "selectors": [
+        "tests/backend/integration/test_browser_tenants.py::test_lifecycle_or_membership_generation_invalidates_active_session[UPDATE app.tenant_memberships SET status='revoked' WHERE tenant_id=:id AND user_id=:user]",
+        "tests/backend/integration/test_browser_tenants.py::test_lifecycle_or_membership_generation_invalidates_active_session[UPDATE app.tenants SET status='suspended' WHERE id=:id]",
+        "tests/backend/integration/test_browser_tenants.py::test_lifecycle_or_membership_generation_invalidates_active_session[UPDATE app.tenant_memberships SET role='tenant_user' WHERE tenant_id=:id AND user_id=:user]"
+      ],
+      "selection": "exact_cases",
+      "layer": "restricted_pg_bff",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-038",
+      "scenario": "Incomplete bank snapshot",
+      "expected": "Existing records not falsely removed",
+      "selectors": [
+        "tests/backend/integration/test_initial_sync.py::test_unordered_history_and_incomplete_snapshots_preserve_confirmed_state"
+      ],
+      "selection": "exact_case",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-039",
+      "scenario": "Inspect application logs",
+      "expected": "No tokens or unredacted financial payloads",
+      "selectors": [
+        "tests/backend/unit/test_telemetry.py::test_untrusted_library_messages_names_extras_and_tracebacks_are_ignored",
+        "tests/backend/integration/test_privacy_lifecycle_workers.py::test_actual_privacy_export_runtime_persistent_restart_and_duplicate_delivery"
+      ],
+      "selection": "exact_cases",
+      "layer": "deterministic_unit",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    },
+    {
+      "id": "F1-040",
+      "scenario": "Stale financial data",
+      "expected": "Readiness returns appropriate warning or not-ready state",
+      "selectors": [
+        "tests/backend/integration/test_data_quality.py::test_missing_stale_future_balance_never_uses_local_recording_time[None]",
+        "tests/backend/integration/test_data_quality.py::test_missing_stale_future_balance_never_uses_local_recording_time[when1]",
+        "tests/backend/integration/test_data_quality.py::test_missing_stale_future_balance_never_uses_local_recording_time[when2]"
+      ],
+      "selection": "exact_cases",
+      "layer": "restricted_pg",
+      "provider_scope": "synthetic_only",
+      "coverage_limit": null
+    }
+  ]
+}

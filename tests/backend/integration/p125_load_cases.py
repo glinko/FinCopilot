@@ -105,6 +105,32 @@ async def exact_aggregate(ledger, maximum=1000000):
     return [(key[0], key[1], value[0], value[1]) for key, value in sorted(groups.items())]
 
 
+async def protected_plan(ledger):
+    """Actual app-role/RLS plan, with literals/UUIDs/predicates suppressed."""
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        value = (
+            await context.session.scalar(
+                text("""EXPLAIN (FORMAT JSON)
+          SELECT t.id,v.currency,v.currency_exponent,v.amount_minor FROM app.transactions t
+          JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
+          WHERE t.source_workspace_id=:workspace AND v.status='posted' AND app.reconciliation_current(t.tenant_id,t.id,'transaction')
+          ORDER BY t.id LIMIT 250"""),
+                {"workspace": ledger[3].id},
+            )
+        )[0]["Plan"]
+    pending, names = [value], set()
+    while pending:
+        node = pending.pop()
+        names.add(node["Node Type"])
+        pending.extend(node.get("Plans", []))
+    return {
+        "scope": "authorized_owner_rls",
+        "node_types": sorted(names),
+        "estimated_rows": value["Plan Rows"],
+        "estimated_cost": value["Total Cost"],
+    }
+
+
 async def test_capacity_ten_thousand_before_million(ledger, migration_engine):
     selected("capacity")
     eur = await eur_account(ledger)
@@ -121,6 +147,7 @@ async def test_capacity_ten_thousand_before_million(ledger, migration_engine):
     )
     after = footprint(migration_engine)
     report = capacity_record(migration_engine, before, after, time.perf_counter() - started)
+    report["protected_plan"] = await protected_plan(ledger)
     assert await exact_aggregate(ledger) == [
         ("EUR", 2, 5000, reference_total(10000, 1)),
         ("USD", 2, 5000, reference_total(10000, 0)),
@@ -203,6 +230,7 @@ async def test_profile_twenty_five_thousand_actual_writer_replay(
                 preserved_identities=True,
                 history_coverage="unknown",
                 footprint=footprint(migration_engine)["relations"],
+                protected_plan=await protected_plan(ledger),
             )
         )
 
@@ -380,6 +408,7 @@ async def test_million_aggregate_exact_scoped_currency_results(ledger, migration
             aggregate_operation="bounded_current_authorized_reference_fold",
             currency_groups=2,
             footprint=footprint(migration_engine)["relations"],
+            protected_plan=await protected_plan(ledger),
         )
     )
 
@@ -406,7 +435,11 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
     assert cookie
     from fincopilot_api.providers.quiltt import QuilttClient
 
+    provider_attempts = 0
+
     async def forbidden(*args, **kwargs):
+        nonlocal provider_attempts
+        provider_attempts += 1
         raise AssertionError("Load read attempted provider acquisition")
 
     monkeypatch.setattr(QuilttClient, "_request", forbidden)
@@ -448,9 +481,10 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
         transport="asgi_in_process_real_pg_bff",
         offered_clients=50,
         api_target_p95_seconds=0.5,
-        zero_provider_calls=True,
+        provider_acquisition_attempts=provider_attempts,
     )
     emit(report)
+    assert provider_attempts == 0
     assert codes == [200] * TARGETS["api"], "API load returned unavailable/error statuses"
     assert report["p95_seconds"] < 0.5, "Existing Phase1 API P95 target missed"
 
