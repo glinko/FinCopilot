@@ -240,6 +240,26 @@ BATCH_INVARIANTS = frozenset(
         ),
         (
             "tests.backend.integration.test_privacy_lifecycle",
+            "test_private_binding_audit_rejects_missing_foreign_and_stale_proof[missing]",
+        ),
+        (
+            "tests.backend.integration.test_privacy_lifecycle",
+            "test_private_binding_audit_rejects_missing_foreign_and_stale_proof[foreign_workspace]",
+        ),
+        (
+            "tests.backend.integration.test_privacy_lifecycle",
+            "test_private_binding_audit_rejects_missing_foreign_and_stale_proof[stale_claim]",
+        ),
+        (
+            "tests.backend.integration.test_privacy_lifecycle",
+            "test_private_binding_audit_rejects_missing_foreign_and_stale_proof[stale_registration]",
+        ),
+        (
+            "tests.backend.integration.test_privacy_lifecycle",
+            "test_unverified_private_erasure_receipt_cannot_commit",
+        ),
+        (
+            "tests.backend.integration.test_privacy_lifecycle",
             "test_worker_rejects_another_principal_claim_and_actual_current_authority",
         ),
         (
