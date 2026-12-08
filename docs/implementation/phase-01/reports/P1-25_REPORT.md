@@ -225,3 +225,13 @@ calibration does not cover. The optional checkpoint model remains a planning
 estimate rather than a guaranteed filesystem bound; any1M trial must retain
 hard owned-container caps and monitoring through cleanup. Existing review
 services and activation flags remain unchanged.
+
+Fresh external metadata verification at2026-12-08T20:51:33Z used the existing
+Windows current-user DPAPI Sandbox credential and protected Environment
+descriptor, with the current source clients. Actual
+`QuilttProfileClient.verify_environment()` and `QuilttClient.verify_schema()`
+both returned successfully, exit0: matching Environment, mode SANDBOX, API
+version2026-04-01 and selected FinGoal response fields verified. No Profile was
+created and no financial record was read. This is fresh metadata/contract-shape
+evidence, separate from the accepted P1-15 synthetic transaction experiment; it
+does not claim a new transaction/enrichment, delivery, production or rights test.
