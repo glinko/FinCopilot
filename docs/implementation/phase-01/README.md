@@ -1,5 +1,9 @@
 # Phase 1 — Financial Data Foundation
 
+Latest roadmap-only refresh from5d6ed79 at2026-12-08T11:57:20Z:
+Phase1/P1-20,20 completions, no percentage, stale=false, HTTPS200. Actual runtime
+release/images/start times are unchanged; application remains91255b1/0028.
+
 Current source checkpoint: P1-20 completed, implementer_verified at34255f3 under
 STEP_ACCEPTANCE_POLICY and the accepted ADR-022 recipient read/list decision.
 20 closed steps/26 visible, no approved denominator/percentage or phase acceptance.

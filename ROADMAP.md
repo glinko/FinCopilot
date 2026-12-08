@@ -9,6 +9,10 @@ Phase1 has20 closed steps/26 visible; denominator/percentage and phase acceptanc
 remain unapproved. P1-21 is next on a fresh continuation; no second task starts.
 P1-20 remains source work, with no application deployment or provider activation.
 
+Latest progress-only publication:5d6ed79 at2026-12-08T11:57:20Z shows
+Phase1/P1-20,20 closed/26 visible, unknown percentage, stale=false, HTTPS200.
+Runtime markers/images/start times remain unchanged; see the P1-20 report.
+
 Current publication: accepted main91255b1 deployed review/synthetic, schema0028.
 Maintainer accepted18a9402; tested product798e3b8 remains unchanged.
 See [actual receipt](docs/implementation/review-environment/P1-19_PUBLICATION.md).

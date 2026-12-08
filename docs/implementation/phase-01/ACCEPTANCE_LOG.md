@@ -21,6 +21,16 @@ no approved numerical denominator/percentage or phase acceptance; P1-26 remains
 independent. P1-21 is next only on fresh continuation. No push/main merge/Actions
 or app deployment; standing roadmap metadata refresh remains separate.
 
+
+Progress-only publication2026-12-08T11:57:20.229673Z from
+5d6ed79eef1a56772f83dc3c4a0eb6f8166f8cb5: actual deployed reader confirms
+Phase1/P1-20,20 completed/26 visible, mandatory/percentage unknown, stale=false;
+canonical HTTPS/roadmap200. Runtime release/deployment markers, six healthy
+container IDs/images/start times are exactly unchanged. Application stays
+review-20261207-p119-91255b1/schema p118_0028; P1-20 source is not deployed.
+Protected prior metadata/receipt are archived at
+/srv/fincopilot/deployment-records/p120-metadata-5d6ed79e-publication.
+
 ## OIDC/tenant repair — maintainer_accepted,2026-12-07
 
 Maintainer: «Принято. Запуш в мейн, задеплой». Accepts delivered

@@ -442,3 +442,41 @@ costs and later analytics retain their separate owners. The79 dedicated-broker
 omissions are not passes; unchanged worker code is not newly executed here.
 Historical failures remain recorded. Original root user edits/main8aa5c96 are
 preserved; no push, Actions, main integration or application deployment.
+
+## Final committed-source validation and metadata publication
+
+Completion source5d6ed79eef1a56772f83dc3c4a0eb6f8166f8cb5 is checked natively:
+`.venv/bin/python /srv/fincopilot/deployment-records/p120-completion-check.py`,
+exit0. Production code, tests, scripts, workers, infrastructure, generated
+contracts, locks, scanner configuration and all migration/format baselines are
+byte-identical to tested34255f3. Full task secret delta8aa5c96..5d6ed79 has zero
+findings with unchanged detector configuration; adjacent generic-key/synthetic
+canary negatives still work. Native pytest progress/publisher checks:39 pass,
+12 subtests/4.27s, no omissions. Syntax/link/hygiene passes696 text files.
+Snapshot consistency confirms Phase1/P1-20,20 completed/26 visible, unknown
+mandatory denominator/percentage, P1-21 pending and P1-26 independent phase review.
+
+Standing roadmap-only publication authority is applied through the existing
+locked/archive/rollback procedure, using the already accepted unchanged exporter
+and deployed model. First launching the helper with system python3 failed its
+module import before any lock/write; using the repository .venv/bin/python fixes
+that environment invocation. The actual venv publication exits0; no permission,
+assertion, source data or timeout was changed to address the import error.
+
+
+Progress-only publication2026-12-08T11:57:20.229673Z from
+5d6ed79eef1a56772f83dc3c4a0eb6f8166f8cb5: actual deployed reader confirms
+Phase1/P1-20,20 completed/26 visible, mandatory/percentage unknown, stale=false;
+canonical HTTPS/roadmap200. Runtime release/deployment markers, six healthy
+container IDs/images/start times are exactly unchanged. Application stays
+review-20261207-p119-91255b1/schema p118_0028; P1-20 source is not deployed.
+Protected prior metadata/receipt are archived at
+/srv/fincopilot/deployment-records/p120-metadata-5d6ed79e-publication.
+
+The deployed API validates the staged and installed snapshot, including all26
+visible tasks and20 actual completion entries. Previous snapshot8aa5c96 is an
+ancestor; no newer checkpoint is overwritten. Normal HTTPS200 and unchanged
+runtime markers/images/start times are verified before success. No temporary
+financial account/user, app rollout, push/main merge or Actions run is involved.
+This receipt-only addition changes no tested product, acceptance state or public
+projection fields; its source publication remains the verified5d6ed79 checkpoint.

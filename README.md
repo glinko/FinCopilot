@@ -1,5 +1,9 @@
 # Financial Copilot
 
+Latest roadmap-only refresh from5d6ed79 at2026-12-08T11:57:20Z:
+Phase1/P1-20,20 completions, no percentage, stale=false, HTTPS200. Actual runtime
+release/images/start times are unchanged; application remains91255b1/0028.
+
 P1-20 source is completed under delegated step verification: bounded local
 financial API/UI and ADR-022 read-only business portions over existing grants.
 657 Python units,112 frontend/8 Node contracts,383 current PostgreSQL cases
