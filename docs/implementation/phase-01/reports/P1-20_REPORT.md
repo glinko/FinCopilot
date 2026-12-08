@@ -56,3 +56,40 @@ and later preview failures remain follow-ups; no scanner change inferred.
 
 Inspection and baseline complete. Implementation, generated contract, relevant
 integration/browser checks, documentation impact and final evidence remain.
+
+## Actual verification checkpoint
+
+Candidate556e26dd8ab2ec402ab3d8315dc9f9f6205e834d: restricted native Linux VM,
+existing isolated nonce-owned PostgreSQL/Redis harness, fixed SQL limits. Eight
+new actual BFF/session/DB cases pass (12.68s), strict eight-case/no-skip XML check,
+DB-loss readiness503/liveness200 and owned cleanup pass. Native
+`/srv/fincopilot/p015-verification/.venv/bin/python scripts/ci-check.py python`:
+exit0,645 units/18.49s/zero omissions,123 typed source modules,126 formatted files,
+107 unchanged debt files and all28 immutable migration pins retained. Repository,
+infrastructure and frozen-lock checks in that command pass. Logs:
+`/srv/fincopilot/deployment-records/p120-initial-focused.log` and
+`p120-initial-python.log`. No shared review data or live provider was used.
+
+Initial full web regression:101 pass/one failure because the old navigation test
+still expected eight links after Transactions/Connections were added. Updated its
+exact expected route list to ten, keeping the no-workspace-grant assertions; focused
+navigation now passes. New five financial web tests pass. An earlier test-only
+mock returned a fresh scope on every render and looped requests; fixed the mock's
+scope identity, stopped that owned run and reran. No production guard was weakened.
+Initial lint errors were resolved using the existing scheduled initial-load pattern;
+current lint has zero errors and the one unchanged review-profile warning.
+
+Initial Windows unit run:640 pass,3 fail,2 platform skips. One failure was the
+exact old OpenAPI path list, now updated for seven explicit new routes. The two
+other failures use unavailable Windows os.O_NOFOLLOW/fcntl. Native645/645 above
+is actual Linux evidence; Windows failures/skips are not relabeled as passes.
+Named quality metrics corrected the positional-tuple generated-client mismatch;
+actual OpenAPI/client generation, strict types and mypy now pass. Existing OpenAPI
+paths and schemas are structurally unchanged; additions are compatible.
+
+Post-candidate: add the32-record/equal-date stable pagination regression and real
+OIDC browser financial flow, exact client object-ID checks, current route-list
+regression and required contract/security/roadmap docs. These deltas need native
+verification at their own committed revision. ADR-021 API/UI decision is pending;
+no recipient route/UI is implemented or claimed. P1-21 async export/erasure remains
+separate; no fabricated endpoint, completion or retention promise.

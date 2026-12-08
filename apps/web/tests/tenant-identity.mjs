@@ -611,7 +611,61 @@ try {
       interpreted.data.classification.provenance === "user_confirmed" &&
       interpreted.data.amount.amount_minor === "-9007199254740993",
   );
+  stage = "P1-20 actual account detail and unknown balance";
+  await page.goto(origin + "/accounts/" + accountRows.data[0].id);
+  await page.getByRole("heading", { name: "Balance observations", exact: true }).waitFor();
+  await page.getByText(/available: Unknown.*observed: Unknown/).waitFor();
+  stage = "P1-20 database-backed history and exact bank money";
+  await page.goto(origin + "/transactions");
+  await page.getByText("−90071992547409.93 USD", { exact: true }).waitFor();
+  await page.getByLabel("Merchant search").fill("absent synthetic merchant");
+  await page.getByRole("button", { name: "Apply filters", exact: true }).click();
+  await page.getByText("No matching transactions in this window.", { exact: true }).waitFor();
+  await page.getByLabel("Merchant search").fill("");
+  await page.getByRole("button", { name: "Apply filters", exact: true }).click();
+  await page.getByText("−90071992547409.93 USD", { exact: true }).waitFor();
+  stage = "P1-20 explicit category save with keyboard";
+  await page.goto(origin + "/transactions/" + financialId);
+  await page.getByLabel("Internal category", { exact: true }).selectOption("expenses.equipment");
+  const categorySaved = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/financial/transactions/" + financialId + "/category"));
+  await page.getByRole("button", { name: "Save category", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  require((await categorySaved).status() === 200);
+  stage = "P1-20 allocation validation and atomic purpose save";
+  await page.getByLabel("Replace allocations in the same atomic save").check();
+  await page.getByLabel("Transaction purpose", { exact: true }).selectOption("personal");
+  await page.getByLabel("Signed minor units 1", { exact: true }).fill("-1");
+  const rejectedParts = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/financial/transactions/" + financialId + "/purpose"));
+  await page.getByRole("button", { name: "Save purpose", exact: true }).click();
+  require((await rejectedParts).status() === 422);
+  await page.getByRole("alert").filter({ hasText: "exactly match" }).waitFor();
+  await page.getByLabel("Signed minor units 1", { exact: true }).fill("-9007199254740993");
+  const purposeSaved = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/financial/transactions/" + financialId + "/purpose"));
+  await page.getByRole("button", { name: "Save purpose", exact: true }).click();
+  const savedPurpose = await purposeSaved;
+  require(savedPurpose.status() === 200 && (await savedPurpose.json()).transaction.amount.amount_minor === "-9007199254740993");
+  stage = "P1-20 concurrent category correction preserves draft on conflict";
+  const beforeConflict = await api(page, "/api/v1/financial/transactions/" + financialId + "?mode=unified", { headers: proofs(active, a) });
+  require(beforeConflict.status === 200);
+  const intervening = await api(page, "/api/v1/financial/transactions/" + financialId + "/category?mode=unified", {
+    method: "POST", headers: { ...proofs(active, a), "Content-Type": "application/json" },
+    body: JSON.stringify({ source_revision: 1, classification_revision: 1,
+      category_revision: beforeConflict.data.category_revision, category_code: "expenses.food.groceries", request_id: crypto.randomUUID() }),
+  });
+  require(intervening.status === 200);
+  await page.getByLabel("Internal category", { exact: true }).selectOption("expenses.software");
+  const conflicted = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/financial/transactions/" + financialId + "/category"));
+  await page.getByRole("button", { name: "Save category", exact: true }).click();
+  require((await conflicted).status() === 409);
+  await page.getByRole("alert").filter({ hasText: "Your draft was kept" }).waitFor();
+  require((await page.getByLabel("Internal category", { exact: true }).inputValue()) === "expenses.software");
+  await page.getByRole("button", { name: "Cancel category", exact: true }).click();
+  require((await page.getByLabel("Internal category", { exact: true }).inputValue()) === "expenses.equipment");
+  stage = "P1-20 foreign tenant cannot read stored history or source revisions";
   active = await choose(page, b);
+  for (const suffix of ["", "/history"]) {
+    require((await api(page, "/api/v1/financial/transactions/" + financialId + suffix + "?mode=unified", { headers: proofs(active, b) })).status === 404);
+  }
   require(
     (
       await api(page, "/api/v1/transactions?mode=unified", {

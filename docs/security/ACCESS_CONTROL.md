@@ -1,5 +1,12 @@
 # Access and audit controls — P0-11
 
+P1-20 adds the [financial browser](../architecture/FINANCIAL_BROWSER.md) over the
+same locked BFF/current-generation/source-Owner/financial_data authority. Its
+filters, cursor, bank history, category/purpose writes and quality reads do not
+grant access. Enrichment evidence has its independent accepted gate; denial makes
+it unknown while retaining authorized bank facts. ADR-021 recipient disclosure
+stays internal until a separately recorded API/UI decision. No new role/table grant.
+
 Scope: current synthetic application, not production certification. Authorization
 is verified identity AND active tenant/member AND source permission AND applicable
 purpose consent. Neither tenant_admin nor operators have an application financial

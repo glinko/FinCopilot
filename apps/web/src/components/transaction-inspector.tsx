@@ -60,7 +60,11 @@ export function TransactionInspector({
       if (!past.data) checkResponse(past.response.status);
       if (
         current.data!.transaction.tenant_id !== tenantScope.tenant ||
-        past.data!.tenant_id !== tenantScope.tenant
+        current.data!.transaction.id !== identity ||
+        past.data!.tenant_id !== tenantScope.tenant ||
+        past.data!.items.some(
+          (row) => row.id !== identity || row.tenant_id !== tenantScope.tenant,
+        )
       )
         throw new Error("Invalid scope");
       if (abort.signal.aborted || !isCurrent()) return;
@@ -75,8 +79,13 @@ export function TransactionInspector({
     }
   }, [tenantScope, scope, isCurrent, identity, offset]);
   useEffect(() => {
-    const timer = window.setTimeout(() => { void reload(); }, 0);
-    return () => { window.clearTimeout(timer); pending.current?.abort(); };
+    const timer = window.setTimeout(() => {
+      void reload();
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      pending.current?.abort();
+    };
   }, [reload]);
   const saved = (record: FinancialRecord) => {
     if (isCurrent()) {
@@ -237,7 +246,10 @@ function CategoryEditor({
             setMessage(financialMessage(result.response.status));
             return;
           }
-          if (result.data.transaction.tenant_id !== tenantScope.tenant)
+          if (
+            result.data.transaction.tenant_id !== tenantScope.tenant ||
+            result.data.transaction.id !== initial.transaction.id
+          )
             throw new Error("Invalid scope");
           saved(result.data);
         } catch {
@@ -353,7 +365,10 @@ function PurposeEditor({
         setMessage(financialMessage(result.response.status));
         return;
       }
-      if (result.data.transaction.tenant_id !== tenantScope.tenant)
+      if (
+        result.data.transaction.tenant_id !== tenantScope.tenant ||
+        result.data.transaction.id !== initial.transaction.id
+      )
         throw new Error("Invalid scope");
       saved(result.data);
     } catch {

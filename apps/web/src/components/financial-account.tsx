@@ -63,7 +63,12 @@ function ScopedAccount({ identity }: { identity: string }) {
         if (!history.data) checkResponse(history.response.status);
         if (
           current.data!.tenant_id !== tenantScope.tenant ||
-          history.data!.some((row) => row.tenant_id !== tenantScope.tenant)
+          current.data!.id !== identity ||
+          history.data!.some(
+            (row) =>
+              row.tenant_id !== tenantScope.tenant ||
+              row.account_id !== identity,
+          )
         )
           throw new Error("Invalid scope");
         if (abort.signal.aborted || !isCurrent()) return;

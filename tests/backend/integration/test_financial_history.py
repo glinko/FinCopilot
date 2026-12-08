@@ -86,6 +86,30 @@ async def test_filtered_empty_windows_still_have_stable_continuation(history_htt
     assert len(seen) == 3 and page["next_cursor"] is None
 
 
+async def test_many_equal_date_records_page_once_in_stable_uuid_order(history_http, ledger):
+    client, headers, tx = history_http
+    expected = {str(tx.id)}
+    for index in range(31):
+        expected.add(str((await imported(ledger, "bounded-" + str(index))).id))
+    seen = []
+    cursor = None
+    for _ in range(3):
+        result = await client.get(
+            BASE + "/transactions",
+            headers=headers,
+            params=query(limit=15, **({"cursor": cursor} if cursor else {})),
+        )
+        assert result.status_code == 200, result.text
+        value = result.json()
+        assert value["scanned"] <= 15
+        seen.extend(row["transaction"]["id"] for row in value["items"])
+        cursor = value["next_cursor"]
+        if cursor is None:
+            break
+    assert cursor is None and len(seen) == 32
+    assert seen == sorted(expected)
+
+
 async def test_public_detail_and_bank_revision_history_preserve_original_money(
     history_http, ledger
 ):

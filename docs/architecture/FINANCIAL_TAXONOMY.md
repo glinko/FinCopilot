@@ -1,5 +1,10 @@
 # Financial taxonomy — P1-16
 
+P1-20's [financial browser](FINANCIAL_BROWSER.md) adds an explicit BFF category
+confirmation/read surface over this accepted service and its exact revision/
+idempotency fences. This is a compatible consumer, not a precedence or source
+authority change. The original P1-16-only delivery scope below remains historical.
+
 Contract: `fincopilot_financial_domain.taxonomy`, internal service
 `fincopilot_api.taxonomy`, additive migration `p116_0024`. This is source work,
 not runtime/provider activation. [ADR-020](../decisions/ADR-020-category-confirmation-precedence.md)

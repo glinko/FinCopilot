@@ -1,5 +1,11 @@
 # Data quality and readiness — P1-19
 
+P1-20's [financial browser](FINANCIAL_BROWSER.md) adds qualified local presentation
+and a BFF evaluation endpoint. Ages and period are explicitly supplied and echoed;
+no proposed product defaults/SLA are adopted. HTTP metrics use named fields for
+exact numerator/denominator/basis rather than positional JSON pairs. Original
+P1-19 service-only scope and actual evidence below remain historical.
+
 Internal contract: `fincopilot_financial_domain.quality` and
 `fincopilot_api.data_quality.evaluate`. Database-first, Owner/current
 financial_data-consent scope only. No HTTP/UI, provider refresh, extra enrichment,

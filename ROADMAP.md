@@ -1,5 +1,10 @@
 # Financial Copilot — Development Roadmap
 
+Current development: P1-20 is in progress on codex/p1-20-financial-ui from8aa5c96.
+Bounded local financial API/UI implementation and verification are tracked in its
+[report](docs/implementation/phase-01/reports/P1-20_REPORT.md). It is not deployed
+or counted as completed; the publication below remains the actual runtime.
+
 Current publication: accepted main91255b1 deployed review/synthetic, schema0028.
 Maintainer accepted18a9402; tested product798e3b8 remains unchanged.
 See [actual receipt](docs/implementation/review-environment/P1-19_PUBLICATION.md).

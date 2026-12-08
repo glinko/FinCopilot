@@ -1,0 +1,108 @@
+# Financial history API and browser — P1-20
+
+Source scope: synthetic development, existing canonical PostgreSQL and accepted
+P1-13/14/16/17/19 services. This document does not activate a provider, financial
+worker, production banking, export or deletion service.
+
+## Compatible API surface
+
+The existing `/api/v1/accounts`, balances, transactions, legacy classification/
+allocation, account-designation, connection lifecycle and consent endpoints stay
+compatible. New typed routes are below `/api/v1/financial`:
+
+| Route | Behavior |
+|---|---|
+| `GET /categories` | Versioned internal category catalogue |
+| `GET /transactions` | Bounded local canonical history and server filters |
+| `GET /transactions/{identity}` | Bank facts, independent category/purpose projections and revision fences |
+| `GET /transactions/{identity}/history` | Bounded immutable bank revision history |
+| `POST /transactions/{identity}/category` | Explicit category-only confirmation using source/classification/category revisions and request UUID |
+| `POST /transactions/{identity}/purpose` | Explicit purpose feedback and optional atomic allocation replacement using input digest/review revision/request UUID |
+| `GET /data-quality` | Qualified bounded local readiness under explicitly supplied evaluation ages/period |
+
+These routes use the existing locked browser session, explicit selected tenant,
+current session generation and freshly authorized workspace scope. Mutations also
+require same-origin CSRF. Source Owner and current financial_data consent are
+independent from membership and attribution. Foreign/missing source objects
+return404; stale revisions return409, invalid financial inputs422. Responses and
+error logs do not include provider tokens or private upstream identifiers.
+
+## Bounded history, filtering and clocks
+
+One request scans at most25 authorized canonical headers plus one existence-only
+overflow row, ordered by immutable UUID. Source RLS and confirmed reconciliation
+exclusions apply before the bound. An optional authorized account filters the
+source window. Merchant substring (literal, case-insensitive), category, purpose,
+bank state, selected-route enrichment status, category evidence, review flag and
+inclusive dates are evaluated on the server against that bounded window. The
+browser never retrieves all history to filter it.
+
+`next_cursor` is the last scanned UUID, including when no records match. An empty
+filtered page can have a continuation. `scanned` describes only authorized headers
+in this window; there is no hidden/global total. Follow-up requests reauthorize
+and re-read current local state; this is not a snapshot across concurrent writes.
+New records inserted before a cursor require restarting the scan. End of local
+scan never proves complete bank delivery or absence of a transaction at a bank.
+
+All reads are local, with no provider calls, refresh job or enrichment submission.
+Source bank access remains independent from enrichment history authority. A denied
+P1-16 snapshot rolls back its read savepoint and marks category/enrichment evidence
+unavailable/unknown while retaining authorized bank facts and purpose. Selected
+enrichment status is read only after the accepted snapshot has locked its source/
+route authority. Unknown status is not failed/complete/aligned. Original bank
+category and effective internal category are separate.
+
+Bank revision history preserves original amounts/dates/merchant/status and the
+revision number. It does not attach current classifications or allocations to an
+old bank version. History bounds remain1–100 and offset0–10000. Selected balance
+observations retain null values, source-current markers, source observation versus
+local retrieval timestamps and separate cash/debt/credit meaning.
+
+## Explicit review and readiness
+
+Category and purpose have separate save/cancel actions and revision fences. New
+provider suggestions do not overwrite confirmation. An intervening manual decision
+creates the accepted conflict; the Owner resolves it explicitly. Source facts
+cannot be submitted to the new decision endpoints. Purpose and optional signed
+allocation replacement commit together through the existing restricted writer;
+incorrect sum/currency/sign/target or stale input leaves both unchanged. The UI
+accepts integer minor-unit strings and uses BigInt only for formatting, not a
+second financial calculation engine. Attribution does not grant disclosure or
+establish deductibility.
+
+409/422 and unconfirmed network outcomes retain the draft and never auto-retry a
+write. Cancel restores the loaded draft baseline; explicit reload discards drafts
+and obtains new source/revision fences. Identical request UUID/body replay uses
+the accepted idempotency contract. If a response is lost, reload before another
+save; there is no automatic new-key replay.
+
+Readiness requires explicit dates and integer maximum ages from its caller. No
+24/48/72-hour freshness default or bank update SLA is adopted. The response echoes
+ages, evaluation/policy/rule versions, capability, purpose, separate currency groups,
+dimensions, exact numerator/denominator/basis metrics and sample truncation. Missing
+source time/coverage stays unknown. Evaluation is not authorization for later reads.
+
+## Browser and separate lifecycle work
+
+Reuse the existing shell and workspace selector. `/transactions`, `/review`,
+`/transactions/{id}`, `/accounts/{id}` and `/connections` use the existing scoped
+services; `/accounts` retains the existing explicit connect/import and demo flow.
+Labels, native form controls, keyboard submission, responsive table scrolling,
+loading/error/empty/partial/unknown states and explicit conflict text are required.
+Tenant/session/workspace changes unmount scoped state, abort pending reads and
+reject late results. Errors clear private history; failed saves do not invent success.
+
+`/settings/privacy` continues explicit consent listing/revocation. Async protected
+exports, deletion/retention/restore suppression remain P1-21; no placeholder button
+claims those operations completed. ADR-021's limited business disclosure remains
+internal-only unless the maintainer separately approves this task's API/UI extension.
+No new Accountant enrollment or broad source grant is implied.
+
+## Schema, rollback and handoff
+
+No migration, dependency upgrade, new role, table grant or SQL timeout increase.
+All28 accepted migration bodies and immutable pins stay unchanged. Revert callers/
+API additions together if needed; existing immutable bank and review history remains.
+OpenAPI/client are generated from actual FastAPI models. P1-21/22/25 own their
+remaining lifecycle/cost/integrated evidence; Phase2 consumes qualified local
+projections and must not treat suggestions, truncation or unknown coverage as facts.

@@ -6,7 +6,7 @@ import { TenantProvider } from "@/components/tenant-provider";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/today" }));
 
-it("shows all eight routes and never assumes a workspace grant", async () => {
+it("shows the current routes and never assumes a workspace grant", async () => {
   vi.stubGlobal(
     "fetch",
     async (request: Request) =>
@@ -40,10 +40,12 @@ it("shows all eight routes and never assumes a workspace grant", async () => {
     "Today",
     "Understand",
     "Future",
+    "Transactions",
     "Review",
     "Journey",
     "Ask AI",
     "Accounts",
+    "Connections",
     "Settings",
   ];
   expect(within(navigation).getAllByRole("link")).toHaveLength(labels.length);
