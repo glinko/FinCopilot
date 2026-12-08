@@ -241,3 +241,66 @@ async def test_balance_and_inventory_queries_have_distinct_actual_attempt_units(
     finally:
         await client.aclose()
     assert [row[0] for row in capture.rows] == ["inventory", "balance"]
+
+
+def test_all_permitted_provider_labels_stay_within_private_collection_bound():
+    from fincopilot_api.telemetry.events import OPERATIONS, OUTCOMES
+    from fincopilot_api.telemetry.metrics import DEPENDENCIES, QUEUES
+
+    t = Telemetry("api")
+    for provider in ("quiltt", "mock"):
+        for operation in usage.OPERATIONS:
+            for outcome in usage.OUTCOMES:
+                for scoped in (True, False):
+                    t.provider(operation, outcome, 0.01, scoped=scoped, provider=provider)
+    for operation in OPERATIONS:
+        for outcome in OUTCOMES:
+            t.observe(operation, outcome, 0.01)
+    for dependency in DEPENDENCIES:
+        t.health(dependency, -1)
+    for queue in QUEUES:
+        t.queue(queue, -1)
+    for operation in usage.OPERATIONS:
+        t.budget_denied(operation)
+    for kind in ("webhook", "sync", "enrichment", "quality", "privacy_export", "privacy_delete"):
+        t.workload(kind, -1, None)
+    assert len(t.render()) <= 1048576
+    t.health("privacy", 0)
+    assert 'dependency="privacy",service="api"} 0.0' in t.render().decode()
+
+
+async def test_failed_provider_collector_never_changes_committed_attempt_result(
+    monkeypatch, caplog
+):
+    from fincopilot_api.telemetry.events import SafeJsonFormatter
+
+    t, capture = Telemetry("api"), Capture()
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("private-provider-payload-sentinel")
+
+    monkeypatch.setattr(t.provider_requests, "labels", fail)
+    with span(t, uuid4()), usage.metered(capture):
+        async with usage.attempt("bank_page"):
+            result = "successful-private-result"
+    assert result == "successful-private-result" and capture.rows[0][2] == "success"
+    assert all(
+        "private-provider-payload-sentinel" not in SafeJsonFormatter("api").format(r)
+        for r in caplog.records
+    )
+
+
+async def test_technical_pipeline_has_no_private_error_text_and_keeps_context(caplog):
+    from fincopilot_api.telemetry.events import CURRENT, measured
+
+    @measured("quality")
+    async def bad():
+        raise RuntimeError("private-quality-sentinel")
+
+    t = Telemetry("api")
+    with span(t, uuid4()) as parent, pytest.raises(RuntimeError):
+        await bad()
+    assert CURRENT.get() is None
+    assert 'operation="quality",outcome="server_error",service="api"} 1.0' in t.render().decode()
+    assert "private-quality-sentinel" not in t.render().decode()
+    assert parent.telemetry is t

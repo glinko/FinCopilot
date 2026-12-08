@@ -1,5 +1,24 @@
 # Technical telemetry privacy contract — P0-13
 
+P1-22 source addendum: preserve the exact log fields and private network boundary.
+Closed technical operations additionally include webhook/sync/quality. Provider
+metrics additionally use fixed provider={quiltt,mock}, scope={scoped,unscoped},
+and workload kind={webhook,sync,enrichment,quality,privacy_export,privacy_delete};
+none is a customer selector. Dependency enum additionally includes privacy.
+Queue labels extend to initial/historical/incremental/sync_failed/events/
+events_failed/privacy_delete/privacy_export/privacy_delete_failed/
+privacy_export_failed. Unknown remains -1; a queue is observed passively only by
+its configured worker, never created or consumed merely for monitoring.
+
+No account/user/tenant/configuration/binding/run/quote ID, merchant, monetary
+amount, upstream URL/cursor/token or arbitrary error becomes a metric label.
+The separate FORCE-RLS usage ledger contains minimal scoped references for
+authorized accounting; it is neither log output nor a new operator financial
+access grant. Direct app/worker table access is revoked. See
+[provider cost and lifecycle contract](../providers/PROVIDER_COST_MODEL.md).
+P1-21 export/erase includes all three usage tables; no usage receipt retention
+after erasure or automatic external telemetry collection is approved.
+
 This is operator-only technical telemetry for synthetic development. It grants no
 tenant, workspace, source or financial-data access. The application has no user
 log/search/metrics API. Access to the host, private collector or exported log

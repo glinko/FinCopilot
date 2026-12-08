@@ -46,3 +46,119 @@ definitions, plus this report. Root owns shared ROADMAP/manifest/public curation
 Current phase has20 closed source steps/26 visible, no approved denominator or
 phase acceptance. PLAN-02-001/PLAN-03-001 and HIST-04/07 remain planning input;
 this task does not approve storage rights, retention, live prices or cadence.
+
+## Core implementation and intermediate verification
+
+Coreb11db7dbd03a3f6895dc37a6aa1d3dc452746ed1 adds private scoped tables and
+explicit CAS policies, independent pre-dispatch reservation/closed outcome,
+conservative budget accounting and exact integer/Decimal quote estimates.
+Owner functions expose no direct table rights; the actual restricted worker
+validates principal/run/nonnull lease/source proof. Generic app and sync-worker
+entrypoints reject privacy operation names. Only a private no-EXECUTE function
+can be used after P1-21 has independently authorized its actual privacy job.
+No rate or cap is configured by default. No invoice evidence is fabricated.
+
+Transport literal operations count actual retries and ancillary checks separately.
+ProfileManager, Sandbox Connector start/completion, initial/incremental acquisition,
+balance and enrichment install actual scoped contexts. Balance/enrichment
+reprepare the expected proof before each dispatch. Metadata-only operations
+retain their previous authority without an extra financial_data requirement;
+bank/inventory/enrichment acquisition still requires independent financial consent.
+An accounting failure after dispatch leaves charged unknown evidence and never
+replays the call. Required token cleanup is not financial-budget-blocked. After
+local erasure, P1-21 must not recreate usage rows for external cleanup; its own
+minimal stage receipt records that later work.
+
+Coordinator review found worker role provisioning is optional on a clean schema.
+Fix238902075b052ee784d52b4ba49f1e88fa2b905f makes every worker-role GRANT/REVOKE
+conditional; no role is created implicitly. Coordinator reported native integrated
+sourcebe83610:20 usage unit cases pass/0.84s,9 focused real PG cases pass/9.36s,
+clean1/2.72s without a worker role. Evidence is supplied by the coordinator in
+/srv/fincopilot/deployment-records/p122-first-check.log; this agent did not run
+remote tests and does not claim later source was covered by that first result.
+
+Initial owned-source local Ruff and Linux-platform mypy pass126 modules. Targeted
+usage/Quiltt/profile units80/80 pass2.03s. Expanded local suite initially gave
+177 pass,1 Linux omission and1 failure: the existing HTTP webhook fixture's
+static key expired2026-12-08T12:00Z while the real route clock was later that day.
+Production key-expiry verification was correct. With coordinator approval, only
+that HTTP fixture now selects a current bounded1-hour key window; static HMAC
+vectors, explicit expired-key/replay negatives and production time checks remain
+unchanged. Repeated broad subset:178 pass/1 Linux omission/12.65s. A later focused
+subset including exact-cost and balance-unit tests passes73/1 Linux omission/8.75s.
+The omission is actual Linux prefork/tmpfs evidence, not a claimed native pass.
+
+## Runtime completion candidate and review findings
+
+Commit79bba43882eaa73c9c3ea2387f9e57d3b226e64f plus
+413ac6d5b1e8b55a29d5c2cdbaa1e500a3593354 is the stable runtime candidate:
+
+- A peer source review caught reuse of a quote version in another operation with
+  a different currency/provenance. Added version-wide immutability and defensive
+  selected-rate currency check before cap arithmetic, plus two actual PG negative
+  cases. No mixed-currency cost sum or unknown-price zero substitution is allowed.
+- The peer confirmed active Sandbox issue/check/inventory paths needed their own
+  meter after a nested ProfileManager context returns. Both start and complete
+  now install the verified workspace/config context; cleanup remains independent.
+- ACCOUNTS explicitly retrieves balances and is measured as balance; CONNECTOR
+  remains inventory. A transport test asserts those two distinct units.
+- Decimal estimates are constructed exactly from integer digits/exponent, including
+  a low-precision caller context. No money conversion uses float or rounding.
+- A private worker function returns only assigned-principal sync/webhook counts
+  and oldest actual local timestamps, with actual login/principal/tenant checks.
+  Sync dispatch samples it. Failure emits unknown/-1, not fake zero. P1-21 owns
+  the equivalent authorized privacy-job counts and actual reserved capacity.
+- Real sync worker runtime can attach the existing private telemetry monitor and
+  uses fresh opaque technical spans. Only configured queues are observed passively.
+  No collector/queue/consumer is created merely for monitoring, and historical
+  consumers cannot register another service's privacy task.
+- Literal provider attempt metrics, technical webhook/sync/quality evaluation
+  duration/errors, private dependency privacy, closed queue/kind labels,12-panel
+  dashboard and9 development investigation rules are included. No operational
+  view is a tenant financial grant. Quality has no invented durable queue, and a
+  local pending age is not trustworthy source freshness or a deletion SLA.
+
+Peer read-only recheck at413ac6d confirms the quoted currency, connector, balance
+and exact-Decimal fixes in source and found no additional confirmed bug in those
+paths. It did not execute tests or accept the step/phase.
+
+Current tests/backend/integration/test_provider_usage.py collects exactly18
+cases, with no new permitted skips. It includes actual restricted SCENARIO worker
+login, nonnull/wrong lease, tenant/principal/source-consent and forged privacy-op
+negatives; no broker connection is created. The existing isolated coordinator
+harness provides FINCOPILOT_SCENARIO_WORKER_DATABASE_URL, falling back to the
+existing dedicated worker URL in the full broker profile. Local collection exits0;
+latest native execution is pending. Unit module now25/25 passes1.48s, covering
+all legal provider label combinations within the1MiB collection bound, collector
+failure preserving successful outcomes, scoped-context isolation, private errors,
+actual retry accounting, exact prices and denial-before-network.
+
+## Contracts, rollback and handoff
+
+Migration p122_0029 follows0028 and preserves all28 immutable predecessor files.
+Do not downgrade away usage evidence: revert compatible callers or forward-fix,
+with protected restoration verified by the coordinator. Private usage tables are
+included in P1-21 export/erase by tenant/workspace; no post-erasure receipt
+retention is introduced. A missing finish row is never recreated. Quotes are
+immutable within a version; every policy update is explicit CAS with a new
+window/cap or selected card. No provider call, default budget, commercial right,
+production role, public metrics route or infrastructure activation is approved.
+
+The new [provider cost model](../../../providers/PROVIDER_COST_MODEL.md), telemetry
+privacy addendum and operations runbook distinguish durable reservations, observed
+transport attempts, compatible exact quotes and absent invoice evidence. Dashboard
+and alert definition tests are not a running Prometheus/Grafana or delivered alert.
+P1-21 + P1-22 combined broker fault/pressure evidence must prove deletion/export
+capacity cannot be starved or budget-blocked. Root retains shared OpenAPI/client,
+manifest/roadmap, native checks and final source acceptance/publication ownership.
+No push, merge, deployment or independent phase acceptance was performed here.
+
+## Current remaining evidence
+
+The local source/code checks pass; this task remains in_progress until latest
+integrated native PG/worker/restore and required combined privacy/starvation
+checks pass. Record exact combined revision and failed candidates rather than
+reusing older9-case evidence for the new18 cases. P1-25 final integrated and
+P1-26 independent phase handoff remain separate; no second task is started by
+this agent. No remaining monetary rate/budget decision is silently adopted:
+real prices/invoices and paid/live activation remain unconfigured and unknown.
