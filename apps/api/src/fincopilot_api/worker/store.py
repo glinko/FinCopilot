@@ -1,4 +1,7 @@
 """Each delivery owns a fresh DB transaction; no global tenant session/GUC."""
+import os
+from pathlib import Path
+
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import DBAPIError
 
@@ -14,10 +17,15 @@ class TerminalFailure(Exception):
 
 
 def database(config: WorkerConfig) -> Engine:
-    return create_engine(config.database_url, pool_size=1, max_overflow=0,
+    engine = create_engine(config.database_url, pool_size=1, max_overflow=0,
         pool_pre_ping=True, pool_timeout=1, hide_parameters=True,
         connect_args={"connect_timeout": 2, "options":
             "-c timezone=UTC -c statement_timeout=3000 -c lock_timeout=1000 -c idle_in_transaction_session_timeout=5000"})
+    if control_path := os.environ.get("FINCOPILOT_PRIVACY_CONTROL_FILE"):
+        from fincopilot_api.privacy_worker_guard import install_worker_guard
+
+        install_worker_guard(engine, Path(control_path), config.instance_id)
+    return engine
 
 
 def execute(config: WorkerConfig, envelope: Envelope, failure: str | None = None) -> str:
