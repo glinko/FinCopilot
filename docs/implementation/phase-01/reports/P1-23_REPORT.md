@@ -193,3 +193,20 @@ Fresh signed APT update/exact companion simulation exits0; fresh test builda0de1
 At source8df19d9, final Linux units825/58.35s pass with strict evidence and zero skips. Full Windows web126tests/21files/110.41s pass on pinnedNode24.22.3/pnpm10.34.9; productionNextbuild passes (21routes, /accounts/manual present), web/clientTypeScript0errors, ESLint0errors/one unchanged legacywarning. Build-generated next-env additions were discarded back to their previously clean tracked content; no user edits were reverted.
 
 A plain Windows mypy invocation reports26 Linux-OS attribute errors in5unchanged native modules; the correct nativeLinux run passes142sourcefiles, and actualOpenAPI equivalence passes. No assertions or typing checks were disabled. Independent source review of P1-23 atb273cfd found no further confirmed defect; this does not replace pending full PG/broker/golden/restore/OIDC checks or task/phase acceptance.
+# 2026-12-08 — acquisition ACL regression checkpoint
+
+Full isolated backend execution at8786566 stopped in the current profile:
+144 passed,1 skipped,1 failed in115.03s, exit1. The failure occurred while
+activating a synthetic dataset, before the reset assertion. Migration0032 had
+replaced `lifecycle_require_acquisition(uuid)` without preserving its existing
+`fincopilot_app` EXECUTE grant; the gateway mapped PostgreSQL42501 to
+`ProviderError(disconnected)`. The correction restores only that protected
+entrypoint grant. Its implementation predecessor remains private, and existing
+Owner/consent/lifecycle checks and deadlines are unchanged.
+
+The existing manual integration case now checks the actual restricted role,
+wrapper/private ACLs, previous Mock acquisition, private-function denial and
+foreign manual-source denial. No new test identities were substituted for the
+full gates. Local34 manual/lifecycle units passed; native checks and full
+regression atfc799d7 are in progress. This checkpoint is not completion or a
+claim that the failed regression passed.

@@ -207,3 +207,21 @@ actual setting. They do not measure PG performance or capacity.
 collects all6 explicit cases/2.41s, exit0. Ruff and diff checks pass. The peer's
 stdlib module was copied only for local validation and is excluded from this
 lane's commit; root integrates its independent661c081 before this source.
+# 2026-12-08 — bounded-profile investigation checkpoint
+
+Capacity runv6 atbf3b306 used full10000 records, setup batches10 and reference
+pages50. It failed with PostgreSQL QueryCanceled/statement timeout; cleanup was
+verified. This does not replace the successful8786566 v5 receipt or establish a
+passing current capacity/load check. Private pytest traceback collection was
+changed from `--tb=no` to `--tb=short` atfc799d7 so closed failure diagnostics can
+retain file/line and exception class without exporting SQL or values.
+
+Read-only peer review identified a possible growing-plan risk: the reference
+fold applies JOIN/RLS/filters before LIMIT and uses a nullable cursor predicate.
+That is a hypothesis until the actual failing statement is located. No SQL,
+pool, task or retry timeout was increased. Independent model review also
+identified teardown's deletion-event peak, which insertion-only capacity
+calibration does not cover. The optional checkpoint model remains a planning
+estimate rather than a guaranteed filesystem bound; any1M trial must retain
+hard owned-container caps and monitoring through cleanup. Existing review
+services and activation flags remain unchanged.
