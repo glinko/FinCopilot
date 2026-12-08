@@ -252,6 +252,18 @@ async def finish(config, path, hint, *, bound=400):
                     diagnostic = getattr(cause.orig, "diag", None)
                     state = getattr(cause.orig, "sqlstate", "unknown")
                     constraint = getattr(diagnostic, "constraint_name", None)
+                    column = getattr(diagnostic, "column_name", None)
+                    if column is None:
+                        match = re.fullmatch(
+                            r'column "([A-Za-z_][A-Za-z0-9_.]{0,100})" does not exist',
+                            getattr(diagnostic, "message_primary", "") or "",
+                        )
+                        column = match.group(1) if match else None
+                    column = (
+                        column
+                        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]{0,100}", column or "")
+                        else "none"
+                    )
                     functions = re.findall(
                         r'(?:PL/pgSQL|SQL) function "?([A-Za-z_][A-Za-z0-9_.]{0,100})',
                         getattr(diagnostic, "context", "") or "",
@@ -265,6 +277,8 @@ async def finish(config, path, hint, *, bound=400):
                     raise AssertionError(
                         "Privacy SQLSTATE="
                         + state
+                        + " column="
+                        + column
                         + " constraint="
                         + constraint
                         + " functions="
@@ -675,8 +689,7 @@ async def test_projection_revoke_replay_keeps_grant_denied_with_source_consent_a
 async def test_sandbox_shared_profile_erase_is_local_only_preserves_other_binding_and_staging_is_gone(
     lifecycle_http, ledger, source, sandbox, lifecycle_worker, lifecycle_control, migration_engine
 ):
-    from fincopilot_api import finance, privacy
-    from fincopilot_api.workspace_authorization import resolve_scope
+    from fincopilot_api import privacy
 
     factory, actor, _, workspace, business, *_ = ledger
     with migration_engine.connect() as db:
@@ -688,15 +701,15 @@ async def test_sandbox_shared_profile_erase_is_local_only_preserves_other_bindin
         ).one()
     async with tenant_transaction(factory, actor) as context:
         await privacy.grant(context, business.id, "financial_data", privacy.POLICY_VERSION)
-        other = await finance.create_connection(
-            context,
-            await resolve_scope(context, "unified", None),
-            business.id,
-            "independent-source",
-            namespace_id=binding.provider_namespace_id,
-        )
+    other_connection = uuid4()
     other_binding = uuid4()
     with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO app.connections(id,tenant_id,provider_namespace_id,workspace_id,provider,namespace,external_id) SELECT :id,tenant_id,provider_namespace_id,:workspace,provider,namespace,'conn_OtherSynthetic' FROM app.connections WHERE id=:source"
+            ),
+            {"id": other_connection, "workspace": business.id, "source": source[0]},
+        )
         db.execute(
             text(
                 "INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,configuration_id,profile_id,external_connection_id,status,proof_digest) VALUES(:id,:tenant,:workspace,:connection,:configuration,:profile,'conn_OtherSynthetic','verified',:proof)"
@@ -705,7 +718,7 @@ async def test_sandbox_shared_profile_erase_is_local_only_preserves_other_bindin
                 "id": other_binding,
                 "tenant": workspace.tenant_id,
                 "workspace": business.id,
-                "connection": other.id,
+                "connection": other_connection,
                 "configuration": binding.configuration_id,
                 "profile": binding.profile_id,
                 "proof": "a" * 64,
