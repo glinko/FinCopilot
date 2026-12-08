@@ -477,6 +477,7 @@ async def test_private_job_tables_and_worker_capabilities_are_not_app_grants(
             "SELECT * FROM app.privacy_chunks",
             "SELECT * FROM app.privacy_jobs",
             "SELECT * FROM app.privacy_intents",
+            "SELECT * FROM app.privacy_binding_erasure_audit",
             "SELECT worker.privacy_claim(:id,:id,:id,:id)",
             "SELECT worker.privacy_expire_assigned(:id,25)",
         ):
@@ -696,7 +697,7 @@ async def test_sandbox_shared_profile_erase_is_local_only_preserves_other_bindin
     with migration_engine.connect() as db:
         binding = db.execute(
             text(
-                "SELECT b.profile_id,b.configuration_id,c.provider_namespace_id FROM app.provider_source_bindings b JOIN app.connections c ON c.id=b.connection_id WHERE b.connection_id=:id"
+                "SELECT b.id AS binding_id,b.profile_id,b.configuration_id,c.provider_namespace_id FROM app.provider_source_bindings b JOIN app.connections c ON c.id=b.connection_id WHERE b.connection_id=:id"
             ),
             {"id": source[0]},
         ).one()
@@ -753,6 +754,19 @@ async def test_sandbox_shared_profile_erase_is_local_only_preserves_other_bindin
                 {"id": binding.profile_id},
             )
             == 1
+        )
+        audit = db.execute(
+            text(
+                "SELECT binding_id,principal_id,workspace_id,claim_id,verified FROM app.privacy_binding_erasure_audit WHERE job_id=:job"
+            ),
+            {"job": UUID(job["id"])},
+        ).one()
+        assert tuple(audit) == (
+            binding.binding_id,
+            lifecycle_worker.principal_id,
+            workspace.id,
+            hint.claim_id,
+            True,
         )
         for table in ("accounts", "transactions"):
             assert (
