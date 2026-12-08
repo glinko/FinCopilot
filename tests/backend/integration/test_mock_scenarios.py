@@ -507,7 +507,12 @@ async def test_s11_account_reference_change_is_quarantined_until_explicit_proof_
         hint = await run(ledger, selected, replace(source, binding=rebound))
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             observation = (await reconciliation.candidates(context, rebound))[-1]
-        assert observation["transaction_id"] is None
+        # Only the account reference changed. The explicitly verified new
+        # account mapping now identifies the original account, and its unchanged
+        # transaction reference legitimately resolves the existing bank ID.
+        assert UUID(observation["transaction_id"]) == original.id
+        before_review = await finance_view(ledger, original.id)
+        assert before_review.source_revision == 1 and before_review.facts == original.facts
         await apply(ledger, mock_binding, observation, original.id, 1, "same_transaction")
         assert (await transactions(ledger))[0].id == original.id
         assert (await transactions(ledger))[0].account_id == original.account_id
