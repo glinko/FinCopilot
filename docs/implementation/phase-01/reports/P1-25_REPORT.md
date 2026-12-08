@@ -280,3 +280,26 @@ not the proposed future multi-profile analytics load;50 ASGI clients do not
 establish network/dashboard P95. Repeated-deletion quarantine remains distinct
 from successful repeated-backup recovery. These boundaries must survive Phase2
 reconciliation and cannot be converted into claimed current capabilities.
+
+## Full worker and final-unit evidence checkpoint — 2026-12-08
+
+Actual full `verify-workers.py --evidence-dir ...` atfc799d7 completed531 tests
+in1069.85s, exit0, zero skips; the strict worker profile accepted all531 identities.
+Its sanitized XML and receipt were revalidated while the original checkout was
+still clean before staging a later revision. The full backend and worker
+functionality gates therefore pass at that source; all81 earlier broker-only
+omissions have now actually executed. UI/reference-load/harness-only deltas keep
+the API/domain and ordinary PG/broker regression inputs unchanged.
+
+At52b3f5d the new full unit run passed838 tests plus10 unittest subtests in58.90s,
+but its strict JUnit validator exited1: pytest reported848 suite tests while
+emitting838 testcase records. A focused real XML reproduction confirmed14/4 in
+the new capacity-budget module. No successful unit export or final unit-gate pass
+is claimed for this run. Only that test module was converted to12 explicit pytest
+cases with stable IDs, preserving all assertions and negatives. Focused actual
+JUnit now has12 tests/12 records, zero failures/errors/skips. The validator and
+minimum counts remain unchanged; a complete final-source rerun is still required.
+
+Migration0032 is now fingerprinted after successful current/golden/clean/legacy
+upgrade, genuine privacy restore and full worker checks. All31 applied predecessor
+fingerprints remain unchanged. This registry update is not task acceptance.
