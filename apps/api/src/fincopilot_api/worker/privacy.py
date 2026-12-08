@@ -371,12 +371,32 @@ def create_privacy_worker(
 class PrivacyPublisher:
     def __init__(self, broker: str):
         self.app = Celery("fincopilot-privacy-publisher", broker=broker, backend=None)
+        self.exchange, self.queues = declaration()
         self.app.conf.update(
-            accept_content=["json"], task_serializer="json", task_create_missing_queues=False
+            accept_content=["json"],
+            task_serializer="json",
+            result_serializer="json",
+            task_protocol=2,
+            task_ignore_result=True,
+            task_create_missing_queues=False,
+            task_queues=self.queues,
+            task_default_queue=QUEUES["export"],
+            task_default_exchange=self.exchange.name,
+            task_default_exchange_type="direct",
+            task_default_routing_key=QUEUES["export"],
+            task_default_delivery_mode="persistent",
+            task_routes={
+                TASKS[kind]: {
+                    "queue": name,
+                    "routing_key": name,
+                    "exchange": self.exchange.name,
+                }
+                for kind, name in QUEUES.items()
+            },
+            broker_transport_options={"confirm_publish": True},
         )
 
     def _send(self, hint: PrivacyHint) -> None:
-        _, queues = declaration()
         with self.app.connection_for_write(
             connect_timeout=2,
             transport_options={
@@ -386,7 +406,7 @@ class PrivacyPublisher:
             },
         ) as connection:
             with connection.channel() as channel:
-                for queue in queues:
+                for queue in self.queues:
                     queue.bind(channel).declare()
             self.app.send_task(
                 TASKS[hint.kind],
@@ -395,6 +415,9 @@ class PrivacyPublisher:
                 kwargsrepr="[privacy hint]",
                 queue=QUEUES[hint.kind],
                 routing_key=QUEUES[hint.kind],
+                exchange=self.exchange.name,
+                delivery_mode=2,
+                ignore_result=True,
                 retry=False,
                 timeout=2,
                 confirm_timeout=2,
