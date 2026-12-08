@@ -431,3 +431,21 @@ Dependency-down readiness503/liveness200and owned cleanup were verified.
 Fresh hosted OIDC, preview and full524integration regression are in progress
 at that source; no successful outcome or final closure is inferred before they
 finish. This checkpoint changes documentation only.
+
+## Genuine hosted OIDC and privacy UI verification
+
+Coordinator sourcece60c0d verify-tenant-identity.py completed exit0 against the
+actual isolated Keycloak and browser. Existing real PKCE/registration, tenant A/B
+settings404, session rotation, Owner/recipient/subset/revocation, Redis TTL,
+logout and replay checks all passed. New P1-21 UI coverage passed forced password
+reauthentication with signed auth_time, one-use action authorization creating
+exactly one queued export request, and mobile layout. This is genuine hosted
+identity evidence, distinct from the synthetic signed-IdP exchange used by the
+17PG lifecycle cases. It is not a live financial-provider or provider-erasure test.
+
+Evidence log: deployment-records/p12124-guarded-identity.log. Root verified the
+unchanged web source fingerprint/cached build and all owned cleanup. No test
+assertion, retry, pool timeout, SQL timeout or identity rule was weakened to fix
+the earlier53aded2 metadata503failure; that failure remains documented above.
+Preview and full524integration regression are still running. This checkpoint
+does not prematurely record complete P1-21/phase acceptance or deployment.
