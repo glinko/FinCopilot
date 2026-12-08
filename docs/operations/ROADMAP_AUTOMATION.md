@@ -55,6 +55,9 @@ Scheduled view on this device contains the automation; it is not a Pages schedul
 
 Latest verified API/web publication is the P1-21/22/24 review/synthetic release4895818,
 schema p124_0031; see its [publication receipt](../implementation/review-environment/P1-21-24_PUBLICATION.md).
+The [Phase02 checklist receipt](../implementation/phase-02/reports/ROADMAP_PUBLICATION_RECEIPT.md)
+records the2026-12-08 metadata-only37-step publication from f9ad1dd, preserving
+the application release and existing schedules.
 The previous P1-19 application receipt remains historical.
 The later P1-20 progress-only refresh is recorded in the
 [P1-20 report](../implementation/phase-01/reports/P1-20_REPORT.md).

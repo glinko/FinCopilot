@@ -2,7 +2,7 @@
 
 Date: 2026-12-08 (America/New_York).
 Status: maintainer-authorized documentation/checklist preparation; validation and
-native verification passed; metadata publication pending. No Phase02 implementation/phase
+native verification, main integration and metadata publication completed. No Phase02 implementation/phase
 acceptance, external provider or worker activation is claimed.
 
 ## Authority, baseline and decisions
@@ -91,7 +91,7 @@ resource resize or external service is selected.
 | Committed projection | Isolated Linux checkout, `review-sync.py --source-commit` exact committed SHA | Exit0: committed source with binary references; compatible 37-step snapshot generated |
 | Python style | `ruff check` and `ruff format --check` for exporter and progress tests | Exit0, two files already formatted |
 | Repository hygiene/whitespace | `python scripts/check_repository.py`; `git diff --cached --check` | Exit0: 805 text files, six binary/large references skipped; whitespace passed |
-| Hosted compatibility/publication | Existing authorized metadata-only path, actual deployed reader and HTTPS | Pending |
+| Hosted compatibility/publication | Frozen committed JSON, existing operation/snapshot locks, actual deployed parser/reader and normal TLS | Exit0: Phase02 37 pending tasks, stale=false, P0/P1 unchanged, HTTPS200, runtime markers/images/start times unchanged; [receipt](ROADMAP_PUBLICATION_RECEIPT.md) |
 | Financial/provider implementation suites | Not run | No new financial/provider implementation; fixtures/plan do not prove hosted banking |
 
 ## Rolling-wave, publication and recovery
@@ -110,3 +110,12 @@ not app rollout, source ingestion, schedule activation or financial data changes
 Rollback restores the previous valid metadata pair; docs revert normally. Record
 actual publication/source revision externally or in a follow-up receipt, not a
 self-referential implementation hash. Merge/push main normally; no force push.
+
+## Completion and handoff
+
+Main source `f9ad1dde00c69d2ca138bebdc3b8528ccd281148` is merged and pushed.
+Metadata-only publication succeeded at2026-12-08T19:46:14.706857+00:00; the
+[publication receipt](ROADMAP_PUBLICATION_RECEIPT.md) records source/digest,
+checks and recovery evidence. All37 Phase02 steps remain pending. No phase,
+provider or application implementation acceptance is claimed. This report and
+receipt are a subsequent documentation commit, not a new product release.
