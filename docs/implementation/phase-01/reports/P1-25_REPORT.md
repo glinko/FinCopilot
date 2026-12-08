@@ -235,3 +235,21 @@ version2026-04-01 and selected FinGoal response fields verified. No Profile was
 created and no financial record was read. This is fresh metadata/contract-shape
 evidence, separate from the accepted P1-15 synthetic transaction experiment; it
 does not claim a new transaction/enrichment, delivery, production or rights test.
+
+Full local available-history Gitleaks scan initially reported four historical
+generic-api-key findings, exit1. A separate reviewer verified one invented
+MockTransport-only fixture and three exact public source SHA256 values against
+their recorded baseline Git blobs. Only four exact historical finding
+fingerprints were added to `.gitleaksignore`; no file/rule/commit wildcard,
+detector or severity threshold changed. Repeat `gitleaks git --redact=100
+--no-banner --log-opts=--all --report-format json` at5c7c0a9 exited0 with zero
+findings. The adjacent generic-key/synthetic-canary self-test also passed.
+Restricted redacted reports stay outside Git; no matched value was published.
+
+Local final repository validation:156 tests, exit0,21 disclosed Windows/tool
+omissions; hygiene787 text files, zero errors, one binary/large file outside the
+heuristic scan; all31 applied migration fingerprints unchanged. The local
+load-support/matrix/CSV selection passed43 tests. An initial invocation without
+the current-worktree PYTHONPATH failed collection; repeating with explicit
+current API/domain paths passed. These local results do not replace Linux/native
+full gates or the pending actual load profiles.

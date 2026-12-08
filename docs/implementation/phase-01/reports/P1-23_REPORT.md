@@ -210,3 +210,24 @@ foreign manual-source denial. No new test identities were substituted for the
 full gates. Local34 manual/lifecycle units passed; native checks and full
 regression atfc799d7 are in progress. This checkpoint is not completion or a
 claim that the failed regression passed.
+
+Subsequent actual current-profile execution atfc799d7:450 passed,81 explicitly
+permitted broker-only skips in637.63s, exit0; strict validator accepted531
+collected identities. The81 omissions still require the separate full worker
+profile; they are not passing evidence. Clean/recovery/golden/privacy-restore and
+full workers are still pending at this checkpoint.
+
+Read-only source review found a separate UI race: a stale initial account-list
+response could overwrite a newly created manual source/selection. UI commit
+36cfc89 (integrated as63a158a) fences both late success and late failure using an
+account-list revision, retaining existing context/abort checks. Both new tests
+failed before the fix; the complete manual module then passed10/10. Exact final
+UI inputs passed128 tests/21 files in114.71s with zero omissions, TypeScript and
+production Next build including `/accounts/manual`, all exit0, pinned
+Node24.22.3/pnpm10.34.9. API/native inputs are unchanged by this UI-only delta.
+
+Known UI limitation: the account picker filters manual accounts from the first
+100 scoped accounts. An existing manual source beyond that page is not shown
+after reload; source facts/access are unaffected and a newly created source
+remains visible. Follow up with bounded account-picker pagination; do not claim
+unbounded inventory support from the current UI.
