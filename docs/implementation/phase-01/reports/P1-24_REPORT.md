@@ -161,3 +161,25 @@ issue_count/reason audit with the oracle; all canonical IDs/amounts/revisions,
 event counts and quality assertions remain. S10's incomplete intermediate window
 stays partial, then becomes unknown once all source pages finish with zero issues.
 No production/migration/SQL limit or assertion is disabled. Native repeat required.
+
+## Second native scenario failure: account-only reference change
+
+Root's second focused candidate69e1d05:10 pass, then S11 fails because its
+post-proof observation has the original opaque transaction UUID rather than None.
+Native log retained at /srv/fincopilot/deployment-records/p124-second-check.log;
+25 new unit cases pass/2.39s in that native run, golden is not executed.
+
+Immutable p113_0021 lines393–395 explains this accepted behavior: after the
+fictional verified new account mapping explicitly identifies the original cash
+account, the unchanged external transaction ID primary resolves the original
+transaction through the existing (account_id,external_id) fallback. Scenario11
+changes only an account reference, unlike the older reconnection fixture which
+changes both references. The earlier unmapped-account stage was correctly
+quarantined and created no extra canonical transaction.
+
+Correct the post-proof assertion to require the exact original transaction UUID,
+then explicitly assert source_revision remains1 and bank facts remain byte-for-
+byte equivalent BEFORE Owner review. Keep the explicit reviewed link/decision,
+one canonical account/transaction and exact event/quality/issue assertions.
+Do not change source inputs to manufacture an unknown transaction, and do not
+relax identity, bank-history, financial or permission checks. Native repeat needed.
