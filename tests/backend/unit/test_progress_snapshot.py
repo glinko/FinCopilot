@@ -56,13 +56,16 @@ def test_phase02_checklist_uses_manifest_without_advancing_execution_or_counting
     )
     phase = snapshot.phases[2]
     assert [task.id for task in phase.tasks] == [task["id"] for task in manifest["tasks"]]
-    assert len(phase.tasks) == 37
+    assert len(phase.tasks) == 38
     assert phase.status == "not_started" and phase.accepted == 0
     assert phase.mandatory is None and phase.progress is None
     assert all(task.status == "pending" and task.acceptance is None for task in phase.tasks)
     assert snapshot.current_phase == 1
     assert next(task for task in phase.tasks if task.id == "P2-01").dependencies == ["P1-26"]
-    assert phase.tasks[-1].id == "P2-25"
+    assert phase.tasks[-1].id == "P2-38"
+    plaid = next(task for task in phase.tasks if task.id == "P2-25")
+    assert plaid.title == "Plaid Sandbox integration"
+    assert "P2-25" in next(t for t in phase.tasks if t.id == "P2-23").dependencies
     assert any("MODERN" in task.title for task in phase.tasks)
     assert any("Finicity" in task.title for task in phase.tasks)
 

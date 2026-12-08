@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "Planned Phase 02 checklist: shared exact analytics, baseline Safe to Spend, CLASSIC/MODERN presentations, separate tenant/system administration and Quiltt MX/Finicity Sandbox work. Tasks are pending; checklist visibility is not execution or denominator approval."
+      "Planned Phase 02 checklist: shared exact analytics, baseline Safe to Spend, CLASSIC/MODERN presentations, separate tenant/system administration and Plaid direct/Quiltt and Quiltt MX/Finicity Sandbox work. Tasks are pending; checklist visibility is not execution or denominator approval."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -126,7 +126,8 @@
     "P2-35": "System operations grants and technical projections. Define and implement separately authorized operations-principal/environment/capability read projections over verified P0-13/P1-22 telemetry and minimum tenant operations metadata.",
     "P2-36": "Sanitized incident workflow and operations audit. Implement acknowledge/eligible-responder assignment/sanitized note/resolve/reopen for technical incident records with revisions and actual actor audit.",
     "P2-37": "System administration console. Deliver the accepted English system health/incidents/runbooks/usage and minimum tenant operations overview with current environment-scoped authority.",
-    "P2-25": "Completion review and Phase 3\u20134 handoff. Independent completion review after the entire reconciled Phase 2 scope; implementation is not started."
+    "P2-38": "Completion review and Phase 3\u20134 handoff. Independent completion review after the entire reconciled Phase 2 scope; implementation is not started.",
+    "P2-25": "Plaid Sandbox integration. Verify supplied credentials directly, Plaid through Quiltt, and whether Quiltt Sandbox supports that same credential pair; complete the MX/Finicity-equivalent connection, sync, lifecycle and data-integrity checks. Planned, not tested."
   },
   "acceptance": {
     "P0-01": {
@@ -392,7 +393,8 @@
     "P2-35": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-36": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-25": "Planned Phase 02 step. No implementation or completion acceptance recorded."
+    "P2-38": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-25": "Planned integration; no credential-validity, hosted connectivity or data-manipulation result is claimed."
   },
   "tests": {
     "P0-07": [
@@ -680,8 +682,11 @@
     "P2-37": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
-    "P2-25": [
+    "P2-38": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-25": [
+      "Sandbox only; protected credentials, approved scope and actual per-route evidence required. Quiltt-managed Sandbox success does not prove supplied-key compatibility."
     ]
   },
   "changes": [
@@ -693,6 +698,7 @@
     }
   ],
   "changelog": [
+    "2026-12-08: maintainer moved Phase02 completion review to P2-38 and assigned P2-25 to Plaid Sandbox integration, including direct/Quiltt key compatibility and MX/Finicity-equivalent verification; all38 steps remain pending.",
     "Phase 02 checklist added on maintainer request: MODERN and Quiltt MX/Finicity are planned alongside analytics and separate admin dashboards. All Phase 02 steps remain pending; Phase 03 documentation is deferred until Phase 02 development.",
     "Bounded P1-21/P1-22/P1-24 batch completed under delegated verification after approved Sandbox ADR-023:524 real integration cases,784 units, real OIDC,12 preview and10000-record golden pass.23 source steps closed; no phase acceptance or application deployment.",
     "2026-12-07: Maintainer authorized parallel P1-21 privacy, P1-22 usage/observability and P1-24 synthetic scenarios. Independent implementation starts in isolated branches; privacy policy decision pending. P1-23 remains optional/unselected;20 completed steps and phase boundaries unchanged. No application rollout.",

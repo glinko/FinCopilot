@@ -1,4 +1,4 @@
-# P2-25 — Completion review and Phase 3–4 handoff
+# P2-38 — Completion review and Phase 3–4 handoff
 
 Status: proposed task; execution pending. Phase: 2. Criticality: critical.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
@@ -8,7 +8,7 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 - Produce the completion report, verified test evidence, accepted ADRs, API and metric contracts, and Phase 3–4 dependency map.
 - Acceptance: all mandatory Definition of Done items have evidence and no mandatory blocker is hidden by a placeholder or skipped test.
 
-Require the entire reconciled scope, including P2-26–37, actual provider limitations, accepted role dashboards and reviewed exceptions. Independent phase acceptance is mandatory. Phase 3 drafting is scheduled during Phase 2 development; it is not authorized for execution by closure.
+Require the entire reconciled scope, including P2-25 Plaid integration and P2-26–37, actual provider limitations, accepted role dashboards and reviewed exceptions. Independent phase acceptance is mandatory. Phase 3 drafting is scheduled during Phase 2 development; it is not authorized for execution by closure.
 
 ## Context and prerequisites
 
@@ -55,10 +55,10 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 
 | Test | Scenario | Required result / evidence |
 |---|---|---|
-| P2-25-TEST-01 | Functional requirements above on labeled synthetic records | Observable expected behavior, exact values/revisions and permitted evidence; actual command/result |
-| P2-25-TEST-02 | Unauthorized tenant/source/role/recipient, revoked or stale scope; malformed inputs | Deny without hidden data, state corruption, privilege/consent bypass or stale response restoration |
-| P2-25-TEST-03 | Empty/partial/stale/conflict, replay/race/failure and rollback/recovery relevant to this change | Preserve valid facts, current grants, exact conservation and truthful unavailable/uncertain state; no fabricated pass |
-| P2-25-TEST-04 | Existing affected canonical/API/worker/privacy/Classic/Modern regressions | Actual task-specific unit, integration and browser evidence at intended source; unavailable mandatory tests remain explicit |
+| P2-38-TEST-01 | Functional requirements above on labeled synthetic records | Observable expected behavior, exact values/revisions and permitted evidence; actual command/result |
+| P2-38-TEST-02 | Unauthorized tenant/source/role/recipient, revoked or stale scope; malformed inputs | Deny without hidden data, state corruption, privilege/consent bypass or stale response restoration |
+| P2-38-TEST-03 | Empty/partial/stale/conflict, replay/race/failure and rollback/recovery relevant to this change | Preserve valid facts, current grants, exact conservation and truthful unavailable/uncertain state; no fabricated pass |
+| P2-38-TEST-04 | Existing affected canonical/API/worker/privacy/Classic/Modern regressions | Actual task-specific unit, integration and browser evidence at intended source; unavailable mandatory tests remain explicit |
 
 - [ ] All in-scope requirements have source-bound evidence, including relevant domain-specific cases in the linked plans.
 - [ ] Real access/financial gates pass; exceptions and unresolved questions are visible, not hidden behind fixtures or generated code.
@@ -68,7 +68,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 ## Deliverables, exclusions and documentation
 
 Deliver reviewed source/tests and required contracts/runbooks in existing paths,
-plus `reports/P2-25_REPORT.md` when work starts. The report may be
+plus `reports/P2-38_REPORT.md` when work starts. The report may be
 absent before execution. No new orchestration framework, duplicated domain store,
 speculative provider entitlement or unrelated future-phase feature belongs here.
 Update relevant API/OpenAPI/client, metric/scope, privacy/retention, migration/

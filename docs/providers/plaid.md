@@ -71,3 +71,12 @@ real-provider exactly-once behavior. No real financial data was accessed.
 Full P0-09 readiness still requires accepted P0-08 and its interface verification,
 comparison/cost evidence and all mandatory lifecycle/security checks. ADR-013 is
 reserved; no new provider-selection decision is created or accepted here.
+
+## Phase02 follow-up — 2026-12-08
+
+The maintainer assigned [P2-25 Plaid Sandbox integration](../implementation/phase-02/P2-25_PLAID_SANDBOX_INTEGRATION.md).
+The earlier narrow probe remains historical; it does not establish current key
+validity, full application integration or a working Quiltt route. New execution
+must cover direct and Quiltt paths independently, test supplied-key compatibility
+through Quiltt rather than assume it, and apply QMF-01–18 lifecycle/data checks.
+No new API calls or credential validation occurred in this planning amendment.

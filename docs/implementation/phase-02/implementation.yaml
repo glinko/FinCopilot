@@ -289,6 +289,7 @@ tasks:
   - P2-30
   - P2-34
   - P2-37
+  - P2-25
   start_dependencies: []
   specification: P2-23_OBSERVABILITY_PERFORMANCE_AND_REGRESSION_TESTING.md
   report: reports/P2-23_REPORT.md
@@ -309,6 +310,17 @@ tasks:
   start_dependencies: []
   specification: P2-24_END_TO_END_SYNTHETIC_DEMO_AND_INTEGRATION_TESTS.md
   report: reports/P2-24_REPORT.md
+- id: P2-25
+  name: Plaid Sandbox integration
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-01
+  - P2-02
+  start_dependencies: []
+  specification: P2-25_PLAID_SANDBOX_INTEGRATION.md
+  report: reports/P2-25_REPORT.md
 - id: P2-26
   name: Shared presentation contracts and mode preference
   status: pending
@@ -440,13 +452,13 @@ tasks:
   start_dependencies: []
   specification: P2-37_SYSTEM_ADMINISTRATION_CONSOLE.md
   report: reports/P2-37_REPORT.md
-- id: P2-25
-  name: "Completion review and Phase 3\u20134 handoff"
+- id: P2-38
+  name: Completion review and Phase 3–4 handoff
   status: pending
   criticality: critical
   review_required: true
   dependencies:
   - P2-24
   start_dependencies: []
-  specification: P2-25_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md
-  report: reports/P2-25_REPORT.md
+  specification: P2-38_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md
+  report: reports/P2-38_REPORT.md

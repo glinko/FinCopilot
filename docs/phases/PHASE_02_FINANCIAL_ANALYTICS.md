@@ -1117,7 +1117,7 @@ Each task must be small enough to review independently, use existing module boun
 | P2-22 | Privacy lifecycle and derived-data security | P2-02; finalize with P2-15, P2-21 |
 | P2-23 | Observability, performance and regression testing | P2-15–P2-22 |
 | P2-24 | End-to-end synthetic demo and integration tests | P2-16–P2-23 |
-| P2-25 | Completion review and Phase 3–4 handoff | P2-24 |
+| P2-25 | Plaid Sandbox integration: direct and through Quiltt | P2-01, P2-02 |
 | P2-26 | Shared presentation contracts and mode preference | P2-01, P2-02 |
 | P2-27 | MODERN Present and Past desktop and mobile | P2-26, P2-15, P2-16 |
 | P2-28 | Quiltt MX and Finicity Sandbox capability contracts | P2-01, P2-02 |
@@ -1130,13 +1130,17 @@ Each task must be small enough to review independently, use existing module boun
 | P2-35 | System operations grants and technical projections | P2-01, P2-02 |
 | P2-36 | Sanitized incident workflow and operations audit | P2-35 |
 | P2-37 | System administration console | P2-35, P2-36 |
+| P2-38 | Completion review and Phase 3–4 handoff | P2-24 |
 
 The [manifest](../implementation/phase-02/implementation.yaml) is the coordinated
-draft graph: P2-23 also verifies P2-27/30/34/37, P2-24 integrates that complete scope,
-and P2-25 is listed last as independent closure without renumbering the original
-IDs. Detailed specs exist for all37 steps. SADM-04 repair controls remain conditional
+draft graph: P2-23 also verifies P2-25/27/30/34/37, P2-24 integrates that complete scope,
+and P2-38 is listed last as independent closure. The maintainer reassigned the
+former P2-25 closure to P2-38 and allocated P2-25 to Plaid Sandbox integration;
+P2-26–37 retain their IDs. Detailed specs exist for all38 steps. SADM-04 repair controls remain conditional
 on a separate approved action catalogue, not an empty checklist task. Phase02 code
 is not authorized by this documentation preparation.
+
+P2-25 follows the [Plaid integration specification](../implementation/phase-02/P2-25_PLAID_SANDBOX_INTEGRATION.md), including QMF-01–18 parity and separate direct/Quiltt credential evidence.
 
 P2-28–30 use the [MX/Finicity plan](../implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md):
 original stages A–F and QMF-01–18, independent per-upstream hosted proof, default-off
@@ -1266,7 +1270,13 @@ original Mock acceptance are not evidence of actual MX/Finicity app readiness.
 - Validate all six Phase 0 personas, including multiple businesses, household access, mixed accounts, financial stress and irregular income. Run full regression and accessibility checks.
 - Acceptance: mandatory tests pass in the approved environment; unresolved external dependencies and synthetic-only limitations are explicit.
 
-**P2-25 — Completion and handoff**
+**P2-25 — Plaid Sandbox integration**
+
+- Verify supplied Sandbox credentials directly, hosted Plaid through Quiltt and whether the same supplied pair can actually be used in Quiltt Sandbox. Keep managed-key success separate from supplied-key evidence.
+- Apply QMF-01–18 connection/data/lifecycle/security parity, including source revisions, classifications/allocations, protected canonical ingestion, duplicate-route selection, privacy and owned cleanup; see the dedicated task spec.
+- No credential values, production fallback or invented hosted result; missing provider capabilities require explicit findings and reviewed disposition.
+
+**P2-38 — Completion and handoff**
 
 - Produce the completion report, verified test evidence, accepted ADRs, API and metric contracts, and Phase 3–4 dependency map.
 - Acceptance: all mandatory Definition of Done items have evidence and no mandatory blocker is hidden by a placeholder or skipped test.
@@ -1291,7 +1301,7 @@ flowchart TD
     K --> L
     B --> S[P2-22 Security and privacy throughout]
     S --> L
-    L --> M[P2-25 Completion]
+    L --> M[P2-38 Completion]
 ```
 
 Build a vertical slice first: one authorized synthetic personal workspace,

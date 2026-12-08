@@ -7,6 +7,13 @@ and Quiltt MX/Finicity. This is not Phase01/02 acceptance or execution authority
 
 ## Actual predecessor state
 
+Later planning amendment at baseline d039ccb adds P2-25 Plaid Sandbox integration
+and renames the original completion task to P2-38; the current pack has38 pending
+steps. See the [amendment report](../implementation/phase-02/reports/PLAID_NUMBERING_AMENDMENT.md).
+Direct, Quiltt-mediated and supplied-key compatibility are separate unverified
+outcomes, reusing QMF-01–18 rather than inferring a pass from the old Plaid probe.
+This does not change predecessor acceptance or authorize Phase02 execution.
+
 P1-01–22 and24 are completed in main;23 steps/26 visible, numerical phase total
 unapproved. P1-23/25 are separate active development; do not treat unmerged work
 as accepted. P1-26 is the independent closure gate. Review/synthetic4895818 uses

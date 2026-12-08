@@ -36,7 +36,7 @@ bank-link/import is inferred from the receipt or selected history checkbox.
 | C | Authenticated browser connect, backend whole-inventory verification, discovery and lifecycle | P2-29 |
 | D | Initial/history/incremental acquisition, canonical persistence and local API/UI reads | P2-29 |
 | E | Real per-upstream owned Sandbox evidence plus security/replay/cleanup | P2-30 |
-| F | Integrated verification, per-upstream readiness/limitations and downstream handoff | P2-30, consumed by P2-23/24/25 |
+| F | Integrated verification, per-upstream readiness/limitations and downstream handoff | P2-30, consumed by P2-23/24/38 |
 
 ### A — Capability and rights
 

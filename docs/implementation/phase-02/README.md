@@ -34,9 +34,12 @@ No new provider, worker, runtime or external service is activated by this pack.
 
 ## Checklist and task mapping
 
-The schema-1 manifest contains **37 pending proposed tasks**, retaining P2-01–25
-and adding P2-26–37. P2-25 remains the single independent closure carrier and is
-listed last after the added tracks. No task is completed by preparing its spec.
+The schema-1 manifest contains **38 pending proposed tasks**, P2-01–38.
+On maintainer instruction, the former P2-25 completion review is now P2-38;
+P2-25 is Plaid Sandbox integration. P2-26–37 retain their identifiers.
+P2-38 is the single independent phase closure carrier, listed last.
+Historical planning/publication reports preserve their original 37-task evidence.
+No task is completed by preparing its specification.
 Public task visibility is approved by this request; mandatory denominator and
 percentage remain unapproved/null. Current development remains Phase01.
 
@@ -47,11 +50,12 @@ percentage remain unapproved/null. Current development remains Phase01.
 | P2-07–14 | Spending/income/cash-flow comparisons, recurrence, commitments, baseline liquidity, quality and rule-based insights |
 | P2-15–20 | Shared analytics API and Personal/Household/Business/Unified, Understand/Review/Future UI |
 | P2-21–24 | Events/rebuild, derived-data privacy, performance/regression and full synthetic integration |
+| P2-25 | [Plaid Sandbox integration](P2-25_PLAID_SANDBOX_INTEGRATION.md): direct credentials, Quiltt route and supplied-key compatibility; same lifecycle/data evidence as MX/Finicity |
 | P2-26–27 | Shared presentation/preference contracts and MODERN Present/Past desktop/mobile |
 | P2-28–30 | Quiltt MX/Finicity capability contracts, protected connect/ingestion and per-upstream hosted Sandbox proof |
 | P2-31–34 | Tenant participants/roles, invitations, safe settings/activity and admin dashboard |
 | P2-35–37 | Operations grants/technical projections, sanitized incidents and system console |
-| P2-25 | Independent phase completion review and handoff after the complete reconciled scope |
+| P2-38 | Independent phase completion review and handoff after the complete reconciled scope |
 
 Each manifest entry links its own requirements, prerequisites, negative/race tests,
 acceptance route and report destination. Reports may be absent until execution.
@@ -61,10 +65,11 @@ maintainer advisory policy. They do not grant a task or remove financial/access 
 ## Track references and retained source IDs
 
 - [End-user EUSR mapping](../END_USER_ACCESS_PLAN.md) -> existing P2-01/02/03/07/08/
-  13/15–25. Exact business recipient projection and separate ADR-023 privacy export
+  13/15–24/38. Exact business recipient projection and separate ADR-023 privacy export
   remain independent from full-source access.
 - [MODERN plan](../../design/modern/IMPLEMENTATION_PLAN.md) -> P2-26/27 and shared
   P2-15–20; all44 supplied story IDs map to reuse, Phase02 or explicit later scope.
+- [Plaid plan](P2-25_PLAID_SANDBOX_INTEGRATION.md) -> P2-25; direct and mediated evidence stay separate, with the QMF-01–18 parity matrix.
 - [Quiltt plan](QUILTT_MX_FINICITY_SANDBOX_PLAN.md) -> six original stages A–F and
   QMF-01–18 in P2-28–30; actual upstream proof remains distinct from fixtures/config.
 - [Tenant TADM plan](../TENANT_ADMINISTRATION_PLAN.md): TADM-01/02 -> P2-31,
@@ -79,7 +84,7 @@ maintainer advisory policy. They do not grant a task or remove financial/access 
 P2-01 must refresh reconciliation after accepted P1-26 and resolve actual gaps.
 The maintainer must review the intended spec/pack source and explicitly authorize
 Phase02 execution; a visible checklist or ordinary Continue invocation does not
-approve the next phase. P2-25 requires independent phase review/acceptance.
+approve the next phase. P2-38 requires independent phase review/acceptance.
 
 Before affected coding settle: current metric/period/basis/currency/freshness and
 planning-input contracts; household sharing/identity (own-source view is the safe
