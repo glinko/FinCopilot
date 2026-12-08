@@ -96,3 +96,25 @@ async def test_async_financial_transactions_serialize_authority_and_recheck_fail
             )
             == before.seq + 1
         )
+
+
+async def test_configured_privacy_preserves_metadata_denials_during_financial_session_fanout(
+    ledger, lifecycle_http
+):
+    client, login, *_ = lifecycle_http
+    headers = await login()
+    path = f"/api/v1/tenants/{ledger[3].tenant_id}/settings"
+    wrong = {**headers, "X-Tenant-Id": str(uuid4())}
+    for _ in range(3):
+        sessions = await asyncio.gather(*(client.get("/api/auth/session") for _ in range(4)))
+        assert [row.status_code for row in sessions] == [200] * 4
+        responses = await asyncio.gather(
+            client.get(path, headers=headers),
+            client.get(path, headers=wrong),
+            client.get("/api/v1/accounts", headers=headers),
+            client.get("/api/v1/accounts", headers=headers),
+            client.get("/api/v1/accounts", headers=headers),
+            client.get("/api/v1/workspaces", headers=headers),
+        )
+        codes = [row.status_code for row in responses]
+        assert codes == [200, 404, 200, 200, 200, 200], "HTTP statuses=" + str(codes)
