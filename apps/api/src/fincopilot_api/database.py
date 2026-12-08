@@ -34,7 +34,12 @@ def create_database(settings: Settings) -> AsyncEngine:
     if settings.privacy_control_file is not None:
         from fincopilot_api.privacy_worker_guard import install_api_guard
 
-        install_api_guard(engine.sync_engine, settings.privacy_control_file, settings.instance_id)
+        install_api_guard(
+            engine.sync_engine,
+            settings.privacy_control_file,
+            settings.instance_id,
+            settings.readiness_timeout,
+        )
     return engine
 
 

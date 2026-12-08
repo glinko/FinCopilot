@@ -50,15 +50,21 @@ def _head_matches(connection: Any, journal: SuppressionJournal, instance_id: str
 
 
 def install_worker_guard(engine: Engine, control_path: Path, instance_id: str) -> None:
-    _install(engine, control_path, instance_id, api=False)
+    _install(engine, control_path, instance_id, api=False, wait_seconds=0)
 
 
-def install_api_guard(engine: Engine, control_path: Path, instance_id: str) -> None:
-    _install(engine, control_path, instance_id, api=True)
+def install_api_guard(
+    engine: Engine, control_path: Path, instance_id: str, wait_seconds: float = 2.0
+) -> None:
+    if not 0 < wait_seconds <= 5:
+        raise PrivacyUnavailable()
+    _install(engine, control_path, instance_id, api=True, wait_seconds=wait_seconds)
 
 
-def _install(engine: Engine, control_path: Path, instance_id: str, *, api: bool) -> None:
-    configuration = (str(control_path), instance_id, api)
+def _install(
+    engine: Engine, control_path: Path, instance_id: str, *, api: bool, wait_seconds: float
+) -> None:
+    configuration = (str(control_path), instance_id, api, wait_seconds)
     existing = engine.get_execution_options().get(_OPTION)
     if existing is not None:
         if existing != configuration:
@@ -89,7 +95,9 @@ def _install(engine: Engine, control_path: Path, instance_id: str, *, api: bool)
                 if api and hasattr(adapted, "run_async"):
                     # SQLAlchemy's documented async-event bridge keeps the
                     # owning Task while waiting for another short transaction.
-                    held = adapted.run_async(lambda raw: journal.acquire_async())
+                    held = adapted.run_async(
+                        lambda raw: journal.acquire_async(wait_seconds=wait_seconds)
+                    )
                 else:
                     held = journal.lock()
                     held.__enter__()
