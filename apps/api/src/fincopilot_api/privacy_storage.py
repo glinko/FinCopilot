@@ -14,7 +14,8 @@ import re
 import secrets
 import stat
 import threading
-from contextlib import contextmanager
+from collections.abc import AsyncIterator
+from contextlib import AbstractContextManager, asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -377,6 +378,34 @@ class SuppressionJournal:
             yield
         finally:
             _release_lease(lease)
+
+    async def acquire_async(self) -> AbstractContextManager[None]:
+        """Already-entered lease for trusted async SQLAlchemy/API integration.
+
+        Wait only for local authority contention, with a fixed350ms ceiling.
+        Workers retain nonblocking lock/retry semantics. Callers must release
+        the returned manager exactly once after actual transaction completion.
+        """
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + 0.35
+        while True:
+            manager = self.lock()
+            try:
+                manager.__enter__()
+                return manager
+            except (PrivacyUnavailable, OSError):
+                remaining = deadline - loop.time()
+                if remaining <= 0:
+                    raise PrivacyUnavailable() from None
+                await asyncio.sleep(min(0.005, remaining))
+
+    @asynccontextmanager
+    async def async_lock(self) -> AsyncIterator[None]:
+        manager = await self.acquire_async()
+        try:
+            yield
+        finally:
+            manager.__exit__(None, None, None)
 
     def _read(self) -> tuple[list[JournalEntry], JournalHead]:
         trusted = JournalHead.model_validate_json(private_read(self.control.head_path, 2048))

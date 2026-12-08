@@ -83,7 +83,7 @@ async def authority_ready(settings: Settings, sessions: async_sessionmaker[Async
     try:
         control = control_for(settings)
         journal = SuppressionJournal(control)
-        with journal.lock():
+        async with journal.async_lock():
             _, head = journal.verified_locked()
             async with session_scope(sessions) as database:
                 await check_head(database, head, control.instance_id)
@@ -114,7 +114,7 @@ async def transaction(
     control = control_for(request.app.state.settings)
     journal = SuppressionJournal(control)
     # Global lock order: private journal -> existing browser session -> source roots.
-    with journal.lock():
+    async with journal.async_lock():
         _, head = journal.verified_locked()
         async with browser_tenant_transaction(request, principal, tenant) as context:
             await check_head(context.session, head, control.instance_id)
@@ -365,7 +365,7 @@ async def contextual_revoke(
         return False
     control = load_control(Path(path))
     journal = SuppressionJournal(control)
-    with journal.lock():
+    async with journal.async_lock():
         _, head = journal.verified_locked()
         await check_head(context.session, head, control.instance_id)
         service = PrivacyLifecycle(control, journal)
