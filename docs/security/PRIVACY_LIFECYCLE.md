@@ -220,3 +220,17 @@ and use their existing bounded retries. Nested leases remain restricted to the
 same Task/thread/control and physical lock release still follows actual commit.
 No SQL, session, token or action-proof timeout is increased, and no filesystem
 lock is held over a slow client response or provider network call.
+
+
+Configured API session ordering is part of the current control. PrivacySession
+acquires the authority lease at its first SQL execution, before database pool
+checkout, within the existing readiness budget. Waiting financial requests
+therefore cannot occupy every pool slot while waiting for the same filesystem
+lock and starve exempt identity/tenant metadata requests. The separate Engine
+begin guard still verifies the actual database head and holds its own nested
+lease through physical commit/rollback and pool checkin; the Session hook is not
+a replacement for that authoritative check. Root Session transaction end releases
+the pre-checkout lease after owned connection cleanup. close/invalidate/reset
+finally paths also release it when cleanup raises or is cancelled, while any
+still-live Engine lease remains protective. No pool size, SQL/lock/session/token
+timeout, tenant/actor rule or endpoint authorization is relaxed by this ordering.

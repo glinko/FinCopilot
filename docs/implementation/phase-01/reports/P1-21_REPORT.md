@@ -402,3 +402,32 @@ Actual hosted OIDC, preview and full519integration regression are running at the
 same source. Their outcomes remain pending, so no final P1-21 or phase closure
 is recorded from the focused broker success alone. No runtime source change was
 made while this verification ran.
+
+## Configured HTTP resource-order correction and actual verification
+
+Hosted OIDC source53aded2 failed before the P1-21 screen: selected-tenant
+mismatched-selector metadata returned503rather than expected404, despite
+positive tenant access and four concurrent session reads passing. Earlier
+invalid cross-module control fixtures had separately created a fresh journal
+against an advanced shared DB head; root centralized that session fixture. This
+new failure had no head mismatch or actor/OIDC policy drift. Deterministic native
+source51b1b44 reproduced exempt metadata503when three financial SQL waiters held
+all pool slots before waiting for authority. Both failures are retained evidence.
+
+Root fixce60c0d adds PrivacySession first-SQL authority acquisition before pool
+checkout. Engine head verification remains authoritative and independently
+leased. Root transaction end follows actual connection cleanup; close/invalidate/
+reset finally paths prevent a leaked pre-checkout lease on RuntimeError or
+cancellation. Pool3/max_overflow0/pool_timeout0.5and SQL1500/lock1000/idle5000ms
+limits are unchanged. No actor, tenant, consent, session/token or proof policy
+was changed; no test retry or softened404assertion was introduced.
+
+Actual nativece60c0d:784full units passed/50.61s;45focused PG cases passed/65.60s,
+zero skips (18usage,17lifecycle,4worker guards,6HTTP resource/authority cases).
+The reproduced metadata503now returns404. Physical cleanup/cancellation and
+pre-connect-fault cases verify lease release. Privacy restore preparation passed
+1case/5.42s and actual dump/new suppression/restore/verification passed again.
+Dependency-down readiness503/liveness200and owned cleanup were verified.
+Fresh hosted OIDC, preview and full524integration regression are in progress
+at that source; no successful outcome or final closure is inferred before they
+finish. This checkpoint changes documentation only.
