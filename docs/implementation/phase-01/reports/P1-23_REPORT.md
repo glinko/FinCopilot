@@ -2,7 +2,9 @@
 
 ## Status and assignment
 
-Status: in_progress. Focused native PG and unit/web checks pass; full integration, recovery and browser evidence remains pending. See root checkpoints below.
+Status: in_progress. Implementation and current/golden/clean/recovery/privacy-restore
+backend profiles pass; full workers and final-source browser checks remain pending.
+Final UI128/build passes. See exact sources, historical failures and checkpoints below.
 Base: 9e386715177c55a8098488ca23fecce5e6065dee, merged accepted P1-21/22/24 and
 current planning. Branch codex/p1-23-manual-csv; new isolated p123-manual worktree.
 The maintainer explicitly selected this optional step alongside P1-25; root
@@ -232,3 +234,21 @@ Known UI limitation: the account picker filters manual accounts from the first
 after reload; source facts/access are unaffected and a newly created source
 remains visible. Follow up with bounded account-picker pagination; do not claim
 unbounded inventory support from the current UI.
+
+## Full backend recovery checkpoint — 2026-12-08
+
+All five isolated backend profiles completed atfc799d7e807d11c1a032eb54c821fb0cf8ec3a3d:
+current450 passed/81 permitted broker omissions in637.63s; golden1 passed/464.58s;
+clean1/2.96s; recovery1/1.42s; privacy-restore1/4.78s. Strict evidence accepted each
+profile. Actual protected pg_dump/restore from0006 upgraded/idempotently reached
+0032 with owner/ACL fidelity, stable IDs/history/nulls/exact currency totals and
+restricted runtime RLS. Genuine privacy restore passed suppression and verification;
+stopped-test-DB readiness503/liveness200 passed. Only owned test resources were
+removed. Full worker execution is now separate and pending.
+
+All five sanitized XML/receipt pairs were independently revalidated against the
+still-clean original native source before switching revisions. They remain in
+`/srv/fincopilot/deployment-records/p125-evidence-fc799d7`; a separate private
+validated-receipt summary was retained. Later UI/reference-load-only changes do
+not relabel these files as a different execution revision. The final API/domain,
+ordinary integration cases and full-backend/worker harness inputs are unchanged.

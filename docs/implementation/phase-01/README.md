@@ -9,8 +9,11 @@ privacy activation remains unchanged/default-off.
 The maintainer now selected optional P1-23 and assigned P1-25 with parallel agents.
 Both are in_progress in codex/p1-23-25-integration, excluded from the published
 accepted release. [Manual report](reports/P1-23_REPORT.md), [verification report](reports/P1-25_REPORT.md).
-Focused actualPG8, Linux units825 and web126/build pass; combined full native
-regression/load/recovery/OIDC remains pending. No task/phase acceptance is implied.
+Focused actualPG8, Linux units827 and final web128/build pass. Backend source
+fc799d7 passed450 current cases (81 exact broker omissions), exact10k golden,
+clean migration, legacy upgrade/restore and genuine privacy restore. Full workers,
+final-source browser/load checks and the new reference-window unit delta remain
+pending. No task/phase acceptance is implied.
 P1-26 stays independent; ADR-024 resolves only Phase2/4 placement, not execution.
 
 Historical accepted-batch evidence:784native units,524actualPG/RabbitMQ cases,
