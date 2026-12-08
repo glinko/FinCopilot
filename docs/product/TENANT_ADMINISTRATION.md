@@ -147,3 +147,12 @@ This decision authorizes documenting the product requirements. Proposed delivery
 stages still require reconciliation and a reviewed, explicitly authorized task
 pack before implementation. No existing step is reopened or counted complete by
 this document; deployment and production use retain their own gates.
+
+## Phase02 review choice
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) limits Phase02 member
+lifecycle to deactivation/reactivation with existing last-admin, source/consent
+and ownership invariants. No permanent removal or identity/financial ownership
+transfer. Invitations use isolated delivery capture; rootnode.cv sending is
+early Phase03 MAIL-01 and production-domain transition is Phase07 MAIL-02 under
+the [delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).

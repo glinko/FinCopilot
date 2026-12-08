@@ -53,17 +53,24 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 
 ## Test scenarios and acceptance criteria
 
-| Test | Scenario | Required result / evidence |
-|---|---|---|
-| P2-19-TEST-01 | Functional requirements above on labeled synthetic records | Observable expected behavior, exact values/revisions and permitted evidence; actual command/result |
-| P2-19-TEST-02 | Unauthorized tenant/source/role/recipient, revoked or stale scope; malformed inputs | Deny without hidden data, state corruption, privilege/consent bypass or stale response restoration |
-| P2-19-TEST-03 | Empty/partial/stale/conflict, replay/race/failure and rollback/recovery relevant to this change | Preserve valid facts, current grants, exact conservation and truthful unavailable/uncertain state; no fabricated pass |
-| P2-19-TEST-04 | Existing affected canonical/API/worker/privacy/Classic/Modern regressions | Actual task-specific unit, integration and browser evidence at intended source; unavailable mandatory tests remain explicit |
+[Authoritative assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-19). All listed IDs are mandatory within their defined scope; this is a test plan, not passing evidence.
 
-- [ ] All in-scope requirements have source-bound evidence, including relevant domain-specific cases in the linked plans.
-- [ ] Real access/financial gates pass; exceptions and unresolved questions are visible, not hidden behind fixtures or generated code.
-- [ ] Relevant migration/recovery, performance and UI/accessibility evidence is current; no unrelated changes or secret/data leakage.
-- [ ] API/contracts, documentation, task report and manifest reflect actual behavior and closure mode.
+| Case | Scenario | Required result / evidence |
+|---|---|---|
+| F2-011 | Ambiguous transfer candidates | No unsupported auto-confirmation |
+| F2-016 | Partial refund and multiple refunds | No overmatched amount |
+| F2-019 | Confirmed relationship source revision changes | Revalidate and invalidate as necessary |
+| F2-020 | Split mixed transaction | Allocations sum exactly; no duplicate economic activity |
+| F2-021 | User-confirmed category survives enrichment | No silent overwrite |
+| F2-030 | Monthly recurring subscription | Candidate with evidence and cadence |
+| F2-035 | Confirmed bill settles | No double counting in future commitments |
+| F2-055 | Keyboard/screen-reader chart and review | Equivalent accessible workflow |
+| REL-01 | Deterministic auto-confirmation versus heuristic review | Only explicit verified source linkage with compatible scope/currency/amount/revision can auto-confirm; equal amount/date/merchant remains a candidate; no source-fact mutation and rejected candidates stay rejected until material evidence changes. |
+| OCC-01 | Occurrence settlement race | One stable occurrence settles once across duplicate pending/posted callbacks, amount changes, manual correction and concurrent review; never deduct both the occurrence and already reflected cash payment. |
+| UI-01 | Responsive accessible real states | Authenticated screens at320/390/768px and desktop/200% zoom provide keyboard/focus/table alternatives; loading/empty/partial/stale/denied/conflict/error do not fabricate zero or restore a previous scope. |
+| MOD-04 | Complete Phase02 presentation scope | At integrated acceptance, supported Personal/Household/Business/Unified and Today/Understand/Review/Future capabilities are available in both modes with truthful unavailable states; no AI/advanced prediction claim. |
+
+Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
 
 ## Deliverables, exclusions and documentation
 

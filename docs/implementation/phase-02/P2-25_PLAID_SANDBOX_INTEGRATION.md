@@ -45,6 +45,15 @@ Dependencies are advisory under the maintainer amendment. Current-source
 reconciliation, approved Phase02 execution and actual consent remain required.
 This planning assignment does not start implementation or hosted experiments.
 
+## Internal milestones, without new task IDs
+
+Keep P2-25 as one tracked task with separately reviewable receipts: A direct
+supplied-key capability; B Quiltt-Plaid and same-key verdict; C canonical adapter/
+connect acquisition; D authorized API/UI and data manipulations; E QMF/security/
+privacy regressions and owned cleanup. Partial milestones stay in_progress or
+blocked as appropriate; none is the full task completion. Do not add task IDs or
+hide missing hosted evidence behind a completed credential probe.
+
 ## Pre-implementation audit and execution
 
 1. Pin code, installed schema/API, isolated Sandbox resources and test identities.
@@ -104,27 +113,47 @@ classification/allocation actions. Do not overwrite original bank facts.
   verified contract. A direct webhook receiver or new ingress requires separately
   authorized operational scope; fixture signatures are not hosted delivery proof.
 
-## Test and acceptance evidence
+## Test scenarios and acceptance criteria
 
-Run **every QMF-01–18 case** for Plaid, reporting direct and Quiltt applicability
-separately. Provider-specific unsupported cases require a reason, fixture coverage,
-remaining impact and reviewed disposition; never silently skip or mark passed.
+[Authoritative assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-25). All listed IDs are mandatory within their defined scope; this is a test plan, not passing evidence.
 
-| Case | Required evidence |
-|---|---|
-| PLD-01 | Supplied-key direct Sandbox authentication, synthetic Item connect/read and owned cleanup; missing/invalid/environment-negative checks without leaking values |
-| PLD-02 | Real Plaid-only Quiltt Sandbox hosted connect, backend upstream/inventory verification and our scoped import/UI |
-| PLD-03 | Actual same-key Sandbox configurability and use through Quiltt, or explicit unsupported/blocked finding; managed-key success kept separate |
-| PLD-04 | Account/balance/history/sync parity: pagination/restart, supported source changes, exact Money/provenance, no partial cursor commit |
-| PLD-05 | Local classification/confirmation/allocation, revision preservation and duplicate-route source-selection invariants |
-| PLD-06 | Cross-tenant/role/Profile/subset/consent/race/RLS negatives, protected tokens and scrubbed logs/exports |
-| PLD-07 | Actual permitted repair/disconnect/revoke/outage/webhook/worker and privacy lifecycle; fixture-only cases explicitly identified |
-| PLD-08 | Mock, MX/Finicity and old-client regressions; additive migration/rollback or forward-fix proof if needed; complete per-route QMF matrix and cleanup |
+| Case | Scenario | Required result / evidence |
+|---|---|---|
+| PLD-01 | PLD-01 source requirement | Supplied-key direct Sandbox authentication, synthetic Item connect/read and owned cleanup; missing/invalid/environment-negative checks without leaking values |
+| PLD-02 | PLD-02 source requirement | Real Plaid-only Quiltt Sandbox hosted connect, backend upstream/inventory verification and our scoped import/UI |
+| PLD-03 | PLD-03 source requirement | Actual same-key Sandbox configurability and use through Quiltt, or explicit unsupported/blocked finding; managed-key success kept separate |
+| PLD-04 | PLD-04 source requirement | Account/balance/history/sync parity: pagination/restart, supported source changes, exact Money/provenance, no partial cursor commit |
+| PLD-05 | PLD-05 source requirement | Local classification/confirmation/allocation, revision preservation and duplicate-route source-selection invariants |
+| PLD-06 | PLD-06 source requirement | Cross-tenant/role/Profile/subset/consent/race/RLS negatives, protected tokens and scrubbed logs/exports |
+| PLD-07 | PLD-07 source requirement | Actual permitted repair/disconnect/revoke/outage/webhook/worker and privacy lifecycle; fixture-only cases explicitly identified |
+| PLD-08 | PLD-08 source requirement | Mock, MX/Finicity and old-client regressions; additive migration/rollback or forward-fix proof if needed; complete per-route QMF matrix and cleanup |
+| QMF-01 | QMF-01 source requirement | Actual key/Environment/Connector is owned SANDBOX; PROD/unknown/wrong origin refused |
+| QMF-02 | QMF-02 source requirement | Real hosted SDK exit plus backend-verified expected origin/Profile/inventory, MX and Finicity separately |
+| QMF-03 | QMF-03 source requirement | Discovery/selection -> source binding -> initial import -> canonical authorized API |
+| QMF-04 | QMF-04 source requirement | Exact amount/currency/date/provenance and current/available/credit/null balance semantics |
+| QMF-05 | QMF-05 source requirement | Pagination/backfill/resume with honest fixture volume/date coverage; no invented24-month result |
+| QMF-06 | QMF-06 source requirement | Callback/job/page/webhook replay, crash and uncertain mutation do not duplicate effects |
+| QMF-07 | QMF-07 source requirement | Available pending/posted/correction/removal cases preserve identity and decisions; distinguish fixture-only coverage |
+| QMF-08 | QMF-08 source requirement | Actor/tenant/Profile/subset/source/admin/stale callback and consent-loss negatives, including real non-bypass RLS |
+| QMF-09 | QMF-09 source requirement | Supported expiry/cancel/repair/disconnect/revoke, preserved history and no silent origin substitution |
+| QMF-10 | QMF-10 source requirement | Provider/enrichment outage preserves permitted local history with qualified freshness |
+| QMF-11 | QMF-11 source requirement | ADR-020 confirmation protected; independent FinGoal path, no MX Enrichment activation |
+| QMF-12 | QMF-12 source requirement | Same-account/origin overlap deduplicated only with verified continuity evidence |
+| QMF-13 | QMF-13 source requirement | Actual login -> Connector -> selection -> import -> our API/UI history/balance/status -> repeat login, each upstream |
+| QMF-14 | QMF-14 source requirement | Supported actual Sandbox notification + signature/replay/inbox/worker; revoked queued work cannot persist |
+| QMF-15 | QMF-15 source requirement | No tokens/private payload or unnecessary identifiers in logs/traces/reports/screenshots; source scan |
+| QMF-16 | QMF-16 source requirement | Mock/old-client and real nonempty migration/RLS/protected-restore regressions retain IDs/Money/history |
+| QMF-17 | QMF-17 source requirement | Separate actual fallback proof within one new connect attempt; not relinking or two independent successful tests |
+| QMF-18 | QMF-18 source requirement | Journaled owned session/Profile/Connection cleanup, explicit unknown outcomes; no foreign records touched |
+| PLD-09 | Same-key unsupported disposition | PLD-03 completes only with observed supported use or evidenced verified_unsupported configuration. Missing access/timeouts are blocked/unverified. Direct and mediated functional proof, financial/access/privacy gates and owned cleanup remain mandatory. |
+| PROV-01 | Per-origin capability and outcome matrix | Keep actual owned Sandbox origin/config/products/rights/budgets and supported operations separate for direct Plaid, Quiltt-Plaid, MX and Finicity; unknown/PROD/paid-unapproved fails closed. |
+| HIST-01 | Generation-bound coverage producer | Publish a trusted per-source/account interval/completeness proof tied to successful bounded acquisition and current selected-source generation; client claims, local write time or empty pages cannot fabricate coverage. |
+| HIST-02 | Coverage loss and freshness | Partial backfill, source switch, revocation, gaps, stale/unknown/future timestamps invalidate the relevant coverage/comparison; no unsupported definitive trend. Pin versioned metric-specific ages before coding. |
+| PRIV-01 | New entity lifecycle | Planning/relationships/recurrence/insights, global preference, recipient-derived reads and admin records follow explicit export/erasure/retention/restore rules; permission loss denies reads before asynchronous cleanup. |
 
-Required checks include task-specific unit/contract, real isolated PostgreSQL,
-worker/integration/security and authenticated browser tests on synthetic data.
-No green implementation closure without mandatory hosted evidence or an explicit
-reviewed disposition for a documented provider limitation.
+Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
+
+ADR-025 permits an evidenced verified_unsupported PLD-03 result for same-key Quiltt Sandbox use. This does not waive direct and mediated functional proof, QMF coverage, source/consent/privacy integrity or cleanup. No Production fallback.
 
 ## Secret custody and restrictions
 

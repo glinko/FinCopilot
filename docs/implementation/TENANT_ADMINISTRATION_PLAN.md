@@ -112,3 +112,14 @@ UI routes, task reports and approved manifest evidence together. No accepted ADR
 is silently superseded. Independent phase acceptance and separate deployment
 authorization remain mandatory. This plan changes neither application runtime nor
 public checklist counts.
+
+## Accepted Phase02 review choices
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) selects captured
+invitation delivery and membership deactivation/reactivation only. Permanent
+membership removal, identity deletion and automatic financial ownership transfer
+are outside Phase02. Enrollment and source/consent remain separate.
+Early Phase03 MAIL-01 configures authorized delivery using rootnode.cv; Phase07
+MAIL-02 transitions to the approved production domain. HH-01 financial invitations
+are separate from tenant membership invitations. See the
+[delivery register](FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).

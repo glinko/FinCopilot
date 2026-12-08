@@ -10,6 +10,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 Support both presentations through shared contracts when the MODERN shell is available. Do not duplicate calculations; P2-26/27 establish presentation behavior.
 
+- Restricted business recipients get only granted-contribution spending totals by business/currency/date/merchant, clearly labeled partial/granted-only. No category, cash, profit, hidden source or whole-business completeness inference.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),
@@ -53,17 +55,22 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 
 ## Test scenarios and acceptance criteria
 
-| Test | Scenario | Required result / evidence |
-|---|---|---|
-| P2-17-TEST-01 | Functional requirements above on labeled synthetic records | Observable expected behavior, exact values/revisions and permitted evidence; actual command/result |
-| P2-17-TEST-02 | Unauthorized tenant/source/role/recipient, revoked or stale scope; malformed inputs | Deny without hidden data, state corruption, privilege/consent bypass or stale response restoration |
-| P2-17-TEST-03 | Empty/partial/stale/conflict, replay/race/failure and rollback/recovery relevant to this change | Preserve valid facts, current grants, exact conservation and truthful unavailable/uncertain state; no fabricated pass |
-| P2-17-TEST-04 | Existing affected canonical/API/worker/privacy/Classic/Modern regressions | Actual task-specific unit, integration and browser evidence at intended source; unavailable mandatory tests remain explicit |
+[Authoritative assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-17). All listed IDs are mandatory within their defined scope; this is a test plan, not passing evidence.
 
-- [ ] All in-scope requirements have source-bound evidence, including relevant domain-specific cases in the linked plans.
-- [ ] Real access/financial gates pass; exceptions and unresolved questions are visible, not hidden behind fixtures or generated code.
-- [ ] Relevant migration/recovery, performance and UI/accessibility evidence is current; no unrelated changes or secret/data leakage.
-- [ ] API/contracts, documentation, task report and manifest reflect actual behavior and closure mode.
+| Case | Scenario | Required result / evidence |
+|---|---|---|
+| F2-002 | Business A vs Business B | Independent balances, spending and grants |
+| F2-004 | Shared allocation from private account | Only approved details disclosed |
+| F2-005 | Unified view | Separate ownership and no combined spendable cash |
+| F2-006 | Golden financial fixture | All expected totals reconcile exactly |
+| F2-020 | Split mixed transaction | Allocations sum exactly; no duplicate economic activity |
+| F2-058 | Unsupported business profit claim | Cash reports not labeled profit or taxable income |
+| RECIP-01 | Granted-only business totals | Visible projections120+30USD produce150USD; inaccessible entries and hidden personal remainder contribute nothing. Group only by allowed date/merchant/business/currency; drill-down and counts use identical grants. |
+| RECIP-02 | Recipient overlap/revoke and field minimization | Duplicate delivery of the same verified contribution stays counted once; unproven overlap withholds affected total. Revocation invalidates totals/evidence/cache immediately; no category/source/balance/original-amount expansion. |
+| UI-01 | Responsive accessible real states | Authenticated screens at320/390/768px and desktop/200% zoom provide keyboard/focus/table alternatives; loading/empty/partial/stale/denied/conflict/error do not fabricate zero or restore a previous scope. |
+| MOD-04 | Complete Phase02 presentation scope | At integrated acceptance, supported Personal/Household/Business/Unified and Today/Understand/Review/Future capabilities are available in both modes with truthful unavailable states; no AI/advanced prediction claim. |
+
+Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
 
 ## Deliverables, exclusions and documentation
 

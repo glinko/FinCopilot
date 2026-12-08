@@ -150,13 +150,8 @@ tasks:
   criticality: high
   review_required: false
   dependencies:
+  - P2-02
   - P2-03
-  - P2-07
-  - P2-08
-  - P2-09
-  - P2-10
-  - P2-11
-  - P2-12
   start_dependencies: []
   specification: P2-13_ANALYTICS_READINESS_AND_DATA_QUALITY_EXTENSIONS.md
   report: reports/P2-13_REPORT.md

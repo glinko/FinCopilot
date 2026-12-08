@@ -8,6 +8,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 - Extend revocation, deletion, export and restore controls to new entities, caches, evidence and queued jobs. Perform targeted threat-model updates throughout development.
 - Acceptance: revocation during calculation, cache retrieval after permission changes and derived-data deletion tests pass.
 
+- Include global principal preference, recipient-derived totals and new admin/invitation records in explicit minimal retention/export/erasure/restore handling. No unapproved production retention duration or field expansion.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),
@@ -51,17 +53,21 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 
 ## Test scenarios and acceptance criteria
 
-| Test | Scenario | Required result / evidence |
-|---|---|---|
-| P2-22-TEST-01 | Functional requirements above on labeled synthetic records | Observable expected behavior, exact values/revisions and permitted evidence; actual command/result |
-| P2-22-TEST-02 | Unauthorized tenant/source/role/recipient, revoked or stale scope; malformed inputs | Deny without hidden data, state corruption, privilege/consent bypass or stale response restoration |
-| P2-22-TEST-03 | Empty/partial/stale/conflict, replay/race/failure and rollback/recovery relevant to this change | Preserve valid facts, current grants, exact conservation and truthful unavailable/uncertain state; no fabricated pass |
-| P2-22-TEST-04 | Existing affected canonical/API/worker/privacy/Classic/Modern regressions | Actual task-specific unit, integration and browser evidence at intended source; unavailable mandatory tests remain explicit |
+[Authoritative assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-22). All listed IDs are mandatory within their defined scope; this is a test plan, not passing evidence.
 
-- [ ] All in-scope requirements have source-bound evidence, including relevant domain-specific cases in the linked plans.
-- [ ] Real access/financial gates pass; exceptions and unresolved questions are visible, not hidden behind fixtures or generated code.
-- [ ] Relevant migration/recovery, performance and UI/accessibility evidence is current; no unrelated changes or secret/data leakage.
-- [ ] API/contracts, documentation, task report and manifest reflect actual behavior and closure mode.
+| Case | Scenario | Required result / evidence |
+|---|---|---|
+| F2-004 | Shared allocation from private account | Only approved details disclosed |
+| F2-046 | Permission revocation during rebuild | Results inaccessible; no prohibited persistence |
+| F2-047 | Cache collision across workspaces | No leakage |
+| F2-048 | Evidence request after grant revocation | Denied even with previously issued reference |
+| F2-049 | Data deletion and restore workflow | Derived data does not reappear unlawfully |
+| F2-054 | Sensitive values in logs/traces | Absent from unapproved telemetry |
+| PRIV-01 | New entity lifecycle | Planning/relationships/recurrence/insights, global preference, recipient-derived reads and admin records follow explicit export/erasure/retention/restore rules; permission loss denies reads before asynchronous cleanup. |
+| RECIP-02 | Recipient overlap/revoke and field minimization | Duplicate delivery of the same verified contribution stays counted once; unproven overlap withholds affected total. Revocation invalidates totals/evidence/cache immediately; no category/source/balance/original-amount expansion. |
+| PREF-01 | Principal-wide preference | One current principal preference applies across their tenant contexts/devices; tenant switching neither resets it nor shares preferences with another principal. No tenant override UI/storage in Phase02. |
+
+Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
 
 ## Deliverables, exclusions and documentation
 

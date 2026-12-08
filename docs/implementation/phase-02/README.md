@@ -12,6 +12,20 @@ This is not independent pack/phase acceptance or permission to begin Phase 02 co
 · [Plaid/numbering amendment and latest publication](reports/PLAID_NUMBERING_AMENDMENT.md)
 · [Accepted overview mockups](../../design/mockups/README.md)
 
+## Maintainer review decisions and concrete acceptance
+
+The [ADR-025 decision record](../../decisions/ADR-025-phase-02-review-decisions.md)
+records all ten answers. The [test assignment matrix](TEST_ACCEPTANCE_MATRIX.md)
+maps concrete F2/provider/role/presentation and decision cases to all38 steps.
+The [future delivery register](../FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md) places
+MAIL-01, HH-01 and OPS-UI-01 in the early Phase03 access/operations stage after
+P3-02; AI assistance is Phase05, production mail-domain transition Phase07,
+advanced household restrictions and organization overrides Phase08.
+
+Scope decisions are recorded; all tasks remain pending and the pack is still
+draft until current-source reconciliation, required independent review and phase
+execution authorization. This update is not P2-01 implementation or completion.
+
 ## Current baseline and explicit decisions
 
 Planning baseline112024672081cde0d86260127d0de617a3193fc2. P1-01–22 and P1-24 are
@@ -29,9 +43,9 @@ No new provider, worker, runtime or external service is activated by this pack.
   Present/Past follows the first verified Classic slice, not all Classic screens.
 - MX/Finicity through Quiltt move to Phase 02 P2-28–30; earlier P1 acceptance is
   preserved, with no silent expansion of the current P1-23/25 assignment.
-- Further Phase03 documentation work starts later during Phase02 development, on
-  maintainer request. Preserve the existing provisional Phase03 document; do not
-  draft a Phase03 pack as part of this run. Normal phase-transition gates remain.
+- Comprehensive Phase03 authoring stays later during Phase02 development. The
+  newer review answers authorize the bounded early-stage MAIL-01/HH-01/OPS-UI-01
+  placement now; no Phase03 pack is created. Normal phase-transition gates remain.
 
 ## Checklist and task mapping
 
@@ -87,12 +101,18 @@ The maintainer must review the intended spec/pack source and explicitly authoriz
 Phase02 execution; a visible checklist or ordinary Continue invocation does not
 approve the next phase. P2-38 requires independent phase review/acceptance.
 
-Before affected coding settle: current metric/period/basis/currency/freshness and
-planning-input contracts; household sharing/identity (own-source view is the safe
-baseline); projection participation/deduplication; MODERN preference/cutover/retention;
-per-upstream Sandbox allowlist/rights/cost; operations enrollment/projections and
-tenant invitations/audit lifecycle. Routine compatible details use existing policy;
-material changes still need a decision. Do not reopen settled ADR-020/021/022/023/024.
+The ten product decisions in ADR-025 are resolved, including existing-authority
+Household, granted-only recipient totals, deterministic source-link confirmation,
+primary no-future-income/strict available cash, global preference, capture-only
+invitations, deactivation-only membership, manual operations enrollment and the
+specific PLD-03 outcome. Do not request these decisions again.
+
+Before affected coding pin routine technical contracts: metric/date/status
+versions and exact freshness ages, trusted coverage acquisition, deduplication
+proofs, preference cutover and privacy, per-upstream rights/caps, grant/incident
+projections, invitation expiry/identity binding and minimal audit/retention. Use
+existing policy for compatible implementation details; actual material departures
+still require a decision. Preserve accepted ADR-020/021/022/023/024/025.
 
 Use synthetic/authorized Sandbox only. Preserve exact Money, immutable facts,
 source/target/grant/consent checks, non-bypass RLS and known privacy/restore limits.
@@ -110,3 +130,18 @@ Update API/client/contracts, privacy/retention, runbooks, report and manifest wi
 each verified step. Stop after one assigned task; do not chain tasks or self-accept
 a phase. Detailed planning checks and hosted checklist publication are in the
 planning report; neither is a product implementation test.
+
+## Early delivery and completion boundaries
+
+P2-02/03 pin scope/definitions; P2-13 now follows them to establish trusted history
+coverage/readiness before comparative analytics consumes it. Its final integrated
+consumer checks repeat in P2-23/24. Source-specific capability proof is reused
+only where actually available, not assumed from an enum or a generated fixture.
+
+Prepare one useful Personal spending/cash API and CLASSIC screen before expanding
+the full catalogue; begin MODERN after that first verified slice. Advisory
+dependencies permit independent interface work, not fabricated completion of
+P2-15/16/27. Each task closes only with its entire assigned evidence. Contracts,
+privacy and invalidation accompany their first consumer; P2-21/22 are the final
+integration checks, not permission to delay those controls. Normal one-task
+execution/phase authorization remain unchanged.

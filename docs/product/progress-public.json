@@ -20,11 +20,13 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "Planned Phase 02 checklist: shared exact analytics, baseline Safe to Spend, CLASSIC/MODERN presentations, separate tenant/system administration and Plaid direct/Quiltt and Quiltt MX/Finicity Sandbox work. Tasks are pending; checklist visibility is not execution or denominator approval."
+      "Planned Phase 02 checklist: shared exact analytics, baseline Safe to Spend, CLASSIC/MODERN presentations, separate tenant/system administration and Plaid direct/Quiltt and Quiltt MX/Finicity Sandbox work. Tasks are pending; checklist visibility is not execution or denominator approval.",
+      "Maintainer review decisions: existing-authority Household, granted-only business totals, source-proven automatic links, no-future-income/known-available-cash primary planning, global presentation preference, capture-only invitations, deactivation-only membership and protected manual operations enrollment. All38 steps remain pending."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
-      "Existing provisional Phase 3 draft is retained. Further documentation work is deferred until Phase 2 development by the maintainer; no Phase 3 pack or execution is approved."
+      "Existing provisional Phase 3 draft is retained. Further documentation work is deferred until Phase 2 development by the maintainer; no Phase 3 pack or execution is approved.",
+      "Planned early access/operations stage after contract reconciliation: rootnode.cv mail delivery, whole-Household family read/edit invitations and protected operations-grant management UI. Broader pack authoring remains later; no implementation started."
     ],
     "4": [
       "Explore forecasts and financial scenarios.",
@@ -32,7 +34,8 @@
     ],
     "5": [
       "Add governed financial assistance backed by authorized tools.",
-      "Useful assistance without invented financial facts or unauthorized actions."
+      "Useful assistance without invented financial facts or unauthorized actions.",
+      "Planned AI-assisted review and categorization preserves deterministic validation, scoped tools, audit and protected user confirmations."
     ],
     "6": [
       "Explore goals, engagement and sustainable commercial features.",
@@ -40,11 +43,13 @@
     ],
     "7": [
       "Validate security, reliability and controlled beta readiness.",
-      "Evidence-based readiness for an explicitly authorized beta."
+      "Evidence-based readiness for an explicitly authorized beta.",
+      "Planned transition from review-domain mail to the approved production sender/link domain before real-user invitation delivery."
     ],
     "8": [
       "Explore partner APIs and white-label expansion.",
-      "Approved expansion with preserved tenant boundaries."
+      "Approved expansion with preserved tenant boundaries.",
+      "Planned advanced Household account/dashboard restrictions and optional per-organization presentation overrides."
     ]
   },
   "task_descriptions": {
@@ -101,8 +106,8 @@
     "P2-09": "Comparable period and merchant trend analytics. Implement equivalent-period comparisons, absolute/relative changes and evidence-based contributors. Detect incompatible coverage and zero denominators.",
     "P2-10": "Recurring series detection and evidence. Build cadence inference, merchant grouping, evidence evaluation and candidate state management. Respect user corrections and data coverage.",
     "P2-11": "Planning inputs and commitments calendar. Implement confirmed/manual occurrences, expected income, eligible accounts, reserve semantics and settlement matching. Reuse existing goals or commitments where appropriate.",
-    "P2-12": "Baseline liquidity and Safe to Spend. Implement the time-ordered minimum-headroom algorithm and no-future-income sensitivity. Handle pending balance semantics and missing input abstention.",
-    "P2-13": "Analytics readiness and data-quality extensions. Add metric-specific prerequisites to existing readiness contract. Define partial, stale, unknown and blocked responses.",
+    "P2-12": "Required baseline Safe to Spend: main excludes future income and requires reliable known available cash; a separate conditional result may include user-confirmed expected income. Unknown inputs withhold the estimate.",
+    "P2-13": "Metric-specific readiness plus trusted generation-bound history coverage and source freshness; incomplete acquisition or source changes cannot become complete comparable history.",
     "P2-14": "Deterministic insight rules and lifecycle. Implement documented rules, verified template parameters, evidence links, deduplication, priority, dismissal and invalidation.",
     "P2-15": "Analytics API and typed frontend contracts. Extend existing API, pagination, response envelopes, optimistic concurrency and generated clients. Document evidence references and data revisions.",
     "P2-16": "Personal and household Today dashboards. Build Today using actual API results, including coverage, freshness, optional planning estimate and insights. Reuse workspace selector and design system.",
@@ -114,16 +119,16 @@
     "P2-22": "Privacy lifecycle and derived-data security. Extend revocation, deletion, export and restore controls to new entities, caches, evidence and queued jobs. Perform targeted threat-model updates throughout development.",
     "P2-23": "Observability, performance and regression testing. Add bounded metrics, instrument latency and readiness, inspect query plans, run synthetic load and fault scenarios. Document measured results.",
     "P2-24": "End-to-end synthetic demo and integration tests. Validate all six Phase 0 personas, including multiple businesses, household access, mixed accounts, financial stress and irregular income. Run full regression and accessibility checks.",
-    "P2-26": "Shared presentation contracts and mode preference. Reconcile shared view models, routes and versioned user-plus-tenant preference; new users default to MODERN after availability, existing users retain CLASSIC unless they explicitly switch. Keep defaults separate from permissions.",
+    "P2-26": "Shared presentation contracts with one persisted principal-wide preference across tenant contexts; new users MODERN after availability, existing users CLASSIC until explicit switch.",
     "P2-27": "MODERN Present and Past desktop and mobile. Deliver the first useful MODERN Present/Past slice on shared APIs after the first verified CLASSIC Personal dashboard. Do not wait for every Classic chart; later contexts extend the same shared components.",
     "P2-28": "Quiltt MX and Finicity Sandbox capability contracts. Reconcile each upstream through Quiltt against actual owned Sandbox configuration, pinned transport/schema, allowed products, rights and cost limits; keep configuration evidence separate from app connectivity.",
     "P2-29": "Quiltt MX and Finicity connect and canonical ingestion. Extend the existing protected Sandbox reader/Connector lifecycle for approved MX and Finicity origins: connect, server verification, discovery, initial/history/incremental acquisition and authorized local reads.",
     "P2-30": "MX and Finicity hosted Sandbox evidence and handoff. Prove browser-to-Quiltt-to-backend-to-PostgreSQL-to-API/UI separately for MX and Finicity. Record per-upstream connect, canonical import, history, lifecycle, cleanup and unsupported scenarios.",
-    "P2-31": "Tenant participants and tenant-role management. Implement the minimum selected-tenant directory and lifecycle/tenant_user versus tenant_admin management under the accepted tenant-administration scope.",
-    "P2-32": "Tenant invitation lifecycle. Create/list/resend/cancel scoped invitations and explicit verified-recipient acceptance without global user search or implicit email/domain enrollment.",
+    "P2-31": "Tenant participant and role management with deactivation/reactivation and last-admin protection; no permanent removal, identity deletion or financial ownership transfer.",
+    "P2-32": "Verified invitation lifecycle using isolated captured delivery only; real rootnode.cv mail delivery is planned in early Phase03.",
     "P2-33": "Organization settings and administrative history. Implement safe versioned display name/allowed branding settings and a dedicated minimum administrative activity projection for these tenant actions.",
     "P2-34": "Tenant administration dashboard. Deliver the accepted English organization/participants/invitations/settings/activity overview using verified generated APIs, not mockup local arrays.",
-    "P2-35": "System operations grants and technical projections. Define and implement separately authorized operations-principal/environment/capability read projections over verified P0-13/P1-22 telemetry and minimum tenant operations metadata.",
+    "P2-35": "Scoped operations grants and technical projections with protected platform-owner manual enrollment; grant-management UI is a planned early Phase03 follow-up.",
     "P2-36": "Sanitized incident workflow and operations audit. Implement acknowledge/eligible-responder assignment/sanitized note/resolve/reopen for technical incident records with revisions and actual actor audit.",
     "P2-37": "System administration console. Deliver the accepted English system health/incidents/runbooks/usage and minimum tenant operations overview with current environment-scoped authority.",
     "P2-38": "Completion review and Phase 3\u20134 handoff. Independent completion review after the entire reconciled Phase 2 scope; implementation is not started.",
@@ -698,6 +703,7 @@
     }
   ],
   "changelog": [
+    "2026-12-08: recorded all ten Phase02 review choices, mapped concrete tests to all38 pending steps and scheduled targeted access/mail/operations/AI/advanced-preference follow-ups; no execution or phase acceptance.",
     "2026-12-08: maintainer moved Phase02 completion review to P2-38 and assigned P2-25 to Plaid Sandbox integration, including direct/Quiltt key compatibility and MX/Finicity-equivalent verification; all38 steps remain pending.",
     "Phase 02 checklist added on maintainer request: MODERN and Quiltt MX/Finicity are planned alongside analytics and separate admin dashboards. All Phase 02 steps remain pending; Phase 03 documentation is deferred until Phase 02 development.",
     "Bounded P1-21/P1-22/P1-24 batch completed under delegated verification after approved Sandbox ADR-023:524 real integration cases,784 units, real OIDC,12 preview and10000-record golden pass.23 source steps closed; no phase acceptance or application deployment.",

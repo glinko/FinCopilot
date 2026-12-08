@@ -8,6 +8,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 - Add metric-specific prerequisites to existing readiness contract. Define partial, stale, unknown and blocked responses.
 - Acceptance: critical missing data prevents unsupported estimates, while valid observed subsets remain accessible with warnings.
 
+- Own the trusted generation-bound history coverage producer/contract: coordinate actual bounded acquisition proofs with P2-25/29 and existing Mock ingestion; invalidate on gaps, source switch, revocation or incomplete backfill. Pin versioned metric-specific maximum ages and evidence origins before implementation.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),
@@ -18,11 +20,15 @@ Use the [accepted overview](../../design/mockups/README.md),
 [MODERN plan](../../design/modern/IMPLEMENTATION_PLAN.md) and
 [provider plan](QUILTT_MX_FINICITY_SANDBOX_PLAN.md) where relevant; illustrations/source stories do not grant scope.
 
-Recommended dependencies: P2-03, P2-07, P2-08, P2-09, P2-10, P2-11, P2-12.
+Recommended dependencies: P2-02, P2-03.
 Start dependencies: none. Apply the advisory-dependency policy to actual interfaces;
 this draft does not authorize preliminary execution or bypass phase acceptance.
 Phase 1 acceptance, current reconciliation, reviewed Phase 2 pack and explicit
 execution authorization remain separate. Complete one assigned task per run.
+
+Coverage/readiness contracts and trusted producers are an early prerequisite for
+consumers, not a final afterthought. Metric/source-specific fixtures establish
+this task; P2-23/24 repeat integrated acceptance after consumers are implemented.
 
 ## Pre-implementation audit and implementation steps
 
@@ -51,17 +57,19 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 
 ## Test scenarios and acceptance criteria
 
-| Test | Scenario | Required result / evidence |
-|---|---|---|
-| P2-13-TEST-01 | Functional requirements above on labeled synthetic records | Observable expected behavior, exact values/revisions and permitted evidence; actual command/result |
-| P2-13-TEST-02 | Unauthorized tenant/source/role/recipient, revoked or stale scope; malformed inputs | Deny without hidden data, state corruption, privilege/consent bypass or stale response restoration |
-| P2-13-TEST-03 | Empty/partial/stale/conflict, replay/race/failure and rollback/recovery relevant to this change | Preserve valid facts, current grants, exact conservation and truthful unavailable/uncertain state; no fabricated pass |
-| P2-13-TEST-04 | Existing affected canonical/API/worker/privacy/Classic/Modern regressions | Actual task-specific unit, integration and browser evidence at intended source; unavailable mandatory tests remain explicit |
+[Authoritative assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-13). All listed IDs are mandatory within their defined scope; this is a test plan, not passing evidence.
 
-- [ ] All in-scope requirements have source-bound evidence, including relevant domain-specific cases in the linked plans.
-- [ ] Real access/financial gates pass; exceptions and unresolved questions are visible, not hidden behind fixtures or generated code.
-- [ ] Relevant migration/recovery, performance and UI/accessibility evidence is current; no unrelated changes or secret/data leakage.
-- [ ] API/contracts, documentation, task report and manifest reflect actual behavior and closure mode.
+| Case | Scenario | Required result / evidence |
+|---|---|---|
+| F2-024 | Missing available balance | Unknown, not zero or assumed spendable |
+| F2-029 | New account or partial history | Trend not falsely presented as comparable |
+| F2-034 | Missed recurring payment with stale connection | No claim of cancellation |
+| F2-041 | Unknown critical planning input | Estimate withheld, value null |
+| HIST-01 | Generation-bound coverage producer | Publish a trusted per-source/account interval/completeness proof tied to successful bounded acquisition and current selected-source generation; client claims, local write time or empty pages cannot fabricate coverage. |
+| HIST-02 | Coverage loss and freshness | Partial backfill, source switch, revocation, gaps, stale/unknown/future timestamps invalidate the relevant coverage/comparison; no unsupported definitive trend. Pin versioned metric-specific ages before coding. |
+| LIQ-02 | Strict available-cash requirement | Current1000 with available=null yields estimate=null/not_ready, not1000 or0; reliable available0 is a real known zero. No current-only fallback or double pending adjustment. |
+
+Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
 
 ## Deliverables, exclusions and documentation
 

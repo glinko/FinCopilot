@@ -96,8 +96,9 @@ Accountant membership alone gives no share. Grant creation/revocation remains
 internal under the accepted contract; no end-user invitation, role enrollment or
 sharing-mutation UI is authorized here. Recipient access does not require source
 ownership and must never impersonate the Owner. Any broader field, recipient role,
-household disclosure, sharing writer or inclusion of a limited projection in a new
-analytical total needs its own reviewed scope/provenance/deduplication contract.
+household disclosure or sharing writer needs its separately reviewed scope contract.
+ADR-025 specifically authorizes Phase02 granted-only derived totals under its
+scope/provenance/deduplication rules; it does not expand the source read surface.
 
 ## 4. Financial and privacy limits
 
@@ -182,3 +183,21 @@ privacy action activation is still unavailable under its receipt. Other unmerged
 work is not adopted as completed evidence here. Full financial dashboards/metrics remain Phase 2 work;
 tax-readiness workflow is Phase 3 and predictive/AI capabilities belong to later
 approved phases. No accepted step, manifest count or runtime permission changes.
+
+## Accepted Phase02 review refinement and future Household
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) authorizes separately
+implemented restricted-recipient totals over currently granted eight-field
+contributions, per business/currency and permitted date/merchant. No source,
+category, balance, hidden remainder or whole-business completeness is disclosed.
+All cached totals/evidence recheck current grant/source/consent and identity;
+unresolved duplicate contribution identity withholds the affected total.
+
+Household remains current-authority-only in Phase02. Early Phase03 HH-01 lets the
+Household owner invite family with whole-Household read or edit. This does not
+open private Personal/Business data outside that Household or let one contributor
+supply another source owner's consent. Per-account/dashboard restrictions are
+deferred to Phase08 HH-02; the full grant/revocation/privacy contract precedes code.
+The mode preference is global to the authenticated principal in Phase02; optional
+organization overrides are Phase08 PREF-ORG-01. See the
+[future delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).

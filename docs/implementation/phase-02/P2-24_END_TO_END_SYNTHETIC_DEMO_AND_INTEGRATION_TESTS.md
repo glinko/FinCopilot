@@ -8,6 +8,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 - Validate all six Phase 0 personas, including multiple businesses, household access, mixed accounts, financial stress and irregular income. Run full regression and accessibility checks.
 - Acceptance: mandatory tests pass in the approved environment; unresolved external dependencies and synthetic-only limitations are explicit.
 
+- Run the full mapped catalogue across both presentations and all supported contexts, current-authority Household only, granted-recipient totals, capture-only invitations, deactivation-only membership and manual operations enrollment. Every required hosted route has separate proof.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),
@@ -51,17 +53,136 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 
 ## Test scenarios and acceptance criteria
 
-| Test | Scenario | Required result / evidence |
-|---|---|---|
-| P2-24-TEST-01 | Functional requirements above on labeled synthetic records | Observable expected behavior, exact values/revisions and permitted evidence; actual command/result |
-| P2-24-TEST-02 | Unauthorized tenant/source/role/recipient, revoked or stale scope; malformed inputs | Deny without hidden data, state corruption, privilege/consent bypass or stale response restoration |
-| P2-24-TEST-03 | Empty/partial/stale/conflict, replay/race/failure and rollback/recovery relevant to this change | Preserve valid facts, current grants, exact conservation and truthful unavailable/uncertain state; no fabricated pass |
-| P2-24-TEST-04 | Existing affected canonical/API/worker/privacy/Classic/Modern regressions | Actual task-specific unit, integration and browser evidence at intended source; unavailable mandatory tests remain explicit |
+[Authoritative assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-24). All listed IDs are mandatory within their defined scope; this is a test plan, not passing evidence.
 
-- [ ] All in-scope requirements have source-bound evidence, including relevant domain-specific cases in the linked plans.
-- [ ] Real access/financial gates pass; exceptions and unresolved questions are visible, not hidden behind fixtures or generated code.
-- [ ] Relevant migration/recovery, performance and UI/accessibility evidence is current; no unrelated changes or secret/data leakage.
-- [ ] API/contracts, documentation, task report and manifest reflect actual behavior and closure mode.
+| Case | Scenario | Required result / evidence |
+|---|---|---|
+| F2-001 | Personal mode | Only authorized personal records and metrics |
+| F2-002 | Business A vs Business B | Independent balances, spending and grants |
+| F2-003 | Repeated references to one verified authorized canonical account | Count once in an authorized aggregate; no new family-sharing writer or synthetic grant treated as implemented sharing. |
+| F2-004 | Shared allocation from private account | Only approved details disclosed |
+| F2-005 | Unified view | Separate ownership and no combined spendable cash |
+| F2-006 | Golden financial fixture | All expected totals reconcile exactly |
+| F2-007 | Credit card purchase and repayment | Single economic expense, cash settlement visible |
+| F2-008 | Confirmed internal transfer | No extra economic income or spending |
+| F2-009 | Cross-entity transfer | Entity-level cash effect retained |
+| F2-010 | Equal amounts at same merchant | Genuine purchases preserved |
+| F2-011 | Ambiguous transfer candidates | No unsupported auto-confirmation |
+| F2-012 | Missing counterpart | No invented record or private data leak |
+| F2-013 | Loan proceeds and principal | Separate financing flows |
+| F2-014 | Refund in later month | Refund recognized in its own period |
+| F2-015 | Refund exceeds current gross category spending | Negative net amount shown correctly |
+| F2-016 | Partial refund and multiple refunds | No overmatched amount |
+| F2-017 | Pending replaced by posted | No double counting |
+| F2-018 | Removed transaction | Affected metrics and links updated |
+| F2-019 | Confirmed relationship source revision changes | Revalidate and invalidate as necessary |
+| F2-020 | Split mixed transaction | Allocations sum exactly; no duplicate economic activity |
+| F2-021 | User-confirmed category survives enrichment | No silent overwrite |
+| F2-022 | Unknown economic type | Visible unresolved contribution |
+| F2-023 | Multiple currencies | Separate groups or unsupported total |
+| F2-024 | Missing available balance | Unknown, not zero or assumed spendable |
+| F2-025 | Credit limit | Never included in cash reserve |
+| F2-026 | Date-only transaction across time zones | Reporting date preserved |
+| F2-027 | Month-to-date comparison | Equivalent elapsed periods |
+| F2-028 | Previous period zero | Relative change undefined, absolute shown |
+| F2-029 | New account or partial history | Trend not falsely presented as comparable |
+| F2-030 | Monthly recurring subscription | Candidate with evidence and cadence |
+| F2-031 | Biweekly vs semimonthly income | Correct distinction or ambiguity |
+| F2-032 | Variable utility bills | Range and uncertainty shown |
+| F2-033 | Same merchant, two subscriptions | No automatic unsupported merging |
+| F2-034 | Missed recurring payment with stale connection | No claim of cancellation |
+| F2-035 | Confirmed bill settles | No double counting in future commitments |
+| F2-036 | Planning example A | $742 estimate; $67.45 daily average |
+| F2-037 | Early shortfall then paycheck | $0 estimate, $200 reserve shortfall |
+| F2-038 | Business cash with low personal balance | Personal estimate excludes business cash |
+| F2-039 | Pending hold already reflected | No duplicate adjustment |
+| F2-040 | Overlapping reserve | No duplicate reserve subtraction |
+| F2-041 | Unknown critical planning input | Estimate withheld, value null |
+| F2-042 | Same-day uncertain income and bill | Conservative order used |
+| F2-043 | Price increase insight | Exact change and authorized evidence |
+| F2-044 | Insight evidence deleted or corrected | Insight invalidated or updated |
+| F2-045 | Duplicate/out-of-order event | Same final metrics as full recomputation |
+| F2-046 | Permission revocation during rebuild | Results inaccessible; no prohibited persistence |
+| F2-047 | Cache collision across workspaces | No leakage |
+| F2-048 | Evidence request after grant revocation | Denied even with previously issued reference |
+| F2-049 | Data deletion and restore workflow | Derived data does not reappear unlawfully |
+| F2-050 | Failed financial API response | Error/partial state, not fake $0 |
+| F2-051 | Chart and table drill-down | Same metric revision and contributions |
+| F2-052 | Large exact monetary values | No float or frontend precision loss |
+| F2-053 | Duplicate job delivery and worker restart | Rebuild safely converges |
+| F2-054 | Sensitive values in logs/traces | Absent from unapproved telemetry |
+| F2-055 | Keyboard/screen-reader chart and review | Equivalent accessible workflow |
+| F2-056 | Primary estimate versus optional confirmed-income calculation | Primary excludes every future inflow; conditional result is separate, dated and assumption-labeled, with no earlier shortfall covered by later income. |
+| F2-057 | Insight dismissal and repeated events | No duplicate resurfacing without changed evidence |
+| F2-058 | Unsupported business profit claim | Cash reports not labeled profit or taxable income |
+| HH-BASE-01 | Phase02 Household scope | Only currently authorized records appear; no new family invitation/read/edit grant or implied joint-owner access. Same-tenant and canonical-account deduplication stay enforced; HH-01 remains future. |
+| RECIP-01 | Granted-only business totals | Visible projections120+30USD produce150USD; inaccessible entries and hidden personal remainder contribute nothing. Group only by allowed date/merchant/business/currency; drill-down and counts use identical grants. |
+| RECIP-02 | Recipient overlap/revoke and field minimization | Duplicate delivery of the same verified contribution stays counted once; unproven overlap withholds affected total. Revocation invalidates totals/evidence/cache immediately; no category/source/balance/original-amount expansion. |
+| LIQ-01 | No-future-income primary | With starting cash500, reserve100 and no outflows, a future user-confirmed1000 inflow leaves primary estimate400; a separate conditional result may show the supported timing and assumptions. Never replace the main result. |
+| LIQ-02 | Strict available-cash requirement | Current1000 with available=null yields estimate=null/not_ready, not1000 or0; reliable available0 is a real known zero. No current-only fallback or double pending adjustment. |
+| PREF-01 | Principal-wide preference | One current principal preference applies across their tenant contexts/devices; tenant switching neither resets it nor shares preferences with another principal. No tenant override UI/storage in Phase02. |
+| PREF-02 | Defaults and cutover | Pin initial MODERN availability/cutover version; new principals default MODERN, existing principals CLASSIC, saved explicit choice wins; a new tenant membership is not a new principal. |
+| PREF-03 | Preference persistence failures and fallback | Concurrent writes use revisions; failed saves preserve stored choice and show error; disabled MODERN gives explicit CLASSIC fallback without overwriting saved choice. Logout/principal change clears client state. |
+| MOD-01 | First useful parallel presentation | After first verified CLASSIC Personal slice, MODERN Present/Past uses the same API/domain; no requirement to finish every CLASSIC chart before starting MODERN. |
+| MOD-02 | Financial parity | Identical authorized scope/basis/currency/period/revisions give identical amounts, canonical IDs and category/allocation decisions in both presentations; no second financial engine or bank API. |
+| MOD-03 | Navigation and drafts | Switching preserves permitted deep links/filters and explicit save/discard/cancel; failed writes or tenant/consent changes cannot revive stale drafts or financial results. |
+| MOD-04 | Complete Phase02 presentation scope | At integrated acceptance, supported Personal/Household/Business/Unified and Today/Understand/Review/Future capabilities are available in both modes with truthful unavailable states; no AI/advanced prediction claim. |
+| INV-01 | Captured delivery only | Create/resend/cancel/expire/accept is verified through isolated captured delivery; resend invalidates prior capability. No external email service or domain configuration is activated; MAIL-01 is later. |
+| MEM-01 | Deactivate/reactivate only | Membership deactivation/reactivation and role changes preserve ownership/history, current financial/worker checks and last-admin protection; permanent removal, identity deletion and automatic financial transfer are refused. |
+| OPS-01 | Protected manual enrollment | Only the protected platform-owner procedure assigns/revokes exact environment/capability grants; tenant/portal/ordinary operators cannot self-enroll. No product grant-management UI or accidental private-metrics exposure. |
+| OPS-02 | No recovery or enrollment UI claim | Console exposes implemented technical reads/incident writes only; repair and grant-management controls are absent/disabled. Future OPS-UI-01 is not marked delivered by a runbook or mockup. |
+| PROV-01 | Per-origin capability and outcome matrix | Keep actual owned Sandbox origin/config/products/rights/budgets and supported operations separate for direct Plaid, Quiltt-Plaid, MX and Finicity; unknown/PROD/paid-unapproved fails closed. |
+| PLD-09 | Same-key unsupported disposition | PLD-03 completes only with observed supported use or evidenced verified_unsupported configuration. Missing access/timeouts are blocked/unverified. Direct and mediated functional proof, financial/access/privacy gates and owned cleanup remain mandatory. |
+| UI-01 | Responsive accessible real states | Authenticated screens at320/390/768px and desktop/200% zoom provide keyboard/focus/table alternatives; loading/empty/partial/stale/denied/conflict/error do not fabricate zero or restore a previous scope. |
+| PRIV-01 | New entity lifecycle | Planning/relationships/recurrence/insights, global preference, recipient-derived reads and admin records follow explicit export/erasure/retention/restore rules; permission loss denies reads before asynchronous cleanup. |
+| TADM-TEST-01 | TADM-TEST-01 source requirement | Same-tenant active admin can use exactly its administration capabilities; tenant_user, revoked admin, anonymous and cross-tenant actor are denied for lists, objects, counts and writes |
+| TADM-TEST-02 | TADM-TEST-02 source requirement | Admin without financial grants cannot read finances, source/consent inventories, exports, financial counts or indirect data before or after invitation, role or settings changes |
+| TADM-TEST-03 | TADM-TEST-03 source requirement | Self-demotion, deactivation and concurrent removal/demotion cannot leave a tenant without an active administrator; rejected changes preserve state |
+| TADM-TEST-04 | TADM-TEST-04 source requirement | Invitation substitution, replay, wrong recipient/tenant, expiry, canceled/replaced token, lost issuer authority and concurrent acceptance fail safely; no identity or membership enumeration |
+| TADM-TEST-05 | TADM-TEST-05 source requirement | Membership/role loss serializes with in-flight requests; current session/worker/source authorization and late-response/cache invalidation hold; no automatic finance transfer/deletion |
+| TADM-TEST-06 | TADM-TEST-06 source requirement | Settings reject unknown/unsafe content and credential/feature escalation; concurrent revision conflicts preserve valid state |
+| TADM-TEST-07 | TADM-TEST-07 source requirement | RLS and direct-writer privilege negatives run on real PostgreSQL; administration audit has actual attribution and tenant scope without tokens, financial data or broad user-security/operator events |
+| TADM-TEST-08 | TADM-TEST-08 source requirement | Clean installation, supported nonempty upgrade and recovery preserve financial facts, exact currencies, IDs, consent and ownership; rollback/forward-fix is documented and verified |
+| TADM-TEST-09 | TADM-TEST-09 source requirement | English desktop/mobile UI covers loading, empty, stale, denied, errors, conflicts, keyboard/focus and tenant/role/session change with no stale-data restoration |
+| TADM-TEST-10 | TADM-TEST-10 source requirement | Existing financial browser, narrow recipient projection, tenant switching, financial/security and privacy regressions pass for the intended revision |
+| SADM-TEST-01 | SADM-TEST-01 source requirement | Exact current operations/environment grants permit only their capability; tenant_admin, portal admin, ordinary user, revoked operator, wrong environment and forged scope are denied |
+| SADM-TEST-02 | SADM-TEST-02 source requirement | System administrator without independent financial grants cannot read accounts, transactions, balances, source/consent inventories, exports or hidden financial counts through direct or indirect paths |
+| SADM-TEST-03 | SADM-TEST-03 source requirement | Hostile tokens, emails, tenant/source IDs, SQL, bank payloads and exception text cannot enter technical events, dimensions, incident notes/exports or error responses; registry remains a separate allowlisted projection |
+| SADM-TEST-04 | SADM-TEST-04 source requirement | Incident writes preserve actual attribution, allowed transitions and revision ordering; responder assignment cannot grant authority; resolve/reopen never fabricates health or sends messages |
+| SADM-TEST-05 | SADM-TEST-05 source requirement | Privilege/environment revocation versus in-flight read/write/action and late responses has defined fail-closed outcomes; returned roles cannot revive old capabilities |
+| SADM-TEST-06 | SADM-TEST-06 source requirement | Conditional action authorization, allowlisted targets, replay/idempotency, retry caps, current worker/source/consent and both revoke/effect orderings hold; timeout/unknown outcome cannot duplicate an external effect |
+| SADM-TEST-07 | SADM-TEST-07 source requirement | Pausing/retrying/configuration cannot starve revocation/privacy/cleanup, bypass approved capacity/budget caps, enable paid refresh, release unavailable features or change financial semantics |
+| SADM-TEST-08 | SADM-TEST-08 source requirement | No arbitrary command/SQL/URL/file access, direct payload/writer access, public scrape exposure, backup export, impersonation or tenant/operations self-grant is introduced |
+| SADM-TEST-09 | SADM-TEST-09 source requirement | English desktop/mobile UI handles loading, partial, stale/unknown, empty, denied, conflict and uncertain outcomes; keyboard/focus and scope invalidation work; unavailable counts are not zero |
+| SADM-TEST-10 | SADM-TEST-10 source requirement | Real PostgreSQL privilege/RLS negatives, clean/nonempty upgrade and protected recovery, identity/browser integration and existing tenant/financial/privacy regressions pass at the intended revision |
+| QMF-01 | QMF-01 source requirement | Actual key/Environment/Connector is owned SANDBOX; PROD/unknown/wrong origin refused |
+| QMF-02 | QMF-02 source requirement | Real hosted SDK exit plus backend-verified expected origin/Profile/inventory, MX and Finicity separately |
+| QMF-03 | QMF-03 source requirement | Discovery/selection -> source binding -> initial import -> canonical authorized API |
+| QMF-04 | QMF-04 source requirement | Exact amount/currency/date/provenance and current/available/credit/null balance semantics |
+| QMF-05 | QMF-05 source requirement | Pagination/backfill/resume with honest fixture volume/date coverage; no invented24-month result |
+| QMF-06 | QMF-06 source requirement | Callback/job/page/webhook replay, crash and uncertain mutation do not duplicate effects |
+| QMF-07 | QMF-07 source requirement | Available pending/posted/correction/removal cases preserve identity and decisions; distinguish fixture-only coverage |
+| QMF-08 | QMF-08 source requirement | Actor/tenant/Profile/subset/source/admin/stale callback and consent-loss negatives, including real non-bypass RLS |
+| QMF-09 | QMF-09 source requirement | Supported expiry/cancel/repair/disconnect/revoke, preserved history and no silent origin substitution |
+| QMF-10 | QMF-10 source requirement | Provider/enrichment outage preserves permitted local history with qualified freshness |
+| QMF-11 | QMF-11 source requirement | ADR-020 confirmation protected; independent FinGoal path, no MX Enrichment activation |
+| QMF-12 | QMF-12 source requirement | Same-account/origin overlap deduplicated only with verified continuity evidence |
+| QMF-13 | QMF-13 source requirement | Actual login -> Connector -> selection -> import -> our API/UI history/balance/status -> repeat login, each upstream |
+| QMF-14 | QMF-14 source requirement | Supported actual Sandbox notification + signature/replay/inbox/worker; revoked queued work cannot persist |
+| QMF-15 | QMF-15 source requirement | No tokens/private payload or unnecessary identifiers in logs/traces/reports/screenshots; source scan |
+| QMF-16 | QMF-16 source requirement | Mock/old-client and real nonempty migration/RLS/protected-restore regressions retain IDs/Money/history |
+| QMF-17 | QMF-17 source requirement | Separate actual fallback proof within one new connect attempt; not relinking or two independent successful tests |
+| QMF-18 | QMF-18 source requirement | Journaled owned session/Profile/Connection cleanup, explicit unknown outcomes; no foreign records touched |
+| PLD-01 | PLD-01 source requirement | Supplied-key direct Sandbox authentication, synthetic Item connect/read and owned cleanup; missing/invalid/environment-negative checks without leaking values |
+| PLD-02 | PLD-02 source requirement | Real Plaid-only Quiltt Sandbox hosted connect, backend upstream/inventory verification and our scoped import/UI |
+| PLD-03 | PLD-03 source requirement | Actual same-key Sandbox configurability and use through Quiltt, or explicit unsupported/blocked finding; managed-key success kept separate |
+| PLD-04 | PLD-04 source requirement | Account/balance/history/sync parity: pagination/restart, supported source changes, exact Money/provenance, no partial cursor commit |
+| PLD-05 | PLD-05 source requirement | Local classification/confirmation/allocation, revision preservation and duplicate-route source-selection invariants |
+| PLD-06 | PLD-06 source requirement | Cross-tenant/role/Profile/subset/consent/race/RLS negatives, protected tokens and scrubbed logs/exports |
+| PLD-07 | PLD-07 source requirement | Actual permitted repair/disconnect/revoke/outage/webhook/worker and privacy lifecycle; fixture-only cases explicitly identified |
+| PLD-08 | PLD-08 source requirement | Mock, MX/Finicity and old-client regressions; additive migration/rollback or forward-fix proof if needed; complete per-route QMF matrix and cleanup |
+
+Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
 
 ## Deliverables, exclusions and documentation
 

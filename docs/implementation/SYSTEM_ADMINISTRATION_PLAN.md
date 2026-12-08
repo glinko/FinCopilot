@@ -117,3 +117,12 @@ task/manifest evidence with each implemented slice. Preserve the tenant-admin
 decision and accepted ADRs. Independent phase acceptance, deployment, infrastructure
 and customer-data/provider gates remain separate. No live permission, service,
 scheduled automation or checklist payload is changed by this plan.
+
+## Accepted Phase02 enrollment and near-term UI follow-up
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) selects protected
+manual platform-owner enrollment/revocation in Phase02. No product grant-management
+UI is included in P2-35/37. Early Phase03 OPS-UI-01 adds that UI after P3-02 contract
+reconciliation and accepted Phase02 authority; it needs explicit enrollment-manager
+authority, assurance and recovery, not tenant/portal role inference. See the
+[delivery register](FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).

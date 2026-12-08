@@ -154,3 +154,12 @@ diagnostic/usage scope; reconcile the separate console track during Phase 2
 planning. Candidate write controls need their own reviewed catalog and explicit
 implementation scope. Phase/pack acceptance, infrastructure and deployment gates
 remain separate; this record changes no running permissions or checklist counts.
+
+## Phase02 enrollment decision and Phase03 interface
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) uses protected
+platform-owner manual operations enrollment/revocation in Phase02. Early Phase03
+OPS-UI-01 adds a grant-management interface after P3-02 and verified P2-35/37;
+tenant/portal membership never supplies that authority. Finance/source access,
+impersonation and arbitrary repair execution remain outside the role. See the
+[delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).

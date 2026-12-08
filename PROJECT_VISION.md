@@ -634,3 +634,17 @@ The goal is not to build another transaction viewer or a tax application. It is 
 The maintainer approved foundational white-label direction through [CR-0001](docs/implementation/phase-00/CR-0001_APPROVAL.md) and [ADR-014](docs/decisions/ADR-014-tenancy.md). Sections13–16 now require an explicit tenant boundary distinct from financial workspaces: global issuer+subject identity, verified active membership, tenant-consistent data/permissions, same-tenant Unified only, and minimal safe brand/feature configuration. Tenant membership, administrative role, branding and feature flags never grant customer financial access or consent. No cross-tenant financial links, aggregation or automatic customer matching.
 
 Phase0 adds tenant roots/memberships/settings, two synthetic contexts, isolation/migration/recovery tests and independent gates while preserving exact financial semantics. Phase1 provider/profile/webhook/config lifecycle, Phase2 metrics/caches/transfers, Phase3 evidence/exports and future forecasts/AI/metering must retain the same boundary. Full commercial white label, pricing, partner onboarding/SSO/domains/SDKs and legal/provider rights remain hypotheses/deferred approvals; read-only scope and separate production gates remain intact. This direction does not launch a partner or lending product.
+
+## Maintainer review delivery refinement — 2026-12-08
+
+[ADR-025](docs/decisions/ADR-025-phase-02-review-decisions.md) and the
+[delivery register](docs/implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md)
+schedule early Phase03 whole-Household family read/edit invitations, rootnode.cv
+mail delivery and protected operations-grant UI after access contracts; Phase05
+AI-assisted review/category work; Phase07 production sender-domain transition;
+Phase08 finer Household permissions and optional per-organization mode overrides.
+These are bounded planned outcomes, not completed features or phase execution.
+Phase02 keeps current-authority Household, granted-only business recipient totals,
+primary no-future-income/strict available-cash planning and global presentation
+preference. AI cannot bypass deterministic money/access/revision validation or
+silently replace user-confirmed decisions. No bank fact or ownership rewrite.

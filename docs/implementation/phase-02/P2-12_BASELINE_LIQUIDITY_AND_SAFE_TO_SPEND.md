@@ -6,7 +6,9 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 ## Objective and functional requirements
 
 - Implement the time-ordered minimum-headroom algorithm and no-future-income sensitivity. Handle pending balance semantics and missing input abstention.
-- Acceptance: all 2.13 examples and corresponding tests pass; no combined personal/business spending figure. If deferred at P2-01, transfer the contract and tests to Phase 4 explicitly.
+- Acceptance: all 2.13 examples and corresponding tests pass; no combined personal/business spending figure. Baseline delivery is required by ADR-024; no silent Phase04 deferral.
+
+- Primary Safe to Spend excludes every future inflow, including user-confirmed expected income. Optional conditional result is separate, not a replacement. Require reliable known available cash; current-only balance withholds the estimate. LIQ-ADAPT-01 is future source-specific reviewed work.
 
 ## Context and prerequisites
 
@@ -51,17 +53,23 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 
 ## Test scenarios and acceptance criteria
 
-| Test | Scenario | Required result / evidence |
-|---|---|---|
-| P2-12-TEST-01 | Functional requirements above on labeled synthetic records | Observable expected behavior, exact values/revisions and permitted evidence; actual command/result |
-| P2-12-TEST-02 | Unauthorized tenant/source/role/recipient, revoked or stale scope; malformed inputs | Deny without hidden data, state corruption, privilege/consent bypass or stale response restoration |
-| P2-12-TEST-03 | Empty/partial/stale/conflict, replay/race/failure and rollback/recovery relevant to this change | Preserve valid facts, current grants, exact conservation and truthful unavailable/uncertain state; no fabricated pass |
-| P2-12-TEST-04 | Existing affected canonical/API/worker/privacy/Classic/Modern regressions | Actual task-specific unit, integration and browser evidence at intended source; unavailable mandatory tests remain explicit |
+[Authoritative assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-12). All listed IDs are mandatory within their defined scope; this is a test plan, not passing evidence.
 
-- [ ] All in-scope requirements have source-bound evidence, including relevant domain-specific cases in the linked plans.
-- [ ] Real access/financial gates pass; exceptions and unresolved questions are visible, not hidden behind fixtures or generated code.
-- [ ] Relevant migration/recovery, performance and UI/accessibility evidence is current; no unrelated changes or secret/data leakage.
-- [ ] API/contracts, documentation, task report and manifest reflect actual behavior and closure mode.
+| Case | Scenario | Required result / evidence |
+|---|---|---|
+| F2-036 | Planning example A | $742 estimate; $67.45 daily average |
+| F2-037 | Early shortfall then paycheck | $0 estimate, $200 reserve shortfall |
+| F2-038 | Business cash with low personal balance | Personal estimate excludes business cash |
+| F2-039 | Pending hold already reflected | No duplicate adjustment |
+| F2-040 | Overlapping reserve | No duplicate reserve subtraction |
+| F2-041 | Unknown critical planning input | Estimate withheld, value null |
+| F2-042 | Same-day uncertain income and bill | Conservative order used |
+| F2-056 | Primary estimate versus optional confirmed-income calculation | Primary excludes every future inflow; conditional result is separate, dated and assumption-labeled, with no earlier shortfall covered by later income. |
+| LIQ-01 | No-future-income primary | With starting cash500, reserve100 and no outflows, a future user-confirmed1000 inflow leaves primary estimate400; a separate conditional result may show the supported timing and assumptions. Never replace the main result. |
+| LIQ-02 | Strict available-cash requirement | Current1000 with available=null yields estimate=null/not_ready, not1000 or0; reliable available0 is a real known zero. No current-only fallback or double pending adjustment. |
+| LIQ-03 | Reserve, horizon and essential-spending inputs | Validate explicit reserve semantics, eligible accounts, user-selected <=30-day horizon and coverage/required-outflow inputs; missing critical inputs withhold the estimate, not historical analytics. |
+
+Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
 
 ## Deliverables, exclusions and documentation
 

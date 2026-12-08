@@ -1,7 +1,7 @@
 # Phase 2 — Core Dashboard & Financial Analytics
 
 **Project:** Financial Copilot — Unified Personal and Small Business Financial Intelligence  
-**Version:** 0.2 — Phase 02 planning integration, 2026-12-08
+**Version:** 0.3 — Phase 02 planning integration, 2026-12-08
 **Status:** Provisional design baseline; mandatory repository reconciliation before implementation  
 **Target market:** United States  
 **Dependencies:** Phase 0 — Product & Technical Foundation; Phase 1 — Financial Data Foundation  
@@ -73,6 +73,21 @@ defer the whole estimate to Phase 4. The detailed calculation, recurrence,
 eligibility, freshness and UI contracts remain subject to repository reconciliation.
 This decision does not approve the full Phase 2 specification/pack, authorize
 execution or change independent phase acceptance and deployment gates.
+
+
+### Maintainer review decisions — 2026-12-08
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) records all ten answers.
+The [test matrix](../implementation/phase-02/TEST_ACCEPTANCE_MATRIX.md) assigns
+concrete cases to all38 tasks. Household keeps existing authority in Phase02;
+recipient totals use only current eight-field grants; deterministic-only source
+links can auto-confirm; primary Safe to Spend excludes future income and requires
+known available cash; preference is principal-wide; invitations use capture only;
+membership deactivation/reactivation and protected manual operations enrollment
+remain the Phase02 scope. Verified unsupported PLD-03 is a valid investigation
+result, not a waiver of hosted route/security evidence. The
+[delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md)
+places targeted follow-ups in early Phase03/05/07/08 without creating new packs.
 
 ## 2.1. Product objective and user experience
 
@@ -359,7 +374,7 @@ Use half-open date ranges `[start, end_exclusive)` in the workspace reporting ti
 {
   "metric_id": "net_spending",
   "definition_version": "1",
-  "value_minor": 342000,
+  "value_minor": "342000",
   "currency": "USD",
   "currency_exponent": 2,
   "basis": "economic_purpose",
@@ -564,7 +579,13 @@ This is deterministic planning support, not a guarantee, credit decision, invest
 
 ### 2.13.2. Starting cash and pending transactions
 
-Use eligible, authorized cash balances whose semantics and age are understood. Prefer reliable available cash for near-term liquidity. If only current cash is available, reconcile pending holds conservatively; do not substitute current balance for available balance without warning. Exclude credit capacity, inaccessible assets, restricted funds and other entities' balances. If the provider semantics or timing do not establish whether a pending cash debit is already reflected, do not silently deduct it twice or ignore it; either use an explicitly documented conservative adjustment with a warning or withhold the estimate when the ambiguity is material.
+Use eligible authorized cash with reliable known available-balance semantics and
+age. Current cash alone is not a Phase02 fallback. Unknown/unreliable available
+cash withholds the estimate while observed balances/history remain accessible.
+Reliable available zero is known zero. Pending holds already reflected in available
+cash are not deducted twice. LIQ-ADAPT-01 is a separately reviewed future per-source
+adaptation after actual timing/hold evidence; no generic conservative guess.
+Exclude credit capacity, inaccessible assets, restricted funds and other entities' balances.
 
 Starting cash must not include unconfirmed inflows. A pending credit is not available cash until supported by the balance semantics or confirmed settlement.
 
@@ -582,7 +603,7 @@ safe_to_spend = max(0, minimum_headroom)
 shortfall = max(0, -minimum_headroom)
 ```
 
-A proposed immediate cash purchase decreases headroom at every subsequent event boundary. Therefore the minimum headroom, not merely the end-of-horizon balance, determines the conservative estimate. Use precise event ordering when available. For obligations and uncertain income on the same day, evaluate outflows first unless reliable timing establishes otherwise. For date ranges use conservative timing (earliest required outflow, latest eligible inflow). Inferred income is excluded by default; user-confirmed expected income may be included with an explicit assumption and a no-future-income sensitivity result. A future paycheck must not cover an earlier shortfall in the calculation.
+A proposed immediate cash purchase decreases headroom at every subsequent event boundary. Therefore the minimum headroom, not merely the end-of-horizon balance, determines the conservative estimate. Use precise event ordering when available. For obligations and uncertain income on the same day, evaluate outflows first unless reliable timing establishes otherwise. For date ranges use conservative timing (earliest required outflow, latest eligible inflow). The primary calculation excludes all future inflows, including user-confirmed expected income. An optional separately labeled conditional calculation may include user-confirmed expected income with explicit dated assumptions; it never replaces the primary result. A future paycheck must not cover an earlier shortfall in the calculation.
 
 Required outflows include known obligations, estimated essential spending supplied or confirmed by the user, and debt cash payments. Model commitments already reflected in starting cash only once. Include no future event after the horizon. If horizon is invalid, inputs conflict or necessary information is unavailable, return a structured `not_ready` state rather than a fabricated number.
 
@@ -610,7 +631,7 @@ The actual implementation must additionally validate scope, money/currency, cons
 
 **Example A — no expected income before next payday.** Available cash $2,850, known upcoming commitments $1,608, additional reserve $500, 11 days remaining. Minimum headroom is $742, assuming commitments and reserve are non-overlapping and essential spending is covered by the specified commitments. Optional daily allowance is $67.45, rounded down in cents so total allocation does not exceed $742. The daily average is not a guarantee that any individual daily purchase is affordable.
 
-**Example B — early cash shortfall hidden by the ending balance.** Starting cash $500, reserve $100, a bill of $600 tomorrow and a confirmed expected paycheck of $1,000 in three days. After the bill the balance is -$100, reserve headroom is -$200, and later ending balance is $900. Safe to Spend is $0, shortfall against the reserve floor is $200, and the nominal cash shortfall is $100. Do not call the reserve shortfall an overdraft.
+**Example B — early cash shortfall hidden by the ending balance.** Starting cash $500, reserve $100, a bill of $600 tomorrow and a confirmed expected paycheck of $1,000 in three days. After the bill the balance is -$100, reserve headroom is -$200, and the separately labeled conditional ending balance with the expected paycheck is $900. The primary no-future-income ending balance is -$100. Safe to Spend is $0, shortfall against the reserve floor is $200, and the nominal cash shortfall is $100. Do not call the reserve shortfall an overdraft.
 
 **Example C — mixed finances.** Personal cash $500, business cash $12,000. Only the eligible personal $500 can enter the personal estimate, regardless of unified cash totals. A possible owner distribution is not included without a user-confirmed lawful transfer assumption; Phase 2 does not recommend or execute the distribution.
 
@@ -737,7 +758,7 @@ Extend Phase 1 review instead of creating a competing queue. Required review typ
 
 ### 2.15.4. Future preview
 
-Show upcoming calendar, known income and required payments, user-provided reserves and baseline short-horizon cash plan. Clearly distinguish observed history from projected amounts. Do not ship predictive promises, AI scenarios or probability bands in this phase. If the roadmap reconciliation defers the planning estimator, keep the upcoming calendar and explicit planning inputs without a fabricated result.
+Show upcoming calendar, known income and required payments, user-provided reserves and baseline short-horizon cash plan. Clearly distinguish observed history from projected amounts. Do not ship predictive promises, AI scenarios or probability bands in this phase. The baseline estimator is required by ADR-024; when inputs are insufficient show a truthful unavailable state, not a calendar-only scope substitution.
 
 ### 2.15.5. Interaction and accessibility
 
@@ -745,7 +766,7 @@ Show upcoming calendar, known income and required payments, user-provided reserv
 [MODERN delivery plan](../design/modern/IMPLEMENTATION_PLAN.md) define one shared
 financial/API/component foundation. Maintainer default decision, 2026-12-08:
 new users enter MODERN after availability; existing users retain CLASSIC unless
-they explicitly switch. P2-26 defines exact cutover/preference/privacy contracts;
+they explicitly switch. P2-26 defines the principal-wide persisted preference and exact cutover/privacy contracts;
 P2-27 delivers Present/Past after the first useful Classic slice. P2-16–20 extend
 shared verified capabilities to both presentations; advanced scenarios/AI remain
 in their later phases. Mockup source M0–M4 labels are not repository phase IDs.
@@ -944,7 +965,7 @@ Expected combined economic income: $11,800. Gross spending: $1,350. Refunds: $20
 |---|---|---|
 | F2-001 | Personal mode | Only authorized personal records and metrics |
 | F2-002 | Business A vs Business B | Independent balances, spending and grants |
-| F2-003 | Joint account granted by two members | Counted once in authorized aggregate |
+| F2-003 | Repeated references to one verified authorized canonical account | Count once in an authorized aggregate; no new family-sharing writer or synthetic grant treated as implemented sharing. |
 | F2-004 | Shared allocation from private account | Only approved details disclosed |
 | F2-005 | Unified view | Separate ownership and no combined spendable cash |
 | F2-006 | Golden financial fixture | All expected totals reconcile exactly |
@@ -997,11 +1018,11 @@ Expected combined economic income: $11,800. Gross spending: $1,350. Refunds: $20
 | F2-053 | Duplicate job delivery and worker restart | Rebuild safely converges |
 | F2-054 | Sensitive values in logs/traces | Absent from unapproved telemetry |
 | F2-055 | Keyboard/screen-reader chart and review | Equivalent accessible workflow |
-| F2-056 | Planning expected income sensitivity | No-income result calculated separately |
+| F2-056 | Primary estimate versus optional confirmed-income calculation | Primary excludes every future inflow; conditional result is separate, dated and assumption-labeled, with no earlier shortfall covered by later income. |
 | F2-057 | Insight dismissal and repeated events | No duplicate resurfacing without changed evidence |
 | F2-058 | Unsupported business profit claim | Cash reports not labeled profit or taxable income |
 
-If the reconciliation gate approves deferring the baseline planning feature, mark the corresponding tests as explicitly deferred, document why and transfer them to Phase 4; do not claim they passed. Optional capabilities require their own tests if implemented.
+ADR-024 requires the Phase02 baseline; ADR-025 pins primary no-future-income and strict available-cash behavior. Do not defer these tests or functionality without a later explicit superseding scope decision. Optional capabilities require their own tests if implemented.
 
 ### 2.21.3. Performance and regression
 
@@ -1105,7 +1126,7 @@ Each task must be small enough to review independently, use existing module boun
 | P2-10 | Recurring series detection and evidence | P2-05, P2-06, P2-08 |
 | P2-11 | Planning inputs and commitments calendar | P2-02, P2-10 |
 | P2-12 | Baseline liquidity and Safe to Spend | P2-08, P2-11 |
-| P2-13 | Analytics readiness and data-quality extensions | P2-03, P2-07–P2-12 |
+| P2-13 | Analytics readiness and data-quality extensions | P2-02, P2-03; early coverage producer/contracts, integrated consumer regression in P2-23/24 |
 | P2-14 | Deterministic insight rules and lifecycle | P2-09, P2-10, P2-13 |
 | P2-15 | Analytics API and typed frontend contracts | P2-07–P2-14 |
 | P2-16 | Personal and household Today dashboards | P2-15 |
@@ -1153,7 +1174,7 @@ original Mock acceptance are not evidence of actual MX/Finicity app readiness.
 **P2-01 — Repository reconciliation**
 
 - Inspect prior implementation and verify tests. Produce the reconciliation report, revised specification, ADR decisions and blocker list.
-- Acceptance: actual evidence is recorded, the scope discrepancy with Phase 4 is resolved, and mandatory prerequisites are reviewed.
+- Acceptance: actual evidence is recorded, accepted ADR-024/025 decisions are applied without reopening their resolved scope, and mandatory prerequisites are reviewed.
 
 **P2-02 — Authorized analytics scope**
 
@@ -1247,7 +1268,7 @@ original Mock acceptance are not evidence of actual MX/Finicity app readiness.
 
 **P2-20 — Future preview**
 
-- Provide the baseline short-horizon plan, assumptions, reserve and minimum headroom explanations; or only commitments if P2-01 defers the estimate.
+- Provide the baseline short-horizon plan, assumptions, reserve and minimum headroom explanations; with the required ADR-024 baseline estimate.
 - Acceptance: no statistical forecasts or AI scenarios are presented as implemented; all displayed estimates expose assumptions.
 
 **P2-21 — Events and rebuild**
@@ -1339,7 +1360,7 @@ The phase is complete only when every mandatory item has a corresponding test, d
 - [ ] Recurring patterns detected with documented evidence and uncertainty.
 - [ ] Recurring series user confirmation, correction and dismissal work.
 - [ ] Upcoming commitment calendar distinguishes confirmed and inferred items.
-- [ ] Baseline planning estimate and time-ordered shortfall logic implemented, or explicitly deferred by reviewed scope decision.
+- [ ] Required baseline and time-ordered shortfall implemented: main excludes future income, known available cash required, separately labeled conditional calculation verified.
 - [ ] Personal planning excludes business cash and credit capacity.
 - [ ] Pending transactions, settled commitments and reserves are not deducted twice.
 - [ ] Unknown critical inputs withhold unsupported estimates.
@@ -1361,6 +1382,13 @@ The phase is complete only when every mandatory item has a corresponding test, d
 - [ ] Provider contractual restrictions and production blockers documented.
 - [ ] Phase 2 completion report and Phase 3–4 handoff reviewed.
 
+- [ ] Restricted recipient totals reconcile only granted contributions; hidden fields/cash and uncertain overlaps are not inferred.
+- [ ] Global principal mode defaults/persistence/fallback and shared CLASSIC/MODERN capability parity pass.
+- [ ] Direct Plaid, Quiltt-Plaid, MX and Finicity required functional routes have separate actual Sandbox proof; PLD-03 disposition and other limitations are truthful.
+- [ ] Capture-only invitations, membership deactivation/reactivation, last-admin races and tenant admin financial isolation pass.
+- [ ] Protected manual operations enrollment, bounded technical projections/incident console and absent unimplemented controls pass.
+- [ ] All38 step mappings and the complete test matrix have current evidence, including trusted coverage, privacy/restore and future delivery handoff.
+
 **Sandbox completion is not production authorization.** The subsequent controlled-beta phase must verify live institution coverage, provider permissions, legal requirements, operational readiness and security controls before exposing real customer financial data.
 
 ## 2.27. Phase 2 to Phase 3 and Phase 4 handoff
@@ -1380,7 +1408,7 @@ flowchart TD
 
 Phase 3 must reuse Phase 2 economic metrics, relationship matching, review interface, categories, scoped evidence, readiness and events. It adds expense candidate intelligence, documentation, reimbursement review, mixed-use evidence and tax readiness. It should not create a separate transaction list or competing spending totals. Existing provisional `PHASE_03_BUSINESS_EXPENSE_INTELLIGENCE.md` must be reconciled against actual Phase 2 implementation before coding.
 
-Phase 4 must reuse Phase 2 cash-flow history, recurring series, commitments, reserve semantics, planning context and minimum-headroom contracts. It adds statistical forecasting, scenario comparison, irregular income models, uncertainty estimates and business runway. If Phase 2 planning is deferred, transfer its reviewed requirements and test vectors rather than lose them.
+Phase 4 must reuse Phase 2 cash-flow history, recurring series, commitments, reserve semantics, planning context and minimum-headroom contracts. It adds statistical forecasting, scenario comparison, irregular income models, uncertainty estimates and business runway. Phase02 baseline contracts/test vectors are mandatory handoff; predictions/scenarios extend them in Phase04.
 
 Phase 5 should use versioned, authorized internal metric/query tools. LLM outputs must not replace deterministic financial results. Preserve evidence and readiness in every tool response.
 

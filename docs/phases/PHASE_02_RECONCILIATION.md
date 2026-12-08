@@ -38,7 +38,18 @@ erasure confirmations, repeat-erasure repair and historical security/demo follow
 | Operations console | P0-13/P1-22 private telemetry/usage exists; full product console not established | Add separate environment/capability read/incident/UI contracts; repair gateway conditional | P2-35–37; no raw payload/finance access |
 | Phase03 planning | Existing provisional spec retained | Defer further authoring until Phase02 development per maintainer; keep handoff/phase gates | Later explicit planning assignment |
 
-## Decisions and unresolved details
+## Accepted review decisions and technical detail
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) resolves all ten
+maintainer choices. The [test matrix](../implementation/phase-02/TEST_ACCEPTANCE_MATRIX.md)
+assigns concrete obligations to every step. P2-13 explicitly owns generation-bound
+coverage, coordinated with actual source acquisition; current unknown history is
+not silently promoted to complete. Global preference, granted-only recipient totals
+and all chosen authority/liquidity boundaries are requirements, not new questions.
+The [delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md)
+schedules targeted future work without new implementation packs.
+
+## Prior reconciliation notes
 
 Approved for planning: baseline placement ADR-024, accepted role scope/overviews,
 MODERN alongside Classic, new users Modern/existing users Classic after readiness,
@@ -46,9 +57,9 @@ provider follow-up placed in Phase02, checklist visibility and Phase03 authoring
 deferral. None approves a complete execution baseline or new infrastructure.
 
 The [pack README](../implementation/phase-02/README.md) lists concrete technical
-decisions before affected code. Broad household sharing, projection analytics,
+decisions before affected code. Broad household sharing in early Phase03, implementation of accepted projection analytics,
 new financial semantics/retention, billing/rights, ops recovery actions and
-preference persistence are not silently decided by mockups. No migration IDs are
+preference persistence are governed by ADR-025 and task-specific technical contracts, not mockups. No migration IDs are
 reserved; preserve all applied history and current resource/identity boundaries.
 
 ## Final reconciliation and validation

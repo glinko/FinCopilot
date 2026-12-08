@@ -111,3 +111,11 @@ own decisions. Further Phase 03 documentation is deferred to Phase 02 developmen
 No provider, worker, paid service or deployment is activated by this plan. One
 authorized task per run; advisory dependencies do not waive real financial/access
 or phase gates. [Integration report](INTEGRATION_REPORT.md) records current evidence.
+
+## Accepted preference scope
+
+ADR-025 selects one server-persisted preference per authenticated principal across
+that user's tenant contexts/devices. New users default MODERN after availability;
+existing users retain CLASSIC until explicit choice. Joining another tenant does
+not reset the choice. No organization override in Phase02; Phase08 PREF-ORG-01
+owns the optional advanced-user override. Preserve global fallback and privacy.

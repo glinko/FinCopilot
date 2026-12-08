@@ -104,3 +104,11 @@ TADM/SADM permission contracts. No mode switch grants administrative authority.
 Further Phase 03 documentation work is deferred until Phase 02 development on the
 maintainer's request; preserve its existing provisional document. This catalogue
 does not authorize a phase transition, implementation batch or deployment.
+
+## Accepted preference scope
+
+ADR-025 selects one server-persisted preference per authenticated principal across
+that user's tenant contexts/devices. New users default MODERN after availability;
+existing users retain CLASSIC until explicit choice. Joining another tenant does
+not reset the choice. No organization override in Phase02; Phase08 PREF-ORG-01
+owns the optional advanced-user override. Preserve global fallback and privacy.
