@@ -338,7 +338,9 @@ function ScopedManual({ workspace }: { workspace: string }) {
                   return;
                 }
                 try {
-                  const value = await selected.text();
+                  const value = new TextDecoder("utf-8", {
+                    fatal: true,
+                  }).decode(await selected.arrayBuffer());
                   if (version.current === current && isCurrent())
                     setContent(value);
                 } catch {
