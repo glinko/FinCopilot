@@ -1,6 +1,6 @@
 # P1-20 — Financial API and Frontend
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: implementation in_progress; see [actual report](reports/P1-20_REPORT.md) | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-06, P1-07, P1-14, P1-15, P1-17, P1-19, P1-21. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended task dependencies under the effective [maintainer amendment](../MAINTAINER_CONTINUATION_DECISION.md): P1-06, P1-07, P1-14, P1-15, P1-17, P1-19, P1-21. Existing source-owner/consent/session/read/review contracts are reused; P1-21 async export/erasure and retention work remains separate and is not simulated. Actual status/evidence is in the manifest/report. Independent phase acceptance and separate deployment/provider gates remain.
 
 ## Pre-implementation audit
 

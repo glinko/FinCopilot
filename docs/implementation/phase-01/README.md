@@ -6,7 +6,7 @@ PostgreSQL/broker quality cases and protected0027 restore remain actual evidence
 The prior full reset failures remain failures; no all-green claim.
 
 Reset repair is maintainer-accepted at8008b4a;0028 pinned. Original reset
-and OIDC failures remain historical evidence. Current single assignment is the
+and OIDC failures remain historical evidence. The previous single assignment was the
 [OIDC/tenant repair](reports/OIDC_TENANT_E2E_REPAIR.md), branch
 codex/fix-oidc-tenant-e2e, candidate798e3b8. A real-cache baseline reproduces503;
 the bounded correction keeps three connections and existing SQL/resource limits.

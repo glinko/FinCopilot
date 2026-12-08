@@ -539,6 +539,57 @@ http
       });
       return;
     }
+    // P1-20 empty read-only contract. Actual data/authorization/review are proved
+    // by the separate PostgreSQL/Keycloak flow; no financial write is accepted here.
+    if (
+      req.method === "GET" &&
+      [
+        "/api/v1/financial/categories",
+        "/api/v1/financial/transactions",
+      ].includes(url.pathname)
+    ) {
+      if (
+        !active ||
+        req.headers["x-tenant-id"] !== active.tenant_id ||
+        req.headers["x-session-generation"] !== proof()
+      ) {
+        send(404, {});
+        return;
+      }
+      if (url.pathname.endsWith("/categories")) {
+        send(200, {
+          version: 1,
+          categories: [
+            {
+              code: "uncategorized",
+              parent: "activity",
+              label: "Uncategorized",
+            },
+          ],
+        });
+      } else {
+        if (
+          url.searchParams.get("mode") !== "unified" ||
+          url.searchParams.get("limit") !== "25"
+        ) {
+          send(422, {});
+          return;
+        }
+        if (url.searchParams.has("account_id")) {
+          send(404, {});
+          return;
+        }
+        send(200, {
+          tenant_id: active.tenant_id,
+          items: [],
+          next_cursor: null,
+          scanned: 0,
+          coverage: "bounded_local_window",
+          provider_calls: 0,
+        });
+      }
+      return;
+    }
     // Synthetic empty workspace surface; real ownership/writes are exercised
     // only by the separately hosted PostgreSQL/Keycloak workflow.
     if (

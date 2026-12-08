@@ -169,3 +169,49 @@ specific fix. The separate draft-refresh repair remains independently useful.
 One additional standalone-component test passes locally (nine financial web cases).
 Current full browser completion still awaits the corrected-source run; no pass
 is inferred from this reproduction.
+
+## Full database and current web evidence
+
+Atd9c8c067913071600c41fa910fc79eb277452939, native
+`python3 scripts/verify-backend.py --isolated-only`: exit0 for that stage;
+375 pass,79 exact permitted broker-only skips/498.16s, strict454-case XML evidence;
+clean installation1 pass/3.16s and protected recovery1 pass/1.38s, zero omissions.
+Protected0006 dump/restore, restored0028 upgrade/idempotence, owner/table+view ACL
+fidelity, stable IDs/history/nulls/exact per-currency totals and runtime RLS pass.
+Database-loss readiness503/live200 and nonce-owned cleanup pass. Logs:
+`/srv/fincopilot/deployment-records/p120-refresh-backend.log`.
+The overall helper exits1 because it preserves the preceding wrong-locator browser
+failure; the successful DB stage does not turn that failure green. Broker skips
+are not passing worker executions; worker/source code is unchanged.
+
+Native d9 full web passes105 Vitest plus8 Node contracts and production build;
+the corrected-locator candidateb03bf21e6129617d93a1978bc58466adb95acd36
+passes106/106 Vitest/35.92s, and explicitly verifies unchanged product/config/
+dependency source versusd9 before reusing its fingerprinted API/web images. Source
+API/domain/unit files are also unchanged from the verified645-unit source556e26d.
+Actual corrected browser and preview runs are in progress; no result is inferred.
+
+## Corrected real browser result and preview follow-up
+
+Atb03bf21e6129617d93a1978bc58466adb95acd36, actual
+`python3 scripts/verify-tenant-identity.py`: exit0. The source-bound, unconditional
+P1-20 assertions now pass: account detail/null balance, bounded local merchant
+filters,390px layout, exact huge Money, keyboard category confirmation,422 invalid
+allocation/no effect then valid atomic purpose save, intervening correction409/
+retained draft/cancel, foreign-tenant detail/history404, actual Mock connect and
+verified account import, repair/disconnect, retained unrelated bank facts, explicit
+consent-center withdrawal and source-history404/empty local list. Existing actual
+OIDC/PKCE/registration/no implicit enrollment, A/B generation/CSRF/negative scope,
+workspace/settings/draft, project portal, suspension, logout/replay and Redis TTL
+assertions also pass; the unchanged final assertion requires zero browser API5xx.
+Both API/web production fingerprints matchd9, and only disposable resources are
+removed. Log: `/srv/fincopilot/deployment-records/p120-locator-identity.log`.
+
+Separate preview:11/12 pass, one fails its unchanged forbidden-request assertion
+because the old fake API lacks the new financial history/catalogue GET routes.
+This is not a real-backend authorization failure or a passing preview. Update only
+those two exact read-only fixture routes, with current tenant/generation checks and
+bounded empty history; all financial writes/unknown routes remain forbidden.
+Keep `state.forbidden == 0` and the outbound-request guard. The navigation test now
+visits Transactions/Connections too. Corrected preview still needs execution.
+No product/API/backend-source change is made to address this fixture mismatch.

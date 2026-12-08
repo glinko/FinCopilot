@@ -23,7 +23,7 @@ test.afterEach(async ({ request }) => {
   const state = await (await request.get("/api/v1/_fixture")).json();
   expect(state.forbidden, JSON.stringify(state.unexpected)).toBe(0);
 });
-test("all fourteen routes and unavailable features retain the shell", async ({
+test("current routes and unavailable features retain the shell", async ({
   page,
 }) => {
   for (const path of [
@@ -31,10 +31,12 @@ test("all fourteen routes and unavailable features retain the shell", async ({
     "/today",
     "/understand",
     "/future",
+    "/transactions",
     "/review",
     "/journey",
     "/ask-ai",
     "/accounts",
+    "/connections",
     "/settings",
     "/settings/workspace",
     "/settings/privacy",
@@ -119,19 +121,35 @@ test("two themes, responsive navigation and keyboard access", async ({
   await expect(
     page.getByRole("heading", { name: "Scoped permissions", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("No scoped permissions", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Revoke permission" })).toHaveCount(0);
+  await expect(
+    page.getByText("No scoped permissions", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Revoke permission" }),
+  ).toHaveCount(0);
   await expect(page.getByLabel("Financial data for AI")).toBeDisabled();
 });
-test("synthetic catalog and empty financial states stay tenant scoped", async ({ page }) => {
+test("synthetic catalog and empty financial states stay tenant scoped", async ({
+  page,
+}) => {
   await page.goto("/today");
   await choose(page, A);
-  await expect(page.getByRole("heading", { name: "Your demo activity" })).toBeVisible();
-  await expect(page.getByLabel("Demo persona").locator("option")).toHaveCount(6);
-  await expect(page.getByText("No synthetic records in this workspace yet.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Your demo activity" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Demo persona").locator("option")).toHaveCount(
+    6,
+  );
+  await expect(
+    page.getByText("No synthetic records in this workspace yet."),
+  ).toBeVisible();
   await choose(page, B);
-  await expect(page.getByRole("heading", { name: "Your demo activity" })).toBeVisible();
-  await expect(page.getByText("No synthetic records in this workspace yet.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Your demo activity" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("No synthetic records in this workspace yet."),
+  ).toBeVisible();
 });
 test("malicious and denied metadata clears theme and recovers without private details", async ({
   page,
@@ -212,7 +230,9 @@ test("product polling and tab return retain the draft, scope DOM and scroll", as
   await page.goto("/onboarding");
   await choose(page);
   await page.getByLabel("Financial context").selectOption("both");
-  await page.getByLabel("Personal workspace name").fill("Unsaved personal workspace");
+  await page
+    .getByLabel("Personal workspace name")
+    .fill("Unsaved personal workspace");
   const draft = page.getByLabel("Business workspace name");
   await draft.fill("Unsaved business workspace");
   const input = await draft.elementHandle();
@@ -233,7 +253,9 @@ test("product polling and tab return retain the draft, scope DOM and scroll", as
   expect(await theme!.evaluate((e) => e.isConnected)).toBe(true);
   await expect(draft).toHaveValue("Unsaved business workspace");
   await expect(page.getByLabel("Financial context")).toHaveValue("both");
-  await expect(page.getByLabel("Personal workspace name")).toHaveValue("Unsaved personal workspace");
+  await expect(page.getByLabel("Personal workspace name")).toHaveValue(
+    "Unsaved personal workspace",
+  );
   expect(
     Math.abs((await page.evaluate(() => scrollY)) - y),
   ).toBeLessThanOrEqual(2);
