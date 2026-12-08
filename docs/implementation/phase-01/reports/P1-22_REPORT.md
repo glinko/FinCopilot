@@ -177,6 +177,28 @@ integration module exits0; usage units25 pass/1.78s; integration collection18
 cases/0.55s exits0. The corrected real PG execution remains the coordinator's
 next check, with no native pass claimed here.
 
+### Combined privacy broker evidence candidate
+
+The authorized combined P1-21/P1-22 check now has a dedicated
+`tests/backend/integration/test_privacy_lifecycle_workers.py` module. Its two
+named broker-only cases use actual RabbitMQ persistent deliveries and the real
+`python -m fincopilot_api.worker.privacy --kind ...` entrypoint with the
+restricted worker identity. They cover queued export before consumer startup,
+worker restart and duplicate idempotency, queued export revocation, and local
+erasure after revocation with an exhausted explicit synthetic financial cap.
+A real historical job's 32 persistent wakeups stay queued while the separate
+privacy consumer advances erasure. This measures queue/backlog isolation, not
+CPU saturation, an elapsed-time SLA, external provider deletion or backup expiry.
+The budget is consumed by an unknown durable reservation; no upstream financial
+request or successful transport result is fabricated.
+
+Ruff exits0 and the new module collects exactly2 cases/0.59s locally; actual
+PG/RabbitMQ execution is pending coordinator integration. Both named cases may
+omit only when the dedicated broker harness is absent, using its existing exact
+reason `Requires the dedicated isolated verify-workers.py harness`. No shared
+harness, allowlist, SQL timeout, application runtime or infrastructure changed
+in this test candidate.
+
 The local source/code checks pass; this task remains in_progress until latest
 integrated native PG/worker/restore and required combined privacy/starvation
 checks pass. Record exact combined revision and failed candidates rather than
