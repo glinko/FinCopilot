@@ -38,6 +38,8 @@ class PytestEvidence(unittest.TestCase):
                 else set()
             )
         )
+        if profile == "backend-task-checks":
+            required = GUARD.TASK_CHECK_IDENTITIES
         prefix = (
             "tests.backend.unit.test_fixture"
             if profile == "unit"
@@ -62,6 +64,35 @@ class PytestEvidence(unittest.TestCase):
 
     def write(self, suite):
         self.report.write_bytes(ET.tostring(suite))
+
+    def test_task_checks_require_exact_current_manual_and_recovery_cases(self):
+        profile = "backend-task-checks"
+        self.write(self.fixture(profile))
+        self.assertEqual(GUARD.validate(self.report, profile), (8, 0))
+        for kind in ("missing", "extra", "substituted", "skipped"):
+            with self.subTest(kind=kind):
+                suite = self.fixture(profile)
+                if kind == "missing":
+                    suite.remove(suite[-1])
+                    suite.set("tests", "7")
+                elif kind == "extra":
+                    ET.SubElement(
+                        suite,
+                        "testcase",
+                        classname="tests.backend.integration.test_fixture",
+                        name="test_unrelated",
+                    )
+                    suite.set("tests", "9")
+                elif kind == "substituted":
+                    suite[0].set("name", "test_unrelated")
+                else:
+                    ET.SubElement(
+                        suite[0], "skipped", type="pytest.skip", message=GUARD.WORKER_REASON
+                    )
+                    suite.set("skipped", "1")
+                self.write(suite)
+                with self.assertRaises(ValueError):
+                    GUARD.validate(self.report, profile)
 
     def test_backend_allows_only_enumerated_worker_omissions(self):
         self.write(self.fixture("backend-current", skips=True))

@@ -468,9 +468,47 @@ REQUIRED_INTEGRATION = (
         ),
     }
 )
+MANUAL_IDENTITIES = {
+    (
+        "tests.backend.integration.test_manual_import",
+        "test_actual_bff_manual_endpoints_reject_wrong_tenant_and_validate_stream",
+    ),
+    (
+        "tests.backend.integration.test_manual_import",
+        "test_manual_stable_identity_replay_and_exact_financial_events",
+    ),
+    (
+        "tests.backend.integration.test_manual_import",
+        "test_privacy_erases_receipts_in_128_row_steps_and_preserves_other_scope",
+    ),
+    (
+        "tests.backend.integration.test_manual_import",
+        "test_concurrent_same_request_commits_once_and_account_payload_is_cas",
+    ),
+    (
+        "tests.backend.integration.test_manual_import",
+        "test_identical_purchases_without_ids_require_review_and_stay_distinct",
+    ),
+    (
+        "tests.backend.integration.test_manual_import",
+        "test_manual_provenance_export_and_erasure_follow_existing_privacy",
+    ),
+    (
+        "tests.backend.integration.test_manual_import",
+        "test_foreign_owner_provider_account_and_revocation_cannot_import",
+    ),
+}
+TASK_CHECK_IDENTITIES = MANUAL_IDENTITIES | {
+    (
+        "tests.backend.integration.p125_privacy_cases",
+        "test_two_live_erasures_then_old_authority_replay_stays_quarantined",
+    )
+}
+REQUIRED_INTEGRATION = REQUIRED_INTEGRATION | MANUAL_IDENTITIES
 MINIMUM_CASES = {
     "unit": 296,
     "backend-current": 128,
+    "backend-task-checks": len(TASK_CHECK_IDENTITIES),
     "workers": 128,
     "backend-clean": 1,
     "backend-recovery": 1,
@@ -539,6 +577,8 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
     )
     if not required <= identities:
         raise ValueError("Required invariant evidence missing")
+    if profile == "backend-task-checks" and identities != TASK_CHECK_IDENTITIES:
+        raise ValueError("Unexpected task-check collection")
     if profile in LOAD_IDENTITIES and identities != {LOAD_IDENTITIES[profile]}:
         raise ValueError("Unexpected Phase1 load collection")
     if any(row.get("status") in {"xfailed", "xpassed", "skipped"} for row in cases):

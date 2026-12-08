@@ -17,7 +17,7 @@ STACK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STACK)
 
 
-def main(isolated_only=False):
+def main(isolated_only=False, task_checks=False):
     if isolated_only:
         # No live .env, database or shared service is read in this mode. Actual
         # nonce ownership/network/cleanup checks below are identical in both modes.
@@ -86,6 +86,16 @@ def main(isolated_only=False):
             ["tests/backend/integration/prepare_privacy_restore.py::test_checkpoint"],
         ),
     ]
+    if task_checks:
+        profiles = [
+            (
+                "task-checks",
+                [
+                    "tests/backend/integration/test_manual_import.py",
+                    "tests/backend/integration/p125_privacy_cases.py",
+                ],
+            )
+        ]
     directory = STACK.ROOT.parent / "deployment-records"
     with tempfile.TemporaryDirectory(prefix="p003-test-", dir=directory) as private:
         env_file = Path(private) / ".env"
@@ -223,7 +233,9 @@ def main(isolated_only=False):
                 flush=True,
             )
             compose("up", "-d", "--wait", "--wait-timeout", "120", "postgres", "redis", timeout=150)
-            start_runner(worker=profiles[0][0] in {"current", "golden", "privacy-restore"})
+            start_runner(
+                worker=profiles[0][0] in {"current", "golden", "privacy-restore", "task-checks"}
+            )
             ownership()
             hashes = {
                 str(path.relative_to(STACK.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -254,7 +266,9 @@ def main(isolated_only=False):
                     )
                     # Fresh app/recovery migrations must also work without the
                     # optional worker role. Only source scenarios need its login.
-                    start_runner(worker=profile in {"current", "golden", "privacy-restore"})
+                    start_runner(
+                        worker=profile in {"current", "golden", "privacy-restore", "task-checks"}
+                    )
                     ownership()
                 print("Running isolated database profile: " + profile, flush=True)
                 command = [
@@ -272,7 +286,7 @@ def main(isolated_only=False):
                 # Keep the first failure reason and final summary within the
                 # existing sanitized command-error budget, even for verbose DDL.
                 runner = """import subprocess, sys, os, re
-r = subprocess.run(COMMAND, env={**os.environ, 'FINCOPILOT_TEST_SCHEMA': PROFILE}, capture_output=True, text=True)
+r = subprocess.run(COMMAND, env={**os.environ, 'FINCOPILOT_TEST_SCHEMA': PROFILE, **EXTRA_ENV}, capture_output=True, text=True)
 output = r.stdout + r.stderr
 if r.returncode:
     # Closed structural summaries retain every failed case without SQL/values.
@@ -302,13 +316,20 @@ if r.returncode and len(output) > 2800:
 sys.exit(r.returncode)
 """.replace("COMMAND", repr(command)).replace(
                     "PROFILE",
-                    repr("current" if profile in {"golden", "privacy-restore"} else profile),
+                    repr(
+                        "current"
+                        if profile in {"golden", "privacy-restore", "task-checks"}
+                        else profile
+                    ),
+                )
+                runner = runner.replace(
+                    "EXTRA_ENV", repr({"FINCOPILOT_P125_PROFILE": "privacy"} if task_checks else {})
                 )
                 try:
                     # The full current suite now contains519 cases. Match the
                     # existing full-worker process budget; individual database
                     # statement/lock and task deadlines remain unchanged.
-                    process_budget = 900 if profile == "current" else 600
+                    process_budget = 900 if profile in {"current", "task-checks"} else 600
                     output = compose(
                         "exec", "-T", "runner", "python", "-c", runner, timeout=process_budget
                     )
@@ -507,7 +528,14 @@ if __name__ == "__main__":
         action="store_true",
         help="Generate test-only configuration without reading the live stack.",
     )
+    parser.add_argument(
+        "--task-checks",
+        action="store_true",
+        help="Only the exact P1-23/P1-25 scoped integration checks; requires --isolated-only.",
+    )
     arguments = parser.parse_args()
+    if arguments.task_checks and not arguments.isolated_only:
+        parser.error("--task-checks requires --isolated-only")
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
         with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
@@ -517,7 +545,7 @@ if __name__ == "__main__":
                 raise STACK.StackError(
                     "Backend verification already running; wait for that run to finish."
                 ) from None
-            main(isolated_only=arguments.isolated_only)
+            main(isolated_only=arguments.isolated_only, task_checks=arguments.task_checks)
     except STACK.StackError as error:
         raise SystemExit(str(error))
     except Exception:
