@@ -23,7 +23,7 @@ from uuid import uuid4
 import httpx2 as httpx
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import finance
+from fincopilot_api import finance, initial_sync
 from fincopilot_api.app import create_app
 from fincopilot_api.providers.webhooks import WebhookConfig, WebhookGateway
 from fincopilot_api.settings import load_settings
@@ -336,7 +336,9 @@ async def test_hundred_logical_connections_use_bounded_actual_sync(
                     "cfg": template.configuration_id,
                     "id": identity,
                     "account": account.id,
-                    "external": "p125-" + str(index),
+                    # The initial writer accepts a new external transaction only
+                    # when this binding proves the exact canonical connection.
+                    "external": connection.external_id,
                 }
                 db.execute(
                     text("""INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,profile_id,configuration_id,external_connection_id,status,proof_digest)
@@ -350,6 +352,25 @@ async def test_hundred_logical_connections_use_bounded_actual_sync(
                 )
             bindings.append(identity)
             accounts.append(account.id)
+        with migration_engine.connect() as db:
+            assert (
+                db.scalar(
+                    text("""SELECT count(*) FROM app.provider_source_bindings b
+                  JOIN app.connections c ON c.tenant_id=b.tenant_id AND c.id=b.connection_id
+                  WHERE b.tenant_id=:tenant AND b.workspace_id=:workspace AND b.id=ANY(:bindings)
+                   AND b.status='verified' AND c.workspace_id=b.workspace_id AND c.external_id=b.external_connection_id
+                   AND EXISTS(SELECT 1 FROM app.account_external_refs f JOIN app.accounts a
+                    ON a.tenant_id=f.tenant_id AND a.id=f.account_id
+                    WHERE f.tenant_id=b.tenant_id AND f.binding_id=b.id AND f.connection_id=c.id
+                     AND f.workspace_id=b.workspace_id AND a.connection_id=c.id AND a.external_id=f.external_id)"""),
+                    {
+                        "tenant": ledger[3].tenant_id,
+                        "workspace": ledger[3].id,
+                        "bindings": bindings,
+                    },
+                )
+                == count
+            )
         setup = time.perf_counter() - started_setup
         measurement = Measurement("connections", count)
         # Logical100 offered sources, bounded3 actual executions. Never pretend
@@ -369,6 +390,12 @@ async def test_hundred_logical_connections_use_bounded_actual_sync(
                     result = await execute_page(current[1], hint, current[2], readers(1, binding))
                     measurement.add(time.perf_counter() - clock, success=result == "complete")
                     assert result == "complete"
+                    # A completed snapshot may truthfully contain quarantined
+                    # rows. This load requires one accepted fact per source.
+                    async with tenant_transaction(ledger[0], ledger[1]) as context:
+                        status = await initial_sync.status(context, hint.run_id)
+                    assert status["accepted"] == status["created"] == 1
+                    assert status["issues"] == 0 and status["available_pages_exhausted"] is True
                 finally:
                     active -= 1
 
