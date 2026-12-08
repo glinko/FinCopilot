@@ -321,6 +321,7 @@ for case in E.parse('/tmp/ci-pytest.xml').getroot().iter('testcase'):
  'types':sorted(set(re.findall(r'^E\s+([A-Za-z][A-Za-z0-9_]{1,63})(?::|$)',detail,re.M))),
  'locations':re.findall(r'(test_[a-z_0-9]+\.py):([0-9]+):',detail)[-4:],
  'http':re.findall(r'<Response \[([1-5][0-9]{2})\b',detail)[:8],
+ 'concurrent_http':re.findall(r'HTTP statuses=\[[0-9, ]{1,40}\]',detail)[:1],
  'privacy':re.findall(r'Privacy SQLSTATE=[A-Z0-9]{5}[^\n]{0,350}',detail)[:2]})
 print('Closed profile failure detail: '+json.dumps(rows[:50]))
 """

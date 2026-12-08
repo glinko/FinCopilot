@@ -48,7 +48,8 @@ async def test_async_financial_transactions_serialize_authority_and_recheck_fail
 
     path = "/api/v1/_test/guarded-financial-transaction"
     concurrent = await asyncio.gather(*(client.get(path, headers=headers) for _ in range(3)))
-    assert [response.status_code for response in concurrent] == [200, 200, 200]
+    codes = [response.status_code for response in concurrent]
+    assert codes == [200, 200, 200], "HTTP statuses=" + str(codes)
     pause = True
     request = asyncio.create_task(client.get(path, headers=headers))
     try:
