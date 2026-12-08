@@ -535,7 +535,9 @@ DECLARE j app.privacy_jobs;claim jsonb;removed integer;phase integer;BEGIN
    WHEN 23 THEN DELETE FROM app.webhook_deliveries WHERE ctid IN(SELECT ctid FROM app.webhook_deliveries WHERE tenant_id=p_tenant AND binding_id IN(SELECT id FROM app.provider_source_bindings WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id) LIMIT 128);
     GET DIAGNOSTICS removed=ROW_COUNT;
     IF removed>0 THEN UPDATE app.privacy_jobs SET erase_phase=phase WHERE id=p_id;RETURN jsonb_build_object('continue',true);END IF;
-    DELETE FROM app.webhook_subscriptions WHERE ctid IN(SELECT ctid FROM app.webhook_subscriptions WHERE tenant_id=p_tenant AND binding_id IN(SELECT id FROM app.provider_source_bindings WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id) LIMIT 128);
+    -- Webhook subscriptions belong to the provider configuration, not this
+    -- binding. Preserve shared source delivery capability and opaque metadata.
+    removed=0;
    WHEN 24 THEN DELETE FROM app.webhook_events WHERE ctid IN(SELECT ctid FROM app.webhook_events WHERE tenant_id=p_tenant AND binding_id IN(SELECT id FROM app.provider_source_bindings WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id) LIMIT 128);
    WHEN 25 THEN DELETE FROM app.source_readiness WHERE ctid IN(SELECT ctid FROM app.source_readiness WHERE tenant_id=p_tenant AND binding_id IN(SELECT id FROM app.provider_source_bindings WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id) LIMIT 128);
    WHEN 26 THEN DELETE FROM app.provider_usage_events WHERE ctid IN(SELECT ctid FROM app.provider_usage_events WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
