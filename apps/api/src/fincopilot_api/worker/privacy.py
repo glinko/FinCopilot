@@ -288,6 +288,10 @@ def create_privacy_worker(
         try:
             with span(telemetry, uuid4()):
                 result = execute_hint(config, control_path, hint, telemetry=telemetry)
+            if result == "deferred":
+                # Existing approved Connector cleanup owns token revocation.
+                # Preserve escrow; bounded retries then explicit Owner dispatch.
+                raise TransientFailure("privacy_cleanup_pending")
             if result in {"continue", "duplicate"}:
                 # Publish after committed bounded progress. Lost publish/ACK is
                 # recovered through the same durable job and a fenced retry.

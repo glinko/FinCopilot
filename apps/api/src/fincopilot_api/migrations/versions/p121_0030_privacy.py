@@ -186,7 +186,8 @@ CREATE FUNCTION app.privacy_authorize(p_kind text,p_scope jsonb) RETURNS jsonb L
 DECLARE result jsonb;BEGIN
  PERFORM * FROM app.verify_tenant(app.current_tenant_id());
  result=app.privacy_scope_authority(app.current_tenant_id(),app.tenant_actor_id(),p_kind,p_scope);
- IF result IS NULL THEN RAISE EXCEPTION 'Privacy access denied' USING ERRCODE='42501';END IF;RETURN result;
+ IF result IS NULL THEN RAISE EXCEPTION 'Privacy access denied' USING ERRCODE='42501';END IF;
+ IF p_kind='delete' AND app.privacy_cross_scope(app.current_tenant_id(),(result->>'workspace_id')::uuid) THEN RAISE EXCEPTION 'Privacy scope conflict' USING ERRCODE='40001';END IF;RETURN result;
 END $$;
 CREATE FUNCTION app.privacy_job_value(j app.privacy_jobs) RETURNS jsonb LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
 SELECT jsonb_build_object('id',j.id,'tenant_id',j.tenant_id,'kind',j.kind,'scope',j.scope,'revision',j.revision,'status',j.status,
@@ -551,7 +552,12 @@ DECLARE j app.privacy_jobs;claim jsonb;removed integer;phase integer;BEGIN
    WHEN 32 THEN DELETE FROM app.connector_verified_accounts WHERE ctid IN(SELECT ctid FROM app.connector_verified_accounts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
    WHEN 33 THEN DELETE FROM app.connector_attempts WHERE ctid IN(SELECT ctid FROM app.connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
    WHEN 34 THEN DELETE FROM app.sandbox_connector_accounts WHERE ctid IN(SELECT ctid FROM app.sandbox_connector_accounts WHERE tenant_id=p_tenant AND attempt_id IN(SELECT id FROM app.sandbox_connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id) LIMIT 128);
-   WHEN 35 THEN DELETE FROM app.sandbox_connector_sessions WHERE ctid IN(SELECT s.ctid FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.tenant_id=p_tenant AND a.workspace_id=j.workspace_id LIMIT 128);
+   WHEN 35 THEN
+    IF EXISTS(SELECT 1 FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.tenant_id=p_tenant AND a.workspace_id=j.workspace_id AND s.cleanup_outcome IS NULL) THEN
+     UPDATE app.privacy_jobs SET erase_phase=phase,local_state='running',reason='retry_required',revision=revision+1,updated_at=clock_timestamp() WHERE id=p_id;
+     RETURN jsonb_build_object('terminal','deferred');
+    END IF;
+    DELETE FROM app.sandbox_connector_sessions WHERE ctid IN(SELECT s.ctid FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.tenant_id=p_tenant AND a.workspace_id=j.workspace_id LIMIT 128);
    WHEN 36 THEN DELETE FROM app.sandbox_connector_events WHERE ctid IN(SELECT ctid FROM app.sandbox_connector_events WHERE tenant_id=p_tenant AND attempt_id IN(SELECT id FROM app.sandbox_connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id) LIMIT 128);
    WHEN 37 THEN DELETE FROM app.sandbox_connector_attempts WHERE ctid IN(SELECT ctid FROM app.sandbox_connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
    WHEN 38 THEN DELETE FROM app.provider_profile_leases WHERE ctid IN(SELECT ctid FROM app.provider_profile_leases WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
