@@ -1194,3 +1194,13 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+/* Financial history stays bounded; wide tabular content scrolls inside its panel. */
+.financial-browser, .financial-quality, .financial-details { min-width: 0; }
+.financial-browser nav { margin-block: 1rem; }
+.financial-filters { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; align-items: end; }
+.financial-filters label, .financial-details label, .financial-quality label { display: flex; flex-direction: column; gap: .3rem; margin-block: .5rem; }
+.financial-table { overflow-x: auto; }
+.financial-table table { width: 100%; border-collapse: collapse; }
+.financial-table th, .financial-table td { text-align: left; vertical-align: top; padding: .75rem; border-bottom: 1px solid var(--border, #ddd); }
+.financial-details { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border, #ddd); }
+.financial-details fieldset, .financial-quality fieldset { margin-block: 1rem; padding: 1rem; }

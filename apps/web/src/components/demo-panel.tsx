@@ -217,6 +217,7 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
         <p className="small-note">Each currency and ownership is separate. Balances are observations, not spendable cash.</p>
       </div>}
       <ul>{accounts.map((account) => <li key={account.id}>{account.name} · {account.account_type} · {account.currency}
+        {" · "}<Link href={`/accounts/${account.id}`}>Account details</Link>
         <p>Legal ownership: {account.ownership}. Source usage: {account.usage}.</p>
         <AccountDesignation key={`${scopeKey}:${account.id}`} accountId={account.id} />
       </li>)}</ul>

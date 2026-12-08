@@ -42,12 +42,19 @@ export const sections: Section[] = [
       "Planning tools and forecasts are not available in this foundation preview.",
   },
   {
+    href: "/transactions",
+    label: "Transactions",
+    icon: ListChecks,
+    eyebrow: "Your stored history",
+    description: "Search authorized local transactions and review source facts, categories and purpose.",
+  },
+  {
     href: "/review",
     label: "Review",
     icon: ListChecks,
     eyebrow: "Make things clear",
     description:
-      "Transaction review will be available after the financial data foundation is implemented.",
+      "Confirm categories and purpose with explicit allocation and revision checks.",
   },
   {
     href: "/journey",
@@ -70,7 +77,14 @@ export const sections: Section[] = [
     icon: Wallet,
     eyebrow: "Your account overview",
     description:
-      "Bank connections and authorized account data are not available in this preview.",
+      "Manage synthetic connections and explore authorized accounts and stored history.",
+  },
+  {
+    href: "/connections",
+    label: "Connections",
+    icon: Wallet,
+    eyebrow: "Your data sources",
+    description: "Connection state, supported repair and disconnect controls are separate from deleting stored history.",
   },
   {
     href: "/settings",

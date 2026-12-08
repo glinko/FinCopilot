@@ -6,6 +6,8 @@ import { DemoPanel } from "./demo-panel";
 import { ConnectorPanel } from "./connector-panel";
 import { QuilttPanel } from "./quiltt-panel";
 import { ConnectionsPanel } from "./connections-panel";
+import { FinancialBrowser } from "./financial-browser";
+import { FinancialQuality } from "./financial-quality";
 
 export function SectionPage({ section }: { section: Section }) {
   const today = section.href === "/today";
@@ -93,7 +95,12 @@ export function SectionPage({ section }: { section: Section }) {
           <QuilttPanel />
           <ConnectionsPanel />
           <DemoPanel view="accounts" />
+          <FinancialQuality />
         </>
+      ) : section.href === "/transactions" || section.href === "/review" ? (
+        <><FinancialBrowser review={section.href === "/review"} /><FinancialQuality /></>
+      ) : section.href === "/connections" ? (
+        <ConnectionsPanel />
       ) : (
         <section className="panel feature-panel">
           <span className="feature-icon">
