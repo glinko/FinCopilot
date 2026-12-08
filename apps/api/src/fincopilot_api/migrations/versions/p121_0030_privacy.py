@@ -559,11 +559,11 @@ DECLARE j app.privacy_jobs;claim jsonb;removed integer;phase integer;BEGIN
     IF removed=0 THEN DELETE FROM app.category_mapping_releases WHERE ctid IN(SELECT ctid FROM app.category_mapping_releases WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);GET DIAGNOSTICS removed=ROW_COUNT;
      IF removed=0 THEN
       INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
-       SELECT p_tenant,j.id,p_principal,'binding',id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current() FROM app.provider_source_bindings
-       WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY id LIMIT 128 FOR UPDATE;
-      DELETE FROM app.provider_source_bindings WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND id IN(
-       SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='binding'
-        AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
+       SELECT p_tenant,j.id,p_principal,'binding',source_row.id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current() FROM app.provider_source_bindings source_row
+       WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id ORDER BY source_row.id LIMIT 128 FOR UPDATE OF source_row;
+      DELETE FROM app.provider_source_bindings source_row WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id AND source_row.id IN(
+       SELECT audit_row.object_id FROM app.privacy_erasure_audit audit_row WHERE audit_row.tenant_id=p_tenant AND audit_row.job_id=j.id AND audit_row.principal_id=p_principal AND audit_row.object_kind='binding'
+        AND audit_row.backend_id=pg_backend_pid() AND audit_row.transaction_id=txid_current() AND NOT audit_row.verified);
      END IF;END IF;
    WHEN 30 THEN DELETE FROM app.demo_resources WHERE ctid IN(SELECT ctid FROM app.demo_resources WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
    WHEN 31 THEN DELETE FROM app.connection_actions WHERE ctid IN(SELECT ctid FROM app.connection_actions WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
@@ -575,18 +575,18 @@ DECLARE j app.privacy_jobs;claim jsonb;removed integer;phase integer;BEGIN
     DELETE FROM app.connections WHERE ctid IN(SELECT ctid FROM app.connections WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
    WHEN 32 THEN
     INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
-     SELECT p_tenant,j.id,p_principal,'connector_account',id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
-     FROM app.connector_verified_accounts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY id LIMIT 128 FOR UPDATE;
-    DELETE FROM app.connector_verified_accounts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND id IN(
-     SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='connector_account'
-      AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
+     SELECT p_tenant,j.id,p_principal,'connector_account',source_row.id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
+     FROM app.connector_verified_accounts source_row WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id ORDER BY source_row.id LIMIT 128 FOR UPDATE OF source_row;
+    DELETE FROM app.connector_verified_accounts source_row WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id AND source_row.id IN(
+     SELECT audit_row.object_id FROM app.privacy_erasure_audit audit_row WHERE audit_row.tenant_id=p_tenant AND audit_row.job_id=j.id AND audit_row.principal_id=p_principal AND audit_row.object_kind='connector_account'
+      AND audit_row.backend_id=pg_backend_pid() AND audit_row.transaction_id=txid_current() AND NOT audit_row.verified);
    WHEN 33 THEN
     INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
-     SELECT p_tenant,j.id,p_principal,'connector_attempt',id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
-     FROM app.connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY id LIMIT 128 FOR UPDATE;
-    DELETE FROM app.connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND id IN(
-     SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='connector_attempt'
-      AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
+     SELECT p_tenant,j.id,p_principal,'connector_attempt',source_row.id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
+     FROM app.connector_attempts source_row WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id ORDER BY source_row.id LIMIT 128 FOR UPDATE OF source_row;
+    DELETE FROM app.connector_attempts source_row WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id AND source_row.id IN(
+     SELECT audit_row.object_id FROM app.privacy_erasure_audit audit_row WHERE audit_row.tenant_id=p_tenant AND audit_row.job_id=j.id AND audit_row.principal_id=p_principal AND audit_row.object_kind='connector_attempt'
+      AND audit_row.backend_id=pg_backend_pid() AND audit_row.transaction_id=txid_current() AND NOT audit_row.verified);
    WHEN 34 THEN DELETE FROM app.sandbox_connector_accounts WHERE ctid IN(SELECT ctid FROM app.sandbox_connector_accounts WHERE tenant_id=p_tenant AND attempt_id IN(SELECT id FROM app.sandbox_connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id) LIMIT 128);
    WHEN 35 THEN
     IF EXISTS(SELECT 1 FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.tenant_id=p_tenant AND a.workspace_id=j.workspace_id AND s.cleanup_outcome IS NULL) THEN
@@ -598,18 +598,18 @@ DECLARE j app.privacy_jobs;claim jsonb;removed integer;phase integer;BEGIN
    WHEN 37 THEN DELETE FROM app.sandbox_connector_attempts WHERE ctid IN(SELECT ctid FROM app.sandbox_connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
    WHEN 38 THEN
     INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
-     SELECT p_tenant,j.id,p_principal,'profile_lease',id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
-     FROM app.provider_profile_leases WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY id LIMIT 128 FOR UPDATE;
-    DELETE FROM app.provider_profile_leases WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND id IN(
-     SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='profile_lease'
-      AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
+     SELECT p_tenant,j.id,p_principal,'profile_lease',source_row.id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
+     FROM app.provider_profile_leases source_row WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id ORDER BY source_row.id LIMIT 128 FOR UPDATE OF source_row;
+    DELETE FROM app.provider_profile_leases source_row WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id AND source_row.id IN(
+     SELECT audit_row.object_id FROM app.privacy_erasure_audit audit_row WHERE audit_row.tenant_id=p_tenant AND audit_row.job_id=j.id AND audit_row.principal_id=p_principal AND audit_row.object_kind='profile_lease'
+      AND audit_row.backend_id=pg_backend_pid() AND audit_row.transaction_id=txid_current() AND NOT audit_row.verified);
    WHEN 39 THEN
     INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
-     SELECT p_tenant,j.id,p_principal,'profile_scope',context_id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
-     FROM app.provider_profile_scopes WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY context_id LIMIT 128 FOR UPDATE;
-    DELETE FROM app.provider_profile_scopes WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND context_id IN(
-     SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='profile_scope'
-      AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
+     SELECT p_tenant,j.id,p_principal,'profile_scope',source_row.context_id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
+     FROM app.provider_profile_scopes source_row WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id ORDER BY source_row.context_id LIMIT 128 FOR UPDATE OF source_row;
+    DELETE FROM app.provider_profile_scopes source_row WHERE source_row.tenant_id=p_tenant AND source_row.workspace_id=j.workspace_id AND source_row.context_id IN(
+     SELECT audit_row.object_id FROM app.privacy_erasure_audit audit_row WHERE audit_row.tenant_id=p_tenant AND audit_row.job_id=j.id AND audit_row.principal_id=p_principal AND audit_row.object_kind='profile_scope'
+      AND audit_row.backend_id=pg_backend_pid() AND audit_row.transaction_id=txid_current() AND NOT audit_row.verified);
    ELSE
     UPDATE app.privacy_fences SET active=false WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND job_id=j.id;
     UPDATE app.privacy_jobs SET local_state='confirmed',external_state=CASE WHEN has_external THEN 'manual_action' ELSE 'not_applicable' END,
