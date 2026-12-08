@@ -84,6 +84,9 @@ def api_diagnostics(failures=0):
         },
         "post_burst_http_status": 200,
         "post_burst_seconds": 0.25,
+        "selected_session_count": 1,
+        "distinct_session_count": 1,
+        "session_setup_seconds": 0.1,
     }
 
 
@@ -669,6 +672,159 @@ class Phase1LoadHarness(unittest.TestCase):
                     "page": {"limit": 25},
                 }[kind],
             )
+
+    def test_api_session_control_is_explicit_bounded_and_rejects_other_profiles(self):
+        self.assertEqual(HARNESS.api_session_count("api", None), 1)
+        self.assertEqual(HARNESS.api_session_count("api", 1), 1)
+        self.assertEqual(HARNESS.api_session_count("api", 50), 50)
+        for value in (True, "50", 1.0, 0, 2, 51):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                HARNESS.api_session_count("api", value)
+        for profile in set(HARNESS.CASE_NAMES) - {"api"}:
+            self.assertIsNone(HARNESS.api_session_count(profile, None))
+            for value in (1, 50):
+                with self.subTest(profile=profile, value=value), self.assertRaises(ValueError):
+                    HARNESS.api_session_count(profile, value)
+        row = {"profile": "api", "operations": 50, "failures": 0, **api_diagnostics()}
+        distinct = {**row, "selected_session_count": 50, "distinct_session_count": 50}
+        self.assertEqual(HARNESS.validate_observations("api", [distinct], FIXTURE), [distinct])
+        for changes in (
+            {"selected_session_count": True},
+            {"selected_session_count": 2},
+            {"distinct_session_count": 1},
+            {"distinct_session_count": 50.0},
+            {"session_setup_seconds": True},
+            {"session_setup_seconds": -1},
+            {"session_setup_seconds": float("nan")},
+        ):
+            with self.subTest(fields=list(changes)), self.assertRaises(ValueError):
+                HARNESS.validate_observations("api", [{**distinct, **changes}], FIXTURE)
+        for field in ("selected_session_count", "distinct_session_count", "session_setup_seconds"):
+            reduced = {key: value for key, value in distinct.items() if key != field}
+            with self.subTest(missing=field), self.assertRaises(ValueError):
+                HARNESS.validate_observations("api", [reduced], FIXTURE)
+
+    def test_actual_api_session_setup_retains_matching_pairs_before_timing_or_spies(self):
+        tree = ast.parse((ROOT / "tests/backend/integration/p125_load_cases.py").read_text())
+        case = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.AsyncFunctionDef)
+            and node.name == "test_fifty_authenticated_api_clients_preserve_local_reads"
+        )
+        prepare = next(
+            node
+            for node in case.body
+            if isinstance(node, ast.AsyncFunctionDef) and node.name == "prepare_sessions"
+        )
+        calls = [node for node in ast.walk(case) if isinstance(node, ast.Call)]
+        prepare_line = next(
+            node.lineno
+            for node in calls
+            if isinstance(node.func, ast.Name) and node.func.id == "prepare_sessions"
+        )
+        measured_line = next(
+            node.lineno
+            for node in calls
+            if isinstance(node.func, ast.Name) and node.func.id == "Measurement"
+        )
+        spy_line = min(
+            node.lineno
+            for node in calls
+            if isinstance(node.func, ast.Attribute) and node.func.attr == "setattr"
+        )
+        self.assertLess(prepare_line, measured_line)
+        self.assertLess(prepare_line, spy_line)
+        for count in (1, 50):
+            cookie_jar = SimpleNamespace(value=None)
+            cookies = SimpleNamespace(get=lambda name: cookie_jar.value)
+            issued_headers = []
+
+            async def login():
+                current = {"synthetic-generation": object()}
+                issued_headers.append(current)
+                cookie_jar.value = "synthetic-cookie-" + str(len(issued_headers))
+                return current
+
+            namespace = {"fixture_client": SimpleNamespace(cookies=cookies), "login": login}
+            exec(
+                compile(
+                    ast.Module(body=[prepare], type_ignores=[]), "<actual-api-sessions>", "exec"
+                ),
+                namespace,
+            )
+            pairs, actual = asyncio.run(namespace["prepare_sessions"](count))
+            self.assertEqual((len(pairs), actual, len(issued_headers)), (count, count, count))
+            for index, (cookie, headers) in enumerate(pairs):
+                self.assertEqual(cookie, "synthetic-cookie-" + str(index + 1))
+                self.assertIs(headers, issued_headers[index])
+
+        async def repeated_login():
+            return {}
+
+        namespace = {
+            "fixture_client": SimpleNamespace(
+                cookies=SimpleNamespace(get=lambda name: "synthetic-repeat")
+            ),
+            "login": repeated_login,
+        }
+        exec(
+            compile(ast.Module(body=[prepare], type_ignores=[]), "<actual-api-sessions>", "exec"),
+            namespace,
+        )
+        with self.assertRaises(AssertionError) as caught:
+            asyncio.run(namespace["prepare_sessions"](50))
+        self.assertEqual(
+            str(caught.exception), "Distinct fixture session count disagrees with selection"
+        )
+
+    def test_actual_api_request_uses_each_session_headers(self):
+        tree = ast.parse((ROOT / "tests/backend/integration/p125_load_cases.py").read_text())
+        case = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.AsyncFunctionDef)
+            and node.name == "test_fifty_authenticated_api_clients_preserve_local_reads"
+        )
+        request = next(
+            node
+            for node in ast.walk(case)
+            if isinstance(node, ast.AsyncFunctionDef) and node.name == "request"
+        )
+        calls, timings = [], []
+
+        async def ready():
+            return None
+
+        async def get(path, **kwargs):
+            calls.append((path, kwargs))
+            return SimpleNamespace(
+                status_code=200,
+                json=lambda: {
+                    "provider_calls": 0,
+                    "items": [None] * 25,
+                    "coverage": "bounded_local_window",
+                },
+            )
+
+        import time
+
+        namespace = {
+            "barrier": SimpleNamespace(wait=ready),
+            "time": time,
+            "measurement": SimpleNamespace(add=lambda duration, **kwargs: timings.append(kwargs)),
+            "ledger": [None, None, None, SimpleNamespace(id="synthetic-workspace")],
+        }
+        exec(
+            compile(ast.Module(body=[request], type_ignores=[]), "<actual-api-request>", "exec"),
+            namespace,
+        )
+        for headers in ({"synthetic-generation": object()}, {"synthetic-generation": object()}):
+            self.assertEqual(
+                asyncio.run(namespace["request"](SimpleNamespace(get=get), headers)), 200
+            )
+            self.assertIs(calls[-1][1]["headers"], headers)
+        self.assertEqual(timings, [{"success": True}, {"success": True}])
 
     def test_diagnostics_retain_only_literal_trusted_validation_reasons(self):
         source = "def validate():\n raise ValueError('Closed safe reason')\n"
