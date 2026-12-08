@@ -1,6 +1,6 @@
 # P1-25 — Security and Integration Testing
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
+Status: in_progress; explicitly assigned with parallel P1-23 | Phase: 1 | Criticality: critical
 
 ## Objective
 

@@ -28,9 +28,9 @@ date,description,amount,currency,transaction_id
 Choose comma, YYYY-MM-DD, dot decimal and spending-negative. Map `date`,
 `description`, `amount`, optional `currency` and optional `transaction_id` to the
 visible fields. Omit the source-ID mapping if the file has no stable transaction
-identifier. Headers must be unique and each row must have the same column count.
+identifier. Uploaded bytes must decode as valid UTF-8; invalid encoding is rejected before preview. Headers must be unique and each row must have the same column count.
 Description length is bounded to 200 characters. Sensitive field names, SSN/full
-bank/card-number shaped text, controls and formula-like descriptive/ID values are
+bank/card-number shaped text (including known patterns in unselected columns), controls and formula-like descriptive/ID values are
 rejected with closed reasons. A hash does not make a forbidden identifier allowed.
 Do not upload real records, credentials, full account/card numbers, CVV, SSN or EIN.
 

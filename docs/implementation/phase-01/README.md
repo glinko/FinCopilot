@@ -1,22 +1,23 @@
 # Phase 1 — Financial Data Foundation
 
-Current source: the explicitly authorized P1-21/P1-22/P1-24 batch is completed
-under delegated verification at4ee0c06. See [combined evidence](reports/P1-21_22_24_BATCH.md)
-and [closure log](ACCEPTANCE_LOG.md).23 steps closed/26 visible; mandatory
-denominator/percentage unknown. P1-25 is ready on fresh continuation; optional
-P1-23 remains unselected and P1-26 retains independent phase acceptance. No further
-implementation task, new phase, main push, Actions or application deployment.
+Current accepted batch: P1-21/P1-22/P1-24, maintainer-confirmed at9812b54.
+23 steps closed/26 visible, mandatory denominator/percentage unknown. The existing
+review/synthetic application is published at4895818/schema0031; see the
+[actual receipt](../review-environment/P1-21-24_PUBLICATION.md). Provider/worker/
+privacy activation remains unchanged/default-off.
 
-784 native units,524 actual PG/RabbitMQ/worker cases without skips,118 web units,
-production build, genuine Keycloak/action proof and12 strict preview pass. Exact
-10000-record/two-replay golden, clean schema and real legacy/privacy restore pass.
-The approved ADR-023 Sandbox boundary and manual external/backup stages remain.
+The maintainer now selected optional P1-23 and assigned P1-25 with parallel agents.
+Both are in_progress in codex/p1-23-25-integration, excluded from the published
+accepted release. [Manual report](reports/P1-23_REPORT.md), [verification report](reports/P1-25_REPORT.md).
+Focused actualPG8, Linux units825 and web126/build pass; combined full native
+regression/load/recovery/OIDC remains pending. No task/phase acceptance is implied.
+P1-26 stays independent; ADR-024 resolves only Phase2/4 placement, not execution.
 
-Latest roadmap-only publication0e854a5 shows Phase1/P1-24,23closed/26visible,
-unknown denominator/percentage, stale=false and HTTPS200. The actual deployed
-reader accepts it; six healthy runtime IDs/images/start times and markers remain
-unchanged at91255b1/0028 review/synthetic. P1-20 and this batch are source work,
-not an application rollout. See the [receipt](reports/P1-21_22_24_BATCH.md).
+Historical accepted-batch evidence:784native units,524actualPG/RabbitMQ cases,
+118web, genuineKeycloak/12preview, exact10k/two-replay golden and realclean/legacy/
+privacy restore. [Combined evidence](reports/P1-21_22_24_BATCH.md) retains its
+original source, failures and limits. Latest roadmap confirms Phase1/P1-24,23/26;
+metadata source and actual application source are tracked separately.
 
 Historical P1-20 source checkpoint: implementer_verified34255f3 under accepted
 ADR-022;20 closed/26 visible,657units/112web,383current PG with79 exact broker
@@ -150,7 +151,7 @@ Quiltt-first sandbox connectivity and FinGoal through Quiltt remain the proposed
 
 These are draft graph amendments for maintainer review, not changes to the accepted Phase0 graph. P1-25 does not delay security testing: each task must add negative, financial, migration and worker tests with its implementation. Use explicitly authorized task scope; dependencies do not automatically block independent work.
 
-P1-23 manual/CSV is optional under original§1.26 and1.30.1. It remains pending and requires explicit selection; it is excluded from the proposed mandatory P1-25/26 closure path. Confirm optionality when approving the pack, before publishing any mandatory-task denominator. Direct Plaid requires a justified approved scope amendment; it is not silently added as a27th task.
+P1-23 manual/CSV is optional under original§1.26 and1.30.1. It was explicitly selected on2026-12-08 and is now in_progress; it remains excluded from the proposed mandatory P1-25/26 closure path. Confirm optionality when approving the pack, before publishing any mandatory-task denominator. Direct Plaid requires a justified approved scope amendment; it is not silently added as a27th task.
 
 ## Environment and review contract
 
