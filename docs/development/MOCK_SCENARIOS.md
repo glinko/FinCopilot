@@ -114,3 +114,13 @@ results are claims only after those harnesses actually execute successfully.
 Mock success does not establish Quiltt/FinGoal behavior, commercial rights or
 production readiness. P1-25 consumes this catalog and source-bound combined
 evidence; P1-21 lifecycle and P1-22 telemetry retain their independent contracts.
+# Exact golden test resources
+
+The mandatory owned `backend-golden` profile uses a512MiB temporary PostgreSQL
+data filesystem and768MiB PostgreSQL memory cap for both full10000-record
+observation replays. Other backend profiles retain192MiB/384MiB. The harness
+checks at least1.5GiB available memory, serializes on the existing VM lock and
+removes only its nonce-labelled resources. This changes test storage capacity,
+not source counts, assertions, application SQL deadlines or the deployed stack.
+The earlier192MiB run genuinely failed with SQLSTATE53100; it is retained in
+the task/batch evidence and is not reported as a passing golden test.
