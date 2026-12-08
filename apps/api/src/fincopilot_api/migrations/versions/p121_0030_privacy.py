@@ -241,7 +241,7 @@ DECLARE proof jsonb;external_source boolean;BEGIN
   proof=app.privacy_owner_proof(p_tenant,p_actor,p_workspace,false);
   IF proof IS NULL THEN RAISE EXCEPTION 'Privacy recovery scope conflict' USING ERRCODE='42501';END IF;
   external_source=(EXISTS(SELECT 1 FROM app.provider_source_bindings b JOIN app.provider_configurations c ON(c.tenant_id,c.id)=(b.tenant_id,b.configuration_id) WHERE b.tenant_id=p_tenant AND b.workspace_id=p_workspace AND c.adapter<>'mock')
-   OR EXISTS(SELECT 1 FROM app.connections c JOIN app.provider_namespaces n ON(n.tenant_id,n.id)=(c.tenant_id,c.namespace_id) WHERE c.tenant_id=p_tenant AND c.workspace_id=p_workspace AND n.provider<>'mock'));
+   OR EXISTS(SELECT 1 FROM app.connections c JOIN app.provider_namespaces n ON(n.tenant_id,n.id)=(c.tenant_id,c.provider_namespace_id) WHERE c.tenant_id=p_tenant AND c.workspace_id=p_workspace AND n.provider<>'mock'));
  END IF;
  PERFORM app.privacy_apply_intent_internal(p_seq,p_previous,p_mac,p_operation,p_tenant,p_actor,p_workspace,p_kind,p_consent,p_projection);
  IF p_kind='delete' THEN
@@ -294,7 +294,7 @@ DECLARE authority jsonb;j app.privacy_jobs;workspace uuid;BEGIN
  VALUES(p_request,app.current_tenant_id(),app.tenant_actor_id(),p_kind,p_scope,workspace,p_request,p_digest,authority->'proof',
   CASE WHEN p_kind='export' THEN p_expires ELSE NULL END,p_max,p_key,
   (EXISTS(SELECT 1 FROM app.provider_source_bindings b JOIN app.provider_configurations c ON(c.tenant_id,c.id)=(b.tenant_id,b.configuration_id) WHERE b.tenant_id=app.current_tenant_id() AND b.workspace_id=workspace AND c.adapter<>'mock')
-   OR EXISTS(SELECT 1 FROM app.connections c JOIN app.provider_namespaces n ON(n.tenant_id,n.id)=(c.tenant_id,c.namespace_id) WHERE c.tenant_id=app.current_tenant_id() AND c.workspace_id=workspace AND n.provider<>'mock')),
+   OR EXISTS(SELECT 1 FROM app.connections c JOIN app.provider_namespaces n ON(n.tenant_id,n.id)=(c.tenant_id,c.provider_namespace_id) WHERE c.tenant_id=app.current_tenant_id() AND c.workspace_id=workspace AND n.provider<>'mock')),
   CASE WHEN p_kind='delete' THEN 'confirmed' ELSE 'not_applicable' END) RETURNING * INTO j;
  RETURN app.privacy_job_value(j);
 END $$;
