@@ -258,6 +258,11 @@ async def finish(config, path, hint, *, bound=400):
                             r'column "([A-Za-z_][A-Za-z0-9_.]{0,100})" does not exist',
                             getattr(diagnostic, "message_primary", "") or "",
                         )
+                        if match is None:
+                            match = re.fullmatch(
+                                r'column reference "([A-Za-z_][A-Za-z0-9_.]{0,100})" is ambiguous',
+                                getattr(diagnostic, "message_primary", "") or "",
+                            )
                         column = match.group(1) if match else None
                     column = (
                         column
