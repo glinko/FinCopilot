@@ -26,6 +26,15 @@ main integration, Actions or application rollout. Standing roadmap-only metadata
 publication remains separately authorized and source-bound.
 
 
+Roadmap-only publication: actual deployed reader accepts0e854a5 at
+2026-12-08T18:37:34.225374Z, Phase1/P1-24,23closed/26visible, unknown percentage,
+stale=false and normal HTTPS200. Six healthy runtime IDs/images/start times and
+release/deployment markers remain exactly unchanged at P1-19/0028. Native final
+metadata39tests/12subtests and125repository cases (one Windows DPAPI omission),
+OpenAPI, hygiene, task-secret delta and unchanged canary checks pass. Prior snapshot
+and actual receipt are archived under p12124-metadata-0e854a5f-publication; see the
+[combined report](reports/P1-21_22_24_BATCH.md). No main push, Actions or app rollout.
+
 ## P1-20 — implementer_verified,2026-12-07
 
 Verified source34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6; documentation e59117b

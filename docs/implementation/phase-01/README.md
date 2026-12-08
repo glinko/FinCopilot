@@ -12,10 +12,11 @@ production build, genuine Keycloak/action proof and12 strict preview pass. Exact
 10000-record/two-replay golden, clean schema and real legacy/privacy restore pass.
 The approved ADR-023 Sandbox boundary and manual external/backup stages remain.
 
-Latest prior roadmap-only refresh from5d6ed79 at2026-12-08T11:57:20Z shows
-Phase1/P1-20,20 completions; this is publication history, not the new source count.
-Runtime release/images/start times remain91255b1/0028 review/synthetic; source
-P1-20 and this batch have not been application-deployed.
+Latest roadmap-only publication0e854a5 shows Phase1/P1-24,23closed/26visible,
+unknown denominator/percentage, stale=false and HTTPS200. The actual deployed
+reader accepts it; six healthy runtime IDs/images/start times and markers remain
+unchanged at91255b1/0028 review/synthetic. P1-20 and this batch are source work,
+not an application rollout. See the [receipt](reports/P1-21_22_24_BATCH.md).
 
 Historical P1-20 source checkpoint: implementer_verified34255f3 under accepted
 ADR-022;20 closed/26 visible,657units/112web,383current PG with79 exact broker

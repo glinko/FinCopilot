@@ -21,10 +21,11 @@ require explicit operator repair. Prices/invoices and production rights stay sep
 
 Current application remains review-20261207-p119-91255b1/schema0028; no main push,
 Actions, application/provider/worker deployment was performed for this batch.
-Latest prior progress-only publication5d6ed79 showedPhase1/P1-20,20closed/26visible,
-unknown percentage and HTTPS200 with unchanged runtime. A new metadata-only
-publication is recorded separately after final closure checks. P0-09/P0-14/P0-16
-retain accepted scopes and recorded research/security/demo follow-ups.
+Latest progress-only publication0e854a5 confirms Phase1/P1-24,23closed/26visible,
+unknown percentage, stale=false and HTTPS200. The actual deployed reader validated
+it; six healthy runtime IDs/images/start times and release markers are unchanged.
+[Publication receipt](docs/implementation/phase-01/reports/P1-21_22_24_BATCH.md).
+P0-09/P0-14/P0-16 retain accepted research/security/demo follow-ups.
 
 Historical checkpoints below retain their original source-bound facts.
 
