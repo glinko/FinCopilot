@@ -87,6 +87,62 @@ async function draft() {
   return user;
 }
 
+function csvFile(bytes: Uint8Array) {
+  const buffer = Uint8Array.from(bytes).buffer;
+  const file = new File([buffer], "synthetic.csv", { type: "text/csv" });
+  // jsdom File lacks Blob.arrayBuffer; emulate only the browser byte-read API.
+  // The component's actual fatal UTF-8 decoder is exercised on these bytes.
+  if (!file.arrayBuffer)
+    Object.defineProperty(file, "arrayBuffer", {
+      value: async () => buffer.slice(0),
+    });
+  return file;
+}
+
+it("rejects invalid UTF-8 without replacing merchant bytes or calling the API", async () => {
+  render(<ManualImport />);
+  await screen.findByRole("option", { name: "My manual source (USD)" });
+  const prefix = new TextEncoder().encode(
+      "date,description,amount\n2026-12-01,",
+    ),
+    suffix = new TextEncoder().encode(",-1.00\n");
+  const bytes = new Uint8Array([...prefix, 0xc3, 0x28, ...suffix]);
+  const user = userEvent.setup();
+  await user.upload(screen.getByLabelText("CSV file"), csvFile(bytes));
+  expect(
+    await screen.findByText(
+      "The CSV file could not be read. No upload was stored.",
+    ),
+  ).toBeVisible();
+  expect(screen.getByLabelText("CSV draft")).toHaveValue("");
+  expect(f.preview).not.toHaveBeenCalled();
+  expect(f.confirm).not.toHaveBeenCalled();
+});
+
+it("preserves valid UTF-8 file content exactly through preview mapping", async () => {
+  render(<ManualImport />);
+  await screen.findByRole("option", { name: "My manual source (USD)" });
+  const content = "date,description,amount\n2026-12-01,Synthetic café,-1.00\n";
+  const user = userEvent.setup();
+  await user.upload(
+    screen.getByLabelText("CSV file"),
+    csvFile(new TextEncoder().encode(content)),
+  );
+  await waitFor(() =>
+    expect(screen.getByLabelText("CSV draft")).toHaveValue(content),
+  );
+  await user.selectOptions(
+    screen.getByLabelText("Amount sign convention"),
+    "debit_negative",
+  );
+  await user.click(screen.getByRole("button", { name: "Preview CSV" }));
+  await waitFor(() => expect(f.preview).toHaveBeenCalledOnce());
+  expect(f.preview.mock.calls[0][1]).toMatchObject({
+    csv_text: content,
+    mapping: { sign: "debit_negative", description_column: "description" },
+  });
+});
+
 it("creates only an explicitly selected manual account without inventing ownership", async () => {
   f.create.mockResolvedValue({
     ...account,
