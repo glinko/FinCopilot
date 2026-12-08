@@ -18,7 +18,7 @@ Use the [accepted overview](../../design/mockups/README.md),
 [MODERN plan](../../design/modern/IMPLEMENTATION_PLAN.md) and
 [provider plan](QUILTT_MX_FINICITY_SANDBOX_PLAN.md) where relevant; illustrations/source stories do not grant scope.
 
-Recommended dependencies: P2-15, P2-16, P2-17, P2-18, P2-19, P2-20, P2-21, P2-22, P2-27, P2-30, P2-34, P2-37.
+Recommended dependencies: P2-15, P2-16, P2-17, P2-18, P2-19, P2-20, P2-21, P2-22, P2-25, P2-27, P2-30, P2-34, P2-37.
 Start dependencies: none. Apply the advisory-dependency policy to actual interfaces;
 this draft does not authorize preliminary execution or bypass phase acceptance.
 Phase 1 acceptance, current reconciliation, reviewed Phase 2 pack and explicit

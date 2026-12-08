@@ -45,7 +45,7 @@ Windows checks at the staged planning revision:
   checkpoint, original reference hashes and compatible null-denominator projection.
 - API `PYTHONPATH` set; root `.venv/Scripts/python.exe -m pytest
   tests/backend/unit/test_progress_snapshot.py -q -k 'not failed_sync_preserves'`:
-  exit0;24 passed, one POSIX-lock case deselected,25.02s. Full Linux checks pending.
+  exit0;24 passed, one POSIX-lock case deselected,25.02s.
 - Ruff check and format check for the progress tests: exit0.
 - `python scripts/check_repository.py`: exit0;808 text files, six binary/large
   references skipped. `git diff --cached --check`: exit0.
@@ -53,8 +53,13 @@ Windows checks at the staged planning revision:
   suppressed. Credential file ignored and DPAPI decryption verified locally without
   printing the contents. No provider credential or API test ran.
 
-Record native checks and exact committed metadata source after publication. No
-financial/provider implementation regression is claimed for this planning update.
+At implementation/planning commit `a9e4b6c3`, isolated Linux full progress tests:
+exit0;25 passed/5.01s. Native `python -m unittest
+tests.repository.test_roadmap_publisher -q`: exit0;17 tests/3.510s. This includes
+real locks, Git source handling and publication rollback. The later report and
+dependency-prose update changes no tested executable input. Record exact committed
+metadata source after publication. No financial/provider implementation regression
+is claimed for this planning update.
 
 ## Rolling-wave and handoff
 
