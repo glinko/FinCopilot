@@ -74,3 +74,8 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 ## Completion report and handoff
 
 Write `reports/P1-23_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+
+
+## Current execution authorization — 2026-12-08
+
+Maintainer explicitly selected this optional step alongside P1-25. Implementation is in progress from merged9e386715, isolated from the accepted4895818 review release. Use current step acceptance/advisory dependency policies; historical proposed readiness wording does not override actual accepted prerequisites. Bounded synthetic Owner/manual/CSV scope, current tenant/workspace/financial-data consent; no external provider calls or new retention policy. Migration0032 is reserved for this step.

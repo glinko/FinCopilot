@@ -88,3 +88,8 @@ Status: proposed. This addendum preserves the task's existing status, accepted
 revision/evidence and mandatory criteria. It is planning input for an explicitly
 authorized follow-up or affected future step; material policy/contract changes
 need their own decision. Section IDs are not new tasks or hard dependencies.
+
+
+## Current execution authorization — 2026-12-08
+
+Maintainer explicitly assigned this step with parallel subagents and selected optional P1-23 separately. Execution is in progress from merged9e386715; relevant prerequisites including P1-21/22/24 are actually accepted at9812b54. Historical draft/all-pending text above is superseded by current evidence and effective step/advisory dependency policies. Preserve all security/financial checks. New CSV source will receive integration coverage after its bounded contract is delivered; it does not invalidate existing source-bound baseline evidence. No P1-26 or Phase2 execution is authorized.

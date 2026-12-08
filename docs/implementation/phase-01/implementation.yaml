@@ -257,7 +257,7 @@ tasks:
   report: reports/P1-22_REPORT.md
 - id: P1-23
   name: Manual Accounts and CSV Import
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
@@ -279,7 +279,7 @@ tasks:
   report: reports/P1-24_REPORT.md
 - id: P1-25
   name: Security and Integration Testing
-  status: ready
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:
