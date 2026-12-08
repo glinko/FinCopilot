@@ -20,13 +20,11 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "Planned Phase 02 checklist: shared exact analytics, baseline Safe to Spend, CLASSIC/MODERN presentations, separate tenant/system administration and Plaid direct/Quiltt and Quiltt MX/Finicity Sandbox work. Tasks are pending; checklist visibility is not execution or denominator approval.",
-      "Maintainer review decisions: existing-authority Household, granted-only business totals, source-proven automatic links, no-future-income/known-available-cash primary planning, global presentation preference, capture-only invitations, deactivation-only membership and protected manual operations enrollment. All38 steps remain pending."
+      "Planned Phase 02 checklist: shared exact analytics, baseline Safe to Spend, CLASSIC/MODERN presentations, separate tenant/system administration and Plaid direct/Quiltt and Quiltt MX/Finicity Sandbox work. Tasks are pending; checklist visibility is not execution or denominator approval. Maintainer review decisions: existing-authority Household, granted-only business totals, source-proven automatic links, no-future-income/known-available-cash primary planning, global presentation preference, capture-only invitations, deactivation-only membership and protected manual operations enrollment. All38 steps remain pending."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
-      "Existing provisional Phase 3 draft is retained. Further documentation work is deferred until Phase 2 development by the maintainer; no Phase 3 pack or execution is approved.",
-      "Planned early access/operations stage after contract reconciliation: rootnode.cv mail delivery, whole-Household family read/edit invitations and protected operations-grant management UI. Broader pack authoring remains later; no implementation started."
+      "Existing provisional Phase 3 draft is retained. Further documentation work is deferred until Phase 2 development by the maintainer; no Phase 3 pack or execution is approved. Planned early access/operations stage after contract reconciliation: rootnode.cv mail delivery, whole-Household family read/edit invitations and protected operations-grant management UI. Broader pack authoring remains later; no implementation started."
     ],
     "4": [
       "Explore forecasts and financial scenarios.",
@@ -34,8 +32,7 @@
     ],
     "5": [
       "Add governed financial assistance backed by authorized tools.",
-      "Useful assistance without invented financial facts or unauthorized actions.",
-      "Planned AI-assisted review and categorization preserves deterministic validation, scoped tools, audit and protected user confirmations."
+      "Useful assistance without invented financial facts or unauthorized actions. Planned AI-assisted review and categorization preserves deterministic validation, scoped tools, audit and protected user confirmations."
     ],
     "6": [
       "Explore goals, engagement and sustainable commercial features.",
@@ -43,13 +40,11 @@
     ],
     "7": [
       "Validate security, reliability and controlled beta readiness.",
-      "Evidence-based readiness for an explicitly authorized beta.",
-      "Planned transition from review-domain mail to the approved production sender/link domain before real-user invitation delivery."
+      "Evidence-based readiness for an explicitly authorized beta. Planned transition from review-domain mail to the approved production sender/link domain before real-user invitation delivery."
     ],
     "8": [
       "Explore partner APIs and white-label expansion.",
-      "Approved expansion with preserved tenant boundaries.",
-      "Planned advanced Household account/dashboard restrictions and optional per-organization presentation overrides."
+      "Approved expansion with preserved tenant boundaries. Planned advanced Household account/dashboard restrictions and optional per-organization presentation overrides."
     ]
   },
   "task_descriptions": {
