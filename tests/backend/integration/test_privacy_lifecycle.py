@@ -773,3 +773,172 @@ async def test_sandbox_shared_profile_erase_is_local_only_preserves_other_bindin
             )
             == 0
         )
+
+
+async def test_erasure_preflight_conflict_keeps_intent_job_head_and_foreign_attribution_unchanged(
+    lifecycle_http, ledger, migration_engine, lifecycle_control
+):
+    from fincopilot_api import finance
+    from fincopilot_api.workspace_authorization import resolve_scope
+    from fincopilot_financial_domain.models import Allocation
+    from fincopilot_financial_domain.money import Money
+
+    transaction = await imported(ledger)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await finance.finalize_allocations(
+            context,
+            await resolve_scope(context, "unified", None),
+            transaction.id,
+            1,
+            0,
+            (Allocation(ledger[4].id, Money(-120000, "USD", 2), "business"),),
+        )
+    with migration_engine.begin() as db:
+        db.execute(text("SET CONSTRAINTS ALL DEFERRED"))
+        db.execute(
+            text(
+                "UPDATE app.memberships SET role='Viewer' WHERE tenant_id=:tenant AND workspace_id=:workspace AND user_id=:old"
+            ),
+            {"tenant": ledger[3].tenant_id, "workspace": ledger[4].id, "old": ledger[1].id},
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.memberships(id,tenant_id,workspace_id,user_id,role) VALUES(:id,:tenant,:workspace,:user,'Owner')"
+            ),
+            {
+                "id": uuid4(),
+                "tenant": ledger[3].tenant_id,
+                "workspace": ledger[4].id,
+                "user": ledger[2].id,
+            },
+        )
+        db.execute(
+            text("UPDATE app.workspaces SET owner_user_id=:owner WHERE id=:workspace"),
+            {"owner": ledger[2].id, "workspace": ledger[4].id},
+        )
+        head = db.execute(text("SELECT seq,mac FROM app.privacy_authority")).one()
+    client, login, *_ = lifecycle_http
+    headers = await login()
+    action = action_for(ledger, "delete")
+    response = await client.post(
+        "/api/v1/privacy/authorize", headers=headers, json={**action, "confirmed": True}
+    )
+    assert response.status_code == 409
+    assert SuppressionJournal(load_control(lifecycle_control)).verified()[1].seq == head.seq
+    with migration_engine.connect() as db:
+        assert tuple(db.execute(text("SELECT seq,mac FROM app.privacy_authority")).one()) == tuple(
+            head
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.privacy_jobs WHERE tenant_id=:tenant"),
+                {"tenant": ledger[3].tenant_id},
+            )
+            == 0
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.privacy_fences WHERE tenant_id=:tenant"),
+                {"tenant": ledger[3].tenant_id},
+            )
+            == 0
+        )
+        assert (
+            db.scalar(
+                text(
+                    "SELECT amount_minor FROM app.transaction_allocations WHERE workspace_id=:workspace"
+                ),
+                {"workspace": ledger[4].id},
+            )
+            == -120000
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.transactions WHERE id=:id"), {"id": transaction.id}
+            )
+            == 1
+        )
+
+
+async def test_live_connector_escrow_survives_cleanup_failure_until_verified_revoke(
+    lifecycle_http,
+    ledger,
+    sandbox,
+    lifecycle_worker,
+    lifecycle_control,
+    migration_engine,
+    monkeypatch,
+):
+    from fincopilot_api.providers.contracts import ErrorCode, ProviderError
+    from test_sandbox_connector import launch
+
+    _, launched = await launch(ledger, sandbox)
+    service, port, _ = sandbox
+    original = port.revoke
+
+    async def fail(session):
+        raise ProviderError(ErrorCode.UNAVAILABLE)
+
+    monkeypatch.setattr(port, "revoke", fail)
+    headers, job, _ = await request_job(lifecycle_http, ledger, action_for(ledger, "delete"))
+    hint = await claim(ledger, job["id"])
+    assert await finish(lifecycle_worker, lifecycle_control, hint) == "deferred"
+    await service.tick()
+    assert service.cleanup_healthy is False
+    with migration_engine.connect() as db:
+        row = db.execute(
+            text(
+                "SELECT ciphertext,cleanup_outcome FROM app.sandbox_connector_sessions WHERE attempt_id=:id"
+            ),
+            {"id": launched.id},
+        ).one()
+        assert row.ciphertext is not None and row.cleanup_outcome is None
+        assert (
+            db.scalar(
+                text("SELECT local_state FROM app.privacy_jobs WHERE id=:id"),
+                {"id": UUID(job["id"])},
+            )
+            == "running"
+        )
+    client, *_ = lifecycle_http
+    receipt = (await client.get(f"/api/v1/privacy/jobs/{job['id']}", headers=headers)).json()
+    assert receipt["status"] == "running"
+    assert next(row for row in receipt["stages"] if row["name"] == "local")["state"] != "confirmed"
+    monkeypatch.setattr(port, "revoke", original)
+    # Advance only the technical cleanup lease in this disposable fixture, not
+    # SQL timeouts, bank facts, provider expiry or the action proof.
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE app.sandbox_connector_sessions SET cleanup_claimed_at=clock_timestamp()-interval '31 seconds' WHERE attempt_id=:id"
+            ),
+            {"id": launched.id},
+        )
+    await service.tick()
+    assert service.cleanup_healthy is True
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text(
+                    "SELECT cleanup_outcome FROM app.sandbox_connector_sessions WHERE attempt_id=:id"
+                ),
+                {"id": launched.id},
+            )
+            == "revoked"
+        )
+    assert await finish(lifecycle_worker, lifecycle_control, hint) == "waiting_backup"
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.sandbox_connector_sessions WHERE attempt_id=:id"),
+                {"id": launched.id},
+            )
+            == 0
+        )
+        assert (
+            db.scalar(
+                text("SELECT local_state FROM app.privacy_jobs WHERE id=:id"),
+                {"id": UUID(job["id"])},
+            )
+            == "confirmed"
+        )
