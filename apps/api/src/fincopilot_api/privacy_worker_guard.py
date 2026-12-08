@@ -6,12 +6,18 @@ Workers use scoped connections, never detach connections from this engine.
 """
 
 from contextlib import AbstractContextManager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Engine, event
 
-from fincopilot_api.privacy_storage import PrivacyUnavailable, SuppressionJournal, load_control
+from fincopilot_api.privacy_storage import (
+    PrivacyControl,
+    PrivacyUnavailable,
+    SuppressionJournal,
+    load_control,
+)
 
 _KEY = "fincopilot_privacy_transaction_authority"
 _OPTION = "fincopilot_privacy_guard_configuration"
@@ -19,6 +25,12 @@ _HEAD = (
     "SELECT p.seq,p.mac,g.environment,g.data_mode,g.project,g.instance_id "
     "FROM app.privacy_authority_head() p CROSS JOIN infra.environment_guard g WHERE g.singleton"
 )
+
+
+@dataclass(repr=False)
+class _Authority:
+    control: PrivacyControl
+    lock: AbstractContextManager[None]
 
 
 def _head_matches(connection: Any, journal: SuppressionJournal, instance_id: str) -> bool:
@@ -50,11 +62,14 @@ def install_worker_guard(engine: Engine, control_path: Path, instance_id: str) -
     def begin(connection: Any) -> None:
         from fincopilot_api.worker.store import TransientFailure
 
-        held: AbstractContextManager[None] | None = connection.info.get(_KEY)
+        authority: _Authority | None = connection.info.get(_KEY)
+        held = authority.lock if authority is not None else None
         acquired = False
         try:
             control = load_control(control_path)
             if control.instance_id != instance_id:
+                raise PrivacyUnavailable()
+            if authority is not None and authority.control != control:
                 raise PrivacyUnavailable()
             journal = SuppressionJournal(control)
             if held is None:
@@ -63,7 +78,7 @@ def install_worker_guard(engine: Engine, control_path: Path, instance_id: str) -
                 acquired = True
             if not _head_matches(connection.connection.dbapi_connection, journal, instance_id):
                 raise PrivacyUnavailable()
-            connection.info[_KEY] = held
+            connection.info[_KEY] = _Authority(control, held)
         except Exception:
             # A failed check never returns a transaction with unverified authority.
             try:
@@ -77,6 +92,6 @@ def install_worker_guard(engine: Engine, control_path: Path, instance_id: str) -
 
     @event.listens_for(engine.pool, "checkin")
     def checkin(dbapi_connection: Any, record: Any) -> None:
-        held = record.info.pop(_KEY, None)
-        if held is not None:
-            held.__exit__(None, None, None)
+        authority = record.info.pop(_KEY, None)
+        if authority is not None:
+            authority.lock.__exit__(None, None, None)
