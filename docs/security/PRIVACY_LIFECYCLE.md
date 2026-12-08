@@ -211,3 +211,12 @@ external/backup obligation. Never rewind the trusted head or silently discard a
 fence to make replay pass. P1-25 recovery coverage must include this negative
 case and its authorized repair handoff. This implementation proves suppression
 within its tested boundary, not general unattended restore automation.
+
+
+Configured financial API transactions wait for local journal contention only
+within their existing readiness budget (default2s, validated maximum5s). Pure
+internal callers retain the350ms default; synchronous workers remain nonblocking
+and use their existing bounded retries. Nested leases remain restricted to the
+same Task/thread/control and physical lock release still follows actual commit.
+No SQL, session, token or action-proof timeout is increased, and no filesystem
+lock is held over a slow client response or provider network call.
