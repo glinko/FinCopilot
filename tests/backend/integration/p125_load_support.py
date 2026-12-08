@@ -1,5 +1,6 @@
 """Test-only bounded load inputs/measurements, never product provider policy."""
 
+import asyncio
 import hashlib
 import json
 import math
@@ -93,6 +94,8 @@ def readers(count, binding, *, page_size=50):
             async def fetch(self, scope, cursor):
                 if scope != claim:
                     raise TerminalFailure("reader_scope_denied")
+                # Yield like an async source; no bank/network latency is invented.
+                await asyncio.sleep(0)
                 offset = 0
                 if cursor is not None:
                     prefix, separator, position = cursor.rpartition(":")

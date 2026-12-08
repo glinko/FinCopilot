@@ -88,3 +88,31 @@ the disposable profile is destroyed.
 Actual first small local helper checks:9 passed/3.00s, exit0. Ruff initially found
 one import ordering issue and one unused import; corrected without changing
 assertions. No capacity/PG/load pass is claimed before root native execution.
+
+## Five workload profiles prepared
+
+The explicit module now collects capacity plus all five required workload cases.
+100 logical source connections are offered together with three actual execution
+slots; observed peak is reported, not renamed100 physical DB sessions. The25000
+profile retains two complete500-page writer passes and exact IDs/versions/events.
+Protected reference aggregation uses250-row keyset statements within one current
+authority transaction, preserving per-statement limits instead of an unbounded
+million-row reconciliation expression. The1M profile requires the exact fixture
+hash capacity receipt and root's owned-volume byte budget before any setup.
+
+The50-client case uses50 independent authenticated ASGI HTTP clients against the
+real BFF/PG app, with provider acquisition forbidden and the existing API P95
+target500ms. It measures in-process internal API latency, not network/TLS latency.
+The1000-event case signs10 batches of100 events and uses actual RabbitMQ and the
+real notification CLI. It retains the existing ACK P95 target2s and records actual
+notification completion lag; that is not an invented exact processing-start time.
+No bank facts are inferred from a webhook and no external provider is loaded.
+
+Actual helper rerun9 pass/2.17s; source collection/checks remain distinct from
+native load evidence. Root supplied baseline CI
+[run48135580488](https://github.com/glinko/FinCopilot/actions/runs/48135580488)
+at4895818: Python/web quality passed; three test/security jobs failed during image
+build before tests because libc6-devu5 required exact libc-dev-binu5 while candidate
+wasu6. This is not a domain-test failure. Root owns the minimal builder-only
+companion pin and signed-APT/fresh-build verification, still pending at this note.
+Root also verified the helper9/1.52s and758-file syntax checks independently.
