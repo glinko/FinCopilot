@@ -63,7 +63,9 @@ No new speculative pack or broader Phase3 authoring is needed in this task.
 
 ## Review outcome
 
-Pending actual audit, publication verification and final source checks.
+Audit and source verification complete; submitted for independent phase review.
+Phase1 and P1-26 are not accepted by the implementing agent. The actual
+publication is verified separately; all limitations below remain visible.
 
 ## Implemented audit and source verification
 
@@ -140,5 +142,34 @@ providers/privacy/workers or redeploy this documentation candidate.
 
 ## Final task checks
 
-Final committed-source Linux projection/repository/document validation is pending
-at this checkpoint; append the actual commands/results before handoff.
+At committed review source2a2ec9ae09ab34f486b713ee1863da3ffffd05c3, on the existing
+Linux VM in a separate clean source clone, without any database/load workload:
+
+| Check / exact command | Exit | Actual result |
+|---|---|---|
+| `python -m pytest -q tests/backend/unit/test_progress_snapshot.py tests/repository/test_roadmap_publisher.py tests/infrastructure/test_review_release.py` |0|56 passed,24 subtests,10.25s |
+| `python -m unittest discover -s tests/repository -q` |0|165 tests,8.636s, one disclosed Windows-only omission |
+| `python scripts/check_repository.py --syntax` |0|867 text files, zero errors;6 binary references excluded from heuristic text scanning |
+| Existing manifest/source audit, safe YAML |0|schema1, unique IDs, valid specs/reports/references and global acyclic graph for phases0/1/2;25 accepted+1 review,52 pending |
+| Current committed public projection and consistency |0|Phase1/P1-25,25 accepted/26 listed, P1-26 review, unknown denominator/percentage,52 pending Phase2 tasks |
+| Accepted revision and source-equivalence audit |0|25 report/status/acceptance hashes resolve; API/domain matchfc799d7, UI/client matchfb063a1,21 exact F1 selector files unchanged |
+| `gitleaks git --log-opts=dbc1c34..HEAD --redact ...` at2a2ec9a |0|Zero task-delta findings; no full-history/production security claim |
+| `git diff --check` |0|No whitespace errors |
+
+Native logs/closed audit receipt are in
+`/srv/fincopilot/deployment-records/p126-*-2a2ec9a.*`. The first repository
+attempt lacked the isolated clone's expected `.venv` path; attaching the existing
+test interpreter made165 tests pass. The temporary interpreter symlink was then
+removed before the hygiene scan, which correctly rejects source symlinks. The
+initial per-pack graph probe incorrectly rejected the intentional cross-phase
+P1-26 reference; the corrected global-reference/acyclic audit passed. These
+operator setup failures remain retained; neither assertions nor source gates
+were weakened. No missing optional tool was called a passing test.
+
+After execution, merged main64a074d, which only adds current planning/publication
+documentation. It records the actually published52-step roadmap from43eec823,
+preserving the concurrent b055940 runtime/0032 and25 accepted Phase1 records.
+Do not overwrite that newer metadata with the older38-step deployment snapshot.
+The final review branch retains52 steps and P1-26 review; that unaccepted review
+state is not merged/deployed as an accepted phase. The tested executable inputs
+are unchanged after this documentation merge and final evidence append.
