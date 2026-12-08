@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import re
 import secrets
 import time
 from urllib.parse import parse_qs, urlsplit
@@ -242,7 +243,38 @@ async def claim(ledger, identity, *, user=None):
 
 async def finish(config, path, hint, *, bound=400):
     for _ in range(bound):
-        result = await asyncio.to_thread(execute_hint, config, path, hint)
+        try:
+            result = await asyncio.to_thread(execute_hint, config, path, hint)
+        except Exception as error:
+            cause = error
+            for _ in range(5):
+                if isinstance(cause, DBAPIError):
+                    diagnostic = getattr(cause.orig, "diag", None)
+                    state = getattr(cause.orig, "sqlstate", "unknown")
+                    constraint = getattr(diagnostic, "constraint_name", None)
+                    functions = re.findall(
+                        r'(?:PL/pgSQL|SQL) function "?([A-Za-z_][A-Za-z0-9_.]{0,100})',
+                        getattr(diagnostic, "context", "") or "",
+                    )
+                    state = state if re.fullmatch(r"[A-Z0-9]{5}", state or "") else "unknown"
+                    constraint = (
+                        constraint
+                        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,100}", constraint or "")
+                        else "none"
+                    )
+                    raise AssertionError(
+                        "Privacy SQLSTATE="
+                        + state
+                        + " constraint="
+                        + constraint
+                        + " functions="
+                        + ",".join(functions[:8])
+                    ) from None
+                nested = cause.__context__
+                if nested is None:
+                    break
+                cause = nested
+            raise
         if result not in {"continue", "duplicate"}:
             return result
     pytest.fail("Privacy bounded walker did not reach a terminal receipt")
