@@ -142,7 +142,7 @@ async def prepare(engine):
                 )
                 scope = await resolve_scope(context, "workspace", [workspace.id])
                 connection = await finance.create_connection(
-                    context, scope, workspace.id, "restore", namespace_id=namespace
+                    context, scope, workspace.id, f"restore-{ordinal}", namespace_id=namespace
                 )
                 account = await finance.create_account(
                     context,
