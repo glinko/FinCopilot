@@ -49,7 +49,7 @@ def upgrade() -> None:
         "manual_batch_existing(uuid,uuid,text)",
         "manual_candidates(uuid,text,date,bigint,text)",
         "manual_import_row(uuid,uuid,integer,text,text,jsonb)",
-        "manual_import_complete(uuid,uuid,text,integer,integer,uuid[])",
+        "manual_import_complete(uuid,uuid,text,integer,integer,uuid[],jsonb)",
     ):
         op.execute(f"REVOKE ALL ON FUNCTION app.{signature} FROM PUBLIC")
         op.execute(f"GRANT EXECUTE ON FUNCTION app.{signature} TO fincopilot_app")
@@ -75,6 +75,7 @@ CREATE TABLE app.manual_import_batches(
  tenant_id uuid NOT NULL,workspace_id uuid NOT NULL,account_id uuid NOT NULL,request_id uuid NOT NULL,
  actor_id uuid NOT NULL,input_digest text NOT NULL CHECK(input_digest~'^[a-f0-9]{64}$'),
  receipt jsonb NOT NULL CHECK(octet_length(receipt::text)<16384),recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ review jsonb NOT NULL DEFAULT '{}' CHECK(jsonb_typeof(review)='object' AND octet_length(review::text)<2048),
  PRIMARY KEY(tenant_id,account_id,request_id),
  FOREIGN KEY(tenant_id,workspace_id,account_id) REFERENCES app.accounts(tenant_id,source_workspace_id,id) ON DELETE CASCADE
 );
@@ -163,17 +164,18 @@ DECLARE a app.accounts;r app.manual_import_rows;tx uuid;external text;BEGIN
  INSERT INTO app.manual_import_rows VALUES(a.tenant_id,a.source_workspace_id,a.id,tx,p_hash,p_digest,p_request,p_position,'manual_csv');
  RETURN jsonb_build_object('id',tx,'created',true);
 END $$;
-CREATE FUNCTION app.manual_import_complete(p_account uuid,p_request uuid,p_digest text,p_created integer,p_unchanged integer,p_transactions uuid[]) RETURNS jsonb
+CREATE FUNCTION app.manual_import_complete(p_account uuid,p_request uuid,p_digest text,p_created integer,p_unchanged integer,p_transactions uuid[],p_review jsonb) RETURNS jsonb
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE a app.accounts;result jsonb;BEGIN
  a=app.manual_require(p_account);
  IF p_request IS NULL OR p_digest IS NULL OR p_digest!~'^[a-f0-9]{64}$' OR p_created IS NULL OR p_unchanged IS NULL OR p_created<0 OR p_unchanged<0 OR p_created+p_unchanged NOT BETWEEN 1 AND 100 OR p_transactions IS NULL OR cardinality(p_transactions)<>p_created+p_unchanged
  OR EXISTS(SELECT 1 FROM unnest(p_transactions) requested(id) WHERE NOT EXISTS(SELECT 1 FROM app.manual_import_rows r WHERE r.tenant_id=a.tenant_id AND r.account_id=a.id AND r.transaction_id=requested.id))
  OR p_created<>(SELECT count(*) FROM app.manual_import_rows WHERE tenant_id=a.tenant_id AND account_id=a.id AND request_id=p_request)
+ OR p_review IS NULL OR jsonb_typeof(p_review)<>'object' OR p_review->>'preview_digest' IS NULL OR p_review->>'preview_digest'!~'^[a-f0-9]{64}$' OR jsonb_typeof(p_review->'acknowledged_rows') IS DISTINCT FROM 'array' OR jsonb_array_length(p_review->'acknowledged_rows')>100
  THEN RAISE EXCEPTION 'Invalid manual receipt' USING ERRCODE='23514';END IF;
  result=jsonb_build_object('tenant_id',a.tenant_id,'account_id',a.id,'request_id',p_request,'created',p_created,'unchanged',p_unchanged,'transactions',p_transactions,'source_kind','manual_csv');
- INSERT INTO app.manual_import_batches(tenant_id,workspace_id,account_id,request_id,actor_id,input_digest,receipt)
- VALUES(a.tenant_id,a.source_workspace_id,a.id,p_request,app.tenant_actor_id(),p_digest,result);
+ INSERT INTO app.manual_import_batches(tenant_id,workspace_id,account_id,request_id,actor_id,input_digest,receipt,review)
+ VALUES(a.tenant_id,a.source_workspace_id,a.id,p_request,app.tenant_actor_id(),p_digest,result,p_review);
  RETURN result;
 END $$;
 """
@@ -212,12 +214,15 @@ ALTER FUNCTION app.privacy_export_rows(uuid,uuid,uuid,integer,text) RENAME TO pr
 REVOKE ALL ON FUNCTION app.privacy_export_rows_pre_manual(uuid,uuid,uuid,integer,text) FROM PUBLIC,fincopilot_app;
 CREATE FUNCTION app.privacy_export_rows(p_tenant uuid,p_actor uuid,p_workspace uuid,p_section integer,p_cursor text) RETURNS jsonb
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE rows jsonb;item jsonb;result jsonb='[]';source app.manual_import_rows;BEGIN
+DECLARE rows jsonb;item jsonb;result jsonb='[]';source app.manual_import_rows;review jsonb;BEGIN
  rows=app.privacy_export_rows_pre_manual(p_tenant,p_actor,p_workspace,p_section,p_cursor);
  FOR item IN SELECT value FROM jsonb_array_elements(rows) LOOP
   IF p_section=1 THEN
    SELECT * INTO source FROM app.manual_import_rows WHERE tenant_id=p_tenant AND transaction_id=(item->'value'->>'transaction_id')::uuid;
-   IF FOUND THEN item=jsonb_set(item,'{value}',item->'value'||jsonb_build_object('record_type','manual_version','source_kind',source.source_kind,'import_request_id',source.request_id,'import_row',source.position,'has_stable_source_id',source.source_hash IS NOT NULL));END IF;
+   IF FOUND THEN
+    SELECT b.review INTO review FROM app.manual_import_batches b WHERE b.tenant_id=source.tenant_id AND b.account_id=source.account_id AND b.request_id=source.request_id;
+    item=jsonb_set(item,'{value}',item->'value'||jsonb_build_object('record_type','manual_version','source_kind',source.source_kind,'import_request_id',source.request_id,'import_row',source.position,'has_stable_source_id',source.source_hash IS NOT NULL,'duplicate_reviewed',source.position IN(SELECT selected.value::integer FROM jsonb_array_elements_text(coalesce(review->'acknowledged_rows','[]')) selected(value))));
+   END IF;
   END IF;
   result=result||jsonb_build_array(item);
  END LOOP;RETURN result;

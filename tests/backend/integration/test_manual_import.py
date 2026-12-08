@@ -12,13 +12,13 @@ from fincopilot_api.manual_import_contracts import (
     CsvPreviewRequest,
     ManualAccountCreate,
 )
+from fincopilot_api.tenancy import verified_tenant_transaction
 from fincopilot_api.worker.privacy import execute_hint
 from fincopilot_financial_domain.errors import FinancialConflict, FinancialValidation
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_finance import ledger as ledger
 from test_privacy_lifecycle import claim, finish, request_job
-from test_privacy_lifecycle import lifecycle_control as lifecycle_control
 from test_privacy_lifecycle import lifecycle_http as lifecycle_http
 from test_privacy_lifecycle import lifecycle_worker as lifecycle_worker
 
@@ -123,7 +123,9 @@ async def test_manual_stable_identity_replay_and_exact_financial_events(ledger, 
         await imported(ledger, changed, expected=preview)
 
 
-async def test_identical_purchases_without_ids_require_review_and_stay_distinct(ledger):
+async def test_identical_purchases_without_ids_require_review_and_stay_distinct(
+    ledger, migration_engine
+):
     current = await account(ledger)
     content = "date,description,amount\n2026-12-01,Same shop,-1.00\n2026-12-01,Same shop,-1.00\n"
     value = request(
@@ -138,19 +140,65 @@ async def test_identical_purchases_without_ids_require_review_and_stay_distinct(
         await imported(ledger, value, expected=preview, acknowledged=[])
     receipt = await imported(ledger, value, expected=preview)
     assert receipt.created == 2 and len(set(receipt.transactions)) == 2
+    with migration_engine.connect() as db:
+        assert db.scalar(
+            text(
+                "SELECT review->'acknowledged_rows' FROM app.manual_import_batches WHERE account_id=:account AND request_id=:request"
+            ),
+            {"account": current.id, "request": receipt.request_id},
+        ) == [1, 2]
     with pytest.raises(FinancialConflict):
         await imported(ledger, value, expected=preview)
     again = await imported(ledger, value)
     assert again.created == 2 and not set(again.transactions).intersection(receipt.transactions)
 
 
-async def test_foreign_owner_provider_account_and_revocation_cannot_import(ledger):
+async def test_foreign_owner_provider_account_and_revocation_cannot_import(
+    ledger, migration_engine
+):
     current = await account(ledger)
+    value = request(current.id)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        old_preview = await manual_import.preview(context, value)
     for actor, identity in ((ledger[2], current.id), (ledger[1], ledger[8].id)):
         with pytest.raises(DBAPIError) as denied:
             async with tenant_transaction(ledger[0], actor) as context:
                 await manual_import.preview(context, request(identity))
         assert denied.value.orig.sqlstate == "42501"
+    # Tenant administration and membership in another actual tenant confer no
+    # source rights. Both negatives use the real restricted app connection.
+    other_tenant = uuid4()
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE app.tenant_memberships SET role='tenant_admin' WHERE tenant_id=:tenant AND user_id=:actor"
+            ),
+            {"tenant": ledger[3].tenant_id, "actor": ledger[2].id},
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.tenants(id,slug,display_name) VALUES(:id,:slug,'Synthetic manual isolation')"
+            ),
+            {"id": other_tenant, "slug": "manual-" + other_tenant.hex},
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES(:tenant,:actor,'tenant_user')"
+            ),
+            {"tenant": other_tenant, "actor": ledger[2].id},
+        )
+    try:
+        for tenant in (ledger[3].tenant_id, other_tenant):
+            with pytest.raises(DBAPIError) as denied:
+                async with verified_tenant_transaction(ledger[0], ledger[2], tenant) as context:
+                    await manual_import.preview(context, request(current.id))
+            assert denied.value.orig.sqlstate == "42501"
+    finally:
+        with migration_engine.begin() as db:
+            db.execute(
+                text("DELETE FROM app.tenant_memberships WHERE tenant_id=:id"), {"id": other_tenant}
+            )
+            db.execute(text("DELETE FROM app.tenants WHERE id=:id"), {"id": other_tenant})
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         consents = await privacy.list_consents(context)
         await privacy.revoke(
@@ -160,6 +208,10 @@ async def test_foreign_owner_provider_account_and_revocation_cannot_import(ledge
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             await manual_import.preview(context, request(current.id))
     assert denied.value.orig.sqlstate == "42501"
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await privacy.grant(context, ledger[3].id, "financial_data", privacy.POLICY_VERSION)
+    with pytest.raises(FinancialConflict):
+        await imported(ledger, value, expected=old_preview)
 
 
 async def test_concurrent_same_request_commits_once_and_account_payload_is_cas(
@@ -235,6 +287,18 @@ async def test_actual_bff_manual_endpoints_reject_wrong_tenant_and_validate_stre
             json=value.model_dump(mode="json"),
         )
     ).status_code in {404, 409}
+    rejected = await client.post(
+        "/api/v1/manual/csv/confirm",
+        headers={**headers, "X-CSRF-Token": "f" * 64},
+        json={
+            **value.model_dump(mode="json"),
+            "request_id": str(uuid4()),
+            "preview_digest": preview.json()["digest"],
+            "confirmed": True,
+            "acknowledged_rows": [],
+        },
+    )
+    assert rejected.status_code == 403
     response = await client.post(
         "/api/v1/manual/csv/confirm",
         headers=headers,

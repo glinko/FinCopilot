@@ -192,7 +192,7 @@ async def confirm(context: VerifiedTenantTransaction, value: CsvConfirmRequest) 
         created += int(stored["created"])
     stored = await context.session.scalar(
         text(
-            "SELECT app.manual_import_complete(:account,:request,:digest,:created,:unchanged,CAST(:transactions AS uuid[]))"
+            "SELECT app.manual_import_complete(:account,:request,:digest,:created,:unchanged,CAST(:transactions AS uuid[]),CAST(:review AS jsonb))"
         ),
         {
             "account": value.account_id,
@@ -201,6 +201,12 @@ async def confirm(context: VerifiedTenantTransaction, value: CsvConfirmRequest) 
             "created": created,
             "unchanged": len(identities) - created,
             "transactions": identities,
+            "review": json.dumps(
+                {
+                    "preview_digest": value.preview_digest,
+                    "acknowledged_rows": value.acknowledged_rows,
+                }
+            ),
         },
     )
     return CsvImportReceipt.model_validate(stored)
