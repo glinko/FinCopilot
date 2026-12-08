@@ -216,3 +216,14 @@ reusing older9-case evidence for the new18 cases. P1-25 final integrated and
 P1-26 independent phase handoff remain separate; no second task is started by
 this agent. No remaining monetary rate/budget decision is silently adopted:
 real prices/invoices and paid/live activation remain unconfigured and unknown.
+
+### Actual combined current18-case checkpoint
+
+Native integrated1a5253d executes all18 provider usage PostgreSQL cases successfully
+inside the40-case focused batch (61.77s overall, zero skips); the workload started_at
+query correction and exact rate/budget/worker authorization cases now have actual
+PG evidence. Full Linux units782pass53.05s; clean migration without optional worker
+role and actual privacy dump/restore both pass in the same invocation. Log:
+/srv/fincopilot/deployment-records/p12124-focused-recovery.log. The2actual persistent
+broker cases, idle expiry, full regression and hosted checks remain pending; this
+checkpoint does not claim budget-independent queue proof or task completion.
