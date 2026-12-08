@@ -13,7 +13,7 @@ the bounded correction keeps three connections and existing SQL/resource limits.
 Five cache cases,640 units,97 web/8 Node contracts, full current366/79 and all445
 real-worker cases pass. Clean/recovery/protected0028 restore, two fresh full OIDC
 flows with zero browser API5xx and12 preview cases pass. Final source/metadata
-checks precede handoff; original failures and accepted reset440-case evidence stay
+checks pass; source repair is ready for review. Original failures and reset440-case evidence stay
 historical. No GitHub CI/security-job or phase acceptance inferred.
 P1-20 not started; no push/merge/Actions/application deployment/provider activation.
 Live app stays8e9ca1c/schema p114_0022 review/synthetic; source0028 not deployed.

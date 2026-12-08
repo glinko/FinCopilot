@@ -1,6 +1,6 @@
 # OIDC registration and tenant A/B E2E repair
 
-Status: in_progress. Explicit assignment2026-12-07 after maintainer acceptance
+Status: review. Bounded repair verified at798e3b8; phase acceptance not implied. Explicit assignment2026-12-07 after maintainer acceptance
 of reset repair tip8008b4a59289e08c2bc4a32fce0ef6048ce7e27b. One bounded repair;
 P1-20 not assigned. No push/merge/Actions/application deployment, new provider,
 infrastructure or real-data use. Preserve independent identity/membership/
@@ -247,3 +247,28 @@ Final code-equivalence, secret-canary/history scan, manifest/plan and committed
 metadata checks pending actual confirmation below. Compatible progress-only
 publication follows the existing authorized ROADMAP_AUTOMATION path after reset
 acceptance; no publisher installation, timer activation or application rollout.
+
+
+## Final source verification and review delivery
+
+On committed699712ef8, `.venv/bin/python /srv/fincopilot/deployment-records/oidc-final-check.py`
+exits0. Production AST comparison to8008 proves only the Redis import/cache
+construction changed; all code/tests/scripts/locks exactly match tested798.
+OpenAPI matches. Scanner/canary recognizes the exact existing public hash while
+rejecting adjacent invented generic key and canary; Gitleaks delta eef4c36..HEAD
+returns zero findings. No scanner threshold/ignore expansion.28 accepted migration
+hashes and the old formatting-debt map match36c214c exactly. Manifest paths/IDs/
+cycles,16/19 completions,26 visible tasks, null denominator/percentage, pending
+P1-20 and independent P1-26 gate pass. Proposed history plan bytes and qualified
+HIST/PLAN notes are preserved.39 progress/publisher tests plus12 subtests pass
+in4.33s;671-file hygiene and committed snapshot consistency pass. Exporter/source
+fingerprint/progress model are byte-identical to the prior accepted publication.
+
+No further implementation changes after798. README/roadmap/Phase1 summary now
+identify this source repair as review-ready; acceptance remains separate from
+actual app publication. This is implementing-agent verification, not independent
+phase acceptance or a maintainer acceptance of this new repair. No extra step
+approval policy is introduced. Stop at this bounded repair; no P1-20 dispatched.
+Compatible progress-only publication is not claimed performed until its receipt
+below; original runtime/source/phase distinctions and pending security follow-ups
+remain visible. No new credentials are required for this repair.

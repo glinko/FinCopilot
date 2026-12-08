@@ -24,7 +24,7 @@ at798e3b8 passes five real-cache cases,640 units,97 web/8 Node contracts, two
 fresh full OIDC flows with zero browser API5xx and12 preview cases. Full PostgreSQL
 passes366 current cases plus79 exact broker omissions; all445 cases pass in the
 real-worker profile without skips. Clean/recovery/protected0028 restore pass.
-Final source/metadata checks precede handoff; source0028 is not deployed.
+Source/metadata checks pass; the repair is ready for review. Source0028 is not deployed.
 The running financial code/schema remains P1-14/0022. Provider workers and external enablement
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
 The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)

@@ -1,12 +1,12 @@
 # Financial Copilot — Development Roadmap
 
-Current assigned work: OIDC registration and tenant A/B E2E repair handoff,
+Current source review: OIDC registration and tenant A/B E2E repair,
 branch codex/fix-oidc-tenant-e2e, base8008b4a. See [report](docs/implementation/phase-01/reports/OIDC_TENANT_E2E_REPAIR.md).
 Reset repair is maintainer-accepted at8008b4a;0028 pinned, SQL1500ms unchanged.
 Candidate798e3b8 passes640 units/97 web/8 Node contracts, full current366/79 and
 445 real-worker cases with zero worker omissions, two fresh strict full OIDC runs
-and12 preview cases. Historical failures retained; final source/metadata checks
-precede handoff. No GitHub Actions/security-job or phase acceptance inferred.
+and12 preview cases. Final source/metadata/secret checks pass. Historical failures
+retained; no GitHub Actions/security-job or phase acceptance inferred.
 P1-19 remains accepted;19 closed/26 visible, no approved denominator/phase
 acceptance. P1-20 not started. HIST/PLAN proposals and independent P1-26 remain.
 No push/merge/Actions/application rollout/provider activation assigned.
