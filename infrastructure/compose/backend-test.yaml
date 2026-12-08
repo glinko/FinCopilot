@@ -56,8 +56,8 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     tmpfs: ["/tmp:size=32m,mode=1777"]
-    # Keep the900s full-suite command and its cleanup inside a bounded runner lifetime.
-    command: [python, -c, "import time; time.sleep(1200)"]
+    # Keep the1500s full-worker command and cleanup inside a bounded runner lifetime.
+    command: [python, -c, "import time; time.sleep(1800)"]
     environment:
       FINCOPILOT_APP_ENV: development
       FINCOPILOT_DATA_MODE: synthetic

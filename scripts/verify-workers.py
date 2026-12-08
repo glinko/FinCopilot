@@ -222,20 +222,28 @@ def main():
                 # keep actual broker evidence exhaustive for the other cases.
                 "--ignore=tests/backend/integration/test_mock_golden.py",
             ]
-            runner = (
-                "import subprocess,sys; r=subprocess.run("
-                + repr(command)
-                + ",capture_output=True,text=True); (sys.stderr if r.returncode else sys.stdout).write(r.stdout+r.stderr); sys.exit(r.returncode)"
-            )
+            runner = """import json,re,subprocess,sys
+from pathlib import Path
+process=subprocess.Popen(COMMAND,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+output=[]
+for line in process.stdout:
+ output.append(line)
+ progress=re.fullmatch(r'[.sFExX]+\s+\[\s*([0-9]{1,3})%\]\s*',line)
+ if progress and 0<=int(progress[1])<=100:
+  Path('/tmp/ci-progress.json').write_text(json.dumps({'percent':int(progress[1])}))
+code=process.wait()
+(sys.stderr if code else sys.stdout).write(''.join(output))
+sys.exit(code)
+""".replace("COMMAND", repr(command))
             print("Running actual PostgreSQL and broker/worker failure scenarios.", flush=True)
             # Full Phase0 integration now includes six maximum-history demos,
             # consent races and real worker failures; per-SQL/task limits stay fixed.
             print(
                 STACK.redact(
-                    # The full profile now has308 cases including Phase1 source
-                    # lifecycle and notification races. Keep every per-SQL/task
-                    # and retry deadline; bound the aggregate suite at15 minutes.
-                    compose("exec", "-T", "runner", "python", "-c", runner, timeout=900),
+                    # All524 cases run against the real broker. The old900s
+                    # aggregate budget expired before final XML. Individual SQL,
+                    # task and retry deadlines stay fixed; suite budget is25min.
+                    compose("exec", "-T", "runner", "python", "-c", runner, timeout=1500),
                     values,
                 ),
                 end="",
