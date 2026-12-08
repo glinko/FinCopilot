@@ -389,6 +389,8 @@ class SuppressionJournal:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + 0.35
         while True:
+            if loop.time() >= deadline:
+                raise PrivacyUnavailable()
             manager = self.lock()
             try:
                 manager.__enter__()
