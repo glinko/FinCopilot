@@ -81,7 +81,9 @@ def private_read(path):
     return json.loads(path.read_bytes())
 
 
-def write_new(path, value):
+def validate_target(path):
+    if path.exists() or path.is_symlink():
+        raise FileExistsError("Refuse to overwrite a previous run")
     if not path.is_absolute() or path.resolve() != path or path.parent.is_symlink():
         raise ValueError("Direct receipt path required")
     if not path.parent.is_dir():
@@ -89,6 +91,10 @@ def write_new(path, value):
     info = path.parent.stat()
     if os.name == "posix" and (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) & 0o077):
         raise ValueError("Private receipt directory required")
+
+
+def write_new(path, value):
+    validate_target(path)
     encoded = json.dumps(value, sort_keys=True, allow_nan=False).encode()
     if len(encoded) > 65536:
         raise ValueError("Receipt exceeds bound")
@@ -670,8 +676,7 @@ def main():
     parser.add_argument("--postgres-memory-mib", type=int)
     parser.add_argument("--tmpfs-mib", type=int)
     arguments = parser.parse_args()
-    if arguments.output.exists() or arguments.output.is_symlink():
-        raise ValueError("Refuse to overwrite a previous run")
+    validate_target(arguments.output)
     import fcntl
 
     for signum in (signal.SIGTERM, signal.SIGINT):
