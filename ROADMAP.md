@@ -1,18 +1,12 @@
 # Financial Copilot — Development Roadmap
 
-Current source review: OIDC registration and tenant A/B E2E repair,
-branch codex/fix-oidc-tenant-e2e, base8008b4a. See [report](docs/implementation/phase-01/reports/OIDC_TENANT_E2E_REPAIR.md).
-Reset repair is maintainer-accepted at8008b4a;0028 pinned, SQL1500ms unchanged.
-Candidate798e3b8 passes640 units/97 web/8 Node contracts, full current366/79 and
-445 real-worker cases with zero worker omissions, two fresh strict full OIDC runs
-and12 preview cases. Final source/metadata/secret checks pass. Historical failures
-retained; no GitHub Actions/security-job or phase acceptance inferred.
-P1-19 remains accepted;19 closed/26 visible, no approved denominator/phase
-acceptance. P1-20 not started. HIST/PLAN proposals and independent P1-26 remain.
-No push/merge/Actions/application rollout/provider activation assigned.
-Application remains8e9ca1c/schema0022 review/synthetic; source0028 not deployed.
-Actual progress-only publication a7bc3e94:Phase1/P1-19,19/26 visible, no approved
-percentage,stale=false,HTTPS200; runtime unchanged. Receipt in the repair report.
+Current authorized work: accepted OIDC/reset/P1-19 main integration and existing
+review/synthetic rollout. Maintainer accepts18a9402; tested core798e3b8 remains
+unchanged. See [publication plan](docs/implementation/review-environment/P1-19_PUBLICATION.md).
+640 units/97 web,445 real-worker cases, two fresh OIDC runs and12 preview pass.
+Runtime remains8e9ca1c/schema0022 until actual rollout receipt;0023–0028 pending.
+19 closed/26 visible, denominator unknown. No P1-20/phase acceptance/provider or
+worker activation. Historical failures and security follow-ups remain recorded.
 
 Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
 

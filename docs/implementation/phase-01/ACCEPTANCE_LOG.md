@@ -1,5 +1,15 @@
 # Phase 1 acceptance and scoped continuation log
 
+## OIDC/tenant repair — maintainer_accepted,2026-12-07
+
+Maintainer: «Принято. Запуш в мейн, задеплой». Accepts delivered
+18a9402f2a35377af87aafc5f778da344331d774, tested core798e3b8:640 units,97 web,
+445 full PG/worker cases without omissions, two fresh full OIDC runs and12 preview
+cases. Authorizes fast-forward/push to main and existing fincopilot.rootnode.cv
+review/synthetic rollout, including previously accepted source through P1-19 and
+reset0028. No next task, phase acceptance, real-data/provider/worker activation or
+resource/public-access policy expansion. See [rollout plan](../review-environment/P1-19_PUBLICATION.md).
+
 ## Reset repair — maintainer_accepted,2026-12-07
 
 Maintainer: «Фикс reset принимаю. Разберись с падением OIDC E2E на регистрации

@@ -1,6 +1,6 @@
 # OIDC registration and tenant A/B E2E repair
 
-Status: review. Bounded repair verified at798e3b8; phase acceptance not implied. Explicit assignment2026-12-07 after maintainer acceptance
+Status: completed, maintainer_accepted at18a9402. Verified core798e3b8; phase acceptance not implied. Explicit assignment2026-12-07 after maintainer acceptance
 of reset repair tip8008b4a59289e08c2bc4a32fce0ef6048ce7e27b. One bounded repair;
 P1-20 not assigned. No push/merge/Actions/application deployment, new provider,
 infrastructure or real-data use. Preserve independent identity/membership/
@@ -300,3 +300,10 @@ only commit; published source is a7bc3e94, not an invented self-referential hash
 Code and public curation are unchanged after that publication. Original failed
 runs remain historical; new evidence does not claim a GitHub Actions/security
 job, independent phase acceptance or deployed financial feature.
+
+
+## Maintainer acceptance and authorized rollout
+
+«Принято. Запуш в мейн, задеплой» accepts delivered18a9402 and authorizes main
+integration/push and existing review/synthetic rollout. Prior no-push/no-rollout
+statements remain historical scope. See [publication plan](../../review-environment/P1-19_PUBLICATION.md).
