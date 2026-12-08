@@ -461,6 +461,26 @@ async def test_million_aggregate_exact_scoped_currency_results(ledger, migration
                 )
                 == TARGETS["aggregate"]
             )
+        assert (
+            db.scalar(
+                text(
+                    "SELECT count(*) FROM app.event_outbox WHERE tenant_id=:tenant "
+                    "AND workspace_id=:workspace AND event_type='transaction.created'"
+                ),
+                {"tenant": ledger[3].tenant_id, "workspace": ledger[3].id},
+            )
+            == TARGETS["aggregate"]
+        )
+        assert (
+            db.scalar(
+                text(
+                    "SELECT count(*) FROM app.event_streams WHERE tenant_id=:tenant "
+                    "AND aggregate_type='transaction' AND revision=1"
+                ),
+                {"tenant": ledger[3].tenant_id},
+            )
+            == TARGETS["aggregate"]
+        )
     emit(
         measurement.record(
             setup_seconds=setup,
