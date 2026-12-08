@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from fincopilot_api.identity import Principal
 from fincopilot_api.initial_sync import InventoryRef
+from fincopilot_api.provider_usage import OwnerMeter, metered
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.quiltt import DataModel, Transaction
 from fincopilot_api.tenancy import VerifiedTenantTransaction, verified_tenant_transaction
@@ -207,12 +208,19 @@ async def synchronize(
 ) -> UUID:
     async with verified_tenant_transaction(factory, principal, tenant) as context:
         scope = await prepare(context, binding, transaction)
+
+        async def current(proof_context: VerifiedTenantTransaction) -> None:
+            if (await prepare(proof_context, binding, transaction)).proof != scope.proof:
+                raise ProviderError(ErrorCode.DENIED)
+
+        meter = await OwnerMeter.for_binding(context, factory, principal, binding, current)
     if scope.facts.status == "removed":
         result = EnrichmentResult(status="not_applicable", reason="removed")
     else:
         try:
-            async with readers(scope) as reader:
-                item = await reader.fetch(scope)
+            with metered(meter):
+                async with readers(scope) as reader:
+                    item = await reader.fetch(scope)
             result = item if isinstance(item, EnrichmentResult) else observed(scope, item)
             validate_result(result)
         except ProviderError as error:
