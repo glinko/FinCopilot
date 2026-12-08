@@ -506,6 +506,22 @@ async def test_worker_rejects_another_principal_claim_and_actual_current_authori
         generic_principal,
         lifecycle_worker.instance_id,
     )
+    from fincopilot_api.worker.store import database
+
+    generic_engine = database(wrong)
+    try:
+        with generic_engine.begin() as db:
+            for statement in (
+                "SELECT * FROM app.privacy_erasure_audit",
+                "DELETE FROM app.provider_source_bindings WHERE tenant_id=:id",
+                "SELECT app.privacy_verify_erasure_audit(:id,:id,'binding',:id)",
+            ):
+                with pytest.raises(DBAPIError) as denied:
+                    with db.begin_nested():
+                        db.execute(text(statement), {"id": ledger[3].tenant_id})
+                assert denied.value.orig.sqlstate == "42501"
+    finally:
+        generic_engine.dispose()
     with pytest.raises(TerminalFailure):
         await asyncio.to_thread(execute_hint, wrong, lifecycle_control, hint)
     with pytest.raises(TerminalFailure):
