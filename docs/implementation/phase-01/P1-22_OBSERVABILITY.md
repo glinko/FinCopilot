@@ -1,6 +1,6 @@
 # P1-22 — Observability and Usage Control
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: in_progress; integrated native evidence pending | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-03, P1-12. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended dependencies: P1-03, P1-12 under the effective maintainer advisory-dependency rule. Actual scoped telemetry/usage implementation and evidence are recorded in the task report. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
 
 ## Pre-implementation audit
 
@@ -73,7 +73,7 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-22_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+Write `reports/P1-22_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. The assigned parallel batch reserves additive p122_0029 after p118_0028; all28 accepted predecessors remain immutable. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
 
 
 ## P1-03 provider composition amendment — review proposal

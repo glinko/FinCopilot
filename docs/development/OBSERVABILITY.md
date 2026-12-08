@@ -1,5 +1,54 @@
 # Private synthetic observability
 
+## P1-22 source extension
+
+Existing private metric listener, loopback view and monitoring definitions now
+include provider local transport attempts/latency, explicit-budget denials and
+technical webhook/sync/quality evaluations. The dashboard has12 panels and9
+development investigation rules. This does not install or activate a collector,
+Grafana, a worker, a provider, a new port or a public operations API. The original
+P0-13 evidence and deployed-source descriptions below remain historical.
+
+Read [the exact cost model](../providers/PROVIDER_COST_MODEL.md): reservations,
+local HTTP attempts, exact quoted estimates and actual invoices are different.
+No rates or monthly caps are selected by default. Unknown prices remain unknown;
+quota denial prevents financial dispatch, while required privacy cleanup remains
+independent. No quote or monetary amount is exposed through metric labels.
+
+`Telemetry.workload(kind,count,oldest)` accepts closed aggregates only. The
+restricted worker sampler returns its own assigned sync/webhook pending counts
+and actual oldest local timestamps. Sync dispatch invokes that sampler; P1-21
+owns the equivalent privacy-job sampler. An unavailable observation is -1, not
+zero. Pending age is local queue/job age, never source freshness, bank-delivery
+latency or a promised deletion deadline. Quality evaluations are ephemeral:
+their measured duration/error count does not invent a global quality backlog.
+
+Source worker CLI may attach the existing private metrics monitor when explicitly
+enabled. Each worker parent still needs a separate canonical metrics directory
+and port; do not share one lease/port between demo, sync, privacy and other workers.
+The monitor passively observes only the queues registered by its trusted factory.
+Historical backfill consumes only its own queue with concurrency1/prefetch1;
+P1-21 deletion/export uses independently configured consumers/capacity.
+Queue names alone do not prove starvation protection: integrated actual broker
+fault/pressure evidence is required after combining those tasks.
+
+Additional alert meanings:
+
+- Any configured-budget denial: inspect the authorized scoped policy/unknown
+  quote evidence. Do not silently raise a cap, substitute zero or force refresh.
+- Provider recurring-failure rule reuses the existing development technical rate
+  threshold; it does not define a vendor SLA or trigger an automatic replay.
+- Pending privacy queue with no consumer: investigate the private target and
+  dedicated consumer; backfill must not take its slot.
+- Unscoped financial attempt: investigate missing durable scope wiring. A
+  required credential-revocation cleanup can be explicitly unscoped when its
+  accounting store is unavailable; it is not a financial-budget exemption API.
+
+No default spend alarm, new deletion duration or customer-facing latency guarantee
+is adopted. Inspect known pending age in the private dashboard; a stronger
+age-based alert needs its actual approved policy. Definition/unit validation is
+distinct from a running Prometheus/Grafana or delivered alert notification.
+
 P0-13 adds structured API/worker events, bounded technical metrics and local
 monitoring definitions. The separately authorized review API rollout is recorded
 in the [publication receipt](../implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
