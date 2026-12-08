@@ -43,6 +43,12 @@ python3 scripts/verify-phase1-load.py --profile webhooks --output /srv/fincopilo
 python3 scripts/verify-phase1-load.py --profile api --output /srv/fincopilot/deployment-records/p125-api.private.json
 ```
 
+The25k `profile` defaults to PostgreSQL1280MiB and tmpfs1024MiB, requiring
+current available memory of at least2048MiB. Both `--postgres-memory-mib` and
+`--tmpfs-mib` may be set explicitly together for that profile: memory must cover
+tmpfs plus256MiB, and available memory must cover memory plus768MiB. Other
+non-aggregate profile defaults remain768/512MiB.
+
 `webhooks` adds the existing pinned real RabbitMQ overlay and least-privilege
 worker login; it requires1.75GiB available memory. The exact case starts its real
 notification CLI. Other profiles use the restricted DB-only worker alias without
@@ -62,6 +68,45 @@ python3 scripts/verify-phase1-load.py --profile aggregate \
   --postgres-memory-mib <measured-memory-budget> --tmpfs-mib <measured-volume-budget> \
   --output /srv/fincopilot/deployment-records/p125-aggregate.private.json
 ```
+
+The default `--budget-model conservative` preserves the original capacity
+receipt's complete conservative floor, including its all-WAL-unrecycled
+projection. It does not silently adopt a smaller estimate.
+
+After the approved test-only fit review, `--budget-model checkpoint-bounded` is
+an explicit **aggregate-only** alternative. Its exact integer planning floor is:
+
+```text
+baseline_database_bytes + projected_relation_growth_bytes
++ ceil(projected_relation_growth_bytes / 10) + 192MiB
+```
+
+This is a planning estimate, not a guaranteed filesystem bound. Only that owned
+nonce PostgreSQL command sets max_wal_size64MiB/min_wal_size32MiB, keeps32MiB
+shared_buffers/20connections and fsync/full_page_writes on. The case must actually
+verify those settings, archive_mode off and zero replication slots; expected
+configuration in the host receipt is not evidence of actual settings. No other
+profile or review instance receives these overrides. Shared test geometry uses
+50-row protected reference/EXPLAIN pages and10-row setup batches; SQL/task/pool
+limits and financial/workload counts stay fixed.
+
+For the proposed3000MiB tmpfs/3256MiB PostgreSQL trial, the unchanged aggregate
+preflight requires at least4280MiB currently available memory, and the selected
+measured floor must fit3000MiB. Example explicit syntax, requiring those actual
+conditions at execution:
+
+```sh
+python3 scripts/verify-phase1-load.py --profile aggregate \
+  --budget-model checkpoint-bounded \
+  --capacity-receipt /srv/fincopilot/deployment-records/p125-capacity.private.json \
+  --postgres-memory-mib 3256 --tmpfs-mib 3000 \
+  --output /srv/fincopilot/deployment-records/p125-checkpoint-aggregate.private.json
+```
+
+The operator separately monitors real host MemAvailable and aborts only the
+owned test process below768MiB, preserving existing live services. No swap,
+VM resize, storage provisioning or production configuration change is implied.
+Passing the preflight does not guarantee fit or complete this measurement.
 
 Capacity receipt fixture and validation-source digests must match the current
 checkout. The planning envelope is explicitly an estimate, never a mathematical

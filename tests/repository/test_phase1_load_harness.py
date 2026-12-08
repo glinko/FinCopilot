@@ -74,7 +74,11 @@ class Phase1LoadHarness(unittest.TestCase):
 
     def options(self, profile="capacity", **changes):
         values = dict(
-            profile=profile, capacity_receipt=None, postgres_memory_mib=None, tmpfs_mib=None
+            profile=profile,
+            capacity_receipt=None,
+            postgres_memory_mib=None,
+            tmpfs_mib=None,
+            budget_model="conservative",
         )
         return SimpleNamespace(**{**values, **changes})
 
@@ -130,6 +134,112 @@ class Phase1LoadHarness(unittest.TestCase):
             HARNESS.capacity_budget(options, 2560 * HARNESS.MIB - 1, FIXTURE, "b" * 64)
         with self.assertRaises(ValueError):
             HARNESS.capacity_budget(options, 8192 * HARNESS.MIB, FIXTURE, "c" * 64)
+
+    def test_checkpoint_trial_respects_selected_floor_source_and_current_memory(self):
+        self.receipt(
+            capacity={
+                **capacity(),
+                "projected_relation_growth_bytes": 2_400_000_001,
+                "conservative_planning_bytes": 10_000_000_000,
+            }
+        )
+        options = self.options(
+            "aggregate",
+            capacity_receipt=self.path,
+            budget_model="checkpoint-bounded",
+            postgres_memory_mib=3256,
+            tmpfs_mib=3000,
+        )
+        memory, tmpfs, measured = HARNESS.capacity_budget(
+            options, 4335 * HARNESS.MIB, FIXTURE, "b" * 64
+        )
+        self.assertEqual((memory, tmpfs), (3256, 3000))
+        self.assertTrue(
+            HARNESS.CAPACITY_BUDGET.minimum_volume_bytes(measured, options.budget_model)
+            <= tmpfs * HARNESS.MIB
+        )
+        for changes in (
+            {"budget_model": "conservative"},
+            {"budget_model": "unknown"},
+            {"tmpfs_mib": 1024},
+            {"postgres_memory_mib": 3255},
+        ):
+            with self.subTest(changes=list(changes)), self.assertRaises(ValueError):
+                HARNESS.capacity_budget(
+                    SimpleNamespace(**{**vars(options), **changes}),
+                    4335 * HARNESS.MIB,
+                    FIXTURE,
+                    "b" * 64,
+                )
+        with self.assertRaises(ValueError):
+            HARNESS.capacity_budget(options, 4280 * HARNESS.MIB - 1, FIXTURE, "b" * 64)
+        with self.assertRaises(ValueError):
+            HARNESS.capacity_budget(options, 4335 * HARNESS.MIB, FIXTURE, "c" * 64)
+        for profile in ("capacity", "profile", "connections", "webhooks", "api"):
+            with self.subTest(profile=profile), self.assertRaises(ValueError):
+                HARNESS.capacity_budget(
+                    self.options(profile, budget_model="checkpoint-bounded"),
+                    8192 * HARNESS.MIB,
+                    FIXTURE,
+                    "b" * 64,
+                )
+
+    def test_large_profile_budget_is_explicitly_bounded_and_other_defaults_unchanged(self):
+        self.assertEqual(
+            HARNESS.capacity_budget(self.options("profile"), 2048 * HARNESS.MIB, FIXTURE, "b" * 64),
+            (1280, 1024, None),
+        )
+        with self.assertRaises(ValueError):
+            HARNESS.capacity_budget(
+                self.options("profile"), 2048 * HARNESS.MIB - 1, FIXTURE, "b" * 64
+            )
+        for changes in (
+            {"postgres_memory_mib": 1280},
+            {"postgres_memory_mib": 1100, "tmpfs_mib": 1024},
+        ):
+            with self.assertRaises(ValueError):
+                HARNESS.capacity_budget(
+                    self.options("profile", **changes), 8192 * HARNESS.MIB, FIXTURE, "b" * 64
+                )
+        self.assertEqual(
+            HARNESS.capacity_budget(self.options("api"), 1536 * HARNESS.MIB, FIXTURE, "b" * 64),
+            (768, 512, None),
+        )
+        self.assertIsNone(HARNESS.CAPACITY_BUDGET.owned_postgres_command("api", "conservative"))
+
+    def test_actual_checkpoint_settings_are_required_without_claiming_expected_as_actual(self):
+        actual = HARNESS.CAPACITY_BUDGET.expected_postgres_settings("checkpoint-bounded")
+        row = {
+            "profile": "aggregate",
+            "operations": 1,
+            "failures": 0,
+            "error_rate": 0.0,
+            "budget_model": "checkpoint-bounded",
+            "minimum_volume_bytes": 3000 * HARNESS.MIB,
+            "actual_postgres_settings": actual,
+        }
+        self.assertEqual(HARNESS.validate_observations("aggregate", [row], FIXTURE), [row])
+        for changes in (
+            {"fsync": "off"},
+            {"full_page_writes": "off"},
+            {"max_wal_size": "1GB"},
+            {"archive_mode": "on"},
+            {"replication_slots": 1},
+            {"replication_slots": False},
+            {"private_identifier": "forbidden"},
+        ):
+            with self.subTest(changes=list(changes)), self.assertRaises(ValueError):
+                HARNESS.validate_observations(
+                    "aggregate",
+                    [{**row, "actual_postgres_settings": {**actual, **changes}}],
+                    FIXTURE,
+                )
+        with self.assertRaises(ValueError):
+            HARNESS.validate_observations("api", [{**row, "profile": "api"}], FIXTURE)
+        for field in ("budget_model", "minimum_volume_bytes", "actual_postgres_settings"):
+            reduced = {key: value for key, value in row.items() if key != field}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                HARNESS.validate_observations("aggregate", [reduced], FIXTURE)
 
     def test_partial_failed_or_unverified_capacity_cannot_authorize_million(self):
         for change in (

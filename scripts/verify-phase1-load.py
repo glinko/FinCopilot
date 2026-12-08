@@ -24,6 +24,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MIB = 1024 * 1024
+BUDGET_SPEC = importlib.util.spec_from_file_location(
+    "p125_capacity_budget", ROOT / "tests/backend/integration/p125_capacity_budget.py"
+)
+CAPACITY_BUDGET = importlib.util.module_from_spec(BUDGET_SPEC)
+BUDGET_SPEC.loader.exec_module(CAPACITY_BUDGET)
 RELATIONS = {"transactions", "transaction_versions", "event_streams", "event_outbox"}
 CASE_NAMES = {
     "capacity": "test_capacity_ten_thousand_before_million",
@@ -266,9 +271,28 @@ def validate_capacity(value, fixture_sha256):
 
 def capacity_budget(arguments, available, fixture_sha256, source_digest):
     """Never provision aggregate resources before measured evidence and a budget."""
+    model = arguments.budget_model
+    if model not in CAPACITY_BUDGET.MODELS:
+        raise ValueError("Unknown test capacity model")
+    CAPACITY_BUDGET.owned_postgres_command(arguments.profile, model)
     if arguments.profile != "aggregate":
-        if any((arguments.capacity_receipt, arguments.postgres_memory_mib, arguments.tmpfs_mib)):
-            raise ValueError("Aggregate budget options require aggregate profile")
+        if arguments.capacity_receipt:
+            raise ValueError("Capacity receipt requires aggregate profile")
+        if arguments.profile == "profile":
+            if bool(arguments.postgres_memory_mib) != bool(arguments.tmpfs_mib):
+                raise ValueError("Explicit profile memory and tmpfs must be supplied together")
+            memory = integer(
+                arguments.postgres_memory_mib
+                if arguments.postgres_memory_mib is not None
+                else 1280,
+                768,
+            )
+            tmpfs = integer(arguments.tmpfs_mib if arguments.tmpfs_mib is not None else 1024, 512)
+            if memory < tmpfs + 256 or available < (memory + 768) * MIB:
+                raise ValueError("Profile budget exceeds current available memory or headroom")
+            return memory, tmpfs, None
+        if arguments.postgres_memory_mib is not None or arguments.tmpfs_mib is not None:
+            raise ValueError("Explicit budget requires aggregate or large profile")
         if available < 1536 * MIB:
             raise ValueError("Load profile requires 1.5GiB available memory")
         return 768, 512, None
@@ -296,12 +320,11 @@ def capacity_budget(arguments, available, fixture_sha256, source_digest):
     if receipt["source_digest"] != source_digest:
         raise ValueError("Capacity run belongs to different validation source")
     measured = validate_capacity(receipt["capacity"], fixture_sha256)
+    minimum = CAPACITY_BUDGET.minimum_volume_bytes(measured, model)
     memory = integer(arguments.postgres_memory_mib, 768)
     tmpfs = integer(arguments.tmpfs_mib, 512)
-    # Reserve memory for real runner/Redis, optional broker and host housekeeping;
-    # no swap/disk/provisioning assumption or unmeasured VM resizing.
-    if tmpfs * MIB < measured["conservative_planning_bytes"] or memory < tmpfs + 256:
-        raise ValueError("Explicit budget is below measured planning envelope")
+    if tmpfs * MIB < minimum or memory < tmpfs + 256:
+        raise ValueError("Explicit budget is below selected measured planning envelope")
     if (memory + 1024) * MIB > available:
         raise ValueError("Explicit aggregate budget exceeds currently available memory")
     return memory, tmpfs, measured
@@ -337,6 +360,7 @@ def validate_observations(profile, rows, fixture_sha256):
         "notification_completion_p95_seconds",
         "error_rate",
         "provider_acquisition_attempts",
+        "minimum_volume_bytes",
     }
     flags = {
         "preserved_identities",
@@ -344,9 +368,11 @@ def validate_observations(profile, rows, fixture_sha256):
         "setup_is_ingestion_evidence",
         "zero_provider_calls",
         "processing_start_exactly_measured",
+        "budget_config_verified",
     }
     closed = {
         "profile": {profile},
+        "budget_model": CAPACITY_BUDGET.MODELS,
         "history_coverage": {"unknown"},
         "aggregate_operation": {"bounded_current_authorized_reference_fold"},
         "transport": {"asgi_in_process_real_pg_bff", "signed_asgi_then_actual_rabbitmq_cli"},
@@ -355,10 +381,39 @@ def validate_observations(profile, rows, fixture_sha256):
         if type(row) is not dict or set(row) - numeric - flags - set(closed) - {
             "footprint",
             "protected_plan",
+            "actual_postgres_settings",
         }:
             raise ValueError("Unexpected load observation fields")
         if row.get("profile") != profile or integer(row.get("operations"), 1) < 1:
             raise ValueError("Unsuccessful load observations")
+        if profile == "aggregate":
+            if not {"budget_model", "minimum_volume_bytes", "actual_postgres_settings"} <= set(row):
+                raise ValueError("Aggregate budget/config measurements missing")
+            model = row["budget_model"]
+            if model not in CAPACITY_BUDGET.MODELS:
+                raise ValueError("Unknown test capacity model")
+            expected = CAPACITY_BUDGET.expected_postgres_settings(model)
+            actual = row["actual_postgres_settings"]
+            if (
+                type(actual) is not dict
+                or set(actual) != set(expected)
+                or any(
+                    type(actual[key]) is not type(value) or actual[key] != value
+                    for key, value in expected.items()
+                )
+            ):
+                raise ValueError("Actual owned PostgreSQL settings differ from selected model")
+            integer(row["minimum_volume_bytes"], 1)
+        elif any(
+            key in row
+            for key in (
+                "budget_model",
+                "minimum_volume_bytes",
+                "actual_postgres_settings",
+                "budget_config_verified",
+            )
+        ):
+            raise ValueError("Aggregate configuration fields in a different profile")
         operations = integer(row["operations"], 1)
         failures = integer(row.get("failures"))
         if failures > operations:
@@ -381,6 +436,10 @@ def validate_observations(profile, rows, fixture_sha256):
             elif key in closed:
                 if value not in closed[key]:
                     raise ValueError("Unexpected observation label")
+            elif key == "actual_postgres_settings":
+                # Exact keys/types/values were checked against the selected closed model.
+                if type(value) is not dict:
+                    raise ValueError("Invalid actual PostgreSQL setting summary")
             elif key == "protected_plan":
                 validate_plan(value)
             elif key == "footprint":
@@ -591,6 +650,17 @@ def execute(arguments):
         "runner_lifetime_seconds": budget + 180,
     }
     stage = "image"
+    if arguments.profile == "aggregate":
+        receipt.update(
+            budget_model=arguments.budget_model,
+            minimum_volume_bytes=CAPACITY_BUDGET.minimum_volume_bytes(
+                capacity, arguments.budget_model
+            ),
+            expected_postgres_settings=CAPACITY_BUDGET.expected_postgres_settings(
+                arguments.budget_model
+            ),
+            planning_is_guaranteed_bound=False,
+        )
     image = arguments.image
     if image is not None and not re.fullmatch("sha256:[a-f0-9]{64}", image):
         raise ValueError("Existing image must be an immutable sha256 identity")
@@ -626,10 +696,17 @@ def execute(arguments):
             + "@postgres:5432/fincopilot_demo",
         }
         if capacity is not None:
+            runner_env["FINCOPILOT_P125_BUDGET_MODEL"] = arguments.budget_model
             runner_env.update(
                 FINCOPILOT_P125_CAPACITY_RECEIPT="/tmp/p125-capacity-input.json",
                 FINCOPILOT_P125_VOLUME_LIMIT_BYTES=str(tmpfs * MIB),
             )
+        postgres_command = CAPACITY_BUDGET.owned_postgres_command(
+            arguments.profile, arguments.budget_model
+        )
+        postgres_override = (
+            {"postgres": {"command": postgres_command}} if postgres_command is not None else {}
+        )
         override = Path(private) / "load.json"
         with os.fdopen(
             os.open(override, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w"
@@ -637,11 +714,12 @@ def execute(arguments):
             json.dump(
                 {
                     "services": {
+                        **postgres_override,
                         "runner": {
                             "image": receipt["image"],
                             "environment": runner_env,
                             "command": ["python", "-c", f"import time;time.sleep({budget + 180})"],
-                        }
+                        },
                     }
                 },
                 stream,
@@ -778,6 +856,11 @@ def execute(arguments):
                 arguments.profile, result["observations"], fixture_hash
             )
             receipt["observations"] = observations
+            if arguments.profile == "aggregate" and (
+                observations[0]["budget_model"] != arguments.budget_model
+                or observations[0]["minimum_volume_bytes"] != receipt["minimum_volume_bytes"]
+            ):
+                raise ValueError("Observed aggregate budget differs from explicit selection")
             stage = "junit_validation"
             validated = json.loads(
                 compose("exec", "-T", "runner", "python", "-c", evidence, timeout=30)
@@ -912,6 +995,12 @@ def main():
     )
     parser.add_argument("--process-seconds", type=int)
     parser.add_argument("--capacity-receipt", type=Path)
+    parser.add_argument(
+        "--budget-model",
+        choices=sorted(CAPACITY_BUDGET.MODELS),
+        default="conservative",
+        help="Aggregate-only explicit capacity model; conservative remains the default.",
+    )
     parser.add_argument("--postgres-memory-mib", type=int)
     parser.add_argument("--tmpfs-mib", type=int)
     arguments = parser.parse_args()
