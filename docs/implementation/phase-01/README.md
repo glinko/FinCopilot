@@ -13,9 +13,11 @@ Final scoped actualPG8, Linux units846 and web128/build pass. Backend source
 fc799d7 passed450 current cases (81 exact broker omissions), exact10k golden,
 clean migration, legacy upgrade/restore and genuine privacy restore. Full531-worker
 execution passes with zero omissions; final-source OIDC and12preview pass. Actual
-F1-001–040 execution is verified. Load work remains active:10k capacity passes;
-connection/webhook fixture fixes need rerun and the configured-privacy50-client
-API burst has an overload finding. No task/phase acceptance is implied.
+F1-001–040 execution is verified. Load work remains active:10k capacity,
+25k actual writer replay,100 connections and1000 webhook events pass. The
+configured-privacy50-client API burst has an overload finding; an independent
+session control and1M reference aggregate remain pending. No task/phase
+acceptance is implied.
 P1-26 stays independent; ADR-024 resolves only Phase2/4 placement, not execution.
 
 Historical accepted-batch evidence:784native units,524actualPG/RabbitMQ cases,

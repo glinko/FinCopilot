@@ -364,3 +364,41 @@ All failed profiles still verify nonce-owned resource cleanup. Their failures
 are separate from the passing F1, financial/security, OIDC and P1-23 checks.
 Fixture corrections/diagnostics are not passing native evidence until rerun;
 the1M reference aggregate remains unexecuted at this checkpoint.
+
+## Corrected load reruns — ca2e4f8
+
+Actual isolated reruns retain the earlier failures. Capacity, connections and
+webhooks pass; the operator pipeline exits1 because the API profile still fails.
+Private receipts are under `deployment-records/p125-load-receipts/` on the
+existing verification VM, named `<profile>-ca2e4f8.json`.
+
+- Capacity:10000 rows, setup33.70s, DB42948275bytes, exact reference/event
+  assertions pass. Projected1M relation growth2618163200bytes; the conservative
+  all-WAL-unrecycled floor9617752819bytes remains a planning estimate.
+- Connections:100 real canonical sources/facts pass with peak3 concurrent
+  executions;37.92s elapsed, P951.382s/P991.425s, zero errors. The corrected
+  binding identities agree with their real connections; no count was reduced.
+- Webhooks:1000 verified events in10 signed requests of100, actual RabbitMQ/CLI
+  completion and zero errors. ACK P95/P990.545s meets the proposed2s target.
+  Notification completion P9596.11s is not an exact worker-start measurement;
+  the30s start and60s incremental targets are not established by this result.
+- API:50 simultaneous requests sharing one valid BFF session,10000 records and
+ 25-item local pages produce2HTTP200/48HTTP503; no401/403/500. P952.618s,
+  P993.673s, error rate0.96, zero provider acquisition attempts. Closed counters
+  show50 admission attempts,45 denials,5 admissions and20 journal-acquire
+  unavailability observations; those categories are not interchangeable with
+  proven SQL timeouts. Two requests reach and complete history.page. A separate
+  post-burst read returns200 in1.466s, outside the50-request percentiles.
+
+All four runs verify owned resource cleanup; DB-loss/readiness checks pass for
+the three successful profiles. The failed API profile does not claim that later
+check. Privacy admission, session guards, SQL/pool limits and the original0.5s
+API target remain unchanged. This is a real configured-privacy performance
+finding, not a successful load gate or evidence of unauthorized disclosure.
+
+A separate explicitly selected50-session control is implemented in d540043:
+each client uses its own real fixture login and matching cookie/header pair,
+prepared before measurement. Actual selected/distinct counts are validated and
+only numeric diagnostics are retained. It does not replace the failed default
+one-session case. Local focused verification passes61 tests/247 subtests;
+the additional native control and1M aggregate are pending at this checkpoint.

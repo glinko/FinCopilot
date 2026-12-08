@@ -15,8 +15,9 @@ and [P1-25 report](docs/implementation/phase-01/reports/P1-25_REPORT.md).
 Final scoped realPG8, Linux units846, full actual PG/RabbitMQ531 and web128/build
 pass; real OIDC/12preview, exact10k replay and clean/legacy/privacy restore pass.
 F1-001–040 execution is verified. Actual load investigation remains in progress:
-10k capacity passes, connection/webhook fixture corrections need rerun, and the
-50-client configured-privacy API burst has an unresolved overload finding.
+10k capacity,25k actual writer replay,100 connections and1000 webhook events
+pass. The50-client configured-privacy API burst has an unresolved overload
+finding; an independent-session control and1M reference aggregate are pending.
 No new phase or independent phase
 acceptance is inferred. P1-26 remains the separate completion gate.
 
