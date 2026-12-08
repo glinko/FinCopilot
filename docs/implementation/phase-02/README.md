@@ -55,10 +55,11 @@ P1-01–25 completed,25/26 visible; P1-26 remains the assigned independent closu
 The deferral is not a passing load test or a hardware-only root-cause conclusion.
 
 Rebased the52-step pack onto that main without changing Phase01 scope, manifest,
-acceptance or the new manual-import implementation. Actual application release
-remains the verified4895818/schema0031 unless a later separate receipt supersedes
-it; accepted source and metadata are distinct from runtime deployment. Privacy/
-provider/worker activation is not enabled by this planning update.
+acceptance or the new manual-import implementation. Actual runtime markers now report healthy review-20261208-p12325-b055940,
+observed during the separate concurrent publication and preserved by our
+[metadata receipt](reports/REGISTRATION_MANAGEMENT_INTEGRATION.md). Accepted
+source, metadata and runtime deployment remain separate; this planning update
+changes no privacy/provider/worker activation.
 
 - [ADR-024](../../decisions/ADR-024-phase-02-04-planning-boundary.md): baseline
   conservative Safe to Spend in Phase 02; predictive forecasts/scenarios in Phase04.
