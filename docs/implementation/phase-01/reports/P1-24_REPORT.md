@@ -207,3 +207,54 @@ invalid SQLSTATE rejection and a cyclic cause/constraint chain:5 checks pass,
 exit0. Ruff check/format and git diff --check pass, exit0. Native cause/result
 remains pending. Immutable source audit also confirms scenario source rows are
 already cached once per finite stage; this is not a repeated10k source generator.
+
+## Measured growing canonical-lookup deadline and additive candidate fix
+
+Root native candidateab3048d exact golden fails after178.93s: zero-based
+replay0/page67, SQLSTATE57014, function worker.sync_commit, constraint absent.
+Closed diagnostics work as intended. The function name identifies the outer
+reconciliation writer rather than a nested financial writer. Latest15 scenario
+PostgreSQL cases pass separately according to root; this does not make the golden
+pass or establish an integrated closure.
+
+Source audit finds the growing access path in immutable p113_0021: for every
+previously unseen source transaction the outer writer falls back to canonical
+app.transactions by tenant_id/account_id/external_id. p111_0019 also uses that
+provider-independent predicate. Existing bank uniqueness starts with provider;
+tenant/source/identity indexes do not contain the entire lookup predicate.
+At6700 existing records, repeated absent-key scans accumulate within one100-row
+page. This is the concrete missing access path addressed here; the next native
+EXPLAIN and exact golden must validate the candidate rather than treating this
+source analysis as measured success.
+
+Root reserved additive migration0031 after P1-21's0030. New p124_0031_sync_lookup
+adds only non-unique transaction_account_external_lookup on
+(tenant_id,account_id,external_id) INCLUDE(id,source_revision). It adds no data
+right, provider inference, deduplication rule, financial constraint or runtime
+metadata format. Original constraints, immutable migrations, source/consent/claim
+fences, bank writers and SQL/provider/task deadlines stay intact. Index downgrade
+removes only this acceleration structure and preserves all source facts.
+
+The same mandatory exact-one golden checks actual index key/include ordering,
+validity, non-uniqueness and absence of predicates/expressions. At6000 records it
+executes the fixed absent canonical lookup with EXPLAIN ANALYZE and asserts this
+index is used. Output includes only the closed probe/index/node names, row count
+and execution milliseconds; no raw plan expressions, literals, parameters,
+financial records or identities. Root authorized this isolated synthetic probe.
+
+The final protected financial fingerprint now pages250 UUID-ordered records per
+statement, with an explicit41-page bound including the terminal empty page.
+All10000 authorized rows still feed identical IDs, exact sums, events, version
+and replay hash checks. One current-authority transaction spans those reads.
+This removes the earlier unbounded10k per-row reconciliation SELECT without
+raising the app1500ms or worker3000ms SQL deadlines. Both100-page bank replays
+and their complete10000-record expectations are unchanged.
+
+Required native upgrade/index/plan/10k-two-replay evidence remains pending;
+no golden success is claimed from local source checks.
+
+Local candidate checks: owned worktree import-prefix pytest of
+tests/backend/unit/test_mock_scenarios.py:25 passed/4.17s, exit0. Ruff check,
+Ruff format --check for0031/new golden and git diff --check pass, exit0.
+Owned base does not contain the parallel0030 migration, so migration execution
+belongs to root's combined source and has not been fabricated locally.
