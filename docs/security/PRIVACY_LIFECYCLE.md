@@ -201,3 +201,13 @@ Closed kinds cover source binding, profile scope/lease, Connector attempt and
 staged Connector account; no Profile/context/configuration deletion is granted.
 These minimal erasure receipts contain no provider IDs, payloads or bank amounts;
 no new retention duration is inferred.
+
+
+Recovery limitation: replaying multiple sequential erasures of the same workspace
+from a snapshot older than both can meet an earlier active replay fence. This
+fails closed and requires explicit operator forward reconciliation; it does not
+automatically cancel/supersede older jobs. Preserve every intent, receipt and
+external/backup obligation. Never rewind the trusted head or silently discard a
+fence to make replay pass. P1-25 recovery coverage must include this negative
+case and its authorized repair handoff. This implementation proves suppression
+within its tested boundary, not general unattended restore automation.

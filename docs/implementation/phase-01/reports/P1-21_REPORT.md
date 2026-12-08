@@ -281,3 +281,12 @@ registration proof faults injected by a temporary, scoped maintenance trigger
 (no worker EXECUTE/DML/SELECT grant), an actual generic active worker without
 privacy registration, and failed unverified-receipt commit. Native execution of
 these corrections remains with the coordinator. Ruff and mypy135passed.
+
+## Bounded recovery handoff
+
+Repeated sequential workspace erasures may meet an earlier active fence when
+replaying a snapshot older than both. Current behavior is conservative denial,
+not exposure or automatic replay supersession. Explicit operator forward repair
+must preserve all intents, receipts and external/backup obligations. Record this
+case in P1-25 recovery coverage; do not claim general unattended restore recovery.
+No new replay conflict-resolution policy was implemented in this batch.
