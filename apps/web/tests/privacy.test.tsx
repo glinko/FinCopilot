@@ -4,6 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import PrivacySettings from "@/app/(workspace)/settings/privacy/page";
 
+// Existing permission tests retain their focused consent HTTP contracts. The
+// independently mounted lifecycle child is exercised in privacy-lifecycle tests
+// and the actual hosted OIDC browser flow.
+vi.mock("@/components/privacy-lifecycle", () => ({
+  PrivacyLifecycle: () => null,
+}));
+
 const { state } = vi.hoisted(() => ({
   state: {
     scope: {
