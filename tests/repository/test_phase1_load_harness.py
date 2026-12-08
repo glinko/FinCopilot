@@ -1,6 +1,7 @@
 """Load evidence/resource negatives; no Docker, live environment or provisioning."""
 
 import ast
+import asyncio
 import copy
 import hashlib
 import importlib.util
@@ -64,6 +65,26 @@ def capacity():
         planning_is_guaranteed_bound=False,
         protected_plan=plan(),
     )
+
+
+def api_diagnostics(failures=0):
+    statuses = dict.fromkeys(
+        ("200", "400", "401", "403", "404", "409", "422", "429", "500", "503", "other"), 0
+    )
+    statuses.update({"200": 50 - failures, "503": failures})
+    return {
+        "http_status_counts": statuses,
+        "api_stage_counts": {
+            "admission_attempts": 50,
+            "admission_ok": 50 - failures,
+            "admission_denied": failures,
+            "journal_acquire_unavailable": failures,
+            "history_page_entered": 50 - failures,
+            "history_page_completed": 50 - failures,
+        },
+        "post_burst_http_status": 200,
+        "post_burst_seconds": 0.25,
+    }
 
 
 class Phase1LoadHarness(unittest.TestCase):
@@ -429,6 +450,7 @@ class Phase1LoadHarness(unittest.TestCase):
             "failures": 0,
             "p95_seconds": 0.6,
             "transport": "asgi_in_process_real_pg_bff",
+            **api_diagnostics(),
         }
         # Numeric failed-performance evidence remains available; JUnit still
         # prevents it from becoming a passing profile receipt.
@@ -474,6 +496,7 @@ class Phase1LoadHarness(unittest.TestCase):
             "failures": 2,
             "error_rate": 0.04,
             "provider_acquisition_attempts": 0,
+            **api_diagnostics(2),
         }
         self.assertEqual(HARNESS.validate_observations("api", [row], FIXTURE), [row])
         for changes in (
@@ -495,6 +518,157 @@ class Phase1LoadHarness(unittest.TestCase):
         self.assertEqual(
             len(HARNESS.validate_observations("profile", [profile, profile], FIXTURE)), 2
         )
+
+    def test_api_diagnostics_retain_failures_without_accepting_payload_or_inconsistent_counts(self):
+        row = {
+            "profile": "api",
+            "operations": 50,
+            "failures": 48,
+            "error_rate": 0.96,
+            **api_diagnostics(48),
+        }
+        self.assertEqual(HARNESS.validate_observations("api", [row], FIXTURE), [row])
+        for field in ("http_status_counts", "api_stage_counts"):
+            for changes in (
+                {"private_payload": "forbidden"},
+                {next(iter(row[field])): True},
+                {next(iter(row[field])): 1.0},
+                {next(iter(row[field])): -1},
+                {next(iter(row[field])): 51},
+            ):
+                candidate = {**row, field: {**row[field], **changes}}
+                with self.subTest(field=field, keys=list(changes)), self.assertRaises(ValueError):
+                    HARNESS.validate_observations("api", [candidate], FIXTURE)
+            missing = {key: value for key, value in row.items() if key != field}
+            with self.subTest(missing=field), self.assertRaises(ValueError):
+                HARNESS.validate_observations("api", [missing], FIXTURE)
+        for field, changes in (
+            ("http_status_counts", {"503": 47}),
+            ("http_status_counts", {"200": 3, "503": 47}),
+            ("api_stage_counts", {"admission_attempts": 49}),
+            ("api_stage_counts", {"admission_ok": 3}),
+            ("api_stage_counts", {"history_page_entered": 3}),
+            ("api_stage_counts", {"history_page_completed": 3}),
+            ("api_stage_counts", {"history_page_completed": 1}),
+        ):
+            with self.subTest(field=field, changes=changes), self.assertRaises(ValueError):
+                HARNESS.validate_observations(
+                    "api", [{**row, field: {**row[field], **changes}}], FIXTURE
+                )
+        with self.assertRaises(ValueError):
+            HARNESS.validate_observations(
+                "connections", [{**row, "profile": "connections"}], FIXTURE
+            )
+        with self.assertRaises(ValueError):
+            HARNESS.validate_observations("api", [{**row, "operations": 49}], FIXTURE)
+        for changes in (
+            {"post_burst_http_status": True},
+            {"post_burst_http_status": 200.0},
+            {"post_burst_http_status": 99},
+            {"post_burst_http_status": 600},
+            {"post_burst_http_status": "private body"},
+            {"post_burst_seconds": True},
+            {"post_burst_seconds": float("inf")},
+            {"post_burst_seconds": -0.1},
+        ):
+            with self.subTest(fields=list(changes)), self.assertRaises(ValueError):
+                HARNESS.validate_observations("api", [{**row, **changes}], FIXTURE)
+        # Recovery failure is retained as diagnostic evidence, never promoted
+        # to a passing strict JUnit profile by the observation parser.
+        failed_recovery = {**row, "post_burst_http_status": 503}
+        self.assertEqual(
+            HARNESS.validate_observations("api", [failed_recovery], FIXTURE), [failed_recovery]
+        )
+
+    def test_actual_api_spies_delegate_arguments_results_and_original_failures(self):
+        tree = ast.parse((ROOT / "tests/backend/integration/p125_load_cases.py").read_text())
+        case = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.AsyncFunctionDef)
+            and node.name == "test_fifty_authenticated_api_clients_preserve_local_reads"
+        )
+        names = {"measured_admission", "measured_acquire", "measured_page"}
+        spies = [
+            node
+            for node in case.body
+            if isinstance(node, ast.AsyncFunctionDef) and node.name in names
+        ]
+        self.assertEqual({node.name for node in spies}, names)
+        counters = dict.fromkeys(api_diagnostics()["api_stage_counts"], 0)
+        calls = []
+        marker, lease, payload = object(), object(), object()
+        unavailable = type("PrivacyUnavailable", (Exception,), {})
+        failure = unavailable()
+        admission_results = iter((True, False, failure))
+        acquire_results = iter((lease, failure))
+        page_results = iter((payload, failure))
+
+        async def delegate(kind, values, *args, **kwargs):
+            calls.append((kind, args, kwargs))
+            result = next(values)
+            if isinstance(result, BaseException):
+                raise result
+            return result
+
+        async def admission(*args, **kwargs):
+            return await delegate("admission", admission_results, *args, **kwargs)
+
+        async def acquire(*args, **kwargs):
+            return await delegate("acquire", acquire_results, *args, **kwargs)
+
+        async def page(*args, **kwargs):
+            return await delegate("page", page_results, *args, **kwargs)
+
+        namespace = {
+            "stages": counters,
+            "PrivacyUnavailable": unavailable,
+            "original_admission": admission,
+            "original_acquire": acquire,
+            "original_page": page,
+        }
+        exec(
+            compile(ast.Module(body=spies, type_ignores=[]), "<actual-api-spies>", "exec"),
+            namespace,
+        )
+
+        async def exercise():
+            self.assertIs(await namespace["measured_admission"](marker, value=2), True)
+            self.assertIs(await namespace["measured_admission"](marker, value=2), False)
+            self.assertIs(await namespace["measured_acquire"](marker, wait_seconds=2.0), lease)
+            self.assertIs(await namespace["measured_page"](marker, limit=25), payload)
+            for spy, kwargs in (
+                ("measured_admission", {"value": 2}),
+                ("measured_acquire", {"wait_seconds": 2.0}),
+                ("measured_page", {"limit": 25}),
+            ):
+                with self.assertRaises(unavailable) as caught:
+                    await namespace[spy](marker, **kwargs)
+                self.assertIs(caught.exception, failure)
+
+        asyncio.run(exercise())
+        self.assertEqual(
+            counters,
+            {
+                "admission_attempts": 3,
+                "admission_ok": 1,
+                "admission_denied": 2,
+                "journal_acquire_unavailable": 1,
+                "history_page_entered": 2,
+                "history_page_completed": 1,
+            },
+        )
+        self.assertEqual(len(calls), 7)
+        for kind, args, kwargs in calls:
+            self.assertEqual(args, (marker,))
+            self.assertEqual(
+                kwargs,
+                {
+                    "admission": {"value": 2},
+                    "acquire": {"wait_seconds": 2.0},
+                    "page": {"limit": 25},
+                }[kind],
+            )
 
     def test_diagnostics_retain_only_literal_trusted_validation_reasons(self):
         source = "def validate():\n raise ValueError('Closed safe reason')\n"

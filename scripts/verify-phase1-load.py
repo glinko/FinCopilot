@@ -362,6 +362,52 @@ def capacity_budget(arguments, available, fixture_sha256, source_digest):
     return memory, tmpfs, measured
 
 
+def validate_api_diagnostics(row, operations, failures):
+    statuses = row.get("http_status_counts")
+    status_keys = {"200", "400", "401", "403", "404", "409", "422", "429", "500", "503", "other"}
+    stages = row.get("api_stage_counts")
+    stage_keys = {
+        "admission_attempts",
+        "admission_ok",
+        "admission_denied",
+        "journal_acquire_unavailable",
+        "history_page_entered",
+        "history_page_completed",
+    }
+    if (
+        operations != 50
+        or type(statuses) is not dict
+        or set(statuses) != status_keys
+        or type(stages) is not dict
+        or set(stages) != stage_keys
+    ):
+        raise ValueError("Unexpected API diagnostic schema or workload count")
+    if (
+        type(row.get("post_burst_http_status")) is not int
+        or not 100 <= row["post_burst_http_status"] <= 599
+        or type(row.get("post_burst_seconds")) not in (int, float)
+        or not math.isfinite(row["post_burst_seconds"])
+        or row["post_burst_seconds"] < 0
+    ):
+        raise ValueError("Invalid independent post-burst diagnostic")
+    for counters in (statuses, stages):
+        if any(
+            type(value) is not int or not 0 <= value <= operations for value in counters.values()
+        ):
+            raise ValueError("Invalid API diagnostic counter")
+    if (
+        sum(statuses.values()) != operations
+        or statuses["200"] != operations - failures
+        or stages["admission_attempts"] != operations
+        or stages["admission_ok"] + stages["admission_denied"] != operations
+        or stages["admission_denied"] > failures
+        or stages["history_page_entered"] > stages["admission_ok"]
+        or stages["history_page_completed"] > stages["history_page_entered"]
+        or statuses["200"] > stages["history_page_completed"]
+    ):
+        raise ValueError("API diagnostic counters disagree with observed outcomes")
+
+
 def validate_observations(profile, rows, fixture_sha256):
     if type(rows) is not list or len(rows) != (2 if profile == "profile" else 1):
         raise ValueError("Incomplete load measurements")
@@ -414,6 +460,10 @@ def validate_observations(profile, rows, fixture_sha256):
             "footprint",
             "protected_plan",
             "actual_postgres_settings",
+            "http_status_counts",
+            "api_stage_counts",
+            "post_burst_http_status",
+            "post_burst_seconds",
         }:
             raise ValueError("Unexpected load observation fields")
         if row.get("profile") != profile or integer(row.get("operations"), 1) < 1:
@@ -450,6 +500,18 @@ def validate_observations(profile, rows, fixture_sha256):
         failures = integer(row.get("failures"))
         if failures > operations:
             raise ValueError("Invalid failed operation count")
+        if profile == "api":
+            validate_api_diagnostics(row, operations, failures)
+        elif any(
+            key in row
+            for key in (
+                "http_status_counts",
+                "api_stage_counts",
+                "post_burst_http_status",
+                "post_burst_seconds",
+            )
+        ):
+            raise ValueError("API diagnostics in a different profile")
         if "error_rate" in row and (
             type(row["error_rate"]) not in {int, float}
             or not math.isfinite(row["error_rate"])
@@ -472,6 +534,14 @@ def validate_observations(profile, rows, fixture_sha256):
                 # Exact keys/types/values were checked against the selected closed model.
                 if type(value) is not dict:
                     raise ValueError("Invalid actual PostgreSQL setting summary")
+            elif key in {
+                "http_status_counts",
+                "api_stage_counts",
+                "post_burst_http_status",
+                "post_burst_seconds",
+            }:
+                # Exact private technical keys/types/counts were checked above.
+                pass
             elif key == "protected_plan":
                 validate_plan(value)
             elif key == "footprint":

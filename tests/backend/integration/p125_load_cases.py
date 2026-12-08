@@ -542,9 +542,52 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
     headers = await login()
     cookie = fixture_client.cookies.get("fc_session")
     assert cookie
+    from fincopilot_api import financial_history as local_history
+    from fincopilot_api import privacy_admission
+    from fincopilot_api.privacy_storage import PrivacyUnavailable, SuppressionJournal
     from fincopilot_api.providers.quiltt import QuilttClient
 
     provider_attempts = 0
+    stages = {
+        "admission_attempts": 0,
+        "admission_ok": 0,
+        "admission_denied": 0,
+        "journal_acquire_unavailable": 0,
+        "history_page_entered": 0,
+        "history_page_completed": 0,
+    }
+    original_admission = privacy_admission.authority_ready
+    original_acquire = SuppressionJournal.acquire_async
+    original_page = local_history.page
+
+    async def measured_admission(*args, **kwargs):
+        stages["admission_attempts"] += 1
+        try:
+            admitted = await original_admission(*args, **kwargs)
+        except BaseException:
+            stages["admission_denied"] += 1
+            raise
+        stages["admission_ok" if admitted else "admission_denied"] += 1
+        return admitted
+
+    async def measured_acquire(*args, **kwargs):
+        try:
+            return await original_acquire(*args, **kwargs)
+        except PrivacyUnavailable:
+            # The original exception is counted, not reinterpreted as proof of
+            # deadline expiry rather than another unavailable-authority cause.
+            stages["journal_acquire_unavailable"] += 1
+            raise
+
+    async def measured_page(*args, **kwargs):
+        stages["history_page_entered"] += 1
+        value = await original_page(*args, **kwargs)
+        stages["history_page_completed"] += 1
+        return value
+
+    monkeypatch.setattr(privacy_admission, "authority_ready", measured_admission)
+    monkeypatch.setattr(SuppressionJournal, "acquire_async", measured_acquire)
+    monkeypatch.setattr(local_history, "page", measured_page)
 
     async def forbidden(*args, **kwargs):
         nonlocal provider_attempts
@@ -584,6 +627,12 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
         tasks = [asyncio.create_task(request(client)) for client in clients]
         barrier.set()
         codes = await asyncio.gather(*tasks)
+    status_counts = {
+        key: 0
+        for key in ("200", "400", "401", "403", "404", "409", "422", "429", "500", "503", "other")
+    }
+    for code in codes:
+        status_counts[str(code) if str(code) in status_counts else "other"] += 1
     report = measurement.record(
         setup_seconds=setup,
         dataset_rows=10000,
@@ -591,11 +640,24 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
         offered_clients=50,
         api_target_p95_seconds=0.5,
         provider_acquisition_attempts=provider_attempts,
+        http_status_counts=status_counts,
+        api_stage_counts=dict(stages),
     )
+    # Seal the fifty-request measurements before an independent recovery read.
+    # This probe neither replaces a failed burst nor enters its percentiles.
+    post_burst_started = time.perf_counter()
+    post_burst = await fixture_client.get(
+        "/api/v1/financial/transactions",
+        headers=headers,
+        params={"mode": "workspace", "workspace_id": str(ledger[3].id), "limit": 25},
+    )
+    report["post_burst_http_status"] = post_burst.status_code
+    report["post_burst_seconds"] = time.perf_counter() - post_burst_started
     emit(report)
     assert provider_attempts == 0
     assert codes == [200] * TARGETS["api"], "API load returned unavailable/error statuses"
     assert report["p95_seconds"] < 0.5, "Existing Phase1 API P95 target missed"
+    assert post_burst.status_code == 200, "API did not recover after the measured burst"
 
 
 @pytest.fixture
