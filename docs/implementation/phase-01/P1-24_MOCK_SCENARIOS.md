@@ -1,6 +1,6 @@
 # P1-24 — Extended Mock Provider
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: in_progress; source/unit candidate, native combined verification pending | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -38,6 +38,12 @@ Verify branch/base revision, clean ownership and accepted dependency revisions. 
 4. Record actual evidence, remaining limitations and source-bound handoff. Apply [step completion policy](../STEP_ACCEPTANCE_POLICY.md): close this step after verification if the plan is unchanged and no questions remain; otherwise request the actual decision/review.
 
 ## Deliverables
+
+Source candidate: opt-in `synthetic/scenarios.py`, dedicated scenario and10000
+golden tests, independent evaluation-only oracle and the
+[catalog/reproduction runbook](../../development/MOCK_SCENARIOS.md). Native
+restricted PostgreSQL/broker and combined regression remain required before
+closure; local fixture construction/collection is not integration evidence.
 
 Code/configuration/tests required by the functional requirements, source-bound task report, and maintained contracts/runbooks: Synthetic scenario catalog, independent oracle and reproduction commands. Reuse existing document paths where equivalent; draft new ADRs only at unused IDs with maintainer review.
 

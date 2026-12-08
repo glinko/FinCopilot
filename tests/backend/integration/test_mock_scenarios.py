@@ -26,7 +26,7 @@ from fincopilot_api import (
     privacy,
     reconciliation,
 )
-from fincopilot_api.initial_sync import BankPage
+from fincopilot_api.initial_sync import BankPage, claim_once
 from fincopilot_api.provider_namespace import NamespaceIdentity
 from fincopilot_api.providers.contracts import PageRequest, ProviderContext, SyncRequest
 from fincopilot_api.providers.webhooks import WebhookConfig, WebhookGateway
@@ -209,13 +209,15 @@ async def assert_oracle(number, ledger, engine, hint):
 
 async def run(ledger, selected, source, *, limit=100, before=None):
     hint = await start(ledger, selected)
-    while True:
+    for _ in range(101):
         result = await execute_page(
             selected[1], hint, selected[2], source.readers(limit=limit, before=before)
         )
         if result != "more":
             assert result == "complete"
             break
+    else:
+        pytest.fail("Bounded synthetic source did not exhaust its pages")
     assert await execute_page(selected[1], hint, selected[2], source.readers(limit=limit)) == "idle"
     return hint
 
@@ -410,7 +412,37 @@ async def test_s09_s10_rate_limit_and_partial_page_failure_recover_without_dupli
     hint = await start(ledger, mock_binding)
     readers = source.readers(limit=1)
     if number == 10:
+        # Model a worker disappearing after claim. A new worker may recover an
+        # expired lease; the abandoned worker must never commit after recovery.
+        abandoned = claim_once(mock_binding[1], hint)
+        assert abandoned is not None
+        with migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "UPDATE app.sync_work SET lease_until=clock_timestamp()-interval '1 second' WHERE run_id=:id"
+                ),
+                {"id": hint.run_id},
+            )
         assert await execute_page(mock_binding[1], hint, mock_binding[2], readers) == "more"
+        worker = database(mock_binding[1])
+        try:
+            with pytest.raises(DBAPIError), worker.begin() as db:
+                db.execute(
+                    text(
+                        "SELECT worker.sync_commit(:principal,:tenant,:run,:lease,0,CAST(:page AS jsonb),:cursor,:request,NULL,true)"
+                    ),
+                    {
+                        "principal": mock_binding[1].principal_id,
+                        "tenant": hint.tenant_id,
+                        "run": hint.run_id,
+                        "lease": abandoned.lease,
+                        "page": json.dumps({"accepted": [], "issues": []}),
+                        "cursor": mock_binding[2].seal(abandoned, None),
+                        "request": initial_sync.cursor_digest(None),
+                    },
+                )
+        finally:
+            worker.dispose()
     with pytest.raises(TransientFailure):
         await execute_page(mock_binding[1], hint, mock_binding[2], readers)
     partial = await state(ledger, hint)
