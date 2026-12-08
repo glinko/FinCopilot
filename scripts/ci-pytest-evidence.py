@@ -128,6 +128,19 @@ GOLDEN = (
     "tests.backend.integration.test_mock_golden",
     "test_ten_thousand_golden_pages_replay_keeps_ids_versions_events",
 )
+LOAD_CASES = {
+    "capacity": "test_capacity_ten_thousand_before_million",
+    "profile": "test_profile_twenty_five_thousand_actual_writer_replay",
+    "connections": "test_hundred_logical_connections_use_bounded_actual_sync",
+    "webhooks": "test_thousand_signed_webhook_events_real_broker_handoff",
+    "api": "test_fifty_authenticated_api_clients_preserve_local_reads",
+    "aggregate": "test_million_aggregate_exact_scoped_currency_results",
+}
+LOAD_IDENTITIES = {
+    "phase1-load-" + name: ("tests.backend.integration.p125_load_cases", case)
+    for name, case in LOAD_CASES.items()
+}
+
 BATCH_INVARIANTS = frozenset(
     {
         (
@@ -463,6 +476,7 @@ MINIMUM_CASES = {
     "backend-recovery": 1,
     "backend-golden": 1,
     "backend-privacy-restore": 1,
+    **{profile: 1 for profile in LOAD_IDENTITIES},
 }
 
 
@@ -525,6 +539,10 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
     )
     if not required <= identities:
         raise ValueError("Required invariant evidence missing")
+    if profile in LOAD_IDENTITIES and identities != {LOAD_IDENTITIES[profile]}:
+        raise ValueError("Unexpected Phase1 load collection")
+    if any(row.get("status") in {"xfailed", "xpassed", "skipped"} for row in cases):
+        raise ValueError("Unexpected testcase status")
     if profile == "backend-golden" and identities != {GOLDEN}:
         raise ValueError("Unexpected golden profile collection")
     if profile == "backend-privacy-restore" and identities != {PRIVACY_RESTORE}:
