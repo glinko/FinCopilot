@@ -243,10 +243,10 @@ remain authoritative. One source Owner workspace or one current recipient
 projection is allowed. Recipient export is exactly8business fields, never the
 personal source/remainder; recipient membership cannot authorize source erasure.
 
-Fresh signed same-actor OIDC auth_time and an exact <=5minute one-use action
+Fresh signed same-actor OIDC auth_time and an exact one-use (at most five minutes) action
 proof resist stale/replayed intent. Independent AEAD keys bind encrypted chunks
 to tenant/actor/job/scope/ordinal/expiry; downloads check current rights and expire
-within1hour. Private key/control activation is explicit. Registered workers use
+within one hour. Private key/control activation is explicit. Registered workers use
 fixed scoped functions and verified per-transaction erasure receipts, with no
 Owner impersonation/general table access. Pending token cleanup cannot discard
 the only encrypted revocation material and falsely confirm local erasure.
