@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-09, P1-10. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended dependencies: P1-09, P1-10 under the effective maintainer advisory-dependency rule. The maintainer assigned this task in the bounded P1-21/P1-22/P1-24 batch. Source-bound reports and actual tests determine readiness; open independent follow-ups do not automatically block work. Phase closure and production connectivity remain separate decisions.
 
 ## Pre-implementation audit
 

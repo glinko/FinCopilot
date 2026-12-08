@@ -1,6 +1,6 @@
 # P1-21 — Privacy and Data Lifecycle
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
+Status: in_progress; approved bounded Sandbox ADR-023, native verification pending | Phase: 1 | Criticality: critical
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-07, P1-08, P1-12. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization.
+Recommended task dependencies: P1-07, P1-08, P1-12 under the effective maintainer advisory-dependency rule. The maintainer authorized this task in the P1-21/P1-22/P1-24 batch and accepted ADR-023's exact synthetic policy. Existing consent purposes remain; source operations select one whole Owner workspace, recipient export selects one existing eight-field projection. Actual source-bound evidence, limitations and approved downstream decisions remain explicit in the report. No production rights or phase closure follow from implementation.
 
 ## Pre-implementation audit
 
@@ -82,7 +82,7 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-21_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
+Maintain `reports/P1-21_REPORT.md` using the [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md). Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. The authorized Sandbox implementation appends privacy migration0030 after usage0029; preserve all28 applied predecessors. Stop after this bounded assigned batch; no P1-23/25/26, deployment or next phase is authorized.
 
 
 ## PLAN-P1-HISTORY-001 — proposed planning follow-up
