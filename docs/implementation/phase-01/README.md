@@ -1,5 +1,15 @@
 # Phase 1 — Financial Data Foundation
 
+Current source checkpoint: P1-20 completed, implementer_verified at34255f3 under
+STEP_ACCEPTANCE_POLICY and the accepted ADR-022 recipient read/list decision.
+20 closed steps/26 visible, no approved denominator/percentage or phase acceptance.
+657 units,112 web/8 Node,383 current PG (79 exact broker omissions), actual
+OIDC/Owner/recipient flows, protected0028 recovery and12 strict preview cases pass.
+[Full report](reports/P1-20_REPORT.md). P1-20 is source work; application runtime
+remains on the published P1-19 release. P1-21 is next only on fresh continuation.
+
+Historical P1-19 evidence and publication:
+
 P1-19 maintainer-accepted at17792b5, tested dccfa6c;19 closed steps/26 visible,
 no approved denominator/phase acceptance.639 native units,17 focused real
 PostgreSQL/broker quality cases and protected0027 restore remain actual evidence.
@@ -15,10 +25,9 @@ real-worker cases pass. Clean/recovery/protected0028 restore, two fresh full OID
 flows with zero browser API5xx and12 preview cases pass. Final source/metadata
 checks pass; maintainer accepted18a9402 and main91255b1 is deployed. Original failures and reset440-case evidence stay
 historical. No GitHub CI/security-job or phase acceptance inferred.
-P1-20 resumed after the maintainer approved ADR-022's narrow recipient read/list
-API/UI. Actual PostgreSQL/HTTP and OIDC recipient checks are in progress;
-[report](reports/P1-20_REPORT.md). No independent step-review gate is added and
-no P1-20 completion/deployment is inferred before verification. Main91255b1 pushed and deployed review/synthetic, schema0028;
+The original ADR-021 recipient decision is resolved by accepted ADR-022; its
+verified read-only implementation is recorded in the current P1-20 checkpoint above.
+Main91255b1 pushed and deployed review/synthetic, schema0028;
 health/ready200, six healthy services and private/public browser checks pass.
 Automatic main CI passes quality/PG-worker; security-history/hosted preview remain
 failed follow-ups. No provider/worker activation. [Receipt](../review-environment/P1-19_PUBLICATION.md).

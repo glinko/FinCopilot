@@ -15,7 +15,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Nineteen steps are closed, including transactional domain events and qualified database-first data readiness. Original bank facts and independent access grants remain authoritative. Source work and application activation remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
+      "Twenty steps are closed, including bounded local financial views and approved read-only business portions over independent grants. Original bank facts and independent access grants remain authoritative. Source work and application activation remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -265,6 +265,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-P1-19-data-quality",
       "revision": "17792b52a01ec1f5a0ec2709e95bf4f5327cd5ee"
+    },
+    "P1-20": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-20-financial-ui",
+      "revision": "34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6"
     }
   },
   "report_summaries": {
@@ -293,7 +298,8 @@
     "P1-16": "Stable hierarchical categories, immutable scoped mappings and category-only Owner decisions; manual confirmations protected, unknowns and conflicts explicit.",
     "P1-17": "Independent purpose review, exact mixed allocations, uncertain transfer evidence and explicit revocable business-part disclosure to a scoped Accountant; private source access remains closed.",
     "P1-18": "Versioned minimal envelopes extend the existing outbox atomically. Fenced leases, source/consent generation checks and a restricted receipt consumer prevent duplicate effects or replay after revocation/deletion.",
-    "P1-19": "Maintainer-accepted database-first quality/readiness with scoped clocks, cash/currency, coverage/sample and source/consent qualifications. Reset repair is maintainer-accepted; subsequent OIDC/session-concurrency repair passes local regression. Accepted API/schema through P1-19 and the OIDC/reset repairs are published review/synthetic; processing activation remains separate."
+    "P1-19": "Maintainer-accepted database-first quality/readiness with scoped clocks, cash/currency, coverage/sample and source/consent qualifications. Reset repair is maintainer-accepted; subsequent OIDC/session-concurrency repair passes local regression. Accepted API/schema through P1-19 and the OIDC/reset repairs are published review/synthetic; processing activation remains separate.",
+    "P1-20": "Verified bounded canonical history/account/review/readiness API and UI, exact allocations and protected drafts, plus approved eight-field recipient reads over existing grants. Actual PostgreSQL and OIDC recipient/source/consent negatives pass. Source work only; application release remains on P1-19."
   },
   "tests": {
     "P0-07": [
@@ -421,7 +427,7 @@
       "Internal readiness service is published review/synthetic; no new HTTP/UI/provider call/cache activation. Current bank-history completeness/source-sync and causal enrichment alignment remain unknown; explicit caller age policy required. Quality never grants access or implements future analytics/obligations."
     ],
     "P1-20": [
-      "Source review: bounded local Owner history, account/review UI, exact allocations, conflict handling and qualified readiness are verified. Limited recipient API/UI awaits the explicit ADR-021 decision; P1-21 export/erasure remains separate. This step is not completed or deployed.",
+      "Source step completed under delegated verification after the maintainer approved ADR-022. Grant/revoke/enrollment stay internal; the recipient cannot read its source or personal remainder. P1-21 export/erasure remains separate. P1-20 is not deployed; dedicated-broker omissions are explicit and phase acceptance remains pending.",
       "PLAN-P1-HISTORY-001 / HIST-03 (proposed planning follow-up): Read local history without provider calls. Plan lists/details/filters against the canonical PostgreSQL repository, with zero provider calls on opening/reopening history. Refresh requests a separate bounded job. Verify authorized stored-history reads during provider outage, cross-tenant/source denial and visible stale/partial states. Local retention, permission to view and permission to acquire new facts remain independent."
     ],
     "P1-21": [
@@ -461,6 +467,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: P1-20 completed under delegated verification after approved ADR-022 recipient read/list API/UI. Native unit/web/PostgreSQL, real OIDC/Owner/recipient and strict preview checks pass;20 source steps closed. Application remains on accepted P1-19 review/synthetic; no deployment or phase acceptance.",
     "2026-12-07: P1-20 Owner financial API/UI entered source review after native unit/web/PostgreSQL, real OIDC and preview verification. Limited recipient API/UI decision pending;19 completed steps remain. Runtime stays on accepted P1-19 review/synthetic; no application deployment.",
     "2026-12-07: Accepted main91255b1 published review/synthetic through schema0028. OIDC/session-concurrency and atomic reset repairs included; health/ready200, six healthy services, private/public browser checks and retained data/access verified.19 completed steps, unknown percentage; no provider/worker activation. CI security-history and hosted preview remain follow-ups.",
     "2026-12-07: Reset repair accepted. OIDC/session-concurrency correction passes local functional regression, including two fresh registration/tenant A/B flows and the full445-case real-worker profile. Historical failures retained;19 steps closed, no approved phase denominator, P1-20 not started and no application rollout.",
@@ -495,6 +502,6 @@
   ],
   "development": {
     "current_phase": 1,
-    "checkpoint": "P1-19"
+    "checkpoint": "P1-20"
   }
 }

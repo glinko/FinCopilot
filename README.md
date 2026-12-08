@@ -1,5 +1,13 @@
 # Financial Copilot
 
+P1-20 source is completed under delegated step verification: bounded local
+financial API/UI and ADR-022 read-only business portions over existing grants.
+657 Python units,112 frontend/8 Node contracts,383 current PostgreSQL cases
+(79 dedicated-broker omissions), real OIDC/recipient flows, protected0028 recovery
+and12 strict preview cases pass. Phase1 has20 closed steps; phase acceptance and
+application publication remain separate. See the [source report](docs/implementation/phase-01/reports/P1-20_REPORT.md).
+P1-21 remains pending for a fresh continuation.
+
 P1-10 adds a default-off Quiltt webhook receiver, minimized durable inbox and
 recoverable notification handoff. See [webhook security](docs/security/WEBHOOK_SECURITY.md)
 and [operation/consumer contract](docs/architecture/WEBHOOK_INBOX.md). Verified
@@ -15,7 +23,7 @@ encrypted recovery. Task/source acceptance is recorded separately.
 distinguish source acceptance, deployed runtime and final task acceptance.
 Latest verified review release is `review-20261207-p119-91255b1`, schema `p118_0028`;
 see the [publication receipt](docs/implementation/review-environment/P1-19_PUBLICATION.md).
-Phase1 has19 closed steps through maintainer-accepted P1-19 at17792b5,
+The P1-19 publication checkpoint had19 closed steps through maintainer-accepted P1-19 at17792b5,
 with tested source dccfa6c/schema0027. The bounded large-demo reset repair is
 maintainer-accepted at8008b4a, with unchanged SQL deadlines and0028 pinned;
 see its [report](docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
@@ -25,7 +33,7 @@ fresh full OIDC flows with zero browser API5xx and12 preview cases. Full Postgre
 passes366 current cases plus79 exact broker omissions; all445 cases pass in the
 real-worker profile without skips. Clean/recovery/protected0028 restore pass.
 The maintainer accepted the repair; main91255b1 is deployed review/synthetic through0028.
-Runtime identifies91255b1; roadmap shows Phase1/P1-19,19 completions,
+At application release, runtime identified91255b1 and roadmap showed Phase1/P1-19,19 completions,
 stale=false, HTTPS200 and health/ready200. Accepted security/preview CI follow-ups remain.
 Running API/schema includes accepted source through P1-19/0028. Provider workers and external enablement
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).

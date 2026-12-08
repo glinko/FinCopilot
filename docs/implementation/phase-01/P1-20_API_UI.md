@@ -1,6 +1,6 @@
 # P1-20 — Financial API and Frontend
 
-Status: in_progress; ADR-022 recipient read/list API/UI approved; see [report](reports/P1-20_REPORT.md) | Phase: 1 | Criticality: high
+Status: completed, implementer_verified; ADR-022 recipient read/list API/UI approved; see [report](reports/P1-20_REPORT.md) | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -50,19 +50,19 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-20-TEST-001 | Browser connect→import→review→repair/disconnect/privacy flows with real backend contracts. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-20-TEST-002 | F1-032/033/037 tenant/subset/limited-projection negatives; large exact Money and keyboard states. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-20-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-20-TEST-001 | Browser connect→import→review→repair/disconnect/privacy flows with real backend contracts. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified source and results](reports/P1-20_REPORT.md) |
+| P1-20-TEST-002 | F1-032/033/037 tenant/subset/limited-projection negatives; large exact Money and keyboard states. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified source and results](reports/P1-20_REPORT.md) |
+| P1-20-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | [Verified source and results](reports/P1-20_REPORT.md) |
 
 Source integration coverage: F1-002,F1-005,F1-022,F1-023,F1-032,F1-033,F1-037,F1-040. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 

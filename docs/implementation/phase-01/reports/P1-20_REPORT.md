@@ -1,5 +1,13 @@
 # P1-20 — Financial API and Frontend
 
+Current status: completed, implementer_verified under STEP_ACCEPTANCE_POLICY.
+Tested source34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6; documentation e59117b
+preserves production code/tests unchanged. ADR-022 is the actual maintainer
+approval for the narrow recipient surface. No unresolved scope question remains.
+This is step completion, not independent phase acceptance or application rollout.
+Current acceptance/evidence is in the final section; earlier checkpoints below
+retain their historical status, failures and then-pending decisions.
+
 Resume2026-12-07: maintainer explicitly approved the pending read-only recipient
 API/UI extension, «Да. Разрешить»; [ADR-022](../../../decisions/ADR-022-business-projection-read-surface.md)
 records the bounded decision. Resuming exactly P1-20 from48fe5a5 on the same clean
@@ -7,7 +15,7 @@ codex/p1-20-financial-ui worktree; no other source claim or user edits touched.
 New scope: strict eight-field read/list BFF and tenant-bound recipient pages over
 existing grants, with actual HTTP/DB and UI negatives. No grant/role writer,
 migration, provider call, new infrastructure, push or deployment. Prior review
-and test records below remain historical; closure awaits new verification.
+and test records below remain historical; closure awaited new verification at resume.
 
 ## Historical pre-approval review checkpoint
 
@@ -380,3 +388,57 @@ printed summary retains its broad existing labels; the exact new unconditional
 Node assertions above, source revision and successful exit identify recipient
 coverage. Full current PostgreSQL and strict preview checks are still pending
 at this checkpoint; no worker execution or shared runtime rollout is inferred.
+
+## Repeated full current PostgreSQL result
+
+At34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6 the current profile in
+`python3 scripts/verify-backend.py --isolated-only` passes383 cases and records
+exactly79 expected dedicated-broker omissions/511.22s. Strict XML validates all462
+cases, no additional omissions. New recipient tests run alongside the full prior
+restricted financial/session/consent/identity/reset regression. The79 omissions
+are not passing worker executions; worker implementation is unchanged and the
+accepted P1-19 full445-case broker run remains historical evidence only.
+Clean/recovery/protected restore, DB-loss and final cleanup still require the
+remaining harness result at this checkpoint; preview is queued on the same lock.
+
+## Final verified P1-20 completion
+
+At34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6,
+`python3 scripts/verify-backend.py --isolated-only` exits0:383 pass/79 exact
+broker-only omissions,462-case strict XML/511.22s; clean1/2.24s, recovery1/1.19s
+without omissions. Protected0006 dump/restore then0028 upgrade/idempotence,
+owner/table+view ACL fidelity, stable IDs/history/nulls/exact currency totals,
+runtime RLS and source immutability pass. DB-loss readiness503/live200 and only
+nonce-owned cleanup pass. Log p120-recipient2-backend.log under the native
+/srv/fincopilot/deployment-records directory. No SQL timeout increase.
+
+`verify-tenant-frontend.py` main under its existing exclusive resource lock,
+using exact source34255f3, exits0:12/12 actual Chromium preview scenarios/1.1min.
+The route inventory now includes17 routes, including business-shares landing.
+Unchanged forbidden/outbound guards, two themes/responsive keyboard navigation,
+late data, tab return, draft/scroll retention, actor/tenant changes and expiry pass.
+Only disposable preview resources were removed. Log p120-recipient2-preview.log.
+
+At the same source, the unchanged default Gitleaks detector plus adjacent-key
+and synthetic canary checks pass; task delta8aa5c96..34255f3 exits0 with zero
+findings in the private redacted report. No full-history/dependency/image-security
+or hosted CI pass is claimed. Final committed metadata also requires the same
+secret delta, repository hygiene and native progress/publisher validation below.
+
+| Mandatory obligation | Final evidence |
+|---|---|
+| Bounded local history/account/quality/review API/UI and generation guards |657 native units;112 web/8 Node; generated OpenAPI/client exact; production build; full383 current PG |
+| Exact Money, confirmed decisions, atomic allocations, source facts and drafts | Actual Owner OIDC keyboard save, invalid422/no effect, valid atomic save,409 draft/cancel and huge/null values |
+| Limited recipient positive and source/subset/tenant negatives | Accepted ADR-022;8 real HTTP/PG cases; actual separately registered non-Owner recipient list/detail and source404 |
+| Revocation / source / membership proof invalidation | HTTP grant/consent/source/role-change negatives; real consent withdrawal clears recipient UI and denies read/list |
+| Connect/import/repair/disconnect/privacy, accessible navigation and stale context | Full actual OIDC flow, zero API5xx;12 strict preview cases including17 routes |
+| Database preservation, migration and recovery | No migration change;28 pins immutable; clean/recovery/protected0028/ACL/data/RLS/DB-loss and owned cleanup |
+| Documentation, rollback and downstream contracts | ADR-022/ADR-021 addendum; API/client, financial/attribution/security/UI/runbooks, readmes, task/report/manifest/public progress and P1-21 handoff maintained |
+| Questions, review and next-phase boundary | Actual recipient decision resolved; delegated step closure,20 closed/26 visible, unknown denominator/percentage; P1-26 independent, no next task |
+
+No missing mandatory P1-20 requirement or new plan departure remains. Async
+export/erasure/retention and restore suppression stay P1-21; provider contracts,
+costs and later analytics retain their separate owners. The79 dedicated-broker
+omissions are not passes; unchanged worker code is not newly executed here.
+Historical failures remain recorded. Original root user edits/main8aa5c96 are
+preserved; no push, Actions, main integration or application deployment.

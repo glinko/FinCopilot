@@ -1,5 +1,26 @@
 # Phase 1 acceptance and scoped continuation log
 
+## P1-20 — implementer_verified,2026-12-07
+
+Verified source34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6; documentation e59117b
+preserves the tested product unchanged. Maintainer answered «Да. Разрешить» to
+ADR-021's pending recipient API/UI extension; accepted ADR-022 records that
+bounded decision. This is delegated step completion under STEP_ACCEPTANCE_POLICY,
+not invented independent/human acceptance of the whole step or phase.
+657 native units,112 web/8 Node,8 focused actual recipient HTTP/PG cases,
+383 full current PG cases with79 exact broker-only omissions, clean1/recovery1,
+protected0006→0028 restore/ACL/data/RLS/DB-loss, real OIDC/Owner/recipient and12
+strict preview cases pass. Unchanged scanner/canary and the code task delta pass.
+[Report](reports/P1-20_REPORT.md) retains original failures and exact evidence.
+
+The recipient sees only the granted business portion, not its source or personal
+remainder. Source/consent/membership changes invalidate it. Grant/revoke/role
+writers stay internal; no provider, migration, retention or runtime activation.
+No unresolved approved-plan departure/question remains.20 closed steps/26 visible,
+no approved numerical denominator/percentage or phase acceptance; P1-26 remains
+independent. P1-21 is next only on fresh continuation. No push/main merge/Actions
+or app deployment; standing roadmap metadata refresh remains separate.
+
 ## OIDC/tenant repair — maintainer_accepted,2026-12-07
 
 Maintainer: «Принято. Запуш в мейн, задеплой». Accepts delivered
