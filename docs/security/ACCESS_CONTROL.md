@@ -274,7 +274,7 @@ separate authority after withdrawal. Recipient exports contain exactly id,
 business_id, amount_minor, currency, currency_exponent, date, merchant and purpose.
 They reveal no personal source/remainder and grant no source deletion permission.
 
-Fresh signed OIDC reauthentication creates a <=5minute, exact-action one-use
+Fresh signed OIDC reauthentication creates a one-use, exact-action (at most five minutes)
 server proof. Protected downloads require current rights/session and artifact
 expiry, with no public URL. Explicit private control/independent artifact and
 journal keys gate activation. Verified independent authority is checked through

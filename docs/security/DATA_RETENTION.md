@@ -213,9 +213,9 @@ receipts on normal source corrections; see the attribution/disclosure contract.
 [current lifecycle inventory/runbook](PRIVACY_LIFECYCLE.md) supersede earlier
 future-task handoffs above for this bounded implementation only. An Owner can
 export or erase one source workspace; a recipient can export one current grant's
-exact8permitted business fields, with no source account or personal remainder.
+exactly eight permitted business fields, with no source account or personal remainder.
 Export requires fresh signed OIDC action authorization; artifacts are separately
-encrypted, current-rights checked on download and expire within1hour. The
+encrypted, current-rights checked on download and expire within one hour. The
 existing privacy worker sweeps expired ciphertext in bounded batches when up.
 
 Ordered local cleanup includes bank revisions, decisions, staging/token escrow,

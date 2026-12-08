@@ -235,14 +235,14 @@ P1-21 handoffs for the approved Sandbox slice. Existing financial_data consent,
 actual source Owner and tenant membership remain independent. Owner export is
 one selected source workspace with current consent. Explicit Owner financial
 erasure remains possible after that processing consent is withdrawn. A recipient
-can export one existing grant's exact8business fields; attribution/membership do
+can export one existing grant's exactly eight business fields; attribution/membership do
 not grant source access, source deletion or broader processing purposes.
 
 Real OIDC prompt=login/max_age=0 requires a signed fresh auth_time and the same
-immutable actor. The <=5minute, one-use server-side proof binds the exact selected
+immutable actor. The one-use, valid for at most five minutes, server-side proof binds the exact selected
 action/scope/request/tenant/session generation. It authorizes creation only;
-downloads recheck current session and source/grant rights and the <=1hour artifact
-expiry. A normal new login is not itself loss of an otherwise current artifact.
+downloads recheck current session and source/grant rights and the artifact
+expiry of at most one hour. A normal new login is not itself loss of an otherwise current artifact.
 
 Private control/independent keys and journal custody are explicit activation
 requirements. Source/projection revocation and erasure write ahead suppression;
