@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "Draft52-step checklist: shared exact analytics and baseline planning, CLASSIC/MODERN, Sandbox bank providers, tenant/operations administration and separate P2-38\u201351 mock-first registration/platform tenant management. Phase01 scope is unchanged. Required registration scope is real internal L0/L1; actual email/SMS delivery and Google/Apple/Facebook hosted proof are named early Phase03 L2 obligations. Closure P2-52 is independent. All tasks pending; no new counting denominator, execution, deployment or real-provider readiness approval."
+      "Draft52-step checklist: shared exact analytics and baseline planning, CLASSIC/MODERN, Sandbox bank providers, tenant/operations administration and separate P2-38–51 mock-first registration/platform tenant management. Phase01 scope is unchanged. Required registration scope is real internal L0/L1; actual email/SMS delivery and Google/Apple/Facebook hosted proof are named early Phase03 L2 obligations. Closure P2-52 is independent. All tasks pending; no new counting denominator, execution, deployment or real-provider readiness approval."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -434,7 +434,8 @@
     "P2-48": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-49": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-50": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
-    "P2-51": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed."
+    "P2-51": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P1-26": "Phase1 review candidate:43 DoD obligations audited and canonical Phase2 handoff prepared.25 source tasks accepted; independent phase acceptance pending. Load tests deferred by maintainer; external and operational limits retained."
   },
   "tests": {
     "P0-07": [
@@ -522,6 +523,9 @@
     "P1-25": [
       "846 Linux unit cases,531 real PostgreSQL/RabbitMQ cases,128 web cases, actual OIDC/12 preview and scoped CSV checks pass at recorded source revisions.",
       "P1-25 functional matrix covers all40 F1 requirements. Load successes and API overload failures remain retained;1M aggregate not run."
+    ],
+    "P1-26": [
+      "Accepted task/report/revision consistency and source-input equivalence audited; actual F1-001-040 evidence retained with original execution revisions."
     ]
   },
   "limitations": {
@@ -601,7 +605,7 @@
       "Further load testing deferred by maintainer; API overload unresolved. Review/synthetic only; provider/worker/privacy activation unchanged."
     ],
     "P1-26": [
-      "PLAN-P1-HISTORY-001 / HIST-01\u00e2\u20ac\u201c07 (proposed planning follow-up): Independent phase handoff. Independently reconcile adopted/deferred history proposals, provider/contract evidence, actual storage/key/recovery controls and remaining retention/cadence/budget decisions against the intended revision. Carry qualified local history/enrichment/freshness into Phase2/3. Proposal inclusion, checklist counts and individual step completion do not approve the denominator, phase, deployment or live/paid use."
+      "Independent phase acceptance and separate next-phase authorization remain pending; full hosted provider chain, performance and production rights are not claimed."
     ],
     "P1-16": [
       "Internal category service is published review/synthetic; no new HTTP/UI, provider or worker activation. Legacy free-text confirmations remain protected without guessing stable IDs.",
@@ -791,7 +795,7 @@
     }
   ],
   "changelog": [
-    "2026-12-08: maintainer keeps Phase01 unchanged; added P2-38\u201351 registration/platform tenant management and moved closure to P2-52. English plans, scoped TR/TA/MR/R2 tests and actual-provider/release handoff recorded. All52 steps remain pending.",
+    "2026-12-08: maintainer keeps Phase01 unchanged; added P2-38–51 registration/platform tenant management and moved closure to P2-52. English plans, scoped TR/TA/MR/R2 tests and actual-provider/release handoff recorded. All52 steps remain pending.",
     "2026-12-08: recorded all ten Phase02 review choices, mapped concrete tests to all38 pending steps and scheduled targeted access/mail/operations/AI/advanced-preference follow-ups; no execution or phase acceptance.",
     "2026-12-08: maintainer moved Phase02 completion review to P2-38 and assigned P2-25 to Plaid Sandbox integration, including direct/Quiltt key compatibility and MX/Finicity-equivalent verification; all38 steps remain pending.",
     "Phase 02 checklist added on maintainer request: MODERN and Quiltt MX/Finicity are planned alongside analytics and separate admin dashboards. All Phase 02 steps remain pending; Phase 03 documentation is deferred until Phase 02 development.",
@@ -807,7 +811,7 @@
     "2026-12-07: P1-18 transactional domain events and recoverable authorization-bound receipt delivery verified under delegated step completion. P1-17 maintainer acceptance confirmed. Financial application deployment and independent phase acceptance remain separate.",
     "2026-12-07: P1-17 independent purpose review, uncertain transfers and explicit limited Sandbox business disclosures verified under delegated step completion and accepted ADR-021. Existing source RLS/ownership preserved; application publication and real-data use remain separate.",
     "2026-12-07: P1-16 stable taxonomy and protected category-only decisions verified under delegated step completion. All373 actual PostgreSQL/broker scenarios pass without omissions; runtime publication remains separate.",
-    "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01\u00e2\u20ac\u201c07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
+    "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01â€“07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
     "2026-12-07: P1-15 embedded FinGoal observations verified under delegated step completion, with immutable provenance, explicit local routes and preserved confirmed choices. Accepted P1-14 history is on main and published review/synthetic; P1-15 remains source work.",
     "2026-12-07: Phase1 task checklist prepared separately from numerical progress approval. Verified step completions retain evidence; the phase denominator and percentage remain unknown. Runtime publication is tracked separately.",
     "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",

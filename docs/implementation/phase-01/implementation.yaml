@@ -312,7 +312,7 @@ tasks:
   report: reports/P1-25_REPORT.md
 - id: P1-26
   name: Phase Completion and Handoff
-  status: pending
+  status: review
   criticality: critical
   review_required: true
   dependencies:

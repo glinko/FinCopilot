@@ -1,7 +1,7 @@
 # Financial Copilot — Development Roadmap
 
 Current acceptance: P1-23/P1-25 at1ac0cfa, maintainer-confirmed2026-12-08,
-with further load testing deferred.25 steps closed/26 visible; P1-26 assigned.
+with further load testing deferred.25 steps closed/26 visible; P1-26 in review.
 Prior accepted batch: P1-21/P1-22/P1-24 at9812b54.
 Mainb055940 was published as review-20261208-p12325-b055940/schema0032;
 [verified receipt](docs/implementation/review-environment/P1-23-25_PUBLICATION.md).
@@ -10,7 +10,7 @@ activation remains unchanged/default-off, distinct from published code.
 
 25 source steps closed/26 visible; Phase1 stays in_progress with unknown mandatory
 denominator/percentage. P1-23/P1-25 are accepted with load testing deferred.
-Their publication is verified at b055940/schema0032, review/synthetic; P1-26 is assigned.
+Their publication is verified at b055940/schema0032, review/synthetic; P1-26 is in review.
 See [P1-23 report](docs/implementation/phase-01/reports/P1-23_REPORT.md)
 and [P1-25 report](docs/implementation/phase-01/reports/P1-25_REPORT.md).
 Final scoped realPG8, Linux units846, full actual PG/RabbitMQ531 and web128/build
@@ -225,3 +225,14 @@ real-data use, followed by P1-25 regression and independent P1-26 acceptance.
 This adds no hard dependency edges or release dates. P1-16 remains the next
 normal development candidate on a fresh continuation. Phase2/3 reuse qualified
 local history/readiness under existing PLAN-02-001/03-001; no new phase is started.
+
+## P1-26 phase review candidate - 2026-12-08
+
+All25 source steps are accepted with recorded limitations; further load testing
+is deferred by the maintainer. Source b055940/0032 is published review/synthetic,
+health/ready200. The43-obligation [completion audit](docs/implementation/phase-01/PHASE_01_COMPLETION_AUDIT.md)
+and [handoff](docs/implementation/phase-01/PHASE_01_HANDOFF.md) are ready for
+independent phase review. P1-26 is review, not completed; no full end-to-end
+Sandbox Ready/Production Ready or numerical phase percentage is claimed.
+Current-source Phase2 planning is52 steps under ADR-025/026, all pending.
+Phase2 execution and broader Phase3 authoring do not start in this task.

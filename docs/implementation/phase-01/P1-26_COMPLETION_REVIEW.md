@@ -1,6 +1,6 @@
 # P1-26 — Phase Completion and Handoff
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
+Status: review; independent phase acceptance pending | Phase: 1 | Criticality: critical
 
 This task carries independent **phase** review/acceptance under
 [STEP_ACCEPTANCE_POLICY.md](../STEP_ACCEPTANCE_POLICY.md). It remains
@@ -91,3 +91,13 @@ Status: proposed. This addendum preserves the task's existing status, accepted
 revision/evidence and mandatory criteria. It is planning input for an explicitly
 authorized follow-up or affected future step; material policy/contract changes
 need their own decision. Section IDs are not new tasks or hard dependencies.
+
+## Current review scope - 2026-12-08
+
+Maintainer accepted P1-23/P1-25 at1ac0cfa with further load testing deferred,
+authorized their publication and explicitly assigned this closure review.
+Accepted source b055940/schema0032 is published review/synthetic. See the
+[43-item audit](PHASE_01_COMPLETION_AUDIT.md), [consumer handoff](PHASE_01_HANDOFF.md)
+and [report](reports/P1-26_REPORT.md).25 source tasks are accepted; this step
+and Phase1 are not self-accepted. Existing external/operational limitations stay
+visible. The latest52-step Phase2 pack/ADR-025/026 remain planning; no code starts.
