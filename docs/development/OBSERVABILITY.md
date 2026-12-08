@@ -17,9 +17,13 @@ independent. No quote or monetary amount is exposed through metric labels.
 
 `Telemetry.workload(kind,count,oldest)` accepts closed aggregates only. The
 restricted worker sampler returns its own assigned sync/webhook pending counts
-and actual oldest local timestamps. Sync dispatch invokes that sampler; P1-21
+and actual oldest local timestamps. Sync count includes all active assigned work;
+its timestamp is the oldest persisted `sync_runs.started_at` only when every
+active run has started. If any has not started, the oldest timestamp remains
+unknown: the existing schema has no work-creation timestamp. Webhook age uses
+the persisted event receipt time. Sync dispatch invokes that sampler; P1-21
 owns the equivalent privacy-job sampler. An unavailable observation is -1, not
-zero. Pending age is local queue/job age, never source freshness, bank-delivery
+zero. Age describes local started work or event receipt, never source freshness, bank-delivery
 latency or a promised deletion deadline. Quality evaluations are ephemeral:
 their measured duration/error count does not invent a global quality backlog.
 
