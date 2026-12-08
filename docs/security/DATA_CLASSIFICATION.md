@@ -184,3 +184,14 @@ amount/date/merchant are private financial derivatives. An approved business
 projection is still scoped private data, never public dashboard metadata. Do not
 log snapshots, digests, identifiers, notes or amounts; no raw provider payload,
 personal remainder, account balance or supporting files are added to the projection.
+
+## P1-23 local synthetic CSV input
+
+Manual amounts/dates/descriptions, canonical source identities and import receipts
+are private financial source data. A manual source is user supplied, never labeled
+Mock or official provider verification. Raw CSV/filename remains transient bounded
+request/browser memory; never put it in logs, metrics, queues, disk staging or reports.
+Sensitive headers and SSN/full-number shaped values are rejected before optional
+source-ID hashing. Hashes and request digests remain private metadata. Current
+Owner/source consent applies independently of tenant/admin membership. See the
+[bounded format and source contract](../development/MANUAL_CSV.md).

@@ -233,3 +233,18 @@ forward repair during replay; preserve every obligation and include this case in
 P1-25 recovery coverage. Legal retention, finer purposes/account rights, production
 storage protection and unattended conflict resolution are not silently approved.
 See [P1-21 evidence](../implementation/phase-01/reports/P1-21_REPORT.md).
+
+## P1-23 manual import lifecycle
+
+Bounded synthetic CSV previews have no persisted upload or filename: the server
+parses request memory and the browser clears its draft on cancellation, successful
+import or scope change. The canonical manual source version and minimal import
+provenance follow existing financial-data consent and P1-21 lifecycle; this adds
+no retention duration. Stable source IDs are not stored raw and forbidden identity
+values are rejected rather than legitimized through hashing. Scoped erasure drains
+request receipts in batches of at most128 before account-parent deletion and
+cascades one minimal source reference per transaction. Protected exports label
+manual versions, and independent restore suppression covers manual routes too.
+Local manual data creates no external Profile/token deletion obligation; existing
+real external obligations and pending backup stages remain unchanged. See
+[MANUAL_CSV](../development/MANUAL_CSV.md).

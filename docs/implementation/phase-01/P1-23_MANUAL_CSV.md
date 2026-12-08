@@ -1,6 +1,6 @@
 # P1-23 — Manual Accounts and CSV Import
 
-Status: Proposed draft; implementation pending | Phase: 1 | Criticality: high
+Status: in_progress; explicitly selected optional step, source/native verification pending | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -12,7 +12,7 @@ Retain [Phase1 specification](../../phases/PHASE_01_FINANCIAL_DATA_FOUNDATION.md
 
 ## Dependencies and readiness
 
-Hard task dependencies: P1-09, P1-13. Start dependencies: none; this pack grants no preliminary implementation authority. All task statuses remain pending. Whole-phase gates include accepted Phase0 closure, current reconciliation, independently approved specification/pack and explicit Phase1 execution authorization. This optional task also needs explicit selection; it is excluded from the proposed mandatory closure set.
+Recommended sequence: P1-09 and P1-13; their canonical normalization and reconciliation interfaces are accepted and reused. The maintainer explicitly selected this optional task with P1-25, and the coordinator assigned the bounded synthetic implementation from merged base9e386715. It remains outside the mandatory phase-closure set. Existing source/consent invariants and independent phase acceptance still apply; an earlier draft's pending-selection wording does not create a new step gate.
 
 ## Pre-implementation audit
 
@@ -38,6 +38,13 @@ Verify branch/base revision, clean ownership and accepted dependency revisions. 
 4. Record actual evidence, remaining limitations and source-bound handoff. Apply [step completion policy](../STEP_ACCEPTANCE_POLICY.md): close this step after verification if the plan is unchanged and no questions remain; otherwise request the actual decision/review.
 
 ## Deliverables
+
+Selected implementation uses explicit synthetic manual sources, bounded memory-only
+CSV preview/confirmation and existing Owner/consent/privacy contracts. Current
+limits and supported behavior are in [MANUAL_CSV](../../development/MANUAL_CSV.md).
+Source evidence is in [the report](reports/P1-23_REPORT.md); pending native checks
+must not be reported as completion. The current assignment resolves the earlier
+optional-selection wording; no Phase2/admin track or production source is selected.
 
 Code/configuration/tests required by the functional requirements, source-bound task report, and maintained contracts/runbooks: Manual/CSV format, retention and import runbook. Reuse existing document paths where equivalent; draft new ADRs only at unused IDs with maintainer review.
 
@@ -73,8 +80,7 @@ Update the deliverable documents plus README/OpenAPI/client/environment examples
 
 ## Completion report and handoff
 
-Write `reports/P1-23_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md) when execution begins; absence before then is expected. Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. No migrations are authorized by this planning draft. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
-
+Maintain `reports/P1-23_REPORT.md` using [report template](../IMPLEMENTATION_REPORT_TEMPLATE.md). Include baseline, source revision, migration preservation/recovery and rollback/forward-fix strategy, actual test results, acceptance mapping, documentation impact, risks and concrete consumer handoff. Additive0032 is coordinated for this selected task; applied predecessor bodies remain immutable. Stop after this verified step completion or the actual pending decision/blocker; do not dispatch another task.
 
 ## Current execution authorization — 2026-12-08
 

@@ -54,8 +54,10 @@ implemented but have not run; local units are not their substitute.
   per-account/reconciliation locks protect atomic import/idempotency. Original
   provider accounts/facts cannot pass the manual writer guard.
 - Manual source versions remain visible to protected export with explicit
-  manual_csv provenance. Scoped physical erasure cascades import receipts/row
-  references with the canonical account/transaction; no raw CSV staging is stored.
+  manual_csv provenance. Scoped physical erasure first drains at most128 import
+  receipts per verified worker step before account-parent removal. The one-per-
+  transaction source reference follows the bounded canonical cascade. No raw CSV
+  staging is stored; no unbounded receipt cascade is treated as a bounded erase.
 
 ## Coordination and pending work
 
@@ -65,7 +67,8 @@ P1-23 format/retention docs. Root owns app.py router registration, generated act
 OpenAPI/client, manifest/ROADMAP, native resources/SSH and final source evidence.
 Endpoint handoff: fincopilot_api.manual_import_routes.router, /api/v1/manual;
 POST /accounts, /csv/preview and /csv/confirm. Page /accounts/manual.
-Frontend and full verification are still in progress. No push, merge or deploy
+Frontend and format/privacy docs are implemented; final verification remains in
+progress. No push, merge or deploy
 is authorized to this agent; the accepted-base deployment stays separate.
 
 ## Documentation impact and rolling-wave planning
@@ -86,3 +89,73 @@ confirmation tests; BFF tenant/consent/CSRF negatives; protected manual export a
 physical erasure/restore compatibility; clean/upgrade migrations; web and real
 browser verification; final combined regression and documentation remain pending.
 The lack of native evidence is not a passing test or a completed step.
+
+## Subsequent review corrections and actual local checks
+
+Independent source review identified four concrete issues before native execution:
+the generic account wrapper was still Mock-only; manual namespaces incorrectly
+counted as external deletion obligations; repeated zero-new-row imports could
+grow receipt cascades without a child bound; and source-ID values missed the
+existing sensitive-number checks. Fixes9bbfac0/9c89d54 preserve the public Mock
+fence, reuse only the narrow private insertion after current manual authority,
+adapt the frozen privacy request/replay predicates in0032 only, drain at most128
+scoped receipts under the verified privacy worker job, and reject forbidden source
+IDs before hashing.0030 and the other applied migration bodies are unchanged.
+
+New tests use a finite300-receipt maintenance fixture to verify exactly128 removals
+in one real worker step, then full erasure and other-workspace preservation. This
+does not claim300 actual HTTP imports ran. Concurrent same-request confirmations
+must return one receipt/two canonical transactions. Real app connections also test
+tenant-admin and actual second-tenant denial, provider-account exclusion and revoke.
+
+The first local PG collection failed because lifecycle_control is a global
+conftest fixture, not an importable symbol in test_privacy_lifecycle; removed that
+invalid import. Corrected --collect-only executes successfully:7 identities,
+0.80s, exit0. This is collection, not a PostgreSQL pass.
+
+| Check / actual command | Result | Boundary |
+|---|---|---|
+| Owned-source pytest tests/backend/unit/test_manual_csv.py |17 passed/4.46s, exit0 | Parser, exact >2^53 money, signs/dates/decimal, row/byte/header/formula/sensitive-ID limits, pre-decode stream cap and actual router schema |
+| `python -m mypy --platform linux apps/api/src packages/financial-domain/src` |142 modules pass, exit0 | Full current owned source; no native runtime claim |
+| Pinned pnpm web `vitest run tests/manual-import.test.tsx tests/financial-browser.test.tsx` |15 passed/17.99s, exit0 | Six manual UI cases plus nine financial-browser regressions |
+| Pinned pnpm web `typecheck` |pass, exit0 | Uses coordinator-generated actual API/client copied for validation only |
+| Pinned web ESLint for new component/lib/page/test |pass, exit0 | Earlier ref-cleanup warning fixed; no warning suppression |
+| Owned-source combined parser/domain/namespace/privacy pytest |87 passed/2.73s, exit0 | Final backend checkpoint including all17 new units |
+| Pinned web `build` |pass, exit0 | Compiled17.2s, TypeScript24.5s,21 generated pages; /accounts/manual included |
+| Final pinned manual UI module after callback cleanup |6 passed/8.81s, exit0 | Late response/scope reset and request-id reuse remain tested |
+
+Toolchain: Node24.22.3 from codex-primary-runtime; pnpm10.34.9 exact pinned CLI
+provided by root. An offline frozen/ignore-scripts install in this isolated
+worktree reused459 packages with zero downloads; no global install or dependency
+lock change. Root-owned generated OpenAPI/client remain excluded from agent commits.
+Initial web typecheck found the generated optional default possible_duplicates;
+the UI now safely handles its absence without asserting or weakening the server.
+
+Root reports full Linux unit execution at9c94367 had809 passes and one failure:
+the closed API inventory omitted the three new endpoints. Root updated the exact
+set in3fe20ca and its targeted case passed; full combined rerun remains pending.
+That failed run is not reported as all green, and this agent did not rerun it.
+
+The UI resets on context change, displays server exact money, requires explicit
+sign/mapping and duplicate review, retains the same request identity after an
+ambiguous confirmation, and clears raw draft/file state on cancellation/success.
+Account type is explicit; ownership/usage start unknown. No source editing, local
+deletion shortcut, inferred balance, bank-history completeness or external service
+is added. The [runbook](../../../development/MANUAL_CSV.md) records the current
+scope/limits table and all retry/retention behavior. Relevant source architecture,
+classification and retention documents are maintained within this task.
+
+Frozen backend handoff7d9c641 includes minimal duplicate review metadata in the
+private receipt: preview digest and acknowledged row numbers, with a boolean in
+the Owner manual-version export. It adds no raw ID/CSV or recipient field. Native
+execution is delegated to the coordinator; no further backend additions are made
+after this freeze absent a concrete native defect. Seven exact collected PG case
+identities were supplied for strict registration. UI/source docs form a separate
+handoff so the accepted-base rollout never includes unfinished feature code.
+
+Final local repository hygiene with syntax checking:766 text files scanned,
+zero errors, exit0; git diff --check passes. This heuristic is not a security
+certification. The Next build's generated next-env additions were removed after
+validation; no generated Next/runtime/client artifacts are included in this UI
+commit. No dependency locks, root application registration, manifest, roadmap,
+infrastructure, deployment or live/provider configuration are changed by it.

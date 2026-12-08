@@ -177,3 +177,16 @@ purpose receipts and uncertain transfer reviews. Explicit splits call the existi
 atomic signed writer; no category/economic/tax reconfirmation or bank mutation.
 Candidate confirmation is relationship evidence, never canonical identity merge or
 reporting exclusion. Disclosure is a separate ADR-021 grant, not an allocation effect.
+
+## P1-23 explicit manual source
+
+Manual accounts and CSV use the same exact canonical accounts, transactions and
+source-version model with a distinct `manual` namespace/provider and minimal
+`manual_csv` import provenance. A narrow current Owner/consent writer reuses the
+private provider-neutral insert; public Mock and upstream bank writers retain
+their own fences. Preview/confirmation never relabels or overwrites provider facts.
+Stable-ID conflicts remain explicit; uncertain amount/date/text duplicates are
+reviewed without implicit merging. Manual source events keep the complete current
+Owner/consent proof without inventing external Profile authority. Local manual
+history does not prove a balance, bank coverage, enrichment or tax treatment.
+See [the bounded contract](../development/MANUAL_CSV.md).
