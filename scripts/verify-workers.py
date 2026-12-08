@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Real PG/RabbitMQ workers on owned tmpfs resources; never reads live .env."""
 
+import argparse
 import fcntl
 import hashlib
 import importlib.util
@@ -14,9 +15,19 @@ from pathlib import Path
 SPEC = importlib.util.spec_from_file_location("dev_stack", Path(__file__).with_name("dev-stack.py"))
 STACK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STACK)
+EXPORT_SPEC = importlib.util.spec_from_file_location(
+    "pytest_evidence_export", Path(__file__).with_name("pytest-evidence-export.py")
+)
+EXPORT = importlib.util.module_from_spec(EXPORT_SPEC)
+EXPORT_SPEC.loader.exec_module(EXPORT)
 
 
-def main():
+def main(evidence_dir=None):
+    exporter = (
+        EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, ("workers",))
+        if evidence_dir is not None
+        else None
+    )
     nonce = secrets.token_hex(16)
     project = "fincopilot-p012-" + nonce[:12]
     values = {
@@ -268,6 +279,8 @@ sys.exit(code)
                 end="",
                 flush=True,
             )
+            if exporter is not None:
+                exporter.from_runner(compose, "workers")
         except STACK.StackError:
             try:
                 diagnostics = compose("logs", "--no-color", "--tail", "60", "rabbitmq", timeout=20)
@@ -293,13 +306,20 @@ sys.exit(code)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--evidence-dir",
+        type=Path,
+        help="Opt-in successful sanitized JUnit export to an existing private mode0700 directory.",
+    )
+    arguments = parser.parse_args()
     try:
         with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise STACK.StackError("Another backend verification owns the compact VM") from None
-            main()
+            main(evidence_dir=arguments.evidence_dir)
     except STACK.StackError as error:
         raise SystemExit(str(error)) from None
     except Exception:
