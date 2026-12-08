@@ -46,6 +46,7 @@ def validate_database_url(
 
 
 class Settings(EnvironmentSettings):
+    privacy_control_file: Path | None = None
     webhook_config_file: Path | None = None
     sandbox_connector_file: Path | None = None
     database_url: SecretStr

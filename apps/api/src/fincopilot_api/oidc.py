@@ -1,4 +1,5 @@
 """Fixed-provider OIDC transport and bounded, fail-closed JWT key validation."""
+
 import asyncio
 import base64
 import hashlib
@@ -39,10 +40,15 @@ class AccessIdentity:
 
 
 class OIDC:
-    def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None
+    ) -> None:
         self.settings = settings
         self.http = httpx.AsyncClient(
-            timeout=2.0, trust_env=False, follow_redirects=False, transport=transport,
+            timeout=2.0,
+            trust_env=False,
+            follow_redirects=False,
+            transport=transport,
             limits=httpx.Limits(max_connections=4, max_keepalive_connections=2),
         )
         self.keys: dict[str, jwt.PyJWK] = {}
@@ -64,6 +70,7 @@ class OIDC:
                     if len(content) > 65536:
                         raise ProviderUnavailable
             import json
+
             value = json.loads(content)
             if not isinstance(value, dict):
                 raise ProviderUnavailable
@@ -72,7 +79,9 @@ class OIDC:
             raise ProviderUnavailable from None
 
     async def refresh(self) -> None:
-        metadata = await self.json_document(self.settings.internal_issuer + "/.well-known/openid-configuration")
+        metadata = await self.json_document(
+            self.settings.internal_issuer + "/.well-known/openid-configuration"
+        )
         issuer = self.settings.oidc_issuer
         expected = {
             "issuer": issuer,
@@ -83,7 +92,9 @@ class OIDC:
         }
         if any(metadata.get(key) != value for key, value in expected.items()):
             raise ProviderUnavailable
-        document = await self.json_document(self.settings.internal_issuer + "/protocol/openid-connect/certs")
+        document = await self.json_document(
+            self.settings.internal_issuer + "/protocol/openid-connect/certs"
+        )
         raw = document.get("keys")
         if not isinstance(raw, list) or len(raw) > 20:
             raise ProviderUnavailable
@@ -92,7 +103,11 @@ class OIDC:
             for item in raw:
                 if not isinstance(item, dict):
                     raise ProviderUnavailable
-                if item.get("use", "sig") != "sig" or item.get("kty") != "RSA" or item.get("alg", "RS256") != "RS256":
+                if (
+                    item.get("use", "sig") != "sig"
+                    or item.get("kty") != "RSA"
+                    or item.get("alg", "RS256") != "RS256"
+                ):
                     continue
                 kid = item.get("kid")
                 if not isinstance(kid, str) or not 1 <= len(kid) <= 128 or kid in keys:
@@ -141,7 +156,11 @@ class OIDC:
             return True
 
     async def decode(self, token: str, audience: str) -> dict[str, Any]:
-        if not isinstance(token, str) or len(token) > 8192 or not re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", token):
+        if (
+            not isinstance(token, str)
+            or len(token) > 8192
+            or not re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", token)
+        ):
             raise AuthenticationFailure
         try:
             header = jwt.get_unverified_header(token)
@@ -153,13 +172,22 @@ class OIDC:
         key = await self.key(kid)
         try:
             claims = jwt.decode(
-                token, key.key, algorithms=["RS256"], audience=audience,
-                issuer=self.settings.oidc_issuer, leeway=15,
+                token,
+                key.key,
+                algorithms=["RS256"],
+                audience=audience,
+                issuer=self.settings.oidc_issuer,
+                leeway=15,
                 options={"require": ["iss", "sub", "aud", "exp", "iat"]},
             )
-            if (not isinstance(claims["sub"], str) or not 1 <= len(claims["sub"]) <= 255
-                    or type(claims["exp"]) is not int or type(claims["iat"]) is not int
-                    or claims["exp"] <= claims["iat"] or claims["exp"] - claims["iat"] > 315):
+            if (
+                not isinstance(claims["sub"], str)
+                or not 1 <= len(claims["sub"]) <= 255
+                or type(claims["exp"]) is not int
+                or type(claims["iat"]) is not int
+                or claims["exp"] <= claims["iat"]
+                or claims["exp"] - claims["iat"] > 315
+            ):
                 raise AuthenticationFailure
             return claims
         except jwt.PyJWTError:
@@ -180,31 +208,76 @@ class OIDC:
             emit_current("identity", "auth_rejected")
             raise AuthenticationFailure
         email = claims.get("email") if claims.get("email_verified") is True else None
-        if email is not None and (not isinstance(email, str) or len(email) > 254 or "@" not in email):
+        if email is not None and (
+            not isinstance(email, str) or len(email) > 254 or "@" not in email
+        ):
             email = None
         return AccessIdentity(claims["iss"], claims["sub"], email, claims["exp"], token_id)
 
-    async def id_token(self, token: str, nonce: str, access_token: str, identity: AccessIdentity) -> None:
+    async def id_token(
+        self,
+        token: str,
+        nonce: str,
+        access_token: str,
+        identity: AccessIdentity,
+        *,
+        authenticated_after: int | None = None,
+    ) -> None:
         claims = await self.decode(token, CLIENT_ID)
-        if (claims["sub"] != identity.subject or not isinstance(claims.get("nonce"), str)
-                or not hmac.compare_digest(claims["nonce"], nonce)):
+        if (
+            claims["sub"] != identity.subject
+            or not isinstance(claims.get("nonce"), str)
+            or not hmac.compare_digest(claims["nonce"], nonce)
+        ):
             raise AuthenticationFailure
         if ("azp" in claims and claims["azp"] != CLIENT_ID) or (
-            isinstance(claims["aud"], list) and len(claims["aud"]) > 1 and claims.get("azp") != CLIENT_ID
+            isinstance(claims["aud"], list)
+            and len(claims["aud"]) > 1
+            and claims.get("azp") != CLIENT_ID
         ):
             raise AuthenticationFailure
         if "at_hash" in claims:
-            expected = base64.urlsafe_b64encode(hashlib.sha256(access_token.encode()).digest()[:16]).decode().rstrip("=")
-            if not isinstance(claims["at_hash"], str) or not hmac.compare_digest(claims["at_hash"], expected):
+            expected = (
+                base64.urlsafe_b64encode(hashlib.sha256(access_token.encode()).digest()[:16])
+                .decode()
+                .rstrip("=")
+            )
+            if not isinstance(claims["at_hash"], str) or not hmac.compare_digest(
+                claims["at_hash"], expected
+            ):
+                raise AuthenticationFailure
+        if authenticated_after is not None:
+            # OIDC Core3.1.2.1/3.1.3.7: max_age requires signed auth_time.
+            # Synthetic provider and application share a clock; permitted skew0s.
+            authenticated = claims.get("auth_time")
+            now = int(time.time())
+            if (
+                type(authenticated_after) is not int
+                or type(authenticated) is not int
+                or not authenticated_after <= authenticated <= now
+                or not 0 <= now - authenticated_after <= 300
+            ):
                 raise AuthenticationFailure
 
-    async def authorization_url(self, state: str, nonce: str, verifier: str, register: bool) -> str:
+    async def authorization_url(
+        self, state: str, nonce: str, verifier: str, register: bool, *, reauthenticate: bool = False
+    ) -> str:
         async with AsyncOAuth2Client(
-            client_id=CLIENT_ID, redirect_uri=self.settings.app_origin + "/api/auth/callback",
-            scope="openid email", code_challenge_method="S256", trust_env=False,
+            client_id=CLIENT_ID,
+            redirect_uri=self.settings.app_origin + "/api/auth/callback",
+            scope="openid email",
+            code_challenge_method="S256",
+            trust_env=False,
         ) as client:
-            endpoint = self.settings.oidc_issuer + "/protocol/openid-connect/" + ("registrations" if register else "auth")
-            url, returned_state = client.create_authorization_url(endpoint, state=state, nonce=nonce, code_verifier=verifier)
+            endpoint = (
+                self.settings.oidc_issuer
+                + "/protocol/openid-connect/"
+                + ("registrations" if register else "auth")
+            )
+            options = {"prompt": "login", "max_age": 0} if reauthenticate else {}
+            url, returned_state = client.create_authorization_url(
+                endpoint, state=state, nonce=nonce, code_verifier=verifier, **options
+            )
         if returned_state != state:
             raise AuthenticationFailure
         return str(url)
@@ -212,13 +285,21 @@ class OIDC:
     async def exchange(self, code: str, verifier: str) -> dict[str, Any]:
         try:
             async with AsyncOAuth2Client(
-                client_id=CLIENT_ID, client_secret=self.settings.oidc_client_secret.get_secret_value(),
+                client_id=CLIENT_ID,
+                client_secret=self.settings.oidc_client_secret.get_secret_value(),
                 redirect_uri=self.settings.app_origin + "/api/auth/callback",
-                code_challenge_method="S256", token_endpoint_auth_method="client_secret_basic",
-                timeout=2.0, trust_env=False, follow_redirects=False,
+                code_challenge_method="S256",
+                token_endpoint_auth_method="client_secret_basic",
+                timeout=2.0,
+                trust_env=False,
+                follow_redirects=False,
             ) as client:
-                result = await client.fetch_token(self.settings.internal_issuer + "/protocol/openid-connect/token",
-                                                  grant_type="authorization_code", code=code, code_verifier=verifier)
+                result = await client.fetch_token(
+                    self.settings.internal_issuer + "/protocol/openid-connect/token",
+                    grant_type="authorization_code",
+                    code=code,
+                    code_verifier=verifier,
+                )
             if str(result.get("token_type", "")).lower() != "bearer":
                 raise AuthenticationFailure
             return dict(result)

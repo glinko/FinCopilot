@@ -108,6 +108,38 @@ async def callback(
         if not isinstance(access_token, str) or not isinstance(id_token, str):
             raise AuthenticationFailure
         identity = await oidc.access(access_token)
+        if "privacy_action" in pending:
+            from fincopilot_api.privacy_stepup import Challenge, complete
+            from fincopilot_api.privacy_storage import load_control
+
+            challenge = Challenge.model_validate(pending["privacy_action"])
+            await oidc.id_token(
+                id_token,
+                pending["nonce"],
+                access_token,
+                identity,
+                authenticated_after=challenge.started,
+            )
+            settings = request.app.state.settings
+            if settings.privacy_control_file is None:
+                raise ProviderUnavailable
+            control = load_control(
+                settings.privacy_control_file,
+                forbidden_keys=(
+                    settings.session_encryption_key.get_secret_value(),
+                    settings.oidc_client_secret.get_secret_value(),
+                ),
+            )
+            await complete(request, challenge, identity, control)
+            response = RedirectResponse(settings.app_origin + "/settings/privacy", status_code=303)
+            response.delete_cookie(
+                TRANSACTION_COOKIE,
+                path="/",
+                httponly=True,
+                secure=settings.secure_cookies,
+                samesite="lax",
+            )
+            return response
         await oidc.id_token(id_token, pending["nonce"], access_token, identity)
         async with session_scope(request.app.state.sessions) as database:
             await principal_for_identity(
