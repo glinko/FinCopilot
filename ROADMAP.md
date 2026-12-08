@@ -3,14 +3,14 @@
 Current acceptance: P1-23/P1-25 at1ac0cfa, maintainer-confirmed2026-12-08,
 with further load testing deferred.25 steps closed/26 visible; P1-26 assigned.
 Prior accepted batch: P1-21/P1-22/P1-24 at9812b54.
-Main4895818 was published as review-20261208-p12124-4895818/schema0031;
-[verified receipt](docs/implementation/review-environment/P1-21-24_PUBLICATION.md).
+Mainb055940 was published as review-20261208-p12325-b055940/schema0032;
+[verified receipt](docs/implementation/review-environment/P1-23-25_PUBLICATION.md).
 Six services are healthy in review/synthetic; provider/worker/privacy processing
 activation remains unchanged/default-off, distinct from published code.
 
 25 source steps closed/26 visible; Phase1 stays in_progress with unknown mandatory
 denominator/percentage. P1-23/P1-25 are accepted with load testing deferred.
-Their publication is authorized and pending; P1-26 is the next assigned task.
+Their publication is verified at b055940/schema0032, review/synthetic; P1-26 is assigned.
 See [P1-23 report](docs/implementation/phase-01/reports/P1-23_REPORT.md)
 and [P1-25 report](docs/implementation/phase-01/reports/P1-25_REPORT.md).
 Final scoped realPG8, Linux units846, full actual PG/RabbitMQ531 and web128/build
@@ -58,7 +58,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-25 closed:25 source steps; P1-23 and P1-25 accepted, load testing deferred by maintainer on2026-12-08; P1-26 independent acceptance pending. Verified app4895818/0031 review/synthetic; provider/worker/privacy activation remains separately gated |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-25 closed:25 source steps; P1-23 and P1-25 accepted, load testing deferred by maintainer on2026-12-08; P1-26 independent acceptance pending. Verified appb055940/0032 review/synthetic; provider/worker/privacy activation remains separately gated |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` pack with provisional source reconciliation; final review/phase gate pending | `docs/implementation/phase-02/implementation.yaml` (52 proposed tasks; checklist visible, denominator unapproved) | All tasks pending; includes analytics/CLASSIC/MODERN, Sandbox providers, bounded admin tracks and P2-38–51 internal registration/platform tenant management; no execution authorization |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` retained with targeted early MAIL-01/HH-01/OPS-UI-01 stage under ADR-025; comprehensive authoring later during Phase02 | Not prepared | Named future delivery stages recorded; no implementation or pack/execution acceptance |
 

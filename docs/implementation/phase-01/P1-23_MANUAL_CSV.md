@@ -1,6 +1,6 @@
 # P1-23 — Manual Accounts and CSV Import
 
-Status: review; explicitly selected optional step, implementation and required verification ready | Phase: 1 | Criticality: high
+Status: completed; maintainer-accepted2026-12-08 at1ac0cfa, further load testing deferred. Published b055940/0032 review/synthetic.
 
 ## Objective
 

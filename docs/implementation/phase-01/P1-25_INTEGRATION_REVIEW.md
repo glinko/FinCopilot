@@ -1,6 +1,6 @@
 # P1-25 — Security and Integration Testing
 
-Status: review; functional/security evidence ready, further load testing deferred by maintainer2026-12-08 | Phase: 1 | Criticality: critical
+Status: completed; maintainer-accepted2026-12-08 at1ac0cfa, further load testing deferred. Published b055940/0032 review/synthetic.
 
 ## Objective
 

@@ -2,7 +2,8 @@
 
 Current: P1-23/P1-25 maintainer-accepted at1ac0cfa on2026-12-08 with load
 testing deferred;25 steps closed/26 listed, no denominator/percentage or phase
-acceptance. P1-26 explicitly assigned. Publication of accepted0032 is pending.
+acceptance. P1-26 explicitly assigned. Accepted0032 is published asb055940 review/synthetic; see the
+[publication receipt](../review-environment/P1-23-25_PUBLICATION.md).
 Historical checkpoints below retain their original source-bound evidence.
 
 Current accepted batch: P1-21/P1-22/P1-24, maintainer-confirmed at9812b54.
