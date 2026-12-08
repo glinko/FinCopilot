@@ -59,6 +59,33 @@ def main(isolated_only=False):
         values=values,
         timeout=1200,
     )
+    profiles = [
+        (
+            "current",
+            [
+                "tests/backend/integration",
+                "--ignore=tests/backend/integration/test_mock_golden.py",
+            ],
+        ),
+        (
+            "golden",
+            [
+                "tests/backend/integration/test_mock_golden.py::test_ten_thousand_golden_pages_replay_keeps_ids_versions_events",
+                "-rP",
+            ],
+        ),
+        (
+            "clean",
+            [
+                "tests/backend/integration/test_database.py::test_clean_migration_idempotence_and_runtime_role"
+            ],
+        ),
+        ("recovery", ["tests/backend/integration/prepare_recovery.py::test_checkpoint"]),
+        (
+            "privacy-restore",
+            ["tests/backend/integration/prepare_privacy_restore.py::test_checkpoint"],
+        ),
+    ]
     directory = STACK.ROOT.parent / "deployment-records"
     with tempfile.TemporaryDirectory(prefix="p003-test-", dir=directory) as private:
         env_file = Path(private) / ".env"
@@ -66,6 +93,29 @@ def main(isolated_only=False):
         with os.fdopen(descriptor, "w") as stream:
             stream.write("".join(key + "=" + value + "\n" for key, value in values.items()))
         override = Path(private) / "scenario-worker.json"
+        capacity_env = Path(private) / "capacity.env"
+
+        def capacity(golden: bool) -> None:
+            if golden:
+                # Two real 10k observation replays exceed the old 192MiB DB
+                # tmpfs. This is temporary test capacity, never a SQL deadline.
+                fields = dict(
+                    line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines()
+                )
+                if int(fields["MemAvailable"].split()[0]) < 1536 * 1024:
+                    raise STACK.StackError(
+                        "Golden profile needs 1.5GiB available memory for bounded temporary resources."
+                    )
+            descriptor = os.open(capacity_env, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(descriptor, "w") as stream:
+                stream.write(
+                    "FINCOPILOT_TEST_POSTGRES_MEMORY=" + ("768m" if golden else "384m") + "\n"
+                )
+                stream.write(
+                    "FINCOPILOT_TEST_POSTGRES_TMPFS=" + ("512m" if golden else "192m") + "\n"
+                )
+
+        capacity(profiles[0][0] == "golden")
         descriptor = os.open(override, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, "w") as stream:
             json.dump(
@@ -92,6 +142,8 @@ def main(isolated_only=False):
                 str(compose_file.parent),
                 "--env-file",
                 str(env_file),
+                "--env-file",
+                str(capacity_env),
                 "-f",
                 str(compose_file),
                 "-f",
@@ -185,37 +237,11 @@ def main(isolated_only=False):
                 + "); assert all(hashlib.sha256(Path('/app',name).read_bytes()).hexdigest()==digest for name,digest in expected.items()), 'Test image source drift'; print('PASS test image source hashes match current checkout')"
             )
             print(compose("exec", "-T", "runner", "python", "-c", audit), end="", flush=True)
-            profiles = [
-                (
-                    "current",
-                    [
-                        "tests/backend/integration",
-                        "--ignore=tests/backend/integration/test_mock_golden.py",
-                    ],
-                ),
-                (
-                    "golden",
-                    [
-                        "tests/backend/integration/test_mock_golden.py::test_ten_thousand_golden_pages_replay_keeps_ids_versions_events",
-                        "-rP",
-                    ],
-                ),
-                (
-                    "clean",
-                    [
-                        "tests/backend/integration/test_database.py::test_clean_migration_idempotence_and_runtime_role"
-                    ],
-                ),
-                ("recovery", ["tests/backend/integration/prepare_recovery.py::test_checkpoint"]),
-                (
-                    "privacy-restore",
-                    ["tests/backend/integration/prepare_privacy_restore.py::test_checkpoint"],
-                ),
-            ]
             for index, (profile, paths) in enumerate(profiles):
                 if index:
                     ownership()
                     compose("down", "--timeout", "15", timeout=60)
+                    capacity(profile == "golden")
                     compose(
                         "up",
                         "-d",

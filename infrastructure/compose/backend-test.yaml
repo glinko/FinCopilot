@@ -4,9 +4,9 @@ services:
   postgres:
     image: docker.io/library/postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
     networks: [private]
-    mem_limit: 384m
+    mem_limit: ${FINCOPILOT_TEST_POSTGRES_MEMORY:-384m}
     cpus: 0.50
-    tmpfs: ["/var/lib/postgresql/data:size=192m"]
+    tmpfs: ["/var/lib/postgresql/data:size=${FINCOPILOT_TEST_POSTGRES_TMPFS:-192m}"]
     environment:
       POSTGRES_USER: fincopilot_admin
       POSTGRES_DB: postgres
