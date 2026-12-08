@@ -229,3 +229,32 @@ performs approved token revocation; no new provider destructive API is activated
 Candidate21f709f adds actual synthetic Port failure/recovery assertions and an
 early cross-Owner conflict denial before action proof/journal/fence changes.
 These bring collection to12targeted cases, not12native passes.
+
+## UI and transaction coordination checkpoint
+
+Owned5b40cef frontend verification: pnpm --filter @fincopilot/web test completed
+exit0,20files/118tests/112.50s. The original5consent permission tests remain;
+6independent lifecycle UI tests verify partial stages, exact reauthenticated
+action despite form drift, tenant/generation late-result suppression, stale
+artifact rejection, safe failure payloads and current private download URL
+release without browser storage. Typecheck passed.
+
+Native erasure42703 was traced to querying nonexistent webhook_subscriptions
+binding_id. Candidate05746d8 preserves that configuration-level subscription,
+clearing only selected-source deliveries/events. Shared subscription retention
+is required for other source workspaces, not permission expansion. Root's next
+source-pinned native run must verify the correction.
+
+Root identified/accepted the HTTP authority transaction race and owns the async
+financial Engine guard. Storage candidate95c98d0 supplies exact-control reentrant
+leases scoped to one asyncio Task and OS thread, physical flock retained through
+the last nested transaction/pool lease, no cross-Task/thread borrowing and no
+ContextVar token reset across SQLAlchemy greenlets. Four actual POSIX cases were
+added; Windows selected storage/worker guard checks12passed,6explicit POSIX
+skips/0.43s; root Linux execution remains mandatory. Ruff and mypy135passed.
+
+Idle expiration candidate11c71ad uses only the existing dedicated privacy worker
+parent timer (10seconds,25expired jobs maximum per tick), a fixed registered
+principal assigned-tenant capability and the same verified authority guard.
+Exact download expiry is independent of worker availability; no physical-purge
+outage SLA or new service is claimed. Root/P1-22 own actual idle CLI proof.
