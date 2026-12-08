@@ -1,0 +1,90 @@
+# P1-25 — Integration matrix and synthetic load evidence
+
+Status: in_progress. Assigned by the maintainer after accepting P1-21/22/24;
+the root coordinator also owns publication/deployment and the separately selected
+optional P1-23 lane. This report does not accept Phase1 or authorize Phase2.
+
+## Baseline and ownership
+
+Owned branch `codex/p1-25-integration-load`, worktree
+`C:/Users/admin/.codex/worktrees/p125-load/FinCopilot`, base
+`9e386715177c55a8098488ca23fecce5e6065dee`; clean at entry. Original checkout
+changes are preserved. No existing migration/API/privacy contract, shared native
+harness, manifest, roadmap or generated client is owned by this lane. P1-23 owns
+manual/CSV implementation and reserved0032. Root integrates and executes native
+checks sequentially under the existing VM lock.
+
+Read the effective task/dependency/step amendments, execution/documentation and
+phase planning protocols, P1-25, Phase1§1.28, traceability, HIST-01–07 and accepted
+batch reports. The CR-0001 closure and accepted tenant/source/consent separation
+remain authoritative. Stale Proposed/hard-dependency prose is not a new blocker.
+
+Recorded baseline at the accepted batch:784 Linux units,524 real restricted
+PG/RabbitMQ cases, exact10000 two200-page replays, hosted OIDC,12 preview cases,
+clean migration and genuine privacy dump/restore. Exact revisions/commands/logs
+are retained in P1-21/22/24 reports; these are inherited evidence, not a new run.
+
+## Reconciliation and implementation plan
+
+Reuse the accepted domain, sync writer/reader protocol, webhook gateway, restricted
+database roles, authenticated HTTP fixtures and privacy lifecycle. Add an explicit
+F1-001–040 source/test/layer matrix and bounded, separately selected load profiles:
+25000 records through the actual writer;100 logical source connections;1000
+verified events;1000000 canonical aggregate rows;50 authenticated API clients.
+Record timing, actual geometry, faults, exact results, query plans and resource
+footprint. No default monetary rate, SLO or enlarged SQL timeout is invented.
+
+The aggregate capacity fixture is setup, not an end-to-end ingestion result.
+Measure the identical10000-row fixture footprint before selecting capacity for
+1M. Root supplied current host6GiB,4.3GiB available and6.2GiB disk free with review
+live; these supplied figures require root's fresh native validation. This lane
+does not resize/provision resources or run SSH/native tests.
+
+Add a repeated privacy erasure/regrant/restore regression and preserve a concrete
+fail-closed result if the existing recovery contract cannot replay that history.
+Do not turn unsupported behavior into passing evidence or change privacy semantics.
+
+HIST-02 range optimization and HIST-04 enrichment reuse remain proposed; this
+task tests adopted behavior rather than implementing those optimizations. Current
+local zero-call history, protected exports/journal and real restore are reusable.
+Whole-volume encryption/TLS/custody, commercial rights, production retention and
+RPO/RTO remain separately evidenced/limited; accepted P0-09/P0-14 follow-ups do
+not automatically stop independent synthetic work.
+
+## Validation and documentation impact
+
+Initial owned checks and new test execution are pending. Local source imports
+must prepend owned `apps/api/src` and `packages/financial-domain/src` because the
+installed editable environment otherwise points to the original checkout.
+No native, provider, Actions, push, main merge or deployment was run by this lane.
+
+Create the task-specific F1/load matrix and this report. Root owns links/current
+manifest/roadmap, harness profiles and final integrated evidence. No migration is
+planned; rollback removes test/documentation artifacts and retains all accepted
+product/authority history. Phase2/N+2 proposals remain planning, with no invented
+mandatory denominator or phase authorization.
+
+## Early capacity candidate
+
+New explicit `p125_load_cases.py::test_capacity_ten_thousand_before_million`
+requires `FINCOPILOT_P125_PROFILE=capacity` on the existing fresh owned harness.
+It creates the EUR account through the real authorized service, seeds10000
+canonical rows with every constraint/trigger enabled in25-row transactions, and
+checks the actual restricted two-currency aggregate and10000 created events.
+The maintenance setup uses a local1500ms statement budget, never an increased
+application/worker SQL timeout. This is aggregate fixture setup, not a claim of
+provider ingestion throughput. The separate25000 case uses the actual writer.
+
+Capacity output records before/after pg_database_size, heap/TOAST versus index
+and total size for transactions/versions/event streams/outbox, actual WAL LSN
+growth, setup time and the exact fixture file hash. A conservative planning
+envelope is baseline DB + twice projected relation growth + all projected WAL
+unrecycled. It is explicitly not a guaranteed filesystem bound; the selected
+owned volume remains the enforced resource ceiling. Root must examine the
+actual result and available capacity before authorizing/provisioning1M storage.
+The technical receipt is private `/tmp/p125-capacity.json`; root copies it before
+the disposable profile is destroyed.
+
+Actual first small local helper checks:9 passed/3.00s, exit0. Ruff initially found
+one import ordering issue and one unused import; corrected without changing
+assertions. No capacity/PG/load pass is claimed before root native execution.
