@@ -273,18 +273,18 @@
     },
     "P1-21": {
       "accepted": true,
-      "evidence": "implementer-verified-P1-21-bounded-sandbox",
-      "revision": "4ee0c060127f8053dfa18cdc135666b23ab7b955"
+      "evidence": "maintainer-accepted-2026-12-08-bounded-sandbox",
+      "revision": "9812b5426a3750977b536f11c3b7efbb08b258e4"
     },
     "P1-22": {
       "accepted": true,
-      "evidence": "implementer-verified-P1-22-bounded-sandbox",
-      "revision": "4ee0c060127f8053dfa18cdc135666b23ab7b955"
+      "evidence": "maintainer-accepted-2026-12-08-bounded-sandbox",
+      "revision": "9812b5426a3750977b536f11c3b7efbb08b258e4"
     },
     "P1-24": {
       "accepted": true,
-      "evidence": "implementer-verified-P1-24-bounded-sandbox",
-      "revision": "4ee0c060127f8053dfa18cdc135666b23ab7b955"
+      "evidence": "maintainer-accepted-2026-12-08-bounded-sandbox",
+      "revision": "9812b5426a3750977b536f11c3b7efbb08b258e4"
     }
   },
   "report_summaries": {
@@ -476,7 +476,7 @@
       "PLAN-P1-HISTORY-001 / HIST-02 / HIST-03 / HIST-04 / HIST-05 / HIST-06 / HIST-07 (proposed planning follow-up): History optimization regression plan. Before adopting the affected optimizations, require exact result equivalence against full-reference reconciliation, zero-call local reads, unchanged enrichment idempotency, actual restricted DB/broker crash/revocation/pagination negatives, scoped export/deletion and protected restore-time anti-resurrection. Retain existing evidence and failures; planned scenarios here are not executed tests or automatic task-completion claims."
     ],
     "P1-26": [
-      "PLAN-P1-HISTORY-001 / HIST-01–07 (proposed planning follow-up): Independent phase handoff. Independently reconcile adopted/deferred history proposals, provider/contract evidence, actual storage/key/recovery controls and remaining retention/cadence/budget decisions against the intended revision. Carry qualified local history/enrichment/freshness into Phase2/3. Proposal inclusion, checklist counts and individual step completion do not approve the denominator, phase, deployment or live/paid use."
+      "PLAN-P1-HISTORY-001 / HIST-01\u00e2\u20ac\u201c07 (proposed planning follow-up): Independent phase handoff. Independently reconcile adopted/deferred history proposals, provider/contract evidence, actual storage/key/recovery controls and remaining retention/cadence/budget decisions against the intended revision. Carry qualified local history/enrichment/freshness into Phase2/3. Proposal inclusion, checklist counts and individual step completion do not approve the denominator, phase, deployment or live/paid use."
     ],
     "P1-16": [
       "Internal category service is published review/synthetic; no new HTTP/UI, provider or worker activation. Legacy free-text confirmations remain protected without guessing stable IDs.",
@@ -519,7 +519,7 @@
     "2026-12-07: P1-18 transactional domain events and recoverable authorization-bound receipt delivery verified under delegated step completion. P1-17 maintainer acceptance confirmed. Financial application deployment and independent phase acceptance remain separate.",
     "2026-12-07: P1-17 independent purpose review, uncertain transfers and explicit limited Sandbox business disclosures verified under delegated step completion and accepted ADR-021. Existing source RLS/ownership preserved; application publication and real-data use remain separate.",
     "2026-12-07: P1-16 stable taxonomy and protected category-only decisions verified under delegated step completion. All373 actual PostgreSQL/broker scenarios pass without omissions; runtime publication remains separate.",
-    "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01–07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
+    "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01\u00e2\u20ac\u201c07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
     "2026-12-07: P1-15 embedded FinGoal observations verified under delegated step completion, with immutable provenance, explicit local routes and preserved confirmed choices. Accepted P1-14 history is on main and published review/synthetic; P1-15 remains source work.",
     "2026-12-07: Phase1 task checklist prepared separately from numerical progress approval. Verified step completions retain evidence; the phase denominator and percentage remain unknown. Runtime publication is tracked separately.",
     "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",

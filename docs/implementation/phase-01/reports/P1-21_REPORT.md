@@ -539,3 +539,8 @@ Actual log: `p12124-metadata-fullref.log`; completion log:
 `p12124-completion-check.log`. This receipt resolves earlier final-metadata-pending
 notes. The receipt-only documentation commit does not change the published source
 or implemented/tested product. No GitHub push, main merge, Actions or fourth task.
+
+
+## Maintainer acceptance and publication authorization — 2026-12-08
+
+Maintainer accepted the delivered batch at revision9812b5426a3750977b536f11c3b7efbb08b258e4 and explicitly authorized push, main integration and deployment to fincopilot.rootnode.cv preserving review/synthetic. Historical implementation/test evidence and limitations above remain unchanged. Publication is separate from task acceptance; its actual outcome belongs in the new publication receipt. P1-23 and P1-25 are separately authorized next work, not included in this accepted runtime release.
