@@ -421,6 +421,7 @@
       "Internal readiness service is published review/synthetic; no new HTTP/UI/provider call/cache activation. Current bank-history completeness/source-sync and causal enrichment alignment remain unknown; explicit caller age policy required. Quality never grants access or implements future analytics/obligations."
     ],
     "P1-20": [
+      "Source review: bounded local Owner history, account/review UI, exact allocations, conflict handling and qualified readiness are verified. Limited recipient API/UI awaits the explicit ADR-021 decision; P1-21 export/erasure remains separate. This step is not completed or deployed.",
       "PLAN-P1-HISTORY-001 / HIST-03 (proposed planning follow-up): Read local history without provider calls. Plan lists/details/filters against the canonical PostgreSQL repository, with zero provider calls on opening/reopening history. Refresh requests a separate bounded job. Verify authorized stored-history reads during provider outage, cross-tenant/source denial and visible stale/partial states. Local retention, permission to view and permission to acquire new facts remain independent."
     ],
     "P1-21": [
@@ -460,6 +461,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: P1-20 Owner financial API/UI entered source review after native unit/web/PostgreSQL, real OIDC and preview verification. Limited recipient API/UI decision pending;19 completed steps remain. Runtime stays on accepted P1-19 review/synthetic; no application deployment.",
     "2026-12-07: Accepted main91255b1 published review/synthetic through schema0028. OIDC/session-concurrency and atomic reset repairs included; health/ready200, six healthy services, private/public browser checks and retained data/access verified.19 completed steps, unknown percentage; no provider/worker activation. CI security-history and hosted preview remain follow-ups.",
     "2026-12-07: Reset repair accepted. OIDC/session-concurrency correction passes local functional regression, including two fresh registration/tenant A/B flows and the full445-case real-worker profile. Historical failures retained;19 steps closed, no approved phase denominator, P1-20 not started and no application rollout.",
     "2026-12-07: Maintainer-accepted P1-19 retained. Bounded atomic demo-reset repair passes full PostgreSQL/worker regression with unchanged1500ms SQL timeout; source review pending. Hosted OIDC enrollment/A/B E2E remains a separate failed check. No application rollout.",

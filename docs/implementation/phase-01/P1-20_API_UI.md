@@ -1,6 +1,6 @@
 # P1-20 — Financial API and Frontend
 
-Status: implementation in_progress; see [actual report](reports/P1-20_REPORT.md) | Phase: 1 | Criticality: high
+Status: review; actual ADR-021 API/UI decision pending; see [report](reports/P1-20_REPORT.md) | Phase: 1 | Criticality: high
 
 ## Objective
 

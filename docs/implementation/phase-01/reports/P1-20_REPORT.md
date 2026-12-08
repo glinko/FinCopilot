@@ -1,6 +1,8 @@
 # P1-20 — Financial API and Frontend
 
-Status: in_progress. Continuation after maintainer acceptance of the main
+Status: review, pending a real ADR-021 API/UI decision. Closure is not recorded;
+no independent step review is imposed under STEP_ACCEPTANCE_POLICY. This task
+is not completed while that scope question remains. Continuation after maintainer acceptance of the main
 review/synthetic publication. Base8aa5c965bb30a335d2cf25aa57c24abf14c154c2;
 branch codex/p1-20-financial-ui in the owned history-integration worktree.
 Exactly one task; original root checkout/design changes preserved. No app
@@ -215,3 +217,41 @@ bounded empty history; all financial writes/unknown routes remain forbidden.
 Keep `state.forbidden == 0` and the outbound-request guard. The navigation test now
 visits Transactions/Connections too. Corrected preview still needs execution.
 No product/API/backend-source change is made to address this fixture mismatch.
+
+## Final review checkpoint
+
+At11b7c0de8b4c1c01ccf851282de44e22eb0bf8ab the corrected exact-read fixture
+passes all12 actual Chromium preview scenarios/1.1min, including all16 current
+navigation routes, responsive themes/keyboard, strict forbidden/outbound guards,
+draft/scroll retention, late data, scope changes and expiry. Native command
+`python3 scripts/verify-tenant-frontend.py`, exit0, fingerprinted production web
+source unchanged fromd9 and owned cleanup verified. Log:
+`/srv/fincopilot/deployment-records/p120-preview-final-preview.log`.
+
+The final metadata change sets review solely for the pending maintainer decision:
+ADR-021 says "Actual enrollment, UI, broader roles and real-data disclosure stay
+separately gated." The requested extension is synthetic-only read-only recipient
+presentation of the already authorized limited projection, retaining exact fields
+and independent grant authority. No recipient endpoint/UI, new role, broad source
+access or acceptance is implemented by assuming a reply. The existing internal
+projection and its actual DB regression remain. API/UI approval/decline must be
+recorded before affected work/closure; further ordinary code review is not imposed.
+
+| Obligation | Actual result / handoff |
+|---|---|
+| Local Owner account/history/filter/review/readiness API/UI | Verified against actual canonical source and generated client; no provider acquisition or bank mutation |
+| Exact Money, category/purpose fences, atomic allocations, drafts |645 units;106 web; nine focused HTTP/PG cases; actual OIDC browser keyboard/422/409/save/cancel assertions |
+| Source/tenant/session/consent isolation |375 current PG cases, permitted79 broker skips; actual A/B and subset/revocation negatives; preserved non-bypass roles |
+| Schema/data preservation and recovery | No migration change; all28 pins retained; clean/recovery/protected0028 restore and DB-loss checks pass |
+| Browser connection/import/repair/disconnect/privacy and layout | Real OIDC flow passes atb03;12 independent strict preview cases pass at11b7 |
+| Limited recipient public surface | Pending actual ADR-021 API/UI decision; no false HTTP/UI positive claim |
+| Async export/erase/retention | P1-21 remains separate; not a simulated successful P1-20 operation |
+| Security / CI / deployment | Task secret delta checked; unchanged detectors/thresholds; no full-history/dependency/image/hosted-CI pass or deployment inferred |
+
+Current completed count remains19/26 visible, mandatory denominator/percentage
+unknown. Independent phase closure remains P1-26. Source code stayed byte-identical
+across the final test/fixture/documentation revisions as explicitly checked on the
+VM; full test/implementation hashes and log locations above remain distinct.
+Original root design/roadmap edits and main8aa5c96 are preserved. No push, new
+Actions run or application rollout. Final source/metadata/secret checks are recorded
+in the closing evidence below, without rewriting earlier failures.

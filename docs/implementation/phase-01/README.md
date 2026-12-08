@@ -15,8 +15,9 @@ real-worker cases pass. Clean/recovery/protected0028 restore, two fresh full OID
 flows with zero browser API5xx and12 preview cases pass. Final source/metadata
 checks pass; maintainer accepted18a9402 and main91255b1 is deployed. Original failures and reset440-case evidence stay
 historical. No GitHub CI/security-job or phase acceptance inferred.
-P1-20 now in progress on codex/p1-20-financial-ui from8aa5c96; local financial
-API/UI and actual verification are tracked in [its report](reports/P1-20_REPORT.md).
+P1-20 now at review on codex/p1-20-financial-ui from8aa5c96; verified Owner API/UI
+and the actual pending ADR-021 recipient-surface decision are tracked in
+[its report](reports/P1-20_REPORT.md). No blanket independent step review is added.
 No completion/deployment of P1-20 is inferred. Main91255b1 pushed and deployed review/synthetic, schema0028;
 health/ready200, six healthy services and private/public browser checks pass.
 Automatic main CI passes quality/PG-worker; security-history/hosted preview remain
