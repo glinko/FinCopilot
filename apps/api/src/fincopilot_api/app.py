@@ -26,6 +26,8 @@ from fincopilot_api.finance_routes import router as finance_router
 from fincopilot_api.financial_history_routes import router as financial_history_router
 from fincopilot_api.oidc import OIDC
 from fincopilot_api.portal_routes import router as portal_router
+from fincopilot_api.privacy_admission import PrivacyAdmissionMiddleware
+from fincopilot_api.privacy_lifecycle_routes import router as privacy_lifecycle_router
 from fincopilot_api.privacy_routes import router as privacy_router
 from fincopilot_api.routes import router
 from fincopilot_api.sandbox_connector_routes import router as sandbox_connector_router
@@ -58,6 +60,7 @@ def base_app() -> FastAPI:
     app.include_router(portal_router)
     app.include_router(synthetic_router)
     app.include_router(privacy_router)
+    app.include_router(privacy_lifecycle_router)
     app.include_router(connector_router)
     app.include_router(sandbox_connector_router)
     app.include_router(account_setup_router)
@@ -100,7 +103,11 @@ def create_app(
         app.state.cache = cache
         app.state.oidc = OIDC(settings)
         app.state.sessions_store = Sessions(settings, cache)
-        app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
+        app.state.sessions = async_sessionmaker(
+            engine,
+            expire_on_commit=False,
+            info={"privacy_control_file": settings.privacy_control_file},
+        )
         app.state.webhook_gateway = None
         if settings.webhook_config_file is not None:
             from fincopilot_api.providers.webhooks import WebhookGateway, load_webhook_config
@@ -148,6 +155,7 @@ def create_app(
     app = base_app()
     app.state.telemetry = telemetry
     app.router.lifespan_context = lifespan
+    app.add_middleware(PrivacyAdmissionMiddleware)
     app.add_middleware(ErrorBoundaryMiddleware)
     app.add_middleware(
         CORSMiddleware,
