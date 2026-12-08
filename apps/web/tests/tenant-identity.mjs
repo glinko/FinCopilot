@@ -746,11 +746,55 @@ try {
   require((await disconnected).status() === 200);
   const retained = await api(page, "/api/v1/financial/transactions/" + financialId + "?mode=unified", { headers: proofs(active, a) });
   require(retained.status === 200 && retained.data.transaction.amount.amount_minor === "-9007199254740993");
+  stage = "P1-20 recipient registration without implicit enrollment";
+  const recipientContext = await context(), recipientPage = await recipientContext.newPage();
+  await recipientPage.goto(origin + "/api/auth/login?mode=register");
+  for (const [id, value] of [
+    ["username", input.username + "-business"],
+    ["email", input.username + "-business@example.invalid"],
+    ["firstName", "Synthetic"], ["lastName", "Business Recipient"],
+    ["password", input.registration_password], ["password-confirm", input.registration_password],
+  ]) if (await recipientPage.locator("#" + id).count()) await recipientPage.locator("#" + id).fill(value);
+  await recipientPage.locator('input[type="submit"]').click();
+  await recipientPage.waitForURL(origin + "/today", { timeout: 15000 });
+  await recipientPage.getByRole("heading", { name: "No organization access yet" }).waitFor();
+  const unenrolled = await session(recipientPage);
+  require(unenrolled.active_tenant === null && (await api(recipientPage, "/api/v1/tenants")).data.items.length === 0);
+  const sharedBusiness = spaces.find(w => w.type === "business");
+  require(sharedBusiness);
+  stage = "P1-20 synthetic Owner grant for actual Accountant recipient";
+  control("share_business", { workspace: spaces[0].id, business: sharedBusiness.id, recipient: unenrolled.user.id });
+  await recipientPage.goto(origin + "/business-shares?business=" + sharedBusiness.id);
+  const recipientSession = await choose(recipientPage, a);
+  stage = "P1-20 real permitted business list and strict eight fields";
+  const permitted = await api(recipientPage, "/api/v1/business-projections?business_id=" + sharedBusiness.id, { headers: proofs(recipientSession, a) });
+  require(permitted.status === 200 && permitted.data.items.length === 1 && permitted.data.next_offset === null);
+  const businessEntry = permitted.data.items[0];
+  require(Object.keys(businessEntry).sort().join(",") === ["id", "business_id", "amount_minor", "currency", "currency_exponent", "date", "merchant", "purpose"].sort().join(","));
+  require(businessEntry.amount_minor === "-84000" && businessEntry.purpose === "business");
+  await recipientPage.getByText("−840.00 USD", { exact: true }).waitFor();
+  await recipientPage.getByRole("link", { name: "Open permitted entry", exact: true }).click();
+  await recipientPage.getByRole("heading", { name: "Synthetic shared business merchant", exact: true }).waitFor();
+  require(await recipientPage.getByText("−840.00 USD", { exact: true }).isVisible());
+  require(await recipientPage.getByRole("button", { name: /Save|Edit|Export|Connect/ }).count() === 0);
+  require(!(await recipientPage.locator("main").textContent()).includes("Synthetic hosted cash"));
+  for (const path of ["/accounts/" + accountRows.data[0].id, "/financial/transactions/" + financialId, "/financial/transactions/" + financialId + "/history"]) {
+    require((await api(recipientPage, "/api/v1" + path + "?mode=unified", { headers: proofs(recipientSession, a) })).status === 404);
+  }
   stage = "P1-20 actual privacy withdrawal denies retained source reads";
   await page.goto(origin + "/settings/privacy");
   const withdrawn = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/consents/" + explicitConsent.data.id + "/revoke"));
   await page.getByRole("button", { name: "Revoke permission", exact: true }).click();
   require((await withdrawn).status() === 204);
+  stage = "P1-20 consent withdrawal removes recipient projection";
+  await recipientPage.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await recipientPage.getByRole("alert").filter({ hasText: "Shared entry unavailable" }).waitFor();
+  require(await recipientPage.getByRole("heading", { name: "Synthetic shared business merchant", exact: true }).count() === 0);
+  const recipientAfter = await session(recipientPage);
+  require((await api(recipientPage, "/api/v1/business-projections/" + businessEntry.id, { headers: proofs(recipientAfter, a) })).status === 404);
+  const withdrawnList = await api(recipientPage, "/api/v1/business-projections?business_id=" + sharedBusiness.id, { headers: proofs(recipientAfter, a) });
+  require(withdrawnList.status === 200 && withdrawnList.data.items.length === 0);
+  await recipientContext.close();
   active = await session(page);
   require((await api(page, "/api/v1/financial/transactions/" + financialId + "/history?mode=unified", { headers: proofs(active, a) })).status === 404);
   await page.goto(origin + "/transactions");

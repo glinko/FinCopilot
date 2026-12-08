@@ -96,6 +96,8 @@ def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
         "/health",
         "/ready",
         "/api/v1/meta",
+        "/api/v1/business-projections",
+        "/api/v1/business-projections/{projection_id}",
         "/api/v1/financial/categories",
         "/api/v1/financial/transactions",
         "/api/v1/financial/transactions/{identity}",

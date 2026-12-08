@@ -1,5 +1,14 @@
 # P1-20 — Financial API and Frontend
 
+Resume2026-12-08: maintainer explicitly approved the pending read-only recipient
+API/UI extension, «Да. Разрешить»; [ADR-022](../../../decisions/ADR-022-business-projection-read-surface.md)
+records the bounded decision. Resuming exactly P1-20 from48fe5a5 on the same clean
+codex/p1-20-financial-ui worktree; no other source claim or user edits touched.
+New scope: strict eight-field read/list BFF and tenant-bound recipient pages over
+existing grants, with actual HTTP/DB and UI negatives. No grant/role writer,
+migration, provider call, new infrastructure, push or deployment. Prior review
+and test records below remain historical; closure awaits new verification.
+
 Status: review, pending a real ADR-021 API/UI decision. Closure is not recorded;
 no independent step review is imposed under STEP_ACCEPTANCE_POLICY. This task
 is not completed while that scope question remains. Continuation after maintainer acceptance of the main

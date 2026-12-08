@@ -12,6 +12,7 @@ from starlette.middleware.cors import CORSMiddleware
 from fincopilot_api import __version__
 from fincopilot_api.account_setup_routes import router as account_setup_router
 from fincopilot_api.auth_routes import auth
+from fincopilot_api.business_projection_routes import router as business_projection_router
 from fincopilot_api.connection_routes import router as connection_router
 from fincopilot_api.connector_routes import router as connector_router
 from fincopilot_api.database import create_database
@@ -52,6 +53,7 @@ def base_app() -> FastAPI:
     app.include_router(workspace_router)
     app.include_router(finance_router)
     app.include_router(financial_history_router)
+    app.include_router(business_projection_router)
     app.include_router(tenant_router)
     app.include_router(portal_router)
     app.include_router(synthetic_router)

@@ -74,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sidebar-footer">
           <span className="preview-dot" /> Development preview
           <p>Synthetic only · No bank connected</p>
+          <Link href="/business-shares">Shared business entries</Link>
           <Link href="/" className="back-link">
             About this preview <ArrowUpRight size={14} aria-hidden="true" />
           </Link>

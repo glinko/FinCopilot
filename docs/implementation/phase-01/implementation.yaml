@@ -218,7 +218,7 @@ tasks:
   report: reports/P1-19_REPORT.md
 - id: P1-20
   name: Financial API and Frontend
-  status: review
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

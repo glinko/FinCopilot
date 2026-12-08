@@ -482,7 +482,7 @@ def compose(*args,stdin=None):
   index=args.index('psql')+1
   args=(*args[:index],'-v','VERBOSITY=sqlstate',*args[index:])
  return s.docker('compose','--project-name',project,'--env-file',ENV,'-f',COMPOSE,*args,stdin=stdin)
-if cmd['op'] in ('enroll','revoke','suspend','seed_finance','seed_portal','portal_reviewer'):
+if cmd['op'] in ('enroll','revoke','suspend','seed_finance','share_business','seed_portal','portal_reviewer'):
  sql="SELECT id FROM app.tenants WHERE slug='fincopilot';"
  tenant=compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-XAtqc',sql).strip()
  assert re.fullmatch(r'[a-f0-9-]{36}',tenant)
@@ -504,6 +504,17 @@ if cmd['op'] in ('enroll','revoke','suspend','seed_finance','seed_portal','porta
   sql="BEGIN; INSERT INTO app.provider_namespaces(id,tenant_id,provider,environment,configuration_ref) VALUES ('"+namespace+"','"+tenant+"','mock','synthetic','reviewed_hosted'); SET LOCAL ROLE fincopilot_app; "
   sql+="SELECT set_config('fincopilot.user_id',(SELECT id::text FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"'),true); SELECT * FROM app.verify_tenant('"+tenant+"'); SELECT set_config('fincopilot.tenant_id','"+tenant+"',true); "
   sql+="DO $$ DECLARE link uuid; account uuid; BEGIN link=app.finance_connection('"+workspace+"','"+namespace+"','hosted-link'); account=app.finance_account('"+workspace+"',link,'"+account+"'::jsonb); PERFORM app.finance_import('"+workspace+"',account,'hosted-source',0,'"+facts+"'::jsonb); PERFORM app.finance_balance('"+workspace+"',account,'hosted-observation','"+balance+"'::jsonb); END $$; COMMIT;"
+ elif cmd['op']=='share_business':
+  workspace,business,recipient=[cmd[x] for x in ('workspace','business','recipient')]
+  assert all(re.fullmatch(r'[a-f0-9-]{36}',x) for x in (workspace,business,recipient))
+  facts=json.dumps({'amount_minor':'-120000','source_amount_minor':'-120000','source_sign':'debit_negative','currency':'USD','currency_exponent':2,'transaction_date':'2026-11-25','status':'posted','merchant_name':'Synthetic shared business merchant','provider_category':None})
+  classification=json.dumps({'purpose':'unknown','category':None,'economic_type':'expense','tax_review_status':'not_reviewed','source_revision':1,'classification_revision':0,'provenance':'user_confirmed','confidence':None,'model_version':None})
+  parts=json.dumps([{'workspace_id':business,'amount_minor':'-84000','currency':'USD','currency_exponent':2,'purpose':'business'},{'workspace_id':workspace,'amount_minor':'-36000','currency':'USD','currency_exponent':2,'purpose':'personal'}])
+  # Maintenance enrolls a synthetic fixture only. Every financial operation and
+  # grant below runs as the real Owner through the accepted restricted functions.
+  sql="BEGIN; INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES ('"+tenant+"','"+recipient+"','tenant_user'); INSERT INTO app.memberships(id,tenant_id,workspace_id,user_id,role) VALUES (gen_random_uuid(),'"+tenant+"','"+business+"','"+recipient+"','Accountant'); SET LOCAL ROLE fincopilot_app; "
+  sql+="SELECT set_config('fincopilot.user_id',(SELECT id::text FROM app.users WHERE oidc_subject='"+SUBJECT+"'),true); SELECT * FROM app.verify_tenant('"+tenant+"'); SELECT set_config('fincopilot.tenant_id','"+tenant+"',true); "
+  sql+="DO $$ DECLARE account uuid; target uuid; snapshot jsonb; BEGIN SELECT id INTO STRICT account FROM app.accounts WHERE source_workspace_id='"+workspace+"' AND external_id='hosted-cash'; target=app.finance_import('"+workspace+"',account,'hosted-business-portion',0,'"+facts+"'::jsonb); PERFORM app.finance_classify('"+workspace+"',target,'"+classification+"'::jsonb); snapshot=app.attribution_snapshot(target); PERFORM app.attribution_review(target,snapshot->>'input_token',(snapshot->>'review_revision')::integer,'mixed','confirmed',gen_random_uuid(),'"+parts+"'::jsonb); snapshot=app.attribution_snapshot(target); PERFORM app.business_projection_grant(target,snapshot->>'input_token','"+business+"','"+recipient+"',gen_random_uuid()); END $$; COMMIT;"
  elif cmd['op']=='revoke': sql="UPDATE app.tenant_memberships SET status='revoked' WHERE tenant_id='"+tenant+"';"
  else: sql="UPDATE app.tenants SET status='suspended' WHERE id='"+PARTNER+"';"
  compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)

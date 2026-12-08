@@ -136,8 +136,8 @@ it("formats integer minor units beyond Number precision without rounding", () =>
 it("loads the standalone transaction controls under its keyed scope", async () => {
   render(<FinancialTransaction identity="transaction" />);
   expect(await screen.findByLabelText("Internal category")).toBeEnabled();
-  expect(screen.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Save purpose", exact: true })).toBeEnabled();
+  expect(screen.getByRole("heading", { name: "Transaction" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Save purpose" })).toBeEnabled();
 });
 
 it("parses decimal form input exactly and rejects rounding or scientific notation", () => {
