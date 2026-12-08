@@ -15,9 +15,30 @@ from pathlib import Path
 SPEC = importlib.util.spec_from_file_location("dev_stack", Path(__file__).with_name("dev-stack.py"))
 STACK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STACK)
+EXPORT_SPEC = importlib.util.spec_from_file_location(
+    "pytest_evidence_export", Path(__file__).with_name("pytest-evidence-export.py")
+)
+EXPORT = importlib.util.module_from_spec(EXPORT_SPEC)
+EXPORT_SPEC.loader.exec_module(EXPORT)
 
 
-def main(isolated_only=False, task_checks=False):
+def main(isolated_only=False, task_checks=False, evidence_dir=None):
+    selected_exports = (
+        ("backend-task-checks",)
+        if task_checks
+        else (
+            "backend-current",
+            "backend-golden",
+            "backend-clean",
+            "backend-recovery",
+            "backend-privacy-restore",
+        )
+    )
+    exporter = (
+        EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, selected_exports)
+        if evidence_dir is not None
+        else None
+    )
     if isolated_only:
         # No live .env, database or shared service is read in this mode. Actual
         # nonce ownership/network/cleanup checks below are identical in both modes.
@@ -378,6 +399,8 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                     timeout=30,
                 )
                 print(STACK.redact(output, values), end="", flush=True)
+                if exporter is not None:
+                    exporter.from_runner(compose, "backend-" + profile)
                 if profile == "privacy-restore":
                     ownership()
                     # The runner's private journal/head are outside this SQL dump.
@@ -533,6 +556,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Only the exact P1-23/P1-25 scoped integration checks; requires --isolated-only.",
     )
+    parser.add_argument(
+        "--evidence-dir",
+        type=Path,
+        help="Opt-in successful sanitized JUnit exports to an existing private mode0700 directory.",
+    )
     arguments = parser.parse_args()
     if arguments.task_checks and not arguments.isolated_only:
         parser.error("--task-checks requires --isolated-only")
@@ -545,7 +573,11 @@ if __name__ == "__main__":
                 raise STACK.StackError(
                     "Backend verification already running; wait for that run to finish."
                 ) from None
-            main(isolated_only=arguments.isolated_only, task_checks=arguments.task_checks)
+            main(
+                isolated_only=arguments.isolated_only,
+                task_checks=arguments.task_checks,
+                evidence_dir=arguments.evidence_dir,
+            )
     except STACK.StackError as error:
         raise SystemExit(str(error))
     except Exception:
