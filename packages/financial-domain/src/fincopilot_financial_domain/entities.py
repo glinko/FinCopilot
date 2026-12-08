@@ -30,7 +30,7 @@ class Account:
     connection_id: UUID
     source_workspace_id: UUID
     details: AccountInput
-    provider: Literal["mock", "quiltt"] = "mock"
+    provider: Literal["mock", "quiltt", "manual"] = "mock"
 
 
 @dataclass(frozen=True, slots=True)

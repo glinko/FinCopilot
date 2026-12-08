@@ -1,0 +1,250 @@
+"""Actual restricted manual writers, duplicate review, privacy and BFF boundaries."""
+
+import json
+from uuid import uuid4
+
+import pytest
+from financial_fixture import tenant_transaction
+from fincopilot_api import manual_import, privacy
+from fincopilot_api.manual_import_contracts import (
+    CsvConfirmRequest,
+    CsvPreviewRequest,
+    ManualAccountCreate,
+)
+from fincopilot_financial_domain.errors import FinancialConflict, FinancialValidation
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from test_finance import ledger as ledger
+from test_privacy_lifecycle import claim, finish, request_job
+from test_privacy_lifecycle import lifecycle_control as lifecycle_control
+from test_privacy_lifecycle import lifecycle_http as lifecycle_http
+from test_privacy_lifecycle import lifecycle_worker as lifecycle_worker
+
+pytestmark = pytest.mark.integration
+MAPPING = {
+    "sign": "debit_negative",
+    "date_column": "date",
+    "amount_column": "amount",
+    "description_column": "description",
+    "source_id_column": "id",
+}
+CSV = "date,description,amount,id\n2026-12-01,Synthetic store,-90071992547409.93,one\n2026-12-02,Synthetic income,20.01,two\n"
+
+
+async def account(ledger, *, workspace=None):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        return await manual_import.create_account(
+            context,
+            ManualAccountCreate(
+                workspace_id=workspace or ledger[3].id,
+                request_id=uuid4(),
+                name="Synthetic manual",
+                currency="USD",
+            ),
+        )
+
+
+def request(identity, *, content=CSV, mapping=None):
+    return CsvPreviewRequest(account_id=identity, csv_text=content, mapping=mapping or MAPPING)
+
+
+async def imported(ledger, value, *, expected=None, acknowledged=None, identity=None):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        before = expected or await manual_import.preview(context, value)
+        return await manual_import.confirm(
+            context,
+            CsvConfirmRequest(
+                **value.model_dump(),
+                request_id=identity or uuid4(),
+                confirmed=True,
+                preview_digest=before.digest,
+                acknowledged_rows=before.requires_acknowledgment
+                if acknowledged is None
+                else acknowledged,
+            ),
+        )
+
+
+async def test_manual_stable_identity_replay_and_exact_financial_events(ledger, migration_engine):
+    current = await account(ledger)
+    assert current.provider == "manual"
+    value = request(current.id)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        preview = await manual_import.preview(context, value)
+    assert not preview.issues and preview.rows[0].amount_minor == "-9007199254740993"
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.transactions WHERE account_id=:id"),
+                {"id": current.id},
+            )
+            == 0
+        )
+    identity = uuid4()
+    receipt = await imported(ledger, value, expected=preview, identity=identity)
+    assert receipt.created == 2 and receipt.unchanged == 0
+    assert await imported(ledger, value, expected=preview, identity=identity) == receipt
+    later = await imported(ledger, value)
+    assert (
+        later.transactions == receipt.transactions and later.created == 0 and later.unchanged == 2
+    )
+    with migration_engine.connect() as db:
+        assert db.execute(
+            text(
+                "SELECT amount_minor FROM app.transaction_versions WHERE transaction_id=ANY(:ids) ORDER BY amount_minor"
+            ),
+            {"ids": receipt.transactions},
+        ).scalars().all() == [-9007199254740993, 2001]
+        assert (
+            db.scalar(
+                text(
+                    "SELECT count(*) FROM app.event_outbox WHERE aggregate_id=ANY(:ids) AND event_type='transaction.created'"
+                ),
+                {"ids": receipt.transactions},
+            )
+            == 2
+        )
+        assert (
+            db.scalar(
+                text(
+                    "SELECT bool_and(authorization_proof IS NOT NULL) FROM app.event_outbox WHERE aggregate_id=ANY(:ids) AND event_type='transaction.created'"
+                ),
+                {"ids": receipt.transactions},
+            )
+            is True
+        )
+    changed = value.model_copy(update={"csv_text": CSV.replace("20.01", "20.02")})
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        preview = await manual_import.preview(context, changed)
+    assert [issue.reason for issue in preview.issues] == ["source_id_conflict"]
+    with pytest.raises(FinancialValidation):
+        await imported(ledger, changed, expected=preview)
+
+
+async def test_identical_purchases_without_ids_require_review_and_stay_distinct(ledger):
+    current = await account(ledger)
+    content = "date,description,amount\n2026-12-01,Same shop,-1.00\n2026-12-01,Same shop,-1.00\n"
+    value = request(
+        current.id,
+        content=content,
+        mapping={k: v for k, v in MAPPING.items() if k != "source_id_column"},
+    )
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        preview = await manual_import.preview(context, value)
+    assert preview.requires_acknowledgment == [1, 2]
+    with pytest.raises(FinancialConflict):
+        await imported(ledger, value, expected=preview, acknowledged=[])
+    receipt = await imported(ledger, value, expected=preview)
+    assert receipt.created == 2 and len(set(receipt.transactions)) == 2
+    with pytest.raises(FinancialConflict):
+        await imported(ledger, value, expected=preview)
+    again = await imported(ledger, value)
+    assert again.created == 2 and not set(again.transactions).intersection(receipt.transactions)
+
+
+async def test_foreign_owner_provider_account_and_revocation_cannot_import(ledger):
+    current = await account(ledger)
+    for actor, identity in ((ledger[2], current.id), (ledger[1], ledger[8].id)):
+        with pytest.raises(DBAPIError) as denied:
+            async with tenant_transaction(ledger[0], actor) as context:
+                await manual_import.preview(context, request(identity))
+        assert denied.value.orig.sqlstate == "42501"
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        consents = await privacy.list_consents(context)
+        await privacy.revoke(
+            context, next(item.id for item in consents if item.purpose == "financial_data")
+        )
+    with pytest.raises(DBAPIError) as denied:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await manual_import.preview(context, request(current.id))
+    assert denied.value.orig.sqlstate == "42501"
+
+
+async def test_actual_bff_manual_endpoints_reject_wrong_tenant_and_validate_stream(
+    lifecycle_http, ledger
+):
+    client, login, *_ = lifecycle_http
+    headers = await login(ledger[1])
+    response = await client.post(
+        "/api/v1/manual/accounts",
+        headers=headers,
+        json={
+            "workspace_id": str(ledger[3].id),
+            "request_id": str(uuid4()),
+            "name": "Synthetic UI manual",
+            "currency": "USD",
+        },
+    )
+    assert response.status_code == 201
+    value = request(response.json()["id"])
+    preview = await client.post(
+        "/api/v1/manual/csv/preview", headers=headers, json=value.model_dump(mode="json")
+    )
+    assert preview.status_code == 200
+    assert (
+        await client.post(
+            "/api/v1/manual/csv/preview",
+            headers={**headers, "X-Tenant-Id": str(uuid4())},
+            json=value.model_dump(mode="json"),
+        )
+    ).status_code in {404, 409}
+    response = await client.post(
+        "/api/v1/manual/csv/confirm",
+        headers=headers,
+        json={
+            **value.model_dump(mode="json"),
+            "request_id": str(uuid4()),
+            "preview_digest": preview.json()["digest"],
+            "confirmed": True,
+            "acknowledged_rows": [],
+        },
+    )
+    assert response.status_code == 200 and response.json()["created"] == 2
+
+
+async def test_manual_provenance_export_and_erasure_follow_existing_privacy(
+    lifecycle_http, lifecycle_worker, lifecycle_control, ledger, migration_engine
+):
+    current = await account(ledger)
+    receipt = await imported(ledger, request(current.id))
+    headers, export, _ = await request_job(lifecycle_http, ledger)
+    hint = await claim(ledger, export["id"])
+    assert await finish(lifecycle_worker, lifecycle_control, hint) == "ready"
+    downloaded = await lifecycle_http[0].get(
+        f"/api/v1/privacy/jobs/{export['id']}/download", headers=headers
+    )
+    assert downloaded.status_code == 200
+    records = [json.loads(line) for line in downloaded.content.splitlines()]
+    versions = [row for row in records if row.get("record_type") == "manual_version"]
+    assert len(versions) == 2 and all(row["source_kind"] == "manual_csv" for row in versions)
+    assert versions[0]["amount_minor"] in {"-9007199254740993", "2001"}
+    assert all("source_hash" not in row for row in versions)
+    _, deletion, _ = await request_job(
+        lifecycle_http,
+        ledger,
+        {
+            "kind": "delete",
+            "scope": {"kind": "workspace", "workspace_id": str(ledger[3].id)},
+            "request_id": str(uuid4()),
+        },
+    )
+    assert (
+        await finish(lifecycle_worker, lifecycle_control, await claim(ledger, deletion["id"]))
+        == "waiting_backup"
+    )
+    with migration_engine.connect() as db:
+        for table in ("manual_import_rows", "manual_import_batches"):
+            assert (
+                db.scalar(
+                    text(f"SELECT count(*) FROM app.{table} WHERE tenant_id=:tenant"),
+                    {"tenant": ledger[3].tenant_id},
+                )
+                == 0
+            )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.transactions WHERE id=ANY(:ids)"),
+                {"ids": receipt.transactions},
+            )
+            == 0
+        )

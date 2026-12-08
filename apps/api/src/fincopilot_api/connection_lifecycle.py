@@ -43,7 +43,7 @@ class LifecycleView(ConnectorModel):
     tenant_id: UUID
     id: UUID
     workspace_id: UUID
-    provider: Literal["mock", "quiltt"]
+    provider: Literal["mock", "quiltt", "manual"]
     environment: Literal["synthetic", "sandbox"]
     revision: int
     generation: int
@@ -107,7 +107,11 @@ async def current(
         if not isinstance(row, dict):
             raise ConnectorFailure(404)
         return LifecycleView.model_validate(
-            {**row, "repair_available": row["provider"] == "mock" or sandbox_enabled}
+            {
+                **row,
+                "repair_available": row["provider"] != "manual"
+                and (row["provider"] == "mock" or sandbox_enabled),
+            }
         )
     except DBAPIError as error:
         raise failure(error) from None
