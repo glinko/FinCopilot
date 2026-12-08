@@ -227,3 +227,17 @@ role and actual privacy dump/restore both pass in the same invocation. Log:
 /srv/fincopilot/deployment-records/p12124-focused-recovery.log. The2actual persistent
 broker cases, idle expiry, full regression and hosted checks remain pending; this
 checkpoint does not claim budget-independent queue proof or task completion.
+
+### Actual privacy budget/queue independence
+
+At53aded2, the2 named real RabbitMQ/CLI cases pass104.88s, zero skips and exact
+identity XML validation. The existing privacy worker processes the authorized
+local erasure despite an exhausted explicit synthetic financial cap and32queued
+historical wakeups; the separate history queue stays pending. The export case
+also proves persistent delivery, restart/duplicate idempotency and idle expiry
+with no new delivery or HTTP read. Full Linux units784pass52.23s. Log:
+p12124-focused-broker.log. Earlier988b6fb full-worker attempt failed after314passes
+with QueueNotFound in P1-21 publisher routing; source53aded2 fixes that registry
+without changing budget semantics or any SQL/task deadline. Full combined and
+hosted checks remain pending. No CPU-saturation/elapsed-time SLA, external deletion,
+backup expiry or real-provider price/invoice claim is made by these2 cases.
