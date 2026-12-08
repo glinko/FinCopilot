@@ -173,6 +173,45 @@ it("creates only an explicitly selected manual account without inventing ownersh
   });
 });
 
+it.each(["resolve", "reject"])(
+  "keeps a newly created source when the initial account read settles late (%s)",
+  async (outcome) => {
+    let resolve!: (rows: (typeof account)[]) => void;
+    let reject!: (error: Error) => void;
+    f.list.mockReturnValue(
+      new Promise((yes, no) => {
+        resolve = yes;
+        reject = no;
+      }),
+    );
+    f.create.mockResolvedValue({
+      ...account,
+      id: "new-manual",
+      name: "New source",
+    });
+    render(<ManualImport />);
+    await waitFor(() => expect(f.list).toHaveBeenCalledOnce());
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("Account name"), "New source");
+    await user.click(
+      screen.getByRole("button", { name: "Create manual account" }),
+    );
+    await screen.findByText(/Manual source created/);
+    expect(screen.getByLabelText("Manual account")).toHaveValue("new-manual");
+    await act(async () => {
+      if (outcome === "resolve") resolve([account]);
+      else reject(new Error("Synthetic delayed list failure"));
+    });
+    expect(screen.getByLabelText("Manual account")).toHaveValue("new-manual");
+    expect(
+      screen.getByRole("option", { name: "New source (USD)" }),
+    ).toBeVisible();
+    expect(screen.getByText(/Manual source created/)).toBeVisible();
+    expect(f.preview).not.toHaveBeenCalled();
+    expect(f.confirm).not.toHaveBeenCalled();
+  },
+);
+
 it("previews exact money and requires a second explicit confirmation", async () => {
   render(<ManualImport />);
   const user = await draft();

@@ -64,6 +64,7 @@ function ScopedManual({ workspace }: { workspace: string }) {
   const controller = useRef<AbortController | null>(null);
   const file = useRef<HTMLInputElement | null>(null);
   const version = useRef(0);
+  const accountsRevision = useRef(0);
   const creation = useRef<string | null>(null);
   const confirmation = useRef<string | null>(null);
   const invalidatePending = useCallback(() => {
@@ -71,15 +72,24 @@ function ScopedManual({ workspace }: { workspace: string }) {
   }, []);
   useEffect(() => {
     const abort = new AbortController();
+    const revision = accountsRevision.current;
     manualAccounts(tenantScope, workspace, abort.signal)
       .then((rows) => {
-        if (!abort.signal.aborted && isCurrent()) {
+        if (
+          !abort.signal.aborted &&
+          isCurrent() &&
+          accountsRevision.current === revision
+        ) {
           setAccounts(rows);
           setAccount(rows[0]?.id ?? "");
         }
       })
       .catch(() => {
-        if (!abort.signal.aborted && isCurrent())
+        if (
+          !abort.signal.aborted &&
+          isCurrent() &&
+          accountsRevision.current === revision
+        )
           setMessage(
             "Manual accounts are unavailable. Check workspace permissions and financial-data consent.",
           );
@@ -137,6 +147,8 @@ function ScopedManual({ workspace }: { workspace: string }) {
         );
         if (abort.signal.aborted || !isCurrent() || version.current !== current)
           return;
+        // A previous list snapshot cannot replace a source just created here.
+        accountsRevision.current++;
         changed();
         setAccounts((rows) => [
           ...rows.filter((value) => value.id !== row.id),
