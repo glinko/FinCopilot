@@ -5,15 +5,30 @@ All setup/operation timings are separate. No external provider or paid request.
 """
 
 import asyncio
+import base64
 import hashlib
+import hmac
 import json
 import os
+import signal
+import subprocess
+import sys
 import time
+from contextlib import AsyncExitStack
+from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
+import httpx2 as httpx
 import pytest
 from financial_fixture import tenant_transaction
 from fincopilot_api import finance
+from fincopilot_api.app import create_app
+from fincopilot_api.providers.webhooks import WebhookConfig, WebhookGateway
+from fincopilot_api.settings import load_settings
+from fincopilot_api.worker.webhooks import QUEUE as NOTICE_QUEUE
+from fincopilot_api.worker.webhooks import NotificationPublisher, create_notification_worker
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.models import AccountInput
 from p125_load_support import (
@@ -28,13 +43,16 @@ from p125_load_support import (
 )
 from sqlalchemy import text
 from test_finance import ledger as ledger
-from test_initial_sync import execute_page, start
+from test_initial_sync import clear_sync_metadata, execute_page, start
 from test_mock_scenarios import mock_binding as mock_binding
 from test_mock_scenarios import recon_source as recon_source
 from test_mock_scenarios import sandbox as sandbox
 from test_mock_scenarios import service as service
 from test_mock_scenarios import source as source
 from test_mock_scenarios import sync_source as sync_source
+from test_privacy_lifecycle import lifecycle_http as lifecycle_http
+from test_webhook_inbox import inbox as inbox
+from test_workers import until
 
 pytestmark = pytest.mark.integration
 
@@ -59,18 +77,32 @@ async def eur_account(ledger):
         )
 
 
-async def exact_aggregate(ledger):
+async def exact_aggregate(ledger, maximum=1000000):
+    groups = {}
     async with tenant_transaction(ledger[0], ledger[1]) as context:
-        rows = (
-            await context.session.execute(
-                text("""SELECT v.currency,v.currency_exponent,count(*),sum(v.amount_minor::numeric)::text
-          FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
-          WHERE t.source_workspace_id=:workspace AND v.status='posted' AND app.reconciliation_current(t.tenant_id,t.id,'transaction')
-          GROUP BY v.currency,v.currency_exponent ORDER BY v.currency"""),
-                {"workspace": ledger[3].id},
-            )
-        ).all()
-    return [(row[0], row[1], row[2], int(row[3])) for row in rows]
+        after = None
+        for _ in range(maximum // 250 + 2):
+            rows = (
+                await context.session.execute(
+                    text("""SELECT t.id,v.currency,v.currency_exponent,v.amount_minor
+             FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
+             WHERE t.source_workspace_id=:workspace AND v.status='posted' AND (CAST(:after AS uuid) IS NULL OR t.id>CAST(:after AS uuid))
+             AND app.reconciliation_current(t.tenant_id,t.id,'transaction') ORDER BY t.id LIMIT 250"""),
+                    {"workspace": ledger[3].id, "after": after},
+                )
+            ).all()
+            if not rows:
+                break
+            for identity, currency, exponent, minor in rows:
+                key = currency, exponent
+                count, total = groups.get(key, (0, 0))
+                groups[key] = count + 1, total + minor
+            after = rows[-1][0]
+            assert sum(value[0] for value in groups.values()) <= maximum
+        else:
+            raise AssertionError("Bounded protected aggregate did not exhaust")
+    # This is a test reference fold, not a second product calculation engine.
+    return [(key[0], key[1], value[0], value[1]) for key, value in sorted(groups.items())]
 
 
 async def test_capacity_ten_thousand_before_million(ledger, migration_engine):
@@ -173,3 +205,417 @@ async def test_profile_twenty_five_thousand_actual_writer_replay(
                 footprint=footprint(migration_engine)["relations"],
             )
         )
+
+
+async def test_hundred_logical_connections_use_bounded_actual_sync(
+    mock_binding, ledger, migration_engine
+):
+    selected("connections")
+    count = TARGETS["connections"]
+    bindings = [mock_binding[0]]
+    accounts = [ledger[8].id]
+    started_setup = time.perf_counter()
+    with migration_engine.connect() as db:
+        template = db.execute(
+            text(
+                "SELECT configuration_id,profile_id FROM app.provider_source_bindings WHERE id=:id"
+            ),
+            {"id": mock_binding[0]},
+        ).one()
+    try:
+        for index in range(1, count):
+            async with tenant_transaction(ledger[0], ledger[1]) as context:
+                scope = await resolve_scope(context, "workspace", [ledger[3].id])
+                connection = await finance.create_connection(
+                    context,
+                    scope,
+                    ledger[3].id,
+                    "p125-connection-" + str(index),
+                    namespace_id=ledger[0].kw["info"]["namespace_id"],
+                )
+                account = await finance.create_account(
+                    context,
+                    scope,
+                    ledger[3].id,
+                    connection.id,
+                    AccountInput("cash", "Synthetic connection", "USD", 2),
+                )
+            identity = uuid4()
+            with migration_engine.begin() as db:
+                values = {
+                    "tenant": ledger[3].tenant_id,
+                    "workspace": ledger[3].id,
+                    "connection": connection.id,
+                    "profile": template.profile_id,
+                    "cfg": template.configuration_id,
+                    "id": identity,
+                    "account": account.id,
+                    "external": "p125-" + str(index),
+                }
+                db.execute(
+                    text("""INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,profile_id,configuration_id,external_connection_id,status,proof_digest)
+                  VALUES(:id,:tenant,:workspace,:connection,:profile,:cfg,:external,'verified',repeat('d',64))"""),
+                    values,
+                )
+                db.execute(
+                    text("""INSERT INTO app.account_external_refs(tenant_id,workspace_id,connection_id,binding_id,account_id,external_id,proof_digest)
+                  VALUES(:tenant,:workspace,:connection,:id,:account,'cash',repeat('e',64))"""),
+                    values,
+                )
+            bindings.append(identity)
+            accounts.append(account.id)
+        setup = time.perf_counter() - started_setup
+        measurement = Measurement("connections", count)
+        # Logical100 offered sources, bounded3 actual executions. Never pretend
+        # that bank connections require100 PostgreSQL sessions or100 workers.
+        semaphore = asyncio.Semaphore(3)
+        active = peak = 0
+
+        async def run(binding):
+            nonlocal active, peak
+            async with semaphore:
+                active += 1
+                peak = max(peak, active)
+                try:
+                    clock = time.perf_counter()
+                    current = (binding, mock_binding[1], mock_binding[2])
+                    hint = await start(ledger, current)
+                    result = await execute_page(current[1], hint, current[2], readers(1, binding))
+                    measurement.add(time.perf_counter() - clock, success=result == "complete")
+                    assert result == "complete"
+                finally:
+                    active -= 1
+
+        await asyncio.gather(*(run(binding) for binding in bindings))
+        assert 1 <= peak <= 3 and measurement.failures == 0
+        assert await exact_aggregate(ledger) == [("USD", 2, count, -100 * count)]
+        with migration_engine.connect() as db:
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT count(DISTINCT account_id) FROM app.transactions WHERE tenant_id=:tenant AND source_workspace_id=:workspace"
+                    ),
+                    {"tenant": ledger[3].tenant_id, "workspace": ledger[3].id},
+                )
+                == count
+            )
+        emit(
+            measurement.record(
+                setup_seconds=setup,
+                offered_logical_connections=count,
+                peak_executions=peak,
+                physical_db_limit_unchanged=True,
+            )
+        )
+    finally:
+        clear_sync_metadata(migration_engine, ledger[3].tenant_id)
+        if len(bindings) > 1:
+            with migration_engine.begin() as db:
+                values = {"tenant": ledger[3].tenant_id, "ids": bindings[1:]}
+                db.execute(
+                    text(
+                        "DELETE FROM app.account_external_refs WHERE tenant_id=:tenant AND binding_id=ANY(:ids)"
+                    ),
+                    values,
+                )
+                db.execute(
+                    text(
+                        "DELETE FROM app.provider_source_bindings WHERE tenant_id=:tenant AND id=ANY(:ids)"
+                    ),
+                    values,
+                )
+
+
+async def test_million_aggregate_exact_scoped_currency_results(ledger, migration_engine):
+    selected("aggregate")
+    # No1M provisioning or attempt without the root's preceding measured receipt
+    # and exact owned-volume budget. These are test-run inputs, never API policy.
+    receipt_path = Path(os.environ["FINCOPILOT_P125_CAPACITY_RECEIPT"])
+    receipt = json.loads(receipt_path.read_bytes())
+    import p125_load_support as support
+
+    assert receipt["records"] == 10000 and receipt["aggregate_target"] == TARGETS["aggregate"]
+    assert (
+        receipt["fixture_sha256"] == hashlib.sha256(Path(support.__file__).read_bytes()).hexdigest()
+    )
+    budget = int(os.environ["FINCOPILOT_P125_VOLUME_LIMIT_BYTES"])
+    assert budget >= receipt["conservative_planning_bytes"] > receipt["database_bytes"]
+    eur = await eur_account(ledger)
+    setup = time.perf_counter()
+    await asyncio.to_thread(
+        seed_canonical,
+        migration_engine,
+        ledger[3].tenant_id,
+        ledger[3].id,
+        ledger[8].id,
+        eur.id,
+        TARGETS["aggregate"],
+    )
+    setup = time.perf_counter() - setup
+    measurement = Measurement("aggregate", TARGETS["aggregate"])
+    clock = time.perf_counter()
+    result = await exact_aggregate(ledger)
+    measurement.add(time.perf_counter() - clock)
+    assert result == [
+        ("EUR", 2, 500000, reference_total(1000000, 1)),
+        ("USD", 2, 500000, reference_total(1000000, 0)),
+    ]
+    # Repeat reads do not write another event/revision or aggregate currencies.
+    assert await exact_aggregate(ledger) == result
+    with migration_engine.connect() as db:
+        for table in ("transactions", "transaction_versions"):
+            assert (
+                db.scalar(
+                    text(
+                        f"SELECT count(*) FROM app.{table} WHERE tenant_id=:tenant AND source_workspace_id=:workspace"
+                    ),
+                    {"tenant": ledger[3].tenant_id, "workspace": ledger[3].id},
+                )
+                == TARGETS["aggregate"]
+            )
+    emit(
+        measurement.record(
+            setup_seconds=setup,
+            setup_is_ingestion_evidence=False,
+            aggregate_operation="bounded_current_authorized_reference_fold",
+            currency_groups=2,
+            footprint=footprint(migration_engine)["relations"],
+        )
+    )
+
+
+async def test_fifty_authenticated_api_clients_preserve_local_reads(
+    ledger, lifecycle_http, migration_engine, monkeypatch
+):
+    selected("api")
+    eur = await eur_account(ledger)
+    setup = time.perf_counter()
+    await asyncio.to_thread(
+        seed_canonical,
+        migration_engine,
+        ledger[3].tenant_id,
+        ledger[3].id,
+        ledger[8].id,
+        eur.id,
+        10000,
+    )
+    setup = time.perf_counter() - setup
+    fixture_client, login, _, settings, app = lifecycle_http
+    headers = await login()
+    cookie = fixture_client.cookies.get("fc_session")
+    assert cookie
+    from fincopilot_api.providers.quiltt import QuilttClient
+
+    async def forbidden(*args, **kwargs):
+        raise AssertionError("Load read attempted provider acquisition")
+
+    monkeypatch.setattr(QuilttClient, "_request", forbidden)
+    measurement = Measurement("api", TARGETS["api"])
+    barrier = asyncio.Event()
+    async with AsyncExitStack() as stack:
+        clients = [
+            await stack.enter_async_context(
+                httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=app),
+                    base_url=settings.app_origin,
+                    cookies={"fc_session": cookie},
+                )
+            )
+            for _ in range(TARGETS["api"])
+        ]
+
+        async def request(client):
+            await barrier.wait()
+            clock = time.perf_counter()
+            response = await client.get(
+                "/api/v1/financial/transactions",
+                headers=headers,
+                params={"mode": "workspace", "workspace_id": str(ledger[3].id), "limit": 25},
+            )
+            measurement.add(time.perf_counter() - clock, success=response.status_code == 200)
+            if response.status_code == 200:
+                payload = response.json()
+                assert payload["provider_calls"] == 0 and len(payload["items"]) == 25
+                assert payload["coverage"] == "bounded_local_window"
+            return response.status_code
+
+        tasks = [asyncio.create_task(request(client)) for client in clients]
+        barrier.set()
+        codes = await asyncio.gather(*tasks)
+    report = measurement.record(
+        setup_seconds=setup,
+        dataset_rows=10000,
+        transport="asgi_in_process_real_pg_bff",
+        offered_clients=50,
+        api_target_p95_seconds=0.5,
+        zero_provider_calls=True,
+    )
+    emit(report)
+    assert codes == [200] * TARGETS["api"], "API load returned unavailable/error statuses"
+    assert report["p95_seconds"] < 0.5, "Existing Phase1 API P95 target missed"
+
+
+async def test_thousand_signed_webhook_events_real_broker_handoff(
+    inbox, service, ledger, migration_engine, tmp_path
+):
+    selected("webhooks")
+    assert os.environ.get("FINCOPILOT_WORKER_BROKER_URL"), (
+        "Exact owned broker load profile required"
+    )
+    original, previous, notice, _ = inbox
+    config = replace(service[0], broker_url=os.environ["FINCOPILOT_WORKER_BROKER_URL"])
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE app.webhook_subscriptions SET worker_principal_id=:principal,generation=generation+1 WHERE id=:id"
+            ),
+            {"principal": config.principal_id, "id": previous.id},
+        )
+    endpoint = previous.model_copy(update={"generation": previous.generation + 1})
+    gateway = WebhookGateway(original.factory, WebhookConfig(endpoints=(endpoint,)))
+    app = create_app(load_settings())
+    app.state.webhook_gateway = gateway
+    receiver = Measurement("webhooks", TARGETS["webhooks"])
+    transport = create_notification_worker(config)
+    publisher = NotificationPublisher(transport)
+    with transport.connection_for_write() as connection:
+        for queue in transport.conf.task_queues:
+            queue.bind(connection.channel()).declare()
+    log = tmp_path / "p125-notification.log"
+    descriptor = os.open(log, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(descriptor, "wb") as output:
+        process = subprocess.Popen(
+            [sys.executable, "-m", "fincopilot_api.worker.webhooks"],
+            env={
+                **os.environ,
+                "FINCOPILOT_WORKER_DATABASE_URL": config.database_url,
+                "FINCOPILOT_WORKER_PRINCIPAL_ID": str(config.principal_id),
+                "FINCOPILOT_WORKER_INSTANCE_ID": config.instance_id,
+            },
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    try:
+
+        def consumers():
+            with transport.connection_for_read() as connection:
+                return (
+                    connection.channel()
+                    .queue_declare(queue=NOTICE_QUEUE, passive=True)
+                    .consumer_count
+                )
+
+        await asyncio.to_thread(until, lambda: process.poll() is None and consumers() == 1)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            for batch in range(10):
+                raw = json.dumps(
+                    {
+                        "environment": {"id": endpoint.environment_id, "mode": "SANDBOX"},
+                        "eventTypes": [notice.event_type],
+                        "events": [
+                            {
+                                "id": "evt_p125_" + str(batch * 100 + i),
+                                "at": notice.occurred_at.isoformat(),
+                                "type": notice.event_type,
+                                "profile": {"id": notice.profile_id},
+                                "record": {"id": notice.record_id},
+                            }
+                            for i in range(100)
+                        ],
+                    }
+                ).encode()
+                timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+                signature = base64.b64encode(
+                    hmac.digest(
+                        endpoint.keys[0].secret.get_secret_value().encode(),
+                        b"1" + timestamp.encode() + raw,
+                        "sha256",
+                    )
+                ).decode()
+                clock = time.perf_counter()
+                response = await client.post(
+                    "/webhooks/v1/quiltt/" + str(endpoint.id),
+                    content=raw,
+                    headers={
+                        "content-type": "application/json",
+                        "quiltt-timestamp": timestamp,
+                        "quiltt-signature": signature,
+                    },
+                )
+                receiver.add(time.perf_counter() - clock, success=response.status_code == 200)
+                assert response.status_code == 200
+        published = 0
+        for _ in range(1001):
+            published += await gateway.dispatch_once(endpoint, publisher)
+            if published == TARGETS["webhooks"]:
+                break
+        assert published == TARGETS["webhooks"]
+
+        def completed():
+            with migration_engine.connect() as db:
+                return (
+                    db.scalar(
+                        text(
+                            "SELECT count(*) FROM app.webhook_deliveries WHERE subscription_id=:id AND state='ready'"
+                        ),
+                        {"id": endpoint.id},
+                    )
+                    == TARGETS["webhooks"]
+                )
+
+        await asyncio.to_thread(until, completed, 60)
+        with migration_engine.connect() as db:
+            assert (
+                db.scalar(
+                    text("SELECT count(*) FROM app.webhook_events WHERE tenant_id=:tenant"),
+                    {"tenant": ledger[3].tenant_id},
+                )
+                == TARGETS["webhooks"]
+            )
+            lags = [
+                float(row[0])
+                for row in db.execute(
+                    text(
+                        "SELECT extract(epoch FROM d.completed_at-e.received_at) FROM app.webhook_deliveries d JOIN app.webhook_events e ON e.id=d.event_id WHERE d.subscription_id=:id"
+                    ),
+                    {"id": endpoint.id},
+                )
+            ]
+        from p125_load_support import percentile
+
+        report = receiver.record(
+            events=1000,
+            requests=10,
+            events_per_request=100,
+            transport="signed_asgi_then_actual_rabbitmq_cli",
+            ack_target_p95_seconds=2,
+            notification_completion_p95_seconds=percentile(lags, 0.95),
+            processing_start_exactly_measured=False,
+        )
+        emit(report)
+        assert report["p95_seconds"] < 2, "Existing Phase1 webhook ACK P95 target missed"
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                await asyncio.to_thread(process.wait, 8)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                await asyncio.to_thread(process.wait, 5)
+        with transport.connection_for_write() as connection:
+            for queue in transport.conf.task_queues:
+                queue.bind(connection.channel()).purge()
+        transport.close()
+        diagnostics = log.read_text(errors="replace")
+        assert all(
+            value not in diagnostics
+            for value in (
+                config.broker_url,
+                config.database_url,
+                endpoint.keys[0].secret.get_secret_value(),
+                notice.profile_id,
+            )
+        ), "Private worker diagnostic suppressed"
