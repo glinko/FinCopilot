@@ -1,0 +1,103 @@
+"""Transaction-event sequencing only; PostgreSQL authority is tested separately."""
+
+from contextlib import contextmanager
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from fincopilot_api import privacy_worker_guard as guard
+from fincopilot_api.privacy_storage import PrivacyUnavailable
+from fincopilot_api.worker.store import TransientFailure
+from sqlalchemy import create_engine, text
+
+
+@pytest.fixture
+def guarded(monkeypatch):
+    state = {"held": False, "head": True, "checks": 0, "releases": 0}
+
+    class Journal:
+        def __init__(self, control):
+            pass
+
+        @contextmanager
+        def lock(self):
+            assert not state["held"]
+            state["held"] = True
+            try:
+                yield
+            finally:
+                state["held"] = False
+                state["releases"] += 1
+
+    def matches(connection, journal, instance):
+        assert state["held"]
+        state["checks"] += 1
+        return state["head"]
+
+    monkeypatch.setattr(guard, "load_control", lambda path: SimpleNamespace(instance_id="test"))
+    monkeypatch.setattr(guard, "SuppressionJournal", Journal)
+    monkeypatch.setattr(guard, "_head_matches", matches)
+    engine = create_engine("sqlite://")
+    guard.install_worker_guard(engine, Path("/private/control"), "test")
+    try:
+        yield engine, state
+    finally:
+        engine.dispose()
+        assert not state["held"]
+
+
+@pytest.mark.parametrize("operation", ["commit", "rollback"])
+def test_authority_lock_spans_actual_dbapi_operation_and_pool_reset(
+    guarded, monkeypatch, operation
+):
+    engine, state = guarded
+    method = "do_" + operation
+    original = getattr(engine.dialect, method)
+    seen = []
+
+    def operation_checked(connection):
+        # First-connect dialect initialization can issue rollback without a transaction.
+        if state["checks"]:
+            assert state["held"]
+            seen.append(operation)
+        original(connection)
+
+    monkeypatch.setattr(engine.dialect, method, operation_checked)
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+        assert state["held"]
+        getattr(connection, operation)()
+        assert state["held"]  # Commit event alone must never unlock authority.
+    assert seen and not state["held"] and state["releases"] == 1
+
+
+def test_each_transaction_rechecks_head_even_if_engine_and_connection_are_reused(guarded):
+    engine, state = guarded
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+        connection.commit()
+        state["head"] = False
+        with pytest.raises(TransientFailure, match="^privacy_authority_unavailable$"):
+            connection.execute(text("SELECT 2"))
+    assert state["checks"] == 2 and state["releases"] == 1
+    assert not state["held"]
+
+
+def test_failed_first_check_releases_authority_and_blocks_statement(guarded):
+    engine, state = guarded
+    state["head"] = False
+    with pytest.raises(TransientFailure, match="^privacy_authority_unavailable$"):
+        with engine.begin() as connection:
+            connection.execute(text("SELECT 1"))
+    assert state["checks"] == 1 and state["releases"] == 1
+    assert not state["held"]
+
+
+def test_configuration_is_idempotent_but_cannot_be_replaced(guarded):
+    engine, state = guarded
+    guard.install_worker_guard(engine, Path("/private/control"), "test")
+    with pytest.raises(PrivacyUnavailable):
+        guard.install_worker_guard(engine, Path("/different/control"), "test")
+    with engine.begin() as connection:
+        assert connection.scalar(text("SELECT 1")) == 1
+    assert state["checks"] == 1 and state["releases"] == 1
