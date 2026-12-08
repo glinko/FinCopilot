@@ -102,31 +102,32 @@ def main(isolated_only=False):
                 timeout=timeout,
             )
 
-        def start_runner():
+        def start_runner(*, worker=True):
             # Same least-privilege test login as verify-workers.py, on this
             # nonce-owned fresh tmpfs DB only. No production role is modified.
             ownership()
-            compose(
-                "exec",
-                "-T",
-                "postgres",
-                "psql",
-                "-U",
-                "fincopilot_admin",
-                "-d",
-                "fincopilot_demo",
-                "-Xq",
-                "-v",
-                "ON_ERROR_STOP=1",
-                stdin=(
-                    "CREATE ROLE fincopilot_worker LOGIN NOSUPERUSER NOCREATEDB "
-                    "NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT CONNECTION LIMIT 4 PASSWORD '"
-                    + values["FINCOPILOT_SCENARIO_WORKER_PASSWORD"]
-                    + "'; GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_worker; "
-                    "GRANT USAGE ON SCHEMA infra TO fincopilot_worker; "
-                    "GRANT SELECT ON infra.environment_guard TO fincopilot_worker;\n"
-                ),
-            )
+            if worker:
+                compose(
+                    "exec",
+                    "-T",
+                    "postgres",
+                    "psql",
+                    "-U",
+                    "fincopilot_admin",
+                    "-d",
+                    "fincopilot_demo",
+                    "-Xq",
+                    "-v",
+                    "ON_ERROR_STOP=1",
+                    stdin=(
+                        "CREATE ROLE fincopilot_worker LOGIN NOSUPERUSER NOCREATEDB "
+                        "NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT CONNECTION LIMIT 4 PASSWORD '"
+                        + values["FINCOPILOT_SCENARIO_WORKER_PASSWORD"]
+                        + "'; GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_worker; "
+                        "GRANT USAGE ON SCHEMA infra TO fincopilot_worker; "
+                        "GRANT SELECT ON infra.environment_guard TO fincopilot_worker;\n"
+                    ),
+                )
             compose("up", "-d", "runner")
 
         def ownership():
@@ -220,7 +221,9 @@ def main(isolated_only=False):
                         "redis",
                         timeout=150,
                     )
-                    start_runner()
+                    # Fresh app/recovery migrations must also work without the
+                    # optional worker role. Only source scenarios need its login.
+                    start_runner(worker=profile == "golden")
                     ownership()
                 print("Running isolated database profile: " + profile, flush=True)
                 command = [
