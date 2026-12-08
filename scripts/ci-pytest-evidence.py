@@ -119,6 +119,10 @@ MIGRATION = (
     "test_clean_migration_idempotence_and_runtime_role",
 )
 RECOVERY = ("tests.backend.integration.prepare_recovery", "test_checkpoint")
+GOLDEN = (
+    "tests.backend.integration.test_mock_golden",
+    "test_ten_thousand_golden_pages_replay_keeps_ids_versions_events",
+)
 REQUIRED_INTEGRATION = BROKER_TESTS | {
     *{
         (
@@ -203,6 +207,7 @@ MINIMUM_CASES = {
     "workers": 128,
     "backend-clean": 1,
     "backend-recovery": 1,
+    "backend-golden": 1,
 }
 
 
@@ -256,11 +261,15 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
             if profile == "backend-clean"
             else {RECOVERY}
             if profile == "backend-recovery"
+            else {GOLDEN}
+            if profile == "backend-golden"
             else set()
         )
     )
     if not required <= identities:
         raise ValueError("Required invariant evidence missing")
+    if profile == "backend-golden" and identities != {GOLDEN}:
+        raise ValueError("Unexpected golden profile collection")
     allowed_prefix = "tests.backend.unit." if profile == "unit" else "tests.backend.integration."
     skipped = 0
     for row in cases:

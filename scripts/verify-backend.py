@@ -7,10 +7,10 @@ import hashlib
 import importlib.util
 import json
 import os
-from pathlib import Path
 import secrets
 import socket
 import tempfile
+from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location("dev_stack", Path(__file__).with_name("dev-stack.py"))
 STACK = importlib.util.module_from_spec(SPEC)
@@ -40,6 +40,10 @@ def main(isolated_only=False):
         "FINCOPILOT_INSTANCE_ID": nonce,
         **{key: secrets.token_hex(32) for key in STACK.PASSWORDS},
     }
+    # A separate alias enables restricted DB-only source scenarios without
+    # waking the broker-only tests guarded by FINCOPILOT_WORKER_DATABASE_URL.
+    values["FINCOPILOT_SCENARIO_WORKER_PASSWORD"] = secrets.token_hex(32)
+    STACK.PASSWORDS = (*STACK.PASSWORDS, "FINCOPILOT_SCENARIO_WORKER_PASSWORD")
     compose_file = STACK.ROOT / "infrastructure/compose/backend-test.yaml"
     # The test image carries the same source/locks plus test-only dependencies.
     print("Building the local backend test image from the current source.", flush=True)
@@ -61,8 +65,25 @@ def main(isolated_only=False):
         descriptor = os.open(env_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, "w") as stream:
             stream.write("".join(key + "=" + value + "\n" for key, value in values.items()))
+        override = Path(private) / "scenario-worker.json"
+        descriptor = os.open(override, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, "w") as stream:
+            json.dump(
+                {
+                    "services": {
+                        "runner": {
+                            "environment": {
+                                "FINCOPILOT_SCENARIO_WORKER_DATABASE_URL": "postgresql+psycopg://fincopilot_worker:"
+                                + values["FINCOPILOT_SCENARIO_WORKER_PASSWORD"]
+                                + "@postgres:5432/fincopilot_demo"
+                            }
+                        }
+                    }
+                },
+                stream,
+            )
 
-        def compose(*args, timeout=120):
+        def compose(*args, stdin=None, timeout=120):
             return STACK.docker(
                 "compose",
                 "--project-name",
@@ -73,10 +94,40 @@ def main(isolated_only=False):
                 str(env_file),
                 "-f",
                 str(compose_file),
+                "-f",
+                str(override),
                 *args,
                 values=values,
+                stdin=stdin,
                 timeout=timeout,
             )
+
+        def start_runner():
+            # Same least-privilege test login as verify-workers.py, on this
+            # nonce-owned fresh tmpfs DB only. No production role is modified.
+            ownership()
+            compose(
+                "exec",
+                "-T",
+                "postgres",
+                "psql",
+                "-U",
+                "fincopilot_admin",
+                "-d",
+                "fincopilot_demo",
+                "-Xq",
+                "-v",
+                "ON_ERROR_STOP=1",
+                stdin=(
+                    "CREATE ROLE fincopilot_worker LOGIN NOSUPERUSER NOCREATEDB "
+                    "NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT CONNECTION LIMIT 4 PASSWORD '"
+                    + values["FINCOPILOT_SCENARIO_WORKER_PASSWORD"]
+                    + "'; GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_worker; "
+                    "GRANT USAGE ON SCHEMA infra TO fincopilot_worker; "
+                    "GRANT SELECT ON infra.environment_guard TO fincopilot_worker;\n"
+                ),
+            )
+            compose("up", "-d", "runner")
 
         def ownership():
             ids = STACK.docker(
@@ -119,7 +170,7 @@ def main(isolated_only=False):
                 flush=True,
             )
             compose("up", "-d", "--wait", "--wait-timeout", "120", "postgres", "redis", timeout=150)
-            compose("up", "-d", "runner")
+            start_runner()
             ownership()
             hashes = {
                 str(path.relative_to(STACK.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -134,7 +185,19 @@ def main(isolated_only=False):
             )
             print(compose("exec", "-T", "runner", "python", "-c", audit), end="", flush=True)
             profiles = [
-                ("current", ["tests/backend/integration"]),
+                (
+                    "current",
+                    [
+                        "tests/backend/integration",
+                        "--ignore=tests/backend/integration/test_mock_golden.py",
+                    ],
+                ),
+                (
+                    "golden",
+                    [
+                        "tests/backend/integration/test_mock_golden.py::test_ten_thousand_golden_pages_replay_keeps_ids_versions_events"
+                    ],
+                ),
                 (
                     "clean",
                     [
@@ -157,7 +220,7 @@ def main(isolated_only=False):
                         "redis",
                         timeout=150,
                     )
-                    compose("up", "-d", "runner")
+                    start_runner()
                     ownership()
                 print("Running isolated database profile: " + profile, flush=True)
                 command = [
@@ -184,7 +247,9 @@ if r.returncode and len(output) > 2800:
     output = 'Database exception classes: ' + ', '.join(classes)[:350] + '\\n' + output[:1400] + '\\n[long diagnostic trimmed]\\n' + output[-900:]
 (sys.stderr if r.returncode else sys.stdout).write(output)
 sys.exit(r.returncode)
-""".replace("COMMAND", repr(command)).replace("PROFILE", repr(profile))
+""".replace("COMMAND", repr(command)).replace(
+                    "PROFILE", repr("current" if profile == "golden" else profile)
+                )
                 output = compose("exec", "-T", "runner", "python", "-c", runner, timeout=600)
                 print(STACK.redact(output, values), end="", flush=True)
                 # A successful pytest process alone permits silent skips/xfails

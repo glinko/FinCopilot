@@ -218,6 +218,9 @@ def main():
                 "no:cacheprovider",
                 "--junitxml=/tmp/ci-pytest.xml",
                 "tests/backend/integration",
+                # Mandatory exact10k DB profile is executed by verify-backend;
+                # keep actual broker evidence exhaustive for the other cases.
+                "--ignore=tests/backend/integration/test_mock_golden.py",
             ]
             runner = (
                 "import subprocess,sys; r=subprocess.run("

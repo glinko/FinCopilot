@@ -53,3 +53,13 @@ coordinated append-only, tested at the combined source. Revert callers/disable
 new jobs, retain tombstone authority and protected history; never undo a deletion
 by reverting code or publishing a stale restore. P1-25/26 retain integrated and
 independent phase closure. Decisions/results are recorded separately from proposals.
+
+## Protocol reference
+
+OIDC reauthentication semantics are verified against [OpenID Connect Core1.0
+§3.1.2.1 and§3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html).
+max_age requests require auth_time in the signed ID token; a fresh iat alone does
+not prove a new authentication. Validate its integer age/challenge boundary,
+issuer/subject/nonce/audience and existing token checks; fail closed on absence,
+future time or wrong principal. The five-minute action proof is the proposed
+application policy above, not a claimed OIDC/provider default.

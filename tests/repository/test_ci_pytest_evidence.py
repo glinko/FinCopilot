@@ -31,6 +31,8 @@ class PytestEvidence(unittest.TestCase):
                 if profile == "backend-clean"
                 else {GUARD.RECOVERY}
                 if profile == "backend-recovery"
+                else {GUARD.GOLDEN}
+                if profile == "backend-golden"
                 else set()
             )
         )
@@ -64,12 +66,33 @@ class PytestEvidence(unittest.TestCase):
         self.assertEqual(GUARD.validate(self.report, "backend-current"), (128, 79))
 
     def test_full_worker_suite_and_migration_recovery_require_real_cases(self):
-        for profile in ("workers", "backend-clean", "backend-recovery", "unit"):
+        for profile in ("workers", "backend-clean", "backend-recovery", "backend-golden", "unit"):
             with self.subTest(profile=profile):
                 self.write(self.fixture(profile))
                 self.assertEqual(
                     GUARD.validate(self.report, profile), (GUARD.MINIMUM_CASES[profile], 0)
                 )
+
+    def test_exact_golden_cannot_be_replaced_by_small_unrelated_green_case(self):
+        suite = self.fixture("backend-golden")
+        suite[0].set("name", "test_smaller_fixture")
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "Required invariant"):
+            GUARD.validate(self.report, "backend-golden")
+
+    def test_golden_rejects_skip_and_extra_collection(self):
+        suite = self.fixture("backend-golden")
+        ET.SubElement(suite[0], "skipped", type="pytest.skip", message=GUARD.WORKER_REASON)
+        suite.set("skipped", "1")
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "Unexpected skipped"):
+            GUARD.validate(self.report, "backend-golden")
+        suite = self.fixture("backend-golden")
+        ET.SubElement(suite, "testcase", classname=GUARD.GOLDEN[0], name="test_other")
+        suite.set("tests", "2")
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "Unexpected golden"):
+            GUARD.validate(self.report, "backend-golden")
 
     def test_worker_profile_rejects_same_permitted_backend_skip(self):
         self.write(self.fixture("workers", skips=True))
