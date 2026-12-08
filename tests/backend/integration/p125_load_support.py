@@ -66,6 +66,7 @@ class Measurement:
             "target": self.expected,
             "operations": len(self.durations),
             "failures": self.failures,
+            "error_rate": self.failures / len(self.durations) if self.durations else None,
             "elapsed_seconds": elapsed,
             "operations_per_second": len(self.durations) / elapsed if elapsed > 0 else None,
             "p50_seconds": percentile(self.durations, 0.5) if self.durations else None,

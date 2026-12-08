@@ -116,3 +116,34 @@ build before tests because libc6-devu5 required exact libc-dev-binu5 while candi
 wasu6. This is not a domain-test failure. Root owns the minimal builder-only
 companion pin and signed-APT/fresh-build verification, still pending at this note.
 Root also verified the helper9/1.52s and758-file syntax checks independently.
+
+## Matrix and repeated-erasure candidate
+
+[The task matrix](../P1-25_TEST_MATRIX.md) and versioned JSON now preserve all40
+source obligations verbatim with51 exact selector references/49 distinct cases.
+Actual local pytest collection expanded four parameter families, rather than
+guessing their IDs. A separate source/JUnit validator rejects catalog drift,
+missing cases, failed/skipped evidence, duplicate identities and XML entities.
+Its synthetic XML unit passes do not establish native F1 execution; root must
+combine source-pinned unit/worker/golden artifacts and installed-source hashes.
+
+The explicit repeated-erasure case executes two real Owner jobs with regrant/new
+data between them, then injects an older authority/job SQL state. It requires the
+known40001 replay conflict and continued API/worker quarantine. This is a passing
+security-negative candidate, not successful operational repeated recovery, not a
+real dump/restore, and not a contract change. Test cleanup reverses only the fault
+injection to the already-verified live completed state. The accepted P1-21 known
+limitation remains visible; P1-26 must retain it in phase handoff. No migration
+or privacy function is modified. Actual native execution remains pending.
+
+Current small local tests19 pass/10.56s; explicit native load/privacy collection7
+cases/0.77s. Ruff initially reformatted two new files; no assertion was weakened.
+The new capacity/aggregate profiles also retain a real app-role/RLS EXPLAIN
+structural summary without predicates, UUIDs or raw plans. Error rates and
+throughput are actual technical measurements, not monetary estimates/SLO claims.
+
+Coordinator later reports signed APT simulation and fresh test image build both
+exit0 at `a0de1cf60bd7917733d11e572ebd4de6c3865d7e`; the builder companion pin fixes
+the real build prerequisite. No successful rerun of the failed GitHub jobs is
+inferred. After that build root measured5270736896 filesystem bytes free and
+retains4GB reserve. No1M setup/run or new capacity is authorized by this report.
