@@ -403,7 +403,7 @@ DECLARE claim jsonb;BEGIN
  RETURN 'failed';END $$;
 CREATE FUNCTION worker.privacy_aggregate(p_principal uuid,p_tenant uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN PERFORM app.privacy_worker(p_principal,p_tenant);
- RETURN (SELECT coalesce(jsonb_agg(value),'[]') FROM(SELECT jsonb_build_object('kind',kind,'count',count(*),'oldest',min(created_at)) AS value
+ RETURN (SELECT coalesce(jsonb_agg(value),'[]') FROM(SELECT jsonb_build_object('kind',kind,'count',count(*),'oldest',extract(epoch FROM min(created_at))) AS value
   FROM app.privacy_jobs WHERE tenant_id=p_tenant AND status IN('queued','running','waiting_external','waiting_backup') GROUP BY kind) aggregate);
 END $$;
 CREATE FUNCTION worker.privacy_expire(p_principal uuid,p_tenant uuid,p_limit integer) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$

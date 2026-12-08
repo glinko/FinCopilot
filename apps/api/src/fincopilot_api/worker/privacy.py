@@ -6,7 +6,7 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from celery import Celery  # type: ignore[import-untyped]
 from celery.exceptions import Ignore, Reject  # type: ignore[import-untyped]
@@ -25,6 +25,8 @@ from fincopilot_api.privacy_storage import (
     load_control,
 )
 from fincopilot_api.privacy_worker_guard import install_worker_guard
+from fincopilot_api.telemetry.events import span
+from fincopilot_api.telemetry.metrics import Telemetry
 from fincopilot_api.worker.app import make_exchange, make_queue, retry_delay
 from fincopilot_api.worker.contracts import InvalidEnvelope, WorkerConfig
 from fincopilot_api.worker.store import TerminalFailure, TransientFailure, database
@@ -96,7 +98,13 @@ def declaration() -> tuple[Any, tuple[Any, ...]]:
     return exchange, tuple(queues)
 
 
-def execute_hint(config: WorkerConfig, control_path: Path, hint: PrivacyHint) -> str:
+def execute_hint(
+    config: WorkerConfig,
+    control_path: Path,
+    hint: PrivacyHint,
+    *,
+    telemetry: Telemetry | None = None,
+) -> str:
     control = load_control(control_path)
     if control.instance_id != config.instance_id:
         raise TerminalFailure("privacy_target_denied")
@@ -110,6 +118,18 @@ def execute_hint(config: WorkerConfig, control_path: Path, hint: PrivacyHint) ->
             "claim": hint.claim_id,
         }
         with engine.begin() as db:
+            if telemetry is not None:
+                aggregates = db.scalar(
+                    text("SELECT worker.privacy_aggregate(:principal,:tenant)"), parameters
+                )
+                values = {row["kind"]: row for row in aggregates}
+                for kind in ("delete", "export"):
+                    row = values.get(kind)
+                    telemetry.workload(
+                        "privacy_" + kind,
+                        int(row["count"]) if row else 0,
+                        float(row["oldest"]) if row else None,
+                    )
             guard = db.execute(
                 text(
                     "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard WHERE singleton"
@@ -202,7 +222,11 @@ def _fail(db: Any, parameters: Mapping[str, object], reason: str) -> str:
 
 
 def create_privacy_worker(
-    config: WorkerConfig, control_path: Path, kind: Literal["delete", "export"]
+    config: WorkerConfig,
+    control_path: Path,
+    kind: Literal["delete", "export"],
+    *,
+    telemetry_runtime: bool = False,
 ) -> Celery:
     if kind not in QUEUES:
         raise ValueError("Unsupported privacy worker")
@@ -210,6 +234,13 @@ def create_privacy_worker(
     if control.instance_id != config.instance_id:
         raise TerminalFailure("privacy_target_denied")
     app = Celery("fincopilot-privacy-" + kind, broker=config.broker_url, backend=None)
+    if telemetry_runtime:
+        from fincopilot_api.telemetry.worker import attach
+
+        telemetry, app._monitor, app._metrics_owner = attach(app)
+    else:
+        telemetry = Telemetry("worker")
+    app._telemetry = telemetry
     exchange, queues = declaration()
     app.conf.update(
         accept_content=["json"],
@@ -255,7 +286,8 @@ def create_privacy_worker(
         except InvalidEnvelope:
             raise Ignore() from None
         try:
-            result = execute_hint(config, control_path, hint)
+            with span(telemetry, uuid4()):
+                result = execute_hint(config, control_path, hint, telemetry=telemetry)
             if result in {"continue", "duplicate"}:
                 # Publish after committed bounded progress. Lost publish/ACK is
                 # recovered through the same durable job and a fenced retry.
@@ -338,7 +370,10 @@ def main() -> None:
             os.environ["FINCOPILOT_WORKER_INSTANCE_ID"],
         )
         app = create_privacy_worker(
-            config, Path(os.environ["FINCOPILOT_PRIVACY_CONTROL_FILE"]), args.kind
+            config,
+            Path(os.environ["FINCOPILOT_PRIVACY_CONTROL_FILE"]),
+            args.kind,
+            telemetry_runtime=True,
         )
     except Exception:
         raise SystemExit("Privacy worker configuration unavailable; values suppressed") from None
