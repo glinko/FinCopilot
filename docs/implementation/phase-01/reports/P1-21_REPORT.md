@@ -327,3 +327,25 @@ port. They are not hosted Quiltt/provider-erasure evidence. Clean creation, real
 private dump/restore, full integration regression, actual broker/idle artifact
 expiry and genuine hosted OIDC remain pending at this checkpoint. No task or
 phase closure is recorded before the coordinator's remaining mandatory checks.
+
+## Actual clean creation and private backup/restore proof
+
+Source1a5253d coordinator invocation completed exit0. In addition to782units
+(53.05s) and40focused PG cases(61.77s), clean migration passed1case/2.22s and
+privacy-restore preparation passed1case/4.91s, strict XML with zero skips. The
+coordinator then ran an actual private pg_dump, applied newer suppression,
+renamed the old database, restored that older dump with pg_restore, and ran the
+restore verification. Both suppression and restored-database verification passed.
+This is actual isolated synthetic backup/restore evidence, not only the earlier
+row/head simulation. Independent journal/head custody was retained outside the
+financial snapshot; no general unattended or conflicting-history recovery is
+claimed.
+
+Evidence log: deployment-records/p12124-focused-recovery.log in the coordinator's
+local verification records. Dependency-down checks still produced readiness503
+and liveness200; the coordinator verified owned resource cleanup.
+
+Current full/golden/legacy recovery regression at sourcedce3239 is in progress.
+Actual broker/idle expiry and genuine hosted OIDC remain mandatory outstanding
+evidence. Runtime source is unchanged while those checks run; P1-21 remains
+in_progress rather than falsely closed from this successful checkpoint alone.
