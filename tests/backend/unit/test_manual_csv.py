@@ -55,6 +55,16 @@ def test_exact_amounts_signs_decimal_dates_and_no_rounding():
         ('date,description,amount\n"unfinished', "invalid_csv"),
         ("x" * (MAX_BYTES + 1), "file_limit"),
     ],
+    ids=[
+        "duplicate-header",
+        "sensitive-header",
+        "formula-description",
+        "date-format",
+        "fractional-minor",
+        "row-shape",
+        "malformed-csv",
+        "oversize",
+    ],
 )
 def test_untrusted_input_is_rejected_with_closed_reasons(content, reason):
     parsed = parse_csv(content, mapping(), "USD")
@@ -99,7 +109,11 @@ async def test_stream_limit_precedes_json_decode_or_authentication():
     assert "x" * 20 not in response.text
 
 
-@pytest.mark.parametrize("source", ["000-00-0000", "0000000000000000", "=sensitive_formula", " "])
+@pytest.mark.parametrize(
+    "source",
+    ["000-00-0000", "0000000000000000", "=sensitive_formula", " "],
+    ids=["ssn-shape", "account-shape", "formula-shape", "blank"],
+)
 def test_forbidden_source_id_is_not_hashed_or_echoed(source):
     parsed = parse_csv(
         "date,description,amount,id\n2026-12-01,Synthetic shop,-1.00," + source + "\n",
@@ -138,6 +152,7 @@ def test_router_schema_references_real_typed_contracts():
         ("Social Security Number", "000000000"),
         ("Social Security No", "000000000"),
     ],
+    ids=["unmapped-ssn", "unmapped-account", "named-social-number", "named-social-no"],
 )
 def test_prohibited_values_in_unmapped_columns_are_rejected_without_echo(header, value):
     parsed = parse_csv(
