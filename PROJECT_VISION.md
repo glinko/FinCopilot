@@ -571,13 +571,20 @@ The following stages establish the initial implementation sequence. Each stage s
 |---|---|---|
 | 0 — Product and technical foundation | Scope, repository, decisions, threat model, synthetic fixtures, provider feasibility and privacy requirements | None |
 | 1 — Financial data foundation | Sandbox connection, scoped workspaces, normalized data, idempotent sync and reconciliation | 0 |
-| 2 — Core dashboard and financial analytics | Personal/business/unified views, transaction review, categories, transfer handling, visualizations | 1 |
+| 2 — Core dashboard and financial analytics | Personal/household/business/unified views, transaction review, categories, transfer handling, visualizations and baseline conservative Safe to Spend | 1 |
 | 3 — Business expense intelligence | Independent purpose classification, mixed allocations, candidate review, documentation and exports | 2 |
-| 4 — Predictive intelligence | Safe to Spend, operating cash, forecasts, recurring bills, what-if simulations | 2, 3 for business scenarios |
+| 4 — Predictive intelligence | Advanced Safe to Spend and operating-cash forecasts, predicted bills, uncertainty and what-if simulations | 2, 3 for business scenarios |
 | 5 — AI Copilot | Scoped tools, evidence-backed explanations, conversational and proactive insights | 2–4 |
 | 6 — Engagement and commercialization | Goals, optional gamification, notifications, subscription experiments, mobile-ready interfaces | 4–5 |
 | 7 — Production readiness and controlled beta | Provider approvals, security review, compliance signoff, reliability and privacy tests, limited release | All relevant preceding gates |
 | 8 — Expansion | Native mobile, accounting integrations, CPA portal, additional providers and advanced scenarios | Beta evidence |
+
+Maintainer decision, 2026-12-08: [ADR-024](docs/decisions/ADR-024-phase-02-04-planning-boundary.md)
+places the baseline available-spending calculation from known eligible cash,
+commitments and reserves in Phase 2; forecasts and scenarios belong to Phase 4.
+The result remains qualified planning support, not a guarantee. This resolves
+phase placement only; detailed reconciliation, pack/phase acceptance, execution
+authorization and production/provider gates remain separate.
 
 Phase 0 should compare Plaid-direct and Quiltt-managed approaches using actual contractual and technical criteria, not assume the preferred architecture is final. A synthetic-data prototype can be built before live provider approval. The roadmap intentionally does not guarantee calendar dates; staffing, provider approvals, security audits, and legal review are unresolved.
 
