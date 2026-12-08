@@ -1,0 +1,472 @@
+"""Real restricted PostgreSQL/BFF/Redis privacy flow; synthetic signed IdP fixture."""
+
+import asyncio
+import json
+import os
+import secrets
+import time
+from urllib.parse import parse_qs, urlsplit
+from uuid import UUID, uuid4
+
+import httpx2 as httpx
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+from financial_fixture import tenant_transaction
+from fincopilot_api.app import create_app
+from fincopilot_api.privacy_lifecycle import replay_authority
+from fincopilot_api.privacy_storage import SuppressionJournal, load_control
+from fincopilot_api.settings import load_settings
+from fincopilot_api.worker.contracts import WorkerConfig
+from fincopilot_api.worker.privacy import PrivacyHint, execute_hint
+from fincopilot_api.worker.store import TerminalFailure
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from test_finance import imported
+from test_finance import ledger as ledger
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture(scope="session")
+def lifecycle_control(tmp_path_factory, migration_engine):
+    if os.name != "posix":
+        pytest.skip("Privacy private-file boundary requires native POSIX")
+    root = tmp_path_factory.mktemp("privacy-authority")
+    root.chmod(0o700)
+    for name in ("journal", "trusted"):
+        (root / name).mkdir(mode=0o700)
+    path = root / "control.json"
+    path.write_text(
+        json.dumps(
+            {
+                "instance_id": load_settings().instance_id,
+                "artifact_key": secrets.token_hex(32),
+                "journal_key": secrets.token_hex(32),
+                "journal_path": str(root / "journal" / "intents"),
+                "head_path": str(root / "trusted" / "head"),
+                "proof_seconds": 300,
+                "artifact_seconds": 3600,
+                "chunk_bytes": 8192,
+                "max_artifact_bytes": 20000000,
+            }
+        ),
+        encoding="utf-8",
+    )
+    path.chmod(0o600)
+    control = load_control(path)
+    SuppressionJournal(control).initialize_for_operator()
+    yield path
+    # Journal/head remain independent of test financial rows; never reset their
+    # monotonic watermark merely to make another test pass.
+
+
+@pytest.fixture
+async def lifecycle_http(ledger, lifecycle_control, migration_engine, monkeypatch):
+    factory, actor, stranger, personal, *_ = ledger
+    settings = load_settings().model_copy(update={"privacy_control_file": lifecycle_control})
+    with migration_engine.connect() as db:
+        subjects = {
+            user.id: db.scalar(
+                text("SELECT oidc_subject FROM app.users WHERE id=:id"), {"id": user.id}
+            )
+            for user in (actor, stranger)
+        }
+    app = create_app(settings)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    def access(user):
+        now = int(time.time())
+        return jwt.encode(
+            {
+                "iss": settings.oidc_issuer,
+                "sub": subjects[user.id],
+                "aud": "fincopilot-api",
+                "azp": "fincopilot-bff",
+                "typ": "Bearer",
+                "jti": uuid4().hex,
+                "iat": now,
+                "exp": now + 300,
+            },
+            key,
+            algorithm="RS256",
+            headers={"kid": "lifecycle-test"},
+        )
+
+    async with app.router.lifespan_context(app):
+        app.state.oidc.keys = {
+            "lifecycle-test": jwt.PyJWK.from_json(
+                jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key())
+            )
+        }
+        app.state.oidc.expires = time.monotonic() + 300
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url=settings.app_origin
+        ) as client:
+
+            async def login(user=actor):
+                token = access(user)
+                cookie, _ = await app.state.sessions_store.create(
+                    token, await app.state.oidc.access(token)
+                )
+                client.cookies.clear()
+                client.cookies.set("fc_session", cookie)
+                initial = (await client.get("/api/auth/session")).json()
+                response = await client.post(
+                    "/api/auth/tenant",
+                    headers={"Origin": settings.app_origin, "X-CSRF-Token": initial["csrf_token"]},
+                    json={
+                        "tenant_id": str(personal.tenant_id),
+                        "session_generation": initial["session_generation"],
+                    },
+                )
+                assert response.status_code == 200
+                current = response.json()
+                return {
+                    "Origin": settings.app_origin,
+                    "X-CSRF-Token": current["csrf_token"],
+                    "X-Tenant-Id": str(personal.tenant_id),
+                    "X-Session-Generation": current["session_generation"],
+                }
+
+            async def prove(headers, action, *, user=actor, auth_time="fresh"):
+                response = await client.post(
+                    "/api/v1/privacy/authorize", headers=headers, json={**action, "confirmed": True}
+                )
+                assert response.status_code == 200, response.status_code
+                query = parse_qs(urlsplit(response.json()["authorization_url"]).query)
+                assert query["prompt"] == ["login"] and query["max_age"] == ["0"]
+                assert query["code_challenge_method"] == ["S256"]
+                pending = await app.state.sessions_store.get("login", query["state"][0])
+
+                async def exchange(code, verifier):
+                    assert code == "synthetic-private-code" and verifier == pending["verifier"]
+                    token = access(user)
+                    now = int(time.time())
+                    claims = {
+                        "iss": settings.oidc_issuer,
+                        "sub": subjects[user.id],
+                        "aud": "fincopilot-bff",
+                        "azp": "fincopilot-bff",
+                        "iat": now,
+                        "exp": now + 300,
+                        "nonce": query["nonce"][0],
+                    }
+                    if auth_time != "missing":
+                        claims["auth_time"] = now if auth_time == "fresh" else auth_time
+                    return {
+                        "access_token": token,
+                        "id_token": jwt.encode(
+                            claims, key, algorithm="RS256", headers={"kid": "lifecycle-test"}
+                        ),
+                    }
+
+                monkeypatch.setattr(app.state.oidc, "exchange", exchange)
+                return await client.get(
+                    "/api/auth/callback",
+                    params={"state": query["state"][0], "code": "synthetic-private-code"},
+                )
+
+            yield client, login, prove, settings, app
+    with migration_engine.begin() as db:
+        for table in ("privacy_chunks", "privacy_jobs", "privacy_fences", "privacy_workers"):
+            db.execute(
+                text(f"DELETE FROM app.{table} WHERE tenant_id=:tenant"),
+                {"tenant": personal.tenant_id},
+            )
+        db.execute(
+            text("DELETE FROM worker.principals WHERE tenant_id=:tenant"),
+            {"tenant": personal.tenant_id},
+        )
+
+
+def action_for(ledger, kind="export", scope=None):
+    return {
+        "kind": kind,
+        "scope": scope or {"kind": "workspace", "workspace_id": str(ledger[3].id)},
+        "request_id": str(uuid4()),
+    }
+
+
+@pytest.fixture
+def lifecycle_worker(ledger, migration_engine):
+    url = os.environ.get("FINCOPILOT_SCENARIO_WORKER_DATABASE_URL") or os.environ.get(
+        "FINCOPILOT_WORKER_DATABASE_URL"
+    )
+    if not url:
+        pytest.skip("Restricted scenario worker URL required")
+    principal = uuid4()
+    tenant = ledger[3].tenant_id
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO worker.principals(id,tenant_id,db_role) VALUES(:id,:tenant,'fincopilot_worker')"
+            ),
+            {"id": principal, "tenant": tenant},
+        )
+        db.execute(
+            text(
+                "INSERT INTO app.privacy_workers(tenant_id,principal_id,enabled) VALUES(:tenant,:id,true)"
+            ),
+            {"id": principal, "tenant": tenant},
+        )
+    return WorkerConfig(
+        "amqp://fincopilot:" + "a" * 64 + "@127.0.0.1:5672/fincopilot_demo",
+        url,
+        principal,
+        load_settings().instance_id,
+    )
+
+
+async def request_job(http, ledger, action=None):
+    client, login, prove, *_ = http
+    headers = await login()
+    action = action or action_for(ledger)
+    assert (await prove(headers, action)).status_code == 303
+    response = await client.post("/api/v1/privacy/jobs", headers=headers, json=action)
+    assert response.status_code == 202, response.status_code
+    return headers, response.json(), action
+
+
+async def claim(ledger, identity):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        raw = await context.session.scalar(
+            text("SELECT app.privacy_claim(:tenant,:job,:claim)"),
+            {"tenant": ledger[3].tenant_id, "job": UUID(identity), "claim": uuid4()},
+        )
+    return PrivacyHint.model_validate({"version": 1, **raw})
+
+
+async def finish(config, path, hint, *, bound=400):
+    for _ in range(bound):
+        result = await asyncio.to_thread(execute_hint, config, path, hint)
+        if result not in {"continue", "duplicate"}:
+            return result
+    pytest.fail("Privacy bounded walker did not reach a terminal receipt")
+
+
+async def test_privacy_action_requires_real_signed_fresh_same_actor_and_exact_one_use(
+    lifecycle_http, ledger
+):
+    client, login, prove, *_ = lifecycle_http
+    headers = await login()
+    action = action_for(ledger)
+    assert (
+        await client.post("/api/v1/privacy/jobs", headers=headers, json=action)
+    ).status_code == 404
+    for auth_time in ("missing", True, int(time.time()) - 60, int(time.time()) + 60):
+        assert (await prove(headers, action, auth_time=auth_time)).status_code == 401
+    assert (await prove(headers, action, user=ledger[2])).status_code == 401
+    assert (await prove(headers, action)).status_code == 303
+    assert (
+        await client.post("/api/v1/privacy/jobs", headers=headers, json=action_for(ledger))
+    ).status_code == 404
+    response = await client.post("/api/v1/privacy/jobs", headers=headers, json=action)
+    assert response.status_code == 202
+    assert (await client.get("/api/v1/privacy/action", headers=headers)).status_code == 404
+    replay = await client.post("/api/v1/privacy/jobs", headers=headers, json=action)
+    assert replay.status_code == 202 and replay.json()["id"] == response.json()["id"]
+    denied = await login(ledger[2])
+    assert (
+        await client.get("/api/v1/privacy/jobs/" + response.json()["id"], headers=denied)
+    ).status_code == 404
+    assert (await client.get("/api/v1/privacy/jobs", headers=denied)).json()["items"] == []
+
+
+async def test_owner_export_uses_restricted_worker_encrypted_chunks_current_session_and_expiry(
+    lifecycle_http, ledger, lifecycle_worker, lifecycle_control, migration_engine
+):
+    source = await imported(ledger)
+    headers, job, _ = await request_job(lifecycle_http, ledger)
+    hint = await claim(ledger, job["id"])
+    assert await finish(lifecycle_worker, lifecycle_control, hint) == "ready"
+    client, login, *_ = lifecycle_http
+    # A replacement authenticated BFF generation is allowed; proof was only for
+    # creation. Current actor/tenant/authority still checked independently.
+    headers = await login()
+    response = await client.get(f"/api/v1/privacy/jobs/{job['id']}/download", headers=headers)
+    assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+    rows = [json.loads(line) for line in response.text.splitlines()]
+    bank = next(
+        row
+        for row in rows
+        if row["record_type"] == "bank_version" and row["transaction_id"] == str(source.id)
+    )
+    assert bank["amount_minor"] == "-120000" and bank["merchant"] == "Synthetic store"
+    assert "external_id" not in response.text and "source-transaction" not in response.text
+    with migration_engine.begin() as db:
+        chunks = (
+            db.execute(
+                text("SELECT sealed FROM app.privacy_chunks WHERE job_id=:id"),
+                {"id": UUID(job["id"])},
+            )
+            .scalars()
+            .all()
+        )
+        assert chunks and all(b"Synthetic store" not in bytes(value) for value in chunks)
+        db.execute(
+            text(
+                "UPDATE app.privacy_jobs SET artifact_expires_epoch=extract(epoch FROM clock_timestamp())::bigint-1 WHERE id=:id"
+            ),
+            {"id": UUID(job["id"])},
+        )
+    assert (
+        await client.get(f"/api/v1/privacy/jobs/{job['id']}/download", headers=headers)
+    ).status_code == 409
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.privacy_chunks WHERE job_id=:id"),
+                {"id": UUID(job["id"])},
+            )
+            == 0
+        )
+
+
+async def test_owner_erase_after_revocation_preserves_other_scope_and_has_truthful_backup_receipt(
+    lifecycle_http, ledger, lifecycle_worker, lifecycle_control, migration_engine
+):
+    from fincopilot_api import privacy
+
+    source = await imported(ledger)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        consent = next(
+            row
+            for row in await privacy.list_consents(context)
+            if row.workspace_id == ledger[3].id
+            and row.purpose == "financial_data"
+            and row.revoked_at is None
+        )
+        await privacy.revoke(context, consent.id)
+    headers, job, _ = await request_job(lifecycle_http, ledger, action_for(ledger, "delete"))
+    hint = await claim(ledger, job["id"])
+    assert await finish(lifecycle_worker, lifecycle_control, hint) == "waiting_backup"
+    client, *_ = lifecycle_http
+    result = (await client.get(f"/api/v1/privacy/jobs/{job['id']}", headers=headers)).json()
+    stages = {row["name"]: row["state"] for row in result["stages"]}
+    assert stages == {
+        "processing": "confirmed",
+        "local": "confirmed",
+        "external": "not_applicable",
+        "backup": "manual_action",
+    }
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(text("SELECT count(*) FROM app.transactions WHERE id=:id"), {"id": source.id})
+            == 0
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.accounts WHERE source_workspace_id=:id"),
+                {"id": ledger[3].id},
+            )
+            == 0
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.workspaces WHERE id=:id"), {"id": ledger[6].id}
+            )
+            == 1
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.workspaces WHERE id=:id"), {"id": ledger[3].id}
+            )
+            == 1
+        )
+
+
+async def test_private_job_tables_and_worker_capabilities_are_not_app_grants(
+    lifecycle_http, ledger
+):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        for sql in (
+            "SELECT * FROM app.privacy_chunks",
+            "SELECT * FROM app.privacy_jobs",
+            "SELECT * FROM app.privacy_intents",
+            "SELECT worker.privacy_claim(:id,:id,:id,:id)",
+        ):
+            with pytest.raises(DBAPIError) as error:
+                async with context.session.begin_nested():
+                    await context.session.execute(text(sql), {"id": uuid4()})
+            assert error.value.orig.sqlstate == "42501"
+
+
+async def test_worker_rejects_another_principal_claim_and_actual_current_authority(
+    lifecycle_http, ledger, lifecycle_worker, lifecycle_control
+):
+    _, job, _ = await request_job(lifecycle_http, ledger)
+    hint = await claim(ledger, job["id"])
+    wrong = WorkerConfig(
+        lifecycle_worker.broker_url,
+        lifecycle_worker.database_url,
+        uuid4(),
+        lifecycle_worker.instance_id,
+    )
+    with pytest.raises(TerminalFailure):
+        await asyncio.to_thread(execute_hint, wrong, lifecycle_control, hint)
+    with pytest.raises(TerminalFailure):
+        await asyncio.to_thread(
+            execute_hint,
+            lifecycle_worker,
+            lifecycle_control,
+            hint.model_copy(update={"claim_id": uuid4()}),
+        )
+    from fincopilot_api import privacy
+
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        consent = next(
+            row
+            for row in await privacy.list_consents(context)
+            if row.workspace_id == ledger[3].id
+            and row.purpose == "financial_data"
+            and row.revoked_at is None
+        )
+        await privacy.revoke(context, consent.id)
+    assert (
+        await asyncio.to_thread(execute_hint, lifecycle_worker, lifecycle_control, hint)
+        == "cancelled"
+    )
+
+
+async def test_replayed_source_revoke_suppresses_old_restored_consent(
+    lifecycle_http, ledger, lifecycle_control, migration_engine
+):
+    from fincopilot_api import privacy
+
+    ledger[0].kw["info"]["privacy_control_file"] = lifecycle_control
+    with migration_engine.connect() as db:
+        before = db.execute(text("SELECT seq,mac FROM infra.privacy_authority")).one()
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        consent = next(
+            row
+            for row in await privacy.list_consents(context)
+            if row.workspace_id == ledger[3].id
+            and row.purpose == "financial_data"
+            and row.revoked_at is None
+        )
+        await privacy.revoke(context, consent.id)
+    # Explicit synthetic operator simulation of an older financial snapshot;
+    # root additionally exercises a genuine private dump/restore boundary.
+    with migration_engine.begin() as db:
+        db.execute(
+            text("UPDATE app.consents SET revoked_at=NULL,revision=:revision WHERE id=:id"),
+            {"id": consent.id, "revision": consent.revision},
+        )
+        db.execute(text("DELETE FROM app.privacy_intents WHERE seq>:seq"), {"seq": before.seq})
+        db.execute(
+            text("UPDATE infra.privacy_authority SET seq=:seq,mac=:mac"),
+            {"seq": before.seq, "mac": before.mac},
+        )
+    assert (
+        await asyncio.to_thread(replay_authority, migration_engine, load_control(lifecycle_control))
+        >= 1
+    )
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT revoked_at IS NOT NULL FROM app.consents WHERE id=:id"),
+                {"id": consent.id},
+            )
+            is True
+        )

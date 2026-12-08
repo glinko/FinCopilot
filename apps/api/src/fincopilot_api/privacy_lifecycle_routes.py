@@ -213,6 +213,13 @@ async def downloading(
     request: Request, principal: CurrentUser, tenant: SelectedTenant, job_id: UUID
 ) -> Response:
     try:
+        # Commit expiry cleanup before denying the download; raising inside the
+        # cleanup transaction would roll deletion back. A second transaction
+        # independently revalidates current authorization before decryption.
+        async with transaction(request, principal, tenant) as (service, context):
+            receipt = await service.get(context, job_id)
+        if receipt.status != "ready":
+            raise HTTPException(409)
         async with transaction(request, principal, tenant) as (service, context):
             data = await service.download(context, job_id)
         return Response(
