@@ -18,7 +18,6 @@ from fincopilot_api.tenancy import verified_tenant_transaction
 from fincopilot_api.workspace_routes import SelectedTenant
 from sqlalchemy import text
 from test_finance import ledger as ledger
-from test_privacy_lifecycle import lifecycle_control as lifecycle_control
 from test_privacy_lifecycle import lifecycle_http as lifecycle_http
 
 pytestmark = pytest.mark.integration

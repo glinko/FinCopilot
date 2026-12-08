@@ -33,39 +33,6 @@ from test_sandbox_connector import sandbox as sandbox
 pytestmark = pytest.mark.integration
 
 
-@pytest.fixture(scope="session")
-def lifecycle_control(tmp_path_factory, migration_engine):
-    if os.name != "posix":
-        pytest.skip("Privacy private-file boundary requires native POSIX")
-    root = tmp_path_factory.mktemp("privacy-authority")
-    root.chmod(0o700)
-    for name in ("journal", "trusted"):
-        (root / name).mkdir(mode=0o700)
-    path = root / "control.json"
-    path.write_text(
-        json.dumps(
-            {
-                "instance_id": load_settings().instance_id,
-                "artifact_key": secrets.token_hex(32),
-                "journal_key": secrets.token_hex(32),
-                "journal_path": str(root / "journal" / "intents"),
-                "head_path": str(root / "trusted" / "head"),
-                "proof_seconds": 300,
-                "artifact_seconds": 3600,
-                "chunk_bytes": 8192,
-                "max_artifact_bytes": 20000000,
-            }
-        ),
-        encoding="utf-8",
-    )
-    path.chmod(0o600)
-    control = load_control(path)
-    SuppressionJournal(control).initialize_for_operator()
-    yield path
-    # Journal/head remain independent of test financial rows; never reset their
-    # monotonic watermark merely to make another test pass.
-
-
 @pytest.fixture
 async def lifecycle_http(ledger, lifecycle_control, migration_engine, monkeypatch):
     factory, actor, stranger, personal, *_ = ledger

@@ -24,7 +24,6 @@ from test_finance import ledger as ledger
 from test_initial_sync import pages, start
 from test_initial_sync import sync_source as sync_source
 from test_privacy_lifecycle import action_for, claim, request_job
-from test_privacy_lifecycle import lifecycle_control as lifecycle_control
 from test_privacy_lifecycle import lifecycle_http as lifecycle_http
 from test_privacy_lifecycle import lifecycle_worker as lifecycle_worker
 from test_sandbox_connector import sandbox as sandbox
