@@ -205,3 +205,31 @@ export, ordered erase and restore-time suppression; authority revocation blocks
 read without pretending to delete history. Source-version cascade supports only
 existing authorized owned synthetic reset, with no runtime DELETE grant. Preserve
 receipts on normal source corrections; see the attribution/disclosure contract.
+
+
+## P1-21 current bounded Sandbox lifecycle
+
+[ADR-023](../decisions/ADR-023-sandbox-privacy-lifecycle.md) and the
+[current lifecycle inventory/runbook](PRIVACY_LIFECYCLE.md) supersede earlier
+future-task handoffs above for this bounded implementation only. An Owner can
+export or erase one source workspace; a recipient can export one current grant's
+exact8permitted business fields, with no source account or personal remainder.
+Export requires fresh signed OIDC action authorization; artifacts are separately
+encrypted, current-rights checked on download and expire within1hour. The
+existing privacy worker sweeps expired ciphertext in bounded batches when up.
+
+Ordered local cleanup includes bank revisions, decisions, staging/token escrow,
+work/events and usage rows. Unverified token revocation preserves escrow and an
+incomplete local stage. Minimal verified worker erasure receipts and suppression
+authority remain; no new retention duration is inferred. Provider Profiles and
+configuration-level shared subscriptions are preserved for other scopes.
+
+Activation requires an explicitly configured private control file with independent
+artifact/journal keys and trusted head custody outside financial backup rollback.
+The journal suppresses restored old grants/data; clean schema checks alone do not
+prove erasure. External/provider and backup stages remain manual until supported
+proof exists. Sequential same-workspace erasures can require explicit operator
+forward repair during replay; preserve every obligation and include this case in
+P1-25 recovery coverage. Legal retention, finer purposes/account rights, production
+storage protection and unattended conflict resolution are not silently approved.
+See [P1-21 evidence](../implementation/phase-01/reports/P1-21_REPORT.md).

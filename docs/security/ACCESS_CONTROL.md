@@ -262,3 +262,34 @@ marker are private to the migration role; worker/public execution and table acce
 remain denied. Deferred completion rejects partial COMMIT, including direct SQL
 batch calls. The finalizer deletes the marker with its dataset, leaving no
 committed marker/extra retained financial record. See the synthetic contract.
+
+
+## P1-21 current protected lifecycle boundary
+
+[ADR-023](../decisions/ADR-023-sandbox-privacy-lifecycle.md) and the
+[current privacy runbook](PRIVACY_LIFECYCLE.md) implement the earlier P1-21
+handoff for one synthetic source workspace or one existing recipient grant.
+Owner export checks current financial_data consent; explicit Owner erasure has
+separate authority after withdrawal. Recipient exports contain exactly id,
+business_id, amount_minor, currency, currency_exponent, date, merchant and purpose.
+They reveal no personal source/remainder and grant no source deletion permission.
+
+Fresh signed OIDC reauthentication creates a <=5minute, exact-action one-use
+server proof. Protected downloads require current rights/session and artifact
+expiry, with no public URL. Explicit private control/independent artifact and
+journal keys gate activation. Verified independent authority is checked through
+actual configured HTTP/worker transaction completion; metadata access is not a
+financial bypass. Old restored grants are suppressed before financial use.
+
+Private FORCE-RLS jobs/chunks/erasure receipts have no general app/worker table
+grants. Fixed registered-principal functions bind tenant/workspace/object/job/
+claim/generations/backend/xact; deferred verification rejects incomplete receipts.
+Only closed scoped DELETE objects are allowed by existing audit hooks, preserving
+normal app/operator policy and avoiding Owner GUC impersonation. Current explicit
+source, consent and projection authority still apply; no new role is introduced.
+
+Local completion never completes unsupported provider/backup erasure. Shared
+Profile/configuration coordinates are preserved, and sequential same-workspace
+replay conflicts require explicit operator forward repair without discarding any
+intent. Finer account rights/retention/production authorization remain separate.
+See [source-bound verification](../implementation/phase-01/reports/P1-21_REPORT.md).

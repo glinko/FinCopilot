@@ -349,3 +349,14 @@ Current full/golden/legacy recovery regression at sourcedce3239 is in progress.
 Actual broker/idle expiry and genuine hosted OIDC remain mandatory outstanding
 evidence. Runtime source is unchanged while those checks run; P1-21 remains
 in_progress rather than falsely closed from this successful checkpoint alone.
+
+## Documentation lifecycle reconciliation
+
+Updated DATA_RETENTION.md, CONSENT_MODEL.md, ACCESS_CONTROL.md and THREAT_MODEL.md
+with concise current P1-21/ADR-023 sections and links to the maintained lifecycle
+runbook/evidence. Earlier handoff text remains historical. Current source Owner
+workspace/recipient8fields, fresh OIDC/action TTL/artifact expiry, private key
+activation, independent journal/commit guard, restricted verified worker receipts,
+manual provider/backup stages and conflicting sequential replay limitation are
+now reflected in those authoritative security documents. No new policy, duration,
+role or runtime change was introduced by this documentation reconciliation.

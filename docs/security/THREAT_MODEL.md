@@ -231,3 +231,33 @@ prevent business attribution from granting personal source access. Exact source,
 consent and membership generations plus locked reads/revocation fence stale proofs,
 role return and races. No global hidden counts, raw source IDs or admin bypass.
 The source RLS boundary stays intact; synthetic-only guard gates the new reader.
+
+
+### P1-21 export leakage, confused erasure deputy and restore resurrection
+
+The bounded [ADR-023](../decisions/ADR-023-sandbox-privacy-lifecycle.md)
+implementation supersedes earlier future P1-21 handoffs for this Sandbox scope;
+[current controls and recovery limits](PRIVACY_LIFECYCLE.md) and
+[source-bound evidence](../implementation/phase-01/reports/P1-21_REPORT.md)
+remain authoritative. One source Owner workspace or one current recipient
+projection is allowed. Recipient export is exactly8business fields, never the
+personal source/remainder; recipient membership cannot authorize source erasure.
+
+Fresh signed same-actor OIDC auth_time and an exact <=5minute one-use action
+proof resist stale/replayed intent. Independent AEAD keys bind encrypted chunks
+to tenant/actor/job/scope/ordinal/expiry; downloads check current rights and expire
+within1hour. Private key/control activation is explicit. Registered workers use
+fixed scoped functions and verified per-transaction erasure receipts, with no
+Owner impersonation/general table access. Pending token cleanup cannot discard
+the only encrypted revocation material and falsely confirm local erasure.
+
+An independently held signed journal/head survives financial backup restoration;
+configured HTTP/worker transactions quarantine stale authority through actual
+commit. Coherent rollback of the journal, trusted head and key custody together
+is not cryptographically detected: operator custody is required. Direct authority
+maintenance needs documented reconciliation. No generic unattended restore claim
+is made; conflicting sequential workspace erasures require forward repair with
+all intents/receipts preserved. Unsupported/shared provider deletion and backups
+remain visibly manual; local success never becomes false remote/backup erasure.
+Finer purposes/account rights, legal retention and production safeguards remain
+separate decisions, rather than implicit permissions from this implementation.
