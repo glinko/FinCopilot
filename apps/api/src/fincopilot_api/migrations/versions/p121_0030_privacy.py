@@ -12,6 +12,7 @@ def upgrade() -> None:
     for value in (SCHEMA, PROOFS, REQUESTS, WORK, ERASURE, EXPORT):
         op.execute(value)
     for table in (
+        "privacy_authority",
         "privacy_jobs",
         "privacy_chunks",
         "privacy_intents",
@@ -59,12 +60,12 @@ def downgrade() -> None:
 
 
 SCHEMA = r"""
-CREATE TABLE infra.privacy_authority(
+CREATE TABLE app.privacy_authority(
  singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),seq bigint NOT NULL DEFAULT 0 CHECK(seq>=0),
  mac text NOT NULL DEFAULT repeat('0',64) CHECK(mac ~ '^[a-f0-9]{64}$')
 );
-INSERT INTO infra.privacy_authority(singleton) VALUES(true);
-REVOKE ALL ON infra.privacy_authority FROM PUBLIC,fincopilot_app;
+INSERT INTO app.privacy_authority(singleton) VALUES(true);
+REVOKE ALL ON app.privacy_authority FROM PUBLIC,fincopilot_app;
 CREATE TABLE app.privacy_intents(
  seq bigint PRIMARY KEY CHECK(seq>0),operation_id uuid NOT NULL UNIQUE,tenant_id uuid NOT NULL REFERENCES app.tenants(id) ON DELETE CASCADE,
  actor_id uuid NOT NULL,workspace_id uuid NOT NULL,kind text NOT NULL CHECK(kind IN ('revoke','delete','projection_revoke')),consent_id uuid,projection_id uuid,
@@ -111,7 +112,7 @@ CREATE TABLE app.privacy_workers(
  PRIMARY KEY(tenant_id,principal_id),FOREIGN KEY(tenant_id,principal_id) REFERENCES worker.principals(tenant_id,id) ON DELETE CASCADE
 );
 CREATE FUNCTION app.privacy_authority_head() RETURNS TABLE(seq bigint,mac text) LANGUAGE sql SECURITY DEFINER
- SET search_path=pg_catalog,pg_temp AS $$ SELECT a.seq,a.mac FROM infra.privacy_authority a WHERE singleton $$;
+ SET search_path=pg_catalog,pg_temp AS $$ SELECT a.seq,a.mac FROM app.privacy_authority a WHERE singleton $$;
 CREATE FUNCTION app.privacy_fence_consent() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN IF EXISTS(SELECT 1 FROM app.privacy_fences WHERE tenant_id=NEW.tenant_id AND workspace_id=NEW.workspace_id AND active) THEN
  RAISE EXCEPTION 'Privacy processing fence' USING ERRCODE='42501';END IF;RETURN NEW;END $$;
@@ -201,13 +202,13 @@ SELECT jsonb_build_object('id',j.id,'tenant_id',j.tenant_id,'kind',j.kind,'scope
 REQUESTS = r"""
 CREATE FUNCTION app.privacy_apply_intent_internal(p_seq bigint,p_previous text,p_mac text,p_operation uuid,p_tenant uuid,p_actor uuid,p_workspace uuid,p_kind text,p_consent uuid,p_projection uuid DEFAULT NULL)
  RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE head infra.privacy_authority;BEGIN
+DECLARE head app.privacy_authority;BEGIN
  IF p_kind NOT IN('revoke','delete','projection_revoke') OR
   (p_kind='revoke' AND (p_consent IS NULL OR p_projection IS NOT NULL)) OR
   (p_kind='delete' AND (p_consent IS NOT NULL OR p_projection IS NOT NULL)) OR
   (p_kind='projection_revoke' AND (p_consent IS NOT NULL OR p_projection IS NULL)) THEN
   RAISE EXCEPTION 'Invalid privacy intent' USING ERRCODE='23514';END IF;
- SELECT * INTO head FROM infra.privacy_authority WHERE singleton FOR UPDATE;
+ SELECT * INTO head FROM app.privacy_authority WHERE singleton FOR UPDATE;
  IF p_seq<=head.seq THEN
   IF EXISTS(SELECT 1 FROM app.privacy_intents WHERE seq=p_seq AND operation_id=p_operation AND mac=p_mac) THEN RETURN;END IF;
   RAISE EXCEPTION 'Privacy authority conflict' USING ERRCODE='40001';END IF;
@@ -229,7 +230,7 @@ DECLARE head infra.privacy_authority;BEGIN
   UPDATE app.sync_polling_policies SET enabled=false WHERE tenant_id=p_tenant AND binding_id IN(SELECT id FROM app.provider_source_bindings WHERE tenant_id=p_tenant AND workspace_id=p_workspace) AND enabled;
   UPDATE app.provider_profile_leases SET state='revoked' WHERE tenant_id=p_tenant AND workspace_id=p_workspace AND state='issued';
  END IF;
- UPDATE infra.privacy_authority SET seq=p_seq,mac=p_mac WHERE singleton;
+ UPDATE app.privacy_authority SET seq=p_seq,mac=p_mac WHERE singleton;
 END $$;
 CREATE FUNCTION app.privacy_replay_intent(p_seq bigint,p_previous text,p_mac text,p_operation uuid,p_tenant uuid,p_actor uuid,p_workspace uuid,p_kind text,p_consent uuid,p_projection uuid DEFAULT NULL)
  RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$

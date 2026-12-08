@@ -437,7 +437,7 @@ async def test_replayed_source_revoke_suppresses_old_restored_consent(
 
     ledger[0].kw["info"]["privacy_control_file"] = lifecycle_control
     with migration_engine.connect() as db:
-        before = db.execute(text("SELECT seq,mac FROM infra.privacy_authority")).one()
+        before = db.execute(text("SELECT seq,mac FROM app.privacy_authority")).one()
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         consent = next(
             row
@@ -456,7 +456,7 @@ async def test_replayed_source_revoke_suppresses_old_restored_consent(
         )
         db.execute(text("DELETE FROM app.privacy_intents WHERE seq>:seq"), {"seq": before.seq})
         db.execute(
-            text("UPDATE infra.privacy_authority SET seq=:seq,mac=:mac"),
+            text("UPDATE app.privacy_authority SET seq=:seq,mac=:mac"),
             {"seq": before.seq, "mac": before.mac},
         )
     assert (
@@ -557,7 +557,7 @@ async def test_projection_revoke_replay_keeps_grant_denied_with_source_consent_a
     projection = await share(ledger, reviewed)
     ledger[0].kw["info"]["privacy_control_file"] = lifecycle_control
     with migration_engine.connect() as db:
-        before = db.execute(text("SELECT seq,mac FROM infra.privacy_authority")).one()
+        before = db.execute(text("SELECT seq,mac FROM app.privacy_authority")).one()
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         await attribution.revoke(context, projection)
     with migration_engine.begin() as db:
@@ -567,7 +567,7 @@ async def test_projection_revoke_replay_keeps_grant_denied_with_source_consent_a
         )
         db.execute(text("DELETE FROM app.privacy_intents WHERE seq>:seq"), {"seq": before.seq})
         db.execute(
-            text("UPDATE infra.privacy_authority SET seq=:seq,mac=:mac"),
+            text("UPDATE app.privacy_authority SET seq=:seq,mac=:mac"),
             {"seq": before.seq, "mac": before.mac},
         )
     assert (
