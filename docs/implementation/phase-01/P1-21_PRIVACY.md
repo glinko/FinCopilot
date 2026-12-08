@@ -1,6 +1,6 @@
 # P1-21 — Privacy and Data Lifecycle
 
-Status: in_progress; approved bounded Sandbox ADR-023, native verification pending | Phase: 1 | Criticality: critical
+Status: completed; implementer_verified at4ee0c06 | Phase: 1 | Criticality: critical
 
 ## Objective
 
@@ -58,19 +58,19 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-21-TEST-001 | F1-029/030 in-flight/queued enrichment and sync stopped at commit after revoke. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-21-TEST-002 | F1-031 local/external partial failure + restore anti-resurrection; export creation/download authorization and expiry. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-21-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-21-TEST-001 | F1-029/030 in-flight/queued enrichment and sync stopped at commit after revoke. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified report](reports/P1-21_REPORT.md) |
+| P1-21-TEST-002 | F1-031 local/external partial failure + restore anti-resurrection; export creation/download authorization and expiry. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified report](reports/P1-21_REPORT.md) |
+| P1-21-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | [Verified report](reports/P1-21_REPORT.md) |
 
 Source integration coverage: F1-029,F1-030,F1-031,F1-032,F1-037,F1-039. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 

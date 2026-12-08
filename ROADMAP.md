@@ -1,44 +1,32 @@
 # Financial Copilot — Development Roadmap
 
-Current development: the maintainer explicitly authorized the recommended parallel
-P1-21/P1-22/P1-24 batch after feasibility review. Three isolated task branches feed
-codex/p1-21-24-integration from mainfc54fd8; [coordination report](docs/implementation/phase-01/reports/P1-21_22_24_BATCH.md).
-P1-23 manual/CSV remains optional and unselected; P1-25/26 are not dispatched.
-P1-21's bounded Sandbox policy is accepted in [ADR-023](docs/decisions/ADR-023-sandbox-privacy-lifecycle.md),
-the maintainer answered «Да, предложенная Sandbox-политика». All three assigned
-implementation lanes proceed. Shared migrations/API generation and native checks
-are serialized; no push/main integration, app deployment or new infrastructure.
+Current source: P1-21 privacy lifecycle, P1-22 usage/budgets/observability and
+P1-24 deterministic Mock scenarios are completed under STEP_ACCEPTANCE_POLICY at
+4ee0c06 after the expressly authorized three-task batch and accepted ADR-023.
+[Combined evidence](docs/implementation/phase-01/reports/P1-21_22_24_BATCH.md) and
+[acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md).
 
-P1-20 is completed and integrated/pushed to mainfc54fd8. Its tested34255f3 source
-and full evidence remain in the [report](docs/implementation/phase-01/reports/P1-20_REPORT.md).
-Phase1 remains20 closed steps/26 visible with unknown mandatory denominator and
-percentage; independent phase acceptance remains separate. New batch progress is
-implementation, not acceptance or a passing test claim.
+23 source steps closed/26 visible; Phase1 staysin_progress with unknown mandatory
+denominator/percentage. Next eligible task: P1-25 security/integration verification,
+not yet started. P1-23 CSV/manual is optional/unselected; P1-26 remains independent
+phase acceptance. Prepare/reconcile the Phase2 pack before phase handoff under
+PLAN-02-001; Phase3 remains provisional. No new phase or fourth implementation task.
 
-Latest progress-only publication:5d6ed79 at2026-12-08T11:57:20Z shows
-Phase1/P1-20,20 closed/26 visible, unknown percentage, stale=false, HTTPS200.
-Runtime markers/images/start times remain unchanged; see the P1-20 report.
+Verified:784 Linux units,524 actual PG/RabbitMQ/worker cases/zero omissions,118web
+units, production build, real Keycloak/action reauth,12 strict preview and exact
+10000/two-replay golden. Clean schema, protected0006-to0031 restore/ACL/data/RLS,
+independent privacy-journal restore and DB-loss checks pass. External/provider
+and backup erasure confirmations remain manual; repeat-erasure replay conflicts
+require explicit operator repair. Prices/invoices and production rights stay separate.
 
-Current publication: accepted main91255b1 deployed review/synthetic, schema0028.
-Maintainer accepted18a9402; tested product798e3b8 remains unchanged.
-See [actual receipt](docs/implementation/review-environment/P1-19_PUBLICATION.md).
-640 units/97 web,445 real-worker cases, two fresh OIDC runs and12 preview pass.
-Health/ready200; six healthy services; private/public OIDC and19-step roadmap
-checks pass. Existing data, human grants and credentials preserved.
-At that application release:19 closed/26 visible, denominator unknown. No P1-20/phase acceptance/provider or
-worker activation. Historical failures and security follow-ups remain recorded.
+Current application remains review-20261207-p119-91255b1/schema0028; no main push,
+Actions, application/provider/worker deployment was performed for this batch.
+Latest prior progress-only publication5d6ed79 showedPhase1/P1-20,20closed/26visible,
+unknown percentage and HTTPS200 with unchanged runtime. A new metadata-only
+publication is recorded separately after final closure checks. P0-09/P0-14/P0-16
+retain accepted scopes and recorded research/security/demo follow-ups.
 
-Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. Only the explicit P1-21/P1-22/P1-24 batch above is authorized; no new phase or additional task batch is authorized.
-
-Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
-accepted scopes and follow-ups. Phase0 has16/16 scoped task acceptances; F16-01/02
-remain. Phase1 now has twenty closed source steps, including maintainer-accepted P1-19 and implementer-verified P1-20. Current checklist runtime is
-91255b1/p118_0028 with accepted source through P1-19; worker/provider activation remains disabled.
-See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
-[publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
-Provider activation and independent phase acceptance remain separate. Historical checkpoints below retain their
-original source-bound facts. Current main CI has green quality/backend jobs and
-recorded preview/history-scan failures; no thresholds or detectors were weakened.
+Historical checkpoints below retain their original source-bound facts.
 
 Version 0.2 | Evidence refresh | 2026-12-07
 

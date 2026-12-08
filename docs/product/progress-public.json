@@ -15,7 +15,7 @@
     ],
     "1": [
       "Connect approved financial data sources and normalize bank transactions.",
-      "Twenty steps are closed, including bounded local financial views and approved read-only business portions over independent grants. Original bank facts and independent access grants remain authoritative. Source work and application activation remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
+      "Twenty-three steps are closed, including bounded local financial views and approved read-only business portions over independent grants. Original bank facts and independent access grants remain authoritative. Source work and application activation remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
     ],
     "2": [
       "Understand cash flow, spending and recurring patterns.",
@@ -270,6 +270,21 @@
       "accepted": true,
       "evidence": "implementer-verified-P1-20-financial-ui",
       "revision": "34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6"
+    },
+    "P1-21": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-21-bounded-sandbox",
+      "revision": "4ee0c060127f8053dfa18cdc135666b23ab7b955"
+    },
+    "P1-22": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-22-bounded-sandbox",
+      "revision": "4ee0c060127f8053dfa18cdc135666b23ab7b955"
+    },
+    "P1-24": {
+      "accepted": true,
+      "evidence": "implementer-verified-P1-24-bounded-sandbox",
+      "revision": "4ee0c060127f8053dfa18cdc135666b23ab7b955"
     }
   },
   "report_summaries": {
@@ -299,7 +314,10 @@
     "P1-17": "Independent purpose review, exact mixed allocations, uncertain transfer evidence and explicit revocable business-part disclosure to a scoped Accountant; private source access remains closed.",
     "P1-18": "Versioned minimal envelopes extend the existing outbox atomically. Fenced leases, source/consent generation checks and a restricted receipt consumer prevent duplicate effects or replay after revocation/deletion.",
     "P1-19": "Maintainer-accepted database-first quality/readiness with scoped clocks, cash/currency, coverage/sample and source/consent qualifications. Reset repair is maintainer-accepted; subsequent OIDC/session-concurrency repair passes local regression. Accepted API/schema through P1-19 and the OIDC/reset repairs are published review/synthetic; processing activation remains separate.",
-    "P1-20": "Verified bounded canonical history/account/review/readiness API and UI, exact allocations and protected drafts, plus approved eight-field recipient reads over existing grants. Actual PostgreSQL and OIDC recipient/source/consent negatives pass. Source work only; application release remains on P1-19."
+    "P1-20": "Verified bounded canonical history/account/review/readiness API and UI, exact allocations and protected drafts, plus approved eight-field recipient reads over existing grants. Actual PostgreSQL and OIDC recipient/source/consent negatives pass. Source work only; application release remains on P1-19.",
+    "P1-21": "Verified approved synthetic lifecycle: fresh action-bound OIDC, protected encrypted scoped exports, truthful local/external/backup stages and independent restore suppression. Existing recipient grants expose only eight permitted fields. Source work only; the live application stays on P1-19.",
+    "P1-22": "Verified durable scoped provider attempts/outcomes, exact manual rate estimates and quota windows, private bounded metrics and privacy queue/budget independence. Unknown prices remain unknown; estimates are not invoices. No paid/live activation.",
+    "P1-24": "Verified fifteen deterministic failure/recovery scenarios with an independent evaluation oracle and exact 10000-transaction replay through restricted writers. Stable identities, exact money, history and events preserved. Mock verification does not establish vendor capabilities."
   },
   "tests": {
     "P0-07": [
@@ -364,6 +382,21 @@
       "639 native units and120 typed modules pass.",
       "Task-focused real PostgreSQL:16 pass/one exact worker omission; real broker/worker:17 pass/zero skips. Clean/protected0027 restore and DB-loss checks pass.",
       "Accepted reset baseline361/79 exact broker omissions and440 worker cases retained. Subsequent OIDC repair verifies640 units,97 web/8 Node contracts, full current366/79 and445 real-worker cases with zero worker skips. Two fresh full OIDC flows and12 preview cases pass. Original failures remain historical; no phase or GitHub CI acceptance inferred."
+    ],
+    "P1-21": [
+      "784 Linux units and full524 restricted PostgreSQL/RabbitMQ/worker cases pass, zero omissions; strict source/identity evidence validated.",
+      "17 lifecycle plus6 HTTP resource/cleanup and4 worker authority cases pass; real forced Keycloak reauthentication and one-use job/mobile checks pass.",
+      "Actual private dump/restore replays newer revoke/delete authority before financial access; other workspace preserved, external/backups remain manual."
+    ],
+    "P1-22": [
+      "784 Linux units and full524 restricted PostgreSQL/RabbitMQ/worker cases pass, zero omissions; strict source/identity evidence validated.",
+      "All18 usage tests and2 actual privacy broker cases pass, including exhausted financial budget/backlog isolation and idle artifact expiration.",
+      "Manual immutable quote/currency and exact cap serialization verified; no real provider price or invoice claim."
+    ],
+    "P1-24": [
+      "784 Linux units and full524 restricted PostgreSQL/RabbitMQ/worker cases pass, zero omissions; strict source/identity evidence validated.",
+      "All15 native scenario cases and separate exact10000/two200-page golden pass; complete identifiers, exact sums, versions/events and replay hash checked.",
+      "Clean/0006-to0031 upgrade/restore/ACL/RLS checks pass; predecessor migrations preserved."
     ]
   },
   "limitations": {
@@ -431,10 +464,13 @@
       "PLAN-P1-HISTORY-001 / HIST-03 (proposed planning follow-up): Read local history without provider calls. Plan lists/details/filters against the canonical PostgreSQL repository, with zero provider calls on opening/reopening history. Refresh requests a separate bounded job. Verify authorized stored-history reads during provider outage, cross-tenant/source denial and visible stale/partial states. Local retention, permission to view and permission to acquire new facts remain independent."
     ],
     "P1-21": [
-      "PLAN-P1-HISTORY-001 / HIST-05 / HIST-06 (proposed planning follow-up): Storage protection, retention and erasure. Inventory live volumes/WAL/exports/backups/keys, prove actual encryption/TLS and separate key custody, and propose explicit RPO/RTO rather than claiming defaults. Define per-data-class rights/purpose/retention and scoped export/ordered erasure across observations, mappings, work/outbox/queues and derivatives. Verify partial external failure remains pending/failed and restored backups apply newer revocation/deletion suppression before service. No blanket seven-year or indefinite retention policy, infrastructure change or new client-data right is adopted."
+      "Synthetic whole Owner workspace or existing eight-field recipient grant only; finer purposes/account scopes and production retention remain separate decisions.",
+      "External/provider and backup deletion stay manual until verified. Repeated sequential same-workspace erase replay can require explicit operator forward repair; preserve every intent and obligation.",
+      "Private control keys and independent head custody require explicit operator activation. No application/provider/worker deployment or general unattended recovery guarantee."
     ],
     "P1-22": [
-      "PLAN-P1-HISTORY-001 / HIST-04 / HIST-07 (proposed planning follow-up): Measured provider calls and budgets. Measure attempts/retries, inventory/schema checks, pages/records and changed/unchanged observations, enrichment reads/submissions and forced refresh separately. Benchmark identical synthetic 1/24-month and 10,000-transaction scenarios. Distinguish measured requests, versioned contractual rate-card estimates and actual invoices; no fixed savings claim. Keep private scoped usage ledgers authorized, public labels bounded, and privacy/revoke/delete work independent of financial sync quotas."
+      "Real prices, invoices and production caps are unconfigured. Manual estimates and unknowns are distinct; no paid usage or provider terms inferred.",
+      "Queue/backlog isolation does not establish a CPU-saturation or elapsed-time SLA; monitoring definitions are not an infrastructure deployment."
     ],
     "P1-25": [
       "PLAN-P1-HISTORY-001 / HIST-02 / HIST-03 / HIST-04 / HIST-05 / HIST-06 / HIST-07 (proposed planning follow-up): History optimization regression plan. Before adopting the affected optimizations, require exact result equivalence against full-reference reconciliation, zero-call local reads, unchanged enrichment idempotency, actual restricted DB/broker crash/revocation/pagination negatives, scoped export/deletion and protected restore-time anti-resurrection. Retain existing evidence and failures; planned scenarios here are not executed tests or automatic task-completion claims."
@@ -456,6 +492,10 @@
       "Broker carries four opaque references. The current consumer records a receipt and has no direct financial table access. A future reader must reauthorize its actual recipient/purpose independently.",
       "Physical deletion tombstones and replay suppression do not prove every production erasure/export/restore stage; P1-21/P1-25 retain that work. Historical delivery is not automatically backfilled.",
       "The existing maximum24-month demo reset timeout was reproduced on accepted main. Its0028 bounded atomic repair is maintainer-accepted and published review/synthetic with full PG/worker regression and unchanged SQL deadline. Provider/worker activation remains separate; no predecessor is marked blocked."
+    ],
+    "P1-24": [
+      "Synthetic Mock success does not verify Quiltt/FinGoal coverage, rights or live-bank behavior. Default generator/registry activation is unchanged.",
+      "Golden uses50-row pages for each of two full200-page snapshots with unchanged SQL deadlines; no all-page-size performance guarantee."
     ]
   },
   "changes": [
@@ -467,6 +507,7 @@
     }
   ],
   "changelog": [
+    "Bounded P1-21/P1-22/P1-24 batch completed under delegated verification after approved Sandbox ADR-023:524 real integration cases,784 units, real OIDC,12 preview and10000-record golden pass.23 source steps closed; no phase acceptance or application deployment.",
     "2026-12-07: Maintainer authorized parallel P1-21 privacy, P1-22 usage/observability and P1-24 synthetic scenarios. Independent implementation starts in isolated branches; privacy policy decision pending. P1-23 remains optional/unselected;20 completed steps and phase boundaries unchanged. No application rollout.",
     "2026-12-07: P1-20 completed under delegated verification after approved ADR-022 recipient read/list API/UI. Native unit/web/PostgreSQL, real OIDC/Owner/recipient and strict preview checks pass;20 source steps closed. Application remains on accepted P1-19 review/synthetic; no deployment or phase acceptance.",
     "2026-12-07: P1-20 Owner financial API/UI entered source review after native unit/web/PostgreSQL, real OIDC and preview verification. Limited recipient API/UI decision pending;19 completed steps remain. Runtime stays on accepted P1-19 review/synthetic; no application deployment.",
@@ -503,6 +544,6 @@
   ],
   "development": {
     "current_phase": 1,
-    "checkpoint": "P1-20"
+    "checkpoint": "P1-24"
   }
 }

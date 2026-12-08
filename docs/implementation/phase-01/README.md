@@ -1,22 +1,25 @@
 # Phase 1 — Financial Data Foundation
 
-Current assigned batch: P1-21/P1-22/P1-24 in parallel from mainfc54fd8, explicitly
-authorized by the maintainer after feasibility review. See [coordination](reports/P1-21_22_24_BATCH.md).
-P1-23 is unselected optional work; P1-25/26 remain pending. ADR-023 is the
-accepted bounded Sandbox privacy policy; all three implementations proceed.
-No new step acceptance, denominator, deployment, provider call or infrastructure.
+Current source: the explicitly authorized P1-21/P1-22/P1-24 batch is completed
+under delegated verification at4ee0c06. See [combined evidence](reports/P1-21_22_24_BATCH.md)
+and [closure log](ACCEPTANCE_LOG.md).23 steps closed/26 visible; mandatory
+denominator/percentage unknown. P1-25 is ready on fresh continuation; optional
+P1-23 remains unselected and P1-26 retains independent phase acceptance. No further
+implementation task, new phase, main push, Actions or application deployment.
 
-Latest roadmap-only refresh from5d6ed79 at2026-12-08T11:57:20Z:
-Phase1/P1-20,20 completions, no percentage, stale=false, HTTPS200. Actual runtime
-release/images/start times are unchanged; application remains91255b1/0028.
+784 native units,524 actual PG/RabbitMQ/worker cases without skips,118 web units,
+production build, genuine Keycloak/action proof and12 strict preview pass. Exact
+10000-record/two-replay golden, clean schema and real legacy/privacy restore pass.
+The approved ADR-023 Sandbox boundary and manual external/backup stages remain.
 
-Current source checkpoint: P1-20 completed, implementer_verified at34255f3 under
-STEP_ACCEPTANCE_POLICY and the accepted ADR-022 recipient read/list decision.
-20 closed steps/26 visible, no approved denominator/percentage or phase acceptance.
-657 units,112 web/8 Node,383 current PG (79 exact broker omissions), actual
-OIDC/Owner/recipient flows, protected0028 recovery and12 strict preview cases pass.
-[Full report](reports/P1-20_REPORT.md). P1-20 is source work; application runtime
-remains on the published P1-19 release. P1-21 is next only on fresh continuation.
+Latest prior roadmap-only refresh from5d6ed79 at2026-12-08T11:57:20Z shows
+Phase1/P1-20,20 completions; this is publication history, not the new source count.
+Runtime release/images/start times remain91255b1/0028 review/synthetic; source
+P1-20 and this batch have not been application-deployed.
+
+Historical P1-20 source checkpoint: implementer_verified34255f3 under accepted
+ADR-022;20 closed/26 visible,657units/112web,383current PG with79 exact broker
+omissions, actual Owner/recipient OIDC and12 preview. [Report](reports/P1-20_REPORT.md).
 
 Historical P1-19 evidence and publication:
 

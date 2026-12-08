@@ -1,5 +1,31 @@
 # Phase 1 acceptance and scoped continuation log
 
+## P1-21 / P1-22 / P1-24 — implementer_verified
+
+Verified combined source `4ee0c060127f8053dfa18cdc135666b23ab7b955`; authorized bounded parallel batch from
+mainfc54fd8. Maintainer accepted ADR-023's exact Sandbox proposal. The three normal
+steps close under STEP_ACCEPTANCE_POLICY after actual checks, without inventing
+independent phase/human acceptance. [Combined evidence](reports/P1-21_22_24_BATCH.md)
+and individual [privacy](reports/P1-21_REPORT.md), [usage](reports/P1-22_REPORT.md),
+[Mock](reports/P1-24_REPORT.md) reports preserve failures and limitations.
+
+784 units; full524 actual PG/RabbitMQ/worker cases/zero skips;118 web units and
+production build; real Keycloak/Owner/recipient/A-B/action reauth and12 strict
+preview pass. Exact10000/two-replay golden, clean migrations, genuine privacy
+restore and protected0006-to0031 upgrade/ACL/data/RLS pass. Secret task delta and
+unchanged canary detector checks pass. Three new migrations are frozen; all28
+predecessors remain unchanged. Aggregate suite budget changes do not change SQL,
+worker/retry/pool limits, assertions or scanner thresholds.
+
+No unresolved approved-plan question remains.23 closed/26 visible; mandatory
+denominator/percentage unknown, phase stillin_progress. P1-25 is ready for a new
+request, P1-23 stays optional/unselected, and P1-26 requires independent acceptance.
+External/backup stages and sequential restore-conflict repair remain explicit;
+source completion grants no production rights or deployment. No GitHub push,
+main integration, Actions or application rollout. Standing roadmap-only metadata
+publication remains separately authorized and source-bound.
+
+
 ## P1-20 — implementer_verified,2026-12-07
 
 Verified source34255f3e7aa44e38aa4c52c545c8fa1a4b2892b6; documentation e59117b

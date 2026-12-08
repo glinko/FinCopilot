@@ -1,5 +1,14 @@
 # Phase 1 — Source reconciliation
 
+Current source refresh: verified P1-21/P1-22/P1-24 batch at4ee0c06 closes23
+steps/26 visible under the delegated step policy and approved Sandbox ADR-023.
+[Evidence](../implementation/phase-01/reports/P1-21_22_24_BATCH.md). Source schema
+0031 is verified; live application remainsP1-19/0028. No numerical denominator or
+phase acceptance is inferred. P1-25 is next; Phase2 reconciliation/pack remains
+PLAN-02-001 before handoff, with Phase3 provisional. Earlier dated baselines and
+missing-work statements below are preserved historical reconciliation evidence.
+
+
 Latest acceptance refresh2026-12-06: [P0-15 confirmed](../implementation/phase-00/P0-15_ACCEPTANCE.md),
 Phase0 now16/16 scoped task acceptances with F16-01/02 retained. P1-11 is
 maintainer-confirmed at4a6e311 (tested product1518d2e); eleven Phase1 steps closed,

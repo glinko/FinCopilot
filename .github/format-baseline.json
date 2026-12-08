@@ -166,6 +166,9 @@
     "apps/api/src/fincopilot_api/migrations/versions/p117_0025_attribution.py": "afd0883909288d181337cff57dcf707e795a05b70247ed9e032a8fab0e37f5c1",
     "apps/api/src/fincopilot_api/migrations/versions/p118_0026_events.py": "05f192428613e78d18ed143f0687f880dd7e245117513166f4de4e5833826032",
     "apps/api/src/fincopilot_api/migrations/versions/p119_0027_quality.py": "1e13e653720cee2f70480067399dac2e68f107636747be572a2bb13c99c5eccb",
-    "apps/api/src/fincopilot_api/migrations/versions/p118_0028_demo_reset.py": "0c743a64c41cf0d948599ba719093f4ab27534130cc6784e800c1ef6aa819cdd"
+    "apps/api/src/fincopilot_api/migrations/versions/p118_0028_demo_reset.py": "0c743a64c41cf0d948599ba719093f4ab27534130cc6784e800c1ef6aa819cdd",
+    "apps/api/src/fincopilot_api/migrations/versions/p122_0029_provider_usage.py": "bc34f2956c50a074660afc33361b1d20f70f79e5953d7caf4aa110c50d83d3b9",
+    "apps/api/src/fincopilot_api/migrations/versions/p121_0030_privacy.py": "7a6da2bf1edb1cc3be049c18c9590f88945ae551dc637a7e52ac77c8910abc5b",
+    "apps/api/src/fincopilot_api/migrations/versions/p124_0031_sync_lookup.py": "ba2caee373b583ad8d71fb13abb77e1d83036778afcd22dc6777f30dafae8551"
   }
 }

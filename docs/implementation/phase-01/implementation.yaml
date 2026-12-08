@@ -234,7 +234,7 @@ tasks:
   report: reports/P1-20_REPORT.md
 - id: P1-21
   name: Privacy and Data Lifecycle
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
@@ -246,7 +246,7 @@ tasks:
   report: reports/P1-21_REPORT.md
 - id: P1-22
   name: Observability and Usage Control
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -268,7 +268,7 @@ tasks:
   report: reports/P1-23_REPORT.md
 - id: P1-24
   name: Extended Mock Provider
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -279,7 +279,7 @@ tasks:
   report: reports/P1-24_REPORT.md
 - id: P1-25
   name: Security and Integration Testing
-  status: pending
+  status: ready
   criticality: critical
   review_required: false
   dependencies:

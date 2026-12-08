@@ -1,6 +1,6 @@
 # P1-24 — Extended Mock Provider
 
-Status: in_progress; source/unit candidate, native combined verification pending | Phase: 1 | Criticality: high
+Status: completed; implementer_verified at4ee0c06 | Phase: 1 | Criticality: high
 
 ## Objective
 
@@ -39,11 +39,11 @@ Verify branch/base revision, clean ownership and accepted dependency revisions. 
 
 ## Deliverables
 
-Source candidate: opt-in `synthetic/scenarios.py`, dedicated scenario and10000
-golden tests, independent evaluation-only oracle and the
-[catalog/reproduction runbook](../../development/MOCK_SCENARIOS.md). Native
-restricted PostgreSQL/broker and combined regression remain required before
-closure; local fixture construction/collection is not integration evidence.
+Delivered opt-in `synthetic/scenarios.py`, dedicated scenario and10000 golden
+tests, independent evaluation-only oracle and the
+[catalog/reproduction runbook](../../development/MOCK_SCENARIOS.md). Native524-case
+PG/broker regression and the exact10000/two-replay golden pass; see the
+[verified report](reports/P1-24_REPORT.md). Mock evidence establishes no vendor rights.
 
 Code/configuration/tests required by the functional requirements, source-bound task report, and maintained contracts/runbooks: Synthetic scenario catalog, independent oracle and reproduction commands. Reuse existing document paths where equivalent; draft new ADRs only at unused IDs with maintainer review.
 
@@ -55,19 +55,19 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-24-TEST-001 | All15 scenarios reproduce from seed, fault/recovery assert final facts and events. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-24-TEST-002 | F1-036 exact10000-record golden dataset and no repeated financial effects. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-24-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-24-TEST-001 | All15 scenarios reproduce from seed, fault/recovery assert final facts and events. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified report](reports/P1-24_REPORT.md) |
+| P1-24-TEST-002 | F1-036 exact10000-record golden dataset and no repeated financial effects. | Requirements/invariants enforced; actual command, environment and exit code retained | [Verified report](reports/P1-24_REPORT.md) |
+| P1-24-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | [Verified report](reports/P1-24_REPORT.md) |
 
 Source integration coverage: F1-008,F1-010,F1-012,F1-013,F1-014,F1-015,F1-017,F1-019,F1-029,F1-032,F1-036,F1-038. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
 ## Acceptance criteria
 
-- [ ] Every functional requirement and relevant original source acceptance obligation has actual evidence.
-- [ ] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
-- [ ] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
-- [ ] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
-- [ ] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
+- [x] Every functional requirement and relevant original source acceptance obligation has actual evidence.
+- [x] Task tests and affected existing regressions pass at required real integration/security level; missing mandatory evidence blocks acceptance.
+- [x] API/schema/event/migration/rollback and documentation impacts are resolved; source facts, exact money and access/consent invariants preserved.
+- [x] Report records commands, exit codes, environment, revisions, limitations, external capability status and downstream handoff.
+- [x] Closure is recorded for the verified revision under [step policy](../STEP_ACCEPTANCE_POLICY.md). No independent step acceptance is required when checks pass, the approved plan is unchanged and no questions remain.
 
 ## Out of scope
 

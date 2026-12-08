@@ -1,7 +1,7 @@
 # P1-24 — Extended Mock Provider
 
-Status: in_progress; focused native15-scenario and exact10000 golden checks pass;
-full combined PostgreSQL/broker/browser regression and closure remain pending.
+Status: completed; implementer_verified at `4ee0c060127f8053dfa18cdc135666b23ab7b955`.
+See the final combined-source closure/evidence below; historical checkpoints remain.
 Base fc54fd83b2dd0c4229a1d6393d0d4d14a736d328; branch
 codex/p1-24-mock-scenarios, owned p124-mock worktree. Explicitly assigned P1-24
 inside the maintainer-authorized parallel P1-21/22/24 batch. CSV remains out of scope.
@@ -338,3 +338,48 @@ the common native lock. Those are in progress, not claimed passing. Their final
 combined-source results, documentation/manifest reconciliation and task closure
 remain outstanding. This is a report-only checkpoint; no source, schema, runtime,
 test criteria, infrastructure, provider rights, push/merge or deployment changes.
+
+
+## Verified combined source and delegated closure
+
+Closure mode: implementer_verified under [STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md).
+Verified implementation/harness revision: `4ee0c060127f8053dfa18cdc135666b23ab7b955` on
+`codex/p1-21-24-integration`, basefc54fd8. Product API/web/locks/migrations are
+byte-identical to testedce60c0d; only harness/preview fixture/documentation changed
+after that checkpoint. No unresolved departure from the approved bounded plan or
+new approval remains. Earlier pending/failing checkpoints above are history.
+
+Actual final evidence:
+
+- Full Linux units784pass/50.61s atce60c0d, zero skips; Ruff and mypy137modules pass.
+- `scripts/verify-workers.py`:524 actual restricted PG/RabbitMQ/worker cases pass
+  in1002.27s at4ee0c06; zero skips, strict named evidence and installed-source
+  fingerprint verified. This executes every integration case except the separate
+  exact golden and supplies the full combined regression. Earlier current600s and
+  worker900s aggregate failures remain failed attempts, not re-labelled passes.
+- Focused45PG/65.60s includes18usage,17lifecycle,4worker authority and6HTTP resource/
+  cleanup cases, zero skips. The reproduced metadata503 becomes expected404 with
+  SQL/lock/pool limits unchanged.
+- Exact10000/two200-page golden passes462.98s at99f22bc; all identities, money,
+  versions, events and replay hash verified. Its writer/test/oracle/migrations
+  remain unchanged in the final source.
+- Real Keycloak forced reauthentication/signed auth_time/one-use job/mobile and
+  all prior Owner/recipient/A-B/CSRF/registration/logout/TTL flows pass atce60c0d.
+  Strict preview12/12 passes1.1min at664d2c3;118web unit tests and production build
+  remain applicable to identical production frontend/client inputs.
+- Clean migration1/2.22s without optional worker role; genuine privacy dump/restore
+  prepare1/5.42s plus suppress/restore/replay/verify pass. Legacy0006 recovery
+  checkpoint1/1.33s and protected0031 upgrade/idempotence, owner/ACL/data/RLS pass.
+  Owned database-loss503readiness/200liveness and all resource cleanups pass.
+- Full task secret deltafc54fd8..4ee0c06 has zero findings with unchanged detector;
+  adjacent generic-key and synthetic-canary negatives still reject. Repository
+  syntax/link/hygiene739files passes. Final closure metadata is checked separately.
+
+Native logs: `/srv/fincopilot/deployment-records/p12124-long-workers.log`,
+`p12124-session-guard.log`, `p124-final-golden.log`, `p12124-guarded-identity.log`,
+`p12124-final-preview.log`, `p12124-v2-recovery.log`, `p12124-source-quality.log`.
+Operational focused helpers are recorded above; full standard harnesses remain
+reproducible from the repository. No Actions/main push/application deployment or
+new provider/worker activation was performed. Phase1 remains open with23 closed
+steps/26 visible and an unapproved numerical mandatory denominator. P1-26 still
+requires independent phase acceptance; P1-25 is eligible on a fresh request.
