@@ -112,7 +112,9 @@ class Telemetry:
             multiprocess_mode="mostrecent",
         )
         for dependency in (
-            {"database", "cache", "identity", "privacy"} if service == "api" else {"broker", "worker"}
+            {"database", "cache", "identity", "privacy"}
+            if service == "api"
+            else {"broker", "worker"}
         ):
             self.dependencies.labels(service, dependency).set(-1)
         if service == "worker":
