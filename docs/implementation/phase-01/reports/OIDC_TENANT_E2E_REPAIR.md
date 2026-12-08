@@ -307,3 +307,12 @@ job, independent phase acceptance or deployed financial feature.
 «Принято. Запуш в мейн, задеплой» accepts delivered18a9402 and authorizes main
 integration/push and existing review/synthetic rollout. Prior no-push/no-rollout
 statements remain historical scope. See [publication plan](../../review-environment/P1-19_PUBLICATION.md).
+
+
+## Accepted main rollout
+
+Maintainer-authorized main91255b1 is published review/synthetic, schema0028;
+real private/public OIDC/concurrency/foreign-denial and19-step roadmap checks pass.
+Health/ready200, six healthy services, original data/grants preserved.
+[Actual receipt and retained CI failures](../../review-environment/P1-19_PUBLICATION.md).
+No phase acceptance or P1-20; original pre-rollout statements remain historical.

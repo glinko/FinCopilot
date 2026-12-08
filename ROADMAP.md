@@ -1,10 +1,11 @@
 # Financial Copilot — Development Roadmap
 
-Current authorized work: accepted OIDC/reset/P1-19 main integration and existing
-review/synthetic rollout. Maintainer accepts18a9402; tested core798e3b8 remains
-unchanged. See [publication plan](docs/implementation/review-environment/P1-19_PUBLICATION.md).
+Current publication: accepted main91255b1 deployed review/synthetic, schema0028.
+Maintainer accepted18a9402; tested product798e3b8 remains unchanged.
+See [actual receipt](docs/implementation/review-environment/P1-19_PUBLICATION.md).
 640 units/97 web,445 real-worker cases, two fresh OIDC runs and12 preview pass.
-Runtime remains8e9ca1c/schema0022 until actual rollout receipt;0023–0028 pending.
+Health/ready200; six healthy services; private/public OIDC and19-step roadmap
+checks pass. Existing data, human grants and credentials preserved.
 19 closed/26 visible, denominator unknown. No P1-20/phase acceptance/provider or
 worker activation. Historical failures and security follow-ups remain recorded.
 
@@ -13,7 +14,7 @@ Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/S
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
 accepted scopes and follow-ups. Phase0 has16/16 scoped task acceptances; F16-01/02
 remain. Phase1 has nineteen closed steps, including maintainer-accepted P1-19. Current checklist runtime is
-8e9ca1c/p114_0022 with accepted P1-14 history; P1-15/P1-16/P1-17/P1-18/P1-19 are source work.
+91255b1/p118_0028 with accepted source through P1-19; worker/provider activation remains disabled.
 See the [acceptance log](docs/implementation/phase-01/ACCEPTANCE_LOG.md) and
 [publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Provider activation and independent phase acceptance remain separate. Historical checkpoints below retain their
@@ -29,7 +30,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-19 closed with source-bound evidence; accepted P1-14 history/checklist published at8e9ca1c/p114_0022; P1-15/P1-16/P1-17/P1-18/P1-19 remain source work; phase closure requires independent review/acceptance |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-19 closed with source-bound evidence; accepted source through P1-19/checklist published at91255b1/p118_0028; worker/provider activation stays disabled; phase closure requires independent review/acceptance |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |

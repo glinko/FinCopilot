@@ -13,10 +13,12 @@ the bounded correction keeps three connections and existing SQL/resource limits.
 Five cache cases,640 units,97 web/8 Node contracts, full current366/79 and all445
 real-worker cases pass. Clean/recovery/protected0028 restore, two fresh full OIDC
 flows with zero browser API5xx and12 preview cases pass. Final source/metadata
-checks pass; source repair is ready for review. Original failures and reset440-case evidence stay
+checks pass; maintainer accepted18a9402 and main91255b1 is deployed. Original failures and reset440-case evidence stay
 historical. No GitHub CI/security-job or phase acceptance inferred.
-P1-20 not started; no push/merge/Actions/application deployment/provider activation.
-Live app stays8e9ca1c/schema p114_0022 review/synthetic; source0028 not deployed.
+P1-20 not started. Main91255b1 pushed and deployed review/synthetic, schema0028;
+health/ready200, six healthy services and private/public browser checks pass.
+Automatic main CI passes quality/PG-worker; security-history/hosted preview remain
+failed follow-ups. No provider/worker activation. [Receipt](../review-environment/P1-19_PUBLICATION.md).
 
 Historical progress-only publication2026-12-07T23:04:27Z fromddc7da0 remains
 verified:Phase1/P1-19,19 closed/26 visible,no percentage,stale=false,HTTPS200,
@@ -28,11 +30,11 @@ verified. [Receipt](reports/OIDC_TENANT_E2E_REPAIR.md). No app rollout.
 
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
-Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;
-[current receipt](../review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+Phase1 runtime is now91255b1/p118_0028, review/synthetic;
+[current receipt](../review-environment/P1-19_PUBLICATION.md).
 All26 steps are approved for display, independently of denominator/phase approval.
-P1-15/P1-16/P1-17/P1-18/P1-19 remain source work. This step updates the verified checkmark while preserving
-that runtime; no financial worker, upstream service or provider is activated.
+Accepted code/schema through P1-19 is published; internal-only services retain
+that contract, and no financial worker, upstream service or provider is activated.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
 Phase1+ steps close by verified implementation within the approved plan, without

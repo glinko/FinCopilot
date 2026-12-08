@@ -13,8 +13,8 @@ isolated review profile, validated repository snapshots, protected uploads and
 encrypted recovery. Task/source acceptance is recorded separately.
 [Accepted source and publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md)
 distinguish source acceptance, deployed runtime and final task acceptance.
-Latest recorded review release is `review-20261207-rmck-8e9ca1c`, schema `p114_0022`;
-see the [roadmap checklist publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
+Latest verified review release is `review-20261207-p119-91255b1`, schema `p118_0028`;
+see the [publication receipt](docs/implementation/review-environment/P1-19_PUBLICATION.md).
 Phase1 has19 closed steps through maintainer-accepted P1-19 at17792b5,
 with tested source dccfa6c/schema0027. The bounded large-demo reset repair is
 maintainer-accepted at8008b4a, with unchanged SQL deadlines and0028 pinned;
@@ -24,10 +24,10 @@ at798e3b8 passes five real-cache cases,640 units,97 web/8 Node contracts, two
 fresh full OIDC flows with zero browser API5xx and12 preview cases. Full PostgreSQL
 passes366 current cases plus79 exact broker omissions; all445 cases pass in the
 real-worker profile without skips. Clean/recovery/protected0028 restore pass.
-Source/metadata checks pass; the repair is ready for review. Source0028 is not deployed.
-Progress-only metadata is published froma7bc3e94; Phase1/P1-19,19 completions,
-stale=false and HTTPS200 verified, with unchanged application runtime.
-The running financial code/schema remains P1-14/0022. Provider workers and external enablement
+The maintainer accepted the repair; main91255b1 is deployed review/synthetic through0028.
+Runtime identifies91255b1; roadmap shows Phase1/P1-19,19 completions,
+stale=false, HTTPS200 and health/ready200. Accepted security/preview CI follow-ups remain.
+Running API/schema includes accepted source through P1-19/0028. Provider workers and external enablement
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
 The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)
 was published with26 listed steps and14 completion checkmarks; the current
