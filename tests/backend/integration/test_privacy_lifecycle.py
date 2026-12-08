@@ -22,6 +22,8 @@ from fincopilot_api.worker.privacy import PrivacyHint, execute_hint
 from fincopilot_api.worker.store import TerminalFailure
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from test_attribution import expense, share
+from test_attribution import reviewed as reviewed
 from test_finance import imported
 from test_finance import ledger as ledger
 
@@ -193,8 +195,7 @@ def lifecycle_worker(ledger, migration_engine):
     url = os.environ.get("FINCOPILOT_SCENARIO_WORKER_DATABASE_URL") or os.environ.get(
         "FINCOPILOT_WORKER_DATABASE_URL"
     )
-    if not url:
-        pytest.skip("Restricted scenario worker URL required")
+    assert url, "Restricted scenario worker URL required; no silent lifecycle omission"
     principal = uuid4()
     tenant = ledger[3].tenant_id
     with migration_engine.begin() as db:
@@ -218,18 +219,18 @@ def lifecycle_worker(ledger, migration_engine):
     )
 
 
-async def request_job(http, ledger, action=None):
+async def request_job(http, ledger, action=None, *, user=None):
     client, login, prove, *_ = http
-    headers = await login()
+    headers = await login(user or ledger[1])
     action = action or action_for(ledger)
-    assert (await prove(headers, action)).status_code == 303
+    assert (await prove(headers, action, user=user or ledger[1])).status_code == 303
     response = await client.post("/api/v1/privacy/jobs", headers=headers, json=action)
     assert response.status_code == 202, response.status_code
     return headers, response.json(), action
 
 
-async def claim(ledger, identity):
-    async with tenant_transaction(ledger[0], ledger[1]) as context:
+async def claim(ledger, identity, *, user=None):
+    async with tenant_transaction(ledger[0], user or ledger[1]) as context:
         raw = await context.session.scalar(
             text("SELECT app.privacy_claim(:tenant,:job,:claim)"),
             {"tenant": ledger[3].tenant_id, "job": UUID(identity), "claim": uuid4()},
@@ -470,3 +471,112 @@ async def test_replayed_source_revoke_suppresses_old_restored_consent(
             )
             is True
         )
+
+
+async def test_projection_export_is_exactly_eight_fields_and_recipient_cannot_erase_or_read_source(
+    lifecycle_http, ledger, reviewed, lifecycle_worker, lifecycle_control
+):
+    await expense(ledger, reviewed)
+    projection = await share(ledger, reviewed)
+    action = action_for(
+        ledger, scope={"kind": "business_projection", "projection_id": str(projection)}
+    )
+    headers, job, _ = await request_job(lifecycle_http, ledger, action, user=ledger[2])
+    hint = await claim(ledger, job["id"], user=ledger[2])
+    assert await finish(lifecycle_worker, lifecycle_control, hint) == "ready"
+    client, _, prove, *_ = lifecycle_http
+    result = await client.get(f"/api/v1/privacy/jobs/{job['id']}/download", headers=headers)
+    assert result.status_code == 200
+    rows = [json.loads(line) for line in result.text.splitlines()]
+    assert len(rows) == 1
+    assert set(rows[0]) == {
+        "id",
+        "business_id",
+        "amount_minor",
+        "currency",
+        "currency_exponent",
+        "date",
+        "merchant",
+        "purpose",
+    }
+    assert rows[0]["amount_minor"] == "-84000" and rows[0]["purpose"] == "business"
+    assert str(ledger[8].id) not in result.text and str(reviewed.id) not in result.text
+    for denied in (action_for(ledger), action_for(ledger, "delete")):
+        response = await client.post(
+            "/api/v1/privacy/authorize", headers=headers, json={**denied, "confirmed": True}
+        )
+        assert response.status_code == 404
+    assert (
+        await client.post(
+            "/api/v1/privacy/authorize",
+            headers=headers,
+            json={**action, "kind": "delete", "confirmed": True},
+        )
+    ).status_code == 422
+
+
+async def test_projection_revoke_cancels_queued_export_and_denies_prepared_download(
+    lifecycle_http, ledger, reviewed, lifecycle_worker, lifecycle_control
+):
+    from fincopilot_api import attribution, privacy
+
+    await expense(ledger, reviewed)
+    projection = await share(ledger, reviewed)
+    scope = {"kind": "business_projection", "projection_id": str(projection)}
+    headers, prepared, _ = await request_job(
+        lifecycle_http, ledger, action_for(ledger, scope=scope), user=ledger[2]
+    )
+    prepared_hint = await claim(ledger, prepared["id"], user=ledger[2])
+    assert await finish(lifecycle_worker, lifecycle_control, prepared_hint) == "ready"
+    headers, queued, _ = await request_job(
+        lifecycle_http, ledger, action_for(ledger, scope=scope), user=ledger[2]
+    )
+    queued_hint = await claim(ledger, queued["id"], user=ledger[2])
+    ledger[0].kw["info"]["privacy_control_file"] = lifecycle_control
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await attribution.revoke(context, projection)
+    assert (
+        await asyncio.to_thread(execute_hint, lifecycle_worker, lifecycle_control, queued_hint)
+        == "cancelled"
+    )
+    client, *_ = lifecycle_http
+    assert (
+        await client.get(f"/api/v1/privacy/jobs/{prepared['id']}/download", headers=headers)
+    ).status_code == 404
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await privacy.require_consent(context, ledger[3].id, "financial_data")
+
+
+async def test_projection_revoke_replay_keeps_grant_denied_with_source_consent_active(
+    lifecycle_http, ledger, reviewed, lifecycle_control, migration_engine
+):
+    from fincopilot_api import attribution, privacy
+    from fincopilot_financial_domain.errors import FinancialAccessDenied
+
+    await expense(ledger, reviewed)
+    projection = await share(ledger, reviewed)
+    ledger[0].kw["info"]["privacy_control_file"] = lifecycle_control
+    with migration_engine.connect() as db:
+        before = db.execute(text("SELECT seq,mac FROM infra.privacy_authority")).one()
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await attribution.revoke(context, projection)
+    with migration_engine.begin() as db:
+        db.execute(
+            text("DELETE FROM app.projection_revocations WHERE projection_id=:id"),
+            {"id": projection},
+        )
+        db.execute(text("DELETE FROM app.privacy_intents WHERE seq>:seq"), {"seq": before.seq})
+        db.execute(
+            text("UPDATE infra.privacy_authority SET seq=:seq,mac=:mac"),
+            {"seq": before.seq, "mac": before.mac},
+        )
+    assert (
+        await asyncio.to_thread(replay_authority, migration_engine, load_control(lifecycle_control))
+        >= 1
+    )
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await privacy.require_consent(context, ledger[3].id, "financial_data")
+    async with tenant_transaction(ledger[0], ledger[2]) as context:
+        with pytest.raises((FinancialAccessDenied, DBAPIError)):
+            async with context.session.begin_nested():
+                await attribution.projection(context, projection)

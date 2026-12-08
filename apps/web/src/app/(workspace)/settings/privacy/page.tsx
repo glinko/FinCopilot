@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useWorkspaces } from "@/components/workspace-provider";
 import { listConsents, revokeConsent, type Consent } from "@/lib/privacy";
 import { tenantQueryKey } from "@/lib/tenant-controller";
+import { PrivacyLifecycle } from "@/components/privacy-lifecycle";
 
 export default function PrivacySettings() {
   const { tenantScope } = useWorkspaces();
@@ -155,6 +156,7 @@ function ScopedPermissions() {
           Back to Settings
         </Link>
       </section>
+      <PrivacyLifecycle />
     </div>
   );
 }
