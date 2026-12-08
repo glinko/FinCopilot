@@ -304,7 +304,35 @@ sys.exit(r.returncode)
                     "PROFILE",
                     repr("current" if profile in {"golden", "privacy-restore"} else profile),
                 )
-                output = compose("exec", "-T", "runner", "python", "-c", runner, timeout=600)
+                try:
+                    output = compose("exec", "-T", "runner", "python", "-c", runner, timeout=600)
+                except STACK.StackError:
+                    # Report closed diagnostics separately, so truncation of a
+                    # long traceback cannot hide later failures. No raw XML,
+                    # assertion values, SQL parameters or exception messages.
+                    summary = r"""import json,re,xml.etree.ElementTree as E
+rows=[]
+for case in E.parse('/tmp/ci-pytest.xml').getroot().iter('testcase'):
+ failure=case.find('failure')
+ if failure is None: failure=case.find('error')
+ if failure is None: continue
+ detail=''.join(failure.itertext());name=case.get('name','')
+ rows.append({'case':name if re.fullmatch(r'[a-zA-Z0-9_\[\]-]{1,160}',name) else 'parameterized',
+ 'types':sorted(set(re.findall(r'^E\s+([A-Za-z][A-Za-z0-9_]{1,63})(?::|$)',detail,re.M))),
+ 'locations':re.findall(r'(test_[a-z_0-9]+\.py):([0-9]+):',detail)[-4:],
+ 'http':re.findall(r'<Response \[([1-5][0-9]{2})\b',detail)[:8],
+ 'privacy':re.findall(r'Privacy SQLSTATE=[A-Z0-9]{5}[^\n]{0,350}',detail)[:2]})
+print('Closed profile failure detail: '+json.dumps(rows[:50]))
+"""
+                    try:
+                        print(
+                            compose("exec", "-T", "runner", "python", "-c", summary, timeout=10),
+                            end="",
+                            flush=True,
+                        )
+                    except Exception:
+                        print("Closed profile failure detail unavailable", flush=True)
+                    raise
                 print(STACK.redact(output, values), end="", flush=True)
                 # A successful pytest process alone permits silent skips/xfails
                 # and partial collection. Validate this exact profile before
