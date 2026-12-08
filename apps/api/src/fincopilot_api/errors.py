@@ -34,8 +34,8 @@ def error_response(scope: Scope, status: int) -> JSONResponse:
     if status not in PUBLIC_ERRORS:
         status = 500
     return JSONResponse(
-        {"error": {"code": code, "message": message,
-                   "request_id": scope["state"]["request_id"]}}, status_code=status,
+        {"error": {"code": code, "message": message, "request_id": scope["state"]["request_id"]}},
+        status_code=status,
         headers={"WWW-Authenticate": "Bearer"} if status == 401 else None,
     )
 
@@ -63,19 +63,27 @@ class RequestContextMiddleware:
         request_id = str(source_id)
         scope.setdefault("state", {})["request_id"] = request_id
         status = 500
-        operation = {"/health": "health", "/ready": "readiness"}.get(scope.get("path", ""), "request")
+        operation = {"/health": "health", "/ready": "readiness"}.get(
+            scope.get("path", ""), "request"
+        )
         started = time.perf_counter()
 
         async def send_with_id(message: Message) -> None:
             nonlocal status
             if message["type"] == "http.response.start":
                 status = message["status"]
-                headers = list(message.get("headers", []))
-                headers.extend([
-                    (b"x-request-id", request_id.encode()),
-                    (b"cache-control", b"no-store"),
-                    (b"x-content-type-options", b"nosniff"),
-                ])
+                headers = [
+                    (name, value)
+                    for name, value in message.get("headers", [])
+                    if name.lower() != b"cache-control"
+                ]
+                headers.extend(
+                    [
+                        (b"x-request-id", request_id.encode()),
+                        (b"cache-control", b"no-store"),
+                        (b"x-content-type-options", b"nosniff"),
+                    ]
+                )
                 message = {**message, "headers": headers}
             await send(message)
 
@@ -85,10 +93,20 @@ class RequestContextMiddleware:
             finally:
                 if scope["state"].get("telemetry_failed"):
                     status = 500
-                outcome = "success" if status < 300 else "redirect" if status < 400 else "client_error" if status < 500 else "server_error"
+                outcome = (
+                    "success"
+                    if status < 300
+                    else "redirect"
+                    if status < 400
+                    else "client_error"
+                    if status < 500
+                    else "server_error"
+                )
                 code = "ok" if status < 400 else PUBLIC_ERRORS.get(status, PUBLIC_ERRORS[500])[0]
-                self.telemetry.observe(operation, outcome, time.perf_counter()-started)
-                emit_current(operation, code, outcome, logging.ERROR if status >= 500 else logging.INFO)
+                self.telemetry.observe(operation, outcome, time.perf_counter() - started)
+                emit_current(
+                    operation, code, outcome, logging.ERROR if status >= 500 else logging.INFO
+                )
 
 
 class ErrorBoundaryMiddleware:

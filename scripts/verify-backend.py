@@ -247,6 +247,25 @@ def main(isolated_only=False):
                 runner = """import subprocess, sys, os, re
 r = subprocess.run(COMMAND, env={**os.environ, 'FINCOPILOT_TEST_SCHEMA': PROFILE}, capture_output=True, text=True)
 output = r.stdout + r.stderr
+if r.returncode:
+    # Closed structural summaries retain every failed case without SQL/values.
+    import json, xml.etree.ElementTree as E
+    try:
+        summary = []
+        for case in E.parse('/tmp/ci-pytest.xml').getroot().iter('testcase'):
+            failure = case.find('failure')
+            if failure is None:
+                failure = case.find('error')
+            if failure is None:
+                continue
+            detail = ''.join(failure.itertext())
+            name = case.get('name', '')
+            summary.append({'case': name if re.fullmatch(r'[a-zA-Z0-9_\\[\\]-]{1,160}', name) else 'parameterized',
+                'classes': sorted(set(re.findall(r'psycopg\\.errors\\.([A-Za-z]+)', detail))),
+                'functions': re.findall(r'PL/pgSQL function ([A-Za-z0-9_.]+)\\([^\\n]*?\\) line ([0-9]+)', detail)})
+        output = 'Closed failure structure: '+json.dumps(summary)+'\\n'+output
+    except Exception:
+        output = 'Closed failure structure unavailable\\n'+output
 if r.returncode and len(output) > 2800:
     # Preserve closed exception class names even when SQL tracebacks are long.
     # Never promote raw exception values or SQL parameters into this summary.
@@ -305,7 +324,7 @@ sys.exit(r.returncode)
                         "postgres",
                         "sh",
                         "-ec",
-                        "createdb -U fincopilot_admin -O fincopilot_migrator fincopilot_privacy_restore; pg_restore -U fincopilot_admin --exit-on-error -d fincopilot_privacy_restore /tmp/fincopilot-privacy.dump",
+                        "psql -U fincopilot_admin -d postgres -v ON_ERROR_STOP=1 -c 'ALTER DATABASE fincopilot_demo RENAME TO fincopilot_privacy_erased'; createdb -U fincopilot_admin -O fincopilot_migrator fincopilot_demo; pg_restore -U fincopilot_admin --exit-on-error -d fincopilot_demo /tmp/fincopilot-privacy.dump",
                         timeout=60,
                     )
                     compose(
@@ -321,7 +340,7 @@ sys.exit(r.returncode)
                         "-v",
                         "ON_ERROR_STOP=1",
                         "-c",
-                        "REVOKE ALL ON DATABASE fincopilot_privacy_restore FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_privacy_restore TO fincopilot_app,fincopilot_worker;",
+                        "REVOKE ALL ON DATABASE fincopilot_demo FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_app,fincopilot_worker;",
                         timeout=30,
                     )
                     output = compose(

@@ -153,6 +153,7 @@ def create_app(
             await engine.dispose()
 
     app = base_app()
+    app.state.settings = settings
     app.state.telemetry = telemetry
     app.router.lifespan_context = lifespan
     app.add_middleware(PrivacyAdmissionMiddleware)

@@ -8,6 +8,7 @@ accepted. This verifies recovery, not hosted OIDC (covered by browser tests).
 import asyncio
 import json
 import os
+import re
 import secrets
 import sys
 from datetime import date
@@ -45,7 +46,7 @@ def operator(target):
     settings = load_migration_settings()
     url = make_url(settings.migration_database_url.get_secret_value())
     assert url.host == "postgres" and url.database == "fincopilot_demo"
-    assert target in {"fincopilot_demo", "fincopilot_privacy_restore"}
+    assert target in {"fincopilot_demo", "fincopilot_privacy_erased"}
     engine = create_engine(url.set(database=target), hide_parameters=True)
     with engine.connect() as connection:
         assert tuple(
@@ -278,7 +279,26 @@ async def suppress(engine):
 
 async def verify(engine):
     state = json.loads(STATE.read_text())
-    settings = app_settings("fincopilot_privacy_restore")
+    erased = operator("fincopilot_privacy_erased")
+    try:
+        with erased.connect() as connection:
+            assert (
+                connection.scalar(
+                    text("SELECT count(*) FROM app.transactions WHERE id=:id"),
+                    {"id": UUID(state["records"][0]["transaction"])},
+                )
+                == 0
+            )
+            assert (
+                connection.scalar(
+                    text("SELECT count(*) FROM app.transactions WHERE id=:id"),
+                    {"id": UUID(state["records"][1]["transaction"])},
+                )
+                == 1
+            )
+    finally:
+        erased.dispose()
+    settings = app_settings("fincopilot_demo")
     db_engine = create_database(settings)
     factory = async_sessionmaker(db_engine, expire_on_commit=False)
     try:
@@ -306,7 +326,7 @@ async def verify(engine):
             ) as client:
                 assert (await client.get("/api/v1/accounts")).status_code == 503
                 assert (await client.get("/api/v1/meta")).status_code == 200
-        guarded = database(worker(state, "fincopilot_privacy_restore"))
+        guarded = database(worker(state, "fincopilot_demo"))
         try:
             install_worker_guard(guarded, CONTROL, settings.instance_id)
             try:
@@ -320,7 +340,7 @@ async def verify(engine):
             guarded.dispose()
         assert await asyncio.to_thread(replay_authority, engine, load_control(CONTROL)) == 2
         assert await authority_ready(settings, factory)
-        await erase(state, "fincopilot_privacy_restore", engine)
+        await erase(state, "fincopilot_demo", engine)
         # Replaying the same independent authority cannot recreate erased rows.
         assert await asyncio.to_thread(replay_authority, engine, load_control(CONTROL)) == 2
     finally:
@@ -329,7 +349,7 @@ async def verify(engine):
 
 async def main(stage):
     assert stage in {"prepare", "suppress", "verify"}
-    engine = operator("fincopilot_privacy_restore" if stage == "verify" else "fincopilot_demo")
+    engine = operator("fincopilot_demo")
     try:
         await {"prepare": prepare, "suppress": suppress, "verify": verify}[stage](engine)
     finally:
@@ -340,7 +360,28 @@ if __name__ == "__main__":
     try:
         asyncio.run(main(sys.argv[1]))
         print("PASS isolated privacy restore phase=" + sys.argv[1])
-    except Exception:
+    except Exception as error:
+        trace = error.__traceback__
+        while trace is not None and trace.tb_next is not None:
+            trace = trace.tb_next
+        code = getattr(getattr(error, "orig", None), "sqlstate", None)
+        if not isinstance(code, str) or not re.fullmatch(r"[A-Z0-9]{5}", code):
+            code = None
+        print(
+            json.dumps(
+                {
+                    "event": "privacy_restore_check_failed",
+                    "stage": sys.argv[1]
+                    if sys.argv[1] in {"prepare", "suppress", "verify"}
+                    else "invalid",
+                    "class": type(error).__name__,
+                    "sqlstate": code,
+                    "function": trace.tb_frame.f_code.co_name if trace else None,
+                    "line": trace.tb_lineno if trace else None,
+                }
+            ),
+            file=sys.stderr,
+        )
         raise SystemExit(
             "Privacy restore verification failed; private diagnostics suppressed"
         ) from None
