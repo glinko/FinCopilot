@@ -137,7 +137,7 @@ async def test_foreign_tenant_admin_and_stale_session_are_denied(
     ).status_code == 409
     selected = await client.post(
         "/api/auth/tenant",
-        headers=headers,
+        headers={key: value for key, value in headers.items() if key != "X-Tenant-Id"},
         json={
             "tenant_id": str(second_tenant[1].tenant_id),
             "session_generation": headers["X-Session-Generation"],

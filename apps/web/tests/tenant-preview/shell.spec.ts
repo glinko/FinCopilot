@@ -37,6 +37,7 @@ test("current routes and unavailable features retain the shell", async ({
     "/ask-ai",
     "/accounts",
     "/connections",
+    "/business-shares",
     "/settings",
     "/settings/workspace",
     "/settings/privacy",
