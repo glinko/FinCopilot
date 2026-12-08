@@ -598,24 +598,60 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
     assert report["p95_seconds"] < 0.5, "Existing Phase1 API P95 target missed"
 
 
-async def test_thousand_signed_webhook_events_real_broker_handoff(
-    inbox, service, ledger, migration_engine, tmp_path
-):
+@pytest.fixture
+async def load_webhook_subscription(service, inbox, migration_engine):
+    """Own the temporary principal reference until before both parent teardowns."""
     selected("webhooks")
     assert os.environ.get("FINCOPILOT_WORKER_BROKER_URL"), (
         "Exact owned broker load profile required"
     )
     original, previous, notice, _ = inbox
     config = replace(service[0], broker_url=os.environ["FINCOPILOT_WORKER_BROKER_URL"])
-    with migration_engine.begin() as db:
-        db.execute(
-            text(
-                "UPDATE app.webhook_subscriptions SET worker_principal_id=:principal,generation=generation+1 WHERE id=:id"
-            ),
-            {"principal": config.principal_id, "id": previous.id},
-        )
-    endpoint = previous.model_copy(update={"generation": previous.generation + 1})
-    gateway = WebhookGateway(original.factory, WebhookConfig(endpoints=(endpoint,)))
+    parameters = {
+        "principal": config.principal_id,
+        "id": previous.id,
+        "tenant": previous.tenant_id,
+        "generation": previous.generation,
+    }
+    old_principal = None
+    try:
+        with migration_engine.begin() as db:
+            old_principal = db.execute(
+                text(
+                    "SELECT worker_principal_id FROM app.webhook_subscriptions "
+                    "WHERE id=:id AND tenant_id=:tenant AND generation=:generation FOR UPDATE"
+                ),
+                parameters,
+            ).scalar_one()
+            generation = db.execute(
+                text(
+                    "UPDATE app.webhook_subscriptions SET worker_principal_id=:principal,"
+                    "generation=generation+1 WHERE id=:id AND tenant_id=:tenant "
+                    "AND generation=:generation RETURNING generation"
+                ),
+                parameters,
+            ).scalar_one()
+        endpoint = previous.model_copy(update={"generation": generation})
+        gateway = WebhookGateway(original.factory, WebhookConfig(endpoints=(endpoint,)))
+        yield config, gateway, endpoint, notice
+    finally:
+        # Also runs if setup fails after assigning the reference but before yield.
+        # Never clear another principal's reference or depend on argument order.
+        with migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "UPDATE app.webhook_subscriptions SET worker_principal_id=:previous,"
+                    "generation=generation+1 WHERE id=:id AND tenant_id=:tenant "
+                    "AND worker_principal_id=:principal"
+                ),
+                {**parameters, "previous": old_principal},
+            )
+
+
+async def test_thousand_signed_webhook_events_real_broker_handoff(
+    load_webhook_subscription, ledger, migration_engine, tmp_path
+):
+    config, gateway, endpoint, notice = load_webhook_subscription
     app = create_app(load_settings())
     app.state.webhook_gateway = gateway
     receiver = Measurement("webhooks", TARGETS["webhooks"])
@@ -688,8 +724,11 @@ async def test_thousand_signed_webhook_events_real_broker_handoff(
                         "quiltt-signature": signature,
                     },
                 )
-                receiver.add(time.perf_counter() - clock, success=response.status_code == 200)
-                assert response.status_code == 200
+                receiver.add(time.perf_counter() - clock, success=response.status_code == 204)
+                assert response.status_code == 204, (
+                    f"Webhook ACK rejected: batch={batch + 1}, status={response.status_code}"
+                )
+                assert not response.content, f"Webhook ACK body must be empty: batch={batch + 1}"
         published = 0
         for _ in range(1001):
             published += await gateway.dispatch_once(endpoint, publisher)
