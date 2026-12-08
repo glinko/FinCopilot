@@ -303,3 +303,25 @@ minimum counts remain unchanged; a complete final-source rerun is still required
 Migration0032 is now fingerprinted after successful current/golden/clean/legacy
 upgrade, genuine privacy restore and full worker checks. All31 applied predecessor
 fingerprints remain unchanged. This registry update is not task acceptance.
+
+## Final unit and functional-matrix verification — 2026-12-08
+
+Atfb063a1588f56d5d1b9835583cfc740b90df3231:846 Linux unit tests passed in57.39s,
+exit0, zero omissions; strict JUnit validation and source-bound sanitized export
+both passed. Repository unittest ran160 tests/7.811s, exit0 with one disclosed
+platform omission. Linux mypy passed142 source files; OpenAPI comparison exited0.
+The new12-case capacity module fixes evidence representation only; no validator
+or financial assertion was relaxed. Final scoped PG task checks also exited0;
+browser/load checks remain in progress at this checkpoint.
+
+Actual `p125_matrix_support.py --revision fb063a1...` consumed the retained
+unitfb063a1, workersfc799d7 and goldenfc799d7 XML, exit0:40 requirements,49 distinct
+selectors,1378 executed source cases, synthetic_only. Before aggregation, root
+revalidated current unit evidence, original-source worker/golden receipt snapshots,
+their XML/validator hashes and strict counters. `git diff --quiet` verified identical
+API/domain, dependency locks, ordinary integration fixtures/harnesses, every
+selected matrix test, catalog and source Phase1 requirements between those
+revisions. The changed non-default load module was explicitly excluded from that
+ordinary-fixture comparison; it is not used by the selected F1 cases. Its own
+actual load execution is still required. This preserves each artifact's execution
+revision and does not fabricate a single-revision full-suite run.

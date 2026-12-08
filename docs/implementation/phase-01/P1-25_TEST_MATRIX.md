@@ -1,7 +1,10 @@
 # P1-25 — Source-bound integration and load matrix
 
-Status: mapped; execution at the final P1-25 combined revision is pending. This
-matrix does not accept Phase1, enable Phase2 or claim a production provider.
+Status: functional execution verified for all40 requirements; final browser/load
+profiles remain pending. Unit artifacts are fromfb063a1, worker/golden artifacts
+fromfc799d7; runtime, fixtures and selected matrix inputs were verified byte-identical
+before combining them. This matrix does not accept Phase1, enable Phase2 or claim
+a production provider.
 The exact machine-readable selectors are in
 [the versioned matrix](../../../tests/evaluation/p1_25_matrix_v1.json).
 
@@ -14,6 +17,14 @@ pytest collection; their exact node IDs are retained in JSON. The40 requirements
 have51 selector references and49 distinct executed-case identities. Related
 requirements may intentionally share one lifecycle case; that does not add runs.
 None of the mappings alone is passing evidence.
+
+The actual source-qualified check on2026-12-08 passed40 requirements/49 distinct
+selectors using1378 executed source cases (846 unit,531 workers,1 golden), all
+without omissions. Original strict receipts were verified at their execution
+revisions, XML/validator digests were checked again, and selected runtime/fixture/
+catalog/test inputs were compared through Git before aggregation. See the
+[current report](reports/P1-25_REPORT.md); this is not a claim that every artifact
+ran at one Git revision or that pending load/browser work has passed.
 
 | Requirement | Source scenario | Primary test carrier |
 |---|---|---|
