@@ -1,8 +1,7 @@
 # Phase02 review decisions, acceptance mapping and repeated package review
 
 Date: 2026-12-08 (America/New_York). Status: maintainer-requested documentation
-revision; structural checks passed at the initial staged revision, final native
-checks/main integration/metadata publication pending. No Phase02 implementation,
+revision; structural and native checks passed; main integration/metadata publication pending. No Phase02 implementation,
 pack/phase acceptance or new infrastructure/provider activation is claimed.
 
 ## Authority and inspected baseline
@@ -75,14 +74,20 @@ authorized by the newer request; comprehensive Phase03 authoring remains later.
 
 | Check | Command / environment | Actual result |
 |---|---|---|
-| Task/graph/case/link/English/projection checks | Task-local `check-phase02-decisions.py`, existing root `.venv` with API PYTHONPATH | Initial staged exit0:38 pending tasks, complete acyclic closure,453 task-case assignments/136 distinct case IDs, all58 phase cases assigned before integration,655 local links; final check pending after report |
-| Hygiene and whitespace | `python scripts/check_repository.py`; `git diff --cached --check` | Initial exit0:811 text files, six binary/large references skipped; final check pending |
-| Original references and accepted history | Structural check compares eight source SHA/byte counts, accepted ADRs, Phase01 manifest, curated acceptance/checkpoint/counting | Passed at initial staged revision; graph refinement is explicit above |
-| Existing projection/publisher tests | Full progress pytest and Linux publisher unittest in isolated checkout | Pending exact committed revision |
-| Secret-value absence | Tracked-file scan, values suppressed; ignored protected custody untouched | Pending final check |
+| Task/graph/case/link/English/projection checks | Task-local `check-phase02-decisions.py`, existing root `.venv` with API PYTHONPATH | Exit0:38 pending tasks, complete acyclic closure,453 task-case assignments/136 distinct case IDs, all58 phase cases assigned before integration,658 local links; all specs match matrix |
+| Hygiene and whitespace | `python scripts/check_repository.py`; `git diff --cached --check` | Exit0:812 text files, six binary/large references skipped; whitespace check passed |
+| Original references and accepted history | Structural check compares eight source SHA/byte counts, accepted ADRs, Phase01 manifest, curated acceptance/checkpoint/counting | Passed, including the sole documented P2-13 sequencing refinement |
+| Existing projection/publisher tests | Full progress pytest and Linux publisher unittest in isolated checkout | Exit0 at efacff36 in isolated Linux checkout: full progress pytest25 passed/5.24s; publisher unittest17 passed/3.619s; later edits only clarify documentation/fixtures |
+| Secret-value absence | Tracked-file scan, values suppressed; ignored protected custody untouched | Passed: supplied client ID/secret absent from every tracked file, values suppressed |
 | Financial/provider implementation tests | Not run | Documentation-only; future expected cases are not passing implementation evidence |
 
 ## Remaining technical contracts and phase gate
+
+The document fixture now additionally pins cash500/reserve100, expected1000
+tomorrow and600 bill in three days: main estimate0/reserve shortfall200; separate
+conditional estimate400/ending900. The shared formula/pseudocode explicitly select
+primary versus conditional events. This is an expected test vector, not a claim
+that the future application calculation has passed.
 
 No unanswered maintainer product choice from this review remains. Before affected
 coding, pin compatible metric/date/balance/coverage versions, source evidence,

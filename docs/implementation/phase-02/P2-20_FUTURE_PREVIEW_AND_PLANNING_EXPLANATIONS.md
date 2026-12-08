@@ -64,7 +64,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | F2-038 | Business cash with low personal balance | Personal estimate excludes business cash |
 | F2-041 | Unknown critical planning input | Estimate withheld, value null |
 | F2-056 | Primary estimate versus optional confirmed-income calculation | Primary excludes every future inflow; conditional result is separate, dated and assumption-labeled, with no earlier shortfall covered by later income. |
-| LIQ-01 | No-future-income primary | With starting cash500, reserve100 and no outflows, a future user-confirmed1000 inflow leaves primary estimate400; a separate conditional result may show the supported timing and assumptions. Never replace the main result. |
+| LIQ-01 | No-future-income primary | Cash500/reserve100, confirmed1000 inflow tomorrow and600 bill in three days: main excludes inflow and yields estimate0/reserve shortfall200; separate conditional yields estimate400/ending900 with dated assumptions. Never replace the main result. |
 | LIQ-02 | Strict available-cash requirement | Current1000 with available=null yields estimate=null/not_ready, not1000 or0; reliable available0 is a real known zero. No current-only fallback or double pending adjustment. |
 | LIQ-03 | Reserve, horizon and essential-spending inputs | Validate explicit reserve semantics, eligible accounts, user-selected <=30-day horizon and coverage/required-outflow inputs; missing critical inputs withhold the estimate, not historical analytics. |
 | UI-01 | Responsive accessible real states | Authenticated screens at320/390/768px and desktop/200% zoom provide keyboard/focus/table alternatives; loading/empty/partial/stale/denied/conflict/error do not fabricate zero or restore a previous scope. |

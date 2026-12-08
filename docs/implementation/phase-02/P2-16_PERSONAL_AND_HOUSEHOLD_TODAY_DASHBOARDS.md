@@ -66,7 +66,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | F2-025 | Credit limit | Never included in cash reserve |
 | F2-050 | Failed financial API response | Error/partial state, not fake $0 |
 | HH-BASE-01 | Phase02 Household scope | Only currently authorized records appear; no new family invitation/read/edit grant or implied joint-owner access. Same-tenant and canonical-account deduplication stay enforced; HH-01 remains future. |
-| LIQ-01 | No-future-income primary | With starting cash500, reserve100 and no outflows, a future user-confirmed1000 inflow leaves primary estimate400; a separate conditional result may show the supported timing and assumptions. Never replace the main result. |
+| LIQ-01 | No-future-income primary | Cash500/reserve100, confirmed1000 inflow tomorrow and600 bill in three days: main excludes inflow and yields estimate0/reserve shortfall200; separate conditional yields estimate400/ending900 with dated assumptions. Never replace the main result. |
 | LIQ-02 | Strict available-cash requirement | Current1000 with available=null yields estimate=null/not_ready, not1000 or0; reliable available0 is a real known zero. No current-only fallback or double pending adjustment. |
 | UI-01 | Responsive accessible real states | Authenticated screens at320/390/768px and desktop/200% zoom provide keyboard/focus/table alternatives; loading/empty/partial/stale/denied/conflict/error do not fabricate zero or restore a previous scope. |
 | MOD-04 | Complete Phase02 presentation scope | At integrated acceptance, supported Personal/Household/Business/Unified and Today/Understand/Review/Future capabilities are available in both modes with truthful unavailable states; no AI/advanced prediction claim. |

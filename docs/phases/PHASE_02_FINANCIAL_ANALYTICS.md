@@ -595,7 +595,8 @@ For each currency and eligible context:
 
 ```text
 B0 = eligible starting cash after valid non-overlapping adjustments
-B(t) = B0 + confirmed included inflows through t - required outflows through t
+Primary B(t) = B0 - required outflows through t
+Conditional B(t) = B0 + separately selected user-confirmed future inflows through t - required outflows through t
 R(t) = protected minimum reserve at t (not already excluded from B0)
 H(t) = B(t) - R(t)
 minimum_headroom = min(H(t)) over the initial time and all event boundaries
@@ -611,6 +612,8 @@ Illustrative pseudocode (adapt to the approved money and time types):
 
 ```python
 def estimate_liquidity(starting_cash, reserve_floor, events):
+    # Primary events exclude every future inflow. A separate conditional call
+    # uses its explicitly selected confirmed-income events and assumptions.
     balance = starting_cash
     min_headroom = balance - reserve_floor
     for event in order_conservatively(events):

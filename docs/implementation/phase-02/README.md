@@ -8,6 +8,7 @@ This is not independent pack/phase acceptance or permission to begin Phase 02 co
 [Manifest](implementation.yaml) · [Phase specification](../../phases/PHASE_02_FINANCIAL_ANALYTICS.md)
 · [Provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md)
 · [Planning/validation report](reports/PHASE_02_PLANNING_REPORT.md)
+· [Review decisions and repeated validation](reports/REVIEW_DECISIONS_AND_REVALIDATION.md)
 · [Checklist publication receipt](reports/ROADMAP_PUBLICATION_RECEIPT.md)
 · [Plaid/numbering amendment and latest publication](reports/PLAID_NUMBERING_AMENDMENT.md)
 · [Accepted overview mockups](../../design/mockups/README.md)
