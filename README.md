@@ -16,11 +16,15 @@ distinguish source acceptance, deployed runtime and final task acceptance.
 Latest recorded review release is `review-20261207-rmck-8e9ca1c`, schema `p114_0022`;
 see the [roadmap checklist publication receipt](docs/implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Phase1 has19 closed steps through maintainer-accepted P1-19 at17792b5,
-with tested source dccfa6c/schema0027. A bounded large-demo reset repair now passes
-full PG/worker regression at unchanged SQL deadlines and is under review;
-hosted OIDC enrollment/A/B E2E still fails separately. Overall regression is not
-all green. Source0028 is not deployed.
-See the [repair report](docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
+with tested source dccfa6c/schema0027. The bounded large-demo reset repair is
+maintainer-accepted at8008b4a, with unchanged SQL deadlines and0028 pinned;
+see its [report](docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
+The assigned [OIDC/tenant repair](docs/implementation/phase-01/reports/OIDC_TENANT_E2E_REPAIR.md)
+at798e3b8 passes five real-cache cases,640 units,97 web/8 Node contracts, two
+fresh full OIDC flows with zero browser API5xx and12 preview cases. Full PostgreSQL
+passes366 current cases plus79 exact broker omissions; all445 cases pass in the
+real-worker profile without skips. Clean/recovery/protected0028 restore pass.
+Final source/metadata checks precede handoff; source0028 is not deployed.
 The running financial code/schema remains P1-14/0022. Provider workers and external enablement
 retain their own gates; see the [Connector runbook](docs/operations/CONNECTOR_RUNBOOK.md).
 The [Phase1 roadmap checklist correction](docs/implementation/review-environment/reports/ROADMAP_PHASE1_CHECKLIST.md)

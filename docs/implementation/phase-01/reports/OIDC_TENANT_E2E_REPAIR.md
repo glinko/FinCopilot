@@ -36,9 +36,9 @@ README/roadmap/public curation.19 closed/26 visible; mandatory denominator unkno
 HIST-01–07/PLAN-02/03 proposals, P1-21/22 and independent P1-25/26 retain scope.
 No new graph task/count, phase promotion or app deployment.
 
-## Validation
+## Validation chronology (baseline and intermediate checkpoints)
 
-Pending reproduction/correction; no success claimed before actual execution.
+Initial checkpoint: pending reproduction/correction; no success claimed before execution.
 
 Windows baseline startup guards:8 tests/3 POSIX-only skips pass; generated control
 template compiles. Diagnostic36c214c source, unchanged product API/UI and existing
@@ -163,3 +163,87 @@ identity cases pass). Repeated with this worktree's API/domain src explicitly
 first on sys.path:19/19 pass in3.99s. Not counted as native integration evidence.
 New integration collection lists exactly five cases; Ruff and evidence-guard
 10 unittests pass. Final native regression remains pending actual execution.
+
+
+## Final candidate functional verification
+
+Candidate798e3b8e2feef911fa4befe5a273b5934adeaa79, ordinary runtime entry;
+all investigation-only shim/mounts removed. Same designated VM, common resource
+lock, frozen tools/PATH, synthetic disposable resources only. Exact coordinator
+`python3 /srv/fincopilot/deployment-records/oidc-fixed.py` fetches this source once
+and executes stages sequentially; no failed assertion is retried. Existing
+resource-contention retry branch can only reschedule a refused lock acquisition.
+Inner SQL1500ms/lock1000ms, backend600s/worker900s/browser240s limits unchanged.
+
+Actual completed checks so far:
+
+- Focused native real-cache probe: five exact cases pass, zero skips,6.97s;
+  bounded database-loss readiness503/liveness200 and owned cleanup pass. The
+  temporary operational driver restricts only profile paths in the existing
+  harness and uses an exact five-identity/zero-error/zero-skip XML check for this
+  focused run. Full unmodified profiles and their original strict validator run
+  separately below; this probe is not reported as a full profile.
+- `.venv/bin/python scripts/ci-check.py python`:exit0,640 backend units/17.07s,
+  strict JUnit0 omissions; frozen lock, Ruff/mypy, repository/infrastructure
+  suites pass.122 changed/new files formatted,107 unchanged legacy debt files;
+  accepted28 migrations immutable. Source-pinned pool shutdown unit passes.
+- `.venv/bin/python scripts/ci-check.py web`:exit0,8 Node contracts/97 Vitest,
+  frozen install/ESLint/types/OpenAPI/client/build pass. Exact generated-only
+  Next declarations privately archived and original Git blob restored under the
+  lock before runtime fingerprint checks (`oidc-fixed-normalize-0.log`). No user
+  file reset/clean or dependency change.
+- `python3 scripts/verify-tenant-identity.py`:first full candidate run exit0,
+  actual isolated OIDC/PKCE/registration/no implicit enrollment, four-way session
+  reads, A/B rotation/CSRF/stale/foreign/admin negatives, workspaces/financial
+  privacy/exact money, current snapshot/draft/filter/scroll, revoked membership,
+  tenant suspension, logout/replay and actual Redis TTL pass. Final strict guard
+  confirms zero browser API5xx, including background requests. All nonce-owned
+  resources removed; no shared realm/data/live-tag change.
+
+Protected receipts have prefix `oidc-fixed-` under the existing deployment-records
+folder. Full PostgreSQL `python3 scripts/verify-backend.py --isolated-only` now
+exits0:current366 passed/79 exact broker omissions,445 cases/483.05s; clean1/2.35s,
+recovery1/1.74s, strict per-profile JUnit passes. Protected0006 pg_dump/restore,
+0028 upgrade/idempotence, owner/ACL fidelity, stable IDs/history/nulls/exact
+currency totals/runtime RLS and DB-loss readiness503/liveness200 all pass;
+owned cleanup verified. `python3 scripts/verify-workers.py` exits0:445 cases pass
+with zero skips in778.26s, strict worker JUnit passes; installed worker/telemetry
+source audit and nonce-owned cleanup pass, live stack untouched. All five cache
+identities execute successfully in both full profiles. Fresh repeat OIDC, preview
+and final metadata/secret/equivalence checks remain pending actual execution;
+no GitHub Actions/security-job or independent phase acceptance is inferred.
+
+
+Fresh ordinary `python3 scripts/verify-tenant-identity.py` repeat exits0 with the
+same full scenario and zero browser API5xx; API/web production fingerprints
+match798. `python3 scripts/verify-tenant-frontend.py` exits0:12 cases/1.0m,
+owned cleanup passes. Coordinator exits0; all nine stages completed sequentially.
+The protected `oidc-fixed-summary.json` receipt at2026-12-08T01:15:01.085653Z
+(2026-12-07 America/New_York) binds798 to nine log SHA-256 values and exact
+unit/current/worker durations. Summary construction initially expected Node TAP;
+Node24 uses the spec reporter. Only the metadata parser was corrected to check
+its eight tests/eight passes/zero failures/zero skips; no tests rerun or weakened.
+Web lint retains one pre-existing unused-variable warning in unchanged
+review-profile.mjs:211, zero errors; no zero-warning claim.
+
+## Scope, documentation and handoff
+
+Only product change: Redis import/cache construction in app.py. No SQL/migration,
+financial/authorization/consent/provider/retention/dependency/infra change. Accepted
+28 migrations remain immutable. Rollback is a source/image correction of this
+constructor, with no data transformation or database rollback. Existing live
+8e9ca1c/schema0022 remains untouched; new source0028 is not deployed.
+
+Reset acceptance/pin, README, roadmap, Phase1 summary, identity/CI guidance and
+public progress curation updated. Manifest task count/statuses and acceptance
+receipts are unchanged:19 closed/26 visible, mandatory/progress null; P1-20 not
+started, independent P1-26 retained. HIST/PLAN proposals and the original plan
+remain unchanged. No new graph task, phase approval, Actions, push/merge, app
+rollout, credentials/provider activation or real-data use. Original root worktree
+user changes preserved. Windows documentation editing used explicit UTF8 after
+an initial pre-write decode refusal; no file changed in that failed attempt.
+
+Final code-equivalence, secret-canary/history scan, manifest/plan and committed
+metadata checks pending actual confirmation below. Compatible progress-only
+publication follows the existing authorized ROADMAP_AUTOMATION path after reset
+acceptance; no publisher installation, timer activation or application rollout.

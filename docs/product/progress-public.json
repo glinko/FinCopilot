@@ -293,7 +293,7 @@
     "P1-16": "Stable hierarchical categories, immutable scoped mappings and category-only Owner decisions; manual confirmations protected, unknowns and conflicts explicit.",
     "P1-17": "Independent purpose review, exact mixed allocations, uncertain transfer evidence and explicit revocable business-part disclosure to a scoped Accountant; private source access remains closed.",
     "P1-18": "Versioned minimal envelopes extend the existing outbox atomically. Fenced leases, source/consent generation checks and a restricted receipt consumer prevent duplicate effects or replay after revocation/deletion.",
-    "P1-19": "Maintainer-accepted database-first quality/readiness with scoped clocks, cash/currency, coverage/sample and source/consent qualifications. Large-demo reset repair and full regression are separately assigned."
+    "P1-19": "Maintainer-accepted database-first quality/readiness with scoped clocks, cash/currency, coverage/sample and source/consent qualifications. Reset repair is maintainer-accepted; subsequent OIDC/session-concurrency repair passes local regression. Application publication remains separate."
   },
   "tests": {
     "P0-07": [
@@ -357,7 +357,7 @@
     "P1-19": [
       "639 native units and120 typed modules pass.",
       "Task-focused real PostgreSQL:16 pass/one exact worker omission; real broker/worker:17 pass/zero skips. Clean/protected0027 restore and DB-loss checks pass.",
-      "Subsequent assigned reset repair passes full current361/79 exact broker omissions and full real-worker440/zero skips. Original failed profiles remain historical. Hosted OIDC enrollment/A/B E2E is still red; no overall all-green or phase acceptance claim."
+      "Accepted reset baseline361/79 exact broker omissions and440 worker cases retained. Subsequent OIDC repair verifies640 units,97 web/8 Node contracts, full current366/79 and445 real-worker cases with zero worker skips. Two fresh full OIDC flows and12 preview cases pass. Original failures remain historical; no phase or GitHub CI acceptance inferred."
     ]
   },
   "limitations": {
@@ -448,7 +448,7 @@
       "Internal synthetic source work only. Subscriptions default disabled; no live enrollment, scheduler, application deployment, provider/worker activation, new HTTP/UI or external AI consumers.",
       "Broker carries four opaque references. The current consumer records a receipt and has no direct financial table access. A future reader must reauthorize its actual recipient/purpose independently.",
       "Physical deletion tombstones and replay suppression do not prove every production erasure/export/restore stage; P1-21/P1-25 retain that work. Historical delivery is not automatically backfilled.",
-      "Subsequent native verification reproduced an existing maximum24-month demo reset SQL timeout on accepted main too. Acceptance retained. A source-only0028 bounded reset repair now passes full PG/worker regression and is under review before rollout; no dependency marked blocked."
+      "The existing maximum24-month demo reset timeout was reproduced on accepted main. Its source-only0028 bounded atomic repair is now maintainer-accepted with full PG/worker regression and unchanged SQL deadline. Application rollout remains separate; no predecessor is marked blocked."
     ]
   },
   "changes": [
@@ -460,6 +460,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: Reset repair accepted. OIDC/session-concurrency correction passes local functional regression, including two fresh registration/tenant A/B flows and the full445-case real-worker profile. Historical failures retained;19 steps closed, no approved phase denominator, P1-20 not started and no application rollout.",
     "2026-12-07: Maintainer-accepted P1-19 retained. Bounded atomic demo-reset repair passes full PostgreSQL/worker regression with unchanged1500ms SQL timeout; source review pending. Hosted OIDC enrollment/A/B E2E remains a separate failed check. No application rollout.",
     "2026-12-07: Maintainer accepted P1-19 scoped result;19 steps closed. Assigned one demo-reset performance repair and full local regression with unchanged SQL timeouts. Historical failures retained; no app rollout or next task.",
     "2026-12-07: Accepted P1-18 pushed and integrated into main c7b98a8. P1-19 quality implementation entered review after focused checks; full regression retains an existing demo-reset timeout reproduced on accepted main. No application deployment or phase acceptance.",

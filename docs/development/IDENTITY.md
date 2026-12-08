@@ -221,5 +221,6 @@ Temporary operator controls verify exact project/nonce before enrollment/revocat
 suspension/owned-session expiry. These are test-only controls, not HTTP product APIs.
 Cleanup removes only that run's resources. No trace/video/credential screenshot or
 storage-state file is saved. The synthetic frontend preview remains separate UI
-contract evidence. Full financial/workspace isolation and final P0-11 security
-acceptance remain pending06/07/11; do not publish this partial stack.
+contract evidence. A passing harness verifies its executed scenarios; source-bound
+task/phase reports preserve acceptance evidence. It grants no deployment or new
+provider/data-use authority.

@@ -23,7 +23,7 @@ put `$HOME/.local/bin` first on PATH, then `uv sync --frozen --all-packages` and
 | Workflow job / check name | Local parity command | Coverage |
 |---|---|---|
 | Python and web quality | `python scripts/ci-check.py python` | Repository syntax/links/secrets, frozen Python lock, Ruff lint/format ratchet, mypy, repository/infrastructure/Proxmox unittests, backend units and strict JUnit evidence |
-| Python and web quality | `python scripts/ci-check.py web` | Frozen JavaScript lock, ESLint, API client and web types, Vitest, OpenAPI/generated client drift, production Next build |
+| Python and web quality | `python scripts/ci-check.py web` | Node phase-progress/historical-task contracts, frozen JavaScript lock, ESLint, API client and web types, Vitest, OpenAPI/generated client drift, production Next build |
 | PostgreSQL and worker invariants | `python scripts/ci-check.py integration` | Sequential disposable current/fresh/recovery PostgreSQL, runtime-role/RLS/tenant/finance/consent cases, protected restore/DB-loss behavior, real RabbitMQ/prefork delivery/retry/crash cases |
 | Isolated hosted identity and browser | `python scripts/ci-check.py browser` | Real isolated Keycloak OIDC/PKCE/registration/logout/expiry, tenant negatives and financial UI; separate synthetic responsive/accessible tenant preview |
 | Secrets dependencies and container scans | `python scripts/ci-tools.py`, `python scripts/ci-check.py build`, `python scripts/ci-check.py scans` | Checksum-pinned Gitleaks canary and full fetched history; all-group pnpm audit; frozen installed Python dependencies; Grype API/web runtime image scans |
@@ -32,6 +32,16 @@ put `$HOME/.local/bin` first on PATH, then `uv sync --frozen --all-packages` and
 Run the Python, integration and browser stages through the frozen workspace:
 `uv run --frozen --no-sync python scripts/ci-check.py <stage>`. This ensures
 operator-side PyYAML, API models and test dependencies use the locked environment.
+The hosted identity harness checks concurrent unchanged sessions and rejects API5xx
+from every browser context, including background UI reads. Its roadmap assertions
+respect the approved current phase and null unapproved percentage; historical task
+expansion is explicit. Registration never implies enrollment. Fixture failures
+report only closed step/status/SQLSTATE categories, with no raw credential or SQL.
+Five real-cache contention/cancellation cases are mandatory identities in current
+and worker JUnit evidence; bounded saturation remains503, foreign/stale scope
+remains404/409. The API keeps three cache connections with a one-second bounded
+checkout wait and owned pool shutdown; SQL/resource limits are unchanged.
+
 The integration stage also cold-starts the shared RabbitMQ healthcheck definition
 on disposable tmpfs and verifies that a probe cannot create a root-owned cookie.
 
@@ -46,7 +56,7 @@ rejects concurrent verification. GitHub jobs use separate disposable hosted VMs.
 
 `scripts/ci-pytest-evidence.py` rejects missing/partial JUnit reports, failures,
 xfails, unexpected skips and missing critical financial/security cases. The
-backend-current profile allows only 20 individually named broker-only skips with
+backend-current profile allows only79 individually named broker-only skips with
 the exact harness-required reason; the worker profile must execute these cases
 and permits no skips. Clean/recovery/unit profiles permit no skips. This is
 coverage redistribution between actual isolated profiles, not a waived test.

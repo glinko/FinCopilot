@@ -5,28 +5,30 @@ no approved denominator/phase acceptance.639 native units,17 focused real
 PostgreSQL/broker quality cases and protected0027 restore remain actual evidence.
 The prior full reset failures remain failures; no all-green claim.
 
-Current review: demo-reset repair verified with fixed128-row statements and
-atomic completion guard, unchanged1500ms SQL deadline. Full current361/79 exact
-broker omissions and full worker440/zero skips,639 units/97 web/12 preview cases,
-clean/protected0028 restore and broker probes pass. Hosted OIDC enrollment/A/B
-E2E remains red; no overall all-green claim. Branch codex/fix-demo-reset-timeout;
-[repair report](reports/P1-18_DEMO_RESET_REPAIR.md). P1-20 is not started.
-No push/merge/Actions/application deployment or provider activation assigned.
-Live app remains8e9ca1c/schema p114_0022 review/synthetic; source0027 not deployed.
-The previous progress receipt remains historical; new publication is recorded
-only when actually performed.
+Reset repair is maintainer-accepted at8008b4a;0028 pinned. Original reset
+and OIDC failures remain historical evidence. Current single assignment is the
+[OIDC/tenant repair](reports/OIDC_TENANT_E2E_REPAIR.md), branch
+codex/fix-oidc-tenant-e2e, candidate798e3b8. A real-cache baseline reproduces503;
+the bounded correction keeps three connections and existing SQL/resource limits.
+Five cache cases,640 units,97 web/8 Node contracts, full current366/79 and all445
+real-worker cases pass. Clean/recovery/protected0028 restore, two fresh full OIDC
+flows with zero browser API5xx and12 preview cases pass. Final source/metadata
+checks precede handoff; original failures and accepted reset440-case evidence stay
+historical. No GitHub CI/security-job or phase acceptance inferred.
+P1-20 not started; no push/merge/Actions/application deployment/provider activation.
+Live app stays8e9ca1c/schema p114_0022 review/synthetic; source0028 not deployed.
 
-Actual progress-only publication2026-12-07T23:04:27Z fromddc7da0 is verified:
-Phase1/P1-19,19 closed/26 visible,no percentage,stale=false,HTTPS200, exact runtime
-markers/images/start times unchanged. Reset repair review/OIDC failure remain
-explicit; protected receipt is in the repair report.
+Historical progress-only publication2026-12-07T23:04:27Z fromddc7da0 remains
+verified:Phase1/P1-19,19 closed/26 visible,no percentage,stale=false,HTTPS200,
+unchanged runtime markers/images/start times. That receipt reflected reset review
+and failed OIDC before this assignment; no new publication is claimed yet.
 
 Accepted P1-14 history is on main; its originalb5fd5c6 rollout is recorded in the
 [receipt](../review-environment/P1-14_PUBLICATION_RECEIPT.md). The separately accepted
 Phase1 checklist runtime is now8e9ca1c/p114_0022, review/synthetic;
 [current receipt](../review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 All26 steps are approved for display, independently of denominator/phase approval.
-P1-15/P1-16/P1-17/P1-18 remain source work. This step updates the verified checkmark while preserving
+P1-15/P1-16/P1-17/P1-18/P1-19 remain source work. This step updates the verified checkmark while preserving
 that runtime; no financial worker, upstream service or provider is activated.
 
 Current authority: [step completion policy](../STEP_ACCEPTANCE_POLICY.md). Ordinary
