@@ -382,3 +382,23 @@ rerun remains with root. No migration or financial initial-sync file changed.
 Root separately reports native golden proof at99f22bc passed. Its exact count/
 command and final combined regression evidence remain in coordinator records;
 no broader passing claim is inferred from that notification.
+
+## Actual RabbitMQ, dedicated CLI and idle expiry proof
+
+Coordinator source53aded2 focused broker invocation completed exit0. Full Linux
+unit selection784/784passed, zero skips/52.23s (strict XML). Both required real
+RabbitMQ/dedicated CLI cases passed, exact2/2and zero skips/104.88s. They verify
+actual publication/consumption, idle artifact expiry while the export queue is
+empty, and privacy deletion despite financial acquisition budget/history backlog.
+Source hash and owned resource cleanup were verified. Evidence log:
+deployment-records/p12124-focused-broker.log.
+
+This supersedes the earlier QueueNotFound failure for that tested publisher
+revision; the failure history above remains. The memory-transport unit cases are
+still distinguished from this genuine isolated broker execution. No external
+provider/Profile financial erasure or backup retention SLA is inferred.
+
+Actual hosted OIDC, preview and full519integration regression are running at the
+same source. Their outcomes remain pending, so no final P1-21 or phase closure
+is recorded from the focused broker success alone. No runtime source change was
+made while this verification ran.
