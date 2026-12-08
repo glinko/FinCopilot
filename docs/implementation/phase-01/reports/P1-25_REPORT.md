@@ -207,7 +207,8 @@ actual setting. They do not measure PG performance or capacity.
 collects all6 explicit cases/2.41s, exit0. Ruff and diff checks pass. The peer's
 stdlib module was copied only for local validation and is excluded from this
 lane's commit; root integrates its independent661c081 before this source.
-# 2026-12-08 — bounded-profile investigation checkpoint
+
+## 2026-12-08 — bounded-profile investigation checkpoint
 
 Capacity runv6 atbf3b306 used full10000 records, setup batches10 and reference
 pages50. It failed with PostgreSQL QueryCanceled/statement timeout; cleanup was

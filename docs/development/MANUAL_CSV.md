@@ -8,6 +8,7 @@ Profile, bank connection, enrichment, money movement or provider call is created
 | Current scope | Behavior / limit |
 |---|---|
 | Input | UTF-8 CSV, optional BOM; at most 128 KiB, 100 records, 20 columns |
+| Account picker | Manual sources from the first 100 scoped accounts; bounded picker pagination is a follow-up for larger account lists |
 | Currency | Existing exact USD/EUR, exponent 2; each row must match its account |
 | Dates | Explicit YYYY-MM-DD, MM/DD/YYYY or DD/MM/YYYY; no guessing |
 | Amounts | Chosen dot/comma decimal separator, zero to two fractional digits; no rounding, exponent notation or thousands separators |
