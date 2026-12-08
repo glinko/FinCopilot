@@ -6,6 +6,7 @@ there are no skips, optional credentials or production/provider calls here.
 
 import hashlib
 import json
+import re
 
 import pytest
 from financial_fixture import tenant_transaction
@@ -21,6 +22,34 @@ from test_mock_scenarios import source as source
 from test_mock_scenarios import sync_source as sync_source
 
 pytestmark = pytest.mark.integration
+
+
+def closed_failure(error):
+    """Recover structural SQL diagnostics; never stringify an exception/payload."""
+    chain = []
+    seen = set()
+    while error is not None and id(error) not in seen and len(seen) < 16:
+        seen.add(id(error))
+        original = getattr(error, "orig", None)
+        code = getattr(original, "sqlstate", None)
+        if isinstance(code, str) and re.fullmatch(r"[A-Z0-9]{5}", code):
+            diagnostic = getattr(original, "diag", None)
+            context = getattr(diagnostic, "context", None)
+            functions = (
+                re.findall(
+                    r"PL/pgSQL function ((?:app\.|worker\.)?[a-z_][a-z_0-9]{0,62})\(", context
+                )
+                if isinstance(context, str)
+                else []
+            )
+            constraint = getattr(diagnostic, "constraint_name", None)
+            if not isinstance(constraint, str) or not re.fullmatch(
+                r"[a-z_][a-z_0-9]{0,62}", constraint
+            ):
+                constraint = None
+            chain.append({"sqlstate": code, "functions": functions, "constraint": constraint})
+        error = error.__cause__ or error.__context__
+    return chain
 
 
 async def financial_fingerprint(ledger, migration_engine):
@@ -86,9 +115,14 @@ async def test_ten_thousand_golden_pages_replay_keeps_ids_versions_events(
     for replay in range(2):
         hint = await start(ledger, mock_binding)
         for page in range(100):
-            result = await execute_page(
-                mock_binding[1], hint, mock_binding[2], source.readers(limit=100)
-            )
+            try:
+                result = await execute_page(
+                    mock_binding[1], hint, mock_binding[2], source.readers(limit=100)
+                )
+            except Exception as error:
+                raise AssertionError(
+                    f"golden page failed: replay={replay} page={page} db={closed_failure(error)!r}"
+                ) from None
             assert result == ("complete" if page == 99 else "more")
         assert (
             await execute_page(mock_binding[1], hint, mock_binding[2], source.readers(limit=100))
