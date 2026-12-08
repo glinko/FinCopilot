@@ -497,9 +497,18 @@ async def test_replayed_source_revoke_suppresses_old_restored_consent(
     # Explicit synthetic operator simulation of an older financial snapshot;
     # root additionally exercises a genuine private dump/restore boundary.
     with migration_engine.begin() as db:
+        # Restore the previous synthetic row as a snapshot would. Do not turn
+        # off or weaken the immutable consent UPDATE trigger.
+        row = db.scalar(
+            text("SELECT to_jsonb(c) FROM app.consents c WHERE id=:id"), {"id": consent.id}
+        )
+        row.update({"revoked_at": None, "revision": consent.revision})
+        db.execute(text("DELETE FROM app.consents WHERE id=:id"), {"id": consent.id})
         db.execute(
-            text("UPDATE app.consents SET revoked_at=NULL,revision=:revision WHERE id=:id"),
-            {"id": consent.id, "revision": consent.revision},
+            text(
+                "INSERT INTO app.consents SELECT * FROM jsonb_populate_record(NULL::app.consents,CAST(:row AS jsonb))"
+            ),
+            {"row": json.dumps(row)},
         )
         db.execute(text("DELETE FROM app.privacy_intents WHERE seq>:seq"), {"seq": before.seq})
         db.execute(
