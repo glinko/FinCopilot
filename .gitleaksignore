@@ -6,3 +6,10 @@ c43f6d17b65baed175c2d6013cf79e9254865bfb:docs/implementation/review-environment/
 # Reviewed public batch-size prose ('fixed128-row'), not an issued credential.
 # This exact historical finding only; detector/rules/other lines stay active.
 032b093c59059962a2a1df7045ea812a1d2fc0a0:docs/implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md:generic-api-key:193
+# P1-25 reviewed historical MockTransport-only invented fixture; never issued.
+c6d683ddbea1d85ba48a70188807a73d72084617:tests/backend/unit/test_profile_client.py:generic-api-key:14
+# Public P1-01 source digests independently rehashed at baseline bfc08aef.
+# Exact historical findings only; all other lines and detector rules stay active.
+7f27f5d9067fc93c61355ff17a349567392ecb57:docs/implementation/phase-01/reports/P1-01_BASELINE.json:generic-api-key:7
+7f27f5d9067fc93c61355ff17a349567392ecb57:docs/implementation/phase-01/reports/P1-01_BASELINE.json:generic-api-key:86
+7f27f5d9067fc93c61355ff17a349567392ecb57:docs/implementation/phase-01/reports/P1-01_BASELINE.json:generic-api-key:109
