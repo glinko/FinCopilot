@@ -171,3 +171,18 @@ uniqueness and ON CONFLICT semantics. No permission, provider writer, financial
 fact, timeout or applied predecessor is changed. Native schema cleanup and the
 installed source audit passed according to root. The failed candidate remains a
 failure; a new native execution is required. Root's parser fixes remain separate.
+
+
+## Root integration checkpoint — 2026-12-08
+
+Maintainer accepted the preceding P1-21/22/24 batch; main4895818 was actually published review/synthetic at19:06:56Z, with its receipt on main1120246. P1-23/P1-25 are isolated in codex/p1-23-25-integration, not published or accepted by that operation. Preserve original dirty checkout. New plans/ADR-024 were retained; no Phase2 implementation or phase acceptance.
+
+Root registered the actual manual router and regenerated/checks actual OpenAPI/TypeScript client. Closed API inventory initially caused fullLinux unit failure:809pass/1failure55.11s, solely the three newly approved manual routes missing from the exact expectedset. Updated the set, retaining exact equality; targeted1pass7.34s. Full final Linux rerun remains pending.
+
+Root confirmed and fixed a parser privacy gap: prohibited SSN/full-number shaped values in ignored columns and the explicit Social Security Number label were accepted despite hashing the whole input. Known patterns now reject even in unselected columns; ordinary extra metadata and legitimate large exact amounts stay supported.22 parser/body units pass2.59s. Strict UTF-8 file decoding and8 upload/UI tests were delegated and integrated. Combined parser/load/matrix small tests41pass14.39s; Ruff0 and781-file hygiene pass.
+
+Native source860d1e1c2c730572fbb3b88737674dcebb6501c9: `python3 scripts/verify-backend.py --isolated-only --task-checks` exits0,8realPGcases28.19s, exact identities/no skips. This executes all7 manual cases plus P1-25 two-erasure/old-authority quarantine negative. Actual clean-owned supported-upgrade schema0032, Owner/tenant/consent/regrant/CSRF, stable identities/exact large amounts/concurrentCAS, preview/duplicate confirmation, minimal provenance export,128-row receipt drain/other-workspace preservation all pass. Database-loss readiness503/liveness200 and cleanup pass. Root HEAD8df19d9 has identical API/domain/backendtests/fixtures/harness inputs; its only additional change is strict UTF-8 frontend handling.0032 remains unpinned pending full final regression.
+
+Native preparation failure is retained: initial capacity source24dce4a stopped BEFORE pytest because operator Git checkout used umask077 and a new test source reached DockerCOPY as0600. No capacity result claimed; installed-source audit refused and ownedcleanup passed. Root staging now uses umask022 and restores only tracked source file modes644/755 from exact Git tree;467 files normalized, ignored private files unchanged. Sourcehash guards remain. The initial focusedb552 run then found actual namespace id NotNullViolation,1failure7.84s; explicitgen_random_uuid fix is in successful860 source.
+
+Fresh signed APT update/exact companion simulation exits0; fresh test builda0de1cf exits0 after builder-only libc-dev-bin=u5 pin. This repairs accepted configuration buildability; runtime glibc upgrade/scanner debt remains separate. The subsequent focused verification builds the final installed source and confirms testsource hashes. Full native load/matrix/regression, clean/recovery/true privacy restore, real OIDC/browser and final format/secret checks are still pending; do not infer them from focused passes.

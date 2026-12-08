@@ -147,3 +147,16 @@ exit0 at `a0de1cf60bd7917733d11e572ebd4de6c3865d7e`; the builder companion pin f
 the real build prerequisite. No successful rerun of the failed GitHub jobs is
 inferred. After that build root measured5270736896 filesystem bytes free and
 retains4GB reserve. No1M setup/run or new capacity is authorized by this report.
+
+
+## Root native checkpoint — 2026-12-08
+
+Accepted batch published separately at4895818/schema0031, six healthy review/synthetic services. P1-25/P1-23 remain unpublished in their integration branch. Signed APT/exact companion simulation and fresh test builda0de1cf both exit0; no runtime glibc upgrade or lowered security threshold.
+
+Initial capacity24dce4a stopped at installed_source beforepytest: operator checkoutumask077 caused a testfile0600 inside the nonroot image. Failed receipt preserves cleanup_verified=true. Canonical tracked source modes restored under the shared lock; no ignored secret/testconfig files changed. New exact installed-code and test hash guards stay enforced. No capacity/load pass is claimed yet.
+
+After a real P1-23 namespace UUID prerequisite fix, source860d1e1 executes7manualPGcases plus `p125_privacy_cases.py::test_two_live_erasures_then_old_authority_replay_stays_quarantined`:8pass28.19s, zero skips, strict exactJUnit evidence, database-loss503/200 and cleanup pass. The privacy case verifies safe quarantine of the known conflicting replay, not successful repeated-snapshot automatic recovery. New `--task-checks` is explicit isolated-only; original default regression profiles remain and now additionally require all7manual identities.
+
+Current root combines all final helper/matrix files, closed protected-plan/error-rate validation and the P1-23 changes.41small units pass14.39s;15CI-evidence repositorytests/0.922s and12load-harness tests/0.167s pass; Ruff/hygiene781files pass. Actual fullLinux unit attempt before route-inventory update was809pass/1inventoryfailure55.11s, fixed targeted1pass; final combined rerun pending. Capacity now runs source8df19d9 using the matching immutable installed-source image and existing golden768MiB/512MiB limits. No1M capacity,50-clientSLO or other load result is yet established.
+
+Connection latency starts after semaphore admission; total elapsed/throughput includes queue waiting. Protected EXPLAIN rows/cost are estimates, never actual execution statistics. Preserve these measurement boundaries, historical provider limitations and unresolved full repeated-erasure recovery in phase handoff.
