@@ -449,3 +449,19 @@ assertion, retry, pool timeout, SQL timeout or identity rule was weakened to fix
 the earlier53aded2 metadata503failure; that failure remains documented above.
 Preview and full524integration regression are still running. This checkpoint
 does not prematurely record complete P1-21/phase acceptance or deployment.
+
+## Strict preview fixture and verification checkpoint
+
+Nativece60c0d preview first reported10passes/2failures because the strict preview
+stub did not recognize the new read-only privacy jobs/action requests (four
+unexpected reads per affected case). Root fixture-only664d2c3 now returns the
+current tenant's empty typed job page and action404under the same tenant/session
+generation guards. Unknown POST mutations remain forbidden; assertions were not
+weakened. Actual verify-tenant-frontend then passed12/12in1.1minutes, with owned
+cleanup verified. Production API/web source is unchanged fromce60c0d, so genuine
+hosted OIDC evidence remains source-compatible.
+
+Legacy restore and full524integration regression are still running. Preview
+fixture success does not replace real financial/privacy API, hosted identity,
+broker or final regression evidence. No runtime source or acceptance state was
+changed in this documentation checkpoint.
