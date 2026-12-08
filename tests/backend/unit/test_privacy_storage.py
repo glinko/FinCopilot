@@ -283,3 +283,47 @@ async def test_reentrant_lease_rejects_key_or_scope_rotation_under_same_task(tmp
                     pytest.fail("Rotated authority borrowed an existing lease")
         assert await asyncio.to_thread(try_private_lock, journal) is False
     assert await asyncio.to_thread(try_private_lock, journal) is True
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "O_NOFOLLOW"),
+    reason="Private file boundary requires native no-follow semantics",
+)
+async def test_async_waiter_acquires_after_other_task_releases_without_borrowing(tmp_path):
+    journal = SuppressionJournal(control(tmp_path))
+    journal.initialize_for_operator()
+    entered = asyncio.Event()
+
+    async def waiter():
+        async with journal.async_lock():
+            entered.set()
+            assert journal.verified_locked()[1].seq == 0
+
+    with journal.lock():
+        task = asyncio.create_task(waiter())
+        await asyncio.sleep(0.02)
+        assert not entered.is_set()
+    await asyncio.wait_for(task, 0.8)
+    assert entered.is_set()
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "O_NOFOLLOW"),
+    reason="Private file boundary requires native no-follow semantics",
+)
+async def test_async_waiter_times_out_and_cancelled_wait_does_not_leak_physical_lock(tmp_path):
+    journal = SuppressionJournal(control(tmp_path))
+    journal.initialize_for_operator()
+    with journal.lock():
+        task = asyncio.create_task(journal.acquire_async())
+        with pytest.raises(PrivacyUnavailable):
+            await asyncio.wait_for(task, 0.8)
+        cancelled = asyncio.create_task(journal.acquire_async())
+        await asyncio.sleep(0.01)
+        cancelled.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await cancelled
+        assert await asyncio.to_thread(try_private_lock, journal) is False
+    async with journal.async_lock():
+        assert journal.verified_locked()[1].seq == 0
+    assert await asyncio.to_thread(try_private_lock, journal) is True
