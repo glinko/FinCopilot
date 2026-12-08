@@ -3,8 +3,9 @@
 Status: implementation in progress, synthetic-only. This inventory records actual
 source descendants and boundaries; it is not a deletion receipt or new retention
 policy. Existing accepted consent, Owner and ADR-021/022 grant contracts remain.
-The coordinator's proposed ADR-023 needs its actual decision before dependent
-reauthentication, artifact and erasure behavior is implemented.
+The maintainer approved the bounded [ADR-023 Sandbox policy](../decisions/ADR-023-sandbox-privacy-lifecycle.md).
+Runtime activation remains explicit; absent private control configuration, no
+privacy lifecycle or restore-safety guarantee is advertised.
 
 ## Authority and inventory
 
@@ -42,3 +43,125 @@ stored only in that same snapshot is insufficient. Verify and replay the newer
 independent suppression authority before restored records, exports or workers
 can become accessible. Existing schema/ACL/history restore checks alone do not
 prove this. Test only with disposable synthetic stores under the existing lock.
+
+## Current bounded contract
+
+An Owner selects one existing source workspace. Export requires its current
+`financial_data` permission; erasure is a separate explicit Owner authority and
+remains possible after that processing permission was revoked. A recipient can
+export one existing, currently valid ADR-021/022 business projection. That file
+contains exactly `id`, `business_id`, `amount_minor`, `currency`,
+`currency_exponent`, `date`, `merchant`, and `purpose`. It contains no source
+account, original transaction, personal remainder, provider identifier or raw
+payload. Recipient membership does not permit source erasure.
+
+The action performs real OIDC `prompt=login&max_age=0` reauthentication. Signature,
+nonce, PKCE, issuer/audience and immutable same-subject checks remain. The signed
+integer `auth_time` must fall between challenge creation and the current shared
+synthetic clock; allowed clock skew is zero. Fresh `iat` is insufficient. The
+five-minute action proof lives only in encrypted server BFF state, is bound to
+the exact action/request/scope/actor/selected tenant/session generation, and is
+consumed once at request creation. A retry of that same committed request is
+idempotent. Downloads require a current session and current exact financial or
+projection authority; an ordinary later login does not itself invalidate an
+otherwise valid artifact.
+
+Artifacts use independently keyed AES-GCM bounded chunks in the existing
+financial PostgreSQL store. Associated data bind job, tenant, requester, scope,
+ordinal and expiry. No bearer download URL or browser storage is used. The
+configured expiry is at most one hour. Expiry cleanup commits before a download
+is denied. Explicit restricted-worker expiry also removes expired chunks in
+bounded batches. Request receipts can remain without plaintext or ciphertext
+artifacts; their separate retention policy is not invented here.
+
+Erasure blocks source consent, bindings, event delivery and connector leases
+before child-first bounded physical cleanup. Canonical references/transfers
+across source workspaces or allocations that belong to another Owner cause
+`scope_conflict`; the worker does not silently delete the other scope. It keeps
+the workspace/identity/organization shells and minimum suppression/job receipts.
+Connector staging account identifiers and encrypted browser token escrow are
+inside local cleanup. Shared Profile/configuration coordinates remain for
+explicit external follow-up, with no whole-Profile destructive call. Provider
+data is `manual_action` when an external source exists; backup copies remain
+`manual_action` until a supported, independently verified erasure process exists.
+`local=confirmed` does not promote either stage to completed.
+
+Account-granular consent, additional independent processing purposes, external
+deletion rights/capabilities, legal retention and production storage protection
+remain separate follow-ups. This initial interface accepts no `account_ids` and
+does not claim to resolve all P1-DEC-03 policy questions.
+
+## Operator activation and recovery
+
+No new service or infrastructure is installed. Trusted operators may explicitly
+configure `FINCOPILOT_PRIVACY_CONTROL_FILE` under the existing private local
+operator directory. API Settings carry the same optional path; async session
+factory metadata carries its explicit value so an injected configuration cannot
+silently omit revoke journaling. Workers use the trusted process configuration,
+never a queue field or browser-supplied path. The private JSON control contains:
+
+| Field | Bound |
+|---|---|
+| `instance_id` | Existing exact synthetic instance identifier |
+| `artifact_key`, `journal_key` | Two independent generated 32-byte hex keys; never BFF/OIDC secrets |
+| `journal_path`, `head_path` | Absolute files in different independently protected private directories |
+| `proof_seconds` | Explicit integer1..300 |
+| `artifact_seconds` | Explicit integer1..3600 |
+| `chunk_bytes` | Integer1024..262144 |
+| `max_artifact_bytes` | Integer1024..20000000 |
+| `broker_url` | Optional existing approved local broker; absent means no network delivery |
+
+Files require mode0600 and regular-file/no-symlink ownership checks; direct
+directories require0700 and the approved process/root owner. Never put keys or
+financial exports in Git, public artifacts, logs or commands that echo them.
+Private test fixtures generate fresh keys without printing them. The journal
+bootstrap is an explicit trusted operator action, never an API side effect.
+The signed latest head and its key custody must be excluded from financial
+backup rollback. Independent custody is a real operational requirement:
+cryptography does not detect coherent rollback of journal, trusted head and all
+keys together.
+
+Source consent and existing internal projection revocation append/fsync a
+minimal HMAC-chained intent before committing SQL authority. Explicit erasure
+does the same. A missing, tampered, truncated, reordered or older journal/head
+fails closed. A write-ahead intent followed by SQL rollback deliberately causes
+quarantine; operators reconcile it rather than discarding the intent. There is
+no automatic "repair" that replaces the trusted head with restored database
+state. Registered privacy workers receive only fixed scoped functions, with no
+Owner impersonation or general financial table reads.
+
+Restore procedure, for a disposable synthetic or separately authorized target:
+
+1. Stop financial API admission and all financial workers before restoring.
+2. Restore the financial database using existing migration/ACL/environment
+   checks; do not restore an older journal/head over independent authority.
+3. Validate the retained latest trusted head and exact instance binding using
+   the independently held control. Check each direct maintenance change to
+   membership, disclosure generation or authority against the operator record.
+   Direct SQL maintenance is not automatically captured by application wrappers.
+4. Use the trusted migrator recovery entry point
+   `privacy_lifecycle.replay_authority(engine, control)`. It is not granted to
+   application or worker roles. Reapply newer source/projection revocations and
+   erasure fences; reconstruct missing queued erasure receipts as needed.
+5. Confirm database and independent authority heads match before resuming. API
+   admission/readiness and each configured worker transaction enforce that
+   comparison. The worker journal lock spans the actual DBAPI commit/rollback,
+   not just engine creation or a preflight SELECT.
+6. Continue bounded erasure and verify stage receipts. Retain external/backup
+   pending status. A restored backup passing ordinary schema checks alone is
+   insufficient evidence of deletion or revocation safety.
+
+Dedicated queues `fincopilot.privacy_delete.v1` and
+`fincopilot.privacy_export.v1` use separate one-concurrency/prefetch-one workers
+(`python -m fincopilot_api.worker.privacy --kind delete` or `--kind export`).
+Hints carry only version, tenant/job/claim references and the closed action kind.
+Publisher confirmation is outside database/filesystem locks; an uncertain ACK
+leaves the durable request with retry status and a fenced claim. Privacy revoke
+and delete are exempt from financial acquisition budgets. Post-erasure provider
+usage rows must not be recreated; any future external attempt uses the minimum
+privacy-stage receipt under separately approved provider capability.
+
+Migration `p121_0030` follows `p122_0029`, creates private authority in the owned
+`app` schema, and grants no new privilege to create objects in `infra`. Rollback
+is a reviewed forward repair; never undo an erasure or rewind authority to make
+old exports/grants/work reusable.
