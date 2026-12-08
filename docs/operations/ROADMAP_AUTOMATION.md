@@ -181,3 +181,7 @@ counting inventory stays[0], all52 Phase02 tasks pending and percentage unknown.
 The [integration report](../implementation/phase-02/reports/REGISTRATION_MANAGEMENT_INTEGRATION.md)
 records the new compatible metadata publication; no timer/application deployment
 or actual delivery/provider activation is implied.
+
+The integration report records publication source43eec823 with52 pending Phase02
+steps and current Phase01/P1-25 acceptance. It preserves the separately published
+healthy b055940 runtime; earlier source-bound receipts are not rewritten.

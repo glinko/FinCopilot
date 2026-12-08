@@ -31,11 +31,13 @@ legacy/privacy restore. Those earlier results are not relabelled as new full
 regression. Manual external/backup confirmations, repeat-erasure replay repair,
 provider/commercial rights and P0-09/P0-14/P0-16 follow-ups remain visible.
 
-Published roadmap is Phase1/P1-24,23closed/26visible, percentage unknown; its source
-can advance independently from the actual4895818 application release. CI48135580488
-failed at fresh image build due to an exact Debian companion dependency; a minimal
-builder-only pin has passed signedAPT/fresh-build checks in the P1-25 branch.
-Hosted CI is not reported green and scanner thresholds are unchanged.
+Published roadmap source43eec823 is Phase01/P1-25,25 closed/26 visible;
+Phase02 has52 pending steps with unknown mandatory denominator/percentage.
+Metadata source can advance independently of application release. See the
+[52-step metadata receipt](docs/implementation/phase-02/reports/REGISTRATION_MANAGEMENT_INTEGRATION.md). Historical
+CI48135580488 failed at the4895818 image build due to an exact Debian companion
+dependency; the builder-only pin is now in accepted source. This planning task
+claims no new hosted-CI verdict and changes no scanner threshold.
 
 Current planning: [Phase02 pack](docs/implementation/phase-02/README.md),52 proposed
 pending steps including MODERN, Plaid direct/Quiltt, Quiltt MX/Finicity and

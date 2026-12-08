@@ -1,7 +1,7 @@
 # Phase02 registration/tenant-management pack integration
 
 Date: 2026-12-08 (America/New_York). Status: authorized planning/main/roadmap update;
-structural/native checks passed; main/metadata publication pending. No code implementation, accepted pack/phase,
+structural/native checks passed, merged to main and roadmap metadata published. No code implementation, accepted pack/phase,
 infrastructure or actual identity/delivery/provider readiness is claimed.
 
 ## Authority and baseline
@@ -73,7 +73,7 @@ pending with no approved mandatory denominator/percentage or execution authority
 | Existing progress projection tests and publisher trust/rollback tests | Exit0 after rebase at757f42a7: full progress pytest25 passed/5.42s; publisher unittest17 passed/1.300s. Initial5616a7ca also passed25+17; no new financial/identity/provider implementation is claimed. |
 | Repository hygiene/whitespace and focused Python style | Exit0 after rebase:863 text files, six binary/large references skipped; whitespace and progress-test Ruff check/format passed |
 | Secret-value absence, values suppressed | Passed: supplied secret/client values absent from every tracked file; values suppressed |
-| Hosted reader/source ancestry/metadata-only publication | Pending |
+| Hosted reader/source ancestry/metadata-only publication | Passed at43eec823:52 pending Phase02 steps, Phase01/P1-25 with25 accepted, stale=false, normal HTTPS200 and unchanged current runtime markers/images/start times; receipt below |
 | Financial/identity/provider implementation tests | Not run; no implementation is added and future cases are not passing evidence |
 
 ## Documentation impact and rolling-wave review
@@ -115,3 +115,44 @@ No Phase01 task was expanded or its accepted code rewritten by this change.
 Original planning baseline9cdc6de and initial native5616a7ca check remain historical;
 repeat compatibility checks on the new source before publication. Current source
 has25/26 closed and checkpoint P1-25; actual runtime marker stays separately gated.
+
+## Publication result and concurrent runtime preservation
+
+Published at2026-12-08T23:22:19.797565+00:00 from merged/pushed source
+`43eec823e488829d6b5480f52e89214a50ad1781`. Frozen JSON:101,010 bytes, SHA-256
+`4b487a4fa163a1c964faf7c81ed3dc58b9da0ec6e30924a46196144e41f5a1d2`.
+Previous published metadata source was b055940, a verified ancestor. Its newer
+Phase01 acceptance was already served and remains exact; this publication changes
+no Phase01 acceptance. Current development is Phase01/P1-25 with25/26 listed
+completed. Phase02 has52 pending, zero accepted, null denominator/percentage and
+not_started status. P2-38 is contracts and P2-52 is the final independent review.
+
+The actual deployed API parsed the frozen candidate and the actual deployed reader
+returned stale=false after promotion. Normal-certificate HTTPS GET to
+[roadmap](https://fincopilot.rootnode.cv/roadmap/) returned200. No authenticated
+visual browser session or fresh runtime/identity/financial regression is claimed.
+
+A concurrent authorized application publication moved runtime to healthy
+review-20261208-p12325-b055940 at23:20:24.521697Z before this metadata update.
+The initial old-image guard stopped before any metadata write. Re-read healthy
+release/deployment markers and pinned the newly observed API image
+`sha256:0d34debd92f7fffcb064f49624dd169109a2d9ae3a5ad8637ad9c3bb75987c35`
+and web image
+`sha256:8de25e0e43ded64e501cbee988801fbf86e0ffcd95bb89a4e8c68f7e96de914a`.
+Repeated publication with the same bounded locks/guards preserved all six healthy
+services, container IDs/images/start times and release/deployment marker hashes.
+This records an observed concurrent release, not a deployment performed or
+independently accepted by this planning task. Earlier4895818 receipt is historical.
+
+The inspected stdlib helper imports no incoming repository code, checks frozen
+hash/source ancestry and actual installed parser, takes existing operation/snapshot
+locks, archives the prior pair mode0600 and atomically updates progress/sync only,
+with rollback on failure. It refuses regression/new unapproved Phase01 changes;
+the observed before/after Phase01 records were identical. Protected archive:
+`/srv/fincopilot/deployment-records/phase02-registration-metadata-43eec823-publication/`.
+Helper: `/srv/fincopilot/deployment-records/phase02-registration-metadata-publish.py`.
+
+No application restart/deployment, schema/data operation, external provider/send,
+SMTP/SMS/DNS/identity change, schedule activation or paid service occurred in this
+task. Original source proposals and other worktrees remain intact. This receipt
+is a later documentation commit; the snapshot truthfully pins43eec823.
