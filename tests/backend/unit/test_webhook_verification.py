@@ -200,7 +200,17 @@ def test_strict_json(raw):
 
 async def test_http_verify_before_parse_commit_before_ack_default_off_and_private_errors(settings):
     app = create_app(settings)
-    selected = endpoint()
+    now = datetime.now(timezone.utc)
+    # HTTP uses the actual route clock; independent static vectors keep NOW.
+    selected = endpoint(
+        keys=[
+            {
+                "secret": FIXTURE["key"],
+                "not_before": now - timedelta(hours=1),
+                "not_after": now + timedelta(hours=1),
+            }
+        ]
+    )
     receive = AsyncMock()
 
     class Gateway:

@@ -15,6 +15,7 @@ from fincopilot_api.providers.webhooks import (
     parse_verified,
     verify,
 )
+from fincopilot_api.telemetry.events import measured
 
 router = APIRouter(
     tags=["provider-webhooks"],
@@ -56,6 +57,7 @@ router = APIRouter(
         },
     },
 )
+@measured("webhook")
 async def quiltt_webhook(request: Request, endpoint_id: UUID) -> Response:
     gateway: WebhookGateway | None = getattr(request.app.state, "webhook_gateway", None)
     if gateway is None or endpoint_id not in gateway.endpoints:

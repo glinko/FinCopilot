@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from fincopilot_api.identity import Principal
 from fincopilot_api.initial_sync import InventoryRef
-from fincopilot_api.provider_usage import OwnerMeter, metered
+from fincopilot_api.provider_usage import OwnerMeter, UsageUnavailable, metered
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.quiltt import DataModel, Transaction
 from fincopilot_api.tenancy import VerifiedTenantTransaction, verified_tenant_transaction
@@ -223,6 +223,10 @@ async def synchronize(
                     item = await reader.fetch(scope)
             result = item if isinstance(item, EnrichmentResult) else observed(scope, item)
             validate_result(result)
+        except UsageUnavailable:
+            # Local accounting denied dispatch; do not invent a failed provider
+            # observation or overwrite the previous authorized enrichment result.
+            raise
         except ProviderError as error:
             result = EnrichmentResult(
                 status="failed",

@@ -1,16 +1,237 @@
 {
   "uid": "fincopilot-private-ops",
   "title": "FinCopilot private development operations",
-  "schemaVersion": 39, "version": 1, "refresh": "5s",
-  "tags": ["synthetic", "private", "development"],
-  "time": {"from": "now-15m", "to": "now"},
-  "templating": {"list": []},
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "5s",
+  "tags": [
+    "synthetic",
+    "private",
+    "development"
+  ],
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
   "panels": [
-    {"id":1,"type":"stat","title":"Private targets","gridPos":{"x":0,"y":0,"w":8,"h":5},"targets":[{"refId":"A","expr":"up{job=~\"fincopilot_api|fincopilot_worker\"}","legendFormat":"{{service}}"}]},
-    {"id":2,"type":"stat","title":"Health: -1 unknown / 0 down / 1 ready","gridPos":{"x":8,"y":0,"w":16,"h":5},"targets":[{"refId":"A","expr":"fincopilot_dependency_state","legendFormat":"{{service}} / {{dependency}}"}]},
-    {"id":3,"type":"timeseries","title":"Observed attempts per second","gridPos":{"x":0,"y":5,"w":12,"h":7},"targets":[{"refId":"A","expr":"sum by (service, operation, outcome) (rate(fincopilot_operations_total[5m]))","legendFormat":"{{service}} / {{operation}} / {{outcome}}"}]},
-    {"id":4,"type":"timeseries","title":"p95 technical duration, seconds","gridPos":{"x":12,"y":5,"w":12,"h":7},"targets":[{"refId":"A","expr":"histogram_quantile(0.95, sum by (service, operation, le) (rate(fincopilot_operation_duration_seconds_bucket[5m])))","legendFormat":"{{service}} / {{operation}}"}]},
-    {"id":5,"type":"timeseries","title":"Ready messages: -1 unknown; excludes unacknowledged","gridPos":{"x":0,"y":12,"w":12,"h":7},"targets":[{"refId":"A","expr":"fincopilot_queue_messages","legendFormat":"{{queue}}"}]},
-    {"id":6,"type":"stat","title":"Main consumers: -1 unknown","gridPos":{"x":12,"y":12,"w":12,"h":7},"targets":[{"refId":"A","expr":"fincopilot_queue_consumers","legendFormat":"worker"}]}
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Private targets",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=~\"fincopilot_api|fincopilot_worker\"}",
+          "legendFormat": "{{service}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Health: -1 unknown / 0 down / 1 ready",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 16,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fincopilot_dependency_state",
+          "legendFormat": "{{service}} / {{dependency}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Observed attempts per second",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service, operation, outcome) (rate(fincopilot_operations_total[5m]))",
+          "legendFormat": "{{service}} / {{operation}} / {{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "p95 technical duration, seconds",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (service, operation, le) (rate(fincopilot_operation_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{service}} / {{operation}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Ready messages: -1 unknown; excludes unacknowledged",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fincopilot_queue_messages",
+          "legendFormat": "{{queue}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Selected worker queue consumers: -1 unknown",
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fincopilot_queue_consumers",
+          "legendFormat": "worker"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Provider local attempts (not billable events)",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (provider, operation, outcome, scope) (rate(fincopilot_provider_requests_total[5m]))",
+          "legendFormat": "{{provider}} / {{operation}} / {{outcome}} / {{scope}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Provider p95 transport latency, seconds",
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (provider, operation, le) (rate(fincopilot_provider_latency_seconds_bucket[5m])))",
+          "legendFormat": "{{provider}} / {{operation}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Calls prevented by explicit budget policy",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (operation) (increase(fincopilot_provider_budget_denials_total[5m]))",
+          "legendFormat": "{{operation}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Observed assigned workload: -1 unknown",
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fincopilot_workload_pending",
+          "legendFormat": "{{kind}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Age of oldest observed pending work, seconds",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(time() - fincopilot_workload_oldest_timestamp_seconds) and (fincopilot_workload_oldest_timestamp_seconds >= 0)",
+          "legendFormat": "{{kind}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Webhook / sync / quality technical evaluations",
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (operation, outcome) (rate(fincopilot_operations_total{operation=~\"webhook|sync|quality\"}[5m]))",
+          "legendFormat": "{{operation}} / {{outcome}}"
+        }
+      ]
+    }
   ]
 }

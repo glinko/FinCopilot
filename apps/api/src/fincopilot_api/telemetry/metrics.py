@@ -7,8 +7,23 @@ from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, gene
 
 from fincopilot_api.telemetry.events import OPERATIONS, OUTCOMES, emit
 
-DEPENDENCIES = frozenset({"database", "cache", "identity", "broker", "worker"})
-QUEUES = frozenset({"main", "failed"})
+DEPENDENCIES = frozenset({"database", "cache", "identity", "privacy", "broker", "worker"})
+QUEUES = frozenset(
+    {
+        "main",
+        "failed",
+        "initial",
+        "historical",
+        "incremental",
+        "sync_failed",
+        "events",
+        "events_failed",
+        "privacy_delete",
+        "privacy_export",
+        "privacy_delete_failed",
+        "privacy_export_failed",
+    }
+)
 
 
 class Telemetry:
@@ -66,13 +81,13 @@ class Telemetry:
         self.provider_requests = Counter(
             "fincopilot_provider_requests_total",
             "Local transport attempts, not billing or effects",
-            ("operation", "outcome", "scope"),
+            ("provider", "operation", "outcome", "scope"),
             registry=self.registry,
         )
         self.provider_duration = Histogram(
             "fincopilot_provider_latency_seconds",
             "Local provider attempt duration",
-            ("operation", "outcome", "scope"),
+            ("provider", "operation", "outcome", "scope"),
             buckets=(0.01, 0.1, 0.5, 1, 2, 5, 12, 30),
             registry=self.registry,
         )
@@ -97,7 +112,7 @@ class Telemetry:
             multiprocess_mode="mostrecent",
         )
         for dependency in (
-            {"database", "cache", "identity"} if service == "api" else {"broker", "worker"}
+            {"database", "cache", "identity", "privacy"} if service == "api" else {"broker", "worker"}
         ):
             self.dependencies.labels(service, dependency).set(-1)
         if service == "worker":
@@ -138,12 +153,21 @@ class Telemetry:
     def render(self) -> bytes:
         return generate_latest(self.registry)
 
-    def provider(self, operation: str, outcome: str, duration: float, *, scoped: bool) -> None:
+    def provider(
+        self,
+        operation: str,
+        outcome: str,
+        duration: float,
+        *,
+        scoped: bool,
+        provider: str = "quiltt",
+    ) -> None:
         from fincopilot_api.provider_usage import OPERATIONS, OUTCOMES
 
         if (
             operation not in OPERATIONS
             or outcome not in OUTCOMES
+            or provider not in {"quiltt", "mock"}
             or type(scoped) is not bool
             or not math.isfinite(duration)
             or duration < 0
@@ -151,8 +175,8 @@ class Telemetry:
             raise ValueError("Unsupported provider measurement")
         try:
             label = "scoped" if scoped else "unscoped"
-            self.provider_requests.labels(operation, outcome, label).inc()
-            self.provider_duration.labels(operation, outcome, label).observe(duration)
+            self.provider_requests.labels(provider, operation, outcome, label).inc()
+            self.provider_duration.labels(provider, operation, outcome, label).observe(duration)
         except Exception:
             emit(self.service, "collector", "collector_unavailable", "server_error", logging.ERROR)
 

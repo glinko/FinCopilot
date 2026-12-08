@@ -6,7 +6,7 @@ import os
 import time
 from pathlib import Path
 from typing import Any, Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from celery import Celery  # type: ignore[import-untyped]
 from celery.exceptions import Ignore, Reject  # type: ignore[import-untyped]
@@ -21,6 +21,9 @@ from fincopilot_api.initial_sync import (
     _guard,
     execute_page,
 )
+from fincopilot_api.provider_usage import refresh_workloads
+from fincopilot_api.telemetry.events import span
+from fincopilot_api.telemetry.metrics import Telemetry
 from fincopilot_api.worker.app import make_exchange, make_queue, retry_delay
 from fincopilot_api.worker.contracts import WorkerConfig
 from fincopilot_api.worker.store import TransientFailure, database
@@ -41,6 +44,7 @@ def create_sync_worker(
     readers: ReaderFactory,
     *,
     kind: Literal["initial", "historical", "incremental"],
+    telemetry_runtime: bool = False,
 ) -> Celery:
     """One bounded consumer per kind; history cannot take initial/privacy slots."""
     if kind not in QUEUES:
@@ -118,6 +122,14 @@ def create_sync_worker(
                 retry=False,
             )
 
+    if telemetry_runtime:
+        from fincopilot_api.telemetry.worker import attach
+
+        telemetry, app._monitor, app._metrics_owner = attach(app)
+    else:
+        telemetry = Telemetry("worker")
+    app._telemetry = telemetry
+
     @app.task(bind=True, name=task_name, max_retries=3, shared=False)  # type: ignore[untyped-decorator]
     def consume(task: Any, envelope: object) -> None:
         try:
@@ -129,7 +141,8 @@ def create_sync_worker(
         except (ValueError, TypeError, ValidationError):
             raise Ignore() from None
         try:
-            result = asyncio.run(execute_page(config, hint, vault, readers))
+            with span(telemetry, uuid4()):
+                result = asyncio.run(execute_page(config, hint, vault, readers))
             if result == "more":
                 publish(hint)  # Confirm next wakeup before acknowledging this delivery.
         except TransientFailure as error:
@@ -183,6 +196,7 @@ def dispatch_pending(
                 .scalars()
                 .all()
             )
+        refresh_workloads(config, tenant_id, app._telemetry)
         for run in runs:
             app.sync_publish(SyncHint(tenant_id=tenant_id, run_id=run, kind=kind))
         return len(runs)
@@ -202,7 +216,13 @@ def main() -> None:
     try:
         runtime = load_sync_runtime(Path(os.environ["FINCOPILOT_SYNC_CONFIG_FILE"]))
         config = load_worker_config()
-        app = create_sync_worker(config, runtime.vault(), runtime.reader, kind=args.kind)
+        app = create_sync_worker(
+            config,
+            runtime.vault(),
+            runtime.reader,
+            kind=args.kind,
+            telemetry_runtime=args.action == "worker",
+        )
         if args.action in {"dispatch", "poll"}:
             if args.tenant is None:
                 raise ValueError
