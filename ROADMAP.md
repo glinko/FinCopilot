@@ -4,9 +4,9 @@ Current development: the maintainer explicitly authorized the recommended parall
 P1-21/P1-22/P1-24 batch after feasibility review. Three isolated task branches feed
 codex/p1-21-24-integration from mainfc54fd8; [coordination report](docs/implementation/phase-01/reports/P1-21_22_24_BATCH.md).
 P1-23 manual/CSV remains optional and unselected; P1-25/26 are not dispatched.
-P1-21's bounded Sandbox policy proposal is [ADR-023](docs/decisions/ADR-023-sandbox-privacy-lifecycle.md),
-awaiting the actual maintainer decision before affected implementation. Independent
-usage/scenario work proceeds. Shared migrations/API generation and native checks
+P1-21's bounded Sandbox policy is accepted in [ADR-023](docs/decisions/ADR-023-sandbox-privacy-lifecycle.md),
+the maintainer answered «Да, предложенная Sandbox-политика». All three assigned
+implementation lanes proceed. Shared migrations/API generation and native checks
 are serialized; no push/main integration, app deployment or new infrastructure.
 
 P1-20 is completed and integrated/pushed to mainfc54fd8. Its tested34255f3 source

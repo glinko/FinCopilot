@@ -1,13 +1,15 @@
 # ADR-023 — Scoped Sandbox privacy lifecycle and action reauthentication
 
-Status: proposed; actual maintainer decision required before dependent implementation.
+Status: accepted maintainer decision. Actual answer to the exact bounded
+Sandbox proposal: «Да, предложенная Sandbox-политика». This resolves the
+pending decision for the implementation below; no repeated step approval required.
 Base fc54fd83b2dd0c4229a1d6393d0d4d14a736d328. P1-21 in the expressly authorized
 parallel P1-21/P1-22/P1-24 batch; no P1-23 selection, deployment or new phase.
 This resolves the bounded synthetic implementation part of P1-DEC-03, not
 production/legal/provider retention rights. Preserve accepted tenant/source/consent
 and ADR-021/022 eight-field recipient boundaries.
 
-## Concrete proposed decision
+## Accepted bounded decision
 
 1. Synthetic-only source lifecycle operations: explicit current source Owner and
    selected tenant/workspace/account scope. Existing consent purposes remain;
