@@ -51,8 +51,9 @@ infrastructure or extend provider/financial authority. Meaningful changes and
 required actions are reported; unchanged follow-ups are not repeated. The app's
 Scheduled view on this device contains the automation; it is not a Pages schedule.
 
-Latest verified API/web publication is the P1-19 review/synthetic release91255b1,
-schema p118_0028; see its [publication receipt](../implementation/review-environment/P1-19_PUBLICATION.md).
+Latest verified API/web publication is the P1-21/22/24 review/synthetic release4895818,
+schema p124_0031; see its [publication receipt](../implementation/review-environment/P1-21-24_PUBLICATION.md).
+The previous P1-19 application receipt remains historical.
 The later P1-20 progress-only refresh is recorded in the
 [P1-20 report](../implementation/phase-01/reports/P1-20_REPORT.md).
 The original checklist publication is recorded in the

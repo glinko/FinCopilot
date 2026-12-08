@@ -49,14 +49,21 @@ The report must distinguish observed repository behavior from proposed changes. 
 
 ### 2.0.3. Roadmap alignment and explicit scope decision
 
-`PROJECT_VISION.md` assigns advanced Safe to Spend, recurring bills and forecasting to Phase 4; the Phase 1 handoff explicitly includes spending calculations, subscription detection and Safe to Spend in Phase 2. This specification proposes the following staged resolution:
+The maintainer resolved the baseline Safe to Spend placement question on
+2026-12-08: baseline calculation in Phase 2, forecasts and scenarios in Phase 4.
+[ADR-024](../decisions/ADR-024-phase-02-04-planning-boundary.md) records the accepted
+scope decision and PROJECT_VISION is aligned. The staged boundary is:
 
 - Phase 2: deterministic historical analytics, confirmed transfer/refund handling, recurring-pattern detection, user-confirmed obligations, a short-horizon conservative planning estimate and simple rule-based insights.
 - Phase 3: advanced cross-account business expense discovery, evidence, reimbursements, tax readiness and accountant exports.
 - Phase 4: predictive income/expense models, probabilistic cash-flow forecasts, scenario simulation, advanced bill prediction, business runway and Financial Digital Twin. Reuse the Phase 2 calculation contracts rather than build a second financial engine.
 - Phase 5: AI explanation and conversational tool access; no LLM dependency for Phase 2.
 
-Record this boundary in an ADR and reconcile the roadmap if the maintainer approves. If the decision is to defer the planning estimate to Phase 4 entirely, update the Phase 2 scope, tasks and acceptance criteria explicitly; do not silently omit it.
+Baseline placement is accepted; do not ask the resolved question again or silently
+defer the whole estimate to Phase 4. The detailed calculation, recurrence,
+eligibility, freshness and UI contracts remain subject to repository reconciliation.
+This decision does not approve the full Phase 2 specification/pack, authorize
+execution or change independent phase acceptance and deployment gates.
 
 ## 2.1. Product objective and user experience
 
@@ -90,7 +97,7 @@ The user should not have to understand our schema, data providers, accounting te
 | Data quality, freshness and evidence drill-down | Required | Unknown is never silently replaced with zero |
 | Deterministic financial insights | Required | No LLM or financial product promotions |
 | User-entered bills, income expectations and reserves | Required for planning estimate | Minimal planning inputs, not a full budgeting platform |
-| Baseline Safe to Spend and business available-cash estimate | Proposed required, subject to 2.0.3 | Short horizon, conservative, explainable |
+| Baseline Safe to Spend and business available-cash estimate | Phase 2 placement accepted by ADR-024; detailed contracts remain provisional | Short horizon, conservative, explainable |
 | In-app upcoming payment calendar | Required | Candidate vs confirmed clearly labeled |
 | Sankey, heatmap and advanced chart layouts | Optional | Core tables and charts first |
 | Custom category budgets, goals, CSV summary export | Optional | Reuse existing permitted data controls |
@@ -1043,11 +1050,14 @@ docs/phases/PHASE_02_COMPLETION_REPORT.md
 
 ## 2.24. Architecture Decision Records
 
-Use the next available ADR numbers in the actual repository. The provisional numbering below assumes ADR-001 through ADR-025 were accepted in Phase 0–1.
+Use available ADR numbers from the actual repository, including active branches;
+do not assume ADR-001 through ADR-025 are all accepted. ADR-024 below is the actual
+accepted phase-boundary decision. Other numbers remain provisional placeholders,
+not reserved identifiers or evidence of acceptance.
 
-| Proposed ADR | Decision |
+| ADR / planning reference | Decision |
 |---|---|
-| ADR-026 | Phase 2 versus Phase 4 planning and recurrence boundary |
+| [ADR-024](../decisions/ADR-024-phase-02-04-planning-boundary.md) | Accepted baseline planning in Phase 2, predictive forecasts/scenarios in Phase 4; detailed contracts still require reconciliation |
 | ADR-027 | Account-basis versus purpose-basis financial analytics |
 | ADR-028 | Metric catalog, exact money and period semantics |
 | ADR-029 | Economic relationship matching and review policy |
