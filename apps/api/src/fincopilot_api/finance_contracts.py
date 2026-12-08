@@ -43,7 +43,7 @@ class AccountView(ApiModel):
     connection_id: UUID
     source_workspace_id: UUID
     name: str
-    provider: Literal["mock", "quiltt"] = "mock"
+    provider: Literal["mock", "quiltt", "manual"] = "mock"
     currency: str
     currency_exponent: int
     account_type: str
