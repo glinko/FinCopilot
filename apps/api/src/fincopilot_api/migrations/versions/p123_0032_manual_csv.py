@@ -112,8 +112,8 @@ CREATE FUNCTION app.manual_account_create(p_workspace uuid,p_request uuid,p_data
 DECLARE ns uuid;c uuid;BEGIN
  IF NOT EXISTS(SELECT 1 FROM infra.environment_guard WHERE singleton AND data_mode='synthetic') OR p_request IS NULL THEN RAISE EXCEPTION 'Manual source unavailable' USING ERRCODE='42501';END IF;
  PERFORM app.finance_require_owner(p_workspace);PERFORM app.privacy_require_consent(p_workspace,'financial_data');
- INSERT INTO app.provider_namespaces(tenant_id,provider,environment,configuration_ref)
- VALUES(app.current_tenant_id(),'manual','synthetic','local_manual_v1') ON CONFLICT(tenant_id,provider,environment,configuration_ref) DO NOTHING;
+ INSERT INTO app.provider_namespaces(id,tenant_id,provider,environment,configuration_ref)
+ VALUES(gen_random_uuid(),app.current_tenant_id(),'manual','synthetic','local_manual_v1') ON CONFLICT(tenant_id,provider,environment,configuration_ref) DO NOTHING;
  SELECT id INTO ns FROM app.provider_namespaces WHERE tenant_id=app.current_tenant_id() AND provider='manual' AND environment='synthetic' AND configuration_ref='local_manual_v1' AND status='active' FOR SHARE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Manual namespace unavailable' USING ERRCODE='42501';END IF;
  INSERT INTO app.connections(tenant_id,provider_namespace_id,workspace_id,provider,namespace,external_id)

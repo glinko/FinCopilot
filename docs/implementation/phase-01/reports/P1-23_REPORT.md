@@ -159,3 +159,15 @@ certification. The Next build's generated next-env additions were removed after
 validation; no generated Next/runtime/client artifacts are included in this UI
 commit. No dependency locks, root application registration, manifest, roadmap,
 infrastructure, deployment or live/provider configuration are changed by it.
+
+## First native focused failure — explicit namespace identity
+
+Root reports focused candidate b552 stops on its first case after7.84s with a
+NotNullViolation in app.manual_account_create, line5. Applied p0cr_0007 declares
+provider_namespaces.id without a default, unlike connections. The new0032 manual
+namespace INSERT incorrectly omitted that identity. Supply gen_random_uuid()
+explicitly while retaining the same tenant/provider/environment/configuration
+uniqueness and ON CONFLICT semantics. No permission, provider writer, financial
+fact, timeout or applied predecessor is changed. Native schema cleanup and the
+installed source audit passed according to root. The failed candidate remains a
+failure; a new native execution is required. Root's parser fixes remain separate.
