@@ -122,6 +122,17 @@ retain RLS. This test-only query hardening is not a confirmed diagnosis of the
 intermittent capacity timeout, nor a new product aggregate endpoint. Complete
 counts, both writer passes and exact currency/identity/event oracles remain.
 
+Only capacity/aggregate use `maintenance_ledger` before the unchanged legacy
+ledger finalizer. After all source/read/event oracles it validates the exact
+disposable synthetic instance/tenant/workspace/Mock namespace and load prefix,
+rejects unexpected subscriptions/derived children, drains existing envelopes by
+keyset and commits at most128 source IDs per cleanup batch. Real deletion triggers
+and deferred current-version FKs remain active; emitted deletion envelopes and
+stream revision increments are verified before their scoped cleanup. Other scopes
+and load profiles are unchanged. This bounds live teardown additions, not physical
+MVCC/WAL high-water; native10k rehearsal and the owned resource watchdog remain
+required before1M. No DDL, trigger suppression or product deletion API is used.
+
 The50-client boundary is in-process internal HTTP/ASGI plus actual database and
 BFF authorization; it does not measure TCP/TLS/browser transport. The existing
 API P95<500ms and webhook ACK P95<2s targets remain explicit assertions. Notification

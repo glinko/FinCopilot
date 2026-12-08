@@ -37,6 +37,7 @@ from p125_capacity_budget import (
     expected_postgres_settings,
     minimum_volume_bytes,
 )
+from p125_cleanup import bounded_cleanup
 from p125_load_support import (
     TARGETS,
     Measurement,
@@ -67,6 +68,25 @@ def selected(name):
     assert os.environ.get("FINCOPILOT_P125_PROFILE") == name, (
         "Exact isolated P1-25 profile required"
     )
+
+
+@pytest.fixture
+async def maintenance_ledger(ledger, migration_engine):
+    """Drain only the two canonical maintenance profiles before legacy teardown."""
+    profile = os.environ.get("FINCOPILOT_P125_PROFILE")
+    assert profile in {"capacity", "aggregate"}
+    try:
+        yield ledger
+    finally:
+        await asyncio.to_thread(
+            bounded_cleanup,
+            migration_engine,
+            ledger[3].tenant_id,
+            ledger[3].id,
+            ledger[0].kw["info"]["namespace_id"],
+            load_settings().instance_id,
+            10000 if profile == "capacity" else TARGETS["aggregate"],
+        )
 
 
 async def eur_account(ledger):
@@ -188,7 +208,8 @@ def aggregate_budget(engine, receipt, budget, model):
     }
 
 
-async def test_capacity_ten_thousand_before_million(ledger, migration_engine):
+async def test_capacity_ten_thousand_before_million(maintenance_ledger, migration_engine):
+    ledger = maintenance_ledger
     selected("capacity")
     eur = await eur_account(ledger)
     before = footprint(migration_engine)
@@ -439,7 +460,10 @@ async def test_hundred_logical_connections_use_bounded_actual_sync(
                 )
 
 
-async def test_million_aggregate_exact_scoped_currency_results(ledger, migration_engine):
+async def test_million_aggregate_exact_scoped_currency_results(
+    maintenance_ledger, migration_engine
+):
+    ledger = maintenance_ledger
     selected("aggregate")
     # No1M provisioning or attempt without the root's preceding measured receipt
     # and exact owned-volume budget. These are test-run inputs, never API policy.
