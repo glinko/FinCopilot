@@ -253,3 +253,29 @@ load-support/matrix/CSV selection passed43 tests. An initial invocation without
 the current-worktree PYTHONPATH failed collection; repeating with explicit
 current API/domain paths passed. These local results do not replace Linux/native
 full gates or the pending actual load profiles.
+
+## Rolling-wave planning checkpoint — 2026-12-08
+
+Separate read-only audit at0c7c5db confirms Phase2 is draft/provisional: no
+`docs/implementation/phase-02/` pack or Phase2 reconciliation exists. ADR-024
+accepts baseline Safe-to-Spend placement in Phase2 and predictive/scenario work
+in Phase4; it does not approve formulas, the full pack or execution. Existing
+PLAN-02-001 remains the reconciliation/pack proposal. Residual Phase2 specification
+fallback text around §2.15.4 still permits deferring the entire estimator; reconcile
+that text against the accepted placement decision without reopening it. Phase3
+has a draft specification; no new speculative pack was generated.
+
+The mandatory Phase1 denominator remains unknown, so no50/75-percent milestone
+is asserted. P1-23 is explicitly selected optional work, outside mandatory closure;
+P1-26 remains the separate independent phase review, with no report/acceptance
+claimed. No separately approved higher-priority feature was found. Finish actual
+P1-23/P1-25 verification before proposing that review; recommended task sequencing
+and provider/admin/history research proposals add no artificial execution gate.
+
+Handoff preserves the final0032/manual source and event/privacy compatibility,
+unknown balance/history completeness, the exact8-field recipient projection and
+default-off publication controls. Current1M geometry is one authorized workspace,
+not the proposed future multi-profile analytics load;50 ASGI clients do not
+establish network/dashboard P95. Repeated-deletion quarantine remains distinct
+from successful repeated-backup recovery. These boundaries must survive Phase2
+reconciliation and cannot be converted into claimed current capabilities.
