@@ -287,12 +287,29 @@ async def test_replayed_attempt_key_cannot_dispatch_or_charge_twice(substrate, l
 
 
 async def test_actual_worker_receipt_and_assigned_workload_have_no_source_fields(
-    sync_source, ledger
+    sync_source, ledger, migration_engine
 ):
     config = sync_source[1]
     hint = await start(ledger, sync_source)
+    engine = database(config)
+    try:
+        with engine.begin() as db:
+            rows = db.scalar(
+                text("SELECT worker.provider_usage_workloads(:principal,:tenant)"),
+                {"principal": config.principal_id, "tenant": hint.tenant_id},
+            )
+            pending = next(row for row in rows if row["kind"] == "sync")
+            assert pending["count"] == 1 and pending["oldest"] is None
+    finally:
+        engine.dispose()
     claim = claim_once(config, hint)
     assert claim is not None
+    with migration_engine.begin() as db:
+        started_epoch = db.scalar(
+            text("SELECT extract(epoch FROM started_at) FROM app.sync_runs WHERE id=:id"),
+            {"id": claim.id},
+        )
+        assert started_epoch is not None
     meter = usage.WorkerMeter(config, claim.tenant, claim.id, claim.lease)
     identity = await meter.reserve("bank_page", uuid4())
     await meter.finish(identity, "success", 1)
@@ -305,7 +322,9 @@ async def test_actual_worker_receipt_and_assigned_workload_have_no_source_fields
             )
             assert {row["kind"] for row in rows} == {"sync", "webhook"}
             assert all(set(row) == {"kind", "count", "oldest"} for row in rows)
-            assert next(row for row in rows if row["kind"] == "sync")["count"] == 1
+            active = next(row for row in rows if row["kind"] == "sync")
+            assert active["count"] == 1
+            assert active["oldest"] == float(started_epoch)
     finally:
         engine.dispose()
 

@@ -283,7 +283,10 @@ DECLARE sync_count bigint;sync_time timestamptz;webhook_count bigint;webhook_tim
   OR NOT EXISTS(SELECT 1 FROM worker.principals WHERE id=p_principal AND tenant_id=p_tenant AND status='active' AND db_role=session_user)
   OR NOT EXISTS(SELECT 1 FROM app.tenants WHERE id=p_tenant AND status='active') THEN
   RAISE EXCEPTION 'Workload observation denied' USING ERRCODE='42501';END IF;
- SELECT count(*),min(created_at) INTO sync_count,sync_time FROM app.sync_work WHERE tenant_id=p_tenant AND principal_id=p_principal AND active;
+ SELECT count(*),CASE WHEN count(*)=count(r.started_at) THEN min(r.started_at) END
+  INTO sync_count,sync_time FROM app.sync_work w
+  JOIN app.sync_runs r ON r.tenant_id=w.tenant_id AND r.binding_id=w.binding_id AND r.id=w.run_id
+  WHERE w.tenant_id=p_tenant AND w.principal_id=p_principal AND w.active;
  SELECT count(*),min(e.received_at) INTO webhook_count,webhook_time FROM app.webhook_deliveries d
   JOIN app.webhook_subscriptions s ON s.tenant_id=d.tenant_id AND s.id=d.subscription_id
   JOIN app.webhook_events e ON e.tenant_id=d.tenant_id AND e.id=d.event_id

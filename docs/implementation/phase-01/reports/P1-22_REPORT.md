@@ -155,6 +155,28 @@ No push, merge, deployment or independent phase acceptance was performed here.
 
 ## Current remaining evidence
 
+### Native workload timestamp correction
+
+Coordinator-native candidate `07f7b38` produced 32 passing and one failing case
+in the focused combined profile: usage workload observation raised SQLSTATE
+42703 because `app.sync_work.created_at` does not exist. Evidence supplied by
+the coordinator is `/srv/fincopilot/deployment-records/p12124-third-check.log`;
+the other 17 usage cases passed, but that result does not establish completion.
+
+The unaccepted p122_0029 sampler now joins existing sync work/runs by tenant,
+binding and run. It counts every active assigned work item and uses persisted
+`sync_runs.started_at` only when every such run has started. An unclaimed run
+has no recorded creation/start time, so its oldest timestamp stays unknown;
+mutable retry scheduling time and observation time are not substituted. The
+existing PG case now verifies this pending-to-started transition and compares
+the emitted epoch with the recorded run start. No predecessor migration, source
+financial timestamp, SQL timeout or retention contract changed.
+
+Actual owned-worktree local checks after correction: Ruff on the migration and
+integration module exits0; usage units25 pass/1.78s; integration collection18
+cases/0.55s exits0. The corrected real PG execution remains the coordinator's
+next check, with no native pass claimed here.
+
 The local source/code checks pass; this task remains in_progress until latest
 integrated native PG/worker/restore and required combined privacy/starvation
 checks pass. Record exact combined revision and failed candidates rather than
