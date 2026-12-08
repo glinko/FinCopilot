@@ -43,6 +43,29 @@ python3 scripts/verify-phase1-load.py --profile webhooks --output /srv/fincopilo
 python3 scripts/verify-phase1-load.py --profile api --output /srv/fincopilot/deployment-records/p125-api.private.json
 ```
 
+The API profile defaults to **one shared BFF session across50clients**. An explicit
+API-only `--api-session-count 50` adds a separately labelled control using50
+distinct valid BFF sessions for the same authorized actor and selected tenant.
+The fixture creates those signed test-identity sessions and selects their tenant
+before measurement and diagnostic spies; this is not50users or50real IdP logins.
+Each client sends its own matching cookie/headers. The fixed50requests,10krows,
+privacy/source/consent checks, original SLO and strict assertions remain intact.
+The private receipt records only selected/distinct session counts and separate
+session setup duration; cookies, headers and tokens never enter measurements.
+The post-burst probe uses the fixture client's final session with its own headers
+and remains outside the sealed50request counts, percentiles and stage snapshot.
+
+```sh
+python3 scripts/verify-phase1-load.py --profile api --api-session-count 50 \
+  --output /srv/fincopilot/deployment-records/p125-api-distinct-sessions.private.json
+```
+
+Retain the original shared-session result and a new receipt for this diagnostic
+control. A passing distinct-session control does not replace a failed original,
+establish network/TLS latency or disable global privacy admission. Source-binding
+and all resource/time limits remain unchanged; fresh capacity must match the
+merged source before any later aggregate run.
+
 The25k `profile` defaults to PostgreSQL1280MiB and tmpfs1024MiB, requiring
 current available memory of at least2048MiB. Both `--postgres-memory-mib` and
 `--tmpfs-mib` may be set explicitly together for that profile: memory must cover

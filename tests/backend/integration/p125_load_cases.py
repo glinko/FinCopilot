@@ -539,9 +539,27 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
     )
     setup = time.perf_counter() - setup
     fixture_client, login, _, settings, app = lifecycle_http
-    headers = await login()
-    cookie = fixture_client.cookies.get("fc_session")
-    assert cookie
+    raw_session_count = os.environ.get("FINCOPILOT_P125_API_SESSION_COUNT", "1")
+    assert raw_session_count in {"1", "50"}, "Closed API session count required"
+    session_count = int(raw_session_count)
+
+    async def prepare_sessions(count):
+        pairs = []
+        for _ in range(count):
+            pair_headers = await login()
+            pair_cookie = fixture_client.cookies.get("fc_session")
+            assert pair_cookie, "Authenticated fixture session required"
+            pairs.append((pair_cookie, pair_headers))
+        distinct_count = len({pair[0] for pair in pairs})
+        assert distinct_count == count, "Distinct fixture session count disagrees with selection"
+        return pairs, distinct_count
+
+    session_setup_started = time.perf_counter()
+    session_pairs, distinct_session_count = await prepare_sessions(session_count)
+    session_setup_seconds = time.perf_counter() - session_setup_started
+    # The fixture client retains the final cookie; its matching headers also
+    # serve the independent post-burst recovery probe.
+    headers = session_pairs[-1][1]
     from fincopilot_api import financial_history as local_history
     from fincopilot_api import privacy_admission
     from fincopilot_api.privacy_storage import PrivacyUnavailable, SuppressionJournal
@@ -598,23 +616,24 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
     measurement = Measurement("api", TARGETS["api"])
     barrier = asyncio.Event()
     async with AsyncExitStack() as stack:
-        clients = [
-            await stack.enter_async_context(
+        clients = []
+        for index in range(TARGETS["api"]):
+            cookie, client_headers = session_pairs[index % session_count]
+            client = await stack.enter_async_context(
                 httpx.AsyncClient(
                     transport=httpx.ASGITransport(app=app),
                     base_url=settings.app_origin,
                     cookies={"fc_session": cookie},
                 )
             )
-            for _ in range(TARGETS["api"])
-        ]
+            clients.append((client, client_headers))
 
-        async def request(client):
+        async def request(client, session_headers):
             await barrier.wait()
             clock = time.perf_counter()
             response = await client.get(
                 "/api/v1/financial/transactions",
-                headers=headers,
+                headers=session_headers,
                 params={"mode": "workspace", "workspace_id": str(ledger[3].id), "limit": 25},
             )
             measurement.add(time.perf_counter() - clock, success=response.status_code == 200)
@@ -624,7 +643,9 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
                 assert payload["coverage"] == "bounded_local_window"
             return response.status_code
 
-        tasks = [asyncio.create_task(request(client)) for client in clients]
+        tasks = [
+            asyncio.create_task(request(client, own_headers)) for client, own_headers in clients
+        ]
         barrier.set()
         codes = await asyncio.gather(*tasks)
     status_counts = {
@@ -640,6 +661,9 @@ async def test_fifty_authenticated_api_clients_preserve_local_reads(
         offered_clients=50,
         api_target_p95_seconds=0.5,
         provider_acquisition_attempts=provider_attempts,
+        selected_session_count=session_count,
+        distinct_session_count=distinct_session_count,
+        session_setup_seconds=session_setup_seconds,
         http_status_counts=status_counts,
         api_stage_counts=dict(stages),
     )

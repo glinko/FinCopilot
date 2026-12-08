@@ -362,6 +362,18 @@ def capacity_budget(arguments, available, fixture_sha256, source_digest):
     return memory, tmpfs, measured
 
 
+def api_session_count(profile, selected):
+    if profile != "api":
+        if selected is not None:
+            raise ValueError("Session-count control requires API profile")
+        return None
+    if selected is None:
+        return 1
+    if type(selected) is not int or selected not in (1, 50):
+        raise ValueError("API session count must be one or fifty")
+    return selected
+
+
 def validate_api_diagnostics(row, operations, failures):
     statuses = row.get("http_status_counts")
     status_keys = {"200", "400", "401", "403", "404", "409", "422", "429", "500", "503", "other"}
@@ -382,6 +394,16 @@ def validate_api_diagnostics(row, operations, failures):
         or set(stages) != stage_keys
     ):
         raise ValueError("Unexpected API diagnostic schema or workload count")
+    if (
+        type(row.get("selected_session_count")) is not int
+        or row["selected_session_count"] not in (1, 50)
+        or type(row.get("distinct_session_count")) is not int
+        or row["distinct_session_count"] != row["selected_session_count"]
+        or type(row.get("session_setup_seconds")) not in (int, float)
+        or not math.isfinite(row["session_setup_seconds"])
+        or row["session_setup_seconds"] < 0
+    ):
+        raise ValueError("Invalid selected or actual API session geometry")
     if (
         type(row.get("post_burst_http_status")) is not int
         or not 100 <= row["post_burst_http_status"] <= 599
@@ -464,6 +486,9 @@ def validate_observations(profile, rows, fixture_sha256):
             "api_stage_counts",
             "post_burst_http_status",
             "post_burst_seconds",
+            "selected_session_count",
+            "distinct_session_count",
+            "session_setup_seconds",
         }:
             raise ValueError("Unexpected load observation fields")
         if row.get("profile") != profile or integer(row.get("operations"), 1) < 1:
@@ -509,6 +534,9 @@ def validate_observations(profile, rows, fixture_sha256):
                 "api_stage_counts",
                 "post_burst_http_status",
                 "post_burst_seconds",
+                "selected_session_count",
+                "distinct_session_count",
+                "session_setup_seconds",
             )
         ):
             raise ValueError("API diagnostics in a different profile")
@@ -539,6 +567,9 @@ def validate_observations(profile, rows, fixture_sha256):
                 "api_stage_counts",
                 "post_burst_http_status",
                 "post_burst_seconds",
+                "selected_session_count",
+                "distinct_session_count",
+                "session_setup_seconds",
             }:
                 # Exact private technical keys/types/counts were checked above.
                 pass
@@ -717,6 +748,7 @@ def execute(arguments):
     revision, digest, hashes = source_binding()
     fields = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines())
     available = int(fields["MemAvailable"].split()[0]) * 1024
+    selected_sessions = api_session_count(arguments.profile, arguments.api_session_count)
     cpu_override = postgres_cpu_budget(
         arguments.profile,
         arguments.postgres_cpus,
@@ -759,6 +791,8 @@ def execute(arguments):
         "runner_lifetime_seconds": budget + 180,
     }
     stage = "image"
+    if selected_sessions is not None:
+        receipt["selected_session_count"] = selected_sessions
     if arguments.profile == "aggregate":
         receipt.update(
             budget_model=arguments.budget_model,
@@ -804,6 +838,8 @@ def execute(arguments):
             + values["FINCOPILOT_WORKER_PASSWORD"]
             + "@postgres:5432/fincopilot_demo",
         }
+        if selected_sessions is not None:
+            runner_env["FINCOPILOT_P125_API_SESSION_COUNT"] = str(selected_sessions)
         if capacity is not None:
             runner_env["FINCOPILOT_P125_BUDGET_MODEL"] = arguments.budget_model
             runner_env.update(
@@ -981,6 +1017,11 @@ def execute(arguments):
                 arguments.profile, result["observations"], fixture_hash
             )
             receipt["observations"] = observations
+            if (
+                arguments.profile == "api"
+                and observations[0]["selected_session_count"] != selected_sessions
+            ):
+                raise ValueError("Observed API sessions differ from explicit selection")
             if arguments.profile == "aggregate" and (
                 observations[0]["budget_model"] != arguments.budget_model
                 or observations[0]["minimum_volume_bytes"] != receipt["minimum_volume_bytes"]
@@ -1128,6 +1169,12 @@ def main():
     )
     parser.add_argument("--postgres-memory-mib", type=int)
     parser.add_argument("--tmpfs-mib", type=int)
+    parser.add_argument(
+        "--api-session-count",
+        type=int,
+        choices=(1, 50),
+        help="API-only separate session control; default one shared BFF session.",
+    )
     parser.add_argument(
         "--postgres-cpus",
         type=float,
