@@ -225,3 +225,31 @@ grant, source consent, both active tenant-member generations and exact business
 membership/version. Regrant never revives captured old proof. Owner can revoke a
 projection after source consent withdrawal, independently of disconnect/erase.
 No Profile/browser token or external processing consent is introduced.
+
+
+## P1-21 current action authority and lifecycle
+
+The current bounded [ADR-023](../decisions/ADR-023-sandbox-privacy-lifecycle.md)
+implementation and [lifecycle contract](PRIVACY_LIFECYCLE.md) supersede earlier
+P1-21 handoffs for the approved Sandbox slice. Existing financial_data consent,
+actual source Owner and tenant membership remain independent. Owner export is
+one selected source workspace with current consent. Explicit Owner financial
+erasure remains possible after that processing consent is withdrawn. A recipient
+can export one existing grant's exact8business fields; attribution/membership do
+not grant source access, source deletion or broader processing purposes.
+
+Real OIDC prompt=login/max_age=0 requires a signed fresh auth_time and the same
+immutable actor. The <=5minute, one-use server-side proof binds the exact selected
+action/scope/request/tenant/session generation. It authorizes creation only;
+downloads recheck current session and source/grant rights and the <=1hour artifact
+expiry. A normal new login is not itself loss of an otherwise current artifact.
+
+Private control/independent keys and journal custody are explicit activation
+requirements. Source/projection revocation and erasure write ahead suppression;
+configured HTTP and worker transactions deny stale restored authority. Registered
+worker erasure receipts never impersonate the Owner or create a grant. Provider
+and backup deletion remain separate/manual without supported proof. Conflicting
+sequential erasure replay needs operator forward repair, preserving all intents.
+No account-granular consent, additional purpose, live-data right, legal retention
+period or new browser Profile token is inferred. Current evidence/limitations are
+in the [P1-21 report](../implementation/phase-01/reports/P1-21_REPORT.md).
