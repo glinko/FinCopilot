@@ -6,6 +6,7 @@ SQL, lock, pool, task or retry deadlines. All receipts are private technical dat
 """
 
 import argparse
+import ast
 import hashlib
 import importlib.util
 import json
@@ -413,6 +414,95 @@ def installed_audit(hashes):
     )
 
 
+def literal_validation_reasons(source):
+    """Only literal ValueError messages in this trusted source may be retained."""
+    reasons = set()
+    for node in ast.walk(ast.parse(source)):
+        if (
+            isinstance(node, ast.Raise)
+            and isinstance(node.exc, ast.Call)
+            and isinstance(node.exc.func, ast.Name)
+            and node.exc.func.id == "ValueError"
+            and len(node.exc.args) == 1
+            and isinstance(node.exc.args[0], ast.Constant)
+            and type(node.exc.args[0].value) is str
+        ):
+            reasons.add(node.exc.args[0].value)
+    return frozenset(reasons)
+
+
+def closed_exception(error, reasons):
+    types = {
+        "ValueError",
+        "TypeError",
+        "KeyError",
+        "AssertionError",
+        "JSONDecodeError",
+        "OSError",
+        "FileNotFoundError",
+        "PermissionError",
+        "RuntimeError",
+        "StackError",
+        "InterruptedError",
+        "OverflowError",
+        "TimeoutExpired",
+        "CalledProcessError",
+    }
+    kind = type(error).__name__
+    reason = "unclassified"
+    if (
+        type(error) is ValueError
+        and len(error.args) == 1
+        and type(error.args[0]) is str
+        and error.args[0] in reasons
+    ):
+        reason = error.args[0]
+    frames = []
+    trace = error.__traceback__
+    while trace is not None and len(frames) < 6:
+        name = trace.tb_frame.f_code.co_name
+        frames.append(
+            {
+                "function": name
+                if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", name)
+                else "module",
+                "line": trace.tb_lineno,
+            }
+        )
+        trace = trace.tb_next
+    return {
+        "exception_type": kind if kind in types else "other",
+        "validator_reason": reason,
+        "frames": frames,
+    }
+
+
+def evidence_program(source, profile):
+    """Run the identical strict validator, returning only closed diagnostics."""
+    prefix = (
+        "import json,re;from pathlib import Path;namespace={'__name__':'source_bound_validator'};"
+        + "exec(compile("
+        + repr(source)
+        + ",'<source-bound-evidence>','exec'),namespace);"
+        + "reasons=frozenset("
+        + repr(tuple(sorted(literal_validation_reasons(source))))
+        + ");\n"
+    )
+    return (
+        prefix
+        + """try:
+ total,skipped=namespace['validate'](Path('/tmp/p125-junit.xml'),PROFILE)
+ result={'valid':True,'cases':total,'skipped':skipped}
+except Exception as error:
+ reason='unclassified'
+ if type(error) is ValueError and len(error.args)==1 and type(error.args[0]) is str and error.args[0] in reasons: reason=error.args[0]
+ name=type(error).__name__
+ result={'valid':False,'exception_type':name if name in {'ValueError','OSError','FileNotFoundError','PermissionError'} else 'other','validator_reason':reason}
+print(json.dumps(result))
+""".replace("PROFILE", repr("phase1-load-" + profile))
+    )
+
+
 def execute(arguments):
     stack = module("dev-stack")
     revision, digest, hashes = source_binding()
@@ -624,21 +714,7 @@ def execute(arguments):
             compose("exec", "-T", "runner", "python", "-c", process, timeout=budget)
             stage = "evidence"
             evidence_source = (ROOT / "scripts/ci-pytest-evidence.py").read_text()
-            evidence = (
-                "import sys;sys.argv="
-                + repr(
-                    [
-                        "ci-pytest-evidence.py",
-                        "--profile",
-                        "phase1-load-" + arguments.profile,
-                        "--report",
-                        "/tmp/p125-junit.xml",
-                    ]
-                )
-                + ";exec(compile("
-                + repr(evidence_source)
-                + ",'<source-bound-evidence>','exec'),{'__name__':'__main__'})"
-            )
+            evidence = evidence_program(evidence_source, arguments.profile)
             result = json.loads(
                 compose(
                     "exec",
@@ -650,11 +726,29 @@ def execute(arguments):
                     timeout=10,
                 )
             )
+            exit_code = result["exit_code"]
+            if type(exit_code) is not int or not -255 <= exit_code <= 255:
+                raise ValueError("Invalid pytest exit code")
+            receipt["pytest_exit_code"] = exit_code
+            receipt["observations_count"] = (
+                len(result["observations"]) if type(result["observations"]) is list else None
+            )
+            stage = "observation_validation"
             observations = validate_observations(
                 arguments.profile, result["observations"], fixture_hash
             )
             receipt["observations"] = observations
-            compose("exec", "-T", "runner", "python", "-c", evidence, timeout=30)
+            stage = "junit_validation"
+            validated = json.loads(
+                compose("exec", "-T", "runner", "python", "-c", evidence, timeout=30)
+            )
+            receipt["evidence_validator"] = validated
+            if validated["valid"] is not True:
+                # Only the trusted literal whitelist may leave this boundary.
+                reason = validated.get("validator_reason")
+                if reason in literal_validation_reasons(evidence_source):
+                    raise ValueError(reason)
+                raise ValueError("JUnit validator rejected evidence")
             if (
                 result["exit_code"] != 0
                 or not observations
@@ -663,6 +757,7 @@ def execute(arguments):
                 raise ValueError("Load pytest did not complete")
             receipt.update(cases=1, status="pending_cleanup")
             if arguments.profile == "capacity":
+                stage = "capacity_validation"
                 measured = json.loads(
                     compose(
                         "exec",
@@ -688,10 +783,20 @@ def execute(arguments):
             )
             receipt["database_loss_verified"] = True
             completed = True
-        except Exception:
+        except Exception as error:
             receipt["status"] = "failed"
+            reasons = literal_validation_reasons(
+                Path(__file__).read_text()
+            ) | literal_validation_reasons((ROOT / "scripts/ci-pytest-evidence.py").read_text())
+            receipt["diagnostic"] = closed_exception(error, reasons)
             receipt["failure_stage"] = stage
-            if stage in {"pytest", "evidence"}:
+            if stage in {
+                "pytest",
+                "evidence",
+                "observation_validation",
+                "junit_validation",
+                "capacity_validation",
+            }:
                 summary = r"""import json,re,xml.etree.ElementTree as E
 rows=[]
 try:
