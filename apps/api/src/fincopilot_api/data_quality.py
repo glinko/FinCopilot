@@ -20,6 +20,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from fincopilot_api import attribution, finance, taxonomy
+from fincopilot_api.telemetry.events import measured
 from fincopilot_api.tenancy import VerifiedTenantTransaction
 from fincopilot_api.workspace_authorization import WorkspaceScope, resolve_scope
 
@@ -105,6 +106,7 @@ ORDER BY o.result_revision DESC,o.recorded_at DESC,o.id DESC LIMIT 1
 """
 
 
+@measured("quality")
 async def evaluate(
     context: VerifiedTenantTransaction, scope: WorkspaceScope, request: Request, policy: Policy
 ) -> QualityReport:

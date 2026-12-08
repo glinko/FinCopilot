@@ -47,6 +47,7 @@ def upgrade() -> None:
     for signature in (
         "provider_usage_reserve(uuid,uuid,uuid,uuid,text,uuid)",
         "provider_usage_finish(uuid,uuid,uuid,uuid,text,integer)",
+        "provider_usage_workloads(uuid,uuid)",
     ):
         op.execute(f"REVOKE ALL ON FUNCTION worker.{signature} FROM PUBLIC,fincopilot_app")
         if worker_present:
@@ -151,6 +152,9 @@ DECLARE old app.provider_usage_policies; rate jsonb; a bigint;cost numeric;start
   RAISE EXCEPTION 'Invalid usage quote' USING ERRCODE='23514';END IF;
  IF (SELECT count(DISTINCT r->>'operation') FROM jsonb_array_elements(p_policy->'rates') r)<>jsonb_array_length(p_policy->'rates') THEN
   RAISE EXCEPTION 'Duplicate usage rate' USING ERRCODE='23514';END IF;
+ IF EXISTS(SELECT 1 FROM app.provider_usage_rates WHERE tenant_id=app.current_tenant_id() AND workspace_id=p_workspace
+  AND configuration_id=p_configuration AND version=v_version AND (currency<>v_currency OR provenance<>v_source)) THEN
+  RAISE EXCEPTION 'Immutable quote denomination' USING ERRCODE='40001';END IF;
  FOR rate IN SELECT * FROM jsonb_array_elements(p_policy->'rates') LOOP
   IF jsonb_typeof(rate)<>'object' OR (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(rate) k)<>ARRAY['operation','unit_atoms']
    OR rate->>'operation' IS NULL OR rate->>'operation' NOT IN ('schema','inventory','bank_page','balance','enrichment_read','profile_read',
@@ -192,6 +196,8 @@ DECLARE policy app.provider_usage_policies;rate app.provider_usage_rates;counted
  IF FOUND THEN
   SELECT * INTO rate FROM app.provider_usage_rates WHERE tenant_id=app.current_tenant_id() AND workspace_id=p_workspace
    AND configuration_id=p_configuration AND version=policy.rate_card_version AND operation=p_operation;
+  IF rate.unit_atoms IS NOT NULL AND rate.currency IS DISTINCT FROM policy.currency THEN
+   RAISE EXCEPTION 'Usage quote denomination changed' USING ERRCODE='40001';END IF;
   IF NOT exempt THEN
    SELECT count(*),COALESCE(sum(estimated_atoms),0) INTO counted,cost FROM app.provider_usage_events
     WHERE tenant_id=app.current_tenant_id() AND workspace_id=p_workspace AND configuration_id=p_configuration
@@ -267,5 +273,22 @@ DECLARE policy app.provider_usage_policies;result jsonb;BEGIN
  RETURN jsonb_build_object('policy_revision',policy.revision,'window_start',policy.window_start,'window_end',policy.window_end,
   'max_attempts',policy.max_attempts,'max_estimated_atoms',policy.max_estimated_atoms::text,'currency',policy.currency,
   'groups',result,'estimate_atom_scale',6,'invoiced_cost',NULL,'actual_upstream_delivery','unknown');
+END $$;
+
+CREATE FUNCTION worker.provider_usage_workloads(p_principal uuid,p_tenant uuid)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE sync_count bigint;sync_time timestamptz;webhook_count bigint;webhook_time timestamptz;BEGIN
+ IF session_user<>'fincopilot_worker' OR NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=session_user
+  AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication)
+  OR NOT EXISTS(SELECT 1 FROM worker.principals WHERE id=p_principal AND tenant_id=p_tenant AND status='active' AND db_role=session_user)
+  OR NOT EXISTS(SELECT 1 FROM app.tenants WHERE id=p_tenant AND status='active') THEN
+  RAISE EXCEPTION 'Workload observation denied' USING ERRCODE='42501';END IF;
+ SELECT count(*),min(created_at) INTO sync_count,sync_time FROM app.sync_work WHERE tenant_id=p_tenant AND principal_id=p_principal AND active;
+ SELECT count(*),min(e.received_at) INTO webhook_count,webhook_time FROM app.webhook_deliveries d
+  JOIN app.webhook_subscriptions s ON s.tenant_id=d.tenant_id AND s.id=d.subscription_id
+  JOIN app.webhook_events e ON e.tenant_id=d.tenant_id AND e.id=d.event_id
+  WHERE d.tenant_id=p_tenant AND s.worker_principal_id=p_principal AND d.state IN ('pending','claimed','published');
+ RETURN jsonb_build_array(jsonb_build_object('kind','sync','count',sync_count,'oldest',extract(epoch FROM sync_time)),
+  jsonb_build_object('kind','webhook','count',webhook_count,'oldest',extract(epoch FROM webhook_time)));
 END $$;
 """

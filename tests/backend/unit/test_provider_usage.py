@@ -1,6 +1,6 @@
 import asyncio
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from uuid import UUID, uuid4
 
 import httpx2 as httpx
@@ -104,7 +104,9 @@ async def test_each_real_retry_reserves_once_before_dispatch_and_closes_outcome(
     assert [r[2] for r in capture.rows] == ["transient", "transient", "success"]
     assert len({r[1] for r in capture.rows}) == 3
     rendered = t.render().decode()
-    assert 'operation="schema",outcome="transient",scope="scoped"} 2.0' in rendered
+    assert (
+        'operation="schema",outcome="transient",provider="quiltt",scope="scoped"} 2.0' in rendered
+    )
     assert "synthetic-usage-key" not in rendered
 
 
@@ -188,7 +190,8 @@ def test_metrics_have_closed_labels_and_unknown_workload_is_not_zero():
         t.workload("private-user", 1, None)
     assert 'kind="privacy_delete"} -1.0' in t.render().decode()
     assert all(
-        set(s.labels) <= {"operation", "outcome", "scope", "kind", "service", "dependency", "le"}
+        set(s.labels)
+        <= {"provider", "operation", "outcome", "scope", "kind", "service", "dependency", "le"}
         for family in t.registry.collect()
         for s in family.samples
     )
@@ -209,3 +212,32 @@ async def test_worker_meter_uses_only_fixed_claim_and_never_accepts_result_witho
         await meter.reserve("bank_page", uuid4())
     assert "worker.provider_usage_reserve" in seen[0][0] and seen[0][1]["lease"] == meter.lease
     assert all(isinstance(v, UUID) or v == "bank_page" for v in seen[0][1].values())
+
+
+def test_cost_estimate_never_rounds_in_a_callers_low_precision_context():
+    with localcontext() as context:
+        context.prec = 3
+        assert usage.estimate(123456789, usage.Rate("bank_page", 987654321)) == Decimal(
+            "121932631112.635269"
+        )
+
+
+async def test_balance_and_inventory_queries_have_distinct_actual_attempt_units():
+    capture = Capture()
+    client = q.QuilttClient(
+        q.QuilttConfig(reference="fixture", api_key=SecretStr("synthetic-usage-key")),
+        httpx.MockTransport(
+            lambda request: httpx.Response(
+                200, headers={"Quiltt-Version": q.VERSION}, json={"data": {}}
+            )
+        ),
+    )
+    try:
+        with usage.metered(capture):
+            for query in (q.CONNECTOR, q.ACCOUNTS):
+                await client._request(
+                    "POST", "/v1/graphql", client.config.api_key, {"query": query}
+                )
+    finally:
+        await client.aclose()
+    assert [row[0] for row in capture.rows] == ["inventory", "balance"]

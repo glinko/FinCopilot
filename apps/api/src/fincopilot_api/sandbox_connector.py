@@ -33,6 +33,7 @@ from fincopilot_api.connection_lifecycle import RepairStart
 from fincopilot_api.connectors import ConnectorFailure, ConnectorModel, Proof, db_failure, digest
 from fincopilot_api.database import session_scope
 from fincopilot_api.identity import Principal
+from fincopilot_api.provider_usage import OwnerMeter, metered
 from fincopilot_api.providers.profile_client import (
     ProfilePort,
     QuilttProfileClient,
@@ -389,88 +390,103 @@ class SandboxConnector:
         upstream = None
         captured = False
         try:
-            if data["state"] == "reserved":
-                source = data["source"]
-                if repair_connection is not None:
-                    if source["state"] != "active":
-                        raise ConnectorFailure(404)
-                elif isinstance(value, SandboxStart) and source["state"] in {
-                    "creating",
-                    "uncertain",
-                }:
-                    await self.profiles.reconcile(
-                        actor, tenant, value.workspace_id, UUID(data["context_id"])
-                    )
-                elif isinstance(value, SandboxStart):
-                    await self.profiles.create(
-                        actor,
-                        tenant,
-                        value.workspace_id,
-                        self.config.configuration_id,
-                        value.request_id,
-                    )
-                if not self.cleanup_healthy or time.monotonic() - self.heartbeat > 25:
-                    raise ConnectorFailure(503)
-                async with self.transaction(actor, tenant) as context:
-                    claim = (
-                        await context.session.execute(
-                            text("SELECT app.sandbox_connector_claim(:id,:nonce,:browser)"),
-                            self.proofs(identity, value.nonce, generation),
-                        )
-                    ).scalar_one()
-                    data = await self.data(context, identity, value.nonce, generation)
-                source = data["source"]
-                async with asyncio.timeout(30):
-                    upstream = await self.port.issue(
-                        ProfileReceipt(id=source["external_id"], uuid=UUID(source["remote_uuid"]))
-                    )
-                async with session_scope(self.factory) as session, session.begin():
-                    await session.execute(
-                        text("SELECT app.sandbox_connector_capture(:id,:claim,:cipher,:expires)"),
-                        {
-                            "id": identity,
-                            "claim": claim,
-                            "cipher": self.vault.seal(identity, upstream),
-                            "expires": upstream.expires_at,
-                        },
-                    )
-                captured = True
-                async with self.transaction(actor, tenant) as context:
-                    data = await self.data(context, identity, value.nonce, generation)
-            if data["state"] != "issued":
-                raise ConnectorFailure(409)
-            upstream = self.session(identity, data)
-            await self.port.check(upstream)
-            # A retry must re-prove a populated Profile before re-exposing its
-            # token; a previous repair launch is not current inventory evidence.
-            if repair_connection is not None or data["empty_verified_at"] is None:
-                snapshot = await self.reader.connector_snapshot(self.financial_session(upstream))
-                if repair_connection is not None:
-                    self.repair_inventory(data, snapshot)
-                elif snapshot.connections or snapshot.accounts:
-                    raise ConnectorFailure(404)
-            async with self.transaction(actor, tenant) as context:
-                await context.session.execute(
-                    text("SELECT app.sandbox_connector_ready(:id,:nonce,:browser)"),
-                    self.proofs(identity, value.nonce, generation),
+            with metered(
+                OwnerMeter(
+                    self.factory,
+                    actor,
+                    tenant,
+                    UUID(str(data["workspace_id"])),
+                    self.config.configuration_id,
                 )
-                data = await self.data(context, identity, value.nonce, generation)
-                result = await self.view(context, data)
-            if repair_connection is not None:
-                return SandboxRepairLaunch(
+            ):
+                if data["state"] == "reserved":
+                    source = data["source"]
+                    if repair_connection is not None:
+                        if source["state"] != "active":
+                            raise ConnectorFailure(404)
+                    elif isinstance(value, SandboxStart) and source["state"] in {
+                        "creating",
+                        "uncertain",
+                    }:
+                        await self.profiles.reconcile(
+                            actor, tenant, value.workspace_id, UUID(data["context_id"])
+                        )
+                    elif isinstance(value, SandboxStart):
+                        await self.profiles.create(
+                            actor,
+                            tenant,
+                            value.workspace_id,
+                            self.config.configuration_id,
+                            value.request_id,
+                        )
+                    if not self.cleanup_healthy or time.monotonic() - self.heartbeat > 25:
+                        raise ConnectorFailure(503)
+                    async with self.transaction(actor, tenant) as context:
+                        claim = (
+                            await context.session.execute(
+                                text("SELECT app.sandbox_connector_claim(:id,:nonce,:browser)"),
+                                self.proofs(identity, value.nonce, generation),
+                            )
+                        ).scalar_one()
+                        data = await self.data(context, identity, value.nonce, generation)
+                    source = data["source"]
+                    async with asyncio.timeout(30):
+                        upstream = await self.port.issue(
+                            ProfileReceipt(
+                                id=source["external_id"], uuid=UUID(source["remote_uuid"])
+                            )
+                        )
+                    async with session_scope(self.factory) as session, session.begin():
+                        await session.execute(
+                            text(
+                                "SELECT app.sandbox_connector_capture(:id,:claim,:cipher,:expires)"
+                            ),
+                            {
+                                "id": identity,
+                                "claim": claim,
+                                "cipher": self.vault.seal(identity, upstream),
+                                "expires": upstream.expires_at,
+                            },
+                        )
+                    captured = True
+                    async with self.transaction(actor, tenant) as context:
+                        data = await self.data(context, identity, value.nonce, generation)
+                if data["state"] != "issued":
+                    raise ConnectorFailure(409)
+                upstream = self.session(identity, data)
+                await self.port.check(upstream)
+                # A retry must re-prove a populated Profile before re-exposing its
+                # token; a previous repair launch is not current inventory evidence.
+                if repair_connection is not None or data["empty_verified_at"] is None:
+                    snapshot = await self.reader.connector_snapshot(
+                        self.financial_session(upstream)
+                    )
+                    if repair_connection is not None:
+                        self.repair_inventory(data, snapshot)
+                    elif snapshot.connections or snapshot.accounts:
+                        raise ConnectorFailure(404)
+                async with self.transaction(actor, tenant) as context:
+                    await context.session.execute(
+                        text("SELECT app.sandbox_connector_ready(:id,:nonce,:browser)"),
+                        self.proofs(identity, value.nonce, generation),
+                    )
+                    data = await self.data(context, identity, value.nonce, generation)
+                    result = await self.view(context, data)
+                if repair_connection is not None:
+                    return SandboxRepairLaunch(
+                        **result.model_dump(),
+                        connector_id=self.config.connector_id,
+                        profile_id=upstream.user_id,
+                        session_token=upstream.token.get_secret_value(),
+                        connection_id=repair_connection,
+                        source_connection_id=data["external_connection_id"],
+                    )
+                return SandboxLaunch(
                     **result.model_dump(),
                     connector_id=self.config.connector_id,
                     profile_id=upstream.user_id,
                     session_token=upstream.token.get_secret_value(),
-                    connection_id=repair_connection,
-                    source_connection_id=data["external_connection_id"],
                 )
-            return SandboxLaunch(
-                **result.model_dump(),
-                connector_id=self.config.connector_id,
-                profile_id=upstream.user_id,
-                session_token=upstream.token.get_secret_value(),
-            )
         except BaseException:
             if claim is not None:
                 outcome = None
@@ -523,10 +539,19 @@ class SandboxConnector:
         ):
             raise ConnectorFailure(404)
         upstream = self.session(identity, data)
-        await self.port.check(upstream)
-        receipt: ConnectorSnapshot = await self.reader.connector_snapshot(
-            self.financial_session(upstream)
-        )
+        with metered(
+            OwnerMeter(
+                self.factory,
+                actor,
+                tenant,
+                UUID(str(data["workspace_id"])),
+                self.config.configuration_id,
+            )
+        ):
+            await self.port.check(upstream)
+            receipt: ConnectorSnapshot = await self.reader.connector_snapshot(
+                self.financial_session(upstream)
+            )
         if repair_connection is not None:
             self.repair_inventory(data, receipt)
             status = receipt.connections[0].status

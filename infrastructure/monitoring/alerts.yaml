@@ -21,3 +21,19 @@ groups:
         expr: sum(rate(fincopilot_operations_total{service="worker",operation="task",outcome=~"retry|terminal|server_error"}[5m])) > 0.1
         for: 30s
         annotations: {summary: "Recurring synthetic failures; inspect scoped records"}
+      - alert: FinCopilotProviderBudgetReached
+        expr: sum(increase(fincopilot_provider_budget_denials_total[5m])) > 0
+        for: 0s
+        annotations: {summary: "Explicit scoped budget prevented dispatch; inspect authorized policy"}
+      - alert: FinCopilotProviderRecurringFailure
+        expr: sum(rate(fincopilot_provider_requests_total{outcome=~"transient|invalid"}[5m])) > 0.1
+        for: 30s
+        annotations: {summary: "Recurring provider attempt failures; no payload in metrics"}
+      - alert: FinCopilotPrivacyQueueUnconsumed
+        expr: (fincopilot_queue_messages{queue=~"privacy_delete|privacy_export"} > 0) and on(job,instance) (fincopilot_queue_consumers == 0)
+        for: 15s
+        annotations: {summary: "Privacy work has no consumer; backfill must not use its capacity"}
+      - alert: FinCopilotUnscopedFinancialAttempt
+        expr: sum(increase(fincopilot_provider_requests_total{scope="unscoped",operation=~"inventory|bank_page|balance|enrichment_read"}[5m])) > 0
+        for: 0s
+        annotations: {summary: "Financial attempt lacks durable scoped usage evidence"}

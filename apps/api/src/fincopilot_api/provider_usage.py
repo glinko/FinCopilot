@@ -10,7 +10,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Literal, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 from uuid import UUID, uuid4
 
 import httpx2 as httpx
@@ -22,6 +22,10 @@ from fincopilot_api.identity import Principal
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.telemetry.events import CURRENT
 from fincopilot_api.tenancy import VerifiedTenantTransaction, verified_tenant_transaction
+
+if TYPE_CHECKING:
+    from fincopilot_api.telemetry.metrics import Telemetry
+    from fincopilot_api.worker.contracts import WorkerConfig
 
 OPERATIONS = frozenset(
     {
@@ -81,7 +85,9 @@ def outcome_for(error: BaseException) -> str:
 
 
 @asynccontextmanager
-async def attempt(operation: str) -> AsyncIterator[None]:
+async def attempt(
+    operation: str, *, provider: Literal["quiltt", "mock"] = "quiltt"
+) -> AsyncIterator[None]:
     """One wrapper per actual local transport invocation, including retries.
 
     A durable reservation is committed before network work. Process loss can leave
@@ -90,7 +96,7 @@ async def attempt(operation: str) -> AsyncIterator[None]:
     durable meter failure BEFORE dispatch fails closed; finish failure leaves the
     already charged reservation unknown without replaying the request.
     """
-    if operation not in OPERATIONS:
+    if operation not in OPERATIONS or provider not in {"quiltt", "mock"}:
         raise ValueError("Unsupported provider measurement")
     meter = METER.get()
     try:
@@ -123,7 +129,9 @@ async def attempt(operation: str) -> AsyncIterator[None]:
                 pass
         span = CURRENT.get()
         if span:
-            span.telemetry.provider(operation, outcome, seconds, scoped=meter is not None)
+            span.telemetry.provider(
+                operation, outcome, seconds, scoped=meter is not None, provider=provider
+            )
 
 
 @dataclass(frozen=True)
@@ -181,7 +189,11 @@ class Policy:
 def estimate(attempts: int, rate: Rate | None) -> Decimal | None:
     if type(attempts) is not int or not 0 <= attempts <= 10**9:
         raise ValueError("Invalid attempt count")
-    return None if rate is None else Decimal(attempts * rate.unit_atoms).scaleb(-ATOM_SCALE)
+    if rate is None:
+        return None
+    # Decimal tuple construction is exact even if a caller changed its context.
+    digits = tuple(int(value) for value in str(attempts * rate.unit_atoms))
+    return Decimal((0, digits, -ATOM_SCALE))
 
 
 async def configure(
@@ -319,7 +331,7 @@ class OwnerMeter:
 class WorkerMeter:
     """A current source claim, never a caller-selected tenant or Owner identity."""
 
-    def __init__(self, config: Any, tenant: UUID, run: UUID, lease: UUID):
+    def __init__(self, config: "WorkerConfig", tenant: UUID, run: UUID, lease: UUID):
         self.config, self.tenant, self.run, self.lease = config, tenant, run, lease
 
     def _call(self, query: str, values: dict[str, object]) -> object:
@@ -372,3 +384,40 @@ class WorkerMeter:
             "SELECT worker.provider_usage_finish(:principal,:tenant,:run,:id,:outcome,:duration)",
             {"id": identity, "outcome": outcome, "duration": duration_ms},
         )
+
+
+def refresh_workloads(config: "WorkerConfig", tenant: UUID, telemetry: "Telemetry") -> None:
+    """Only assigned-principal aggregates; outage is unknown, never fake zero."""
+    from fincopilot_api.worker.store import database
+
+    engine = database(config)
+    try:
+        with engine.begin() as db:
+            guard = db.execute(
+                text(
+                    "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+                )
+            ).one()
+            if tuple(guard) != ("development", "synthetic", "fincopilot-dev", config.instance_id):
+                raise ValueError("Workload target unavailable")
+            rows = db.scalar(
+                text("SELECT worker.provider_usage_workloads(:principal,:tenant)"),
+                {"principal": config.principal_id, "tenant": tenant},
+            )
+        if not isinstance(rows, list) or len(rows) != 2:
+            raise ValueError("Invalid workload observations")
+        for row in rows:
+            if (
+                not isinstance(row, dict)
+                or set(row) != {"kind", "count", "oldest"}
+                or row["kind"] not in {"sync", "webhook"}
+                or type(row["count"]) is not int
+            ):
+                raise ValueError("Invalid workload observations")
+            oldest = None if row["oldest"] is None else float(row["oldest"])
+            telemetry.workload(row["kind"], row["count"], oldest)
+    except Exception:
+        for kind in ("sync", "webhook"):
+            telemetry.workload(kind, -1, None)
+    finally:
+        engine.dispose()

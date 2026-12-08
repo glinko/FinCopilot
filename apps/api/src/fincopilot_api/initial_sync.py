@@ -18,10 +18,11 @@ from pydantic import Field, StrictInt
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
 
-from fincopilot_api.provider_usage import WorkerMeter, metered
+from fincopilot_api.provider_usage import UsageUnavailable, WorkerMeter, metered
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError, ProviderTransaction
 from fincopilot_api.providers.normalization import normalize_mock, normalize_quiltt
 from fincopilot_api.providers.quiltt import DataModel
+from fincopilot_api.telemetry.events import measured
 from fincopilot_api.tenancy import VerifiedTenantTransaction
 from fincopilot_api.worker.contracts import WorkerConfig
 from fincopilot_api.worker.store import TerminalFailure, TransientFailure, database
@@ -279,6 +280,7 @@ def claim_once(config: WorkerConfig, hint: SyncHint) -> SyncClaim | None:
         engine.dispose()
 
 
+@measured("sync")
 async def execute_page(
     config: WorkerConfig, hint: SyncHint, vault: CursorVault, readers: ReaderFactory
 ) -> str:
@@ -326,7 +328,9 @@ async def execute_page(
         transient = isinstance(error, (TimeoutError, TransientFailure))
         delay = 5
         if isinstance(error, ProviderError):
-            transient = error.code == ErrorCode.UNAVAILABLE
+            transient = error.code == ErrorCode.UNAVAILABLE and not (
+                isinstance(error, UsageUnavailable) and error.limited
+            )
             supplied = getattr(error, "retry_after_seconds", None)
             if type(supplied) is int and 0 <= supplied <= 86400:
                 delay = max(1, supplied)

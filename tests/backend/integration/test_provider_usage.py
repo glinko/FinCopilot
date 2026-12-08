@@ -1,19 +1,70 @@
 """Real scoped budgets/quotes/reservations; synthetic data and no provider traffic."""
 
 import asyncio
+import os
+import secrets
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
 from fincopilot_api import provider_usage as usage
+from fincopilot_api.initial_sync import claim_once
+from fincopilot_api.settings import load_settings
+from fincopilot_api.worker.contracts import WorkerConfig
+from fincopilot_api.worker.store import database
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_finance import ledger as ledger
+from test_initial_sync import sandbox as sandbox
+from test_initial_sync import source as source
+from test_initial_sync import start
+from test_initial_sync import sync_source as sync_source
 from test_privacy import clear_financial_consent
 from test_provider_storage import substrate as substrate
 
 pytestmark = pytest.mark.integration
+
+
+@pytest.fixture
+def service(ledger, migration_engine):
+    # Fresh restricted PG identity supplied by the existing isolated harness;
+    # no broker connection, fake roles, extra privileges or permitted skips.
+    url = os.environ.get("FINCOPILOT_SCENARIO_WORKER_DATABASE_URL") or os.environ.get(
+        "FINCOPILOT_WORKER_DATABASE_URL"
+    )
+    assert url, "Restricted isolated scenario-worker DB identity required"
+    principal = uuid4()
+    config = WorkerConfig(
+        "amqp://fincopilot:" + secrets.token_hex(32) + "@localhost:5672/fincopilot_demo",
+        url,
+        principal,
+        load_settings().instance_id,
+    )
+    engine = database(config)
+    try:
+        with engine.connect() as db:
+            assert tuple(
+                db.execute(
+                    text(
+                        "SELECT current_user,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user"
+                    )
+                ).one()
+            ) == ("fincopilot_worker", False, False)
+    finally:
+        engine.dispose()
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO worker.principals(id,tenant_id,db_role) VALUES(:id,:tenant,'fincopilot_worker')"
+            ),
+            {"id": principal, "tenant": ledger[3].tenant_id},
+        )
+    try:
+        yield (config,)
+    finally:
+        with migration_engine.begin() as db:
+            db.execute(text("DELETE FROM worker.principals WHERE id=:id"), {"id": principal})
 
 
 def policy(**changes):
@@ -137,6 +188,39 @@ async def test_metadata_before_financial_consent_and_revoked_bank_acquisition(su
         assert getattr(captured.value.orig, "sqlstate", None) == "42501"
 
 
+@pytest.mark.parametrize(
+    "currency,provenance", [("EUR", "synthetic-contract"), ("USD", "different-evidence")]
+)
+async def test_quote_version_cannot_change_denomination_or_provenance_by_adding_operation(
+    substrate, ledger, currency, provenance
+):
+    await configure(
+        ledger,
+        substrate,
+        policy(
+            currency="USD",
+            rate_card_version="synthetic-v1",
+            provenance="synthetic-contract",
+            rates=(usage.Rate("bank_page", 7),),
+        ),
+    )
+    with pytest.raises(DBAPIError) as captured:
+        await configure(
+            ledger,
+            substrate,
+            policy(
+                max_estimated_atoms=14,
+                currency=currency,
+                rate_card_version="synthetic-v1",
+                provenance=provenance,
+                rates=(usage.Rate("profile_read", 3),),
+            ),
+            1,
+        )
+    assert getattr(captured.value.orig, "sqlstate", None) == "40001"
+    assert (await summary(ledger, substrate))["policy_revision"] == 1
+
+
 async def test_caller_cannot_select_privacy_exemption_or_execute_private_seam(substrate, ledger):
     await configure(ledger, substrate, policy(max_attempts=1))
     assert await reserve(ledger, substrate) is not None
@@ -200,3 +284,73 @@ async def test_replayed_attempt_key_cannot_dispatch_or_charge_twice(substrate, l
     assert await reserve(ledger, substrate, key=key) is None
     assert await reserve(ledger, substrate, "profile_read", key=key) is None
     assert (await summary(ledger, substrate))["groups"][0]["reservations"] == 1
+
+
+async def test_actual_worker_receipt_and_assigned_workload_have_no_source_fields(
+    sync_source, ledger
+):
+    config = sync_source[1]
+    hint = await start(ledger, sync_source)
+    claim = claim_once(config, hint)
+    assert claim is not None
+    meter = usage.WorkerMeter(config, claim.tenant, claim.id, claim.lease)
+    identity = await meter.reserve("bank_page", uuid4())
+    await meter.finish(identity, "success", 1)
+    engine = database(config)
+    try:
+        with engine.begin() as db:
+            rows = db.scalar(
+                text("SELECT worker.provider_usage_workloads(:principal,:tenant)"),
+                {"principal": config.principal_id, "tenant": claim.tenant},
+            )
+            assert {row["kind"] for row in rows} == {"sync", "webhook"}
+            assert all(set(row) == {"kind", "count", "oldest"} for row in rows)
+            assert next(row for row in rows if row["kind"] == "sync")["count"] == 1
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "change", ["lease", "null_lease", "tenant", "principal", "consent", "privacy_operation"]
+)
+async def test_actual_worker_cannot_choose_foreign_or_revoked_usage_scope(
+    sync_source, ledger, migration_engine, change
+):
+    config = sync_source[1]
+    hint = await start(ledger, sync_source)
+    claim = claim_once(config, hint)
+    assert claim is not None
+    if change == "consent":
+        await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
+    if change == "principal":
+        with migration_engine.begin() as db:
+            db.execute(
+                text("UPDATE worker.principals SET status='revoked' WHERE id=:id"),
+                {"id": config.principal_id},
+            )
+    engine = database(config)
+    try:
+        with engine.begin() as db:
+            with pytest.raises(DBAPIError) as captured:
+                db.scalar(
+                    text(
+                        "SELECT worker.provider_usage_reserve(:principal,:tenant,:run,:lease,:operation,:key)"
+                    ),
+                    {
+                        "principal": config.principal_id,
+                        "tenant": uuid4() if change == "tenant" else claim.tenant,
+                        "run": claim.id,
+                        "lease": None
+                        if change == "null_lease"
+                        else uuid4()
+                        if change == "lease"
+                        else claim.lease,
+                        "operation": "privacy_delete"
+                        if change == "privacy_operation"
+                        else "bank_page",
+                        "key": uuid4(),
+                    },
+                )
+            assert getattr(captured.value.orig, "sqlstate", None) == "42501"
+    finally:
+        engine.dispose()
