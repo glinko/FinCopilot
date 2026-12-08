@@ -1,6 +1,7 @@
 """Private scoped provider usage reservations and explicit attempt budgets."""
 
 from alembic import op
+from sqlalchemy import text
 
 revision = "p122_0029"
 down_revision = "p118_0028"
@@ -13,13 +14,20 @@ TABLES = ("provider_usage_policies", "provider_usage_rates", "provider_usage_eve
 def upgrade() -> None:
     op.execute(SCHEMA)
     op.execute(FUNCTIONS)
+    worker_present = bool(
+        op.get_bind().scalar(
+            text("SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_worker')")
+        )
+    )
     for table in TABLES:
         op.execute(f"ALTER TABLE app.{table} ENABLE ROW LEVEL SECURITY")
         op.execute(f"ALTER TABLE app.{table} FORCE ROW LEVEL SECURITY")
         op.execute(
             f"CREATE POLICY migration_maintenance ON app.{table} TO fincopilot_migrator USING(true) WITH CHECK(true)"
         )
-        op.execute(f"REVOKE ALL ON app.{table} FROM PUBLIC,fincopilot_app,fincopilot_worker")
+        op.execute(f"REVOKE ALL ON app.{table} FROM PUBLIC,fincopilot_app")
+        if worker_present:
+            op.execute(f"REVOKE ALL ON app.{table} FROM fincopilot_worker")
     public = (
         "provider_usage_configure(uuid,uuid,integer,jsonb)",
         "provider_usage_reserve(uuid,uuid,text,uuid)",
@@ -31,9 +39,9 @@ def upgrade() -> None:
         "provider_usage_reserve_internal(uuid,uuid,uuid,text,uuid,uuid)",
         "provider_usage_finish_internal(uuid,uuid,text,integer)",
     ):
-        op.execute(
-            f"REVOKE ALL ON FUNCTION app.{signature} FROM PUBLIC,fincopilot_app,fincopilot_worker"
-        )
+        op.execute(f"REVOKE ALL ON FUNCTION app.{signature} FROM PUBLIC,fincopilot_app")
+        if worker_present:
+            op.execute(f"REVOKE ALL ON FUNCTION app.{signature} FROM fincopilot_worker")
     for signature in public:
         op.execute(f"GRANT EXECUTE ON FUNCTION app.{signature} TO fincopilot_app")
     for signature in (
@@ -41,7 +49,8 @@ def upgrade() -> None:
         "provider_usage_finish(uuid,uuid,uuid,uuid,text,integer)",
     ):
         op.execute(f"REVOKE ALL ON FUNCTION worker.{signature} FROM PUBLIC,fincopilot_app")
-        op.execute(f"GRANT EXECUTE ON FUNCTION worker.{signature} TO fincopilot_worker")
+        if worker_present:
+            op.execute(f"GRANT EXECUTE ON FUNCTION worker.{signature} TO fincopilot_worker")
 
 
 def downgrade() -> None:
