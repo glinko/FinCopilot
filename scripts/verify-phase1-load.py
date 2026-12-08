@@ -818,7 +818,7 @@ def execute(arguments):
                 "pytest",
                 "-q",
                 "-rP",
-                "--tb=no",
+                "--tb=short",
                 "-o",
                 "xfail_strict=true",
                 "--maxfail=1",
