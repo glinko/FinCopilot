@@ -120,6 +120,21 @@ MIGRATION = (
 )
 RECOVERY = ("tests.backend.integration.prepare_recovery", "test_checkpoint")
 REQUIRED_INTEGRATION = BROKER_TESTS | {
+    *{
+        (
+            "tests.backend.integration.test_session_cache",
+            f"test_short_cache_contention_preserves_session_and_scope[{scope}]",
+        )
+        for scope in ("unselected", "mismatched", "stale")
+    },
+    (
+        "tests.backend.integration.test_session_cache",
+        "test_persistent_cache_contention_fails_closed_and_recovers",
+    ),
+    (
+        "tests.backend.integration.test_session_cache",
+        "test_cancelled_cache_wait_does_not_leak_capacity_or_session",
+    ),
     (
         "tests.backend.integration.test_demo_reset_batches",
         "test_batch_cannot_commit_partial_reset_and_cannot_read_private_marker",

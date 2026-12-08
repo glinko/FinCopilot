@@ -11,6 +11,7 @@ let browser,
   proxy,
   stage = "launch";
 let lastHttp = 0;
+const serverFailures = [];
 const probe = "/__isolated_proxy_probe_" + crypto.randomUUID();
 function require(value) {
   if (!value) throw new Error("check failed");
@@ -31,7 +32,14 @@ function control(op, extra = {}) {
   require(result.status === 0 && result.stdout.trim() === "ok");
 }
 async function context() {
-  return browser.newContext();
+  const c = await browser.newContext();
+  c.on("response", (response) => {
+    const url = new URL(response.url());
+    if (url.origin === origin && url.pathname.startsWith("/api/") && response.status() >= 500) {
+      serverFailures.push(response.status());
+    }
+  });
+  return c;
 }
 async function startProxy() {
   proxy = createServer((incoming, outgoing) => {
@@ -857,6 +865,8 @@ try {
   require((await api(stalePage, "/api/v1/users/me")).status === 401);
   await stale.close();
   await again.close();
+  stage = "no hidden browser API server failures count " + serverFailures.length + " HTTP " + serverFailures.slice(0, 8).join(" ");
+  require(serverFailures.length === 0);
   process.stdout.write(JSON.stringify({ passed: true }));
 } catch (error) {
   const kind = ["Error", "TimeoutError", "TypeError"].includes(error?.name)

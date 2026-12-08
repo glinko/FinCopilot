@@ -97,3 +97,22 @@ attempt using it did not run tests and was replaced by `python -m unittest`.
 `python scripts/check_repository.py --syntax`:669 text files, no errors; diff
 whitespace check passes. Native frozen Python/web and preview repeat queued
 sequentially on the same common-lock VM; no result claimed before execution.
+
+76b7999 fails specifically at mismatched settings selector: expected404, actual503
+(`oidc-detail-identity-0.log`). This is availability, not a successful foreign
+read; exact cache/database cause is still unverified.2094251 adds a temporary
+read-only entry file only to the nonce-owned test API, classifying cache pool
+exhaustion, database pool timeout and three closed SQLSTATE categories while
+rethrowing unchanged. No raw diagnostic/SQL/argument/URL inspection or output.
+Remove this investigative shim before final ordinary-runtime verification.
+
+Native76b7999 `scripts/ci-check.py python` exit0:639 units/17.16s, strict JUnit0
+skips; repository/infrastructure suites, Ruff/mypy and frozen lock pass, format
+120 files/107 unchanged legacy debt/28 immutable migrations. Native web stage
+exit0:8 Node/97 Vitest, frozen lock, ESLint/types/OpenAPI/client/build pass.
+`python3 scripts/verify-tenant-frontend.py`:exit0,12 cases/1.0m, exact owned cleanup.
+Protected logs `oidc-quality-{python,web,browser}.log`. Next build appended its
+known generated declarations to tracked next-env.d.ts; under the common lock,
+verified the sole changed path and exact known bytes, archived them privately in
+`oidc-quality-generated-next-env.d.ts`, restored only HEAD's original blob, then
+fetched2094251 for the diagnostic run. No reset/clean/stash or user-file restore.
