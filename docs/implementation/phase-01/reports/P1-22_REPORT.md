@@ -199,6 +199,16 @@ reason `Requires the dedicated isolated verify-workers.py harness`. No shared
 harness, allowlist, SQL timeout, application runtime or infrastructure changed
 in this test candidate.
 
+The same named export case additionally checks the approved idle artifact
+erasure obligation: after real delivery/restart/duplicate verification, it starts
+the existing export CLI consumer on an empty queue, advances only the disposable
+job's expiry with maintenance authority, and observes expired status and zero
+ciphertext chunks through operator SELECTs. It issues no HTTP read/download,
+financial provider call, direct worker function or new message to cause erasure.
+This requires P1-21's bounded registered-principal idle-expiry hook; source
+collection is not evidence that idle erasure has passed natively. The two broker
+case identities and their exact absent-harness omission rule remain unchanged.
+
 The local source/code checks pass; this task remains in_progress until latest
 integrated native PG/worker/restore and required combined privacy/starvation
 checks pass. Record exact combined revision and failed candidates rather than
