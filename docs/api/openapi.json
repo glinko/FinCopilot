@@ -224,7 +224,8 @@
             "default": "mock",
             "enum": [
               "mock",
-              "quiltt"
+              "quiltt",
+              "manual"
             ],
             "title": "Provider",
             "type": "string"
@@ -1656,6 +1657,390 @@
         "title": "ConsentList",
         "type": "object"
       },
+      "CsvConfirmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "acknowledged_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "title": "Acknowledged Rows",
+            "type": "array"
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "csv_text": {
+            "maxLength": 131072,
+            "minLength": 1,
+            "title": "Csv Text",
+            "type": "string"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/CsvMapping"
+          },
+          "preview_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Preview Digest",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "csv_text",
+          "mapping",
+          "request_id",
+          "preview_digest",
+          "confirmed"
+        ],
+        "title": "CsvConfirmRequest",
+        "type": "object"
+      },
+      "CsvImportReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "const": "manual_csv",
+            "default": "manual_csv",
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "transactions": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Transactions",
+            "type": "array"
+          },
+          "unchanged": {
+            "title": "Unchanged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "account_id",
+          "request_id",
+          "created",
+          "unchanged",
+          "transactions"
+        ],
+        "title": "CsvImportReceipt",
+        "type": "object"
+      },
+      "CsvIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "enum": [
+              "file_limit",
+              "invalid_csv",
+              "invalid_header",
+              "sensitive_field",
+              "mapping_missing",
+              "invalid_row",
+              "invalid_date",
+              "invalid_amount",
+              "invalid_currency",
+              "invalid_text",
+              "invalid_source_id",
+              "source_id_conflict"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row"
+          }
+        },
+        "required": [
+          "row",
+          "reason"
+        ],
+        "title": "CsvIssue",
+        "type": "object"
+      },
+      "CsvMapping": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_column": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Amount Column",
+            "type": "string"
+          },
+          "currency_column": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency Column"
+          },
+          "date_column": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Date Column",
+            "type": "string"
+          },
+          "date_format": {
+            "default": "%Y-%m-%d",
+            "enum": [
+              "%Y-%m-%d",
+              "%m/%d/%Y",
+              "%d/%m/%Y"
+            ],
+            "title": "Date Format",
+            "type": "string"
+          },
+          "decimal_separator": {
+            "default": ".",
+            "enum": [
+              ".",
+              ","
+            ],
+            "title": "Decimal Separator",
+            "type": "string"
+          },
+          "delimiter": {
+            "default": ",",
+            "enum": [
+              ",",
+              ";",
+              "\t"
+            ],
+            "title": "Delimiter",
+            "type": "string"
+          },
+          "description_column": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Description Column",
+            "type": "string"
+          },
+          "sign": {
+            "enum": [
+              "debit_negative",
+              "debit_positive"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "source_id_column": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id Column"
+          }
+        },
+        "required": [
+          "sign",
+          "date_column",
+          "amount_column",
+          "description_column"
+        ],
+        "title": "CsvMapping",
+        "type": "object"
+      },
+      "CsvPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountView"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/CsvIssue"
+            },
+            "maxItems": 101,
+            "title": "Issues",
+            "type": "array"
+          },
+          "requires_acknowledgment": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "title": "Requires Acknowledgment",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CsvPreviewRow"
+            },
+            "maxItems": 100,
+            "title": "Rows",
+            "type": "array"
+          },
+          "source_kind": {
+            "const": "manual_csv",
+            "default": "manual_csv",
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "account",
+          "digest",
+          "rows",
+          "issues",
+          "requires_acknowledgment"
+        ],
+        "title": "CsvPreview",
+        "type": "object"
+      },
+      "CsvPreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "csv_text": {
+            "maxLength": 131072,
+            "minLength": 1,
+            "title": "Csv Text",
+            "type": "string"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/CsvMapping"
+          }
+        },
+        "required": [
+          "account_id",
+          "csv_text",
+          "mapping"
+        ],
+        "title": "CsvPreviewRequest",
+        "type": "object"
+      },
+      "CsvPreviewRow": {
+        "additionalProperties": false,
+        "properties": {
+          "already_imported": {
+            "default": false,
+            "title": "Already Imported",
+            "type": "boolean"
+          },
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "has_source_id": {
+            "title": "Has Source Id",
+            "type": "boolean"
+          },
+          "possible_duplicates": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Possible Duplicates",
+            "type": "array"
+          },
+          "repeated_in_file": {
+            "default": false,
+            "title": "Repeated In File",
+            "type": "boolean"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "date",
+          "amount_minor",
+          "currency",
+          "description",
+          "has_source_id"
+        ],
+        "title": "CsvPreviewRow",
+        "type": "object"
+      },
       "DemoConfig": {
         "additionalProperties": false,
         "properties": {
@@ -2414,7 +2799,8 @@
           "provider": {
             "enum": [
               "mock",
-              "quiltt"
+              "quiltt",
+              "manual"
             ],
             "title": "Provider",
             "type": "string"
@@ -2489,6 +2875,77 @@
           "logout_url"
         ],
         "title": "LogoutResponse",
+        "type": "object"
+      },
+      "ManualAccountCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "account_type": {
+            "default": "checking",
+            "enum": [
+              "checking",
+              "savings",
+              "credit_card",
+              "loan",
+              "other"
+            ],
+            "title": "Account Type",
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "ownership": {
+            "default": "unknown",
+            "enum": [
+              "individual",
+              "joint",
+              "business",
+              "unknown"
+            ],
+            "title": "Ownership",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "usage": {
+            "default": "unknown",
+            "enum": [
+              "personal",
+              "business",
+              "mixed",
+              "unknown"
+            ],
+            "title": "Usage",
+            "type": "string"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "request_id",
+          "name",
+          "currency"
+        ],
+        "title": "ManualAccountCreate",
         "type": "object"
       },
       "MockRepairView": {
@@ -11181,6 +11638,423 @@
         "summary": "Confirm Purpose",
         "tags": [
           "financial-browser"
+        ]
+      }
+    },
+    "/api/v1/manual/accounts": {
+      "post": {
+        "operationId": "create_manual_account",
+        "parameters": [
+          {
+            "description": "Required active organization selector.",
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required active organization selector.",
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "description": "Required current browser generation.",
+            "in": "header",
+            "name": "X-Session-Generation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required current browser generation.",
+              "title": "X-Session-Generation"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualAccountCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Account",
+        "tags": [
+          "manual-sources"
+        ]
+      }
+    },
+    "/api/v1/manual/csv/confirm": {
+      "post": {
+        "operationId": "confirm_manual_csv",
+        "parameters": [
+          {
+            "description": "Required active organization selector.",
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required active organization selector.",
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "description": "Required current browser generation.",
+            "in": "header",
+            "name": "X-Session-Generation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required current browser generation.",
+              "title": "X-Session-Generation"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvImportReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Confirm",
+        "tags": [
+          "manual-sources"
+        ]
+      }
+    },
+    "/api/v1/manual/csv/preview": {
+      "post": {
+        "operationId": "preview_manual_csv",
+        "parameters": [
+          {
+            "description": "Required active organization selector.",
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required active organization selector.",
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "description": "Required current browser generation.",
+            "in": "header",
+            "name": "X-Session-Generation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required current browser generation.",
+              "title": "X-Session-Generation"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "manual-sources"
         ]
       }
     },

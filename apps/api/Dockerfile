@@ -13,11 +13,13 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 FROM base AS builder
+# libc6-dev requires the exact companion version; pin it alongside the frozen base.
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy UV_COMPILE_BYTECODE=0
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
-        gcc=4:14.2.0-1 libc6-dev=2.41-12+deb13u5 libpq-dev=17.12-0+deb13u1 \
+        gcc=4:14.2.0-1 libc6-dev=2.41-12+deb13u5 \
+        libc-dev-bin=2.41-12+deb13u5 libpq-dev=17.12-0+deb13u1 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pyproject.toml uv.lock ./

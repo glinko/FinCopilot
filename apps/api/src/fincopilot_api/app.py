@@ -25,6 +25,7 @@ from fincopilot_api.errors import (
 )
 from fincopilot_api.finance_routes import router as finance_router
 from fincopilot_api.financial_history_routes import router as financial_history_router
+from fincopilot_api.manual_import_routes import router as manual_import_router
 from fincopilot_api.oidc import OIDC
 from fincopilot_api.portal_routes import router as portal_router
 from fincopilot_api.privacy_admission import PrivacyAdmissionMiddleware
@@ -64,6 +65,7 @@ def base_app() -> FastAPI:
     app.include_router(synthetic_router)
     app.include_router(privacy_router)
     app.include_router(privacy_lifecycle_router)
+    app.include_router(manual_import_router)
     app.include_router(connector_router)
     app.include_router(sandbox_connector_router)
     app.include_router(account_setup_router)
