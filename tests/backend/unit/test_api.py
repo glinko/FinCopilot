@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import Query
 from fastapi.testclient import TestClient
 from fincopilot_api.app import create_app, openapi_document
+from fincopilot_api.privacy_storage import PrivacyUnavailable
 
 
 def test_liveness_without_database_and_explicit_unavailable_routes(settings):
@@ -19,6 +20,20 @@ def test_liveness_without_database_and_explicit_unavailable_routes(settings):
             assert response.status_code == 401
             assert response.headers["www-authenticate"] == "Bearer"
         assert client.get("/api/v1/accounts").status_code == 401
+
+
+def test_privacy_transaction_failure_is_unavailable_without_private_diagnostics(settings):
+    app = create_app(settings)
+
+    @app.get("/api/v1/_test/authority-gap")
+    async def unavailable():
+        raise PrivacyUnavailable()
+
+    with TestClient(app) as client:
+        result = client.get("/api/v1/_test/authority-gap")
+        assert result.status_code == 503 and result.json()["error"]["code"] == "not_ready"
+        assert result.headers["cache-control"] == "no-store"
+        assert "Privacy storage" not in result.text
 
 
 def test_errors_request_ids_and_no_sensitive_validation_values(settings, caplog):

@@ -19,6 +19,7 @@ from fincopilot_api.database import create_database
 from fincopilot_api.errors import (
     ErrorBoundaryMiddleware,
     RequestContextMiddleware,
+    error_response,
     http_error,
     validation_error,
 )
@@ -29,6 +30,7 @@ from fincopilot_api.portal_routes import router as portal_router
 from fincopilot_api.privacy_admission import PrivacyAdmissionMiddleware
 from fincopilot_api.privacy_lifecycle_routes import router as privacy_lifecycle_router
 from fincopilot_api.privacy_routes import router as privacy_router
+from fincopilot_api.privacy_storage import PrivacyUnavailable
 from fincopilot_api.routes import router
 from fincopilot_api.sandbox_connector_routes import router as sandbox_connector_router
 from fincopilot_api.sessions import Sessions
@@ -68,6 +70,11 @@ def base_app() -> FastAPI:
     app.include_router(webhook_router)
     app.add_exception_handler(HTTPException, http_error)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
+
+    @app.exception_handler(PrivacyUnavailable)
+    async def unavailable(request: Any, error: PrivacyUnavailable) -> Any:
+        return error_response(request.scope, 503)
+
     return app
 
 

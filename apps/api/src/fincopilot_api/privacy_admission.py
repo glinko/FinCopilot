@@ -2,6 +2,7 @@
 
 import asyncio
 import re
+from contextvars import ContextVar
 
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -9,6 +10,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from fincopilot_api.errors import error_response
 from fincopilot_api.settings import Settings
+
+FINANCIAL_REQUEST: ContextVar[bool] = ContextVar("privacy_financial_request", default=False)
 
 METADATA = frozenset(
     {
@@ -52,10 +55,12 @@ class PrivacyAdmissionMiddleware:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        financial = False
         if scope["type"] == "http" and financial_processing(scope.get("path", "")):
             request = Request(scope)
             settings = request.app.state.settings
             if getattr(settings, "privacy_control_file", None) is not None:
+                financial = True
                 admitted = False
                 try:
                     async with asyncio.timeout(settings.readiness_timeout):
@@ -65,4 +70,8 @@ class PrivacyAdmissionMiddleware:
                 if not admitted:
                     await error_response(scope, 503)(scope, receive, send)
                     return
-        await self.app(scope, receive, send)
+        token = FINANCIAL_REQUEST.set(financial)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            FINANCIAL_REQUEST.reset(token)

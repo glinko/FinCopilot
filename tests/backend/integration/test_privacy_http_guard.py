@@ -1,0 +1,98 @@
+"""Real async PG transactions retain authority without locking slow responses."""
+
+import asyncio
+from uuid import uuid4
+
+import pytest
+from financial_fixture import tenant_transaction
+from fincopilot_api import privacy
+from fincopilot_api.finance_routes import CurrentUser
+from fincopilot_api.privacy_lifecycle import replay_authority
+from fincopilot_api.privacy_storage import (
+    PrivacyUnavailable,
+    SuppressionIntent,
+    SuppressionJournal,
+    load_control,
+)
+from fincopilot_api.tenancy import verified_tenant_transaction
+from fincopilot_api.workspace_routes import SelectedTenant
+from sqlalchemy import text
+from test_finance import ledger as ledger
+from test_privacy_lifecycle import lifecycle_control as lifecycle_control
+from test_privacy_lifecycle import lifecycle_http as lifecycle_http
+
+pytestmark = pytest.mark.integration
+
+
+async def test_async_financial_transactions_serialize_authority_and_recheck_failed_intent(
+    ledger, lifecycle_http, lifecycle_control, migration_engine
+):
+    client, login, _, _, app = lifecycle_http
+    headers = await login()
+    journal = SuppressionJournal(load_control(lifecycle_control))
+    entered, resume = asyncio.Event(), asyncio.Event()
+    pause = False
+    visits = []
+
+    @app.get("/api/v1/_test/guarded-financial-transaction")
+    async def financial(principal: CurrentUser, tenant: SelectedTenant):
+        async with verified_tenant_transaction(app.state.sessions, principal, tenant) as context:
+            assert await context.session.scalar(text("SELECT 1")) == 1
+            visits.append(True)
+            if pause:
+                entered.set()
+                await resume.wait()
+            else:
+                await asyncio.sleep(0.01)
+        return {"authorized_transaction": True}
+
+    path = "/api/v1/_test/guarded-financial-transaction"
+    concurrent = await asyncio.gather(*(client.get(path, headers=headers) for _ in range(3)))
+    assert [response.status_code for response in concurrent] == [200, 200, 200]
+    pause = True
+    request = asyncio.create_task(client.get(path, headers=headers))
+    try:
+        async with asyncio.timeout(2):
+            await entered.wait()
+
+        def competing_authority():
+            with pytest.raises(PrivacyUnavailable):
+                with journal.lock():
+                    pytest.fail("Financial transaction lost its independent authority lock")
+
+        await asyncio.to_thread(competing_authority)
+    finally:
+        resume.set()
+    assert (await request).status_code == 200
+    before = journal.verified()[1]
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        consent = next(
+            row
+            for row in await privacy.list_consents(context)
+            if row.workspace_id == ledger[3].id
+            and row.purpose == "financial_data"
+            and row.revoked_at is None
+        )
+    # Durable intent followed by a simulated SQL failure must quarantine every
+    # subsequent financial request, including this already-created async engine.
+    journal.append(
+        SuppressionIntent(
+            operation_id=uuid4(),
+            tenant_id=ledger[3].tenant_id,
+            actor_id=ledger[1].id,
+            workspace_id=ledger[3].id,
+            consent_id=consent.id,
+            kind="revoke",
+        )
+    )
+    try:
+        assert (await client.get(path, headers=headers)).status_code == 503
+        assert len(visits) == 4
+        assert (await client.get("/api/v1/meta")).status_code == 200
+    finally:
+        assert (
+            await asyncio.to_thread(
+                replay_authority, migration_engine, load_control(lifecycle_control)
+            )
+            == before.seq + 1
+        )

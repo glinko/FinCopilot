@@ -1,5 +1,6 @@
 """Transaction-event sequencing only; PostgreSQL authority is tested separately."""
 
+import asyncio
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
@@ -135,3 +136,39 @@ def test_physical_invalidation_closes_connection_before_releasing_guard(guarded,
         assert seen == ["closed"]
         assert not state["held"]
     assert state["releases"] == 1
+
+
+def test_api_guard_requires_trusted_financial_request_context(guarded):
+    from fincopilot_api.privacy_admission import FINANCIAL_REQUEST
+
+    _, state = guarded
+    engine = create_engine("sqlite://")
+    guard.install_api_guard(engine, Path("/private/control"), "test")
+    state["head"] = False
+    try:
+        with engine.begin() as connection:
+            assert connection.scalar(text("SELECT 1")) == 1
+        assert state["checks"] == 0 and not state["held"]
+        token = FINANCIAL_REQUEST.set(True)
+        try:
+            with pytest.raises(PrivacyUnavailable):
+                with engine.begin() as connection:
+                    connection.execute(text("SELECT 1"))
+        finally:
+            FINANCIAL_REQUEST.reset(token)
+        assert state["checks"] == 1 and not state["held"]
+    finally:
+        engine.dispose()
+
+
+def test_cancelled_head_check_releases_lease_and_preserves_cancellation(guarded, monkeypatch):
+    engine, state = guarded
+
+    def cancelled(*args):
+        raise asyncio.CancelledError()
+
+    monkeypatch.setattr(guard, "_head_matches", cancelled)
+    with pytest.raises(asyncio.CancelledError):
+        with engine.begin() as connection:
+            connection.execute(text("SELECT 1"))
+    assert not state["held"] and state["releases"] == 1

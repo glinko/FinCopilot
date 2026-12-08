@@ -50,7 +50,15 @@ def _head_matches(connection: Any, journal: SuppressionJournal, instance_id: str
 
 
 def install_worker_guard(engine: Engine, control_path: Path, instance_id: str) -> None:
-    configuration = (str(control_path), instance_id)
+    _install(engine, control_path, instance_id, api=False)
+
+
+def install_api_guard(engine: Engine, control_path: Path, instance_id: str) -> None:
+    _install(engine, control_path, instance_id, api=True)
+
+
+def _install(engine: Engine, control_path: Path, instance_id: str, *, api: bool) -> None:
+    configuration = (str(control_path), instance_id, api)
     existing = engine.get_execution_options().get(_OPTION)
     if existing is not None:
         if existing != configuration:
@@ -60,7 +68,11 @@ def install_worker_guard(engine: Engine, control_path: Path, instance_id: str) -
 
     @event.listens_for(engine, "begin")
     def begin(connection: Any) -> None:
+        from fincopilot_api.privacy_admission import FINANCIAL_REQUEST
         from fincopilot_api.worker.store import TransientFailure
+
+        if api and not FINANCIAL_REQUEST.get():
+            return
 
         authority: _Authority | None = connection.info.get(_KEY)
         held = authority.lock if authority is not None else None
@@ -73,21 +85,31 @@ def install_worker_guard(engine: Engine, control_path: Path, instance_id: str) -
                 raise PrivacyUnavailable()
             journal = SuppressionJournal(control)
             if held is None:
-                held = journal.lock()
-                held.__enter__()
+                adapted = connection.connection.dbapi_connection
+                if api and hasattr(adapted, "run_async"):
+                    # SQLAlchemy's documented async-event bridge keeps the
+                    # owning Task while waiting for another short transaction.
+                    held = adapted.run_async(lambda raw: journal.acquire_async())
+                else:
+                    held = journal.lock()
+                    held.__enter__()
                 acquired = True
             if not _head_matches(connection.connection.dbapi_connection, journal, instance_id):
                 raise PrivacyUnavailable()
             connection.info[_KEY] = _Authority(control, held)
-        except Exception:
+        except BaseException as error:
             # A failed check never returns a transaction with unverified authority.
             try:
                 connection.connection.dbapi_connection.rollback()
-            except Exception:
+            except BaseException:
                 pass
             finally:
                 if acquired and held is not None:
                     held.__exit__(None, None, None)
+            if not isinstance(error, Exception):
+                raise
+            if api:
+                raise PrivacyUnavailable() from None
             raise TransientFailure("privacy_authority_unavailable") from None
 
     @event.listens_for(engine.pool, "checkin")

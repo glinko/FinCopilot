@@ -6,12 +6,14 @@ dump/restore lifecycle check is required to establish restore replay behavior.
 
 import os
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import pytest
 from fincopilot_api.privacy_storage import (
     ZERO,
     PrivacyControl,
+    PrivacyUnavailable,
     SuppressionIntent,
     SuppressionJournal,
     canonical,
@@ -95,9 +97,13 @@ def test_native_worker_lock_spans_commit_and_release_after_checkin(authority):
 
     @event.listens_for(engine, "commit")
     def committing(connection):
-        with pytest.raises(BlockingIOError):
-            with journal.lock():
-                pytest.fail("Authority lock was released before actual commit")
+        def outsider():
+            with pytest.raises(PrivacyUnavailable):
+                with journal.lock():
+                    pytest.fail("Authority lock was released before actual commit")
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(outsider).result(timeout=2)
         seen.append(True)
 
     with engine.begin() as database:
