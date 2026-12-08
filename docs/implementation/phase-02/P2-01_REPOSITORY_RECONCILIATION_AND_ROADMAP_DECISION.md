@@ -58,7 +58,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | Case | Scenario | Required result / evidence |
 |---|---|---|
 | DOC-01 | Accepted baseline and approvals | Record accepted P1-26 revision or the actual missing gate; planning audit never fabricates phase acceptance or starts Phase02. |
-| DOC-02 | Current decisions and graph | All38 task IDs/specs, ADR-024/025, acyclic advisory dependencies, test mappings and closure coverage agree; no stale Safe to Spend deferral. |
+| DOC-02 | Current decisions and graph | All52 task IDs/specs, ADR-024/025/026, acyclic advisory dependencies, test mappings and closure coverage agree; no stale Safe to Spend deferral. |
 | DOC-03 | Future handoff | MAIL-01/HH-01/OPS-UI-01 early Phase03, AI Phase05, production mail Phase07 and advanced restrictions/preferences Phase08 are recorded without a phantom pack or implementation claim. |
 
 Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.

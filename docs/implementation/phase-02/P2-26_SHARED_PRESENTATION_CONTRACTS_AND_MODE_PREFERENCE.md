@@ -11,6 +11,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 - One server-side preference per authenticated principal, shared across tenant contexts/devices; joining a tenant never resets it or creates a new-user default. Existing users keep CLASSIC, new users default MODERN after availability, and explicit stored choice wins. No per-tenant overrides until Phase08 PREF-ORG-01.
 
+- Tenant dashboard presets select layout/widgets, never override global principal CLASSIC/MODERN choice; P2-50 validates this precedence.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),

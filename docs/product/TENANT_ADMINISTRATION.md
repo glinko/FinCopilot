@@ -156,3 +156,9 @@ and ownership invariants. No permanent removal or identity/financial ownership
 transfer. Invitations use isolated delivery capture; rootnode.cv sending is
 early Phase03 MAIL-01 and production-domain transition is Phase07 MAIL-02 under
 the [delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).
+
+## Phase02 registration/management planning amendment
+
+Phase02 P2-49/50 adds delegated safe published brand/configuration/preset controls under ADR-026; current basic P2-33 settings do not silently become public or gain platform entitlements. Platform lifecycle/first-admin authority is P2-48, separate from own-tenant role and financial grants.
+
+See [ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.

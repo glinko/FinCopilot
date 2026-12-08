@@ -23,6 +23,26 @@ not dispatched P3 task IDs, and do not renumber P3-01–17. Phase03 pack prepara
 must include their workload, concrete tests and closure coverage. No need to wait
 for all business-expense algorithms before these independent interfaces are ready.
 
+## Registration actual-provider follow-ups after ADR-026
+
+Phase02 P2-38–51 delivers the internal mock-first scope. Full real registration
+requires these separate early Phase03 stages after P3-02/current-source review.
+No new Phase03 pack/task IDs or provider activation is created here.
+
+| Stage | Prerequisites | Actual evidence |
+|---|---|---|
+| MAIL-01 expanded consumer coverage | P2-39/42 and existing P2-32 invitations | Approved rootnode.cv email delivery, verified sender/owned recipient, recovery/bounce/quotas/cost/security; TR-03/14/17/20/21 and MR-17/18 L2 portions |
+| SMS-L2-01 | P2-39/43 verifier and independent recovery | Actual approved SMS sender/owned numbers, transport/abuse/cost/recovery/rotation; TR-04 and related L2 cases |
+| SOCIAL-GOOGLE-L2 | P2-44/45 and approved real test app | TR-05 actual hosted Google broker/enrollment plus linking/revocation |
+| SOCIAL-APPLE-L2 | P2-44/46 and verified compatible broker/domain/key | TR-06 actual hosted callback/relay/repeated claims/key lifecycle |
+| SOCIAL-FACEBOOK-L2 | P2-44/47 and approved real app/protocol | TR-07 actual hosted permission/cancel/revoke/enrollment |
+
+Internal completion does not mark these cases passed or the five-method parent
+proposal complete. Provider unavailable/configuration missing stays explicit;
+normal phase/credential/paid/service authority remains. TR-24 L3 remains Phase07.
+OPS-UI-01 still manages operations enrollment in Phase03; P2-48 only bootstraps
+tenant administrators under separate platform tenant-management authority.
+
 ## Household and operations acceptance minimums
 
 HH-01 must test owner/read/edit/foreign/revoked roles, single-use invitations,

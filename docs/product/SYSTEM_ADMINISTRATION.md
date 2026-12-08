@@ -163,3 +163,9 @@ OPS-UI-01 adds a grant-management interface after P3-02 and verified P2-35/37;
 tenant/portal membership never supplies that authority. Finance/source access,
 impersonation and arbitrary repair execution remain outside the role. See the
 [delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).
+
+## Phase02 registration/management planning amendment
+
+ADR-026 separates platform tenant management P2-48 from this technical operations role. An operations reader gains no tenant lifecycle/bootstrap or grant-management writer by inheritance. Protected manual enrollment remains Phase02; OPS-UI-01 remains early Phase03.
+
+See [ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.

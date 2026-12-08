@@ -112,3 +112,9 @@ that user's tenant contexts/devices. New users default MODERN after availability
 existing users retain CLASSIC until explicit choice. Joining another tenant does
 not reset the choice. No organization override in Phase02; Phase08 PREF-ORG-01
 owns the optional advanced-user override. Preserve global fallback and privacy.
+
+## Phase02 registration/management planning amendment
+
+Tenant presets in P2-50 select approved templates/widgets/layout only. They cannot override ADR-025 global principal CLASSIC/MODERN choice or new/existing defaults; no per-tenant preference storage before PREF-ORG-01. Unknown/unavailable widgets remain qualified; no alternative financial engine.
+
+See [ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.

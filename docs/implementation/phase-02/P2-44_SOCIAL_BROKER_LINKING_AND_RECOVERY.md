@@ -1,0 +1,86 @@
+# P2-44 — Social identity broker, linking and recovery contracts
+
+Status: proposed Phase02 step; execution pending. Date: 2026-12-08.
+Source of status: [manifest](implementation.yaml); no completion is claimed.
+Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
+
+## Objective and functional requirements
+
+- Implement common trusted-broker integration contracts and isolated test harness while retaining the application issuer+subject. Provider-specific protocol details terminate at the verified identity boundary.
+- Link requires fresh current-account proof plus new authenticator proof, bound state and atomic unique-subject association; matching email is never auto-link, membership or bank authority.
+- Unlink cannot remove the last working recovery/authenticator; cancellation/missing claims/revocation and conflict preserve identity/memberships. No social tokens or financial payloads in browser storage or financial DB.
+
+## Context and prerequisites
+
+Read [pack](README.md), [phase](../../phases/PHASE_02_FINANCIAL_ANALYTICS.md),
+[reconciliation](../../phases/PHASE_02_RECONCILIATION.md),
+[root instructions](../../../AGENTS.md), [execution](../EXECUTION_PROTOCOL.md),
+[documentation lifecycle](../DOCUMENTATION_LIFECYCLE.md), accepted ADR-014/025/026
+and the [registration](TENANT_REGISTRATION_PLAN.md),
+[management](TENANT_MANAGEMENT_PLAN.md), [mock](REGISTRATION_MOCK_DELIVERY_PLAN.md)
+plans. Preserve current financial/identity/privacy contracts and actual source evidence.
+
+Recommended dependencies: P2-38, P2-41.
+Start dependencies: none. Dependencies recommend actual interface sequencing;
+they do not approve preliminary code, a task batch, infrastructure or a phase.
+Accepted P1-26/current reconciliation and explicit Phase02 execution remain required.
+
+## Pre-implementation audit and execution
+
+1. Pin actual source/schema/issuer/config and dependency reports; record baseline
+   commands, failures and reuse/adapt/missing/conflict. Do not assume an installed
+   broker/verifier or copy stale Phase01 planning placement.
+2. Settle actual compatibility/authority/field/retention/version contracts before
+   affected writes; escalate material departures from the accepted scope.
+3. Implement the smallest coherent slice in existing modules, generated-client
+   conventions and approved identity/tenant boundary. No unrelated refactor or
+   second financial/identity engine. Use additive reviewed migrations only.
+4. Run assigned tests at the intended source with real restricted DB and actual
+   internal identity/browser where required. Capture-only/offline is labeled;
+   hosted provider proof needs its separate approved environment and credentials.
+5. Record observable results, limits, exact commands/exit codes and cleanup;
+   update API/client/security/privacy/runbooks/report/manifest. Stop after this task.
+
+## Technical and security invariants
+
+Financial source/consent and exact Money are independent of membership, brand,
+management and presentation. No admin financial bypass, arbitrary issuer/command,
+identity merge by contact, private payload/OTP logs or hidden inbox. Bank facts,
+ownership and legacy identifiers remain authoritative. Recheck current role,
+source/grant/policy/session versions at read/write/commit and invalidate late
+responses, queued work and caches after revocation. Real RLS/constraints and
+concurrency tests cannot be replaced by mocks. Unknown/unavailable is never zero
+or a fabricated successful action. Test only synthetic records and owned resources.
+
+No runtime/shared issuer change, resource/SMTP/DNS exposure, paid service,
+actual external send or real-customer data is authorized by this planning scope.
+Preserve ADR-025 global preference, capture-only delivery and manual operations
+enrollment; later actual delivery/provider/release claims need L2/L3 evidence.
+
+## Test scenarios and acceptance criteria
+
+[Assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-44).
+The required scope is L0/L1 as specified below. Future L2 portions are tracked,
+not silently passed, waived or counted as delivered by a fixture.
+
+| Case | Scenario | Observable required result | Level |
+|---|---|---|---|
+| TR-12 | Link/unlink protection | Same email with different subject never auto-links; current identity plus new authenticator proof, uniqueness/conflict and last-working-method protection. | L1 internal; L2 later |
+| TR-14 | Recovery and contact change | Reassigned number, lost methods, reauthentication/step-up, session invalidation and protected notices preserve identity and tenant restrictions. | L1 internal; L2 later |
+| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and admins without financial grants; stale tabs cleared. | L1 |
+| TR-19 | Migration and compatibility | Clean/nonempty upgrade preserves UUIDs, subjects, memberships and compatible existing username login. | L1 |
+| TR-20 | Secrets and contact minimization | No OTP, token, invitation URL or contact PII in unapproved logs/analytics/screenshots; no financial payload to delivery vendors. | L1 internal; L2 later |
+| MR-13 | Social stubs | Cancel/missing email/same-email-different-subject/forbidden auto-link through isolated test broker; no claim of hosted provider readiness. | L0/L1 |
+| R2-AUTH-01 | Reconciled authority and identity contracts | Pin actual issuer/broker/verifier compatibility, enrollment purpose/role, management capabilities and lifecycle/retention decisions; no arbitrary issuer or new global role claim. | L0/L1 |
+
+## Deliverables and handoff
+
+Source-bound contracts/code/tests and required generated API/client/runbooks,
+scope/upgrade/recovery/privacy evidence, actual results and `reports/P2-44_REPORT.md`
+when execution begins. No execution report exists yet. A pure UI fake cannot
+close a required real internal integration; missing capability stays blocked.
+
+Review_required: false. Normal implementer-verified step closure follows the
+[step policy](../STEP_ACCEPTANCE_POLICY.md) only within approved scope and with
+current mandatory evidence. Independent phase acceptance is P2-52. No phase,
+provider/real delivery or deployment acceptance is implied by this document.

@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-08",
+  "reconciled_base": "9cdc6de7a982690a9ff02f2473a64cb66896743c",
+  "source_baseline": "65af0dd2e7dc05c68a6b5840d89ffd122516c0bf",
+  "source_files": [
+    {
+      "path": "C:\\Users\\admin\\FinCopilot\\docs\\implementation\\phase-01\\TENANT_REGISTRATION_PLAN.md",
+      "bytes": 46627,
+      "sha256": "636e10ddf94e7679e2fd136d48ca8f9641ccf61381ef0392ebe2b9eec321bb1d"
+    },
+    {
+      "path": "C:\\Users\\admin\\FinCopilot\\docs\\implementation\\phase-01\\TENANT_ADMIN_PLAN.md",
+      "bytes": 23236,
+      "sha256": "dc80605529f7ff561f168732fe83cf4da32900d7ca6567dcfef12f68f962b50f"
+    },
+    {
+      "path": "C:\\Users\\admin\\FinCopilot\\docs\\implementation\\phase-01\\REGISTRATION_MOCK_DELIVERY_PLAN.md",
+      "bytes": 15866,
+      "sha256": "41f1e09394a2ead908a1ce4295a968344f3c411c31052396d0912cf07519fd75"
+    }
+  ],
+  "disposition": "Read-only source plans translated/reconciled into Phase02; Phase01 extension not adopted; original dirty checkout preserved."
+}

@@ -11,6 +11,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 - Enrollment/revocation is a protected platform-owner procedure with exact principal/environment/capability grants; no product grant-management UI. Early Phase03 OPS-UI-01 owns that future interface.
 
+- Technical operations authority is not platform tenant-management authority. P2-38/48 define that separate manually granted capability; no new cross-tenant writer follows from an operations reader.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),

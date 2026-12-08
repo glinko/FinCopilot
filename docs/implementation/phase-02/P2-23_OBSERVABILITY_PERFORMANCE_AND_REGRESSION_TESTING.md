@@ -10,6 +10,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 - Exercise added provider/MODERN/tenant/system tracks at the same intended source. Pin dataset/hardware/concurrency and approved performance targets; generic green unit results do not substitute for scoped security, browser, broker and real database evidence.
 
+- Include the P2-51 registration/management integration and explicit L0/L1 versus future L2/L3 evidence in the same source-bound regression/performance report.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),
@@ -20,7 +22,7 @@ Use the [accepted overview](../../design/mockups/README.md),
 [MODERN plan](../../design/modern/IMPLEMENTATION_PLAN.md) and
 [provider plan](QUILTT_MX_FINICITY_SANDBOX_PLAN.md) where relevant; illustrations/source stories do not grant scope.
 
-Recommended dependencies: P2-15, P2-16, P2-17, P2-18, P2-19, P2-20, P2-21, P2-22, P2-25, P2-27, P2-30, P2-34, P2-37.
+Recommended dependencies: P2-15, P2-16, P2-17, P2-18, P2-19, P2-20, P2-21, P2-22, P2-27, P2-30, P2-34, P2-37, P2-25, P2-51.
 Start dependencies: none. Apply the advisory-dependency policy to actual interfaces;
 this draft does not authorize preliminary execution or bypass phase acceptance.
 Phase 1 acceptance, current reconciliation, reviewed Phase 2 pack and explicit
@@ -65,6 +67,8 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | UI-01 | Responsive accessible real states | Authenticated screens at320/390/768px and desktop/200% zoom provide keyboard/focus/table alternatives; loading/empty/partial/stale/denied/conflict/error do not fabricate zero or restore a previous scope. |
 | MOD-02 | Financial parity | Identical authorized scope/basis/currency/period/revisions give identical amounts, canonical IDs and category/allocation decisions in both presentations; no second financial engine or bank API. |
 | PROV-01 | Per-origin capability and outcome matrix | Keep actual owned Sandbox origin/config/products/rights/budgets and supported operations separate for direct Plaid, Quiltt-Plaid, MX and Finicity; unknown/PROD/paid-unapproved fails closed. |
+| R2-LEVEL-01 | Evidence level integrity | Phase02 closes required L0/L1 slice only. TR-04/05/06/07/21 actual L2 and TR-24 L3 remain named future obligations, not passed, waived or whole-proposal completion. Assigned scope: L1 |
+| R2-GUARD-01 | Safe simulated release checks | Production-mode config refuses mock sender/inbox/test issuer; real-provider error cannot enable capture. Check without deploying or trusting test claims in public runtime. Assigned scope: L0/L1 |
 
 Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
 

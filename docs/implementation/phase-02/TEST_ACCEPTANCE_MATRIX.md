@@ -2,7 +2,7 @@
 
 Date: 2026-12-08. Decisions: [ADR-025](../../decisions/ADR-025-phase-02-review-decisions.md).
 Status: reviewed planning obligations; no tests or implementation claimed passed.
-All38 steps remain pending. This supplements, not replaces, financial/access,
+All52 steps remain pending. This supplements, not replaces, financial/access,
 consent/privacy and independent phase gates. A shared case is scoped to the
 task's interface; integrated end-to-end repetition belongs to P2-24/38.
 
@@ -35,14 +35,14 @@ contracts are pinned; unverified measurements never become passed performance ch
 PLD-03 may be supported, verified_unsupported, or blocked/unverified. Only observed
 support or evidenced unsupported configuration completes that investigation. Other
 provider limitations require their own case-specific disposition. No waiver of
-financial correctness, access, consent or cleanup. P2-38 is independently accepted.
+financial correctness, access, consent or cleanup. P2-52 is independently accepted.
 
 ## Additional case catalogue
 
 | Case | Scenario | Observable required result |
 |---|---|---|
 | DOC-01 | Accepted baseline and approvals | Record accepted P1-26 revision or the actual missing gate; planning audit never fabricates phase acceptance or starts Phase02. |
-| DOC-02 | Current decisions and graph | All38 task IDs/specs, ADR-024/025, acyclic advisory dependencies, test mappings and closure coverage agree; no stale Safe to Spend deferral. |
+| DOC-02 | Current decisions and graph | All52 task IDs/specs, ADR-024/025/026, acyclic advisory dependencies, test mappings and closure coverage agree; no stale Safe to Spend deferral. |
 | DOC-03 | Future handoff | MAIL-01/HH-01/OPS-UI-01 early Phase03, AI Phase05, production mail Phase07 and advanced restrictions/preferences Phase08 are recorded without a phantom pack or implementation claim. |
 | MET-01 | Versioned definitions and exact evidence | Each metric pins basis, sign/status/date/currency, scope, source/decision revision and permitted evidence; independently stored expected fixtures reconcile exactly. |
 | HIST-01 | Generation-bound coverage producer | Publish a trusted per-source/account interval/completeness proof tied to successful bounded acquisition and current selected-source generation; client claims, local write time or empty pages cannot fabricate coverage. |
@@ -72,11 +72,108 @@ financial correctness, access, consent or cleanup. P2-38 is independently accept
 | MEM-01 | Deactivate/reactivate only | Membership deactivation/reactivation and role changes preserve ownership/history, current financial/worker checks and last-admin protection; permanent removal, identity deletion and automatic financial transfer are refused. |
 | OPS-01 | Protected manual enrollment | Only the protected platform-owner procedure assigns/revokes exact environment/capability grants; tenant/portal/ordinary operators cannot self-enroll. No product grant-management UI or accidental private-metrics exposure. |
 | OPS-02 | No recovery or enrollment UI claim | Console exposes implemented technical reads/incident writes only; repair and grant-management controls are absent/disabled. Future OPS-UI-01 is not marked delivered by a runbook or mockup. |
-| PHASE-01 | Independent final acceptance | All38 tasks have current scope-specific evidence and the phase DoD/traceability/outstanding exceptions and next-phase handoff are independently reviewed at an identified source; no implementer self-acceptance of phase or automatic deployment. |
+| PHASE-01 | Independent final acceptance | All52 tasks have current scope-specific evidence and the phase DoD/traceability/outstanding exceptions and next-phase handoff are independently reviewed at an identified source; no implementer self-acceptance of phase or automatic deployment. |
+
+## Registration and management catalogue
+
+The English TR-01–24, TA-01–20, MR-01–18 definitions retain source provenance in
+the three reconciled plans. Required Phase02 scope is L0/L1; mixed-level cases
+record separate L0/L1 results now and actual L2 evidence later. Do not mark a
+whole source case passed based on only its earlier evidence level.
+
+| Case | Scenario | Required result | Source level |
+|---|---|---|---|
+| TR-01 | Published branding for two tenants | Correct public logo/tokens/legal/method descriptors before login; unknown, closed and suspended tenant handled without private metadata. | L1 |
+| TR-02 | Public projection and hostile input | No private settings/members/users; reject unsafe assets, injection, Host/issuer/redirect substitution. | L1 |
+| TR-03 | Email registration to authorized destination | Signup, genuine identity-side verification, explicit join, owned empty workspace, branded destination and repeat login. Phase02 captured delivery is labeled L1; real delivery is separate. | L1/L2 |
+| TR-04 | Real phone delivery and identity | Actual approved SMS delivery, E.164 handling, phone-only identity and stable local UUID; capture alone never passes this L2 case. | L2 |
+| TR-05 | Actual Google sign-in | Owned approved Google hosted application flow through trusted broker, explicit join and authorized destination; internal stub is not this evidence. | L2 |
+| TR-06 | Actual Apple sign-in | Hosted flow, private relay, missing repeat claims, redirect/cookie behavior and signing-key lifecycle on a verified supported broker. | L2 |
+| TR-07 | Actual Facebook sign-in | Hosted flow with approved app/protocol; cancel, missing email and revocation distinguished from fixture-only coverage. | L2 |
+| TR-08 | Enrollment policies | Closed/invite/approval/open policies, explicit consent and approve/reject/revoke; customer membership never grants staff/admin authority. | L1 |
+| TR-09 | Invitation negative paths | Wrong actor/tenant/contact/role, expiry/replay/revocation denied; scanner prefetch GET does not accept an invitation. | L1 |
+| TR-10 | Concurrent provisioning | Enroll/callback/retry/crash yields one membership and intended workspace, recoverable receipts, no extra financial grants. | L1 |
+| TR-11 | Policy and lifecycle race | Changed policy/tenant/actor between begin, callback and join prevents stale authorization. | L1 |
+| TR-12 | Link/unlink protection | Same email with different subject never auto-links; current identity plus new authenticator proof, uniqueness/conflict and last-working-method protection. | L1/L2 |
+| TR-13 | Challenge abuse | Guess/replay/resend/expiry, aggregate failure budgets and SMS-pumping simulations remain bounded under concurrency. | L1 |
+| TR-14 | Recovery and contact change | Reassigned number, lost methods, reauthentication/step-up, session invalidation and protected notices preserve identity and tenant restrictions. | L1/L2 |
+| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and admins without financial grants; stale tabs cleared. | L1 |
+| TR-16 | Separate lifecycle operations | Membership suspension, scoped erasure and global identity deletion cannot touch foreign tenant/bank data; queued work cannot revive access. | L1 |
+| TR-17 | Outage and partial failure | Delivery/issuer outage, denied consent, closed enrollment and partial provisioning show truthful retry without fail-open, mock or demo fallback. | L1/L2 |
+| TR-18 | Accessible branded UX | Mobile/keyboard/screen reader and two-brand contrast; errors and destination respect global CLASSIC/MODERN user choice. | L1 |
+| TR-19 | Migration and compatibility | Clean/nonempty upgrade preserves UUIDs, subjects, memberships and compatible existing username login. | L1 |
+| TR-20 | Secrets and contact minimization | No OTP, token, invitation URL or contact PII in unapproved logs/analytics/screenshots; no financial payload to delivery vendors. | L1/L2 |
+| TR-21 | Actual delivery operations | Approved sender/relay behavior, quotas/bounce/cost caps, key rotation and per-method recovery runbooks; mock receipts cannot pass actual delivery. | L2 |
+| TR-22 | Server-enforced configuration | Tenant method and dashboard/capability restrictions enforced by consumers/API; hiding a button is insufficient. | L1 |
+| TR-23 | Identity is not bank authorization | Membership/contact verification gives no bank consent, KYC, financial MFA or admin bypass; exact Money and source rights preserved. | L1 |
+| TR-24 | Controlled release | Separate activation/security/operational evidence; disable enrollment/method safely without deleting users; production release is not inferred from L0/L1. | L3 |
+| TA-01 | Management authority | Only an explicitly scoped management actor enters management functions; ordinary signup or forged role denied. | L1 |
+| TA-02 | Minimum platform registry | Tenant list/detail excludes customer finances, financial counts, contacts and private global identity records. | L1 |
+| TA-03 | Management tenant isolation | Own-tenant admin cannot read/write/preview another tenant or nested assets/catalog through guessed/mixed IDs. | L1 |
+| TA-04 | Financial separation | Management authority never bypasses financial API/workspace/export/worker checks or actual non-bypass RLS. | L1 |
+| TA-05 | Tenant bootstrap | Tenant draft/create and first-admin invitation are idempotent, with no default password, operator auto-membership or implicit financial workspace. | L1 |
+| TA-06 | Delegation and revocation | Only permitted tenant roles are delegated; last-admin protection/recovery and lost authority prevent queued privilege gain. Platform operations enrollment remains protected manual in Phase02. | L1 |
+| TA-07 | Versioned publication | Draft/save/validate/publish/restore and concurrent retries/timeouts preserve valid revisions, atomicity and receipts. | L1 |
+| TA-08 | Asset safety | Unsafe logo/HTML/JS/CSS/URL, SSRF and oversized assets rejected; approved immutable assets preserve referenced versions. | L1 |
+| TA-09 | Public versus preview | Publish updates the public allowlist; private drafts/settings/secrets remain private and preview uses scoped synthetic data. | L1 |
+| TA-10 | Capability limits | Known catalog, defaults and platform entitlement ceilings enforced server-side; unknown keys and unreleased capabilities denied. | L1 |
+| TA-11 | No activation checkbox | Provider/live/AI/paid/issuer/mock mode cannot be enabled by tenant checkbox or forged management payload. | L1 |
+| TA-12 | Dashboard catalog | Preset/widget/parameter schema follows approved catalog; no arbitrary code/SQL or separate monetary calculations. | L1 |
+| TA-13 | Presentation compatibility | Preview/actual destination preserve Money, current permissions and global principal preference; tenant presets do not set tenant-specific CLASSIC/MODERN preference. | L1 |
+| TA-14 | Registration policy publication | Published open/invite/approval and allowed-method changes affect new/stale signup attempts without admin elevation. | L1 |
+| TA-15 | Tenant lifecycle | Suspend/archive/reactivate preserve facts, grants and consent semantics; no remote destructive side effect or bypass of privacy controls. | L1 |
+| TA-16 | Browser write security | Origin/CSRF/session generation/replay, role expiry and stale tabs protect mutations. | L1 |
+| TA-17 | Attributable audit | Actor/action/revision/reason are accurate, atomic/recoverable, minimized and scoped. | L1 |
+| TA-18 | Invalidation and restore | Caches, events, workers and restore cannot reinstate revoked capabilities or old authority. | L1 |
+| TA-19 | Upgrade regressions | Clean/nonempty migration preserves tenant IDs/settings/read API and existing registration paths. | L1 |
+| TA-20 | Management UI evidence | Keyboard/mobile/screen reader/contrast/error/conflict and source-bound runtime receipts; no local mock array presented as actual management. | L1 |
+| MR-01 | Captured email path | Capture verification link, complete normal verification, explicit join and owned empty destination. | L1 |
+| MR-02 | Captured phone path | Capture SMS challenge, validate normally, stable identity and correct tenant; real approved verifier required, not just a phone form. | L1 |
+| MR-03 | Verification prerequisite | Contact input or capture receipt alone does not verify ownership; enrollment denied before appropriate test verification. | L1 |
+| MR-04 | Invalid challenge | Wrong/expired/reused challenge and changed purpose/browser/tenant denied. | L0/L1 |
+| MR-05 | Resend limits | Old challenge invalidated under the approved contract; new issue does not reset cooldown/failure budgets. | L0/L1 |
+| MR-06 | Delivery simulation | Delay/drop/failure/rate-limit/unknown outcomes yield bounded truthful retry without real sends or fail-open. | L0/L1 |
+| MR-07 | Captured recovery | Password reset and contact change use the normal verifier, independent recovery/step-up and actual session rules. | L1 |
+| MR-08 | Enrollment states | Invite/approval/closed/open and recipient negatives; GET prefetch cannot accept. | L1 |
+| MR-09 | Inbox isolation | Tenant/actor/run isolation for inbox/capture/API/membership, including direct object guesses. | L1 |
+| MR-10 | Exactly-once local effects | Duplicate/concurrent callbacks/verification/join/retry/crash cannot duplicate identity, membership or workspace. | L1 |
+| MR-11 | Abuse simulation | Guessing and SMS-pumping attempts remain bounded across new challenges and concurrent requests. | L0/L1 |
+| MR-12 | Financial regressions | Synthetic exact Money, source consent, RLS and administrator financial denials remain after enrollment. | L1 |
+| MR-13 | Social stubs | Cancel/missing email/same-email-different-subject/forbidden auto-link through isolated test broker; no claim of hosted provider readiness. | L0/L1 |
+| MR-14 | No outbound delivery | Prove no external send/DNS/SMTP/API or billing dependency at delivery boundaries; internal owned issuer/DB/Redis traffic remains necessary and allowed. | L1 |
+| MR-15 | Fail-closed release configuration | Reject mock/live mixing, missing real secrets and test inbox/issuer in production configuration; negative config tests are not a real release. | L0/L1 |
+| MR-16 | Protected capture lifecycle | Tokens/codes never reach logs/artifacts/screenshots; protected TTL/size and nonce-owned cleanup preserve other runs. | L1 |
+| MR-17 | Shared delivery contract | L0 contract suite is identical for mock and future real adapters; actual transport/delivery semantics require later L2 proof. | L0/L2 |
+| MR-18 | Explicit adapter transition | L0 selection never silently falls back; actual approved real-adapter transition later preserves UUID, verification, enrollment and failure semantics. | L0/L2 |
+| R2-AUTH-01 | Reconciled authority and identity contracts | Pin actual issuer/broker/verifier compatibility, enrollment purpose/role, management capabilities and lifecycle/retention decisions; no arbitrary issuer or new global role claim. | L0/L1 |
+| R2-EMAIL-01 | Complete internal email slice | Real owned issuer/BFF/DB/browser with captured delivery verifies email signup/login/reset/change and explicit enrollment; no external sender claim. | L1 |
+| R2-PHONE-01 | Complete internal phone slice | Real selected compatible verifier consumes captured random OTP with TTL/rate/replay and independent recovery; fake-only phone UI cannot close this step. | L1 |
+| R2-GOOGLE-01 | Google-specific internal broker slice | Owned isolated test broker fixtures exercise Google subject/claim/nonce/cancel semantics and normal BFF/enrollment; actual Google app is separately unverified. | L0/L1 |
+| R2-APPLE-01 | Apple-specific internal broker slice | Verify compatible adapter contract and isolated repeat/missing/relay/callback/key-lifecycle fixtures; no fictitious email or real Apple readiness. | L0/L1 |
+| R2-FACEBOOK-01 | Facebook-specific internal broker slice | App-scoped subject, missing email/permissions, cancel/revoke and protocol-specific fixtures through trusted boundary; no fabricated OIDC contract or actual Facebook readiness. | L0/L1 |
+| R2-MGMT-01 | Separate platform tenant management | Protected manually granted management capability creates/suspends/archives/bootstraps tenant; tenant admin stays own-tenant; operations reader cannot gain this writer or enrollment UI. | L1 |
+| R2-PRESET-01 | Global preference precedence | Tenant catalog chooses layout/widgets only; explicit global user choice and existing/new defaults persist across tenant changes, publish and fallback without tenant override storage. | L1 |
+| R2-LEVEL-01 | Evidence level integrity | Phase02 closes required L0/L1 slice only. TR-04/05/06/07/21 actual L2 and TR-24 L3 remain named future obligations, not passed, waived or whole-proposal completion. | L1 |
+| R2-GUARD-01 | Safe simulated release checks | Production-mode config refuses mock sender/inbox/test issuer; real-provider error cannot enable capture. Check without deploying or trusting test claims in public runtime. | L0/L1 |
+
+## Later evidence ledger
+
+These are staged obligations, not passing tests, exceptions or Phase02 task closure requirements.
+
+| Source case | Later owner/stage | Required evidence |
+|---|---|---|
+| TR-03/14/17/20/21 L2 portions | Phase03 MAIL-01 | Actual approved rootnode.cv email sender/recipient/delivery/recovery/operations proof |
+| TR-04/14/17/20/21 L2 portions | Phase03 SMS-L2-01 | Actual approved SMS delivery, owned recipients, cost/abuse/recovery proof |
+| TR-05 | Phase03 SOCIAL-GOOGLE-L2 | Actual hosted approved Google app through the canonical trusted broker |
+| TR-06 | Phase03 SOCIAL-APPLE-L2 | Actual compatible Apple app/domain/key/callback/relay hosted proof |
+| TR-07 | Phase03 SOCIAL-FACEBOOK-L2 | Actual approved Facebook app/protocol/permission/revocation hosted proof |
+| TR-12 L2 portions | Corresponding Phase03 social L2 owner | Actual provider link/unlink/recovery, not matching-email merge |
+| MR-17/18 L2 portions | Corresponding MAIL/SMS L2 owner | Actual transport/adapter switch behavior under the same contract |
+| TR-24 | Phase07 release and MAIL-02 | Independent controlled-release/security/privacy readiness and production-domain transition |
 
 ## Assignment summary
 
-| Task | Required cases |
+| Task | Required cases in assigned L0/L1/current scope |
 |---|---|
 | [P2-01](#p2-01) | DOC-01, DOC-02, DOC-03 |
 | [P2-02](#p2-02) | F2-001, F2-002, F2-003, F2-004, F2-005, F2-047, F2-048, HH-BASE-01, RECIP-01, RECIP-02 |
@@ -98,10 +195,10 @@ financial correctness, access, consent or cleanup. P2-38 is independently accept
 | [P2-18](#p2-18) | F2-027, F2-028, F2-029, F2-051, F2-055, RECIP-01, RECIP-02, UI-01, MOD-04 |
 | [P2-19](#p2-19) | F2-011, F2-016, F2-019, F2-020, F2-021, F2-030, F2-035, F2-055, REL-01, OCC-01, UI-01, MOD-04 |
 | [P2-20](#p2-20) | F2-036, F2-037, F2-038, F2-041, F2-056, LIQ-01, LIQ-02, LIQ-03, UI-01, MOD-04 |
-| [P2-21](#p2-21) | F2-018, F2-019, F2-021, F2-035, F2-044, F2-045, F2-046, F2-053, HIST-02, RECIP-02, OCC-01 |
-| [P2-22](#p2-22) | F2-004, F2-046, F2-047, F2-048, F2-049, F2-054, PRIV-01, RECIP-02, PREF-01 |
-| [P2-23](#p2-23) | F2-045, F2-052, F2-053, F2-054, PERF-01, UI-01, MOD-02, PROV-01 |
-| [P2-24](#p2-24) | F2-001, F2-002, F2-003, F2-004, F2-005, F2-006, F2-007, F2-008, F2-009, F2-010, F2-011, F2-012, F2-013, F2-014, F2-015, F2-016, F2-017, F2-018, F2-019, F2-020, F2-021, F2-022, F2-023, F2-024, F2-025, F2-026, F2-027, F2-028, F2-029, F2-030, F2-031, F2-032, F2-033, F2-034, F2-035, F2-036, F2-037, F2-038, F2-039, F2-040, F2-041, F2-042, F2-043, F2-044, F2-045, F2-046, F2-047, F2-048, F2-049, F2-050, F2-051, F2-052, F2-053, F2-054, F2-055, F2-056, F2-057, F2-058, HH-BASE-01, RECIP-01, RECIP-02, LIQ-01, LIQ-02, PREF-01, PREF-02, PREF-03, MOD-01, MOD-02, MOD-03, MOD-04, INV-01, MEM-01, OPS-01, OPS-02, PROV-01, PLD-09, UI-01, PRIV-01, TADM-TEST-01, TADM-TEST-02, TADM-TEST-03, TADM-TEST-04, TADM-TEST-05, TADM-TEST-06, TADM-TEST-07, TADM-TEST-08, TADM-TEST-09, TADM-TEST-10, SADM-TEST-01, SADM-TEST-02, SADM-TEST-03, SADM-TEST-04, SADM-TEST-05, SADM-TEST-06, SADM-TEST-07, SADM-TEST-08, SADM-TEST-09, SADM-TEST-10, QMF-01, QMF-02, QMF-03, QMF-04, QMF-05, QMF-06, QMF-07, QMF-08, QMF-09, QMF-10, QMF-11, QMF-12, QMF-13, QMF-14, QMF-15, QMF-16, QMF-17, QMF-18, PLD-01, PLD-02, PLD-03, PLD-04, PLD-05, PLD-06, PLD-07, PLD-08 |
+| [P2-21](#p2-21) | F2-018, F2-019, F2-021, F2-035, F2-044, F2-045, F2-046, F2-053, HIST-02, RECIP-02, OCC-01, TA-18 |
+| [P2-22](#p2-22) | F2-004, F2-046, F2-047, F2-048, F2-049, F2-054, PRIV-01, RECIP-02, PREF-01, TR-16, TR-20, MR-16 |
+| [P2-23](#p2-23) | F2-045, F2-052, F2-053, F2-054, PERF-01, UI-01, MOD-02, PROV-01, R2-LEVEL-01, R2-GUARD-01 |
+| [P2-24](#p2-24) | F2-001, F2-002, F2-003, F2-004, F2-005, F2-006, F2-007, F2-008, F2-009, F2-010, F2-011, F2-012, F2-013, F2-014, F2-015, F2-016, F2-017, F2-018, F2-019, F2-020, F2-021, F2-022, F2-023, F2-024, F2-025, F2-026, F2-027, F2-028, F2-029, F2-030, F2-031, F2-032, F2-033, F2-034, F2-035, F2-036, F2-037, F2-038, F2-039, F2-040, F2-041, F2-042, F2-043, F2-044, F2-045, F2-046, F2-047, F2-048, F2-049, F2-050, F2-051, F2-052, F2-053, F2-054, F2-055, F2-056, F2-057, F2-058, HH-BASE-01, RECIP-01, RECIP-02, LIQ-01, LIQ-02, PREF-01, PREF-02, PREF-03, MOD-01, MOD-02, MOD-03, MOD-04, INV-01, MEM-01, OPS-01, OPS-02, PROV-01, PLD-09, UI-01, PRIV-01, TADM-TEST-01, TADM-TEST-02, TADM-TEST-03, TADM-TEST-04, TADM-TEST-05, TADM-TEST-06, TADM-TEST-07, TADM-TEST-08, TADM-TEST-09, TADM-TEST-10, SADM-TEST-01, SADM-TEST-02, SADM-TEST-03, SADM-TEST-04, SADM-TEST-05, SADM-TEST-06, SADM-TEST-07, SADM-TEST-08, SADM-TEST-09, SADM-TEST-10, QMF-01, QMF-02, QMF-03, QMF-04, QMF-05, QMF-06, QMF-07, QMF-08, QMF-09, QMF-10, QMF-11, QMF-12, QMF-13, QMF-14, QMF-15, QMF-16, QMF-17, QMF-18, PLD-01, PLD-02, PLD-03, PLD-04, PLD-05, PLD-06, PLD-07, PLD-08, TR-01, TR-02, TR-03, TR-08, TR-09, TR-10, TR-11, TR-12, TR-13, TR-14, TR-15, TR-16, TR-17, TR-18, TR-19, TR-20, TR-22, TR-23, TA-01, TA-02, TA-03, TA-04, TA-05, TA-06, TA-07, TA-08, TA-09, TA-10, TA-11, TA-12, TA-13, TA-14, TA-15, TA-16, TA-17, TA-18, TA-19, TA-20, MR-01, MR-02, MR-03, MR-04, MR-05, MR-06, MR-07, MR-08, MR-09, MR-10, MR-11, MR-12, MR-13, MR-14, MR-15, MR-16, MR-17, MR-18, R2-AUTH-01, R2-EMAIL-01, R2-PHONE-01, R2-GOOGLE-01, R2-APPLE-01, R2-FACEBOOK-01, R2-MGMT-01, R2-PRESET-01, R2-LEVEL-01, R2-GUARD-01 |
 | [P2-25](#p2-25) | PLD-01, PLD-02, PLD-03, PLD-04, PLD-05, PLD-06, PLD-07, PLD-08, QMF-01, QMF-02, QMF-03, QMF-04, QMF-05, QMF-06, QMF-07, QMF-08, QMF-09, QMF-10, QMF-11, QMF-12, QMF-13, QMF-14, QMF-15, QMF-16, QMF-17, QMF-18, PLD-09, PROV-01, HIST-01, HIST-02, PRIV-01 |
 | [P2-26](#p2-26) | PREF-01, PREF-02, PREF-03, PRIV-01, MOD-02, MOD-03 |
 | [P2-27](#p2-27) | MOD-01, MOD-02, MOD-03, MOD-04, UI-01, PREF-01, PREF-02, PREF-03 |
@@ -115,7 +212,21 @@ financial correctness, access, consent or cleanup. P2-38 is independently accept
 | [P2-35](#p2-35) | SADM-TEST-01, SADM-TEST-02, SADM-TEST-03, SADM-TEST-05, SADM-TEST-08, OPS-01 |
 | [P2-36](#p2-36) | SADM-TEST-03, SADM-TEST-04, SADM-TEST-05, SADM-TEST-08, SADM-TEST-10, PRIV-01 |
 | [P2-37](#p2-37) | SADM-TEST-01, SADM-TEST-02, SADM-TEST-03, SADM-TEST-04, SADM-TEST-05, SADM-TEST-06, SADM-TEST-07, SADM-TEST-08, SADM-TEST-09, SADM-TEST-10, OPS-01, OPS-02, UI-01 |
-| [P2-38](#p2-38) | DOC-01, DOC-02, DOC-03, PHASE-01, PROV-01, PLD-09, MOD-04, PRIV-01 |
+| [P2-38](#p2-38) | R2-AUTH-01, TR-19, TR-23, TA-01, TA-04, R2-LEVEL-01 |
+| [P2-39](#p2-39) | MR-03, MR-04, MR-05, MR-06, MR-09, MR-11, MR-14, MR-15, MR-16, MR-17, MR-18, R2-GUARD-01 |
+| [P2-40](#p2-40) | TR-01, TR-02, TR-11, TR-18, TR-20, TA-08, TA-09, TA-16 |
+| [P2-41](#p2-41) | TR-08, TR-09, TR-10, TR-11, TR-15, TR-16, TR-17, TR-23, MR-03, MR-08, MR-10, MR-12 |
+| [P2-42](#p2-42) | R2-EMAIL-01, TR-03, TR-13, TR-14, TR-17, TR-18, TR-19, TR-20, MR-01, MR-07, MR-10 |
+| [P2-43](#p2-43) | R2-PHONE-01, TR-13, TR-14, TR-15, TR-19, MR-02, MR-04, MR-05, MR-07, MR-11, MR-16 |
+| [P2-44](#p2-44) | TR-12, TR-14, TR-15, TR-19, TR-20, MR-13, R2-AUTH-01 |
+| [P2-45](#p2-45) | R2-GOOGLE-01, TR-12, TR-15, TR-20, TR-22, MR-13, MR-15, R2-LEVEL-01 |
+| [P2-46](#p2-46) | R2-APPLE-01, TR-12, TR-15, TR-19, TR-20, MR-13, MR-15, R2-LEVEL-01 |
+| [P2-47](#p2-47) | R2-FACEBOOK-01, TR-12, TR-15, TR-20, TR-22, MR-13, MR-15, R2-LEVEL-01 |
+| [P2-48](#p2-48) | R2-MGMT-01, TA-01, TA-02, TA-03, TA-04, TA-05, TA-06, TA-15, TA-16, TA-17, TA-18, TA-19, TA-20 |
+| [P2-49](#p2-49) | TA-03, TA-07, TA-08, TA-09, TA-10, TA-11, TA-14, TA-16, TA-17, TA-18, TA-19, TA-20, TR-22, R2-PRESET-01 |
+| [P2-50](#p2-50) | TA-10, TA-11, TA-12, TA-13, TA-18, TA-20, TR-18, TR-22, R2-PRESET-01 |
+| [P2-51](#p2-51) | TR-01, TR-02, TR-03, TR-08, TR-09, TR-10, TR-11, TR-12, TR-13, TR-14, TR-15, TR-16, TR-17, TR-18, TR-19, TR-20, TR-22, TR-23, TA-01, TA-02, TA-03, TA-04, TA-05, TA-06, TA-07, TA-08, TA-09, TA-10, TA-11, TA-12, TA-13, TA-14, TA-15, TA-16, TA-17, TA-18, TA-19, TA-20, MR-01, MR-02, MR-03, MR-04, MR-05, MR-06, MR-07, MR-08, MR-09, MR-10, MR-11, MR-12, MR-13, MR-14, MR-15, MR-16, MR-17, MR-18, R2-AUTH-01, R2-EMAIL-01, R2-PHONE-01, R2-GOOGLE-01, R2-APPLE-01, R2-FACEBOOK-01, R2-MGMT-01, R2-PRESET-01, R2-LEVEL-01, R2-GUARD-01 |
+| [P2-52](#p2-52) | DOC-01, DOC-02, DOC-03, PHASE-01, PROV-01, PLD-09, MOD-04, PRIV-01, R2-LEVEL-01, R2-GUARD-01 |
 
 ## P2-01
 
@@ -199,20 +310,19 @@ financial correctness, access, consent or cleanup. P2-38 is independently accept
 
 ## P2-21
 
-[Event consumers, invalidation and rebuild](P2-21_EVENT_CONSUMERS_INVALIDATION_AND_REBUILD.md). Required case IDs: F2-018, F2-019, F2-021, F2-035, F2-044, F2-045, F2-046, F2-053, HIST-02, RECIP-02, OCC-01.
+[Event consumers, invalidation and rebuild](P2-21_EVENT_CONSUMERS_INVALIDATION_AND_REBUILD.md). Required case IDs: F2-018, F2-019, F2-021, F2-035, F2-044, F2-045, F2-046, F2-053, HIST-02, RECIP-02, OCC-01, TA-18.
 
 ## P2-22
 
-[Privacy lifecycle and derived-data security](P2-22_PRIVACY_LIFECYCLE_AND_DERIVED_DATA_SECURITY.md). Required case IDs: F2-004, F2-046, F2-047, F2-048, F2-049, F2-054, PRIV-01, RECIP-02, PREF-01.
+[Privacy lifecycle and derived-data security](P2-22_PRIVACY_LIFECYCLE_AND_DERIVED_DATA_SECURITY.md). Required case IDs: F2-004, F2-046, F2-047, F2-048, F2-049, F2-054, PRIV-01, RECIP-02, PREF-01, TR-16, TR-20, MR-16.
 
 ## P2-23
 
-[Observability, performance and regression testing](P2-23_OBSERVABILITY_PERFORMANCE_AND_REGRESSION_TESTING.md). Required case IDs: F2-045, F2-052, F2-053, F2-054, PERF-01, UI-01, MOD-02, PROV-01.
+[Observability, performance and regression testing](P2-23_OBSERVABILITY_PERFORMANCE_AND_REGRESSION_TESTING.md). Required case IDs: F2-045, F2-052, F2-053, F2-054, PERF-01, UI-01, MOD-02, PROV-01, R2-LEVEL-01, R2-GUARD-01.
 
 ## P2-24
 
-[End-to-end synthetic demo and integration tests](P2-24_END_TO_END_SYNTHETIC_DEMO_AND_INTEGRATION_TESTS.md). Required case IDs: F2-001, F2-002, F2-003, F2-004, F2-005, F2-006, F2-007, F2-008, F2-009, F2-010, F2-011, F2-012, F2-013, F2-014, F2-015, F2-016, F2-017, F2-018, F2-019, F2-020, F2-021, F2-022, F2-023, F2-024, F2-025, F2-026, F2-027, F2-028, F2-029, F2-030, F2-031, F2-032, F2-033, F2-034, F2-035, F2-036, F2-037, F2-038, F2-039, F2-040, F2-041, F2-042, F2-043, F2-044, F2-045, F2-046, F2-047, F2-048, F2-049, F2-050, F2-051, F2-052, F2-053, F2-054, F2-055, F2-056, F2-057, F2-058, HH-BASE-01, RECIP-01, RECIP-02, LIQ-01, LIQ-02, PREF-01, PREF-02, PREF-03, MOD-01, MOD-02, MOD-03, MOD-04, INV-01, MEM-01, OPS-01, OPS-02, PROV-01, PLD-09, UI-01, PRIV-01, TADM-TEST-01, TADM-TEST-02, TADM-TEST-03, TADM-TEST-04, TADM-TEST-05, TADM-TEST-06, TADM-TEST-07, TADM-TEST-08, TADM-TEST-09, TADM-TEST-10, SADM-TEST-01, SADM-TEST-02, SADM-TEST-03, SADM-TEST-04, SADM-TEST-05, SADM-TEST-06, SADM-TEST-07, SADM-TEST-08, SADM-TEST-09, SADM-TEST-10, QMF-01, QMF-02, QMF-03, QMF-04, QMF-05, QMF-06, QMF-07, QMF-08, QMF-09, QMF-10, QMF-11, QMF-12, QMF-13, QMF-14, QMF-15, QMF-16, QMF-17, QMF-18, PLD-01, PLD-02, PLD-03, PLD-04, PLD-05, PLD-06, PLD-07, PLD-08.
-Full integrated review of all58 F2 cases and new role/presentation/provider decisions, at the same intended source.
+[End-to-end synthetic demo and integration tests](P2-24_END_TO_END_SYNTHETIC_DEMO_AND_INTEGRATION_TESTS.md). Required case IDs: F2-001, F2-002, F2-003, F2-004, F2-005, F2-006, F2-007, F2-008, F2-009, F2-010, F2-011, F2-012, F2-013, F2-014, F2-015, F2-016, F2-017, F2-018, F2-019, F2-020, F2-021, F2-022, F2-023, F2-024, F2-025, F2-026, F2-027, F2-028, F2-029, F2-030, F2-031, F2-032, F2-033, F2-034, F2-035, F2-036, F2-037, F2-038, F2-039, F2-040, F2-041, F2-042, F2-043, F2-044, F2-045, F2-046, F2-047, F2-048, F2-049, F2-050, F2-051, F2-052, F2-053, F2-054, F2-055, F2-056, F2-057, F2-058, HH-BASE-01, RECIP-01, RECIP-02, LIQ-01, LIQ-02, PREF-01, PREF-02, PREF-03, MOD-01, MOD-02, MOD-03, MOD-04, INV-01, MEM-01, OPS-01, OPS-02, PROV-01, PLD-09, UI-01, PRIV-01, TADM-TEST-01, TADM-TEST-02, TADM-TEST-03, TADM-TEST-04, TADM-TEST-05, TADM-TEST-06, TADM-TEST-07, TADM-TEST-08, TADM-TEST-09, TADM-TEST-10, SADM-TEST-01, SADM-TEST-02, SADM-TEST-03, SADM-TEST-04, SADM-TEST-05, SADM-TEST-06, SADM-TEST-07, SADM-TEST-08, SADM-TEST-09, SADM-TEST-10, QMF-01, QMF-02, QMF-03, QMF-04, QMF-05, QMF-06, QMF-07, QMF-08, QMF-09, QMF-10, QMF-11, QMF-12, QMF-13, QMF-14, QMF-15, QMF-16, QMF-17, QMF-18, PLD-01, PLD-02, PLD-03, PLD-04, PLD-05, PLD-06, PLD-07, PLD-08, TR-01, TR-02, TR-03, TR-08, TR-09, TR-10, TR-11, TR-12, TR-13, TR-14, TR-15, TR-16, TR-17, TR-18, TR-19, TR-20, TR-22, TR-23, TA-01, TA-02, TA-03, TA-04, TA-05, TA-06, TA-07, TA-08, TA-09, TA-10, TA-11, TA-12, TA-13, TA-14, TA-15, TA-16, TA-17, TA-18, TA-19, TA-20, MR-01, MR-02, MR-03, MR-04, MR-05, MR-06, MR-07, MR-08, MR-09, MR-10, MR-11, MR-12, MR-13, MR-14, MR-15, MR-16, MR-17, MR-18, R2-AUTH-01, R2-EMAIL-01, R2-PHONE-01, R2-GOOGLE-01, R2-APPLE-01, R2-FACEBOOK-01, R2-MGMT-01, R2-PRESET-01, R2-LEVEL-01, R2-GUARD-01.
 
 ## P2-25
 
@@ -268,5 +378,62 @@ Full integrated review of all58 F2 cases and new role/presentation/provider deci
 
 ## P2-38
 
-[Completion review and Phase 3–4 handoff](P2-38_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md). Required case IDs: DOC-01, DOC-02, DOC-03, PHASE-01, PROV-01, PLD-09, MOD-04, PRIV-01.
-Review every task-specific receipt and the complete P2-24 integrated matrix, accepted baseline and reviewed exceptions; do not self-accept phase closure.
+[Identity, enrollment and platform management contracts](P2-38_IDENTITY_ENROLLMENT_AND_MANAGEMENT_CONTRACTS.md). Required case IDs: R2-AUTH-01, TR-19, TR-23, TA-01, TA-04, R2-LEVEL-01.
+
+## P2-39
+
+[Mock email and SMS delivery with protected test inbox](P2-39_MOCK_DELIVERY_AND_PROTECTED_TEST_INBOX.md). Required case IDs: MR-03, MR-04, MR-05, MR-06, MR-09, MR-11, MR-14, MR-15, MR-16, MR-17, MR-18, R2-GUARD-01.
+
+## P2-40
+
+[Published tenant brand entry and bound authentication context](P2-40_PUBLIC_TENANT_BRAND_AND_AUTH_CONTEXT.md). Required case IDs: TR-01, TR-02, TR-11, TR-18, TR-20, TA-08, TA-09, TA-16.
+
+## P2-41
+
+[Verified customer enrollment, approval and first-run onboarding](P2-41_CUSTOMER_ENROLLMENT_AND_ONBOARDING.md). Required case IDs: TR-08, TR-09, TR-10, TR-11, TR-15, TR-16, TR-17, TR-23, MR-03, MR-08, MR-10, MR-12.
+
+## P2-42
+
+[Email registration, verification and recovery with captured delivery](P2-42_EMAIL_REGISTRATION_AND_CAPTURED_RECOVERY.md). Required case IDs: R2-EMAIL-01, TR-03, TR-13, TR-14, TR-17, TR-18, TR-19, TR-20, MR-01, MR-07, MR-10.
+
+## P2-43
+
+[Phone registration, verification and recovery with captured delivery](P2-43_PHONE_REGISTRATION_AND_CAPTURED_RECOVERY.md). Required case IDs: R2-PHONE-01, TR-13, TR-14, TR-15, TR-19, MR-02, MR-04, MR-05, MR-07, MR-11, MR-16.
+
+## P2-44
+
+[Social identity broker, linking and recovery contracts](P2-44_SOCIAL_BROKER_LINKING_AND_RECOVERY.md). Required case IDs: TR-12, TR-14, TR-15, TR-19, TR-20, MR-13, R2-AUTH-01.
+
+## P2-45
+
+[Google sign-in contract and isolated broker integration](P2-45_GOOGLE_SIGN_IN_INTERNAL_INTEGRATION.md). Required case IDs: R2-GOOGLE-01, TR-12, TR-15, TR-20, TR-22, MR-13, MR-15, R2-LEVEL-01.
+
+## P2-46
+
+[Apple sign-in contract and isolated broker integration](P2-46_APPLE_SIGN_IN_INTERNAL_INTEGRATION.md). Required case IDs: R2-APPLE-01, TR-12, TR-15, TR-19, TR-20, MR-13, MR-15, R2-LEVEL-01.
+
+## P2-47
+
+[Facebook sign-in contract and isolated broker integration](P2-47_FACEBOOK_SIGN_IN_INTERNAL_INTEGRATION.md). Required case IDs: R2-FACEBOOK-01, TR-12, TR-15, TR-20, TR-22, MR-13, MR-15, R2-LEVEL-01.
+
+## P2-48
+
+[Platform tenant lifecycle and first-administrator bootstrap](P2-48_PLATFORM_TENANT_LIFECYCLE_AND_BOOTSTRAP.md). Required case IDs: R2-MGMT-01, TA-01, TA-02, TA-03, TA-04, TA-05, TA-06, TA-15, TA-16, TA-17, TA-18, TA-19, TA-20.
+
+## P2-49
+
+[Versioned brand publication and tenant capability policies](P2-49_BRAND_PUBLICATION_AND_CAPABILITY_POLICIES.md). Required case IDs: TA-03, TA-07, TA-08, TA-09, TA-10, TA-11, TA-14, TA-16, TA-17, TA-18, TA-19, TA-20, TR-22, R2-PRESET-01.
+
+## P2-50
+
+[Approved dashboard widget catalog and tenant presets](P2-50_DASHBOARD_CATALOG_AND_TENANT_PRESETS.md). Required case IDs: TA-10, TA-11, TA-12, TA-13, TA-18, TA-20, TR-18, TR-22, R2-PRESET-01.
+
+## P2-51
+
+[Registration and tenant-management integration and readiness](P2-51_REGISTRATION_MANAGEMENT_INTEGRATION_AND_READINESS.md). Required case IDs: TR-01, TR-02, TR-03, TR-08, TR-09, TR-10, TR-11, TR-12, TR-13, TR-14, TR-15, TR-16, TR-17, TR-18, TR-19, TR-20, TR-22, TR-23, TA-01, TA-02, TA-03, TA-04, TA-05, TA-06, TA-07, TA-08, TA-09, TA-10, TA-11, TA-12, TA-13, TA-14, TA-15, TA-16, TA-17, TA-18, TA-19, TA-20, MR-01, MR-02, MR-03, MR-04, MR-05, MR-06, MR-07, MR-08, MR-09, MR-10, MR-11, MR-12, MR-13, MR-14, MR-15, MR-16, MR-17, MR-18, R2-AUTH-01, R2-EMAIL-01, R2-PHONE-01, R2-GOOGLE-01, R2-APPLE-01, R2-FACEBOOK-01, R2-MGMT-01, R2-PRESET-01, R2-LEVEL-01, R2-GUARD-01.
+Required real internal L1, not real external delivery or hosted social-provider readiness; follow the later evidence ledger.
+
+## P2-52
+
+[Completion review and Phase 3–4 handoff](P2-52_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md). Required case IDs: DOC-01, DOC-02, DOC-03, PHASE-01, PROV-01, PLD-09, MOD-04, PRIV-01, R2-LEVEL-01, R2-GUARD-01.
+Independently verify all52 task receipts, full P2-24 integration and staged L2/L3 handoff. No automatic next-phase or deployment approval.

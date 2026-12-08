@@ -10,6 +10,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 - Include global principal preference, recipient-derived totals and new admin/invitation records in explicit minimal retention/export/erasure/restore handling. No unapproved production retention duration or field expansion.
 
+- Cover new contacts/challenges/capture, enrollment, public/private brand revisions, management audit and preset records in minimal scoped retention/export/erasure/restore; no raw secrets or implicit global deletion.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),
@@ -20,7 +22,7 @@ Use the [accepted overview](../../design/mockups/README.md),
 [MODERN plan](../../design/modern/IMPLEMENTATION_PLAN.md) and
 [provider plan](QUILTT_MX_FINICITY_SANDBOX_PLAN.md) where relevant; illustrations/source stories do not grant scope.
 
-Recommended dependencies: P2-02, P2-15, P2-21.
+Recommended dependencies: P2-02, P2-15, P2-21, P2-49.
 Start dependencies: none. Apply the advisory-dependency policy to actual interfaces;
 this draft does not authorize preliminary execution or bypass phase acceptance.
 Phase 1 acceptance, current reconciliation, reviewed Phase 2 pack and explicit
@@ -66,6 +68,9 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | PRIV-01 | New entity lifecycle | Planning/relationships/recurrence/insights, global preference, recipient-derived reads and admin records follow explicit export/erasure/retention/restore rules; permission loss denies reads before asynchronous cleanup. |
 | RECIP-02 | Recipient overlap/revoke and field minimization | Duplicate delivery of the same verified contribution stays counted once; unproven overlap withholds affected total. Revocation invalidates totals/evidence/cache immediately; no category/source/balance/original-amount expansion. |
 | PREF-01 | Principal-wide preference | One current principal preference applies across their tenant contexts/devices; tenant switching neither resets it nor shares preferences with another principal. No tenant override UI/storage in Phase02. |
+| TR-16 | Separate lifecycle operations | Membership suspension, scoped erasure and global identity deletion cannot touch foreign tenant/bank data; queued work cannot revive access. Assigned scope: L1 |
+| TR-20 | Secrets and contact minimization | No OTP, token, invitation URL or contact PII in unapproved logs/analytics/screenshots; no financial payload to delivery vendors. Assigned scope: L1 internal; L2 later |
+| MR-16 | Protected capture lifecycle | Tokens/codes never reach logs/artifacts/screenshots; protected TTL/size and nonce-owned cleanup preserve other runs. Assigned scope: L1 |
 
 Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
 

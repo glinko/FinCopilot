@@ -8,7 +8,7 @@ and Quiltt MX/Finicity. This is not Phase01/02 acceptance or execution authority
 ## Actual predecessor state
 
 Later planning amendment at baseline d039ccb adds P2-25 Plaid Sandbox integration
-and renames the original completion task to P2-38; the current pack has38 pending
+and renames the original completion task to P2-52; the current pack has52 pending
 steps. See the [amendment report](../implementation/phase-02/reports/PLAID_NUMBERING_AMENDMENT.md).
 Direct, Quiltt-mediated and supplied-key compatibility are separate unverified
 outcomes, reusing QMF-01–18 rather than inferring a pass from the old Plaid probe.
@@ -70,3 +70,18 @@ baseline checks before seeking pack/execution authorization. Reports must retain
 failures, missing external proof, approved exceptions and rollback/forward-fix.
 The current planning report records only documentation/graph/projection checks and
 compatible metadata publication; it claims no new financial/provider implementation.
+
+## Registration/management reconciliation — ADR-026
+
+At baseline9cdc6de the maintainer explicitly keeps Phase01 unchanged. The separate
+older local registration/management/capture proposals are now English Phase02
+plans with14 new tasks P2-38–51; closure moves to P2-52. Reuse the current identity,
+tenant/session/RLS foundation, not stale P1-17 continuation or a duplicate engine.
+Actual verifier/broker compatibility and management bootstrap/lifecycle contracts
+must be settled in P2-38 before affected writers. No inherited platform management
+right follows from a technical operator or tenant admin.
+
+Phase02 evidence is bounded L0/L1; later actual sender/SMS/provider apps and release
+have named L2/L3 owners. New source cases and global preference precedence are in
+the test matrix. This is planning reconciliation; accepted P1-26/current-source
+delta and independent pack/execution gates remain. No fake completed prerequisites.

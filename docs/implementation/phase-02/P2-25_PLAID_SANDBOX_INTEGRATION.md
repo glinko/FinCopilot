@@ -79,7 +79,7 @@ hide missing hosted evidence behind a completed credential probe.
    document unsupported hosted cases separately from fixtures, then dispose only
    test resources created by this run. Record actual cleanup and retained records.
 7. Update tests, contracts, API/client where affected, runbooks, privacy/retention,
-   report and manifest. P2-23/24 integrate the result; P2-38 reviews phase closure.
+   report and manifest. P2-23/24 integrate the result; P2-52 reviews phase closure.
 
 ## Data manipulations and financial invariants
 
@@ -177,7 +177,7 @@ and canonical API/UI evidence, limitations/cleanup record and relevant runbooks.
 Create `reports/P2-25_REPORT.md` only when execution starts; none exists yet.
 Normal Phase1+ implementer verification follows the approved plan and
 [step policy](../STEP_ACCEPTANCE_POLICY.md). Unresolved product/provider decisions
-or mandatory evidence gaps remain visible. P2-38 retains independent phase review.
+or mandatory evidence gaps remain visible. P2-52 retains independent phase review.
 
 ## Official references checked 2026-12-08
 

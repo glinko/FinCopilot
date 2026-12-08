@@ -99,3 +99,9 @@ not newly declared tenant-aware. Do not expose the partial tenant stack to users
 
 OpenAPI/TypeScript are generated from actual code; no hand-written client DTOs.
 See [backend runbook](../development/TENANT_FOUNDATION.md).
+
+## Phase02 registration/management planning amendment
+
+ADR-026 plans separate public published-brand/auth-intent and protected platform management/publication/enrollment surfaces in P2-38–51. Existing authenticated tenant settings remain protected and compatible. Exact routes/DTOs are defined/generated from implementation, not invented by this planning note.
+
+See [ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.

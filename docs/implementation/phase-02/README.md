@@ -13,11 +13,29 @@ This is not independent pack/phase acceptance or permission to begin Phase 02 co
 · [Plaid/numbering amendment and latest publication](reports/PLAID_NUMBERING_AMENDMENT.md)
 · [Accepted overview mockups](../../design/mockups/README.md)
 
+## Registration and tenant management amendment
+
+[ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md)
+records the explicit decision: Phase01 is not expanded. New P2-38–51 provide
+registration/management L0/L1; former closure P2-38 becomes P2-52. The English
+[registration](TENANT_REGISTRATION_PLAN.md), [capture](REGISTRATION_MOCK_DELIVERY_PLAN.md),
+[platform management](TENANT_MANAGEMENT_PLAN.md) and
+[integration report](reports/REGISTRATION_MANAGEMENT_INTEGRATION.md) reconcile the
+older local proposals without changing their original worktree or accepted history.
+
+P2-38–51 are14 reviewable steps: authority/verifier contracts, protected capture,
+published brand entry, explicit customer enrollment, email/phone recovery,
+common social linking and three distinct internal provider paths, platform tenant
+lifecycle/bootstrap, atomic brand/capability publication, safe presets and integrated
+readiness. Required scope is real internal L1, not external delivery/hosted provider
+readiness. Actual per-method L2 and production L3 obligations are named in the
+test matrix/future register; no missing proof is reported passed.
+
 ## Maintainer review decisions and concrete acceptance
 
 The [ADR-025 decision record](../../decisions/ADR-025-phase-02-review-decisions.md)
 records all ten answers. The [test assignment matrix](TEST_ACCEPTANCE_MATRIX.md)
-maps concrete F2/provider/role/presentation and decision cases to all38 steps.
+maps concrete F2/provider/role/presentation and decision cases to all52 steps.
 The [future delivery register](../FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md) places
 MAIL-01, HH-01 and OPS-UI-01 in the early Phase03 access/operations stage after
 P3-02; AI assistance is Phase05, production mail-domain transition Phase07,
@@ -50,10 +68,11 @@ No new provider, worker, runtime or external service is activated by this pack.
 
 ## Checklist and task mapping
 
-The schema-1 manifest contains **38 pending proposed tasks**, P2-01–38.
-On maintainer instruction, the former P2-25 completion review is now P2-38;
-P2-25 is Plaid Sandbox integration. P2-26–37 retain their identifiers.
-P2-38 is the single independent phase closure carrier, listed last.
+The schema-1 manifest contains **52 pending proposed tasks**, P2-01–52.
+P2-01–37 retain their identifiers, including P2-25 Plaid. P2-38–51 are new.
+The closure originally moved from P2-25 to P2-38 and now moves to P2-52 under
+ADR-026; historical reports keep the original37/38-step source-bound evidence.
+P2-52 is the single independent phase closure carrier, listed last.
 Historical planning/publication reports preserve their original 37-task evidence.
 No task is completed by preparing its specification.
 Public task visibility is approved by this request; mandatory denominator and
@@ -71,7 +90,11 @@ percentage remain unapproved/null. Current development remains Phase01.
 | P2-28–30 | Quiltt MX/Finicity capability contracts, protected connect/ingestion and per-upstream hosted Sandbox proof |
 | P2-31–34 | Tenant participants/roles, invitations, safe settings/activity and admin dashboard |
 | P2-35–37 | Operations grants/technical projections, sanitized incidents and system console |
-| P2-38 | Independent phase completion review and handoff after the complete reconciled scope |
+| P2-38–41 | Registration/management contracts, protected mock delivery, public brand and explicit enrollment |
+| P2-42–47 | Email/phone captured verification/recovery, common social linking and distinct Google/Apple/Facebook internal slices |
+| P2-48–50 | Platform tenant lifecycle/bootstrap, brand/capability publication and safe dashboard presets |
+| P2-51 | Real internal registration/management integration and staged readiness ledger |
+| P2-52 | Independent phase completion review and handoff after the complete reconciled scope |
 
 Each manifest entry links its own requirements, prerequisites, negative/race tests,
 acceptance route and report destination. Reports may be absent until execution.
@@ -100,7 +123,7 @@ maintainer advisory policy. They do not grant a task or remove financial/access 
 P2-01 must refresh reconciliation after accepted P1-26 and resolve actual gaps.
 The maintainer must review the intended spec/pack source and explicitly authorize
 Phase02 execution; a visible checklist or ordinary Continue invocation does not
-approve the next phase. P2-38 requires independent phase review/acceptance.
+approve the next phase. P2-52 requires independent phase review/acceptance.
 
 The ten product decisions in ADR-025 are resolved, including existing-authority
 Household, granted-only recipient totals, deterministic source-link confirmation,

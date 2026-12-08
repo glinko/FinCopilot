@@ -20,11 +20,11 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "Planned Phase 02 checklist: shared exact analytics, baseline Safe to Spend, CLASSIC/MODERN presentations, separate tenant/system administration and Plaid direct/Quiltt and Quiltt MX/Finicity Sandbox work. Tasks are pending; checklist visibility is not execution or denominator approval. Maintainer review decisions: existing-authority Household, granted-only business totals, source-proven automatic links, no-future-income/known-available-cash primary planning, global presentation preference, capture-only invitations, deactivation-only membership and protected manual operations enrollment. All38 steps remain pending."
+      "Draft52-step checklist: shared exact analytics and baseline planning, CLASSIC/MODERN, Sandbox bank providers, tenant/operations administration and separate P2-38\u201351 mock-first registration/platform tenant management. Phase01 scope is unchanged. Required registration scope is real internal L0/L1; actual email/SMS delivery and Google/Apple/Facebook hosted proof are named early Phase03 L2 obligations. Closure P2-52 is independent. All tasks pending; no new counting denominator, execution, deployment or real-provider readiness approval."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
-      "Existing provisional Phase 3 draft is retained. Further documentation work is deferred until Phase 2 development by the maintainer; no Phase 3 pack or execution is approved. Planned early access/operations stage after contract reconciliation: rootnode.cv mail delivery, whole-Household family read/edit invitations and protected operations-grant management UI. Broader pack authoring remains later; no implementation started."
+      "Early access/operations stage after current-source contract reconciliation: rootnode.cv MAIL-01, actual SMS-L2-01 and per-provider SOCIAL-*-L2 evidence after Phase02 internal registration, whole-Household read/edit invitations and protected operations-grant UI. These are named future stages, not implemented features or an accepted new pack."
     ],
     "4": [
       "Explore forecasts and financial scenarios.",
@@ -126,8 +126,22 @@
     "P2-35": "Scoped operations grants and technical projections with protected platform-owner manual enrollment; grant-management UI is a planned early Phase03 follow-up.",
     "P2-36": "Sanitized incident workflow and operations audit. Implement acknowledge/eligible-responder assignment/sanitized note/resolve/reopen for technical incident records with revisions and actual actor audit.",
     "P2-37": "System administration console. Deliver the accepted English system health/incidents/runbooks/usage and minimum tenant operations overview with current environment-scoped authority.",
-    "P2-38": "Completion review and Phase 3–4 handoff. Independent completion review after the entire reconciled Phase 2 scope; implementation is not started.",
-    "P2-25": "Plaid Sandbox integration. Verify supplied credentials directly, Plaid through Quiltt, and whether Quiltt Sandbox supports that same credential pair; complete the MX/Finicity-equivalent connection, sync, lifecycle and data-integrity checks. Planned, not tested."
+    "P2-25": "Plaid Sandbox integration. Verify supplied credentials directly, Plaid through Quiltt, and whether Quiltt Sandbox supports that same credential pair; complete the MX/Finicity-equivalent connection, sync, lifecycle and data-integrity checks. Planned, not tested.",
+    "P2-52": "Independent completion review and Phase3/4 handoff for the full52-step Phase02 scope, including bounded registration/management evidence and truthful later L2/L3 obligations.",
+    "P2-38": "Identity, enrollment and platform management contracts. Reconcile actual identity/tenant/session models, selected issuer/broker and email/phone verification capture points. Preserve canonical issuer+subject and legacy identity compatibility; verify phone/Apple compatibility rather than assuming built-in support. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-39": "Mock email and SMS delivery with protected test inbox. Implement typed identity-boundary mock delivery ports, protected ephemeral run/actor/tenant/recipient-scoped capture and deterministic isolated failure simulation. No external SMTP/SMS account or billable send dependency. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-40": "Published tenant brand entry and bound authentication context. Deliver versioned public published-brand projection and branded login/register/verify/reset/error states, distinct from protected tenant settings and drafts. Safe approved assets/tokens/legal links only. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-41": "Verified customer enrollment, approval and first-run onboarding. Implement explicit closed/invite-only/approval/open-customer enrollment over published policy and verified identity, with customer-only membership. Preserve registration-without-explicit-join zero-membership behavior. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-42": "Email registration, verification and recovery with captured delivery. Complete email+password signup/login, actual identity-side email verification, reset/change and repeat-login through real owned issuer/BFF/DB/browser using captured messages. Label contacts verified only in the synthetic test environment. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-43": "Phone registration, verification and recovery with captured delivery. Implement phone-only signup/login and normal challenge verification with the selected compatible identity-side verifier and captured SMS. E.164 contact is mutable, never canonical identity; no fabricated email. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-44": "Social identity broker, linking and recovery contracts. Implement common trusted-broker integration contracts and isolated test harness while retaining the application issuer+subject. Provider-specific protocol details terminate at the verified identity boundary. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-45": "Google sign-in contract and isolated broker integration. Deliver Google-specific claim/subject/nonce/callback/denial contracts and an isolated broker-fixture path through real internal BFF/session/enrollment. Require verified supported broker interfaces and minimum login scopes. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-46": "Apple sign-in contract and isolated broker integration. Verify supported maintained broker/adapter contract, subject/relay/repeated-missing-claim behavior, callback/cookie assumptions and key expiry/rotation fixtures; do not assume Apple built-in capability. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-47": "Facebook sign-in contract and isolated broker integration. Verify the supported broker/protocol contract, app-scoped subject and minimum login permissions. Do not force a fictitious common OIDC wire contract or collect friends/posts/advertising data. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-48": "Platform tenant lifecycle and first-administrator bootstrap. Implement minimum paginated platform tenant registry/create/detail and scoped suspend/archive/reactivate through explicitly protected manually granted management authority. No customer lookup, financial counts or blanket cross-tenant finance query. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-49": "Versioned brand publication and tenant capability policies. Implement separate versioned draft/validate/preview/publish/history/restore brand and registration/capability policy snapshots with immutable approved assets and explicit management publication authority. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-50": "Approved dashboard widget catalog and tenant presets. Deliver versioned approved widget/template catalog and own-tenant layout/order/visibility/default-template presets with bounded schema/parameters and safe synthetic preview. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-51": "Registration and tenant-management integration and readiness. Run full assigned L0/L1 registration/management/capture catalogue on real owned internal issuer/BFF/DB/browser, current API/client and both branded presentation destinations; preserve financial/identity/privacy regressions and nonce-owned cleanup. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness."
   },
   "acceptance": {
     "P0-01": {
@@ -367,6 +381,8 @@
     "P1-21": "Verified approved synthetic lifecycle: fresh action-bound OIDC, protected encrypted scoped exports, truthful local/external/backup stages and independent restore suppression. Existing recipient grants expose only eight permitted fields. Source work only; the live application stays on P1-19.",
     "P1-22": "Verified durable scoped provider attempts/outcomes, exact manual rate estimates and quota windows, private bounded metrics and privacy queue/budget independence. Unknown prices remain unknown; estimates are not invoices. No paid/live activation.",
     "P1-24": "Verified fifteen deterministic failure/recovery scenarios with an independent evaluation oracle and exact 10000-transaction replay through restricted writers. Stable identities, exact money, history and events preserved. Mock verification does not establish vendor capabilities.",
+    "P1-23": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate.",
+    "P1-25": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate.",
     "P2-01": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-02": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-03": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -403,10 +419,22 @@
     "P2-35": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-36": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-38": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-25": "Planned integration; no credential-validity, hosted connectivity or data-manipulation result is claimed.",
-    "P1-23": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate.",
-    "P1-25": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate."
+    "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-38": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-39": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-40": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-41": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-42": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-43": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-44": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-45": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-46": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-47": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-48": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-49": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-50": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-51": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed."
   },
   "tests": {
     "P0-07": [
@@ -573,7 +601,7 @@
       "Further load testing deferred by maintainer; API overload unresolved. Review/synthetic only; provider/worker/privacy activation unchanged."
     ],
     "P1-26": [
-      "PLAN-P1-HISTORY-001 / HIST-01â€“07 (proposed planning follow-up): Independent phase handoff. Independently reconcile adopted/deferred history proposals, provider/contract evidence, actual storage/key/recovery controls and remaining retention/cadence/budget decisions against the intended revision. Carry qualified local history/enrichment/freshness into Phase2/3. Proposal inclusion, checklist counts and individual step completion do not approve the denominator, phase, deployment or live/paid use."
+      "PLAN-P1-HISTORY-001 / HIST-01\u00e2\u20ac\u201c07 (proposed planning follow-up): Independent phase handoff. Independently reconcile adopted/deferred history proposals, provider/contract evidence, actual storage/key/recovery controls and remaining retention/cadence/budget decisions against the intended revision. Carry qualified local history/enrichment/freshness into Phase2/3. Proposal inclusion, checklist counts and individual step completion do not approve the denominator, phase, deployment or live/paid use."
     ],
     "P1-16": [
       "Internal category service is published review/synthetic; no new HTTP/UI, provider or worker activation. Legacy free-text confirmations remain protected without guessing stable IDs.",
@@ -593,6 +621,9 @@
     "P1-24": [
       "Synthetic Mock success does not verify Quiltt/FinGoal coverage, rights or live-bank behavior. Default generator/registry activation is unchanged.",
       "Golden uses50-row pages for each of two full200-page snapshots with unchanged SQL deadlines; no all-page-size performance guarantee."
+    ],
+    "P1-23": [
+      "Further load testing deferred by maintainer; API overload unresolved. Review/synthetic only; provider/worker/privacy activation unchanged."
     ],
     "P2-01": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -702,14 +733,53 @@
     "P2-37": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
-    "P2-38": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
-    ],
     "P2-25": [
       "Sandbox only; protected credentials, approved scope and actual per-route evidence required. Quiltt-managed Sandbox success does not prove supplied-key compatibility."
     ],
-    "P1-23": [
-      "Further load testing deferred by maintainer; API overload unresolved. Review/synthetic only; provider/worker/privacy activation unchanged."
+    "P2-52": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-38": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-39": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-40": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-41": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-42": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-43": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-44": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-45": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-46": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-47": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-48": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-49": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-50": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+    ],
+    "P2-51": [
+      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
     ]
   },
   "changes": [
@@ -721,6 +791,7 @@
     }
   ],
   "changelog": [
+    "2026-12-08: maintainer keeps Phase01 unchanged; added P2-38\u201351 registration/platform tenant management and moved closure to P2-52. English plans, scoped TR/TA/MR/R2 tests and actual-provider/release handoff recorded. All52 steps remain pending.",
     "2026-12-08: recorded all ten Phase02 review choices, mapped concrete tests to all38 pending steps and scheduled targeted access/mail/operations/AI/advanced-preference follow-ups; no execution or phase acceptance.",
     "2026-12-08: maintainer moved Phase02 completion review to P2-38 and assigned P2-25 to Plaid Sandbox integration, including direct/Quiltt key compatibility and MX/Finicity-equivalent verification; all38 steps remain pending.",
     "Phase 02 checklist added on maintainer request: MODERN and Quiltt MX/Finicity are planned alongside analytics and separate admin dashboards. All Phase 02 steps remain pending; Phase 03 documentation is deferred until Phase 02 development.",
@@ -736,7 +807,7 @@
     "2026-12-07: P1-18 transactional domain events and recoverable authorization-bound receipt delivery verified under delegated step completion. P1-17 maintainer acceptance confirmed. Financial application deployment and independent phase acceptance remain separate.",
     "2026-12-07: P1-17 independent purpose review, uncertain transfers and explicit limited Sandbox business disclosures verified under delegated step completion and accepted ADR-021. Existing source RLS/ownership preserved; application publication and real-data use remain separate.",
     "2026-12-07: P1-16 stable taxonomy and protected category-only decisions verified under delegated step completion. All373 actual PostgreSQL/broker scenarios pass without omissions; runtime publication remains separate.",
-    "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01â€“07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
+    "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01\u00e2\u20ac\u201c07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
     "2026-12-07: P1-15 embedded FinGoal observations verified under delegated step completion, with immutable provenance, explicit local routes and preserved confirmed choices. Accepted P1-14 history is on main and published review/synthetic; P1-15 remains source work.",
     "2026-12-07: Phase1 task checklist prepared separately from numerical progress approval. Verified step completions retain evidence; the phase denominator and percentage remain unknown. Runtime publication is tracked separately.",
     "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",

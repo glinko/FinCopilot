@@ -123,3 +123,9 @@ Early Phase03 MAIL-01 configures authorized delivery using rootnode.cv; Phase07
 MAIL-02 transitions to the approved production domain. HH-01 financial invitations
 are separate from tenant membership invitations. See the
 [delivery register](FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).
+
+## Phase02 registration/management planning amendment
+
+ADR-026 adds P2-38/48–51 platform management/publication/presets as distinct work. P2-31–34 retain own-tenant members/captured invitations/basic settings and financial isolation. Public customer enrollment is P2-41; new first-admin bootstrap is P2-48, not a visitor calling private membership CRUD.
+
+See [ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.

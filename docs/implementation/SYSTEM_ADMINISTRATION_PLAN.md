@@ -126,3 +126,9 @@ UI is included in P2-35/37. Early Phase03 OPS-UI-01 adds that UI after P3-02 con
 reconciliation and accepted Phase02 authority; it needs explicit enrollment-manager
 authority, assurance and recovery, not tenant/portal role inference. See the
 [delivery register](FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).
+
+## Phase02 registration/management planning amendment
+
+ADR-026 does not grant platform tenant-management writers to technical operations. P2-48 uses separately manually granted management authority; first tenant-admin bootstrap is not operations enrollment. OPS-UI-01 remains Phase03. P2-52 is independent phase closure.
+
+See [ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.

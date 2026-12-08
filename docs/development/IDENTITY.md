@@ -224,3 +224,9 @@ storage-state file is saved. The synthetic frontend preview remains separate UI
 contract evidence. A passing harness verifies its executed scenarios; source-bound
 task/phase reports preserve acceptance evidence. It grants no deployment or new
 provider/data-use authority.
+
+## Phase02 registration/management planning amendment
+
+ADR-026 places registration/enrollment and captured delivery in Phase02 P2-38–47/51. Inspect actual issuer/verifier/broker compatibility before configuration. No shared issuer change or external SMTP/SMS/OAuth setup is authorized by planning; the English registration/mock plans define evidence levels and later providers.
+
+See [ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.

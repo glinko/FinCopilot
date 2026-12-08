@@ -9,6 +9,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 - Preserve separate tenant-admin authority, last-admin/self-demotion behavior, participant data minimization and no finance/source/consent inventory. Match the accepted overview while using actual shared components.
 - Acceptance evidence: Verify real API/browser positive/negative flows, loading/empty/stale/denied/conflict, role/tenant/session invalidation, keyboard/focus/mobile, no stale-data restoration and no financial-access bypass.
 
+- Link only implemented own-tenant P2-49/50 configuration screens under exact capability; platform tenant lifecycle is a separate P2-48 console, not financial or ordinary tenant-admin authority.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),

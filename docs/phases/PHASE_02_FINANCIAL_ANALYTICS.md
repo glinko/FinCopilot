@@ -1,7 +1,7 @@
 # Phase 2 — Core Dashboard & Financial Analytics
 
 **Project:** Financial Copilot — Unified Personal and Small Business Financial Intelligence  
-**Version:** 0.3 — Phase 02 planning integration, 2026-12-08
+**Version:** 0.4 — Phase 02 planning integration, 2026-12-08
 **Status:** Provisional design baseline; mandatory repository reconciliation before implementation  
 **Target market:** United States  
 **Dependencies:** Phase 0 — Product & Technical Foundation; Phase 1 — Financial Data Foundation  
@@ -79,7 +79,7 @@ execution or change independent phase acceptance and deployment gates.
 
 [ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) records all ten answers.
 The [test matrix](../implementation/phase-02/TEST_ACCEPTANCE_MATRIX.md) assigns
-concrete cases to all38 tasks. Household keeps existing authority in Phase02;
+concrete cases to all52 tasks. Household keeps existing authority in Phase02;
 recipient totals use only current eight-field grants; deterministic-only source
 links can auto-confirm; primary Safe to Spend excludes future income and requires
 known available cash; preference is principal-wide; invitations use capture only;
@@ -88,6 +88,26 @@ remain the Phase02 scope. Verified unsupported PLD-03 is a valid investigation
 result, not a waiver of hosted route/security evidence. The
 [delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md)
 places targeted follow-ups in early Phase03/05/07/08 without creating new packs.
+
+### Registration/management amendment — 2026-12-08
+
+[ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md)
+keeps Phase01 unchanged and expands this draft to52 steps. P2-01–37 retain IDs;
+P2-38–51 add L0/L1 registration and tenant management; closure is P2-52.
+English [registration](../implementation/phase-02/TENANT_REGISTRATION_PLAN.md),
+[mock delivery](../implementation/phase-02/REGISTRATION_MOCK_DELIVERY_PLAN.md) and
+[platform management](../implementation/phase-02/TENANT_MANAGEMENT_PLAN.md)
+plans supply concrete scopes and TR/TA/MR catalogues. Their old Phase01 placement
+is not adopted. Scope/evidence levels are not silently converted into real delivery.
+
+Phase02 supplies published brand/auth intent, explicit verified customer enrollment,
+captured email/phone verification/recovery, isolated provider-specific broker flows,
+platform tenant lifecycle/bootstrap, versioned publication and approved presets.
+No customer finance follows from management authority, template or membership.
+Global principal presentation preference remains authoritative. Phase03 early
+MAIL/SMS/SOCIAL L2 stages prove actual delivery/providers; Phase07 owns controlled
+release and production sender-domain transition. Full real five-method support
+remains a parent-proposal obligation, not a claim of Phase02 mock completion.
 
 ## 2.1. Product objective and user experience
 
@@ -1137,9 +1157,9 @@ Each task must be small enough to review independently, use existing module boun
 | P2-18 | Understand charts and evidence drill-down | P2-15 |
 | P2-19 | Review inbox and recurring/commitment UI | P2-04, P2-10, P2-11, P2-15 |
 | P2-20 | Future preview and planning explanations | P2-11, P2-12, P2-15 |
-| P2-21 | Event consumers, invalidation and rebuild | P2-04, P2-07, P2-08, P2-10, P2-14 |
-| P2-22 | Privacy lifecycle and derived-data security | P2-02; finalize with P2-15, P2-21 |
-| P2-23 | Observability, performance and regression testing | P2-15–P2-22 |
+| P2-21 | Event consumers, invalidation and rebuild | P2-04, P2-07, P2-08, P2-10, P2-14, P2-49 |
+| P2-22 | Privacy lifecycle and derived-data security | P2-02, P2-15, P2-21, P2-49 |
+| P2-23 | Observability, performance and regression testing | P2-15, P2-16, P2-17, P2-18, P2-19, P2-20, P2-21, P2-22, P2-27, P2-30, P2-34, P2-37, P2-25, P2-51 |
 | P2-24 | End-to-end synthetic demo and integration tests | P2-16–P2-23 |
 | P2-25 | Plaid Sandbox integration: direct and through Quiltt | P2-01, P2-02 |
 | P2-26 | Shared presentation contracts and mode preference | P2-01, P2-02 |
@@ -1154,13 +1174,27 @@ Each task must be small enough to review independently, use existing module boun
 | P2-35 | System operations grants and technical projections | P2-01, P2-02 |
 | P2-36 | Sanitized incident workflow and operations audit | P2-35 |
 | P2-37 | System administration console | P2-35, P2-36 |
-| P2-38 | Completion review and Phase 3–4 handoff | P2-24 |
+| P2-38 | [Identity, enrollment and platform management contracts](../implementation/phase-02/P2-38_IDENTITY_ENROLLMENT_AND_MANAGEMENT_CONTRACTS.md) | P2-01, P2-02 |
+| P2-39 | [Mock email and SMS delivery with protected test inbox](../implementation/phase-02/P2-39_MOCK_DELIVERY_AND_PROTECTED_TEST_INBOX.md) | P2-38 |
+| P2-40 | [Published tenant brand entry and bound authentication context](../implementation/phase-02/P2-40_PUBLIC_TENANT_BRAND_AND_AUTH_CONTEXT.md) | P2-38, P2-49 |
+| P2-41 | [Verified customer enrollment, approval and first-run onboarding](../implementation/phase-02/P2-41_CUSTOMER_ENROLLMENT_AND_ONBOARDING.md) | P2-38, P2-39, P2-40 |
+| P2-42 | [Email registration, verification and recovery with captured delivery](../implementation/phase-02/P2-42_EMAIL_REGISTRATION_AND_CAPTURED_RECOVERY.md) | P2-39, P2-41 |
+| P2-43 | [Phone registration, verification and recovery with captured delivery](../implementation/phase-02/P2-43_PHONE_REGISTRATION_AND_CAPTURED_RECOVERY.md) | P2-39, P2-41 |
+| P2-44 | [Social identity broker, linking and recovery contracts](../implementation/phase-02/P2-44_SOCIAL_BROKER_LINKING_AND_RECOVERY.md) | P2-38, P2-41 |
+| P2-45 | [Google sign-in contract and isolated broker integration](../implementation/phase-02/P2-45_GOOGLE_SIGN_IN_INTERNAL_INTEGRATION.md) | P2-39, P2-44 |
+| P2-46 | [Apple sign-in contract and isolated broker integration](../implementation/phase-02/P2-46_APPLE_SIGN_IN_INTERNAL_INTEGRATION.md) | P2-39, P2-44 |
+| P2-47 | [Facebook sign-in contract and isolated broker integration](../implementation/phase-02/P2-47_FACEBOOK_SIGN_IN_INTERNAL_INTEGRATION.md) | P2-39, P2-44 |
+| P2-48 | [Platform tenant lifecycle and first-administrator bootstrap](../implementation/phase-02/P2-48_PLATFORM_TENANT_LIFECYCLE_AND_BOOTSTRAP.md) | P2-38, P2-39, P2-31, P2-32 |
+| P2-49 | [Versioned brand publication and tenant capability policies](../implementation/phase-02/P2-49_BRAND_PUBLICATION_AND_CAPABILITY_POLICIES.md) | P2-38, P2-48, P2-33 |
+| P2-50 | [Approved dashboard widget catalog and tenant presets](../implementation/phase-02/P2-50_DASHBOARD_CATALOG_AND_TENANT_PRESETS.md) | P2-49, P2-15, P2-26, P2-27, P2-34 |
+| P2-51 | [Registration and tenant-management integration and readiness](../implementation/phase-02/P2-51_REGISTRATION_MANAGEMENT_INTEGRATION_AND_READINESS.md) | P2-22, P2-42, P2-43, P2-45, P2-46, P2-47, P2-48, P2-49, P2-50 |
+| P2-52 | Completion review and Phase 3–4 handoff | P2-24 |
 
 The [manifest](../implementation/phase-02/implementation.yaml) is the coordinated
 draft graph: P2-23 also verifies P2-25/27/30/34/37, P2-24 integrates that complete scope,
-and P2-38 is listed last as independent closure. The maintainer reassigned the
-former P2-25 closure to P2-38 and allocated P2-25 to Plaid Sandbox integration;
-P2-26–37 retain their IDs. Detailed specs exist for all38 steps. SADM-04 repair controls remain conditional
+and P2-52 is listed last as independent closure after P2-38–51 registration/management. The maintainer reassigned the
+former P2-25 closure via P2-38 to P2-52 and allocated P2-25 to Plaid Sandbox integration;
+P2-26–37 retain their IDs. Detailed specs exist for all52 steps. SADM-04 repair controls remain conditional
 on a separate approved action catalogue, not an empty checklist task. Phase02 code
 is not authorized by this documentation preparation.
 
@@ -1300,7 +1334,20 @@ original Mock acceptance are not evidence of actual MX/Finicity app readiness.
 - Apply QMF-01–18 connection/data/lifecycle/security parity, including source revisions, classifications/allocations, protected canonical ingestion, duplicate-route selection, privacy and owned cleanup; see the dedicated task spec.
 - No credential values, production fallback or invented hosted result; missing provider capabilities require explicit findings and reviewed disposition.
 
-**P2-38 — Completion and handoff**
+**P2-38–51 — Registration and platform tenant management**
+
+- Deliver the14 dedicated step specs and level-scoped TR/TA/MR/R2 tests. Keep public
+  customer enrollment, authenticated tenant administration, first-admin bootstrap
+  and technical operations distinct. No broadening of accepted source APIs.
+- Verify actual owned internal identity/BFF/DB/browser and protected capture;
+  genuine verifier incompatibility remains a blocker to that slice. Mock transport
+  cannot set verification flags or become a public inbox.
+- Require atomic published configuration, real non-bypass RLS, safe assets,
+  current-capability invalidation, global preference precedence and migration/
+  privacy/recovery evidence. No implicit provider or paid-service activation.
+- Record named actual L2/L3 future tests without claiming them passed by L0/L1.
+
+**P2-52 — Completion and handoff**
 
 - Produce the completion report, verified test evidence, accepted ADRs, API and metric contracts, and Phase 3–4 dependency map.
 - Acceptance: all mandatory Definition of Done items have evidence and no mandatory blocker is hidden by a placeholder or skipped test.
@@ -1325,7 +1372,7 @@ flowchart TD
     K --> L
     B --> S[P2-22 Security and privacy throughout]
     S --> L
-    L --> M[P2-38 Completion]
+    L --> M[P2-52 Completion]
 ```
 
 Build a vertical slice first: one authorized synthetic personal workspace,
@@ -1390,7 +1437,14 @@ The phase is complete only when every mandatory item has a corresponding test, d
 - [ ] Direct Plaid, Quiltt-Plaid, MX and Finicity required functional routes have separate actual Sandbox proof; PLD-03 disposition and other limitations are truthful.
 - [ ] Capture-only invitations, membership deactivation/reactivation, last-admin races and tenant admin financial isolation pass.
 - [ ] Protected manual operations enrollment, bounded technical projections/incident console and absent unimplemented controls pass.
-- [ ] All38 step mappings and the complete test matrix have current evidence, including trusted coverage, privacy/restore and future delivery handoff.
+- [ ] All52 step mappings and the complete test matrix have current evidence, including trusted coverage, privacy/restore and future delivery handoff.
+
+- [ ] Phase01 scope/acceptance remains unchanged; new registration and management work is in P2-38–51.
+- [ ] Published public brand, bound authentication context, customer policies and first-admin bootstrap retain independent authority.
+- [ ] Email/phone L1 uses real internal verifier/BFF/DB/browser with protected capture, recovery, concurrency and abuse checks.
+- [ ] Google/Apple/Facebook have distinct verified L0/L1 broker contracts and no fake hosted readiness.
+- [ ] Platform tenant lifecycle, atomic brand/capability publication and catalog presets preserve finance/privacy and global preference.
+- [ ] P2-51 and integrated P2-24 evidence cover every required internal TR/TA/MR/R2 case; actual future L2/L3 ledger retained.
 
 **Sandbox completion is not production authorization.** The subsequent controlled-beta phase must verify live institution coverage, provider permissions, legal requirements, operational readiness and security controls before exposing real customer financial data.
 

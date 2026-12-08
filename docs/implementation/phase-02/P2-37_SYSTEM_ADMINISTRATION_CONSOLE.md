@@ -11,6 +11,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 - No product operations-enrollment controls in Phase02; show only granted technical reads/incident writes. Protected manual enrollment remains the authority; OPS-UI-01 is a future early Phase03 stage.
 
+- P2-48 platform management is a separately authorized module. No operations-enrollment UI is added here; Phase03 OPS-UI-01 remains separate.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),

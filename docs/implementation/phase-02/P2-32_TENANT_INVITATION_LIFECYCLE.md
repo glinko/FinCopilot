@@ -11,6 +11,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 - Use isolated captured delivery only; implement the full verified-recipient token lifecycle without external mail sending. MAIL-01 in early Phase03 configures rootnode.cv; Phase07 MAIL-02 migrates to the approved production domain.
 
+- This is the authenticated tenant-admin membership invitation path. Public customer enrollment is P2-41; first-admin bootstrap is P2-48 with separate protected authority. Reuse primitives without exposing private admin writers to visitors.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),

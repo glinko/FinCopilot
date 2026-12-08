@@ -78,6 +78,16 @@ HH-02 is Phase08. No SMTP/DNS/service change is authorized now. Add these scopes
 the eventual complete task graph, test catalogue and phase closure; the old
 P3-01–17 table alone is not evidence that the expanded pack is ready.
 
+### Actual registration providers after Phase02 internal acceptance
+
+ADR-026 adds named early Phase03 SMS-L2-01 and SOCIAL-GOOGLE-L2/SOCIAL-APPLE-L2/
+SOCIAL-FACEBOOK-L2 stages after P3-02 and accepted P2-38–51. MAIL-01 also serves
+email signup/recovery from P2-42. Preserve the [future register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md)
+and [case-level ledger](../implementation/phase-02/TEST_ACCEPTANCE_MATRIX.md).
+These stages require actual approved sender/owned recipients/provider apps and
+hosted evidence; L0/L1 is not a pass. Map them into the later complete Phase03 pack
+and closure without renumbering P3-01–17 here. Production TR-24/MAIL-02 stays Phase07.
+
 ## 3.1. Product objective
 
 Phase 3 adds a business expense intelligence layer to the personal, household, business and unified financial experience. It helps freelancers, contractors, sole proprietors and small business owners understand how they use money across accounts and prepare better records for financial and tax professionals.

@@ -251,6 +251,7 @@ tasks:
   - P2-08
   - P2-10
   - P2-14
+  - P2-49
   start_dependencies: []
   specification: P2-21_EVENT_CONSUMERS_INVALIDATION_AND_REBUILD.md
   report: reports/P2-21_REPORT.md
@@ -263,6 +264,7 @@ tasks:
   - P2-02
   - P2-15
   - P2-21
+  - P2-49
   start_dependencies: []
   specification: P2-22_PRIVACY_LIFECYCLE_AND_DERIVED_DATA_SECURITY.md
   report: reports/P2-22_REPORT.md
@@ -285,6 +287,7 @@ tasks:
   - P2-34
   - P2-37
   - P2-25
+  - P2-51
   start_dependencies: []
   specification: P2-23_OBSERVABILITY_PERFORMANCE_AND_REGRESSION_TESTING.md
   report: reports/P2-23_REPORT.md
@@ -448,6 +451,173 @@ tasks:
   specification: P2-37_SYSTEM_ADMINISTRATION_CONSOLE.md
   report: reports/P2-37_REPORT.md
 - id: P2-38
+  name: Identity, enrollment and platform management contracts
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-01
+  - P2-02
+  start_dependencies: []
+  specification: P2-38_IDENTITY_ENROLLMENT_AND_MANAGEMENT_CONTRACTS.md
+  report: reports/P2-38_REPORT.md
+- id: P2-39
+  name: Mock email and SMS delivery with protected test inbox
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-38
+  start_dependencies: []
+  specification: P2-39_MOCK_DELIVERY_AND_PROTECTED_TEST_INBOX.md
+  report: reports/P2-39_REPORT.md
+- id: P2-40
+  name: Published tenant brand entry and bound authentication context
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-38
+  - P2-49
+  start_dependencies: []
+  specification: P2-40_PUBLIC_TENANT_BRAND_AND_AUTH_CONTEXT.md
+  report: reports/P2-40_REPORT.md
+- id: P2-41
+  name: Verified customer enrollment, approval and first-run onboarding
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-38
+  - P2-39
+  - P2-40
+  start_dependencies: []
+  specification: P2-41_CUSTOMER_ENROLLMENT_AND_ONBOARDING.md
+  report: reports/P2-41_REPORT.md
+- id: P2-42
+  name: Email registration, verification and recovery with captured delivery
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-39
+  - P2-41
+  start_dependencies: []
+  specification: P2-42_EMAIL_REGISTRATION_AND_CAPTURED_RECOVERY.md
+  report: reports/P2-42_REPORT.md
+- id: P2-43
+  name: Phone registration, verification and recovery with captured delivery
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-39
+  - P2-41
+  start_dependencies: []
+  specification: P2-43_PHONE_REGISTRATION_AND_CAPTURED_RECOVERY.md
+  report: reports/P2-43_REPORT.md
+- id: P2-44
+  name: Social identity broker, linking and recovery contracts
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-38
+  - P2-41
+  start_dependencies: []
+  specification: P2-44_SOCIAL_BROKER_LINKING_AND_RECOVERY.md
+  report: reports/P2-44_REPORT.md
+- id: P2-45
+  name: Google sign-in contract and isolated broker integration
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-39
+  - P2-44
+  start_dependencies: []
+  specification: P2-45_GOOGLE_SIGN_IN_INTERNAL_INTEGRATION.md
+  report: reports/P2-45_REPORT.md
+- id: P2-46
+  name: Apple sign-in contract and isolated broker integration
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-39
+  - P2-44
+  start_dependencies: []
+  specification: P2-46_APPLE_SIGN_IN_INTERNAL_INTEGRATION.md
+  report: reports/P2-46_REPORT.md
+- id: P2-47
+  name: Facebook sign-in contract and isolated broker integration
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-39
+  - P2-44
+  start_dependencies: []
+  specification: P2-47_FACEBOOK_SIGN_IN_INTERNAL_INTEGRATION.md
+  report: reports/P2-47_REPORT.md
+- id: P2-48
+  name: Platform tenant lifecycle and first-administrator bootstrap
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-38
+  - P2-39
+  - P2-31
+  - P2-32
+  start_dependencies: []
+  specification: P2-48_PLATFORM_TENANT_LIFECYCLE_AND_BOOTSTRAP.md
+  report: reports/P2-48_REPORT.md
+- id: P2-49
+  name: Versioned brand publication and tenant capability policies
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-38
+  - P2-48
+  - P2-33
+  start_dependencies: []
+  specification: P2-49_BRAND_PUBLICATION_AND_CAPABILITY_POLICIES.md
+  report: reports/P2-49_REPORT.md
+- id: P2-50
+  name: Approved dashboard widget catalog and tenant presets
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-49
+  - P2-15
+  - P2-26
+  - P2-27
+  - P2-34
+  start_dependencies: []
+  specification: P2-50_DASHBOARD_CATALOG_AND_TENANT_PRESETS.md
+  report: reports/P2-50_REPORT.md
+- id: P2-51
+  name: Registration and tenant-management integration and readiness
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-22
+  - P2-42
+  - P2-43
+  - P2-45
+  - P2-46
+  - P2-47
+  - P2-48
+  - P2-49
+  - P2-50
+  start_dependencies: []
+  specification: P2-51_REGISTRATION_MANAGEMENT_INTEGRATION_AND_READINESS.md
+  report: reports/P2-51_REPORT.md
+- id: P2-52
   name: Completion review and Phase 3–4 handoff
   status: pending
   criticality: critical
@@ -455,5 +625,5 @@ tasks:
   dependencies:
   - P2-24
   start_dependencies: []
-  specification: P2-38_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md
-  report: reports/P2-38_REPORT.md
+  specification: P2-52_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md
+  report: reports/P2-52_REPORT.md

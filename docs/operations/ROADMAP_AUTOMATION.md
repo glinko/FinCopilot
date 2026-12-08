@@ -170,3 +170,14 @@ markers as part of this procedure. Resolve a changed Git history with maintainer
 review rather than disabling the ancestry check. Revoke the dedicated GitHub key
 and remove only this publisher's units/state when decommissioning. Existing review
 scan/backup jobs and app services remain under their own accepted source pins.
+
+## Phase02 registration and management expansion
+
+ADR-026 keeps Phase01 unchanged and expands the Phase02 draft checklist to52
+steps. P2-01–37 retain IDs, new registration/management tasks are P2-38–51, and
+closure moves from P2-38 to P2-52. Earlier37/38-step publication receipts above
+remain historical source-bound facts. Current task visibility remains[0,1,2];
+counting inventory stays[0], all52 Phase02 tasks pending and percentage unknown.
+The [integration report](../implementation/phase-02/reports/REGISTRATION_MANAGEMENT_INTEGRATION.md)
+records the new compatible metadata publication; no timer/application deployment
+or actual delivery/provider activation is implied.

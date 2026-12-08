@@ -10,6 +10,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 - New history-coverage and grant/source-generation changes invalidate comparisons and recipient totals. Wire occurrence/planning-input changes from their first consumer; numeric task order does not postpone invalidation/privacy.
 
+- New brand/policy/capability/preset publication and enrollment/tenant lifecycle events must invalidate affected cache/attempt/worker authority; P2-49 supplies the verified interfaces.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),
@@ -20,7 +22,7 @@ Use the [accepted overview](../../design/mockups/README.md),
 [MODERN plan](../../design/modern/IMPLEMENTATION_PLAN.md) and
 [provider plan](QUILTT_MX_FINICITY_SANDBOX_PLAN.md) where relevant; illustrations/source stories do not grant scope.
 
-Recommended dependencies: P2-04, P2-07, P2-08, P2-10, P2-14.
+Recommended dependencies: P2-04, P2-07, P2-08, P2-10, P2-14, P2-49.
 Start dependencies: none. Apply the advisory-dependency policy to actual interfaces;
 this draft does not authorize preliminary execution or bypass phase acceptance.
 Phase 1 acceptance, current reconciliation, reviewed Phase 2 pack and explicit
@@ -68,6 +70,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | HIST-02 | Coverage loss and freshness | Partial backfill, source switch, revocation, gaps, stale/unknown/future timestamps invalidate the relevant coverage/comparison; no unsupported definitive trend. Pin versioned metric-specific ages before coding. |
 | RECIP-02 | Recipient overlap/revoke and field minimization | Duplicate delivery of the same verified contribution stays counted once; unproven overlap withholds affected total. Revocation invalidates totals/evidence/cache immediately; no category/source/balance/original-amount expansion. |
 | OCC-01 | Occurrence settlement race | One stable occurrence settles once across duplicate pending/posted callbacks, amount changes, manual correction and concurrent review; never deduct both the occurrence and already reflected cash payment. |
+| TA-18 | Invalidation and restore | Caches, events, workers and restore cannot reinstate revoked capabilities or old authority. Assigned scope: L1 |
 
 Acceptance requires source-bound actual results, existing financial/access/consent invariants, appropriate real PostgreSQL/broker/identity/browser evidence, migration/recovery when state changes, and updated API/client/report/manifest. Test fixtures never establish hosted provider support. Missing evidence remains not_run/blocked; exceptions require their actual authorized disposition.
 

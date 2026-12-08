@@ -648,3 +648,13 @@ Phase02 keeps current-authority Household, granted-only business recipient total
 primary no-future-income/strict available-cash planning and global presentation
 preference. AI cannot bypass deterministic money/access/revision validation or
 silently replace user-confirmed decisions. No bank fact or ownership rewrite.
+
+## Tenant registration and management placement — ADR-026
+
+The maintainer explicitly keeps Phase01 unchanged. Phase02 P2-38–51 adds
+mock-first branded registration/enrollment, internal email/phone/social broker
+slices and separate platform tenant management/publication/preset capabilities;
+phase closure is P2-52. Actual external sender/SMS/social evidence is early Phase03
+and controlled release is Phase07. All five real methods remain a parent-feature
+obligation; mocks never prove real delivery or hosted provider readiness. See
+[ADR-026](docs/decisions/ADR-026-phase-02-registration-and-tenant-management.md).

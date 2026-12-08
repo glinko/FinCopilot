@@ -9,6 +9,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 - Keep current field allowlist, revisions and actual actor attribution. No arbitrary CSS/HTML/JS/remote assets, issuer credentials, feature release or expansion of own-user security audit to all tenant records.
 - Acceptance evidence: Verify unsafe/unknown-field refusal, concurrent edits, tenant/admin revocation, rollback/audit attribution and redaction; privacy/retention for new records must have explicit contracts.
 
+- Keep basic safe own-tenant settings/activity separate from P2-49 draft/publish/capability control and P2-50 presets; do not silently broaden this endpoint or claim their implementation.
+
 ## Context and prerequisites
 
 Read [pack scope/gates](README.md), [provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md),

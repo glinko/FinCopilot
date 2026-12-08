@@ -1,0 +1,87 @@
+# P2-40 — Published tenant brand entry and bound authentication context
+
+Status: proposed Phase02 step; execution pending. Date: 2026-12-08.
+Source of status: [manifest](implementation.yaml); no completion is claimed.
+Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
+
+## Objective and functional requirements
+
+- Deliver versioned public published-brand projection and branded login/register/verify/reset/error states, distinct from protected tenant settings and drafts. Safe approved assets/tokens/legal links only.
+- Bind selected tenant, policy revision, nonce/PKCE/state/TTL and allowed return destination to the server-side browser transaction; recheck on callback and join. A brand slug never authorizes membership or financial access.
+- Unknown/suspended tenant, unsafe assets/Host/redirect/issuer input and stale publication fail safely; public caches contain no user-specific state. Third-party screens are not falsely claimed tenant-owned.
+
+## Context and prerequisites
+
+Read [pack](README.md), [phase](../../phases/PHASE_02_FINANCIAL_ANALYTICS.md),
+[reconciliation](../../phases/PHASE_02_RECONCILIATION.md),
+[root instructions](../../../AGENTS.md), [execution](../EXECUTION_PROTOCOL.md),
+[documentation lifecycle](../DOCUMENTATION_LIFECYCLE.md), accepted ADR-014/025/026
+and the [registration](TENANT_REGISTRATION_PLAN.md),
+[management](TENANT_MANAGEMENT_PLAN.md), [mock](REGISTRATION_MOCK_DELIVERY_PLAN.md)
+plans. Preserve current financial/identity/privacy contracts and actual source evidence.
+
+Recommended dependencies: P2-38, P2-49.
+Start dependencies: none. Dependencies recommend actual interface sequencing;
+they do not approve preliminary code, a task batch, infrastructure or a phase.
+Accepted P1-26/current reconciliation and explicit Phase02 execution remain required.
+
+## Pre-implementation audit and execution
+
+1. Pin actual source/schema/issuer/config and dependency reports; record baseline
+   commands, failures and reuse/adapt/missing/conflict. Do not assume an installed
+   broker/verifier or copy stale Phase01 planning placement.
+2. Settle actual compatibility/authority/field/retention/version contracts before
+   affected writes; escalate material departures from the accepted scope.
+3. Implement the smallest coherent slice in existing modules, generated-client
+   conventions and approved identity/tenant boundary. No unrelated refactor or
+   second financial/identity engine. Use additive reviewed migrations only.
+4. Run assigned tests at the intended source with real restricted DB and actual
+   internal identity/browser where required. Capture-only/offline is labeled;
+   hosted provider proof needs its separate approved environment and credentials.
+5. Record observable results, limits, exact commands/exit codes and cleanup;
+   update API/client/security/privacy/runbooks/report/manifest. Stop after this task.
+
+## Technical and security invariants
+
+Financial source/consent and exact Money are independent of membership, brand,
+management and presentation. No admin financial bypass, arbitrary issuer/command,
+identity merge by contact, private payload/OTP logs or hidden inbox. Bank facts,
+ownership and legacy identifiers remain authoritative. Recheck current role,
+source/grant/policy/session versions at read/write/commit and invalidate late
+responses, queued work and caches after revocation. Real RLS/constraints and
+concurrency tests cannot be replaced by mocks. Unknown/unavailable is never zero
+or a fabricated successful action. Test only synthetic records and owned resources.
+
+No runtime/shared issuer change, resource/SMTP/DNS exposure, paid service,
+actual external send or real-customer data is authorized by this planning scope.
+Preserve ADR-025 global preference, capture-only delivery and manual operations
+enrollment; later actual delivery/provider/release claims need L2/L3 evidence.
+
+## Test scenarios and acceptance criteria
+
+[Assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-40).
+The required scope is L0/L1 as specified below. Future L2 portions are tracked,
+not silently passed, waived or counted as delivered by a fixture.
+
+| Case | Scenario | Observable required result | Level |
+|---|---|---|---|
+| TR-01 | Published branding for two tenants | Correct public logo/tokens/legal/method descriptors before login; unknown, closed and suspended tenant handled without private metadata. | L1 |
+| TR-02 | Public projection and hostile input | No private settings/members/users; reject unsafe assets, injection, Host/issuer/redirect substitution. | L1 |
+| TR-11 | Policy and lifecycle race | Changed policy/tenant/actor between begin, callback and join prevents stale authorization. | L1 |
+| TR-18 | Accessible branded UX | Mobile/keyboard/screen reader and two-brand contrast; errors and destination respect global CLASSIC/MODERN user choice. | L1 |
+| TR-20 | Secrets and contact minimization | No OTP, token, invitation URL or contact PII in unapproved logs/analytics/screenshots; no financial payload to delivery vendors. | L1 internal; L2 later |
+| TA-08 | Asset safety | Unsafe logo/HTML/JS/CSS/URL, SSRF and oversized assets rejected; approved immutable assets preserve referenced versions. | L1 |
+| TA-09 | Public versus preview | Publish updates the public allowlist; private drafts/settings/secrets remain private and preview uses scoped synthetic data. | L1 |
+| TA-16 | Browser write security | Origin/CSRF/session generation/replay, role expiry and stale tabs protect mutations. | L1 |
+
+## Deliverables and handoff
+
+Source-bound contracts/code/tests and required generated API/client/runbooks,
+scope/upgrade/recovery/privacy evidence, actual results and `reports/P2-40_REPORT.md`
+when execution begins. No execution report exists yet. A pure UI fake cannot
+close a required real internal integration; missing capability stays blocked.
+
+Review_required: false. Normal implementer-verified step closure follows the
+[step policy](../STEP_ACCEPTANCE_POLICY.md) only within approved scope and with
+current mandatory evidence. Independent phase acceptance is P2-52. No phase,
+provider/real delivery or deployment acceptance is implied by this document.
