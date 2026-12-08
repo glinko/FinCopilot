@@ -325,3 +325,42 @@ revisions. The changed non-default load module was explicitly excluded from that
 ordinary-fixture comparison; it is not used by the selected F1 cases. Its own
 actual load execution is still required. This preserves each artifact's execution
 revision and does not fabricate a single-revision full-suite run.
+
+## First complete load set — fb063a1
+
+Actual isolated receipts retain both passing and failing results; the operator
+pipeline exits1 overall and no all-green load claim is made.
+
+- Capacity passes:10000 rows, setup39.96s, DB42964659bytes, projected1M relation
+  growth2619801600bytes, exact protected reference/event counts. CPU0.5 actual
+  NanoCpus500000000; DB-loss and owned cleanup checks pass. The conservative
+  all-WAL-unrecycled estimate9622369619bytes is a model, not resident WAL.
+- The actual25000-record writer profile passes both full500-page50-row passes:
+  elapsed590.45s/420.23s, per-page P951.391s/1.024s, zero errors, same canonical
+  IDs/versions/transaction.created counts and exact totals. It retains unknown
+  history coverage. Operations/s are pages/s including full verification time,
+  not claimed records/s. DB-loss and owned cleanup checks pass.
+- The100-connection case fails its exact aggregate assertion. Source inspection
+  proves99 cloned fixture binding references differed from their canonical
+  connection external IDs. The actual writer correctly quarantined those rows
+  while truthfully completing the runs. The fixture correction preserves the
+  expected100 facts and adds actual100 mapping/per-run accepted/created/issues
+  assertions; it is not a product bypass or an expectation reduction.
+- The webhook case fails its first ACK assertion because the new test expected
+  HTTP200 while the accepted receiver returns204 with an empty body. It also
+  left a temporary principal reference that caused teardown FK failure. The
+  correction checks204/empty body and gives a dependent fixture ownership of
+  assignment/restoration before either parent teardown. The original failure is
+  retained; actual1000-event delivery still needs the corrected rerun.
+- The configured-privacy API burst records2 successful responses/50,48 failures,
+  error rate0.96, P952.469s; provider calls remain0. Original evidence does not
+  retain individual status codes/stages, so no specific timeout is asserted.
+  Source inspection identifies both global journal leases and same-session
+  transaction serialization as possible limits. A diagnostic-only retry retains
+  the exact workload/guards/targets, adds closed status/stage counters and a
+  separately timed post-burst recovery read. No privacy/auth contract changed.
+
+All failed profiles still verify nonce-owned resource cleanup. Their failures
+are separate from the passing F1, financial/security, OIDC and P1-23 checks.
+Fixture corrections/diagnostics are not passing native evidence until rerun;
+the1M reference aggregate remains unexecuted at this checkpoint.
