@@ -28,7 +28,7 @@ checks pass. Existing data, human grants and credentials preserved.
 At that application release:19 closed/26 visible, denominator unknown. No P1-20/phase acceptance/provider or
 worker activation. Historical failures and security follow-ups remain recorded.
 
-Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. No new phase or implementation task batch is authorized.
+Current step/phase governance: [STEP_ACCEPTANCE_POLICY.md](docs/implementation/STEP_ACCEPTANCE_POLICY.md). Ordinary Phase1+ steps may close after verified checks within the approved plan without independent step acceptance if no questions/deviations remain. Independent phase review/acceptance remains mandatory. Only the explicit P1-21/P1-22/P1-24 batch above is authorized; no new phase or additional task batch is authorized.
 
 Current coordination: advisory dependencies; P0-09/P0-14/P0-16 retain their
 accepted scopes and follow-ups. Phase0 has16/16 scoped task acceptances; F16-01/02
