@@ -360,3 +360,25 @@ activation, independent journal/commit guard, restricted verified worker receipt
 manual provider/backup stages and conflicting sequential replay limitation are
 now reflected in those authoritative security documents. No new policy, duration,
 role or runtime change was introduced by this documentation reconciliation.
+
+## Actual broker publication regression and correction
+
+Native source988b6fb reached314passes before failing at451.64s: PrivacyPublisher
+raised Celery QueueNotFound for fincopilot.privacy_export.v1. Physical AMQP queue
+declaration had not populated Celery's separate route registry while automatic
+queue creation was correctly disabled. OIDC/preview checks did not run afterward.
+This is a retained actual failure, not successful broker evidence.
+
+Candidatefb12f8f registers the declared closed queue set and exact task/queue/
+direct-exchange routes in the publisher, with persistent JSON protocol2 delivery
+and ignored results. Missing-queue creation remains disabled. Two meaningful
+contract tests use actual Celery send_task routing and Kombu memory transport,
+then read both action messages and assert exact opaque body, redacted argument
+headers, persistence, exchange/routing key and unknown-queue denial. They do not
+stub send_task and are not reported as RabbitMQ tests. Owned checks:2passed/3.10s,
+Ruff passed, Linux-platform mypy135passed. Actual dedicated broker/idle expiry
+rerun remains with root. No migration or financial initial-sync file changed.
+
+Root separately reports native golden proof at99f22bc passed. Its exact count/
+command and final combined regression evidence remain in coordinator records;
+no broader passing claim is inferred from that notification.
