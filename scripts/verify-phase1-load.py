@@ -54,7 +54,76 @@ CAPACITY_FIELDS = {
     "unrecycled_wal_projection_bytes",
     "conservative_planning_bytes",
     "planning_is_guaranteed_bound",
+    "protected_plan",
 }
+
+
+PLAN_NODES = frozenset(
+    {
+        "Limit",
+        "Sort",
+        "Incremental Sort",
+        "Nested Loop",
+        "Hash Join",
+        "Merge Join",
+        "Seq Scan",
+        "Index Scan",
+        "Index Only Scan",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "BitmapAnd",
+        "BitmapOr",
+        "Hash",
+        "Materialize",
+        "Memoize",
+        "Result",
+        "Subquery Scan",
+        "CTE Scan",
+        "Function Scan",
+        "Values Scan",
+        "Aggregate",
+        "Unique",
+        "Append",
+        "Merge Append",
+        "Gather",
+        "Gather Merge",
+        "WindowAgg",
+        "ProjectSet",
+        "SetOp",
+        "Recursive Union",
+        "WorkTable Scan",
+        "LockRows",
+        "Tid Scan",
+        "Tid Range Scan",
+    }
+)
+
+
+def validate_plan(value):
+    if type(value) is not dict or set(value) != {
+        "scope",
+        "node_types",
+        "estimated_rows",
+        "estimated_cost",
+    }:
+        raise ValueError("Only closed protected plan summaries are permitted")
+    if value["scope"] != "authorized_owner_rls":
+        raise ValueError("Unexpected plan authority label")
+    nodes = value["node_types"]
+    if (
+        type(nodes) is not list
+        or not 1 <= len(nodes) <= len(PLAN_NODES)
+        or any(type(node) is not str or node not in PLAN_NODES for node in nodes)
+        or nodes != sorted(set(nodes))
+    ):
+        raise ValueError("Unexpected plan node labels")
+    integer(value["estimated_rows"])
+    if value["estimated_rows"] > 2**63 - 1:
+        raise ValueError("Unbounded estimated cardinality")
+    cost = value["estimated_cost"]
+    if type(cost) not in {int, float} or not math.isfinite(cost) or cost < 0:
+        raise ValueError("Invalid estimated plan cost")
+    return value
 
 
 def module(name):
@@ -122,6 +191,7 @@ def validate_capacity(value, fixture_sha256):
         "relations_after",
         "planning_is_guaranteed_bound",
         "setup_seconds",
+        "protected_plan",
     }:
         integer(value[field])
     if (
@@ -141,6 +211,7 @@ def validate_capacity(value, fixture_sha256):
             integer(relation["index_bytes"])
     if not value["conservative_planning_bytes"] > value["database_bytes"] > 0:
         raise ValueError("Invalid measured planning estimate")
+    validate_plan(value["protected_plan"])
     return value
 
 
@@ -215,6 +286,8 @@ def validate_observations(profile, rows, fixture_sha256):
         "events_per_request",
         "ack_target_p95_seconds",
         "notification_completion_p95_seconds",
+        "error_rate",
+        "provider_acquisition_attempts",
     }
     flags = {
         "preserved_identities",
@@ -230,10 +303,25 @@ def validate_observations(profile, rows, fixture_sha256):
         "transport": {"asgi_in_process_real_pg_bff", "signed_asgi_then_actual_rabbitmq_cli"},
     }
     for row in rows:
-        if type(row) is not dict or set(row) - numeric - flags - set(closed) - {"footprint"}:
+        if type(row) is not dict or set(row) - numeric - flags - set(closed) - {
+            "footprint",
+            "protected_plan",
+        }:
             raise ValueError("Unexpected load observation fields")
         if row.get("profile") != profile or integer(row.get("operations"), 1) < 1:
             raise ValueError("Unsuccessful load observations")
+        operations = integer(row["operations"], 1)
+        failures = integer(row.get("failures"))
+        if failures > operations:
+            raise ValueError("Invalid failed operation count")
+        if "error_rate" in row and (
+            type(row["error_rate"]) not in {int, float}
+            or not math.isfinite(row["error_rate"])
+            or row["error_rate"] != failures / operations
+        ):
+            raise ValueError("Error rate disagrees with observed attempts")
+        if "provider_acquisition_attempts" in row:
+            integer(row["provider_acquisition_attempts"])
         for key, value in row.items():
             if key in numeric:
                 if type(value) not in {int, float} or not math.isfinite(value) or value < 0:
@@ -244,6 +332,8 @@ def validate_observations(profile, rows, fixture_sha256):
             elif key in closed:
                 if value not in closed[key]:
                     raise ValueError("Unexpected observation label")
+            elif key == "protected_plan":
+                validate_plan(value)
             elif key == "footprint":
                 if set(value) != RELATIONS:
                     raise ValueError("Unexpected measured relations")
