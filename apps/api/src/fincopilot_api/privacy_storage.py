@@ -379,15 +379,18 @@ class SuppressionJournal:
         finally:
             _release_lease(lease)
 
-    async def acquire_async(self) -> AbstractContextManager[None]:
+    async def acquire_async(self, wait_seconds: float = 0.35) -> AbstractContextManager[None]:
         """Already-entered lease for trusted async SQLAlchemy/API integration.
 
-        Wait only for local authority contention, with a fixed350ms ceiling.
+        Wait only for local authority contention, using the caller's existing
+        readiness budget (maximum5s); pure/internal callers default to350ms.
         Workers retain nonblocking lock/retry semantics. Callers must release
         the returned manager exactly once after actual transaction completion.
         """
+        if type(wait_seconds) not in (int, float) or not 0 < wait_seconds <= 5:
+            raise PrivacyUnavailable()
         loop = asyncio.get_running_loop()
-        deadline = loop.time() + 0.35
+        deadline = loop.time() + wait_seconds
         while True:
             if loop.time() >= deadline:
                 raise PrivacyUnavailable()
@@ -402,8 +405,8 @@ class SuppressionJournal:
                 await asyncio.sleep(min(0.005, remaining))
 
     @asynccontextmanager
-    async def async_lock(self) -> AsyncIterator[None]:
-        manager = await self.acquire_async()
+    async def async_lock(self, wait_seconds: float = 0.35) -> AsyncIterator[None]:
+        manager = await self.acquire_async(wait_seconds)
         try:
             yield
         finally:

@@ -83,7 +83,7 @@ async def authority_ready(settings: Settings, sessions: async_sessionmaker[Async
     try:
         control = control_for(settings)
         journal = SuppressionJournal(control)
-        async with journal.async_lock():
+        async with journal.async_lock(settings.readiness_timeout):
             _, head = journal.verified_locked()
             async with session_scope(sessions) as database:
                 await check_head(database, head, control.instance_id)
@@ -114,7 +114,7 @@ async def transaction(
     control = control_for(request.app.state.settings)
     journal = SuppressionJournal(control)
     # Global lock order: private journal -> existing browser session -> source roots.
-    async with journal.async_lock():
+    async with journal.async_lock(request.app.state.settings.readiness_timeout):
         _, head = journal.verified_locked()
         async with browser_tenant_transaction(request, principal, tenant) as context:
             await check_head(context.session, head, control.instance_id)

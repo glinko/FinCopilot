@@ -327,3 +327,31 @@ async def test_async_waiter_times_out_and_cancelled_wait_does_not_leak_physical_
     async with journal.async_lock():
         assert journal.verified_locked()[1].seq == 0
     assert await asyncio.to_thread(try_private_lock, journal) is True
+
+
+@pytest.mark.parametrize("budget", [0, -1, 5.01, True, "2", float("nan"), float("inf")])
+async def test_async_authority_wait_rejects_invalid_or_unbounded_budget(tmp_path, budget):
+    journal = SuppressionJournal(control(tmp_path))
+    with pytest.raises(PrivacyUnavailable):
+        await journal.acquire_async(budget)
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "O_NOFOLLOW"),
+    reason="Private file boundary requires native no-follow semantics",
+)
+async def test_async_waiter_can_use_existing_api_readiness_budget(tmp_path):
+    journal = SuppressionJournal(control(tmp_path))
+    journal.initialize_for_operator()
+    entered = asyncio.Event()
+
+    async def waiter():
+        async with journal.async_lock(2.0):
+            entered.set()
+
+    with journal.lock():
+        pending = asyncio.create_task(waiter())
+        await asyncio.sleep(0.4)
+        assert not entered.is_set()
+    await asyncio.wait_for(pending, 1.5)
+    assert entered.is_set()
