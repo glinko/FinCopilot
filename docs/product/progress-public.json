@@ -467,6 +467,7 @@
     }
   ],
   "changelog": [
+    "2026-12-07: Maintainer authorized parallel P1-21 privacy, P1-22 usage/observability and P1-24 synthetic scenarios. Independent implementation starts in isolated branches; privacy policy decision pending. P1-23 remains optional/unselected;20 completed steps and phase boundaries unchanged. No application rollout.",
     "2026-12-07: P1-20 completed under delegated verification after approved ADR-022 recipient read/list API/UI. Native unit/web/PostgreSQL, real OIDC/Owner/recipient and strict preview checks pass;20 source steps closed. Application remains on accepted P1-19 review/synthetic; no deployment or phase acceptance.",
     "2026-12-07: P1-20 Owner financial API/UI entered source review after native unit/web/PostgreSQL, real OIDC and preview verification. Limited recipient API/UI decision pending;19 completed steps remain. Runtime stays on accepted P1-19 review/synthetic; no application deployment.",
     "2026-12-07: Accepted main91255b1 published review/synthetic through schema0028. OIDC/session-concurrency and atomic reset repairs included; health/ready200, six healthy services, private/public browser checks and retained data/access verified.19 completed steps, unknown percentage; no provider/worker activation. CI security-history and hosted preview remain follow-ups.",

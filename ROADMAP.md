@@ -1,13 +1,19 @@
 # Financial Copilot — Development Roadmap
 
-Current development: P1-20 completed by implementer verification under the approved
-step policy, tested source34255f3 on codex/p1-20-financial-ui. ADR-022 records the
-maintainer-approved narrow recipient read/list API/UI.657 units,112 web/8 Node,
-383 current PG cases (79 exact broker omissions), actual OIDC and12 strict preview
-cases pass, with protected0028 recovery. See the [report](docs/implementation/phase-01/reports/P1-20_REPORT.md).
-Phase1 has20 closed steps/26 visible; denominator/percentage and phase acceptance
-remain unapproved. P1-21 is next on a fresh continuation; no second task starts.
-P1-20 remains source work, with no application deployment or provider activation.
+Current development: the maintainer explicitly authorized the recommended parallel
+P1-21/P1-22/P1-24 batch after feasibility review. Three isolated task branches feed
+codex/p1-21-24-integration from mainfc54fd8; [coordination report](docs/implementation/phase-01/reports/P1-21_22_24_BATCH.md).
+P1-23 manual/CSV remains optional and unselected; P1-25/26 are not dispatched.
+P1-21's bounded Sandbox policy proposal is [ADR-023](docs/decisions/ADR-023-sandbox-privacy-lifecycle.md),
+awaiting the actual maintainer decision before affected implementation. Independent
+usage/scenario work proceeds. Shared migrations/API generation and native checks
+are serialized; no push/main integration, app deployment or new infrastructure.
+
+P1-20 is completed and integrated/pushed to mainfc54fd8. Its tested34255f3 source
+and full evidence remain in the [report](docs/implementation/phase-01/reports/P1-20_REPORT.md).
+Phase1 remains20 closed steps/26 visible with unknown mandatory denominator and
+percentage; independent phase acceptance remains separate. New batch progress is
+implementation, not acceptance or a passing test claim.
 
 Latest progress-only publication:5d6ed79 at2026-12-08T11:57:20Z shows
 Phase1/P1-20,20 closed/26 visible, unknown percentage, stale=false, HTTPS200.

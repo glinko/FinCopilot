@@ -1,5 +1,11 @@
 # Phase 1 — Financial Data Foundation
 
+Current assigned batch: P1-21/P1-22/P1-24 in parallel from mainfc54fd8, explicitly
+authorized by the maintainer after feasibility review. See [coordination](reports/P1-21_22_24_BATCH.md).
+P1-23 is unselected optional work; P1-25/26 remain pending. ADR-023 proposal is the
+actual bounded privacy policy decision; independent implementation continues.
+No new step acceptance, denominator, deployment, provider call or infrastructure.
+
 Latest roadmap-only refresh from5d6ed79 at2026-12-08T11:57:20Z:
 Phase1/P1-20,20 completions, no percentage, stale=false, HTTPS200. Actual runtime
 release/images/start times are unchanged; application remains91255b1/0028.
