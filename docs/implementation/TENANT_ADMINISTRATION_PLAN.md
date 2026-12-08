@@ -14,6 +14,11 @@ TADM-01 through TADM-06 must use the Tenant administrator example for overview,
 English copy, minimum data and last-admin/revocation behavior, adapting its local
 simulations to real verified APIs. Design acceptance is not pack/execution approval.
 
+Current task mapping: [Phase02 draft pack](phase-02/README.md). TADM-01/02 -> P2-31, TADM-03 -> P2-32, TADM-04 -> P2-33, TADM-05/06 -> P2-34 and P2-23/24.
+The pack/checklist is prepared, not accepted for execution; further Phase03
+documentation is deferred until Phase02 development. Historical future-pack
+wording below means final reviewed mapping, not that no draft now exists.
+
 ## 1. Placement and continuation handoff
 
 Plan a separate tenant-administration track during Phase 2 reconciliation,

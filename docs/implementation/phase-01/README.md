@@ -70,6 +70,12 @@ ordinary testing step, not a phase approval gate. One step per invocation remain
 
 ## Current planning
 
+The [Phase02 draft37-step pack](../phase-02/README.md) and public checklist are now
+prepared. MODERN and Quiltt MX/Finicity are planned there, not added to an already
+accepted P1 scope or current separate P1-23/25 assignment. Final P1-26 closure,
+updated reconciliation, pack review and explicit Phase02 execution remain gates.
+Further Phase03 documentation is deferred until Phase02 development.
+
 Current planning addition: [PLAN-P1-HISTORY-001](HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md)
 is incorporated as seven proposed sections in the
 [roadmap register](../../../ROADMAP.md#6-proposed-history-and-synchronization-work--plan-p1-history-001),
@@ -117,7 +123,7 @@ The2026-12-06 [P0-15 confirmation](../phase-00/P0-15_ACCEPTANCE.md) now makes16/
 scoped task acceptances, retaining F16-01/02 and all failed/missing evidence.
 This is not an automatic task-order block to the authorized P1-01 audit.
 
-## Current execution and review scope
+## Historical initial-pack execution and review scope
 
 P1-01 refreshes the source reconciliation and extension map, validates unchanged
 interfaces and records material decisions for review. No provider integration,
@@ -160,7 +166,7 @@ Use actual non-bypass PostgreSQL/runtime role, broker/worker and browser integra
 
 For new migrations append versions; preserve applied history, nonempty data and recovery evidence. Record compatibility, protected synthetic upgrade/restore, rollback or forward-fix and authorization generation/lock order. No runtime enablement, migration, retention period, paid call or external agreement is approved here.
 
-Review evidence must identify the actual source/document revision, exact commands/environment/exit codes, limits and unresolved obligations. Independent maintainer acceptance is mandatory for financial/security changes. A green mock test does not close an external verification item. Sandbox Ready and Production Ready remain separate; P1-26 cannot declare full Sandbox Ready with mandatory Quiltt/FinGoal items unverified.
+Review evidence must identify the actual source/document revision, exact commands/environment/exit codes, limits and unresolved obligations. Normal Phase1+ steps follow STEP_ACCEPTANCE_POLICY without a redundant independent step gate when the approved plan and current mandatory evidence are satisfied; unresolved material decisions and independent phase acceptance still apply. A green mock test does not close an external verification item. Sandbox Ready and Production Ready remain separate; P1-26 cannot declare full Sandbox Ready with mandatory Quiltt/FinGoal items unverified.
 
 ## Decisions and planning handoff
 

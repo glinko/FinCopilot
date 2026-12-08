@@ -4,7 +4,8 @@
   ],
   "public_task_phases": [
     0,
-    1
+    1,
+    2
   ],
   "project": "Financial Copilot",
   "description": "Read-only financial intelligence for personal, household and small-business finances. Review data is synthetic.",
@@ -18,12 +19,12 @@
       "Twenty-three steps are closed, including bounded local financial views and approved read-only business portions over independent grants. Original bank facts and independent access grants remain authoritative. Source work and application activation remain separate; numerical progress awaits denominator approval. Proposed PLAN-P1-HISTORY-001 sections: HIST-01 contract/rights verification; HIST-02 changed-range ingestion and reconciliation; HIST-03 local-history reads/freshness; HIST-04 enrichment reuse; HIST-05 storage/key/recovery protection; HIST-06 retention/export/erasure; HIST-07 measured calls/quotas/cost. These are proposed follow-ups, not new completed tasks or approved policies."
     ],
     "2": [
-      "Understand cash flow, spending and recurring patterns.",
-      "Clear deterministic financial insights grounded in available records."
+      "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
+      "Planned Phase 02 checklist: shared exact analytics, baseline Safe to Spend, CLASSIC/MODERN presentations, separate tenant/system administration and Quiltt MX/Finicity Sandbox work. Tasks are pending; checklist visibility is not execution or denominator approval."
     ],
     "3": [
-      "Review mixed-use business expenses and prepare supporting information.",
-      "User-reviewed business attribution and tax readiness, without automatic deductibility claims."
+      "Review mixed-use business expenses and supporting information in a later phase.",
+      "Existing provisional Phase 3 draft is retained. Further documentation work is deferred until Phase 2 development by the maintainer; no Phase 3 pack or execution is approved."
     ],
     "4": [
       "Explore forecasts and financial scenarios.",
@@ -88,7 +89,44 @@
     "P1-23": "Planned manual accounts and CSV import; scope and optionality remain subject to approval.",
     "P1-24": "Extended synthetic provider scenarios for lifecycle, recovery and financial edge cases.",
     "P1-25": "Integrated financial, security and regression verification against the intended source.",
-    "P1-26": "Independent Phase 1 completion review, reconciliation and authorized handoff."
+    "P1-26": "Independent Phase 1 completion review, reconciliation and authorized handoff.",
+    "P2-01": "Repository reconciliation and roadmap decision. Inspect prior implementation and verify tests. Produce the reconciliation report, revised specification, ADR decisions and blocker list.",
+    "P2-02": "Authorized analytics scope and evidence contracts. Implement or extend scope resolution, authorized repositories and scoped evidence references. Test household, business and partial allocation access from day one.",
+    "P2-03": "Financial metric catalog and golden fixtures. Define exact money, date and status policies; create the metric registry and documented reference fixtures. Reuse Phase 1 money types and normalization.",
+    "P2-04": "Economic relationship model and review states. Extend existing relationship/transfer candidates with lifecycle, evidence, revision and confirmation constraints. Add minimal migrations and review service.",
+    "P2-05": "Transfer and credit card settlement matching. Implement indexed candidate detection, deterministic confirmed relationships and review fallback. Handle one-sided evidence and cross-context transfers without fabricating counterparties.",
+    "P2-06": "Refund, financing and unresolved contribution policies. Implement refund matching, current-period refund contribution, financing separation and unresolved activity. Preserve unsupported owner-transfer and reimbursement classifications for review.",
+    "P2-07": "Spending and category analytics. Implement category, merchant, period and allocation breakdowns. Separate gross, refunds and net. Preserve unknown buckets and exact totals.",
+    "P2-08": "Income, balances and cash-flow analytics. Implement income sources, unique account balances, liabilities, observed cash movement and historical snapshot views. Avoid unsupported profit and net-worth claims.",
+    "P2-09": "Comparable period and merchant trend analytics. Implement equivalent-period comparisons, absolute/relative changes and evidence-based contributors. Detect incompatible coverage and zero denominators.",
+    "P2-10": "Recurring series detection and evidence. Build cadence inference, merchant grouping, evidence evaluation and candidate state management. Respect user corrections and data coverage.",
+    "P2-11": "Planning inputs and commitments calendar. Implement confirmed/manual occurrences, expected income, eligible accounts, reserve semantics and settlement matching. Reuse existing goals or commitments where appropriate.",
+    "P2-12": "Baseline liquidity and Safe to Spend. Implement the time-ordered minimum-headroom algorithm and no-future-income sensitivity. Handle pending balance semantics and missing input abstention.",
+    "P2-13": "Analytics readiness and data-quality extensions. Add metric-specific prerequisites to existing readiness contract. Define partial, stale, unknown and blocked responses.",
+    "P2-14": "Deterministic insight rules and lifecycle. Implement documented rules, verified template parameters, evidence links, deduplication, priority, dismissal and invalidation.",
+    "P2-15": "Analytics API and typed frontend contracts. Extend existing API, pagination, response envelopes, optimistic concurrency and generated clients. Document evidence references and data revisions.",
+    "P2-16": "Personal and household Today dashboards. Build Today using actual API results, including coverage, freshness, optional planning estimate and insights. Reuse workspace selector and design system.",
+    "P2-17": "Business and unified dashboards. Build business cash and spending views, separate financial contexts and de-duplicated observed totals. Label cash-based metrics and allocations.",
+    "P2-18": "Understand charts and evidence drill-down. Implement category and merchant charts, comparisons, income and cash flow, filters and evidence browsing. Provide accessible table alternatives.",
+    "P2-19": "Review inbox and recurring/commitment UI. Extend the existing transaction review workflow with relationship, recurrence and unresolved classification actions. Build the upcoming commitments list/calendar.",
+    "P2-20": "Future preview and planning explanations. Provide the baseline short-horizon plan, assumptions, reserve and minimum headroom explanations; or only commitments if P2-01 defers the estimate.",
+    "P2-21": "Event consumers, invalidation and rebuild. Integrate existing durable event infrastructure. Invalidate affected periods and scopes, re-evaluate recurring series and insights, and reconcile after failures.",
+    "P2-22": "Privacy lifecycle and derived-data security. Extend revocation, deletion, export and restore controls to new entities, caches, evidence and queued jobs. Perform targeted threat-model updates throughout development.",
+    "P2-23": "Observability, performance and regression testing. Add bounded metrics, instrument latency and readiness, inspect query plans, run synthetic load and fault scenarios. Document measured results.",
+    "P2-24": "End-to-end synthetic demo and integration tests. Validate all six Phase 0 personas, including multiple businesses, household access, mixed accounts, financial stress and irregular income. Run full regression and accessibility checks.",
+    "P2-26": "Shared presentation contracts and mode preference. Reconcile shared view models, routes and versioned user-plus-tenant preference; new users default to MODERN after availability, existing users retain CLASSIC unless they explicitly switch. Keep defaults separate from permissions.",
+    "P2-27": "MODERN Present and Past desktop and mobile. Deliver the first useful MODERN Present/Past slice on shared APIs after the first verified CLASSIC Personal dashboard. Do not wait for every Classic chart; later contexts extend the same shared components.",
+    "P2-28": "Quiltt MX and Finicity Sandbox capability contracts. Reconcile each upstream through Quiltt against actual owned Sandbox configuration, pinned transport/schema, allowed products, rights and cost limits; keep configuration evidence separate from app connectivity.",
+    "P2-29": "Quiltt MX and Finicity connect and canonical ingestion. Extend the existing protected Sandbox reader/Connector lifecycle for approved MX and Finicity origins: connect, server verification, discovery, initial/history/incremental acquisition and authorized local reads.",
+    "P2-30": "MX and Finicity hosted Sandbox evidence and handoff. Prove browser-to-Quiltt-to-backend-to-PostgreSQL-to-API/UI separately for MX and Finicity. Record per-upstream connect, canonical import, history, lifecycle, cleanup and unsupported scenarios.",
+    "P2-31": "Tenant participants and tenant-role management. Implement the minimum selected-tenant directory and lifecycle/tenant_user versus tenant_admin management under the accepted tenant-administration scope.",
+    "P2-32": "Tenant invitation lifecycle. Create/list/resend/cancel scoped invitations and explicit verified-recipient acceptance without global user search or implicit email/domain enrollment.",
+    "P2-33": "Organization settings and administrative history. Implement safe versioned display name/allowed branding settings and a dedicated minimum administrative activity projection for these tenant actions.",
+    "P2-34": "Tenant administration dashboard. Deliver the accepted English organization/participants/invitations/settings/activity overview using verified generated APIs, not mockup local arrays.",
+    "P2-35": "System operations grants and technical projections. Define and implement separately authorized operations-principal/environment/capability read projections over verified P0-13/P1-22 telemetry and minimum tenant operations metadata.",
+    "P2-36": "Sanitized incident workflow and operations audit. Implement acknowledge/eligible-responder assignment/sanitized note/resolve/reopen for technical incident records with revisions and actual actor audit.",
+    "P2-37": "System administration console. Deliver the accepted English system health/incidents/runbooks/usage and minimum tenant operations overview with current environment-scoped authority.",
+    "P2-25": "Completion review and Phase 3\u20134 handoff. Independent completion review after the entire reconciled Phase 2 scope; implementation is not started."
   },
   "acceptance": {
     "P0-01": {
@@ -317,7 +355,44 @@
     "P1-20": "Verified bounded canonical history/account/review/readiness API and UI, exact allocations and protected drafts, plus approved eight-field recipient reads over existing grants. Actual PostgreSQL and OIDC recipient/source/consent negatives pass. Source work only; application release remains on P1-19.",
     "P1-21": "Verified approved synthetic lifecycle: fresh action-bound OIDC, protected encrypted scoped exports, truthful local/external/backup stages and independent restore suppression. Existing recipient grants expose only eight permitted fields. Source work only; the live application stays on P1-19.",
     "P1-22": "Verified durable scoped provider attempts/outcomes, exact manual rate estimates and quota windows, private bounded metrics and privacy queue/budget independence. Unknown prices remain unknown; estimates are not invoices. No paid/live activation.",
-    "P1-24": "Verified fifteen deterministic failure/recovery scenarios with an independent evaluation oracle and exact 10000-transaction replay through restricted writers. Stable identities, exact money, history and events preserved. Mock verification does not establish vendor capabilities."
+    "P1-24": "Verified fifteen deterministic failure/recovery scenarios with an independent evaluation oracle and exact 10000-transaction replay through restricted writers. Stable identities, exact money, history and events preserved. Mock verification does not establish vendor capabilities.",
+    "P2-01": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-02": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-03": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-04": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-05": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-06": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-07": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-08": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-09": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-10": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-11": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-12": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-13": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-14": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-15": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-16": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-17": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-18": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-19": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-20": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-21": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-22": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-23": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-26": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-27": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-28": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-29": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-30": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-31": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-32": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-33": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-34": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-35": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-36": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-25": "Planned Phase 02 step. No implementation or completion acceptance recorded."
   },
   "tests": {
     "P0-07": [
@@ -496,6 +571,117 @@
     "P1-24": [
       "Synthetic Mock success does not verify Quiltt/FinGoal coverage, rights or live-bank behavior. Default generator/registry activation is unchanged.",
       "Golden uses50-row pages for each of two full200-page snapshots with unchanged SQL deadlines; no all-page-size performance guarantee."
+    ],
+    "P2-01": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-02": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-03": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-04": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-05": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-06": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-07": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-08": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-09": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-10": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-11": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-12": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-13": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-14": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-15": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-16": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-17": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-18": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-19": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-20": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-21": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-22": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-23": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-24": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-26": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-27": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-28": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-29": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-30": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-31": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-32": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-33": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-34": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-35": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-36": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-37": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+    ],
+    "P2-25": [
+      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ]
   },
   "changes": [
@@ -507,6 +693,7 @@
     }
   ],
   "changelog": [
+    "Phase 02 checklist added on maintainer request: MODERN and Quiltt MX/Finicity are planned alongside analytics and separate admin dashboards. All Phase 02 steps remain pending; Phase 03 documentation is deferred until Phase 02 development.",
     "Bounded P1-21/P1-22/P1-24 batch completed under delegated verification after approved Sandbox ADR-023:524 real integration cases,784 units, real OIDC,12 preview and10000-record golden pass.23 source steps closed; no phase acceptance or application deployment.",
     "2026-12-07: Maintainer authorized parallel P1-21 privacy, P1-22 usage/observability and P1-24 synthetic scenarios. Independent implementation starts in isolated branches; privacy policy decision pending. P1-23 remains optional/unselected;20 completed steps and phase boundaries unchanged. No application rollout.",
     "2026-12-07: P1-20 completed under delegated verification after approved ADR-022 recipient read/list API/UI. Native unit/web/PostgreSQL, real OIDC/Owner/recipient and strict preview checks pass;20 source steps closed. Application remains on accepted P1-19 review/synthetic; no deployment or phase acceptance.",

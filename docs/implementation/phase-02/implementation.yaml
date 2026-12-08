@@ -1,0 +1,452 @@
+schema_version: 1
+phase: 2
+name: Core Dashboard and Financial Analytics
+status: pending
+specification: ../../phases/PHASE_02_FINANCIAL_ANALYTICS.md
+execution_protocol: ../EXECUTION_PROTOCOL.md
+status_values:
+- pending
+- ready
+- in_progress
+- blocked
+- review
+- completed
+- reopened
+tasks:
+- id: P2-01
+  name: Repository reconciliation and roadmap decision
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P1-26
+  start_dependencies: []
+  specification: P2-01_REPOSITORY_RECONCILIATION_AND_ROADMAP_DECISION.md
+  report: reports/P2-01_REPORT.md
+- id: P2-02
+  name: Authorized analytics scope and evidence contracts
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-01
+  start_dependencies: []
+  specification: P2-02_AUTHORIZED_ANALYTICS_SCOPE_AND_EVIDENCE_CONTRACTS.md
+  report: reports/P2-02_REPORT.md
+- id: P2-03
+  name: Financial metric catalog and golden fixtures
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-01
+  - P2-02
+  start_dependencies: []
+  specification: P2-03_FINANCIAL_METRIC_CATALOG_AND_GOLDEN_FIXTURES.md
+  report: reports/P2-03_REPORT.md
+- id: P2-04
+  name: Economic relationship model and review states
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-02
+  - P2-03
+  start_dependencies: []
+  specification: P2-04_ECONOMIC_RELATIONSHIP_MODEL_AND_REVIEW_STATES.md
+  report: reports/P2-04_REPORT.md
+- id: P2-05
+  name: Transfer and credit card settlement matching
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-04
+  start_dependencies: []
+  specification: P2-05_TRANSFER_AND_CREDIT_CARD_SETTLEMENT_MATCHING.md
+  report: reports/P2-05_REPORT.md
+- id: P2-06
+  name: Refund, financing and unresolved contribution policies
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-04
+  start_dependencies: []
+  specification: P2-06_REFUND_FINANCING_AND_UNRESOLVED_CONTRIBUTION_POLICIES.md
+  report: reports/P2-06_REPORT.md
+- id: P2-07
+  name: Spending and category analytics
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-03
+  - P2-05
+  - P2-06
+  start_dependencies: []
+  specification: P2-07_SPENDING_AND_CATEGORY_ANALYTICS.md
+  report: reports/P2-07_REPORT.md
+- id: P2-08
+  name: Income, balances and cash-flow analytics
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-03
+  - P2-05
+  - P2-06
+  start_dependencies: []
+  specification: P2-08_INCOME_BALANCES_AND_CASH_FLOW_ANALYTICS.md
+  report: reports/P2-08_REPORT.md
+- id: P2-09
+  name: Comparable period and merchant trend analytics
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-07
+  - P2-08
+  start_dependencies: []
+  specification: P2-09_COMPARABLE_PERIOD_AND_MERCHANT_TREND_ANALYTICS.md
+  report: reports/P2-09_REPORT.md
+- id: P2-10
+  name: Recurring series detection and evidence
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-05
+  - P2-06
+  - P2-08
+  start_dependencies: []
+  specification: P2-10_RECURRING_SERIES_DETECTION_AND_EVIDENCE.md
+  report: reports/P2-10_REPORT.md
+- id: P2-11
+  name: Planning inputs and commitments calendar
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-02
+  - P2-10
+  start_dependencies: []
+  specification: P2-11_PLANNING_INPUTS_AND_COMMITMENTS_CALENDAR.md
+  report: reports/P2-11_REPORT.md
+- id: P2-12
+  name: Baseline liquidity and Safe to Spend
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-08
+  - P2-11
+  start_dependencies: []
+  specification: P2-12_BASELINE_LIQUIDITY_AND_SAFE_TO_SPEND.md
+  report: reports/P2-12_REPORT.md
+- id: P2-13
+  name: Analytics readiness and data-quality extensions
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-03
+  - P2-07
+  - P2-08
+  - P2-09
+  - P2-10
+  - P2-11
+  - P2-12
+  start_dependencies: []
+  specification: P2-13_ANALYTICS_READINESS_AND_DATA_QUALITY_EXTENSIONS.md
+  report: reports/P2-13_REPORT.md
+- id: P2-14
+  name: Deterministic insight rules and lifecycle
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-09
+  - P2-10
+  - P2-13
+  start_dependencies: []
+  specification: P2-14_DETERMINISTIC_INSIGHT_RULES_AND_LIFECYCLE.md
+  report: reports/P2-14_REPORT.md
+- id: P2-15
+  name: Analytics API and typed frontend contracts
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-07
+  - P2-08
+  - P2-09
+  - P2-10
+  - P2-11
+  - P2-12
+  - P2-13
+  - P2-14
+  start_dependencies: []
+  specification: P2-15_ANALYTICS_API_AND_TYPED_FRONTEND_CONTRACTS.md
+  report: reports/P2-15_REPORT.md
+- id: P2-16
+  name: Personal and household Today dashboards
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-15
+  start_dependencies: []
+  specification: P2-16_PERSONAL_AND_HOUSEHOLD_TODAY_DASHBOARDS.md
+  report: reports/P2-16_REPORT.md
+- id: P2-17
+  name: Business and unified dashboards
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-15
+  - P2-16
+  start_dependencies: []
+  specification: P2-17_BUSINESS_AND_UNIFIED_DASHBOARDS.md
+  report: reports/P2-17_REPORT.md
+- id: P2-18
+  name: Understand charts and evidence drill-down
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-15
+  start_dependencies: []
+  specification: P2-18_UNDERSTAND_CHARTS_AND_EVIDENCE_DRILL_DOWN.md
+  report: reports/P2-18_REPORT.md
+- id: P2-19
+  name: Review inbox and recurring/commitment UI
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-04
+  - P2-10
+  - P2-11
+  - P2-15
+  start_dependencies: []
+  specification: P2-19_REVIEW_INBOX_AND_RECURRING_COMMITMENT_UI.md
+  report: reports/P2-19_REPORT.md
+- id: P2-20
+  name: Future preview and planning explanations
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-11
+  - P2-12
+  - P2-15
+  start_dependencies: []
+  specification: P2-20_FUTURE_PREVIEW_AND_PLANNING_EXPLANATIONS.md
+  report: reports/P2-20_REPORT.md
+- id: P2-21
+  name: Event consumers, invalidation and rebuild
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-04
+  - P2-07
+  - P2-08
+  - P2-10
+  - P2-14
+  start_dependencies: []
+  specification: P2-21_EVENT_CONSUMERS_INVALIDATION_AND_REBUILD.md
+  report: reports/P2-21_REPORT.md
+- id: P2-22
+  name: Privacy lifecycle and derived-data security
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-02
+  - P2-15
+  - P2-21
+  start_dependencies: []
+  specification: P2-22_PRIVACY_LIFECYCLE_AND_DERIVED_DATA_SECURITY.md
+  report: reports/P2-22_REPORT.md
+- id: P2-23
+  name: Observability, performance and regression testing
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-15
+  - P2-16
+  - P2-17
+  - P2-18
+  - P2-19
+  - P2-20
+  - P2-21
+  - P2-22
+  - P2-27
+  - P2-30
+  - P2-34
+  - P2-37
+  start_dependencies: []
+  specification: P2-23_OBSERVABILITY_PERFORMANCE_AND_REGRESSION_TESTING.md
+  report: reports/P2-23_REPORT.md
+- id: P2-24
+  name: End-to-end synthetic demo and integration tests
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-16
+  - P2-17
+  - P2-18
+  - P2-19
+  - P2-20
+  - P2-21
+  - P2-22
+  - P2-23
+  start_dependencies: []
+  specification: P2-24_END_TO_END_SYNTHETIC_DEMO_AND_INTEGRATION_TESTS.md
+  report: reports/P2-24_REPORT.md
+- id: P2-26
+  name: Shared presentation contracts and mode preference
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-01
+  - P2-02
+  start_dependencies: []
+  specification: P2-26_SHARED_PRESENTATION_CONTRACTS_AND_MODE_PREFERENCE.md
+  report: reports/P2-26_REPORT.md
+- id: P2-27
+  name: MODERN Present and Past desktop and mobile
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-26
+  - P2-15
+  - P2-16
+  start_dependencies: []
+  specification: P2-27_MODERN_PRESENT_AND_PAST_DESKTOP_AND_MOBILE.md
+  report: reports/P2-27_REPORT.md
+- id: P2-28
+  name: Quiltt MX and Finicity Sandbox capability contracts
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-01
+  - P2-02
+  start_dependencies: []
+  specification: P2-28_QUILTT_MX_AND_FINICITY_SANDBOX_CAPABILITY_CONTRACTS.md
+  report: reports/P2-28_REPORT.md
+- id: P2-29
+  name: Quiltt MX and Finicity connect and canonical ingestion
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-28
+  start_dependencies: []
+  specification: P2-29_QUILTT_MX_AND_FINICITY_CONNECT_AND_CANONICAL_INGESTION.md
+  report: reports/P2-29_REPORT.md
+- id: P2-30
+  name: MX and Finicity hosted Sandbox evidence and handoff
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-29
+  - P2-15
+  start_dependencies: []
+  specification: P2-30_MX_AND_FINICITY_HOSTED_SANDBOX_EVIDENCE_AND_HANDOFF.md
+  report: reports/P2-30_REPORT.md
+- id: P2-31
+  name: Tenant participants and tenant-role management
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-01
+  - P2-02
+  start_dependencies: []
+  specification: P2-31_TENANT_PARTICIPANTS_AND_TENANT_ROLE_MANAGEMENT.md
+  report: reports/P2-31_REPORT.md
+- id: P2-32
+  name: Tenant invitation lifecycle
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-31
+  start_dependencies: []
+  specification: P2-32_TENANT_INVITATION_LIFECYCLE.md
+  report: reports/P2-32_REPORT.md
+- id: P2-33
+  name: Organization settings and administrative history
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-31
+  - P2-32
+  start_dependencies: []
+  specification: P2-33_ORGANIZATION_SETTINGS_AND_ADMINISTRATIVE_HISTORY.md
+  report: reports/P2-33_REPORT.md
+- id: P2-34
+  name: Tenant administration dashboard
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-31
+  - P2-32
+  - P2-33
+  start_dependencies: []
+  specification: P2-34_TENANT_ADMINISTRATION_DASHBOARD.md
+  report: reports/P2-34_REPORT.md
+- id: P2-35
+  name: System operations grants and technical projections
+  status: pending
+  criticality: critical
+  review_required: false
+  dependencies:
+  - P2-01
+  - P2-02
+  start_dependencies: []
+  specification: P2-35_SYSTEM_OPERATIONS_GRANTS_AND_TECHNICAL_PROJECTIONS.md
+  report: reports/P2-35_REPORT.md
+- id: P2-36
+  name: Sanitized incident workflow and operations audit
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-35
+  start_dependencies: []
+  specification: P2-36_SANITIZED_INCIDENT_WORKFLOW_AND_OPERATIONS_AUDIT.md
+  report: reports/P2-36_REPORT.md
+- id: P2-37
+  name: System administration console
+  status: pending
+  criticality: high
+  review_required: false
+  dependencies:
+  - P2-35
+  - P2-36
+  start_dependencies: []
+  specification: P2-37_SYSTEM_ADMINISTRATION_CONSOLE.md
+  report: reports/P2-37_REPORT.md
+- id: P2-25
+  name: "Completion review and Phase 3\u20134 handoff"
+  status: pending
+  criticality: critical
+  review_required: true
+  dependencies:
+  - P2-24
+  start_dependencies: []
+  specification: P2-25_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md
+  report: reports/P2-25_REPORT.md

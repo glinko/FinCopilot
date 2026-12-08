@@ -1,0 +1,3 @@
+# Preserve the maintainer-supplied reference bytes and recorded source hashes.
+*.md -text whitespace=-blank-at-eol
+assets/*.png -text

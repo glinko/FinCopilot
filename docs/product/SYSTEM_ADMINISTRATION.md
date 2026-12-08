@@ -144,8 +144,10 @@ synthetic telemetry, a bounded local view, monitoring definitions and an
 observability runbook. These do not establish an authenticated product operations
 console, incident workflow API, tenant operations registry or mutation gateway.
 The private metrics listener has no tenant authentication and must remain private.
-P1-22 is pending in the inspected main manifest; work in another branch is not
-adopted as accepted evidence by this planning run.
+That historical source predates P1-22 closure. At current planning baseline1120246,
+P1-22 private usage/observability is completed and review publication4895818/schema0031
+is verified. This still does not establish the separate product operations console;
+its current task mapping is P2-35–37 in the Phase02 draft pack.
 
 Reuse the verified observability substrate. Extend P1-22 only within its existing
 diagnostic/usage scope; reconcile the separate console track during Phase 2

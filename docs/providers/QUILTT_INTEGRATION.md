@@ -1,5 +1,10 @@
 # Quiltt typed client and provider composition
 
+Current planning placement, 2026-12-08: [Phase02 MX/Finicity plan](../implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md),
+P2-28–30, preserves the existing configuration/evidence below. Enabled Dashboard
+integrations do not prove hosted bank-link/canonical import. Accepted P1 scopes
+are not reopened; no provider, MX Enrichment, paid product or worker is activated.
+
 P1-03 accepted at f480e5f. Client: `fincopilot_api.providers.quiltt`; pure route
 contracts: `providers.routing`. Design: [accepted ADR-016](../decisions/ADR-016-provider-composition.md).
 No public connection endpoint, runtime gateway registration, schema migration,

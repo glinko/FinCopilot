@@ -28,7 +28,9 @@ Older source trees without this metadata retain the legacy export behavior.
 `public_task_phases` explicitly selects customer-visible task lists; it defaults
 to `public_pack_phases` for older sources. The maintainer requested the Phase1
 checklist on2026-12-07, so the curated visibility inventory is[0,1] while approved
-counting inventory remains[0]. Each completed listed step still needs a completed
+counting inventory remains[0]. On2026-12-08 the maintainer also requested the
+Phase02 checklist; visibility is now[0,1,2], with37 pending Phase02 tasks and no
+new numerical denominator or execution approval. Each completed listed step still needs a completed
 manifest entry, existing report and source-bound completion receipt. Listed tasks
 do not approve the pack's mandatory denominator or imply independent acceptance.
 The phase can report verified completions while mandatory/progress remain null.

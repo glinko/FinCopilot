@@ -1,0 +1,54 @@
+# Phase 02 reconciliation — provisional planning baseline
+
+Date: 2026-12-08. Source112024672081cde0d86260127d0de617a3193fc2.
+Status: **Provisional; final delta reconciliation after Phase01 acceptance required.**
+Prepared on explicit maintainer request for an English checklist/pack with MODERN
+and Quiltt MX/Finicity. This is not Phase01/02 acceptance or execution authority.
+
+## Actual predecessor state
+
+P1-01–22 and24 are completed in main;23 steps/26 visible, numerical phase total
+unapproved. P1-23/25 are separate active development; do not treat unmerged work
+as accepted. P1-26 is the independent closure gate. Review/synthetic4895818 uses
+schema0031; privacy lifecycle control remains unset/unavailable and no external
+provider/worker is enabled by the publication. Preserve explicit external/backup
+erasure confirmations, repeat-erasure repair and historical security/demo follow-ups.
+
+## Reconciliation matrix
+
+| Requirement | Actual basis | Reuse / gap / proposed action | Owner / evidence gate |
+|---|---|---|---|
+| Identity/tenant/workspace/source scope | Current BFF/generation, Owner/RLS and ADR-014; no admin financial bypass | Reuse, define derived scope/evidence without broader grants | P2-01/02; actual source/negative tests |
+| Canonical facts/Money | Stable normalized versions, reconciliation, allocations, balance observations | Reuse one financial engine; add economic/metric definitions | P2-03–08; exact golden fixtures and real DB |
+| P1-20 browser/review | Bounded local history/filtering, protected category/purpose and recipient surface | Adapt shared API/forms; no all-history browser filtering or bank-fact mutation | P2-15–20/27 |
+| Limited recipient and privacy | ADR-021/022 exact eight fields; ADR-023 separate scoped privacy export/erasure | Keep source restriction; clarify separate export action/current activation, derived privacy | P2-02/22; current proof and restore tests |
+| Full analytics | Provisional metric/transfer/recurrence/calendar contracts | Add qualified deterministic calculations, evidence and UI, not provider calls on page open | P2-03–24 |
+| Baseline versus predictive planning | Accepted ADR-024 | Baseline Phase02; forecasts/scenarios Phase04, no second engine | P2-11/12/20 |
+| Accepted role overviews | Preserved English source/standalone design reference | Implement with real APIs/authority, not local demo arrays | EUSR/TADM/SADM mappings in pack |
+| MODERN source | Original English44 stories and six hashed illustrations, historical audit291fdfd | Reconcile with current completed P1 contracts; user-approved new/existing defaults | P2-26/27 plus shared UI |
+| Quiltt MX/Finicity | Dated configured Sandbox receipt; current DTO origins MOCK | Add verified scoped origin support and prove each real hosted synthetic path; preserve FinGoal/MX Enrichment-off | P2-28–30, QMF-01–18 |
+| Tenant administration | Scope approved; no product role/invitation/settings writers established by mockups | Add narrow audited current-admin services and UI | P2-31–34; last-admin/recipient/revocation races |
+| Operations console | P0-13/P1-22 private telemetry/usage exists; full product console not established | Add separate environment/capability read/incident/UI contracts; repair gateway conditional | P2-35–37; no raw payload/finance access |
+| Phase03 planning | Existing provisional spec retained | Defer further authoring until Phase02 development per maintainer; keep handoff/phase gates | Later explicit planning assignment |
+
+## Decisions and unresolved details
+
+Approved for planning: baseline placement ADR-024, accepted role scope/overviews,
+MODERN alongside Classic, new users Modern/existing users Classic after readiness,
+provider follow-up placed in Phase02, checklist visibility and Phase03 authoring
+deferral. None approves a complete execution baseline or new infrastructure.
+
+The [pack README](../implementation/phase-02/README.md) lists concrete technical
+decisions before affected code. Broad household sharing, projection analytics,
+new financial semantics/retention, billing/rights, ops recovery actions and
+preference persistence are not silently decided by mockups. No migration IDs are
+reserved; preserve all applied history and current resource/identity boundaries.
+
+## Final reconciliation and validation
+
+P2-01 must pin accepted Phase01 closure plus later code, inspect actual schemas/
+API/worker/privacy/provider/UI contracts, repeat the delta matrix and run relevant
+baseline checks before seeking pack/execution authorization. Reports must retain
+failures, missing external proof, approved exceptions and rollback/forward-fix.
+The current planning report records only documentation/graph/projection checks and
+compatible metadata publication; it claims no new financial/provider implementation.

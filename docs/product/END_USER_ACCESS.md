@@ -68,7 +68,7 @@ Do not label the visible subset as the entire household or all business finances
 | Create/replace allocations | Current source and target authority, exact signed Money/currency conservation and atomic revision checks; attribution grants no target participant source access |
 | Connect/import/repair/request synchronization | Own permitted source, actual implemented adapter/environment capability and current authorization/consent; no bank password collection, automatic paid refresh or provider activation by opening a dashboard |
 | Disconnect or revoke own consent | Existing separately scoped lifecycle/consent controls; distinguish stopping acquisition, withdrawing processing, retained-history access and deletion; withdrawal can remain allowed after Owner loss without restoring reads |
-| Read a limited business share | Actual recipient plus current grant/source/consent/membership proofs; read-only allowlist, no Owner impersonation, bank navigation, export or edit |
+| Read a limited business share | Actual recipient plus current grant/source/consent/membership proofs; read-only allowlist, no Owner impersonation, bank navigation or edit on the financial share surface |
 | Export or request erasure | Only a separately implemented and authorized privacy workflow; recheck scope at execution/download, protect other people's data and report completion truthfully |
 | Enter planning inputs or review analytics | Only implemented Phase 2 functionality with explicit context/metric/write policy; no new shared editing, tax determination, financial execution or forecast guarantee |
 
@@ -79,6 +79,12 @@ scope or client-supplied actor is accepted. Keep unsaved edits scoped to that
 resource; follow current conflict/reload behavior without blind automatic retries.
 
 ### Limited business-recipient projection
+
+Current clarification: ADR-022 financial share views remain read-only. Accepted
+[ADR-023](../decisions/ADR-023-sandbox-privacy-lifecycle.md) separately permits a
+protected eight-field recipient privacy export after current scope proof and real
+action reauthentication. This is not full-source export or a share-page writer;
+review publication still reports lifecycle action activation unavailable.
 
 For existing ADR-021/022 synthetic shares, fields are exactly `id`, `business_id`,
 `amount_minor`, `currency`, `currency_exponent`, `date`, `merchant` and
@@ -170,7 +176,9 @@ enabled by this document.
 
 P1-20 provides local financial history/filter/review/quality and ADR-022 recipient
 read/list source functionality. Provider activation and live deployment remain
-separate. P1-21 privacy execution and other unmerged branches are not adopted as
-completed evidence here. Full financial dashboards/metrics remain Phase 2 work;
+separate. That source checkpoint predates accepted P1-21/22/24. At current planning
+baseline1120246 those steps are completed and published at4895818/schema0031;
+privacy action activation is still unavailable under its receipt. Other unmerged
+work is not adopted as completed evidence here. Full financial dashboards/metrics remain Phase 2 work;
 tax-readiness workflow is Phase 3 and predictive/AI capabilities belong to later
 approved phases. No accepted step, manifest count or runtime permission changes.

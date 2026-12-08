@@ -1,5 +1,10 @@
 # Quiltt multi-aggregator Sandbox proposal — 2026-12-06
 
+Current planning placement, 2026-12-08: [Phase02 MX/Finicity plan](../implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md),
+P2-28–30, preserves the existing configuration/evidence below. Enabled Dashboard
+integrations do not prove hosted bank-link/canonical import. Accepted P1 scopes
+are not reopened; no provider, MX Enrichment, paid product or worker is activated.
+
 ## Authorized configuration receipt — 2026-12-07 UTC
 
 Maintainer: «Подключай то что стоит добавить и едем дальше», then completed the

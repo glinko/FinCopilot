@@ -8,8 +8,12 @@ separate ADR-021/022 route without requiring source ownership. Unified writes mu
 resolve an exact authorized resource through an existing action contract; no
 wildcard tenant, stored Unified workspace or bulk permission is introduced.
 
-Current CR-0001 source: tenant-isolated Owner operations for independent06 review.
-Shared VM still runs original07; partial tenant deployment remains prohibited.
+Current authorization remains tenant-isolated Owner operations plus the explicit
+ADR-021/022/023 projection/privacy exceptions, not general delegated workspace access.
+The foundation06/original07 review statements below are historical; CR-0001 is
+[closed](../implementation/phase-00/CR-0001_CLOSURE.md) and review publication4895818/
+schema0031 is [verified](../implementation/review-environment/P1-21-24_PUBLICATION.md).
+Partial tenant deployment remains prohibited.
 See [tenant session protocol](TENANTS.md) and [access policy](../security/WORKSPACE_ACCESS.md).
 
 Every workspace request requires the opaque `fc_session` cookie, exactly one
@@ -57,7 +61,8 @@ are sanitized and reveal no foreign names/counts. Tenant admin and feature metad
 grant no foreign workspace access. Delegated Admin/Member/Accountant/Viewer deny.
 Unified never persists ownership or spans tenants. Allocation is not source access.
 
-0007 source now uses the same browser/Owner boundary for finance and replaces
+Historical0007 introduced the same browser/Owner boundary for finance and replaced
 scoped SQL writers, dropping the old unscoped connection overload. See the
-[financial contract](FINANCIAL_DOMAIN.md). Independent07 acceptance is pending.
+[financial contract](FINANCIAL_DOMAIN.md). Independent07 acceptance and foundational
+closure are recorded in CR-0001_CLOSURE; they are not pending current gates.
 Use the generated [OpenAPI](openapi.json) / TypeScript client for exact contracts.

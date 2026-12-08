@@ -1,5 +1,15 @@
 # UI foundation and route map
 
+Current baseline1120246: review publication4895818/schema0031 is verified; see
+[receipt](../implementation/review-environment/P1-21-24_PUBLICATION.md). P1-20
+financial views and P1-21/22/24 source work supersede older foundation availability
+notes. Privacy action activation remains unavailable under that receipt. The
+[Phase02 pack](../implementation/phase-02/README.md) adds the planned role dashboards,
+[CLASSIC/MODERN catalogue](DESIGN_SYSTEM.md) and
+[MODERN delivery](modern/IMPLEMENTATION_PLAN.md). New users default to MODERN after
+readiness; existing users keep CLASSIC unless they switch. No mode switch or full
+analytics/admin application is claimed implemented by these documents.
+
 The maintainer accepted the [English dashboard overview reference](mockups/README.md)
 on 2026-12-08. Its [standalone preview](mockups/role-dashboards.html) and preserved
 source cover system administration, tenant administration, Personal, Household,
@@ -48,15 +58,15 @@ workspace ownership. Grant/revoke/enrollment, async export/erasure and analytics
 remain separate. Earlier availability statements below are historical; source
 verification is distinct from the deployed application version.
 
-Current06 source adapts existing Owner workspace forms and selector within the
+Historical CR-0001 source06 adapted existing Owner workspace forms and selector within the
 verified Organization context; no redesign or feature-derived financial grant.
 Onboarding/settings mount only below a verified tenant boundary and workspace
 provider. The provider key includes actor/tenant/session generation and versions;
 changes clear old records/drafts, abort reads and discard late responses/navigation.
 A tenant admin sees only own permitted workspaces; Unified stays within that tenant.
-Financial/delegated/AI/banking features remain unavailable. The original route map
+At that historical slice, financial/delegated/AI/banking features were unavailable. The original route map
 below is retained, with this amendment superseding its earlier availability state.
-Shared07 runtime remains unchanged; partial tenant deployment is forbidden.
+That shared07 runtime statement is historical; current publication is in the receipt above. Partial tenant deployment remains forbidden.
 See [workspace API](../api/WORKSPACES.md) and [frontend runbook](../development/FRONTEND.md).
 
 Organization changes, revalidation, failures and logout unmount old route state

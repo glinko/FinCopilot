@@ -1,5 +1,12 @@
 # Tenant foundation security boundary
 
+Current status: the [foundational CR gate is closed](../implementation/phase-00/CR-0001_CLOSURE.md)
+and [review publication4895818/schema0031 is verified](../implementation/review-environment/P1-21-24_PUBLICATION.md).
+The source06/0007 and remaining-gate narrative below is historical staged evidence,
+not a current pending foundation review or original07 deployment. Current source/
+Owner/consent checks and explicit narrow ADR-021/022/023 exceptions still apply.
+Future tenant administration uses the Phase02 plan; no blanket finance bypass.
+
 2026-12-08 product decision: [tenant administration](../product/TENANT_ADMINISTRATION.md)
 is approved in scope for participants, tenant roles, invitations and safe settings,
 without other users' financial access. The [delivery plan](../implementation/TENANT_ADMINISTRATION_PLAN.md)

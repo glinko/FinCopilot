@@ -1,12 +1,21 @@
 # Phase 2 — Core Dashboard & Financial Analytics
 
 **Project:** Financial Copilot — Unified Personal and Small Business Financial Intelligence  
-**Version:** 0.1  
+**Version:** 0.2 — Phase 02 planning integration, 2026-12-08
 **Status:** Provisional design baseline; mandatory repository reconciliation before implementation  
 **Target market:** United States  
 **Dependencies:** Phase 0 — Product & Technical Foundation; Phase 1 — Financial Data Foundation  
 **Next phase:** Phase 3 — Business Expense Intelligence & Tax Readiness  
 **Suggested repository path:** `docs/phases/PHASE_02_FINANCIAL_ANALYTICS.md`
+
+Current planning pack: [37 proposed steps](../implementation/phase-02/README.md),
+[schema-1 manifest](../implementation/phase-02/implementation.yaml) and
+[provisional reconciliation](PHASE_02_RECONCILIATION.md). The maintainer requested
+the same public checklist format as Phases00/01; all Phase02 steps remain pending.
+Visibility is not denominator/phase/pack acceptance or execution authorization.
+MODERN and Quiltt MX/Finicity are included in this Phase02 plan; accepted Phase01
+work is not reopened or expanded. Further Phase03 documentation work is deferred
+until Phase02 development; its existing provisional document is retained.
 
 > This specification preserves the product intent and engineering direction while preceding implementation may still be changing. It is not a frozen implementation contract. Proposed module names, schemas, routes, task dependencies, algorithms and thresholds must be reconciled against the actual repository and verified behavior before coding. The financial, privacy and security invariants are mandatory; deviations require an explicit reviewed decision, not silent weakening of requirements.
 
@@ -732,6 +741,15 @@ Show upcoming calendar, known income and required payments, user-provided reserv
 
 ### 2.15.5. Interaction and accessibility
 
+[CLASSIC/MODERN design system](../design/DESIGN_SYSTEM.md) and
+[MODERN delivery plan](../design/modern/IMPLEMENTATION_PLAN.md) define one shared
+financial/API/component foundation. Maintainer default decision, 2026-12-08:
+new users enter MODERN after availability; existing users retain CLASSIC unless
+they explicitly switch. P2-26 defines exact cutover/preference/privacy contracts;
+P2-27 delivers Present/Past after the first useful Classic slice. P2-16–20 extend
+shared verified capabilities to both presentations; advanced scenarios/AI remain
+in their later phases. Mockup source M0–M4 labels are not repository phase IDs.
+
 Use the existing design system and mobile-responsive web shell. Support keyboard navigation, focus management, screen readers, readable number formatting, accessible alternatives to charts and high contrast. Never communicate financial risk solely with red/green. No sensitive information in URL query strings, analytics trackers or client error reports. Workspace changes cancel or invalidate previous requests and clear scope-sensitive client state before displaying the next workspace.
 
 For each screen implement loading, empty, partial, stale, authorization denied, connection repair, retry, and full data states. A failed API response must not render as $0 or empty transaction history. Provide synthetic demos for all six Phase 0 personas.
@@ -1100,6 +1118,31 @@ Each task must be small enough to review independently, use existing module boun
 | P2-23 | Observability, performance and regression testing | P2-15–P2-22 |
 | P2-24 | End-to-end synthetic demo and integration tests | P2-16–P2-23 |
 | P2-25 | Completion review and Phase 3–4 handoff | P2-24 |
+| P2-26 | Shared presentation contracts and mode preference | P2-01, P2-02 |
+| P2-27 | MODERN Present and Past desktop and mobile | P2-26, P2-15, P2-16 |
+| P2-28 | Quiltt MX and Finicity Sandbox capability contracts | P2-01, P2-02 |
+| P2-29 | Quiltt MX and Finicity connect and canonical ingestion | P2-28 |
+| P2-30 | MX and Finicity hosted Sandbox evidence and handoff | P2-29, P2-15 |
+| P2-31 | Tenant participants and tenant-role management | P2-01, P2-02 |
+| P2-32 | Tenant invitation lifecycle | P2-31 |
+| P2-33 | Organization settings and administrative history | P2-31, P2-32 |
+| P2-34 | Tenant administration dashboard | P2-31, P2-32, P2-33 |
+| P2-35 | System operations grants and technical projections | P2-01, P2-02 |
+| P2-36 | Sanitized incident workflow and operations audit | P2-35 |
+| P2-37 | System administration console | P2-35, P2-36 |
+
+The [manifest](../implementation/phase-02/implementation.yaml) is the coordinated
+draft graph: P2-23 also verifies P2-27/30/34/37, P2-24 integrates that complete scope,
+and P2-25 is listed last as independent closure without renumbering the original
+IDs. Detailed specs exist for all37 steps. SADM-04 repair controls remain conditional
+on a separate approved action catalogue, not an empty checklist task. Phase02 code
+is not authorized by this documentation preparation.
+
+P2-28–30 use the [MX/Finicity plan](../implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md):
+original stages A–F and QMF-01–18, independent per-upstream hosted proof, default-off
+Sandbox rights and costs, existing protected acquisition/storage/lifecycle and
+selected FinGoal. MX Enrichment remains disabled. Configured integrations and
+original Mock acceptance are not evidence of actual MX/Finicity app readiness.
 
 ### Task-level implementation requirements
 
@@ -1251,7 +1294,14 @@ flowchart TD
     L --> M[P2-25 Completion]
 ```
 
-Build a vertical slice first: one authorized synthetic personal workspace, normalized posted records, exact spending and income metrics, evidence drill-down and a simple dashboard. Then add complex scopes, matching, recurrence, planning and richer UI. This avoids developing a large set of disconnected engines that cannot yet produce a useful report. The sequence diagram is a high-level plan, not a substitute for the detailed dependency table.
+Build a vertical slice first: one authorized synthetic personal workspace,
+normalized posted records, exact spending/income, evidence and a simple dashboard.
+Prepare shared presentation contracts alongside it, then deliver MODERN Present/
+Past without waiting for every Classic screen. Provider and separately authorized
+admin tracks may proceed only through their own assigned tasks and real interfaces.
+The older diagram summarizes the original analytics track; use the expanded
+manifest for all37 steps and final integration/closure. No parallel execution is
+granted by a graph or checklist.
 
 Do not estimate calendar duration until P2-01 verifies existing code, tests and team capacity. Record an estimate and risk ranges in the revised task plan. Development with synthetic data should not be blocked by production provider approval unless the required capability cannot be represented accurately in Sandbox.
 

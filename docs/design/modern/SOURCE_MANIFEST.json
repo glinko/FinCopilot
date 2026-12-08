@@ -1,0 +1,48 @@
+{
+  "source_archive": "FinCopilot_Modern_Design_EN_bundle.zip",
+  "source_archive_sha256": "9e11224c75761d80d032a67b320f716acbce9d4d8451a10fe4b403c1b23b3c37",
+  "received_on": "2026-12-07",
+  "status": "Maintainer-supplied design proposal; original files preserved byte-for-byte; not implementation evidence",
+  "files": [
+    {
+      "path": "FinCopilot_Modern_Design_EN.md",
+      "bytes": 73183,
+      "sha256": "e28f8a80ce95efadef1664879ff1e9ceca1caca817370deeb336a05efab0e706"
+    },
+    {
+      "path": "DASHBOARDS_EN.md",
+      "bytes": 2506,
+      "sha256": "330e2413ddc0a9a8d14dd9b549ceaabdf1a8f11fb1cc4f2f7fd11263a8bc3a87"
+    },
+    {
+      "path": "assets/present.png",
+      "bytes": 143347,
+      "sha256": "4e92f96dbffd34e88e75d5dcde4a7da202bf99807c8e4a8e59de81c318498f80"
+    },
+    {
+      "path": "assets/past.png",
+      "bytes": 123935,
+      "sha256": "53f047759274a0c2c0304203510dded5242547220e1e4a27975e32ac0facf249"
+    },
+    {
+      "path": "assets/future.png",
+      "bytes": 131109,
+      "sha256": "d6e2539f0df5f75cb0e793822bd7abe5e8c1fb6768acd1ba347decbd23a4d589"
+    },
+    {
+      "path": "assets/mobile.png",
+      "bytes": 134075,
+      "sha256": "265dab6ab44934571250587f81a5461820755456417e663e1d69026e8e8d3190"
+    },
+    {
+      "path": "assets/lifecycle.png",
+      "bytes": 48144,
+      "sha256": "06e0ef2467a87e02dcc4f9454cecd13d87e97f40b0fd204a3c386369eee14596"
+    },
+    {
+      "path": "assets/architecture.png",
+      "bytes": 63955,
+      "sha256": "1926bbc0fc1834e70d39e6fefd3b0dee4d5bb3c42b5812ce8ffc3f557145895a"
+    }
+  ]
+}

@@ -15,6 +15,11 @@ import yaml
 from fincopilot_api.progress import Acceptance, ProgressSnapshot
 
 
+def canonical_source_bytes(data: bytes) -> bytes:
+    """Normalize text checkout endings without corrupting binary reference assets."""
+    return data if b"\0" in data else data.replace(b"\r\n", b"\n")
+
+
 def development_position(root: Path, public: dict) -> tuple[int, str] | None:
     """Current approved work is independent of a published counting denominator."""
     position = public.get("development")
@@ -94,7 +99,7 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
             or (p.name.startswith(".env") and p.name != ".env.example")
         ):
             raise ValueError("Unsafe source export")
-        data = p.read_bytes().replace(b"\r\n", b"\n")
+        data = canonical_source_bytes(p.read_bytes())
         manifest[name] = hashlib.sha256(data).hexdigest()
         git_blobs[name] = hashlib.sha1(
             b"blob " + str(len(data)).encode() + b"\0" + data, usedforsecurity=False

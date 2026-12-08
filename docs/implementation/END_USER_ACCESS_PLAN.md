@@ -15,6 +15,11 @@ recipient example as the overview reference. Preserve source/consent, coverage,
 basis/currency, exact disclosure and context-bound action rules; use server
 calculations rather than mockup money strings. No broader sharing or pack approval.
 
+Current task mapping: [Phase02 draft pack](phase-02/README.md). EUSR references map the existing P2 financial/scope/UI/privacy tasks; P2-26/27 supply shared CLASSIC/MODERN and P2-28–30 the separate provider expansion.
+The pack/checklist is prepared, not accepted for execution; further Phase03
+documentation is deferred until Phase02 development. Historical future-pack
+wording below means final reviewed mapping, not that no draft now exists.
+
 ## 1. Placement and scope
 
 Consolidate Personal, Household, Business and Unified behavior in the existing
