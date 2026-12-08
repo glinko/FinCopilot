@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { FinancialBrowser } from "@/components/financial-browser";
 import { TransactionInspector } from "@/components/transaction-inspector";
+import { FinancialTransaction } from "@/components/financial-transaction";
 import { amountMinor, amountText, exactMoney } from "@/lib/financial";
 import { SESSION_VERIFIED } from "@/lib/session-events";
 
@@ -130,6 +131,13 @@ it("formats integer minor units beyond Number precision without rounding", () =>
     "−90071992547409.93 USD",
   );
   expect(exactMoney("0", "EUR", 2)).toBe("0.00 EUR");
+});
+
+it("loads the standalone transaction controls under its keyed scope", async () => {
+  render(<FinancialTransaction identity="transaction" />);
+  expect(await screen.findByLabelText("Internal category")).toBeEnabled();
+  expect(screen.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Save purpose", exact: true })).toBeEnabled();
 });
 
 it("parses decimal form input exactly and rejects rounding or scientific notation", () => {

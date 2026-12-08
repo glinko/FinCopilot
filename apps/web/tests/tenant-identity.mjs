@@ -641,14 +641,17 @@ try {
   require(editableRecord.status === 200);
   stage = "P1-20 category revision " + (editableRecord.data.category_revision === null ? "unavailable" : "available");
   require(editableRecord.data.category_revision !== null);
+  stage = "P1-20 source history identity contract";
+  const bankIdentity = await api(page, "/api/v1/financial/transactions/" + financialId + "/history?mode=unified", { headers: proofs(active, a) });
+  require(bankIdentity.status === 200 && bankIdentity.data.tenant_id === a && bankIdentity.data.items.every(row => row.id === financialId && row.tenant_id === a));
   await page.goto(origin + "/transactions/" + financialId);
   stage = "P1-20 standalone transaction heading";
   await page.getByRole("heading", { name: "Transaction", exact: true }).waitFor();
   stage = "P1-20 standalone transaction category control";
-  await page.getByLabel("Internal category", { exact: true }).waitFor();
-  require(await page.getByLabel("Internal category", { exact: true }).isEnabled());
+  await page.getByRole("combobox", { name: "Internal category", exact: true }).waitFor();
+  require(await page.getByRole("combobox", { name: "Internal category", exact: true }).isEnabled());
   stage = "P1-20 choosing category";
-  await page.getByLabel("Internal category", { exact: true }).selectOption("expenses.equipment");
+  await page.getByRole("combobox", { name: "Internal category", exact: true }).selectOption("expenses.equipment");
   stage = "P1-20 keyboard category submit";
   const categorySaved = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/financial/transactions/" + financialId + "/category"));
   await page.getByRole("button", { name: "Save category", exact: true }).focus();
@@ -657,7 +660,7 @@ try {
   require((await categorySaved).status() === 200);
   stage = "P1-20 allocation validation and atomic purpose save";
   await page.getByLabel("Update allocations with this purpose").check();
-  await page.getByLabel("Transaction purpose", { exact: true }).selectOption("personal");
+  await page.getByRole("combobox", { name: "Transaction purpose", exact: true }).selectOption("personal");
   await page.getByLabel("Allocation amount 1 (USD)", { exact: true }).fill("-0.01");
   const rejectedParts = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/financial/transactions/" + financialId + "/purpose"));
   await page.getByRole("button", { name: "Save purpose", exact: true }).click();
@@ -677,14 +680,14 @@ try {
       category_revision: beforeConflict.data.category_revision, category_code: "expenses.food.groceries", request_id: crypto.randomUUID() }),
   });
   require(intervening.status === 200);
-  await page.getByLabel("Internal category", { exact: true }).selectOption("expenses.software");
+  await page.getByRole("combobox", { name: "Internal category", exact: true }).selectOption("expenses.software");
   const conflicted = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/financial/transactions/" + financialId + "/category"));
   await page.getByRole("button", { name: "Save category", exact: true }).click();
   require((await conflicted).status() === 409);
   await page.getByRole("alert").filter({ hasText: "Your draft was kept" }).waitFor();
-  require((await page.getByLabel("Internal category", { exact: true }).inputValue()) === "expenses.software");
+  require((await page.getByRole("combobox", { name: "Internal category", exact: true }).inputValue()) === "expenses.software");
   await page.getByRole("button", { name: "Cancel category", exact: true }).click();
-  require((await page.getByLabel("Internal category", { exact: true }).inputValue()) === "expenses.equipment");
+  require((await page.getByRole("combobox", { name: "Internal category", exact: true }).inputValue()) === "expenses.equipment");
   stage = "P1-20 foreign tenant cannot read stored history or source revisions";
   active = await choose(page, b);
   for (const suffix of ["", "/history"]) {

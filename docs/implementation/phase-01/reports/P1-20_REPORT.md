@@ -149,3 +149,23 @@ push/main merge or live provider result is claimed. Continue this same task from
 its exact branch/source; inspect the closed standalone diagnostics, fix the actual
 UI cause, run the affected browser/DB checks, then resolve only the real pending
 disclosure decision. Do not dispatch P1-21 as part of this invocation.
+
+## Confirmed E2E locator cause
+
+The d9c8c06 run confirms catalogue/detail/history200, no client error and zero
+browser API5xx before the same control-locator TimeoutError. Header Transaction
+is visible and the source/category revision is independently verified. The full
+current PostgreSQL regression continues independently after this failed browser.
+
+A separate actual headless Chromium probe on Windows, using an isolated static
+HTML fixture (no user browser profile/network), reproduces the exact issue:
+`<label>Internal category<select>...</select></label>` yields
+getByLabel exact count0, partial count1 and combobox/exact-accessible-name count1.
+Playwright's label text includes the nested option text. The form was present;
+the locator was wrong. The browser E2E now uses role combobox and its exact
+accessible name for category/purpose, preserving all actual save/conflict/security
+assertions. No product source, permission or timeout change is needed for this
+specific fix. The separate draft-refresh repair remains independently useful.
+One additional standalone-component test passes locally (nine financial web cases).
+Current full browser completion still awaits the corrected-source run; no pass
+is inferred from this reproduction.
