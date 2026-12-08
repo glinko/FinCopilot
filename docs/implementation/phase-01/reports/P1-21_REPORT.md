@@ -5,6 +5,15 @@ Base fc54fd83b2dd0c4229a1d6393d0d4d14a736d328. Branch codex/p1-21-privacy,
 owned worktree p121-privacy/FinCopilot. No original-root user edits are touched.
 No closure, external erasure, new infrastructure, push, deployment or next phase.
 
+## Current state
+
+ADR-023 is approved by the maintainer. Core runtime, scoped Privacy Center UI,
+restricted jobs/workers, independent source/projection suppression and recovery
+runbook are implemented as candidates. The coordinator is integrating current
+source and running native verification. This task remains in_progress until that
+mandatory evidence is recorded. Earlier proposal-pending checkpoints below are
+preserved history and do not override the accepted decision.
+
 ## Audit, baseline and scope
 
 Read effective AGENTS0.5, vision, execution/documentation/planning protocols and
@@ -145,3 +154,58 @@ OIDC reference: OpenID Connect Core1.0 sections3.1.2.1 and3.1.3.7
 (https://openid.net/specs/openid-connect-core-1_0.html): max_age0 requires signed
 auth_time. Fresh iat alone is not accepted; missing, boolean, old or future
 auth_time is denied, preserving signature/nonce/issuer/audience/PKCE/same-subject.
+
+## Current source/test handoff
+
+Owned implementation commits include ba5588f (core),05389c6 (first actual DB/BFF
+tests),7fdc717 (Privacy Center/hosted helper/projection coverage),d2745fe (owned
+watermark schema),422dc35 (bounded durable children),62e8a74 (repeat revoke),
+4068d52 (actual worker aggregates/runbook),6ce8a97+79f7099 (Mock vs external),
+eba4c1f (independent facts/shared profile) andba5622f (immutable consent fixture).
+Shared root guard/API/generated-client and P1-22 commits are coordinated parents,
+not duplicated P1-21 changes. No main/push/deploy was performed by this agent.
+
+The first native clean migration reported42501 creating the watermark in infra.
+It was an actual failure, not accepted evidence. The fix creates private
+app.privacy_authority with FORCE RLS/revoked app access; no infra privilege was
+expanded. Subsequent root native migration and runtime results are pending.
+
+Latest owned commands, all exit0:
+
+- python -m ruff check apps/api/src tests/backend:passed.
+- python -m mypy --platform linux:135 source files clean.
+- pnpm --filter @fincopilot/web typecheck:passed.
+- pnpm --filter @fincopilot/web lint:0errors,1pre-existing unused variable warning
+  in tests/review-profile.mjs:211. No new lint exclusion was introduced.
+- Owned pytest privacy/identity/stepup/contracts/storage/worker_guard/admission
+  unit selection:97passed,2explicit POSIX skips on Windows/13.06s.
+- pytest tests/backend/integration/test_privacy_lifecycle.py --collect-only -q:
+  10collected/2.60s. Collection is not native execution evidence.
+
+Integration assertions cover actual BFF/Redis/PG authorization, signed fresh
+auth_time/same actor/exact action/one-use+idempotency, current session generation,
+encrypted export/download/expiry, restricted app and worker privileges, wrong
+worker/claim, exact eight-field recipient projection and source denial, source
+revoke before erase, canonical/private scope protection, another Owner and same
+Owner other-workspace facts remaining unchanged, staged Sandbox token/account
+cleanup, shared Profile preservation/manual external stage, and independent
+source/projection replay with source consent still active. The HTTP fixture mocks
+only the synthetic IdP exchange transport and validates actual RSA tokens; it
+must not be described as genuine hosted Keycloak. The separate native browser
+helper apps/web/tests/privacy-lifecycle.mjs forces actual hosted password login,
+checks prompt/max_age/PKCE, creates one request through the UI and verifies mobile
+layout. Root owns its execution and actual private pg_dump/pg_restore proof.
+
+| Obligation | Candidate implementation | Required integrated evidence |
+|---|---|---|
+| Current source/grant export authority | Fixed current proof inapp.privacy_scope_authority; actor-bound protected downloads | Native10cases + hosted OIDC |
+| Exact money/unknown values/provenance | Allowlisted NDJSON sections; strings for minor units/Decimal estimates; no currency aggregation | Native source/projection assertions |
+| Step-up and reuse prevention | Signed auth_time, exact server-only proof, existing locked BFF +Redis CAS | Unit negatives + actual callback + hosted password |
+| Restricted asynchronous work | Registered principal/claim/generation; fixed private SQL; separate privacy queues | Native DB + dedicated broker workload |
+| Erasure/partial provider+backup outcome | Bounded ordered walker; local/external/backup states; shared-profile manual stage | Native full graph + current worker/broker regression |
+| Restore anti-resurrection | Independently held signed head/journal, configured admission/worker transaction guard, explicit trusted replay | Old DB dump/restore + stale worker + source/projection tests |
+| Migration and documentation | p121_0030 after p122_0029; approved ADR; PRIVACY_LIFECYCLE runbook | Clean/supported upgrade/recovery/full combined checks |
+
+No test count, hosted provider result or full phase closure is inferred from
+source or another agent's unverified claim. P1-25 must consume the current
+source-bound evidence, with phase P1-26 independent acceptance retained.
