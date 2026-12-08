@@ -20,6 +20,12 @@ Authority: [ADR-014](../decisions/ADR-014-tenancy.md),
 [financial browser](../architecture/FINANCIAL_BROWSER.md).
 Delivery: [PLAN-END-USER-001](../implementation/END_USER_ACCESS_PLAN.md).
 
+Accepted overview: [dashboard reference and implementation handoff](../design/mockups/README.md)
+(maintainer acceptance, 2026-12-08); [standalone preview](../design/mockups/role-dashboards.html).
+Use End user with Personal, Household, Business or Unified; Business also has an
+exact-field restricted-recipient example. These review controls grant no access
+and do not expand sharing or approve the implementation plan.
+
 ## 1. Identity, context and permission are different
 
 An end user is an authenticated person, not a new global role or permission enum.

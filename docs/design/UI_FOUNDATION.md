@@ -1,5 +1,13 @@
 # UI foundation and route map
 
+The maintainer accepted the [English dashboard overview reference](mockups/README.md)
+on 2026-12-08. Its [standalone preview](mockups/role-dashboards.html) and preserved
+source cover system administration, tenant administration, Personal, Household,
+Business, Unified and the restricted business recipient. Implementing agents must
+use this accepted overview with the role/API contracts and SADM/TADM/EUSR plans.
+Reviewer audience/state selectors and local mutation examples are not product
+permission controls. Design acceptance does not enable routes or approve a phase.
+
 The 2026-12-08 [end-user matrix and English copy](../product/END_USER_ACCESS.md)
 define Personal, Household, Business and Unified dashboard boundaries, with
 [draft mapping into existing Phase 2 tasks](../implementation/END_USER_ACCESS_PLAN.md).

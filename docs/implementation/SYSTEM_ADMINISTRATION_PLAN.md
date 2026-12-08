@@ -8,6 +8,12 @@ Source: [SYSTEM-ADMIN-2026-12-08](../product/SYSTEM_ADMINISTRATION.md).
 Baseline: main `f3d792d42fc0a6e013b6046d7bdeccfa1443b96e`.
 Evidence: [planning report](reports/SYSTEM_ADMINISTRATION_PLANNING_REPORT.md).
 
+Accepted design input: [English dashboard overview and agent handoff](../design/mockups/README.md),
+accepted by the maintainer on 2026-12-08, with [standalone preview](../design/mockups/role-dashboards.html).
+SADM-01/02/03/05/06 must reconcile the System administrator screen with actual
+contracts and verification. The accepted design keeps SADM-04 recovery controls
+conditional; it does not grant execution, phase approval or a generic command API.
+
 ## 1. Placement and handoff
 
 Reuse P0-13's private synthetic telemetry and P1-22's observability/usage work.

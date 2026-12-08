@@ -17,6 +17,11 @@ Authority: [ADR-014](../decisions/ADR-014-tenancy.md),
 [tenant architecture](../architecture/MULTI_TENANT_ARCHITECTURE.md).
 Delivery planning: [PLAN-TENANT-ADMIN-001](../implementation/TENANT_ADMINISTRATION_PLAN.md).
 
+Accepted overview: [dashboard reference and implementation handoff](../design/mockups/README.md)
+(maintainer acceptance, 2026-12-08); [standalone preview](../design/mockups/role-dashboards.html).
+Use the Tenant administrator example within this scope; participant/invitation
+changes there are local simulations, not financial grants or implemented APIs.
+
 ## 1. Role and authority
 
 `tenant_admin` administers one explicitly selected organization. Reuse the current

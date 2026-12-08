@@ -678,6 +678,15 @@ Measure insight precision, evidence consistency and usefulness before adding eng
 
 ## 2.15. Dashboard and user flows
 
+The maintainer accepted [DESIGN-DASHBOARDS-2026-12-08](../design/mockups/README.md)
+as the English overview reference; [open the standalone preview](../design/mockups/role-dashboards.html).
+Use its Personal/Household/Business/Unified examples and separate tenant/system
+administration views during reconciliation and existing EUSR/TADM/SADM task
+mapping. Preserve the exact limited-recipient screen and all role/coverage/action
+boundaries. Local review selectors and simulated mutations are not production
+authorization logic. This design acceptance does not approve the Phase 2 pack,
+alter task counts or enable unimplemented capabilities.
+
 ### 2.15.1. Today
 
 The first screen prioritizes context and clarity: workspace selector, data freshness, key cash/expense metrics, optional planning estimate, upcoming commitments and a short list of actionable insights. A user without linked accounts should see an informative empty state and demo option, not zero-valued financial health metrics.

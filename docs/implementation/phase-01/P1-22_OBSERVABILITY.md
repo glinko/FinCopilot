@@ -8,6 +8,12 @@ Reuse closed low-cardinality telemetry; add provider/webhook/sync/quality/privac
 
 ### System administration planning boundary — 2026-12-08
 
+The maintainer-accepted [System administrator overview](../../design/mockups/README.md)
+is a design reference for diagnostic presentation and unknown/stale states only.
+Its separate incident and conditional recovery examples do not add write controls
+or console implementation to this task. Use the role contracts and existing
+P1-22 scope when adapting the accepted overview.
+
 Reconcile the [system administrator role boundary](../../product/SYSTEM_ADMINISTRATION.md)
 and [PLAN-SYSTEM-ADMIN-001](../SYSTEM_ADMINISTRATION_PLAN.md) when defining restricted
 diagnostic views. Reuse operator-only sanitized telemetry, minimum technical

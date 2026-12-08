@@ -8,6 +8,13 @@ Source: [END-USER-2026-12-08](../product/END_USER_ACCESS.md).
 Baseline: main `2008b9d72556434a8f26e35aa197c8d0b9922ddc`.
 Evidence: [planning report](reports/END_USER_ACCESS_PLANNING_REPORT.md).
 
+Accepted design input: [English dashboard overview and agent handoff](../design/mockups/README.md),
+accepted by the maintainer on 2026-12-08, with [standalone preview](../design/mockups/role-dashboards.html).
+EUSR-01 through EUSR-06 must use the four End user contexts and restricted Business
+recipient example as the overview reference. Preserve source/consent, coverage,
+basis/currency, exact disclosure and context-bound action rules; use server
+calculations rather than mockup money strings. No broader sharing or pack approval.
+
 ## 1. Placement and scope
 
 Consolidate Personal, Household, Business and Unified behavior in the existing

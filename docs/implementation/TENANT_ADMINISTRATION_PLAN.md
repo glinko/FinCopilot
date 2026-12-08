@@ -8,6 +8,12 @@ Source decision: [TENANT-ADMIN-2026-12-08](../product/TENANT_ADMINISTRATION.md).
 Baseline: main `fc54fd83b2dd0c4229a1d6393d0d4d14a736d328`.
 Evidence and documentation impact: [planning report](reports/TENANT_ADMINISTRATION_PLANNING_REPORT.md).
 
+Accepted design input: [English dashboard overview and agent handoff](../design/mockups/README.md),
+accepted by the maintainer on 2026-12-08, with [standalone preview](../design/mockups/role-dashboards.html).
+TADM-01 through TADM-06 must use the Tenant administrator example for overview,
+English copy, minimum data and last-admin/revocation behavior, adapting its local
+simulations to real verified APIs. Design acceptance is not pack/execution approval.
+
 ## 1. Placement and continuation handoff
 
 Plan a separate tenant-administration track during Phase 2 reconciliation,

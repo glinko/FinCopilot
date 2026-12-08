@@ -19,6 +19,11 @@ Authority: [ADR-014](../decisions/ADR-014-tenancy.md),
 [incident response](../security/INCIDENT_RESPONSE.md).
 Delivery: [PLAN-SYSTEM-ADMIN-001](../implementation/SYSTEM_ADMINISTRATION_PLAN.md).
 
+Accepted overview: [dashboard reference and implementation handoff](../design/mockups/README.md)
+(maintainer acceptance, 2026-12-08); [standalone preview](../design/mockups/role-dashboards.html).
+Use the System administrator example within this scope; its local incident
+workflow does not execute repairs or grant financial/tenant authority.
+
 ## 1. Purpose and identity
 
 The system administrator maintains platform availability and investigates
