@@ -12,6 +12,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from fincopilot_api.identity import Principal
+from fincopilot_api.provider_usage import OwnerMeter, metered
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.profile_client import ProfilePort
 from fincopilot_api.providers.quiltt import DataModel, ProfileReceipt
@@ -166,7 +167,16 @@ class ProfileManager:
                     row = await self._resolve(context, reserved.id, workspace)
                     if row["state"] != "creating":
                         raise ProviderError(ErrorCode.DENIED)
-                    result = await self._registry.resolve(row).create(UUID(row["remote_uuid"]))
+                    with metered(
+                        OwnerMeter(
+                            self._factory,
+                            principal,
+                            tenant,
+                            workspace,
+                            UUID(row["configuration_id"]),
+                        )
+                    ):
+                        result = await self._registry.resolve(row).create(UUID(row["remote_uuid"]))
                     await self._finish(context, row, workspace, result)
         except Exception as error:
             await self._uncertain(principal, tenant, reserved.id)
@@ -203,7 +213,12 @@ class ProfileManager:
                     return ProfileView(id=identity, state="active")
                 if row["state"] not in {"creating", "uncertain"}:
                     raise ProviderError(ErrorCode.DENIED)
-                receipt = await self._registry.resolve(row).get(UUID(row["remote_uuid"]))
+                with metered(
+                    OwnerMeter(
+                        self._factory, principal, tenant, workspace, UUID(row["configuration_id"])
+                    )
+                ):
+                    receipt = await self._registry.resolve(row).get(UUID(row["remote_uuid"]))
                 await self._finish(context, row, workspace, receipt)
         return ProfileView(id=identity, state="active")
 
@@ -281,18 +296,23 @@ class ProfileManager:
                 ):
                     raise ProviderError(ErrorCode.DENIED)
                 port = self._registry.resolve(row)
-                session = await port.issue(
-                    ProfileReceipt(id=row["external_id"], uuid=UUID(row["remote_uuid"]))
-                )
-                try:
-                    if (
-                        session.user_id != row["external_id"]
-                        or str(session.user_uuid) != row["remote_uuid"]
-                    ):
-                        raise ProviderError(ErrorCode.DENIED)
-                    await port.check(session)
-                finally:
-                    await port.revoke(session)
+                with metered(
+                    OwnerMeter(
+                        self._factory, principal, tenant, workspace, UUID(row["configuration_id"])
+                    )
+                ):
+                    session = await port.issue(
+                        ProfileReceipt(id=row["external_id"], uuid=UUID(row["remote_uuid"]))
+                    )
+                    try:
+                        if (
+                            session.user_id != row["external_id"]
+                            or str(session.user_uuid) != row["remote_uuid"]
+                        ):
+                            raise ProviderError(ErrorCode.DENIED)
+                        await port.check(session)
+                    finally:
+                        await port.revoke(session)
                 # Receipt deliberately contains no external IDs or bearer token.
                 return ProfileView(id=identity, state="active")
 

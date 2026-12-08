@@ -11,6 +11,7 @@ from uuid import UUID
 import httpx2 as httpx
 from pydantic import AwareDatetime, Field, SecretStr, StrictInt, ValidationError
 
+from fincopilot_api.provider_usage import attempt as measured_attempt
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.quiltt import (
     VERSION,
@@ -81,6 +82,36 @@ class QuilttProfileClient:
         await self._http.aclose()
 
     async def _send(
+        self,
+        host: str,
+        method: str,
+        path: str,
+        secret: SecretStr,
+        payload: dict[str, Any] | None,
+        expected: int,
+    ) -> dict[str, Any]:
+        operation = {
+            ("api.quiltt.io", "POST", "/v1/profiles"): "profile_create",
+            ("auth.quiltt.io", "POST", "/v1/users/sessions"): "session_issue",
+            ("auth.quiltt.io", "POST", "/v1/introspect/api_key"): "environment_check",
+            ("auth.quiltt.io", "POST", "/v1/introspect/session_token"): "session_check",
+            ("auth.quiltt.io", "DELETE", "/v1/users/session"): "privacy_revoke",
+        }.get((host, method, path))
+        if (
+            host == "api.quiltt.io"
+            and method == "GET"
+            and re.fullmatch(
+                r"/v1/profiles/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+                path,
+            )
+        ):
+            operation = "profile_read"
+        if operation is None:
+            raise ProfileTransportFailure(ErrorCode.INVALID_REQUEST)
+        async with measured_attempt(operation):
+            return await self._send_impl(host, method, path, secret, payload, expected)
+
+    async def _send_impl(
         self,
         host: str,
         method: str,

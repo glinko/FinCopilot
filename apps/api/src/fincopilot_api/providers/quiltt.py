@@ -27,6 +27,7 @@ from pydantic import (
     model_validator,
 )
 
+from fincopilot_api.provider_usage import attempt as measured_attempt
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError, Support
 
 VERSION: Literal["2026-04-01"] = "2026-04-01"
@@ -255,10 +256,10 @@ class ProfileReceipt(DataModel):
     uuid: UUID
 
 
-class _Temporary(Exception):
+class _Temporary(ProviderError):
     def __init__(self, delay: int | None = None, retry: bool = True):
         self.delay, self.retry = delay, retry
-        super().__init__("temporarily_unavailable")
+        super().__init__(ErrorCode.UNAVAILABLE)
 
 
 def retry_after(value: str) -> int | None:
@@ -312,6 +313,31 @@ class QuilttClient:
         await self._http.aclose()
 
     async def _attempt(
+        self,
+        method: str,
+        path: str,
+        secret: SecretStr,
+        payload: dict[str, Any] | None,
+        auth: Literal["Bearer", "Basic"] = "Bearer",
+    ) -> dict[str, Any]:
+        operation = (
+            "profile_read"
+            if method == "GET"
+            else {
+                SCHEMA: "schema",
+                ACCOUNTS: "inventory",
+                CONNECTOR: "inventory",
+                TRANSACTIONS: "bank_page",
+                BANK_TRANSACTIONS: "bank_page",
+                ENRICHMENT_TRANSACTION: "enrichment_read",
+            }.get(str(payload.get("query")) if payload else "")
+        )
+        if operation is None:
+            raise QuilttFailure(ErrorCode.INVALID_REQUEST)
+        async with measured_attempt(operation):
+            return await self._attempt_impl(method, path, secret, payload, auth)
+
+    async def _attempt_impl(
         self,
         method: str,
         path: str,

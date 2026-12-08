@@ -18,6 +18,7 @@ from pydantic import Field, StrictInt
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
 
+from fincopilot_api.provider_usage import WorkerMeter, metered
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError, ProviderTransaction
 from fincopilot_api.providers.normalization import normalize_mock, normalize_quiltt
 from fincopilot_api.providers.quiltt import DataModel
@@ -295,9 +296,10 @@ async def execute_page(
         if claim.kind != hint.kind:
             raise TerminalFailure("wrong_sync_route")
         cursor = vault.open(claim)
-        async with asyncio.timeout(30):
-            async with readers(claim) as reader:
-                page = await reader.fetch(claim, cursor)
+        with metered(WorkerMeter(config, claim.tenant, claim.id, claim.lease)):
+            async with asyncio.timeout(30):
+                async with readers(claim) as reader:
+                    page = await reader.fetch(claim, cursor)
         if not isinstance(page, BankPage):
             raise TerminalFailure("invalid_page")
         payload = normalized_page(claim, page, datetime.now(timezone.utc))
