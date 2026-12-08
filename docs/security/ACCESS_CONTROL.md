@@ -293,3 +293,12 @@ Profile/configuration coordinates are preserved, and sequential same-workspace
 replay conflicts require explicit operator forward repair without discarding any
 intent. Finer account rights/retention/production authorization remain separate.
 See [source-bound verification](../implementation/phase-01/reports/P1-21_REPORT.md).
+
+
+Configured financial API sessions acquire authority before first SQL checks out
+a pool connection. Engine.begin independently validates the actual authority
+head, with its lease held through physical transaction cleanup. Root Session
+transaction end and close/invalidate/reset fallbacks release their own lease;
+metadata remains exempt from financial processing, not starved by lock waiters
+holding the shared pool. Existing pool capacity and SQL/session deadlines stay
+unchanged. See the current lifecycle runbook for exact ordering and evidence.
