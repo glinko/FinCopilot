@@ -2,6 +2,7 @@
 
 from alembic import op
 from fincopilot_api.migrations.versions.p118_0026_events import PROOF
+from fincopilot_api.migrations.versions.p121_0030_privacy import REQUESTS
 
 revision = "p123_0032"
 down_revision = "p124_0031"
@@ -13,6 +14,18 @@ def upgrade() -> None:
     op.execute(SCHEMA)
     op.execute(WRITERS)
     op.execute(ADAPTERS)
+    # Reuse the frozen complete privacy writers, changing only the local-source
+    # external-obligation predicate. Token/Profile obligations stay untouched.
+    for name in ("privacy_request", "privacy_replay_intent"):
+        start = REQUESTS.index("CREATE FUNCTION app." + name + "(")
+        end = REQUESTS.index("END $$;", start) + len("END $$;")
+        function = REQUESTS[start:end]
+        assert function.count("n.provider<>'mock'") == 1
+        op.execute(
+            function.replace("CREATE FUNCTION", "CREATE OR REPLACE FUNCTION", 1).replace(
+                "n.provider<>'mock'", "n.provider NOT IN ('mock','manual')"
+            )
+        )
     # Keep the accepted complete event proof/locks; only admit a local manual
     # source without an external Profile. Every Owner/consent/root check remains.
     old = "n.provider<>'mock' AND provider_roots='[]'::jsonb"
@@ -106,7 +119,10 @@ DECLARE ns uuid;c uuid;BEGIN
  VALUES(app.current_tenant_id(),ns,p_workspace,'manual',app.tenant_actor_id(),'manual:'||p_workspace)
  ON CONFLICT(tenant_id,provider_namespace_id,provider,namespace,external_id) DO NOTHING;
  SELECT id INTO c FROM app.connections WHERE tenant_id=app.current_tenant_id() AND workspace_id=p_workspace AND provider_namespace_id=ns AND provider='manual' AND namespace=app.tenant_actor_id() AND external_id='manual:'||p_workspace FOR SHARE;
- RETURN app.finance_account(p_workspace,c,p_data||jsonb_build_object('external_id',p_request::text));
+ IF c IS NULL THEN RAISE EXCEPTION 'Manual connection unavailable' USING ERRCODE='42501';END IF;
+ -- Only this explicit manual guard may reuse the provider-neutral pre-P106
+ -- insert. The public Mock acquisition writer and its provider fence stay intact.
+ RETURN app.finance_account_mock(p_workspace,c,p_data||jsonb_build_object('external_id',p_request::text));
 END $$;
 CREATE FUNCTION app.manual_batch_existing(p_account uuid,p_request uuid,p_digest text) RETURNS jsonb
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
