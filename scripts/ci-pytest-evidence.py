@@ -13,6 +13,10 @@ from pathlib import Path
 
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
+    "test_privacy_lifecycle_workers": {
+        "test_actual_privacy_export_runtime_persistent_restart_and_duplicate_delivery",
+        "test_actual_privacy_delete_budget_independence_with_queued_history_and_revocation",
+    },
     "test_data_quality": {"test_worker_cannot_execute_human_quality_authorization"},
     "test_domain_events": {
         "test_broker_receipt_commit_serializes_before_successful_revocation",
@@ -119,6 +123,7 @@ MIGRATION = (
     "test_clean_migration_idempotence_and_runtime_role",
 )
 RECOVERY = ("tests.backend.integration.prepare_recovery", "test_checkpoint")
+PRIVACY_RESTORE = ("tests.backend.integration.prepare_privacy_restore", "test_checkpoint")
 GOLDEN = (
     "tests.backend.integration.test_mock_golden",
     "test_ten_thousand_golden_pages_replay_keeps_ids_versions_events",
@@ -208,6 +213,7 @@ MINIMUM_CASES = {
     "backend-clean": 1,
     "backend-recovery": 1,
     "backend-golden": 1,
+    "backend-privacy-restore": 1,
 }
 
 
@@ -263,6 +269,8 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
             if profile == "backend-recovery"
             else {GOLDEN}
             if profile == "backend-golden"
+            else {PRIVACY_RESTORE}
+            if profile == "backend-privacy-restore"
             else set()
         )
     )
@@ -270,6 +278,8 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
         raise ValueError("Required invariant evidence missing")
     if profile == "backend-golden" and identities != {GOLDEN}:
         raise ValueError("Unexpected golden profile collection")
+    if profile == "backend-privacy-restore" and identities != {PRIVACY_RESTORE}:
+        raise ValueError("Unexpected privacy restore profile collection")
     allowed_prefix = "tests.backend.unit." if profile == "unit" else "tests.backend.integration."
     skipped = 0
     for row in cases:

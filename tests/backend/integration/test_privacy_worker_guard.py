@@ -51,8 +51,8 @@ def authority(tmp_path, migration_engine, monkeypatch):
     journal = SuppressionJournal(control)
     journal.initialize_for_operator()
     with migration_engine.begin() as database:
-        original = database.execute(text("SELECT seq,mac FROM infra.privacy_authority")).one()
-        database.execute(text("UPDATE infra.privacy_authority SET seq=0,mac=:mac"), {"mac": ZERO})
+        original = database.execute(text("SELECT seq,mac FROM app.privacy_authority")).one()
+        database.execute(text("UPDATE app.privacy_authority SET seq=0,mac=:mac"), {"mac": ZERO})
     url = os.environ.get("FINCOPILOT_SCENARIO_WORKER_DATABASE_URL") or os.environ.get(
         "FINCOPILOT_WORKER_DATABASE_URL"
     )
@@ -71,7 +71,7 @@ def authority(tmp_path, migration_engine, monkeypatch):
         engine.dispose()
         with migration_engine.begin() as database:
             database.execute(
-                text("UPDATE infra.privacy_authority SET seq=:seq,mac=:mac"),
+                text("UPDATE app.privacy_authority SET seq=:seq,mac=:mac"),
                 {"seq": original.seq, "mac": original.mac},
             )
 
@@ -122,14 +122,14 @@ def test_old_database_watermark_denies_existing_worker_after_previously_valid_he
     entry = append(journal)
     with migration_engine.begin() as database:
         database.execute(
-            text("UPDATE infra.privacy_authority SET seq=:seq,mac=:mac"),
+            text("UPDATE app.privacy_authority SET seq=:seq,mac=:mac"),
             {"seq": entry.seq, "mac": entry.mac},
         )
     with engine.begin() as database:
         assert database.scalar(text("SELECT 1")) == 1
     # Isolated operator fixture simulates only the old financial DB watermark.
     with migration_engine.begin() as database:
-        database.execute(text("UPDATE infra.privacy_authority SET seq=0,mac=:mac"), {"mac": ZERO})
+        database.execute(text("UPDATE app.privacy_authority SET seq=0,mac=:mac"), {"mac": ZERO})
     with pytest.raises(store.TransientFailure, match="^privacy_authority_unavailable$"):
         with engine.begin() as database:
             database.execute(text("SELECT 1"))
@@ -139,8 +139,8 @@ def test_old_database_watermark_denies_existing_worker_after_previously_valid_he
 def test_generic_worker_cannot_acknowledge_or_read_private_suppression_state(authority):
     engine, journal, _ = authority
     for statement in (
-        "SELECT * FROM infra.privacy_authority",
-        "UPDATE infra.privacy_authority SET seq=0",
+        "SELECT * FROM app.privacy_authority",
+        "UPDATE app.privacy_authority SET seq=0",
         "SELECT * FROM app.privacy_intents",
     ):
         with pytest.raises(DBAPIError) as error:

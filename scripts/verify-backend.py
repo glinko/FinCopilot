@@ -206,6 +206,10 @@ def main(isolated_only=False):
                     ],
                 ),
                 ("recovery", ["tests/backend/integration/prepare_recovery.py::test_checkpoint"]),
+                (
+                    "privacy-restore",
+                    ["tests/backend/integration/prepare_privacy_restore.py::test_checkpoint"],
+                ),
             ]
             for index, (profile, paths) in enumerate(profiles):
                 if index:
@@ -223,7 +227,7 @@ def main(isolated_only=False):
                     )
                     # Fresh app/recovery migrations must also work without the
                     # optional worker role. Only source scenarios need its login.
-                    start_runner(worker=profile == "golden")
+                    start_runner(worker=profile in {"current", "golden", "privacy-restore"})
                     ownership()
                 print("Running isolated database profile: " + profile, flush=True)
                 command = [
@@ -251,7 +255,8 @@ if r.returncode and len(output) > 2800:
 (sys.stderr if r.returncode else sys.stdout).write(output)
 sys.exit(r.returncode)
 """.replace("COMMAND", repr(command)).replace(
-                    "PROFILE", repr("current" if profile == "golden" else profile)
+                    "PROFILE",
+                    repr("current" if profile in {"golden", "privacy-restore"} else profile),
                 )
                 output = compose("exec", "-T", "runner", "python", "-c", runner, timeout=600)
                 print(STACK.redact(output, values), end="", flush=True)
@@ -271,6 +276,64 @@ sys.exit(r.returncode)
                     timeout=30,
                 )
                 print(STACK.redact(output, values), end="", flush=True)
+                if profile == "privacy-restore":
+                    ownership()
+                    # The runner's private journal/head are outside this SQL dump.
+                    # Only this nonce-owned tmpfs DB and fixed sibling are touched.
+                    compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "sh",
+                        "-ec",
+                        "umask 077; pg_dump -U fincopilot_admin -Fc -f /tmp/fincopilot-privacy.dump fincopilot_demo; chmod 600 /tmp/fincopilot-privacy.dump",
+                        timeout=60,
+                    )
+                    output = compose(
+                        "exec",
+                        "-T",
+                        "runner",
+                        "python",
+                        "tests/backend/integration/privacy_restore_flow.py",
+                        "suppress",
+                        timeout=120,
+                    )
+                    print(STACK.redact(output, values), end="", flush=True)
+                    compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "sh",
+                        "-ec",
+                        "createdb -U fincopilot_admin -O fincopilot_migrator fincopilot_privacy_restore; pg_restore -U fincopilot_admin --exit-on-error -d fincopilot_privacy_restore /tmp/fincopilot-privacy.dump",
+                        timeout=60,
+                    )
+                    compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "psql",
+                        "-U",
+                        "fincopilot_admin",
+                        "-d",
+                        "postgres",
+                        "-Xq",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        "-c",
+                        "REVOKE ALL ON DATABASE fincopilot_privacy_restore FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_privacy_restore TO fincopilot_app,fincopilot_worker;",
+                        timeout=30,
+                    )
+                    output = compose(
+                        "exec",
+                        "-T",
+                        "runner",
+                        "python",
+                        "tests/backend/integration/privacy_restore_flow.py",
+                        "verify",
+                        timeout=120,
+                    )
+                    print(STACK.redact(output, values), end="", flush=True)
                 if profile == "recovery":
                     ownership()
                     checkpoint = compose(

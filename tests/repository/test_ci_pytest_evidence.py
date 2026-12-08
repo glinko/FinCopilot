@@ -33,6 +33,8 @@ class PytestEvidence(unittest.TestCase):
                 if profile == "backend-recovery"
                 else {GUARD.GOLDEN}
                 if profile == "backend-golden"
+                else {GUARD.PRIVACY_RESTORE}
+                if profile == "backend-privacy-restore"
                 else set()
             )
         )
@@ -63,15 +65,35 @@ class PytestEvidence(unittest.TestCase):
 
     def test_backend_allows_only_enumerated_worker_omissions(self):
         self.write(self.fixture("backend-current", skips=True))
-        self.assertEqual(GUARD.validate(self.report, "backend-current"), (128, 79))
+        self.assertEqual(GUARD.validate(self.report, "backend-current"), (128, 81))
 
     def test_full_worker_suite_and_migration_recovery_require_real_cases(self):
-        for profile in ("workers", "backend-clean", "backend-recovery", "backend-golden", "unit"):
+        for profile in (
+            "workers",
+            "backend-clean",
+            "backend-recovery",
+            "backend-golden",
+            "backend-privacy-restore",
+            "unit",
+        ):
             with self.subTest(profile=profile):
                 self.write(self.fixture(profile))
                 self.assertEqual(
                     GUARD.validate(self.report, profile), (GUARD.MINIMUM_CASES[profile], 0)
                 )
+
+    def test_privacy_restore_cannot_be_replaced_or_silently_skipped(self):
+        suite = self.fixture("backend-privacy-restore")
+        suite[0].set("name", "test_unrelated_head_simulation")
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "Required invariant"):
+            GUARD.validate(self.report, "backend-privacy-restore")
+        suite = self.fixture("backend-privacy-restore")
+        ET.SubElement(suite[0], "skipped", type="pytest.skip", message=GUARD.WORKER_REASON)
+        suite.set("skipped", "1")
+        self.write(suite)
+        with self.assertRaisesRegex(ValueError, "Unexpected skipped"):
+            GUARD.validate(self.report, "backend-privacy-restore")
 
     def test_exact_golden_cannot_be_replaced_by_small_unrelated_green_case(self):
         suite = self.fixture("backend-golden")

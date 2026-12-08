@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createServer, request as httpRequest } from "node:http";
 import { phaseForTask, progressPresentation } from "./tenant-progress-contract.mjs";
+import { verifyPrivacyLifecycle } from "./privacy-lifecycle.mjs";
 const input = JSON.parse(readFileSync(0, "utf8"));
 const origin = "http://localhost:13000",
   issuer = "http://localhost:18080";
@@ -571,6 +572,10 @@ try {
   );
   stage = "actual tenant scoped financial API and source privacy";
   control("seed_finance", { workspace: spaces[0].id });
+  await verifyPrivacyLifecycle({
+    page, origin, password: input.password, workspace: spaces[0].id, require,
+    stage: (value) => { stage = value; },
+  });
   active = await session(page);
   const accountRows = await api(page, "/api/v1/accounts?mode=unified", {
     headers: proofs(active, a),
@@ -1032,7 +1037,7 @@ try {
   await again.close();
   stage = "no hidden browser API server failures count " + serverFailures.length + " HTTP " + serverFailures.slice(0, 8).join(" ");
   require(serverFailures.length === 0);
-  process.stdout.write(JSON.stringify({ passed: true }));
+  process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true }));
 } catch (error) {
   if (stage.startsWith("P1-20")) {
     stage += " catalogue " + (financialResponses.get("catalogue") ?? 0) + " detail " + (financialResponses.get("detail") ?? 0) + " history " + (financialResponses.get("history") ?? 0) + " client " + (clientErrors[0] ?? "none") + " server " + serverFailures.length;

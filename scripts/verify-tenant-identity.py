@@ -213,6 +213,26 @@ def main():
         api["image"] = "fincopilot-api-tenant-test:dev"
         api["command"] = ["fincopilot-api", "serve"]
         api["environment"].pop("FINCOPILOT_MIGRATION_DATABASE_URL")
+        api["environment"]["FINCOPILOT_PRIVACY_CONTROL_FILE"] = "/tmp/privacy-native/control.json"
+        # Generated inside this owned UID10001 container; no host-readable key
+        # bind, live settings, external calls or persistent volume activation.
+        api["command"] = [
+            "python",
+            "-c",
+            """import json,os,secrets
+from pathlib import Path
+from fincopilot_api.privacy_storage import SuppressionJournal,load_control
+root=Path('/tmp/privacy-native');root.mkdir(mode=0o700)
+for name in ('journal','operator'): (root/name).mkdir(mode=0o700)
+path=root/'control.json'
+path.write_text(json.dumps({'instance_id':os.environ['FINCOPILOT_INSTANCE_ID'],
+ 'artifact_key':secrets.token_hex(32),'journal_key':secrets.token_hex(32),
+ 'journal_path':str(root/'journal'/'intents'),'head_path':str(root/'operator'/'head'),
+ 'proof_seconds':300,'artifact_seconds':3600,'chunk_bytes':8192,'max_artifact_bytes':20000000}))
+path.chmod(0o600);SuppressionJournal(load_control(path)).initialize_for_operator()
+os.execvp('fincopilot-api',['fincopilot-api','serve'])
+""",
+        ]
         api["mem_limit"] = "256m"
         api["healthcheck"] = {
             "test": [
@@ -599,6 +619,12 @@ print('ok')
             )
             print(
                 "PASS real tenant financial reads/exact huge money/null balance/user classification and cross-tenant/admin denial; hosted logout/replay and actual Redis TTL expiry.",
+                flush=True,
+            )
+            if summary.get("privacy_lifecycle") is not True:
+                raise S.StackError("Missing hosted privacy lifecycle evidence.")
+            print(
+                "PASS actual Keycloak forced reauthentication, signed fresh action proof, one-use queued export and mobile privacy controls.",
                 flush=True,
             )
         finally:
