@@ -7,13 +7,15 @@ review/synthetic application is published at4895818/schema0031; see the
 privacy activation remains unchanged/default-off.
 
 The maintainer now selected optional P1-23 and assigned P1-25 with parallel agents.
-Both are in_progress in codex/p1-23-25-integration, excluded from the published
+P1-23 is review and P1-25 in_progress in codex/p1-23-25-integration, excluded from the published
 accepted release. [Manual report](reports/P1-23_REPORT.md), [verification report](reports/P1-25_REPORT.md).
-Focused actualPG8, Linux units827 and final web128/build pass. Backend source
+Final scoped actualPG8, Linux units846 and web128/build pass. Backend source
 fc799d7 passed450 current cases (81 exact broker omissions), exact10k golden,
-clean migration, legacy upgrade/restore and genuine privacy restore. Full workers,
-final-source browser/load checks and the new reference-window unit delta remain
-pending. No task/phase acceptance is implied.
+clean migration, legacy upgrade/restore and genuine privacy restore. Full531-worker
+execution passes with zero omissions; final-source OIDC and12preview pass. Actual
+F1-001–040 execution is verified. Load work remains active:10k capacity passes;
+connection/webhook fixture fixes need rerun and the configured-privacy50-client
+API burst has an overload finding. No task/phase acceptance is implied.
 P1-26 stays independent; ADR-024 resolves only Phase2/4 placement, not execution.
 
 Historical accepted-batch evidence:784native units,524actualPG/RabbitMQ cases,

@@ -8,11 +8,16 @@ activation remains unchanged/default-off, distinct from published code.
 
 23 source steps closed/26 visible; Phase1 stays in_progress with unknown mandatory
 denominator/percentage. The maintainer explicitly assigned P1-25 and selected
-optional P1-23 in parallel, in codex/p1-23-25-integration. Both are in_progress,
-not accepted or included in that runtime release. See [P1-23 report](docs/implementation/phase-01/reports/P1-23_REPORT.md)
+optional P1-23 in parallel, in codex/p1-23-25-integration. P1-23 is in review;
+P1-25 remains in_progress. Neither is accepted or included in that runtime release.
+See [P1-23 report](docs/implementation/phase-01/reports/P1-23_REPORT.md)
 and [P1-25 report](docs/implementation/phase-01/reports/P1-25_REPORT.md).
-Focused realPG8, Linux units825 and web126/build pass; full combined load/PG/broker/
-recovery/OIDC evidence is still in progress. No new phase or independent phase
+Final scoped realPG8, Linux units846, full actual PG/RabbitMQ531 and web128/build
+pass; real OIDC/12preview, exact10k replay and clean/legacy/privacy restore pass.
+F1-001–040 execution is verified. Actual load investigation remains in progress:
+10k capacity passes, connection/webhook fixture corrections need rerun, and the
+50-client configured-privacy API burst has an unresolved overload finding.
+No new phase or independent phase
 acceptance is inferred. P1-26 remains the separate completion gate.
 
 Accepted prior-batch evidence remains source-bound:784Linux units,524actualPG/
@@ -38,7 +43,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01–22 and P1-24 closed:23 source steps; P1-25 and explicitly selected optional P1-23 in_progress in their integration branch; P1-26 independent acceptance pending. Verified app4895818/0031 review/synthetic; provider/worker/privacy activation remains separately gated |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01–22 and P1-24 closed:23 source steps; P1-23 in review and P1-25 in_progress in their integration branch; P1-26 independent acceptance pending. Verified app4895818/0031 review/synthetic; provider/worker/privacy activation remains separately gated |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` (substantial provisional specification; reconciliation and detail review needed) | Not prepared | Not verified; not authorized by this file |
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
