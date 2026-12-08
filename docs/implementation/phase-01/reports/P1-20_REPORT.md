@@ -480,3 +480,21 @@ runtime markers/images/start times are verified before success. No temporary
 financial account/user, app rollout, push/main merge or Actions run is involved.
 This receipt-only addition changes no tested product, acceptance state or public
 projection fields; its source publication remains the verified5d6ed79 checkpoint.
+
+## GitHub/main integration authorization
+
+Maintainer explicitly requested «Запуш, слей в мейн» after the verified P1-20
+completion. This authorizes branch/main publication, not application deployment,
+phase acceptance or starting P1-21. GitHub preflight at2026-12-08T12:52Z confirms
+remote main8aa5c965bb30a335d2cf25aa57c24abf14c154c2, matching the clean dedicated
+main worktree; completed branch tip82dbfe142cf5b7693ee6f26d218001c05ce1912d is
+its descendant. No existing open PR for this branch or branch-protection change.
+
+Integration method is fast-forward of the verified source plus this authorization
+receipt; no product/test/configuration change or conflict resolution. The previous
+source-bound verification and full task secret delta through82dbfe1 remain valid;
+this receipt has repository hygiene/link/syntax and diff checks. Existing workflow
+on push to main runs CI automatically; no manual dispatch or new passing hosted
+CI claim is made. Prior hosted security/history and preview follow-ups remain.
+Remote refs and push output identify the actual publication revision; no app
+rollout, provider activation, new infrastructure or unrelated root edits are included.
