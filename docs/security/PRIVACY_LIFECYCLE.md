@@ -79,6 +79,10 @@ before child-first bounded physical cleanup. Canonical references/transfers
 across source workspaces or allocations that belong to another Owner cause
 `scope_conflict`; the worker does not silently delete the other scope. It keeps
 the workspace/identity/organization shells and minimum suppression/job receipts.
+Existing P1-18 triggers may retain a minimal opaque `connection.disconnected`
+domain receipt after physical connection removal: no raw payload, upstream ID,
+bank amounts or usable authorization proof. This is audit metadata rather than
+a surviving financial source; no new retention duration is inferred.
 Connector staging account identifiers and encrypted browser token escrow are
 inside local cleanup. Pending token escrow and its attempt are preserved until
 existing approved Connector cleanup verifies `revoked`, `invalidated`, or
@@ -171,3 +175,11 @@ Migration `p121_0030` follows `p122_0029`, creates private authority in the owne
 `app` schema, and grants no new privilege to create objects in `infra`. Rollback
 is a reviewed forward repair; never undo an erasure or rewind authority to make
 old exports/grants/work reusable.
+
+
+Startup exception is narrow: existing SandboxConnector tick/run only performs
+configuration-capability-bound token escrow revocation or verified expiry and
+records its cleanup receipt. It does not discover accounts or fetch/persist bank
+facts and must not be described as general restored-data processing. Keeping
+that cleanup path available prevents pending escrow from becoming unrevokeable;
+all request-based Connector inventory/import paths remain behind admission.
