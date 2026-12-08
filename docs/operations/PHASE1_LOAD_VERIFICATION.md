@@ -108,6 +108,33 @@ owned test process below768MiB, preserving existing live services. No swap,
 VM resize, storage provisioning or production configuration change is implied.
 Passing the preflight does not guarantee fit or complete this measurement.
 
+PostgreSQL retains its existing0.5CPU limit by default for every profile.
+`--postgres-cpus 1.0` is an explicit **aggregate-only** option on the existing
+authorized host: the fresh preflight requires at least4logical CPUs and a
+one-minute host load average strictly below `logical_cpus - 1`. Unknown CPU/load
+capacity fails closed. Memory/tmpfs/reserve guards above remain unchanged.
+Only this run's nonce-owned PostgreSQL service receives the1.0CPU override;
+other services, default Compose files and the review instance remain unchanged.
+The private receipt records selected `postgres_cpus` and actually inspected
+`HostConfig.NanoCpus` as `postgres_nano_cpus`; a mismatch fails before pytest.
+The inspection selects that numeric property only, without container environment
+or secrets. Keep the selected CPU, host load and measurement geometry explicit
+when comparing timings; an extra CPU does not establish a successful1M run.
+
+Example explicit option, added to the preceding guarded aggregate command:
+
+```sh
+python3 scripts/verify-phase1-load.py --profile aggregate \
+  --budget-model checkpoint-bounded --postgres-cpus 1.0 \
+  --capacity-receipt /srv/fincopilot/deployment-records/p125-capacity.private.json \
+  --postgres-memory-mib 3256 --tmpfs-mib 3000 \
+  --output /srv/fincopilot/deployment-records/p125-one-cpu-aggregate.private.json
+```
+
+This selects a test-process quota within the existing host; it provisions no VM,
+platform, paid service or additional infrastructure. SQL, pool and task deadlines
+and all target row counts/oracles remain unchanged.
+
 Capacity receipt fixture and validation-source digests must match the current
 checkout. The planning envelope is explicitly an estimate, never a mathematical
 filesystem bound or permission to resize the VM. If no current budget fits,

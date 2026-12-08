@@ -269,6 +269,38 @@ def validate_capacity(value, fixture_sha256):
     return value
 
 
+def postgres_cpu_budget(profile, cpus, logical_cpus=None, load_average=None):
+    """An explicit aggregate-only quota within the existing host, not new capacity."""
+    if type(cpus) is not float or cpus not in (0.5, 1.0):
+        raise ValueError("PostgreSQL CPU quota must be 0.5 or 1.0")
+    if cpus == 0.5:
+        return {}  # Preserve the existing Compose quota for every default run.
+    if profile != "aggregate":
+        raise ValueError("One PostgreSQL CPU requires aggregate profile")
+    if type(logical_cpus) is not int or logical_cpus < 4:
+        raise ValueError("One PostgreSQL CPU requires four existing logical CPUs")
+    if (
+        type(load_average) not in (int, float)
+        or not math.isfinite(load_average)
+        or load_average < 0
+        or load_average >= logical_cpus - 1
+    ):
+        raise ValueError("One PostgreSQL CPU exceeds current host load headroom")
+    return {"cpus": cpus}
+
+
+def verify_postgres_cpu(cpus, actual_nano_cpus):
+    expected = {0.5: 500_000_000, 1.0: 1_000_000_000}
+    if (
+        type(cpus) is not float
+        or cpus not in expected
+        or type(actual_nano_cpus) is not int
+        or actual_nano_cpus != expected[cpus]
+    ):
+        raise ValueError("Actual owned PostgreSQL CPU quota differs from selection")
+    return actual_nano_cpus
+
+
 def capacity_budget(arguments, available, fixture_sha256, source_digest):
     """Never provision aggregate resources before measured evidence and a budget."""
     model = arguments.budget_model
@@ -615,6 +647,12 @@ def execute(arguments):
     revision, digest, hashes = source_binding()
     fields = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines())
     available = int(fields["MemAvailable"].split()[0]) * 1024
+    cpu_override = postgres_cpu_budget(
+        arguments.profile,
+        arguments.postgres_cpus,
+        os.cpu_count() if arguments.postgres_cpus == 1.0 else None,
+        os.getloadavg()[0] if arguments.postgres_cpus == 1.0 else None,
+    )
     fixture_hash = hashes["tests/backend/integration/p125_load_support.py"]
     memory, tmpfs, capacity = capacity_budget(arguments, available, fixture_hash, digest)
     if arguments.profile == "webhooks" and available < 1792 * MIB:
@@ -645,6 +683,7 @@ def execute(arguments):
         "cleanup_verified": False,
         "database_loss_verified": False,
         "postgres_memory_mib": memory,
+        "postgres_cpus": arguments.postgres_cpus,
         "tmpfs_mib": tmpfs,
         "process_seconds": budget,
         "runner_lifetime_seconds": budget + 180,
@@ -704,9 +743,10 @@ def execute(arguments):
         postgres_command = CAPACITY_BUDGET.owned_postgres_command(
             arguments.profile, arguments.budget_model
         )
-        postgres_override = (
-            {"postgres": {"command": postgres_command}} if postgres_command is not None else {}
-        )
+        postgres_settings = dict(cpu_override)
+        if postgres_command is not None:
+            postgres_settings["command"] = postgres_command
+        postgres_override = {"postgres": postgres_settings} if postgres_settings else {}
         override = Path(private) / "load.json"
         with os.fdopen(
             os.open(override, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w"
@@ -782,6 +822,21 @@ def execute(arguments):
             )
             compose("up", "-d", "--wait", "--wait-timeout", "150", *services, timeout=180)
             owned()
+            postgres_ids = compose("ps", "-q", "postgres").split()
+            if len(postgres_ids) != 1:
+                raise ValueError("One owned PostgreSQL container required for CPU evidence")
+            receipt["postgres_nano_cpus"] = verify_postgres_cpu(
+                arguments.postgres_cpus,
+                json.loads(
+                    stack.docker(
+                        "inspect",
+                        "--format",
+                        "{{json .HostConfig.NanoCpus}}",
+                        postgres_ids[0],
+                        values=values,
+                    )
+                ),
+            )
             sql = (
                 "CREATE ROLE fincopilot_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT CONNECTION LIMIT 4 PASSWORD '"
                 + values["FINCOPILOT_WORKER_PASSWORD"]
@@ -1003,6 +1058,13 @@ def main():
     )
     parser.add_argument("--postgres-memory-mib", type=int)
     parser.add_argument("--tmpfs-mib", type=int)
+    parser.add_argument(
+        "--postgres-cpus",
+        type=float,
+        choices=(0.5, 1.0),
+        default=0.5,
+        help="Existing owned PostgreSQL quota; 1.0 is aggregate-only with host headroom.",
+    )
     arguments = parser.parse_args()
     validate_target(arguments.output)
     import fcntl

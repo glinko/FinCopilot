@@ -97,6 +97,87 @@ class Phase1LoadHarness(unittest.TestCase):
         )
         HARNESS.write_new(self.path, {**value, **changes})
 
+    def test_default_cpu_keeps_every_existing_profile_override_unchanged(self):
+        for profile in HARNESS.CASE_NAMES:
+            with self.subTest(profile=profile):
+                self.assertEqual(HARNESS.postgres_cpu_budget(profile, 0.5), {})
+                self.assertEqual(HARNESS.verify_postgres_cpu(0.5, 500_000_000), 500_000_000)
+        source = (ROOT / "infrastructure/compose/backend-test.yaml").read_text()
+        self.assertIn("    cpus: 0.50", source)
+
+    def test_one_cpu_is_explicit_aggregate_only_with_existing_host_headroom(self):
+        self.assertEqual(HARNESS.postgres_cpu_budget("aggregate", 1.0, 4, 2.999), {"cpus": 1.0})
+        for profile in set(HARNESS.CASE_NAMES) - {"aggregate"}:
+            with self.subTest(profile=profile), self.assertRaises(ValueError):
+                HARNESS.postgres_cpu_budget(profile, 1.0, 4, 0.0)
+        for count, load_average in (
+            (None, 0.0),
+            (True, 0.0),
+            (3, 0.0),
+            (4, None),
+            (4, True),
+            (4, -0.01),
+            (4, 3.0),
+            (4, float("inf")),
+            (4, float("nan")),
+        ):
+            with self.subTest(count=count, load_average=load_average):
+                with self.assertRaises(ValueError):
+                    HARNESS.postgres_cpu_budget("aggregate", 1.0, count, load_average)
+        for value in (True, 1, "1.0", 0.75, 2.0, float("nan")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                HARNESS.postgres_cpu_budget("aggregate", value, 4, 0.0)
+
+    def test_actual_cpu_evidence_rejects_unlimited_mismatched_or_untyped_quota(self):
+        self.assertEqual(HARNESS.verify_postgres_cpu(1.0, 1_000_000_000), 1_000_000_000)
+        for cpus, actual in (
+            (1.0, 500_000_000),
+            (0.5, 1_000_000_000),
+            (1.0, 0),
+            (1.0, None),
+            (1.0, True),
+            (1.0, "1000000000"),
+            (1.0, 1_000_000_000.0),
+            (1, 1_000_000_000),
+        ):
+            with self.subTest(cpus=cpus, actual=actual), self.assertRaises(ValueError):
+                HARNESS.verify_postgres_cpu(cpus, actual)
+
+    def test_cpu_preflight_precedes_image_work_and_inspection_selects_only_quota(self):
+        execute = next(
+            node
+            for node in ast.parse((ROOT / "scripts/verify-phase1-load.py").read_text()).body
+            if isinstance(node, ast.FunctionDef) and node.name == "execute"
+        )
+        calls = list(ast.walk(execute))
+        preflight = next(
+            node.lineno
+            for node in calls
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "postgres_cpu_budget"
+        )
+        image_work = next(
+            node.lineno
+            for node in calls
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "docker"
+            and any(isinstance(arg, ast.Constant) and arg.value == "build" for arg in node.args)
+        )
+        self.assertLess(preflight, image_work)
+        quota_inspection = next(
+            node
+            for node in calls
+            if isinstance(node, ast.Call)
+            and any(
+                isinstance(arg, ast.Constant) and arg.value == "{{json .HostConfig.NanoCpus}}"
+                for arg in node.args
+            )
+        )
+        self.assertEqual(ast.unparse(quota_inspection.args[-1]), "postgres_ids[0]")
+        self.assertNotIn("Config.Env", ast.unparse(quota_inspection))
+
     def test_capacity_uses_existing_golden_geometry_and_exact_preflight(self):
         self.assertEqual(
             HARNESS.capacity_budget(self.options(), 1536 * HARNESS.MIB, FIXTURE, "b" * 64),
