@@ -12,7 +12,8 @@ and ADR-021/022 eight-field recipient boundaries.
 ## Accepted bounded decision
 
 1. Synthetic-only source lifecycle operations: explicit current source Owner and
-   selected tenant/workspace/account scope. Existing consent purposes remain;
+   selected tenant and whole Owner workspace, or the existing recipient projection.
+   No per-account deletion selector is exposed. Existing consent purposes remain;
    no new legal/production consent, implicit sharing, role or admin bypass.
 2. Before export/delete, perform a real OIDC prompt=login,max_age=0 challenge,
    validate signed auth_time and same immutable issuer/subject/actor, and bind a

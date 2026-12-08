@@ -32,7 +32,6 @@ from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_api.workspaces import WorkspaceCreate, create_workspace
 from fincopilot_financial_domain.models import AccountInput, SourceFacts
 from fincopilot_financial_domain.money import Money
-from pydantic import SecretStr
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -60,17 +59,11 @@ def operator(target):
 
 
 def app_settings(target):
+    assert target == "fincopilot_demo"
     settings = load_settings()
     url = make_url(settings.database_url.get_secret_value())
     assert url.host == "postgres" and url.database == "fincopilot_demo"
-    return settings.model_copy(
-        update={
-            "database_url": SecretStr(
-                url.set(database=target).render_as_string(hide_password=False)
-            ),
-            "privacy_control_file": CONTROL,
-        }
-    )
+    return settings.model_copy(update={"privacy_control_file": CONTROL})
 
 
 async def prepare(engine):
@@ -193,12 +186,13 @@ async def prepare(engine):
 
 
 def worker(state, target):
+    assert target == "fincopilot_demo"
     raw = os.environ["FINCOPILOT_SCENARIO_WORKER_DATABASE_URL"]
     url = make_url(raw)
     assert url.host == "postgres" and url.database == "fincopilot_demo"
     return WorkerConfig(
         "amqp://fincopilot:" + secrets.token_hex(32) + "@localhost:5672/fincopilot_demo",
-        url.set(database=target).render_as_string(hide_password=False),
+        raw,
         UUID(state["principal"]),
         load_settings().instance_id,
     )
