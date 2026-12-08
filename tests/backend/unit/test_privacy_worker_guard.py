@@ -101,3 +101,37 @@ def test_configuration_is_idempotent_but_cannot_be_replaced(guarded):
     with engine.begin() as connection:
         assert connection.scalar(text("SELECT 1")) == 1
     assert state["checks"] == 1 and state["releases"] == 1
+
+
+def test_control_reload_cannot_verify_new_journal_under_old_journal_lock(guarded, monkeypatch):
+    engine, state = guarded
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+        connection.commit()
+        monkeypatch.setattr(
+            guard, "load_control", lambda path: SimpleNamespace(instance_id="test", key="rotated")
+        )
+        with pytest.raises(TransientFailure, match="^privacy_authority_unavailable$"):
+            connection.execute(text("SELECT 2"))
+        assert state["held"]
+        assert state["checks"] == 1  # New journal was never verified under the old lock.
+    assert not state["held"] and state["releases"] == 1
+
+
+def test_physical_invalidation_closes_connection_before_releasing_guard(guarded, monkeypatch):
+    engine, state = guarded
+    original = engine.dialect.do_close
+    seen = []
+
+    def close(connection):
+        assert state["held"]
+        original(connection)
+        seen.append("closed")
+
+    monkeypatch.setattr(engine.dialect, "do_close", close)
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+        connection.invalidate()
+        assert seen == ["closed"]
+        assert not state["held"]
+    assert state["releases"] == 1
