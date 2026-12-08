@@ -186,3 +186,18 @@ records its cleanup receipt. It does not discover accounts or fetch/persist bank
 facts and must not be described as general restored-data processing. Keeping
 that cleanup path available prevents pending escrow from becoming unrevokeable;
 all request-based Connector inventory/import paths remain behind admission.
+
+
+Required provider/Profile/Connector audit hooks remain active during erasure.
+Private `app.privacy_erasure_audit` receipts bind the exact tenant, workspace,
+closed object kind/id, job/claim, registered worker/principal generations and
+current backend/transaction. Only an already authorized bounded erasure can
+stage them. Hooks permit only that object's physical DELETE, verify current
+job/Owner/fence/principal authority, and atomically mark its receipt verified.
+A deferred constraint rejects any unverified staged receipt at commit. Normal
+application/operator audit behavior and generic privacy_record_event actor
+policy remain unchanged. Workers receive no general table access or user GUC.
+Closed kinds cover source binding, profile scope/lease, Connector attempt and
+staged Connector account; no Profile/context/configuration deletion is granted.
+These minimal erasure receipts contain no provider IDs, payloads or bank amounts;
+no new retention duration is inferred.
