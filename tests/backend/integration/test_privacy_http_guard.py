@@ -103,7 +103,7 @@ async def test_configured_privacy_preserves_metadata_denials_during_financial_se
 ):
     client, login, *_ = lifecycle_http
     headers = await login()
-    path = f"/api/v1/tenants/{ledger[3].tenant_id}/settings"
+    path = "/api/v1/workspaces"
     wrong = {**headers, "X-Tenant-Id": str(uuid4())}
     for _ in range(3):
         sessions = await asyncio.gather(*(client.get("/api/auth/session") for _ in range(4)))
@@ -111,9 +111,9 @@ async def test_configured_privacy_preserves_metadata_denials_during_financial_se
         responses = await asyncio.gather(
             client.get(path, headers=headers),
             client.get(path, headers=wrong),
-            client.get("/api/v1/accounts", headers=headers),
-            client.get("/api/v1/accounts", headers=headers),
-            client.get("/api/v1/accounts", headers=headers),
+            client.get("/api/v1/accounts?mode=unified", headers=headers),
+            client.get("/api/v1/accounts?mode=unified", headers=headers),
+            client.get("/api/v1/accounts?mode=unified", headers=headers),
             client.get("/api/v1/workspaces", headers=headers),
         )
         codes = [row.status_code for row in responses]
