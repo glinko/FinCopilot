@@ -549,6 +549,8 @@ print('ok')
                 if safe:
                     message = safe.group(0)
                     diagnostic = compose("logs", "--no-color", "--tail", "100", "api")
+                    if "QueuePool limit" in diagnostic:
+                        message = message[:-1] + " server database pool busy."
                     rejected = re.findall(
                         r"callback_rejected stage=(state|exchange|access|id_token)\b", diagnostic
                     )

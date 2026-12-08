@@ -10,6 +10,7 @@ const origin = "http://localhost:13000",
 let browser,
   proxy,
   stage = "launch";
+let lastHttp = 0;
 const probe = "/__isolated_proxy_probe_" + crypto.randomUUID();
 function require(value) {
   if (!value) throw new Error("check failed");
@@ -111,7 +112,7 @@ async function startProxy() {
   return "http://127.0.0.1:" + proxy.address().port;
 }
 async function api(page, path, options = {}) {
-  return page.evaluate(
+  const response = await page.evaluate(
     async ({ path, options }) => {
       const r = await fetch(path, { ...options, cache: "no-store" });
       let data = null;
@@ -122,6 +123,8 @@ async function api(page, path, options = {}) {
     },
     { path, options },
   );
+  lastHttp = response.status;
+  return response;
 }
 async function session(page) {
   const r = await api(page, "/api/auth/session");
@@ -295,6 +298,7 @@ try {
       active.session_generation !== initial.session_generation &&
       active.csrf_token !== initial.csrf_token,
   );
+  stage = "A B selected tenant settings positive";
   require(
     (
       await api(page, `/api/v1/tenants/${a}/settings`, {
@@ -302,6 +306,7 @@ try {
       })
     ).status === 200,
   );
+  stage = "A B selected tenant mismatched selector denied";
   require(
     (
       await api(page, `/api/v1/tenants/${a}/settings`, {
@@ -309,6 +314,7 @@ try {
       })
     ).status === 404,
   );
+  stage = "A B unselected tenant settings denied";
   require(
     (
       await api(page, `/api/v1/tenants/${b}/settings`, {
@@ -316,6 +322,7 @@ try {
       })
     ).status === 404,
   );
+  stage = "A B missing CSRF denied";
   require(
     (
       await api(page, "/api/auth/tenant", {
@@ -840,7 +847,7 @@ try {
     ? error.name
     : "Error";
   process.stderr.write(
-    "Tenant identity check failed at: " + stage + " error " + kind + ".",
+    "Tenant identity check failed at: " + stage + " last HTTP " + lastHttp + " error " + kind + ".",
   );
   process.exitCode = 1;
 } finally {
