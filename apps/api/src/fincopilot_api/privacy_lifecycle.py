@@ -199,11 +199,12 @@ class PrivacyLifecycle:
         )
         if not isinstance(workspace, UUID):
             raise HTTPException(404)
+        target = operation_id(context.scope.tenant_id, context.scope.user_id, identity, "revoke")
+        if any(entry.operation_id == target for entry in self.journal.verified_locked()[0]):
+            return
         entry = self.journal.append_locked(
             SuppressionIntent(
-                operation_id=operation_id(
-                    context.scope.tenant_id, context.scope.user_id, identity, "revoke"
-                ),
+                operation_id=target,
                 tenant_id=context.scope.tenant_id,
                 actor_id=context.scope.user_id,
                 workspace_id=workspace,
@@ -229,11 +230,14 @@ class PrivacyLifecycle:
         )
         if not isinstance(workspace, UUID):
             raise HTTPException(404)
+        target = operation_id(
+            context.scope.tenant_id, context.scope.user_id, identity, "projection-revoke"
+        )
+        if any(entry.operation_id == target for entry in self.journal.verified_locked()[0]):
+            return
         entry = self.journal.append_locked(
             SuppressionIntent(
-                operation_id=operation_id(
-                    context.scope.tenant_id, context.scope.user_id, identity, "projection-revoke"
-                ),
+                operation_id=target,
                 tenant_id=context.scope.tenant_id,
                 actor_id=context.scope.user_id,
                 workspace_id=workspace,
