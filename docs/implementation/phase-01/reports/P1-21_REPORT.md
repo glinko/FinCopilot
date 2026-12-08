@@ -209,3 +209,23 @@ layout. Root owns its execution and actual private pg_dump/pg_restore proof.
 No test count, hosted provider result or full phase closure is inferred from
 source or another agent's unverified claim. P1-25 must consume the current
 source-bound evidence, with phase P1-26 independent acceptance retained.
+
+## Safety corrections before native completion
+
+Native first focused run from root:28passed,3failed/33.01s across31selected
+cases; all18usage and4worker-guard cases passed. Owner export succeeded but
+found duplicate no-store headers (root middleware correction); the old-consent
+fixture correctly hit immutable UPDATE protection (ba5622f restores its previous
+row without changing that guard); Owner erase raised an unresolved native SQL
+error. Root is retaining failures and rerunning with closed diagnostics. None
+of those failures is counted as successful verification.
+
+Further source audit found and fixed an existing token-cleanup obligation:
+erasing encrypted live Connector escrow before approved revocation would remove
+the material needed by existing cleanup. Candidate1b46bb0 preserves pending
+escrow/attempt, leaves local running/retry_required, and defers with bounded
+worker retries plus explicit Owner redispatch. The existing cleanup service alone
+performs approved token revocation; no new provider destructive API is activated.
+Candidate21f709f adds actual synthetic Port failure/recovery assertions and an
+early cross-Owner conflict denial before action proof/journal/fence changes.
+These bring collection to12targeted cases, not12native passes.

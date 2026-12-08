@@ -80,7 +80,13 @@ across source workspaces or allocations that belong to another Owner cause
 `scope_conflict`; the worker does not silently delete the other scope. It keeps
 the workspace/identity/organization shells and minimum suppression/job receipts.
 Connector staging account identifiers and encrypted browser token escrow are
-inside local cleanup. Shared Profile/configuration coordinates remain for
+inside local cleanup. Pending token escrow and its attempt are preserved until
+existing approved Connector cleanup verifies `revoked`, `invalidated`, or
+`provider_expired`. A revocation failure or uncertain issuance leaves local
+cleanup incomplete with `retry_required`. Privacy workers use bounded retries
+and then explicit Owner redispatch; they do not spin or discard the only token
+revocation material. Only the existing Connector cleanup service makes that
+already approved token-revoke call; this is separate from Profile/data deletion. Shared Profile/configuration coordinates remain for
 explicit external follow-up, with no whole-Profile destructive call. Provider
 data is `manual_action` when an external source exists; backup copies remain
 `manual_action` until a supported, independently verified erasure process exists.
