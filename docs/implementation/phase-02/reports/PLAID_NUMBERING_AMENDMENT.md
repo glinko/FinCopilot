@@ -1,7 +1,7 @@
 # Phase02 Plaid task and closure numbering amendment
 
-Date: 2026-12-08 (America/New_York). Status: maintainer-requested planning update;
-validation, main integration and metadata publication pending.
+Date: 2026-12-08 (America/New_York). Status: planning update validated, merged to
+main and published as roadmap metadata; Plaid implementation/testing not started.
 Baseline: `d039ccb6cadb2ee944d10cdd02f25e597c63c44f`.
 Owned branch: `codex/phase02-plaid-plan`; other worktrees preserved.
 
@@ -69,3 +69,32 @@ separate. Phase03 authoring stays deferred until Phase02 development. No change 
 accepted ADRs, migration/schema, runtime images, scheduled control or public ingress.
 Other agents must read the amended manifest/spec and protected custody instructions
 before an authorized P2-25 implementation run.
+
+## Main integration and metadata publication receipt
+
+Source `0a2a068f253de4c7b562702688757a69cab30a12` was merged/pushed to main and
+published at2026-12-08T20:06:31.060630+00:00. Previous metadata source
+`f9ad1dde00c69d2ca138bebdc3b8528ccd281148` is a verified ancestor.
+Frozen JSON has85,237 bytes, SHA-256
+`6172dc635c1825af7e525e0a0e733e44563ddc3cb259c9a8d54ac39acaab897e`.
+
+Inspected stdlib helper and existing operation/snapshot locks preserved the prior
+valid pair before atomic promotion. Actual deployed API validated the frozen JSON
+before promotion and actual deployed reader returned stale=false afterwards:
+38 pending Phase02 tasks, P2-25 titled Plaid Sandbox integration, P2-38 last,
+zero accepted, null mandatory denominator/percentage. Phase01/P1-24, earlier
+Phase00/01 task statuses and exact acceptance records stayed unchanged.
+
+Normal-certificate HTTPS GET to
+[roadmap](https://fincopilot.rootnode.cv/roadmap/) returned200. No authenticated
+visual session was repeated. All six existing services stayed healthy; release/
+deployment marker hashes, container IDs, immutable images and start times compare
+exactly unchanged. No application deployment, migration, provider call/activation,
+data mutation or schedule change occurred. This is not Plaid connectivity evidence.
+
+Protected operator archive:
+`/srv/fincopilot/deployment-records/phase02-plaid-metadata-0a2a068f-publication/`;
+prior progress/sync files and receipt have mode0600. Helper:
+`/srv/fincopilot/deployment-records/phase02-plaid-metadata-publish.py`.
+The repository receipt is a later documentation commit; the snapshot truthfully
+pins the already merged source above.

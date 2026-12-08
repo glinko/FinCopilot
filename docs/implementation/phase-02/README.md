@@ -9,6 +9,7 @@ This is not independent pack/phase acceptance or permission to begin Phase 02 co
 · [Provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md)
 · [Planning/validation report](reports/PHASE_02_PLANNING_REPORT.md)
 · [Checklist publication receipt](reports/ROADMAP_PUBLICATION_RECEIPT.md)
+· [Plaid/numbering amendment and latest publication](reports/PLAID_NUMBERING_AMENDMENT.md)
 · [Accepted overview mockups](../../design/mockups/README.md)
 
 ## Current baseline and explicit decisions

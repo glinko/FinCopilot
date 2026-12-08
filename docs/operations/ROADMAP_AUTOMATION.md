@@ -59,6 +59,9 @@ schema p124_0031; see its [publication receipt](../implementation/review-environ
 The [Phase02 checklist receipt](../implementation/phase-02/reports/ROADMAP_PUBLICATION_RECEIPT.md)
 records the2026-12-08 metadata-only37-step publication from f9ad1dd, preserving
 the application release and existing schedules.
+The later [Plaid/numbering amendment](../implementation/phase-02/reports/PLAID_NUMBERING_AMENDMENT.md)
+records the38-task metadata refresh from0a2a068: P2-25 Plaid Sandbox integration,
+P2-38 phase closure, all steps pending and the application release unchanged.
 The previous P1-19 application receipt remains historical.
 The later P1-20 progress-only refresh is recorded in the
 [P1-20 report](../implementation/phase-01/reports/P1-20_REPORT.md).
