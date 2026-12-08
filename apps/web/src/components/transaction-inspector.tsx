@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { components } from "@fincopilot/api-client";
 import { useWorkspaces } from "./workspace-provider";
+import { SESSION_VERIFIED } from "@/lib/session-events";
 import { checkResponse, csrfHeaders, workspaceApi } from "@/lib/workspaces";
 import {
   amountText,
@@ -33,12 +34,16 @@ export function TransactionInspector({
   catalogue: CategoryCatalogue;
   onSaved: () => void;
 }) {
-  const { tenantScope, scope, isCurrent } = useWorkspaces();
+  const workspace = useWorkspaces();
+  // Callers key this inspector by the complete semantic tenant/workspace scope.
+  const { tenantScope, scope, isCurrent } = useRef(workspace).current;
   const [value, setValue] = useState<FinancialRecord | null>(null);
   const [history, setHistory] = useState<BankHistory | null>(null);
   const [offset, setOffset] = useState(0);
   const [message, setMessage] = useState("");
   const [version, setVersion] = useState(0);
+  const [stale, setStale] = useState(false);
+  const loaded = useRef<FinancialRecord | null>(null);
   const pending = useRef<AbortController | null>(null);
   const reload = useCallback(async () => {
     pending.current?.abort();
@@ -75,27 +80,58 @@ export function TransactionInspector({
       )
         throw new Error("Invalid scope");
       if (abort.signal.aborted || !isCurrent()) return;
-      setValue(current.data!);
+      if (!loaded.current) {
+        loaded.current = current.data!;
+        setValue(current.data!);
+        setStale(false);
+      } else {
+        const signature = (row: FinancialRecord) =>
+          JSON.stringify([
+            row.transaction.source_revision,
+            row.transaction.classification_revision,
+            row.transaction.allocation_revision,
+            row.category_revision,
+            row.category,
+            row.purpose.input_token,
+            row.purpose.review_revision,
+            row.enrichment_access,
+            row.enrichment_status,
+          ]);
+        if (signature(loaded.current) !== signature(current.data!))
+          setStale(true);
+      }
       setHistory(past.data!);
-      setVersion((v) => v + 1);
     } catch {
-      if (!abort.signal.aborted && isCurrent())
+      if (!abort.signal.aborted && isCurrent()) {
+        loaded.current = null;
+        setValue(null);
+        setHistory(null);
         setMessage(
           "Transaction unavailable for the current source, workspace and permissions.",
         );
+      }
     }
   }, [tenantScope, scope, isCurrent, identity, offset]);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void reload();
     }, 0);
+    const verify = () => {
+      void reload();
+    };
+    window.addEventListener("focus", verify);
+    window.addEventListener(SESSION_VERIFIED, verify);
     return () => {
       window.clearTimeout(timer);
       pending.current?.abort();
+      window.removeEventListener("focus", verify);
+      window.removeEventListener(SESSION_VERIFIED, verify);
     };
   }, [reload]);
   const saved = (record: FinancialRecord) => {
     if (isCurrent()) {
+      loaded.current = record;
+      setStale(false);
       setValue(record);
       onSaved();
     }
@@ -111,6 +147,12 @@ export function TransactionInspector({
   const tx = value.transaction;
   return (
     <section aria-label="Transaction details" className="financial-details">
+      {stale && (
+        <p role="status">
+          The loaded inputs changed. Your draft was kept. Reload current facts
+          before saving again.
+        </p>
+      )}
       <h3>{tx.merchant_name ?? "Unknown merchant"}</h3>
       <p>
         Bank amount:{" "}
@@ -149,6 +191,8 @@ export function TransactionInspector({
       <button
         onClick={() => {
           setValue(null);
+          loaded.current = null;
+          setVersion((v) => v + 1);
           setHistory(null);
           setMessage("");
           void reload();

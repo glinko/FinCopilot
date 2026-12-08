@@ -1,9 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { FinancialBrowser } from "@/components/financial-browser";
 import { TransactionInspector } from "@/components/transaction-inspector";
 import { amountMinor, amountText, exactMoney } from "@/lib/financial";
+import { SESSION_VERIFIED } from "@/lib/session-events";
 
 const f = vi.hoisted(() => ({
   get: vi.fn(),
@@ -254,6 +255,40 @@ it("keeps a category draft on 409 and sends only its independent revision fence"
   expect(screen.getByLabelText("Internal category")).toHaveValue(
     "uncategorized",
   );
+});
+
+it("retains draft DOM on a verified refresh, warns on changed inputs and clears on denial", async () => {
+  const user = userEvent.setup();
+  render(
+    <TransactionInspector
+      identity="transaction"
+      catalogue={catalogue}
+      onSaved={() => {}}
+    />,
+  );
+  const category = await screen.findByLabelText("Internal category");
+  await user.selectOptions(category, "expenses.equipment");
+  let calls = f.get.mock.calls.length;
+  act(() => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+  await waitFor(() => expect(f.get.mock.calls.length).toBe(calls + 2));
+  expect(screen.getByLabelText("Internal category")).toBe(category);
+  expect(category).toHaveValue("expenses.equipment");
+  f.get.mockImplementation(async (path: string) =>
+    ok(
+      path.endsWith("/history")
+        ? { tenant_id: "tenant", items: [], has_more: false, offset: 0 }
+        : { ...record(), category_revision: 1 },
+    ),
+  );
+  calls = f.get.mock.calls.length;
+  act(() => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+  await waitFor(() => expect(f.get.mock.calls.length).toBe(calls + 2));
+  expect(await screen.findByText(/The loaded inputs changed/)).toBeVisible();
+  expect(category).toHaveValue("expenses.equipment");
+  f.get.mockResolvedValue({ response: { status: 404 } });
+  act(() => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+  expect(await screen.findByRole("alert")).toHaveTextContent("unavailable");
+  expect(screen.queryByLabelText("Internal category")).not.toBeInTheDocument();
 });
 
 it("submits purpose and exact allocations together; cancel never writes", async () => {

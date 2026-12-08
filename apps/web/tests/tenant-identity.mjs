@@ -12,6 +12,8 @@ let browser,
   stage = "launch";
 let lastHttp = 0;
 const serverFailures = [];
+const financialResponses = new Map();
+const clientErrors = [];
 const probe = "/__isolated_proxy_probe_" + crypto.randomUUID();
 function require(value) {
   if (!value) throw new Error("check failed");
@@ -33,8 +35,15 @@ function control(op, extra = {}) {
 }
 async function context() {
   const c = await browser.newContext();
+  c.on("page", p => p.on("pageerror", error => clientErrors.push(
+    ["TypeError", "ReferenceError", "Error"].includes(error.name) ? error.name : "Error",
+  )));
   c.on("response", (response) => {
     const url = new URL(response.url());
+    if (url.origin === origin && url.pathname.startsWith("/api/v1/financial/")) {
+      const kind = url.pathname.endsWith("/categories") ? "catalogue" : url.pathname.endsWith("/history") ? "history" : /\/transactions\/[^/]+$/.test(url.pathname) ? "detail" : "other";
+      financialResponses.set(kind, response.status());
+    }
     if (url.origin === origin && url.pathname.startsWith("/api/") && response.status() >= 500) {
       serverFailures.push(response.status());
     }
@@ -633,6 +642,8 @@ try {
   stage = "P1-20 category revision " + (editableRecord.data.category_revision === null ? "unavailable" : "available");
   require(editableRecord.data.category_revision !== null);
   await page.goto(origin + "/transactions/" + financialId);
+  stage = "P1-20 standalone transaction heading";
+  await page.getByRole("heading", { name: "Transaction", exact: true }).waitFor();
   stage = "P1-20 standalone transaction category control";
   await page.getByLabel("Internal category", { exact: true }).waitFor();
   require(await page.getByLabel("Internal category", { exact: true }).isEnabled());
@@ -976,6 +987,9 @@ try {
   require(serverFailures.length === 0);
   process.stdout.write(JSON.stringify({ passed: true }));
 } catch (error) {
+  if (stage.startsWith("P1-20")) {
+    stage += " catalogue " + (financialResponses.get("catalogue") ?? 0) + " detail " + (financialResponses.get("detail") ?? 0) + " history " + (financialResponses.get("history") ?? 0) + " client " + (clientErrors[0] ?? "none") + " server " + serverFailures.length;
+  }
   const kind = ["Error", "TimeoutError", "TypeError"].includes(error?.name)
     ? error.name
     : "Error";

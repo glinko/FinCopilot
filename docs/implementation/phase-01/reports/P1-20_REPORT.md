@@ -93,3 +93,59 @@ regression and required contract/security/roadmap docs. These deltas need native
 verification at their own committed revision. ADR-021 API/UI decision is pending;
 no recipient route/UI is implemented or claimed. P1-21 async export/erasure remains
 separate; no fabricated endpoint, completion or retention promise.
+
+## Browser verification and current repair checkpoint
+
+Candidatec3c5ee14917594cd1e87b50f5bd256dc3069d688: nine focused restricted
+HTTP/PG cases pass/15.50s, strict exact/no-skip evidence, DB-loss/readiness and
+owned cleanup pass. Native web command passes102 Vitest cases,8 Node contracts,
+lint/types/frozen lock/OpenAPI/client and actual Next production build. The actual
+OIDC browser fails at the new broad category stage with TimeoutError/last explicit
+HTTP200. This is not a passing browser flow. Its resources were removed correctly.
+Logs are p120-final-* under the protected deployment-records directory.
+
+Candidate5adb0b1557bbc10eb8e18561aaaaf8aad06244c5: ordinary decimal amount input
+is converted exactly by string/BigInt presentation, no floating point or rounding;
+rejecting a suggestion sends no allocation draft. Native full web/build passes
+104 cases and existing eight Node contracts. New closed browser diagnostics prove
+the explicit source record/category revision is available, but the standalone
+transaction category control fails to become visible. No permission, role,
+consent or timeout was relaxed; exact UI cause remains under investigation.
+Logs p120-browser-* preserve this failure. New-source Gitleaks delta8aa5c96..5adb0b1
+is exit0/zero findings, with unchanged default-rule and canary rejection verified.
+This is not a full-history or dependency/image security pass.
+
+The next local repair pins the inspector to its semantic keyed scope, keeps its
+loaded revision fences/draft DOM through healthy verified refreshes, marks changed
+inputs for explicit reload and clears facts on access/read failure. Explicit reload
+alone discards drafts; history paging does not silently remount editors. Eight
+financial web tests, strict types and lint pass locally, including healthy refresh,
+changed revision and subsequent404 denial. This regression is verified separately
+from the unresolved standalone browser failure; it is not asserted as that failure's
+cause. Closed browser HTTP-kind/client-error diagnostics are added for the next run.
+
+## Contracts, preservation and documentation impact
+
+No migration or retained-data change; all28 applied bodies/pins, SQL1500ms/
+lock1000ms/idle5000ms, pool and scanner settings stay unchanged. Existing APIs remain
+compatible. Revert consumers/API additions together; no bank/history deletion or
+unreviewed downgrade. New writes reuse the accepted restricted functions and
+idempotency/revision contracts, not application table privileges.
+
+| Trigger | Document | Action / state |
+|---|---|---|
+| New BFF/API and UI surface | docs/architecture/FINANCIAL_BROWSER.md; docs/api/FINANCIAL_DOMAIN.md; actual OpenAPI/client | Created/updated, source-only scope explicit |
+| Scoped reads and decisions | docs/security/ACCESS_CONTROL.md; FINANCIAL_TAXONOMY.md; DATA_QUALITY.md | Updated without new rights/default age policy |
+| Current task coordination | ROADMAP.md; Phase1 README/manifest; this report | P1-20 in_progress;19 completed/26 visible remains |
+| Limited recipient disclosure | ADR-021 / ATTRIBUTION_DISCLOSURE | Existing internal-only contract preserved; API/UI extension awaiting explicit answer |
+| Export/erase/retention and next phases | P1-21; PLAN-P1-HISTORY-001; PLAN-02/03 | Separate owners/proposals retained, no speculative implementation |
+
+## Outstanding acceptance and next action
+
+Positive Owner history/review API and relevant native unit/web evidence are present.
+Mandatory actual browser completion, affected current DB regression and the requested
+ADR-021 decision remain open. No P1-20 completion/phase acceptance, app rollout,
+push/main merge or live provider result is claimed. Continue this same task from
+its exact branch/source; inspect the closed standalone diagnostics, fix the actual
+UI cause, run the affected browser/DB checks, then resolve only the real pending
+disclosure decision. Do not dispatch P1-21 as part of this invocation.
