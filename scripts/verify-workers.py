@@ -222,7 +222,7 @@ def main():
                 # keep actual broker evidence exhaustive for the other cases.
                 "--ignore=tests/backend/integration/test_mock_golden.py",
             ]
-            runner = """import json,re,subprocess,sys
+            runner = r"""import json,re,subprocess,sys
 from pathlib import Path
 process=subprocess.Popen(COMMAND,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
 output=[]
