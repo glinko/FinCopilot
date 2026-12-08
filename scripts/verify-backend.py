@@ -196,7 +196,8 @@ def main(isolated_only=False):
                 (
                     "golden",
                     [
-                        "tests/backend/integration/test_mock_golden.py::test_ten_thousand_golden_pages_replay_keeps_ids_versions_events"
+                        "tests/backend/integration/test_mock_golden.py::test_ten_thousand_golden_pages_replay_keeps_ids_versions_events",
+                        "-rP",
                     ],
                 ),
                 (
