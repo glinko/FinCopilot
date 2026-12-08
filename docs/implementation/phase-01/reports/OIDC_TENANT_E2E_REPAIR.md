@@ -116,3 +116,50 @@ known generated declarations to tracked next-env.d.ts; under the common lock,
 verified the sole changed path and exact known bytes, archived them privately in
 `oidc-quality-generated-next-env.d.ts`, restored only HEAD's original blob, then
 fetched2094251 for the diagnostic run. No reset/clean/stash or user-file restore.
+
+## Reproduced defect and bounded correction
+
+2094251 and881cb3a ordinary full flows pass (the investigative shim observes
+exceptions but does not change/retry commands).881 also executes four concurrent
+session reads before enrollment and after explicit selection. These passes do
+not establish that the prior isolated503 could never recur.
+
+Deterministic real-PG/Redis baseline at a197399, unchanged product8008 cache code:
+hold exactly the pool's three real connections, wait for the next session request
+to attempt checkout, then release one immediately, with no sleeps or HTTP retry.
+The ordinary API returns503 instead of200. Focused baseline exits1:1 failed in
+5.31s (`oidc-cache-baseline-focused-0.log`). The protected operational helper
+compiles the existing guarded backend harness with only its profile-path literal
+restricted in memory to the new file; all isolation, image/source hashes, owned
+cleanup and assertions remain. It stops at the first genuine assertion failure;
+no full-profile or passing-JUnit evidence is claimed. This isolates cache
+contention from database/provider/authorization failures. Old coarse logs cannot
+prove the exact exception for each individual historical503; no such correlation
+is invented. Actual registration/PKCE/enrollment rules were not defective in the
+passing flows.
+
+The default Redis ConnectionPool raises immediately when its three connections
+are busy. Switch only API lifespan construction to BlockingConnectionPool with
+the same three slots and a bounded one-second checkout wait. Existing socket/
+connect timeouts remain one second; SQL1500ms/lock1000ms/resource caps unchanged.
+Redis.from_pool transfers ownership to the sole lifespan client, so existing
+aclose also closes the pool. Verified against installed locked redis-py8.2 and
+[official pool source](https://redis.readthedocs.io/en/stable/_modules/redis/asyncio/connection.html#BlockingConnectionPool).
+No dependency, financial SQL, migration, auth/consent/CSRF/tenant policy or command
+retry change. Temporary diagnostic entry/monkeypatch/volume removed before final
+verification; actual CLI/API entry point restored.
+
+Five real-cache cases cover short contention at unselected/foreign-selector/stale
+generation boundaries (strict200/404/409), persistent exhaustion503 with recovery,
+and cancellation without leaked pool capacity/session changes. CI now requires
+all five identities in current and worker evidence. A lifecycle unit pins the
+three-slot/one-second/socket budget and verifies owned pool shutdown. Hosted E2E
+adds four-way unchanged-session checks plus zero tolerance for any browser API5xx,
+including otherwise hidden background UI failures; no retry or sleep added.
+
+Windows first19-case attempt accidentally imported the original checkout through
+its editable venv and correctly failed the new pool-class assertion (18 older
+identity cases pass). Repeated with this worktree's API/domain src explicitly
+first on sys.path:19/19 pass in3.99s. Not counted as native integration evidence.
+New integration collection lists exactly five cases; Ruff and evidence-guard
+10 unittests pass. Final native regression remains pending actual execution.

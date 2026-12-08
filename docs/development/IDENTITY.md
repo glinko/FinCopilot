@@ -190,6 +190,16 @@ logout. Client events/polling cannot retroactively retract previously served dat
 the server checks every new operation. A failed logout clears UI immediately but
 must not be described as successful credential revocation until the server confirms.
 
+The API session cache retains at most three connections. Short concurrent browser
+reads wait up to one second for a free Redis connection instead of failing
+immediately when all three are busy. Persistent exhaustion still fails closed;
+socket/connect deadlines remain one second, SQL/lock limits are unchanged.
+The single lifespan client owns and closes its pool. No extra command retry,
+session refresh, enrollment, cookie/generation/CSRF or permission rule is added.
+Hosted checks cover parallel session reads and reject every browser API5xx,
+including background UI requests. Real-cache integration cases verify temporary
+contention, unchanged200/404/409 outcomes, bounded503 and cancellation recovery.
+
 Run sequentially on the designated Linux VM:
 
 ```sh

@@ -4,7 +4,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
-from redis.asyncio import Redis
+from redis.asyncio import BlockingConnectionPool, Redis
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.exceptions import HTTPException
 from starlette.middleware.cors import CORSMiddleware
@@ -81,12 +81,15 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = create_database(settings)
-        cache = Redis.from_url(
-            settings.redis_url.get_secret_value(),
-            socket_connect_timeout=1,
-            socket_timeout=1,
-            max_connections=3,
-            decode_responses=False,
+        cache = Redis.from_pool(
+            BlockingConnectionPool.from_url(
+                settings.redis_url.get_secret_value(),
+                max_connections=3,
+                timeout=1,
+                socket_connect_timeout=1,
+                socket_timeout=1,
+                decode_responses=False,
+            )
         )
         app.state.settings = settings
         app.state.engine = engine
