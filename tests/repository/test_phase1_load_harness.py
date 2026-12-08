@@ -1,0 +1,230 @@
+"""Load evidence/resource negatives; no Docker, live environment or provisioning."""
+
+import ast
+import copy
+import hashlib
+import importlib.util
+import os
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(
+        name.replace("-", "_"), ROOT / "scripts" / (name + ".py")
+    )
+    value = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(value)
+    return value
+
+
+HARNESS = load("verify-phase1-load")
+GUARD = load("ci-pytest-evidence")
+FIXTURE = hashlib.sha256(
+    (ROOT / "tests/backend/integration/p125_load_support.py").read_bytes()
+).hexdigest()
+
+
+def capacity():
+    relations = {
+        name: {"data_bytes": 512, "index_bytes": 512, "total_bytes": 1024}
+        for name in HARNESS.RELATIONS
+    }
+    return dict(
+        profile="capacity",
+        records=10000,
+        setup_seconds=1.25,
+        fixture_sha256=FIXTURE,
+        baseline_database_bytes=10000,
+        database_bytes=20000,
+        relations_before=copy.deepcopy(relations),
+        relations_after=relations,
+        wal_growth_bytes=2000,
+        aggregate_target=1000000,
+        projected_relation_growth_bytes=400000,
+        unrecycled_wal_projection_bytes=200000,
+        conservative_planning_bytes=1024 * 1024 * 1024,
+        planning_is_guaranteed_bound=False,
+    )
+
+
+class Phase1LoadHarness(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.path = Path(self.directory.name) / "receipt.json"
+
+    def options(self, profile="capacity", **changes):
+        values = dict(
+            profile=profile, capacity_receipt=None, postgres_memory_mib=None, tmpfs_mib=None
+        )
+        return SimpleNamespace(**{**values, **changes})
+
+    def receipt(self, **changes):
+        value = dict(
+            schema_version=1,
+            profile="capacity",
+            source_commit="a" * 40,
+            source_digest="b" * 64,
+            status="passed",
+            cleanup_verified=True,
+            database_loss_verified=True,
+            cases=1,
+            skipped=0,
+            capacity=capacity(),
+        )
+        HARNESS.write_new(self.path, {**value, **changes})
+
+    def test_capacity_uses_existing_golden_geometry_and_exact_preflight(self):
+        self.assertEqual(
+            HARNESS.capacity_budget(self.options(), 1536 * HARNESS.MIB, FIXTURE, "b" * 64),
+            (768, 512, None),
+        )
+        with self.assertRaises(ValueError):
+            HARNESS.capacity_budget(self.options(), 1536 * HARNESS.MIB - 1, FIXTURE, "b" * 64)
+        with self.assertRaises(ValueError):
+            HARNESS.capacity_budget(
+                self.options(tmpfs_mib=2048), 8192 * HARNESS.MIB, FIXTURE, "b" * 64
+            )
+
+    def test_million_requires_measured_receipt_and_explicit_budget(self):
+        with self.assertRaises(ValueError):
+            HARNESS.capacity_budget(
+                self.options("aggregate"), 16384 * HARNESS.MIB, FIXTURE, "b" * 64
+            )
+        self.receipt()
+        options = self.options(
+            "aggregate", capacity_receipt=self.path, postgres_memory_mib=1536, tmpfs_mib=1024
+        )
+        memory, tmpfs, measured = HARNESS.capacity_budget(
+            options, 2560 * HARNESS.MIB, FIXTURE, "b" * 64
+        )
+        self.assertEqual((memory, tmpfs, measured["records"]), (1536, 1024, 10000))
+        for changed in (dict(tmpfs_mib=1023), dict(postgres_memory_mib=1024)):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                HARNESS.capacity_budget(
+                    SimpleNamespace(**{**vars(options), **changed}),
+                    8192 * HARNESS.MIB,
+                    FIXTURE,
+                    "b" * 64,
+                )
+        with self.assertRaises(ValueError):
+            HARNESS.capacity_budget(options, 2560 * HARNESS.MIB - 1, FIXTURE, "b" * 64)
+        with self.assertRaises(ValueError):
+            HARNESS.capacity_budget(options, 8192 * HARNESS.MIB, FIXTURE, "c" * 64)
+
+    def test_partial_failed_or_unverified_capacity_cannot_authorize_million(self):
+        for change in (
+            dict(status="pending_cleanup"),
+            dict(status="failed"),
+            dict(cleanup_verified=False),
+            dict(database_loss_verified=False),
+            dict(cases=0),
+            dict(skipped=1),
+        ):
+            with self.subTest(change=change):
+                self.receipt(**change)
+                try:
+                    options = self.options(
+                        "aggregate",
+                        capacity_receipt=self.path,
+                        postgres_memory_mib=1536,
+                        tmpfs_mib=1024,
+                    )
+                    with self.assertRaises(ValueError):
+                        HARNESS.capacity_budget(options, 8192 * HARNESS.MIB, FIXTURE, "b" * 64)
+                finally:
+                    self.path.unlink()
+
+    def test_capacity_rejects_extra_sensitive_fields_wrong_fixture_and_nonfinite_numbers(self):
+        self.assertEqual(HARNESS.validate_capacity(capacity(), FIXTURE)["records"], 10000)
+        for change in (
+            dict(provider_token="forbidden"),
+            dict(records=True),
+            dict(setup_seconds=float("nan")),
+            dict(fixture_sha256="c" * 64),
+            dict(planning_is_guaranteed_bound=True),
+        ):
+            with self.subTest(keys=list(change)), self.assertRaises(ValueError):
+                HARNESS.validate_capacity({**capacity(), **change}, FIXTURE)
+
+    def test_receipts_are_private_and_previous_run_cannot_be_overwritten(self):
+        HARNESS.write_new(self.path, {"technical_counter": 1})
+        self.assertEqual(HARNESS.private_read(self.path), {"technical_counter": 1})
+        if os.name == "posix":
+            self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+        with self.assertRaises(FileExistsError):
+            HARNESS.write_new(self.path, {"technical_counter": 2})
+
+    def test_exact_profile_case_names_exist_in_current_source_and_evidence(self):
+        tree = ast.parse((ROOT / "tests/backend/integration/p125_load_cases.py").read_text())
+        names = {node.name for node in tree.body if isinstance(node, ast.AsyncFunctionDef)}
+        self.assertEqual(set(HARNESS.CASE_NAMES), set(GUARD.LOAD_CASES))
+        self.assertEqual(HARNESS.CASE_NAMES, GUARD.LOAD_CASES)
+        self.assertTrue(set(HARNESS.CASE_NAMES.values()) <= names)
+        # Adding exact load profiles never changes the full current/worker gates.
+        self.assertEqual(
+            (GUARD.MINIMUM_CASES["workers"], GUARD.MINIMUM_CASES["backend-current"]), (128, 128)
+        )
+
+    def xml(self, profile, *, name=None, problem=None, extra=False):
+        classname, expected = GUARD.LOAD_IDENTITIES["phase1-load-" + profile]
+        suite = ET.Element(
+            "testsuite",
+            tests="2" if extra else "1",
+            errors="0",
+            failures="0",
+            skipped="1" if problem else "0",
+        )
+        row = ET.SubElement(suite, "testcase", classname=classname, name=name or expected)
+        if problem:
+            ET.SubElement(row, "skipped", type=problem, message="not permitted")
+        if extra:
+            ET.SubElement(suite, "testcase", classname=classname, name="test_unselected")
+        self.path.write_bytes(ET.tostring(suite))
+        return self.path
+
+    def test_load_evidence_requires_exact_identity_and_zero_skips_xfails(self):
+        for profile in HARNESS.CASE_NAMES:
+            evidence = "phase1-load-" + profile
+            self.assertEqual(GUARD.validate(self.xml(profile), evidence), (1, 0))
+            for arguments in (
+                dict(name="test_other_profile"),
+                dict(extra=True),
+                dict(problem="pytest.skip"),
+                dict(problem="pytest.xfail"),
+            ):
+                with (
+                    self.subTest(profile=profile, arguments=arguments),
+                    self.assertRaises(ValueError),
+                ):
+                    GUARD.validate(self.xml(profile, **arguments), evidence)
+
+    def test_installed_audit_program_is_valid_python_not_shell_interpolation(self):
+        hashes = {
+            "scripts/ci-pytest-evidence.py": "a" * 64,
+            "tests/backend/example.py": "b" * 64,
+            "apps/api/src/fincopilot_api/example.py": "c" * 64,
+            "packages/financial-domain/src/fincopilot_financial_domain/example.py": "d" * 64,
+        }
+        program = HARNESS.installed_audit(hashes)
+        ast.parse(program)
+        # Both package paths use installed locations and tests use image /app.
+        self.assertIn("submodule_search_locations", program)
+        self.assertIn("Path('/app',n)", program)
+        for node in ast.walk(ast.parse(program)):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "exec"
+            ):
+                ast.parse(ast.literal_eval(node.args[0]))
+
+
+if __name__ == "__main__":
+    unittest.main()
