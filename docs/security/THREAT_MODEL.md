@@ -240,11 +240,11 @@ implementation supersedes earlier future P1-21 handoffs for this Sandbox scope;
 [current controls and recovery limits](PRIVACY_LIFECYCLE.md) and
 [source-bound evidence](../implementation/phase-01/reports/P1-21_REPORT.md)
 remain authoritative. One source Owner workspace or one current recipient
-projection is allowed. Recipient export is exactly8business fields, never the
+projection is allowed. Recipient export contains exactly eight business fields, never the
 personal source/remainder; recipient membership cannot authorize source erasure.
 
-Fresh signed same-actor OIDC auth_time and an exact one-use (at most five minutes) action
-proof resist stale/replayed intent. Independent AEAD keys bind encrypted chunks
+Fresh signed OIDC auth_time for the same actor and an exact action proof resist
+stale or replayed intent. The proof lasts at most five minutes and is used once. Independent AEAD keys bind encrypted chunks
 to tenant/actor/job/scope/ordinal/expiry; downloads check current rights and expire
 within one hour. Private key/control activation is explicit. Registered workers use
 fixed scoped functions and verified per-transaction erasure receipts, with no
