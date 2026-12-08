@@ -20,7 +20,7 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 `docs/product/progress-public.json` records `development.current_phase` and
 `development.checkpoint` separately from `public_pack_phases`. The exporter checks
 the started implementation manifest and completed checkpoint/report/acceptance.
-Phase1 can therefore be current with checkpoint P1-15 while its numerical
+The current phase/checkpoint can therefore advance while its numerical
 percentage remains unknown. Public counting inventory is not phase execution
 approval; never add an unapproved denominator merely to move the phase badge.
 Older source trees without this metadata retain the legacy export behavior.
@@ -31,9 +31,9 @@ checklist on2026-12-07, so the curated visibility inventory is[0,1] while approv
 counting inventory remains[0]. Each completed listed step still needs a completed
 manifest entry, existing report and source-bound completion receipt. Listed tasks
 do not approve the pack's mandatory denominator or imply independent acceptance.
-The phase can report15 verified completions while mandatory/progress remain null.
+The phase can report verified completions while mandatory/progress remain null.
 
-The updated schema1 reader permits that distinction and is published at8e9ca1c;
+The updated schema1 reader permits that distinction and was first published at8e9ca1c;
 the reader before that release rejected it. Publish compatible API/web before
 new snapshots in later releases, and
 update any trusted exporter/model installation through its source-approval gate.
@@ -51,7 +51,11 @@ infrastructure or extend provider/financial authority. Meaningful changes and
 required actions are reported; unchanged follow-ups are not repeated. The app's
 Scheduled view on this device contains the automation; it is not a Pages schedule.
 
-Current API/web/checklist publication is recorded in the
+Latest verified API/web publication is the P1-19 review/synthetic release91255b1,
+schema p118_0028; see its [publication receipt](../implementation/review-environment/P1-19_PUBLICATION.md).
+The later P1-20 progress-only refresh is recorded in the
+[P1-20 report](../implementation/phase-01/reports/P1-20_REPORT.md).
+The original checklist publication is recorded in the
 [checklist receipt](../implementation/review-environment/ROADMAP_CHECKLIST_PUBLICATION_RECEIPT.md).
 Historical progress-only publication is recorded in the
 [phase tracking correction](../implementation/review-environment/reports/ROADMAP_PHASE_TRACKING_FIX.md).
