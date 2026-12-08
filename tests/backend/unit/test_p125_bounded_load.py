@@ -21,7 +21,7 @@ spec.loader.exec_module(budget_module)
 def functions(**changes):
     # Execute the actual test query/config functions, avoiding unrelated global
     # PostgreSQL/BFF fixtures during small deterministic unit validation.
-    names = {"exact_aggregate", "protected_plan", "aggregate_budget"}
+    names = {"reference_statement", "exact_aggregate", "protected_plan", "aggregate_budget"}
     source = ast.parse((DIRECTORY / "p125_load_cases.py").read_text())
     selected = ast.Module(
         body=[node for node in source.body if getattr(node, "name", None) in names], type_ignores=[]
@@ -37,8 +37,22 @@ def functions(**changes):
     return namespace
 
 
-async def test_protected_fold_exhausts_all_records_with_actual_fifty_row_statements():
-    rows = [(UUID(int=i + 1), "USD" if i % 2 == 0 else "EUR", 2, -(100 + i)) for i in range(151)]
+@pytest.mark.parametrize("filtered", ["none", "first_window", "all", "mixed"])
+async def test_protected_fold_exhausts_all_records_with_actual_fifty_row_statements(filtered):
+    rows = []
+    for i in range(151):
+        status = "posted"
+        current = True
+        if filtered == "all" or (filtered == "first_window" and i < 50):
+            status = "pending"
+        elif filtered == "mixed":
+            # Reconciled/removed/pending and inaccessible/missing current version
+            # must neither count nor hide later candidate windows.
+            status = ["posted", "pending", "removed", None][i % 4]
+            current = i % 5 != 0
+        rows.append(
+            (UUID(int=i + 1), "USD" if i % 2 == 0 else "EUR", 2, -(100 + i), status, current)
+        )
     calls = []
 
     class Session:
@@ -46,6 +60,13 @@ async def test_protected_fold_exhausts_all_records_with_actual_fifty_row_stateme
             assert "LIMIT :page_size" in str(query)
             assert parameters["page_size"] == 50
             assert "app.reconciliation_current" in str(query)
+            assert "WITH page AS MATERIALIZED" in str(query)
+            assert "t.tenant_id=:tenant" in str(query)
+            assert "LEFT JOIN LATERAL" in str(query)
+            assert "IS NULL OR" not in str(query)
+            assert ("AND t.id>CAST(:after AS uuid)" in str(query)) == (
+                parameters["after"] is not None
+            )
             calls.append(parameters)
             after = parameters["after"]
             selected = [row for row in rows if after is None or row[0] > after][
@@ -55,20 +76,22 @@ async def test_protected_fold_exhausts_all_records_with_actual_fifty_row_stateme
 
     @asynccontextmanager
     async def transaction(*args):
-        yield SimpleNamespace(session=Session())
+        yield SimpleNamespace(session=Session(), scope=SimpleNamespace(tenant_id=UUID(int=888)))
 
     loaded = functions(tenant_transaction=transaction)
     result = await loaded["exact_aggregate"](
         [None, None, None, SimpleNamespace(id=UUID(int=999))], maximum=151
     )
+    expected = [row for row in rows if row[4] == "posted" and row[5]]
     assert result == [
         (
             currency,
             2,
-            len([r for r in rows if r[1] == currency]),
-            sum(r[3] for r in rows if r[1] == currency),
+            len([r for r in expected if r[1] == currency]),
+            sum(r[3] for r in expected if r[1] == currency),
         )
         for currency in ("EUR", "USD")
+        if any(row[1] == currency for row in expected)
     ]
     assert len(calls) == 5 and calls[-1]["after"] == rows[-1][0]
 
@@ -82,7 +105,7 @@ async def test_protected_plan_uses_the_same_fifty_row_boundary():
 
     @asynccontextmanager
     async def transaction(*args):
-        yield SimpleNamespace(session=Session())
+        yield SimpleNamespace(session=Session(), scope=SimpleNamespace(tenant_id=UUID(int=888)))
 
     loaded = functions(tenant_transaction=transaction)
     assert await loaded["protected_plan"](

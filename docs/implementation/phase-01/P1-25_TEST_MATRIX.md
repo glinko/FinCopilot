@@ -103,6 +103,14 @@ budget. Setup and measured operations are timed separately. The actual25000 writ
 case is the end-to-end ingestion load evidence. These inputs do not change the
 accepted Mock scenario10000 ceiling or its golden oracle.
 
+The protected reference fold materializes up to50 authorized candidate IDs before
+looking up exact current versions and evaluating posted/reconciliation eligibility.
+First/next keyset statements use explicit tenant/workspace and stable ID order;
+fully filtered windows still advance the candidate cursor. Both underlying tables
+retain RLS. This test-only query hardening is not a confirmed diagnosis of the
+intermittent capacity timeout, nor a new product aggregate endpoint. Complete
+counts, both writer passes and exact currency/identity/event oracles remain.
+
 The50-client boundary is in-process internal HTTP/ASGI plus actual database and
 BFF authorization; it does not measure TCP/TLS/browser transport. The existing
 API P95<500ms and webhook ACK P95<2s targets remain explicit assertions. Notification
