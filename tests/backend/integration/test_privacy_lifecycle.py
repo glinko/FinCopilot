@@ -4,7 +4,6 @@ import asyncio
 import json
 import os
 import re
-import secrets
 import time
 from urllib.parse import parse_qs, urlsplit
 from uuid import UUID, uuid4
