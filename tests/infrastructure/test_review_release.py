@@ -63,6 +63,27 @@ class SourceBoundary(unittest.TestCase):
                     SOURCE.verified_source_digest(self.root, self.commit)
                 path.write_bytes(before)
 
+    def test_binary_reference_bytes_are_verified_without_text_normalization(self):
+        path = self.root / "reference.png"
+        original = b"\x89PNG\r\n\x1a\n\0synthetic\r\n"
+        path.write_bytes(original)
+        self.git("add", "reference.png")
+        self.git(
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "commit",
+            "-qm",
+            "Synthetic binary reference",
+        )
+        commit = self.git("rev-parse", "HEAD").strip()
+        digest = SOURCE.verified_source_digest(self.root, commit)
+        self.assertEqual(SOURCE.verified_source_digest(self.root, commit), digest)
+        path.write_bytes(original.replace(b"\r\n", b"\n"))
+        with self.assertRaises(ValueError):
+            SOURCE.verified_source_digest(self.root, commit)
+
     def test_untracked_operator_is_not_invisible_to_release_gate(self):
         (self.root / "unexpected.py").write_text("print('unapproved')\n")
         with self.assertRaises(ValueError):

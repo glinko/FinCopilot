@@ -1,21 +1,21 @@
-# Financial Copilot — Development Roadmap
+# Financial Copilot â€” Development Roadmap
 
-Accepted source: the maintainer accepted P1-21/P1-22/P1-24 at9812b54.
+Current acceptance: P1-23/P1-25 at1ac0cfa, maintainer-confirmed2026-12-08,
+with further load testing deferred.25 steps closed/26 visible; P1-26 assigned.
+Prior accepted batch: P1-21/P1-22/P1-24 at9812b54.
 Main4895818 was published as review-20261208-p12124-4895818/schema0031;
 [verified receipt](docs/implementation/review-environment/P1-21-24_PUBLICATION.md).
 Six services are healthy in review/synthetic; provider/worker/privacy processing
 activation remains unchanged/default-off, distinct from published code.
 
-23 source steps closed/26 visible; Phase1 stays in_progress with unknown mandatory
-denominator/percentage. The maintainer explicitly assigned P1-25 and selected
-optional P1-23 in parallel, in codex/p1-23-25-integration. P1-23 is in review;
-P1-25 is in review with load testing deferred by the maintainer on2026-12-08.
-Neither is accepted or included in that runtime release.
+25 source steps closed/26 visible; Phase1 stays in_progress with unknown mandatory
+denominator/percentage. P1-23/P1-25 are accepted with load testing deferred.
+Their publication is authorized and pending; P1-26 is the next assigned task.
 See [P1-23 report](docs/implementation/phase-01/reports/P1-23_REPORT.md)
 and [P1-25 report](docs/implementation/phase-01/reports/P1-25_REPORT.md).
 Final scoped realPG8, Linux units846, full actual PG/RabbitMQ531 and web128/build
 pass; real OIDC/12preview, exact10k replay and clean/legacy/privacy restore pass.
-F1-001–040 execution is verified. Retained load results:
+F1-001â€“040 execution is verified. Retained load results:
 10k capacity,25k actual writer replay,100 connections and1000 webhook events
 pass. The50-client configured-privacy API burst has an unresolved overload
 finding, reproduced with50 distinct sessions. Further load runs, performance
@@ -57,13 +57,13 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01–22 and P1-24 closed:23 source steps; P1-23 and P1-25 in review, load testing deferred by maintainer on2026-12-08; P1-26 independent acceptance pending. Verified app4895818/0031 review/synthetic; provider/worker/privacy activation remains separately gated |
+| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01â€“22 and P1-24 closed:23 source steps; P1-23 and P1-25 accepted, load testing deferred by maintainer on2026-12-08; P1-26 independent acceptance pending. Verified app4895818/0031 review/synthetic; provider/worker/privacy activation remains separately gated |
 | 2 | Core Dashboard & Financial Analytics | 1 | `draft` pack with provisional source reconciliation; final review/phase gate pending | `docs/implementation/phase-02/implementation.yaml` (38 proposed tasks; checklist visible, denominator unapproved) | All tasks pending; includes shared CLASSIC/MODERN, Plaid direct/Quiltt, Quiltt MX/Finicity Sandbox and separate tenant/system admin tracks; no execution authorization |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` retained with targeted early MAIL-01/HH-01/OPS-UI-01 stage under ADR-025; comprehensive authoring later during Phase02 | Not prepared | Named future delivery stages recorded; no implementation or pack/execution acceptance |
 
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
-| 5 | AI Financial Copilot | 2–4 | `concept` | Not prepared | Not verified; not authorized by this file |
-| 6 | Gamification, Engagement & Monetization | 4–5 | `concept` | Not prepared | Not verified; not authorized by this file |
+| 5 | AI Financial Copilot | 2â€“4 | `concept` | Not prepared | Not verified; not authorized by this file |
+| 6 | Gamification, Engagement & Monetization | 4â€“5 | `concept` | Not prepared | Not verified; not authorized by this file |
 | 7 | Production Readiness & Controlled Beta | All relevant preceding gates | `concept` | Not prepared | Not verified; not authorized by this file |
 | 8 | Platform Expansion | Beta evidence | `concept` | Not prepared | Not verified; not authorized by this file |
 
@@ -105,10 +105,10 @@ The chronological entries below preserve historical checkpoints. The current
 coordination summary above and source-bound manifests/reports supersede earlier
 state statements; original failures and limited approvals remain evidence.
 
-**CR-0001 foundational gate closed — 2026-12-03:** maintainer accepted the
+**CR-0001 foundational gate closed â€” 2026-12-03:** maintainer accepted the
 P0-07 tenant financial implementation and explicitly authorized closure.
 See [accepted revision/evidence](docs/implementation/phase-00/CR-0001_CLOSURE.md).
-P0-01–08 are accepted; P0-08 source `da9e59c` is separately preserved. Its required
+P0-01â€“08 are accepted; P0-08 source `da9e59c` is separately preserved. Its required
 provider runtime/tests were reused exactly for local P0-10 validation; no new
 deployment follows from either acceptance or local reuse.
 P0-12 source `7f7dd24` is maintainer-accepted on `phase-00/p0-12`; its hard prerequisites
@@ -129,18 +129,18 @@ Update the following fields after repository discovery and when relevant evidenc
 - Phase closure/Phase1 authorization: not reached. At the actual75% milestone, the maintainer authorized PLAN-01-001 documentation preparation. [Provisional reconciliation](docs/phases/PHASE_01_RECONCILIATION.md), [draft26-task pack](docs/implementation/phase-01/README.md) and [planning report](docs/implementation/phase-01/reports/PHASE_01_PLANNING_REPORT.md) await independent review. The approved mandatory denominator remains unknown for Phase1; public progress deliberately excludes the draft pack. Final reconciliation at Phase0 closure, pack/spec approval and explicit Phase1 execution remain mandatory. Phase2 N+2 contract questions are retained.
 - Infrastructure: unchanged4GiB/20GiB. Review rollout used a fresh proven encrypted recovery point, applied additive p012_0009 and resumed its existing protected backup/scan schedules; financial data/security unchanged. Original dev resources and owner-deferred dev backups remain separate; future deployments retain approval/recovery gates.
 
-The [initial reconciliation](docs/phases/PHASE_00_RECONCILIATION.md) and P0-01–03
+The [initial reconciliation](docs/phases/PHASE_00_RECONCILIATION.md) and P0-01â€“03
 reports describe their historical foundation scope. Later accepted tenant/finance,
 worker and observability work is recorded above; preserve its source revisions
 and distinguish the published snapshot from that original baseline.
 
 | Tasks | Current coordination status | Remaining gate |
 |---|---|---|
-| P0-01–08 | Accepted; P0-08 preserved at da9e59c and reused locally | Separate future deployment gate |
+| P0-01â€“08 | Accepted; P0-08 preserved at da9e59c and reused locally | Separate future deployment gate |
 | P0-09 | Accepted for existing Phase0 Sandbox scope | [Maintainer decision and FOLLOWUP-P009-01](docs/implementation/phase-00/reports/P0-09_REPORT.md); return to comparison, FinGoal/business/webhook/refresh and costs/rights research before affected Phase1 approvals or expanded use |
 | P0-10 | Accepted; source53932d7 / handoff835894f; published main22923a2 | Separate deployment gate |
 | P0-11 | Accepted; handoff4ea4c48, application/test e22ea15, worker harness ad5ee42 | RISK-13 shared broker startup review before enablement; separate rollout gate |
-| P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |
+| P0-12â€“13 | Accepted at recorded source revisions | No new deployment authorization inferred |
 | P0-14 | Maintainer accepted current implementation; further attention required | Local full regression passed previously; exact-image audit covers17 CVEs/61 High matches with no approved dispositions or suppressions. Maintainer deferred targeted SQLite/infocmp fixes on2026-12-05. Operator binary/native limitation and hosted preview compatibility remain; [audit](docs/security/P0-14_CVE_APPLICABILITY_AUDIT.md), [report](docs/implementation/phase-00/reports/P0-14_REPORT.md) |
 | P0-15 | Maintainer-accepted existing implementation with follow-ups | Six-persona catalog, atomic Personal+Business onboarding, scoped Today/Accounts reads, exact cash summary and reset-after-refresh passed local unit/isolated PostgreSQL; hosted identity, synthetic UI and worker checks passed at source-bound revisions. [Report](docs/implementation/phase-00/reports/P0-15_REPORT.md); full new-demo E2E/clean setup evidence remain F16-01/02; [maintainer confirmation](docs/implementation/phase-00/P0-15_ACCEPTANCE.md) corrects stale in_progress. No missing check is claimed passed. |
 | P0-16 | Accepted by maintainer at bfc08ae | [25-criterion/test/WL matrix](docs/implementation/phase-00/reports/PHASE_00_COMPLETION_REPORT.md) and [Phase 1 handoff](docs/implementation/phase-00/reports/PHASE_01_HANDOFF.md); main CI quality/integration passed, browser/security failed with follow-ups; accepted assessment with follow-ups; P1-01 audit authorized |
@@ -161,8 +161,8 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | Proposal | Target | Action / reason | Status | Owner / revisit condition |
 |---|---|---|---|---|
 | PLAN-P2-REVIEW-001 | Phase02 all38 steps | [ADR-025](docs/decisions/ADR-025-phase-02-review-decisions.md), [concrete test assignment](docs/implementation/phase-02/TEST_ACCEPTANCE_MATRIX.md) and [future delivery](docs/implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md) | Ten maintainer choices recorded; pack validation/reconciliation and independent phase gates remain | Pack owner; refresh at accepted P1-26 and review intended revision |
-| PLAN-PLAID-P2-001 | Phase02 P2-25 | [Plaid Sandbox integration](docs/implementation/phase-02/P2-25_PLAID_SANDBOX_INTEGRATION.md): direct key validation, mediated connect/data lifecycle and same-key compatibility through Quiltt | Maintainer requested scope; credential values excluded, no live test or completion claimed | Provider owner; QMF-01–18 parity and separate observed evidence per route; phase closure P2-38 |
-| PLAN-UI-MODERN-001 | Phase02 P2-26/27 and shared P2-15–20 | [English MODERN plan](docs/design/modern/IMPLEMENTATION_PLAN.md), preserved44-story source/gallery and [design system](docs/design/DESIGN_SYSTEM.md); new users Modern, existing users Classic after readiness | Integrated into draft38-step pack; not implemented | Shared UI/domain owner; exact preference/cutover/privacy and API contracts before coding |
+| PLAN-PLAID-P2-001 | Phase02 P2-25 | [Plaid Sandbox integration](docs/implementation/phase-02/P2-25_PLAID_SANDBOX_INTEGRATION.md): direct key validation, mediated connect/data lifecycle and same-key compatibility through Quiltt | Maintainer requested scope; credential values excluded, no live test or completion claimed | Provider owner; QMF-01â€“18 parity and separate observed evidence per route; phase closure P2-38 |
+| PLAN-UI-MODERN-001 | Phase02 P2-26/27 and shared P2-15â€“20 | [English MODERN plan](docs/design/modern/IMPLEMENTATION_PLAN.md), preserved44-story source/gallery and [design system](docs/design/DESIGN_SYSTEM.md); new users Modern, existing users Classic after readiness | Integrated into draft38-step pack; not implemented | Shared UI/domain owner; exact preference/cutover/privacy and API contracts before coding |
 | DEC-P2-P4-PLANNING-001 | Phase 2 / Phase 4 scope boundary | [ADR-024](docs/decisions/ADR-024-phase-02-04-planning-boundary.md): baseline conservative available-spending calculation from known cash/commitments/reserves in Phase 2; forecasts and scenarios in Phase 4; [documentation audit and remaining findings](docs/implementation/reports/PHASE_02_03_DOCUMENTATION_AUDIT.md) | Maintainer selected the staged boundary on 2026-12-08; vision and Phase 2 aligned; no full-pack, phase, runtime or deployment approval | Phase 2/4 planning owners; reconcile calculation/readiness contracts at approved source and retain separate execution gates |
 | DESIGN-DASHBOARDS-2026-12-08 | Role/Phase 2 overview implementation reference; bounded P1-22 presentation reuse | [Accepted English dashboard package](docs/design/mockups/README.md), [standalone preview](docs/design/mockups/role-dashboards.html) and preserved source: system/tenant administration, four End user contexts and restricted Business recipient; [storage report](docs/implementation/reports/ACCEPTED_DASHBOARD_MOCKUPS_REPORT.md) | Maintainer accepted the mockups and authorized repository/main integration on 2026-12-08; design acceptance only, no task/pack/phase or deployment approval | SADM/TADM/EUSR and P1-22 owners; read the package with current scope/API contracts before authorized implementation; retain design acceptance history for revisions |
 | PLAN-END-USER-001 | Existing Phase 2 context/scope/financial dashboard work; Phase 3 handoff | [Personal, Household, Business and Unified data/actions/limits](docs/product/END_USER_ACCESS.md); [draft delivery mapping](docs/implementation/END_USER_ACCESS_PLAN.md) preserves source/consent gates, exact recipient allowlist and qualified same-tenant Unified | Context boundary recorded on maintainer instruction, 2026-12-08; no broader sharing, new roles, implementation or progress-count change | Maintainer and financial/security/UI owners; Phase 2 reconciliation and affected sharing/metric/privacy decisions; [planning evidence](docs/implementation/reports/END_USER_ACCESS_PLANNING_REPORT.md) |
@@ -171,16 +171,16 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | INFRA-REVIEW-01 | Separate infrastructure / collaboration | Review deployment and persistent customer progress portal, independent of AWS | Source80c5aa6 accepted for publication; deployed; final independent task acceptance pending; excluded from Phase0 denominator | Maintainer; [publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md) |
 | CR-0001-PLAN | Phase0 checkpoint / downstream phases | Tenant-isolation reconciliation, targeted remediation and recovery | Foundational gate closed by maintainer; shared cutover separately gated | [Closure](docs/implementation/phase-00/CR-0001_CLOSURE.md); future task requirements retained |
 | P0DOC-001 | Phase0/P0-04 | Propose consolidated product requirements/decision log when actual UI/product choices are made | Proposed; optional for current task | Maintainer/P0-04; revisit before UI/workspace flows; see P0-01 report |
-| P0DOC-002 | Phase0/P0-11 | Consolidate compact-stack, privacy, provider and lifecycle risks | Delivered with accepted P0-11; actual isolation/consent races verified, no general production capacity claim | Maintainer/security; retain RISK-01–13 and qualified future gates |
+| P0DOC-002 | Phase0/P0-11 | Consolidate compact-stack, privacy, provider and lifecycle risks | Delivered with accepted P0-11; actual isolation/consent races verified, no general production capacity claim | Maintainer/security; retain RISK-01â€“13 and qualified future gates |
 | P0DOC-003 | Phase0/UI | Consolidate reviewed tokens/components/accessibility into docs/design/DESIGN_SYSTEM.md before UI grows | Proposed; provisional foundation documented in UI_FOUNDATION.md | Maintainer/P0-04 or next UI flow; no final brand approval implied |
-| P0DOC-004 | Phase0/P0-06→07 | Propose docs/product/GLOSSARY.md for canonical workspace/source/attribution/permission vocabulary before financial semantics expand | Proposed; required current semantics already in workspace/source contract | Maintainer/P0-07; no new financial rule or implementation task authorized |
-| PLAN-01-001 | Phase 1 | Reconcile tenant/config/source/worker contracts, provider capability evidence and consent/cursor/event ordering; prepare traceable pack | Authorized documentation run; provisional reconciliation and26-task draft prepared for planning review; no implementation approval | Maintainer; review P1-DEC-01–08 and pack, repeat delta at accepted Phase0 closure before execution |
+| P0DOC-004 | Phase0/P0-06â†’07 | Propose docs/product/GLOSSARY.md for canonical workspace/source/attribution/permission vocabulary before financial semantics expand | Proposed; required current semantics already in workspace/source contract | Maintainer/P0-07; no new financial rule or implementation task authorized |
+| PLAN-01-001 | Phase 1 | Reconcile tenant/config/source/worker contracts, provider capability evidence and consent/cursor/event ordering; prepare traceable pack | Authorized documentation run; provisional reconciliation and26-task draft prepared for planning review; no implementation approval | Maintainer; review P1-DEC-01â€“08 and pack, repeat delta at accepted Phase0 closure before execution |
 | PLAN-P1-HISTORY-001 | Phase1/P1-03/10/12/15/19/20/21/22/25/26 | [Local history and bounded synchronization plan](docs/implementation/phase-01/HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md); seven sections below, preserving completed steps and financial/access invariants | Proposed; incorporated into roadmap/development planning on maintainer request, no new implementation or policy approval | Maintainer and section owners; verify capabilities/rights and baseline before optimization, storage/retention decisions before affected client use; [integration report](docs/implementation/phase-01/reports/HISTORY_STORAGE_SYNC_PLANNING_REPORT.md) |
 | PLAN-02-001 | Phase 2 | [38-step pack and checklist](docs/implementation/phase-02/README.md), [provisional reconciliation](docs/phases/PHASE_02_RECONCILIATION.md), shared presentations, explicit admin tracks and Quiltt Sandbox follow-up | Maintainer-authorized preparation/display; all pending, pack/phase review and execution still separate | Pack owner; refresh at accepted P1-26, review exact source and authorize execution |
 | FOLLOWUP-P009-01 | Phase 1/provider approval | Resume provider comparison, FinGoal enrichment/business/webhook/refresh and cost/data-use-rights research | Deferred by maintainer acceptance of existing Phase0 Sandbox scope; capabilities/rights not inferred | Provider owner/maintainer; before affected P1-02/P1-03/P1-15 approval, expanded Sandbox capability, live/paid/customer-data use; carry into Phase0 closure |
 | FOLLOWUP-SECRET-BASELINE-01 | CI / historical source metadata | Review4 existing generic-detector alerts: one marked synthetic fixture and3 independently rehashed public source digests; no new P1-10 findings | Further attention required; no scanner rule/threshold changed, no new credential exposure | Maintainer/CI owner; [P1-10 evidence](docs/implementation/phase-01/reports/P1-10_REPORT.md), before claiming full-history security green |
 | FOLLOWUP-CI-PREVIEW-01 | CI tenant preview | Hosted identity scenarios pass; subsequent preview fails before browser scenarios on main b573271; investigate actual reusable-image inspection/tool compatibility and reproduce | Further attention required; no scenario claimed passing or assertions weakened | CI owner; [rollout receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md), before full browser-green claim |
-| FOLLOWUP-QUILTT-MULTI-01 | Phase02 P2-28–30, maintainer-directed placement | [MX/Finicity Sandbox plan](docs/implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md), stages A–F/QMF-01–18; preserve the [configuration receipt](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md) | Configuration is not hosted proof; capability/rights/cost, protected integration and per-upstream Sandbox E2E remain open; MX Enrichment stays off | Provider/pack owner; no P1 reopening or provider activation; actual fallback/history evidence before use |
+| FOLLOWUP-QUILTT-MULTI-01 | Phase02 P2-28â€“30, maintainer-directed placement | [MX/Finicity Sandbox plan](docs/implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md), stages Aâ€“F/QMF-01â€“18; preserve the [configuration receipt](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md) | Configuration is not hosted proof; capability/rights/cost, protected integration and per-upstream Sandbox E2E remain open; MX Enrichment stays off | Provider/pack owner; no P1 reopening or provider activation; actual fallback/history evidence before use |
 | PLAN-03-001 | Phase 3 | Preserve provisional spec; targeted early MAIL-01/HH-01/OPS-UI-01 stage now recorded; complete pack authoring later during Phase02 | Bounded amendments authorized by review answers; no implementation pack or execution | Pack owner; map new stages and full tests after P3-02 reconciliation |
 | PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
 | PLAN-05-001 | Phase 5 | Create first AI Copilot specification with tool boundaries and evaluation gates | Proposed | Planning agent; Phase 3 lookahead |
@@ -196,7 +196,7 @@ America/New_York check is additional control, not the primary update mechanism.
 
 Follow the Phase Planning Protocol for readiness definitions, thresholds, proposal handling, reconciliation and independent approval. Preserve phase task IDs and accepted evidence. A planning draft is not authorization to change code, provision infrastructure, access financial data or begin the next phase. Read-only status requests may identify stale roadmap fields but must not silently edit them. Where planning and code work conflict, keep the affected dependency blocked and request a decision. Do not block an unrelated current task merely because an optional later-phase proposal is pending.
 
-## 6. Proposed history and synchronization work — PLAN-P1-HISTORY-001
+## 6. Proposed history and synchronization work â€” PLAN-P1-HISTORY-001
 
 Source: [maintainer-supplied plan](docs/implementation/phase-01/HISTORY_STORAGE_SYNC_IMPROVEMENT_PLAN.md).
 HIST identifiers are proposal sections, not manifest task IDs. All seven remain

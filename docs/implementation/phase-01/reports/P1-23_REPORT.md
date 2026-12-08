@@ -287,3 +287,13 @@ does not expand. Existing first100-account picker and default-off privacy rollou
 limits are explicit. No new CSV export, retention period, external provider call,
 role or activation was introduced. App release4895818 remains review/synthetic;
 this manual feature is not deployed. P1-23 remains `review`, not `completed`.
+
+## Maintainer acceptance — 2026-12-08
+
+Status: completed. Closure mode: maintainer_accepted. The maintainer explicitly
+accepted P1-23 and P1-25 at source1ac0cfa7f7f51fcda3a6ac5d945008691470f25c,
+with further load testing deferred on the current hardware, and authorized push,
+main integration and publication to fincopilot.rootnode.cv as review/synthetic.
+All earlier failures and source-bound evidence remain intact; API performance
+is not reported passed, the1M aggregate is unexecuted, and no security/financial
+assertion is waived. P1-26 phase review is separately assigned, not accepted.

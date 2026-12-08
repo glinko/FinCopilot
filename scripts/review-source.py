@@ -13,7 +13,9 @@ def verified_source_digest(root: Path, commit: str) -> str:
         path=root/name
         if path.is_symlink() or not path.is_file() or (path.name.startswith(".env") and path.name!=".env.example"):
             raise ValueError("Unsafe release source")
-        data=path.read_bytes().replace(b"\r\n",b"\n")
+        data=path.read_bytes()
+        if b"\0" not in data:
+            data=data.replace(b"\r\n",b"\n")
         hashes[name]=hashlib.sha256(data).hexdigest()
         blobs[name]=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data,usedforsecurity=False).hexdigest()
     tree=subprocess.check_output(["git","ls-tree","-r","-z",commit],cwd=root)

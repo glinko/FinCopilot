@@ -458,3 +458,13 @@ phase README, ROADMAP and load runbook together to show review with explicit
 load deferral. No accepted ADR or source-phase performance obligation is silently
 rewritten. P1-26 remains the independent phase review; no next-task or Phase2
 execution is started. No new credentials or user action are required now.
+
+## Maintainer acceptance — 2026-12-08
+
+Status: completed. Closure mode: maintainer_accepted. The maintainer explicitly
+accepted P1-23 and P1-25 at source1ac0cfa7f7f51fcda3a6ac5d945008691470f25c,
+with further load testing deferred on the current hardware, and authorized push,
+main integration and publication to fincopilot.rootnode.cv as review/synthetic.
+All earlier failures and source-bound evidence remain intact; API performance
+is not reported passed, the1M aggregate is unexecuted, and no security/financial
+assertion is waived. P1-26 phase review is separately assigned, not accepted.

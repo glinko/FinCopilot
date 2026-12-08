@@ -1,5 +1,10 @@
 # Phase 1 — Financial Data Foundation
 
+Current: P1-23/P1-25 maintainer-accepted at1ac0cfa on2026-12-08 with load
+testing deferred;25 steps closed/26 listed, no denominator/percentage or phase
+acceptance. P1-26 explicitly assigned. Publication of accepted0032 is pending.
+Historical checkpoints below retain their original source-bound evidence.
+
 Current accepted batch: P1-21/P1-22/P1-24, maintainer-confirmed at9812b54.
 23 steps closed/26 visible, mandatory denominator/percentage unknown. The existing
 review/synthetic application is published at4895818/schema0031; see the
