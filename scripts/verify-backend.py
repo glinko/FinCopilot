@@ -223,7 +223,7 @@ def main(isolated_only=False):
                 flush=True,
             )
             compose("up", "-d", "--wait", "--wait-timeout", "120", "postgres", "redis", timeout=150)
-            start_runner()
+            start_runner(worker=profiles[0][0] in {"current", "golden", "privacy-restore"})
             ownership()
             hashes = {
                 str(path.relative_to(STACK.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
