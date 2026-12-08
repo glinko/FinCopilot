@@ -109,3 +109,39 @@ they are not reported as passes. Full Linux-platform mypy:126 modules clean.
 Initial Ruff found two new test import ordering issues; fixed those imports and
 all four new Python files now pass Ruff. No legacy baseline or exclusion changed.
 The proposed ADR-023 response and dependent runtime work remain outstanding.
+
+## Approved runtime implementation checkpoint
+
+Maintainer approved the bounded ADR-023 Sandbox policy via the root coordinator.
+Earlier proposal-pending paragraphs above are historical checkpoints. Current
+draft implements signed OIDC auth_time reauthentication, a five-minute single-use
+exact action proof, authenticated current-authority export downloads with encrypted
+chunks and at-most-one-hour expiry, separate local/external/backup receipts, and
+write-ahead source/projection revocation and deletion suppression. No new external
+destructive provider call or backup erasure claim is activated.
+
+Migration p121_0030 follows coordinated P1-22 p122_0029. Initial collection before
+that dependency existed failed with KeyError p122_0029; authorized dependency
+cherry-picks resolved collection. P1-22 commits are dependency parents, not
+P1-21-owned implementation. Shared worker transaction guard is supplied by root
+and retains authority through the actual DBAPI commit boundary.
+
+Current owned Windows checks: Ruff passed; Linux-platform mypy checked134 modules.
+Last relevant privacy/identity/OIDC/contracts/storage run:64 passed and2 explicit
+native POSIX omissions. Root previously ran17 pure privacy/storage tests on native
+Linux with zero skips. New migration/worker SQL, HTTP proof flow, broker delivery,
+actual expiry and restored database behavior remain unverified at this checkpoint.
+They require root native integration.
+
+The erasure walker uses bounded child-first stages. Workspace shells, minimal
+authority receipts and profile cleanup coordinates retained for pending external
+action do not imply provider erasure. Cross-workspace canonical links, transfers
+and allocations attributed to another Owner cause an explicit scope conflict.
+Staging accounts, encrypted browser session tokens and connector attempts are
+inside local cleanup, together with source facts, derivations and usage ledgers.
+No SQL timeout was increased.
+
+OIDC reference: OpenID Connect Core1.0 sections3.1.2.1 and3.1.3.7
+(https://openid.net/specs/openid-connect-core-1_0.html): max_age0 requires signed
+auth_time. Fresh iat alone is not accepted; missing, boolean, old or future
+auth_time is denied, preserving signature/nonce/issuer/audience/PKCE/same-subject.

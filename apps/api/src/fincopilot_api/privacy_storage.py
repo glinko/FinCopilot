@@ -15,6 +15,7 @@ import stat
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Literal
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -54,6 +55,29 @@ class PrivacyControl(PrivateModel):
     artifact_seconds: int = Field(ge=1, le=3600, strict=True)
     chunk_bytes: int = Field(ge=1024, le=262144, strict=True)
     max_artifact_bytes: int = Field(ge=1024, le=20000000, strict=True)
+    broker_url: SecretStr | None = None
+
+    @field_validator("broker_url")
+    @classmethod
+    def private_broker(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None:
+            try:
+                raw = value.get_secret_value()
+                parsed = urlsplit(raw)
+                if (
+                    parsed.scheme != "amqp"
+                    or parsed.username != "fincopilot"
+                    or parsed.hostname not in {"rabbitmq", "127.0.0.1", "localhost"}
+                    or parsed.path != "/fincopilot_demo"
+                    or parsed.query
+                    or parsed.fragment
+                    or not re.fullmatch(r"[a-f0-9]{64}", parsed.password or "")
+                    or any(ord(char) < 33 for char in raw)
+                ):
+                    raise ValueError
+            except Exception:
+                raise ValueError("Existing private broker required") from None
+        return value
 
     @field_validator("artifact_key", "journal_key")
     @classmethod
@@ -173,13 +197,16 @@ class SuppressionIntent(PrivateModel):
     tenant_id: UUID
     actor_id: UUID
     workspace_id: UUID
-    kind: Literal["revoke", "delete"]
+    kind: Literal["revoke", "delete", "projection_revoke"]
     consent_id: UUID | None
+    projection_id: UUID | None = None
 
     @model_validator(mode="after")
     def exact_target(self) -> "SuppressionIntent":
         if (self.kind == "revoke") != (self.consent_id is not None):
             raise ValueError("Exact suppression target required")
+        if (self.kind == "projection_revoke") != (self.projection_id is not None):
+            raise ValueError("Exact projection target required")
         return self
 
 
@@ -309,32 +336,35 @@ class SuppressionJournal:
         """Durable intent first; SQL failure must not silently remove suppression."""
         try:
             with self.lock():
-                rows, head = self._read()
-                for row in rows:
-                    if row.operation_id == intent.operation_id:
-                        if (
-                            row.model_dump(exclude={"seq", "previous", "mac"})
-                            != intent.model_dump()
-                        ):
-                            raise PrivacyUnavailable()
-                        return row
-                value = self.codec.entry(intent, head)
-                raw = canonical(value.model_dump(mode="json")) + b"\n"
-                descriptor = os.open(
-                    self.control.journal_path, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW
-                )
-                try:
-                    if os.fstat(descriptor).st_size + len(raw) > 64 * 1024 * 1024:
-                        raise PrivacyUnavailable()
-                    if os.write(descriptor, raw) != len(raw):
-                        raise PrivacyUnavailable()
-                    os.fsync(descriptor)
-                finally:
-                    os.close(descriptor)
-                self._write_head(self.codec.head(value.seq, value.mac))
-                return value
+                return self.append_locked(intent)
         except Exception:
             raise PrivacyUnavailable() from None
+
+    def verified_locked(self) -> tuple[list[JournalEntry], JournalHead]:
+        """Caller owns lock through the matching database transaction commit."""
+        return self._read()
+
+    def append_locked(self, intent: SuppressionIntent) -> JournalEntry:
+        """Caller owns lock through the matching database transaction commit."""
+        rows, head = self._read()
+        for row in rows:
+            if row.operation_id == intent.operation_id:
+                if row.model_dump(exclude={"seq", "previous", "mac"}) != intent.model_dump():
+                    raise PrivacyUnavailable()
+                return row
+        value = self.codec.entry(intent, head)
+        raw = canonical(value.model_dump(mode="json")) + b"\n"
+        descriptor = os.open(self.control.journal_path, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW)
+        try:
+            if os.fstat(descriptor).st_size + len(raw) > 64 * 1024 * 1024:
+                raise PrivacyUnavailable()
+            if os.write(descriptor, raw) != len(raw):
+                raise PrivacyUnavailable()
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        self._write_head(self.codec.head(value.seq, value.mac))
+        return value
 
     def _write_head(self, value: JournalHead) -> None:
         path = self.control.head_path

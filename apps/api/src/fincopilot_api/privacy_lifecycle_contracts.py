@@ -1,12 +1,11 @@
 """Closed, payload-free privacy lifecycle contracts; no retention policy defaults."""
 
-from datetime import datetime
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from fincopilot_api.contracts import ApiModel
+from fincopilot_api.contracts import ApiModel, UtcDatetime
 
 PrivacyKind = Literal["export", "delete"]
 StageName = Literal["processing", "local", "external", "backup"]
@@ -81,9 +80,9 @@ class PrivacyJob(ApiModel):
     revision: int = Field(ge=1, le=2147483647, strict=True)
     status: JobState
     stages: list[StageReceipt] = Field(min_length=4, max_length=4)
-    created_at: datetime
-    updated_at: datetime
-    expires_at: datetime | None
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    expires_at: UtcDatetime | None
 
     @model_validator(mode="after")
     def unique_complete_stage_inventory(self) -> Self:

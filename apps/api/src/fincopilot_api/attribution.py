@@ -196,6 +196,10 @@ async def projections(
 
 async def revoke(context: VerifiedTenantTransaction, identity: UUID) -> None:
     context.require_scope(context.scope)
+    from fincopilot_api.privacy_lifecycle import contextual_revoke
+
+    if await contextual_revoke(context, identity, projection=True):
+        return
     await context.session.execute(
         text("SELECT app.business_projection_revoke(:id)"), {"id": identity}
     )

@@ -90,3 +90,6 @@ def test_job_receipt_has_no_artifact_key_path_financial_payload_or_requester_ide
             PrivacyJob.model_validate({**value, key: "must-not-leak"})
     with pytest.raises(ValidationError):
         PrivacyJob.model_validate({**value, "stages": [stages()[0]] * 4})
+    for stamp in ("2026-12-08T12:00:00", 1000, 1000.0):
+        with pytest.raises(ValidationError):
+            PrivacyJob.model_validate({**value, "created_at": stamp})
