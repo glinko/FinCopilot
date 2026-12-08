@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Literal
 from uuid import UUID, uuid4
 
-from celery import Celery  # type: ignore[import-untyped]
+from celery import Celery, bootsteps  # type: ignore[import-untyped]
 from celery.exceptions import Ignore, Reject  # type: ignore[import-untyped]
 from pydantic import field_validator
 from sqlalchemy import text
@@ -221,6 +221,52 @@ def _fail(db: Any, parameters: Mapping[str, object], reason: str) -> str:
     )
 
 
+def expire_assigned(config: WorkerConfig, control_path: Path) -> int:
+    """Fixed registered-principal maintenance; no caller-selected tenant or data."""
+    control = load_control(control_path)
+    if control.instance_id != config.instance_id:
+        raise PrivacyUnavailable()
+    engine = database(config)
+    try:
+        install_worker_guard(engine, control_path, config.instance_id)
+        with engine.begin() as db:
+            return int(
+                db.scalar(
+                    text("SELECT worker.privacy_expire_assigned(:principal,25)"),
+                    {"principal": config.principal_id},
+                )
+            )
+    finally:
+        engine.dispose()
+
+
+class PrivacyExpiryStep(bootsteps.StartStopStep):  # type: ignore[misc]
+    """Existing worker parent timer, also active while the export queue is idle."""
+
+    requires = ("celery.worker.components:Timer",)
+
+    def __init__(self, worker: Any, **kwargs: Any) -> None:
+        self.config, self.control_path = worker.app._privacy_expiry
+        self.entry: Any = None
+
+    def start(self, worker: Any) -> None:
+        self.entry = worker.timer.call_repeatedly(10.0, self.poll)
+
+    def poll(self) -> None:
+        try:
+            expire_assigned(self.config, self.control_path)
+        except Exception:
+            # Availability cannot extend logical download expiry; retry on the
+            # next bounded maintenance tick, without leaking driver details.
+            return
+
+    def stop(self, worker: Any) -> None:
+        if self.entry is not None:
+            self.entry.cancel()
+
+    terminate = stop
+
+
 def create_privacy_worker(
     config: WorkerConfig,
     control_path: Path,
@@ -241,6 +287,8 @@ def create_privacy_worker(
     else:
         telemetry = Telemetry("worker")
     app._telemetry = telemetry
+    app._privacy_expiry = (config, control_path)
+    app.steps["worker"].add(PrivacyExpiryStep)
     exchange, queues = declaration()
     app.conf.update(
         accept_content=["json"],
