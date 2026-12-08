@@ -4,6 +4,8 @@ import asyncio
 import hashlib
 import json
 import math
+import os
+import stat
 import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -20,6 +22,8 @@ from sqlalchemy import text
 DAY = date(2026, 12, 1)
 TARGETS = {"profile": 25000, "connections": 100, "webhooks": 1000, "aggregate": 1000000, "api": 50}
 RELATIONS = ("transactions", "transaction_versions", "event_streams", "event_outbox")
+MEASUREMENT_FILE = "/tmp/p125-observations.jsonl"
+MEASUREMENT_LIMIT = 65536
 
 
 def amount(index):
@@ -76,9 +80,45 @@ class Measurement:
         }
 
 
+def append_observation(path, value):
+    """Append to the harness-created private file, never create/follow a target."""
+    encoded = (
+        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
+    ).encode()
+    if type(value) is not dict or len(encoded) > MEASUREMENT_LIMIT:
+        raise ValueError("Invalid bounded measurement")
+    if Path(path).is_symlink():
+        raise ValueError("Unsafe measurement file")
+    descriptor = os.open(
+        path,
+        os.O_WRONLY | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0),
+    )
+    try:
+        if os.name == "posix":
+            import fcntl
+
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or info.st_size + len(encoded) > MEASUREMENT_LIMIT:
+            raise ValueError("Unsafe measurement file")
+        if os.name == "posix" and (
+            info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o600
+        ):
+            raise ValueError("Unsafe measurement custody")
+        if os.write(descriptor, encoded) != len(encoded):
+            raise OSError("Incomplete measurement write")
+    finally:
+        os.close(descriptor)
+
+
 def emit(value):
-    # Callers pass closed technical summaries only, never exception/row/plan data.
-    print("P125 " + json.dumps(value, sort_keys=True, separators=(",", ":")))
+    # Human pytest output is diagnostic only; the parent validates structured
+    # observations and exact JUnit identities after the subprocess exits.
+    path = os.environ.get("FINCOPILOT_P125_MEASUREMENT_FILE")
+    if path != MEASUREMENT_FILE:
+        raise ValueError("Fixed harness measurement file required")
+    append_observation(path, value)
+    print("P125 " + json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False))
 
 
 def readers(count, binding, *, page_size=50):
