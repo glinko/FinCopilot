@@ -66,8 +66,10 @@ creates the accepted conflict; the Owner resolves it explicitly. Source facts
 cannot be submitted to the new decision endpoints. Purpose and optional signed
 allocation replacement commit together through the existing restricted writer;
 incorrect sum/currency/sign/target or stale input leaves both unchanged. The UI
-accepts integer minor-unit strings and uses BigInt only for formatting, not a
-second financial calculation engine. Attribution does not grant disclosure or
+accepts signed decimal amounts with at most two places, converts their string
+representation exactly to API minor units without Number/float or rounding, and
+leaves conservation/eligibility authoritative on the server. Rejecting a suggestion
+never submits allocation drafts. Attribution does not grant disclosure or
 establish deductibility.
 
 409/422 and unconfirmed network outcomes retain the draft and never auto-retry a

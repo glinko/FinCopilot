@@ -87,7 +87,7 @@ test("two themes, responsive navigation and keyboard access", async ({
     if (width < 800) {
       await page.getByRole("button", { name: "Open navigation" }).click();
       const nav = page.getByRole("navigation", { name: "Mobile navigation" });
-      await expect(nav.getByRole("link")).toHaveCount(8);
+      await expect(nav.getByRole("link")).toHaveCount(10);
       await nav.getByRole("link", { name: "Accounts", exact: true }).click();
       await expect(
         page.getByRole("heading", { name: "Authorized accounts" }),

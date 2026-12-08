@@ -5,6 +5,8 @@ import type { components } from "@fincopilot/api-client";
 import { useWorkspaces } from "./workspace-provider";
 import { checkResponse, csrfHeaders, workspaceApi } from "@/lib/workspaces";
 import {
+  amountText,
+  amountMinor,
   exactMoney,
   financialMessage,
   financialQuery,
@@ -16,6 +18,11 @@ import {
 type PurposeWrite = components["schemas"]["PurposeConfirmation"];
 type CategoryWrite = components["schemas"]["CategoryConfirmation"];
 type Part = components["schemas"]["AllocationEntry"];
+type DraftPart = {
+  workspace_id: string;
+  purpose: NonNullable<Part["purpose"]>;
+  amountText: string;
+};
 
 export function TransactionInspector({
   identity,
@@ -309,14 +316,23 @@ function PurposeEditor({
   saved: (value: FinancialRecord) => void;
 }) {
   const { tenantScope, scope, items, isCurrent } = useWorkspaces();
-  const defaults = (): Part[] =>
+  const defaults = (): DraftPart[] =>
     initial.transaction.active_allocations?.entries.map((p) => ({
-      ...p,
-      amount: { ...p.amount },
+      workspace_id: p.workspace_id,
+      purpose: p.purpose ?? "unknown",
+      amountText:
+        p.amount.currency === initial.transaction.amount.currency &&
+        p.amount.currency_exponent ===
+          initial.transaction.amount.currency_exponent
+          ? amountText(p.amount.amount_minor, p.amount.currency_exponent)
+          : "",
     })) ?? [
       {
         workspace_id: initial.transaction.source_workspace_id,
-        amount: { ...initial.transaction.amount },
+        amountText: amountText(
+          initial.transaction.amount.amount_minor,
+          initial.transaction.amount.currency_exponent,
+        ),
         purpose: "personal",
       },
     ];
@@ -324,17 +340,36 @@ function PurposeEditor({
     initial.purpose.purpose as PurposeWrite["purpose"],
   );
   const [replace, setReplace] = useState(false),
-    [parts, setParts] = useState<Part[]>(defaults);
+    [parts, setParts] = useState<DraftPart[]>(defaults);
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const control = useRef<AbortController | null>(null);
   useEffect(() => () => control.current?.abort(), []);
-  const change = (index: number, patch: Partial<Part>) =>
+  const change = (index: number, patch: Partial<DraftPart>) =>
     setParts((values) =>
       values.map((p, i) => (i === index ? { ...p, ...patch } : p)),
     );
   async function submit(state: "confirmed" | "rejected") {
     if (busy || !isCurrent()) return;
+    let entries: Part[] | null = null;
+    if (state === "confirmed" && replace) {
+      try {
+        entries = parts.map((p) => ({
+          workspace_id: p.workspace_id,
+          purpose: p.purpose,
+          amount: {
+            ...initial.transaction.amount,
+            amount_minor: amountMinor(
+              p.amountText,
+              initial.transaction.amount.currency_exponent,
+            ),
+          },
+        }));
+      } catch {
+        setMessage("Enter signed amounts with at most two decimal places.");
+        return;
+      }
+    }
     const abort = new AbortController();
     control.current = abort;
     setBusy(true);
@@ -345,7 +380,7 @@ function PurposeEditor({
       purpose,
       state,
       request_id: crypto.randomUUID(),
-      entries: replace ? parts : null,
+      entries,
     };
     try {
       const result = await workspaceApi(tenantScope).POST(
@@ -410,15 +445,20 @@ function PurposeEditor({
             checked={replace}
             onChange={(event) => setReplace(event.target.checked)}
           />
-          Replace allocations in the same atomic save
+          Update allocations with this purpose
         </label>
         {replace && (
           <>
             <p>
-              Enter signed integer minor units in{" "}
-              {initial.transaction.amount.currency}. All parts must sum exactly
-              to {initial.transaction.amount.amount_minor}. Business and mixed
-              purposes require explicit business allocations.
+              Enter signed amounts in {initial.transaction.amount.currency}. All
+              parts must sum exactly to{" "}
+              {exactMoney(
+                initial.transaction.amount.amount_minor,
+                initial.transaction.amount.currency,
+                initial.transaction.amount.currency_exponent,
+              )}
+              . Business and mixed purposes require explicit business
+              allocations.
             </p>
             {parts.map((part, index) => (
               <fieldset key={index}>
@@ -440,19 +480,17 @@ function PurposeEditor({
                   </select>
                 </label>
                 <label>
-                  Signed minor units {index + 1}
+                  Allocation amount {index + 1} (
+                  {initial.transaction.amount.currency})
                   <input
                     required
-                    inputMode="numeric"
-                    pattern="(?:0|-?[1-9][0-9]*)"
-                    maxLength={20}
-                    value={part.amount.amount_minor}
+                    inputMode="decimal"
+                    pattern="-?(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?"
+                    maxLength={24}
+                    value={part.amountText}
                     onChange={(event) =>
                       change(index, {
-                        amount: {
-                          ...part.amount,
-                          amount_minor: event.target.value,
-                        },
+                        amountText: event.target.value,
                       })
                     }
                   />
@@ -463,7 +501,7 @@ function PurposeEditor({
                     value={part.purpose}
                     onChange={(event) =>
                       change(index, {
-                        purpose: event.target.value as Part["purpose"],
+                        purpose: event.target.value as DraftPart["purpose"],
                       })
                     }
                   >
@@ -489,10 +527,7 @@ function PurposeEditor({
                   ...parts,
                   {
                     workspace_id: "",
-                    amount: {
-                      ...initial.transaction.amount,
-                      amount_minor: "0",
-                    },
+                    amountText: "0.00",
                     purpose: "unknown",
                   },
                 ])

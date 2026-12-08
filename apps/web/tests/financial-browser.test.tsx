@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { FinancialBrowser } from "@/components/financial-browser";
 import { TransactionInspector } from "@/components/transaction-inspector";
-import { exactMoney } from "@/lib/financial";
+import { amountMinor, amountText, exactMoney } from "@/lib/financial";
 
 const f = vi.hoisted(() => ({
   get: vi.fn(),
@@ -131,6 +131,39 @@ it("formats integer minor units beyond Number precision without rounding", () =>
   expect(exactMoney("0", "EUR", 2)).toBe("0.00 EUR");
 });
 
+it("parses decimal form input exactly and rejects rounding or scientific notation", () => {
+  expect(amountText("-9007199254740993", 2)).toBe("-90071992547409.93");
+  expect(amountMinor("-90071992547409.93", 2)).toBe("-9007199254740993");
+  expect(amountMinor("0.1", 2)).toBe("10");
+  for (const input of ["0.001", "1e3", "NaN", "Infinity", " 1.00", "01.20"])
+    expect(() => amountMinor(input, 2)).toThrow();
+});
+
+it("rejecting a suggestion never submits an allocation draft", async () => {
+  f.post.mockResolvedValue({ response: { status: 422 } });
+  const user = userEvent.setup();
+  render(
+    <TransactionInspector
+      identity="transaction"
+      catalogue={catalogue}
+      onSaved={() => {}}
+    />,
+  );
+  await user.click(
+    await screen.findByLabelText("Update allocations with this purpose"),
+  );
+  await user.clear(screen.getByLabelText("Allocation amount 1 (USD)"));
+  await user.type(screen.getByLabelText("Allocation amount 1 (USD)"), "-0.01");
+  await user.click(
+    screen.getByRole("button", { name: "Reject review suggestion" }),
+  );
+  await waitFor(() => expect(f.post).toHaveBeenCalledOnce());
+  expect(f.post.mock.calls[0][1].body).toMatchObject({
+    state: "rejected",
+    entries: null,
+  });
+});
+
 it("sends filters to the server and follows empty-window continuation", async () => {
   const user = userEvent.setup();
   f.get.mockImplementation(
@@ -234,10 +267,10 @@ it("submits purpose and exact allocations together; cancel never writes", async 
     />,
   );
   await user.click(
-    await screen.findByLabelText("Replace allocations in the same atomic save"),
+    await screen.findByLabelText("Update allocations with this purpose"),
   );
-  expect(screen.getByLabelText("Signed minor units 1")).toHaveValue(
-    "-9007199254740993",
+  expect(screen.getByLabelText("Allocation amount 1 (USD)")).toHaveValue(
+    "-90071992547409.93",
   );
   await user.selectOptions(
     screen.getByLabelText("Transaction purpose"),

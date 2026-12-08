@@ -1204,3 +1204,8 @@ button:disabled {
 .financial-table th, .financial-table td { text-align: left; vertical-align: top; padding: .75rem; border-bottom: 1px solid var(--border, #ddd); }
 .financial-details { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border, #ddd); }
 .financial-details fieldset, .financial-quality fieldset { margin-block: 1rem; padding: 1rem; }
+.financial-details fieldset, .financial-quality fieldset { min-inline-size: 0; }
+.financial-browser input, .financial-browser select, .financial-quality input,
+.financial-quality select, .financial-details input, .financial-details select {
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
