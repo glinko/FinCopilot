@@ -156,6 +156,25 @@ def test_exact_ten_thousand_golden_source_and_independent_signed_totals():
     assert canonical_source(config) != canonical_source(replace(config, seed=18))
 
 
+async def test_ten_thousand_fifty_row_pages_replay_every_source_record():
+    config = ScenarioConfig(1, 17, DAY, 10000)
+    provider = ScenarioProvider(config)
+    context, connection = await connected(provider)
+    expected = source_rows(config)
+    for _ in range(2):
+        token = None
+        actual = []
+        for page in range(200):
+            result = await provider.sync_transactions(
+                context, SyncRequest(connection, PageRequest(50, token))
+            )
+            assert len(result.transactions) == 50
+            actual.extend(result.transactions)
+            token = result.next_page
+            assert (token is None) == (page == 199)
+        assert tuple(actual) == expected
+
+
 @pytest.mark.parametrize(
     "patch",
     [

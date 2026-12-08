@@ -23,6 +23,9 @@ from test_mock_scenarios import sync_source as sync_source
 
 pytestmark = pytest.mark.integration
 LOOKUP_INDEX = "transaction_account_external_lookup"
+GOLDEN_RECORDS = 10000
+PAGE_SIZE = 50
+PAGE_COUNT = GOLDEN_RECORDS // PAGE_SIZE
 
 
 def closed_failure(error):
@@ -43,12 +46,31 @@ def closed_failure(error):
                 if isinstance(context, str)
                 else []
             )
+            locations = (
+                [
+                    {"function": name, "line": int(line)}
+                    for name, line in re.findall(
+                        r"PL/pgSQL function ((?:app\.|worker\.)?[a-z_][a-z_0-9]{0,62})"
+                        r"\([^\r\n)]{0,1024}\) line ([1-9][0-9]{0,5})\b",
+                        context,
+                    )
+                ]
+                if isinstance(context, str)
+                else []
+            )
             constraint = getattr(diagnostic, "constraint_name", None)
             if not isinstance(constraint, str) or not re.fullmatch(
                 r"[a-z_][a-z_0-9]{0,62}", constraint
             ):
                 constraint = None
-            chain.append({"sqlstate": code, "functions": functions, "constraint": constraint})
+            chain.append(
+                {
+                    "sqlstate": code,
+                    "functions": functions,
+                    "locations": locations,
+                    "constraint": constraint,
+                }
+            )
         error = error.__cause__ or error.__context__
     return chain
 
@@ -197,28 +219,30 @@ async def test_ten_thousand_golden_pages_replay_keeps_ids_versions_events(
     scenario_source, mock_binding, ledger, migration_engine
 ):
     lookup_structure(migration_engine)
-    source = await scenario_source(1, records=10000)
+    source = await scenario_source(1, records=GOLDEN_RECORDS)
     original = None
     for replay in range(2):
         hint = await start(ledger, mock_binding)
-        for page in range(100):
+        for page in range(PAGE_COUNT):
             try:
                 result = await execute_page(
-                    mock_binding[1], hint, mock_binding[2], source.readers(limit=100)
+                    mock_binding[1], hint, mock_binding[2], source.readers(limit=PAGE_SIZE)
                 )
             except Exception as error:
                 raise AssertionError(
                     f"golden page failed: replay={replay} page={page} db={closed_failure(error)!r}"
                 ) from None
-            assert result == ("complete" if page == 99 else "more")
-            if replay == 0 and page == 59:
+            assert result == ("complete" if page == PAGE_COUNT - 1 else "more")
+            if replay == 0 and (page + 1) * PAGE_SIZE == 6000:
                 lookup_plan(migration_engine, ledger, records=6000)
         assert (
-            await execute_page(mock_binding[1], hint, mock_binding[2], source.readers(limit=100))
+            await execute_page(
+                mock_binding[1], hint, mock_binding[2], source.readers(limit=PAGE_SIZE)
+            )
             == "idle"
         )
         view = await state(ledger, hint)
-        assert view["pages"] == 100 and view["accepted"] == 10000
+        assert view["pages"] == PAGE_COUNT and view["accepted"] == GOLDEN_RECORDS
         assert view["created"] == (0 if replay else 10000)
         assert view["issues"] == 0 and view["available_pages_exhausted"]
         # Complete mock inputs do not prove complete real-bank history/freshness.

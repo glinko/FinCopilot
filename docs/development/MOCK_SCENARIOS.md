@@ -75,7 +75,9 @@ full worker profile and complement this deterministic catalog.
 ## Exact10000 golden and replay
 
 `test_mock_golden.py::test_ten_thousand_golden_pages_replay_keeps_ids_versions_events`
-streams100 bounded100-record pages, then repeats a new full snapshot. It reads
+streams200 bounded50-record pages, then repeats a new full snapshot. This
+test-only PageRequest size preserves the provider's100-row maximum and leaves
+production paging configuration unchanged. It reads
 the resulting bank records under actual Owner scope and asserts10000 distinct
 canonical/source IDs,10000 single bank versions and10000 creation events,
 unchanged fingerprints after replay, no update/removal effects and no data loss.
