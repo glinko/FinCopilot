@@ -305,7 +305,13 @@ sys.exit(r.returncode)
                     repr("current" if profile in {"golden", "privacy-restore"} else profile),
                 )
                 try:
-                    output = compose("exec", "-T", "runner", "python", "-c", runner, timeout=600)
+                    # The full current suite now contains519 cases. Match the
+                    # existing full-worker process budget; individual database
+                    # statement/lock and task deadlines remain unchanged.
+                    process_budget = 900 if profile == "current" else 600
+                    output = compose(
+                        "exec", "-T", "runner", "python", "-c", runner, timeout=process_budget
+                    )
                 except STACK.StackError:
                     # Report closed diagnostics separately, so truncation of a
                     # long traceback cannot hide later failures. No raw XML,
