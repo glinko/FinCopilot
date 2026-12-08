@@ -211,6 +211,59 @@ class PytestEvidenceExport(unittest.TestCase):
         value = EXPORT.verify_saved(ROOT, self.directory, "backend-golden")
         self.assertEqual(value["provenance"], "validated_native_harness")
 
+    def test_source_parameter_punctuation_xml_escaping_and_unicode_preserve_identity(self):
+        suite = self.fixture(profile="workers")
+        name = (
+            'test_parameter[<value a="x&y">; dollar=$; slash=\\; escaped=\\n; unicode= café 東京]'
+        )
+        case = ET.SubElement(
+            suite,
+            "testcase",
+            classname="tests.backend.integration.test_export_fixture",
+            name=name,
+            time="0.125",
+        )
+        ET.SubElement(case, "system-out").text = SECRET
+        suite.set("tests", str(int(suite.get("tests")) + 1))
+        self.report.write_bytes(ET.tostring(suite, encoding="utf-8"))
+        original = EXPORT.identities(suite)
+        payload = EXPORT.sanitize_report(self.report, "workers", VALIDATOR)
+        encoded = base64.b64decode(payload["xml"])
+        restored = ET.fromstring(encoded)
+        self.assertTrue(original == EXPORT.identities(restored))
+        self.assertTrue(any(row.get("name") == name for row in restored.iter("testcase")))
+        self.assertNotIn(SECRET.encode(), encoded)
+        self.assertEqual(payload["cases"], int(suite.get("tests")))
+
+    def test_actual_controls_and_oversized_identity_fields_are_rejected(self):
+        classname = "tests.backend.unit.test_export_fixture"
+        for index, suffix in enumerate(("\x00", "\t", "\n", "\r", "\x1f", "\x7f", "\x85")):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                EXPORT.validate_identity(classname, "test_parameter[" + suffix + "]")
+        for classname, name in (
+            ("other.module", "test_example"),
+            ("tests.backend.unit." + "x" * EXPORT.MAX_CLASS_NAME, "test_example"),
+            (
+                "tests.backend.unit.test_export_fixture",
+                "test_parameter[" + "x" * EXPORT.MAX_CASE_NAME + "]",
+            ),
+        ):
+            with self.assertRaises(ValueError):
+                EXPORT.validate_identity(classname, name)
+        # XML permits C1 values such as U+0085; the sanitizer still rejects an
+        # actual control, instead of copying it into a retained identity.
+        suite = self.fixture(profile="workers")
+        ET.SubElement(
+            suite,
+            "testcase",
+            classname="tests.backend.integration.test_export_fixture",
+            name="test_parameter[" + chr(0x85) + "]",
+        )
+        suite.set("tests", str(int(suite.get("tests")) + 1))
+        self.report.write_bytes(ET.tostring(suite, encoding="utf-8"))
+        with self.assertRaises(ValueError):
+            EXPORT.sanitize_report(self.report, "workers", VALIDATOR)
+
     def test_transport_counter_tampering_does_not_create_export(self):
         self.fixture()
         payload = EXPORT.sanitize_report(self.report, "backend-golden", VALIDATOR)
