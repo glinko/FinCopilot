@@ -290,3 +290,18 @@ not exposure or automatic replay supersession. Explicit operator forward repair
 must preserve all intents, receipts and external/backup obligations. Record this
 case in P1-25 recovery coverage; do not claim general unattended restore recovery.
 No new replay conflict-resolution policy was implemented in this batch.
+
+## Integrated source-pinned verification checkpoint
+
+Root integrated the bounded API readiness-budget change as28608fa, with shared
+HTTP/worker guards under root486ca2b. Root reports actual Linux guard-unit proof:
+9passed/0.50s, zero skips. Its Windows guard/storage selection:47passed,9explicit
+POSIX skips/1.83s; Linux-platform mypy137and Ruff passed. These are selected
+checks, not full backend/PG/broker/hosted OIDC completion. The required current
+CI selection now includes55cases including5erasure-audit negatives;14repository
+structural checks passed. No Actions or deployment result is inferred.
+
+Current native Owner/HTTP, focused lifecycle, clean/recovery, actual private
+dump/restore, broker/idle expiry and hosted OIDC evidence remains pending. Source
+edits are held while the coordinator verifies the intended revision. All prior
+failure history remains above; this report does not close P1-21 prematurely.
