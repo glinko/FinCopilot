@@ -20,7 +20,9 @@ python3 scripts/verify-phase1-load.py --profile capacity \
 
 By default the harness builds a nonce-tagged test image. `--image sha256:<id>`
 may reuse an existing immutable test image; all installed API/domain Python and
-test/fixture/evidence-validator hashes still must match the checkout exactly.
+test/fixture hashes still must match the checkout exactly. The strict evidence
+validator runs from the current hash-bound checkout source inside the runner;
+a stale validator copied into the image is never used for these profiles.
 Source must be committed and clean. Rebuild after relevant changes. No image
 inspection label alone substitutes for those installed-source checks.
 

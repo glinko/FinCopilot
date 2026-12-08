@@ -205,6 +205,41 @@ class Phase1LoadHarness(unittest.TestCase):
                 ):
                     GUARD.validate(self.xml(profile, **arguments), evidence)
 
+    def test_output_preflight_rejects_missing_parent_before_native_work(self):
+        with self.assertRaises(ValueError):
+            HARNESS.validate_target(self.path.parent / "missing" / "receipt.json")
+        with self.assertRaises(ValueError):
+            HARNESS.validate_target(Path("relative-receipt.json"))
+        if os.name == "posix":
+            self.path.parent.chmod(0o755)
+            try:
+                with self.assertRaises(ValueError):
+                    HARNESS.validate_target(self.path)
+            finally:
+                self.path.parent.chmod(0o700)
+
+    def test_observations_reject_payload_fields_nonfinite_and_unbounded_labels(self):
+        value = {
+            "profile": "api",
+            "operations": 50,
+            "failures": 0,
+            "p95_seconds": 0.6,
+            "transport": "asgi_in_process_real_pg_bff",
+        }
+        # Numeric failed-performance evidence remains available; JUnit still
+        # prevents it from becoming a passing profile receipt.
+        self.assertEqual(HARNESS.validate_observations("api", [value], FIXTURE), [value])
+        for changes in (
+            {"csv_text": "forbidden"},
+            {"transport": "external-or-private-id"},
+            {"p95_seconds": float("inf")},
+            {"operations": True},
+        ):
+            with self.subTest(changes=list(changes)), self.assertRaises(ValueError):
+                HARNESS.validate_observations("api", [{**value, **changes}], FIXTURE)
+        with self.assertRaises(ValueError):
+            HARNESS.validate_observations("api", [value, value], FIXTURE)
+
     def test_installed_audit_program_is_valid_python_not_shell_interpolation(self):
         hashes = {
             "scripts/ci-pytest-evidence.py": "a" * 64,
