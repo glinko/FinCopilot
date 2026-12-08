@@ -12,6 +12,15 @@ SYNC = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SYNC)
 
 
+def test_source_fingerprint_preserves_png_bytes_and_text_checkout_equivalence():
+    png = ROOT / "docs/design/modern/reference/assets/present.png"
+    original = png.read_bytes()
+    assert original.startswith(b"\x89PNG\r\n\x1a\n")
+    assert SYNC.canonical_source_bytes(original) == original
+    assert SYNC.canonical_source_bytes(b"title\r\nbody\r\n") == b"title\nbody\n"
+    assert SYNC.canonical_source_bytes(b"title\nbody\n") == b"title\nbody\n"
+
+
 def test_progress_uses_actual_manifest_and_no_future_percentages():
     snapshot = SYNC.generate(ROOT)
     assert len(snapshot.phases) == 9 and snapshot.current_phase == 1
@@ -38,6 +47,39 @@ def test_progress_uses_actual_manifest_and_no_future_percentages():
     raw = snapshot.model_dump_json()
     assert "192.168." not in raw and "postgresql" not in raw
     assert snapshot.changes[0]["status"] == "closed"
+
+
+def test_phase02_checklist_uses_manifest_without_advancing_execution_or_counting():
+    snapshot = SYNC.generate(ROOT)
+    manifest = yaml.safe_load(
+        (ROOT / "docs/implementation/phase-02/implementation.yaml").read_text()
+    )
+    phase = snapshot.phases[2]
+    assert [task.id for task in phase.tasks] == [task["id"] for task in manifest["tasks"]]
+    assert len(phase.tasks) == 38
+    assert phase.status == "not_started" and phase.accepted == 0
+    assert phase.mandatory is None and phase.progress is None
+    assert all(task.status == "pending" and task.acceptance is None for task in phase.tasks)
+    assert snapshot.current_phase == 1
+    assert next(task for task in phase.tasks if task.id == "P2-01").dependencies == ["P1-26"]
+    assert phase.tasks[-1].id == "P2-38"
+    plaid = next(task for task in phase.tasks if task.id == "P2-25")
+    assert plaid.title == "Plaid Sandbox integration"
+    assert "P2-25" in next(t for t in phase.tasks if t.id == "P2-23").dependencies
+    assert any("MODERN" in task.title for task in phase.tasks)
+    assert any("Finicity" in task.title for task in phase.tasks)
+
+
+def test_phase02_task_visibility_cannot_fabricate_a_completion_percentage():
+    snapshot = SYNC.generate(ROOT)
+    phase = snapshot.phases[2]
+    phase.progress = 0.0
+    with pytest.raises(ValueError):
+        snapshot.validate_consistency()
+    phase.progress = None
+    phase.tasks[0].status = "completed"
+    with pytest.raises(ValueError):
+        snapshot.validate_consistency()
 
 
 @pytest.mark.parametrize("field,value", [("progress", 53.85), ("accepted", 0), ("mandatory", 26)])

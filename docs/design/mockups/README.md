@@ -83,6 +83,15 @@ production/provider capabilities remain subject to their documented task gates.
 Design acceptance does not approve the draft Phase 2 pack, expand P1-22, change a
 manifest count or reopen completed work.
 
+## Subsequent contract clarification
+
+ADR-023 now separately permits a protected eight-field recipient privacy export.
+The accepted read-only share mockup still has no export/editor/source navigation;
+this does not prohibit the separately authorized privacy workflow. Review runtime
+activation remains unavailable under its current receipt. Keep the accepted
+fragment/hash unchanged and implement current contracts rather than copying an
+older availability statement as an absolute role restriction.
+
 ## Maintaining the reference
 
 Keep the source fragment and standalone export together. Use the visualize

@@ -1,0 +1,114 @@
+# Financial Copilot design system and presentation catalogue
+
+Date: 2026-12-08. Status: Phase 02 planning reference; implementation availability
+is source-bound. [Accepted role overviews](mockups/README.md) remain the common
+permission/overview reference. [UI foundation](UI_FOUNDATION.md) describes the
+existing shell. The [MODERN plan](modern/IMPLEMENTATION_PLAN.md) reconciles the
+supplied English specification with current contracts and Phase 02 tasks.
+
+## Independent concepts
+
+| Concept | Meaning |
+|---|---|
+| CLASSIC / MODERN | Presentation of the same authorized facts and shared financial results |
+| Personal / Household / selected Business / Unified | Financial context and reporting scope, not a permission grant |
+| Organization / tenant | Server-enforced isolation boundary |
+| Tenant branding | Existing validated display/token allowlist, not executable customization |
+| Roles, source grants, consent and provider rights | Independent authorization requirements; a presentation never creates them |
+| PROFESSIONAL | Possible future presentation, not a role or committed Phase 02 deliverable |
+
+All presentations use the canonical domain, generated APIs, exact Money,
+classification/allocation revisions, authorized evidence and the same calculation
+definitions. Identical scope/period/currency/basis/revision gives identical results.
+No separate ledger, `/modern-api`, provider integration or browser financial store.
+
+## Current versus planned
+
+At baseline1120246, the existing CLASSIC shell, verified tenant/Owner context,
+financial history/review/quality and narrow business recipient surface are source
+capabilities. P1-21 privacy and P1-22/24 operations/Mock are source-completed; the
+review publication uses4895818/schema0031, with privacy action activation still
+unavailable under its receipt. Full analytics dashboards and MODERN are not
+implemented. The accepted standalone mockups remain design previews.
+
+## CLASSIC
+
+Retain existing routes and app-wide navigation: Today, Understand, Future, Review,
+Journey, Ask AI, Accounts and Settings. Actual financial history/account/connection
+routes and privacy controls follow the current API/runtime contracts, not older
+foundation placeholder tables. Do not show an active future feature from a label.
+
+The source theme uses ink `#16283f`, muted `#526378`, canvas `#f6f8fb`, line
+`#e1e7ef`, blue `#245cbd` and dark navigation. Reuse actual shared component and
+tenant token validation; these values describe the existing visual foundation,
+not a new independent brand approval. Preserve readable system typography,
+tabular monetary values, native controls and visible focus.
+
+## MODERN
+
+Desktop organizes permitted work as Past / Present / Future; ordinary MODERN entry
+opens Present, while valid deep links keep the requested permitted screen. Mobile
+uses responsive cards and safe-area-aware navigation; swipe is optional. Context,
+currency, freshness and limitations stay visible. Shared forms expose immutable
+facts, suggestions, confirmation provenance and current save/cancel/conflict state.
+
+Present initially shows supported observed balances and quality; cash, debt,
+credit and unavailable valuation are separate. Past uses server history/filtering,
+protected classification and allocations, not client-side sorting of one page as
+a complete history. Future consumes the shared Phase 02 commitments/baseline
+planning APIs only when verified. Predictive scenarios remain Phase 04 and Copilot
+remains Phase 05. OCR/voice/receivables/extra sharing are not implied by the design.
+
+The [source gallery](modern/reference/DASHBOARDS_EN.md) is illustrative: teal,
+Copilot and advanced Future elements do not replace the current token/capability
+contracts. Dark appearance requires its own verified design; it is not a gate for
+the first useful Present/Past slice.
+
+## Defaults and safe switching
+
+Maintainer decision UI-DEFAULT-2026-12-08: **new users default to MODERN once it is
+implemented and available; existing users retain CLASSIC unless they explicitly
+switch.** An explicit supported preference takes precedence. MODERN is not exposed
+as an active choice before readiness; disabled/unavailable MODERN falls back safely
+to CLASSIC. P2-26 defines the exact existing/new cutover and preference lifecycle.
+
+The proposed preference is server-side, user + tenant and versioned. Storage,
+OpenAPI, revision/conflict, deletion/export and fallback contracts must be settled
+before coding; no implicit localStorage or new settings endpoint is adopted here.
+Switching preserves authorized context, period/filters and equivalent selection.
+Unsaved work uses save/discard/cancel. It never reconnects a bank, imports the whole
+history, grants consent or bypasses principal/tenant/session invalidation.
+
+## Common component and state requirements
+
+Use shared Money, balance/account summary, category/purpose/allocation forms,
+freshness/coverage, evidence links and capability/state components. Distinguish
+loading, empty, partial, unknown/stale, denied, repair, conflict and uncertain
+mutation outcome. A failed request is not zero; a forecast is not an observed
+balance. Explain calculations with permitted records only, without hidden counts.
+
+Support keyboard, screen readers, focus return, 200% zoom, non-color status cues,
+320/390/768px and desktop. Charts need labeled units, accessible alternatives and
+authorized drill-down. Reuse the same deterministic server result in both modes.
+The package's latency/volume figures are proposed measurement targets, not
+measured performance or accepted SLOs.
+
+## Delivery and authority
+
+[Phase 02 pack](../implementation/phase-02/README.md): P2-26 establishes presentation
+contracts; P2-27 adds MODERN Present/Past after the first verified Classic slice.
+P2-16–20 extend shared capabilities to both presentations, including baseline
+Future under ADR-024. Tenant/system administrative views retain their separate
+TADM/SADM permission contracts. No mode switch grants administrative authority.
+
+Further Phase 03 documentation work is deferred until Phase 02 development on the
+maintainer's request; preserve its existing provisional document. This catalogue
+does not authorize a phase transition, implementation batch or deployment.
+
+## Accepted preference scope
+
+ADR-025 selects one server-persisted preference per authenticated principal across
+that user's tenant contexts/devices. New users default MODERN after availability;
+existing users retain CLASSIC until explicit choice. Joining another tenant does
+not reset the choice. No organization override in Phase02; Phase08 PREF-ORG-01
+owns the optional advanced-user override. Preserve global fallback and privacy.

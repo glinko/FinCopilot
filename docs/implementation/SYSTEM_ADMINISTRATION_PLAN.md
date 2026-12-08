@@ -14,6 +14,11 @@ SADM-01/02/03/05/06 must reconcile the System administrator screen with actual
 contracts and verification. The accepted design keeps SADM-04 recovery controls
 conditional; it does not grant execution, phase approval or a generic command API.
 
+Current task mapping: [Phase02 draft pack](phase-02/README.md). SADM-01/02 -> P2-35, SADM-03 -> P2-36, SADM-05/06 -> P2-37 and P2-23/24. SADM-04 stays conditional/deferred until a separate approved recovery-action catalogue.
+The pack/checklist is prepared, not accepted for execution; further Phase03
+documentation is deferred until Phase02 development. Historical future-pack
+wording below means final reviewed mapping, not that no draft now exists.
+
 ## 1. Placement and handoff
 
 Reuse P0-13's private synthetic telemetry and P1-22's observability/usage work.
@@ -112,3 +117,12 @@ task/manifest evidence with each implemented slice. Preserve the tenant-admin
 decision and accepted ADRs. Independent phase acceptance, deployment, infrastructure
 and customer-data/provider gates remain separate. No live permission, service,
 scheduled automation or checklist payload is changed by this plan.
+
+## Accepted Phase02 enrollment and near-term UI follow-up
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) selects protected
+manual platform-owner enrollment/revocation in Phase02. No product grant-management
+UI is included in P2-35/37. Early Phase03 OPS-UI-01 adds that UI after P3-02 contract
+reconciliation and accepted Phase02 authority; it needs explicit enrollment-manager
+authority, assurance and recovery, not tenant/portal role inference. See the
+[delivery register](FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).

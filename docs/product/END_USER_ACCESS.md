@@ -68,7 +68,7 @@ Do not label the visible subset as the entire household or all business finances
 | Create/replace allocations | Current source and target authority, exact signed Money/currency conservation and atomic revision checks; attribution grants no target participant source access |
 | Connect/import/repair/request synchronization | Own permitted source, actual implemented adapter/environment capability and current authorization/consent; no bank password collection, automatic paid refresh or provider activation by opening a dashboard |
 | Disconnect or revoke own consent | Existing separately scoped lifecycle/consent controls; distinguish stopping acquisition, withdrawing processing, retained-history access and deletion; withdrawal can remain allowed after Owner loss without restoring reads |
-| Read a limited business share | Actual recipient plus current grant/source/consent/membership proofs; read-only allowlist, no Owner impersonation, bank navigation, export or edit |
+| Read a limited business share | Actual recipient plus current grant/source/consent/membership proofs; read-only allowlist, no Owner impersonation, bank navigation or edit on the financial share surface |
 | Export or request erasure | Only a separately implemented and authorized privacy workflow; recheck scope at execution/download, protect other people's data and report completion truthfully |
 | Enter planning inputs or review analytics | Only implemented Phase 2 functionality with explicit context/metric/write policy; no new shared editing, tax determination, financial execution or forecast guarantee |
 
@@ -80,6 +80,12 @@ resource; follow current conflict/reload behavior without blind automatic retrie
 
 ### Limited business-recipient projection
 
+Current clarification: ADR-022 financial share views remain read-only. Accepted
+[ADR-023](../decisions/ADR-023-sandbox-privacy-lifecycle.md) separately permits a
+protected eight-field recipient privacy export after current scope proof and real
+action reauthentication. This is not full-source export or a share-page writer;
+review publication still reports lifecycle action activation unavailable.
+
 For existing ADR-021/022 synthetic shares, fields are exactly `id`, `business_id`,
 `amount_minor`, `currency`, `currency_exponent`, `date`, `merchant` and
 `purpose=business`. Source account/transaction/Profile IDs, full source amount,
@@ -90,8 +96,9 @@ Accountant membership alone gives no share. Grant creation/revocation remains
 internal under the accepted contract; no end-user invitation, role enrollment or
 sharing-mutation UI is authorized here. Recipient access does not require source
 ownership and must never impersonate the Owner. Any broader field, recipient role,
-household disclosure, sharing writer or inclusion of a limited projection in a new
-analytical total needs its own reviewed scope/provenance/deduplication contract.
+household disclosure or sharing writer needs its separately reviewed scope contract.
+ADR-025 specifically authorizes Phase02 granted-only derived totals under its
+scope/provenance/deduplication rules; it does not expand the source read surface.
 
 ## 4. Financial and privacy limits
 
@@ -170,7 +177,27 @@ enabled by this document.
 
 P1-20 provides local financial history/filter/review/quality and ADR-022 recipient
 read/list source functionality. Provider activation and live deployment remain
-separate. P1-21 privacy execution and other unmerged branches are not adopted as
-completed evidence here. Full financial dashboards/metrics remain Phase 2 work;
+separate. That source checkpoint predates accepted P1-21/22/24. At current planning
+baseline1120246 those steps are completed and published at4895818/schema0031;
+privacy action activation is still unavailable under its receipt. Other unmerged
+work is not adopted as completed evidence here. Full financial dashboards/metrics remain Phase 2 work;
 tax-readiness workflow is Phase 3 and predictive/AI capabilities belong to later
 approved phases. No accepted step, manifest count or runtime permission changes.
+
+## Accepted Phase02 review refinement and future Household
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) authorizes separately
+implemented restricted-recipient totals over currently granted eight-field
+contributions, per business/currency and permitted date/merchant. No source,
+category, balance, hidden remainder or whole-business completeness is disclosed.
+All cached totals/evidence recheck current grant/source/consent and identity;
+unresolved duplicate contribution identity withholds the affected total.
+
+Household remains current-authority-only in Phase02. Early Phase03 HH-01 lets the
+Household owner invite family with whole-Household read or edit. This does not
+open private Personal/Business data outside that Household or let one contributor
+supply another source owner's consent. Per-account/dashboard restrictions are
+deferred to Phase08 HH-02; the full grant/revocation/privacy contract precedes code.
+The mode preference is global to the authenticated principal in Phase02; optional
+organization overrides are Phase08 PREF-ORG-01. See the
+[future delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).

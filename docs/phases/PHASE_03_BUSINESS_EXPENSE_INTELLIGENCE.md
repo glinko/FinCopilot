@@ -8,6 +8,12 @@
 **Next phase:** Predictive Intelligence & Financial Digital Twin  
 **Suggested repository path:** `docs/phases/PHASE_03_BUSINESS_EXPENSE_INTELLIGENCE.md`
 
+Maintainer sequencing instruction, 2026-12-08: retain this existing provisional
+draft; comprehensive Phase03 documentation/pack authoring starts later during
+Phase02 development. The later maintainer review instruction explicitly adds the
+bounded early access/operations stage below. It creates no Phase03 pack or
+implementation authority.
+
 > This document preserves the product intent and engineering direction of Phase 3. It is deliberately prepared before the preceding phases have been fully implemented and reviewed. Its proposed schemas, endpoints, task dependencies, module names and technology choices are not a frozen implementation contract. The actual repository, accepted architecture decisions, and verified behavior of earlier phases must be inspected before work begins. Update this document accordingly, with an explicit record of changes.
 
 ## 3.0. Mandatory pre-implementation reconciliation
@@ -51,6 +57,26 @@ Create `docs/phases/PHASE_03_RECONCILIATION.md` with the following matrix:
 8. Never use real customer financial data in development, CI or demonstration fixtures.
 
 **Reconciliation gate:** Phase 3 implementation may begin only after the baseline report, revised specification, task dependencies, and unresolved blockers have been recorded and reviewed. Work that is independent of a blocked prerequisite may proceed only within the documented boundary. Do not mark the whole phase complete while a mandatory prerequisite remains unresolved.
+
+## 3.0.3. Early access and operations stage — maintainer review follow-up
+
+After P3-01/02 current-source/domain/access reconciliation, deliver these named
+stages before dependent shared-user features; map them to concrete tasks when the
+Phase03 pack is prepared. Existing P3-01–17 IDs are unchanged; these are not new
+dispatched IDs or accepted implementation.
+
+| Stage | Dependency and outcome | Acceptance minimum |
+|---|---|---|
+| MAIL-01 | Reuse P2-32 captured lifecycle; configure real authorized rootnode.cv sender/delivery before HH-01 | Protected configuration/templates/link hosts, delivery/retry/idempotency/abuse caps, authorized synthetic recipient and honest failure states |
+| HH-01 | After MAIL-01 and P3-02, Household owner sends same-tenant family read/edit invitations | Whole-Household scope only, verified recipient and source-owner consent; read-only write denial, revoke/conflict, joint-source deduplication, privacy/export/restore and real DB/browser negatives |
+| OPS-UI-01 | After P3-02 and accepted P2-35/37, add protected operations grant-management UI independently of HH-01 | Explicit owner-authorized manager/assurance, grant/revoke/version races, audit, recovery and no tenant/portal/self-grant/finance bypass |
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) and the
+[delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md)
+define these additions. No per-account/dashboard Household restriction initially;
+HH-02 is Phase08. No SMTP/DNS/service change is authorized now. Add these scopes to
+the eventual complete task graph, test catalogue and phase closure; the old
+P3-01–17 table alone is not evidence that the expanded pack is ready.
 
 ## 3.1. Product objective
 
@@ -577,7 +603,11 @@ Update OpenAPI, generated clients, migration docs, test instructions, and AGENTS
 - [ ] Approved rule versions and feature flags configured; draft/unsupported rules disabled.
 - [ ] Real-data validation conducted only under approved environment and authorization.
 
-Engineering completion permits Phase 4 to proceed using synthetic or sandbox data. It does not authorize public production release. If production gates are unresolved, retain feature flags and the existing Phase 7 release process.
+Engineering completion is evidence for Phase04 planning, not automatic execution
+permission. Independent phase acceptance, current next-phase reconciliation/pack
+and explicit execution authorization remain mandatory under AGENTS and the phase
+transition policy, including synthetic/Sandbox work. Public production release is
+separate; unresolved production gates retain disabled features and the Phase07 process.
 
 ## 3.24. Phase 4 and Phase 5 handoff
 

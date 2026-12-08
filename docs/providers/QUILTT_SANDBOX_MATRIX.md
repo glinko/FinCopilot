@@ -1,5 +1,10 @@
 # Quiltt / FinGoal Sandbox capabilities and rights
 
+Current planning placement, 2026-12-08: [Phase02 MX/Finicity plan](../implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md),
+P2-28–30, preserves the existing configuration/evidence below. Enabled Dashboard
+integrations do not prove hosted bank-link/canonical import. Accepted P1 scopes
+are not reopened; no provider, MX Enrichment, paid product or worker is activated.
+
 Later configuration receipt2026-12-07 UTC: Finicity/MX and their extended history
 are enabled, with a separate FinCopilot Multi-provider Sandbox Connector. MX
 enrichment remains off, FinGoal remains enabled. [Actual receipt and remaining

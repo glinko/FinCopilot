@@ -15,6 +15,11 @@ recipient example as the overview reference. Preserve source/consent, coverage,
 basis/currency, exact disclosure and context-bound action rules; use server
 calculations rather than mockup money strings. No broader sharing or pack approval.
 
+Current task mapping: [Phase02 draft pack](phase-02/README.md). EUSR references map the existing P2 financial/scope/UI/privacy tasks; P2-26/27 supply shared CLASSIC/MODERN and P2-28–30 the separate provider expansion.
+The pack/checklist is prepared, not accepted for execution; further Phase03
+documentation is deferred until Phase02 development. Historical future-pack
+wording below means final reviewed mapping, not that no draft now exists.
+
 ## 1. Placement and scope
 
 Consolidate Personal, Household, Business and Unified behavior in the existing
@@ -52,7 +57,7 @@ sharing need not block a correctly labeled own-source Household view.
 | EUSR-03 | Household overview over explicitly permitted records | P2-02/16; own-source view first if wider sharing is unapproved; any shared/joint-source feature requires reviewed grants/identity/deduplication contract |
 | EUSR-04 | Business overview with separated source and purpose bases | P2-02/07/08/15/17; entity cash versus business allocations, no deductible/profit assertion; preserve ADR-021/022 recipient surface separately |
 | EUSR-05 | Unified same-tenant composition and qualified totals | P2-02/08/15/17; current authorized subset, per-currency and per-basis accounting, no duplicate facts/contributions or hidden-source lookup; writes resolve exact resource scope |
-| EUSR-06 | English integrated UI, privacy and verification handoff | P2-22/23/24/25 plus verified lifecycle interfaces; desktop/mobile/accessibility, conflicts, revocation/late-response and real DB/identity/browser/financial regressions |
+| EUSR-06 | English integrated UI, privacy and verification handoff | P2-22/23/24/38 plus verified lifecycle interfaces; desktop/mobile/accessibility, conflicts, revocation/late-response and real DB/identity/browser/financial regressions |
 
 The P2 identifiers remain provisional until pack reconciliation. Sequence only
 where a concrete interface requires it, applying advisory dependencies and
@@ -109,3 +114,13 @@ task/manifest evidence. Broader disclosure needs a separate reviewed decision,
 not an amendment hidden in a dashboard task. Preserve tenant/system roles and
 accepted ADRs. Independent phase acceptance, production/provider authorization and
 deployment gates remain separate. No live checklist or automation changes here.
+
+## Accepted review choices and future delivery
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) records the maintainer's
+ten decisions. Phase02 adds only currently granted business contribution totals,
+keeps existing-authority Household and one global principal presentation preference.
+Whole-Household family invitations with read/edit arrive in early Phase03 HH-01;
+per-account/dashboard restrictions are Phase08 HH-02. Global preference remains
+the baseline; optional per-organization overrides are Phase08 PREF-ORG-01.
+See the [delivery register](FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).

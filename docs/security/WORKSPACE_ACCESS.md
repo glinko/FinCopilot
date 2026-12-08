@@ -9,9 +9,12 @@ cross-context write grant. New shared access, roles and projection fields requir
 their own approved contracts under the [draft plan](../implementation/END_USER_ACCESS_PLAN.md).
 The source-bound historical table and later narrow exception remain evidence.
 
-Current CR-0001 source06; [ADR-014](../decisions/ADR-014-tenancy.md) governs tenant
-scope. Historical06 behavior is preserved in its original report/source receipt;
-current implementation awaits independent review and is not deployed to shared VM.
+Current tenant scope follows [ADR-014](../decisions/ADR-014-tenancy.md), accepted
+[CR-0001 closure](../implementation/phase-00/CR-0001_CLOSURE.md) and current
+[review publication](../implementation/review-environment/P1-21-24_PUBLICATION.md).
+The following foundation06 table/implementation narrative is historical, with
+later narrow recipient/privacy exceptions explicitly retained below; it is not a
+claim that the accepted tenant foundation still awaits review or deployment.
 
 | Actor | Read/create own workspace | Read/patch someone else's workspace | Cross-tenant | Source sharing |
 |---|---|---|---|---|
@@ -93,3 +96,6 @@ adds only a separately granted internal synthetic business projection to one
 existing same-tenant Accountant. Membership alone reveals nothing. Fixed allowlist
 read/list cannot expose personal account IDs/balance/history or hidden counts.
 No role-management/invitation/source-sharing or accountant writer is introduced.
+ADR-022 adds the bounded recipient API/UI; accepted ADR-023 separately permits a
+protected eight-field recipient privacy export. That is not source-bank access,
+a general export writer on the financial share page or a broader field grant.

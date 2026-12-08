@@ -8,8 +8,10 @@ combines only separately authorized inputs. Disconnect, withdrawal, retained
 history, export and erasure remain distinct; planned [dashboard/privacy work](../implementation/END_USER_ACCESS_PLAN.md)
 does not activate an unimplemented lifecycle service or revive revoked access.
 
-Status: implementation contract submitted for independent review; synthetic
-Phase0 only. Consent is independent of identity, active tenant membership,
+Status: accepted foundation consent contract with subsequent scoped synthetic
+[ADR-023 privacy lifecycle](../decisions/ADR-023-sandbox-privacy-lifecycle.md).
+Original Phase0 sections below retain their source scope; they are not a current
+pending independent step review. Consent is independent of identity, active tenant membership,
 workspace permission, legal ownership and provider authorization. It cannot grant
 any of those permissions. ADR-014 and the source-access contract remain mandatory.
 

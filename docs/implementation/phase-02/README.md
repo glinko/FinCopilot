@@ -1,0 +1,148 @@
+# Phase 02 — Core Dashboard and Financial Analytics
+
+Date: 2026-12-08. **Draft implementation pack / maintainer-requested checklist.**
+The maintainer authorized preparing/publicly listing this pack, integrating MODERN
+and Quiltt MX/Finicity, correcting stale documentation and merging to main.
+This is not independent pack/phase acceptance or permission to begin Phase 02 code.
+
+[Manifest](implementation.yaml) · [Phase specification](../../phases/PHASE_02_FINANCIAL_ANALYTICS.md)
+· [Provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md)
+· [Planning/validation report](reports/PHASE_02_PLANNING_REPORT.md)
+· [Review decisions and repeated validation](reports/REVIEW_DECISIONS_AND_REVALIDATION.md)
+· [Checklist publication receipt](reports/ROADMAP_PUBLICATION_RECEIPT.md)
+· [Plaid/numbering amendment and latest publication](reports/PLAID_NUMBERING_AMENDMENT.md)
+· [Accepted overview mockups](../../design/mockups/README.md)
+
+## Maintainer review decisions and concrete acceptance
+
+The [ADR-025 decision record](../../decisions/ADR-025-phase-02-review-decisions.md)
+records all ten answers. The [test assignment matrix](TEST_ACCEPTANCE_MATRIX.md)
+maps concrete F2/provider/role/presentation and decision cases to all38 steps.
+The [future delivery register](../FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md) places
+MAIL-01, HH-01 and OPS-UI-01 in the early Phase03 access/operations stage after
+P3-02; AI assistance is Phase05, production mail-domain transition Phase07,
+advanced household restrictions and organization overrides Phase08.
+
+Scope decisions are recorded; all tasks remain pending and the pack is still
+draft until current-source reconciliation, required independent review and phase
+execution authorization. This update is not P2-01 implementation or completion.
+
+## Current baseline and explicit decisions
+
+Planning baseline112024672081cde0d86260127d0de617a3193fc2. P1-01–22 and P1-24 are
+source-completed (23/26 visible); P1-23/25 development is separate and not adopted
+as completed here. P1-26 independent phase acceptance remains pending. Last
+verified review/synthetic publication is4895818/schema0031; its privacy lifecycle
+activation remains unavailable under the [receipt](../review-environment/P1-21-24_PUBLICATION.md).
+No new provider, worker, runtime or external service is activated by this pack.
+
+- [ADR-024](../../decisions/ADR-024-phase-02-04-planning-boundary.md): baseline
+  conservative Safe to Spend in Phase 02; predictive forecasts/scenarios in Phase04.
+- UI-DEFAULT-2026-12-08: new users default to MODERN after readiness; existing
+  users keep CLASSIC unless they explicitly switch. Exact cutover/persistence is P2-26.
+- MODERN runs alongside CLASSIC on one domain/API/component foundation; first
+  Present/Past follows the first verified Classic slice, not all Classic screens.
+- MX/Finicity through Quiltt move to Phase 02 P2-28–30; earlier P1 acceptance is
+  preserved, with no silent expansion of the current P1-23/25 assignment.
+- Comprehensive Phase03 authoring stays later during Phase02 development. The
+  newer review answers authorize the bounded early-stage MAIL-01/HH-01/OPS-UI-01
+  placement now; no Phase03 pack is created. Normal phase-transition gates remain.
+
+## Checklist and task mapping
+
+The schema-1 manifest contains **38 pending proposed tasks**, P2-01–38.
+On maintainer instruction, the former P2-25 completion review is now P2-38;
+P2-25 is Plaid Sandbox integration. P2-26–37 retain their identifiers.
+P2-38 is the single independent phase closure carrier, listed last.
+Historical planning/publication reports preserve their original 37-task evidence.
+No task is completed by preparing its specification.
+Public task visibility is approved by this request; mandatory denominator and
+percentage remain unapproved/null. Current development remains Phase01.
+
+| Tasks | Deliverable |
+|---|---|
+| P2-01–03 | Current-source reconciliation, authorized scope/evidence and exact metric catalogue |
+| P2-04–06 | Economic relationships, transfer/card settlement, refund/financing policies |
+| P2-07–14 | Spending/income/cash-flow comparisons, recurrence, commitments, baseline liquidity, quality and rule-based insights |
+| P2-15–20 | Shared analytics API and Personal/Household/Business/Unified, Understand/Review/Future UI |
+| P2-21–24 | Events/rebuild, derived-data privacy, performance/regression and full synthetic integration |
+| P2-25 | [Plaid Sandbox integration](P2-25_PLAID_SANDBOX_INTEGRATION.md): direct credentials, Quiltt route and supplied-key compatibility; same lifecycle/data evidence as MX/Finicity |
+| P2-26–27 | Shared presentation/preference contracts and MODERN Present/Past desktop/mobile |
+| P2-28–30 | Quiltt MX/Finicity capability contracts, protected connect/ingestion and per-upstream hosted Sandbox proof |
+| P2-31–34 | Tenant participants/roles, invitations, safe settings/activity and admin dashboard |
+| P2-35–37 | Operations grants/technical projections, sanitized incidents and system console |
+| P2-38 | Independent phase completion review and handoff after the complete reconciled scope |
+
+Each manifest entry links its own requirements, prerequisites, negative/race tests,
+acceptance route and report destination. Reports may be absent until execution.
+Dependencies recommend sequencing; verify real interfaces and scopes under the
+maintainer advisory policy. They do not grant a task or remove financial/access gates.
+
+## Track references and retained source IDs
+
+- [End-user EUSR mapping](../END_USER_ACCESS_PLAN.md) -> existing P2-01/02/03/07/08/
+  13/15–24/38. Exact business recipient projection and separate ADR-023 privacy export
+  remain independent from full-source access.
+- [MODERN plan](../../design/modern/IMPLEMENTATION_PLAN.md) -> P2-26/27 and shared
+  P2-15–20; all44 supplied story IDs map to reuse, Phase02 or explicit later scope.
+- [Plaid plan](P2-25_PLAID_SANDBOX_INTEGRATION.md) -> P2-25; direct and mediated evidence stay separate, with the QMF-01–18 parity matrix.
+- [Quiltt plan](QUILTT_MX_FINICITY_SANDBOX_PLAN.md) -> six original stages A–F and
+  QMF-01–18 in P2-28–30; actual upstream proof remains distinct from fixtures/config.
+- [Tenant TADM plan](../TENANT_ADMINISTRATION_PLAN.md): TADM-01/02 -> P2-31,
+  TADM-03 -> P2-32, TADM-04 -> P2-33, TADM-05/06 -> P2-34 plus P2-23/24.
+- [System SADM plan](../SYSTEM_ADMINISTRATION_PLAN.md): SADM-01/02 -> P2-35,
+  SADM-03 -> P2-36, SADM-05/06 -> P2-37 plus P2-23/24. SADM-04 recovery gateway
+  remains conditional/deferred until a separate approved action catalogue exists;
+  no empty recovery task or approval is invented to fill the checklist.
+
+## Pre-execution decisions and gates
+
+P2-01 must refresh reconciliation after accepted P1-26 and resolve actual gaps.
+The maintainer must review the intended spec/pack source and explicitly authorize
+Phase02 execution; a visible checklist or ordinary Continue invocation does not
+approve the next phase. P2-38 requires independent phase review/acceptance.
+
+The ten product decisions in ADR-025 are resolved, including existing-authority
+Household, granted-only recipient totals, deterministic source-link confirmation,
+primary no-future-income/strict available cash, global preference, capture-only
+invitations, deactivation-only membership, manual operations enrollment and the
+specific PLD-03 outcome. Do not request these decisions again.
+
+Before affected coding pin routine technical contracts: metric/date/status
+versions and exact freshness ages, trusted coverage acquisition, deduplication
+proofs, preference cutover and privacy, per-upstream rights/caps, grant/incident
+projections, invitation expiry/identity binding and minimal audit/retention. Use
+existing policy for compatible implementation details; actual material departures
+still require a decision. Preserve accepted ADR-020/021/022/023/024/025.
+
+Use synthetic/authorized Sandbox only. Preserve exact Money, immutable facts,
+source/target/grant/consent checks, non-bypass RLS and known privacy/restore limits.
+No source access follows from attribution, a context, tenant/operations role or
+presentation choice. No unreviewed new external/paid service, public ingress,
+production data, tax determination, LLM processing or money movement.
+
+## Validation and handoff
+
+Run the actual task checks and relevant real PostgreSQL/broker/OIDC/browser and
+financial/security regressions at the intended revision. Fixtures never replace
+mandatory owned hosted-provider proof. Record unsupported/missing evidence and
+actual migration/recovery/performance conditions rather than green placeholders.
+Update API/client/contracts, privacy/retention, runbooks, report and manifest with
+each verified step. Stop after one assigned task; do not chain tasks or self-accept
+a phase. Detailed planning checks and hosted checklist publication are in the
+planning report; neither is a product implementation test.
+
+## Early delivery and completion boundaries
+
+P2-02/03 pin scope/definitions; P2-13 now follows them to establish trusted history
+coverage/readiness before comparative analytics consumes it. Its final integrated
+consumer checks repeat in P2-23/24. Source-specific capability proof is reused
+only where actually available, not assumed from an enum or a generated fixture.
+
+Prepare one useful Personal spending/cash API and CLASSIC screen before expanding
+the full catalogue; begin MODERN after that first verified slice. Advisory
+dependencies permit independent interface work, not fabricated completion of
+P2-15/16/27. Each task closes only with its entire assigned evidence. Contracts,
+privacy and invalidation accompany their first consumer; P2-21/22 are the final
+integration checks, not permission to delay those controls. Normal one-task
+execution/phase authorization remain unchanged.

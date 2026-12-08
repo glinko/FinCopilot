@@ -13,6 +13,13 @@ its own minimum-field projection; the own-user audit API is not broadened here.
 
 ## Historical foundation and current route evidence
 
+CR-0001 foundational acceptance is [closed](../implementation/phase-00/CR-0001_CLOSURE.md),
+and current review publication4895818/schema0031 is [verified](../implementation/review-environment/P1-21-24_PUBLICATION.md).
+References below to original07 deployment or then-pending independent acceptance
+are historical staged-integration evidence. They do not override those current
+records. Tenant administration write APIs remain planned in Phase02, not enabled
+by this status clarification.
+
 These are additive foundation contracts, tested on the isolated synthetic stack.
 The shared VM application remains on the original P0-07 image/database; no partial
 tenant deployment is allowed. [Approval](../implementation/phase-00/CR-0001_APPROVAL.md)

@@ -144,11 +144,22 @@ synthetic telemetry, a bounded local view, monitoring definitions and an
 observability runbook. These do not establish an authenticated product operations
 console, incident workflow API, tenant operations registry or mutation gateway.
 The private metrics listener has no tenant authentication and must remain private.
-P1-22 is pending in the inspected main manifest; work in another branch is not
-adopted as accepted evidence by this planning run.
+That historical source predates P1-22 closure. At current planning baseline1120246,
+P1-22 private usage/observability is completed and review publication4895818/schema0031
+is verified. This still does not establish the separate product operations console;
+its current task mapping is P2-35–37 in the Phase02 draft pack.
 
 Reuse the verified observability substrate. Extend P1-22 only within its existing
 diagnostic/usage scope; reconcile the separate console track during Phase 2
 planning. Candidate write controls need their own reviewed catalog and explicit
 implementation scope. Phase/pack acceptance, infrastructure and deployment gates
 remain separate; this record changes no running permissions or checklist counts.
+
+## Phase02 enrollment decision and Phase03 interface
+
+[ADR-025](../decisions/ADR-025-phase-02-review-decisions.md) uses protected
+platform-owner manual operations enrollment/revocation in Phase02. Early Phase03
+OPS-UI-01 adds a grant-management interface after P3-02 and verified P2-35/37;
+tenant/portal membership never supplies that authority. Finance/source access,
+impersonation and arbitrary repair execution remain outside the role. See the
+[delivery register](../implementation/FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md).

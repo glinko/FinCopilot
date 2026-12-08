@@ -28,7 +28,10 @@ Older source trees without this metadata retain the legacy export behavior.
 `public_task_phases` explicitly selects customer-visible task lists; it defaults
 to `public_pack_phases` for older sources. The maintainer requested the Phase1
 checklist on2026-12-07, so the curated visibility inventory is[0,1] while approved
-counting inventory remains[0]. Each completed listed step still needs a completed
+counting inventory remains[0]. On2026-12-08 the maintainer also requested the
+Phase02 checklist; visibility is now[0,1,2], with38 pending Phase02 tasks and no
+new numerical denominator or execution approval. The later maintainer amendment
+assigns Plaid Sandbox integration to P2-25 and phase closure to P2-38. Each completed listed step still needs a completed
 manifest entry, existing report and source-bound completion receipt. Listed tasks
 do not approve the pack's mandatory denominator or imply independent acceptance.
 The phase can report verified completions while mandatory/progress remain null.
@@ -53,7 +56,17 @@ Scheduled view on this device contains the automation; it is not a Pages schedul
 
 Latest verified API/web publication is the P1-21/22/24 review/synthetic release4895818,
 schema p124_0031; see its [publication receipt](../implementation/review-environment/P1-21-24_PUBLICATION.md).
+The [Phase02 checklist receipt](../implementation/phase-02/reports/ROADMAP_PUBLICATION_RECEIPT.md)
+records the2026-12-08 metadata-only37-step publication from f9ad1dd, preserving
+the application release and existing schedules.
+The later [Plaid/numbering amendment](../implementation/phase-02/reports/PLAID_NUMBERING_AMENDMENT.md)
+records the38-task metadata refresh from0a2a068: P2-25 Plaid Sandbox integration,
+P2-38 phase closure, all steps pending and the application release unchanged.
 The previous P1-19 application receipt remains historical.
+The [review-decision receipt](../implementation/phase-02/reports/REVIEW_DECISIONS_AND_REVALIDATION.md)
+records the later60c64cb metadata publication: all ten maintainer choices,
+concrete38-step acceptance mapping and bounded later-phase delivery summaries,
+with the current application release, phase states and schedules preserved.
 The later P1-20 progress-only refresh is recorded in the
 [P1-20 report](../implementation/phase-01/reports/P1-20_REPORT.md).
 The original checklist publication is recorded in the
