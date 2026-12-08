@@ -1,6 +1,7 @@
 # P1-24 — Extended Mock Provider
 
-Status: in_progress; native combined PostgreSQL/broker verification pending.
+Status: in_progress; focused native15-scenario and exact10000 golden checks pass;
+full combined PostgreSQL/broker/browser regression and closure remain pending.
 Base fc54fd83b2dd0c4229a1d6393d0d4d14a736d328; branch
 codex/p1-24-mock-scenarios, owned p124-mock worktree. Explicitly assigned P1-24
 inside the maintainer-authorized parallel P1-21/22/24 batch. CSV remains out of scope.
@@ -43,8 +44,9 @@ independent oracle, not fabricated complete/fresh data or live-provider evidence
 
 ## Verification / handoff
 
-Implementation and local targeted checks in progress. Native PG/broker, full
-combined regression and closure belong to root; no completion claim yet.
+Implementation and focused native checks are recorded below. Full combined
+regression and closure belong to root; no completion claim yet. Earlier pending
+and failed candidate entries remain historical evidence, not the latest result.
 
 ## Implemented source and independent evaluation
 
@@ -294,3 +296,45 @@ context and bounded line integers; exit0. Ruff check/format and diff checks pass
 The inherited Mock cursor scan contributes source-only replay CPU in this unit;
 it is separate from the native PostgreSQL statement deadline and is not described
 as its proven cause. No source/provider runtime behavior is changed in this fix.
+
+## Actual native golden checkpoint — candidate 99f22bc
+
+Coordinator reports native candidate 99f22bc passes the mandatory backend-golden
+case in 462.98s (7m42.98s), exit0. The strict XML verifier records exactly one
+named executed case and zero skips/omissions:
+tests/backend/integration/test_mock_golden.py::test_ten_thousand_golden_pages_replay_keeps_ids_versions_events.
+Retained native log: /srv/fincopilot/deployment-records/p124-final-golden.log.
+This child agent records the coordinator's actual native result and has not
+claimed another local/native execution or invented an unavailable shell command.
+The coordinator owns the full invocation, source snapshot and integrated evidence.
+
+All 10000 canonical/source IDs, exact signed USD minor-unit amounts/totals,
+single source revisions/versions and 10000 creation events pass. Each of two full
+source snapshots executes 200 pages of 50 records. The second replay retains canonical
+IDs, bank versions, exact current-view fingerprint and financial totals, with
+zero repeated creation/update/removal effects. Actual protected Owner reads,
+historical issue checks and qualified unknown real-bank coverage remain active.
+The earlier 15 actual PostgreSQL scenario cases also pass in the coordinator's
+focused verification; this entry does not substitute for their source-bound log.
+
+At 6000 records, the closed actual EXPLAIN probe observes the expected Index Only
+Scan, zero returned rows for the synthetic absent key, and 0.053ms execution time.
+The golden environment uses the coordinator's temporary 512MiB PostgreSQL tmpfs
+and 768MiB memory cap on the existing platform. App 1500ms/worker 3000ms SQL limits,
+provider/worker task limits, strict 600s golden-profile bound and all financial
+assertions remain unchanged. DB-down checks report readiness 503 and liveness 200;
+owned-resource cleanup passes. No real-provider, customer-data or production
+readiness claim follows from this synthetic result.
+
+All failed candidates above are preserved: first oracle/proof assumption errors,
+the initial undisclosed transient, ab3048d's replay0/page67 deadline,66283bb's
+53100 capacity failure after its0.068ms lookup, and68d77a2's replay0/page15
+deadline. The new pass verifies the complete50-row configuration at99f22bc; it
+does not retrospectively turn any failed candidate into successful evidence.
+
+No closure/status promotion is made here. At this checkpoint the coordinator is
+running the full combined worker suite (519 cases), hosted OIDC and preview checks at 988b6fb under
+the common native lock. Those are in progress, not claimed passing. Their final
+combined-source results, documentation/manifest reconciliation and task closure
+remain outstanding. This is a report-only checkpoint; no source, schema, runtime,
+test criteria, infrastructure, provider rights, push/merge or deployment changes.
