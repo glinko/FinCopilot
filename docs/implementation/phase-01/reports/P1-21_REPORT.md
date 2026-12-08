@@ -258,3 +258,26 @@ parent timer (10seconds,25expired jobs maximum per tick), a fixed registered
 principal assigned-tenant capability and the same verified authority guard.
 Exact download expiry is independent of worker availability; no physical-purge
 outage SLA or new service is claimed. Root/P1-22 own actual idle CLI proof.
+
+## Restricted audit compatibility checkpoint
+
+Root native full-backend candidate stopped after261passes/44known dedicated
+broker omissions/305.29s. Plain Owner erasure passed after the webhook-column
+fix. The fuller shared Sandbox graph exposed42501 in generic privacy audit: an
+actual restricted privacy worker was not an authorized generic audit actor.
+This is a retained failure; golden/clean/restore profiles did not run afterward.
+
+Candidates5d62fef+86ddcce retain generic privacy_record_event policy and normal
+app/operator audit branches. Private FORCE-RLS staged erasure receipts authorize
+only actual job-scoped DELETE of closed binding/profile_scope/profile_lease/
+connector_attempt/connector_account objects. Exact workspace/object/job/claim/
+principal generations/backend/xact and current fenced Owner authority are
+revalidated; deferred verification prevents a partial prepared receipt commit.
+No trigger is disabled, no Owner GUC is impersonated and no general worker table
+permission is added. Other Profile/context/configuration operations remain denied.
+
+Native tests now collect17cases, including missing/foreign/stale-claim/stale-
+registration proof faults injected by a temporary, scoped maintenance trigger
+(no worker EXECUTE/DML/SELECT grant), an actual generic active worker without
+privacy registration, and failed unverified-receipt commit. Native execution of
+these corrections remains with the coordinator. Ruff and mypy135passed.
