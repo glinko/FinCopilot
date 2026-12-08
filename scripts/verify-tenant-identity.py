@@ -212,6 +212,31 @@ def main():
         api = copy.deepcopy(base["services"]["runner"])
         api["image"] = "fincopilot-api-tenant-test:dev"
         api["command"] = ["fincopilot-api", "serve"]
+        # Investigation-only closed exception categories. No arguments, SQL,
+        # exception text, URLs or financial/identity payloads are inspected.
+        diagnostic_entry = private / "identity-diagnostic.py"
+        diagnostic_entry.write_text("""import sys
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import DBAPIError, TimeoutError
+execute = AsyncSession.execute
+async def checked(self, *args, **kwargs):
+    try:
+        return await execute(self, *args, **kwargs)
+    except TimeoutError:
+        print("isolated_identity_fault database_pool_timeout", file=sys.stderr, flush=True)
+        raise
+    except DBAPIError as error:
+        code = getattr(error.orig, "sqlstate", None)
+        if code in {"55P03", "57014", "40P01"}:
+            print("isolated_identity_fault sql_" + code, file=sys.stderr, flush=True)
+        raise
+AsyncSession.execute = checked
+from fincopilot_api.cli import main
+sys.argv = ["fincopilot-api", "serve"]
+main()
+""")
+        diagnostic_entry.chmod(0o644)
+        api["command"] = ["python", "/identity-diagnostic.py"]
         api["environment"].pop("FINCOPILOT_MIGRATION_DATABASE_URL")
         api["mem_limit"] = "256m"
         api["healthcheck"] = {
@@ -248,7 +273,8 @@ def main():
                 item.chmod(0o644)
         api["environment"]["FINCOPILOT_PORTAL_ROOT"] = "/progress"
         api["volumes"] = [
-            {"type": "bind", "source": str(progress_dir), "target": "/progress", "read_only": True}
+            {"type": "bind", "source": str(progress_dir), "target": "/progress", "read_only": True},
+            str(diagnostic_entry) + ":/identity-diagnostic.py:ro",
         ]
         services["api"] = api
         migrator = copy.deepcopy(api)
@@ -549,6 +575,12 @@ print('ok')
                 if safe:
                     message = safe.group(0)
                     diagnostic = compose("logs", "--no-color", "--tail", "100", "api")
+                    faults = re.findall(
+                        r"isolated_identity_fault (database_pool_timeout|sql_55P03|sql_57014|sql_40P01)\b",
+                        diagnostic,
+                    )
+                    if faults:
+                        message = message[:-1] + " server " + faults[-1].replace("_", " ") + "."
                     if "QueuePool limit" in diagnostic:
                         message = message[:-1] + " server database pool busy."
                     rejected = re.findall(

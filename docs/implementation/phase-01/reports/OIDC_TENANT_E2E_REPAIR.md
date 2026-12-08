@@ -78,3 +78,22 @@ the positive requirement is strictly200 plus an actual empty array, with session
 read/mismatch labeling and a separate second-tenant-selection stage. No 4xx/5xx
 is accepted as an empty list, and no authentication/financial authority is weakened.
 This is an unresolved intermittent A/B path; need actual status before a fix.
+
+Diagnostic57e0946 fails at the coarse selected-session/settings group; its label
+still hides which assertion failed. A second fresh57e0946 run passes the complete
+hosted scenario, including actual registration, A/B generations/negative access,
+workspaces, financial reads, current snapshot/draft/tab retention, revocation,
+logout/replay and Redis TTL. `python3 scripts/verify-tenant-identity.py`, exit0;
+protected `oidc-http-identity-0.log` now contains this second run. The earlier
+failure is preserved here; this log name was reused, so no separate protected
+first-run receipt is claimed. One success does not establish the intermittent
+failure's cause.76b7999 separates the negative settings/CSRF steps and retains
+only the last HTTP status, never URL/query/payload/exception text; a fresh run
+is in progress under its distinct `oidc-detail-identity-0.log` receipt.
+
+Windows at76b7999: Node8/8 contract cases and Node syntax pass; Python unittest
+startup9 cases/3 POSIX-only omissions pass. `uv` is absent from this shell; the
+attempt using it did not run tests and was replaced by `python -m unittest`.
+`python scripts/check_repository.py --syntax`:669 text files, no errors; diff
+whitespace check passes. Native frozen Python/web and preview repeat queued
+sequentially on the same common-lock VM; no result claimed before execution.
