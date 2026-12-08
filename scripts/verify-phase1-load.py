@@ -9,6 +9,7 @@ import argparse
 import ast
 import hashlib
 import importlib.util
+import inspect
 import json
 import math
 import os
@@ -57,6 +58,53 @@ CAPACITY_FIELDS = {
     "planning_is_guaranteed_bound",
     "protected_plan",
 }
+MEASUREMENT_FILE = "/tmp/p125-observations.jsonl"
+
+
+def read_observations(path):
+    """Read only the bounded private descriptor created for this pytest run."""
+    if path.is_symlink():
+        raise ValueError("Unsafe measurement file")
+    descriptor = os.open(
+        path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    )
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= 65536:
+            raise ValueError("Invalid bounded measurements")
+        if os.name == "posix" and (
+            info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o600
+        ):
+            raise ValueError("Unsafe measurement custody")
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            raw = stream.read(65537)
+        if len(raw) != info.st_size or not raw.endswith(b"\n"):
+            raise ValueError("Incomplete bounded measurements")
+        rows = [json.loads(line) for line in raw.decode("utf-8", errors="strict").splitlines()]
+        if not 1 <= len(rows) <= 2 or any(type(row) is not dict for row in rows):
+            raise ValueError("Invalid measurement records")
+        return rows
+    finally:
+        os.close(descriptor)
+
+
+def measurement_program(command):
+    """Fixed private channel; pytest's captured human output is never evidence."""
+    return (
+        "import json,os,stat,subprocess;from pathlib import Path\n"
+        + inspect.getsource(read_observations)
+        + "\npath="
+        + repr(MEASUREMENT_FILE)
+        + "\n"
+        + "fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600);os.close(fd)\n"
+        + "result=subprocess.run("
+        + repr(command)
+        + ",capture_output=True,text=True,env={**os.environ,'FINCOPILOT_P125_MEASUREMENT_FILE':path})\n"
+        + "observations=read_observations(Path(path))\n"
+        + "fd=os.open('/tmp/p125-result.json',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)\n"
+        + "with os.fdopen(fd,'w') as stream: json.dump({'exit_code':result.returncode,'observations':observations},stream,allow_nan=False)\n"
+        + "print('Captured bounded load result; pytest diagnostics remain private')\n"
+    )
 
 
 PLAN_NODES = frozenset(
@@ -701,15 +749,7 @@ def execute(arguments):
                 "--junitxml=/tmp/p125-junit.xml",
                 "tests/backend/integration/p125_load_cases.py::" + CASE_NAMES[arguments.profile],
             ]
-            process = (
-                "import json,subprocess,os;result=subprocess.run("
-                + repr(command)
-                + ",capture_output=True,text=True);"
-                + "observations=[json.loads(line[5:]) for line in result.stdout.splitlines() if line.startswith('P125 ')];"
-                + "fd=os.open('/tmp/p125-result.json',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600);"
-                + "os.write(fd,json.dumps({'exit_code':result.returncode,'observations':observations},allow_nan=False).encode());os.close(fd);"
-                + "print('Captured bounded load result; pytest diagnostics remain private')"
-            )
+            process = measurement_program(command)
             stage = "pytest"
             compose("exec", "-T", "runner", "python", "-c", process, timeout=budget)
             stage = "evidence"

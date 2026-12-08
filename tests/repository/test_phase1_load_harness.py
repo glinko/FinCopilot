@@ -364,6 +364,59 @@ class Phase1LoadHarness(unittest.TestCase):
             ):
                 ast.parse(ast.literal_eval(node.args[0]))
 
+    def test_structured_measurements_accept_one_or_two_rows_and_reject_bad_artifacts(self):
+        self.path.write_bytes(b'{"operations":1}\n')
+        self.path.chmod(0o600)
+        self.assertEqual(HARNESS.read_observations(self.path), [{"operations": 1}])
+        self.path.write_bytes(b'{"operations":1}\n{"operations":2}\n')
+        self.assertEqual(len(HARNESS.read_observations(self.path)), 2)
+        for raw in (b"", b"malformed\n", b"[]\n", b"{}", b"{}\n" * 3, b"x" * 65537):
+            with self.subTest(size=len(raw)), self.assertRaises((ValueError, UnicodeError)):
+                self.path.write_bytes(raw)
+                HARNESS.read_observations(self.path)
+        if os.name == "posix":
+            self.path.write_bytes(b"{}\n")
+            self.path.chmod(0o644)
+            with self.assertRaises(ValueError):
+                HARNESS.read_observations(self.path)
+            self.path.chmod(0o600)
+            link = self.path.with_name("link.jsonl")
+            link.symlink_to(self.path)
+            with self.assertRaises(ValueError):
+                HARNESS.read_observations(link)
+
+    def test_subprocess_measurements_ignore_human_output_and_precreate_private_channel(self):
+        program = HARNESS.measurement_program(["python", "-m", "pytest"])
+        ast.parse(program)
+        # Run the actual wrapper with a child that emits deceptive human output
+        # and writes a different structured record through the supplied channel.
+        child = (
+            "import os,json;print('P125 '+json.dumps({'operations':999}));"
+            "print('pytest prefix P125 {not valid JSON}');"
+            "p=os.environ['FINCOPILOT_P125_MEASUREMENT_FILE'];"
+            "assert os.path.isfile(p) and os.path.getsize(p)==0;"
+            "f=open(p,'a');f.write(json.dumps({'operations':7})+'\\n');f.close()"
+        )
+        import subprocess
+        import sys
+
+        program = HARNESS.measurement_program([sys.executable, "-c", child])
+        channel = self.path.with_name("observations.jsonl")
+        result_path = self.path.with_name("result.json")
+        program = program.replace(repr(HARNESS.MEASUREMENT_FILE), repr(str(channel))).replace(
+            "'/tmp/p125-result.json'", repr(str(result_path))
+        )
+        result = subprocess.run([sys.executable, "-c", program], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            HARNESS.private_read(result_path),
+            {"exit_code": 0, "observations": [{"operations": 7}]},
+        )
+        self.assertNotIn("not valid JSON", result.stdout)
+        # O_EXCL prevents another wrapper from consuming or overwriting this run.
+        again = subprocess.run([sys.executable, "-c", program], capture_output=True, text=True)
+        self.assertNotEqual(again.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
