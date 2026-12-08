@@ -137,3 +137,27 @@ change or new phase is approved here.
 
 Required document/source checks are locally maintained; integrated native results,
 source-bound report finalization and final task closure remain root's next action.
+
+## First native scenario failure: retained partial-source provenance
+
+Root's focused candidate e5f235a first native attempt:3 pass, then S04 fails
+because actual history_coverage is partial, while the initial evaluation oracle
+incorrectly expected unknown. Native log is retained at
+/srv/fincopilot/deployment-records/p12124-first-check.log. Golden was not run.
+This is a failing oracle assumption, not evidence of a production-writer defect.
+
+Source audit confirms immutable p111_0019: worker.sync_commit explicitly records
+source_revision_requires_reconciliation when a changed existing bank fact is
+observed; sync_status reports partial whenever that run's issue_count>0.
+p113_0021 adds the same issue for explicit removals/aliases; an unproved rebound
+mapping records source_mapping_requires_reconciliation. An explicit Owner review
+fixes the canonical state but intentionally does not erase the historical capture
+issue. Current overall readiness independently remains unknown where bank/source
+coverage/clocks are unverified.
+
+Correct the independent final oracle for S04/S06/S07/S11 to partial, retaining
+exact expected issue reasons. Strengthen all15 cases to compare actual historical
+issue_count/reason audit with the oracle; all canonical IDs/amounts/revisions,
+event counts and quality assertions remain. S10's incomplete intermediate window
+stays partial, then becomes unknown once all source pages finish with zero issues.
+No production/migration/SQL limit or assertion is disabled. Native repeat required.
