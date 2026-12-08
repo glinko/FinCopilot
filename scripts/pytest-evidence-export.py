@@ -8,6 +8,7 @@ import re
 import stat
 import subprocess
 import tempfile
+import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -24,6 +25,8 @@ PROFILES = frozenset(
     }
 )
 MAX_XML = 16 * 1024 * 1024
+MAX_CLASS_NAME = 512
+MAX_CASE_NAME = 2048
 RECEIPT_FIELDS = {
     "schema_version",
     "profile",
@@ -117,6 +120,29 @@ def identities(tree):
     return {(case.get("classname"), case.get("name")) for case in tree.iter("testcase")}
 
 
+def validate_identity(classname, name):
+    # These exact source-generated identity fields are explicitly retained.
+    # Parameter IDs may contain punctuation, XML-escaped inputs and Unicode;
+    # they are not restricted to metric-label syntax or rewritten/redacted.
+    if (
+        type(classname) is not str
+        or not 0 < len(classname) <= MAX_CLASS_NAME
+        or not classname.startswith(("tests.backend.unit.", "tests.backend.integration."))
+        or type(name) is not str
+        or not 0 < len(name) <= MAX_CASE_NAME
+        or any(unicodedata.category(character) == "Cc" for character in classname + name)
+    ):
+        raise ValueError("Unsafe testcase identity")
+    function, separator, _ = name.partition("[")
+    if (
+        not function.startswith("test_")
+        or not function.isidentifier()
+        or separator
+        and not name.endswith("]")
+    ):
+        raise ValueError("Unsafe testcase identity")
+
+
 def sanitize_report(report, profile, validator_source):
     """Validate before and after stripping. No stdout/properties ever leave here."""
     guard = validator_namespace(validator_source)
@@ -130,13 +156,7 @@ def sanitize_report(report, profile, validator_source):
         child = ET.SubElement(clean, "testsuite", {**attrs, **timing(suite.attrib)})
         for case in suite.findall("testcase"):
             classname, name = case.get("classname"), case.get("name")
-            if not re.fullmatch(
-                r"tests\.backend\.(?:unit|integration)(?:\.[A-Za-z_][A-Za-z0-9_]*)+",
-                classname or "",
-            ) or not re.fullmatch(
-                r"test_[A-Za-z0-9_]+(?:\[[A-Za-z0-9_.:/-]{1,180}\])?", name or ""
-            ):
-                raise ValueError("Unsafe testcase identity")
+            validate_identity(classname, name)
             row = ET.SubElement(
                 child, "testcase", {"classname": classname, "name": name, **timing(case.attrib)}
             )
