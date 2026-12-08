@@ -258,3 +258,39 @@ tests/backend/unit/test_mock_scenarios.py:25 passed/4.17s, exit0. Ruff check,
 Ruff format --check for0031/new golden and git diff --check pass, exit0.
 Owned base does not contain the parallel0030 migration, so migration execution
 belongs to root's combined source and has not been fabricated locally.
+
+## Remaining native writer deadline: smaller bounded golden pages
+
+Root reports candidate66283bb reached6000 rows and measured the new canonical
+lookup as Index Only Scan/0.068ms, then failed SQLSTATE53100 under192MiB tmpfs.
+Candidate68d77a2 with512MiB tmpfs/768MiB PG cap fails after63.43s at
+replay0/page15: SQLSTATE57014, only worker.sync_commit in the closed function
+chain, no disk-full error. These results prove use of the lookup acceleration,
+but DO NOT establish that0031 solved every writer deadline or that golden passed.
+The different worker page failure remains an explicit unresolved native result.
+
+Root authorized a compatible golden-only PageRequest limit50. The exact10000
+fixture now executes200 source pages for EACH of two full snapshots. The source
+provider's100-row maximum, runtime configuration, source/consent/claim fences and
+app1500ms/worker3000ms SQL deadlines are unchanged. This bounds one atomic page's
+normalization/reconciliation/write work without retrying failed financial writes.
+All10000 canonical/source IDs, exact minor-unit totals, revisions, creation-event
+counts, zero update/removal effects, complete replay hash and actual Owner reads
+remain mandatory; only the expected number of accepted checkpoints changes200.
+
+Closed failure diagnostics now also extract identifier-plus-integer PL/pgSQL
+function line locations from driver context. They still exclude statement text,
+driver messages, bind parameters, secrets and identities. If a native deadline
+persists, this identifies the actual statement boundary rather than claiming a
+second index or changing immutable predecessors based on speculation. The safe
+6000-row EXPLAIN remains and now occurs after zero-based page119. Native rerun
+and final integrated regression remain required; this is not a completed task.
+
+Local repeat: owned-source pytest test_mock_scenarios.py now26 passed/41.15s,
+exit0, including the two complete50-row/200-page provider replays comparing all
+10000 source records. Six AST-loaded closed-diagnostic checks cover safe function
+line extraction, secret exclusion, missing/invalid SQLSTATE, cyclic exception
+context and bounded line integers; exit0. Ruff check/format and diff checks pass.
+The inherited Mock cursor scan contributes source-only replay CPU in this unit;
+it is separate from the native PostgreSQL statement deadline and is not described
+as its proven cause. No source/provider runtime behavior is changed in this fix.
