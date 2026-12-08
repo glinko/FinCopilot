@@ -102,3 +102,16 @@ and atomic rollback. Preserve actual application release, container IDs/images/
 start times, runtime markers and schedules. Record exact source/digest/time and
 HTTPS/readback in a later receipt. No application deployment, provider/issuer/
 SMTP/SMS/DNS activation, messages, migration or financial data operation is implied.
+
+## Concurrent main integration refresh
+
+While preparing the merge, main advanced to
+`b055940cf4b60b2d2f04ac727363df99eaa82aad`, incorporating accepted P1-23/P1-25 at
+1ac0cfa, their code/schema0032 and the maintainer's further-load-test deferral.
+Rebased this documentation branch, resolving only the two overlapping roadmap/
+curated-metadata files: retain upstream Phase01 acceptance/status/report string
+contracts/checkpoint and add our52-step Phase02 inventory and later-phase handoff.
+No Phase01 task was expanded or its accepted code rewritten by this change.
+Original planning baseline9cdc6de and initial native5616a7ca check remain historical;
+repeat compatibility checks on the new source before publication. Current source
+has25/26 closed and checkpoint P1-25; actual runtime marker stays separately gated.

@@ -5,7 +5,7 @@ Status: **Provisional; final delta reconciliation after Phase01 acceptance requi
 Prepared on explicit maintainer request for an English checklist/pack with MODERN
 and Quiltt MX/Finicity. This is not Phase01/02 acceptance or execution authority.
 
-## Actual predecessor state
+## Predecessor state at original planning baseline
 
 Later planning amendment at baseline d039ccb adds P2-25 Plaid Sandbox integration
 and renames the original completion task to P2-52; the current pack has52 pending
@@ -85,3 +85,18 @@ Phase02 evidence is bounded L0/L1; later actual sender/SMS/provider apps and rel
 have named L2/L3 owners. New source cases and global preference precedence are in
 the test matrix. This is planning reconciliation; accepted P1-26/current-source
 delta and independent pack/execution gates remain. No fake completed prerequisites.
+
+## Integration baseline refresh — b055940
+
+Main now preserves maintainer acceptance of P1-23/P1-25 at1ac0cfa with further
+load testing deferred.25/26 visible source steps are completed; P1-26 is assigned
+and independently gated. This52-task pack was rebased without changing Phase01
+scope/state or erasing the actual unresolved overload/1M limitations. Do not
+rerun or claim deferred load checks merely to refresh this planning packet.
+
+Reuse the accepted manual accounts/CSV import, canonical revisions, exact Money,
+source selection and schema0032 contracts where relevant; they are source evidence,
+not proof that the4895818/0031 runtime contains the new features. The actual current
+release/activation is verified separately. Before Phase02 execution, P2-01 refreshes
+against accepted P1-26 and the then-current APIs/events, including manual sources.
+The public projection preserves the newer Phase01 acceptance and P1-25 checkpoint.

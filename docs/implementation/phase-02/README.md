@@ -48,12 +48,17 @@ execution authorization. This update is not P2-01 implementation or completion.
 
 ## Current baseline and explicit decisions
 
-Planning baseline112024672081cde0d86260127d0de617a3193fc2. P1-01–22 and P1-24 are
-source-completed (23/26 visible); P1-23/25 development is separate and not adopted
-as completed here. P1-26 independent phase acceptance remains pending. Last
-verified review/synthetic publication is4895818/schema0031; its privacy lifecycle
-activation remains unavailable under the [receipt](../review-environment/P1-21-24_PUBLICATION.md).
-No new provider, worker, runtime or external service is activated by this pack.
+Original planning baseline1120246 recorded23/26 visible source completions.
+During this integration, main advanced to b055940 after maintainer acceptance of
+P1-23/P1-25 at1ac0cfa with further load testing deferred. Current source has
+P1-01–25 completed,25/26 visible; P1-26 remains the assigned independent closure.
+The deferral is not a passing load test or a hardware-only root-cause conclusion.
+
+Rebased the52-step pack onto that main without changing Phase01 scope, manifest,
+acceptance or the new manual-import implementation. Actual application release
+remains the verified4895818/schema0031 unless a later separate receipt supersedes
+it; accepted source and metadata are distinct from runtime deployment. Privacy/
+provider/worker activation is not enabled by this planning update.
 
 - [ADR-024](../../decisions/ADR-024-phase-02-04-planning-boundary.md): baseline
   conservative Safe to Spend in Phase 02; predictive forecasts/scenarios in Phase04.
