@@ -65,7 +65,10 @@ class PytestEvidence(unittest.TestCase):
 
     def test_backend_allows_only_enumerated_worker_omissions(self):
         self.write(self.fixture("backend-current", skips=True))
-        self.assertEqual(GUARD.validate(self.report, "backend-current"), (128, 81))
+        self.assertEqual(
+            GUARD.validate(self.report, "backend-current"),
+            (max(128, len(GUARD.REQUIRED_INTEGRATION)), 81),
+        )
 
     def test_full_worker_suite_and_migration_recovery_require_real_cases(self):
         for profile in (
@@ -79,7 +82,13 @@ class PytestEvidence(unittest.TestCase):
             with self.subTest(profile=profile):
                 self.write(self.fixture(profile))
                 self.assertEqual(
-                    GUARD.validate(self.report, profile), (GUARD.MINIMUM_CASES[profile], 0)
+                    GUARD.validate(self.report, profile),
+                    (
+                        max(GUARD.MINIMUM_CASES[profile], len(GUARD.REQUIRED_INTEGRATION))
+                        if profile == "workers"
+                        else GUARD.MINIMUM_CASES[profile],
+                        0,
+                    ),
                 )
 
     def test_privacy_restore_cannot_be_replaced_or_silently_skipped(self):
@@ -155,6 +164,18 @@ class PytestEvidence(unittest.TestCase):
         self.write(suite)
         with self.assertRaisesRegex(ValueError, "Required invariant"):
             GUARD.validate(self.report, "workers")
+
+    def test_batch_financial_privacy_cases_cannot_be_replaced_with_green_tests(self):
+        for identity in GUARD.BATCH_INVARIANTS:
+            with self.subTest(identity=identity):
+                suite = self.fixture("workers")
+                case = next(
+                    row for row in suite if (row.get("classname"), row.get("name")) == identity
+                )
+                case.set("name", "test_unrelated_green_replacement")
+                self.write(suite)
+                with self.assertRaisesRegex(ValueError, "Required invariant"):
+                    GUARD.validate(self.report, "workers")
 
     def test_partial_collection_and_duplicate_cases_are_rejected(self):
         suite = self.fixture("unit")
