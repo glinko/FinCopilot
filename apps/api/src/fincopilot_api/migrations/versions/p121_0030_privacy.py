@@ -12,7 +12,7 @@ def upgrade() -> None:
     for value in (SCHEMA, PROOFS, REQUESTS, WORK, ERASURE, EXPORT, AUDIT):
         op.execute(value)
     for table in (
-        "privacy_binding_erasure_audit",
+        "privacy_erasure_audit",
         "privacy_authority",
         "privacy_jobs",
         "privacy_chunks",
@@ -34,7 +34,7 @@ DO $$ DECLARE item record; BEGIN
    'privacy_authorize','privacy_job_value','privacy_apply_intent_internal','privacy_record_revoke','privacy_existing',
    'privacy_request','privacy_get','privacy_list','privacy_download','privacy_expire','privacy_worker','privacy_claim',
    'privacy_aggregate','privacy_cross_scope','privacy_erase','privacy_export_read','privacy_export_write','privacy_export_rows',
-   'privacy_replay_intent','privacy_record_projection_revoke','privacy_projection_revoke_scope','privacy_fail','privacy_transaction_erase_step','privacy_delivery_uncertain','privacy_expire_assigned','privacy_erasure_audit_complete','privacy_erasure_audit_immutable') LOOP
+   'privacy_replay_intent','privacy_record_projection_revoke','privacy_projection_revoke_scope','privacy_fail','privacy_transaction_erase_step','privacy_delivery_uncertain','privacy_expire_assigned','privacy_erasure_audit_complete','privacy_erasure_audit_immutable','privacy_verify_erasure_audit') LOOP
   EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC,fincopilot_app',item.signature);
  END LOOP;
 END $$;
@@ -104,12 +104,12 @@ CREATE TABLE app.privacy_chunks(
  sealed bytea NOT NULL CHECK(octet_length(sealed) BETWEEN 29 AND 262172),plain_bytes integer NOT NULL CHECK(plain_bytes BETWEEN 1 AND 262144),
  PRIMARY KEY(tenant_id,job_id,ordinal),FOREIGN KEY(tenant_id,job_id) REFERENCES app.privacy_jobs(tenant_id,id) ON DELETE CASCADE
 );
-CREATE TABLE app.privacy_binding_erasure_audit(
- tenant_id uuid NOT NULL,job_id uuid NOT NULL,principal_id uuid NOT NULL,binding_id uuid NOT NULL,workspace_id uuid NOT NULL,claim_id uuid NOT NULL,
+CREATE TABLE app.privacy_erasure_audit(
+ tenant_id uuid NOT NULL,job_id uuid NOT NULL,principal_id uuid NOT NULL,object_kind text NOT NULL CHECK(object_kind IN('binding','profile_scope','profile_lease','connector_attempt','connector_account')),object_id uuid NOT NULL,workspace_id uuid NOT NULL,claim_id uuid NOT NULL,
  principal_generation bigint NOT NULL CHECK(principal_generation>0),registration_generation integer NOT NULL CHECK(registration_generation>0),
  backend_id integer NOT NULL CHECK(backend_id>0),transaction_id bigint NOT NULL CHECK(transaction_id>0),
  verified boolean NOT NULL DEFAULT false,recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- PRIMARY KEY(tenant_id,job_id,binding_id),FOREIGN KEY(tenant_id,job_id) REFERENCES app.privacy_jobs(tenant_id,id) ON DELETE CASCADE
+ PRIMARY KEY(tenant_id,job_id,object_kind,object_id),FOREIGN KEY(tenant_id,job_id) REFERENCES app.privacy_jobs(tenant_id,id) ON DELETE CASCADE
 );
 CREATE TABLE app.privacy_fences(
  tenant_id uuid NOT NULL REFERENCES app.tenants(id) ON DELETE CASCADE,workspace_id uuid NOT NULL,job_id uuid NOT NULL,
@@ -558,11 +558,11 @@ DECLARE j app.privacy_jobs;claim jsonb;removed integer;phase integer;BEGIN
     GET DIAGNOSTICS removed=ROW_COUNT;
     IF removed=0 THEN DELETE FROM app.category_mapping_releases WHERE ctid IN(SELECT ctid FROM app.category_mapping_releases WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);GET DIAGNOSTICS removed=ROW_COUNT;
      IF removed=0 THEN
-      INSERT INTO app.privacy_binding_erasure_audit(tenant_id,job_id,principal_id,binding_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
-       SELECT p_tenant,j.id,p_principal,id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current() FROM app.provider_source_bindings
+      INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
+       SELECT p_tenant,j.id,p_principal,'binding',id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current() FROM app.provider_source_bindings
        WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY id LIMIT 128 FOR UPDATE;
       DELETE FROM app.provider_source_bindings WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND id IN(
-       SELECT binding_id FROM app.privacy_binding_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal
+       SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='binding'
         AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
      END IF;END IF;
    WHEN 30 THEN DELETE FROM app.demo_resources WHERE ctid IN(SELECT ctid FROM app.demo_resources WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
@@ -573,8 +573,20 @@ DECLARE j app.privacy_jobs;claim jsonb;removed integer;phase integer;BEGIN
     GET DIAGNOSTICS removed=ROW_COUNT;
     IF removed>0 THEN UPDATE app.privacy_jobs SET erase_phase=phase WHERE id=p_id;RETURN jsonb_build_object('continue',true);END IF;
     DELETE FROM app.connections WHERE ctid IN(SELECT ctid FROM app.connections WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
-   WHEN 32 THEN DELETE FROM app.connector_verified_accounts WHERE ctid IN(SELECT ctid FROM app.connector_verified_accounts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
-   WHEN 33 THEN DELETE FROM app.connector_attempts WHERE ctid IN(SELECT ctid FROM app.connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
+   WHEN 32 THEN
+    INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
+     SELECT p_tenant,j.id,p_principal,'connector_account',id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
+     FROM app.connector_verified_accounts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY id LIMIT 128 FOR UPDATE;
+    DELETE FROM app.connector_verified_accounts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND id IN(
+     SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='connector_account'
+      AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
+   WHEN 33 THEN
+    INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
+     SELECT p_tenant,j.id,p_principal,'connector_attempt',id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
+     FROM app.connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY id LIMIT 128 FOR UPDATE;
+    DELETE FROM app.connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND id IN(
+     SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='connector_attempt'
+      AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
    WHEN 34 THEN DELETE FROM app.sandbox_connector_accounts WHERE ctid IN(SELECT ctid FROM app.sandbox_connector_accounts WHERE tenant_id=p_tenant AND attempt_id IN(SELECT id FROM app.sandbox_connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id) LIMIT 128);
    WHEN 35 THEN
     IF EXISTS(SELECT 1 FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.tenant_id=p_tenant AND a.workspace_id=j.workspace_id AND s.cleanup_outcome IS NULL) THEN
@@ -584,8 +596,20 @@ DECLARE j app.privacy_jobs;claim jsonb;removed integer;phase integer;BEGIN
     DELETE FROM app.sandbox_connector_sessions WHERE ctid IN(SELECT s.ctid FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.tenant_id=p_tenant AND a.workspace_id=j.workspace_id LIMIT 128);
    WHEN 36 THEN DELETE FROM app.sandbox_connector_events WHERE ctid IN(SELECT ctid FROM app.sandbox_connector_events WHERE tenant_id=p_tenant AND attempt_id IN(SELECT id FROM app.sandbox_connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id) LIMIT 128);
    WHEN 37 THEN DELETE FROM app.sandbox_connector_attempts WHERE ctid IN(SELECT ctid FROM app.sandbox_connector_attempts WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
-   WHEN 38 THEN DELETE FROM app.provider_profile_leases WHERE ctid IN(SELECT ctid FROM app.provider_profile_leases WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
-   WHEN 39 THEN DELETE FROM app.provider_profile_scopes WHERE ctid IN(SELECT ctid FROM app.provider_profile_scopes WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id LIMIT 128);
+   WHEN 38 THEN
+    INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
+     SELECT p_tenant,j.id,p_principal,'profile_lease',id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
+     FROM app.provider_profile_leases WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY id LIMIT 128 FOR UPDATE;
+    DELETE FROM app.provider_profile_leases WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND id IN(
+     SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='profile_lease'
+      AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
+   WHEN 39 THEN
+    INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id)
+     SELECT p_tenant,j.id,p_principal,'profile_scope',context_id,j.workspace_id,j.claim_id,j.principal_generation,j.registration_generation,pg_backend_pid(),txid_current()
+     FROM app.provider_profile_scopes WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id ORDER BY context_id LIMIT 128 FOR UPDATE;
+    DELETE FROM app.provider_profile_scopes WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND context_id IN(
+     SELECT object_id FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND job_id=j.id AND principal_id=p_principal AND object_kind='profile_scope'
+      AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified);
    ELSE
     UPDATE app.privacy_fences SET active=false WHERE tenant_id=p_tenant AND workspace_id=j.workspace_id AND job_id=j.id;
     UPDATE app.privacy_jobs SET local_state='confirmed',external_state=CASE WHEN has_external THEN 'manual_action' ELSE 'not_applicable' END,
@@ -666,10 +690,10 @@ END $$;
 AUDIT = r"""
 CREATE FUNCTION app.privacy_erasure_audit_complete() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
- IF EXISTS(SELECT 1 FROM app.privacy_binding_erasure_audit WHERE tenant_id=NEW.tenant_id AND job_id=NEW.job_id AND binding_id=NEW.binding_id AND NOT verified) THEN
-  RAISE EXCEPTION 'Incomplete privacy binding erasure' USING ERRCODE='23514';END IF;
+ IF EXISTS(SELECT 1 FROM app.privacy_erasure_audit WHERE tenant_id=NEW.tenant_id AND job_id=NEW.job_id AND object_kind=NEW.object_kind AND object_id=NEW.object_id AND NOT verified) THEN
+  RAISE EXCEPTION 'Incomplete privacy erasure' USING ERRCODE='23514';END IF;
  RETURN NULL;END $$;
-CREATE CONSTRAINT TRIGGER privacy_erasure_audit_complete AFTER INSERT ON app.privacy_binding_erasure_audit
+CREATE CONSTRAINT TRIGGER privacy_erasure_audit_complete AFTER INSERT ON app.privacy_erasure_audit
  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION app.privacy_erasure_audit_complete();
 CREATE FUNCTION app.privacy_erasure_audit_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$
 BEGIN
@@ -677,34 +701,64 @@ BEGIN
   OR (to_jsonb(NEW)-'verified') IS DISTINCT FROM(to_jsonb(OLD)-'verified') THEN
   RAISE EXCEPTION 'Immutable privacy erasure audit' USING ERRCODE='23514';END IF;
  RETURN NEW;END $$;
-CREATE TRIGGER privacy_erasure_audit_immutable BEFORE UPDATE ON app.privacy_binding_erasure_audit
+CREATE TRIGGER privacy_erasure_audit_immutable BEFORE UPDATE ON app.privacy_erasure_audit
  FOR EACH ROW EXECUTE FUNCTION app.privacy_erasure_audit_immutable();
+CREATE FUNCTION app.privacy_verify_erasure_audit(p_tenant uuid,p_workspace uuid,p_kind text,p_id uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE a app.privacy_erasure_audit;j app.privacy_jobs;generation bigint;registration integer;proof jsonb;
+BEGIN
+ IF session_user<>'fincopilot_worker' THEN RAISE EXCEPTION 'Privacy erasure audit denied' USING ERRCODE='42501';END IF;
+ SELECT * INTO a FROM app.privacy_erasure_audit WHERE tenant_id=p_tenant AND workspace_id=p_workspace AND object_kind=p_kind AND object_id=p_id
+  AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Privacy erasure audit denied' USING ERRCODE='42501';END IF;
+ SELECT * INTO j FROM app.privacy_jobs WHERE tenant_id=a.tenant_id AND id=a.job_id AND principal_id=a.principal_id
+  AND workspace_id=a.workspace_id AND claim_id=a.claim_id AND kind='delete' AND status='running' AND lease_until>clock_timestamp() FOR UPDATE;
+ IF NOT FOUND OR NOT EXISTS(SELECT 1 FROM app.privacy_fences WHERE tenant_id=j.tenant_id AND workspace_id=j.workspace_id AND job_id=j.id AND active) THEN
+  RAISE EXCEPTION 'Privacy erasure audit denied' USING ERRCODE='42501';END IF;
+ generation=app.privacy_worker(a.principal_id,a.tenant_id);
+ SELECT r.generation INTO registration FROM app.privacy_workers r WHERE tenant_id=a.tenant_id AND principal_id=a.principal_id;
+ proof=app.privacy_scope_authority(j.tenant_id,j.requester_id,j.kind,j.scope);
+ IF generation IS DISTINCT FROM j.principal_generation OR generation IS DISTINCT FROM a.principal_generation
+  OR registration IS DISTINCT FROM j.registration_generation OR registration IS DISTINCT FROM a.registration_generation
+  OR proof IS NULL OR proof->'proof' IS DISTINCT FROM j.authority THEN RAISE EXCEPTION 'Privacy erasure audit denied' USING ERRCODE='42501';END IF;
+ UPDATE app.privacy_erasure_audit SET verified=true WHERE tenant_id=a.tenant_id AND job_id=a.job_id AND object_kind=a.object_kind AND object_id=a.object_id;
+END $$;
 CREATE OR REPLACE FUNCTION app.provider_lifecycle_audit() RETURNS trigger LANGUAGE plpgsql
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE v_tenant uuid;v_id uuid;v_action text;a app.privacy_binding_erasure_audit;j app.privacy_jobs;generation bigint;registration integer;proof jsonb;
+DECLARE v_tenant uuid;v_id uuid;v_action text;
 BEGIN
  IF session_user='fincopilot_worker' THEN
   IF TG_TABLE_NAME<>'provider_source_bindings' OR TG_OP<>'DELETE' THEN RAISE EXCEPTION 'Privacy binding audit denied' USING ERRCODE='42501';END IF;
-  SELECT * INTO a FROM app.privacy_binding_erasure_audit WHERE tenant_id=OLD.tenant_id AND binding_id=OLD.id
-   AND workspace_id=OLD.workspace_id AND backend_id=pg_backend_pid() AND transaction_id=txid_current() AND NOT verified FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Privacy binding audit denied' USING ERRCODE='42501';END IF;
-  SELECT * INTO j FROM app.privacy_jobs WHERE tenant_id=a.tenant_id AND id=a.job_id AND principal_id=a.principal_id
-   AND workspace_id=a.workspace_id AND claim_id=a.claim_id AND kind='delete' AND status='running' AND lease_until>clock_timestamp() FOR UPDATE;
-  IF NOT FOUND OR NOT EXISTS(SELECT 1 FROM app.privacy_fences WHERE tenant_id=j.tenant_id AND workspace_id=j.workspace_id AND job_id=j.id AND active) THEN
-   RAISE EXCEPTION 'Privacy binding audit denied' USING ERRCODE='42501';END IF;
-  generation=app.privacy_worker(a.principal_id,a.tenant_id);
-  SELECT r.generation INTO registration FROM app.privacy_workers r WHERE tenant_id=a.tenant_id AND principal_id=a.principal_id;
-  proof=app.privacy_scope_authority(j.tenant_id,j.requester_id,j.kind,j.scope);
-  IF generation IS DISTINCT FROM j.principal_generation OR generation IS DISTINCT FROM a.principal_generation
-   OR registration IS DISTINCT FROM j.registration_generation OR registration IS DISTINCT FROM a.registration_generation
-   OR proof IS NULL OR proof->'proof' IS DISTINCT FROM j.authority THEN RAISE EXCEPTION 'Privacy binding audit denied' USING ERRCODE='42501';END IF;
-  UPDATE app.privacy_binding_erasure_audit SET verified=true WHERE tenant_id=a.tenant_id AND job_id=a.job_id AND binding_id=a.binding_id;
-  RETURN OLD;
+  PERFORM app.privacy_verify_erasure_audit(OLD.tenant_id,OLD.workspace_id,'binding',OLD.id);RETURN OLD;
  END IF;
  IF TG_OP='DELETE' THEN v_tenant=OLD.tenant_id;v_id=OLD.id;ELSE v_tenant=NEW.tenant_id;v_id=NEW.id;END IF;
  v_action=CASE TG_TABLE_NAME WHEN 'provider_configurations' THEN 'provider_configuration_changed' WHEN 'provider_profiles' THEN 'provider_profile_changed' WHEN 'provider_source_bindings' THEN 'provider_binding_changed' END;
  IF v_action IS NULL THEN RAISE EXCEPTION 'Unsupported provider audit target';END IF;
  PERFORM app.privacy_record_event(v_tenant,v_action,v_id);
+ IF TG_OP='DELETE' THEN RETURN OLD;END IF;RETURN NEW;
+END $$;
+CREATE OR REPLACE FUNCTION app.profile_lifecycle_audit() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE value jsonb;action text;target uuid;kind text;BEGIN
+ IF session_user='fincopilot_worker' THEN
+  IF TG_OP<>'DELETE' OR TG_TABLE_NAME NOT IN('provider_profile_scopes','provider_profile_leases') THEN RAISE EXCEPTION 'Privacy Profile audit denied' USING ERRCODE='42501';END IF;
+  value=to_jsonb(OLD);kind=CASE TG_TABLE_NAME WHEN 'provider_profile_scopes' THEN 'profile_scope' ELSE 'profile_lease' END;
+  PERFORM app.privacy_verify_erasure_audit(OLD.tenant_id,OLD.workspace_id,kind,COALESCE(value->>'id',value->>'context_id')::uuid);RETURN OLD;
+ END IF;
+ IF TG_OP='DELETE' THEN value=to_jsonb(OLD);ELSE value=to_jsonb(NEW);END IF;
+ action=CASE TG_TABLE_NAME WHEN 'provider_profile_contexts' THEN 'provider_context_changed' WHEN 'provider_profile_scopes' THEN 'provider_scope_changed' WHEN 'provider_profile_leases' THEN 'provider_session_changed' END;
+ target=COALESCE(value->>'id',value->>'context_id')::uuid;
+ IF action IS NULL THEN RAISE EXCEPTION 'Unsupported Profile audit target';END IF;
+ PERFORM app.privacy_record_event((value->>'tenant_id')::uuid,action,target);
+ IF TG_OP='DELETE' THEN RETURN OLD;END IF;RETURN NEW;
+END $$;
+CREATE OR REPLACE FUNCTION app.connector_audit() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE v jsonb;kind text;BEGIN
+ IF session_user='fincopilot_worker' THEN
+  IF TG_OP<>'DELETE' OR TG_TABLE_NAME NOT IN('connector_attempts','connector_verified_accounts') THEN RAISE EXCEPTION 'Privacy Connector audit denied' USING ERRCODE='42501';END IF;
+  kind=CASE TG_TABLE_NAME WHEN 'connector_attempts' THEN 'connector_attempt' ELSE 'connector_account' END;
+  PERFORM app.privacy_verify_erasure_audit(OLD.tenant_id,OLD.workspace_id,kind,OLD.id);RETURN OLD;
+ END IF;
+ IF TG_OP='DELETE' THEN v=to_jsonb(OLD);ELSE v=to_jsonb(NEW);END IF;
+ PERFORM app.privacy_record_event((v->>'tenant_id')::uuid,CASE TG_TABLE_NAME WHEN 'connector_attempts' THEN 'connector_attempt_changed' ELSE 'connector_account_staged' END,(v->>'id')::uuid);
  IF TG_OP='DELETE' THEN RETURN OLD;END IF;RETURN NEW;
 END $$;
 """

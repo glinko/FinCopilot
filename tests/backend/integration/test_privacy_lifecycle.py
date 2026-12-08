@@ -477,7 +477,7 @@ async def test_private_job_tables_and_worker_capabilities_are_not_app_grants(
             "SELECT * FROM app.privacy_chunks",
             "SELECT * FROM app.privacy_jobs",
             "SELECT * FROM app.privacy_intents",
-            "SELECT * FROM app.privacy_binding_erasure_audit",
+            "SELECT * FROM app.privacy_erasure_audit",
             "SELECT worker.privacy_claim(:id,:id,:id,:id)",
             "SELECT worker.privacy_expire_assigned(:id,25)",
         ):
@@ -488,14 +488,22 @@ async def test_private_job_tables_and_worker_capabilities_are_not_app_grants(
 
 
 async def test_worker_rejects_another_principal_claim_and_actual_current_authority(
-    lifecycle_http, ledger, lifecycle_worker, lifecycle_control
+    lifecycle_http, ledger, lifecycle_worker, lifecycle_control, migration_engine
 ):
     _, job, _ = await request_job(lifecycle_http, ledger)
     hint = await claim(ledger, job["id"])
+    generic_principal = uuid4()
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO worker.principals(id,tenant_id,db_role) VALUES(:id,:tenant,'fincopilot_worker')"
+            ),
+            {"id": generic_principal, "tenant": ledger[3].tenant_id},
+        )
     wrong = WorkerConfig(
         lifecycle_worker.broker_url,
         lifecycle_worker.database_url,
-        uuid4(),
+        generic_principal,
         lifecycle_worker.instance_id,
     )
     with pytest.raises(TerminalFailure):
@@ -757,7 +765,7 @@ async def test_sandbox_shared_profile_erase_is_local_only_preserves_other_bindin
         )
         audit = db.execute(
             text(
-                "SELECT binding_id,principal_id,workspace_id,claim_id,verified FROM app.privacy_binding_erasure_audit WHERE job_id=:job"
+                "SELECT object_id,principal_id,workspace_id,claim_id,verified FROM app.privacy_erasure_audit WHERE job_id=:job AND object_kind='binding'"
             ),
             {"job": UUID(job["id"])},
         ).one()
@@ -969,4 +977,118 @@ async def test_live_connector_escrow_survives_cleanup_failure_until_verified_rev
                 {"id": UUID(job["id"])},
             )
             == "confirmed"
+        )
+
+
+@pytest.mark.parametrize(
+    "fault", ["missing", "foreign_workspace", "stale_claim", "stale_registration"]
+)
+async def test_private_binding_audit_rejects_missing_foreign_and_stale_proof(
+    lifecycle_http,
+    ledger,
+    source,
+    sandbox,
+    lifecycle_worker,
+    lifecycle_control,
+    migration_engine,
+    fault,
+):
+    with migration_engine.connect() as db:
+        binding = db.scalar(
+            text("SELECT id FROM app.provider_source_bindings WHERE connection_id=:id"),
+            {"id": source[0]},
+        )
+    _, job, _ = await request_job(lifecycle_http, ledger, action_for(ledger, "delete"))
+    hint = await claim(ledger, job["id"])
+    # A narrowly scoped fault trigger changes only this synthetic staged proof.
+    # No runtime role gets DML, SELECT or a test function EXECUTE capability.
+    patch = {
+        "foreign_workspace": f"r.workspace_id='{ledger[4].id}'::uuid;",
+        "stale_claim": "r.claim_id=gen_random_uuid();",
+        "stale_registration": "r.registration_generation=r.registration_generation+1;",
+    }.get(fault, "")
+    restore = "" if fault == "missing" else "INSERT INTO app.privacy_erasure_audit SELECT (r).*;"
+    with migration_engine.begin() as db:
+        db.execute(
+            text(f"""CREATE FUNCTION app.privacy_audit_fault_fixture() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+        DECLARE r app.privacy_erasure_audit;BEGIN
+        IF OLD.id='{binding}'::uuid THEN
+         SELECT * INTO r FROM app.privacy_erasure_audit WHERE tenant_id=OLD.tenant_id AND object_id=OLD.id AND object_kind='binding' AND transaction_id=txid_current();
+         DELETE FROM app.privacy_erasure_audit WHERE tenant_id=OLD.tenant_id AND object_id=OLD.id AND object_kind='binding' AND transaction_id=txid_current();
+         {patch}{restore}
+        END IF;RETURN OLD;END $$""")
+        )
+        db.execute(
+            text(
+                "REVOKE ALL ON FUNCTION app.privacy_audit_fault_fixture() FROM PUBLIC,fincopilot_app"
+            )
+        )
+        db.execute(
+            text(
+                "CREATE TRIGGER privacy_audit_fault_fixture BEFORE DELETE ON app.provider_source_bindings FOR EACH ROW EXECUTE FUNCTION app.privacy_audit_fault_fixture()"
+            )
+        )
+    try:
+        with pytest.raises(AssertionError, match="Privacy SQLSTATE=42501"):
+            await finish(lifecycle_worker, lifecycle_control, hint)
+        with migration_engine.connect() as db:
+            assert (
+                db.scalar(
+                    text("SELECT count(*) FROM app.provider_source_bindings WHERE id=:id"),
+                    {"id": binding},
+                )
+                == 1
+            )
+            assert (
+                db.scalar(
+                    text("SELECT count(*) FROM app.privacy_erasure_audit WHERE job_id=:id"),
+                    {"id": UUID(job["id"])},
+                )
+                == 0
+            )
+    finally:
+        with migration_engine.begin() as db:
+            db.execute(
+                text("DROP TRIGGER privacy_audit_fault_fixture ON app.provider_source_bindings")
+            )
+            db.execute(text("DROP FUNCTION app.privacy_audit_fault_fixture()"))
+    assert await finish(lifecycle_worker, lifecycle_control, hint) == "waiting_external"
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT bool_and(verified) FROM app.privacy_erasure_audit WHERE job_id=:id"),
+                {"id": UUID(job["id"])},
+            )
+            is True
+        )
+
+
+async def test_unverified_private_erasure_receipt_cannot_commit(
+    lifecycle_http, ledger, lifecycle_worker, migration_engine
+):
+    _, job, _ = await request_job(lifecycle_http, ledger, action_for(ledger, "delete"))
+    hint = await claim(ledger, job["id"])
+    with pytest.raises(DBAPIError) as error:
+        with migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "INSERT INTO app.privacy_erasure_audit(tenant_id,job_id,principal_id,object_kind,object_id,workspace_id,claim_id,principal_generation,registration_generation,backend_id,transaction_id) VALUES(:tenant,:job,:principal,'binding',:binding,:workspace,:claim,1,1,pg_backend_pid(),txid_current())"
+                ),
+                {
+                    "tenant": ledger[3].tenant_id,
+                    "job": UUID(job["id"]),
+                    "principal": lifecycle_worker.principal_id,
+                    "binding": uuid4(),
+                    "workspace": ledger[3].id,
+                    "claim": hint.claim_id,
+                },
+            )
+    assert error.value.orig.sqlstate == "23514"
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.privacy_erasure_audit WHERE job_id=:id"),
+                {"id": UUID(job["id"])},
+            )
+            == 0
         )
