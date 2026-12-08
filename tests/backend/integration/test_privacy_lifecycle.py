@@ -24,8 +24,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_attribution import expense, share
 from test_attribution import reviewed as reviewed
+from test_connection_lifecycle import source as source
 from test_finance import imported
 from test_finance import ledger as ledger
+from test_sandbox_connector import sandbox as sandbox
 
 pytestmark = pytest.mark.integration
 
@@ -330,6 +332,34 @@ async def test_owner_erase_after_revocation_preserves_other_scope_and_has_truthf
     from fincopilot_api import privacy
 
     source = await imported(ledger)
+    from fincopilot_api import finance
+    from fincopilot_api.workspace_authorization import resolve_scope
+    from fincopilot_financial_domain.models import AccountInput
+    from test_finance import facts
+
+    survivors = []
+    for owner, workspace in ((ledger[1], ledger[5]), (ledger[2], ledger[6])):
+        async with tenant_transaction(ledger[0], owner) as context:
+            await privacy.grant(context, workspace.id, "financial_data", privacy.POLICY_VERSION)
+            scope = await resolve_scope(context, "unified", None)
+            link = await finance.create_connection(
+                context,
+                scope,
+                workspace.id,
+                "surviving-source",
+                namespace_id=ledger[0].kw["info"]["namespace_id"],
+            )
+            account = await finance.create_account(
+                context,
+                scope,
+                workspace.id,
+                link.id,
+                AccountInput("retained-cash", "Retained synthetic account", "USD", 2),
+            )
+            survivor = await finance.import_transaction(
+                context, scope, account.id, "retained-fact", facts(-12345)
+            )
+            survivors.append(survivor.id)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         consent = next(
             row
@@ -375,6 +405,22 @@ async def test_owner_erase_after_revocation_preserves_other_scope_and_has_truthf
             )
             == 1
         )
+        for identity in survivors:
+            assert (
+                db.scalar(
+                    text("SELECT count(*) FROM app.transactions WHERE id=:id"), {"id": identity}
+                )
+                == 1
+            )
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT amount_minor FROM app.transaction_versions WHERE transaction_id=:id"
+                    ),
+                    {"id": identity},
+                )
+                == -12345
+            )
 
 
 async def test_private_job_tables_and_worker_capabilities_are_not_app_grants(
@@ -583,3 +629,106 @@ async def test_projection_revoke_replay_keeps_grant_denied_with_source_consent_a
         with pytest.raises((FinancialAccessDenied, DBAPIError)):
             async with context.session.begin_nested():
                 await attribution.projection(context, projection)
+
+
+async def test_sandbox_shared_profile_erase_is_local_only_preserves_other_binding_and_staging_is_gone(
+    lifecycle_http, ledger, source, sandbox, lifecycle_worker, lifecycle_control, migration_engine
+):
+    from fincopilot_api import finance, privacy
+    from fincopilot_api.workspace_authorization import resolve_scope
+
+    factory, actor, _, workspace, business, *_ = ledger
+    with migration_engine.connect() as db:
+        binding = db.execute(
+            text(
+                "SELECT b.profile_id,b.configuration_id,c.provider_namespace_id FROM app.provider_source_bindings b JOIN app.connections c ON c.id=b.connection_id WHERE b.connection_id=:id"
+            ),
+            {"id": source[0]},
+        ).one()
+    async with tenant_transaction(factory, actor) as context:
+        await privacy.grant(context, business.id, "financial_data", privacy.POLICY_VERSION)
+        other = await finance.create_connection(
+            context,
+            await resolve_scope(context, "unified", None),
+            business.id,
+            "independent-source",
+            namespace_id=binding.provider_namespace_id,
+        )
+    other_binding = uuid4()
+    with migration_engine.begin() as db:
+        db.execute(
+            text(
+                "INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,configuration_id,profile_id,external_connection_id,status,proof_digest) VALUES(:id,:tenant,:workspace,:connection,:configuration,:profile,'conn_OtherSynthetic','verified',:proof)"
+            ),
+            {
+                "id": other_binding,
+                "tenant": workspace.tenant_id,
+                "workspace": business.id,
+                "connection": other.id,
+                "configuration": binding.configuration_id,
+                "profile": binding.profile_id,
+                "proof": "a" * 64,
+            },
+        )
+    calls = sandbox[1].revocations
+    headers, job, _ = await request_job(lifecycle_http, ledger, action_for(ledger, "delete"))
+    hint = await claim(ledger, job["id"])
+    assert await finish(lifecycle_worker, lifecycle_control, hint) == "waiting_external"
+    client, *_ = lifecycle_http
+    result = (await client.get(f"/api/v1/privacy/jobs/{job['id']}", headers=headers)).json()
+    states = {row["name"]: row["state"] for row in result["stages"]}
+    assert states == {
+        "processing": "confirmed",
+        "local": "confirmed",
+        "external": "manual_action",
+        "backup": "manual_action",
+    }
+    assert sandbox[1].revocations == calls
+    with migration_engine.connect() as db:
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.provider_source_bindings WHERE id=:id"),
+                {"id": other_binding},
+            )
+            == 1
+        )
+        assert (
+            db.scalar(
+                text("SELECT count(*) FROM app.provider_profiles WHERE id=:id"),
+                {"id": binding.profile_id},
+            )
+            == 1
+        )
+        for table in ("accounts", "transactions"):
+            assert (
+                db.scalar(
+                    text(f"SELECT count(*) FROM app.{table} WHERE source_workspace_id=:workspace"),
+                    {"workspace": workspace.id},
+                )
+                == 0
+            )
+        for table in (
+            "connector_attempts",
+            "connector_verified_accounts",
+            "sandbox_connector_attempts",
+            "provider_profile_leases",
+            "provider_profile_scopes",
+        ):
+            assert (
+                db.scalar(
+                    text(
+                        f"SELECT count(*) FROM app.{table} WHERE tenant_id=:tenant AND workspace_id=:workspace"
+                    ),
+                    {"tenant": workspace.tenant_id, "workspace": workspace.id},
+                )
+                == 0
+            )
+        assert (
+            db.scalar(
+                text(
+                    "SELECT count(*) FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.workspace_id=:id"
+                ),
+                {"id": workspace.id},
+            )
+            == 0
+        )
