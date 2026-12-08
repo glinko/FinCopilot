@@ -305,3 +305,25 @@ Current native Owner/HTTP, focused lifecycle, clean/recovery, actual private
 dump/restore, broker/idle expiry and hosted OIDC evidence remains pending. Source
 edits are held while the coordinator verifies the intended revision. All prior
 failure history remains above; this report does not close P1-21 prematurely.
+
+## Native integrated checkpoint:1a5253d
+
+The coordinator reports actual source-pinned native verification, strict XML
+checked: full backend units782/782passed, zero skips/53.05s. Focused integration
+40/40passed, zero skips/61.77s:18P1-22usage,17P1-21lifecycle,4worker-authority
+and1configured HTTP transaction case. All5staged-erasure audit negatives now
+pass, together with actual restricted generic-worker denial, shared Sandbox
+Profile preservation and live token-escrow failure/recovery assertions.
+
+The configured HTTP case verifies all3concurrent financial readers return200,
+transaction authority stays held through completion, and failed durable intents
+quarantine financial processing. Earlier native28608fa also verified dependency
+unavailability returns readiness503while liveness stays200. The previously
+observed42702 came from duplicate SELECT output names j.id/source id under
+unqualified ORDER BY id; explicit source_row ordering corrected it.
+
+These results use isolated synthetic PostgreSQL/Redis and the synthetic provider
+port. They are not hosted Quiltt/provider-erasure evidence. Clean creation, real
+private dump/restore, full integration regression, actual broker/idle artifact
+expiry and genuine hosted OIDC remain pending at this checkpoint. No task or
+phase closure is recorded before the coordinator's remaining mandatory checks.
