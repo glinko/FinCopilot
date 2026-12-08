@@ -1,6 +1,8 @@
 # P1-25 — Integration matrix and synthetic load evidence
 
-Status: in_progress. Assigned by the maintainer after accepting P1-21/22/24;
+Status: review, with further load testing explicitly deferred by the maintainer
+on2026-12-08. Functional/security evidence is ready; performance is not all green.
+Assigned by the maintainer after accepting P1-21/22/24;
 the root coordinator also owns publication/deployment and the separately selected
 optional P1-23 lane. This report does not accept Phase1 or authorize Phase2.
 
@@ -402,3 +404,57 @@ prepared before measurement. Actual selected/distinct counts are validated and
 only numeric diagnostics are retained. It does not replace the failed default
 one-session case. Local focused verification passes61 tests/247 subtests;
 the additional native control and1M aggregate are pending at this checkpoint.
+
+### Independent-session control — d540043
+
+Actual `verify-phase1-load.py --profile api --api-session-count 50` at
+`d5400430deb2305ff5cba0a9bf6fff96b441a88e` fails the unchanged load assertion.
+The protected `api-50sessions-d540043.json` receipt verifies50 selected and50
+distinct sessions of the same fixture actor/tenant, prepared in1.765s before
+measurement. This is not50 users or real IdP/browser/network load.
+
+It again returns2HTTP200/48HTTP503, no401/403/500, zero provider calls;
+P953.397s/P994.189s, elapsed4.270s. Counters show40 admission denials,10
+admissions,22 journal-unavailable observations and2 completed history reads.
+The independent post-burst read returns200 in0.958s. Owned cleanup is verified;
+the later DB-loss check does not run after the failed load gate.
+
+Separate sessions therefore do not remove the overload. The shared privacy
+journal/admission path needs a focused follow-up; these observations alone do
+not attribute every503 to a specific lock or establish a safe code change.
+The failed shared-session and independent-session receipts are both retained.
+No auth/privacy contract, retry policy, target or timeout was changed.
+
+## Maintainer deferral and review handoff — 2026-12-08
+
+The maintainer explicitly instructed: postpone load testing on the current weak
+machine. Stop further load runs, cleanup experiments and performance work now.
+The1M aggregate was never executed. Its proposed cleanup candidate df4fbca and
+any isolated follow-up remain outside the integrated review branch; no native
+cleanup proof or1M result is claimed. Existing load harnesses/guards and all
+successful and failed receipts are preserved for a later bounded restart.
+
+Resume only on a representative, explicitly selected test environment with fresh
+source-bound capacity evidence and agreed measurement geometry. Do not infer
+that more hardware alone fixes the observed privacy admission overload; its
+precise cause and correction remain open. Keep the0.5s API/2s ACK assertions and
+mandatory financial/security checks. This is a documented performance deferral,
+not a passed load criterion, task acceptance, phase acceptance or production claim.
+
+Functional handoff: all40 F1 requirements have actual source-qualified evidence;
+846 Linux units,531 real PostgreSQL/RabbitMQ cases, exact10k writer replay,
+clean/legacy/privacy restore,8 scoped integration cases, actual OIDC,12 browser
+preview cases and128 web tests/build pass at their recorded revisions. P1-23 is
+separately in review. Final integrated product sources/ordinary regression inputs
+remain those tested above; later changes add load diagnostics/documentation only.
+
+After stopping, a read-only native check confirms the verification lock is free,
+zero active load operators, zero remaining P1-25 containers, and public HTTPS
+`/health`200 plus `/ready`200. Review/synthetic publication4895818/schema0031
+remains unchanged; no new provider/worker/privacy activation or deployment.
+
+Documentation impact: update this report, manifest, task spec, F1/load matrix,
+phase README, ROADMAP and load runbook together to show review with explicit
+load deferral. No accepted ADR or source-phase performance obligation is silently
+rewritten. P1-26 remains the independent phase review; no next-task or Phase2
+execution is started. No new credentials or user action are required now.

@@ -1,6 +1,6 @@
 # P1-25 — Security and Integration Testing
 
-Status: in_progress; explicitly assigned with parallel P1-23 | Phase: 1 | Criticality: critical
+Status: review; functional/security evidence ready, further load testing deferred by maintainer2026-12-08 | Phase: 1 | Criticality: critical
 
 ## Objective
 
@@ -50,9 +50,9 @@ Server authorization on every object/list/filter/history/job/cache/export; actua
 
 | Test ID | Scenario | Expected result | Evidence |
 |---|---|---|---|
-| P1-25-TEST-001 | All40 source test IDs plus additional signature/session/lease/restore/race negatives. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-25-TEST-002 | 25000-record profile,100 connections,1000-event burst,1M-record aggregate,50 API clients and forced worker restart on isolated approved test resources. | Requirements/invariants enforced; actual command, environment and exit code retained | Pending |
-| P1-25-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Pending |
+| P1-25-TEST-001 | All40 source test IDs plus additional signature/session/lease/restore/race negatives. | Requirements/invariants enforced; actual command, environment and exit code retained | All40 executed; source-bound unit/worker/golden matrix in report |
+| P1-25-TEST-002 | 25000-record profile,100 connections,1000-event burst,1M-record aggregate,50 API clients and forced worker restart on isolated approved test resources. | Requirements/invariants enforced; actual command, environment and exit code retained | Partial:25k/100/1000 pass, actual worker restart covered; API load fails;1M unexecuted. Further load deferred by maintainer2026-12-08 |
+| P1-25-TEST-003 | Authorization and stale/revoked/cross-tenant negative cases for changed interfaces | Denied with no unauthorized effect or private metadata disclosure | Actual restricted PG/broker and OIDC/browser checks pass; see report |
 
 Source integration coverage: F1-001–F1-040. See [traceability](TRACEABILITY.md) for full catalog; these references do not replace additional task-specific tests or claim execution.
 
@@ -93,3 +93,13 @@ need their own decision. Section IDs are not new tasks or hard dependencies.
 ## Current execution authorization — 2026-12-08
 
 Maintainer explicitly assigned this step with parallel subagents and selected optional P1-23 separately. Execution is in progress from merged9e386715; relevant prerequisites including P1-21/22/24 are actually accepted at9812b54. Historical draft/all-pending text above is superseded by current evidence and effective step/advisory dependency policies. Preserve all security/financial checks. New CSV source will receive integration coverage after its bounded contract is delivered; it does not invalidate existing source-bound baseline evidence. No P1-26 or Phase2 execution is authorized.
+
+## Review scope and load deferral — 2026-12-08
+
+The maintainer subsequently deferred further load testing on the current limited
+machine. Functional/security and browser evidence is ready for review; remaining
+performance work is explicitly deferred, not passed or accepted. Preserve all
+failures and unchanged targets. Resume load testing on a representative selected
+environment with fresh capacity/source evidence; no resource resize or additional
+run is authorized by this note. The current step is review, not completed; no
+mandatory financial/security check is waived and no phase approval is inferred.

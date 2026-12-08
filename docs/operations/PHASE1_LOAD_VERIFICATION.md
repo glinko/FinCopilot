@@ -1,5 +1,11 @@
 # P1-25 isolated load verification
 
+Current instruction2026-12-08: the maintainer deferred further load testing on
+the current limited host. The commands below are retained for a later explicitly
+resumed run on a representative environment. Do not start them automatically.
+Keep prior failed API receipts and the unexecuted1M profile distinct from passing
+functional/security evidence; see the [report](../implementation/phase-01/reports/P1-25_REPORT.md).
+
 `scripts/verify-phase1-load.py` selects one exact case from `p125_load_cases.py`.
 Run it only in a clean committed Linux checkout on the existing authorized test
 host. It never reads a live `.env`, provisions a VM, runs a second profile or

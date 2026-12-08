@@ -1,7 +1,8 @@
 # P1-25 — Source-bound integration and load matrix
 
-Status: functional execution verified for all40 requirements; final browser/load
-profiles remain pending. Unit artifacts are fromfb063a1, worker/golden artifacts
+Status: review; functional execution verified for all40 requirements and actual
+browser checks pass. Further load testing is deferred by the maintainer2026-12-08
+on the current limited host. Unit artifacts are fromfb063a1, worker/golden artifacts
 fromfc799d7; runtime, fixtures and selected matrix inputs were verified byte-identical
 before combining them. This matrix does not accept Phase1, enable Phase2 or claim
 a production provider.
@@ -24,7 +25,7 @@ without omissions. Original strict receipts were verified at their execution
 revisions, XML/validator digests were checked again, and selected runtime/fixture/
 catalog/test inputs were compared through Git before aggregation. See the
 [current report](reports/P1-25_REPORT.md); this is not a claim that every artifact
-ran at one Git revision or that pending load/browser work has passed.
+ran at one Git revision or that deferred/failed load work has passed.
 
 | Requirement | Source scenario | Primary test carrier |
 |---|---|---|

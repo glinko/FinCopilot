@@ -7,17 +7,19 @@ review/synthetic application is published at4895818/schema0031; see the
 privacy activation remains unchanged/default-off.
 
 The maintainer now selected optional P1-23 and assigned P1-25 with parallel agents.
-P1-23 is review and P1-25 in_progress in codex/p1-23-25-integration, excluded from the published
+P1-23 and P1-25 are in review in codex/p1-23-25-integration, excluded from the published
 accepted release. [Manual report](reports/P1-23_REPORT.md), [verification report](reports/P1-25_REPORT.md).
 Final scoped actualPG8, Linux units846 and web128/build pass. Backend source
 fc799d7 passed450 current cases (81 exact broker omissions), exact10k golden,
 clean migration, legacy upgrade/restore and genuine privacy restore. Full531-worker
 execution passes with zero omissions; final-source OIDC and12preview pass. Actual
-F1-001–040 execution is verified. Load work remains active:10k capacity,
+F1-001–040 execution is verified. Retained load results:10k capacity,
 25k actual writer replay,100 connections and1000 webhook events pass. The
-configured-privacy50-client API burst has an overload finding; an independent
-session control and1M reference aggregate remain pending. No task/phase
-acceptance is implied.
+configured-privacy50-client API burst has an overload finding, also reproduced
+with50 distinct sessions. On2026-12-08 the maintainer deferred further load
+testing on the limited current host, including the unexecuted1M aggregate.
+Resume on a representative test environment; preserve failures, targets and
+security/financial gates. No task/phase acceptance is implied.
 P1-26 stays independent; ADR-024 resolves only Phase2/4 placement, not execution.
 
 Historical accepted-batch evidence:784native units,524actualPG/RabbitMQ cases,

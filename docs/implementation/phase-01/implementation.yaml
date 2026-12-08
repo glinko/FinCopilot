@@ -279,7 +279,7 @@ tasks:
   report: reports/P1-24_REPORT.md
 - id: P1-25
   name: Security and Integration Testing
-  status: in_progress
+  status: review
   criticality: critical
   review_required: false
   dependencies:
