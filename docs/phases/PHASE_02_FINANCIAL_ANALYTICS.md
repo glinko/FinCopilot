@@ -723,6 +723,27 @@ before coding. Assign reviewed implementation tasks and explicit execution
 authorization under the existing phase gate. This approved product decision does
 not approve the full Phase 2 specification, accept its task pack or reopen Phase 1.
 
+### 2.15.7. Separate system administration track — 2026-12-08
+
+Carry [SYSTEM-ADMIN-2026-12-08](../product/SYSTEM_ADMINISTRATION.md) and
+[PLAN-SYSTEM-ADMIN-001](../implementation/SYSTEM_ADMINISTRATION_PLAN.md) into Phase 2
+reconciliation alongside tenant administration. Reuse P0-13/P1-22 technical
+diagnostics; do not duplicate the observability stack or route operations through
+financial Owner/source APIs. Scope the console by separately granted operations
+principal, environment and capability. No tenant/portal role implies this access.
+
+The proposed console covers sanitized technical health/events, incidents,
+runbooks, approved tenant operations metadata and measured usage/cost provenance.
+Financial data, participant directories, source/consent inventories, impersonation,
+shell/SQL and protected backup contents are excluded. Conditional job/queue/policy
+controls require a reviewed action catalog; deployment, infrastructure, paid usage
+and tenant lifecycle retain separate authorization. Use English UI and explicit
+stale/unknown/denied/uncertain-action states.
+
+SADM references are planning slices, not approved P2 IDs. Assign the reviewed
+scope during pack preparation without changing accepted task states or progress
+counts. No full Phase 2 approval or system-console execution is granted here.
+
 ## 2.16. Analytics data model and persistence
 
 Extend the Phase 0–1 data model; names below are provisional. Reuse existing `transfer_candidates`, `classifications`, `allocations`, `review` and event tables where applicable.

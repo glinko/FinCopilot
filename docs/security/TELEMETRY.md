@@ -1,5 +1,19 @@
 # Technical telemetry privacy contract — P0-13
 
+## Planned system-administration console boundary
+
+The 2026-12-08 [system administration record](../product/SYSTEM_ADMINISTRATION.md)
+and [draft plan](../implementation/SYSTEM_ADMINISTRATION_PLAN.md) reuse this closed
+technical contract. They do not expose the private metrics listener, add identifier
+labels, collect raw logs/payloads or grant financial access. A future authenticated
+console needs its own current operator/environment grants and bounded projection.
+Tenant operations metadata, if authorized, comes from a separate minimum-field
+registry; it is not a tenant/user/source dimension in technical events or metrics.
+Incident notes and actions must preserve this privacy boundary, not become an
+alternative raw-payload store. Existing operator-only telemetry below is unchanged.
+
+## Current technical contract
+
 This is operator-only technical telemetry for synthetic development. It grants no
 tenant, workspace, source or financial-data access. The application has no user
 log/search/metrics API. Access to the host, private collector or exported log

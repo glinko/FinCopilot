@@ -1,5 +1,18 @@
 # Access and audit controls — P0-11
 
+## System administration role boundary — implementation pending
+
+The maintainer requested [system administration scope](../product/SYSTEM_ADMINISTRATION.md)
+on 2026-12-08. Operations authority is separate from tenant_admin, portal roles,
+financial Owner and database/host maintenance authority. Future console reads and
+incident workflow require current environment/capability grants and minimum-field
+technical projections. They grant no financial data, source/consent inventory,
+participant directory, impersonation or tenant/operations self-assignment.
+Conditional operational mutations need an explicitly approved action catalog,
+fresh target authority and existing worker/source/consent gates; deployment and
+infrastructure permissions are not inherited. See the [draft delivery plan](../implementation/SYSTEM_ADMINISTRATION_PLAN.md).
+Current private telemetry and implemented financial/audit matrices remain unchanged.
+
 ## Approved tenant administration scope — implementation pending
 
 The maintainer's 2026-12-08 [product decision](../product/TENANT_ADMINISTRATION.md)

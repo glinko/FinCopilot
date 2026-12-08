@@ -1,5 +1,19 @@
 # Development incident response — P0-11
 
+## Planned system-administrator workflow
+
+[SYSTEM-ADMIN-2026-12-08](../product/SYSTEM_ADMINISTRATION.md) defines a separate
+operations-role boundary; the [delivery plan](../implementation/SYSTEM_ADMINISTRATION_PLAN.md)
+proposes an authenticated incident workflow. Acknowledge, assignment to an eligible
+responder, sanitized notes and resolve/reopen affect incident records only; they
+do not grant operational/financial rights, prove recovery or send notifications.
+Recovery actions retain exact target authority and existing change/deployment
+gates. No support impersonation, arbitrary log/payload view, external notification
+service, staffing rota or SLA is added. The current private process below remains
+authoritative until a verified implementation records the corresponding extension.
+
+## Current accountable process
+
 Accountable maintainer: repository owner @glinko through the existing authorized
 private project channel in SECURITY.md. No dedicated inbox/on-call rota, public
 SLA or private advisory endpoint has been established or verified. Check repository

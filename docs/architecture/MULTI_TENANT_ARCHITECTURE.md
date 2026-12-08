@@ -4,6 +4,15 @@
 
 ## 1. Architecture and invariants
 
+The 2026-12-08 [system administration boundary](../product/SYSTEM_ADMINISTRATION.md)
+defines a separately authorized operations plane, with a [draft console plan](../implementation/SYSTEM_ADMINISTRATION_PLAN.md).
+Environment/capability-scoped technical projections and incident workflow do not
+create tenant membership or financial authority. A technical tenant registry must
+use its own minimum-field contract, not wildcard tenant contexts, financial RLS
+bypass or customer identifiers in telemetry. Infrastructure/database maintenance
+is a separate trust boundary; product operators receive no shell or DB credentials.
+No deployment or operational mutation is authorized by this documentation.
+
 The 2026-12-08 [tenant administration decision](../product/TENANT_ADMINISTRATION.md)
 adds approved product scope for participant, tenant-role, invitation and safe
 organization-settings management. Its [delivery plan](../implementation/TENANT_ADMINISTRATION_PLAN.md)

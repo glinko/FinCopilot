@@ -1,5 +1,16 @@
 # UI foundation and route map
 
+System administration has a documented [role/data/action boundary and English
+copy](../product/SYSTEM_ADMINISTRATION.md) and [draft delivery track](../implementation/SYSTEM_ADMINISTRATION_PLAN.md),
+dated 2026-12-08. Its planned console is distinct from tenant administration and
+financial Today: authorized environment, technical health/usage, incidents,
+runbooks and minimum tenant operations metadata. Current operations grants are
+required; no role-switching grant, financial widgets, customer lookup or payload
+viewer is introduced. Candidate repair controls remain absent until their exact
+action catalog/API is approved and verified. Preserve stale/unknown health and
+uncertain action outcomes; all new labels/messages are English. This is not an
+implemented route or a change to the current route map.
+
 Tenant administration scope was approved on 2026-12-08; implementation is pending.
 See the [role, data/action matrix and English dashboard copy](../product/TENANT_ADMINISTRATION.md)
 and [draft delivery track](../implementation/TENANT_ADMINISTRATION_PLAN.md).

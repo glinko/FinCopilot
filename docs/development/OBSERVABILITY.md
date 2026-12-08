@@ -1,5 +1,13 @@
 # Private synthetic observability
 
+The planned [system-administration console](../product/SYSTEM_ADMINISTRATION.md)
+must reuse this private diagnostic substrate under its [separate delivery plan](../implementation/SYSTEM_ADMINISTRATION_PLAN.md).
+It adds no current operator grant, collector, host route or mutation capability.
+Do not expose the unauthenticated private scrape listener to implement a dashboard.
+Technical event access remains minimum-field and environment-authorized; incident
+workflow is not permission to execute a recovery command. P1-22's existing
+diagnostic/usage task remains distinct from the conditional action gateway.
+
 P0-13 adds structured API/worker events, bounded technical metrics and local
 monitoring definitions. The separately authorized review API rollout is recorded
 in the [publication receipt](../implementation/review-environment/P0-13_PUBLICATION_RECEIPT.md).
