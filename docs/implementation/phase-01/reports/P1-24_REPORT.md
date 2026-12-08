@@ -45,3 +45,95 @@ independent oracle, not fabricated complete/fresh data or live-provider evidence
 
 Implementation and local targeted checks in progress. Native PG/broker, full
 combined regression and closure belong to root; no completion claim yet.
+
+## Implemented source and independent evaluation
+
+Candidate a80410f16c618a9b4002d6e265017c9c0e9280c4 introduces only new files:
+`apps/api/src/fincopilot_api/synthetic/scenarios.py`, dedicated unit/scenario/
+golden tests, `tests/evaluation/mock_scenarios_v1.json` and this report. Subsequent
+compatible review adds the source catalog/runbook, task link and an explicit
+abandoned-lease/fenced-old-worker assertion in scenario10. Root owns actual
+verification harness wiring and all shared schemas/client/manifest/progress.
+
+Source version scenario-v1 retains accepted Mock profiles/context/lifecycle and
+uses explicit seed/date/finite stage controls. It never imports oracle labels,
+grants authority, performs network I/O or activates a registry. Runtime-visible
+input contains original synthetic facts only. The independent evaluation JSON
+holds final signed amount/status/revision, event counts, source-history/quality
+qualifications and golden financial totals outside the application input.
+Source serialization hash is a reviewed regression pin, not a substitute for
+independent exact arithmetic, stable-identity and real SQL assertions.
+
+Fifteen dedicated actual DB cases are implemented over existing restricted
+initial_sync/reconciliation/webhook/event/enrichment/readiness seams. They require
+native execution. Explicit source failures, checkpoint/cooldown persistence,
+source-revision/lease CAS, consent race, canonical source review and negative
+workspace/actor/tenant access assertions are present; no stubbed SQL writer or
+expected-answer product path. Existing actual broker process-crash/ACK tests
+remain complementary, not replaced by claiming a simulated abandoned lease is
+an OS process termination.
+
+The exact10000 case resides in separate test_mock_golden.py. It imports100 bounded
+100-record pages, reimports a fresh complete snapshot and compares actual Owner
+bank IDs/versions and audited events. Expected USD2 totals:2000 inflows2121787,
+8000 outflows-4908408, net-2786621, exactly10000 distinct IDs and creation events.
+Complete Mock inputs still do not establish complete/fresh real bank history.
+
+## Actual local validation
+
+The same owned-worktree sys.path command now includes test_mock_scenarios.py
+plus the71 baseline cases: exit0,96 passes/5.81s (25 new cases). Initial new
+unit invocation had24 pass/1 failure because the assertion used a nonexistent
+SourceFacts.amount property; fixed the test to accepted source_amount and reran
+successfully. No product behavior/assertion was weakened to address it.
+
+`C:/Users/admin/FinCopilot/.venv/Scripts/python.exe -m ruff check apps/api/src
+tests/backend packages/financial-domain/src`: exit0. Ruff format on all new Python
+files: exit0. Full `python -m mypy --platform linux`: exit0,125 modules.
+`pytest --collect-only -q tests/backend/integration/test_mock_scenarios.py
+tests/backend/integration/test_mock_golden.py` with owned source on sys.path:
+exit0,16 exact cases collected/1.79s. Collection is not a passing integration run.
+
+## Contracts, resources and rollback
+
+No migration, lockfile, accepted golden/debt pin, existing Mock default, financial
+calculation, provider contract or consent/retention policy changes. The only
+shared harness requirement, coordinated with root: an ephemeral existing
+fincopilot_worker role in the nonce-owned test PostgreSQL, authenticated with a
+protected generated password and exposed only as
+FINCOPILOT_SCENARIO_WORKER_DATABASE_URL. This avoids activating the79 existing
+broker-only cases through their legacy WORKER_DATABASE_URL switch. Our fixture
+fails if neither authorized scenario/full-worker URL exists, checks actual
+least-privilege role and inserts only its scoped principal. The inert valid
+broker URL is never used. Root adds an explicit strict backend-golden profile,
+without changing financial SQL limits or silently skipping its mandatory case.
+
+Rollback removes opt-in source modules/callers and corresponding tests/docs;
+no database downgrade or deletion of source/history is required. No proof from
+Quiltt/FinGoal/paid processing, real/customer data or production deployment is
+claimed. Credentials, raw failed SQL/parameters and financial payloads stay out
+of logs/reports. Maintenance account remapping/expiry in scenario fixtures is
+synthetic test setup, not product grant/role/repair bypass.
+
+## Documentation impact and planning/handoff
+
+| Trigger | Document / action | Current result |
+|---|---|---|
+| New opt-in source/fault controls | docs/development/MOCK_SCENARIOS.md created |15 scenarios, independent oracle, exact10000 contract, safe reproduction/limits |
+| Source/test execution | P1-24 spec/report maintained | Candidate/local evidence recorded; mandatory native evidence pending |
+| Shared harness/profile | Root-owned verify-backend/verify-workers/ci evidence | Root coordinates exact golden profile and generated restricted role; not edited by this task branch |
+| API/schema/security/retention | Existing financial/ADR/consent contracts inspected | No API, new permission, migration or retention policy; no new ADR needed |
+| Manifest/roadmap/public source | Root owns integrated coordination | No status/count/phase approval invented by child agent |
+
+Rolling-wave assessment: main fc54fd8/P1-20 has20 closed steps/26 listed, mandatory
+denominator/percentage unapproved. This task's native verified completion could
+increase accepted source count; parallel work is not counted prematurely.
+PLAN-02-001/PLAN-03-001 remain the existing next-phase/N+2 proposals. P1-25 should
+reuse the scenario catalog, external-rights gaps and actual combined-source
+financial/security/load evidence, without declaring Mock a live-provider pass.
+P1-21 supplies deletion/regrant/restore suppression contracts and P1-22 owns
+usage/telemetry; source faults cannot bypass either. No downstream spec/policy
+change or new phase is approved here.
+
+Required document/source checks are locally maintained; integrated native results,
+source-bound report finalization and final task closure remain root's next action.
