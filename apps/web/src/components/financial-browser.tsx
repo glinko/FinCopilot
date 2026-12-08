@@ -145,6 +145,8 @@ function ScopedBrowser({
         {" · "}
         <Link href="/connections">Connections</Link>
         {" · "}
+        <Link href="/accounts/manual">Manual accounts &amp; CSV</Link>
+        {" · "}
         <Link href="/settings/privacy">Privacy &amp; permissions</Link>
       </nav>
       <form
