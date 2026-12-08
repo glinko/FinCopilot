@@ -5,6 +5,7 @@ The independent operator head must survive financial DB restores. Cryptography
 cannot detect coherent rollback of that authority and all its trusted custody.
 """
 
+import asyncio
 import hashlib
 import hmac
 import json
@@ -12,7 +13,10 @@ import os
 import re
 import secrets
 import stat
+import threading
 from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator, Literal
 from urllib.parse import urlsplit
@@ -98,6 +102,35 @@ class PrivacyControl(PrivateModel):
         if self.chunk_bytes > self.max_artifact_bytes:
             raise ValueError("Invalid artifact bounds")
         return self
+
+
+@dataclass(repr=False)
+class _JournalLease:
+    control: PrivacyControl
+    descriptor: int
+    owner_thread: int
+    owner_task: asyncio.Task[Any] | None
+    holders: int = 1
+    active: bool = True
+    mutex: Any = field(default_factory=threading.Lock)
+
+
+_JOURNAL_LEASE: ContextVar[_JournalLease | None] = ContextVar("privacy_journal_lease", default=None)
+
+
+def _current_task() -> asyncio.Task[Any] | None:
+    try:
+        return asyncio.current_task()
+    except RuntimeError:
+        return None
+
+
+def _release_lease(lease: _JournalLease) -> None:
+    with lease.mutex:
+        lease.holders -= 1
+        if lease.holders == 0:
+            lease.active = False
+            os.close(lease.descriptor)
 
 
 def private_read(path: Path, maximum: int) -> bytes:
@@ -304,6 +337,22 @@ class SuppressionJournal:
     def lock(self) -> Iterator[None]:
         import fcntl
 
+        lease = _JOURNAL_LEASE.get()
+        if (
+            lease is not None
+            and lease.active
+            and lease.owner_thread == threading.get_ident()
+            and lease.owner_task is _current_task()
+        ):
+            with lease.mutex:
+                if not lease.active or lease.control != self.control:
+                    raise PrivacyUnavailable()
+                lease.holders += 1
+            try:
+                yield
+            finally:
+                _release_lease(lease)
+            return
         self._directories()
         descriptor = os.open(self.lock_path, os.O_RDWR | os.O_NOFOLLOW)
         try:
@@ -315,9 +364,19 @@ class SuppressionJournal:
             ):
                 raise PrivacyUnavailable()
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except Exception:
+            os.close(descriptor)
+            raise PrivacyUnavailable() from None
+        lease = _JournalLease(self.control, descriptor, threading.get_ident(), _current_task())
+        # SQLAlchemy greenlets may share/copy Context objects. Resetting a token
+        # in a later pool callback can target a different context. An inactive
+        # reference is harmless; a new entry replaces it after the last release.
+        # Child asyncio Tasks and OS threads can never borrow this active lease.
+        _JOURNAL_LEASE.set(lease)
+        try:
             yield
         finally:
-            os.close(descriptor)
+            _release_lease(lease)
 
     def _read(self) -> tuple[list[JournalEntry], JournalHead]:
         trusted = JournalHead.model_validate_json(private_read(self.control.head_path, 2048))

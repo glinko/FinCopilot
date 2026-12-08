@@ -1,5 +1,6 @@
 """Real AEAD and independent-head rollback/tamper negatives, no fixture secrets."""
 
+import asyncio
 import json
 import os
 import secrets
@@ -194,3 +195,91 @@ def test_control_rejects_permissive_secret_file_symlink_and_bff_key_reuse(tmp_pa
     link.symlink_to(path)
     with pytest.raises(PrivacyUnavailable):
         load_control(link)
+
+
+def try_private_lock(journal):
+    try:
+        with journal.lock():
+            return True
+    except PrivacyUnavailable:
+        return False
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "O_NOFOLLOW"),
+    reason="Private file boundary requires native no-follow semantics",
+)
+async def test_same_task_nested_journal_leases_hold_physical_lock_until_last_release(tmp_path):
+    journal = SuppressionJournal(control(tmp_path))
+    journal.initialize_for_operator()
+    outer, inner = journal.lock(), journal.lock()
+    outer.__enter__()
+    inner.__enter__()
+    try:
+        assert journal.verified_locked()[1].seq == 0
+        outer.__exit__(None, None, None)
+        # Non-LIFO release models the async transaction and pool lease lifetimes.
+        # Another OS thread inherits context through to_thread, but cannot borrow.
+        assert await asyncio.to_thread(try_private_lock, journal) is False
+    finally:
+        inner.__exit__(None, None, None)
+    assert await asyncio.to_thread(try_private_lock, journal) is True
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "O_NOFOLLOW"),
+    reason="Private file boundary requires native no-follow semantics",
+)
+async def test_child_task_inherits_context_but_cannot_borrow_active_parent_lease(tmp_path):
+    journal = SuppressionJournal(control(tmp_path))
+    journal.initialize_for_operator()
+
+    async def child():
+        return try_private_lock(journal)
+
+    with journal.lock():
+        assert await asyncio.create_task(child()) is False
+        with journal.lock():
+            assert journal.verified_locked()[1].seq == 0
+    assert await asyncio.create_task(child()) is True
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "O_NOFOLLOW"),
+    reason="Private file boundary requires native no-follow semantics",
+)
+async def test_inactive_inherited_reference_does_not_extend_or_revive_parent_authority(tmp_path):
+    journal = SuppressionJournal(control(tmp_path))
+    journal.initialize_for_operator()
+    gate = asyncio.Event()
+
+    async def child():
+        await gate.wait()
+        return try_private_lock(journal)
+
+    with journal.lock():
+        pending = asyncio.create_task(child())
+    gate.set()
+    assert await pending is True
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "O_NOFOLLOW"),
+    reason="Private file boundary requires native no-follow semantics",
+)
+async def test_reentrant_lease_rejects_key_or_scope_rotation_under_same_task(tmp_path):
+    config = control(tmp_path)
+    journal = SuppressionJournal(config)
+    journal.initialize_for_operator()
+    with journal.lock():
+        for patch in (
+            {"artifact_key": secrets.token_hex(32)},
+            {"journal_key": secrets.token_hex(32)},
+            {"instance_id": secrets.token_hex(16)},
+        ):
+            rotated = PrivacyControl.model_validate({**config.model_dump(), **patch})
+            with pytest.raises(PrivacyUnavailable):
+                with SuppressionJournal(rotated).lock():
+                    pytest.fail("Rotated authority borrowed an existing lease")
+        assert await asyncio.to_thread(try_private_lock, journal) is False
+    assert await asyncio.to_thread(try_private_lock, journal) is True
