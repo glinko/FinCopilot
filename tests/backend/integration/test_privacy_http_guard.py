@@ -118,3 +118,40 @@ async def test_configured_privacy_preserves_metadata_denials_during_financial_se
         )
         codes = [row.status_code for row in responses]
         assert codes == [200, 404, 200, 200, 200, 200], "HTTP statuses=" + str(codes)
+
+
+async def test_admitted_financial_waiters_leave_pool_available_for_metadata(
+    ledger, lifecycle_http, lifecycle_control
+):
+    from fincopilot_api.privacy_admission import FINANCIAL_REQUEST
+
+    client, login, _, _, app = lifecycle_http
+    headers = await login()
+    wrong = {**headers, "X-Tenant-Id": str(uuid4())}
+    journal = SuppressionJournal(load_control(lifecycle_control))
+    started = [asyncio.Event() for _ in range(3)]
+
+    async def admitted(index):
+        token = FINANCIAL_REQUEST.set(True)
+        try:
+            async with app.state.sessions() as session:
+                async with session.begin():
+                    started[index].set()
+                    return await session.scalar(text("SELECT 1"))
+        finally:
+            FINANCIAL_REQUEST.reset(token)
+
+    tasks = []
+    try:
+        # They were admitted before a competing local authority operation.
+        # Waiting for that authority must not reserve every database slot.
+        with journal.lock():
+            tasks = [asyncio.create_task(admitted(index)) for index in range(3)]
+            await asyncio.gather(*(event.wait() for event in started))
+            await asyncio.sleep(0.05)
+            response = await client.get("/api/v1/workspaces", headers=wrong)
+            code = response.status_code
+    finally:
+        results = await asyncio.gather(*tasks)
+    assert results == [1, 1, 1]
+    assert code == 404, "Metadata HTTP status=" + str(code)
