@@ -231,6 +231,16 @@ async def checked(self, *args, **kwargs):
             print("isolated_identity_fault sql_" + code, file=sys.stderr, flush=True)
         raise
 AsyncSession.execute = checked
+from redis.asyncio import Redis
+from redis.exceptions import MaxConnectionsError
+command = Redis.execute_command
+async def checked_cache(self, *args, **kwargs):
+    try:
+        return await command(self, *args, **kwargs)
+    except MaxConnectionsError:
+        print("isolated_identity_fault cache_pool_exhausted", file=sys.stderr, flush=True)
+        raise
+Redis.execute_command = checked_cache
 from fincopilot_api.cli import main
 sys.argv = ["fincopilot-api", "serve"]
 main()
@@ -576,7 +586,7 @@ print('ok')
                     message = safe.group(0)
                     diagnostic = compose("logs", "--no-color", "--tail", "100", "api")
                     faults = re.findall(
-                        r"isolated_identity_fault (database_pool_timeout|sql_55P03|sql_57014|sql_40P01)\b",
+                        r"isolated_identity_fault (database_pool_timeout|cache_pool_exhausted|sql_55P03|sql_57014|sql_40P01)\b",
                         diagnostic,
                     )
                     if faults:
