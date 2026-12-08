@@ -63,6 +63,10 @@ The later [Plaid/numbering amendment](../implementation/phase-02/reports/PLAID_N
 records the38-task metadata refresh from0a2a068: P2-25 Plaid Sandbox integration,
 P2-38 phase closure, all steps pending and the application release unchanged.
 The previous P1-19 application receipt remains historical.
+The [review-decision receipt](../implementation/phase-02/reports/REVIEW_DECISIONS_AND_REVALIDATION.md)
+records the later60c64cb metadata publication: all ten maintainer choices,
+concrete38-step acceptance mapping and bounded later-phase delivery summaries,
+with the current application release, phase states and schedules preserved.
 The later P1-20 progress-only refresh is recorded in the
 [P1-20 report](../implementation/phase-01/reports/P1-20_REPORT.md).
 The original checklist publication is recorded in the

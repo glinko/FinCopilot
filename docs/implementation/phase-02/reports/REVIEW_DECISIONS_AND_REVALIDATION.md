@@ -1,7 +1,7 @@
 # Phase02 review decisions, acceptance mapping and repeated package review
 
 Date: 2026-12-08 (America/New_York). Status: maintainer-requested documentation
-revision; structural and native checks passed; main integration/metadata publication pending. No Phase02 implementation,
+revision; structural/native checks passed, merged to main and roadmap metadata published. No Phase02 implementation,
 pack/phase acceptance or new infrastructure/provider activation is claimed.
 
 ## Authority and inspected baseline
@@ -74,10 +74,10 @@ authorized by the newer request; comprehensive Phase03 authoring remains later.
 
 | Check | Command / environment | Actual result |
 |---|---|---|
-| Task/graph/case/link/English/projection checks | Task-local `check-phase02-decisions.py`, existing root `.venv` with API PYTHONPATH | Exit0:38 pending tasks, complete acyclic closure,453 task-case assignments/136 distinct case IDs, all58 phase cases assigned before integration,658 local links; all specs match matrix |
+| Task/graph/case/link/English/projection checks | Task-local `check-phase02-decisions.py`, existing root `.venv` with API PYTHONPATH | Exit0:38 pending tasks, complete acyclic closure,453 task-case assignments/136 distinct case IDs, all58 phase cases assigned before integration,659 local links at publication source; all specs match matrix |
 | Hygiene and whitespace | `python scripts/check_repository.py`; `git diff --cached --check` | Exit0:812 text files, six binary/large references skipped; whitespace check passed |
 | Original references and accepted history | Structural check compares eight source SHA/byte counts, accepted ADRs, Phase01 manifest, curated acceptance/checkpoint/counting | Passed, including the sole documented P2-13 sequencing refinement |
-| Existing projection/publisher tests | Full progress pytest and Linux publisher unittest in isolated checkout | Exit0 at efacff36 in isolated Linux checkout: full progress pytest25 passed/5.24s; publisher unittest17 passed/3.619s; later edits only clarify documentation/fixtures |
+| Existing projection/publisher tests | Full progress pytest and Linux publisher unittest in isolated checkout | Exit0 at final publication source60c64cb: full progress pytest25 passed/5.11s; publisher unittest17 passed/3.971s. Earlier efacff36 run also passed25+17 |
 | Secret-value absence | Tracked-file scan, values suppressed; ignored protected custody untouched | Passed: supplied client ID/secret absent from every tracked file, values suppressed |
 | Financial/provider implementation tests | Not run | Documentation-only; future expected cases are not passing implementation evidence |
 
@@ -113,3 +113,39 @@ preserve prior valid pair and exact runtime markers/images/start times. Record t
 actual source/digest/time and verification in a follow-up receipt. Docs revert
 normally; metadata failure restores the prior progress/sync pair. No app rollout,
 schedule activation or financial data mutation is part of this request.
+
+## Completed main integration and publication receipt
+
+Published at2026-12-08T21:31:56.438374+00:00 from merged/pushed main source
+`60c64cbe2896d0fdb0aab4763130ba366731334e`. Previous metadata source
+`0a2a068f253de4c7b562702688757a69cab30a12` is a verified ancestor.
+Frozen compatible JSON:86,178 bytes, SHA-256
+`ee461bf32238929ec761a5c41a0d980f52eadeed6d1410a8deb227e942c24617`.
+
+Actual deployed API validates the frozen candidate before promotion and actual
+deployed reader returns stale=false after promotion. Phase01/P1-24 and exact
+Phase00/01 task statuses/acceptance remain unchanged. Phase02 has38 pending tasks,
+zero accepted and null mandatory denominator/percentage; early Phase03 follow-ups,
+Phase07 mail transition and principal-wide preference summaries are actually
+present in the served projection. Curated summaries use the existing two-field
+description/outcome contract; no exporter/model/renderer change was required.
+
+Normal-certificate HTTPS GET to
+[roadmap](https://fincopilot.rootnode.cv/roadmap/) returns200. No authenticated
+visual browser session was repeated for this metadata refresh. All six services
+remain healthy; container IDs, immutable images, start times and release/deployment
+marker hashes compare exactly unchanged. Application remains4895818/schema0031.
+
+Publication used an inspected stdlib helper importing no incoming repository code,
+existing operation/snapshot locks, frozen hash/ancestry checks and actual deployed
+parser, with protected prior progress/sync pair and automatic rollback on failure.
+Protected operator archive:
+`/srv/fincopilot/deployment-records/phase02-decisions-metadata-60c64cbe-publication/`;
+prior pair and receipt have mode0600. Helper:
+`/srv/fincopilot/deployment-records/phase02-decisions-metadata-publish.py`.
+
+This receipt is a later documentation commit, not a self-referential snapshot SHA.
+No runtime deployment/migration, provider calls/activation, SMTP/DNS work, schedule
+change or financial/identity data mutation occurred. Original working changes and
+other agents' implementation branches remain intact. All requested decisions and
+test mappings are recorded; phase execution/independent acceptance are still gated.
