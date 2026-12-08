@@ -83,6 +83,24 @@ async def eur_account(ledger):
         )
 
 
+def reference_statement(after=None):
+    # Choose only a trusted query shape. Separate first/next pages preserve the
+    # (tenant, workspace, id) index range without a nullable cursor predicate.
+    following = "" if after is None else "AND t.id>CAST(:after AS uuid)"
+    return text(f"""WITH page AS MATERIALIZED (
+      SELECT t.id,t.tenant_id,t.source_revision FROM app.transactions t
+      WHERE t.tenant_id=:tenant AND t.source_workspace_id=:workspace {following}
+      ORDER BY t.id LIMIT :page_size
+    ) SELECT p.id,v.currency,v.currency_exponent,v.amount_minor,v.status,
+      app.reconciliation_current(p.tenant_id,p.id,'transaction') AS is_current
+    FROM page p LEFT JOIN LATERAL (
+      SELECT v.currency,v.currency_exponent,v.amount_minor,v.status
+      FROM app.transaction_versions v WHERE v.tenant_id=p.tenant_id
+       AND v.source_workspace_id=:workspace AND v.transaction_id=p.id AND v.revision=p.source_revision
+      LIMIT 1
+    ) v ON true ORDER BY p.id""")
+
+
 async def exact_aggregate(ledger, maximum=1000000):
     groups = {}
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -90,19 +108,25 @@ async def exact_aggregate(ledger, maximum=1000000):
         for _ in range(maximum // REFERENCE_PAGE_ROWS + 2):
             rows = (
                 await context.session.execute(
-                    text("""SELECT t.id,v.currency,v.currency_exponent,v.amount_minor
-             FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
-             WHERE t.source_workspace_id=:workspace AND v.status='posted' AND (CAST(:after AS uuid) IS NULL OR t.id>CAST(:after AS uuid))
-             AND app.reconciliation_current(t.tenant_id,t.id,'transaction') ORDER BY t.id LIMIT :page_size"""),
-                    {"workspace": ledger[3].id, "after": after, "page_size": REFERENCE_PAGE_ROWS},
+                    reference_statement(after),
+                    {
+                        "tenant": context.scope.tenant_id,
+                        "workspace": ledger[3].id,
+                        "after": after,
+                        "page_size": REFERENCE_PAGE_ROWS,
+                    },
                 )
             ).all()
             if not rows:
                 break
-            for identity, currency, exponent, minor in rows:
+            for identity, currency, exponent, minor, status, is_current in rows:
+                if status != "posted" or not is_current:
+                    continue
                 key = currency, exponent
                 count, total = groups.get(key, (0, 0))
                 groups[key] = count + 1, total + minor
+            # Cursor advances over the authorized candidate window even when
+            # every record is filtered. Empty matching output is not exhaustion.
             after = rows[-1][0]
             assert sum(value[0] for value in groups.values()) <= maximum
         else:
@@ -116,12 +140,12 @@ async def protected_plan(ledger):
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         value = (
             await context.session.scalar(
-                text("""EXPLAIN (FORMAT JSON)
-          SELECT t.id,v.currency,v.currency_exponent,v.amount_minor FROM app.transactions t
-          JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision
-          WHERE t.source_workspace_id=:workspace AND v.status='posted' AND app.reconciliation_current(t.tenant_id,t.id,'transaction')
-          ORDER BY t.id LIMIT :page_size"""),
-                {"workspace": ledger[3].id, "page_size": REFERENCE_PAGE_ROWS},
+                text("EXPLAIN (FORMAT JSON) " + str(reference_statement())),
+                {
+                    "tenant": context.scope.tenant_id,
+                    "workspace": ledger[3].id,
+                    "page_size": REFERENCE_PAGE_ROWS,
+                },
             )
         )[0]["Plan"]
     pending, names = [value], set()
