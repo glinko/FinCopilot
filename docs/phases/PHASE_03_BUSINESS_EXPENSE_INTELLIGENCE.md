@@ -12,6 +12,15 @@
 
 ## 3.0. Mandatory pre-implementation reconciliation
 
+The 2026-12-08 [end-user context contract](../product/END_USER_ACCESS.md) and
+[PLAN-END-USER-001](../implementation/END_USER_ACCESS_PLAN.md) carry forward Business
+and Unified access boundaries. Business attribution or tax-review purpose grants
+no personal-source access and establishes neither deductibility nor reimbursement.
+Existing ADR-021/022 recipient shares retain their exact eight-field read-only
+projection; categories, files, exports, broader recipients or source navigation
+require separate approved disclosure contracts. This handoff changes no Phase 3
+execution/acceptance state or financial/legal approval requirement.
+
 ### 3.0.1. Instructions for Codex and maintainers
 
 Before generating implementation code, read `AGENTS.md`, `PROJECT_VISION.md`, the current Phase 0–2 specifications and completion reports, accepted ADRs, migrations, domain models, API definitions, tests and deployment configuration. Locate the actual Phase 2 specification by repository contents rather than assuming its filename. Inspect the current branch and working tree; preserve unrelated changes. Record the baseline commit SHA and do not assume that a planned feature has been implemented merely because it appears in a prior specification.

@@ -1,5 +1,17 @@
 # Access and audit controls — P0-11
 
+## End-user context boundary — 2026-12-08
+
+[END-USER-2026-12-08](../product/END_USER_ACCESS.md) consolidates Personal, Household,
+Business and Unified authority and English UI requirements. Context, economic
+ownership and attribution are not permission grants. Current Owner/source/consent
+checks and the separately granted ADR-021/022 actual-recipient exception remain
+unchanged; general household sharing and workspace roles are not enabled here.
+Unified computes a same-tenant permitted selection, not a financial Owner or
+bulk-write scope. No hidden-source names/counts, implicit financial access from
+tenant/system roles or consent from a context switch. See the [draft development
+mapping](../implementation/END_USER_ACCESS_PLAN.md) for Phase 2 and privacy handoff.
+
 ## System administration role boundary — implementation pending
 
 The maintainer requested [system administration scope](../product/SYSTEM_ADMINISTRATION.md)

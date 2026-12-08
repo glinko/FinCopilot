@@ -1,5 +1,15 @@
 # UI foundation and route map
 
+The 2026-12-08 [end-user matrix and English copy](../product/END_USER_ACCESS.md)
+define Personal, Household, Business and Unified dashboard boundaries, with
+[draft mapping into existing Phase 2 tasks](../implementation/END_USER_ACCESS_PLAN.md).
+Expose only permitted contexts and evidence, explicit period/currency/reporting
+basis, freshness and coverage. Context/presentation selection grants no source,
+household or recipient permission. Unified writes resolve an exact resource;
+partial/unknown/denied/conflict states never become zero or hidden-source metadata.
+Do not add live controls for planned analytics/sharing/privacy features. Tenant
+and system administration retain their separate authority and navigation.
+
 System administration has a documented [role/data/action boundary and English
 copy](../product/SYSTEM_ADMINISTRATION.md) and [draft delivery track](../implementation/SYSTEM_ADMINISTRATION_PLAN.md),
 dated 2026-12-08. Its planned console is distinct from tenant administration and

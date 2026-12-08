@@ -1,5 +1,14 @@
 # Workspace authorization and source privacy
 
+The 2026-12-08 [end-user context matrix](../product/END_USER_ACCESS.md) documents
+Personal, Household, Business and Unified without expanding the current Owner
+source boundary or the exact ADR-021/022 recipient exception below. Household
+membership/joint ownership and Business attribution do not authorize private
+sources. Unified is a same-tenant computed selection, never another owner or a
+cross-context write grant. New shared access, roles and projection fields require
+their own approved contracts under the [draft plan](../implementation/END_USER_ACCESS_PLAN.md).
+The source-bound historical table and later narrow exception remain evidence.
+
 Current CR-0001 source06; [ADR-014](../decisions/ADR-014-tenancy.md) governs tenant
 scope. Historical06 behavior is preserved in its original report/source receipt;
 current implementation awaits independent review and is not deployed to shared VM.

@@ -1,5 +1,13 @@
 # Processing consent — P0-11
 
+The 2026-12-08 [end-user context contract](../product/END_USER_ACCESS.md) preserves
+these consent boundaries for Personal, Household, Business and Unified. Selecting
+a context, joining a household/business, receiving an allocation or holding an
+administrative role cannot grant consent on another person's behalf. Unified
+combines only separately authorized inputs. Disconnect, withdrawal, retained
+history, export and erasure remain distinct; planned [dashboard/privacy work](../implementation/END_USER_ACCESS_PLAN.md)
+does not activate an unimplemented lifecycle service or revive revoked access.
+
 Status: implementation contract submitted for independent review; synthetic
 Phase0 only. Consent is independent of identity, active tenant membership,
 workspace permission, legal ownership and provider authorization. It cannot grant
