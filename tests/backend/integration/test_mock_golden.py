@@ -22,6 +22,7 @@ from test_mock_scenarios import source as source
 from test_mock_scenarios import sync_source as sync_source
 
 pytestmark = pytest.mark.integration
+LOOKUP_INDEX = "transaction_account_external_lookup"
 
 
 def closed_failure(error):
@@ -52,20 +53,105 @@ def closed_failure(error):
     return chain
 
 
-async def financial_fingerprint(ledger, migration_engine):
-    async with tenant_transaction(ledger[0], ledger[1]) as context:
-        rows = (
-            await context.session.execute(
-                text(
-                    "SELECT t.id::text,t.external_id,t.source_revision,v.amount_minor,v.currency,v.currency_exponent,v.status "
-                    "FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id "
-                    "AND v.transaction_id=t.id AND v.revision=t.source_revision "
-                    "WHERE t.source_workspace_id=:workspace AND app.reconciliation_current(t.tenant_id,t.id,'transaction') "
-                    "ORDER BY t.id"
+def lookup_structure(migration_engine):
+    with migration_engine.connect() as database:
+        row = database.execute(
+            text(
+                "SELECT i.indnkeyatts,i.indisunique,i.indisvalid,i.indexprs IS NULL,i.indpred IS NULL,"
+                "array_agg(a.attname ORDER BY k.ordinality) FROM pg_index i "
+                "JOIN pg_class ix ON ix.oid=i.indexrelid JOIN pg_namespace n ON n.oid=ix.relnamespace "
+                "CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY k(attnum,ordinality) "
+                "JOIN pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=k.attnum "
+                "WHERE n.nspname='app' AND ix.relname=:index "
+                "GROUP BY i.indnkeyatts,i.indisunique,i.indisvalid,(i.indexprs IS NULL),(i.indpred IS NULL)"
+            ),
+            {"index": LOOKUP_INDEX},
+        ).one()
+    assert tuple(row[:5]) == (3, False, True, True, True)
+    assert row[5] == ["tenant_id", "account_id", "external_id", "id", "source_revision"]
+
+
+def lookup_plan(migration_engine, ledger, records):
+    """Fixed synthetic absent-key lookup; print no expression, literal or UUID."""
+    with migration_engine.connect() as database:
+        account = database.scalar(
+            text(
+                "SELECT id FROM app.accounts WHERE tenant_id=:tenant "
+                "AND source_workspace_id=:workspace ORDER BY id LIMIT 1"
+            ),
+            {"tenant": ledger[3].tenant_id, "workspace": ledger[3].id},
+        )
+        plan = database.scalar(
+            text(
+                "EXPLAIN (ANALYZE,FORMAT JSON) SELECT id,source_revision FROM app.transactions "
+                "WHERE tenant_id=:tenant AND account_id=:account AND external_id=:external"
+            ),
+            {
+                "tenant": ledger[3].tenant_id,
+                "account": account,
+                "external": "synthetic-golden-absent-lookup-probe",
+            },
+        )[0]
+    assert account is not None
+    nodes = []
+    pending = [plan["Plan"]]
+    while pending:
+        node = pending.pop()
+        kind, index = node["Node Type"], node.get("Index Name")
+        nodes.append((kind, index))
+        pending.extend(node.get("Plans", []))
+    assert any(
+        kind in {"Index Scan", "Index Only Scan", "Bitmap Index Scan"} and index == LOOKUP_INDEX
+        for kind, index in nodes
+    )
+    # Output is a closed structural record, never the raw EXPLAIN JSON.
+    print(
+        json.dumps(
+            {
+                "probe": "canonical_account_external_lookup",
+                "records": records,
+                "index": LOOKUP_INDEX,
+                "node": next(
+                    kind
+                    for kind, index in nodes
+                    if index == LOOKUP_INDEX
+                    and kind in {"Index Scan", "Index Only Scan", "Bitmap Index Scan"}
                 ),
-                {"workspace": ledger[3].id},
-            )
-        ).all()
+                "rows": plan["Plan"]["Actual Rows"],
+                "execution_ms": plan["Execution Time"],
+            }
+        )
+    )
+
+
+async def financial_fingerprint(ledger, migration_engine):
+    rows = []
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        # Keep each restricted statement bounded; every row remains authorized
+        # and included in the exact independent fingerprint, totals and ID audit.
+        # One transaction holds current tenant/source roots through all pages.
+        after = None
+        for _ in range(41):
+            page = (
+                await context.session.execute(
+                    text(
+                        "SELECT t.id::text,t.external_id,t.source_revision,v.amount_minor,v.currency,v.currency_exponent,v.status "
+                        "FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id "
+                        "AND v.transaction_id=t.id AND v.revision=t.source_revision "
+                        "WHERE t.source_workspace_id=:workspace "
+                        + ("AND t.id>CAST(:after AS uuid) " if after else "")
+                        + "AND app.reconciliation_current(t.tenant_id,t.id,'transaction') "
+                        "ORDER BY t.id LIMIT 250"
+                    ),
+                    {"workspace": ledger[3].id, "after": after},
+                )
+            ).all()
+            rows.extend(page)
+            if not page:
+                break
+            after = page[-1][0]
+        else:
+            pytest.fail("Golden current-view pagination exceeded exact10000 bound")
     expected = ORACLE["golden"]
     assert (
         len(rows)
@@ -110,6 +196,7 @@ async def financial_fingerprint(ledger, migration_engine):
 async def test_ten_thousand_golden_pages_replay_keeps_ids_versions_events(
     scenario_source, mock_binding, ledger, migration_engine
 ):
+    lookup_structure(migration_engine)
     source = await scenario_source(1, records=10000)
     original = None
     for replay in range(2):
@@ -124,6 +211,8 @@ async def test_ten_thousand_golden_pages_replay_keeps_ids_versions_events(
                     f"golden page failed: replay={replay} page={page} db={closed_failure(error)!r}"
                 ) from None
             assert result == ("complete" if page == 99 else "more")
+            if replay == 0 and page == 59:
+                lookup_plan(migration_engine, ledger, records=6000)
         assert (
             await execute_page(mock_binding[1], hint, mock_binding[2], source.readers(limit=100))
             == "idle"
