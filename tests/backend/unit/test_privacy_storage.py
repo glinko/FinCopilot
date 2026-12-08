@@ -1,0 +1,196 @@
+"""Real AEAD and independent-head rollback/tamper negatives, no fixture secrets."""
+
+import json
+import os
+import secrets
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from fincopilot_api.privacy_storage import (
+    ZERO,
+    ArtifactCipher,
+    ArtifactContext,
+    JournalCodec,
+    PrivacyControl,
+    PrivacyUnavailable,
+    SuppressionIntent,
+    SuppressionJournal,
+    canonical,
+    load_control,
+)
+from pydantic import ValidationError
+
+
+def intent(**patch):
+    return SuppressionIntent.model_validate(
+        dict(
+            operation_id=uuid4(),
+            tenant_id=uuid4(),
+            actor_id=uuid4(),
+            workspace_id=uuid4(),
+            kind="delete",
+            consent_id=None,
+            **patch,
+        )
+    )
+
+
+def artifact():
+    return ArtifactContext(
+        job_id=uuid4(),
+        tenant_id=uuid4(),
+        requester_id=uuid4(),
+        scope_digest=secrets.token_hex(32),
+        ordinal=0,
+        expires_at=500,
+    )
+
+
+def test_real_encryption_is_bound_to_actor_tenant_scope_chunk_and_expiry():
+    context = artifact()
+    cipher = ArtifactCipher(secrets.token_hex(32), 1024)
+    payload = b'{"amount_minor":"-9007199254740993","currency":"USD"}'
+    encrypted = cipher.seal(payload, context)
+    assert payload not in encrypted
+    assert cipher.open(encrypted, context, now=499) == payload
+    for patch in (
+        {"job_id": uuid4()},
+        {"tenant_id": uuid4()},
+        {"requester_id": uuid4()},
+        {"scope_digest": secrets.token_hex(32)},
+        {"ordinal": 1},
+        {"expires_at": 501},
+    ):
+        with pytest.raises(PrivacyUnavailable):
+            cipher.open(encrypted, context.model_copy(update=patch), now=499)
+    for now in (500, 501, True):
+        with pytest.raises(PrivacyUnavailable):
+            cipher.open(encrypted, context, now=now)
+
+
+def test_encrypted_bytes_tamper_or_bounds_never_return_partial_plaintext():
+    cipher = ArtifactCipher(secrets.token_hex(32), 1024)
+    context = artifact()
+    encrypted = cipher.seal(b"synthetic-private-record", context)
+    for damaged in (encrypted[:-1], encrypted + b"x", bytes([encrypted[0] ^ 1]) + encrypted[1:]):
+        with pytest.raises(PrivacyUnavailable) as error:
+            cipher.open(damaged, context, now=1)
+        assert "synthetic-private" not in str(error.value)
+    for payload in (b"", b"x" * 1025):
+        with pytest.raises(PrivacyUnavailable):
+            cipher.seal(payload, context)
+
+
+def chain():
+    codec = JournalCodec(secrets.token_hex(32))
+    first = codec.entry(intent(), codec.head(0, ZERO))
+    second = codec.entry(intent(), codec.head(first.seq, first.mac))
+    raw = b"".join(canonical(row.model_dump(mode="json")) + b"\n" for row in (first, second))
+    return codec, first, second, raw, codec.head(second.seq, second.mac)
+
+
+def test_newer_independent_head_rejects_an_authentic_older_financial_authority():
+    codec, first, second, raw, head = chain()
+    assert codec.verify(raw, head) == [first, second]
+    older = canonical(first.model_dump(mode="json")) + b"\n"
+    # The first entry is genuinely signed. The latest external head still rejects rollback.
+    with pytest.raises(PrivacyUnavailable):
+        codec.verify(older, head)
+    with pytest.raises(PrivacyUnavailable):
+        codec.verify(b"", head)
+
+
+def test_journal_tamper_reorder_duplicate_or_partial_tail_fail_closed():
+    codec, first, second, raw, head = chain()
+    lines = raw.splitlines(keepends=True)
+    changed = json.loads(lines[0])
+    changed["workspace_id"] = str(uuid4())
+    for damaged in (
+        raw[:-1],
+        lines[1] + lines[0],
+        lines[0] + raw,
+        canonical(changed) + b"\n" + lines[1],
+    ):
+        with pytest.raises(PrivacyUnavailable):
+            codec.verify(damaged, head)
+    with pytest.raises(PrivacyUnavailable):
+        codec.verify(raw, head.model_copy(update={"seq": 1}))
+
+
+def test_journal_accepts_only_minimum_closed_opaque_authority_fields():
+    value = intent().model_dump()
+    for key in ("amount_minor", "merchant", "provider_token", "user_email", "raw_payload"):
+        with pytest.raises(ValidationError):
+            SuppressionIntent.model_validate({**value, key: "private"})
+    with pytest.raises(ValidationError):
+        SuppressionIntent.model_validate({**value, "kind": "revoke", "consent_id": None})
+    with pytest.raises(ValidationError):
+        SuppressionIntent.model_validate({**value, "kind": "delete", "consent_id": uuid4()})
+
+
+def control(tmp_path: Path):
+    journal = tmp_path / "journal"
+    head = tmp_path / "operator-head"
+    journal.mkdir(mode=0o700)
+    head.mkdir(mode=0o700)
+    return PrivacyControl(
+        instance_id=secrets.token_hex(16),
+        artifact_key=secrets.token_hex(32),
+        journal_key=secrets.token_hex(32),
+        journal_path=journal / "intents.jsonl",
+        head_path=head / "trusted.json",
+        proof_seconds=15,
+        artifact_seconds=60,
+        chunk_bytes=1024,
+        max_artifact_bytes=2048,
+    )
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "O_NOFOLLOW"),
+    reason="Private file boundary requires native no-follow semantics",
+)
+def test_real_private_journal_requires_explicit_bootstrap_and_separate_authority(tmp_path):
+    config = control(tmp_path)
+    journal = SuppressionJournal(config)
+    with pytest.raises(PrivacyUnavailable):
+        journal.verified()
+    journal.initialize_for_operator()
+    assert journal.verified()[1].seq == 0
+    value = intent()
+    first = journal.append(value)
+    assert first.seq == 1 and journal.append(value) == first
+    assert len(journal.verified()[0]) == 1
+    with pytest.raises(PrivacyUnavailable):
+        journal.append(value.model_copy(update={"workspace_id": uuid4()}))
+    latest_head = config.head_path.read_bytes()
+    config.journal_path.write_bytes(b"")
+    assert config.head_path.read_bytes() == latest_head
+    with pytest.raises(PrivacyUnavailable):
+        journal.verified()
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "O_NOFOLLOW"),
+    reason="Private file boundary requires native no-follow semantics",
+)
+def test_control_rejects_permissive_secret_file_symlink_and_bff_key_reuse(tmp_path):
+    config = control(tmp_path)
+    path = tmp_path / "privacy-control.private.json"
+    data = config.model_dump(mode="json")
+    data["artifact_key"] = config.artifact_key.get_secret_value()
+    data["journal_key"] = config.journal_key.get_secret_value()
+    path.write_bytes(canonical(data))
+    path.chmod(0o600)
+    assert load_control(path).proof_seconds == 15
+    with pytest.raises(PrivacyUnavailable):
+        load_control(path, forbidden_keys=(config.artifact_key.get_secret_value(),))
+    path.chmod(0o644)
+    with pytest.raises(PrivacyUnavailable):
+        load_control(path)
+    path.chmod(0o600)
+    link = tmp_path / "linked.private.json"
+    link.symlink_to(path)
+    with pytest.raises(PrivacyUnavailable):
+        load_control(link)
