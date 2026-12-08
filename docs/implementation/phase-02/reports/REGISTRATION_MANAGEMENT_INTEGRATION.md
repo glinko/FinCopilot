@@ -70,8 +70,8 @@ pending with no approved mandatory denominator/percentage or execution authority
 |---|---|
 | Graph/schema/spec/case/link/English validation | Exit0:52 pending tasks, complete acyclic closure,720 case assignments/202 distinct required case IDs,62 preserved source cases+10 internal cases, six named later L2/L3-only IDs,632 local links; all step tables match matrix |
 | Phase01/accepted ADR/acceptance/reference/source preservation | Passed: no staged Phase01 changes; accepted ADRs/curated acceptance/checkpoint preserved, three source draft hashes and eight original design hashes unchanged |
-| Existing progress projection tests and publisher trust/rollback tests | Exit0 at5616a7ca in isolated Linux checkout: full progress pytest25 passed/5.19s; publisher unittest17 passed/1.392s. No financial/identity/provider implementation is claimed. |
-| Repository hygiene/whitespace and focused Python style | Exit0:832 text files, six binary/large references skipped; whitespace and progress-test Ruff check/format passed |
+| Existing progress projection tests and publisher trust/rollback tests | Exit0 after rebase at757f42a7: full progress pytest25 passed/5.42s; publisher unittest17 passed/1.300s. Initial5616a7ca also passed25+17; no new financial/identity/provider implementation is claimed. |
+| Repository hygiene/whitespace and focused Python style | Exit0 after rebase:863 text files, six binary/large references skipped; whitespace and progress-test Ruff check/format passed |
 | Secret-value absence, values suppressed | Passed: supplied secret/client values absent from every tracked file; values suppressed |
 | Hosted reader/source ancestry/metadata-only publication | Pending |
 | Financial/identity/provider implementation tests | Not run; no implementation is added and future cases are not passing evidence |
