@@ -325,7 +325,7 @@ class QuilttClient:
             if method == "GET"
             else {
                 SCHEMA: "schema",
-                ACCOUNTS: "inventory",
+                ACCOUNTS: "balance",
                 CONNECTOR: "inventory",
                 TRANSACTIONS: "bank_page",
                 BANK_TRANSACTIONS: "bank_page",
