@@ -405,12 +405,8 @@
     "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-38": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-25": "Planned integration; no credential-validity, hosted connectivity or data-manipulation result is claimed.",
-    "P1-23": [
-      "Maintainer accepted the verified synthetic implementation; load testing on the current host is deferred. Financial/security checks remain required."
-    ],
-    "P1-25": [
-      "Maintainer accepted the verified synthetic implementation; load testing on the current host is deferred. Financial/security checks remain required."
-    ]
+    "P1-23": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate.",
+    "P1-25": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate."
   },
   "tests": {
     "P0-07": [
