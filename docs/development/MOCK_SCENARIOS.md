@@ -38,6 +38,12 @@ amounts/status/revision, transaction event counts and qualified history/readines
 outcomes. Input byte hashes pin deterministic source serialization; independent
 signed arithmetic checks the financial totals separately. Actual source ownership,
 permission and consent are established by isolated fixtures, never by the seed.
+Historical runs S04/S06/S07/S11 retain partial-source issue evidence even after
+successful Owner reconciliation. Their exact issue reasons are independently
+asserted; resolving a canonical record never rewrites that capture history.
+Overall readiness remains separately unknown where trustworthy coverage/clocks
+are missing. S10 is partial during an unfinished page sequence and returns to
+unknown coverage after all its pages finish with zero source issues.
 
 | # | Source/control stimulus | Actual restricted integration assertion |
 |---|---|---|

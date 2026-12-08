@@ -196,6 +196,17 @@ async def assert_oracle(number, ledger, engine, hint):
     view = await state(ledger, hint)
     assert view["stage"] == "complete" and view["available_pages_exhausted"]
     assert view["history_coverage"] == expected["history_after_success"]
+    with engine.connect() as db:
+        issues = sorted(
+            db.execute(
+                text("SELECT reason FROM app.sync_issues WHERE run_id=:run"),
+                {"run": hint.run_id},
+            )
+            .scalars()
+            .all()
+        )
+    assert view["issues"] == len(issues)
+    assert issues == expected["sync_issue_reasons"]
     assert view["total"] is view["percentage"] is None
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         quality = await data_quality.evaluate(

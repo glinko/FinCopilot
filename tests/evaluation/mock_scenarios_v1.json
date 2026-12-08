@@ -15,7 +15,8 @@
         "transaction.created": 1
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "2": {
       "records": [
@@ -29,7 +30,8 @@
         "transaction.created": 1
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "3": {
       "records": [
@@ -43,7 +45,8 @@
         "transaction.created": 1
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "4": {
       "records": [
@@ -57,8 +60,11 @@
         "transaction.created": 1,
         "transaction.updated": 1
       },
-      "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "history_after_success": "partial",
+      "quality_status": "unknown",
+      "sync_issue_reasons": [
+        "source_revision_requires_reconciliation"
+      ]
     },
     "5": {
       "records": [
@@ -74,7 +80,8 @@
         "transaction.posted": 1
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "6": {
       "records": [
@@ -88,8 +95,11 @@
         "transaction.created": 1,
         "transaction.updated": 1
       },
-      "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "history_after_success": "partial",
+      "quality_status": "unknown",
+      "sync_issue_reasons": [
+        "source_revision_requires_reconciliation"
+      ]
     },
     "7": {
       "records": [
@@ -103,8 +113,11 @@
         "transaction.created": 1,
         "transaction.removed": 1
       },
-      "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "history_after_success": "partial",
+      "quality_status": "unknown",
+      "sync_issue_reasons": [
+        "source_revision_requires_reconciliation"
+      ]
     },
     "8": {
       "records": [
@@ -118,7 +131,8 @@
         "transaction.created": 1
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "9": {
       "records": [
@@ -132,7 +146,8 @@
         "transaction.created": 1
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "10": {
       "records": [
@@ -151,7 +166,8 @@
         "transaction.created": 2
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "11": {
       "records": [
@@ -164,8 +180,11 @@
       "transaction_events": {
         "transaction.created": 1
       },
-      "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "history_after_success": "partial",
+      "quality_status": "unknown",
+      "sync_issue_reasons": [
+        "source_mapping_requires_reconciliation"
+      ]
     },
     "12": {
       "records": [
@@ -181,7 +200,8 @@
         "transaction.enriched": 2
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "13": {
       "records": [
@@ -195,7 +215,8 @@
         "transaction.created": 1
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "14": {
       "records": [
@@ -209,7 +230,8 @@
         "transaction.created": 2
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     },
     "15": {
       "records": [
@@ -223,7 +245,8 @@
         "transaction.created": 1
       },
       "history_after_success": "unknown",
-      "quality_status": "unknown"
+      "quality_status": "unknown",
+      "sync_issue_reasons": []
     }
   },
   "golden": {
