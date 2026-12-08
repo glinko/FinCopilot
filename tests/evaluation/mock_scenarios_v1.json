@@ -1,0 +1,240 @@
+{
+  "version": "scenario-v1",
+  "seed": 17,
+  "reference_date": "2026-12-01",
+  "cases": {
+    "1": {
+      "records": [
+        [
+          1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "2": {
+      "records": [
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "3": {
+      "records": [
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "4": {
+      "records": [
+        [
+          -1267,
+          "posted",
+          2
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1,
+        "transaction.updated": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "5": {
+      "records": [
+        [
+          -1267,
+          "posted",
+          2
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 2,
+        "transaction.updated": 1,
+        "transaction.posted": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "6": {
+      "records": [
+        [
+          -1267,
+          "posted",
+          2
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1,
+        "transaction.updated": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "7": {
+      "records": [
+        [
+          -1017,
+          "removed",
+          2
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1,
+        "transaction.removed": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "8": {
+      "records": [
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "9": {
+      "records": [
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "10": {
+      "records": [
+        [
+          -2017,
+          "posted",
+          1
+        ],
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 2
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "11": {
+      "records": [
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "12": {
+      "records": [
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1,
+        "transaction.classified": 1,
+        "transaction.enriched": 2
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "13": {
+      "records": [
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "14": {
+      "records": [
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 2
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    },
+    "15": {
+      "records": [
+        [
+          -1017,
+          "posted",
+          1
+        ]
+      ],
+      "transaction_events": {
+        "transaction.created": 1
+      },
+      "history_after_success": "unknown",
+      "quality_status": "unknown"
+    }
+  },
+  "golden": {
+    "records": 10000,
+    "currency": "USD",
+    "currency_exponent": 2,
+    "positive_count": 2000,
+    "negative_count": 8000,
+    "positive_minor": "2121787",
+    "negative_minor": "-4908408",
+    "net_minor": "-2786621",
+    "source_sha256": "4fb760637de8bf8831e06e2ddec4d4daf3b20220b6c595dd09e27701d8e2fdff"
+  }
+}
