@@ -52,6 +52,74 @@ PROFILE = MetricProfile(
 )
 
 
+@pytest.fixture
+async def comparable_balance_source(ledger, trusted_history_source, migration_engine):
+    """Delete this test's balance children before the shared source parent ends."""
+    selected_source = trusted_history_source
+    tenant = ledger[3].tenant_id
+    binding = selected_source[0][0]
+    assert tenant == ledger[0].kw["info"]["tenant_id"]
+    params = {
+        "tenant": tenant,
+        "binding": binding,
+        "workspace": ledger[3].id,
+        "namespace": ledger[0].kw["info"]["namespace_id"],
+    }
+    settings = load_migration_settings()
+    try:
+        yield selected_source
+    finally:
+        # Only this nonce's synthetic balance observations are owned here.
+        # Parent cleanup must retain its FK until these children are gone.
+        with migration_engine.begin() as db:
+            assert tuple(
+                db.execute(
+                    text(
+                        "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+                    )
+                ).one()
+            ) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+            assert tuple(
+                db.execute(
+                    text(
+                        "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "
+                        "FROM pg_roles WHERE rolname=current_user"
+                    )
+                ).one()
+            ) == ("fincopilot_migrator", False, False, False, False, False)
+            assert (
+                db.scalar(text("SELECT slug FROM app.tenants WHERE id=:tenant"), params)
+                == "finance-" + tenant.hex
+            )
+            assert tuple(
+                db.execute(
+                    text(
+                        "SELECT provider,environment FROM app.provider_namespaces "
+                        "WHERE tenant_id=:tenant AND id=:namespace"
+                    ),
+                    params,
+                ).one()
+            ) == ("mock", "synthetic")
+            assert tuple(
+                db.execute(
+                    text(
+                        "SELECT c.adapter,c.environment,p.authorized_user_id FROM app.provider_source_bindings b "
+                        "JOIN app.provider_configurations c ON c.tenant_id=b.tenant_id AND c.id=b.configuration_id "
+                        "JOIN app.provider_profiles p ON p.tenant_id=b.tenant_id AND p.id=b.profile_id "
+                        "WHERE b.tenant_id=:tenant AND b.id=:binding AND b.workspace_id=:workspace"
+                    ),
+                    params,
+                ).one()
+            ) == ("mock", "synthetic", ledger[1].id)
+            db.execute(
+                text(
+                    "DELETE FROM app.balance_snapshots WHERE tenant_id=:tenant AND binding_id=:binding "
+                    "AND source_workspace_id=:workspace"
+                ),
+                params,
+            )
+
+
 async def record(
     ledger, target, reference, current, available=None, *, at=NOW, credit=None, limit=None
 ):
@@ -293,20 +361,20 @@ async def test_current_balance_read_fences_revocation_and_saved_selection_never_
 
 
 async def test_actual_comparable_snapshot_delta_warns_on_cash_mismatch_without_balancing_records(
-    ledger, trusted_history_source
+    ledger, comparable_balance_source
 ):
     from fincopilot_api.providers.mock import DAY
     from test_income_cashflow import METRICS
     from test_income_cashflow import PROFILE as income_profile
 
-    _, _, accounts = trusted_history_source
-    await acquire_history(ledger, trusted_history_source)
+    _, _, accounts = comparable_balance_source
+    await acquire_history(ledger, comparable_balance_source)
     start = datetime.combine(DAY, datetime.min.time(), timezone.utc)
     end = start + timedelta(days=1)
     evaluated = end + timedelta(minutes=1)
     # Same real source binding for dated transaction acquisition and normalized
     # balance observations. A legacy local row is not a fabricated source match.
-    binding = trusted_history_source[0][0]
+    binding = comparable_balance_source[0][0]
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         scope = await balance_sync.prepare(context, binding)
         account = next(item for item in scope.accounts if item.id == accounts["cash"].id)
@@ -327,7 +395,7 @@ async def test_actual_comparable_snapshot_delta_warns_on_cash_mismatch_without_b
             )
     # Refresh a genuine current bank-history head after the balance observations;
     # never replace acquisition with a hand-written completeness or rights flag.
-    await acquire_history(ledger, trusted_history_source)
+    await acquire_history(ledger, comparable_balance_source)
     selected = await selection(
         ledger, accounts=(accounts["cash"],), start=DAY, end_exclusive=DAY + timedelta(days=1)
     )
