@@ -121,3 +121,13 @@ financial changes or introduce a new publication contract to work around alignme
 If a separate Observer-only release is desired before that integration, an explicit
 release-contract decision is required. The compatible previous web/release remains
 the rollback route; financial data and roadmap acceptance must not be rolled back.
+
+
+## Actual integrated publication, 2026-12-09
+
+Maintainer-accepted Observer is integrated with verified Phase2 through P2-10 and
+P2-13 at releaseeed686b. [Publication receipt](../review-environment/P2-10_PUBLICATION.md)
+records the immutable web image, actual private/public hosted OIDC/Observer checks,
+Phase2/P2-10 at11/52, preserved data/rights and six healthy review/synthetic services.
+The earlier undeployed handoff above is historical and is superseded for this
+exact source. No production readiness or new financial HTTP/UI delivery is claimed.

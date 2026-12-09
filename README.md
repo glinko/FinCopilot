@@ -16,8 +16,10 @@ internal consumers; [joint evidence](docs/implementation/phase-02/reports/P2-09_
 records real PostgreSQL, migration and privacy-restore checks.
 Economic relationship lifecycle and metric-specific readiness
 are verified in [the bounded parallel report](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
-The application remains `review-20261208-p12325-b055940`, schema `p123_0032`,
-review/synthetic; source/roadmap progress does not imply an application rollout.
+Published application: `review-20261209-p210-eed686b`, schema `p210_0038`,
+review/synthetic, including Platform Observer and the verified internal analytics.
+[Actual deployment receipt](docs/implementation/review-environment/P2-10_PUBLICATION.md)
+records recovery, preservation and hosted browser evidence.
 Load testing remains deferred.
 
 The following dated checkpoints preserve historical evidence.

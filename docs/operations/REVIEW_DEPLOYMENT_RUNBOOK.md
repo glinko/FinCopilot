@@ -1,5 +1,15 @@
 # Review deployment and recovery runbook
 
+Current verified release: `review-20261209-p210-eed686b`, sourceeed686b, schema
+`p210_0038`, review/synthetic. See [actual receipt](../implementation/review-environment/P2-10_PUBLICATION.md).
+Immutable operator checkout: `/srv/fincopilot/review-source-eed686b`; existing
+periodic source pins/schedules restored. P2-10 roadmap11/52 and Observer verified
+with real private/public hosted OIDC. Earlier release paragraphs below are history.
+Production web builds regenerate next-env.d.ts: use an owned disposable build
+checkout, verify/restore only that generated file to the selected source, then
+build the source-bound image from the clean commit. Never relax source digest
+validation or promote an image labeled from a dirty generated checkout.
+
 Latest verified release: `review-20261207-p119-91255b1`,
 source `91255b141bba7266081b6b9cabddb2a46019f7c4`, schema `p118_0028`;
 see [actual receipt](../implementation/review-environment/P1-19_PUBLICATION.md).

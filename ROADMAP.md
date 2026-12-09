@@ -10,8 +10,10 @@ scopes. P2-09/P2-10 are implementer_verified at 10668cfab6c062f9b87b25f34ddfc9ea
 Phase 2/checkpoint P2-10: 11 closed of 52 listed, 41 pending; no approved mandatory
 percentage. Actual1233 units/263 restricted PostgreSQL-RabbitMQ cases, clean install,
 protected0006upgrade and real privacy restore pass. Additive0038 retains all37
-predecessor migrations. Runtime staysb055940/schema0032 review/synthetic; source
-progress and application rollout are separate. Load/1M remains deferred.
+predecessor migrations. Application publication noweed686b/schema0038 review/synthetic;
+[receipt](docs/implementation/review-environment/P2-10_PUBLICATION.md) retains actual
+recovery/preservation and private/public hosted browser proof. Source step closure
+and application publication remain separate events. Load/1M remains deferred.
 Earlier checkpoints below preserve their actual evidence.
 
 P2-08 delivers [income/cash flow](docs/architecture/INCOME_AND_CASHFLOW_ANALYTICS.md)
