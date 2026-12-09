@@ -170,6 +170,7 @@
     "apps/api/src/fincopilot_api/migrations/versions/p122_0029_provider_usage.py": "bc34f2956c50a074660afc33361b1d20f70f79e5953d7caf4aa110c50d83d3b9",
     "apps/api/src/fincopilot_api/migrations/versions/p121_0030_privacy.py": "7a6da2bf1edb1cc3be049c18c9590f88945ae551dc637a7e52ac77c8910abc5b",
     "apps/api/src/fincopilot_api/migrations/versions/p124_0031_sync_lookup.py": "ba2caee373b583ad8d71fb13abb77e1d83036778afcd22dc6777f30dafae8551",
-    "apps/api/src/fincopilot_api/migrations/versions/p123_0032_manual_csv.py": "d891234b7a399017fe39589a3b375e146dcc9806693f87905d194bfa4d6a7e58"
+    "apps/api/src/fincopilot_api/migrations/versions/p123_0032_manual_csv.py": "d891234b7a399017fe39589a3b375e146dcc9806693f87905d194bfa4d6a7e58",
+    "apps/api/src/fincopilot_api/migrations/versions/p202_0033_analytics.py": "5ec5d847f1ffba5a95466e7e9e32e7bc80261584582a74f71ffa92b8063cb3cc"
   }
 }
