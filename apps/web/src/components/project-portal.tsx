@@ -96,6 +96,9 @@ export function ProjectPortal() {
           ◈ &nbsp; Development roadmap
         </a>
         <a href="#discussion">Notes & discussion</a>
+        <Link href="/observer">
+          Platform observer <ArrowUpRight size={14} />
+        </Link>
         <Link href="/">
           Product demo <ArrowUpRight size={14} />
         </Link>

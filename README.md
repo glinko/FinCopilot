@@ -1,5 +1,8 @@
 # Financial Copilot
 
+[Platform Observer](docs/operations/PLATFORM_OBSERVER.md) documents the interactive
+architecture/roadmap map at `/observer`; actual publication is tracked in its report.
+
 Latest roadmap-only refresh from5d6ed79 at2026-12-08T11:57:20Z:
 Phase1/P1-20,20 completions, no percentage, stale=false, HTTPS200. Actual runtime
 release/images/start times are unchanged; application remains91255b1/0028.

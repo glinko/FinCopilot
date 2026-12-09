@@ -118,7 +118,9 @@ export function SessionGuard({
           <p>
             Protected content stays hidden until your session can be verified.
           </p>
-          <Link href={signInPath}>Return to sign in</Link>
+          <Link href={signInPath} prefetch={false}>
+            Return to sign in
+          </Link>
         </main>
       )}
     </>

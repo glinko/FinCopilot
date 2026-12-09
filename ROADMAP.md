@@ -1,5 +1,9 @@
 # Financial Copilot — Development Roadmap
 
+Interactive architecture and task evidence: [Platform Observer](docs/operations/PLATFORM_OBSERVER.md).
+Route `/observer` is a separate application feature; see its report for actual
+validation/publication state. This link does not assert that it is already deployed.
+
 Current acceptance: Phase1/P1-26 at26c49d2364cade12761fc5719c082f5e41da2830. All26
 listed steps are completed with recorded limitations; load testing stays deferred.
 P2-01 is explicitly assigned against the current52-step plan. Prior checkpoints
