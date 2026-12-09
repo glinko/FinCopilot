@@ -129,6 +129,8 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                     "tests/backend/integration/test_economic_contributions.py",
                     "tests/backend/integration/test_spending_analytics.py",
                     "tests/backend/integration/test_spending_recipient.py",
+                    "tests/backend/integration/test_income_cashflow.py",
+                    "tests/backend/integration/test_balance_analytics.py",
                     "tests/backend/integration/p125_privacy_cases.py",
                 ],
             )

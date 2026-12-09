@@ -193,6 +193,8 @@ def main(evidence_dir=None, task_checks=False):
                 "transfer_matching",
                 "economic_contributions",
                 "spending_analytics",
+                "income_cashflow",
+                "balance_analytics",
                 "synthetic.service",
                 "finance",
                 "providers.quiltt",
@@ -239,7 +241,12 @@ def main(evidence_dir=None, task_checks=False):
                     / "packages/financial-domain/src/fincopilot_financial_domain/transfer_matching.py"
                 ).read_bytes()
             ).hexdigest()
-            for name in ("economic_contributions", "spending_analytics"):
+            for name in (
+                "economic_contributions",
+                "spending_analytics",
+                "income_cashflow",
+                "balance_analytics",
+            ):
                 hashes["fincopilot_financial_domain." + name] = hashlib.sha256(
                     (
                         STACK.ROOT
@@ -285,6 +292,8 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_economic_contributions.py",
                     "tests/backend/integration/test_spending_analytics.py",
                     "tests/backend/integration/test_spending_recipient.py",
+                    "tests/backend/integration/test_income_cashflow.py",
+                    "tests/backend/integration/test_balance_analytics.py",
                     "tests/backend/integration/test_attribution.py",
                     "tests/backend/integration/test_data_quality.py",
                     "tests/backend/integration/test_initial_sync.py",

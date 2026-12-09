@@ -131,3 +131,26 @@ This implementsapproveddate/calendarcapability, not an adoptedlive timezone.
 Independentread-only crossreviews report no confirmedpure financialdefect; real
 PG/currentauthority/alias/revoke/clock/reconciliation checks stillpending. Required
 focusedcontracts/docs andnativeevidence mustcompletebeforestepclosure.
+
+## Final pre-native source pin
+
+Rootlatecompatibility refinements bind source-choice/route revisions and actual
+selected-source lifecycle qualifiers evenwhen valuesunchanged; opaquehistory
+sourcefamilyhashremainsstable (notauthority/reselectionversion). P213typedEpurpose
+checks nowonlyrelevantincome/surpluskinds; provenunrelatedfinancing/settlement
+purpose cannotartificiallywithholdincome. Newactualaliasconsumer test uses guarded
+pre-observation fictionalaccount subtype setup (sameacceptedP114fixture), REAL
+normalizercommit/canonicalidentity/sourcechoice APIs. No fakecanonicalproof or
+hostedproviderclaim. Checksselectedsourceonly22200not33300, NoOpchoice revision,
+source revert11100 and revokedcurrentaccess. Rootall37sealedmigrationbyte/hash
+comparisonagainstc042passed; no0038/newtables/retention/state change.
+
+Current48newunits/0.47s, combinedP208/readiness76/0.61s, allbackend/domain/testRuff,
+5targetedproducer/readinessfilesmypy pass. Actual16PGcasescollected and pinned
+static128task/240brokeridentities (no reducedminimum/skip/timeout). Repository
+validator16+export12 tests and hygiene runthisinvocation; exactfinalresultsbelow.
+Nativecurrent task worker/broker and fullpython/OpenAPI/secret checks next. Existing
+P206/P207 actualclean/0006restore/privacyrestore at15067 remains prior-source
+schema37 evidence, NOTa newP208migrationrun. No persistent/schema/writer change
+inP208, so no newmigration/restore behavior claimed or needed; actualcurrent
+RLS/source/alias/revoke/concurrency consumers MUSTstillpass realPostgreSQL.

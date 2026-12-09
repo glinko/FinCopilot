@@ -978,6 +978,78 @@ SPENDING_RECIPIENT_IDENTITIES = frozenset(
         ),
     ]
 )
+INCOME_CASHFLOW_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_golden_income_surplus_cash_and_entity_legs_reconcile",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_income_purpose_filter_does_not_rewrite_source_cash",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_unknown_deposit_and_financing_remain_separate_from_income",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_income_correction_invalidates_manual_meaning_and_keeps_literal_cash",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_cash_and_income_keep_currency_and_large_minor_units_exact",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_real_mock_history_enables_only_its_actual_current_income_cash_period",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_current_owner_income_read_fences_revoke_and_no_other_actor_bypass",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_pending_income_is_separate_and_removed_source_is_not_counted",
+        ),
+    ]
+)
+BALANCE_ANALYTICS_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_cash_zero_available_and_credit_capacity_have_separate_owner_groups",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_new_unknown_balance_does_not_backfill_but_untimed_arrival_keeps_timed_selection",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_history_has_only_real_snapshots_exact_source_delta_and_no_interpolation",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_bound_normalizer_establishes_debt_sign_without_credit_as_cash",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_balance_inventory_keeps_unknown_accounts_and_currency_precision",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_current_balance_read_fences_revocation_and_saved_selection_never_bypasses",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_comparable_snapshot_delta_warns_on_cash_mismatch_without_balancing_records",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_alias_balance_source_choice_is_unique_and_noop_selection_changes_revision",
+        ),
+    ]
+)
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
@@ -993,6 +1065,8 @@ TASK_CHECK_IDENTITIES = (
     | ECONOMIC_CONTRIBUTION_IDENTITIES
     | SPENDING_ANALYTICS_IDENTITIES
     | SPENDING_RECIPIENT_IDENTITIES
+    | INCOME_CASHFLOW_IDENTITIES
+    | BALANCE_ANALYTICS_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -1147,6 +1221,8 @@ REQUIRED_INTEGRATION = (
     | ECONOMIC_CONTRIBUTION_IDENTITIES
     | SPENDING_ANALYTICS_IDENTITIES
     | SPENDING_RECIPIENT_IDENTITIES
+    | INCOME_CASHFLOW_IDENTITIES
+    | BALANCE_ANALYTICS_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {
