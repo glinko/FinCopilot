@@ -194,7 +194,7 @@ recoverye3dad12f65cd5244cbfe93e08ca16cacbe65a41c97a296c7b5032b3d7b1089e1;
 privacy91ffae91301775316998555b02426e5e338a74eba8e0bab4138534e181383d91.
 
 Its worker exited1:288passed/738.00s, unknown-date persistence now passed.
-The actual pending/posted alias case failed before assertions with StopIteration: 
+The actual pending/posted alias case failed before assertions with StopIteration:
 shared synthetic reader used scope.accounts[0], whose order depends on random
 UUIDs; trusted source contains USD cash and EUR account. Own bounded fixture
 reader now explicitly uses authorized external cash and real start/execute_page
