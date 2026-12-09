@@ -5,9 +5,15 @@ from datetime import date
 from uuid import uuid4
 
 import pytest
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from financial_fixture import tenant_transaction
 from fincopilot_api import economic_contributions as economic
+from fincopilot_api import economic_relationships
+from fincopilot_api.migrate import migration_head
+from fincopilot_api.migrations.versions import p206_0037_contributions as contribution_migration
 from fincopilot_api.settings import load_migration_settings
+from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import (
     FinancialAccessDenied,
     FinancialConflict,
@@ -15,6 +21,7 @@ from fincopilot_financial_domain.errors import (
 )
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from test_economic_relationship_invariants import economic_ledger as economic_ledger
 from test_finance import ledger as ledger
 from test_privacy import clear_financial_consent
@@ -341,3 +348,217 @@ async def test_current_contribution_scope_and_refund_search_deny_revoked_or_othe
     for operation in (current, offers):
         with pytest.raises(FinancialAccessDenied):
             await operation(ledger, selected, refund)
+
+
+async def test_explicit_partial_credit_larger_than_original_retains_unresolved_remainder(
+    contribution_ledger,
+):
+    ledger = contribution_ledger
+    purchase = await write(ledger, "contribution-small-original", -3000)
+    refund = await write(ledger, "contribution-larger-credit", 3500)
+    selected = await selection(ledger)
+    offered = next(
+        row
+        for row in (await offers(ledger, selected, refund)).items
+        if row.purchase.id == purchase.id
+    )
+    confirmed = await review(
+        ledger, await propose(ledger, selected, purchase, refund, 3000, offered.evidence_revision)
+    )
+    result = await current(ledger, selected, purchase, refund)
+    assert {row.record.posting.id: amounts(row) for row in result.items} == {
+        purchase.id: {"expense": -3000},
+        refund.id: {"refund": 3000, "unresolved": 500},
+    }
+    before = await bank_digest(ledger)
+    with pytest.raises(FinancialValidation):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await economic_relationships.review(
+                context,
+                await resolve_scope(context, "unified", None),
+                confirmed.id,
+                economic_relationships.RelationshipReview(
+                    expected_revision=confirmed.revision,
+                    evidence_revision=confirmed.current_evidence_revision,
+                    state="confirmed",
+                    request_id=uuid4(),
+                    matched_amount_minor="3001",
+                ),
+            )
+    assert await bank_digest(ledger) == before
+
+
+async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_current_evidence(
+    contribution_ledger, migration_engine, monkeypatch
+):
+    ledger = contribution_ledger
+    assert migration_head() == "p206_0037", "Review owned DDL scope at a later head"
+    purchase = await write(ledger, "contribution-ddl-purchase", -10000)
+    refund = await write(ledger, "contribution-ddl-refund", 3000)
+    selected = await selection(ledger)
+    offered = (await offers(ledger, selected, refund)).items[0]
+    confirmed = await review(
+        ledger, await propose(ledger, selected, purchase, refund, 3000, offered.evidence_revision)
+    )
+    before_bank = await bank_digest(ledger)
+    before_window = await current(ledger, selected, purchase, refund)
+    settings = load_migration_settings()
+    owned = {
+        "app.contribution_source(uuid[],uuid[],uuid,text)",
+        "app.contribution_inputs(uuid[],uuid[],uuid[],date,date,text)",
+        "app.refund_pair(uuid[],uuid[],uuid,uuid,date,date,text,integer)",
+        "app.refund_candidates(uuid[],uuid[],uuid,date,date,text,integer,uuid,integer)",
+    }
+
+    def guarded(db):
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+                )
+            ).one()
+        ) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname=current_user"
+                )
+            ).one()
+        ) == ("fincopilot_migrator", False, False, False, False, False)
+        assert (
+            db.scalar(
+                text("SELECT slug FROM app.tenants WHERE id=:tenant"),
+                {"tenant": ledger[3].tenant_id},
+            )
+            == "finance-" + ledger[3].tenant_id.hex
+        )
+        db.execute(text("SELECT pg_advisory_xact_lock(7093003)"))
+
+    def functions(db):
+        return {
+            name.replace(", ", ","): (body, security, tuple(config or ()), acl, owner)
+            for name, body, security, config, acl, owner in db.execute(
+                text(
+                    "SELECT n.nspname||'.'||p.proname||'('||oidvectortypes(p.proargtypes)||')',"
+                    "md5(pg_get_functiondef(p.oid)),p.prosecdef,p.proconfig,p.proacl::text,r.rolname "
+                    "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_roles r ON r.oid=p.proowner "
+                    "WHERE n.nspname='app' AND p.prokind IN ('f','p')"
+                )
+            ).all()
+        }
+
+    def state(db):
+        result = [db.scalar(text("SELECT version_num FROM app.alembic_version"))]
+        for table in (
+            "transactions",
+            "transaction_versions",
+            "economic_relationships",
+            "economic_relationship_history",
+            "economic_relationship_requests",
+        ):
+            result.append(
+                tuple(
+                    db.execute(
+                        text(
+                            "SELECT count(*),md5(COALESCE(jsonb_agg(to_jsonb(x) ORDER BY to_jsonb(x)::text)::text,'[]')) "
+                            + f"FROM app.{table} x WHERE tenant_id=:tenant"
+                        ),
+                        {"tenant": ledger[3].tenant_id},
+                    ).one()
+                )
+            )
+        return tuple(result)
+
+    def index(db):
+        return db.scalar(
+            text("SELECT pg_get_indexdef(to_regclass('app.refund_posted_date_amount'))")
+        )
+
+    with migration_engine.begin() as db:
+        guarded(db)
+        before_functions, before_state, before_index = functions(db), state(db), index(db)
+        assert before_state[0] == "p206_0037" and owned <= set(before_functions)
+        assert (
+            "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"
+            in before_index
+        )
+        assert "'posted'" in before_index and "amount_minor < 0" in before_index
+        for signature in sorted(owned):
+            properties = db.execute(
+                text(
+                    "SELECT p.prosecdef,p.proconfig,r.rolname,has_function_privilege('fincopilot_app',p.oid,'EXECUTE'),"
+                    "has_function_privilege('fincopilot_worker',p.oid,'EXECUTE'),EXISTS(SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee=0) "
+                    "FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner WHERE p.oid=to_regprocedure(:signature)"
+                ),
+                {"signature": signature},
+            ).one()
+            assert tuple(properties[:3]) == (
+                True,
+                ["search_path=pg_catalog, pg_temp"],
+                "fincopilot_migrator",
+            )
+            assert properties[3] is (not signature.startswith("app.contribution_source("))
+            assert properties[4] is False and properties[5] is False
+        db.execute(text("SET LOCAL enable_seqscan=off"))
+        plan = db.scalar(
+            text(
+                "EXPLAIN (FORMAT JSON) SELECT transaction_id FROM app.transaction_versions "
+                "WHERE tenant_id=:tenant AND source_workspace_id=:workspace AND currency='USD' AND currency_exponent=2 "
+                "AND transaction_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-30' AND status='posted' AND amount_minor<0"
+            ),
+            {"tenant": ledger[3].tenant_id, "workspace": ledger[3].id},
+        )
+        assert "refund_posted_date_amount" in str(
+            plan
+        )  # Tiny fixture index capability, not latency.
+    with pytest.raises(DBAPIError) as denied:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await context.session.scalar(
+                text(
+                    "SELECT app.contribution_source(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:id,'USD')"
+                ),
+                {"workspaces": [ledger[3].id], "accounts": [ledger[8].id], "id": purchase.id},
+            )
+    assert getattr(denied.value.orig, "sqlstate", None) == "42501"
+    dropped = False
+    try:
+        with migration_engine.begin() as db:
+            guarded(db)
+            with monkeypatch.context() as patch:
+                patch.setattr(
+                    contribution_migration, "op", Operations(MigrationContext.configure(db))
+                )
+                contribution_migration.downgrade()
+        dropped = True
+        with migration_engine.begin() as db:
+            guarded(db)
+            after = functions(db)
+            assert set(before_functions) - set(after) == owned
+            assert after == {
+                name: value for name, value in before_functions.items() if name not in owned
+            }
+            assert index(db) is None and state(db) == before_state
+    finally:
+        if dropped:
+            with migration_engine.begin() as db:
+                guarded(db)
+                with monkeypatch.context() as patch:
+                    patch.setattr(
+                        contribution_migration, "op", Operations(MigrationContext.configure(db))
+                    )
+                    contribution_migration.upgrade()
+    with migration_engine.begin() as db:
+        guarded(db)
+        assert (
+            functions(db) == before_functions
+            and state(db) == before_state
+            and index(db) == before_index
+        )
+    actual = await current(ledger, selected, purchase, refund)
+    assert actual.revision == before_window.revision and actual.items == before_window.items
+    assert await bank_digest(ledger) == before_bank
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        restored = await economic_relationships.get(
+            context, await resolve_scope(context, "unified", None), confirmed.id
+        )
+        assert restored.state == "confirmed" and restored.revision == confirmed.revision
