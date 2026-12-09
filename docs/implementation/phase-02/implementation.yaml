@@ -124,7 +124,7 @@ tasks:
   report: reports/P2-10_REPORT.md
 - id: P2-11
   name: Planning inputs and commitments calendar
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

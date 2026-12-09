@@ -1,5 +1,9 @@
 # P2-11 / P2-14 bounded parallel implementation
 
+Status: P2-11 completed (implementer_verified), P2-14 in_progress. Tested
+source `9b15e7644c74416bb54b0988a69d2d949286176a`. Earlier checkpoints below retain their
+actual historical pending/failure states; final evidence is recorded at the end.
+
 ## Authorization, source and ownership
 
 Maintainer explicitly requests P2-11 from main and P2-14 in parallel if compatible,
@@ -300,3 +304,93 @@ report b203f2b. Independent8424476 adds real P206 window/classification and actu
 P208 bound gross/income prerequisites, with bounded readiness reason diagnostics,
 without relaxing exact amounts/MAD/refs/income expectations.31PGidentities and
 1375unit/294worker final expectations are unchanged. Fresh diagnostic next.
+
+## Final current-source evidence and bounded handoff
+
+Exact implemented/tested source `9b15e7644c74416bb54b0988a69d2d949286176a`, base main
+`94d7d4048585eb9b5d5886f7fe0df0bdb2b80c4b`; branch
+`codex/p2-11-14-planning-insights`, worktree
+`C:/Users/admin/.codex/worktrees/p21114-integration/FinCopilot`.
+P2-11 closes implementer_verified under STEP_ACCEPTANCE_POLICY; P2-14 remains
+in_progress, not blocked by a new review gate. Its real missing prerequisite is
+P2-12 ready-liquidity/minimum-headroom evidence for the tenth rule. Nine families
+and feedback are tested preliminary scope, never a catalogue reduction or phase
+acceptance. No unresolved P211 question/deviation or new product/ADR decision.
+
+Native Linux on the existing approved VM, isolated nonce-owned synthetic resources,
+root the sole SSH/Docker operator. Commands below all exited0:
+
+| Check | Actual command | Result |
+| --- | --- | --- |
+| Python quality | `python scripts/ci-check.py python` |1375units, zero skips; Ruff/format/fullmypy and repository/bootstrap/infra checks |
+| Real PG/broker | `python scripts/verify-workers.py --task-checks --evidence-dir <private>` |294exact cases/752.48s, zero skips;182task+112broker identities,31newPGcases |
+| Schema/recovery | `python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir <private>` |clean1, protected real0006upgrade1, privacy restore1, currentp214_0040 |
+| API | `python scripts/export-openapi.py --check` |unchanged actual OpenAPI; no new HTTP/client |
+| Scanner self-test | `ci-check.verify_secret_scanner` with checksum-installed Gitleaks |public hash allowed, adjacent generic key/canary rejected |
+| Incremental secrets | `gitleaks git --redact=100 --no-banner --log-opts=94d7d40..9b15e7644c74416bb54b0988a69d2d949286176a --report-format=json --report-path=<private>` |zero findings, unchanged rules/thresholds; not a CVE certification |
+
+Diagnostic31-case PG preflight passed31/108.62s at this same frozen source,
+using actual normalizer/producers/DB and standard nonce/cleanup guards. Its private
+log is p21114-focused-9b15e76.log. It checked exact31identities/no omissions but
+exported no official full-profile receipt; the294 gate below remains separate.
+Actual final quality:1375units/70.60s, mypy176sourcefiles,260formatfiles and93
+unchanged legacy debt files. Repository167/3.722s has one existing current-user
+Windows DPAPI omission; bootstrap22/0.010s and infrastructure26/0.330s pass.
+The repository omission is not a permitted backend/broker skip.
+
+Final schema checks: clean1/2.67s, real0006upgrade1/1.33s, privacy
+prepare1/16.21s plus actual suppress/verify and readiness503/liveness200 pass.
+These receipts belong to this exact final source, not an earlier migration run.
+
+Strict EvidenceExport/verify_saved on this EXACT clean native HEAD verified all
+five receipts before any native checkout change: source/tree, validator, actual
+XML identities/counts and zero skips. Private custody:
+`/srv/fincopilot/deployment-records/p21114-{unit,worker,migration}-evidence-9b15e76`
+and corresponding per-stage logs. Hashes:
+
+- unit: 1375cases, XMLSHA256 `2ad7328d9096e8779e22db277a12ffc1b4f8962dab677460054bd78dbc784680`.
+- workers-task-checks: 294cases, XMLSHA256 `40e59ca57bf3349f87ce53cbe2b1cf209c0dbf250d4b89fc35daee2e1118a603`.
+- backend-clean: 1cases, XMLSHA256 `a9bfc2f809889be6f1b954a0ecbb87ff9156e2de0f08a998b3fe3a5d68bab9f3`.
+- backend-recovery: 1cases, XMLSHA256 `c280cccb98489b4c66892832d0f5795c5c848b3276b68e96e1894489d54786c7`.
+- backend-privacy-restore: 1cases, XMLSHA256 `845fa07f552c667d2a238d814aefa020234e3f86c4ee59b41ea424d55d1ae968`.
+
+Validator SHA256 `705af3468afa98d0a83aa2b0848b3e1de9ede505b1c98a2b25336d03f6503c7d`.
+Earlier SQL CASE/regex, numeric-date, unknown-fixture and random account-order
+failures remain above with their actual source/results. Earlier partial receipts
+were not relabeled or used as a passing worker result. Current native detail and
+final metadata checks/publication receipt follow below.
+
+Actual protected dump/restore covers plans, confirmed-series occurrences,
+dismissed insights and non-null helpful/reviewed state in target and retained
+workspaces. Independent authority quarantines old access, then suppression erases
+all7 new tables' target derivatives while retaining other-context bank facts,
+plans/history and three dismissal/feedback receipts. Real isolated DB loss returns
+readiness503/liveness200. Clean/0006upgrade proves actual owner/ACL/RLS fidelity,
+IDs/history/nulls/exact currency totals. Mixed demo/manual reset refuses before
+mutation; an explicit Owner edit permits demo-only erasure preserving unrelated
+manual postings and derived decisions. No new SQL/process deadline, policy age,
+retention duration, external deletion or backup completion promise.
+
+0039/0040 are sealed after current verification; all38 previous bytes/pins remain.
+Further P214 schema changes require an additive migration. Forward repair or
+verified protected restore preserves durable decisions; no destructive downgrade.
+First-consumer export/erase/reset wrappers retain bounded128-row child-first
+cleanup and current source/Owner/consent/tenant authority. Feedback cannot revive
+dismissal, confirm financial facts, settle an occurrence or grant access.
+
+Documentation impact: focused planning/insight contracts, required security access/
+classification/retention/threat records, actual restore/harness/closed case registry,
+reports/manifest, README/ROADMAP/phaseREADME/reconciliation and public projection
+updated. Existing consent/provider/incident/HTTP/client policies need no changed
+role/contact/purpose/data rights/duration. API-EXT-01 remains maintainer/P215
+planning before external-client auth; no API key/CORS exception.12of52listed
+closed,39pending,1in_progress; mandatory percentage/independent phase acceptance
+unapproved. No50/75percent milestone, next task or phase transition. Phase3 broad
+authoring/Phase4 proposal and existing load/provider/security/privacy follow-ups
+retain their scope, owner and revisit conditions. Operational numerical policies
+remain explicit/unconfigured; load/1M deferred, never passed.
+
+No new UI/OIDC change: prior hosted browser evidence is baseline only, no new
+browser run claimed. No push, main merge, Actions, provider/worker activation,
+infrastructure resize or application rollout. Runtime remains eed686b/schema0038
+review/synthetic. Roadmap-only refresh is recorded separately below.

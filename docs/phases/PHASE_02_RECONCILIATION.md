@@ -279,3 +279,16 @@ percentage remain separate. P211/P212 planning and P215/18/19 transport/UI retai
 their own current-evidence checks. API-EXT-01 stays a proposal; Phase3/4 planning,
 load/provider/security/privacy follow-ups and appb055940/0032 review/synthetic are
 unchanged. No next task or app deployment follows this bounded closure.
+
+## P2-11 closure and P2-14 bounded parallel progress
+
+Verified `9b15e7644c74416bb54b0988a69d2d949286176a`:1375units/294PG-broker, current clean/
+0006upgrade/privacyrestore, Linux types/style/OpenAPI/secrets pass. P211 closes
+implementer_verified; P214 remains in_progress with nine real rules and feedback.
+Its tenth shortfall adapter still requires actual P212; the phase catalogue is
+not narrowed by matrix examples. [Evidence](../implementation/phase-02/reports/P2-11_14_PARALLEL_COORDINATION.md)
+preserves failures, exact receipts, financial/access/reset/restore and doc audit.
+Additive0039/0040 retain38predecessors.12of52closed,39pending,1in_progress; no
+mandatory percentage or phase acceptance. API-EXT-01/Phase3/4 planning and existing
+load/provider/security/privacy follow-ups unchanged; app eed686b/0038 stays separate.
+P212 may be selected by a new continuation; no third task is implemented here.

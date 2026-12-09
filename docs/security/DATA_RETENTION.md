@@ -1,10 +1,10 @@
 # Data lifecycle and retention — P0-11
 
 ## P2-11 / P2-14 first-consumer lifecycle
+
 Insight feedback/review flags and receipts follow the same scoped lifecycle. The
 protected restore fixture persists non-null helpful/reviewed decisions, verifies
 their restoration and then erases only the suppressed context before access.
-
 
 Planning intent/occurrences/revision receipts and insight facts/suppression/history
 follow the existing financial-data lifecycle, without a new retention duration.

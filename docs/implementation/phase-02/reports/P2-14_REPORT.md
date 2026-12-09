@@ -182,3 +182,24 @@ the financial-domain sources were not supplied as analysis roots; the corrected
 command explicitly includes both insight modules, without ignores or suppressed
 assertions. These are not passing PostgreSQL claims; root repeats the diagnostic at the
 new source before the full suite. No schema, policy or SQL timeout change.
+
+## Current integrated preliminary evidence, not full step closure
+
+Status remains in_progress at actual tested source `9b15e7644c74416bb54b0988a69d2d949286176a`.
+Nine real-producer families and helpful/not_helpful/reviewed lifecycle now have
+actual1375unit/294restrictedPG-broker checks, current clean/0006upgrade/privacy
+restore, types/style/OpenAPI/secrets, all exit0.23owned+44independent insight units
+and15realPGcases cover exact facts, actual acquired price/category, P211 upcoming
+edit/dismiss, real relationship candidates, Phase1 purpose flags, robust expense/
+covered income, current rights, stable dismissal and feedback CAS/replay/history.
+Exact commands/hashes/artifact custody, failures and documentation/rolling-wave
+audit are in [joint evidence](P2-11_14_PARALLEL_COORDINATION.md).
+
+The tenth potential_cash_shortfall rule needs actual P2-12 ready estimate and
+dated minimum-headroom proof. It remains P214 responsibility, not a silently
+transferred/waived requirement. No fake READY object, inferred cash value or P212
+implementation. This genuine remaining producer is compatible with continuing
+technically independent work; no extra approval gate is invented. Once P212 is
+verified, implement/test the adapter and recheck full catalogue before P214 closure.
+0039/0040 sealed at this verified preliminary schema; future DDL is additive.
+No step acceptance/phase closure/production activation is claimed here.

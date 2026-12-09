@@ -5,15 +5,17 @@ Route `/observer` is a separate application feature; see its report for actual
 validation/publication state. This link does not assert that it is already deployed.
 
 
-Current acceptance: Phase 1/P1-26 and prior P2 closures retain their recorded
-scopes. P2-09/P2-10 are implementer_verified at 10668cfab6c062f9b87b25f34ddfc9ea3aceee03.
-Phase 2/checkpoint P2-10: 11 closed of 52 listed, 41 pending; no approved mandatory
-percentage. Actual1233 units/263 restricted PostgreSQL-RabbitMQ cases, clean install,
-protected0006upgrade and real privacy restore pass. Additive0038 retains all37
-predecessor migrations. Application publication noweed686b/schema0038 review/synthetic;
-[receipt](docs/implementation/review-environment/P2-10_PUBLICATION.md) retains actual
-recovery/preservation and private/public hosted browser proof. Source step closure
-and application publication remain separate events. Load/1M remains deferred.
+Current acceptance: prior Phase1/P2 closures retain their recorded scopes.
+P2-11 is implementer_verified at `9b15e7644c74416bb54b0988a69d2d949286176a`; P2-14 remains
+in_progress with nine tested rule families and usefulness/review feedback. Its
+tenth cash-shortfall adapter needs the actual P2-12 ready-liquidity producer and
+remains P2-14's responsibility; no four-rule waiver or full completion is claimed.
+Phase2/checkpointP2-11:12closed of52listed,39pending,1in_progress; mandatory
+percentage and independent phase acceptance remain separate. Actual1375units/
+294restrictedPG-broker, current clean/0006upgrade/privacy restore and types/style/
+OpenAPI/secrets pass. Additive0039/0040 preserve all38 predecessors. App stays
+eed686b/schema0038 review/synthetic; [release receipt](docs/implementation/review-environment/P2-10_PUBLICATION.md)
+is separate from source/metadata progress. Load/1M remains deferred.
 Earlier checkpoints below preserve their actual evidence.
 
 P2-08 delivers [income/cash flow](docs/architecture/INCOME_AND_CASHFLOW_ANALYTICS.md)
@@ -21,8 +23,11 @@ and [selected-source balances](docs/architecture/BALANCE_ANALYTICS.md), with
 [current-source evidence](docs/implementation/phase-02/reports/P2-08_REPORT.md).
 The bounded P2-09/P2-10 batch now delivers qualified comparable periods and
 protected recurring-series candidates/reviews. [Evidence](docs/implementation/phase-02/reports/P2-09_10_PARALLEL_COORDINATION.md)
-retains actual tests and limits. P2-11 can be assessed by a new continuation; it is
-not started by this closure.
+retains actual tests and limits. P2-11 now supplies explicit planning inputs and
+confirmed/manual commitments. P2-14's nine tested insight families and feedback
+remain preliminary until its actual P2-12 adapter exists.
+[Current evidence](docs/implementation/phase-02/reports/P2-11_14_PARALLEL_COORDINATION.md)
+records scope and checks. Next continuation may select P2-12; it is not started here.
 
 API-EXT-01 (proposal, not approved scope): the tenant-frontend question identifies
 an external-client contract to reconcile before P2-15 API delivery. Existing86 HTTP
