@@ -104,3 +104,16 @@ Same-count independent nonexpense tests were strengthened to prove real moderate
 cadence before rejecting income/repayment/transfer as subscription expense.
 Native schema, actual source/negative/concurrency, privacy restore and full
 regressions are next; none is claimed passed here.
+
+## Retained first native attempt
+
+Source437f72cdeac8814154690b370f181c172d7e50e6: actual clean PostgreSQL profile
+failed during0040 FUNCTIONS creation (SyntaxError at end of input, line82).
+An unparenthesized SQL CASE inside the PL/pgSQL IF let the inner THEN terminate
+the condition. The exact CASE was parenthesized without changing its alternatives
+or validations. New0039 had reached creation; this is not semanticPG proof.
+No recovery/privacy/worker/full Linux quality or scan profile ran after this
+failure, and the empty evidence directory is not passing XML. Protected native
+p21114-migration-437f72c.log retains the failure; actual isolated resources were
+cleaned by the unchanged nonce guard. Live review/sourceeed686b/schema0038 was
+never a test target. Next attempt uses a new committed source, not relabeled437.

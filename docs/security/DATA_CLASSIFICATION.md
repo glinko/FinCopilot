@@ -1,5 +1,21 @@
 # Data inventory and classification — P0-11
 
+## P2-11 / P2-14 private planning and insight data
+
+Expected income, reserves (including user-designated tax/goal labels), planned
+amount/date ranges, occurrence/settlement links, manual revisions and request
+receipts are private financial derivatives. A tax-purpose reserve is user intent,
+not a computed tax obligation or deductibility decision. Typed insight facts,
+scoped evidence IDs, meaningful-fact/current-proof hashes, suppression and
+history have the same private classification. A hash is not public metadata.
+
+No raw provider payload, credential, new identity field, third-party analytics or
+LLM destination is added. Existing authorization applies independently to these
+records and every referenced source. Public progress contains sanitized task
+status/evidence only, never financial IDs/facts/digests. See
+[planning](../architecture/PLANNING_INPUTS.md) and
+[insights](../architecture/DETERMINISTIC_INSIGHTS.md) for bounded internal shapes.
+
 P2-10 derived recurring candidates and explicit review history are sensitive
 financial data: permitted source references, merchant, cadence/date estimates,
 exact amount ranges and Owner overrides. They stay in the existing tenant-scoped

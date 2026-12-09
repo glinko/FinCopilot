@@ -1,5 +1,25 @@
 # Threat model — P0-11
 
+## P2-11 / P2-14 derived decisions and replay
+
+Threats include forged paid/reflected flags, duplicate settlement after canonical
+source reconciliation, future income silently funding a primary estimate,
+reserve double counting, and technical receipt changes resurfacing dismissed
+observations. Controls keep manual intent and original bank facts separate, allow
+only explicit current canonical settlement references, recheck family collisions
+on delivery, preserve unknown reflection/coverage and segregate conditional
+income. No Safe to Spend value is computed by these input services.
+
+Insight rules consume authorized deterministic producers and closed exact template
+facts; no LLM or permanent price/fraud inference. Current source/history/decision
+proof and current Owner/consent are rechecked independently of stable financial
+identity. Captured quantitative facts are withheld until recomputation. Forced
+RLS, CAS/request receipts, scoped history and first-consumer export/erasure/reset
+wrappers prevent alternate app-table writes or restored disclosure. Real negative,
+concurrency and restore evidence is recorded in the
+[joint report](../implementation/phase-02/reports/P2-11_14_PARALLEL_COORDINATION.md);
+a pending test is never a verified control or phase acceptance.
+
 P2-09/P2-10 extend internal derived analytics only. Coverage/client flags and old
 automatic recurrence results are not current truth or access grants. Mitigations:
 actual acquisition-bound coverage, current canonical/source/consent checks,
