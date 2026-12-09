@@ -14,7 +14,6 @@ from fincopilot_financial_domain.quality import aware
 from pydantic import Field, StrictBool
 
 from fincopilot_api import (
-    analytics_readiness,
     economic_contributions,
     income_cashflow,
     period_trends,
@@ -183,8 +182,14 @@ async def refresh(
             if value.key in views and views[value.key].effective_state in {"inferred", "confirmed"}
         ),
     )
-    readiness = await analytics_readiness.evaluate_owner(
-        context, selection, "gross_spending", evaluated_at, profile=profile
+    readiness, _ = await income_cashflow._readiness(
+        context,
+        selection,
+        evaluated_at,
+        profile,
+        window.items,
+        window.truncated,
+        ("gross_spending",),
     )
     trend = (
         await period_trends.owner(context, selection, periods, evaluated_at, profile=profile)
@@ -205,7 +210,7 @@ async def refresh(
         () if truncated else window.items,
         trends=trend.report if trend is not None and not truncated else None,
         policy=policy,
-        readiness=readiness.groups,
+        readiness=readiness,
         occurrences=tuple(
             item.domain(item.effective_state)
             for item in calendar.items
@@ -320,8 +325,15 @@ async def _deliver(
         captured_at = datetime.fromisoformat(value.content["evaluated_at"])
         valid = valid and evaluated_at >= captured_at
     if valid and evaluated_at is not None:
-        readiness = await analytics_readiness.evaluate_owner(
-            context, selection, "gross_spending", evaluated_at, profile=profile
+        window = await economic_contributions.contributions(context, selection)
+        readiness, _ = await income_cashflow._readiness(
+            context,
+            selection,
+            evaluated_at,
+            profile,
+            window.items,
+            window.truncated,
+            ("gross_spending",),
         )
         if value.rule_id == "data_quality_issue":
             facts = value.content.get("facts", {})
@@ -330,12 +342,11 @@ async def _deliver(
                 and proof.status == facts.get("status")
                 and ",".join(sorted(proof.missing_requirements)) == facts.get("reasons")
                 and (proof.currency or "unavailable") == facts.get("currency")
-                for proof in readiness.groups
+                for proof in readiness
             )
         else:
-            valid = bool(readiness.groups) and all(
-                proof.comparison_eligible and not proof.missing_requirements
-                for proof in readiness.groups
+            valid = bool(readiness) and all(
+                proof.comparison_eligible and not proof.missing_requirements for proof in readiness
             )
     return (
         value

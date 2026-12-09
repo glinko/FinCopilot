@@ -7,6 +7,14 @@ P2-13 metric readiness in one current verified tenant transaction. It creates no
 HTTP route, frontend calculator, provider call, LLM request, worker or external
 data flow. Source facts and manual classification/recurring decisions are retained.
 
+Gross-spending readiness uses the existing P2-08/P2-10 bound collector: actual
+current economic contributions are attached to the actual selected account,
+source/history and currency windows before P2-13 assesses prerequisites. The
+standalone quality collector intentionally has no economic interpretation and
+cannot attest readiness for an economic observation. Generation and quality
+delivery use the same real bound collector, preserving explicit evaluation time,
+profile identity, current authorization and incomplete/truncated suppression.
+
 ## Enabled rule catalogue and exact facts
 
 | Rule | Actual prerequisite and output |

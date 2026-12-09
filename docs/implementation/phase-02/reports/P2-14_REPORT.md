@@ -157,3 +157,25 @@ when a current endpoint is absent. The independent native counterpart-correction
 case and root's fresh actual0040/schema/privacy/regression results remain pending;
 these local checks do not replace them. P2-14 remainsin_progress awaiting real
 P2-12 cash-shortfall producer/adapter.
+
+## Actual economic-readiness adapter correction
+
+Root's actual474b3c0 diagnostic stopped after20passing cases at the finite-history
+unusual-transaction case. The prior counterpart-correction/invalidation case
+passed; neither failure is relabeled. Source inspection found a production adapter
+omission: standalone analytics_readiness.evaluate_owner collects no economic
+contributions, so P2-13 correctly reported economic_interpretation_unavailable
+and refused comparable spending even when this consumer had real typed current
+contributions. Pure tests supplying complete bound proofs could not expose that
+adapter defect.
+
+Generation now reuses actual P2-08/P2-10 income_cashflow._readiness with this
+consumer's current contributions and truncation flag. Quality delivery repeats
+that exact real collector under current source/Owner/consent authority, the
+explicit non-backdated evaluation time and matching profile. No readiness flag,
+history claim, threshold or test expectation is overwritten or weakened. The
+actual finite-history PG test remains the required regression; the test author
+can add bounded current producer prerequisite diagnostics without disclosing data.
+Local own23+independent44 units67passed/6.61s, one-source mypy exit0 and Ruff/diff
+pass. These are not passing PostgreSQL claims; root repeats the diagnostic at the
+new source before the full suite. No schema, policy or SQL timeout change.
