@@ -130,3 +130,13 @@ namespace/confirmed override. Exact sets become151task/263worker; no skip or
 deadline change. This is finite functional regression, not load evidence.
 New source must repeat clean/upgrade/privacy restore and the complete checks;
 earlier failures remain failures, not a hardware-only diagnosis or acceptance.
+
+The intermediate8c59faa verification was deliberately interrupted with SIGINT
+to its exact owned Python migration harness (normal cleanup), exit-2, before a
+complete profile result. A Windows operator helper decoded one repository test
+with the system's cp1252 default and stopped part-way through synchronizing new
+case counts; the exporter test consequently still expected262 instead of263.
+Use explicit UTF-8 and update that exact expectation, retaining the stronger
+263-case producer set. Corrected validator16/1.063s and exporter12/1.043s pass.
+No canceled/partial receipt is reused or labeled passed. Final source repeats all
+selected checks with original budgets and fresh isolated resources.
