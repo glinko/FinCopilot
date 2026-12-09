@@ -26,6 +26,7 @@ class OwnerLiquidity:
     balance_revision: str
     planning_revision: str
     balance_observed_at: tuple[tuple[UUID, datetime | None], ...]
+    warnings: tuple[str, ...]
 
 
 async def owner(
@@ -187,5 +188,18 @@ async def owner(
         tuple(
             (value.account_id, value.latest.observed_at if value.latest else None)
             for value in balances.report.accounts
+        ),
+        tuple(
+            sorted(
+                {
+                    reason
+                    for group in balances.report.groups
+                    for reason in group.cash_available.warnings
+                }
+                | {
+                    "planning_support_not_spending_guarantee",
+                    "synthetic_mock_available_cash_contract",
+                }
+            )
         ),
     )

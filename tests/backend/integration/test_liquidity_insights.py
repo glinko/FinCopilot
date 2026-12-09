@@ -117,6 +117,17 @@ async def test_shortfall_dismissal_is_stable_until_actual_facts_change(cash_insi
     (again,) = shortfall(await refresh(ledger, selected, plan))
     assert again.id == item.id and again.state == "dismissed"
     await record(
+        ledger,
+        ledger[8],
+        "p214-unchanged-shortfall",
+        50000,
+        50000,
+        at=NOW + timedelta(microseconds=1),
+    )
+    (same_cash,) = shortfall(await refresh(ledger, selected, plan))
+    assert same_cash.id == item.id and same_cash.state == "dismissed"
+    assert same_cash.content["evidence_refs"] != again.content["evidence_refs"]
+    await record(
         ledger, ledger[8], "p214-changed-shortfall", 40000, 40000, at=NOW + timedelta(seconds=1)
     )
     (changed,) = shortfall(await refresh(ledger, selected, plan))

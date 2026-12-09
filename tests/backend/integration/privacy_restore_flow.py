@@ -11,7 +11,7 @@ import os
 import re
 import secrets
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -19,6 +19,7 @@ import httpx2 as httpx
 from fincopilot_api import finance, insight_rules, planning_inputs, privacy, recurring_series
 from fincopilot_api.analytics_scope import AnalyticsQuery, select_owner
 from fincopilot_api.app import create_app
+from fincopilot_api.balance_analytics import ReportingCalendar
 from fincopilot_api.database import create_database, session_scope
 from fincopilot_api.identity import Principal, principal_for_identity
 from fincopilot_api.privacy_lifecycle import authority_ready, replay_authority
@@ -31,7 +32,13 @@ from fincopilot_api.worker.privacy import PrivacyHint, execute_hint
 from fincopilot_api.worker.store import TransientFailure, database
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_api.workspaces import WorkspaceCreate, create_workspace
-from fincopilot_financial_domain.models import AccountInput, ClassificationInput, SourceFacts
+from fincopilot_financial_domain.metric_readiness import ClockRule, MetricProfile, MetricRule
+from fincopilot_financial_domain.models import (
+    AccountInput,
+    BalanceInput,
+    ClassificationInput,
+    SourceFacts,
+)
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
@@ -302,22 +309,59 @@ async def prepare(engine):
                         ),
                     ),
                 )
+                await finance.record_balance(
+                    context,
+                    scope,
+                    account.id,
+                    "restore-liquidity-cash",
+                    BalanceInput(
+                        Money(50000, "USD", 2),
+                        Money(50000, "USD", 2),
+                        observed_at=datetime(2026, 11, 1, 12, tzinfo=timezone.utc),
+                    ),
+                )
+                cash_profile = MetricProfile(
+                    "restore-synthetic-cash",
+                    "v1",
+                    (
+                        MetricRule(
+                            "observed_cash_available",
+                            balance=ClockRule(
+                                timedelta(hours=2), frozenset({"mock_balance_observation_v1"})
+                            ),
+                        ),
+                    ),
+                )
                 actual_insights = await insight_rules.refresh(
                     context,
                     selection,
                     datetime(2026, 11, 1, 12, tzinfo=timezone.utc),
                     reporting_date=date(2026, 11, 1),
+                    plan_id=plan.id,
+                    profile=cash_profile,
+                    liquidity_calendar=ReportingCalendar(
+                        "restore-utc-v1", timezone.utc, (workspace.id,)
+                    ),
                 )
-                assert actual_insights.items and all(
-                    value.rule_id == "data_quality_issue" for value in actual_insights.items
+                assert {value.rule_id for value in actual_insights.items} == {
+                    "data_quality_issue",
+                    "upcoming_confirmed_commitment",
+                    "potential_cash_shortfall",
+                }
+                cash_insight = next(
+                    value
+                    for value in actual_insights.items
+                    if value.rule_id == "potential_cash_shortfall"
                 )
+                assert cash_insight.content["facts"]["reserve_shortfall_minor"] == "1701"
+                assert cash_insight.content["facts"]["nominal_cash_shortfall_minor"] == "0"
                 dismissed = await insight_rules.dismiss(
                     context,
                     selection,
-                    actual_insights.items[0].id,
+                    cash_insight.id,
                     insight_rules.InsightDismiss(
-                        expected_revision=actual_insights.items[0].revision,
-                        evidence_revision=actual_insights.items[0].current_evidence_revision,
+                        expected_revision=cash_insight.revision,
+                        evidence_revision=cash_insight.current_evidence_revision,
                         request_id=uuid4(),
                     ),
                 )

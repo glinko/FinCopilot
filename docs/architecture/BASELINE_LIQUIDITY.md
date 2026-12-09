@@ -37,7 +37,7 @@ Reserve shortfall and nominal negative-cash shortfall are distinct; neither is a
 assertion that an overdraft will occur. Currency overflow fails closed.
 
 Output carries both paths, scope, dates, reserve, commitments, observation IDs,
-actual observation timestamps, explicit excluded account IDs/reasons, planning,
+actual observation timestamps, inherited balance warnings, explicit excluded account IDs/reasons, planning,
 balance and authority revisions and evaluation time. The collector repeats current
 plan/balance reads and live authorization before delivery. No durable data/migration,
 retention, provider or permission change is made by P2-12. Every consuming insight

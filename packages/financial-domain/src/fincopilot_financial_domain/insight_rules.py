@@ -160,7 +160,8 @@ def _validate_facts(rule: str, facts: dict[str, str]) -> None:
                     raise ValueError
                 Money(int(facts[key]), facts["currency"], 2)
             if (
-                int(facts["reserve_shortfall_minor"]) <= 0
+                int(facts["reserve_shortfall_minor"])
+                < max(1, int(facts["nominal_cash_shortfall_minor"]))
                 or int(facts["nominal_cash_shortfall_minor"])
                 != max(0, -int(facts["minimum_cash_minor"]))
                 or facts["metric_id"] not in {"safe_to_spend_estimate", "business_unallocated_cash"}

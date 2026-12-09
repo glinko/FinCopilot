@@ -224,3 +224,18 @@ Existing child-first privacy/reset/restore cover the same insight rows/history.
 Native schema/lifecycle/privacy/CAS/regression evidence is still pending at this
 checkpoint; no full P2-14 closure is claimed yet. Current targeted99units pass;
 four source modules pass mypy; exact native source results follow.
+
+
+## Review correction before final verification
+
+A new balance snapshot with identical financial amounts is not meaningful new
+facts. The0041 shortfall-specific lifecycle comparison ignores rotation of balance
+observation IDs when deciding whether to reopen a dismissal, while retaining
+current observation refs/source proof and meaningful plan/commitment references.
+The strengthened actual PG test retains dismissal across a newly recorded equal
+balance, then expects reopening for a real larger shortfall. Other rule comparison
+semantics are unchanged. The source-bound01370cb preliminary native quality passed
+1407Linuxunits,179mypy,167repository(one existing Windows-only omission),22bootstrap
+and26infra; no final evidence is inferred for the later correction. Its focused
+PG diagnostic is configured to stop88 after successful cleanup so an outdated
+revision cannot consume the full financial gate or be mistaken for final closure.

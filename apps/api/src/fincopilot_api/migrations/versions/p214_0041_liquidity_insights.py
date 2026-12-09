@@ -60,9 +60,11 @@ BEGIN
   v_balances=v_balances||jsonb_build_array(jsonb_build_array(v_account,v_value));
   IF v_value IS NOT NULL THEN v_balance_ids=v_balance_ids||jsonb_build_array(v_value->>'id');END IF;
  END LOOP;
- SELECT coalesce(jsonb_agg(id::text ORDER BY id),'[]') INTO v_plan_ids FROM app.planning_plans p
-  WHERE p.tenant_id=app.current_tenant_id() AND p.owner_id=app.tenant_actor_id()
-  AND p.workspace_id=ANY(p_ids) AND p.account_ids<@p_accounts;
+ SELECT coalesce(jsonb_agg(id::text ORDER BY id),'[]') INTO v_plan_ids FROM(
+  SELECT p.id FROM app.planning_plans p WHERE p.tenant_id=app.current_tenant_id()
+  AND p.owner_id=app.tenant_actor_id() AND p.workspace_id=ANY(p_ids) AND p.account_ids<@p_accounts
+  ORDER BY p.id LIMIT 101) bounded;
+ IF jsonb_array_length(v_plan_ids)>100 THEN RAISE EXCEPTION 'Insight planning bound exceeded' USING ERRCODE='23514';END IF;
  RETURN s||jsonb_build_object(
   'evidence_revision',encode(sha256(convert_to(jsonb_build_array(s->>'evidence_revision',v_balances)::text,'UTF8')),'hex'),
   'balance_ids',v_balance_ids,'plan_ids',v_plan_ids,
@@ -184,7 +186,13 @@ BEGIN
   IF r.scope_key<>p_scope OR r.workspace_ids<>p_ids OR r.account_ids<>p_accounts OR r.rule_id<>v_rule
    THEN RAISE EXCEPTION 'Insight identity conflict' USING ERRCODE='40001';END IF;
   IF r.content=p_content AND r.evidence_revision=p_evidence AND r.state<>'resolved' THEN RETURN app.insight_read(p_ids,p_accounts,r.id);END IF;
-  v_changed=r.content->'facts' IS DISTINCT FROM v_facts OR r.content->'evidence_refs' IS DISTINCT FROM v_refs;
+  v_changed=r.content->'facts' IS DISTINCT FROM v_facts OR CASE WHEN v_rule='potential_cash_shortfall' THEN
+   (SELECT jsonb_agg(id ORDER BY id) FROM jsonb_array_elements_text(r.content->'evidence_refs') x(id)
+    WHERE NOT EXISTS(SELECT 1 FROM app.balance_history b WHERE b.tenant_id=app.current_tenant_id() AND b.id::text=x.id))
+   IS DISTINCT FROM
+   (SELECT jsonb_agg(id ORDER BY id) FROM jsonb_array_elements_text(v_refs) x(id)
+    WHERE NOT EXISTS(SELECT 1 FROM app.balance_history b WHERE b.tenant_id=app.current_tenant_id() AND b.id::text=x.id))
+   ELSE r.content->'evidence_refs' IS DISTINCT FROM v_refs END;
   UPDATE app.insights SET content=p_content,facts_revision=p_content->>'facts_revision',evidence_revision=p_evidence,
    period_start=p_start,period_end_exclusive=p_end,
    state=CASE WHEN r.state='dismissed' AND NOT v_changed THEN 'dismissed' ELSE 'active' END,
