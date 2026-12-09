@@ -312,6 +312,7 @@ def _rows(
         and bool(record.allocations)
     )
     if posting.status == "pending":
+        waiting: tuple[_Row, ...]
         if request.basis == "account_activity":
             waiting = (row(posting.amount, "pending", reasons=("pending_not_posted",)),)
         elif allocations_current:
