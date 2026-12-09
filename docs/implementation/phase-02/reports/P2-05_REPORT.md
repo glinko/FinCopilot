@@ -129,3 +129,37 @@ on the existing test VM; no load/1M or new live processing. Checkpoint remains
 in_progress until actual receipts and documentation closure. Source reviewer
 found no remaining confirmed defect at9bb4b2d; the index-scope refinement is
 compatible with the same selected-source predicates.
+
+
+## Native execution checkpoint
+
+Existing VM discovery:5983MiB free, verification lock available, no previous
+p205-verification checkout. First private operator preflight stopped before any
+test/image/resource operation: a --no-checkout clone had not yet materialized
+.gitignore, so the deliberately created .venv links appeared untracked. Strict
+preflight refused them. The owned fresh checkout was completed with only those
+three explicitly known venv paths permitted during initial population; after
+checkout normal full-clean/source checks apply. No ignore/security gate was
+relaxed and no user changes existed in that newly created checkout. No test
+result or failure of product code is inferred from this preflight.
+
+Actual sourcecd53ab927ff83612fe5da99cebe5e2ed9e10b446 is now pinned clean in
+/srv/fincopilot/p205-verification. Existing compatible operator venv is reused
+without package/OS/service provisioning. Actual --task-checks workers202 profile
+started; source-bound logs/receipts use p205-*-cd53ab9 under deployment-records.
+Result remains RUNNING/not_passed until the actual command/receipt completes.
+Root owns its bounded pipeline/common VM lock; other agents have no native claim.
+
+
+Actual first native sourcecd53ab927ff83612fe5da99cebe5e2ed9e10b446 workers202
+profile exited1:199passed/3failed in358.33s. Three new cases reached their final
+physical count assertion after actual financial/reverse/local-confirmation
+checks passed, then app-role SELECT on private economic_relationships correctly
+raised42501. Cases: legacy reverse rejection, one-sided current manual settlement,
+legacy reverse confirmation. The product's private ACL stays unchanged; counts
+move to the existing guarded migration observer over the owned synthetic tenant.
+No assertion, role boundary, identity, exact0/1 oracle, SQL deadline or profile
+admission is weakened. No successful receipt or full-step closure is inferred;
+later migration/quality/secret stages were not run after this failure. Full202
+rerun remains required at the corrected test source. Original failure log remains
+private in deployment-records/p205-worker-cd53ab9.log; owned test resources cleaned.
