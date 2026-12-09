@@ -117,6 +117,7 @@ def purpose_current(record: EconomicRecord) -> bool:
         or not purpose.confirmed
         or purpose.needs_review
         or purpose.source_revision != record.posting.source_revision
+        or record.allocation_state == "needs_review"
     ):
         return False
     if not record.allocations:
