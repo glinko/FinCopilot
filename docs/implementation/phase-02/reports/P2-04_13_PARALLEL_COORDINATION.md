@@ -89,3 +89,10 @@ standalone validator (no __file__). Inventory is now literal in the source-bound
 validator; no receipt/provenance guard was relaxed. The new native profile remains
 not_run until recorded below. Independent agent reviewed the root rollback change
 and found no confirmed defect; its actual PG execution is the baseline above.
+
+Native preflight243394e refused the new worker export profile before any build or
+container action because the exporter allowlist had not included its exact name.
+Added that explicit profile and a dedicated real sanitizer/custody-name regression;
+all strict counts/identities/no-skip/source binding remain mandatory. This failed
+preflight is not a broker test result. The current task profile still has147 cases
+before new implementation-specific tests are integrated.

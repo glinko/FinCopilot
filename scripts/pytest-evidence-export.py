@@ -16,6 +16,7 @@ PROFILES = frozenset(
     {
         "unit",
         "workers",
+        "workers-task-checks",
         "backend-current",
         "backend-golden",
         "backend-clean",
