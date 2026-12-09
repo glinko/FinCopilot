@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "Six of52 listed Phase2 steps are verified: reconciliation, analytics scope/evidence, metric definitions, economic lifecycle, scoped transfer/card matching and trusted Mock history/readiness.46 remain pending. These internal foundations do not yet provide full dashboard calculators. Load testing remains deferred; operational freshness ages, hosted coverage, mandatory percentage and independent phase acceptance remain separate."
+      "Eight of52 listed Phase2 steps are verified: scope, metric definitions, economic lifecycle and contribution policies, scoped settlement matching, exact qualified spending and trusted Mock history/readiness.44 remain pending. These internal foundations do not yet provide full dashboard UI, income/balance or planning calculators. Load testing remains deferred; operational freshness ages, hosted coverage, mandatory percentage and independent phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -95,8 +95,8 @@
     "P2-03": "Financial metric catalog and golden fixtures. Define exact money, date and status policies; create the metric registry and documented reference fixtures. Reuse Phase 1 money types and normalization.",
     "P2-04": "Economic relationship model and review states. Extend existing relationship/transfer candidates with lifecycle, evidence, revision and confirmation constraints. Add minimal migrations and review service.",
     "P2-05": "Transfer and credit card settlement matching. Implement indexed candidate detection, deterministic confirmed relationships and review fallback. Handle one-sided evidence and cross-context transfers without fabricating counterparties.",
-    "P2-06": "Refund, financing and unresolved contribution policies. Implement refund matching, current-period refund contribution, financing separation and unresolved activity. Preserve unsupported owner-transfer and reimbursement classifications for review.",
-    "P2-07": "Spending/category/merchant analytics with exact gross/refund/net totals; restricted recipients get only current granted-contribution totals by permitted date/merchant and currency.",
+    "P2-06": "Current refund, financing and unresolved contributions. Exact signed source parts, current manual/relationship evidence and bounded review-only refund proposals; no source rewrites or automatic confirmation.",
+    "P2-07": "Exact qualified gross/refunds/net spending with category, merchant, period, source-context and actual purpose allocations. Current eight-field recipient grants remain separate; complete totals require actual current source history.",
     "P2-08": "Income, balances and cash-flow analytics. Implement income sources, unique account balances, liabilities, observed cash movement and historical snapshot views. Avoid unsupported profit and net-worth claims.",
     "P2-09": "Comparable period and merchant trend analytics. Implement equivalent-period comparisons, absolute/relative changes and evidence-based contributors. Detect incompatible coverage and zero denominators.",
     "P2-10": "Recurring series detection and evidence. Build cadence inference, merchant grouping, evidence evaluation and candidate state management. Respect user corrections and data coverage.",
@@ -383,6 +383,16 @@
       "accepted": true,
       "evidence": "implementer-verified-indexed-scoped-transfer-and-card-settlement-policy",
       "revision": "ef84ae4dc009d3c78617be7cf269f6b9f39e616f"
+    },
+    "P2-06": {
+      "accepted": true,
+      "evidence": "implementer-verified-current-refund-financing-unresolved-and-scope-conservation",
+      "revision": "15067dbaee2cad72c6e3c51b11a2895ba763e8b6"
+    },
+    "P2-07": {
+      "accepted": true,
+      "evidence": "implementer-verified-exact-qualified-spending-and-current-recipient-grants",
+      "revision": "15067dbaee2cad72c6e3c51b11a2895ba763e8b6"
     }
   },
   "report_summaries": {
@@ -423,8 +433,8 @@
     "P2-03": "Verified21 immutable metric definitions and independent literal golden fixtures for exact money, reporting bases, dates, currencies and recipient expense contributions. Future metric/liquidity calculators remain later work.",
     "P2-04": "Verified exact economic relationship intent/review/history, both-endpoint refund limits, source invalidation and current rights. Actual concurrency, selected export/erasure and bounded atomic demo reset pass. Heuristic matches require review; no provider source-economic linkage is invented.",
     "P2-05": "Verified indexed, scoped, review-only transfer/card candidates and exact per-leg settlement exclusions. Actual selected cash effects, missing/private counterparts, manual decisions, reversed legacy relationships, consent fences and owned DDL roundtrip pass. No bank records are merged or rewritten.",
-    "P2-06": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-07": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-06": "Verified current-period/partial refunds, separate financing/principal and explicit unresolved amounts. Current Owner/source/consent, rejection/idempotency, source correction, capacity races and scoped owned DDL preserve bank facts. Out-of-period refund originals are selected proof only.",
+    "P2-07": "Verified exact spending and independent breakdowns, negative current-period net, protected categories, actual mixed allocations/currency groups and visible unknown/pending. Real Mock history plus explicit fixture profile proves the bounded current period; actual grant-only recipient totals preserve all disclosure boundaries.",
     "P2-08": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-09": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-10": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -565,6 +575,14 @@
     "P2-01": [
       "853 Linux unit tests,31 release/publisher tests with24 subtests,165 repository checks (one Windows-only omission); syntax/hygiene, actual OpenAPI and scoped Ruff checks pass.",
       "DOC-01/02/03 source audit passes:26 accepted predecessor steps,52 task mappings,51 closure predecessors, unchanged financial/UI inputs and32 migration hashes."
+    ],
+    "P2-06": [
+      "Actual source-bound Linux:1091 unit tests and224 restricted PostgreSQL/RabbitMQ cases pass with zero mandatory omissions.",
+      "Clean/current upgrade, protected0006restore, privacy suppress/verify restore, types/style, OpenAPI equivalence and redacted secret scan pass."
+    ],
+    "P2-07": [
+      "Actual source-bound Linux:1091 unit tests and224 restricted PostgreSQL/RabbitMQ cases pass with zero mandatory omissions.",
+      "Clean/current upgrade, protected0006restore, privacy suppress/verify restore, types/style, OpenAPI equivalence and redacted secret scan pass."
     ]
   },
   "limitations": {
@@ -690,10 +708,14 @@
       "Application remains review/synthetic schema0032; source acceptance does not deploy schema0036 or expand access."
     ],
     "P2-06": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Internal services only; new HTTP/UI, income/balance/planning and active cache consumers remain assigned work.",
+      "Only actual current Mock coverage and explicit server policy can establish complete period totals; operational ages and hosted provider claims remain unconfigured/unverified.",
+      "Load/1M tests remain explicitly deferred. Application runtime remains review/synthetic schema0032; source completion is separate from rollout."
     ],
     "P2-07": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Internal services only; new HTTP/UI, income/balance/planning and active cache consumers remain assigned work.",
+      "Only actual current Mock coverage and explicit server policy can establish complete period totals; operational ages and hosted provider claims remain unconfigured/unverified.",
+      "Load/1M tests remain explicitly deferred. Application runtime remains review/synthetic schema0032; source completion is separate from rollout."
     ],
     "P2-08": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -841,6 +863,7 @@
     }
   ],
   "changelog": [
+    "2026-12-09: P2-06/P2-07 verified at15067db: current signed contributions, qualified exact spending and restricted recipient totals. Source-bound1091unit/224PG-broker plus recovery checks; load deferred; no application rollout.",
     "2026-12-09: P2-05 verified: indexed transfer/card review candidates and qualified cash/settlement primitives.1029 units,202 real PostgreSQL/RabbitMQ cases and clean/legacy/privacy restore pass. Six of52 listed steps closed; app rollout remains separate, load testing deferred.",
     "2026-12-08: P2-04/P2-13 verified in a bounded parallel batch: economic relationship lifecycle and explicit metric readiness/trusted Mock history.978 units,187 real PostgreSQL/RabbitMQ cases and migration/recovery pass. Five of52 listed steps closed; app rollout remains separate and load testing deferred.",
     "2026-12-08: P2-02/03 verified in a bounded parallel batch: current-authority analytics scope/evidence and21 metric definitions/golden fixtures. Three of52 listed steps closed; load remains deferred and app rollout is separate.",
@@ -885,6 +908,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-05"
+    "checkpoint": "P2-07"
   }
 }

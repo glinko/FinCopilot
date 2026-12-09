@@ -1,7 +1,7 @@
 # P2-07 — Spending and category analytics
 
 ## Status and review
-Status: in_progress. Bounded parallel batch P2-06/P2-07 explicitly authorized by the maintainer's continuation with parallel tasks when technically possible. Normal step closure uses STEP_ACCEPTANCE_POLICY only after current evidence; no phase acceptance implied.
+Status: completed; closure_mode: implementer_verified. Verified implementation/test revision: 15067dbaee2cad72c6e3c51b11a2895ba763e8b6. Bounded parallel batch P2-06/P2-07 explicitly authorized by the maintainer's continuation with parallel tasks when technically possible. Normal step closure uses STEP_ACCEPTANCE_POLICY only after current evidence; no phase acceptance implied.
 
 ## Git and environment
 Base bcd8839725cc75cd07a9d93614cdfdfc3b370340, branch codex/p2-06-07-economic-spending, isolated C:/Users/admin/.codex/worktrees/p20607-integration/FinCopilot. Original dirty C:/Users/admin/FinCopilot untouched. Main ccbeb12, live application b055940/schema0032 review/synthetic unchanged. Root baseline actual Windows Python3.12 explicit current PYTHONPATH: metric_catalog, transfer_matching_invariants, economic_relationship_contracts 88passed/2.51s exit0. Independent tests baseline 88passed/4.25s exit0. No current-batch PostgreSQL evidence yet.
@@ -134,3 +134,89 @@ hidden-proposal denial and unchanged bank hash. No product code, access/financia
 assertion, threshold or timeout changes. One early test edit selected the wrong
 identical assertion, Ruff detected undefined names, corrected before integration.
 Ruff/10case collection pass; full actual native current-source rerun required.
+
+## Final native verification and closure
+
+All selected current-source checks actually passed at
+15067dbaee2cad72c6e3c51b11a2895ba763e8b6, native Linux operatorPython3.12.3,
+locked testimagePython3.12.16, existing dev VM only. Root5producer files and
+independent cases conform to the approved current task plan. No unresolved
+material question/deviation remains. Closure uses STEP_ACCEPTANCE_POLICY;
+this is implementer_verified, not independent Phase2 acceptance.
+
+An initial SAME15067 migration attempt passed clean1/3.21s then failed between
+profiles with the existing sanitized 'Local command unavailable or timed out'
+message. No failed SQL assertion or exact host-command identity was retained.
+Read-only resource discovery showed4375MiB available/6108MiB disk free/load0.28;
+no hardware root cause is claimed. One bounded retry with private closed action/
+elapsed diagnostics, SAME source and UNCHANGED command/SQL deadlines passed.
+No harness/product source or infrastructure settings were modified for the retry.
+Failed attempt p20607-migration-15067db.log is retained; do not call it passed.
+If this preparation failure recurs, retain action timers for its actual cause.
+
+| Check | Exact command / artifact | Exit | Actual result |
+|---|---|---|---|
+| Migration/recovery | scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir <private> | 0 | clean1/2.83s; protected0006restore/current0037upgrade1/1.75s; privacy checkpoint1/5.64s plus actual suppress/verify restore and outage503/liveness200 |
+| Current PG/broker | scripts/verify-workers.py --task-checks --evidence-dir <private> | 0 | 224passed/393.79s, ZERO skipped; includes all22new economic/Owner/recipient cases and prior202 |
+| Units | scripts/ci-check.py python (pytest -q tests/backend/unit --junitxml=artifacts/ci-unit.xml) | 0 | 1091passed/67.50s, ZERO skipped; includes62independent new unit cases |
+| Types/style | same actual Linux python pipeline | 0 | mypy161files; Ruff; format226files plus94unchanged legacy; immutable36migrations |
+| Repository/infra | same pipeline unittest discoveries | 0 | 167repository/14.352s (ONE existing Windows-only omission),22bootstrap/0.010s,26infrastructure/0.426s; no mandatory backend/broker omission |
+| API compatibility | scripts/export-openapi.py --check | 0 | actual OpenAPI equivalent; no new route or generated-client change |
+| Scanner self-test | ci-check.verify_secret_scanner(existing checksum-installed gitleaks) | 0 | public hash allowed, adjacent generic key and synthetic canary rejected |
+| Secret diff | gitleaks git --redact=100 --no-banner --log-opts=bcd8839..15067db --report-format=json --report-path=<private> | 0 | zero findings; thresholds/configuration unchanged; not a CVE certification |
+
+Private records: /srv/fincopilot/deployment-records/p20607-{migration,worker,
+python-quality,openapi,scanner-self-test,secrets}-15067db-r1.log;
+corresponding migration-evidence,worker-evidence,unit-evidence-15067db-r1.
+Retained sanitized XML/receipts were independently verify_saved checked at clean
+EXACT15067 HEAD BEFORE any closure metadata edit. Strict counts1091/224/1/1/1,
+zero omissions, validatorSHA256
+bd6c41f1677086590319dac345f5b811405ccd1d14daa7e7518b851524dbb116.
+No receipt rewritten/reused from a failed or older source. Native artifact and
+source identity, installed worker/module hashes and exact testcase sets pass.
+
+## Acceptance evidence
+
+| Criterion | Actual evidence |
+|---|---|
+| F2-006 assigned spending golden | actual ten-record source fixture: gross135000/refunds20000/net115000; source context and economic-purpose axes reconcile independently, no transfer/loan/card-settlement duplication |
+| F2-014/F2-015 | actual later-month return yields gross0/refunds20000/net-20000 in its confirmed category; prior purchase/source dates/hash unchanged |
+| F2-020 | real7000business/3000personal split conserves10000; unique transaction and real allocation counts; no guessed proration for mixed economic slices |
+| F2-021 | actual enrichment commit after current manual category preserves confirmed equipment category and1000spending; source hash unchanged |
+| F2-022 | actual unknown-purpose/unresolved and legacy purpose/target contradictions remain explicit; pending current personal retains500separate without posted spending; stale/candidate meaning is not promoted |
+| F2-023 | actual USD/EUR groups remain separate; EUR9007199254740993 exact string minor units; independent overflow rejects without clipping/floats |
+| RECIP-01 | actual granted120+30USD totals150USD, duplicate delivery once; exact eight-field items and allowed merchant/date/business/currency groups, no original amount/account/category/remainder |
+| RECIP-02 | actual guarded derived-overlap fault withholds totals; current revoke denies old selection, independent30USDgrant remains; Owner cannot impersonate recipient |
+| Actual completeness | two real Mock acquisition runs/current manual personal proof + explicit fixture-only profile give complete118500 only inside verifiedDAY for A/E; unconfigured/wider history stays qualified/withheld, no caller complete flag |
+
+## Documentation and rolling-wave closure
+
+Required documentation gate passed: new ECONOMIC_CONTRIBUTIONS/SPENDING_ANALYTICS,
+updated economic/readiness contracts, README, task reports/manifest, ROADMAP,
+Phase2README/reconciliation and public progress. Review of access/threat/data
+classification/consent/retention/provider docs finds no new right, role, consent
+purpose, retention duration, persistent derivative, external destination or
+provider capability. Existing privacy export/erase/restore controls are reused;
+OpenAPI/client unchanged. All36old migrations unchanged; new0037fingerprint sealed
+only after successful actual checks. No accepted ADR or policy superseded.
+
+Both assigned steps close; Phase2 remains in_progress:8verified of52listed,
+44pending, unapproved mandatory denominator/percentage stays null. No50/75%or
+phase acceptance is inferred. Existing Phase3 broad-authoring deferral, early
+access/operations handoff and Phase4 proposal remain unchanged. No more planning
+pack or unrelated legacy writer/security refactor is introduced.
+
+Handoff: P208 can consume typed signed financing/income/transfer/refund/unresolved
+parts and literal eligible cash, preserving current source/authority and separate
+currency/ownership. P209/P210 and API/UI/cache/derived-data consumers keep their
+own scope and reauthorization; observed subsets/recipients never become complete
+bank history. Saved reports are not grants. Unsupported automatic economic-link
+issuer, operational age configuration, provider/commercial/privacy/P0security
+follow-ups and explicitly deferred load/1M testing retain their existing owners.
+Index EXPLAIN is tiny-fixture capability evidence, not latency/load proof.
+
+Original dirty checkout remains untouched; no push/main merge/Actions, app rollout,
+live financial/provider processing or infrastructure change. Application remains
+b055940/schema0032 review/synthetic. Stop after this bounded two-step batch.
+Metadata-only roadmap refresh follows under its existing authorization, with
+actual publication receipt to be appended separately.

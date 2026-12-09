@@ -219,3 +219,19 @@ P206 and later engines consume primitives with their own current interpretation
 proofs. Only6 of52listed steps close; Phase2 stays in_progress with independent
 phase gate and unknown mandatory denominator. Existing Phase3/4 planning and
 load/provider/security/privacy conditions remain; app runtimeb055940/0032 unchanged.
+
+## P2-06/P2-07 current-source handoff
+
+Verified15067dbaee2cad72c6e3c51b11a2895ba763e8b6 after explicit bounded parallel authorization. Reuse current
+canonical scope/P204intent/P205settlement/P213history; add exact signed economic
+contributions and qualified spending/actual-purpose breakdowns, with no source
+rewrite or implicit meaning. Original refund references may be outside period
+only within selected current authority; nonrefund proof retains requested IDs.
+Recipient remains actual8fieldgrants with revoke/overlap safeguards. Actual1091
+units/224PG-broker, clean/upgrade/privacy restore and source/ACL/DDL checks pass.
+Task reports retain failures and repairs. All36earlier migrations unchanged;
+new0037additive/index/functions only, no new store/role/consent/retention/issuer.
+Only8of52listed steps close,44pending; no mandatory percentage/phase acceptance.
+P208 and later consumers retain own current authorization and uncertainty; Phase3/4
+planning and existing load/provider/security/privacy conditions remain unchanged.
+Appb055940/schema0032 review/synthetic is separate from source/roadmap progress.

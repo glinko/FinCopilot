@@ -1,11 +1,11 @@
 # Financial Copilot — Development Roadmap
 
-Current acceptance: Phase1/P1-26 and P2-01/02/03/04/13 remain accepted with
-recorded limitations. P2-05 is implementer_verified atef84ae4dc009d3c78617be7cf269f6b9f39e616f.
-Current phase is2/checkpointP2-05:6closed of52listed,46pending, no mandatory
-percentage. Actual1029units,202scoped PostgreSQL/RabbitMQ cases and clean/legacy/
-privacy restore pass. Load/1M remains deferred. Runtime remainsb055940/schema0032
-review/synthetic; source/roadmap progress is separate from app deployment.
+Current acceptance: Phase1/P1-26 and earlier P2 closures remain accepted with
+recorded limitations. P2-06/P2-07 are implementer_verified at15067dbaee2cad72c6e3c51b11a2895ba763e8b6.
+Current phase2/checkpointP2-07:8closed of52listed,44pending, no mandatory percentage.
+Actual1091units,224scoped PostgreSQL/RabbitMQ cases and clean/legacy/privacy restore
+pass. Load/1M remains deferred. Runtime remainsb055940/schema0032 review/synthetic;
+source/roadmap progress remains separate from app deployment.
 Earlier checkpoints below preserve their actual evidence.
 
 Current acceptance: P1-23/P1-25 at1ac0cfa, maintainer-confirmed2026-12-08,
@@ -302,3 +302,17 @@ Only P2-05 closes; P2-06 and later calculators retain their assigned scope.
 Roadmap-only publication84077c4e is live: Phase2/P2-05,6closed of52listed,
 stale=false/HTTPS200. Runtimeb055940/schema0032 and six services remain unchanged.
 [Actual receipt](docs/implementation/phase-02/reports/P2-05_REPORT.md#final-metadata-verification-and-roadmap-publication).
+
+## P2-06/P2-07 verified handoff
+
+The explicitly authorized bounded parallel pair is verified at15067db with1091units,
+224PG/broker cases, clean/legacy/privacy restore and current scope/financial checks.
+[P2-06 evidence](docs/implementation/phase-02/reports/P2-06_REPORT.md) and
+[P2-07 evidence](docs/implementation/phase-02/reports/P2-07_REPORT.md) retain failed
+trials and precise repairs. Refund/financing/unresolved signed parts feed qualified
+gross/refunds/net and exact source/purpose/currency breakdowns; current recipient
+grants remain eight-field only. No provider issuer, live source, role or retention
+expansion. Only these two tasks close;8of52listed,44pending, independent Phase2
+closure and mandatory denominator remain separate. Next eligible continuation is
+P2-08 income/balances/cash movement, not an automatic chain. Existing Phase3/4
+planning and load/provider/security/privacy follow-ups remain unchanged.

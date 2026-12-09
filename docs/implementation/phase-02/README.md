@@ -2,9 +2,10 @@
 
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
-Current decision: P2-05 is verified at ef84ae4 with1029units/202PG-broker cases
-and clean/legacy/privacy restore. Current Phase2 has6of52listed steps closed,
-46pending; runtime staysb055940/0032 and load remains deferred.
+Current decision: P2-06/P2-07 verified at15067dbaee2cad72c6e3c51b11a2895ba763e8b6 with1091units,
+224PG/broker cases and clean/legacy/privacy restore. Current Phase2 has8of52listed
+steps closed,44pending; runtime staysb055940/0032 and load remains deferred.
+See the source-bound task reports; phase acceptance/percentage remain separate.
 
 Earlier checkpoint: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
 P2-01/02/03 are maintainer-confirmed. The next explicitly authorized parallel

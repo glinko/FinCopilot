@@ -1,8 +1,9 @@
 # Financial Copilot
 
-Current development: Phase2, checkpointP2-05; P2-01/02/03/04/05/13 completed,46 of52
-listed steps pending. Scoped transfer/card matching is verified in
-[the P2-05 report](docs/implementation/phase-02/reports/P2-05_REPORT.md).
+Current development: Phase2, checkpointP2-07; P2-01/02/03/04/05/06/07/13 completed,
+44of52listed steps pending. Current economic contributions and qualified spending
+are verified in the [P2-06 report](docs/implementation/phase-02/reports/P2-06_REPORT.md)
+and [P2-07 report](docs/implementation/phase-02/reports/P2-07_REPORT.md).
 Economic relationship lifecycle and metric-specific readiness
 are verified in [the bounded parallel report](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
 The application remains `review-20261208-p12325-b055940`, schema `p123_0032`,
