@@ -455,3 +455,110 @@ def test_empty_complete_zero_requires_the_explicit_applicable_readiness_triple()
     assert values.gross.amount_minor == values.refunds.amount_minor == values.net.amount_minor == 0
     assert group.complete.gross.amount_minor == 0 and group.comparison_eligible is True
     assert values.transaction_count == 0
+
+
+@pytest.mark.parametrize("kind", ["unknown", "expense"])
+def test_unassigned_amount_is_not_dropped_or_assigned_under_purpose_workspace_filters(kind):
+    value = typed(1, -1000) if kind == "expense" else record(1, -1000)
+    group, values = observed(
+        aggregate(
+            (contribution(value),),
+            request(basis="economic_purpose", purpose_workspaces=(BUSINESS,)),
+        )
+    )
+    assert values.gross.amount_minor == 0
+    assert group.unresolved.outflows.amount_minor == 1000
+    assert group.unresolved.transaction_ids == (value.posting.id,)
+    assert group.complete is None
+    assert any(row.dimension == "purpose" and row.workspace_id is None for row in group.buckets)
+
+
+def test_current_personal_pending_keeps_its_actual_scope_and_never_inflates_posted_spending():
+    value = typed(1, -500)
+    value = replace(
+        value,
+        posting=replace(value.posting, status="pending"),
+        attribution=Attribution("personal", True, False, "confirmed", (), 1, 1, "a" * 64),
+    )
+    result = aggregate(
+        (contribution(value),),
+        request(basis="economic_purpose", purpose_workspaces=(PERSONAL,), purposes=("personal",)),
+    )
+    actual = result.groups[0]
+    assert actual.observed is None and actual.complete is None
+    assert actual.pending.outflows.amount_minor == 500 and actual.pending.transaction_count == 1
+    assert actual.pending.allocation_count == 0
+    foreign = aggregate(
+        (contribution(value),), request(basis="economic_purpose", purpose_workspaces=(BUSINESS,))
+    )
+    assert all(group.pending is None for group in foreign.groups)
+
+
+def test_pending_mixed_allocation_uses_real_signed_parts_without_proportional_guessing():
+    value = purpose(
+        typed(1, -1000),
+        (
+            Allocation(BUSINESS, Money(-700, "USD", 2), "business"),
+            Allocation(PERSONAL, Money(-300, "USD", 2), "personal"),
+        ),
+    )
+    value = replace(value, posting=replace(value.posting, status="pending"))
+    rows = (contribution(value),)
+    both = aggregate(rows, request(basis="economic_purpose")).groups[0]
+    assert both.pending.outflows.amount_minor == 1000
+    assert both.pending.transaction_count == 1 and both.pending.allocation_count == 2
+    business = aggregate(
+        rows,
+        request(basis="economic_purpose", purpose_workspaces=(BUSINESS,), purposes=("business",)),
+    ).groups[0]
+    assert business.pending.outflows.amount_minor == 700 and business.pending.allocation_count == 1
+    assert business.observed is None and business.complete is None
+
+
+def test_pending_unknown_scope_is_explicit_under_target_filters():
+    value = record(1, -500)
+    value = replace(value, posting=replace(value.posting, status="pending"))
+    result = aggregate(
+        (contribution(value),), request(basis="economic_purpose", purpose_workspaces=(BUSINESS,))
+    ).groups[0]
+    assert result.pending.outflows.amount_minor == 500
+    assert {"pending_purpose_unknown", "unassigned_purpose_target"} <= set(result.pending.reasons)
+    assert result.pending.allocation_count == 0 and result.complete is None
+
+
+@pytest.mark.parametrize(
+    "declared,allocated",
+    [("personal", "business"), ("business", "personal"), ("mixed", "business")],
+)
+def test_conflicting_current_legacy_purpose_and_allocation_never_become_supported_business_totals(
+    declared, allocated
+):
+    target = BUSINESS if allocated == "business" else PERSONAL
+    value = purpose(
+        typed(1, -1000), (Allocation(target, Money(-1000, "USD", 2), allocated),), name=declared
+    )
+    rows = (contribution(value),)
+    actual, totals = observed(
+        aggregate(
+            rows,
+            request(basis="economic_purpose", purpose_workspaces=(BUSINESS,)),
+            ready(basis="economic_purpose"),
+        )
+    )
+    assert totals.gross.amount_minor == 0
+    assert actual.unresolved.outflows.amount_minor == 1000
+    assert actual.complete is None and not actual.comparison_eligible
+    assert any(row.dimension == "purpose" and row.workspace_id is None for row in actual.buckets)
+    assert observed(aggregate(rows, request()))[1].gross.amount_minor == 1000
+
+
+def test_invalidated_empty_allocations_do_not_restore_an_old_personal_purpose():
+    value = replace(
+        typed(1, -1000),
+        attribution=Attribution("personal", True, False, "confirmed", (), 1, 1, "a" * 64),
+        allocation_state="needs_review",
+    )
+    actual, totals = observed(aggregate((contribution(value),), request(basis="economic_purpose")))
+    assert totals.gross.amount_minor == 0
+    assert actual.unresolved.outflows.amount_minor == 1000
+    assert actual.complete is None
