@@ -558,7 +558,18 @@ def test_invalidated_empty_allocations_do_not_restore_an_old_personal_purpose():
         attribution=Attribution("personal", True, False, "confirmed", (), 1, 1, "a" * 64),
         allocation_state="needs_review",
     )
-    actual, totals = observed(aggregate((contribution(value),), request(basis="economic_purpose")))
+    rows = (contribution(value),)
+    unassigned, source = observed(aggregate(rows, request(basis="economic_purpose")))
+    assert source.gross.amount_minor == 1000 and unassigned.complete is None
+    assert any(
+        row.dimension == "purpose" and row.purpose == "unknown" for row in unassigned.buckets
+    )
+    assert not any(
+        row.dimension == "purpose" and row.purpose == "personal" for row in unassigned.buckets
+    )
+    actual, totals = observed(
+        aggregate(rows, request(basis="economic_purpose", purpose_workspaces=(PERSONAL,)))
+    )
     assert totals.gross.amount_minor == 0
     assert actual.unresolved.outflows.amount_minor == 1000
     assert actual.complete is None
