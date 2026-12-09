@@ -331,3 +331,93 @@ async def test_history_read_serializes_source_correction_and_old_proof_becomes_u
     after = await evidence(ledger, accounts["cash"])
     assert after.state == "unknown" and after.reason == "source_changed"
     assert after.revision != captured["proof"].revision
+
+
+async def test_route_away_and_back_cannot_resurrect_old_verified_history(
+    ledger, trusted_history_source, migration_engine
+):
+    """The initial complete head is produced by actual Mock pages, never seeded."""
+    selected, _, accounts = trusted_history_source
+    shadow, profile = uuid4(), uuid4()
+    with migration_engine.connect() as db:
+        current = db.execute(
+            text(
+                "SELECT workspace_id,connection_id,configuration_id FROM app.provider_source_bindings WHERE id=:binding"
+            ),
+            {"binding": selected[0]},
+        ).one()
+    values = {
+        "tenant": ledger[3].tenant_id,
+        "actor": ledger[1].id,
+        "workspace": current.workspace_id,
+        "connection": current.connection_id,
+        "configuration": current.configuration_id,
+        "profile": profile,
+        "shadow": shadow,
+        "binding": selected[0],
+        "account": accounts["cash"].id,
+    }
+
+    def route(db, revision, binding):
+        db.execute(
+            text(
+                "INSERT INTO app.provider_route_revisions(tenant_id,workspace_id,binding_id,account_id,revision,"
+                "accounts_binding_id,balances_binding_id,transactions_binding_id,enrichment_mode) "
+                "VALUES(:tenant,:workspace,:binding,:account,:revision,:binding,:binding,:selected,'none')"
+            ),
+            {**values, "revision": revision, "selected": binding},
+        )
+
+    try:
+        # A separate synthetic, unacquired source has only its existing scoped
+        # mapping receipt. It never receives a fabricated complete attestation.
+        with migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "INSERT INTO app.provider_profiles(id,tenant_id,configuration_id,authorized_user_id,external_id) VALUES(:profile,:tenant,:configuration,:actor,'synthetic-unacquired-profile')"
+                ),
+                values,
+            )
+            db.execute(
+                text(
+                    "INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,configuration_id,profile_id,external_connection_id,status,proof_digest) VALUES(:shadow,:tenant,:workspace,:connection,:configuration,:profile,'synthetic-unacquired-connection','verified',repeat('d',64))"
+                ),
+                values,
+            )
+            db.execute(
+                text(
+                    "INSERT INTO app.account_external_refs(tenant_id,workspace_id,connection_id,binding_id,account_id,external_id,proof_digest) VALUES(:tenant,:workspace,:connection,:shadow,:account,'synthetic-unacquired-cash',repeat('e',64))"
+                ),
+                values,
+            )
+            route(db, 1, selected[0])
+        await complete(ledger, trusted_history_source)
+        before = await evidence(ledger, accounts["cash"])
+        assert before.state == "complete"
+        with migration_engine.begin() as db:
+            route(db, 2, shadow)
+        away = await evidence(ledger, accounts["cash"])
+        assert away.state == "unknown" and away.revision != before.revision
+        with migration_engine.begin() as db:
+            route(db, 3, selected[0])
+        returned = await evidence(ledger, accounts["cash"])
+        assert returned.state == "unknown" and returned.reason == "source_changed"
+        assert returned.revision != before.revision
+        assert returned.start is returned.end_exclusive is returned.observed_at is None
+        await complete(ledger, trusted_history_source)
+        new = await evidence(ledger, accounts["cash"])
+        assert new.state == "complete" and new.generation > before.generation
+        assert new.revision != before.revision
+    finally:
+        with migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "DELETE FROM app.provider_route_revisions WHERE tenant_id=:tenant AND account_id=:account"
+                ),
+                values,
+            )
+            db.execute(
+                text("DELETE FROM app.account_external_refs WHERE binding_id=:shadow"), values
+            )
+            db.execute(text("DELETE FROM app.provider_source_bindings WHERE id=:shadow"), values)
+            db.execute(text("DELETE FROM app.provider_profiles WHERE id=:profile"), values)
