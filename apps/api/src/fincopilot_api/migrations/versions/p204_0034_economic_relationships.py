@@ -12,6 +12,7 @@ def upgrade() -> None:
     op.execute(SCHEMA)
     op.execute(FUNCTIONS)
     op.execute(PRIVACY)
+    op.execute(DEMO_RESET)
     for table in (
         "economic_relationships",
         "economic_relationship_history",
@@ -324,12 +325,6 @@ CREATE TRIGGER economic_identity_changed AFTER INSERT ON app.reconciliation_tran
 
 
 PRIVACY = r"""
-ALTER FUNCTION app.privacy_cross_scope(uuid,uuid) RENAME TO privacy_cross_scope_pre_economic;
-REVOKE ALL ON FUNCTION app.privacy_cross_scope_pre_economic(uuid,uuid) FROM PUBLIC,fincopilot_app;
-CREATE FUNCTION app.privacy_cross_scope(p_tenant uuid,p_workspace uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
- SELECT app.privacy_cross_scope_pre_economic(p_tenant,p_workspace) OR EXISTS(SELECT 1 FROM app.economic_relationships WHERE tenant_id=p_tenant AND target_workspace_id IS NOT NULL
-  AND workspace_id<>target_workspace_id AND(workspace_id=p_workspace OR target_workspace_id=p_workspace)) $$;
-REVOKE ALL ON FUNCTION app.privacy_cross_scope(uuid,uuid) FROM PUBLIC,fincopilot_app;
 ALTER FUNCTION app.privacy_scope_authority(uuid,uuid,text,jsonb) RENAME TO privacy_scope_authority_pre_economic;
 REVOKE ALL ON FUNCTION app.privacy_scope_authority_pre_economic(uuid,uuid,text,jsonb) FROM PUBLIC,fincopilot_app;
 CREATE FUNCTION app.privacy_scope_authority(p_tenant uuid,p_actor uuid,p_kind text,p_scope jsonb) RETURNS jsonb
@@ -399,4 +394,63 @@ DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_worker') 
  REVOKE ALL ON FUNCTION worker.privacy_erase_pre_economic(uuid,uuid,uuid,uuid) FROM fincopilot_worker;
  GRANT EXECUTE ON FUNCTION worker.privacy_erase(uuid,uuid,uuid,uuid) TO fincopilot_worker;
 END IF;END $$;
+"""
+
+
+DEMO_RESET = r"""
+ALTER FUNCTION app.demo_reset_batch(uuid,text) RENAME TO demo_reset_batch_pre_economic;
+REVOKE ALL ON FUNCTION app.demo_reset_batch_pre_economic(uuid,text) FROM PUBLIC,fincopilot_app;
+CREATE FUNCTION app.demo_reset_batch(p_id uuid,p_instance text) RETURNS integer
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE d app.demo_datasets;resource record;connections uuid[];selected uuid[];removed integer;
+BEGIN
+ -- Every relationship mutation uses this same mutex. Keep it through the
+ -- original atomic reset loop so no new receipt can race a completed drain.
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
+ PERFORM app.demo_require_environment(p_instance);
+ SELECT * INTO d FROM app.demo_datasets WHERE tenant_id=app.current_tenant_id()
+  AND owner_user_id=app.tenant_actor_id() AND id=p_id AND instance_id=p_instance FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Demo access denied' USING ERRCODE='42501';END IF;
+ -- These are the unchanged0028 environment/dataset/Owner/provenance gates,
+ -- repeated before any new child write rather than weakening the original port.
+ FOR resource IN SELECT r.workspace_id,r.connection_id FROM app.demo_resources r
+  WHERE r.tenant_id=d.tenant_id AND r.dataset_id=d.id ORDER BY r.connection_id FOR UPDATE LOOP
+  PERFORM app.finance_require_owner(resource.workspace_id);
+  PERFORM 1 FROM app.connections c WHERE c.tenant_id=d.tenant_id AND c.id=resource.connection_id
+   AND c.workspace_id=resource.workspace_id AND c.provider_namespace_id=d.namespace_id
+   AND c.namespace=d.owner_user_id AND c.provider='mock' FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Demo provenance denied' USING ERRCODE='42501';END IF;
+ END LOOP;
+ SELECT coalesce(array_agg(connection_id),'{}'::uuid[]) INTO connections FROM app.demo_resources
+  WHERE tenant_id=d.tenant_id AND dataset_id=d.id;
+ IF EXISTS(SELECT 1 FROM app.connections WHERE tenant_id=d.tenant_id AND provider_namespace_id=d.namespace_id
+  AND NOT(id=ANY(connections))) THEN RAISE EXCEPTION 'Unregistered source retained' USING ERRCODE='42501';END IF;
+ PERFORM id FROM app.accounts WHERE tenant_id=d.tenant_id AND connection_id=ANY(connections) ORDER BY id FOR UPDATE;
+ SELECT array_agg(id ORDER BY id) INTO selected FROM(
+  SELECT r.id FROM app.economic_relationships r WHERE r.tenant_id=d.tenant_id AND EXISTS(
+   SELECT 1 FROM app.transactions t JOIN app.accounts a ON(a.tenant_id,a.id)=(t.tenant_id,t.account_id)
+    WHERE t.tenant_id=d.tenant_id AND t.id IN(r.source_id,r.target_id) AND a.connection_id=ANY(connections))
+  ORDER BY r.id LIMIT 128 FOR UPDATE OF r) bounded;
+ IF cardinality(selected)>0 THEN
+  -- The existing deferred completion guard still forbids committing only child
+  -- removal. Only the original finalizer can delete the dataset and its marker.
+  INSERT INTO app.demo_reset_batches VALUES(d.tenant_id,d.id) ON CONFLICT DO NOTHING;
+  DELETE FROM app.economic_relationship_requests WHERE ctid IN(SELECT ctid FROM app.economic_relationship_requests
+   WHERE tenant_id=d.tenant_id AND relationship_id=ANY(selected) LIMIT 128);
+  GET DIAGNOSTICS removed=ROW_COUNT;
+  IF removed=0 THEN
+   DELETE FROM app.economic_relationship_history WHERE ctid IN(SELECT ctid FROM app.economic_relationship_history
+    WHERE tenant_id=d.tenant_id AND relationship_id=ANY(selected) LIMIT 128);
+   GET DIAGNOSTICS removed=ROW_COUNT;
+  END IF;
+  IF removed=0 THEN
+   DELETE FROM app.economic_relationships WHERE tenant_id=d.tenant_id AND id=ANY(selected);
+   GET DIAGNOSTICS removed=ROW_COUNT;
+  END IF;
+  IF removed>0 THEN RETURN removed;END IF;
+ END IF;
+ RETURN app.demo_reset_batch_pre_economic(p_id,p_instance);
+END $$;
+REVOKE ALL ON FUNCTION app.demo_reset_batch(uuid,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.demo_reset_batch(uuid,text) TO fincopilot_app;
 """
