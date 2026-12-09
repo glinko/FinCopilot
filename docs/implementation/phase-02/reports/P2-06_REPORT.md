@@ -217,3 +217,29 @@ live financial/provider processing or infrastructure change. Application remains
 b055940/schema0032 review/synthetic. Stop after this bounded two-step batch.
 Metadata-only roadmap refresh follows under its existing authorization, with
 actual publication receipt to be appended separately.
+
+## Final metadata checks and actual roadmap publication
+
+Metadata0a9da0ccfefd8a75562b6d9df0d3a8dbdfe434d8 changes ONLY the nine scoped
+documentation/public-projection/manifest/new0037-fingerprint files after actual
+tested15067db. API/domain/migrations/test/harness bytes remain unchanged.
+Final actual Linux checks all exit0:167repository/10.058s (one existing Windows-only
+omission),29progressunits/8.17s,225formatfiles+94unchanged legacy,926-file hygiene,
+OpenAPI equivalence, redacted incremental Gitleaks zero findings and committed
+snapshot generation. Prior acceptances and the existing CR list preserved exactly.
+
+Published2026-12-09T14:08:42.434968+00:00 (Dec9,09:08 America/New_York).
+SnapshotSHA256c5fc4b62e0389cbc38fec2927c1e4bf2a87e2756a72f7032aecb631ba66d823d.
+Private actual receipt:
+/srv/fincopilot/deployment-records/p20607-step-metadata-0a9da0cc-publication/receipt.json.
+Previous84077c4e; ONLY P2-06/P2-07 advance, tied to actual15067db. Deployed API
+parser and actualread_snapshot report Phase2/checkpointP2-07,8closed of52listed,
+mandatory/progress null, stale=false; canonical HTTPS200. P0/P1 and all other P2
+acceptances unchanged. All six runtime container identities/images/start times/
+healthy states and release/deployment marker bytes unchanged; applicationb055940/
+schema0032 review/synthetic. No application rollout, Actions, push or main merge.
+The publication is metadata only, not proof of new deployed financial processing.
+
+Root handoff: codex/p2-06-07-economic-spending in isolated
+C:/Users/admin/.codex/worktrees/p20607-integration/FinCopilot. Stop after this
+verified bounded pair; next invocation may select P2-08 under current contracts.
