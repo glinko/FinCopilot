@@ -2,6 +2,73 @@
 
 Status: Proposed draft; implementation pending | Phase: 1 | Criticality: critical
 
+**Upstream evidence handoff, 2026-12-08:**
+[FOLLOWUP-QUILTT-MULTI-01](QUILTT_MX_FINICITY_SANDBOX_PLAN.md) defines 18 QMF cases
+and separate per-upstream receipts. When the bounded MX/Finicity extension is
+included in the reviewed scope, verify hosted connect → canonical import → API/UI,
+incremental/lifecycle, isolation and cleanup for each. Mock/fixture evidence or an
+enabled Dashboard flag is not a real upstream E2E pass. Record fallback separately;
+do not add an unconditional phase gate or reopen prior scoped completions here.
+
+**Tenant registration evidence handoff, 2026-12-08:**
+[PLAN-TENANT-REG-001](TENANT_REGISTRATION_PLAN.md) adds proposed TR-01–24 cases:
+two-brand entry, actual email/SMS and Google/Apple/Facebook flows, explicit enrollment,
+linking/recovery, concurrency and non-bypass tenant/financial isolation. When this
+extension is included in the reviewed scope, retain separate receipts per method;
+existing Keycloak registration tests or mocked providers do not prove full support.
+This note does not change F1 coverage, prior completion or mandatory phase scope.
+
+**Admin/mock evidence handoff, 2026-12-08:**
+[TA-01–20](TENANT_ADMIN_PLAN.md) cover management permissions, scoped writes,
+brand publication, capabilities/dashboard configuration and no financial bypass.
+[MR-01–18](REGISTRATION_MOCK_DELIVERY_PLAN.md) cover development without external
+email/SMS: real internal verification/enrollment plus mock capture, no outbound send,
+inbox isolation and release guards. Label L0/L1 separately from actual provider L2;
+missing real delivery does not block independent mock/internal test execution.
+These proposals neither waive existing TR/F1 obligations nor add a blanket phase gate.
+
+**Operator workflow/statistics handoff, 2026-12-09:**
+[OPD-17–25](../../design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md) add private pins/
+saved filters, eligible assignees, in-progress and snooze with source finding kept
+separate. Test actor/tenant isolation, version conflicts, revoked actor and cancelled/
+resolved/escalated reminder races. [TST-01–12](TENANT_STATISTICS_PLAN.md) require
+correct populations/designations, purpose-scoped aggregation, contributor/cohort and
+differencing protection, lifecycle/restore and no raw financial/PII admin bypass.
+Synthetic evidence does not authorize actual customer statistics or prove anonymity.
+
+**Accepted product requirements, 2026-12-09:**
+[OPD-17–25 decision](../../design/OPERATOR_STORIES_17_25_ACCEPTANCE.md) records nine
+accepted stories/36 criteria. Use current canonical criteria for each bounded
+implementation slice; verify partial coverage honestly and apply OPD-25 with each
+affected metric. Product approval is not a test pass, customer-data authority or
+phase closure. [Tenant-admin TAD draft](../../design/TENANT_ADMIN_USER_STORIES.md)
+has no accepted status from that decision.
+
+**Tenant staff positive/negative read amendment, 2026-12-09:**
+[TAA-01–16](TENANT_ANALYSIS_ACCESS_PLAN.md) require positive admin reads of all
+authorized own-tenant accounts+transactions, narrow specialist permissions and
+negative no-agreement/no-grant/foreign-tenant/revoked cases. Preserve existing
+Owner-path regression and accepted OPD aggregate criteria/digests. Test real RLS,
+versioned agreement/signup, delegation/revocation races, audit, identified versus
+aggregate API boundaries and dedicated dashboards. No obsolete blanket deny is
+waived silently; reconcile the new predicates under [ADR-021 Proposed](../../decisions/ADR-021-tenant-analysis-access.md).
+
+**Role navigation evidence, 2026-12-09:** [NAV-01–08](../../design/ROLE_BASED_SIDEBAR.md)
+requires admin-first order, independent multi-expand, correct leaf/context/active
+state, narrow-role filtering, separately granted platform scope, no grant/provider
+side effects, safe persistence/revocation/tenant switch and accessible mobile/keyboard.
+Menu checks never substitute for API/DB/data-purpose authorization or destination readiness.
+
+**Accepted end-user traceability, 2026-12-09:** [USR-01–20](../../design/END_USER_USER_STORIES.md)
+and 60 [accepted criteria](../../design/END_USER_REQUIREMENTS_ACCEPTANCE.md) require actual browser/backend/DB customer journeys,
+agreement disclosure, consent/tenant/source negatives, Money/dedup/transfer/
+classification/allocation integrity and privacy/restore lifecycle. Trace every
+applicable USR-xx-AC1/AC2/AC3 in the assigned slice; partial coverage is explicit,
+not completion of the whole story. Mock/internal and actual provider/delivery
+evidence remain distinct; privacy checks start with each affected slice, not only
+the final U6 closure. Product acceptance is not a test pass. Existing F1/TAA/OPD
+acceptance requirements and frozen sections are not weakened.
+
 ## Objective
 
 Run complete F1-001–040 lifecycle matrix across deterministic tests, real non-bypass PostgreSQL, real broker/workers and browser.

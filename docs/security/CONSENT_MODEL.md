@@ -1,5 +1,31 @@
 # Processing consent — P0-11
 
+## Tenant analysis agreement target — maintainer update 2026-12-09
+
+[Analysis plan](../implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md) adds a
+versioned tenant/customer agreement for authorized staff to read identified accounts
+and transactions for stated analysis purposes. Tenant Administrator's all-account/
+transaction scope is confirmed; narrower specialist grants remain separate.
+Record document/version/actor/tenant/purpose/acceptance and effective source scope;
+do not infer this authorization from login, marketing, bank OAuth or old consent.
+
+Existing allowed purposes/writers below remain unchanged until reviewed additive
+implementation. No legacy backfill or acceptance by admin for a client. Changes/
+withdrawal/source/role loss must be checked by reads, sessions, jobs and caches under
+the applicable lifecycle. Agreement wording/validity and current legal/provider terms
+must be assessed for actual use; signing one fixture does not authorize live records.
+
+## Proposed statistics-purpose review — 2026-12-09
+
+[Operator statistics planning](../implementation/phase-01/TENANT_STATISTICS_PLAN.md)
+requires a separate purpose/rights/notice assessment for registry, product activity
+and financial-derived aggregates. Existing `financial_data`, bank authorization,
+tenant membership or a feature flag does not silently authorize this new purpose.
+Where consent is required, establish its exact scope/version and withdrawal behavior;
+do not invent a universal legal basis or backfill grants. The existing allowed
+purposes and enforcement below are unchanged. Only synthetic research is proposed
+until the affected contract is accepted and actual customer processing authorized.
+
 Status: implementation contract submitted for independent review; synthetic
 Phase0 only. Consent is independent of identity, active tenant membership,
 workspace permission, legal ownership and provider authorization. It cannot grant

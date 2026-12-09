@@ -1,5 +1,14 @@
 # Quiltt multi-aggregator Sandbox proposal — 2026-12-06
 
+## Planning update — 2026-12-08
+
+The maintainer requested full application support planning. Existing
+FOLLOWUP-QUILTT-MULTI-01 is expanded in the [MX / Finicity Sandbox plan](../implementation/phase-01/QUILTT_MX_FINICITY_SANDBOX_PLAN.md),
+with scoped adapter/config work, both hosted link/import paths, real PostgreSQL/API/UI
+evidence and separate fallback readiness. [Planning evidence](../implementation/phase-01/reports/QUILTT_MX_FINICITY_SANDBOX_PLANNING_REPORT.md)
+does not claim a new Dashboard check or external experiment. Configuration
+evidence below remains dated 2026-12-07; application/E2E remains unverified.
+
 ## Authorized configuration receipt — 2026-12-07 UTC
 
 Maintainer: «Подключай то что стоит добавить и едем дальше», then completed the

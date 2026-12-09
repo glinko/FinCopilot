@@ -1,5 +1,12 @@
 # Quiltt typed client and provider composition
 
+**2026-12-08 planning handoff:** [FOLLOWUP-QUILTT-MULTI-01](../implementation/phase-01/QUILTT_MX_FINICITY_SANDBOX_PLAN.md)
+defines bounded MX/Finicity support and per-upstream real Sandbox link/import
+evidence. Current Mock-only connector DTOs have not been extended by that plan.
+The [configuration receipt](QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md) records enabled
+upstreams as of 2026-12-07; older unverified-Dashboard statements below retain
+their historical scope. Planning adds no provider dispatch or runtime activation.
+
 P1-03 accepted at f480e5f. Client: `fincopilot_api.providers.quiltt`; pure route
 contracts: `providers.routing`. Design: [accepted ADR-016](../decisions/ADR-016-provider-composition.md).
 No public connection endpoint, runtime gateway registration, schema migration,

@@ -1,5 +1,21 @@
 # Quiltt / FinGoal Sandbox capabilities and rights
 
+## MX / Finicity readiness planning — 2026-12-08
+
+See [FOLLOWUP-QUILTT-MULTI-01 implementation plan](../implementation/phase-01/QUILTT_MX_FINICITY_SANDBOX_PLAN.md)
+for the proposed adapter/allowlist, hosted connect, canonical import, API/UI and
+lifecycle work. Both rows below remain open until source-bound actual evidence;
+the 2026-12-07 Dashboard receipt is not refreshed by this planning edit.
+
+| Upstream | Dashboard configuration | Full app link/import | API/UI, incremental/lifecycle and cleanup |
+|---|---|---|---|
+| MX | Enabled in Sandbox, recorded 2026-12-07 | Not verified; current connector DTOs accept MOCK only | Not verified for this upstream |
+| Finicity | Enabled in Sandbox, recorded 2026-12-07 | Not verified; current connector DTOs accept MOCK only | Not verified for this upstream |
+
+Fallback is a separate proof. MX Enrichment remains off and outside the current
+bank-connectivity plan. No production rights, task acceptance or runtime activation
+are inferred. The P1-02 observations below remain historical Mock evidence.
+
 Later configuration receipt2026-12-07 UTC: Finicity/MX and their extended history
 are enabled, with a separate FinCopilot Multi-provider Sandbox Connector. MX
 enrichment remains off, FinGoal remains enabled. [Actual receipt and remaining

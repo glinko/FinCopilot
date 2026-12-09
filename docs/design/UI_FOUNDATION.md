@@ -1,5 +1,13 @@
 # UI foundation and route map
 
+The consolidated [Design System](DESIGN_SYSTEM.md) records this foundation under
+**CLASSIC**, with the supplied **MODERN** design and a possible **PROFESSIONAL**
+extension. The [Modern integration plan](modern/IMPLEMENTATION_PLAN.md) schedules
+shared components alongside Classic and Present/Past after its first verified
+dashboard slice. The catalogue separates source behavior from future requirements
+and describes the proposed presentation-switching contract. The historical
+availability and review records below remain preserved in their original scope.
+
 Current06 source adapts existing Owner workspace forms and selector within the
 verified Organization context; no redesign or feature-derived financial grant.
 Onboarding/settings mount only below a verified tenant boundary and workspace

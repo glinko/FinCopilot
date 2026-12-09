@@ -1,5 +1,27 @@
 # Data inventory and classification — P0-11
 
+## Identified tenant staff analysis target — 2026-12-09
+
+[Role/access plan](../implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md) adds
+proposed purpose-scoped staff reads of identified client accounts/transactions,
+versioned agreement evidence, staff role grants and protected read audit. These are
+restricted identity/financial data, not anonymous metrics; bank secrets/tokens remain
+unavailable to staff. Default Tenant Administrator accounts+transactions read applies
+only to the authorized own-tenant customer/source scope. Narrow analyst fields and
+purpose controls apply to APIs/cache/jobs, never raw payload logs or external AI.
+Current source/classification rules stay active pending implemented TAA evidence.
+
+## Proposed operator statistics inventory — 2026-12-09
+
+[Tenant statistics plan](../implementation/phase-01/TENANT_STATISTICS_PLAN.md) proposes
+restricted registry counts, behavioral/financial-derived aggregates and temporary
+contributor/dedup state. Tenant identifiers, small cells and hashed user keys are
+not automatically anonymous. Raw events/contributions stay purpose-scoped and
+outside the operator projection; no amounts, merchants or financial payload are
+needed for the proposed metrics. Personal pins/filters and shared attention workflow
+also require scoped storage/audit. This planning note does not activate new processing,
+retention or admin source access; update the actual inventory before implementation.
+
 All current financial records are fictional synthetic fixtures. Treat the same
 fields as sensitive by design; synthetic-only does not make secrets or authenticated
 metadata safe to disclose. Never collect bank passwords, full account/card numbers,

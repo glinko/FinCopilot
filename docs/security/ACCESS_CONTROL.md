@@ -1,5 +1,21 @@
 # Access and audit controls — P0-11
 
+## Updated product direction / unchanged runtime — 2026-12-09
+
+Maintainer explicitly requires Tenant Administrator read of all authorized accounts
+and transactions in its own tenant, and delegated Statistics/Account/Transaction
+roles. [Analysis plan](../implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md) and
+[ADR-021 Proposed](../decisions/ADR-021-tenant-analysis-access.md) define the extension:
+current staff role grant AND effective customer analysis authorization AND source/
+purpose/field/period rights, enforced server-side and in non-bypass RLS. No Owner
+impersonation, credential delegation or global platform-operator raw access.
+
+The table below remains actual accepted Owner-based runtime behavior, not a denial
+of the later product requirement. New positive staff-read paths require additive
+reconciled contracts and TAA evidence; old no-grant/foreign-tenant/revoked cases stay
+denied. Privileged read audit/step-up and revocation/cache/job handling are required.
+This note grants no current runtime access or production processing authority.
+
 Scope: current synthetic application, not production certification. Authorization
 is verified identity AND active tenant/member AND source permission AND applicable
 purpose consent. Neither tenant_admin nor operators have an application financial

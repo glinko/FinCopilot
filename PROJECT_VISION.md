@@ -1,6 +1,24 @@
 # Financial Copilot
 ## Unified Personal and Small Business Financial Intelligence
 
+## Tenant analysis product amendment — 2026-12-09
+
+Maintainer explicitly clarified that a Tenant Administrator can read all customers'
+accounts **and all transactions** within its own authorized tenant scope, and assign
+separate statistics/account-review/transaction-analysis roles to colleagues. Users
+accept a versioned analysis agreement during registration/onboarding; specialists
+receive dedicated analytical dashboards distinct from general platform/tenant control.
+[Access plan](docs/implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md) records the
+product decision; [ADR-021](docs/decisions/ADR-021-tenant-analysis-access.md) is the
+proposed technical extension. This changes the earlier aggregate-only/admin-metadata
+product assumption, not current Owner-restricted runtime or historical acceptance.
+
+Retain read-only banking, exact financial facts, explicit customer/purpose/source
+authorization, tenant isolation, RLS and no platform-operator global financial bypass.
+Agreement wording/e-sign, applicable legal/provider rights and actual grant/lifecycle
+implementation require concrete evidence before customer processing. Product intent
+is confirmed; no paid/live/provider/AI or deployment activation follows from it.
+
 | Document metadata | Value |
 |---|---|
 | Version | 0.2 |

@@ -1,6 +1,55 @@
 # Multi-tenant architecture — foundational contract
 
+## Current product target amendment — 2026-12-09
+
+Maintainer now explicitly requires Tenant Administrator read access to all authorized
+customer accounts and transactions in its own tenant, delegable specialist analysis
+roles, a versioned registration analysis agreement and separate analyst dashboards.
+See [access plan](../implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md) and
+[ADR-021 Proposed](../decisions/ADR-021-tenant-analysis-access.md). The older text below
+describes the accepted Owner-only/admin-metadata foundation and remains historical
+implementation evidence. It does not negate the later product instruction.
+
+The new target uses explicit staff grants intersected with customer analysis/source/
+purpose authority, not Owner impersonation or RLS bypass. Platform operators still
+have no blanket raw customer access; tenant boundaries, ownership, read-only banking
+and phase/live-data/release gates stay intact. Current source behavior is unchanged
+until a bounded reconciled implementation supplies positive and negative evidence.
+
 **Status:** Accepted foundational scope through [ADR-014](../decisions/ADR-014-tenancy.md) and [maintainer approval](../implementation/phase-00/CR-0001_APPROVAL.md). Implementation remains staged and independently reviewed. Reconcile with actual implementation and approved ADRs before coding. All names and snippets below are illustrative, not a mandate to replace compatible code. Phase 0 uses synthetic data only.
+
+## Proposed registration extension — 2026-12-08
+
+The maintainer requested [PLAN-TENANT-REG-001](../implementation/phase-01/TENANT_REGISTRATION_PLAN.md).
+It clarifies the product target: an organization/tenant supplies its brand and
+approved capabilities/dashboard defaults; customers retain separately scoped
+financial workspaces and permissions. Brand configuration, feature entitlements,
+dashboard composition and financial authorization are distinct. First-party
+FinCopilot uses the same explicit tenant model. Neither enrollment nor organization
+administration grants access to other customers' financial data.
+
+The proposed extension covers published public brand metadata, email/phone and
+Google/Apple/Facebook authentication, explicit customer enrollment, invitations/
+approval and recovery. Existing settings stay authenticated; no email/domain/social
+claim implicitly creates membership. This dated proposal does not amend accepted
+ADR-014 or retroactively enable tenant self-service, custom domains or partner SSO.
+The foundational scope and deferrals below describe the accepted Phase0 baseline;
+review concrete registration contracts separately before affected implementation.
+
+## Proposed administration and mock development — 2026-12-08
+
+[PLAN-TENANT-ADMIN-001](../implementation/phase-01/TENANT_ADMIN_PLAN.md) proposes a
+bounded platform/own-tenant management plane for lifecycle, brand publication,
+capabilities, registration policy and approved dashboard templates. Management
+metadata authority is separate from financial scopes and credentials; no platform
+or tenant administrator financial bypass. The historical full-portal deferral
+below remains the accepted Phase0 scope, not evidence of an implemented console.
+
+[Registration mock delivery](../implementation/phase-01/REGISTRATION_MOCK_DELIVERY_PLAN.md)
+allows isolated local/CI verification and enrollment with no external email/SMS.
+Mocks replace transport, preserve verifier/security checks and stay outside release
+trust/configuration. A QA inbox is not a customer/tenant-admin capability. Concrete
+scope/roles/capture interfaces require reconciliation before implementation.
 
 ## 1. Architecture and invariants
 

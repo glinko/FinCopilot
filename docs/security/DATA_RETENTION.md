@@ -1,5 +1,25 @@
 # Data lifecycle and retention — P0-11
 
+## Tenant analysis lifecycle proposal — 2026-12-09
+
+[Analysis plan](../implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md) requires
+specific lifecycle for staff grants, customer agreement evidence/versions, identified
+read audit, cached/query/job results and derived analytical outputs. Role/grant/source/
+agreement loss stops new unauthorized reads and stale results; departure, disconnect,
+withdrawal and deletion remain different operations. Restore must reapply current
+revocations. Legal retention/accepted service terms determine any evidence retention;
+no new blanket duration or deletion promise is chosen by this planning note.
+
+## Proposed operator workflow/statistics lifecycle — 2026-12-09
+
+[Statistics plan](../implementation/phase-01/TENANT_STATISTICS_PLAN.md) requires explicit
+retention/deletion/restore decisions for minimized events, linkable contributor keys,
+aggregate snapshots, exports/cache and backups. Aggregation or hashing alone does
+not justify indefinite retention. Personal pins/saved filters/snooze and shared
+assignee/workflow audit need actor/tenant scope and cleanup on access/identity loss.
+No duration or irreversible-anonymization claim is added here; accepted lifecycle
+and consent requirements remain in force pending a concrete implementation contract.
+
 This records the current synthetic lifecycle and outstanding production decisions.
 It approves no invented universal period, tax/legal hold, indefinite source-history
 right or customer deletion SLA. Existing backup schedules keep their prior scope.

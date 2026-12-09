@@ -1,5 +1,22 @@
 # Phase 1 — Financial Data Foundation
 
+> End-user product acceptance (2026-12-09): [USR-01–20/60 criteria](../design/END_USER_REQUIREMENTS_ACCEPTANCE.md)
+> are maintainer accepted_product. Reuse current Phase1 identity/source/history/review/
+> allocation/privacy contracts for bounded U1–U3/U6 work and stage U4/U5 analytics in
+> Phase2. Criteria traceability and actual readiness must be reconciled per assignment;
+> product approval does not change task states, denominator, source evidence or phase/
+> deployment authority. Privacy and applicable financial invariants apply from the first slice.
+
+> Maintainer product amendment (2026-12-09): own-tenant Tenant Administrator reads
+> all authorized customer accounts and transactions by role; delegated specialists
+> use statistics/account/transaction dashboards under a versioned registration
+> analysis agreement. [Access plan](../implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md)
+> and [ADR-021 Proposed](../decisions/ADR-021-tenant-analysis-access.md) define additive
+> role/analysis-authorization/RLS reconciliation. Original Owner-only contracts below
+> remain actual accepted source behavior until changed through bounded verified work.
+> Preserve tenant isolation/ownership/read-only banking, source/purpose/provider rights
+> and independent phase/release gates; no auto task/manifest/code activation here.
+
 > P1-01 reconciliation update (2026-12-05): P0-16 is accepted and the bounded
 > architecture audit is authorized. Use the [current source reconciliation](PHASE_01_RECONCILIATION.md)
 > and [extension map](../architecture/PHASE_01_EXTENSION_MAP.md). Task dependencies

@@ -1,5 +1,17 @@
 # Phase 1 — Financial Data Foundation
 
+## Tenant analysis product amendment — 2026-12-09
+
+Maintainer explicitly defined own-tenant administrator accounts+transactions read,
+delegated specialist roles, registration analysis agreement and separate analyst
+dashboards. [Access plan](TENANT_ANALYSIS_ACCESS_PLAN.md), [ADR-021 Proposed](../../decisions/ADR-021-tenant-analysis-access.md),
+[TAD-01–16](../../design/TENANT_ADMIN_USER_STORIES.md) and [TAN-01–08](../../design/TENANT_ANALYST_USER_STORIES.md)
+record the updated direction. Current code remains Owner-based until reconciled
+role/agreement/RLS implementation; this is no admin bypass or auto data activation.
+Do not re-ask product confirmation of default transaction read; concrete rights/
+schema/lifecycle decisions and phase/release gates remain. P1-17/current states,
+denominator and accepted OPD criteria are unchanged. [Report](reports/TENANT_ANALYSIS_ACCESS_REPORT.md).
+
 Current completed step: P1-16 Internal Financial Taxonomy, implementer_verified
 at `8fb771d1f930bfefcaf867b1df7e0c10e7aed698`. Stable39-code catalogue, exact
 versioned mappings and protected category-only confirmations follow accepted
@@ -23,6 +35,82 @@ Phase1+ steps close by verified implementation within the approved plan, without
 independent acceptance when no questions/deviations remain. Phase completion
 P1-26 requires independent review and authorized phase acceptance. P1-25 is an
 ordinary testing step, not a phase approval gate. One step per invocation remains.
+
+## Proposed MX / Finicity Sandbox extension — 2026-12-08
+
+The maintainer requested a complete plan for new upstream support through Quiltt.
+[FOLLOWUP-QUILTT-MULTI-01](QUILTT_MX_FINICITY_SANDBOX_PLAN.md) now specifies A–F
+work packages, 18 evidence cases and separate MX/Finicity hosted-connect, canonical
+import, API/UI, lifecycle and cleanup receipts. The [planning report](reports/QUILTT_MX_FINICITY_SANDBOX_PLANNING_REPORT.md)
+records the current Mock-only DTO boundary and reuse of scoped Sandbox readers.
+
+This is high-priority provider-readiness planning before new-upstream app use,
+coordinated with P1-20 and evidence consumers P1-25/26. It does not change the
+current P1-17 continuation, completed steps, manifest graph or mandatory denominator.
+Accepted Mock scope remains accepted; no MX/Finicity readiness follows from it.
+Review the bounded extension before implementation. Actual owned Sandbox E2E,
+provider/worker enablement and deployment are distinct actions. Phase2 dashboards,
+MX Enrichment and production access are outside this proposed extension.
+
+## Proposed tenant registration extension — 2026-12-08
+
+[PLAN-TENANT-REG-001](TENANT_REGISTRATION_PLAN.md) proposes a bounded Phase1 identity
+extension: public organization brand, email/phone and Google/Apple/Facebook,
+explicit enrollment policies, safe account linking, recovery and 24 test cases.
+Hosted dev registration already exists; email delivery, SMS, social providers and
+self-service membership are not inferred from it. [Planning evidence](reports/TENANT_REGISTRATION_PLANNING_REPORT.md)
+distinguishes source, old hosted tests and unverified real provider/delivery flows.
+
+Coordinate P1-20/21/25/26; Phase2 handles approved dashboard presets and Phase7
+production readiness. No new task IDs, graph/denominator change, completed-state
+rewrite or automatic phase blocker. Current P1-17 continuation is unchanged.
+Independent planning acceptance and a bounded assignment precede affected coding;
+the plan does not configure shared realms, send paid messages or deploy.
+
+## Tenant administration and mock-first registration — 2026-12-08
+
+[PLAN-TENANT-ADMIN-001](TENANT_ADMIN_PLAN.md) adds proposed platform/tenant-scoped
+management, brand publication, capabilities, enrollment settings and dashboard
+presets. Existing tenant GET metadata is not an administrative writer or console.
+Phase1 foundation is coordinated with enrollment; Phase2 handles dashboard catalog
+management. Financial/admin access stays separate; 20 TA cases define evidence.
+
+[Mock delivery](REGISTRATION_MOCK_DELIVERY_PLAN.md) extends PLAN-TENANT-REG-001:
+start L0/L1 with synthetic email/SMS capture and real internal verification/enrollment,
+without external email/SMS credentials. Eighteen MR cases cover retry/expiry/recovery,
+isolation and no outbound sends. Real delivery/social evidence and release guards
+remain separate; ordinary tenant admins cannot read verification messages.
+
+[Extension report](reports/TENANT_ADMIN_MOCK_PLANNING_REPORT.md) records source audit,
+planning boundaries and validation. No manifest/task-state/denominator change,
+automatic batch, infrastructure activation or current P1-17 dispatch change.
+
+## Accepted operator requirements / tenant discussion draft — 2026-12-09
+
+Maintainer explicitly accepted [OPD-17–25 and 36 criteria](../../design/OPERATOR_STORIES_17_25_ACCEPTANCE.md)
+as product requirements. The record gives bounded W1–W5 preference/workflow/reminder/
+statistics slices; unchanged product behavior does not need repeat approval.
+Actual technical/source/rights prerequisites and step/phase/release checks remain.
+No implementation is claimed or task ID/status/denominator added; P1-17 continuation
+is unchanged. Use the requirements when assigning the relevant bounded work.
+
+[TAD-01–13 tenant-admin stories](../../design/TENANT_ADMIN_USER_STORIES.md) are the
+next editable discussion draft, not part of this acceptance. [Current report](reports/OPD_ACCEPTANCE_TENANT_STORIES_REPORT.md)
+distinguishes the decisions and preserves earlier proposed-baseline reports.
+
+## Accepted end-user requirements — 2026-12-09
+
+Maintainer explicitly accepted [USR-01–20 and all 60 criteria](../../design/END_USER_REQUIREMENTS_ACCEPTANCE.md).
+The canonical client journey is now accepted_product; U1 entry/agreement, U2 bank/
+accounts, U3 history/review, U4 dashboards/presentation, U5 recurring planning and
+U6 cross-cutting privacy guide bounded task assignments. Applicable privacy checks
+belong to each slice, not a later optional phase. No repeat product confirmation
+for unchanged behavior; real technical/rights questions and phase/release gates remain.
+
+Source readiness is separate; current P1-17, completed states, graph/denominator and
+one-step execution are unchanged. No paid/live/actual customer activation. Use the
+[acceptance report](reports/END_USER_REQUIREMENTS_ACCEPTANCE_REPORT.md), preserving
+the [original draft report](reports/END_USER_STORIES_REPORT.md) as historical evidence.
 
 ## Historical checkpoints
 

@@ -1,5 +1,21 @@
 # Development identity and sessions
 
+**Mock-first development planning, 2026-12-08:**
+[Mock delivery plan](../implementation/phase-01/REGISTRATION_MOCK_DELIVERY_PLAN.md)
+defines L0/L1 registration, verification, reset and invitations without external
+SMTP/SMS: typed capture adapters, protected test inbox and normal verifier/enrollment.
+These components are not implemented by this documentation. No provider credentials
+are required for that future local scope; actual delivery remains separately unverified.
+Do not enable a test issuer/inbox in release configuration or expose message secrets
+through the [proposed tenant admin console](../implementation/phase-01/TENANT_ADMIN_PLAN.md).
+
+**Registration planning, 2026-12-08:**
+[PLAN-TENANT-REG-001](../implementation/phase-01/TENANT_REGISTRATION_PLAN.md) proposes
+branded entry, email verification/recovery, SMS, Google/Apple/Facebook and explicit
+tenant enrollment. These are planned extensions; the setup below still describes
+the existing development boundary. Do not infer working delivery/social integration
+or change the shared realm from this planning link.
+
 **CR-0001:** the setup below is historical runtime guidance. Current source has
 accepted P0-05 tenant sessions and P0-06 workspace remediation; do not build/up/migrate
 it into the shared stack.

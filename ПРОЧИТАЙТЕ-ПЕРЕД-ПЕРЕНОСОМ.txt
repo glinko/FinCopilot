@@ -1,0 +1,31 @@
+FINCOPILOT — ПЕРЕНОС НА ДРУГОЙ КОМПЬЮТЕР
+
+В папке FinCopilot находятся исходники и переносимый репозиторий .git
+со всей доступной историей, локальными ветками и GitHub tracking refs.
+Служебные привязки к дополнительным worktree старого компьютера не копировались.
+
+Ревизия main: f1e96af6f97692a0acdb9b4d6fda709f90fce9cf
+GitHub: https://github.com/glinko/FinCopilot
+
+1. Распакуйте ZIP и откройте папку FinCopilot в Codex.
+2. Проверьте: git status; git log -1 --oneline; git remote -v.
+3. Авторизуйте GitHub glinko на новом компьютере для fetch/push.
+4. Прочитайте AGENTS.md, ROADMAP.md и текущие манифесты/отчёты.
+   Итоги слияния: docs/implementation/review-environment/BRANCH_INTEGRATION.md.
+   Публикация: docs/implementation/review-environment/REFRESH_PUBLICATION_ACCEPTANCE.md.
+   Работа со средой: docs/operations/REVIEW_DEPLOYMENT_RUNBOOK.md.
+
+Контрольная точка:
+— P0-01–P0-07 приняты; CR-0001 закрыт; P0-08 ещё не начат.
+— INFRA-REVIEW-01 остаётся review, финальная приёмка не завершена.
+— Все GitHub-ветки объединены в main, история сохранена.
+— На существующей VM опубликована принятая версия 82ea9ba.
+— Открыто замечание P2: сохранение workspace может присоединиться к
+  начатой до сохранения фоновой загрузке. Подробности — в записи о слиянии.
+
+Для продолжения работы со средой настройте доступ к существующей VM отдельно.
+SSH-ключи, пароли, .env, конфигурация авторизации Codex, VM/Docker-образы,
+БД, вложения и сама переписка в этот архив не входят.
+Пакеты .venv и node_modules устанавливаются по lock-файлам; команды и
+закреплённые версии инструментов описаны в README.md и toolchain.json.
+Архив исходников не является резервной копией работающего приложения.

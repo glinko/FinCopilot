@@ -92,6 +92,193 @@ does not authorize application deployment, a new task or phase acceptance.
 
 Do not wait for these milestones if a decision or contract change affects a later phase now. Keep Phase 2 deterministic baseline liquidity and recurring-pattern functionality distinct from Phase 4 predictive modeling, as provisionally described in the Phase 2 specification; reconcile the boundary explicitly. Production financial data, external AI processing and provider entitlements remain governed by their own gates. No date, vendor capability, budget or release commitment is implied by this sequence.
 
+### 2.1. CLASSIC / MODERN dashboard delivery — planning addition, 2026-12-07
+
+The maintainer supplied a Modern design bundle and requested scheduling around
+Classic UI/dashboard work. [PLAN-UI-MODERN-001](docs/design/modern/IMPLEMENTATION_PLAN.md)
+integrates its 44 stories and [wireframes](docs/design/modern/reference/DASHBOARDS_EN.md)
+with the [Design System](docs/design/DESIGN_SYSTEM.md). Preparation is authorized;
+the implementation baseline remains proposed pending the applicable planning review.
+
+Build shared API/view models/components with Classic. Verify one Classic Today
+and history vertical slice, then add Modern Present/Past and the safe mode switch
+in the same Phase 2 delivery wave; do not wait for every Classic dashboard.
+Modern ordinary entry opens Present. Basic Future follows the shared Phase 2
+commitment/calendar capability. Phase 3 supplies business evidence, Phase 4
+advanced forecasts/scenarios/runway, and Phase 5 contextual Copilot. These
+capabilities serve both interfaces through the same financial domain and permissions.
+
+This is documentation-only planning, not Phase 2 approval, a new task dispatch,
+parallel execution policy, provider/AI activation or deployment. The original
+M0–M4 release labels are not repository phase IDs. Scope decisions, source-baseline
+corrections and validation are recorded in the [integration report](docs/design/modern/INTEGRATION_REPORT.md).
+
+### 2.2. MX / Finicity through Quiltt — Sandbox planning, 2026-12-08
+
+The existing FOLLOWUP-QUILTT-MULTI-01 recorded enabled Sandbox configuration,
+not full application support. The maintainer requested a detailed plan for both
+upstreams: [MX / Finicity Sandbox plan](docs/implementation/phase-01/QUILTT_MX_FINICITY_SANDBOX_PLAN.md)
+and [planning report](docs/implementation/phase-01/reports/QUILTT_MX_FINICITY_SANDBOX_PLANNING_REPORT.md).
+
+Proposed sequence: verified Sandbox/config/rights contract; bounded adapter and
+allowlist extension; hosted connect/discovery/lifecycle; canonical initial/history
+and incremental import; per-upstream real Sandbox/DB/browser evidence; integration
+handoff to P1-20/25/26. Existing Quiltt readers and canonical storage are reused.
+MX Enrichment stays outside this bank-connectivity scope. Fallback readiness is
+verified separately from individual MX and Finicity link/import success.
+
+Prioritize this Phase1 extension before declaring either new upstream ready in
+the app. Do not wait for Phase2 dashboards; coordinate the minimal history/status
+views with P1-20. Independent current work remains eligible under advisory rules.
+This planning addition creates no new hard edges, task IDs, denominator, task
+completion or automatic phase blocker. Actual extension needs a reviewed bounded
+assignment; Sandbox tests, worker/provider activation and deployment are separate.
+
+### 2.3. Tenant-branded registration and enrollment — planning, 2026-12-08
+
+The maintainer requested [PLAN-TENANT-REG-001](docs/implementation/phase-01/TENANT_REGISTRATION_PLAN.md):
+published organization branding before login; email and phone registration/login;
+Google, Apple and Facebook; explicit safe customer enrollment and recovery.
+A tenant is an organization and isolation boundary, distinct from its customers'
+financial workspaces. Brand, capabilities/dashboard presets and data permissions
+are separate configurations; tenant administration gives no customer financial access.
+
+Proposed delivery: Phase1 bounded identity extension A–G, first public brand/email/
+enrollment, then phone and each social method, lifecycle and actual per-method E2E.
+Coordinate P1-20/21/25/26. Phase2 supplies approved tenant dashboard presets through
+the shared financial engine and CLASSIC/MODERN components. Do not postpone basic
+enrollment to Phase6/8; production delivery and public launch remain Phase7/release gates.
+
+Existing dev Keycloak registration does not prove email delivery, SMS, social login
+or tenant enrollment. Full completion requires all five methods and the 24-case
+matrix; a partial delivery is labeled by method. The [planning report](docs/implementation/phase-01/reports/TENANT_REGISTRATION_PLANNING_REPORT.md)
+records evidence and open decisions, including Apple/SMS compatibility and delivery
+ownership. Implementation baseline is proposed; no new task IDs, manifest edges,
+completed states, provider setup, paid messages, public domains or deployment follow
+from this documentation. Current independent work and accepted scope are preserved.
+
+### 2.4. Tenant administration — planning, 2026-12-08
+
+No full management console/API exists in the inspected source; current tenant
+metadata/settings are read-only. [PLAN-TENANT-ADMIN-001](docs/implementation/phase-01/TENANT_ADMIN_PLAN.md)
+proposes separate platform and own-tenant administrative capabilities: lifecycle,
+first-admin invitation, brand draft/preview/publish/history, permitted capabilities,
+registration policies and approved dashboard presets. Management metadata access
+does not grant access to customer finances, secrets or global identity profiles.
+
+Place the bounded control-plane/brand/capability foundation beside Phase1 enrollment
+and P1-20/21/25/26; Phase2 supplies versioned widget/template management. Full
+commercial partner portal/billing/custom domains remain separate. The A–F plan
+has 20 TA cases, concurrency/RLS/audit/restore checks and independent phase/release
+gates. [Planning report](docs/implementation/phase-01/reports/TENANT_ADMIN_MOCK_PLANNING_REPORT.md)
+records the gap and preserves accepted task states; no console is implemented here.
+
+**Operator dashboard stories, 2026-12-09:** [25 user stories](docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md)
+detail the main platform-operator overview: scoped tenant/status summaries, quick
+actions, attention settings, recent changes, truthful readiness and partial errors.
+Read-only overview and management action slices remain Phase1 planning; Phase2
+template management is separate. These stories refine PLAN-TENANT-ADMIN-001 and
+add no task IDs, authority or implementation completion. [Preparation report](docs/implementation/phase-01/reports/PLATFORM_OPERATOR_DASHBOARD_STORIES_REPORT.md).
+
+Maintainer supported the original direction and requested personal pinned tenants,
+saved filters, eligible issue assignment, in-progress and snooze states. Added
+OPD-17–25 and [tenant statistics planning](docs/implementation/phase-01/TENANT_STATISTICS_PLAN.md):
+client counts, explicit account-designation shares and proposed activation/activity/
+connectivity metrics. Purpose/rights, small-cohort and repeated-release controls
+precede customer-derived collection; aggregates do not create financial admin access
+or become anonymous merely by removing names. Registry projections align with Phase1,
+guarded account/activity analytics with Phase2; synthetic planning/testing can proceed.
+[Extension report](docs/implementation/phase-01/reports/OPERATOR_WORKFLOW_STATISTICS_REPORT.md)
+records workflow, data lifecycle and verification scope. No customer data is collected here.
+
+**Product requirements accepted — 2026-12-09:** maintainer explicitly accepted
+OPD-17–25 and their 36 acceptance criteria, as recorded in the [product decision](docs/design/OPERATOR_STORIES_17_25_ACCEPTANCE.md).
+Use them for bounded W1 preferences, W2 issue assignment/work, W3 reminders,
+W4 registry statistics and W5 guarded derived-statistics slices. Do not request
+repeat product approval for unchanged accepted behavior; resolve only concrete
+technical/data-rights departures and follow current task/phase/release policies.
+This records product acceptance, not code completion, task dispatch or customer-data
+activation; no manifest/task-state/denominator change. OPD-01–16 direction remains
+endorsed without a new blanket criteria acceptance. [Tenant-admin stories TAD-01–16](docs/design/TENANT_ADMIN_USER_STORIES.md)
+are the next discussion draft and are not accepted by the OPD decision.
+[Acceptance/draft preparation report](docs/implementation/phase-01/reports/OPD_ACCEPTANCE_TENANT_STORIES_REPORT.md).
+
+### 2.5. Mock-first registration development — planning, 2026-12-08
+
+The maintainer explicitly requires development without external SMTP/email sender
+or SMS provider. [PLAN-TENANT-REG-001 / mock delivery](docs/implementation/phase-01/REGISTRATION_MOCK_DELIVERY_PLAN.md)
+adds L0 unit/contract and L1 real internal Keycloak/BFF/DB/browser flows using
+isolated email/SMS capture, before L2 actual provider delivery and L3 release.
+The [registration plan](docs/implementation/phase-01/TENANT_REGISTRATION_PLAN.md)
+is updated to start with this path; missing provider credentials block only the
+affected real delivery evidence, not independent mock/internal work.
+
+Mock delivery keeps normal verification, expiry, rate limits, explicit enrollment
+and financial authorization. A scoped test inbox supports manual/automated scenarios
+with no outbound sends; it is not a tenant-admin feature. Release configuration
+rejects mock/test issuers and inbox access; real errors never silently fall back
+to mock. The 18 MR cases are additional evidence, not proof of real SMS/email or
+social readiness. These remain proposed documentation additions: no new task IDs,
+manifest edges/denominator, services, messages or deployments are created.
+
+### 2.6. Tenant staff analysis access — maintainer amendment, 2026-12-09
+
+Maintainer explicitly clarified that a Tenant Administrator reads **all authorized
+customer accounts and all transactions** of its own tenant by role and delegates
+separate Statistics Analyst, Account Reviewer and Transaction Analyst profiles.
+Default transaction access was specifically confirmed; do not ask for it again.
+Users accept a versioned analysis agreement at registration/onboarding; dedicated
+analyst dashboards are separate from general platform/tenant administrative control.
+
+[Access/role/agreement plan](docs/implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md)
+and [ADR-021 Proposed](docs/decisions/ADR-021-tenant-analysis-access.md) extend the old
+Owner-only/admin-metadata target through explicit staff grants intersected with
+customer/source/purpose authority, not RLS bypass or Owner impersonation. Platform
+operators do not acquire blanket cross-tenant financial access. Agreement disclosure
+must name identified human account/transaction reads, not only anonymous statistics.
+
+Phase1 carries agreement/grants/role/RLS/API reconciliation, Phase2 the distinct
+analytical workspaces, with TAA-01–16 integration/privacy/revocation evidence and
+separate actual customer/provider/legal/release gates. Product direction is confirmed;
+technical acceptance/source behavior remains unchanged until bounded verified work.
+[TAD-01–16](docs/design/TENANT_ADMIN_USER_STORIES.md) and [TAN-01–08](docs/design/TENANT_ANALYST_USER_STORIES.md)
+record updated/new discussion details. Accepted OPD sections/digests, completed tasks,
+manifest/denominator and P1-17 continuation remain untouched. [Report](docs/implementation/phase-01/reports/TENANT_ANALYSIS_ACCESS_REPORT.md).
+
+**Role navigation direction — 2026-12-09:** maintainer specified a left sidebar of
+expandable role groups, own administrator dashboards first, then dashboards/tools
+inside each tenant role. [NAV-01–08 contract](docs/design/ROLE_BASED_SIDEBAR.md),
+TAD-17 and updated TAN-01 refine the shell without changing role assignment or
+API/RLS authority. Tenant admin sees all tenant profiles; Platform Operator remains
+a separately authorized context. General shell belongs beside Phase1 admin UI,
+analytical destinations follow Phase2 readiness. [Report](docs/implementation/phase-01/reports/ROLE_BASED_SIDEBAR_REPORT.md).
+No application/manifest/task-state change or implementation completion is claimed.
+
+### 2.7. End-user product requirements — accepted, 2026-12-09
+
+The maintainer explicitly accepted [USR-01–20](docs/design/END_USER_USER_STORIES.md)
+and all 60 criteria as product requirements. The [acceptance record](docs/design/END_USER_REQUIREMENTS_ACCEPTANCE.md)
+preserves authority, canonical section digests and staged developer handoff. Scope covers branded entry/authentication, explicit tenant analysis
+agreement, own personal/household/business onboarding, read-only bank/account setup,
+history/freshness/review, financial dashboards/contexts and data-access lifecycle.
+They preserve confirmed own-tenant admin accounts+transactions visibility and scoped
+analyst access; the customer sees clear agreement disclosure, not a false "only you"
+promise. Staff role navigation does not become ordinary customer navigation.
+
+Existing Phase1 registration/data/privacy contracts and Phase2 shared analytics/
+Classic/Modern/recurring-calendar supply the core sequence. Phase3 evidence/tax
+readiness, Phase4 advanced forecasting/Safe to Spend, Phase5 Copilot and Phase6
+engagement remain later separate story blocks. USR requirements are accepted_product;
+end-to-end code readiness is verified separately. U1 entry/auth/agreement, U2 bank/
+account/history, U3 context/history/review, U4 dashboards/relationships/presentation,
+U5 recurring planning and U6 cross-cutting privacy are bounded work-package labels,
+not new task IDs or an implementation batch. Privacy applies from the first affected
+slice. No repeat approval is required for unchanged accepted behavior; actual
+technical/data-rights departures and independent phase/release conditions remain.
+Manifest/task states, current P1-17 and denominator are unchanged; no customer/provider
+activation. [Acceptance report](docs/implementation/phase-01/reports/END_USER_REQUIREMENTS_ACCEPTANCE_REPORT.md);
+[original preparation report](docs/implementation/phase-01/reports/END_USER_STORIES_REPORT.md) remains historical.
+
 ## 3. Active state and evidence record
 
 The chronological entries below preserve historical checkpoints. The current
@@ -157,7 +344,8 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | CR-0001-PLAN | Phase0 checkpoint / downstream phases | Tenant-isolation reconciliation, targeted remediation and recovery | Foundational gate closed by maintainer; shared cutover separately gated | [Closure](docs/implementation/phase-00/CR-0001_CLOSURE.md); future task requirements retained |
 | P0DOC-001 | Phase0/P0-04 | Propose consolidated product requirements/decision log when actual UI/product choices are made | Proposed; optional for current task | Maintainer/P0-04; revisit before UI/workspace flows; see P0-01 report |
 | P0DOC-002 | Phase0/P0-11 | Consolidate compact-stack, privacy, provider and lifecycle risks | Delivered with accepted P0-11; actual isolation/consent races verified, no general production capacity claim | Maintainer/security; retain RISK-01–13 and qualified future gates |
-| P0DOC-003 | Phase0/UI | Consolidate reviewed tokens/components/accessibility into docs/design/DESIGN_SYSTEM.md before UI grows | Proposed; provisional foundation documented in UI_FOUNDATION.md | Maintainer/P0-04 or next UI flow; no final brand approval implied |
+| P0DOC-003 | Phase0/UI | Consolidate tokens/components/accessibility in [DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md) | Document delivered with CLASSIC source/target distinction and supplied MODERN design; final visual identity and implementation remain provisional | Maintainer / next UI planning; preserve accepted financial/access contracts |
+| PLAN-UI-MODERN-001 | Phase2 shared UI / CLASSIC and MODERN; later Phase3–5 capabilities | Shared components with CLASSIC; Present/Past after its first verified dashboard slice; [44-story integration plan](docs/design/modern/IMPLEMENTATION_PLAN.md) | Proposed implementation baseline; documentation integration explicitly requested 2026-12-07; independent planning review pending; no task states changed | Maintainer + UX/domain/pack owner; reconcile at P1-20 handoff and before Phase2 pack approval; [report](docs/design/modern/INTEGRATION_REPORT.md) |
 | P0DOC-004 | Phase0/P0-06→07 | Propose docs/product/GLOSSARY.md for canonical workspace/source/attribution/permission vocabulary before financial semantics expand | Proposed; required current semantics already in workspace/source contract | Maintainer/P0-07; no new financial rule or implementation task authorized |
 | PLAN-01-001 | Phase 1 | Reconcile tenant/config/source/worker contracts, provider capability evidence and consent/cursor/event ordering; prepare traceable pack | Authorized documentation run; provisional reconciliation and26-task draft prepared for planning review; no implementation approval | Maintainer; review P1-DEC-01–08 and pack, repeat delta at accepted Phase0 closure before execution |
 | PLAN-P1-HISTORY-001 | Phase1 history/storage/sync | HIST-01 provider range/change contract; HIST-07 call/cost baseline; HIST-03 local reads; HIST-05/06 storage/erasure | Proposed supplied correction assessed in [P1-16 report](docs/implementation/phase-01/reports/P1-16_REPORT.md); no new task IDs, hard edges or execution approval | Provider owner: HIST-01 before range optimization; P1-19/20 local-read consumers; P1-21/25 privacy/storage before real data; P1-22 budgets; maintainer to authorize expanded research |
@@ -165,7 +353,9 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | FOLLOWUP-P009-01 | Phase 1/provider approval | Resume provider comparison, FinGoal enrichment/business/webhook/refresh and cost/data-use-rights research | Deferred by maintainer acceptance of existing Phase0 Sandbox scope; capabilities/rights not inferred | Provider owner/maintainer; before affected P1-02/P1-03/P1-15 approval, expanded Sandbox capability, live/paid/customer-data use; carry into Phase0 closure |
 | FOLLOWUP-SECRET-BASELINE-01 | CI / historical source metadata | Review4 existing generic-detector alerts: one marked synthetic fixture and3 independently rehashed public source digests; no new P1-10 findings | Further attention required; no scanner rule/threshold changed, no new credential exposure | Maintainer/CI owner; [P1-10 evidence](docs/implementation/phase-01/reports/P1-10_REPORT.md), before claiming full-history security green |
 | FOLLOWUP-CI-PREVIEW-01 | CI tenant preview | Hosted identity scenarios pass; subsequent preview fails before browser scenarios on main b573271; investigate actual reusable-image inspection/tool compatibility and reproduce | Further attention required; no scenario claimed passing or assertions weakened | CI owner; [rollout receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md), before full browser-green claim |
-| FOLLOWUP-QUILTT-MULTI-01 | Quiltt Sandbox capability expansion | Finicity/MX and extended history enabled on a separate test Connector; compare MX enrichment separately and adapt Mock-only app contracts before use | Configuration verified; actual synthetic bank/fallback/history E2E and app extension remain open; MX enrichment off | Provider/integration owner; [receipt](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md), before new-upstream app use |
+| FOLLOWUP-QUILTT-MULTI-01 | Phase1 Quiltt Sandbox: MX / Finicity connectivity | [Detailed A–F plan](docs/implementation/phase-01/QUILTT_MX_FINICITY_SANDBOX_PLAN.md): scoped adapter/config, connect/discovery, canonical import, per-provider real E2E and separate fallback proof; coordinate P1-20/25/26 | Configuration receipt verified 2026-12-07; detailed planning delivered 2026-12-08, implementation baseline proposed; app/E2E still open; MX enrichment off and separate | Provider/domain + UI/QA + maintainer; before new-upstream app use and relevant integration readiness claim; [receipt](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md), [planning evidence](docs/implementation/phase-01/reports/QUILTT_MX_FINICITY_SANDBOX_PLANNING_REPORT.md) |
+| PLAN-TENANT-REG-001 | Phase1 identity/enrollment; Phase2 tenant dashboards; Phase7 release | [A–G plan](docs/implementation/phase-01/TENANT_REGISTRATION_PLAN.md): five methods/enrollment/recovery, 24 TR cases; [mock-first delivery](docs/implementation/phase-01/REGISTRATION_MOCK_DELIVERY_PLAN.md), 18 MR cases before external email/SMS | Documentation delivered/extended 2026-12-08; implementation baseline proposed; L0/L1 need no external provider, actual delivery/social E2E still unverified | Identity/security + UX/QA + pack owner; bounded mock/identity scope before implementation, real provider evidence before affected readiness claim; [original report](docs/implementation/phase-01/reports/TENANT_REGISTRATION_PLANNING_REPORT.md), [extension report](docs/implementation/phase-01/reports/TENANT_ADMIN_MOCK_PLANNING_REPORT.md) |
+| PLAN-TENANT-ADMIN-001 | Phase1 control plane/agreement/analysis grants; Phase2 dashboard workspaces | [Admin plan](docs/implementation/phase-01/TENANT_ADMIN_PLAN.md), accepted [OPD-17–25](docs/design/OPERATOR_STORIES_17_25_ACCEPTANCE.md); [own-tenant admin accounts+transactions + specialist roles](docs/implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md), [TAD-01–16](docs/design/TENANT_ADMIN_USER_STORIES.md)/[TAN-01–08](docs/design/TENANT_ANALYST_USER_STORIES.md) | OPD criteria accepted_product; later tenant admin full accounts+transactions default explicitly confirmed 2026-12-09; technical ADR-021 Proposed, updated details draft, code not implemented | Product/identity/security/domain/UX; bounded analysis A–E and OPD W1–W5 under current protocol, no repeat product approval; [current report](docs/implementation/phase-01/reports/TENANT_ANALYSIS_ACCESS_REPORT.md), historical decisions retained |
 | PLAN-03-001 | Phase 3 | Review provisional expense intelligence specification; later reconcile against Phase 1–2 and prepare pack | Proposed | Planning agent; Phase 1 lookahead, Phase 2 milestones |
 | PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
 | PLAN-05-001 | Phase 5 | Create first AI Copilot specification with tool boundaries and evaluation gates | Proposed | Planning agent; Phase 3 lookahead |

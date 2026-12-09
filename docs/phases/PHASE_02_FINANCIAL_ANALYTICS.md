@@ -1,5 +1,52 @@
 # Phase 2 — Core Dashboard & Financial Analytics
 
+**Accepted end-user product input, 2026-12-09:** [USR-01–20/60 criteria](../design/END_USER_REQUIREMENTS_ACCEPTANCE.md)
+are agreed product requirements. Phase2 U4/U5 covers financial overview/relationships/
+explainable analytics/CLASSIC–MODERN parity and basic recurring/calendar, reusing
+Phase1 source/review/privacy. Use exact accepted AC traceability and cross-cutting U6
+checks; don't request repeat product approval for unchanged outcomes. This is not
+Phase2 pack acceptance, code completion, advanced forecast/AI activation or a new
+manifest graph. Existing phase reconciliation and independent phase/release gates remain.
+
+**Tenant analyst dashboards amendment, 2026-12-09:** maintainer requires separate
+Statistics Analyst, Account Reviewer and Transaction Analyst workspaces, distinct
+from general admin control. Tenant Administrator includes all authorized own-tenant
+accounts+transactions read; narrower colleagues receive explicit scoped grants.
+[TAN stories](../design/TENANT_ANALYST_USER_STORIES.md) and [access plan](../implementation/phase-01/TENANT_ANALYSIS_ACCESS_PLAN.md)
+extend the planning target under customer analysis agreement/source/purpose checks.
+Use the same canonical calculations/provenance, RLS and exact currencies; identified
+views do not bypass protected aggregate outputs or enable exports/AI/financial writes.
+Current API/source, phase/task acceptance and OPD frozen criteria remain unchanged.
+
+**Operator statistics proposal, 2026-12-09:**
+[Tenant metric/privacy plan](../implementation/phase-01/TENANT_STATISTICS_PLAN.md)
+proposes account-designation shares and minimized activity/onboarding/connectivity
+aggregates for administrative decision support. This is separate from a customer's
+authorized financial dashboard: registry/exact-count authority, source processing
+purpose, privacy-safe projection, contributor thresholds and repeated-release risk
+need review before actual customer data. Do not expose raw customer facts to admins
+or assume unnamed aggregates are anonymous. Synthetic planning and Phase1 operator
+workflow can proceed independently; phase scope/acceptance is not changed here.
+
+**Tenant administration planning handoff, 2026-12-08:**
+[PLAN-TENANT-ADMIN-001](../implementation/phase-01/TENANT_ADMIN_PLAN.md) proposes
+versioned platform template/widget catalogs and own-tenant dashboard presets,
+with preview/validate/publish/history and server-enforced capability/financial
+permissions. Coordinate with shared CLASSIC/MODERN delivery, reuse canonical metrics
+and preserve user layout compatibility. Phase1 admin/registration foundation and
+mock email/SMS development do not wait for the full dashboard management surface.
+This is a proposed reconciliation input, not a task/phase acceptance or code change.
+
+**Tenant onboarding / dashboard planning handoff, 2026-12-08:**
+[PLAN-TENANT-REG-001](../implementation/phase-01/TENANT_REGISTRATION_PLAN.md) places
+identity/enrollment foundation in a proposed bounded Phase1 extension and tenant
+dashboard presets in Phase2 reconciliation. Tenant brand, approved capabilities,
+CLASSIC/MODERN presentation and actor data permissions are separate. Reuse approved
+widgets and the authoritative financial engine; no arbitrary tenant code/SQL,
+cross-tenant metrics or financial access for organization admins is introduced.
+This is a planning handoff, not a new phase approval or requirement to postpone
+registration until every dashboard is complete.
+
 **Project:** Financial Copilot — Unified Personal and Small Business Financial Intelligence  
 **Version:** 0.1  
 **Status:** Provisional design baseline; mandatory repository reconciliation before implementation  
@@ -700,6 +747,41 @@ Show upcoming calendar, known income and required payments, user-provided reserv
 Use the existing design system and mobile-responsive web shell. Support keyboard navigation, focus management, screen readers, readable number formatting, accessible alternatives to charts and high contrast. Never communicate financial risk solely with red/green. No sensitive information in URL query strings, analytics trackers or client error reports. Workspace changes cancel or invalidate previous requests and clear scope-sensitive client state before displaying the next workspace.
 
 For each screen implement loading, empty, partial, stale, authorization denied, connection repair, retry, and full data states. A failed API response must not render as $0 or empty transaction history. Provide synthetic demos for all six Phase 0 personas.
+
+### 2.15.6. CLASSIC / MODERN delivery planning — 2026-12-07
+
+The maintainer supplied a Modern design and requested its delivery alongside or
+after Classic dashboards. The [Design System](../design/DESIGN_SYSTEM.md) and
+[PLAN-UI-MODERN-001](../design/modern/IMPLEMENTATION_PLAN.md) consolidate the
+presentation requirements; the phase remains a provisional design baseline.
+
+- Coordinate shared contracts/components with P1-20 and proposed P2-15–P2-20;
+  do not silently expand the approved Phase1 task or create duplicate readers,
+  calculation engines, classifications, ledgers or provider integrations.
+- Verify the first Classic Today/history slice, then deliver Modern Present/Past
+  and mode switching in the same Phase2 wave before all Classic dashboards finish.
+  This sequencing does not authorize concurrent task dispatch or multiple agents.
+- Modern maps Today/Accounts to Present, Understand/Review to Past, and planning
+  to Future. Existing Classic URLs remain valid; ordinary Modern entry is Present,
+  while authorized deep links and refresh retain their destination.
+- Shared amounts, revisions, access, filters, freshness and data states must agree.
+  Category confirmation follows accepted ADR-020. Mode preference persistence and
+  route details require a bounded implementation decision before the switch step.
+- Basic Modern Future reuses recurring series, commitments, occurrences and
+  settlement handling in §§2.11–2.13. Reconcile the proposed Financial Event model
+  with these contracts before adding storage. If P2-01 defers the estimator, both
+  interfaces show only supported planning inputs/calendar. This addition does not
+  widen the short-horizon baseline to all 30/60/90-day features in the wireframes.
+- Extended scenarios/forecasts belong to Phase4; contextual AI belongs to Phase5;
+  receipts/business evidence belong to Phase3. Their absence does not block an
+  independent, honest Present/Past slice. Missing mandatory access/privacy/financial
+  controls still block their affected feature.
+
+During reconciliation, incorporate these slices into the actual implementation
+pack without phantom task IDs or changing current task states. The imported M0–M4
+labels and P0/P1/P2 story priorities are not repository phases. Full story mapping,
+scope splits, open decisions and verification requirements are in the integration
+plan and its [planning report](../design/modern/INTEGRATION_REPORT.md).
 
 ## 2.16. Analytics data model and persistence
 
