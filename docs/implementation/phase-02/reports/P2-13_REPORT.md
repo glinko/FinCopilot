@@ -120,3 +120,38 @@ ages are not chosen and policy-dependent code is not implemented. Named syntheti
 test profiles are proposed only for reproducible exact boundary tests after the
 approach is approved. No new code, migration, infrastructure or test pass is
 claimed by this documentation checkpoint. Native producer checks remain root-owned.
+
+## Correction of the earlier approval gate and remaining contract implementation
+
+Coordinator re-audit established that accepted DATA_QUALITY/FINANCIAL_BROWSER and
+the assigned P2-13 already authorize an internal explicit versioned Policy with
+no default ages. Earlier report paragraphs that treated a new approval as required
+for that routine contract were over-broad; they remain historical audit evidence,
+not a current blocker. No new operational policy was approved and no maintainer
+answer is invented. The asynchronous question is now an optional later Sandbox
+configuration choice. All operational numeric ages remain unset.
+
+Implemented pure immutable per-metric rules/profiles for all21 known metric IDs,
+explicit clock applicability and closed provenance, exact profile-content revision
+and four-status prerequisite assessment. Unconfigured rules remain unknown; no
+global/inherited/dummy age, active cache, calculator or operational profile exists.
+Known available0 stays present independently of current balance; unknown available
+withholds planning. Missing P2-06 interpretation, P2-11 recurrence, P2-12 planning
+and posted-only pending proof are named missing producers, never simulated ready.
+
+Extracted actual existing collection into private data_quality._collect; legacy
+quality evaluation/HTTP shape remain unchanged. New internal evaluate_owner first
+revalidates the live P2-02 selection even for profileNone, filters exact selected
+accounts/currency before LIMIT, and reuses actual flags/origins/head revisions.
+Result fingerprints bind scope/authority, period/basis/evaluation time, policy
+content and actual data/decision/head revisions, including balance observation ID
+when presence and source clock happen to be unchanged. No recipient authority is
+widened and no HTTP/SQL schema/role/activation change is introduced in this slice.
+
+Actual owned local checks: mypy --platform linux on metric_readiness.py,
+analytics_readiness.py and data_quality.py passed3files; Ruff passed. The existing
+initial_sync/normalization/data_quality/metric_catalog regression passed119 tests
+in1.92s, exit0. Independent test author reported23 new pure-contract cases passed
+in0.37s on a19bc3a; root integrates/runs their exact commit separately. Current
+collector/selection integration, full Linux and final native evidence remain the
+coordinator's work; no unrun check or full-step completion is claimed here.
