@@ -77,3 +77,11 @@ Status: in_progress. New isolated worktrees created from exact main. Three peers
 are assigned nonoverlapping implementation/test files. No tests of new behavior
 yet claimed. Root will record exact source and evidence before closure; no further
 P212/P215 task is automatically started by this bounded pair.
+
+Root baseline:113 existing recurrence/trend/readiness units passed in11.02s, exit0,
+Windows original ignored .venv with this integration checkout API/domain PYTHONPATH.
+Existing native host/resource inspection verifies reuse of the approved test
+environment; no resize/provisioning or stable review mutation. Shared test harness
+will verify both installed new API/domain module hashes and both new PG selectors.
+Owned0036/0037 DDL guards reviewed against new0040 head; the exact owned bodies,
+ACL/data fingerprints and unchanged timeout assertions remain mandatory.

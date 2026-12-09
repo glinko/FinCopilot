@@ -405,7 +405,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     contribution_ledger, migration_engine, monkeypatch
 ):
     ledger = contribution_ledger
-    assert migration_head() == "p210_0038", "Review owned DDL scope at a later head"
+    assert migration_head() == "p214_0040", "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
     selected = await selection(ledger)
@@ -490,7 +490,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     with migration_engine.begin() as db:
         guarded(db)
         before_functions, before_state, before_index = functions(db), state(db), index(db)
-        assert before_state[0] == "p210_0038" and owned <= set(before_functions)
+        assert before_state[0] == "p214_0040" and owned <= set(before_functions)
         assert (
             "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"
             in before_index
