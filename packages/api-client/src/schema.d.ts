@@ -699,6 +699,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manual/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Account */
+        post: operations["create_manual_account"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manual/csv/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm */
+        post: operations["confirm_manual_csv"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manual/csv/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_manual_csv"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meta": {
         parameters: {
             query?: never;
@@ -1339,7 +1390,7 @@ export interface components {
              * @default mock
              * @enum {string}
              */
-            provider: "mock" | "quiltt";
+            provider: "mock" | "quiltt" | "manual";
             /**
              * Source Workspace Id
              * Format: uuid
@@ -1898,6 +1949,171 @@ export interface components {
              */
             tenant_id: string;
         };
+        /** CsvConfirmRequest */
+        CsvConfirmRequest: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Acknowledged Rows */
+            acknowledged_rows?: number[];
+            /** Confirmed */
+            confirmed: boolean;
+            /** Csv Text */
+            csv_text: string;
+            mapping: components["schemas"]["CsvMapping"];
+            /** Preview Digest */
+            preview_digest: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+        };
+        /** CsvImportReceipt */
+        CsvImportReceipt: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Created */
+            created: number;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Source Kind
+             * @default manual_csv
+             * @constant
+             */
+            source_kind: "manual_csv";
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /** Transactions */
+            transactions: string[];
+            /** Unchanged */
+            unchanged: number;
+        };
+        /** CsvIssue */
+        CsvIssue: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "file_limit" | "invalid_csv" | "invalid_header" | "sensitive_field" | "mapping_missing" | "invalid_row" | "invalid_date" | "invalid_amount" | "invalid_currency" | "invalid_text" | "invalid_source_id" | "source_id_conflict";
+            /** Row */
+            row: number | null;
+        };
+        /** CsvMapping */
+        CsvMapping: {
+            /** Amount Column */
+            amount_column: string;
+            /** Currency Column */
+            currency_column?: string | null;
+            /** Date Column */
+            date_column: string;
+            /**
+             * Date Format
+             * @default %Y-%m-%d
+             * @enum {string}
+             */
+            date_format: "%Y-%m-%d" | "%m/%d/%Y" | "%d/%m/%Y";
+            /**
+             * Decimal Separator
+             * @default .
+             * @enum {string}
+             */
+            decimal_separator: "." | ",";
+            /**
+             * Delimiter
+             * @default ,
+             * @enum {string}
+             */
+            delimiter: "," | ";" | "\t";
+            /** Description Column */
+            description_column: string;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign: "debit_negative" | "debit_positive";
+            /** Source Id Column */
+            source_id_column?: string | null;
+        };
+        /** CsvPreview */
+        CsvPreview: {
+            account: components["schemas"]["AccountView"];
+            /** Digest */
+            digest: string;
+            /** Issues */
+            issues: components["schemas"]["CsvIssue"][];
+            /** Requires Acknowledgment */
+            requires_acknowledgment: number[];
+            /** Rows */
+            rows: components["schemas"]["CsvPreviewRow"][];
+            /**
+             * Source Kind
+             * @default manual_csv
+             * @constant
+             */
+            source_kind: "manual_csv";
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+        };
+        /** CsvPreviewRequest */
+        CsvPreviewRequest: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Csv Text */
+            csv_text: string;
+            mapping: components["schemas"]["CsvMapping"];
+        };
+        /** CsvPreviewRow */
+        CsvPreviewRow: {
+            /**
+             * Already Imported
+             * @default false
+             */
+            already_imported: boolean;
+            /** Amount Minor */
+            amount_minor: string;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "USD" | "EUR";
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Description */
+            description: string;
+            /** Has Source Id */
+            has_source_id: boolean;
+            /** Possible Duplicates */
+            possible_duplicates?: string[];
+            /**
+             * Repeated In File
+             * @default false
+             */
+            repeated_in_file: boolean;
+            /** Row */
+            row: number;
+        };
         /** DemoConfig */
         DemoConfig: {
             /**
@@ -2222,7 +2438,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "mock" | "quiltt";
+            provider: "mock" | "quiltt" | "manual";
             /** Provider Observed At */
             provider_observed_at: string | null;
             /**
@@ -2250,6 +2466,44 @@ export interface components {
         LogoutResponse: {
             /** Logout Url */
             logout_url: string;
+        };
+        /** ManualAccountCreate */
+        ManualAccountCreate: {
+            /**
+             * Account Type
+             * @default checking
+             * @enum {string}
+             */
+            account_type: "checking" | "savings" | "credit_card" | "loan" | "other";
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "USD" | "EUR";
+            /** Name */
+            name: string;
+            /**
+             * Ownership
+             * @default unknown
+             * @enum {string}
+             */
+            ownership: "individual" | "joint" | "business" | "unknown";
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Usage
+             * @default unknown
+             * @enum {string}
+             */
+            usage: "personal" | "business" | "mixed" | "unknown";
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
         };
         /** MockRepairView */
         MockRepairView: {
@@ -7057,6 +7311,282 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_manual_account: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualAccountCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    confirm_manual_csv: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CsvConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CsvImportReceipt"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    preview_manual_csv: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CsvPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CsvPreview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
