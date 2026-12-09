@@ -96,3 +96,27 @@ Added that explicit profile and a dedicated real sanitizer/custody-name regressi
 all strict counts/identities/no-skip/source binding remain mandatory. This failed
 preflight is not a broker test result. The current task profile still has147 cases
 before new implementation-specific tests are integrated.
+
+## Native progress before final repin
+
+Actual worker baselinef7565a961e83788b465efc44d78fd10d471881b1:147passed/260.74s,
+zero skips, strict workers-task-checks receipt retained under
+p20413-worker-baseline-evidence-f7565a9. Actual PostgreSQL/RabbitMQ and112 existing
+attribution/quality/sync/reconciliation/privacy cases ran; no load profiles.
+
+First new-schema task run2e0fe6e249884c5fa408294fb99230095a7754c5 applied through
+p213_0035 and passed34 predecessor cases, then failed at the first new refund
+case: test used non-existent Transaction.amount. Five new integration test files
+had9 such references; fixed to actual Transaction.facts.normalized() while
+preserving independent literal expected money and all assertions.34passes/1failure,
+49.23s,exit1; no new-task PG acceptance is inferred. The next migration profile
+was not started after that failure. New schema clean/recovery remain pending.
+
+Independent counterpart reviews: P204 owner reviewed P213 actual source/ACL/
+generation/lock graph; P213 owner reviewed P204 Money/conservation/CAS/authority/
+privacy/reset. No confirmed source defect remains from those reviews. These are
+agent reviews only. Targeted local new units61passed/2.29s; root mypy --platform
+linux actually checked151sourcefiles on Windows, exit0, and full API/domain/backend
+Ruff passed. Native Linux full quality is still required. Exact new profiles now
+require65 DB cases or177 broker-backed cases, including30 new task cases and the
+source/reset/away-back regressions. No skip/fake provider proof/SLA is allowed.

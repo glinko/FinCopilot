@@ -714,12 +714,57 @@ ANALYTICS_HISTORY_IDENTITIES = frozenset(
         ),
     ]
 )
+ANALYTICS_ADDITIONAL_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_economic_relationship_reset",
+            "test_demo_reset_batches_economic_children_atomically_and_preserves_other_provenance",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_reconciliation",
+            "test_pending_posted_existing_canonical_transition_revalidates_relationship_without_double_count",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_actual_mock_pages_publish_only_exhausted_current_declared_interval",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_new_acquisition_immediately_invalidates_previous_complete_proof",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_exhausted_bare_source_rows_remain_unknown_instead_of_date_inference",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_inconsistent_attestation_across_actual_pages_cannot_publish_complete",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_current_history_reader_rechecks_owner_and_revoked_consent",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_history_proof_table_and_private_producer_are_not_app_writable",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_history_read_serializes_source_correction_and_old_proof_becomes_unknown",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_route_away_and_back_cannot_resurrect_old_verified_history",
+        ),
+    ]
+)
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
     | ANALYTICS_RACE_IDENTITIES
     | ECONOMIC_RELATIONSHIP_IDENTITIES
     | ANALYTICS_HISTORY_IDENTITIES
+    | ANALYTICS_ADDITIONAL_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -865,6 +910,7 @@ REQUIRED_INTEGRATION = (
     | ANALYTICS_RACE_IDENTITIES
     | ECONOMIC_RELATIONSHIP_IDENTITIES
     | ANALYTICS_HISTORY_IDENTITIES
+    | ANALYTICS_ADDITIONAL_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {
