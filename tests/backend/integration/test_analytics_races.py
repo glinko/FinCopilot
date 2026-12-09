@@ -1,11 +1,16 @@
 """P2-02 actual database revocation fences and fixed-function least privilege."""
 
 import asyncio
+import hashlib
+import json
 
 import pytest
+from alembic import command
 from financial_fixture import tenant_transaction
 from fincopilot_api import analytics_scope as analytics
 from fincopilot_api import attribution, privacy
+from fincopilot_api.migrate import migration_config, migration_head
+from fincopilot_api.settings import load_migration_settings
 from fincopilot_financial_domain.errors import FinancialAccessDenied
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -185,3 +190,125 @@ async def test_analytics_functions_keep_fixed_search_path_and_no_private_table_a
                     text("UPDATE app.business_projections SET projection=projection WHERE false")
                 )
         assert denied.value.orig.sqlstate == "42501"
+
+
+async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data_and_acl(
+    ledger, migration_engine
+):
+    """Only0033's two functions disappear; the owned database always returns to head."""
+    settings = load_migration_settings()
+    assert migration_head() == "p202_0033", "Review round-trip scope before testing a later head"
+    transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        selected = await analytics.select_owner(context, query("personal", ledger[3]))
+        saved = await analytics.owner_records(context, selected)
+    signatures = {
+        "app.analytics_owner_authority(uuid[])",
+        "app.analytics_recipient_selected(uuid,uuid[])",
+    }
+
+    def guarded(db):
+        actual = db.execute(
+            text("SELECT environment,data_mode,project,instance_id FROM infra.environment_guard")
+        ).one()
+        assert tuple(actual) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+        role = db.execute(
+            text(
+                "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "
+                "FROM pg_roles WHERE rolname=current_user"
+            )
+        ).one()
+        assert tuple(role) == ("fincopilot_migrator", False, False, False, False, False)
+        db.execute(text("SELECT pg_advisory_xact_lock(7093001)"))
+
+    def functions(db):
+        rows = db.execute(
+            text(
+                "SELECT n.nspname||'.'||p.proname||'('||oidvectortypes(p.proargtypes)||')',"
+                "md5(pg_get_functiondef(p.oid)),p.prosecdef,p.proconfig,p.proacl::text,r.rolname "
+                "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+                "JOIN pg_roles r ON r.oid=p.proowner WHERE n.nspname='app' AND p.prokind IN ('f','p')"
+            )
+        ).all()
+        return {
+            name: (definition, security, tuple(configuration or ()), acl, owner)
+            for name, definition, security, configuration, acl, owner in rows
+        }
+
+    def preserved_data(db):
+        preparer = db.dialect.identifier_preparer
+        tables = db.execute(
+            text(
+                "SELECT c.relname,r.rolname,c.relrowsecurity,c.relforcerowsecurity "
+                "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+                "JOIN pg_roles r ON r.oid=c.relowner WHERE n.nspname='app' AND c.relkind IN ('r','p')"
+            )
+        ).all()
+        counts = {
+            name: (
+                db.scalar(text("SELECT count(*) FROM app." + preparer.quote(name))),
+                owner,
+                rls,
+                force,
+            )
+            for name, owner, rls, force in tables
+        }
+        columns = db.execute(
+            text(
+                "SELECT table_name,column_name,data_type,udt_schema,udt_name,is_nullable,column_default "
+                "FROM information_schema.columns WHERE table_schema='app' ORDER BY table_name,ordinal_position"
+            )
+        ).all()
+        column_digest = hashlib.sha256(
+            json.dumps([tuple(row) for row in columns]).encode()
+        ).hexdigest()
+        bank_digest = db.scalar(
+            text(
+                "SELECT md5(jsonb_build_array(t.id,t.account_id,t.source_revision,v.amount_minor,"
+                "v.source_amount_minor,v.source_sign,v.currency,v.transaction_date,v.status)::text) "
+                "FROM app.transactions t JOIN app.transaction_versions v "
+                "ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision "
+                "WHERE t.tenant_id=:tenant AND t.id=:id"
+            ),
+            {"tenant": ledger[3].tenant_id, "id": transaction.id},
+        )
+        assert bank_digest is not None
+        return counts, column_digest, bank_digest
+
+    with migration_engine.begin() as db:
+        guarded(db)
+        assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == "p202_0033"
+        before_functions = functions(db)
+        before_data = preserved_data(db)
+    assert signatures <= set(before_functions)
+    try:
+        with migration_engine.begin() as db:
+            guarded(db)
+            config = migration_config()
+            config.attributes["connection"] = db
+            command.downgrade(config, "p123_0032")
+        with migration_engine.begin() as db:
+            guarded(db)
+            assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == "p123_0032"
+            downgraded = functions(db)
+            assert set(before_functions) - set(downgraded) == signatures
+            assert downgraded == {
+                key: value for key, value in before_functions.items() if key not in signatures
+            }
+            assert preserved_data(db) == before_data
+    finally:
+        # A committed downgrade or an assertion failure must not strand the
+        # session-scoped disposable fixture below the source head.
+        with migration_engine.begin() as db:
+            guarded(db)
+            config = migration_config()
+            config.attributes["connection"] = db
+            command.upgrade(config, "head")
+    with migration_engine.begin() as db:
+        guarded(db)
+        assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == "p202_0033"
+        assert functions(db) == before_functions
+        assert preserved_data(db) == before_data
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        delivered = await analytics.validate_owner_cache(context, selected, saved)
+        assert delivered.items == saved.items
