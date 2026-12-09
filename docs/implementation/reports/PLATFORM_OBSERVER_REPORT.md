@@ -38,9 +38,12 @@ the repository's source-bound release acceptance; no approval receipt is fabrica
 
 ## Validation and publication
 
-Status: locally implemented and verified; publication pending source-bound release
-acceptance/integration. No green hosted CI, financial-task closure, phase acceptance
-or production readiness is claimed.
+Status: locally implemented and verified; maintainer accepted feature revision
+`72a6a769a8fe337c04572e7879a6744daf22d153` on2026-12-09 for inclusion in the next
+agreed release at `/observer`. See the [accepted handoff](../review-environment/OBSERVER_PUBLICATION_HANDOFF.md).
+Publication of the resulting combined runtime revision remains separately tracked.
+No green hosted CI, financial-task closure, phase acceptance or production
+readiness is claimed.
 
 Production browser checks uncovered an existing prerequisite: SessionGuard's
 sign-in Link was automatically prefetched, issuing an unsolicited authentication
