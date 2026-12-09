@@ -70,7 +70,15 @@ def test_phase02_execution_tracks_only_verified_step_without_counting():
     assert [task.status for task in phase.tasks] == [task["status"] for task in manifest["tasks"]]
     assert all(task.acceptance is None for task in phase.tasks if task.status != "completed")
     assert snapshot.current_phase == 2
-    assert snapshot.checkpoint == ("P2-01" if expected_status == "completed" else "P1-26")
+    checkpoint = json.loads(
+        (ROOT / "docs/product/progress-public.json").read_text(encoding="utf-8")
+    )["development"]["checkpoint"]
+    assert snapshot.checkpoint == checkpoint
+    if checkpoint.startswith("P2-"):
+        current = next(task for task in phase.tasks if task.id == checkpoint)
+        assert current.status == "completed" and current.acceptance.accepted
+    else:
+        assert expected_status != "completed" and checkpoint == "P1-26"
     assert next(task for task in phase.tasks if task.id == "P2-01").dependencies == ["P1-26"]
     assert phase.tasks[-1].id == "P2-52"
     plaid = next(task for task in phase.tasks if task.id == "P2-25")
@@ -260,6 +268,9 @@ def test_legacy_public_inventory_keeps_future_tasks_hidden(monkeypatch):
 def test_development_position_rejects_unstarted_phase_or_unaccepted_checkpoint(position):
     public = json.loads((ROOT / "docs/product/progress-public.json").read_text())
     public["development"] = position
+    if position == {"current_phase": 2, "checkpoint": "P2-02"}:
+        # Keep an explicitly unaccepted fixture after the real step has closed.
+        public["acceptance"].pop("P2-02", None)
     with pytest.raises(ValueError):
         SYNC.development_position(ROOT, public)
 

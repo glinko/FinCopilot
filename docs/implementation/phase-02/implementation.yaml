@@ -25,7 +25,7 @@ tasks:
   report: reports/P2-01_REPORT.md
 - id: P2-02
   name: Authorized analytics scope and evidence contracts
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
@@ -35,7 +35,7 @@ tasks:
   report: reports/P2-02_REPORT.md
 - id: P2-03
   name: Financial metric catalog and golden fixtures
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

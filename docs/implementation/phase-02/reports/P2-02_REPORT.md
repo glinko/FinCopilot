@@ -1,6 +1,6 @@
 # P2-02 — Authorized analytics scope and evidence
 
-Status: in_progress. Scope: current-authority internal analytics selection and
+Status: completed; closure_mode: implementer_verified. Scope: current-authority internal analytics selection and
 non-capability evidence references; no new HTTP/UI/roles/worker/provider activation.
 Maintainer accepted P2-01 at81cc99ffd592f9af2b27a158ba74df024bb9d3f7 and requested
 continuation with parallel agents where feasible. This explicitly bounded batch
@@ -157,3 +157,69 @@ all source data and0032 behavior. No app deployment, Actions run or next task st
 in this bounded two-step batch. Phase3 broad authoring stays deferred; Phase4's
 missing detailed prediction pack remains PLAN-04-001. No50/75-percent milestone is
 claimed from an unapproved mandatory denominator.
+
+### Linux quality and independent review
+
+At84524f1017737937232d9f786ed2e43b8b27f813, full units889pass/65.47s, repository
+165tests/3.459s (one Windows-only omission), mypy145files, OpenAPI equivalence and
+Ruff lint all exit0. New service/domain bytes remain identical in subsequent
+race/ACL/harness commits. First full formatting check reported pre-existing
+`scripts/review-source.py` formatting; reformatted only that helper and proved AST
+equivalence. Whole repository format/hygiene then exit0 atd949a1c; no baseline
+exception or threshold was widened.
+
+Independent SQL agent reviewed Python scope/evidence/cache service; catalogue
+agent reviewed SQL/Python and actual race proof; test agent reviewed catalogue
+vectors. No confirmed product defect found. One confirmed harness-test defect
+was repaired: negative strict collection fixtures retained7/9 counters after the
+profile expanded, so they rejected counters before testing collection identity.
+Counters now reflect actual fixture size, preserving missing/extra/substituted/
+skipped negatives. Roundtrip inventory normalizes PostgreSQL's comma-space type
+separator only; all historical function definition/security/owner/ACL hashes are
+compared after downgrade/upgrade. This does not claim a whole-DB payload checksum.
+
+Actual Linux CLI negatives (migration-checks withoutisolated, combinedtaskand
+migrationflags) each exit2 before Docker. Windows cannot import Linux-onlyfcntl;
+no Windows run is represented as native validation. An initial extended native
+invocation was rejected because the operator parent itself held the sharedlock;
+its empty evidence directory is not passing evidence. The harness now owns its
+lock, with staging serialized before execution. No lock guard was weakened.
+
+## Final verified closure
+
+Implemented/tested integration revision: `d949a1ce9e4b4fc9ea53d8ad63fa9e2830882b3c`.
+Final expanded native command:
+`python scripts/verify-backend.py --isolated-only --task-checks --evidence-dir /srv/fincopilot/deployment-records/p20203-task-evidence-d949a1c-rerun`
+exited0: **35passed/53.43s, zero skips**. All22 scope cases, two actual concurrent
+read/revoke fences, two restricted SQL ACL cases, one0033→0032→0033 roundtrip and
+all8 existing manual/privacy regressions executed. The strict source-bound receipt
+and sanitized XML are retained in that exact private evidence directory.
+
+Roundtrip preserves all app table schemas/counts/owners/RLS and prior function
+definitions/security/config/ACL/owners, verifies the nonempty synthetic bank fact
+and revalidates the prior authorized cache result after restore. It removes only
+0033's two functions. This is not a full data-payload checksum or a load test.
+
+Repository165tests (one Windows-only omission), full format and hygiene/syntax
+also exited0 atd949a1c. Production Python/SQL/catalogue bytes match actual full
+889-unit/145-file-type run84524f1 and real clean/recovery/privacy-restore run8447eb8;
+new race/rollback tests have actual execution atd949a1c, not inherited evidence.
+API schema remains equivalent and all old32 migrations remain byte-identical.
+
+No unresolved scope/security/financial decision or departure remains. Both steps
+conform to accepted ADR024/025/026 and the explicit bounded parallel request.
+They close under `STEP_ACCEPTANCE_POLICY.md` as implementer_verified, not human
+or independent phase acceptance. Phase2 stays in_progress; only3 of52 listed steps
+are closed, mandatory denominator/percentage unknown. All49 later tasks stay
+pending. Further load, hosted provider, production, commercial/privacy/security
+follow-ups retain the accepted Phase1 owners/conditions. No new infrastructure,
+Actions, push/main merge, app deployment or automatic P2-04 execution is claimed.
+
+### Final metadata regression adaptation
+
+The first Windows metadata/scoped run after recording completion had80passes,
+three failures and14 Linux-publisher omissions: two tests retained P2-01/P2-02
+pre-completion assumptions; the third requires Linuxfcntl. Updated the first to
+verify the actual configured checkpoint is completed/accepted and the second to
+construct an explicitly unaccepted fixture. No production guard was changed.
+Final Linux rerun below is required; Windows omissions are not passing evidence.

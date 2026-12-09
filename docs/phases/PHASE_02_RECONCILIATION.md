@@ -173,3 +173,17 @@ deferred. Missing standalone Phase4 predictive detail is a later planning propos
 (PLAN-04-001), not authority to create it or a blocker to this step. At52 tasks,
 DOC-02 validates specs/test mappings and global acyclic dependency/closure coverage;
 future test assignment is not future passing evidence or denominator approval.
+
+## P2-02/03 delivered input/definition reconciliation
+
+Atd949a1c the authorized two-step batch delivers current-authority Owner and
+selected-recipient scope/evidence/cache validation plus pure metric definitions
+and golden reference fixtures. Reuses P1 tenant/consent/source/attribution/history
+without expanding Household membership, source visibility or recipient fields.
+Only two fixed0033 functions are added;32 historical migrations remain unchanged.
+Actual35-case PG/race/rollback and prior clean/restore,889units and145-file typing
+are recorded in the task reports. No new material choice or ADR supersession.
+Coverage remains bounded local/selected grants; P2-13 must prove complete period
+readiness. No future economic/spending/liquidity calculator is claimed. Current
+count3/52 listed,49pending, no mandatory denominator or phase acceptance; Phase3
+broad authoring/Phase4 predictive proposal keep their existing later owners.

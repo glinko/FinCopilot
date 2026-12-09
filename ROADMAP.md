@@ -3,8 +3,9 @@
 Current acceptance: Phase1/P1-26 at26c49d2364cade12761fc5719c082f5e41da2830. All26
 listed steps are completed with recorded limitations; load testing stays deferred.
 P2-01 is implementer_verified completed at9aca5c8 against the current52-step plan.
-Current phase is2/checkpointP2-01:1 closed/52 listed, no mandatory percentage.
-Application runtime stays b055940/0032; all51 later tasks remain pending. Prior checkpoints
+P2-02/03 are implementer_verified atd949a1c in the authorized parallel batch.
+Current phase is2/checkpointP2-03:3 closed/52 listed, no mandatory percentage.
+Application runtime stays b055940/0032; all49 later tasks remain pending. Prior checkpoints
 below preserve their actual evidence and are superseded by this decision.
 
 Current acceptance: P1-23/P1-25 at1ac0cfa, maintainer-confirmed2026-12-08,
@@ -255,3 +256,18 @@ Actual deployed parser/reader and normal HTTPS200 pass; six container identities
 images/start times and release markers remain unchanged. App remains
 b055940/0032 review/synthetic. See the [P2-01 receipt](docs/implementation/phase-02/reports/P2-01_REPORT.md#metadata-publication).
 Load testing remains deferred. No P2-02 implementation or new application rollout.
+
+## Verified P2-02/03 analytics foundations
+
+The maintainer accepted P2-01 and explicitly authorized technically independent
+parallel steps. P2-02 delivers bounded current-authority analytics selection,
+non-capability evidence/cache validation and selected recipient expense totals;
+P2-03 delivers21 versioned definitions and independent golden fixtures.
+Actual35-case PostgreSQL/concurrency/rollback profile, clean/upgrade/privacy restore,
+889units,145-file mypy and repository/format/API checks pass at their documented
+source revisions. See [P2-02](docs/implementation/phase-02/reports/P2-02_REPORT.md)
+and [P2-03](docs/implementation/phase-02/reports/P2-03_REPORT.md).
+Load testing remains deferred. No phase acceptance, app rollout, provider activation
+or extra task chain follows. P2-04 and trusted coverage P2-13 are next candidates;
+P2-13 should precede complete/comparative analytics claims. Existing Phase3/4
+planning deferrals and unapproved mandatory denominator remain unchanged.

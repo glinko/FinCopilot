@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "P2-01 reconciliation is verified against accepted Phase1 under ADR-024/025/026. One of52 listed tasks is closed; all51 later steps remain pending. The plan covers shared exact analytics, baseline Safe to Spend, CLASSIC/MODERN, scoped provider/administration and internal registration work. Load testing is deferred; numerical mandatory denominator and independent Phase2 acceptance remain separate."
+      "P2-01 reconciliation and P2-02/03 analytics scope, evidence and metric definitions are verified under ADR-024/025/026. Three of52 listed tasks are closed;49 remain pending. Internal foundations do not yet provide dashboard calculators or complete-period coverage. Load testing is deferred; numerical mandatory denominator and independent Phase2 acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -358,6 +358,16 @@
       "accepted": true,
       "evidence": "implementer-verified-DOC-01-02-03-under-step-policy",
       "revision": "9aca5c8f692fa98680cd0f701d574fe01626cabf"
+    },
+    "P2-02": {
+      "accepted": true,
+      "evidence": "implementer-verified-current-authority-scope-recipient-evidence",
+      "revision": "d949a1ce9e4b4fc9ea53d8ad63fa9e2830882b3c"
+    },
+    "P2-03": {
+      "accepted": true,
+      "evidence": "implementer-verified-versioned-metric-catalog-golden-fixtures",
+      "revision": "d949a1ce9e4b4fc9ea53d8ad63fa9e2830882b3c"
     }
   },
   "report_summaries": {
@@ -394,8 +404,8 @@
     "P1-23": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate.",
     "P1-25": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate.",
     "P2-01": "Verified current-source reconciliation after accepted Phase1:52 specs and case mappings, acyclic graph/complete closure coverage,32 immutable migrations and accepted ADR-024/025/026. No new financial or provider feature.",
-    "P2-02": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-03": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-02": "Verified internal current-authority Owner selection and selected-recipient expense totals with scoped evidence/cache rereads. Actual PostgreSQL revocation fences, private-field/ACL negatives and additive migration recovery pass. No new roles, HTTP/UI or active cache.",
+    "P2-03": "Verified21 immutable metric definitions and independent literal golden fixtures for exact money, reporting bases, dates, currencies and recipient expense contributions. Future metric/liquidity calculators remain later work.",
     "P2-04": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-05": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-06": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -645,13 +655,15 @@
     ],
     "P2-01": [
       "Load testing remains deferred. Hosted provider/commercial/privacy/security limits are retained from accepted Phase1; internal fixtures do not prove hosted support.",
-      "All51 later steps are pending. No numerical mandatory denominator, full-phase acceptance, app deployment or provider/worker activation is implied."
+      "Later steps are task-scoped. No numerical mandatory denominator, full-phase acceptance, app deployment or provider/worker activation is implied."
     ],
     "P2-02": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Internal bounded local windows and selected grants only; complete period coverage, transport and active cache/lifecycle consumers are later steps.",
+      "Synthetic verification only. Source acceptance does not deploy schema0033 or expand household/recipient access."
     ],
     "P2-03": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Definitions and reference fixtures do not establish implemented spending, economic relationship, recurrence or liquidity calculators.",
+      "No implicit FX, guessed missing cash, expanded evidence fields or production/provider support is implied."
     ],
     "P2-04": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -810,6 +822,7 @@
     }
   ],
   "changelog": [
+    "2026-12-08: P2-02/03 verified in a bounded parallel batch: current-authority analytics scope/evidence and21 metric definitions/golden fixtures. Three of52 listed steps closed; load remains deferred and app rollout is separate.",
     "2026-12-08: maintainer keeps Phase01 unchanged; added P2-38–51 registration/platform tenant management and moved closure to P2-52. English plans, scoped TR/TA/MR/R2 tests and actual-provider/release handoff recorded. All52 steps remain pending.",
     "2026-12-08: recorded all ten Phase02 review choices, mapped concrete tests to all38 pending steps and scheduled targeted access/mail/operations/AI/advanced-preference follow-ups; no execution or phase acceptance.",
     "2026-12-08: maintainer moved Phase02 completion review to P2-38 and assigned P2-25 to Plaid Sandbox integration, including direct/Quiltt key compatibility and MX/Finicity-equivalent verification; all38 steps remain pending.",
@@ -851,6 +864,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-01"
+    "checkpoint": "P2-03"
   }
 }

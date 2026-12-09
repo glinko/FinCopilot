@@ -1,6 +1,6 @@
 # P2-02 — Authorized analytics scope and evidence contracts
 
-Status: proposed task; execution pending. Phase: 2. Criticality: critical.
+Status: implemented and verified; see the current manifest and task report. Phase: 2. Criticality: critical.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

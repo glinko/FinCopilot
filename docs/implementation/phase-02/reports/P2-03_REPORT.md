@@ -2,7 +2,7 @@
 
 ## Status and assignment
 
-Status: in_progress. Explicitly assigned parallel independent P2-03 slice after
+Status: completed; closure_mode: implementer_verified. Explicitly assigned parallel independent P2-03 slice after
 P2-01 closure; final equivalence with the separately implemented P2-02 contract
 must be checked by the coordinator. No phase acceptance or deployment is implied.
 Base81cc99ffd592f9af2b27a158ba74df024bb9d3f7, clean isolated worktree
@@ -125,3 +125,81 @@ contract against actual P2-02 before the coordinator records step completion.
 Status remains in_progress until that check; this lane does not self-accept the
 phase or start another task. No unresolved new semantic question remains after
 the coordinator's actual grant/sign pin.
+
+## Coordinator integration evidence
+
+Base81cc99ffd592f9af2b27a158ba74df024bb9d3f7; integration branch
+`codex/p2-02-03-analytics-foundation`. Root integrated owned catalogue8d9fb27 as
+a4af1b2, with P2-02 function-only scope work and separately written tests. No shared
+migration/domain file was edited concurrently. The user authorized parallel steps
+where feasible; the bounded batch stops after P2-02/03, not Phase2 as a whole.
+
+Actual current-contract inspection confirms Owner request bases account_activity,
+economic_purpose,cash_movement plus separately restricted recipient_contribution;
+the registry has exactly these four. `granted_business_expenses` version1 resolves
+to actual SQL metric `granted_business_expenses_v1`. Actual restricted PostgreSQL
+at8447eb8 passed all22 analytics cases (30 with existing regressions), including
+-12000/-3000 current selected expense portions =>15000 positive magnitude,
+duplicate contribution once, hidden/private remainder excluded and stale authority
+denied. This proves the delivered P2-02 boundary, not future calculator outputs.
+
+On existing Linux host at84524f1017737937232d9f786ed2e43b8b27f813:
+`python -m pytest -q tests/backend/unit` => exit0,889passed/65.47s including all14
+catalogue cases; `python -m mypy apps/api/src packages/financial-domain/src` =>
+exit0,145source files; `python scripts/export-openapi.py --check` => exit0;
+Ruff check API/domain/backend => exit0. New pure catalogue/test/JSON bytes are
+unchanged since that actual full run. Existing32 historical migrations and APIs
+are preserved; this slice itself has no migration or transport.
+
+Independent test agent manually reconciled literal golden arithmetic and source
+metric definitions without changing catalogue files: no confirmed defect found.
+The SQL/contract agent independently reviewed P2-02 runtime integration; its
+restricted field/sign/current-authority behavior is compatible with these definitions.
+These are agent reviews, not invented maintainer or independent phase acceptance.
+
+F2-006 and MET-01 map to complete immutable registry + literal historical/reference
+arithmetic; F2-023 to separate USD/EUR groups; F2-026 to date-only half-open periods
+without timezone coercion; F2-052 to string Money above2^53 and explicit bounded
+overflow. Pending/removed/unresolved, refunds and primary/conditional future traces
+pin later acceptance oracles without claiming P2-04–12 algorithms exist. No float,
+implicit FX, current-only liquidity fallback, expected-income primary estimate or
+source fact mutation is introduced.
+
+Documentation actions: create catalogue and golden fixture; update this report,
+P2-03 spec, manifest, README, Phase2 reconciliation, ROADMAP and public metadata
+serially with root. Scope architecture links the delivered definition contract.
+Security/privacy/retention/provider/SDK/OpenAPI/lockfiles need no semantic update.
+Future P2-07/08/11/12 consumers must independently implement their full algorithms
+and revalidate actual scope/evidence/coverage; no production or hosted claim follows
+from fixture flags. Broader Phase3 authoring and PLAN-04-001 stay deferred; no
+50/75-percent milestone or approved mandatory denominator is inferred.
+
+## Final verified closure
+
+Implemented/tested integration revision: `d949a1ce9e4b4fc9ea53d8ad63fa9e2830882b3c`.
+Final expanded native command:
+`python scripts/verify-backend.py --isolated-only --task-checks --evidence-dir /srv/fincopilot/deployment-records/p20203-task-evidence-d949a1c-rerun`
+exited0: **35passed/53.43s, zero skips**. All22 scope cases, two actual concurrent
+read/revoke fences, two restricted SQL ACL cases, one0033→0032→0033 roundtrip and
+all8 existing manual/privacy regressions executed. The strict source-bound receipt
+and sanitized XML are retained in that exact private evidence directory.
+
+Roundtrip preserves all app table schemas/counts/owners/RLS and prior function
+definitions/security/config/ACL/owners, verifies the nonempty synthetic bank fact
+and revalidates the prior authorized cache result after restore. It removes only
+0033's two functions. This is not a full data-payload checksum or a load test.
+
+Repository165tests (one Windows-only omission), full format and hygiene/syntax
+also exited0 atd949a1c. Production Python/SQL/catalogue bytes match actual full
+889-unit/145-file-type run84524f1 and real clean/recovery/privacy-restore run8447eb8;
+new race/rollback tests have actual execution atd949a1c, not inherited evidence.
+API schema remains equivalent and all old32 migrations remain byte-identical.
+
+No unresolved scope/security/financial decision or departure remains. Both steps
+conform to accepted ADR024/025/026 and the explicit bounded parallel request.
+They close under `STEP_ACCEPTANCE_POLICY.md` as implementer_verified, not human
+or independent phase acceptance. Phase2 stays in_progress; only3 of52 listed steps
+are closed, mandatory denominator/percentage unknown. All49 later tasks stay
+pending. Further load, hosted provider, production, commercial/privacy/security
+follow-ups retain the accepted Phase1 owners/conditions. No new infrastructure,
+Actions, push/main merge, app deployment or automatic P2-04 execution is claimed.
