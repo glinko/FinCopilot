@@ -1152,6 +1152,115 @@ RECURRING_SERIES_IDENTITIES = frozenset(
     ]
 )
 
+PLANNING_INSIGHT_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_plan_and_occurrence_replay_preserve_single_stable_identity_and_bank_facts",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_real_reserve_overlap_is_removed_once_and_expected_income_is_separate",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_unknown_inputs_are_persisted_for_review_and_never_default_to_known_zero",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_card_currency_and_multi_context_accounts_do_not_become_personal_eligible_cash",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_pending_to_posted_same_canonical_source_is_one_occurrence_without_double_future_deduction",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_amount_correction_requires_review_and_explicit_manual_unmatch_preserves_history",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_actual_pending_posted_link_cannot_settle_an_alias_as_a_second_obligation",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_one_bank_posting_cannot_settle_two_occurrences_across_plans",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_explicit_reconciliation_after_two_settlements_withholds_both_colliding_occurrences",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_simultaneous_explicit_settlement_review_has_one_cas_winner_and_one_effect",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_api_and_fixed_sql_cannot_forge_settlement_state_without_a_canonical_posting[settled]",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_api_and_fixed_sql_cannot_forge_settlement_state_without_a_canonical_posting[matched_pending]",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_current_calendar_fences_consent_revocation_and_old_requests_cannot_restore_access",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_other_tenant_cannot_use_saved_plan_or_occurrence",
+        ),
+        (
+            "tests.backend.integration.test_planning_inputs",
+            "test_private_planning_state_has_no_direct_app_dml_or_public_helper_authority",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_actual_current_acquisition_produces_exact_price_facts_and_captured_reads_require_refresh[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_price_dismissal_replay_and_clock_only_refresh_never_resurface_same_facts[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_actual_source_correction_or_removal_withholds_old_price_and_resolves_generation[trusted_history_source0-corrected]",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_actual_source_correction_or_removal_withholds_old_price_and_resolves_generation[trusted_history_source0-removed]",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_quality_read_requires_actual_evaluation_and_rechecks_current_owner",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_stale_dismiss_revision_cannot_overwrite_new_suppression",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_current_insight_read_serializes_consent_revocation_and_saved_dismissal_is_denied",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_different_current_workspace_and_other_tenant_cannot_open_saved_insight",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_private_insight_tables_and_fixed_function_acl_are_not_app_write_authority",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_category_rule_reuses_actual_two_period_contributors_and_requires_both_thresholds[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_planning_insight_demo_reset",
+            "test_mixed_demo_plan_blocks_reset_before_child_changes_then_explicit_revision_preserves_manual_scope",
+        ),
+    ]
+)
+
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
@@ -1171,6 +1280,7 @@ TASK_CHECK_IDENTITIES = (
     | BALANCE_ANALYTICS_IDENTITIES
     | PERIOD_TREND_IDENTITIES
     | RECURRING_SERIES_IDENTITIES
+    | PLANNING_INSIGHT_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -1329,6 +1439,7 @@ REQUIRED_INTEGRATION = (
     | BALANCE_ANALYTICS_IDENTITIES
     | PERIOD_TREND_IDENTITIES
     | RECURRING_SERIES_IDENTITIES
+    | PLANNING_INSIGHT_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {

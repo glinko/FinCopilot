@@ -85,3 +85,22 @@ environment; no resize/provisioning or stable review mutation. Shared test harne
 will verify both installed new API/domain module hashes and both new PG selectors.
 Owned0036/0037 DDL guards reviewed against new0040 head; the exact owned bodies,
 ACL/data fingerprints and unchanged timeout assertions remain mandatory.
+
+## Integrated local verification and peer findings
+
+Root combined new domain/API-own/independent unit suite:93passed/4.74s, exit0;
+targeted Ruff pass and mypy --platform linux4modules pass. Earlier combined91 and92
+passes retained their earlier source scope. Independent collection:26 real PG
+identities (15planning,10insights,1jointreset); collection is not execution.
+Closed validator inventory is177 backend-task /289 real broker-task cases, with
+all prior identities retained. No allowed-skip or scanner/SQL threshold change.
+
+Cross-review found and fixed overdue unreceived income in future conditional
+inputs, post-assignment canonical-family merging of two settled occurrences,
+source-window/proof binding, and insight identity wrongly depending on changing
+authority/cache/account metadata. Current financial identity excludes those
+technical revisions; current authorization/evidence remains independently fenced.
+Same-count independent nonexpense tests were strengthened to prove real moderate
+cadence before rejecting income/repayment/transfer as subscription expense.
+Native schema, actual source/negative/concurrency, privacy restore and full
+regressions are next; none is claimed passed here.

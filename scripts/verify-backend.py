@@ -136,6 +136,7 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                     "tests/backend/integration/test_recurring_demo_reset.py",
                     "tests/backend/integration/test_planning_inputs.py",
                     "tests/backend/integration/test_insight_rules.py",
+                    "tests/backend/integration/test_planning_insight_demo_reset.py",
                     "tests/backend/integration/p125_privacy_cases.py",
                 ],
             )
