@@ -2,12 +2,16 @@
 
 import asyncio
 import json
+from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import date, timedelta
 from uuid import UUID, uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import finance, planning_inputs, privacy
+from fincopilot_api import finance, planning_inputs, privacy, reconciliation
+from fincopilot_api.initial_sync import BankPage
+from fincopilot_api.providers.contracts import ProviderTransaction
 from fincopilot_api.settings import load_migration_settings
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import (
@@ -20,14 +24,47 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_analytics_history_proof import trusted_history_source as trusted_history_source
 from test_analytics_races import run_fenced_read
+from test_finance import facts
 from test_finance import ledger as ledger
+from test_initial_sync import execute_page, start
 from test_reconciliation import apply as apply_reconciliation
-from test_reconciliation import ingest, transactions
+from test_reconciliation import transactions
 from test_transfer_matching import account, bank_digest, selection, write
 
 pytestmark = pytest.mark.integration
 DAY = date(2026, 11, 1)
 TABLES = ("planning_requests", "planning_revisions", "planning_occurrences", "planning_plans")
+
+
+async def ingest(ledger, selected, *values):
+    """Acquire finite synthetic cash facts independent of authorized-account ordering."""
+
+    @asynccontextmanager
+    async def reader(claim):
+        class Reader:
+            async def fetch(self, scope, cursor):
+                assert cursor is None and scope.adapter == "mock"
+                assert any(account.external_id == "cash" for account in scope.accounts)
+                rows = tuple(
+                    ProviderTransaction(
+                        "cash",
+                        identity,
+                        replace(
+                            facts(int(amount)),
+                            status=status,
+                            transaction_date=date(2026, 12, 1),
+                        ),
+                    )
+                    for identity, amount, status in values
+                )
+                return BankPage(rows, None)
+
+        yield Reader()
+
+    hint = await start(ledger, selected)
+    assert await execute_page(selected[1], hint, selected[2], reader) == "complete"
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        return await reconciliation.candidates(context, selected[0], 100)
 
 
 @pytest.fixture
