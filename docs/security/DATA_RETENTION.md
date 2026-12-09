@@ -248,3 +248,16 @@ manual versions, and independent restore suppression covers manual routes too.
 Local manual data creates no external Profile/token deletion obligation; existing
 real external obligations and pending backup stages remain unchanged. See
 [MANUAL_CSV](../development/MANUAL_CSV.md).
+
+## P2-04 economic relationship derivatives
+
+Relationship intent/history/receipts follow existing financial-data retention and
+independent suppression authority; no new duration is selected. Scoped erasure
+removes derivatives touching the erased source while preserving the other
+endpoint's bank facts, consent and unrelated relationships. Child-first128-row
+drains precede parent deletion and atomic demo reset; existing P1 scope guards
+and external/backup obligations remain. Owner exports include bounded relationship
+history with authority binding every referenced endpoint; recipient exports do
+not gain fields. Restored old relationships cannot restore revoked source
+authority. See [ECONOMIC_RELATIONSHIPS](../architecture/ECONOMIC_RELATIONSHIPS.md)
+and the source-bound [P2-04 evidence](../implementation/phase-02/reports/P2-04_REPORT.md).
