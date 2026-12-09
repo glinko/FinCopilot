@@ -68,13 +68,13 @@ class PytestEvidence(unittest.TestCase):
     def test_task_checks_require_exact_current_manual_and_recovery_cases(self):
         profile = "backend-task-checks"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (34, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (35, 0))
         for kind in ("missing", "extra", "substituted", "skipped"):
             with self.subTest(kind=kind):
                 suite = self.fixture(profile)
                 if kind == "missing":
                     suite.remove(suite[-1])
-                    suite.set("tests", "7")
+                    suite.set("tests", str(len(suite)))
                 elif kind == "extra":
                     ET.SubElement(
                         suite,
@@ -82,7 +82,7 @@ class PytestEvidence(unittest.TestCase):
                         classname="tests.backend.integration.test_fixture",
                         name="test_unrelated",
                     )
-                    suite.set("tests", "9")
+                    suite.set("tests", str(len(suite)))
                 elif kind == "substituted":
                     suite[0].set("name", "test_unrelated")
                 else:

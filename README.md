@@ -259,3 +259,16 @@ P1-13 adds explicit internal reconciliation of observed bank versions and proved
 source identity with preserved history; no new provider operation or public API
 is activated. See [transaction lifecycle](docs/architecture/TRANSACTION_LIFECYCLE.md)
 and [task evidence](docs/implementation/phase-01/reports/P1-13_REPORT.md).
+
+## Internal analytics foundations (P2-02/03)
+
+The [authorized scope/evidence contract](docs/architecture/ANALYTICS_SCOPE_AND_EVIDENCE.md)
+provides bounded current-authority Owner inputs and separately granted recipient
+expense contributions. It adds no HTTP route or active cache. The
+[versioned metric catalog](docs/architecture/FINANCIAL_METRIC_CATALOG.md) and
+`tests/evaluation/phase2_metric_golden_v1.json` pin definitions and independent
+reference amounts; later steps implement actual dashboard/forecast algorithms.
+Run `python scripts/verify-backend.py --isolated-only --task-checks` for the exact
+synthetic scope/regression profile on the established isolated test environment.
+`--migration-checks` separately selects clean, recovery and privacy-restore checks.
+Both preserve the existing SQL deadlines; neither runs deferred load profiles.

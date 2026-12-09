@@ -591,6 +591,7 @@ ANALYTICS_IDENTITIES = {
 ANALYTICS_RACE_IDENTITIES = {
     ("tests.backend.integration.test_analytics_races", name)
     for name in (
+        "test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data_and_acl",
         "test_owner_read_serializes_consent_revocation_and_denies_saved_authority",
         "test_recipient_read_serializes_grant_revocation_and_denies_saved_authority",
         "test_analytics_functions_keep_fixed_search_path_and_no_private_table_authority[owner-authority]",

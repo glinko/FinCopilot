@@ -10,8 +10,8 @@ python3 scripts/verify-backend.py --isolated-only --evidence-dir /srv/fincopilot
 python3 scripts/verify-workers.py --evidence-dir /srv/fincopilot/deployment-records/p125-evidence
 ```
 
-The optional exact task profile (34 cases at P2-02: existing manual import/privacy
-regressions plus 22 analytics scope and four revocation/SQL-privilege cases) also supports export:
+The optional exact task profile (35 cases at P2-02: existing manual import/privacy
+regressions plus 22 analytics scope and five revocation/SQL-privilege/rollback cases) also supports export:
 
 ```sh
 python3 scripts/verify-backend.py --isolated-only --task-checks --evidence-dir /srv/fincopilot/deployment-records/p125-task-evidence

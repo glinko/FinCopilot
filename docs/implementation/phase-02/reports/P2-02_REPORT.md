@@ -79,3 +79,81 @@ registering a new immutable fingerprint. No deployment is authorized by this bat
 The current user explicitly accepted P2-01 at81cc99f. Its existing implementer
 verification and source-bound publication stay preserved; this records the supplied
 acceptance without relabeling its tests or claiming Phase2 acceptance.
+
+## Integrated implementation and actual verification ledger
+
+Python service `analytics_scope.py` and function-only `p202_0033_analytics.py`
+are integrated serially with the test/catalogue agents. New immutable migration
+fingerprint was recorded only after actual clean/upgrade/recovery passed; all32
+historical fingerprints/files remain unchanged. No new source table, private DML,
+role, HTTP route, generated client, browser token or provider call is introduced.
+Bounded Money rejects recipient sum/group overflow rather than float/clamping.
+
+Actual native environment: existing192.168.88.57, isolated nonce-labelled synthetic
+PostgreSQL/Redis/broker profiles under the shared backend-verification lock. Operator
+logs/receipts stay private in `/srv/fincopilot/deployment-records`; the live review
+application remains b055940/p123_0032 and is never migrated by the test harness.
+
+| Source/check | Exact command | Exit | Actual result |
+|---|---|---|---|
+|024d72f first task profile|python scripts/verify-backend.py --isolated-only --task-checks --evidence-dir /srv/fincopilot/deployment-records/p20203-task-evidence-024d72f|1|18passed/1failed; test fixture passed Workspace instead of UUID to consent revoke, so no consent was revoked. Both calls fixed with `.id`; production assertions retained. |
+|8447eb8 full then-current task profile|python scripts/verify-backend.py --isolated-only --task-checks --evidence-dir /srv/fincopilot/deployment-records/p20203-task-evidence-8447eb8|0|30passed/48.67s; all22 analytics cases plus7 manual-import and1 repeated-erasure regression; no skips. |
+|8447eb8 migration/recovery|python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir /srv/fincopilot/deployment-records/p20203-migration-evidence-8447eb8|0|Clean/idempotence1passed/3.41s; recovery1passed/1.29s; actual protected0006 dump/restore and upgrade to0033, owner/ACL fidelity, IDs/history/nulls/exact currency and RLS checks; privacy checkpoint1passed/6.01s and actual suppress/verify restore pass. |
+
+Both native profiles verified exact image/source and removed only their owned
+containers/network. Sanitized XML/receipts bind source8447eb8 and strict identities;
+checkpoint XML alone is not represented as the subsequent restore proof.
+Additional explicit read/revoke fencing, SQL ACL and rollback tests are tracked
+below when their actual native execution finishes. Existing performance and1M
+profiles remain not_run/deferred, never implied by these bounded checks.
+
+Retained operator failures: a first Linux quality command used an incomplete
+local venv link and could not import pytest/mypy/FastAPI. It did not execute those
+tests. The ignored venv now points to the existing installed dependencies with
+its pyvenv configuration and library path; current checkout source is explicitly
+first in PYTHONPATH. A nonexistent formatting helper was corrected to the actual
+`ci-check.py:check_format`; neither problem was hidden by skipping assertions.
+The earlier Windows whole-API mypy invocation exposed Linux-only OS attributes in
+existing code; actual Linux mypy is required and recorded separately.
+
+## Acceptance-case mapping
+
+- F2-001/002 and HH-BASE-01: real Owner Personal/Business/Household selection,
+  wrong-kind/other-Owner/admin/foreign-tenant/account negatives; Household remains
+  existing Owner authority only. No family invitation/writer is inferred.
+- F2-003/005: repeated selected workspace/account IDs normalize once, canonical
+  aliases are not alternate money; Unified keeps actual owner sources/currencies
+  and exposes no combined freely-spendable cash.
+- F2-004, RECIP-01/02: actual Accountant gets only selected current grants and exact
+  eight fields. Signed -12000/-3000 expense portions produce positive15000 USD
+  expense magnitude; inaccessible/private remainder contributes nothing. Same
+  verified contribution counts once; faulted conflicting proof withholds totals.
+  Same-looking distinct proven identities are not heuristically collapsed.
+- F2-047/048: workspace/period/actor/query-bound references and cache keys deny
+  foreign scope; corrected source or changed authority invalidates saved results.
+  Cache validation rereads current authorized payload instead of returning caller
+  supplied cached money. Consent/grant/membership revoke/regrant cannot revive it.
+
+No new decision or plan deviation arose. ADR-014/021/022/025 remain applied.
+Owner output is explicitly `bounded_local_window`; recipient output is only
+`selected_grants_only`. This is not trusted full-period coverage (P2-13), active
+cache invalidation (P2-21/22), public analytics transport (P2-15), family sharing,
+external bank support, tax deductibility or a future calculator.
+
+## Documentation and downstream handoff
+
+Created `docs/architecture/ANALYTICS_SCOPE_AND_EVIDENCE.md`; coordinated the P2-03
+catalogue/golden sign/basis/evidence boundary. Updated README, task specs/reports,
+manifest, Phase2 reconciliation/README, roadmap/public description and pytest
+operations harness notes. Existing ADRs, security/retention requirements, source
+facts, OpenAPI/client, environment/deployment configuration need no semantic change.
+No new retention or evidence expiry policy is inferred from non-capability IDs.
+
+P2-04 receives the current-authority selection/ref contract; P2-13 must establish
+complete period coverage. P2-15 and P2-21/22 must revalidate through this seam for
+every future delivery and implement their full assigned transport/lifecycle checks.
+Rollback removes callers first, then drops only the new0033 functions, preserving
+all source data and0032 behavior. No app deployment, Actions run or next task starts
+in this bounded two-step batch. Phase3 broad authoring stays deferred; Phase4's
+missing detailed prediction pack remains PLAN-04-001. No50/75-percent milestone is
+claimed from an unapproved mandatory denominator.
