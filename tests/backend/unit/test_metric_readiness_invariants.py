@@ -276,3 +276,49 @@ def test_profile_duplicate_metric_and_invalid_request_or_currency_are_rejected()
     with pytest.raises(FinancialValidation):
         mixed = MetricWindow((account(), account(currency="EUR")))
         assess_metric(mixed, request(), profile())
+
+
+@pytest.mark.parametrize(
+    "pending",
+    [
+        pytest.param((), id="actually-collected-empty"),
+        pytest.param(
+            (RecordEvidence(True, False, True, True, True, True),), id="actually-collected-pending"
+        ),
+    ],
+)
+def test_bounded_pending_evidence_is_distinct_from_uncollected_pending(pending):
+    selected = request("pending_activity", "account_activity")
+    configured = profile("pending_activity")
+    uncollected = assess_metric(window(), selected, configured)
+    assert uncollected.status == "unknown" and uncollected.value is None
+    assert "pending_evidence_unavailable" in uncollected.missing_requirements
+    observed = assess_metric(replace(window(), pending_records=pending), selected, configured)
+    assert observed.status == "ready" and observed.value is None
+    assert "pending_evidence_unavailable" not in observed.missing_requirements
+    assert observed.comparison_eligible is True
+
+
+def test_pending_collection_does_not_repair_partial_or_stale_history():
+    selected = request("pending_activity", "account_activity")
+    configured = profile("pending_activity")
+    for source in (
+        account(history_status="partial"),
+        account(source_synced_at=NOW - timedelta(hours=3)),
+    ):
+        observed = assess_metric(replace(window(source), pending_records=()), selected, configured)
+        assert observed.status == "not_ready" and observed.value is None
+        assert observed.comparison_eligible is False
+        assert "pending_evidence_unavailable" not in observed.missing_requirements
+
+
+def test_pending_collection_input_retains_typed_bounded_window_contract():
+    with pytest.raises(FinancialValidation):
+        replace(window(), pending_records=[RecordEvidence(True, False, True, True, True, True)])
+    with pytest.raises(FinancialValidation):
+        replace(
+            window(),
+            pending_records=tuple(
+                RecordEvidence(True, False, True, True, True, True) for _ in range(251)
+            ),
+        )
