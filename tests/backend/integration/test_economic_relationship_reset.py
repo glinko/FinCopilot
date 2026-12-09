@@ -35,15 +35,15 @@ async def test_demo_reset_batches_economic_children_atomically_and_preserves_oth
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         scope = await resolve_scope(context, "unified", list(dataset.workspace_ids))
         records = await finance.list_transactions(context, scope, limit=100)
-        purchase = next(row for row in records if row.amount.amount_minor < 0)
-        credit = next(row for row in records if row.amount.amount_minor > 0)
+        purchase = next(row for row in records if row.facts.normalized().amount_minor < 0)
+        credit = next(row for row in records if row.facts.normalized().amount_minor > 0)
         proof = await economic.snapshot(context, scope, purchase.id, credit.id)
         draft = economic.RelationshipDraft(
             kind="owner_transfer_candidate",
             source_id=purchase.id,
             target_id=credit.id,
             matched_amount_minor="1",
-            currency=purchase.amount.currency,
+            currency=purchase.facts.normalized().currency,
             evidence_revision=proof.evidence_revision,
         )
         relationships = [await economic.propose(context, scope, draft, uuid4()) for _ in range(130)]
@@ -134,5 +134,5 @@ async def test_demo_reset_batches_economic_children_atomically_and_preserves_oth
                     ),
                     {"id": survivor.id},
                 )
-                == survivor.amount.amount_minor
+                == survivor.facts.normalized().amount_minor
             )

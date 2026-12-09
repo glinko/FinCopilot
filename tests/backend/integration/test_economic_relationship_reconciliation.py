@@ -60,7 +60,7 @@ async def test_pending_posted_existing_canonical_transition_revalidates_relation
     initial = await transactions()
     assert len(initial) == 2
     pending = next(row for row in initial if row.facts.status == "pending")
-    refund = next(row for row in initial if row.amount.amount_minor == 300)
+    refund = next(row for row in initial if row.facts.normalized().amount_minor == 300)
     candidate = await proposal(ledger, pending, refund, 300)
     await ingest(("economic-posted-with-tip", -9000, "posted"))
     assert len(await transactions()) == 3  # No inferred identity from amount/date.
@@ -76,7 +76,7 @@ async def test_pending_posted_existing_canonical_transition_revalidates_relation
     delivered = await transactions()
     assert len(delivered) == 2
     assert {row.id for row in delivered} == {pending.id, refund.id}
-    assert sum(row.amount.amount_minor for row in delivered) == -8700
+    assert sum(row.facts.normalized().amount_minor for row in delivered) == -8700
     posted = next(row for row in delivered if row.id == pending.id)
     assert posted.account_id == accounts["cash"].id
     assert posted.source_revision == 2 and posted.facts.status == "posted"

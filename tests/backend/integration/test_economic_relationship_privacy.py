@@ -242,7 +242,7 @@ async def test_cross_workspace_erasure_removes_derived_links_preserves_other_ban
                 text("SELECT amount_minor FROM app.transaction_versions WHERE transaction_id=:id"),
                 {"id": kept.id},
             )
-            assert actual == kept.amount.amount_minor
+            assert actual == kept.facts.normalized().amount_minor
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         scope = await resolve_scope(context, "workspace", [ledger[4].id])
         assert (await economic.get(context, scope, relationships[1].id)).state == "candidate"

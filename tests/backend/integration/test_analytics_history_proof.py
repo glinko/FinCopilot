@@ -313,7 +313,8 @@ async def test_history_read_serializes_source_correction_and_old_proof_becomes_u
             source = next(
                 row
                 for row in rows
-                if row.account_id == accounts["cash"].id and row.amount.amount_minor == -120000
+                if row.account_id == accounts["cash"].id
+                and row.facts.normalized().amount_minor == -120000
             )
             captured["waiting_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
             attempting.set()
