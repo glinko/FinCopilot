@@ -120,3 +120,12 @@ linux actually checked151sourcefiles on Windows, exit0, and full API/domain/back
 Ruff passed. Native Linux full quality is still required. Exact new profiles now
 require65 DB cases or177 broker-backed cases, including30 new task cases and the
 source/reset/away-back regressions. No skip/fake provider proof/SLA is allowed.
+
+Actual new-schema run860650fdd29b9a7557a147a7b2f67269bab4a8cc reached54passes
+(34 predecessor checks,15 new conservation/ACL and5 privacy/export/race/erasure),
+then reset failed: test line76 expected deferred23514, received42702 AmbiguousColumn.
+A secondary fixture FK teardown error followed the unreset dataset.54passes,
+1failure/1error,94.69s,exit1; later history/reconciliation cases and migration
+profiles were not run. New reset's connection_ids variable and explicit SQL aliases
+remove the whole-row/variable ambiguity; no expected assertion, guard, batch limit
+or deadline was relaxed. Next complete65-case native run is required.
