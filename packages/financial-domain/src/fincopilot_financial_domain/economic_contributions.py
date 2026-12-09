@@ -100,6 +100,41 @@ class EconomicRecord:
             validate_allocations(self.posting.amount, self.allocations)
 
 
+def purpose_current(record: EconomicRecord) -> bool:
+    """Require current purpose and compatible exact allocation semantics.
+
+    Legacy classification and allocation writers can be used independently; a
+    confirmed personal/business label alone does not prove that their current
+    combination agrees. This qualifies derived reads without rewriting either
+    decision. Workspace-type/authority verification remains the repository's
+    responsibility: an Allocation contains no such proof.
+    """
+    if not isinstance(record, EconomicRecord):
+        raise FinancialValidation("Invalid economic purpose input")
+    purpose = record.attribution
+    if (
+        purpose is None
+        or not purpose.confirmed
+        or purpose.needs_review
+        or purpose.source_revision != record.posting.source_revision
+    ):
+        return False
+    if not record.allocations:
+        return purpose.purpose == "personal"
+    if record.allocation_state != "finalized" or record.allocation_revision <= 0:
+        return False
+    try:
+        validate_allocations(record.posting.amount, record.allocations)
+    except FinancialValidation:
+        return False
+    expected = {
+        "personal": {"personal"},
+        "business": {"business"},
+        "mixed": {"personal", "business"},
+    }.get(purpose.purpose)
+    return expected is not None and {part.purpose for part in record.allocations} == expected
+
+
 @dataclass(frozen=True, slots=True)
 class EconomicLink:
     kind: LinkKind
