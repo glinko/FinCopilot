@@ -253,3 +253,34 @@ USD-proof-negative/EUR-proof-positive assertions; it does not weaken isolation.
 Peer95units passed/8.33s (independent73 plus own22). API/0040 unchanged by this
 correction. Fresh source expects1373units/294PG-broker, with140new units and31PG
 cases. P214 still in_progress pending its real P212 shortfall adapter.
+
+## Retained f99 native result and focused repair strategy
+
+Actual f99f24722a7516f4910100d09feeb807675b78ac:1373units/68.93s, mypy176,
+260format+93legacy,167repository/9.135s(one existing DPAPI omission),22bootstrap/
+0.009s,26infra/0.417s passed. Clean1/2.97s,0006upgrade1/1.28s and privacy
+prepare1/17.51s plus real suppression/verify/readiness503-liveness200 passed.
+Four partial receipts strictly verified at this exact clean native HEAD,
+validator705af3468afa98d0a83aa2b0848b3e1de9ede505b1c98a2b25336d03f6503c7d:
+unit9c20397d682132747ea14ebd3b0d274adfab399e54323b81f0904a24753864ce;
+cleanfc8157924608d8af7cc1cba803b7e9d52ad9ad39352b2c63c73f87429ae0f4b3;
+recovery4d7adb2e19b969df2bb3b5e0a4e24b55ba367036725384dc02c1bc79e3e64d25;
+privacy88692b71d3ba1b07c31f6a6ff9f4276d45ac30022ba51efd95f5d9424e07a2e8.
+
+Worker exited1:292passed/737.07s, two new P214 failures; all P211 cases passed.
+One was a real omitted authorized counterparty reference, one a new test's
+nonexistent SourceFacts.amount accessor before any financial assertion. Peer
+02b1ed8 now produces one bounded review prompt with both currently selected,
+authorized/current posted endpoints; missing counterpart withholds, ordered
+pairs deduplicate. Original both-endpoints assertion stays. Tests4d021e6 and
+b737468 use actual normalized Money, and strengthen the real counterpart edit/
+current-proof invalidation/rejection case; no assertions or SQL deadlines lowered.
+97peer units pass/7.23s; final expected1375units/294PG-broker (142new units,31PG).
+No passing worker/API/scanner result is claimed from f99.
+
+Before the final full294 gate, root will run a diagnostic31-case real PG subset
+using the unchanged standard harness's nonce/ownership/cleanup/finalizer. Only
+the private runner's selected paths change; exact31identities and no failure/skip
+are checked. No official full-profile receipt or passing294 result is emitted by
+this diagnostic. Full quality/schema/privacy/294/API/scanners still run afterward
+on the same frozen source; this is not a bypass of their closed identity sets.
