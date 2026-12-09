@@ -5,7 +5,7 @@ server supplies P206 contributions and P213 readiness for the same live selectio
 and period. It must reauthorize before delivery; these objects are not permits.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from typing import Literal
 from uuid import UUID
@@ -250,7 +250,9 @@ def _category(record: Contributions) -> tuple[str, tuple[str, ...]]:
 
 def _selected(row: _Row, request: SpendingRequest) -> bool:
     return (
-        request.purpose_workspaces is None or row.purpose_workspace in request.purpose_workspaces
+        request.purpose_workspaces is None
+        or row.purpose_workspace in request.purpose_workspaces
+        or (row.purpose_workspace is None and row.purpose == "unknown")
     ) and (request.purposes is None or row.purpose in request.purposes)
 
 
@@ -378,6 +380,20 @@ def _rows(
         )
         warnings.add("purpose_unknown")
         missing.add("confirmed_purpose_required")
+    if request.purpose_workspaces is not None:
+        # A target filter is not evidence that an unassigned source belongs to
+        # that business. Preserve its exact amount visibly as unassigned activity
+        # rather than dropping it or counting it as the target's known spending.
+        projected = tuple(
+            replace(
+                item,
+                kind="unresolved",
+                reasons=tuple(sorted(set(item.reasons) | {"unassigned_purpose_target"})),
+            )
+            if item.purpose_workspace is None and item.purpose == "unknown"
+            else item
+            for item in projected
+        )
     return (
         tuple(item for item in projected if _selected(item, request)),
         (),
