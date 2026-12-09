@@ -231,7 +231,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
             )
         ).all()
         return {
-            name: (definition, security, tuple(configuration or ()), acl, owner)
+            name.replace(", ", ","): (definition, security, tuple(configuration or ()), acl, owner)
             for name, definition, security, configuration, acl, owner in rows
         }
 
