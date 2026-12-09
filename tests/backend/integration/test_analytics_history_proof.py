@@ -24,6 +24,7 @@ from test_analytics_races import run_fenced_read
 from test_finance import ledger as ledger
 from test_initial_sync import clear_sync_metadata, execute_page, start
 from test_privacy import clear_financial_consent
+from test_reconciliation import cleanup as clear_reconciliation_metadata
 
 pytestmark = pytest.mark.integration
 
@@ -136,6 +137,10 @@ async def trusted_history_source(ledger, migration_engine):
     try:
         yield selected, reader, accounts
     finally:
+        # F2-017 may create canonical links to this fixture's acquired rows.
+        # Reuse the established child-first reconciliation teardown before
+        # removing the sync roots; this tenant belongs only to this ledger.
+        clear_reconciliation_metadata(migration_engine, workspace.tenant_id)
         clear_sync_metadata(migration_engine, workspace.tenant_id)
         with migration_engine.begin() as db:
             db.execute(
