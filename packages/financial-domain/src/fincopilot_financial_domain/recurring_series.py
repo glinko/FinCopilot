@@ -272,7 +272,15 @@ def _lanes(values: tuple[Contributions, ...]) -> tuple[tuple[tuple[Contributions
         for index, left in enumerate(repeated)
         for right in repeated[index + 1 :]
     )
-    if len(repeated) >= 2 and overlapping:
+    # Repeated prices alone do not prove independent schedules. For example,
+    # alternating monthly utility amounts must not disappear into unsupported
+    # bimonthly substreams merely because each exact price occurs repeatedly.
+    scheduled = all(
+        len({row.record.posting.date for row in rows}) == len(rows)
+        and _matches(tuple(row.record.posting.date for row in rows))
+        for rows in repeated
+    )
+    if len(repeated) >= 2 and overlapping and scheduled:
         return tuple(
             (tuple(rows), "amount:" + str(amount))
             for amount, rows in sorted(amounts.items())
