@@ -1,5 +1,15 @@
 # Access and audit controls — P0-11
 
+## P2-26 principal presentation metadata
+
+The [presentation contract](../architecture/PRESENTATION_CONTRACT.md) defines a
+current-principal-only preference, independent of all tenant/financial roles.
+Authenticated GET and CSRF-protected browser PATCH use transaction-local user
+context, restricted functions, forced RLS and no runtime raw table privileges.
+PATCH additionally binds X-Preference-Principal to the current identity and uses
+optimistic revisions. Runtime/worker cannot activate MODERN. No preference or
+tenant preset grants a source read, staff role or financial permission.
+
 ## P2-11 planning and P2-14 insight boundaries
 
 Usefulness (helpful/not_helpful) and reviewed actions share current source proof,

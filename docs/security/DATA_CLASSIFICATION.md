@@ -1,5 +1,14 @@
 # Data inventory and classification — P0-11
 
+## P2-26 presentation metadata
+
+Principal presentation choice, monotonic CAS revision and modification timestamp
+are private account/UI metadata, never tenant financial facts or role grants.
+Rollout availability/cutover is protected operational configuration. Browser uses
+memory only; no preference/financial payload is placed in localStorage. API exposes
+only current-principal resolved preference, not creation time/cutover internals.
+See [presentation contract](../architecture/PRESENTATION_CONTRACT.md).
+
 ## P2-11 / P2-14 private planning and insight data
 
 Insight usefulness/reviewed state is private financial feedback under the same

@@ -12,7 +12,9 @@ from starlette.middleware.cors import CORSMiddleware
 from fincopilot_api import __version__
 from fincopilot_api.account_setup_routes import router as account_setup_router
 from fincopilot_api.auth_routes import auth
-from fincopilot_api.business_projection_routes import router as business_projection_router
+from fincopilot_api.business_projection_routes import (
+    router as business_projection_router,
+)
 from fincopilot_api.connection_routes import router as connection_router
 from fincopilot_api.connector_routes import router as connector_router
 from fincopilot_api.database import create_database
@@ -28,6 +30,7 @@ from fincopilot_api.financial_history_routes import router as financial_history_
 from fincopilot_api.manual_import_routes import router as manual_import_router
 from fincopilot_api.oidc import OIDC
 from fincopilot_api.portal_routes import router as portal_router
+from fincopilot_api.presentation_routes import router as presentation_router
 from fincopilot_api.privacy_admission import PrivacyAdmissionMiddleware
 from fincopilot_api.privacy_lifecycle_routes import router as privacy_lifecycle_router
 from fincopilot_api.privacy_routes import router as privacy_router
@@ -62,6 +65,7 @@ def base_app() -> FastAPI:
     app.include_router(business_projection_router)
     app.include_router(tenant_router)
     app.include_router(portal_router)
+    app.include_router(presentation_router)
     app.include_router(synthetic_router)
     app.include_router(privacy_router)
     app.include_router(privacy_lifecycle_router)
@@ -121,7 +125,10 @@ def create_app(
         )
         app.state.webhook_gateway = None
         if settings.webhook_config_file is not None:
-            from fincopilot_api.providers.webhooks import WebhookGateway, load_webhook_config
+            from fincopilot_api.providers.webhooks import (
+                WebhookGateway,
+                load_webhook_config,
+            )
 
             app.state.webhook_gateway = WebhookGateway(
                 app.state.sessions, load_webhook_config(settings.webhook_config_file)
@@ -131,10 +138,14 @@ def create_app(
         if settings.sandbox_connector_file is not None:
             import asyncio
 
-            from fincopilot_api.sandbox_connector import SandboxConnector, load_connector_config
+            from fincopilot_api.sandbox_connector import (
+                SandboxConnector,
+                load_connector_config,
+            )
 
             app.state.sandbox_connector = SandboxConnector(
-                app.state.sessions, load_connector_config(settings.sandbox_connector_file)
+                app.state.sessions,
+                load_connector_config(settings.sandbox_connector_file),
             )
             if settings.session_encryption_key in (
                 app.state.sandbox_connector.config.vault_key,

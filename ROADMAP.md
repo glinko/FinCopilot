@@ -1,5 +1,10 @@
 # Financial Copilot — Development Roadmap
 
+P2-26 dashboard foundation is in progress on a separate worktree/branch alongside
+P2-12/14. [Task evidence](docs/implementation/phase-02/reports/P2-26_REPORT.md)
+distinguishes shared presentation metadata from P2-27 MODERN delivery and release.
+No new task completion, percentage or application publication is claimed here.
+
 Interactive architecture and task evidence: [Platform Observer](docs/operations/PLATFORM_OBSERVER.md).
 Route `/observer` is a separate application feature; see its report for actual
 validation/publication state. This link does not assert that it is already deployed.

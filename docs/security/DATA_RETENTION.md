@@ -1,5 +1,16 @@
 # Data lifecycle and retention — P0-11
 
+## P2-26 principal presentation lifecycle
+
+One global UI choice/revision/time is identity metadata, outside workspace-derived
+financial erasure. Authenticated current-principal GET exports it; PATCH choice=null
+clears explicit choice, retaining only CAS revision/time to reject stale writes.
+No old-choice history is kept. Future approved identity deletion cascades its row;
+global identity deletion remains outside ADR-025. Full protected DB backup/restore
+includes preference and immutable first-availability cutover consistently. Existing
+session invalidation and retention policies apply; no new duration/deletion promise.
+See [contract and recovery](../architecture/PRESENTATION_CONTRACT.md).
+
 ## P2-11 / P2-14 first-consumer lifecycle
 
 Insight feedback/review flags and receipts follow the same scoped lifecycle. The

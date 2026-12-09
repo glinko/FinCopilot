@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Building2, ShieldCheck } from "lucide-react";
+import { PresentationSettings } from "@/components/presentation-settings";
 
 export default function Settings() {
   return (
@@ -11,6 +12,7 @@ export default function Settings() {
           <p>A place for your workspace and privacy choices.</p>
         </div>
       </div>
+      <PresentationSettings />
       <div className="settings-grid">
         <Link className="panel settings-link" href="/settings/workspace">
           <Building2 aria-hidden="true" />

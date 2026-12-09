@@ -11,7 +11,9 @@ from financial_fixture import tenant_transaction
 from fincopilot_api import analytics_scope as analytics
 from fincopilot_api import attribution, privacy
 from fincopilot_api.migrate import migration_head
-from fincopilot_api.migrations.versions import p202_0033_analytics as analytics_migration
+from fincopilot_api.migrations.versions import (
+    p202_0033_analytics as analytics_migration,
+)
 from fincopilot_api.settings import load_migration_settings
 from fincopilot_financial_domain.errors import FinancialAccessDenied
 from sqlalchemy import text
@@ -30,7 +32,9 @@ async def wait_for_database_fence(engine, waiting_pid, reader_pid):
 
     def blocks():
         with engine.connect() as db:
-            blockers = db.scalar(text("SELECT pg_blocking_pids(:pid)"), {"pid": waiting_pid})
+            blockers = db.scalar(
+                text("SELECT pg_blocking_pids(:pid)"), {"pid": waiting_pid}
+            )
             return reader_pid in blockers
 
     while not await asyncio.to_thread(blocks):
@@ -61,7 +65,9 @@ async def run_fenced_read(reader, revoker, migration_engine):
             ),
             0.7,
         )
-        assert not revoke_task.done(), "Revocation bypassed the active financial read fence"
+        assert not revoke_task.done(), (
+            "Revocation bypassed the active financial read fence"
+        )
     finally:
         release.set()
         pending = [read_task] + ([revoke_task] if revoke_task is not None else [])
@@ -84,18 +90,24 @@ async def test_owner_read_serializes_consent_revocation_and_denies_saved_authori
 
     async def reader(captured, entered, release):
         async with tenant_transaction(ledger[0], ledger[1]) as context:
-            captured["reader_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            captured["reader_pid"] = await context.session.scalar(
+                text("SELECT pg_backend_pid()")
+            )
             captured["selected"] = await analytics.select_owner(
                 context, query("personal", ledger[3])
             )
-            captured["saved"] = await analytics.owner_records(context, captured["selected"])
+            captured["saved"] = await analytics.owner_records(
+                context, captured["selected"]
+            )
             assert len(captured["saved"].items) == 1
             entered.set()
             await release.wait()
 
     async def revoker(captured, attempting):
         async with tenant_transaction(ledger[0], ledger[1]) as context:
-            captured["waiting_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            captured["waiting_pid"] = await context.session.scalar(
+                text("SELECT pg_backend_pid()")
+            )
             attempting.set()
             await privacy.revoke(context, consent)
 
@@ -107,7 +119,9 @@ async def test_owner_read_serializes_consent_revocation_and_denies_saved_authori
             )
     with pytest.raises(FinancialAccessDenied):
         async with tenant_transaction(ledger[0], ledger[1]) as context:
-            await analytics.validate_owner_cache(context, captured["selected"], captured["saved"])
+            await analytics.validate_owner_cache(
+                context, captured["selected"], captured["saved"]
+            )
 
 
 async def test_recipient_read_serializes_grant_revocation_and_denies_saved_authority(
@@ -117,18 +131,24 @@ async def test_recipient_read_serializes_grant_revocation_and_denies_saved_autho
 
     async def reader(captured, entered, release):
         async with tenant_transaction(ledger[0], ledger[2]) as context:
-            captured["reader_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            captured["reader_pid"] = await context.session.scalar(
+                text("SELECT pg_backend_pid()")
+            )
             captured["selected"] = await analytics.select_recipient(
                 context, recipient_query(ledger, first, second)
             )
-            captured["saved"] = await analytics.recipient_summary(context, captured["selected"])
+            captured["saved"] = await analytics.recipient_summary(
+                context, captured["selected"]
+            )
             assert captured["saved"].data["totals"][0]["amount_minor"] == "15000"
             entered.set()
             await release.wait()
 
     async def revoker(captured, attempting):
         async with tenant_transaction(ledger[0], ledger[1]) as context:
-            captured["waiting_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            captured["waiting_pid"] = await context.session.scalar(
+                text("SELECT pg_backend_pid()")
+            )
             attempting.set()
             await attribution.revoke(context, first)
 
@@ -149,7 +169,9 @@ async def test_recipient_read_serializes_grant_revocation_and_denies_saved_autho
     "signature",
     [
         pytest.param("app.analytics_owner_authority(uuid[])", id="owner-authority"),
-        pytest.param("app.analytics_recipient_selected(uuid,uuid[])", id="recipient-selected"),
+        pytest.param(
+            "app.analytics_recipient_selected(uuid,uuid[])", id="recipient-selected"
+        ),
     ],
 )
 async def test_analytics_functions_keep_fixed_search_path_and_no_private_table_authority(
@@ -173,7 +195,9 @@ async def test_analytics_functions_keep_fixed_search_path_and_no_private_table_a
         )
     assert security is True
     assert owner == "fincopilot_migrator"
-    assert {value.replace(" ", "") for value in configuration} == {"search_path=pg_catalog,pg_temp"}
+    assert {value.replace(" ", "") for value in configuration} == {
+        "search_path=pg_catalog,pg_temp"
+    }
     assert public_execute is False
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         permitted, create_schema = (
@@ -189,7 +213,9 @@ async def test_analytics_functions_keep_fixed_search_path_and_no_private_table_a
         with pytest.raises(DBAPIError) as denied:
             async with context.session.begin_nested():
                 await context.session.execute(
-                    text("UPDATE app.business_projections SET projection=projection WHERE false")
+                    text(
+                        "UPDATE app.business_projections SET projection=projection WHERE false"
+                    )
                 )
         assert denied.value.orig.sqlstate == "42501"
 
@@ -209,6 +235,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p210_0038",
         "p211_0039",
         "p214_0040",
+        "p226_pref1",
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -221,9 +248,16 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
 
     def guarded(db):
         actual = db.execute(
-            text("SELECT environment,data_mode,project,instance_id FROM infra.environment_guard")
+            text(
+                "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+            )
         ).one()
-        assert tuple(actual) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+        assert tuple(actual) == (
+            "development",
+            "synthetic",
+            "fincopilot-dev",
+            settings.instance_id,
+        )
         role = db.execute(
             text(
                 "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "
@@ -243,7 +277,13 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
             )
         ).all()
         return {
-            name.replace(", ", ","): (definition, security, tuple(configuration or ()), acl, owner)
+            name.replace(", ", ","): (
+                definition,
+                security,
+                tuple(configuration or ()),
+                acl,
+                owner,
+            )
             for name, definition, security, configuration, acl, owner in rows
         }
 
@@ -299,15 +339,23 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
             # Exercise only the sealed0033 function DDL. Never downgrade later
             # relationship/coverage tables or rewrite their revision ledger.
             with monkeypatch.context() as patch:
-                patch.setattr(analytics_migration, "op", Operations(MigrationContext.configure(db)))
+                patch.setattr(
+                    analytics_migration,
+                    "op",
+                    Operations(MigrationContext.configure(db)),
+                )
                 analytics_migration.downgrade()
         with migration_engine.begin() as db:
             guarded(db)
-            assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == head
+            assert (
+                db.scalar(text("SELECT version_num FROM app.alembic_version")) == head
+            )
             downgraded = functions(db)
             assert set(before_functions) - set(downgraded) == signatures
             assert downgraded == {
-                key: value for key, value in before_functions.items() if key not in signatures
+                key: value
+                for key, value in before_functions.items()
+                if key not in signatures
             }
             assert preserved_data(db) == before_data
     finally:
@@ -316,7 +364,11 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         with migration_engine.begin() as db:
             guarded(db)
             with monkeypatch.context() as patch:
-                patch.setattr(analytics_migration, "op", Operations(MigrationContext.configure(db)))
+                patch.setattr(
+                    analytics_migration,
+                    "op",
+                    Operations(MigrationContext.configure(db)),
+                )
                 analytics_migration.upgrade()
     with migration_engine.begin() as db:
         guarded(db)

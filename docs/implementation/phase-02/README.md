@@ -1,5 +1,11 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
+Parallel dashboard foundation: P2-26 is explicitly assigned in its isolated branch;
+see [report](reports/P2-26_REPORT.md) and [shared contract](../../architecture/PRESENTATION_CONTRACT.md).
+This adds principal presentation metadata and shared switching contracts, with
+MODERN unavailable until its real P2-27 consumer. P2-12/14 producer ownership,
+existing completion evidence and deployment remain unchanged by this work.
+
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
 Current decision: P2-11 verified at `9b15e7644c74416bb54b0988a69d2d949286176a`;

@@ -36,8 +36,12 @@ is available; existing users remain **CLASSIC** unless they explicitly switch.
 An explicit supported preference wins. Ordinary MODERN entry opens Present;
 deep links/refresh/Back/Forward preserve permitted requested content. Unavailable
 MODERN falls back to Classic. P2-26 must specify a stable existing/new cutover,
-server-side user+tenant preference, revisions, failures, privacy and rollback.
+server-side principal-wide preference, revisions, failures, privacy and rollback.
 No storage schema, endpoint or browser persistence is assumed from the source.
+
+P2-26 implementation contract: [presentation-v1](../../architecture/PRESENTATION_CONTRACT.md).
+The current task adds server metadata and Settings controls; MODERN availability
+remains off until P2-27 verifies its actual shell. It does not complete MODERN UI.
 
 ## First useful slice
 

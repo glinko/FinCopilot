@@ -123,7 +123,10 @@ MIGRATION = (
     "test_clean_migration_idempotence_and_runtime_role",
 )
 RECOVERY = ("tests.backend.integration.prepare_recovery", "test_checkpoint")
-PRIVACY_RESTORE = ("tests.backend.integration.prepare_privacy_restore", "test_checkpoint")
+PRIVACY_RESTORE = (
+    "tests.backend.integration.prepare_privacy_restore",
+    "test_checkpoint",
+)
 GOLDEN = (
     "tests.backend.integration.test_mock_golden",
     "test_ten_thousand_golden_pages_replay_keeps_ids_versions_events",
@@ -1438,6 +1441,17 @@ WORKER_ANALYTICS_CASES = {
 WORKER_ANALYTICS_REGRESSIONS = frozenset(
     (module, name) for module, names in WORKER_ANALYTICS_CASES.items() for name in names
 )
+PRESENTATION_IDENTITIES = frozenset(
+    ("test_presentation", name)
+    for name in (
+        "test_principal_choice_crosses_tenant_contexts_not_principals",
+        "test_cas_concurrent_devices_and_reset_no_aba",
+        "test_rollout_cutover_defaults_disable_and_reenable",
+        "test_direct_tables_and_activation_denied_to_runtime",
+        "test_no_actor_denied_and_no_financial_mutation",
+    )
+)
+TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | PRESENTATION_IDENTITIES
 WORKER_TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | WORKER_ANALYTICS_REGRESSIONS
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
@@ -1461,6 +1475,7 @@ REQUIRED_INTEGRATION = (
     | RECURRING_SERIES_IDENTITIES
     | PLANNING_INSIGHT_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
+    | PRESENTATION_IDENTITIES
 )
 MINIMUM_CASES = {
     "unit": 296,
@@ -1479,7 +1494,11 @@ MINIMUM_CASES = {
 def validate(report: Path, profile: str) -> tuple[int, int]:
     if profile not in MINIMUM_CASES:
         raise ValueError("Unknown evidence profile")
-    if report.is_symlink() or not report.is_file() or report.stat().st_size > 16 * 1024 * 1024:
+    if (
+        report.is_symlink()
+        or not report.is_file()
+        or report.stat().st_size > 16 * 1024 * 1024
+    ):
         raise ValueError("Missing or unsafe evidence report")
     raw = report.read_bytes()
     if b"<!" in raw:
@@ -1497,7 +1516,8 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
         rows = [row for row in children if row.tag == "testcase"]
         try:
             declared = [
-                int(suite.attrib[key]) for key in ("tests", "errors", "failures", "skipped")
+                int(suite.attrib[key])
+                for key in ("tests", "errors", "failures", "skipped")
             ]
         except (KeyError, ValueError):
             raise ValueError("Invalid evidence counters") from None
@@ -1514,7 +1534,9 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
             raise ValueError("Inconsistent evidence counters")
         cases.extend(rows)
     identities = {(row.get("classname"), row.get("name")) for row in cases}
-    if len(identities) != len(cases) or any(not all(identity) for identity in identities):
+    if len(identities) != len(cases) or any(
+        not all(identity) for identity in identities
+    ):
         raise ValueError("Duplicate or missing testcase identity")
     if len(cases) < MINIMUM_CASES[profile]:
         raise ValueError("Incomplete testcase collection")
@@ -1549,7 +1571,9 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
         raise ValueError("Unexpected golden profile collection")
     if profile == "backend-privacy-restore" and identities != {PRIVACY_RESTORE}:
         raise ValueError("Unexpected privacy restore profile collection")
-    allowed_prefix = "tests.backend.unit." if profile == "unit" else "tests.backend.integration."
+    allowed_prefix = (
+        "tests.backend.unit." if profile == "unit" else "tests.backend.integration."
+    )
     skipped = 0
     for row in cases:
         identity = row.get("classname"), row.get("name")

@@ -12,7 +12,9 @@ import socket
 import tempfile
 from pathlib import Path
 
-SPEC = importlib.util.spec_from_file_location("dev_stack", Path(__file__).with_name("dev-stack.py"))
+SPEC = importlib.util.spec_from_file_location(
+    "dev_stack", Path(__file__).with_name("dev-stack.py")
+)
 STACK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STACK)
 EXPORT_SPEC = importlib.util.spec_from_file_location(
@@ -64,7 +66,9 @@ def main(evidence_dir=None, task_checks=False):
             stream.write("".join(k + "=" + v + "\n" for k, v in values.items()))
         image_override = Path(private) / "image.json"
         image_override.write_text(
-            json.dumps({"services": {"runner": {"image": "fincopilot-worker-test:dev"}}})
+            json.dumps(
+                {"services": {"runner": {"image": "fincopilot-worker-test:dev"}}}
+            )
         )
         STACK.docker(
             "compose",
@@ -110,7 +114,9 @@ def main(evidence_dir=None, task_checks=False):
                 "label=com.docker.compose.project=" + project,
                 values=values,
             ).split()
-            for item in json.loads(STACK.docker("inspect", *ids, values=values)) if ids else []:
+            for item in (
+                json.loads(STACK.docker("inspect", *ids, values=values)) if ids else []
+            ):
                 if item["Config"]["Labels"].get("cv.fincopilot.test-run") != nonce:
                     raise STACK.StackError("Worker test ownership mismatch")
             networks = STACK.docker(
@@ -118,7 +124,9 @@ def main(evidence_dir=None, task_checks=False):
             ).splitlines()
             if project + "_private" in networks:
                 network = json.loads(
-                    STACK.docker("network", "inspect", project + "_private", values=values)
+                    STACK.docker(
+                        "network", "inspect", project + "_private", values=values
+                    )
                 )[0]
                 if (
                     network["Labels"].get("cv.fincopilot.test-run") != nonce
@@ -127,7 +135,11 @@ def main(evidence_dir=None, task_checks=False):
                     raise STACK.StackError("Worker test network mismatch")
 
         existing = STACK.docker(
-            "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project, values=values
+            "ps",
+            "-aq",
+            "--filter",
+            "label=com.docker.compose.project=" + project,
+            values=values,
         ).strip()
         networks = STACK.docker(
             "network", "ls", "--format", "{{.Name}}", values=values
@@ -174,7 +186,9 @@ def main(evidence_dir=None, task_checks=False):
                     path.read_bytes()
                 ).hexdigest()
                 for package in ("worker", "telemetry")
-                for path in (STACK.ROOT / "apps/api/src/fincopilot_api" / package).glob("*.py")
+                for path in (STACK.ROOT / "apps/api/src/fincopilot_api" / package).glob(
+                    "*.py"
+                )
             }
             for name in (
                 "initial_sync",
@@ -199,6 +213,8 @@ def main(evidence_dir=None, task_checks=False):
                 "recurring_series",
                 "planning_inputs",
                 "insight_rules",
+                "presentation",
+                "presentation_routes",
                 "synthetic.service",
                 "finance",
                 "providers.quiltt",
@@ -208,8 +224,14 @@ def main(evidence_dir=None, task_checks=False):
                 "providers.mock_history",
                 "providers.mock",
             ):
-                path = STACK.ROOT / "apps/api/src/fincopilot_api" / (name.replace(".", "/") + ".py")
-                hashes["fincopilot_api." + name] = hashlib.sha256(path.read_bytes()).hexdigest()
+                path = (
+                    STACK.ROOT
+                    / "apps/api/src/fincopilot_api"
+                    / (name.replace(".", "/") + ".py")
+                )
+                hashes["fincopilot_api." + name] = hashlib.sha256(
+                    path.read_bytes()
+                ).hexdigest()
             hashes["fincopilot_financial_domain.taxonomy"] = hashlib.sha256(
                 (
                     STACK.ROOT
@@ -268,7 +290,11 @@ def main(evidence_dir=None, task_checks=False):
                 + repr(json.dumps(hashes))
                 + "); assert all(hashlib.sha256(Path(importlib.util.find_spec(name).origin).read_bytes()).hexdigest()==digest for name,digest in expected.items()); print('PASS installed worker and telemetry source matches validation checkout')"
             )
-            print(compose("exec", "-T", "runner", "python", "-c", audit), end="", flush=True)
+            print(
+                compose("exec", "-T", "runner", "python", "-c", audit),
+                end="",
+                flush=True,
+            )
             command = [
                 "python",
                 "-m",
@@ -309,6 +335,7 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_planning_inputs.py",
                     "tests/backend/integration/test_insight_rules.py",
                     "tests/backend/integration/test_planning_insight_demo_reset.py",
+                    "tests/backend/integration/test_presentation.py",
                     "tests/backend/integration/test_attribution.py",
                     "tests/backend/integration/test_data_quality.py",
                     "tests/backend/integration/test_initial_sync.py",
@@ -331,9 +358,13 @@ code=process.wait()
 (sys.stderr if code else sys.stdout).write(''.join(output))
 sys.exit(code)
 """.replace("COMMAND", repr(command)).replace(
-                "EXTRA_ENV", repr({"FINCOPILOT_P125_PROFILE": "privacy"} if task_checks else {})
+                "EXTRA_ENV",
+                repr({"FINCOPILOT_P125_PROFILE": "privacy"} if task_checks else {}),
             )
-            print("Running actual PostgreSQL and broker/worker failure scenarios.", flush=True)
+            print(
+                "Running actual PostgreSQL and broker/worker failure scenarios.",
+                flush=True,
+            )
             # Full Phase0 integration now includes six maximum-history demos,
             # consent races and real worker failures; per-SQL/task limits stay fixed.
             print(
@@ -341,7 +372,9 @@ sys.exit(code)
                     # All524 cases run against the real broker. The old900s
                     # aggregate budget expired before final XML. Individual SQL,
                     # task and retry deadlines stay fixed; suite budget is25min.
-                    compose("exec", "-T", "runner", "python", "-c", runner, timeout=1500),
+                    compose(
+                        "exec", "-T", "runner", "python", "-c", runner, timeout=1500
+                    ),
                     values,
                 ),
                 end="",
@@ -370,7 +403,9 @@ sys.exit(code)
                 exporter.from_runner(compose, profile)
         except STACK.StackError:
             try:
-                diagnostics = compose("logs", "--no-color", "--tail", "60", "rabbitmq", timeout=20)
+                diagnostics = compose(
+                    "logs", "--no-color", "--tail", "60", "rabbitmq", timeout=20
+                )
                 print(STACK.redact(diagnostics[-12000:], values), end="", flush=True)
             except STACK.StackError:
                 pass
@@ -406,13 +441,19 @@ if __name__ == "__main__":
     )
     arguments = parser.parse_args()
     try:
-        with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
+        with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open(
+            "a"
+        ) as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                raise STACK.StackError("Another backend verification owns the compact VM") from None
+                raise STACK.StackError(
+                    "Another backend verification owns the compact VM"
+                ) from None
             main(evidence_dir=arguments.evidence_dir, task_checks=arguments.task_checks)
     except STACK.StackError as error:
         raise SystemExit(str(error)) from None
     except Exception:
-        raise SystemExit("Worker verification failed; sensitive diagnostics suppressed") from None
+        raise SystemExit(
+            "Worker verification failed; sensitive diagnostics suppressed"
+        ) from None

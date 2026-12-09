@@ -22,7 +22,9 @@ def test_liveness_without_database_and_explicit_unavailable_routes(settings):
         assert client.get("/api/v1/accounts").status_code == 401
 
 
-def test_privacy_transaction_failure_is_unavailable_without_private_diagnostics(settings):
+def test_privacy_transaction_failure_is_unavailable_without_private_diagnostics(
+    settings,
+):
     app = create_app(settings)
 
     @app.get("/api/v1/_test/authority-gap")
@@ -31,7 +33,9 @@ def test_privacy_transaction_failure_is_unavailable_without_private_diagnostics(
 
     with TestClient(app) as client:
         result = client.get("/api/v1/_test/authority-gap")
-        assert result.status_code == 503 and result.json()["error"]["code"] == "not_ready"
+        assert (
+            result.status_code == 503 and result.json()["error"]["code"] == "not_ready"
+        )
         assert result.headers["cache-control"] == "no-store"
         assert "Privacy storage" not in result.text
 
@@ -54,8 +58,12 @@ def test_errors_request_ids_and_no_sensitive_validation_values(settings, caplog)
             headers={"X-Request-ID": secret, "Origin": "http://localhost:13000"},
         )
         assert response.status_code == 500
-        assert response.headers["access-control-allow-origin"] == "http://localhost:13000"
-        assert response.json()["error"]["request_id"] == response.headers["x-request-id"]
+        assert (
+            response.headers["access-control-allow-origin"] == "http://localhost:13000"
+        )
+        assert (
+            response.json()["error"]["request_id"] == response.headers["x-request-id"]
+        )
         assert UUID(response.headers["x-request-id"]).version == 4
         assert secret not in response.text + caplog.text
         invalid = client.get("/_test/query?limit=" + secret)
@@ -67,19 +75,27 @@ def test_errors_request_ids_and_no_sensitive_validation_values(settings, caplog)
 
 def test_cors_has_explicit_origin_and_no_wildcard_credentials(settings):
     with TestClient(create_app(settings)) as client:
-        headers = {"Origin": "http://localhost:13000", "Access-Control-Request-Method": "GET"}
+        headers = {
+            "Origin": "http://localhost:13000",
+            "Access-Control-Request-Method": "GET",
+        }
         allowed = client.options("/health", headers=headers)
         assert allowed.status_code == 200
-        assert allowed.headers["access-control-allow-origin"] == "http://localhost:13000"
+        assert (
+            allowed.headers["access-control-allow-origin"] == "http://localhost:13000"
+        )
         assert "access-control-allow-credentials" not in allowed.headers
         denied = client.options(
-            "/health", headers={**headers, "Origin": "https://untrusted.example.invalid"}
+            "/health",
+            headers={**headers, "Origin": "https://untrusted.example.invalid"},
         )
         assert denied.status_code == 400
         assert "access-control-allow-origin" not in denied.headers
 
 
-def test_readiness_checks_are_bounded_and_liveness_stays_independent(settings, monkeypatch):
+def test_readiness_checks_are_bounded_and_liveness_stays_independent(
+    settings, monkeypatch
+):
     settings.readiness_timeout = 0.5
 
     async def slow_database(*args):
@@ -121,6 +137,7 @@ def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
         "/api/v1/financial/transactions/{identity}/purpose",
         "/api/v1/financial/data-quality",
         "/api/v1/users/me",
+        "/api/v1/users/me/presentation",
         "/api/v1/workspaces",
         "/api/v1/workspaces/scope",
         "/api/v1/workspaces/{workspace_id}",

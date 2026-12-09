@@ -1,6 +1,25 @@
 import { test, expect, type Page } from "@playwright/test";
 const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+
+test("principal presentation settings preserve responsive drafts and server choice", async ({ page }) => {
+  await page.goto("/settings");
+  await choose(page);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.getByLabel("Preferred presentation")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  }
+  await page.getByLabel("Preferred presentation").selectOption("CLASSIC");
+  await page.evaluate(() => window.dispatchEvent(new Event("fincopilot-session-verified")));
+  await expect(page.getByLabel("Preferred presentation")).toHaveValue("CLASSIC");
+  await page.getByRole("button", { name: "Save presentation", exact: true }).click();
+  await expect(page.getByText("Presentation preference saved.", { exact: true })).toBeVisible();
+  await choose(page, B);
+  await expect(page.getByLabel("Preferred presentation")).toHaveValue("CLASSIC");
+  await page.reload();
+  await expect(page.getByLabel("Preferred presentation")).toHaveValue("CLASSIC");
+});
 async function choose(page: Page, id = A) {
   await expect(page.getByLabel("Organization", { exact: true })).toBeEnabled();
   await page.getByLabel("Organization", { exact: true }).selectOption(id);

@@ -97,6 +97,21 @@ http
       send(state.expired ? 401 : 200, session());
       return;
     }
+    if (url.pathname === "/api/v1/users/me/presentation") {
+      if (state.expired) { send(401, {}); return; }
+      const current = state.presentation ?? { choice: null, revision: 0, updated_at: null };
+      if (req.method === "PATCH") {
+        let raw = "";
+        for await (const chunk of req) { raw += chunk; if (raw.length > 1024) { send(413, {}); return; } }
+        const body = JSON.parse(raw);
+        if (req.headers["x-csrf-token"] !== proof()) { send(403, {}); return; }
+        if (req.headers["x-preference-principal"] !== (state.actor ?? actor) || body.expected_revision !== current.revision) { send(409, {}); return; }
+        if (![null, "CLASSIC"].includes(body.choice)) { send(409, {}); return; }
+        state.presentation = { choice: body.choice, revision: current.revision + 1, updated_at: new Date().toISOString() };
+      }
+      send(200, { principal_id: state.actor ?? actor, ...(state.presentation ?? current), default_mode: "CLASSIC", effective_mode: "CLASSIC", modern_available: false, fallback_reason: null, rollout_revision: 1, contract_version: "presentation-v1" });
+      return;
+    }
     if (url.pathname === "/api/auth/tenant" && req.method === "POST") {
       let raw = "";
       for await (const chunk of req) {

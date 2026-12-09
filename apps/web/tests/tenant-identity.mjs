@@ -435,6 +435,32 @@ try {
   await page
     .getByLabel("Workspace", { exact: true })
     .selectOption(spaces[0].id);
+  stage = "principal presentation persistence real identity and PostgreSQL";
+  await page.goto(origin + "/settings");
+  await page.getByLabel("Preferred presentation").selectOption("CLASSIC");
+  await page.getByRole("button", { name: "Save presentation", exact: true }).click();
+  await page.getByText("Presentation preference saved.", { exact: true }).waitFor();
+  const savedPresentation = await api(page, "/api/v1/users/me/presentation");
+  require(savedPresentation.status === 200 && savedPresentation.data.choice === "CLASSIC" && savedPresentation.data.revision === 1);
+  const currentSession = await session(page);
+  require((await api(page, "/api/v1/users/me/presentation", {
+    method: "PATCH", headers: { "Content-Type": "application/json", "X-Preference-Principal": currentSession.user.id },
+    body: JSON.stringify({ choice: null, expected_revision: 1 }),
+  })).status === 403);
+  for (const [principalBinding, revision] of [[currentSession.user.id, 0], [a, 1]]) {
+    require((await api(page, "/api/v1/users/me/presentation", {
+      method: "PATCH", headers: { "Content-Type": "application/json", "X-Preference-Principal": principalBinding, "X-CSRF-Token": currentSession.csrf_token },
+      body: JSON.stringify({ choice: null, expected_revision: revision }),
+    })).status === 409);
+  }
+  await page.reload();
+  await page.getByLabel("Preferred presentation").waitFor();
+  require(await page.getByLabel("Preferred presentation").inputValue() === "CLASSIC");
+  await choose(page, a);
+  require((await api(page, "/api/v1/users/me/presentation")).data.revision === 1);
+  await choose(page, b);
+  require((await api(page, "/api/v1/users/me/presentation")).data.choice === "CLASSIC");
+  stage = "tenant scoped workspace settings resume";
   await page.goto(origin + "/settings/workspace");
   await page
     .getByLabel("Workspace name", { exact: true })

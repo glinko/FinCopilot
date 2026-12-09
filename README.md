@@ -1,5 +1,10 @@
 # Financial Copilot
 
+P2-26 adds [principal-wide presentation settings](docs/architecture/PRESENTATION_CONTRACT.md)
+and shared switching contracts. MODERN stays unavailable until P2-27 delivers and
+verifies the real shell. See [task evidence](docs/implementation/phase-02/reports/P2-26_REPORT.md);
+repository implementation is separate from the published review revision.
+
 [Platform Observer](docs/operations/PLATFORM_OBSERVER.md) documents the interactive
 architecture/roadmap map at `/observer`; actual publication is tracked in its report.
 

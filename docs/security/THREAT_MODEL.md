@@ -1,5 +1,17 @@
 # Threat model — P0-11
 
+## P2-26 presentation boundary
+
+Threats: cross-account late writes, stale multi-device overwrite, user-controlled
+tenant defaults, forged MODERN availability and restoration of an old cutover.
+Controls: authenticated current-principal function context and explicit write
+binding, strict CAS with reset tombstones, no tenant override, runtime-denied
+rollout function, consistent protected DB restore and session invalidation.
+Client invalidation rejects late replies and preserves the prior confirmed state
+on failure. UI metadata exemption from financial quarantine is one exact route;
+unknown child routes remain quarantined. Mode never grants financial/source rights.
+See [contract](../architecture/PRESENTATION_CONTRACT.md).
+
 ## P2-11 / P2-14 derived decisions and replay
 
 Expanded insight rules revalidate actual planning, economic relationship and
