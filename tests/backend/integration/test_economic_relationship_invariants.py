@@ -17,6 +17,7 @@ from fincopilot_financial_domain.errors import (
 from fincopilot_financial_domain.models import AccountInput, Allocation
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from test_attribution import expense, share
 from test_attribution import reviewed as reviewed
 from test_finance import facts, imported
@@ -214,13 +215,16 @@ async def test_source_revision_invalidates_link_without_rewriting_allocations(ec
         )
     before = await bank_digest(ledger)
     row = await proposal(ledger, purchase, refund, 3000)
-    confirmed = await decision(ledger, row)
+    review_key = uuid4()
+    confirmed = await decision(ledger, row, request_id=review_key)
     assert await bank_digest(ledger) == before
     corrected = await imported(ledger, "economic-corrected-purchase", -9000, expected=1)
     assert corrected.id == purchase.id and corrected.source_revision == 2
     invalid = await current(ledger, row.id)
     assert invalid.state != "confirmed"
     assert invalid.revision > confirmed.revision
+    replayed = await decision(ledger, row, request_id=review_key)
+    assert replayed.state == invalid.state and replayed.revision == invalid.revision
     with pytest.raises(FinancialConflict):
         await decision(ledger, confirmed)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -400,3 +404,50 @@ async def test_relationship_and_history_keysets_preserve_every_current_receipt(e
         assert joined == full.items
         assert len({item["revision"] for item in joined}) == len(joined)
         assert {item["state"] for item in joined} >= {"candidate", "confirmed", "rejected"}
+
+
+async def test_economic_private_tables_and_internal_proof_functions_are_not_app_grants(
+    economic_ledger,
+):
+    ledger = economic_ledger
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        for signature in (
+            "app.economic_current(uuid)",
+            "app.economic_value(uuid[],uuid)",
+            "app.economic_invalidate(uuid,text)",
+            "app.economic_record(uuid,uuid,text)",
+        ):
+            assert (
+                await context.session.scalar(
+                    text("SELECT has_function_privilege(current_user,:signature,'EXECUTE')"),
+                    {"signature": signature},
+                )
+                is False
+            )
+        for signature in (
+            "app.economic_snapshot(uuid[],uuid,uuid)",
+            "app.economic_propose(uuid[],jsonb,uuid)",
+            "app.economic_review(uuid[],uuid,jsonb)",
+            "app.economic_auto_review(uuid[],uuid,integer,text,uuid)",
+        ):
+            row = (
+                await context.session.execute(
+                    text(
+                        "SELECT p.prosecdef,p.proconfig,r.rolname,"
+                        "EXISTS(SELECT 1 FROM aclexplode(p.proacl) acl WHERE acl.grantee=0) "
+                        "FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner WHERE p.oid=to_regprocedure(:signature)"
+                    ),
+                    {"signature": signature},
+                )
+            ).one()
+            assert row[0] is True and row[2] == "fincopilot_migrator" and row[3] is False
+            assert row[1] == ["search_path=pg_catalog, pg_temp"]
+    for table in (
+        "economic_relationships",
+        "economic_relationship_history",
+        "economic_relationship_requests",
+    ):
+        with pytest.raises(DBAPIError) as denied:
+            async with tenant_transaction(ledger[0], ledger[1]) as context:
+                await context.session.execute(text(f"DELETE FROM app.{table} WHERE false"))
+        assert getattr(denied.value.orig, "sqlstate", None) == "42501"
