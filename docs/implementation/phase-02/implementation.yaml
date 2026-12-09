@@ -15,7 +15,7 @@ status_values:
 tasks:
 - id: P2-01
   name: Repository reconciliation and roadmap decision
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

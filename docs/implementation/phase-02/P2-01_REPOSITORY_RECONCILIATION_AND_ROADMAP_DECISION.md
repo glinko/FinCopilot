@@ -1,6 +1,6 @@
 # P2-01 — Repository reconciliation and roadmap decision
 
-Status: in_progress; explicitly assigned after maintainer Phase1 acceptance. Phase: 2. Criticality: high.
+Status: completed; implementer_verified at9aca5c8 under STEP_ACCEPTANCE_POLICY. Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

@@ -3,7 +3,8 @@
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
 Current decision: Phase1/P1-26 accepted at26c49d2; main integration recorded at
-ccbeb12. The maintainer explicitly assigned P2-01 against this52-step plan.
+ccbeb12. The maintainer explicitly assigned P2-01 against this52-step plan. P2-01 is now
+implementer_verified completed at9aca5c8; all51 later steps remain pending.
 See the [P2-01 report](reports/P2-01_REPORT.md) and refreshed reconciliation.
 No remaining predecessor-acceptance question or Safe to Spend placement question
 is reopened. Load testing stays deferred; no bulk phase execution is implied.
@@ -95,7 +96,8 @@ P2-52 is the single independent phase closure carrier, listed last.
 Historical planning/publication reports preserve their original 37-task evidence.
 No task is completed by preparing its specification.
 Public task visibility is approved by this request; mandatory denominator and
-percentage remain unapproved/null. Current development remains Phase01.
+percentage remain unapproved/null. Current development is explicitly assigned
+Phase2/P2-01 after accepted Phase1; publication and task closure remain source-bound.
 
 | Tasks | Deliverable |
 |---|---|
@@ -139,7 +141,9 @@ maintainer advisory policy. They do not grant a task or remove financial/access 
 
 ## Pre-execution decisions and gates
 
-P2-01 must refresh reconciliation after accepted P1-26 and resolve actual gaps.
+P2-01 has refreshed reconciliation against accepted P1-26, validated DOC-01/02/03
+and corrected actual documentation/projection drift. The recorded maintainer
+assignment authorized this entry step; no repeat predecessor acceptance is needed.
 The maintainer must review the intended spec/pack source and explicitly authorize
 Phase02 execution; a visible checklist or ordinary Continue invocation does not
 approve the next phase. P2-52 requires independent phase review/acceptance.
