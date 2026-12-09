@@ -135,7 +135,7 @@ tasks:
   report: reports/P2-11_REPORT.md
 - id: P2-12
   name: Baseline liquidity and Safe to Spend
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

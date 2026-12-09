@@ -1,0 +1,43 @@
+# P2-12 — Baseline liquidity and Safe to Spend
+
+Status: in_progress. Explicit assignment: P2-12 followed by the remaining P2-14
+cash-shortfall family. Base48aabe422ed669af5dd5ada5c3b973d299e0c54d; branch
+codex/p2-12-14-liquidity, isolated p21214-liquidity/FinCopilot worktree. Original
+user checkout and published review/synthetic runtime untouched. No push/deployment
+or phase acceptance is inferred from this development assignment.
+
+## Audit, baseline and plan
+
+Read effective AGENTS/advisory/step/execution/documentation/planning rules,
+P2-12/P2-14, phase2.13–14, current pack/reconciliation and ADR-024. P2-11 actual
+planning/calendar/CAS and P2-08 current balance/Owner/source/consent collectors
+are reused; no duplicate cash store or planning persistence. Initial current
+142 planning/insight units passed9.31s on Windows using the existing3.12venv.
+No native/source-bound financial verification is yet claimed for this new work.
+
+Implement a pure exact-Money minimum-headroom path and current-authority internal
+collector. Primary excludes all future income; optional conditional is separately
+labeled and dated. Reliable available zero is valid; null/current-only, unsupported
+hold/restriction/ownership/reflection semantics, missing plan/calendar/freshness
+withhold. Existing synthetic Mock is the supported source contract; generic bank
+available does not establish unrestricted cash. No numeric operational freshness
+default or external provider capability is invented. Transport/UI belong P2-15/19.
+
+P2-12 needs no new table or stored estimate. The later P2-14 integration uses an
+additive migration after immutable0040 to extend the closed catalogue and current
+balance evidence. Preserve all predecessor bytes; test real clean/upgrade/recovery.
+
+## Documentation and rolling-wave assessment
+
+Update liquidity architecture, relevant access/data/readiness contracts, report,
+manifest and progress together after actual checks. Phase2 baseline12of52 listed
+steps; projected13after P212,14after P214, no approved mandatory percentage.
+Existing broader Phase3 planning deferral remains; Phase4 extends this exact
+baseline with separately approved forecasts. No phase milestone or implementation
+permission is inferred. USR-08-AC2 belongs to this actual input/readiness producer;
+UI evidence remains with its assigned delivery tasks.
+
+## Verification / checkpoint
+
+Current implementation and test evidence pending. Do not treat this report as
+completion, a current hosted-provider check or permission to enable processing.
