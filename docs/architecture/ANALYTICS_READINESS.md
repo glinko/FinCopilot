@@ -269,3 +269,22 @@ selection is introduced. Restricted recipient analytics keeps its existing
 P2-02 service; Owner collection does not impersonate that audience or invent its
 projection proof. These prerequisite results are not claims that future metric
 calculators, recurrence or planning algorithms have been implemented.
+
+
+## Current recipient readiness producer
+
+`evaluate_recipient(context, RecipientSelection, evaluated_at, profile=...)` calls
+P2-02 recipient_summary first on every invocation, including profileNone. It uses
+that existing actual eight-field grant producer's current scope/evidence revision
+and ready/withheld outcome; it never invokes Owner collection or substitutes the
+grantor. With an explicit granted_business_expenses profile entry (both clocks
+not applicable), a verified selected summary yields ready_with_warnings and
+selected_grants_only. An unconfigured entry or actual withheld/unproven overlap
+remains unknown. Per-currency readiness groups contain valueNone and no items,
+projection IDs, source fields, totals or new financial calculation. Comparison
+eligibility is false: selected grants do not establish complete business finances.
+The result revision binds actual recipient scope/summary revisions, exact profile
+content and evaluation time. Old saved selections and revoked rights retain the
+existing P2-02 denial/conflict behavior. Owner readiness explicitly rejects this
+metric. Pure account-window assessment has no recipient proof and cannot invent
+one; the actual service, rather than a caller boolean, supplies this boundary.
