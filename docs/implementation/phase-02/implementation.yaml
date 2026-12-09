@@ -67,7 +67,7 @@ tasks:
   report: reports/P2-05_REPORT.md
 - id: P2-06
   name: Refund, financing and unresolved contribution policies
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
@@ -77,7 +77,7 @@ tasks:
   report: reports/P2-06_REPORT.md
 - id: P2-07
   name: Spending and category analytics
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

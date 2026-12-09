@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from types import MappingProxyType
 
+from fincopilot_financial_domain.economic_contributions import Contributions
 from fincopilot_financial_domain.errors import FinancialValidation
 from fincopilot_financial_domain.history_coverage import MOCK_ORIGIN
 from fincopilot_financial_domain.metric_catalog import METRICS, metric_definition
@@ -188,6 +189,7 @@ class MetricWindow:
     accounts_truncated: bool = False
     records_truncated: bool = False
     pending_records: tuple[RecordEvidence, ...] | None = None
+    economic_contributions: tuple[Contributions, ...] | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -211,6 +213,26 @@ class MetricWindow:
             raise FinancialValidation("Invalid metric evidence window")
         if len({(a.evidence.currency, a.evidence.exponent) for a in self.accounts}) > 1:
             raise FinancialValidation("Evaluate metric currencies separately")
+        values = self.economic_contributions
+        if values is not None and (
+            type(values) is not tuple
+            or len(values) > 100
+            or any(not isinstance(value, Contributions) for value in values)
+            or len({value.record.posting.id for value in values}) != len(values)
+            or any(value.record.posting.status != "posted" for value in values)
+            or (
+                self.accounts
+                and any(
+                    (
+                        value.record.posting.amount.currency,
+                        value.record.posting.amount.currency_exponent,
+                    )
+                    != (self.accounts[0].evidence.currency, self.accounts[0].evidence.exponent)
+                    for value in values
+                )
+            )
+        ):
+            raise FinancialValidation("Invalid current economic readiness inputs")
 
 
 @dataclass(frozen=True, slots=True)
@@ -363,10 +385,19 @@ def assess_metric(
                 missing.add("eligible_cash_account_semantics")
                 unknown = True
         if request.metric_id in _ECONOMIC:
-            # P1 flags are not the P2-06 effective relationship/interpretation
-            # proof. Never promote categorization or a heuristic into that proof.
-            missing.add("economic_interpretation_unavailable")
-            unknown = True
+            # Only the server collector can bind these typed current results to
+            # this exact authorized source window. P1 flags alone remain unknown.
+            values = window.economic_contributions
+            if values is None:
+                missing.add("economic_interpretation_unavailable")
+                unknown = True
+            elif len(values) != len(window.records) or any(
+                not request.start <= value.record.posting.date < request.end_exclusive
+                or any(part.kind in {"unresolved", "pending", "removed"} for part in value.parts)
+                for value in values
+            ):
+                missing.add("current_economic_interpretation_required")
+                unknown = True
         purpose_records = (
             window.pending_records if request.metric_id == "pending_activity" else window.records
         )
