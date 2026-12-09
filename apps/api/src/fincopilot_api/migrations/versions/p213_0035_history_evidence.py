@@ -15,6 +15,7 @@ def upgrade() -> None:
     op.execute(SCHEMA)
     op.execute(PRODUCER)
     op.execute(READER)
+    op.execute(SERIALIZATION)
     op.execute(PRIVACY)
     op.execute("ALTER TABLE app.analytics_history_heads ENABLE ROW LEVEL SECURITY")
     op.execute("ALTER TABLE app.analytics_history_heads FORCE ROW LEVEL SECURITY")
@@ -28,12 +29,33 @@ def upgrade() -> None:
         "analytics_history_changed()",
         "analytics_history_valid(jsonb)",
         "analytics_history_inventory(uuid,uuid,jsonb)",
+        "finance_import_pre_history(uuid,uuid,text,integer,jsonb)",
+        "sync_schedule_pre_history(uuid,uuid,text,uuid)",
+        "demo_reset_pre_history(uuid,text)",
+        "demo_reset_batch_pre_history(uuid,text)",
         "privacy_export_rows_pre_coverage(uuid,uuid,uuid,integer,text)",
         "privacy_export_rows(uuid,uuid,uuid,integer,text)",
     ):
         op.execute(f"REVOKE ALL ON FUNCTION app.{signature} FROM PUBLIC,fincopilot_app")
     op.execute("REVOKE ALL ON FUNCTION app.analytics_history_evidence(uuid) FROM PUBLIC")
     op.execute("GRANT EXECUTE ON FUNCTION app.analytics_history_evidence(uuid) TO fincopilot_app")
+    for signature in (
+        "finance_import(uuid,uuid,text,integer,jsonb)",
+        "sync_schedule(uuid,uuid,text,uuid)",
+        "demo_reset(uuid,text)",
+        "demo_reset_batch(uuid,text)",
+    ):
+        op.execute(f"REVOKE ALL ON FUNCTION app.{signature} FROM PUBLIC")
+        op.execute(f"GRANT EXECUTE ON FUNCTION app.{signature} TO fincopilot_app")
+    for signature in (
+        "sync_seed_pre_history(uuid,uuid,text)",
+        "sync_seed(uuid,uuid,text)",
+        "incremental_poll_pre_history(uuid,uuid)",
+        "incremental_poll(uuid,uuid)",
+        "privacy_erase_pre_coverage(uuid,uuid,uuid,uuid)",
+        "privacy_erase(uuid,uuid,uuid,uuid)",
+    ):
+        op.execute(f"REVOKE ALL ON FUNCTION worker.{signature} FROM PUBLIC,fincopilot_app")
     op.execute(
         "REVOKE ALL ON FUNCTION worker.sync_commit_pre_coverage"
         "(uuid,uuid,uuid,uuid,integer,jsonb,bytea,text,text,boolean) FROM PUBLIC,fincopilot_app"
@@ -42,6 +64,12 @@ def upgrade() -> None:
     op.execute(
         "DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_worker') THEN "
         "REVOKE ALL ON app.analytics_history_heads FROM fincopilot_worker; "
+        "REVOKE ALL ON FUNCTION worker.sync_seed_pre_history(uuid,uuid,text),"
+        "worker.incremental_poll_pre_history(uuid,uuid),"
+        "worker.privacy_erase_pre_coverage(uuid,uuid,uuid,uuid) FROM fincopilot_worker; "
+        "GRANT EXECUTE ON FUNCTION worker.sync_seed(uuid,uuid,text),"
+        "worker.incremental_poll(uuid,uuid),"
+        "worker.privacy_erase(uuid,uuid,uuid,uuid) TO fincopilot_worker; "
         "REVOKE ALL ON FUNCTION worker.sync_commit_pre_coverage"
         "(uuid,uuid,uuid,uuid,integer,jsonb,bytea,text,text,boolean) FROM fincopilot_worker; "
         f"GRANT EXECUTE ON FUNCTION worker.{COMMIT_SIGNATURE} TO fincopilot_worker; "
@@ -178,9 +206,11 @@ CREATE FUNCTION worker.sync_commit(p_principal uuid,p_tenant uuid,p_run uuid,p_l
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE w app.sync_work;h app.analytics_history_heads;b app.provider_source_bindings;cfg app.provider_configurations;
  result text;att jsonb;valid boolean;prior boolean;candidate jsonb;ids uuid[];next_state text;next_reason text;BEGIN
- w=worker.sync_access(p_principal,p_tenant,p_run);
- -- Same work-row -> tenant reconciliation order as the unchanged predecessor.
+ -- Validate the exact registered worker before taking the tenant mutex. The
+ -- unchanged chain below still revalidates current run/lease/source authority.
+ PERFORM worker.sync_poll_principal(p_principal,p_tenant);
  PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||p_tenant::text,0));
+ w=worker.sync_access(p_principal,p_tenant,p_run);
  INSERT INTO app.analytics_history_heads(tenant_id,workspace_id,binding_id,run_id)
   SELECT tenant_id,workspace_id,binding_id,id FROM app.sync_runs WHERE tenant_id=p_tenant AND id=p_run
    AND kind IN ('initial','historical','incremental') ON CONFLICT DO NOTHING;
@@ -235,7 +265,7 @@ DECLARE tenant uuid=app.current_tenant_id();a app.accounts;binding uuid;h app.an
  END IF;
  IF binding IS NOT NULL THEN
   BEGIN proof=app.sync_source_lock(tenant,binding);EXCEPTION WHEN insufficient_privilege THEN proof=NULL;END;
-  SELECT * INTO h FROM app.analytics_history_heads WHERE tenant_id=tenant AND binding_id=binding;
+  SELECT * INTO h FROM app.analytics_history_heads WHERE tenant_id=tenant AND binding_id=binding FOR SHARE;
   IF FOUND THEN
    reason='source_changed';
    IF proof IS NOT NULL AND proof=h.source_proof AND p_account=ANY(h.account_ids) THEN
@@ -275,4 +305,59 @@ DECLARE page jsonb;item jsonb;coverage jsonb;result jsonb='[]';BEGIN
    ELSE jsonb_set(item,'{value,history_evidence_capture}',coverage,true) END);
  END LOOP;
  RETURN result;END $$;
+"""
+
+
+# Use the existing tenant mutex before any normal source-row -> head path.
+# Private aliases preserve the immediate predecessor's guards and financial CAS.
+SERIALIZATION = r"""
+ALTER FUNCTION app.finance_import(uuid,uuid,text,integer,jsonb) RENAME TO finance_import_pre_history;
+CREATE FUNCTION app.finance_import(p_workspace uuid,p_account uuid,p_external text,p_expected integer,p_data jsonb) RETURNS uuid
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
+ RETURN app.finance_import_pre_history(p_workspace,p_account,p_external,p_expected,p_data);
+END $$;
+ALTER FUNCTION app.sync_schedule(uuid,uuid,text,uuid) RENAME TO sync_schedule_pre_history;
+CREATE FUNCTION app.sync_schedule(p_binding uuid,p_principal uuid,p_kind text,p_key uuid) RETURNS uuid
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
+ RETURN app.sync_schedule_pre_history(p_binding,p_principal,p_kind,p_key);
+END $$;
+ALTER FUNCTION worker.sync_seed(uuid,uuid,text) RENAME TO sync_seed_pre_history;
+CREATE FUNCTION worker.sync_seed(p_principal uuid,p_tenant uuid,p_kind text) RETURNS integer
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM worker.sync_poll_principal(p_principal,p_tenant);
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||p_tenant::text,0));
+ RETURN worker.sync_seed_pre_history(p_principal,p_tenant,p_kind);
+END $$;
+ALTER FUNCTION worker.incremental_poll(uuid,uuid) RENAME TO incremental_poll_pre_history;
+CREATE FUNCTION worker.incremental_poll(p_principal uuid,p_tenant uuid) RETURNS integer
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM worker.sync_poll_principal(p_principal,p_tenant);
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||p_tenant::text,0));
+ RETURN worker.incremental_poll_pre_history(p_principal,p_tenant);
+END $$;
+ALTER FUNCTION app.demo_reset(uuid,text) RENAME TO demo_reset_pre_history;
+CREATE FUNCTION app.demo_reset(p_id uuid,p_instance text) RETURNS void
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
+ PERFORM app.demo_reset_pre_history(p_id,p_instance);
+END $$;
+ALTER FUNCTION app.demo_reset_batch(uuid,text) RENAME TO demo_reset_batch_pre_history;
+CREATE FUNCTION app.demo_reset_batch(p_id uuid,p_instance text) RETURNS integer
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
+ RETURN app.demo_reset_batch_pre_history(p_id,p_instance);
+END $$;
+ALTER FUNCTION worker.privacy_erase(uuid,uuid,uuid,uuid) RENAME TO privacy_erase_pre_coverage;
+CREATE FUNCTION worker.privacy_erase(p_principal uuid,p_tenant uuid,p_id uuid,p_claim uuid) RETURNS jsonb
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE claim jsonb;BEGIN
+ -- This fixed verified privacy job path retains its independent authority and
+ -- budgets: financial_data consent and provider spend limits are never required.
+ claim=worker.privacy_claim(p_principal,p_tenant,p_id,p_claim);
+ IF claim ? 'terminal' THEN RETURN claim;END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||p_tenant::text,0));
+ RETURN worker.privacy_erase_pre_coverage(p_principal,p_tenant,p_id,p_claim);
+END $$;
 """
