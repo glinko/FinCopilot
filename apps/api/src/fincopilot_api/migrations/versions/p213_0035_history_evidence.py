@@ -29,6 +29,8 @@ def upgrade() -> None:
         "analytics_history_changed()",
         "analytics_history_valid(jsonb)",
         "analytics_history_inventory(uuid,uuid,jsonb)",
+        "account_discover_pre_history(text,uuid,text,text)",
+        "enrichment_configure_pre_history(uuid,uuid,integer,boolean,uuid)",
         "finance_import_pre_history(uuid,uuid,text,integer,jsonb)",
         "sync_schedule_pre_history(uuid,uuid,text,uuid)",
         "demo_reset_pre_history(uuid,text)",
@@ -40,6 +42,8 @@ def upgrade() -> None:
     op.execute("REVOKE ALL ON FUNCTION app.analytics_history_evidence(uuid) FROM PUBLIC")
     op.execute("GRANT EXECUTE ON FUNCTION app.analytics_history_evidence(uuid) TO fincopilot_app")
     for signature in (
+        "account_discover(text,uuid,text,text)",
+        "enrichment_configure(uuid,uuid,integer,boolean,uuid)",
         "finance_import(uuid,uuid,text,integer,jsonb)",
         "sync_schedule(uuid,uuid,text,uuid)",
         "demo_reset(uuid,text)",
@@ -322,6 +326,19 @@ DECLARE page jsonb;item jsonb;coverage jsonb;result jsonb='[]';BEGIN
 # Use the existing tenant mutex before any normal source-row -> head path.
 # Private aliases preserve the immediate predecessor's guards and financial CAS.
 SERIALIZATION = r"""
+ALTER FUNCTION app.account_discover(text,uuid,text,text) RENAME TO account_discover_pre_history;
+CREATE FUNCTION app.account_discover(p_issuer text,p_id uuid,p_nonce text,p_browser text)
+ RETURNS TABLE(stage_id uuid,account_id uuid,state text) LANGUAGE plpgsql SECURITY DEFINER
+ SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
+ RETURN QUERY SELECT * FROM app.account_discover_pre_history(p_issuer,p_id,p_nonce,p_browser);
+END $$;
+ALTER FUNCTION app.enrichment_configure(uuid,uuid,integer,boolean,uuid) RENAME TO enrichment_configure_pre_history;
+CREATE FUNCTION app.enrichment_configure(p_binding uuid,p_account uuid,p_expected integer,p_enabled boolean,p_key uuid)
+ RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
+ RETURN app.enrichment_configure_pre_history(p_binding,p_account,p_expected,p_enabled,p_key);
+END $$;
 ALTER FUNCTION app.finance_import(uuid,uuid,text,integer,jsonb) RENAME TO finance_import_pre_history;
 CREATE FUNCTION app.finance_import(p_workspace uuid,p_account uuid,p_external text,p_expected integer,p_data jsonb) RETURNS uuid
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$ BEGIN
