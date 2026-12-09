@@ -325,3 +325,62 @@ async def test_actual_later_enrichment_cannot_replace_the_current_manual_spendin
     assert bucket(after, "category", "expenses.equipment").amounts.gross.amount_minor == 1000
     assert after.observed.gross.amount_minor == 1000
     assert await bank_digest(ledger) == before_bank
+
+
+async def test_actual_current_personal_pending_survives_purpose_filters_without_posted_spending(
+    contribution_ledger,
+):
+    ledger = contribution_ledger
+    waiting = await write(ledger, "spending-personal-pending", -500, status="pending")
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await finance.classify(
+            context,
+            await resolve_scope(context, "unified", None),
+            waiting.id,
+            1,
+            0,
+            ClassificationInput(purpose="personal", economic_type="expense"),
+        )
+    selected = await selection(ledger, basis="economic_purpose", include_pending=True)
+    actual = group(await report(ledger, selected, purposes=frozenset({"personal"})))
+    assert actual.pending.outflows.amount_minor == 500
+    assert actual.pending.transaction_ids == (waiting.id,)
+    assert actual.pending.transaction_count == 1 and actual.pending.allocation_count == 0
+    assert actual.observed is None and actual.complete is None
+
+
+async def test_actual_legacy_personal_classification_and_business_allocation_stay_unresolved(
+    contribution_ledger,
+):
+    ledger = contribution_ledger
+    purchase = await write(ledger, "spending-legacy-purpose-conflict", -1000)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await privacy.grant(context, ledger[4].id, "financial_data", privacy.POLICY_VERSION)
+        scope = await resolve_scope(context, "unified", None)
+        await finance.classify(
+            context,
+            scope,
+            purchase.id,
+            1,
+            0,
+            ClassificationInput(purpose="personal", economic_type="expense"),
+        )
+        await finance.finalize_allocations(
+            context,
+            scope,
+            purchase.id,
+            1,
+            0,
+            (Allocation(ledger[4].id, Money(-1000, "USD", 2), "business"),),
+        )
+    before = await bank_digest(ledger)
+    ordinary = group(await report(ledger, await selection(ledger)))
+    assert ordinary.observed.gross.amount_minor == 1000
+    selected = await selection(ledger, workspaces=(ledger[3], ledger[4]), basis="economic_purpose")
+    actual = group(await report(ledger, selected, purpose_workspaces=(ledger[4].id,)))
+    assert actual.observed.gross.amount_minor == 0
+    assert actual.unresolved.outflows.amount_minor == 1000
+    assert actual.unresolved.transaction_ids == (purchase.id,)
+    assert actual.complete is None and not actual.comparison_eligible
+    assert any(row.dimension == "purpose" and row.workspace_id is None for row in actual.buckets)
+    assert await bank_digest(ledger) == before
