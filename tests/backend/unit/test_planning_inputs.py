@@ -1,6 +1,7 @@
 """Planning transport rejects forged state and preserves exact explicit decisions."""
 
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from uuid import uuid4
 
 import pytest
@@ -149,3 +150,59 @@ def test_overdue_unreceived_income_is_not_a_future_conditional_inflow():
     assert result.conditional_missing == ("income_date_requires_review",)
     assert result.calendar[0].presentation == "overdue_unmatched"
     assert result.estimate is None
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        int(datetime(2026, 12, 9, tzinfo=timezone.utc).timestamp()),
+        float(datetime(2026, 12, 9, tzinfo=timezone.utc).timestamp()),
+        True,
+        False,
+        Decimal(str(int(datetime(2026, 12, 9, tzinfo=timezone.utc).timestamp()))),
+        datetime(2026, 12, 9),
+        datetime(2026, 12, 9, tzinfo=timezone.utc),
+    ],
+    ids=[
+        "epoch_integer",
+        "epoch_float",
+        "true",
+        "false",
+        "decimal_epoch",
+        "naive_timestamp",
+        "aware_timestamp",
+    ],
+)
+@pytest.mark.parametrize("field", ["due_start", "due_end", "plan_start", "plan_end"])
+def test_date_only_constructors_reject_implicit_epoch_or_timestamp_conversion(value, field):
+    with pytest.raises(ValidationError):
+        if field.startswith("due_"):
+            values = {"start": START - timedelta(days=1), "end": START + timedelta(days=1)}
+            values["start" if field == "due_start" else "end"] = value
+            DueInput(**values)
+        else:
+            values = {
+                "workspace_id": uuid4(),
+                "account_ids": (uuid4(),),
+                "currency": "USD",
+                "start": START - timedelta(days=1),
+                "end_exclusive": START + timedelta(days=1),
+                "reserves": (),
+                "coverage": CoverageInput(accounts=True, obligations=True, essential_spending=True),
+            }
+            values["start" if field == "plan_start" else "end_exclusive"] = value
+            PlanInput(**values)
+
+
+def test_date_only_constructors_preserve_explicit_dates_and_iso_strings():
+    assert DueInput(start=START, end="2026-12-09").domain() == domain.DateRange(START, START)
+    plan = PlanInput(
+        workspace_id=uuid4(),
+        account_ids=(uuid4(),),
+        currency="USD",
+        start="2026-12-09",
+        end_exclusive=START + timedelta(days=1),
+        reserves=(),
+        coverage=CoverageInput(accounts=True, obligations=True, essential_spending=True),
+    )
+    assert plan.start == START and plan.end_exclusive == START + timedelta(days=1)

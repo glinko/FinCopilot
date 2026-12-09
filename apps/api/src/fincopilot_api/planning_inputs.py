@@ -1,5 +1,6 @@
 """Current Owner planning decisions and calendar, without public transport."""
 
+import re
 from dataclasses import fields, is_dataclass, replace
 from datetime import date, datetime
 from typing import Any, Literal
@@ -44,8 +45,8 @@ class DueInput(ApiModel):
     @field_validator("start", "end", mode="before")
     @classmethod
     def date_only(cls, value: Any) -> Any:
-        if isinstance(value, datetime) or (
-            isinstance(value, str) and (len(value) != 10 or "T" in value)
+        if type(value) is not date and (
+            type(value) is not str or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None
         ):
             raise ValueError("Explicit date-only occurrence bounds required")
         return value
@@ -87,8 +88,8 @@ class PlanInput(ApiModel):
     @field_validator("start", "end_exclusive", mode="before")
     @classmethod
     def date_only(cls, value: Any) -> Any:
-        if isinstance(value, datetime) or (
-            isinstance(value, str) and (len(value) != 10 or "T" in value)
+        if type(value) is not date and (
+            type(value) is not str or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None
         ):
             raise ValueError("Explicit date-only planning bounds required")
         return value
