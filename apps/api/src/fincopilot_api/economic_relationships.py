@@ -4,6 +4,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from fincopilot_financial_domain.errors import FinancialValidation
+from fincopilot_financial_domain.money import MAX_MINOR
 from pydantic import Field, StrictBool, model_validator
 
 from fincopilot_api.analytics_scope import require, scalar
@@ -30,7 +31,7 @@ class RelationshipEvidence(ApiModel):
 
 
 def valid_minor(value: str | None) -> None:
-    if value is not None and not 0 < int(value) <= 2**63:
+    if value is not None and not 0 < int(value) <= MAX_MINOR:
         raise ValueError("Invalid matched amount")
 
 
