@@ -1,5 +1,14 @@
 # Data inventory and classification — P0-11
 
+## P2-12 liquidity and shortfall evidence
+
+Available-cash paths, reserves, dated minima, primary/conditional assumptions,
+observation times and IDs, missing reasons and private proof revisions are financial
+derivatives under current Owner/source/consent, never public roadmap metadata.
+P2-12 results are ephemeral internal values; P2-14 stores only the existing scoped
+insight content/history with typed plan/balance/commitment references. No new raw
+provider/identity field, third-party destination, logging payload or AI disclosure.
+
 ## P2-11 / P2-14 private planning and insight data
 
 Insight usefulness/reviewed state is private financial feedback under the same

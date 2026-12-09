@@ -236,6 +236,22 @@ The strengthened actual PG test retains dismissal across a newly recorded equal
 balance, then expects reopening for a real larger shortfall. Other rule comparison
 semantics are unchanged. The source-bound01370cb preliminary native quality passed
 1407Linuxunits,179mypy,167repository(one existing Windows-only omission),22bootstrap
-and26infra; no final evidence is inferred for the later correction. Its focused
-PG diagnostic is configured to stop88 after successful cleanup so an outdated
-revision cannot consume the full financial gate or be mistaken for final closure.
+and26infra; no final evidence is inferred for the later correction. Its focused PG diagnostic actually passed17cases/36.41s. A prepared diagnostic
+stop was not applied to the already loaded operator. The following migration
+launch exited1 before resources because the private outer wrapper held the same
+standard verification lock the CLI required. This is an operator coordination
+error, not a migration pass/failure. The outer lock is now separately named;
+standard resource locks and source-bound proof checks are retained.
+
+
+## Current source quality and queued native verification
+
+Exactc43b292a0c2f742b2c827e081ec2fa1a7cff8680 passed Linux Python quality:
+1407units/99.24s,179mypy source files,266formattedfiles/93unchanged legacy,
+167repository/21.897s(one existing Windows-only omission),22bootstrap/0.010s,
+26infra/10.273s. The following focused launch exited1 at the unchanged standard
+lock: another chat's p226-verification already owned the compact test VM. No new
+resources were started by that failed launch, and that unrelated run was not
+modified/stopped. Resume waits for its lock to release before actual17diagnostic,
+clean/0006upgrade/extended privacyrestore and full311PG/broker checks. This pending
+queue is not passing financial evidence or a new maintainer approval question.

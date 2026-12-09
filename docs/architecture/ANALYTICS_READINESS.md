@@ -1,5 +1,17 @@
 # Trusted analytics readiness and source coverage — P2-13
 
+## P2-12 consumer boundary
+
+The internal [liquidity collector](BASELINE_LIQUIDITY.md) reuses actual P2-08
+`observed_cash_available` readiness and its explicitly configured origin/age profile.
+No operational freshness number is supplied by the estimator. P2-11 preparation is
+necessary input, never an attestation of spendable cash. Required current ownership,
+source available/hold/restriction semantics, reporting calendar, complete selected
+cash accounts and explicit near-term obligation/reserve coverage are checked in
+addition to that balance readiness. History-only incompleteness does not silently
+become an unknown obligation or invalidate explicit confirmed planning coverage.
+The primary never uses future income; optional conditional output stays separate.
+
 Status: P2-13 verified; see its source-bound report. Internal explicit-profile contract is
 authorized by the accepted versioned Policy/no-default design. No operational
 numeric policy is activated, and no new HTTP route is introduced.

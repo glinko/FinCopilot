@@ -1,5 +1,22 @@
 # Access and audit controls — P0-11
 
+## P2-12 / final P2-14 cash evidence
+
+The internal liquidity collector rechecks the actual Owner/tenant/source/consent,
+explicit single-context plan and selected current balance observations. A readable
+account is insufficient: known compatible ownership, unrestricted available-cash
+semantics and configured trusted age/calendar are separately required. Current
+support is Mock/synthetic, not a generic bank-available fallback. Unknown, changed
+or stale prerequisites withhold the numeric estimate. No recipient, staff/admin,
+Household or Unified permission is expanded. No user input can assert a ready cash
+proof or bypass actual reflection checks. See [contract](../architecture/BASELINE_LIQUIDITY.md).
+
+The new shortfall family uses the existing private insight lifecycle.0041 extends
+current proof to the latest selected balances/source metadata and denies direct
+application execution of its private predecessor function. Saved numeric insights
+require actual refresh. Equal-cash observation rotation cannot undo suppression.
+No HTTP/client/provider/worker or operational default is activated.
+
 ## P2-11 planning and P2-14 insight boundaries
 
 Usefulness (helpful/not_helpful) and reviewed actions share current source proof,

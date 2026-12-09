@@ -54,3 +54,19 @@ full Windows units found1390pass/2fail/11skip (124.23s): pre-existing Linux-only
 O_NOFOLLOW and fcntl are unavailable on Windows. These failures are retained, not
 waived or reported passed. Full current-source Linux quality/PG/recovery follows.
 No P2-14 code was started before this11-case producer verification passed.
+
+
+## Current source checkpoint while the shared test queue is occupied
+
+Current implemented sourcec43b292a0c2f742b2c827e081ec2fa1a7cff8680. Linux Python
+quality passes1407units/99.24s,179mypy sourcefiles and existing repository/infra
+gates (full details in P2-14 report). Its actual clean-source unitXML and receipt
+are retained under private deployment-records/p21214-unit-evidence-c43b292;
+verify_saved checks source/tree/validator/XML/identities/counters,1407/0skips.
+XMLsha2560b9b81ad059e83a4fbfedc68234003feeac2f67e4c003224ae25d22573c8f7b7.
+No later checkout or source relabeling is used. The earlier focused17case PG
+checkpoint belongs to01370cb, not to this corrected revision. Final actual17PG,
+clean/upgrade/privacyrestore and311PG-broker checks wait for the existing native
+p226-verification lock owner. The separate private operation queue preserves
+standard exclusivity and does not alter that other run or shared review runtime.
+Current status remainsin_progress until those source-bound checks are complete.

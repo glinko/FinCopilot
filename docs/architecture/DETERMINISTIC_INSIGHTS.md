@@ -1,7 +1,7 @@
 # Current deterministic insight evidence — P2-14
 
 Internal `insight_rules.refresh(context, selection, evaluated_at, profile=...,`
-`reporting_date=..., policy=..., periods=..., plan_id=...)` composes the actual P2-10 recurring
+`reporting_date=..., policy=..., periods=..., plan_id=..., liquidity_calendar=...)` composes the actual P2-10 recurring
 producer, canonical P2-06 contributions, optional P2-09 comparable periods and
 P2-13 metric readiness in one current verified tenant transaction. It creates no
 HTTP route, frontend calculator, provider call, LLM request, worker or external
@@ -37,13 +37,32 @@ posting to remain present and posted. Missing/unselected counterpart evidence
 withholds that relationship prompt rather than replacing it with a partial claim.
 Pair identity deduplicates reversed/repeated evidence without fabricating matching.
 
-The remaining tenth phase family, potential cash shortfall, requires the actual
-P2-12 ready baseline estimate and dated minimum-headroom producer. It is not
-implemented or registered as a fake READY adapter. P2-14 remains in_progress
-until this real prerequisite and its adapter are delivered and checked. P2-12
-owns the calculation; completing the insight adapter remains P2-14 work, rather
-than an implicit UI/integration deferral. The three named matrix cases are minimum
-evidence obligations, not an approved reduction of the phase rule catalogue.
+The tenth family, `potential_cash_shortfall`, consumes the actual current P2-12
+[baseline liquidity](BASELINE_LIQUIDITY.md) producer for the selected plan. Only a
+ready primary no-future-income result with positive reserve shortfall emits a
+warning. Exact reserve and nominal cash shortfalls, minimum cash, dated minimum
+headroom, currency and horizon remain distinct. Conditional expected income never
+replaces primary cash. Current plan, balance observation and included commitment
+references are typed evidence, not fabricated bank transactions. Missing trusted
+calendar, available semantics, ownership, coverage, reflection or freshness yields
+no quantitative warning. Historical incompleteness alone cannot fabricate a cash
+failure or invalidate an otherwise fully confirmed near-term plan.
+
+Additive0041 extends the closed SQL catalogue and proof with latest selected-source
+balance/namespace/lifecycle evidence. An old quantitative read requires refresh;
+current balance/plan correction invalidates captured content immediately. Old
+rules retain their transaction/occurrence reference types and cannot substitute
+new balance/plan IDs. Shortfall references are checked against the current selected
+plan and balances. At most100 distinct refs; larger liquidity evidence sets emit
+an explicit scope warning instead of a partial quantitative item.
+
+Data-integrity insights sort first, then cash shortfall, then informational items.
+A newly acquired equal balance observation refreshes proof/refs while preserving
+dismissal; only meaningful facts or plan/commitment evidence changes reopen it.
+Other rule suppression and existing CAS/replay/helpfulness/review semantics remain.
+No table, retention rule, transport, household sharing or external recipient field
+is introduced. The current completion evidence belongs in P2-12/P2-14 reports;
+this contract text alone is not passing test or deployment evidence.
 
 `ObservationPolicy(minimum_history, absolute_increase_minor,
 mad_multiplier_numerator, mad_multiplier_denominator, income_delay_days)` is
