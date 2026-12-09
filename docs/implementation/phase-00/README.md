@@ -123,3 +123,9 @@ is proposed at the actual75% milestone; no next-phase or next-task execution is 
 The original dependency table/diagram above is historical: P0-04 additionally
 requires P0-03, and P0-12 additionally requires P0-07. The current schema1 manifest
 is authoritative. IDs, prior reports and evidence remain preserved.
+
+P0-09 public research for500–1,000 connected freelancers/small businesses now has a
+[provider comparison](../../providers/provider-comparison.md) and
+[cost model](../../providers/provider-cost-model.md), submitted for independent
+review. Published rates, assumptions and unknown quotes are separated. This does
+not accept/select a provider or complete P0-09; read its current dated report.

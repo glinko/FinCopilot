@@ -76,7 +76,7 @@ and distinguish the published snapshot from that original baseline.
 | Tasks | Current coordination status | Remaining gate |
 |---|---|---|
 | P0-01–08 | Accepted; P0-08 preserved at da9e59c and reused locally | Separate future deployment gate |
-| P0-09 | Blocked/incomplete; bounded experiments and FinGoal configuration delivered | Full comparison, FinGoal/business/webhook evidence, conditional refresh enablement, costs/rights and independent acceptance |
+| P0-09 | Blocked/incomplete; bounded experiments and FinGoal configuration delivered; [500–1,000-user comparison](docs/providers/provider-comparison.md) and [cost-model research](docs/providers/provider-cost-model.md) drafted for review | Written quotes/package clarification, FinGoal/business/webhook evidence, conditional refresh enablement, costs/rights and independent acceptance |
 | P0-10 | Accepted; source53932d7 / handoff835894f; published main22923a2 | Separate deployment gate |
 | P0-11 | Accepted; handoff4ea4c48, application/test e22ea15, worker harness ad5ee42 | RISK-13 shared broker startup review before enablement; separate rollout gate |
 | P0-12–13 | Accepted at recorded source revisions | No new deployment authorization inferred |

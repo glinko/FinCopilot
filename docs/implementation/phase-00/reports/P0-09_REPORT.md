@@ -1,5 +1,123 @@
 # P0-09 — Provider feasibility: bounded sandbox investigations
 
+## 2026-12-04 submission — public comparison for 500–1,000 connected SMB users
+
+### Status, assignment and baseline
+
+Explicit maintainer assignment: expanded comparison of Plaid, Quiltt, standalone
+FinGoal and useful alternatives, including completeness and price for500–1,000
+users. Follow-up confirmed **all users connect banks**, predominantly freelancers
+and small businesses. This run is documentation/public research only. Overall
+P0-09 remains **blocked/incomplete**; this bounded research is submitted for
+independent review and is not self-acceptance or permission to start Phase1.
+
+The source checkout was on codex/p0-14-ci at
+`c7aa0b39224f07f68d145c82b486bbce5f32de1c`, with unrelated P0-14 working changes.
+Preserved them. A managed worktree was created from local main
+`65043aa87804d7a9e775bf255a5e557f29fd82f5` to exclude unrelated P0-14 commits:
+`C:/Users/admin/.codex/worktrees/p009-provider-comparison/FinCopilot`, branch
+`codex/p0-09-provider-comparison`. The new worktree's baseline `git status --short`
+was clean. Research implementation revision: uncommitted; no push/deployment.
+Python3.14.4 / Windows PowerShell; no dependency installation.
+
+Root instructions, documentation/execution/planning protocols, P0-09 spec,
+provider notes, Phase0 source/coordination and accepted P0-01/P0-08 evidence were
+inspected. P0-08 source da9e59c acceptance and CR-0001 closure are recorded;
+tenant/source/consent invariants and all separate provider/production gates remain.
+This documentation run does not re-certify accepted runtime interfaces. Existing
+provider experiments/reports are historical evidence, not newly executed tests.
+
+### Reconciliation, plan and delivered scope
+
+Reuse historical provider notes and the accepted boundary; no duplicate adapter
+or runtime integration. The missing public comparison/cost deliverables are
+supplied as [provider comparison](../../../providers/provider-comparison.md) and
+[cost model](../../../providers/provider-cost-model.md). User-count assumptions
+are explicit; unknown production rates remain unknown. Model2 bank connections,
+4 financial accounts and300 new transactions/user/month, with connection/volume/
+history/live-balance sensitivities. These load values are assumptions, not user
+measurements. The user supplied cohort/connected-user count only.
+
+Public primary sources were read2026-12-04: Plaid plans/billing/Transactions/Enrich
+and BFM; Quiltt pricing/Connector/integrations/sync; FinGoal products/FAQ; Teller
+pricing/transaction/balance/webhook docs; MX, Mastercard Open Finance, Akoya and
+Ntropy materials linked in the deliverables. No private Dashboard quote was read,
+vendor contacted, account created, key requested, provider-data API called, trial
+activated, paid usage committed or financial payload transmitted. No subagents.
+
+Findings: direct FinGoal Insights is enrichment while Link Money adds aggregation;
+public unit rates for either were not established. Public Teller transaction and
+live-balance prices support exact calculations, but a low transaction bill is not
+a full live-balance dashboard price. Quiltt's public Builder package and Connector
+limits are inconsistent and require written clarification; its MAU-based arithmetic
+is explicitly conditional. Plaid unit pricing is quote/Dashboard-dependent, so
+hypothetical sensitivities are labeled, never presented as actual prices.
+
+### Validation and acceptance mapping
+
+Full backend/frontend/PG/provider suites are not required or represented as run
+for this docs-only change. Actual local checks:
+
+| Command / check | Exit | Result |
+|---|---|---|
+| `python scripts/check_repository.py --syntax` |0|421 text files; no hygiene/syntax findings; heuristic, not security certification |
+| Execute the cost model's Python block using the wrapper below |0|15 table rows /36 monetary cells match exact Decimal calculations |
+| Local Markdown target/newline verification over the five changed documents |0|57 local targets exist; final newlines present |
+| `git diff --check` |0|No whitespace errors in tracked changes; new documents also passed repository hygiene |
+| Baseline `git status --short`, final diff/status review |0|Only five documentation files in the isolated change; no runtime/manifest changes |
+
+The initial combined validation wrapper exited1 after arithmetic passed: executing
+the example in the wrapper's own namespace reused its `p` variable. Corrected the
+wrapper to execute with an isolated dictionary; rerun passed arithmetic and links.
+No price/table assertion failed and no provider result is inferred from this fix.
+
+Exact arithmetic reproduction wrapper, passed to `python -` from repository root:
+
+```python
+from pathlib import Path
+import re
+model_path = Path('docs/providers/provider-cost-model.md')
+code = re.search(r'```python\n(.*?)\n```', model_path.read_text(encoding='utf-8'), re.S).group(1)
+exec(compile(code, str(model_path), 'exec'), {})
+```
+
+| Criterion | This submission / remaining gate |
+|---|---|
+| TEST-001 dated official evidence | Expanded linked public-source comparison; not a new operational provider test |
+| TEST-006 costs | Published-price arithmetic and exact hypothetical sensitivities; private unit quotes, contract terms and rights still missing |
+| TEST-002/003/004/005 | Existing synthetic evidence preserved; no new live coverage, FinGoal enrichment, signed-webhook or lifecycle experiment |
+| Final provider decision / ADR-013 | Research shortlist only; ADR remains reserved/proposed, no accepted selection |
+| Independent acceptance | Pending; overall task remains blocked; manifest status/accepted count unchanged |
+
+### Security, documentation and planning handoff
+
+No code, schema, migration, provider registration, secret, data permission,
+retention policy, deployed resource or accepted architecture changed. Rollback is
+documentation-only; preserve historical checkpoints below. Recommendations require
+tenant/config/actor scopes, explicit consent, source/enrichment separation, exact
+Money, truthful freshness and reviewed external-processor rights. No customer
+data, cross-tenant vendor identity matching, tax eligibility or unapproved AI use.
+
+Documentation impact: create the two task-required research documents; append
+this dated submission; add a factual research link in ROADMAP and the phase pack
+README. Existing provider experiment notes remain accurate and unchanged. No new
+manifest schema/status or accepted ADR. Required local links, whitespace, source
+hygiene and exact table arithmetic must pass before handoff.
+
+Rolling-wave: main baseline records12/16 accepted Phase0 tasks (75%). This bounded
+submission changes no accepted task count, phase closure or execution permission.
+The active source checkout also contains a later unapproved Phase1 draft planning
+pack; it is not imported/reverted by this older-main-based worktree. PLAN-01-001
+must carry quote/rights, conditional capability and business-coverage questions;
+PLAN-02-001 must retain history/freshness/currency limits. No new phase pack or
+downstream implementation is part of this run.
+
+Next safe work: obtain written package/quote answers (maintainer sends/authorizes
+contact), then separately authorize comparable synthetic enrichment tests. Quiltt
+refresh enablement, actual FinGoal/business/webhook results, commercial rights and
+independent P0-09 acceptance remain open. Missing prices are not free access and
+public research does not resolve production security/legal gates.
+
 ## 2026-12-04 checkpoint — FinGoal Sandbox configured
 
 Maintainer requested roadmap refresh, FinGoal connection, then a separate P0-10
