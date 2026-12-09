@@ -58,8 +58,11 @@ class Posting:
             any(type(value) is not UUID for value in (self.id, self.account_id, self.workspace_id))
             or not isinstance(self.amount, Money)
             or type(self.date) is not Date
+            or type(self.account_type) is not str
             or self.account_type not in CASH | {"credit_card", "loan", "other"}
+            or type(self.status) is not str
             or self.status not in {"pending", "posted", "removed"}
+            or type(self.economic_type) is not str
             or self.economic_type not in ECONOMIC_TYPES
             or type(self.classification_confirmed) is not bool
         ):
@@ -92,7 +95,8 @@ class Candidate:
 
     def __post_init__(self) -> None:
         if (
-            self.kind not in KINDS
+            type(self.kind) is not str
+            or self.kind not in KINDS
             or type(self.source_id) is not UUID
             or type(self.target_id) is not UUID
             or self.source_id == self.target_id
@@ -205,7 +209,9 @@ class CurrentLink:
 
     def __post_init__(self) -> None:
         if (
-            self.kind not in KINDS
+            type(self.kind) is not str
+            or self.kind not in KINDS
+            or type(self.state) is not str
             or self.state not in STATES
             or type(self.source_id) is not UUID
             or (self.target_id is not None and type(self.target_id) is not UUID)
