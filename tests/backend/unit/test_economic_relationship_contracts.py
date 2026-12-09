@@ -30,7 +30,7 @@ def draft(**updates):
         pytest.param("1e3", id="exponent"),
         pytest.param(1, id="integer-not-string"),
         pytest.param(True, id="boolean-not-string"),
-        pytest.param(str(2**63 + 1), id="beyond-magnitude-bound"),
+        pytest.param(str(2**63), id="beyond-positive-money-bound"),
     ],
 )
 def test_relationship_amount_requires_exact_positive_bounded_integer_text(amount):
@@ -62,6 +62,24 @@ def test_relationship_draft_rejects_self_link_and_retains_exact_money():
     selected = RelationshipDraft.model_validate(draft(matched_amount_minor="9007199254740993"))
     assert selected.matched_amount_minor == "9007199254740993"
     assert selected.currency == "USD" and selected.currency_exponent == 2
+
+
+def test_manual_relationship_amount_uses_existing_positive_money_boundary():
+    maximum = str(2**63 - 1)
+    assert (
+        RelationshipDraft.model_validate(draft(matched_amount_minor=maximum)).matched_amount_minor
+        == maximum
+    )
+    values = {
+        "expected_revision": 1,
+        "evidence_revision": "b" * 64,
+        "state": "confirmed",
+        "request_id": uuid4(),
+        "matched_amount_minor": maximum,
+    }
+    assert RelationshipReview.model_validate(values).matched_amount_minor == maximum
+    with pytest.raises(ValidationError):
+        RelationshipReview.model_validate({**values, "matched_amount_minor": str(2**63)})
 
 
 @pytest.mark.parametrize(
