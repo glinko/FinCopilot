@@ -1,8 +1,12 @@
 # P2-26 — Shared presentation and principal preference
 
-Status: in_progress. Explicit maintainer assignment: approval of the proposed
-P2-26 independent dashboard foundation, 2026-12-09. No phase acceptance, remote
-push, main integration, publication or MODERN activation is included.
+Status: completed; closure_mode: implementer_verified, 2026-12-09.
+Verified implementation/test revision: `dde832c670ed580e3c3f1c332031125af4b0607c`.
+Explicit maintainer assignment: approval of the proposed P2-26 independent
+dashboard foundation. Closure follows [STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md).
+No phase acceptance, main integration, application publication or MODERN activation.
+Source handoff uses a separate feature branch under the maintainer's existing
+GitHub publication instruction; it does not authorize merging or deploying it.
 
 ## Baseline and ownership
 
@@ -155,3 +159,82 @@ no worker/DB test had started. The web child was allowed to finish before source
 updates. The fixture now returns to A and refreshes active proof, preserving the
 original version-conflict assertions. The candidate is refrozen for final checks;
 no outer-pipeline success or final browser pass is inferred from eaddf92.
+
+## Final verification and closure
+
+All final runtime checks passed on clean, frozen **dde832c**. Native Linux
+toolchain is the repository's locked Python3.12/uv0.13.12, Node24.22.3/pnpm10.34.9.
+No dependency/lockfile change. All41 migration pins verify, including the40
+unchanged predecessors; p226_pref1 is sealed. Only the approved task closes.
+
+| Check / actual command | Exit | Actual result |
+|---|---|---|
+| `.venv/bin/python scripts/ci-check.py python` | 0 | 1390units/68.12s, zero skips; strict XML validated;179mypy modules;264formatted files and93unchanged debt;168repository checks(one existing Linux omission of a Windows-only DPAPI case),22bootstrap and26infrastructure checks |
+| `.venv/bin/python scripts/ci-check.py web` | 0 |147Vitest cases/53.57s, ESLint(no new warnings), web/client types, generated API/OpenAPI drift checks and production Next build pass |
+| `scripts/verify-workers.py --task-checks --evidence-dir <private>` | 0 |299actual PostgreSQL/RabbitMQ cases/767.72s, exact required identities, zero skips; installed presentation/worker source hashes match |
+| `scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir <private>` | 0 | Clean1/3.06s, real0006upgrade/recovery1/1.80s, privacy prepare1/17.21s; actual protected dumps/restores, suppress/verify, IDs/history/nulls/currency totals/owner/ACL/RLS and DB-loss readiness503/liveness200 pass |
+| New presentation restore hooks in that same owned profile | 0 | Explicit MODERN choice, revision1, modification time, legacy CLASSIC default and first-availability cutover survive the full real pg_dump/restore; workspace suppression does not erase global identity metadata |
+| `scripts/verify-tenant-identity.py` | 0 | Actual isolated Keycloak OIDC/PKCE, individual identity, CSRF/stale/foreign denial and real financial/portal/privacy regressions. New Settings save/reload and A/B preference continuity pass; new invalid-CSRF/stale-revision/foreign-principal writes are denied |
+| `scripts/verify-tenant-frontend.py` | 0 |13actual browser scenarios, including new presentation controls at320/390/768/1440px, persistence after tenant switch/reload, and retained product/roadmap draft/DOM/scroll regressions |
+| Pinned Gitleaks8.30.1, redacted incremental Git scan48aabe4..dde832c | 0 | No findings; this is not a new whole-history/dependency/container scan |
+
+The first frozen native worker invocation after web build was refused before
+execution because Next generated five standard lines in tracked next-env.d.ts.
+Only that exact reviewed generated delta was restored to its committed contents;
+no application implementation was altered. The failed log and empty export
+directory remain historical. The `-r2` worker/migration/browser pipeline then
+returned0 in full. Future operators should inspect/restore only this known
+generated declaration after host builds and confirm clean Git before strict
+source-bound export; never discard an unexpected diff.
+
+Private custody: `/srv/fincopilot/deployment-records/p226-unit-dde832c`,
+`p226-workers-dde832c-r2`, `p226-migrations-dde832c-r2` and corresponding
+`p226-final-*-dde832c[-r2].log`. All five successful receipt/XML pairs were
+verified with `pytest-evidence-export.py:verify_saved` against the unchanged
+frozen native Git source before metadata edits. Export files are0600 in0700
+directories; diagnostics/credentials are not copied into the repository.
+
+| Profile | Cases/skips | Sanitized XML SHA256 |
+|---|---|---|
+| unit |1390/0|7fefe0650c853b4675cfc2d92c5e8ad2837bc0efa6b578f60b868e061ace4d1d|
+| workers-task-checks |299/0|0dc6d64af08264de5c5c2ad7c5b335844e6b160fc2985d81565664e4f7bcecf7|
+| backend-clean |1/0|2ce427c4f52e3570471b6be4e72c152ff315c579e86c0f78d8f4cfadd7e99b55|
+| backend-recovery |1/0|0c4adf1bdcd14ec7c56e5e1b10506ae8902f9093efd7ca209e9963a61a11b32e|
+| backend-privacy-restore |1/0|fea1630a8f22f1fece14cc906f58ceff5142053fece2c6822177576bdc1a4d86|
+
+## Acceptance evidence — bounded P2-26 delivery
+
+| Criterion | Actual evidence / boundary |
+|---|---|
+| PREF-01 | One principal row across actual A/B sessions and devices, other principals retain their own state; no tenant override or role grant |
+| PREF-02 | Deterministic boundary/explicit precedence units and actual SQL first cutover/disable/re-enable tests; joining tenants cannot change users.created_at |
+| PREF-03 | Real competing CAS writes, reset tombstone/ABA rejection, denied runtime/worker activation/raw access, failed-save and late-reply browser/unit cases; saved MODERN survives fallback |
+| PRIV-01 | Current-principal read/reset, lifecycle contract, forced RLS/private functions and full real restore sentinel. Global identity deletion remains outside ADR-025 |
+| MOD-02 | Shared existing DTO identity/exact amount/canonical resource/data revision contract; no second engine/API/store. Integrated financial screen parity remains the actual P2-16/27/50 consumer obligation |
+| MOD-03 | Shared live authority+data revision checks, save/discard/cancel/failure paths and unchanged canonical href/filters; Settings and existing authenticated draft/scroll browser regressions pass |
+| USR-17-AC1–3 | P2-26 shared preference/contracts portion verified; the whole story is not declared delivered before actual CLASSIC/MODERN consumer integration. TAN-05 remains a discussion draft |
+
+## Final documentation, security and planning assessment
+
+Required docs are complete for this step: architecture/API/generated client,
+access/classification/retention/threat boundaries, MODERN handoff, README/roadmap,
+own report/manifest and sanitized customer progress. Existing source consent,
+finance/portal roles and producer reports/migrations are unchanged. No provider,
+external notifications, worker activation, new cloud service or infrastructure.
+
+At this branch's verified baseline, closure changes only P2-26:13of52listed steps
+completed, no approved mandatory percentage, no50/75% milestone or phase closure.
+Phase3/4 planning gaps and deferrals remain as recorded above. Last remote main
+observation remains48aabe4; its P2-12pending/P2-14in_progress flags do not describe
+the other agent's unpushed progress. Do not overwrite that agent's work or statuses.
+
+Known limits/owners: MODERN rendering and activation P2-27; actual analytics
+transport/financial screens P2-15/16–20; tenant presets P2-50; broader privacy and
+offboarding under their approved tasks. Load/1M, full dependency/container scans
+and inherited security follow-ups are unchanged/not rerun, never reported passed.
+
+Integration handoff: serialize shared app router/OpenAPI/client/manifest changes.
+If P2-12/14 introduces another migration head, retain both sealed histories and
+add a reviewed empty merge revision, then rerun combined migration/restore and
+affected regressions before deployment. Keep MODERN disabled until its actual
+consumer is ready. No automatic next task, main merge or review rollout.

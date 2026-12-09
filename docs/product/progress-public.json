@@ -413,6 +413,11 @@
       "accepted": true,
       "evidence": "implementer-verified-explicit-planning-inputs-and-scoped-commitments",
       "revision": "9b15e7644c74416bb54b0988a69d2d949286176a"
+    },
+    "P2-26": {
+      "accepted": true,
+      "evidence": "implementer-verified-principal-presentation-cas-and-shared-view-contracts",
+      "revision": "dde832c670ed580e3c3f1c332031125af4b0607c"
     }
   },
   "report_summaries": {
@@ -472,7 +477,7 @@
     "P2-22": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-23": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-26": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-26": "Account-wide presentation preference with concurrent-edit protection, stable defaults and safe fallback. Shared financial view and navigation contracts are verified; MODERN screens remain P2-27 and are unavailable in this release.",
     "P2-27": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-28": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-29": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -623,6 +628,13 @@
     "P2-14": [
       "Verified on Linux: 1,375 unit tests and 294 PostgreSQL/RabbitMQ scenarios, with no mandatory skips. Includes 142 new unit cases and 31 new database cases.",
       "Current clean/real0006upgrade/privacy restore, types/style/OpenAPI/redacted scanner checks pass. Non-null feedback restore/suppression and atomic scoped reset verified; P2-14 cash-shortfall remains not_run."
+    ],
+    "P2-26": [
+      "1390 backend unit tests and 299 real PostgreSQL/worker scenarios passed without skips.",
+      "147 frontend tests, production build and generated API contracts passed.",
+      "Clean schema, legacy upgrade and protected database restore preserved data, permissions and presentation choices.",
+      "Real Keycloak sign-in, save/reload and cross-organization preference continuity passed.",
+      "13 browser scenarios passed, including responsive presentation settings and draft/scroll regressions."
     ]
   },
   "limitations": {
@@ -820,7 +832,9 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-26": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "MODERN rendering and activation require P2-27; PROFESSIONAL is unsupported.",
+      "Financial dashboard integration and tenant presets retain their own verification gates.",
+      "Implementation completion is separate from main integration, phase acceptance and review deployment."
     ],
     "P2-27": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -913,6 +927,7 @@
     }
   ],
   "changelog": [
+    "2026-12-09: P2-26 shared presentation contracts and account-wide preference verified; MODERN rendering and review deployment remain separate.",
     "2026-12-09: main includes c280381 and verified P2-11/P2-14 progress. Published review-20261209-p211-c98cd65 with schema40, preserved data/rights, normal HTTPS browser and six healthy services. 12 of52 steps closed; P2-14 in progress. CI browser/image follow-ups remain visible.",
     "2026-12-09: P2-11 verified at 9b15e76. Parallel P2-14 has nine tested rule families and feedback; its shortfall rule awaits real P2-12. 1,375 unit tests, 294 database/broker scenarios, clean setup, upgrade and privacy restore passed. 12 of 52 steps closed; application rollout separate, load testing deferred.",
     "2026-12-09: P2-09/P2-10 verified at10668cf: qualified comparisons and protected recurring evidence/reviews.1233 units/263 PG-broker plus clean/legacy/privacy restore.11 of52 listed closed; load deferred; no app rollout.",
@@ -962,6 +977,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-11"
+    "checkpoint": "P2-26"
   }
 }

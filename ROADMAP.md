@@ -1,9 +1,11 @@
 # Financial Copilot — Development Roadmap
 
-P2-26 dashboard foundation is in progress on a separate worktree/branch alongside
-P2-12/14. [Task evidence](docs/implementation/phase-02/reports/P2-26_REPORT.md)
+P2-26 dashboard foundation is implementer_verified atdde832c on its separate
+branch alongside P2-12/14:1390units,299realPG/broker,147web cases, migration/restore,
+actual Keycloak and13browser scenarios pass. [Task evidence](docs/implementation/phase-02/reports/P2-26_REPORT.md)
 distinguishes shared presentation metadata from P2-27 MODERN delivery and release.
-No new task completion, percentage or application publication is claimed here.
+13of52listed steps closed on this branch; mandatory percentage/phase acceptance
+remain unapproved. No application publication or MODERN activation.
 
 Interactive architecture and task evidence: [Platform Observer](docs/operations/PLATFORM_OBSERVER.md).
 Route `/observer` is a separate application feature; see its report for actual

@@ -321,7 +321,7 @@ tasks:
   report: reports/P2-25_REPORT.md
 - id: P2-26
   name: Shared presentation contracts and mode preference
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:
