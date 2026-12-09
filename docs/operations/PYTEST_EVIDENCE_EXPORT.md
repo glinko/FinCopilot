@@ -73,3 +73,13 @@ checkpoint validation, SQL deadlines, owned synthetic services and cleanup apply
 Checkpoint XML alone does not prove the subsequent restore; preserve exit0 and
 recovery/restore checks from the native harness log. Use a fresh private evidence
 directory for each source-bound invocation. Neither option increases SQL timeouts.
+
+For analytics changes that affect sync/privacy, `python scripts/verify-workers.py
+--task-checks --evidence-dir <existing-private-directory>` selects an exact bounded
+`workers-task-checks` profile on the same disposable real PostgreSQL/RabbitMQ
+resources. It includes the current analytics/manual cases and112 reviewed existing
+attribution/quality/initial/incremental/reconciliation/privacy cases; each new task
+adds its fixed identities. No omission is allowed, and this is not the default full
+workers profile. SQL/task/process budgets and ownership/cleanup stay unchanged.
+The repeated-erasure authority-rollback fault runs last. No deferred load profile
+or production/provider activation is selected by this option.

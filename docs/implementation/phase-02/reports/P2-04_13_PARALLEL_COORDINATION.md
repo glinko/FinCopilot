@@ -65,3 +65,27 @@ No numeric mandatory denominator/percentage or phase acceptance is inferred.
 Phase3 broad authoring and Phase4 predictive specification proposal retain their
 existing deferrals/owners; no50/75-percent milestone is invented from52 listed tasks.
 Stop after this pair at verified closure or the actual unresolved decision.
+
+## Actual pre-change database baseline and harness coordination
+
+Atc83c4bde3ea9f46d0d013fc703704fe2c0604719, existing real PG/Redis task profile
+exited0:35passed/53.42s, no skips; adapted sealed0033 function-only rollback
+proved with revision ledger unchanged. No broker scenario was run by that DB-only
+profile. Private source-bound receipt is in deployment-records/p20413-baseline-
+evidence-c83c4bd. Owned test resources were removed; live review untouched.
+
+The readiness bridge changes the real sync writer, so the next bounded regression
+profile must also run actual broker-backed initial/incremental/reconciliation,
+attribution, data-quality and privacy cases. Root adds an opt-in verify-workers.py
+--task-checks profile using the exact existing real PG/RabbitMQ harness and fixed
+SQL/task/process budgets; default full workers is unchanged. Static reviewed112
+legacy identities plus35 baseline identities are enforced with zero skips before
+new task cases are added. The repeated-erasure authority-rollback fault runs last.
+This is not a load or exhaustive full-worker regression claim.
+
+Local harness validators/export controls:27passed,101subtests,2.01s. An initial
+attempt loaded an external JSON case inventory, which correctly failed the frozen
+standalone validator (no __file__). Inventory is now literal in the source-bound
+validator; no receipt/provenance guard was relaxed. The new native profile remains
+not_run until recorded below. Independent agent reviewed the root rollback change
+and found no confirmed defect; its actual PG execution is the baseline above.

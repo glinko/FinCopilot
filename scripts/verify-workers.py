@@ -22,9 +22,10 @@ EXPORT = importlib.util.module_from_spec(EXPORT_SPEC)
 EXPORT_SPEC.loader.exec_module(EXPORT)
 
 
-def main(evidence_dir=None):
+def main(evidence_dir=None, task_checks=False):
+    profile = "workers-task-checks" if task_checks else "workers"
     exporter = (
-        EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, ("workers",))
+        EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, (profile,))
         if evidence_dir is not None
         else None
     )
@@ -233,9 +234,23 @@ def main(evidence_dir=None):
                 # keep actual broker evidence exhaustive for the other cases.
                 "--ignore=tests/backend/integration/test_mock_golden.py",
             ]
-            runner = r"""import json,re,subprocess,sys
+            if task_checks:
+                command = command[: command.index("tests/backend/integration")] + [
+                    "tests/backend/integration/test_manual_import.py",
+                    "tests/backend/integration/test_analytics_scope.py",
+                    "tests/backend/integration/test_analytics_races.py",
+                    "tests/backend/integration/test_attribution.py",
+                    "tests/backend/integration/test_data_quality.py",
+                    "tests/backend/integration/test_initial_sync.py",
+                    "tests/backend/integration/test_incremental_sync.py",
+                    "tests/backend/integration/test_reconciliation.py",
+                    "tests/backend/integration/test_privacy_lifecycle.py",
+                    # This deliberate authority-rollback fault must run last.
+                    "tests/backend/integration/p125_privacy_cases.py",
+                ]
+            runner = r"""import json,os,re,subprocess,sys
 from pathlib import Path
-process=subprocess.Popen(COMMAND,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+process=subprocess.Popen(COMMAND,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1,env={**os.environ,**EXTRA_ENV})
 output=[]
 for line in process.stdout:
  output.append(line)
@@ -245,7 +260,9 @@ for line in process.stdout:
 code=process.wait()
 (sys.stderr if code else sys.stdout).write(''.join(output))
 sys.exit(code)
-""".replace("COMMAND", repr(command))
+""".replace("COMMAND", repr(command)).replace(
+                "EXTRA_ENV", repr({"FINCOPILOT_P125_PROFILE": "privacy"} if task_checks else {})
+            )
             print("Running actual PostgreSQL and broker/worker failure scenarios.", flush=True)
             # Full Phase0 integration now includes six maximum-history demos,
             # consent races and real worker failures; per-SQL/task limits stay fixed.
@@ -269,7 +286,7 @@ sys.exit(code)
                         "python",
                         "/app/scripts/ci-pytest-evidence.py",
                         "--profile",
-                        "workers",
+                        profile,
                         "--report",
                         "/tmp/ci-pytest.xml",
                         timeout=30,
@@ -280,7 +297,7 @@ sys.exit(code)
                 flush=True,
             )
             if exporter is not None:
-                exporter.from_runner(compose, "workers")
+                exporter.from_runner(compose, profile)
         except STACK.StackError:
             try:
                 diagnostics = compose("logs", "--no-color", "--tail", "60", "rabbitmq", timeout=20)
@@ -312,6 +329,11 @@ if __name__ == "__main__":
         type=Path,
         help="Opt-in successful sanitized JUnit export to an existing private mode0700 directory.",
     )
+    parser.add_argument(
+        "--task-checks",
+        action="store_true",
+        help="Run exact analytics/attribution/sync/privacy cases on the same owned real PG/broker; no load profiles.",
+    )
     arguments = parser.parse_args()
     try:
         with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
@@ -319,7 +341,7 @@ if __name__ == "__main__":
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise STACK.StackError("Another backend verification owns the compact VM") from None
-            main(evidence_dir=arguments.evidence_dir)
+            main(evidence_dir=arguments.evidence_dir, task_checks=arguments.task_checks)
     except STACK.StackError as error:
         raise SystemExit(str(error)) from None
     except Exception:
