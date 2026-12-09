@@ -2,19 +2,16 @@
 
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
-Current decision: Phase1/P1-26 accepted at26c49d2; main integration recorded at
-ccbeb12. The maintainer explicitly assigned P2-01 against this52-step plan. P2-01 is now
-maintainer-confirmed after verification at9aca5c8. The explicitly authorized
-parallel P2-02/03 batch is implementer_verified atd949a1c;3/52 listed steps closed,
-49 pending, no mandatory percentage.
-See the [P2-01 report](reports/P2-01_REPORT.md) and refreshed reconciliation.
-No remaining predecessor-acceptance question or Safe to Spend placement question
-is reopened. Load testing stays deferred; no bulk phase execution is implied.
-The maintainer authorized preparing/publicly listing this pack, integrating MODERN
-and Quiltt MX/Finicity, correcting stale documentation and merging to main.
-Historical checklist visibility alone did not authorize execution. The explicit P2-01 assignment and bounded parallel P2-02/03 continuation are
-recorded above; later steps
-follow the existing one-task authorization policy and Phase2 closure stays independent.
+Current decision: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
+P2-01/02/03 are maintainer-confirmed. The next explicitly authorized parallel
+P2-04/P2-13 batch is implementer_verified atbdec9b2341760f84042e44539f5b4e3af4e0eb72:
+5 of52 listed steps closed,47pending, no mandatory percentage. Actual187 scoped
+PG/broker cases,978units and migration/recovery passed; reports preserve exact
+source and limits. Runtime remainsb055940/0032 review/synthetic.
+The existing independent Phase2 completion gate and current-source continuation
+rules remain. This bounded pair does not authorize another task chain, load,
+provider activation, push/main merge or app deployment. Broader Phase3 planning
+remains deferred; Phase4 is a proposal, not implementation permission.
 
 [Manifest](implementation.yaml) · [Phase specification](../../phases/PHASE_02_FINANCIAL_ANALYTICS.md)
 · [Provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md)
@@ -206,3 +203,13 @@ clean/upgrade/privacy-restore and889unit checks are source-bound in the two repo
 No HTTP/UI calculator or active cache is implied. P2-04 consumes economic evidence;
 P2-13 can independently extend trusted coverage before comparative analytics.
 The bounded authorized batch ends here; no further step is dispatched implicitly.
+
+
+## P2-04/P2-13 integrated handoff
+
+[Economic relationships](../../architecture/ECONOMIC_RELATIONSHIPS.md) and
+[metric readiness](../../architecture/ANALYTICS_READINESS.md) now accompany the
+current scope/catalogue. Source-bound actual evidence and limitations are in
+[coordination](reports/P2-04_13_PARALLEL_COORDINATION.md), [P2-04](reports/P2-04_REPORT.md)
+and [P2-13](reports/P2-13_REPORT.md). Matching/interpretation and later calculators
+consume these contracts; they never treat a saved readiness result as authority.

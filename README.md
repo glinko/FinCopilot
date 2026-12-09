@@ -1,5 +1,14 @@
 # Financial Copilot
 
+Current development: Phase2, checkpointP2-13; P2-01/02/03/04/13 completed,47 of52
+listed steps pending. Economic relationship lifecycle and metric-specific readiness
+are verified in [the bounded parallel report](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
+The application remains `review-20261208-p12325-b055940`, schema `p123_0032`,
+review/synthetic; source/roadmap progress does not imply an application rollout.
+Load testing remains deferred.
+
+The following dated checkpoints preserve historical evidence.
+
 Latest roadmap-only refresh from5d6ed79 at2026-12-08T11:57:20Z:
 Phase1/P1-20,20 completions, no percentage, stale=false, HTTPS200. Actual runtime
 release/images/start times are unchanged; application remains91255b1/0028.
@@ -25,7 +34,7 @@ isolated review profile, validated repository snapshots, protected uploads and
 encrypted recovery. Task/source acceptance is recorded separately.
 [Accepted source and publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md)
 distinguish source acceptance, deployed runtime and final task acceptance.
-Latest verified review release is `review-20261207-p119-91255b1`, schema `p118_0028`;
+At the P1-19 checkpoint the verified review release was `review-20261207-p119-91255b1`, schema `p118_0028`;
 see the [publication receipt](docs/implementation/review-environment/P1-19_PUBLICATION.md).
 The P1-19 publication checkpoint had19 closed steps through maintainer-accepted P1-19 at17792b5,
 with tested source dccfa6c/schema0027. The bounded large-demo reset repair is

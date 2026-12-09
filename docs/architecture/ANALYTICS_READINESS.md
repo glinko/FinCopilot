@@ -82,8 +82,9 @@ Proof is derived scoped metadata, not another financial store or bearer grant.
 actual0034 privacy wrapper rather than copying applied predecessor code. Private
 canonical/source proofs do not enter recipient fields or logs. Current authority
 is rechecked on each use; no cache may serve a formerly ready report after loss.
-Actual PG/broker/restore/races and source-specific tests remain pending until
-coordinator execution. Local carrier/type/unit checks do not substitute for them.
+Actual bounded PG/broker/race, migration/recovery and unit checks passed at
+bdec9b2; see the source-bound P2-13 report for exact commands, fixtures and limits.
+Local checks or source review alone never substitute for these results.
 
 The SQL reader returns only closed state/reason, generation/revision and source
 origin/interval/observed clock. Binding/run IDs, manifests and generation proofs
@@ -221,7 +222,7 @@ to implement this existing contract. Clearly named synthetic profiles supply
 only test ages and exact boundary/future/expiry oracles; those values are never
 copied into product defaults or provider claims.
 
-The proposed evaluation clock comes from trusted backend composition, not an HTTP
+The evaluation clock comes from trusted backend composition, not an HTTP
 claim that can backdate a current estimate. Explicit historical as-of analysis
 must remain labeled separately from current readiness; deterministic fixture
 clocks and ages establish tests only.

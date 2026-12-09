@@ -1,6 +1,6 @@
 # P2-04 — Economic relationship model and review states
 
-Status: in_progress. No step/phase closure or deployment claim.
+Status: completed; closure_mode: implementer_verified. No step/phase closure or deployment claim.
 
 ## Authority, baseline and ownership
 
@@ -134,3 +134,70 @@ canonical checks are unchanged and still run; no evidence becomes a capability.
 The independent test lane owns an actual concurrent getter/review regression.
 This fix has local Ruff/diff validation only; source-bound PostgreSQL race evidence
 must come from the coordinator before closure.
+
+
+## Integrated source and actual broker-backed verification
+
+Integrated implementation/test source: `bdec9b2341760f84042e44539f5b4e3af4e0eb72`, branch
+`codex/p2-04-13-analytics-model`, isolated `p20413-integration/FinCopilot`.
+`python scripts/verify-workers.py --task-checks --evidence-dir
+/srv/fincopilot/deployment-records/p20413-worker-evidence-bdec9b2` exited0:
+**187passed/371.28s, zero skips** on actual isolated PostgreSQL/RabbitMQ.
+The strict source-bound sanitized receipt includes all75 mandatory scoped task
+identities plus112 prior attribution/quality/sync/reconciliation/privacy cases.
+Installed source hashes matched. Owned test services were removed; live review
+was untouched. This is the bounded relevant regression, not the default full
+worker suite or load testing. Final migration/quality/secret checks still await
+completion before the delegated step closure below.
+
+The actual reader/review fence passed: after a held confirmed-to-rejected review,
+the blocked getter returns the committed rejection and exact new revision. F2-016
+executes partial/multiple and competing refunds with both-endpoint caps; F2-017
+uses the existing real pending-to-posted canonical normalizer without duplicate
+identity/counts; F2-019/020 preserve source revisions and exact mixed allocations
+while invalidating the affected relationship. REL-01 preserves rejection and
+requires review for heuristic equality. No current provider supplies an explicit
+economic linkage proof, so no automatic positive is fabricated; source identity
+is not economic meaning. Export/erasure/reset tests cover current other-endpoint
+rights, real database fences, mixed lexical keysets and128+2 child batches.
+
+
+## Verified step closure and final handoff
+
+Status: completed; closure_mode: implementer_verified under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md). Implemented/tested
+revision `bdec9b2341760f84042e44539f5b4e3af4e0eb72`. All assigned scope and mandatory checks now conform to
+the accepted plan/ADRs; no unresolved material decision remains. Early pending
+signoff/native-check statements above preserve history and are superseded by
+this actual integrated evidence. No human or independent phase acceptance is claimed.
+
+Actual isolated Linux commands at that clean source, all exit0:
+
+- `python scripts/verify-workers.py --task-checks --evidence-dir /srv/fincopilot/deployment-records/p20413-worker-evidence-bdec9b2`:187passed/371.28s, zero skips; exact75-task plus112 predecessor cases, real PostgreSQL/RabbitMQ, installed-source audit and owned cleanup.
+- `python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir /srv/fincopilot/deployment-records/p20413-migration-evidence-bdec9b2`:clean1/2.95s, recovery1/1.77s, privacy checkpoint1/6.00s plus genuine protected0006 dump/restore/upgrade to0035, idempotence/ACL/RLS and actual suppression/verification phases. Existing restore scenarios are not relabelled as newly seeded nonempty relationship/history-proof backup vectors.
+- `python scripts/ci-check.py python`:978units/64.18s without skips;167repository tests/3.750s with one Windows-only omission;22Proxmox and26infrastructure tests;153sourcefiles mypy; Ruff, format214files plus94unchanged legacy, offline lock consistency and full hygiene/syntax passed. This reuses the existing compatible Linux3.12.3 operator venv; database/broker tests use the pinned3.12.16 test image. No interpreter/runtime change is made.
+- `python scripts/export-openapi.py --check`:actual API schema unchanged, exit0. No HTTP/UI/client change, new browser flow or expanded recipient fields requires fabricated new E2E evidence.
+- Existing checksum-installed Gitleaks, redaction100%, range51a9c43..bdec9b2:zero findings; the unchanged scanner's adjacent generic-key and synthetic-canary negative controls also passed. This is no new CVE/container-scan or production-readiness claim.
+
+Sanitized worker, three migration and978-unit evidence pairs were separately
+reverified with `verify_saved` against the exact clean source. Unit export is
+truthfully labelled local_report_validated_against_checkout after this actual
+owned execution, not arbitrary imported XML. Private unit receipt directory:
+`/srv/fincopilot/deployment-records/p20413-unit-evidence-bdec9b2`.
+New0034/0035 migration fingerprints are sealed after actual successful checks;
+all33 earlier migration bytes/pins remain unchanged. Forward repair or protected
+restore preserves history; no SQL deadlines are increased.
+
+Documentation impact is completed: contracts, privacy/classification/retention,
+source reports/specifications, manifest, README/reconciliation/ROADMAP and public
+metadata align. Only P2-04/P2-13 advance. Phase2 remains in_progress:5 closed of52
+listed steps,47pending, no approved mandatory denominator/percentage or phase
+closure. P2-05/06 and later consumers must revalidate actual source/authority and
+implement their own calculations; they are not dispatched by this closure.
+Operational metric ages stay unconfigured; named test ages establish neither
+Sandbox defaults nor provider SLAs. Hosted source coverage needs actual adapter
+proof in P2-25/29. Phase3 broad planning, Phase4 proposal, load/1M, provider,
+commercial/privacy and P0 security follow-ups retain existing owners/conditions.
+No push, main merge, Actions, new infrastructure/provider activation or app
+rollout. Published application remains b055940/schema0032 review/synthetic;
+roadmap-only publication is recorded separately below.

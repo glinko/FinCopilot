@@ -46,7 +46,7 @@ tasks:
   report: reports/P2-03_REPORT.md
 - id: P2-04
   name: Economic relationship model and review states
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -146,7 +146,7 @@ tasks:
   report: reports/P2-12_REPORT.md
 - id: P2-13
   name: Analytics readiness and data-quality extensions
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

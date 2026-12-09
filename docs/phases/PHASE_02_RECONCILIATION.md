@@ -187,3 +187,20 @@ Coverage remains bounded local/selected grants; P2-13 must prove complete period
 readiness. No future economic/spending/liquidity calculator is claimed. Current
 count3/52 listed,49pending, no mandatory denominator or phase acceptance; Phase3
 broad authoring/Phase4 predictive proposal keep their existing later owners.
+
+
+## Current integrated P2-04/P2-13 handoff
+
+Verified sourcebdec9b2341760f84042e44539f5b4e3af4e0eb72; the assigned bounded parallel pair conforms to accepted
+ADR024/025/026 and existing current-owner/recipient/consent rules. Reuse canonical
+identity, Money, P1 quality/privacy and P2 scope; adapt economic intent into a
+private revisioned lifecycle and extend real Mock acquisition with generation-bound
+coverage. No duplicate financial store, speculative provider capability or new role.
+Actual187PG/broker cases,978units, clean/upgrade/privacy restore, type/style,
+OpenAPI equivalence and redacted secret checks pass; details are in the
+[coordination report](../implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
+Only5 of52 listed steps close; no mandatory percentage or phase acceptance.
+P2-05/06 and later calculations remain assigned future work, hosted proof remains
+P2-25/29, operational ages remain unset and load remains deferred. Relevant
+contract handoffs are documented; broader Phase3 and Phase4 planning keeps its
+existing sequencing and authorization. App runtime remainsb055940/schema0032.

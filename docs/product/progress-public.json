@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "P2-01 reconciliation and P2-02/03 analytics scope, evidence and metric definitions are verified under ADR-024/025/026. Three of52 listed tasks are closed;49 remain pending. Internal foundations do not yet provide dashboard calculators or complete-period coverage. Load testing is deferred; numerical mandatory denominator and independent Phase2 acceptance remain separate."
+      "Five of52 listed Phase2 steps are verified: reconciliation, analytics scope/evidence, metric definitions, economic relationship lifecycle and metric-specific readiness with bounded Mock history proofs.47 steps remain pending. Calculators and dashboards are later work; hosted coverage and operational freshness ages are not implied. Load testing is deferred; mandatory percentage and independent phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -368,6 +368,16 @@
       "accepted": true,
       "evidence": "implementer-verified-versioned-metric-catalog-golden-fixtures",
       "revision": "d949a1ce9e4b4fc9ea53d8ad63fa9e2830882b3c"
+    },
+    "P2-04": {
+      "accepted": true,
+      "evidence": "implementer-verified-economic-lifecycle-conservation-authority-privacy",
+      "revision": "bdec9b2341760f84042e44539f5b4e3af4e0eb72"
+    },
+    "P2-13": {
+      "accepted": true,
+      "evidence": "implementer-verified-trusted-history-metric-owner-recipient-readiness",
+      "revision": "bdec9b2341760f84042e44539f5b4e3af4e0eb72"
     }
   },
   "report_summaries": {
@@ -406,7 +416,7 @@
     "P2-01": "Verified current-source reconciliation after accepted Phase1:52 specs and case mappings, acyclic graph/complete closure coverage,32 immutable migrations and accepted ADR-024/025/026. No new financial or provider feature.",
     "P2-02": "Verified internal current-authority Owner selection and selected-recipient expense totals with scoped evidence/cache rereads. Actual PostgreSQL revocation fences, private-field/ACL negatives and additive migration recovery pass. No new roles, HTTP/UI or active cache.",
     "P2-03": "Verified21 immutable metric definitions and independent literal golden fixtures for exact money, reporting bases, dates, currencies and recipient expense contributions. Future metric/liquidity calculators remain later work.",
-    "P2-04": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-04": "Verified exact economic relationship intent/review/history, both-endpoint refund limits, source invalidation and current rights. Actual concurrency, selected export/erasure and bounded atomic demo reset pass. Heuristic matches require review; no provider source-economic linkage is invented.",
     "P2-05": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-06": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-07": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -415,7 +425,7 @@
     "P2-10": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-11": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-12": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-13": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-13": "Verified current-generation bounded Mock acquisition proof and explicit per-metric readiness. Actual Owner account/currency selection, pending collection, recipient grants/revocation, known zero versus missing available cash, and source/profile changes pass. No money calculator or default freshness SLA.",
     "P2-14": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-15": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-16": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -666,7 +676,8 @@
       "No implicit FX, guessed missing cash, expanded evidence fields or production/provider support is implied."
     ],
     "P2-04": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Internal lifecycle only; matching/financial interpretation/calculators and UI belong to their assigned tasks. Current providers supply no explicit economic source-link proof for automatic confirmation.",
+      "Source acceptance does not deploy schema0034/0035 or expand access. Existing load, security and external/privacy follow-ups remain."
     ],
     "P2-05": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -693,7 +704,8 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-13": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Trusted complete coverage is proved only for the actual bounded one-day Mock snapshot; hosted sources remain unknown until actual adapter verification.",
+      "Operational metric ages are unconfigured; named synthetic ages are tests only. Missing future planning/recurrence/economic inputs withhold estimates; selected recipient grants never establish whole-business coverage."
     ],
     "P2-14": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -822,6 +834,7 @@
     }
   ],
   "changelog": [
+    "2026-12-08: P2-04/P2-13 verified in a bounded parallel batch: economic relationship lifecycle and explicit metric readiness/trusted Mock history.978 units,187 real PostgreSQL/RabbitMQ cases and migration/recovery pass. Five of52 listed steps closed; app rollout remains separate and load testing deferred.",
     "2026-12-08: P2-02/03 verified in a bounded parallel batch: current-authority analytics scope/evidence and21 metric definitions/golden fixtures. Three of52 listed steps closed; load remains deferred and app rollout is separate.",
     "2026-12-08: maintainer keeps Phase01 unchanged; added P2-38–51 registration/platform tenant management and moved closure to P2-52. English plans, scoped TR/TA/MR/R2 tests and actual-provider/release handoff recorded. All52 steps remain pending.",
     "2026-12-08: recorded all ten Phase02 review choices, mapped concrete tests to all38 pending steps and scheduled targeted access/mail/operations/AI/advanced-preference follow-ups; no execution or phase acceptance.",
@@ -864,6 +877,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-03"
+    "checkpoint": "P2-13"
   }
 }

@@ -1,6 +1,6 @@
 # P2-04 / P2-13 — bounded parallel coordination
 
-Status: in_progress. Base51a9c43066bb9e2f103b21a31129167641fc41a3; integration
+Status: completed; closure_mode: implementer_verified. Base51a9c43066bb9e2f103b21a31129167641fc41a3; integration
 branch codex/p2-04-13-analytics-model in the separate p20413-integration worktree.
 The maintainer accepted P2-02/03 and explicitly requested parallel development.
 This authorizes this bounded pair, not a phase/task chain, app deployment, main
@@ -209,3 +209,77 @@ used a default Windows decoder for one existing UTF8 test file and stopped;
 only the expected profile count remained old, so one assertion failed180vs177.
 Explicit UTF8 edit restored the correct new count; all28 then passed. No
 admission threshold, assertion semantics, mandatory identity or skip rule changed.
+
+
+## Integrated source and actual broker-backed verification
+
+Integrated implementation/test source: `bdec9b2341760f84042e44539f5b4e3af4e0eb72`, branch
+`codex/p2-04-13-analytics-model`, isolated `p20413-integration/FinCopilot`.
+`python scripts/verify-workers.py --task-checks --evidence-dir
+/srv/fincopilot/deployment-records/p20413-worker-evidence-bdec9b2` exited0:
+**187passed/371.28s, zero skips** on actual isolated PostgreSQL/RabbitMQ.
+The strict source-bound sanitized receipt includes all75 mandatory scoped task
+identities plus112 prior attribution/quality/sync/reconciliation/privacy cases.
+Installed source hashes matched. Owned test services were removed; live review
+was untouched. This is the bounded relevant regression, not the default full
+worker suite or load testing. Final migration/quality/secret checks still await
+completion before the delegated step closure below.
+
+Final additional readiness paths reuse actual current producers: exact Owner
+selection and separate pending/posted observations; current recipient_summary
+for selected eight-field grants, including overlap withholding and revoke.
+The blanket pending/recipient-unavailable assumptions were removed where real
+existing evidence was available. Future economic interpretation/recurrence/planning
+calculators remain their assigned consumers; no fake proof or numeric default.
+Independent final reviews found no remaining confirmed source defect after the
+relationship mutex correction and these applicability fixes.
+
+
+## Verified step closure and final handoff
+
+Status: completed; closure_mode: implementer_verified under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md). Implemented/tested
+revision `bdec9b2341760f84042e44539f5b4e3af4e0eb72`. All assigned scope and mandatory checks now conform to
+the accepted plan/ADRs; no unresolved material decision remains. Early pending
+signoff/native-check statements above preserve history and are superseded by
+this actual integrated evidence. No human or independent phase acceptance is claimed.
+
+Actual isolated Linux commands at that clean source, all exit0:
+
+- `python scripts/verify-workers.py --task-checks --evidence-dir /srv/fincopilot/deployment-records/p20413-worker-evidence-bdec9b2`:187passed/371.28s, zero skips; exact75-task plus112 predecessor cases, real PostgreSQL/RabbitMQ, installed-source audit and owned cleanup.
+- `python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir /srv/fincopilot/deployment-records/p20413-migration-evidence-bdec9b2`:clean1/2.95s, recovery1/1.77s, privacy checkpoint1/6.00s plus genuine protected0006 dump/restore/upgrade to0035, idempotence/ACL/RLS and actual suppression/verification phases. Existing restore scenarios are not relabelled as newly seeded nonempty relationship/history-proof backup vectors.
+- `python scripts/ci-check.py python`:978units/64.18s without skips;167repository tests/3.750s with one Windows-only omission;22Proxmox and26infrastructure tests;153sourcefiles mypy; Ruff, format214files plus94unchanged legacy, offline lock consistency and full hygiene/syntax passed. This reuses the existing compatible Linux3.12.3 operator venv; database/broker tests use the pinned3.12.16 test image. No interpreter/runtime change is made.
+- `python scripts/export-openapi.py --check`:actual API schema unchanged, exit0. No HTTP/UI/client change, new browser flow or expanded recipient fields requires fabricated new E2E evidence.
+- Existing checksum-installed Gitleaks, redaction100%, range51a9c43..bdec9b2:zero findings; the unchanged scanner's adjacent generic-key and synthetic-canary negative controls also passed. This is no new CVE/container-scan or production-readiness claim.
+
+Sanitized worker, three migration and978-unit evidence pairs were separately
+reverified with `verify_saved` against the exact clean source. Unit export is
+truthfully labelled local_report_validated_against_checkout after this actual
+owned execution, not arbitrary imported XML. Private unit receipt directory:
+`/srv/fincopilot/deployment-records/p20413-unit-evidence-bdec9b2`.
+New0034/0035 migration fingerprints are sealed after actual successful checks;
+all33 earlier migration bytes/pins remain unchanged. Forward repair or protected
+restore preserves history; no SQL deadlines are increased.
+
+Documentation impact is completed: contracts, privacy/classification/retention,
+source reports/specifications, manifest, README/reconciliation/ROADMAP and public
+metadata align. Only P2-04/P2-13 advance. Phase2 remains in_progress:5 closed of52
+listed steps,47pending, no approved mandatory denominator/percentage or phase
+closure. P2-05/06 and later consumers must revalidate actual source/authority and
+implement their own calculations; they are not dispatched by this closure.
+Operational metric ages stay unconfigured; named test ages establish neither
+Sandbox defaults nor provider SLAs. Hosted source coverage needs actual adapter
+proof in P2-25/29. Phase3 broad planning, Phase4 proposal, load/1M, provider,
+commercial/privacy and P0 security follow-ups retain existing owners/conditions.
+No push, main merge, Actions, new infrastructure/provider activation or app
+rollout. Published application remains b055940/schema0032 review/synthetic;
+roadmap-only publication is recorded separately below.
+
+
+Final metadata Windows precheck: hygiene/syntax905text files passed. The focused
+progress/publisher run had31passes,1failure and14platform omissions/22.56s:
+review-sync requires native fcntl, unavailable on Windows. No lock emulation,
+assertion relaxation or passing Linux claim is made from that result. The actual
+Linux978-unit run already passed this path; final metadata is rerun on Linux
+before roadmap publication. The exact phase2 manifest/public projection check
+confirmed only P2-01/02/03/04/13 completed and unchanged prior acceptance.
