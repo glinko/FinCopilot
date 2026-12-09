@@ -129,3 +129,17 @@ A secondary fixture FK teardown error followed the unreset dataset.54passes,
 profiles were not run. New reset's connection_ids variable and explicit SQL aliases
 remove the whole-row/variable ambiguity; no expected assertion, guard, batch limit
 or deadline was relaxed. Next complete65-case native run is required.
+
+Run502fa8ae632477cdeb598fa89fb3a77e670e93ff: reset assertions now passed
+(deferred23514,128+2 batches, original finalizer, other-data preservation) and the
+canonical pending/posted body passed.56passing phases,1teardown error/100.81s,
+exit1: the new source fixture removed reconciliation roots before the case's
+canonical links. Fixed with the existing owned-tenant child-first cleanup helper;
+no scenario assertion or product access was changed.
+
+Rundc674ccdc250f970a7b6e415be32b31a771a68c4:56cases passed cleanly, then first
+positive history read failed with AmbiguousColumn in analytics_history_evidence
+line10. Its local revision hash variable conflicted with an unqualified revision
+ORDER BY. Qualified both source-choice/route lookups; no provenance, clock, policy
+or expected result changed.65-case task and migration rerun remains required;
+no usable-completeness or full P2-13 closure is claimed from the failing run.
