@@ -10,6 +10,7 @@ from fincopilot_financial_domain.metric_readiness import MetricReadiness
 from fincopilot_financial_domain.money import MAX_MINOR, Money
 from fincopilot_financial_domain.recurring_series import (
     DetectionRequest,
+    RecurringHint,
     SeriesCoverage,
     detect,
 )
@@ -303,6 +304,62 @@ def test_minimum_signed_value_is_not_clipped_when_positive_magnitude_cannot_fit_
     values = monthly(amounts=(-(2**63),) * 3)
     with pytest.raises(FinancialValidation):
         detect(values, REQUEST)
+
+
+def hint(value, **changes):
+    return RecurringHint(
+        **{
+            "transaction_id": value.record.posting.id,
+            "source_revision": value.record.posting.source_revision,
+            "provider": "fingoal",
+            "rule_version": "stored-enrichment-v1",
+            "reference_revision": "b" * 64,
+            **changes,
+        }
+    )
+
+
+def test_one_current_stored_hint_creates_only_low_review_evidence_without_guessed_date_or_cadence():
+    value = monthly()[0]
+    assert detect((value,), REQUEST, (proof(),)).candidates == ()
+    actual = detect((value,), REQUEST, (proof(),), hints=(hint(value),)).candidates[0]
+    assert actual.cadence == "ambiguous" and actual.next_expected is None
+    assert actual.status == "needs_review" and actual.evidence_level == "low"
+    assert actual.transaction_ids == (value.record.posting.id,)
+    assert "provider_recurring_hint_not_verified_series" in actual.warnings
+
+
+def test_stale_or_unselected_hint_cannot_create_a_candidate_or_widen_the_observation_set():
+    value = monthly()[0]
+    stale = hint(value, source_revision=2)
+    foreign = hint(value, transaction_id=UUID(int=900))
+    assert detect((value,), REQUEST, hints=(stale, foreign)).candidates == ()
+
+
+def test_current_hint_provenance_changes_evidence_revision_without_changing_candidate_identity():
+    value = monthly()[0]
+    first = detect((value,), REQUEST, hints=(hint(value),)).candidates[0]
+    changed = detect(
+        (value,), REQUEST, hints=(hint(value, reference_revision="c" * 64),)
+    ).candidates[0]
+    assert first.key == changed.key
+    assert first.evidence_revision != changed.evidence_revision
+
+
+def test_identical_hint_delivery_is_idempotent_but_conflicting_current_hints_are_rejected():
+    value = monthly()[0]
+    current = hint(value)
+    assert detect((value,), REQUEST, hints=(current, current)) == detect(
+        (value,), REQUEST, hints=(current,)
+    )
+    with pytest.raises(FinancialValidation):
+        detect((value,), REQUEST, hints=(current, hint(value, reference_revision="c" * 64)))
+
+
+@pytest.mark.parametrize("kind,minor", [("refund", 1500), ("unknown", -1500)])
+def test_positive_recurring_hint_cannot_override_unresolved_or_refund_economic_meaning(kind, minor):
+    value = source(1, date(2026, 1, 1), minor, kind=kind)
+    assert detect((value,), REQUEST, hints=(hint(value),)).candidates == ()
 
 
 @pytest.mark.parametrize(
