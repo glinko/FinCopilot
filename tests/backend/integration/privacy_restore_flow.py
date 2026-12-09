@@ -322,6 +322,20 @@ async def prepare(engine):
                     ),
                 )
                 assert dismissed.state == "dismissed"
+                for action in ("helpful", "reviewed"):
+                    dismissed = await insight_rules.feedback(
+                        context,
+                        selection,
+                        dismissed.id,
+                        insight_rules.InsightFeedback(
+                            expected_revision=dismissed.revision,
+                            evidence_revision=dismissed.current_evidence_revision,
+                            request_id=uuid4(),
+                            action=action,
+                        ),
+                    )
+                assert dismissed.state == "dismissed"
+                assert dismissed.feedback == "helpful" and dismissed.reviewed
                 assert planned.id is not None
                 records.append(
                     {
@@ -430,8 +444,13 @@ async def erase(state, target, engine):
                         {"id": UUID(identity)},
                     )
                     assert receipts == (
-                        1 if expected == 1 and identity == record["dismissed_insight"] else 0
+                        3 if expected == 1 and identity == record["dismissed_insight"] else 0
                     )
+            retained_feedback = db.execute(
+                text("SELECT state,feedback,reviewed FROM app.insights WHERE id=:id"),
+                {"id": UUID(state["records"][1]["dismissed_insight"])},
+            ).one()
+            assert tuple(retained_feedback) == ("dismissed", "helpful", True)
             assert (
                 db.scalar(
                     text("SELECT state FROM app.recurring_series WHERE id=:id"),
@@ -565,6 +584,11 @@ async def verify(engine):
                         )
                         >= 1
                     )
+                saved_feedback = db.execute(
+                    text("SELECT state,feedback,reviewed FROM app.insights WHERE id=:id"),
+                    {"id": UUID(record["dismissed_insight"])},
+                ).one()
+                assert tuple(saved_feedback) == ("dismissed", "helpful", True)
             assert db.scalar(text("SELECT seq FROM app.privacy_authority")) == 0
             assert (
                 db.scalar(

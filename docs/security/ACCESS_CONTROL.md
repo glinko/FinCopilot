@@ -1,6 +1,11 @@
 # Access and audit controls — P0-11
 
 ## P2-11 planning and P2-14 insight boundaries
+Usefulness (helpful/not_helpful) and reviewed actions share current source proof,
+CAS/request replay and history; they never confirm bank facts, settle an obligation,
+restore dismissed content or grant financial access. Expanded proof includes actual
+selected planning revisions, relationship state and current attribution.
+
 
 Planning writes/read/calendar/settlement require current same-tenant Owner,
 financial-data consent, one selected workspace and its explicit canonical cash

@@ -1,4 +1,4 @@
-# Explicit planning inputs and commitments â€” P2-11
+# Explicit planning inputs and commitments — P2-11
 
 Internal planning_inputs services consume the existing current OwnerSelection and
 verified tenant transaction. One Personal/Household/Business workspace per plan,

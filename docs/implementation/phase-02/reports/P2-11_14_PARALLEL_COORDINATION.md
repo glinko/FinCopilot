@@ -200,3 +200,26 @@ the identical account-order assumption in the other acquired reconciliation case
 No passing289receipt, later OpenAPI or scanner result is claimed from b725.
 Fresh final verification follows integration of this repair and the approved
 remaining feasible P214 rules/feedback; full P214 still requires actual P212.
+
+## Expanded compatible implementation checkpoint
+
+P214 peer e357fb0 and independent f17d007 are serially integrated after the cash
+fixture repair. Nine actual-producer rule families plus helpful/not_helpful/reviewed
+CAS/history are implemented; potential cash shortfall still needs real P212 and
+remains P214's unfinished adapter. No four-rule scope reduction or full P214
+closure. Read-only peer review corrected selected-calendar horizon leakage and
+an implicit offset/date guard; explicit trusted reporting dates are retained.
+
+Root combined139new units pass/10.33s, actual31PGcases collect/1.35s(15insights),
+and28evidence-control repository tests pass/2.154s. Closed exact registry is now
+182backend-task/294worker-task, preserving every old identity, skip and deadline.
+Five additional real cases cover upcoming amount/edit/dismiss proof, feedback
+replay/CAS/rights, actual Phase1 purpose flags, actual relationship candidates and
+actual finite acquired expense/income baselines. These are collection/local facts,
+not yet a native294-case pass. Shared privacy restore now persists helpful+reviewed
+on a dismissed insight in both contexts, checks three retained receipts and
+non-null restored feedback, and still erases target state before access. Fresh
+actual schema/restore, full quality/PG-broker/API/scanner checks remain required
+at the next frozen source; earlier b725 receipts retain only their own four-rule
+source and failed worker result. Shared security inventory/access/lifecycle/threat
+docs include the new state and current producer proof, without new access/retention.

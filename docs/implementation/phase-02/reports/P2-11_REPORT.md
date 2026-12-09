@@ -1,4 +1,4 @@
-# P2-11 â€” Planning inputs and commitments calendar
+# P2-11 — Planning inputs and commitments calendar
 
 ## Status and audit
 

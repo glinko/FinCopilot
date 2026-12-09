@@ -1,6 +1,9 @@
 # Data inventory and classification — P0-11
 
 ## P2-11 / P2-14 private planning and insight data
+Insight usefulness/reviewed state is private financial feedback under the same
+authority and lifecycle; it is never public progress metadata or a source fact.
+
 
 Expected income, reserves (including user-designated tax/goal labels), planned
 amount/date ranges, occurrence/settlement links, manual revisions and request

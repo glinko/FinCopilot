@@ -1255,6 +1255,26 @@ PLANNING_INSIGHT_IDENTITIES = frozenset(
             "test_category_rule_reuses_actual_two_period_contributors_and_requires_both_thresholds[trusted_history_source0]",
         ),
         (
+            "tests.backend.integration.test_insight_rules",
+            "test_actual_confirmed_planning_occurrence_updates_and_resolves_upcoming_insight",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_feedback_replay_cas_and_review_never_resurrect_dismissed_financial_facts",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_actual_phase1_purpose_flag_requires_review_and_confirmation_resolves_it",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_actual_relationship_candidate_is_review_only_and_rejection_resolves_insight",
+        ),
+        (
+            "tests.backend.integration.test_insight_rules",
+            "test_actual_finite_history_supports_robust_purchase_and_covered_income_timing[trusted_history_source0]",
+        ),
+        (
             "tests.backend.integration.test_planning_insight_demo_reset",
             "test_mixed_demo_plan_blocks_reset_before_child_changes_then_explicit_revision_preserves_manual_scope",
         ),

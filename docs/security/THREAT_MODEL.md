@@ -1,6 +1,11 @@
 # Threat model — P0-11
 
 ## P2-11 / P2-14 derived decisions and replay
+Expanded insight rules revalidate actual planning, economic relationship and
+attribution producers. Robust anomaly/income policies are explicit versioned
+inputs, not universal financial thresholds. Feedback never revives a dismissal
+or confirms source facts; absent P2-12 cash evidence cannot create a shortfall rule.
+
 
 Threats include forged paid/reflected flags, duplicate settlement after canonical
 source reconciliation, future income silently funding a primary estimate,
