@@ -90,8 +90,9 @@ unchanged. The coordinated demo-reset adapter must drain the same derivatives
 under its exact registered synthetic-dataset guard and original atomic finalizer.
 
 Owner JSONL exports add `economic_relationship_revision` records within existing
-section7. Stable `economic:<history UUID>` keys sort after the existing bare UUID
-purpose records; both branches and their global merge are bounded to25, and each
+section7. Stable `economic:<history UUID>` keys and existing bare UUID purpose
+keys share one lexical keyspace; neither type is assumed to sort entirely before
+the other. Both branches and their global merge are bounded to25, and each
 continuation applies the same lexical cursor. Recipient exports retain precisely
 their existing eight fields.
 

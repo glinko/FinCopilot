@@ -69,14 +69,22 @@ Decision history uses forward repair/protected restore instead of destructive do
   retains it through endpoint enumeration/extraction. No actor substitution.
 - Existing purpose-export cursors were inspected: section7 compares `id::text`
   lexically, so `economic:` continuation does not encounter a UUID cast.
-- A demo-reset cascade concern is under coordinated review: relationship history
-  can outgrow the old128-source-parent bound. Do not claim this path bounded until
-  the new state has its reviewed integration/evidence.
+- A demo-reset cascade concern was confirmed: relationship history can outgrow
+  the old128-source-parent bound. Authorized fix3ca440e adds a child-first128-row
+  wrapper with the same dataset/environment/Owner/registeredMock provenance gates,
+  reconciliation lock first and existing deferred completion marker. Actual native
+  bounded reset/regression evidence remains pending.
 - Coordinator review rejected a new permanent economic cross-scope veto without
   a removal path. The agreed correction removes only that new veto, permitting
   source-erasure propagation to affected relationship derivatives while retaining
-  the other endpoint's bank facts/consent. This correction and guarded demo reset
-  are being implemented; actual evidence remains pending.
+  the other endpoint's bank facts/consent. This correction is in3ca440e; actual
+  scoped erasure/artifact evidence remains pending.
+- Source audit7eac849 preserves the explicit invalidated read state after a source
+  trigger rather than remapping it to generic needs_review.
+- The initial prose incorrectly ordered all economic-prefixed keys after bare
+  UUID purpose keys. Actual code performs a shared global lexical merge; the
+  documentation now states the correct shared keyspace; regression must exercise
+  both sides. No cursor algorithm was weakened to match incorrect prose.
 
 ## Actual local evidence
 
@@ -88,6 +96,8 @@ Decision history uses forward repair/protected restore instead of destructive do
 | Ruff check/format and `git diff --check` |pass, exit0 | Source/style, no DB claims |
 | Alembic ScriptDirectory chain/module import |34revisions, sole headp204_0034, parentp202_0033, pass | Graph/import only, SQL not executed |
 | Direct Draft/Review boundary checks |MAX accepted, MAX+1 rejected; sourceMoney(MIN) unchanged, exit0 | Corrected positive intent bound |
+| Independent test lane DTO tests executed against this owned implementation |23pass/2.09s, exit0 | No PostgreSQL or provider execution |
+| Independent actual-PG module `--collect-only` |15identities/0.73s, exit0 | Collection only; actual PG remains pending |
 
 Independent tests are owned by a separate agent and source-bound execution is
 coordinated by root. Native SQL/ACL, conservation/concurrency, invalidation,
@@ -100,8 +110,8 @@ unit/collection results or a source review for those checks.
 Create the architecture contract and this durable report. Private derivative
 classification/retention follows current financial data; no new period or data
 destination is selected. Source-bound lifecycle details are in the contract;
-classification/retention documentation needs a small in-scope cross-reference
-before final closure. Shared manifest/roadmap and tested revisions remain the
+classification/retention documentation has a small in-scope cross-reference.
+Shared manifest/roadmap and tested revisions remain the
 coordinator's integration responsibility.
 
 P2-04/P2-13 is an explicitly bounded batch, not permission to chain matching,
