@@ -257,3 +257,34 @@ Final metadata checks and the actual roadmap-only receipt follow below.
 Sealed0038 normalized-file SHA256:
 `5fabf390ae31068b404f2ef212d0a8e6dbb3360992e0346f8893e17c7dfffbaf`.
 The37 predecessor pins are unchanged; no historical migration was rewritten.
+
+## Final metadata checks and actual roadmap-only publication
+
+Metadata source `6edf6394bbf982804606919cae38d58b1838ce84` changes only ten scoped
+documentation/manifest/public-projection/0038-fingerprint files after tested10668cf.
+API/domain/migration/test/harness/client bytes remain unchanged. All prior task
+acceptances and the existing CR registry are preserved exactly; only P209/P210
+advance, both pointing to the actual verified10668cf core revision.
+
+Actual final Linux checks all exit0:167repository/12.153s (one existing current-user
+Windows DPAPI omission),29progressunits/9.01s,247formatfiles+93unchanged legacy,
+956-file syntax/link hygiene, OpenAPI equivalence, incremental redacted Gitleaks
+zero findings and committed snapshot generation. No repeat financial run is
+claimed for this metadata-only delta; actual code/schema receipts remain as above.
+
+Published `2026-12-09T17:02:06.863423+00:00`.
+SnapshotSHA256 `41cb7abbdb7c8c75d512287f888470a6b6df54e798a0202162be03fd4a43b7c1`.
+Private actual receipt:
+`/srv/fincopilot/deployment-records/p20910-step-metadata-6edf6394-publication/receipt.json`.
+Previous sourcec4b54abd. The actual deployed ProgressSnapshot parser/read_snapshot
+reports Phase2/checkpointP2-10,11closed of52listed, mandatory/progress null,
+stale=false; canonical HTTPS200. P0/P1 and all other P2 acceptances unchanged.
+All six container identities/images/start times/healthy states and release/
+deployment marker bytes unchanged. Appb055940/schema0032 review/synthetic was not
+redeployed; publishing progress is not new financial-code activation.
+
+Root handoff: branch `codex/p2-09-10-trends-recurrence`, checkout
+`C:/Users/admin/.codex/worktrees/p20910-integration/FinCopilot`. The authorized
+parallel pair is complete. No push, main merge, Actions, application rollout,
+load/1M test, hosted provider activation or next-step implementation. New
+continuation may assess P211; API-EXT-01 remains visible maintainer/P215 planning.
