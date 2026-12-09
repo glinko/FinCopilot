@@ -394,3 +394,43 @@ No new UI/OIDC change: prior hosted browser evidence is baseline only, no new
 browser run claimed. No push, main merge, Actions, provider/worker activation,
 infrastructure resize or application rollout. Runtime remains eed686b/schema0038
 review/synthetic. Roadmap-only refresh is recorded separately below.
+
+## Final metadata checks and actual roadmap-only publication
+
+Metadata revision bc610c83f2ab168e3d7dbf55b622de985560a268 changes only14 scoped
+documents/manifest/public-projection/0039-0040 fingerprint files after actual
+tested9b15e7644c74416bb54b0988a69d2d949286176a. API/domain/migrations/tests/
+harness/client bytes are identical. All38 previous migration pins/bytes and all
+prior task acceptances/CR registry are preserved; only P211 gets acceptance,
+pointing to that actual tested core. P214 remains in_progress without acceptance.
+0039/0040 are sealed at their verified source,40total; later DDL must be additive.
+
+Actual final Linux checks exit0:167repository/8.341s(one existing Windows DPAPI
+omission),29progressunits/8.81s,258formatfiles+93legacy, syntax/link hygiene,
+OpenAPI equivalence, redacted incremental Gitleaks zero findings and committed
+snapshot generation. Full financial tests were not rerun for this metadata-only
+delta; their five strict source-bound receipts remain at actual9b15e764.
+
+Published2026-12-09T20:54:10.880113+00:00, sourcebc610c83, snapshotSHA256
+47a8dfd319c645be854d78e6556c2ac21c09939c4319c667288ee91122a2cbb1.
+Actual private receipt:
+`/srv/fincopilot/deployment-records/p21114-step-metadata-bc610c83-publication/receipt.json`.
+Previous progress sourceeed686b8e7587f980d89b449bfd72236c8c7f785. Actual deployed
+ProgressSnapshot parser/read_snapshot accepts Phase2/checkpointP2-11,12closed
+of52listed, P214in_progress, mandatory/progressnull, stale=false. Canonical
+HTTPS/roadmap200; the existing client fetches progress with no-store. This is not
+a new authenticated browser run. P0/P1 and every other P2 acceptance are unchanged.
+Both prior progress/state files are archived privately before atomic publication.
+All six container IDs/images/start times/healthy states and release/deployment
+marker bytes stayed identical before/after. App eed686b/schema0038 review/synthetic
+was not redeployed; financial code/schema0039-0040 are not activated by metadata.
+
+Final handoff: P211 completed implementer_verified; P214 nine real rule families,
+usefulness/reviewed lifecycle and current proofs are tested preliminary scope.
+Its tenth cash-shortfall adapter needs actual P212 and remains P214 responsibility.
+New continuation should assess P212 before resuming that remaining adapter; no
+third task, phase acceptance, GitHub push/main merge/Actions, app rollout, load/1M
+or hosted provider activation is included. Current worktree/branch above contains
+committed source, tests and reports; original dirty checkout and main preserved.
+This final observation is a receipt-only commit, not a rebranding of tested9b
+or publishedbc source revisions.
