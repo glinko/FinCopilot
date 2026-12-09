@@ -10,7 +10,8 @@ python3 scripts/verify-backend.py --isolated-only --evidence-dir /srv/fincopilot
 python3 scripts/verify-workers.py --evidence-dir /srv/fincopilot/deployment-records/p125-evidence
 ```
 
-The optional exact eight-case task profile also supports export:
+The optional exact task profile (34 cases at P2-02: existing manual import/privacy
+regressions plus 22 analytics scope and four revocation/SQL-privilege cases) also supports export:
 
 ```sh
 python3 scripts/verify-backend.py --isolated-only --task-checks --evidence-dir /srv/fincopilot/deployment-records/p125-task-evidence
@@ -64,3 +65,11 @@ python -m unittest discover -s tests/repository -p test_ci_pytest_evidence.py
 
 These commands describe the verification contract; this document does not claim
 any native regression or matrix run passed.
+
+P2-02 also adds `--isolated-only --migration-checks`, mutually exclusive with
+`--task-checks`. It selects the existing clean, upgrade/recovery and privacy-restore
+profiles without running golden/load profiles. The same source proofs, strict
+checkpoint validation, SQL deadlines, owned synthetic services and cleanup apply.
+Checkpoint XML alone does not prove the subsequent restore; preserve exit0 and
+recovery/restore checks from the native harness log. Use a fresh private evidence
+directory for each source-bound invocation. Neither option increases SQL timeouts.

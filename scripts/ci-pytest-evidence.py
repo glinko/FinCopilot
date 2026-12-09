@@ -588,9 +588,19 @@ ANALYTICS_IDENTITIES = {
         "test_unproven_duplicate_contribution_withholds_total_without_source_writes",
     ),
 }
+ANALYTICS_RACE_IDENTITIES = {
+    ("tests.backend.integration.test_analytics_races", name)
+    for name in (
+        "test_owner_read_serializes_consent_revocation_and_denies_saved_authority",
+        "test_recipient_read_serializes_grant_revocation_and_denies_saved_authority",
+        "test_analytics_functions_keep_fixed_search_path_and_no_private_table_authority[owner-authority]",
+        "test_analytics_functions_keep_fixed_search_path_and_no_private_table_authority[recipient-selected]",
+    )
+}
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
+    | ANALYTICS_RACE_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -598,7 +608,9 @@ TASK_CHECK_IDENTITIES = (
         )
     }
 )
-REQUIRED_INTEGRATION = REQUIRED_INTEGRATION | MANUAL_IDENTITIES | ANALYTICS_IDENTITIES
+REQUIRED_INTEGRATION = (
+    REQUIRED_INTEGRATION | MANUAL_IDENTITIES | ANALYTICS_IDENTITIES | ANALYTICS_RACE_IDENTITIES
+)
 MINIMUM_CASES = {
     "unit": 296,
     "backend-current": 128,

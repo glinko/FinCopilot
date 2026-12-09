@@ -116,6 +116,7 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                 [
                     "tests/backend/integration/test_manual_import.py",
                     "tests/backend/integration/test_analytics_scope.py",
+                    "tests/backend/integration/test_analytics_races.py",
                     "tests/backend/integration/p125_privacy_cases.py",
                 ],
             )
