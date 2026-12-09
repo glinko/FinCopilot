@@ -1,11 +1,14 @@
 """Actual Owner balances, selected provenance and historical observations in PostgreSQL."""
 
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import balance_analytics, balance_sync, finance, privacy
+from fincopilot_api import balance_analytics, balance_sync, finance, privacy, reconciliation
 from fincopilot_api.providers.contracts import ProviderBalance
+from fincopilot_api.providers.quiltt import Account
 from fincopilot_api.settings import load_migration_settings
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied
@@ -21,6 +24,7 @@ from test_balance_sync import sync_source as sync_source
 from test_finance import ledger as ledger
 from test_initial_sync import sandbox as sandbox
 from test_initial_sync import source as source
+from test_privacy import clear_financial_consent
 from test_reconciliation import mock_binding as mock_binding
 from test_reconciliation import recon_source as recon_source
 from test_transfer_matching import account, bank_digest, selection
@@ -383,3 +387,141 @@ async def test_actual_comparable_snapshot_delta_warns_on_cash_mismatch_without_b
     )
     assert partial.reconciliation[0].status == "not_comparable"
     assert await bank_digest(ledger) == before
+
+
+async def test_actual_alias_balance_source_choice_is_unique_and_noop_selection_changes_revision(
+    selected, recon_source, ledger, migration_engine
+):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        canonical = await balance_sync.prepare(context, selected)
+        unobserved = await balance_sync.prepare(context, recon_source[0])
+    source_account = unobserved.accounts[0].id
+    settings = load_migration_settings()
+    with migration_engine.begin() as db:
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+                )
+            ).one()
+        ) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname=current_user"
+                )
+            ).one()
+        ) == ("fincopilot_migrator", False, False, False, False, False)
+        assert (
+            db.scalar(
+                text("SELECT slug FROM app.tenants WHERE id=:tenant"),
+                {"tenant": ledger[3].tenant_id},
+            )
+            == "finance-" + ledger[3].tenant_id.hex
+        )
+        assert (
+            db.scalar(
+                text(
+                    "SELECT count(*) FROM app.balance_snapshots WHERE tenant_id=:tenant AND account_id=:account"
+                ),
+                {"tenant": ledger[3].tenant_id, "account": source_account},
+            )
+            == 0
+        )
+        # Declare this fictional fixture's checking subtype before any balance
+        # exists, exactly as the accepted P114 alias golden. No canonical link,
+        # choice, source proof, observation or financial grant is manufactured.
+        changed = db.execute(
+            text(
+                "UPDATE app.accounts SET account_type='checking' WHERE tenant_id=:tenant AND id=:account AND source_workspace_id=:workspace"
+            ),
+            {"tenant": ledger[3].tenant_id, "account": source_account, "workspace": ledger[3].id},
+        )
+        assert changed.rowcount == 1
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        incoming = await balance_sync.prepare(context, recon_source[0])
+        canonical_ids = await balance_sync.commit(
+            context,
+            canonical,
+            (
+                ProviderBalance(
+                    canonical.accounts[0].external_id,
+                    "p208-canonical-balance",
+                    BalanceInput(Money(11100, "USD", 2), Money(11000, "USD", 2), observed_at=NOW),
+                ),
+            ),
+            NOW,
+        )
+        alias_ids = await balance_sync.commit(
+            context,
+            incoming,
+            (
+                Account.model_validate(
+                    {
+                        "id": incoming.accounts[0].external_id,
+                        "kind": "DEPOSITORY",
+                        "currencyCode": "USD",
+                        "provider": "MOCK",
+                        "balance": {
+                            "id": "p208-alias-balance",
+                            "at": NOW,
+                            "source": "SYNC",
+                            "current": Decimal("222.00"),
+                            "available": Decimal("221.00"),
+                            "limit": None,
+                        },
+                    }
+                ),
+            ),
+            NOW,
+        )
+        await reconciliation.link_accounts(
+            context,
+            incoming.binding,
+            incoming.accounts[0].id,
+            canonical.binding,
+            canonical.accounts[0].id,
+            uuid4(),
+        )
+        await reconciliation.choose_source(
+            context, canonical.binding, canonical.accounts[0].id, 0, uuid4()
+        )
+        await balance_sync.choose_source(
+            context, canonical.accounts[0].id, incoming.binding, 0, uuid4()
+        )
+    owner = await selection(ledger, accounts=(ledger[8],))
+    options = {
+        "history_start": NOW - timedelta(days=1),
+        "history_end_exclusive": NOW + timedelta(seconds=1),
+    }
+    actual = await report(ledger, owner, **options)
+    assert len(actual.report.accounts) == 1
+    assert actual.report.accounts[0].account_id == canonical.accounts[0].id
+    assert actual.report.accounts[0].latest.id == alias_ids[0]
+    assert group(actual).cash_current.observed == Money(22200, "USD", 2)
+    assert group(actual).cash_available.observed == Money(22100, "USD", 2)
+    assert group(actual).cash_current.known_accounts == 1
+    assert {point.id for point in actual.report.accounts[0].history} == set(alias_ids)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await balance_sync.choose_source(
+            context, canonical.accounts[0].id, incoming.binding, 1, uuid4()
+        )
+    repeated = await report(ledger, owner, **options)
+    assert group(repeated).cash_current.observed == Money(22200, "USD", 2)
+    assert repeated.report.accounts[0].latest.id == actual.report.accounts[0].latest.id
+    assert (
+        repeated.scope_key == actual.scope_key
+        and repeated.authority_revision == actual.authority_revision
+    )
+    assert repeated.revision != actual.revision
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await balance_sync.choose_source(
+            context, canonical.accounts[0].id, canonical.binding, 2, uuid4()
+        )
+    restored = await report(ledger, owner, **options)
+    assert group(restored).cash_current.observed == Money(11100, "USD", 2)
+    assert restored.report.accounts[0].latest.id == canonical_ids[0]
+    assert {point.id for point in restored.report.accounts[0].history} == set(canonical_ids)
+    await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
+    with pytest.raises(FinancialAccessDenied):
+        await report(ledger, owner, **options)
