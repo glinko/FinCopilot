@@ -15,6 +15,7 @@ from fincopilot_financial_domain.errors import (
     FinancialConflict,
     FinancialValidation,
 )
+from fincopilot_financial_domain.money import Money
 from pydantic import ConfigDict, Field, StrictBool, field_validator, model_validator
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -383,6 +384,7 @@ def recipient_data(value: Any) -> dict[str, Any]:
                 row["purpose"] != "business" or int(row["amount_minor"]) >= 0
             ):
                 raise FinancialValidation("Invalid expense projection")
+            Money(int(row["amount_minor"]), row["currency"], row["currency_exponent"])
             if collection != "items" and (
                 int(row["amount_minor"]) < 0
                 or type(row["count"]) is not int

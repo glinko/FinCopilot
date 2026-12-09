@@ -122,6 +122,9 @@ BEGIN
    item->>'date' AS day,item->'merchant' AS merchant,sum(-(item->>'amount_minor')::numeric) AS amount,count(*) AS n
    FROM jsonb_array_elements(items) x(item)
    GROUP BY item->>'currency',(item->>'currency_exponent')::integer,item->>'date',item->'merchant') grouped;
+  IF EXISTS(SELECT 1 FROM jsonb_array_elements(totals||groups) x(item)
+    WHERE (item->>'amount_minor')::numeric>9223372036854775807) THEN
+   RAISE EXCEPTION 'Analytics amount exceeds bounds' USING ERRCODE='23514';END IF;
  END IF;
  RETURN jsonb_build_object('status',CASE WHEN reason IS NULL THEN 'ready' ELSE 'withheld' END,'reason',reason,
   'metric','granted_business_expenses_v1','coverage','selected_grants_only','items',items,'totals',totals,'groups',groups,
