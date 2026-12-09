@@ -60,14 +60,15 @@ def test_phase02_execution_tracks_only_verified_step_without_counting():
     expected_status = manifest["tasks"][0]["status"]
     assert expected_status in {"in_progress", "completed"}
     assert phase.status == "in_progress"
-    assert phase.accepted == (1 if expected_status == "completed" else 0)
+    assert phase.accepted == sum(task["status"] == "completed" for task in manifest["tasks"])
     assert phase.mandatory is None and phase.progress is None
     assert phase.tasks[0].id == "P2-01" and phase.tasks[0].status == expected_status
     if expected_status == "completed":
         assert phase.tasks[0].acceptance.accepted
     else:
         assert phase.tasks[0].acceptance is None
-    assert all(task.status == "pending" and task.acceptance is None for task in phase.tasks[1:])
+    assert [task.status for task in phase.tasks] == [task["status"] for task in manifest["tasks"]]
+    assert all(task.acceptance is None for task in phase.tasks if task.status != "completed")
     assert snapshot.current_phase == 2
     assert snapshot.checkpoint == ("P2-01" if expected_status == "completed" else "P1-26")
     assert next(task for task in phase.tasks if task.id == "P2-01").dependencies == ["P1-26"]
@@ -129,6 +130,8 @@ def test_verified_first_step_advances_checkpoint_without_accepting_phase_or_deno
     manifest_path = ROOT / "docs/implementation/phase-02/implementation.yaml"
     public_path = ROOT / "docs/product/progress-public.json"
     manifest = yaml.safe_load(manifest_path.read_text())
+    for task in manifest["tasks"]:
+        task["status"] = "pending"
     manifest["tasks"][0]["status"] = "completed"
     public = json.loads(public_path.read_text())
     public["acceptance"]["P2-01"] = {

@@ -498,13 +498,107 @@ MANUAL_IDENTITIES = {
         "test_foreign_owner_provider_account_and_revocation_cannot_import",
     ),
 }
-TASK_CHECK_IDENTITIES = MANUAL_IDENTITIES | {
+ANALYTICS_IDENTITIES = {
     (
-        "tests.backend.integration.p125_privacy_cases",
-        "test_two_live_erasures_then_old_authority_replay_stays_quarantined",
-    )
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_views_use_only_current_authorized_source_kind[personal]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_views_use_only_current_authorized_source_kind[business-a]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_views_use_only_current_authorized_source_kind[household-existing-owner]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_unified_preserves_owner_sources_and_canonical_account_dedup",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_membership_and_context_labels_never_authorize_sources[wrong-kind]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_membership_and_context_labels_never_authorize_sources[unshared-household]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_membership_and_context_labels_never_authorize_sources[other-owner]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_foreign_tenant_admin_and_account_references_are_denied",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_scope_cache_and_evidence_never_collide_across_workspaces",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_period_scope_is_bound_to_evidence_and_cache",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_source_revision_invalidates_saved_evidence_and_cache",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_revoked_owner_consent_denies_saved_scope_evidence_and_cache",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_cache_validation_delivers_fresh_authorized_payload",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_totals_are_exact_selected_expense_parts_and_eight_fields",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_selected_grant_evidence_and_cache_are_scope_bound",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_saved_selection_evidence_and_cache_cannot_survive_changed_authority[grant]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_saved_selection_evidence_and_cache_cannot_survive_changed_authority[consent]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_saved_selection_evidence_and_cache_cannot_survive_changed_authority[source]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_saved_selection_evidence_and_cache_cannot_survive_changed_authority[membership]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_or_foreign_tenant_is_not_a_recipient_grant_bypass",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_cache_validation_rereads_instead_of_delivering_cached_payload",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_unproven_duplicate_contribution_withholds_total_without_source_writes",
+    ),
 }
-REQUIRED_INTEGRATION = REQUIRED_INTEGRATION | MANUAL_IDENTITIES
+TASK_CHECK_IDENTITIES = (
+    MANUAL_IDENTITIES
+    | ANALYTICS_IDENTITIES
+    | {
+        (
+            "tests.backend.integration.p125_privacy_cases",
+            "test_two_live_erasures_then_old_authority_replay_stays_quarantined",
+        )
+    }
+)
+REQUIRED_INTEGRATION = REQUIRED_INTEGRATION | MANUAL_IDENTITIES | ANALYTICS_IDENTITIES
 MINIMUM_CASES = {
     "unit": 296,
     "backend-current": 128,
