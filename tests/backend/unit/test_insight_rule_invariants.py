@@ -128,7 +128,10 @@ def test_unusual_purchase_uses_exact_median_mad_and_independent_absolute_boundar
 def test_unusual_purchase_cannot_borrow_complete_history_from_another_currency():
     values = observations((10000, 12000, 14000, 19000), currency="EUR")
     current = detect(values, DetectionRequest(START, END, date(2026, 4, 20)), ())
-    config = policy(observation=ObservationPolicy(3, 7000, 3, 1, 2))
+    config = replace(
+        policy(observation=ObservationPolicy(3, 7000, 3, 1, 2)),
+        thresholds=(CurrencyThreshold("EUR", 2, 3000, 3, 10, 1500),),
+    )
     assert not by_rule(
         evaluate(SCOPE, current, values, policy=config, readiness=(proof().readiness,)),
         "unusual_transaction",
