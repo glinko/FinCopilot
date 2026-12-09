@@ -146,6 +146,32 @@ async def selected(ledger, *, accounts=None, workspaces=None):
     )
 
 
+async def acquire_recurring_source(ledger, source):
+    worker_source, reader, accounts = source
+
+    async def acquire():
+        hint = await start(ledger, worker_source, kind="historical")
+        for _ in range(10):
+            outcome = await execute_page(worker_source[1], hint, worker_source[2], reader)
+            if outcome == "complete":
+                return
+        raise AssertionError("Finite real source did not complete within its bounded pages")
+
+    await acquire()
+    choice = await selected(ledger, accounts=(accounts["cash"],))
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "workspace", [ledger[3].id])
+        records = await finance.list_transactions(context, scope, limit=100)
+    acquired = [row for row in records if row.account_id == accounts["cash"].id]
+    assert len(acquired) == 3
+    for row in acquired:
+        await manual_type(ledger, row, "expense")
+        await category(ledger, row, "expenses.utilities")
+    # Real reacquisition refreshes the source head after manual decisions.
+    await acquire()
+    return choice, acquired
+
+
 async def refresh(ledger, choice, *, actor=None):
     async with tenant_transaction(ledger[0], actor or ledger[1]) as context:
         return await recurring_series.refresh(context, choice, EVALUATED)
@@ -451,29 +477,7 @@ async def test_actual_finite_mock_acquisition_proves_only_its_fresh_monthly_inte
     recurring_ledger, trusted_history_source
 ):
     ledger = recurring_ledger
-    worker_source, reader, accounts = trusted_history_source
-
-    async def acquire():
-        hint = await start(ledger, worker_source, kind="historical")
-        for _ in range(10):
-            outcome = await execute_page(worker_source[1], hint, worker_source[2], reader)
-            if outcome == "complete":
-                return
-        raise AssertionError("Finite real source did not complete within its bounded pages")
-
-    await acquire()
-    choice = await selected(ledger, accounts=(accounts["cash"],))
-    async with tenant_transaction(ledger[0], ledger[1]) as context:
-        scope = await resolve_scope(context, "workspace", [ledger[3].id])
-        records = await finance.list_transactions(context, scope, limit=100)
-    acquired = [row for row in records if row.account_id == accounts["cash"].id]
-    assert len(acquired) == 3
-    for row in acquired:
-        await manual_type(ledger, row, "expense")
-        await category(ledger, row, "expenses.utilities")
-    # Refresh the genuine source head after manual decisions; no proof row is
-    # inserted or edited by the fixture consumer.
-    await acquire()
+    choice, acquired = await acquire_recurring_source(ledger, trusted_history_source)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         actual = await recurring_series.refresh(context, choice, EVALUATED, profile=SOURCE_PROFILE)
     assert len(actual.detection.candidates) == len(actual.items) == 1
@@ -537,3 +541,70 @@ async def test_actual_current_enrichment_hint_is_low_evidence_and_never_backfill
         )
     assert after.detection.candidates == ()
     assert after.items == ()
+
+
+async def test_removed_source_returns_only_minimal_review_state_and_preserves_owner_override(
+    recurring_ledger,
+):
+    ledger = recurring_ledger
+    rows = await seed(ledger)
+    choice = await selected(ledger)
+    initial = (await refresh(ledger, choice)).items[0]
+    confirmed = await review(ledger, choice, initial, amount_minor="1701")
+    removed = await write(
+        ledger,
+        "recurring-source-8",
+        -1599,
+        expected=rows[0].source_revision,
+        status="removed",
+        transaction_date=date(2026, 8, 12),
+        merchant_name="Independent synthetic subscription",
+    )
+    assert removed.id == rows[0].id and removed.source_revision == 2
+    actual = await current(ledger, choice, confirmed.id)
+    assert actual.effective_state == "needs_review"
+    assert actual.candidate == {"evidence_status": "incompatible", "requires_refresh": True}
+    assert actual.override == confirmed.override
+    assert (await history(ledger, choice, confirmed.id)).items == []
+    with pytest.raises(FinancialConflict):
+        await review(ledger, choice, actual, "confirmed")
+    before = await bank_digest(ledger)
+    ended = await review(ledger, choice, actual, "ended")
+    assert ended.state == ended.effective_state == "ended"
+    assert ended.override == confirmed.override
+    assert ended.candidate == actual.candidate
+    assert await bank_digest(ledger) == before
+    await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
+    with pytest.raises(FinancialAccessDenied):
+        await current(ledger, choice, ended.id)
+
+
+@pytest.mark.parametrize("trusted_history_source", [FINITE_SOURCE], indirect=True)
+async def test_saved_automatic_candidate_requires_new_evaluation_on_get_and_list(
+    recurring_ledger, trusted_history_source
+):
+    ledger = recurring_ledger
+    choice, _ = await acquire_recurring_source(ledger, trusted_history_source)
+
+    async def fresh():
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            return await recurring_series.refresh(
+                context,
+                choice,
+                EVALUATED,
+                profile=SOURCE_PROFILE,
+                reporting_date=date(2026, 11, 1),
+            )
+
+    actual = (await fresh()).items[0]
+    assert actual.state == actual.effective_state == "inferred"
+    captured = await current(ledger, choice, actual.id)
+    assert captured.state == "inferred" and captured.effective_state == "needs_review"
+    assert captured.candidate["delivery"] == "captured_requires_refresh"
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        listed = await recurring_series.list_series(context, choice)
+    assert len(listed.items) == 1 and listed.items[0].id == actual.id
+    assert listed.items[0].effective_state == "needs_review"
+    assert listed.items[0].candidate["delivery"] == "captured_requires_refresh"
+    reevaluated = (await fresh()).items[0]
+    assert reevaluated.id == actual.id and reevaluated.effective_state == "inferred"
