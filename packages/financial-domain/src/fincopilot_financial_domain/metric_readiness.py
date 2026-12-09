@@ -407,12 +407,18 @@ def assess_metric(
                 # Current personal purpose needs no fictitious allocation row.
                 # Spending does not require purpose for independently proven
                 # non-spending meaning, which contributes no spending slice.
+                relevant_kinds = {
+                    "gross_spending": {"expense", "refund", "unresolved"},
+                    "spending_refunds": {"expense", "refund", "unresolved"},
+                    "net_spending": {"expense", "refund", "unresolved"},
+                    "economic_income": {"income", "unresolved"},
+                    "economic_surplus": {"income", "expense", "refund", "unresolved"},
+                }.get(request.metric_id)
                 applicable_values = tuple(
                     value
                     for value in values
-                    if request.metric_id
-                    not in {"gross_spending", "spending_refunds", "net_spending"}
-                    or any(part.kind in {"expense", "refund", "unresolved"} for part in value.parts)
+                    if relevant_kinds is None
+                    or any(part.kind in relevant_kinds for part in value.parts)
                 )
                 purpose_missing = any(
                     not purpose_current(value.record) for value in applicable_values

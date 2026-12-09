@@ -296,3 +296,8 @@ content and evaluation time. Old saved selections and revoked rights retain the
 existing P2-02 denial/conflict behavior. Owner readiness explicitly rejects this
 metric. Pure account-window assessment has no recipient proof and cannot invent
 one; the actual service, rather than a caller boolean, supplies this boundary.
+
+
+## P2-08 consumer handoff
+
+P208 now consumes the same typed current economic producer for income/surplus and actual cash-account-only coverage; unrelated proven nonincome purpose is not an income prerequisite. Snapshot readiness uses current selected balance source metadata independently of transaction history.

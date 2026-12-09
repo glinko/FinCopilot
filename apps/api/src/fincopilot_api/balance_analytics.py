@@ -232,6 +232,39 @@ async def owner(
                         family_params,
                     )
                 )
+        # Selection decisions and current source control participate in revision
+        # even when a reselected source happens to yield the same balance value.
+        choice = await _rows(
+            context,
+            "SELECT id,revision,source_account_id,binding_id FROM app.balance_source_choices "
+            "WHERE tenant_id=:tenant AND account_id=:account ORDER BY revision DESC LIMIT 1",
+            base_params,
+        )
+        route = await _rows(
+            context,
+            "SELECT revision,balances_binding_id FROM app.provider_route_revisions "
+            "WHERE tenant_id=:tenant AND account_id=:account ORDER BY revision DESC LIMIT 1",
+            base_params,
+        )
+        source_control = []
+        if rows:
+            source_control = await _rows(
+                context,
+                """SELECT COALESCE(l.control,'enabled') AS control,
+                COALESCE(l.source_authorization,'unknown') AS authorization,
+                COALESCE(l.connectivity,'unknown') AS connectivity FROM app.accounts source
+                LEFT JOIN app.connection_lifecycle l ON l.tenant_id=source.tenant_id AND l.connection_id=source.connection_id
+                WHERE source.tenant_id=:tenant AND source.id=:source""",
+                {"tenant": context.scope.tenant_id, "source": rows[0]["account_id"]},
+            )
+        state = source_control[0] if source_control else {}
+        connection_state = (
+            state.get("control", "enabled")
+            if state.get("control", "enabled") != "enabled"
+            else "authorization_" + state["authorization"]
+            if state.get("authorization") in {"expired", "revoked"}
+            else state.get("connectivity", "unknown")
+        )
         by_id = {row["id"]: row for row in rows}
         observations = tuple(_observation(row, account) for row in by_id.values())
         value = AccountBalances(
@@ -251,6 +284,7 @@ async def owner(
             latest_value is not None and latest_value.current is not None,
             latest_value.observed_at if latest_value else None,
             latest_value is not None and latest_value.origin is not None,
+            connection_state=connection_state,
             balance_kind="cash"
             if account["account_type"] in {"checking", "savings"}
             else "debt"
@@ -263,7 +297,16 @@ async def owner(
         grouped.setdefault((account["currency"], account["currency_exponent"]), []).append(
             MetricAccount(evidence, latest_value.origin if latest_value else None)
         )
-        revisions.append([dict(account), [dict(row) for row in by_id.values()], history_truncated])
+        revisions.append(
+            [
+                dict(account),
+                [dict(row) for row in by_id.values()],
+                history_truncated,
+                [dict(row) for row in choice],
+                [dict(row) for row in route],
+                [dict(row) for row in source_control],
+            ]
+        )
     readiness = tuple(
         assess_metric(
             MetricWindow(tuple(group), accounts_truncated=truncated),
