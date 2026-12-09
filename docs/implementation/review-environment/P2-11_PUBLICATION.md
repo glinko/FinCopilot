@@ -46,3 +46,21 @@ releaseeed686b/schema0038 and its recovery material remain available.
 
 Actual immutable source, GitHub refs, quality/build/recovery/browser/preservation
 and publication results will be appended after they occur.
+
+## Retained preparation findings
+
+Candidate6a205f99ae83dd469b4fe52143b98ff5de8c777c stopped at full-history
+Gitleaks: two generic-api-key findings in the concurrent story provenance file,
+commitad8f513, lines102/157. No Python/web/build/deployment pass is claimed for
+that attempt; the live application was untouched. Both complete JSON lines are
+public SHA256 values for P1-20_API_UI.md and ADR-011-ai-data-access-principles.md.
+Each was independently rehashed against its pinned94d7d40 Git blob, allowing only
+original LF/CRLF forms. Two exact commit/path/rule/line fingerprints were added
+to the established ignore list; no detector, severity, threshold or wildcard change.
+Full history scan and real negative scanner controls must pass before push.
+
+The new story validator failed the existing format gate. Ruff formatting is
+limited to that script; before/after Python ASTs compare exactly, so all original
+checks and pinned-history behavior remain. c280381 remains an ancestor. This
+is a one-shot story-transfer validator, not permission to reinterpret already
+completed/active task changes as failures of its original planning-only scope.

@@ -31,3 +31,8 @@ e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:3
 # Reviewed historical planning prose spanning the pending count and catalogue.
 # It contains no issued credential; this exact historical finding only.
 efacff367682a68e245325c1d87e1cf24fb018ae:docs/implementation/phase-02/TEST_ACCEPTANCE_MATRIX.md:generic-api-key:5
+
+# Two public provenance SHA256 values independently rehashed against94d7d40
+# source blobs (original LF/CRLF only). Exact findings; no rule/file wildcard.
+ad8f513782f4878ac85b479131f6b1da86f33848:docs/implementation/phase-02/USER_STORY_SOURCE_INPUTS.json:generic-api-key:102
+ad8f513782f4878ac85b479131f6b1da86f33848:docs/implementation/phase-02/USER_STORY_SOURCE_INPUTS.json:generic-api-key:157
