@@ -297,3 +297,8 @@ stale=false/HTTPS200. Six runtime services/release markers remain unchanged.
 Atef84ae4dc009d3c78617be7cf269f6b9f39e616f, scoped indexed candidates and qualified per-leg transfer/card
 settlement effects are verified. [Actual evidence and limitations](docs/implementation/phase-02/reports/P2-05_REPORT.md).
 Only P2-05 closes; P2-06 and later calculators retain their assigned scope.
+
+
+Roadmap-only publication84077c4e is live: Phase2/P2-05,6closed of52listed,
+stale=false/HTTPS200. Runtimeb055940/schema0032 and six services remain unchanged.
+[Actual receipt](docs/implementation/phase-02/reports/P2-05_REPORT.md#final-metadata-verification-and-roadmap-publication).
