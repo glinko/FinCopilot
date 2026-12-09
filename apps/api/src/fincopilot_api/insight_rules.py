@@ -1,0 +1,386 @@
+"""Current Owner insight production and protected lifecycle, without transport."""
+
+import json
+from dataclasses import dataclass, replace
+from datetime import date, datetime
+from typing import Any, Literal
+from uuid import UUID
+
+from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialValidation
+from fincopilot_financial_domain.insight_rules import InsightBatch, RulePolicy, evaluate
+from fincopilot_financial_domain.metric_readiness import MetricProfile
+from fincopilot_financial_domain.period_trends import PeriodPair
+from fincopilot_financial_domain.quality import aware
+from pydantic import Field, StrictBool
+
+from fincopilot_api import (
+    analytics_readiness,
+    economic_contributions,
+    period_trends,
+    recurring_series,
+)
+from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest, scalar
+from fincopilot_api.contracts import ApiModel, UtcDatetime
+from fincopilot_api.tenancy import VerifiedTenantTransaction
+
+
+class InsightView(ApiModel):
+    id: UUID
+    tenant_id: UUID
+    workspace_ids: tuple[UUID, ...]
+    account_ids: tuple[UUID, ...]
+    scope_key: str
+    key: str
+    rule_id: str
+    state: Literal["active", "dismissed", "resolved"]
+    effective_state: Literal["active", "dismissed", "resolved", "invalidated"]
+    revision: int
+    facts_revision: str
+    evidence_revision: str
+    current_evidence_revision: str
+    period_start: date
+    period_end_exclusive: date
+    content: dict[str, Any]
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+
+
+class InsightDismiss(ApiModel):
+    expected_revision: int = Field(strict=True, ge=1, le=2_147_483_645)
+    evidence_revision: str = Field(pattern=r"^[a-f0-9]{64}$")
+    request_id: UUID
+    confirmed: StrictBool = True
+
+
+class InsightPage(ApiModel):
+    items: list[InsightView]
+    next_cursor: UUID | None
+
+
+class InsightHistory(ApiModel):
+    items: list[dict[str, Any]]
+    next_revision: int | None
+    coverage: Literal["current_authorized", "source_incompatible", "captured_requires_refresh"]
+
+
+@dataclass(frozen=True, slots=True)
+class OwnerInsights:
+    batch: InsightBatch
+    items: tuple[InsightView, ...]
+    scope_key: str
+    authority_revision: str
+    revision: str
+    evaluated_at: datetime
+    truncated: bool
+
+
+def _params(selection: OwnerSelection) -> dict[str, object]:
+    return {
+        "workspaces": list(selection.query.workspace_ids),
+        "accounts": list(selection.account_ids),
+    }
+
+
+async def _selected(
+    context: VerifiedTenantTransaction, selection: OwnerSelection
+) -> OwnerSelection:
+    selected = await current_owner(context, selection)
+    if selected.query.basis != "account_activity" or not 1 <= len(selected.account_ids) <= 25:
+        raise FinancialValidation("Select bounded account activity for insight evidence")
+    return selected
+
+
+def _visible(selection: OwnerSelection, raw: object) -> InsightView:
+    value = InsightView.model_validate(raw)
+    if (
+        value.scope_key != selection.scope_key
+        or not set(value.account_ids) <= set(selection.account_ids)
+        or not set(value.workspace_ids) <= set(selection.query.workspace_ids)
+    ):
+        raise FinancialAccessDenied("Insight outside selected financial scope")
+    return value
+
+
+async def _scope(
+    context: VerifiedTenantTransaction,
+    selection: OwnerSelection,
+    start: date,
+    end_exclusive: date,
+) -> dict[str, Any]:
+    raw = await scalar(
+        context,
+        "SELECT app.insight_scope(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:start,:end)",
+        {**_params(selection), "start": start, "end": end_exclusive},
+    )
+    if not isinstance(raw, dict):
+        raise FinancialValidation("Invalid current insight source proof")
+    return raw
+
+
+async def refresh(
+    context: VerifiedTenantTransaction,
+    selection: OwnerSelection,
+    evaluated_at: datetime,
+    *,
+    profile: MetricProfile | None = None,
+    reporting_date: date | None = None,
+    policy: RulePolicy | None = None,
+    periods: PeriodPair | None = None,
+) -> OwnerInsights:
+    selection = await _selected(context, selection)
+    aware(evaluated_at)
+    if policy is not None and not isinstance(policy, RulePolicy):
+        raise FinancialValidation("Invalid trusted insight policy")
+    # The canonical producer supplies actual facts and current source/history
+    # evidence. No HTTP model or a saved insight can attest completeness.
+    recurring = await recurring_series.refresh(
+        context, selection, evaluated_at, profile=profile, reporting_date=reporting_date
+    )
+    window = await economic_contributions.contributions(context, selection)
+    views = {value.key: value for value in recurring.items}
+    detection = replace(
+        recurring.detection,
+        candidates=tuple(
+            value
+            for value in recurring.detection.candidates
+            if value.key in views and views[value.key].effective_state in {"inferred", "confirmed"}
+        ),
+    )
+    readiness = await analytics_readiness.evaluate_owner(
+        context, selection, "gross_spending", evaluated_at, profile=profile
+    )
+    trend = (
+        await period_trends.owner(context, selection, periods, evaluated_at, profile=profile)
+        if periods is not None
+        else None
+    )
+    batch = evaluate(
+        selection.scope_key,
+        detection,
+        window.items,
+        trends=trend.report if trend else None,
+        policy=policy,
+        readiness=readiness.groups,
+    )
+    # A previously confirmed series is no longer a newly discovered candidate.
+    batch = replace(
+        batch,
+        items=tuple(
+            value
+            for value in batch.items
+            if not (
+                value.rule_id == "recurring_payment_discovered"
+                and views[dict(value.facts)["series_key"]].state == "confirmed"
+            )
+        ),
+    )
+    start = min(selection.query.start, periods.previous.start) if periods else selection.query.start
+    end = selection.query.end_exclusive
+    proof = await _scope(context, selection, start, end)
+    items = []
+    for item in batch.items:
+        content = {
+            **item.to_json(),
+            "profile_revision": profile.revision if profile else None,
+            "policy_revision": batch.policy_revision,
+            "evaluated_at": evaluated_at.isoformat(),
+        }
+        raw = await scalar(
+            context,
+            "SELECT app.insight_put(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:start,:end,:scope,CAST(:content AS jsonb),:evidence)",
+            {
+                **_params(selection),
+                "start": start,
+                "end": end,
+                "scope": selection.scope_key,
+                "content": json.dumps(content),
+                "evidence": proof["evidence_revision"],
+            },
+        )
+        items.append(_visible(selection, raw))
+    await scalar(
+        context,
+        "SELECT app.insight_finish(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:scope,CAST(:keys AS text[]),:start,:end,:evidence)",
+        {
+            **_params(selection),
+            "scope": selection.scope_key,
+            "keys": [value.key for value in batch.items],
+            "start": start,
+            "end": end,
+            "evidence": proof["evidence_revision"],
+        },
+    )
+    await current_owner(context, selection)
+    return OwnerInsights(
+        batch,
+        tuple(items),
+        selection.scope_key,
+        selection.authority_revision,
+        digest(
+            "owner-insights-v1",
+            selection.scope_key,
+            proof["evidence_revision"],
+            [value.model_dump(mode="json") for value in items],
+            batch.policy_revision,
+            evaluated_at,
+        ),
+        evaluated_at,
+        window.truncated or recurring.truncated,
+    )
+
+
+async def _deliver(
+    context: VerifiedTenantTransaction,
+    selection: OwnerSelection,
+    value: InsightView,
+    evaluated_at: datetime | None,
+    profile: MetricProfile | None,
+) -> InsightView:
+    if profile is not None and not isinstance(profile, MetricProfile):
+        raise FinancialValidation("Invalid current insight readiness profile")
+    if value.effective_state == "invalidated" or not value.content:
+        return value
+    # A saved calculation is not a current readiness assertion. Exact captured
+    # facts are delivered only after the caller supplies its trusted evaluation
+    # instant/profile and the actual readiness producer is re-executed.
+    if value.rule_id != "data_quality_issue":
+        # Revalidating one readiness window cannot establish a current two-period
+        # comparison or per-account recurring inference. Refresh runs their real
+        # complete producers; a captured read deliberately withholds the facts.
+        return value.model_copy(update={"effective_state": "invalidated", "content": {}})
+    valid = evaluated_at is not None and value.content.get("profile_revision") == (
+        profile.revision if profile else None
+    )
+    if evaluated_at is not None:
+        aware(evaluated_at)
+        captured_at = datetime.fromisoformat(value.content["evaluated_at"])
+        valid = valid and evaluated_at >= captured_at
+    if valid and evaluated_at is not None:
+        readiness = await analytics_readiness.evaluate_owner(
+            context, selection, "gross_spending", evaluated_at, profile=profile
+        )
+        if value.rule_id == "data_quality_issue":
+            facts = value.content.get("facts", {})
+            valid = any(
+                proof.metric_id == facts.get("metric_id")
+                and proof.status == facts.get("status")
+                and ",".join(sorted(proof.missing_requirements)) == facts.get("reasons")
+                and (proof.currency or "unavailable") == facts.get("currency")
+                for proof in readiness.groups
+            )
+        else:
+            valid = bool(readiness.groups) and all(
+                proof.comparison_eligible and not proof.missing_requirements
+                for proof in readiness.groups
+            )
+    return (
+        value
+        if valid
+        else value.model_copy(update={"effective_state": "invalidated", "content": {}})
+    )
+
+
+async def get(
+    context: VerifiedTenantTransaction,
+    selection: OwnerSelection,
+    identity: UUID,
+    *,
+    evaluated_at: datetime | None = None,
+    profile: MetricProfile | None = None,
+) -> InsightView:
+    selection = await _selected(context, selection)
+    raw = await scalar(
+        context,
+        "SELECT app.insight_read(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:id)",
+        {**_params(selection), "id": identity},
+    )
+    return await _deliver(context, selection, _visible(selection, raw), evaluated_at, profile)
+
+
+async def dismiss(
+    context: VerifiedTenantTransaction,
+    selection: OwnerSelection,
+    identity: UUID,
+    decision: InsightDismiss,
+    *,
+    evaluated_at: datetime | None = None,
+    profile: MetricProfile | None = None,
+) -> InsightView:
+    selection = await _selected(context, selection)
+    if not isinstance(decision, InsightDismiss) or not decision.confirmed:
+        raise FinancialValidation("Explicit insight dismissal required")
+    raw = await scalar(
+        context,
+        "SELECT app.insight_dismiss(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:id,CAST(:decision AS jsonb))",
+        {
+            **_params(selection),
+            "id": identity,
+            "decision": json.dumps(decision.model_dump(mode="json")),
+        },
+    )
+    return await _deliver(context, selection, _visible(selection, raw), evaluated_at, profile)
+
+
+async def list_insights(
+    context: VerifiedTenantTransaction,
+    selection: OwnerSelection,
+    limit: int = 25,
+    cursor: UUID | None = None,
+    *,
+    evaluated_at: datetime | None = None,
+    profile: MetricProfile | None = None,
+) -> InsightPage:
+    selection = await _selected(context, selection)
+    if (
+        type(limit) is not int
+        or not 1 <= limit <= 25
+        or (cursor is not None and type(cursor) is not UUID)
+    ):
+        raise FinancialValidation("Invalid bounded insight page")
+    raw = await scalar(
+        context,
+        "SELECT app.insight_list(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:scope,:limit,:cursor)",
+        {**_params(selection), "scope": selection.scope_key, "limit": limit, "cursor": cursor},
+    )
+    page = InsightPage.model_validate(raw)
+    items = [
+        await _deliver(
+            context, selection, _visible(selection, value.model_dump()), evaluated_at, profile
+        )
+        for value in page.items
+    ]
+    return page.model_copy(update={"items": items})
+
+
+async def history(
+    context: VerifiedTenantTransaction,
+    selection: OwnerSelection,
+    identity: UUID,
+    after_revision: int = 0,
+    limit: int = 25,
+    *,
+    evaluated_at: datetime | None = None,
+    profile: MetricProfile | None = None,
+) -> InsightHistory:
+    value = await get(context, selection, identity, evaluated_at=evaluated_at, profile=profile)
+    if (
+        type(after_revision) is not int
+        or after_revision < 0
+        or type(limit) is not int
+        or not 1 <= limit <= 25
+    ):
+        raise FinancialValidation("Invalid bounded insight history")
+    if value.effective_state == "invalidated":
+        return InsightHistory(
+            items=[],
+            next_revision=None,
+            coverage="source_incompatible"
+            if value.evidence_revision != value.current_evidence_revision
+            else "captured_requires_refresh",
+        )
+    raw = await scalar(
+        context,
+        "SELECT app.insight_history(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:id,:after,:limit)",
+        {**_params(selection), "id": identity, "after": after_revision, "limit": limit},
+    )
+    return InsightHistory.model_validate(raw)
