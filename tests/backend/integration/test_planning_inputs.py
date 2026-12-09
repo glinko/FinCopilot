@@ -95,7 +95,7 @@ def occurrence_data(ledger, *, account_id=None, identity=None, minor=5000, due=D
             "account_id": account_id or ledger[8].id,
             "kind": "bill",
             "amount": planning_inputs.AmountInput(minimum=money(minor), maximum=money(minor)),
-            "due": planning_inputs.DueInput(start=due, end=due),
+            "due": None if due is None else planning_inputs.DueInput(start=due, end=due),
             "state": "confirmed",
             "origin": "manual",
             "series_id": None,
