@@ -103,7 +103,7 @@ CREATE FUNCTION app.insight_scope(p_ids uuid[],p_accounts uuid[],p_start date,p_
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE v_authority text;v_accounts jsonb='[]';v_records jsonb='[]';v_series jsonb;v_account app.accounts;
  v_row record;v_source jsonb;v_ids jsonb='[]';v_count integer=0;v_history jsonb='[]';
- v_planning jsonb='[]';v_occurrences jsonb='[]';v_relationships jsonb='[]';v_unresolved jsonb='[]';v_view jsonb;v_plan_count integer=0;
+ v_planning jsonb='[]';v_occurrences jsonb='[]';v_relationships jsonb='[]';v_unresolved jsonb='[]';v_unresolved_evidence jsonb='[]';v_view jsonb;v_plan_count integer=0;
 BEGIN
  v_authority=app.analytics_owner_authority(p_ids);
  IF p_accounts IS NULL OR cardinality(p_accounts) NOT BETWEEN 1 AND 25 OR array_ndims(p_accounts) IS DISTINCT FROM 1
@@ -138,6 +138,10 @@ BEGIN
   v_view=app.economic_read(p_ids,v_row.id);v_relationships=v_relationships||jsonb_build_array(v_view);
   IF v_view->>'state' IN('candidate','needs_review') AND v_view->>'evidence_revision'=v_view->>'current_evidence_revision' AND NOT v_unresolved ?(v_view->>'source_id')
    THEN v_unresolved=v_unresolved||jsonb_build_array(v_view->>'source_id');END IF;
+  IF v_view->>'state' IN('candidate','needs_review') AND v_view->>'evidence_revision'=v_view->>'current_evidence_revision' THEN
+   v_unresolved_evidence=v_unresolved_evidence||jsonb_build_array(CASE WHEN v_view->>'target_id' IS NULL THEN jsonb_build_array(v_view->>'source_id') ELSE jsonb_build_array(v_view->>'source_id',v_view->>'target_id') END);
+   IF jsonb_array_length(v_unresolved_evidence)>100 THEN RAISE EXCEPTION 'Insight unresolved evidence bound exceeded' USING ERRCODE='23514';END IF;
+  END IF;
  END LOOP;
  IF jsonb_array_length(v_relationships)>2500 THEN RAISE EXCEPTION 'Insight relationship bound exceeded' USING ERRCODE='23514';END IF;
  FOR v_row IN SELECT p.id,p.workspace_id FROM app.planning_plans p WHERE p.tenant_id=app.current_tenant_id() AND p.owner_id=app.tenant_actor_id()
@@ -152,7 +156,7 @@ BEGIN
  END LOOP;
  IF jsonb_array_length(v_planning)>200 OR jsonb_array_length(v_occurrences)>100 THEN RAISE EXCEPTION 'Insight planning bound exceeded' USING ERRCODE='23514';END IF;
  RETURN jsonb_build_object('evidence_revision',encode(sha256(convert_to(jsonb_build_array(v_authority,p_start,p_end,v_accounts,v_records,v_history,v_series,v_relationships,v_planning)::text,'UTF8')),'hex'),
-  'source_ids',v_ids||v_occurrences,'occurrence_ids',v_occurrences,'unresolved_ids',v_unresolved,'truncated',jsonb_array_length(v_records)>100);
+  'source_ids',v_ids||v_occurrences,'occurrence_ids',v_occurrences,'unresolved_ids',v_unresolved,'unresolved_evidence',v_unresolved_evidence,'truncated',jsonb_array_length(v_records)>100);
 END $$;
 
 CREATE FUNCTION app.insight_record(p_id uuid,p_reason text) RETURNS void

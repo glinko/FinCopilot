@@ -127,6 +127,27 @@ def test_anomaly_absolute_minor_threshold_never_falls_back_to_unconfigured_curre
     ] == ["unusual_transaction"]
 
 
+def test_relationship_review_is_one_item_with_both_current_endpoints_and_no_partial_fallback():
+    from test_economic_contributions_invariants import contribution
+    from test_income_cashflow_invariants import typed
+
+    debit = contribution(typed(950, -20000, kind="expense", code="expenses.utilities"))
+    credit = contribution(typed(951, 20000))
+    endpoints = (debit.record.posting.id, credit.record.posting.id)
+    result = evaluate(
+        SCOPE,
+        EMPTY,
+        (debit, credit),
+        unresolved_evidence=(endpoints, tuple(reversed(endpoints))),
+        unresolved_refs=endpoints,
+    )
+    (item,) = result.items
+    assert item.rule_id == "unresolved_money_movement"
+    assert item.evidence_refs == tuple(sorted(endpoints))
+    assert dict(item.facts) == {"reason": "unresolved_relationship"}
+    assert not evaluate(SCOPE, EMPTY, (debit,), unresolved_evidence=(endpoints,)).items
+
+
 def trend(*, comparable=True, ratio=ExactRatio(1, 5), previous=1000, current=1200):
     change = MetricComparison(
         "net_spending",

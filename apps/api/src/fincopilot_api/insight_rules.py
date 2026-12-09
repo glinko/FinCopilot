@@ -218,7 +218,9 @@ async def refresh(
         else (),
         reporting_date=reporting_date,
         income=income.income if income is not None and not truncated else None,
-        unresolved_refs=tuple(UUID(value) for value in proof.get("unresolved_ids", ()))
+        unresolved_evidence=tuple(
+            tuple(UUID(value) for value in group) for group in proof.get("unresolved_evidence", ())
+        )
         if not truncated
         else (),
     )

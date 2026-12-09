@@ -131,3 +131,29 @@ Local Windows checks at this incremental working revision:
 - Ruff check/fix/format owned files and `git diff --check`: pass. Final expanded
   schema/ACL/privacy/race/restore and full regression evidence belongs to root
   at the newly integrated source, not the earlier four-rule native revision.
+
+## Native relationship-evidence correction
+
+Root's actualf99 native result retained292passing/2failing PostgreSQL cases.
+One new failure correctly exposed an implementation omission: current P2-05
+relationship proof included both selected endpoints, but the insight adapter
+passed only its source anchor and emitted one reference. The expected two-endpoint
+evidence assertion remains unchanged. The other finite-history fixture failure
+belongs to the independent test author; it is not relabeled as a production fix.
+
+The actual fixed SQL producer now returns bounded endpoint groups only after both
+endpoints pass selected current source/account/window filtering and current P2-05
+read. The pure/API adapter creates one pair-deduplicated review item containing
+both authorized references (or an actual one-sided candidate); missing counterpart
+evidence withholds the relationship instead of generating partial evidence. No
+automatic matching, new permission or duplicate second-leg prompt is introduced.
+The former singleton pure input remains compatible. Existing captured read and
+correction/removal/current-consent proof invalidation still apply.
+
+Local correction checks: own23 plus independent43 insight units66passed/5.33s;
+two-source mypy exit0; Ruff check/format and diffcheck pass. New unit verifies
+exact two-endpoint evidence, reversed/repeated pair deduplication and suppression
+when a current endpoint is absent. The independent native counterpart-correction
+case and root's fresh actual0040/schema/privacy/regression results remain pending;
+these local checks do not replace them. P2-14 remainsin_progress awaiting real
+P2-12 cash-shortfall producer/adapter.

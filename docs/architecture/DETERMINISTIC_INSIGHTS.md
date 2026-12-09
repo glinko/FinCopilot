@@ -21,6 +21,14 @@ data flow. Source facts and manual classification/recurring decisions are retain
 | `unresolved_money_movement` | Actual current P2-04/05 candidate relationship with selected scoped references, or an unresolved contribution with an explicit transfer/repayment/owner-related classification. No amount-only matching or automatic confirmation. |
 | `account_usage_mismatch` | Actual P1 attribution assessment reason: business_on_personal, personal_on_business, possible_business_use or possible_personal_use. Current candidate review only; stale/conflicting/acknowledged inputs do not become new flags. No tax conclusion or source rewrite. |
 
+An unresolved relationship is one prompt containing both current authorized
+selected endpoint references, or one reference for an actual one-sided candidate.
+The SQL producer filters endpoints into the selected source/account/window scope
+before current relationship lookup; the pure adapter requires every referenced
+posting to remain present and posted. Missing/unselected counterpart evidence
+withholds that relationship prompt rather than replacing it with a partial claim.
+Pair identity deduplicates reversed/repeated evidence without fabricating matching.
+
 The remaining tenth phase family, potential cash shortfall, requires the actual
 P2-12 ready baseline estimate and dated minimum-headroom producer. It is not
 implemented or registered as a fake READY adapter. P2-14 remains in_progress

@@ -439,6 +439,7 @@ def evaluate(
     reporting_date: date | None = None,
     income: IncomeReport | None = None,
     unresolved_refs: tuple[UUID, ...] = (),
+    unresolved_evidence: tuple[tuple[UUID, ...], ...] = (),
 ) -> InsightBatch:
     """Inputs are current internal producer results; the repository reauthorizes."""
     if (
@@ -464,10 +465,38 @@ def evaluate(
         or type(unresolved_refs) is not tuple
         or len(unresolved_refs) > 100
         or any(type(value) is not UUID for value in unresolved_refs)
+        or type(unresolved_evidence) is not tuple
+        or len(unresolved_evidence) > 100
+        or any(
+            type(group) is not tuple
+            or not 1 <= len(group) <= 2
+            or any(type(identity) is not UUID for identity in group)
+            or len(set(group)) != len(group)
+            for group in unresolved_evidence
+        )
     ):
         raise FinancialValidation("Invalid bounded current insight inputs")
     sources = {value.record.posting.id: value for value in observations}
     items: dict[str, Insight] = {}
+    related: set[UUID] = set()
+    for endpoints in unresolved_evidence:
+        # A relationship is one review item, with every selected authorized leg.
+        # Missing counterpart evidence cannot be replaced by an anchor-only claim.
+        if any(
+            identity not in sources or sources[identity].record.posting.status != "posted"
+            for identity in endpoints
+        ):
+            continue
+        refs = tuple(sorted(endpoints))
+        related.update(refs)
+        item = _insight(
+            scope_key,
+            "unresolved_money_movement",
+            refs,
+            {"reason": "unresolved_relationship"},
+            refs,
+        )
+        items[item.key] = item
     for occurrence in occurrences:
         if (
             reporting_date is None
@@ -521,7 +550,7 @@ def evaluate(
                     (posting.id,),
                 )
                 items[item.key] = item
-        if posting.id in unresolved_refs:
+        if posting.id in unresolved_refs and posting.id not in related:
             item = _insight(
                 scope_key,
                 "unresolved_money_movement",
@@ -530,11 +559,16 @@ def evaluate(
                 (posting.id,),
             )
             items[item.key] = item
-        elif any(part.kind == "unresolved" for part in value.parts) and posting.economic_type in {
-            "transfer",
-            "credit_card_repayment",
-            "owner_related",
-        }:
+        elif (
+            posting.id not in related
+            and any(part.kind == "unresolved" for part in value.parts)
+            and posting.economic_type
+            in {
+                "transfer",
+                "credit_card_repayment",
+                "owner_related",
+            }
+        ):
             item = _insight(
                 scope_key,
                 "unresolved_money_movement",
