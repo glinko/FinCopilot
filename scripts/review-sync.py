@@ -138,6 +138,7 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
     for number, title, deps, readiness, pack in rows:
         n = int(number)
         tasks = []
+        declared_complete = False
         base = root / f"docs/implementation/phase-{n:02}"
         spec = base / "implementation.yaml"
         # Display approval is separate from approval of a counting denominator.
@@ -148,6 +149,7 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
             data = yaml.safe_load(spec.read_text())
             if data["schema_version"] != 1 or data["phase"] != n:
                 raise ValueError("Unsupported manifest")
+            declared_complete = data.get("status") == "completed"
             for t in data["tasks"]:
                 if counted and t.get("mandatory", True) is not True:
                     raise ValueError("Reconcile optional-task counting before publishing this pack")
@@ -198,7 +200,7 @@ def generate(root: Path, source_commit: str | None = None) -> ProgressSnapshot:
                 "documentation": re.sub(r"`([^`]+)`.*", r"\1", readiness),
                 "status": (
                     "completed"
-                    if counted and tasks and accepted == len(tasks)
+                    if tasks and accepted == len(tasks) and (counted or declared_complete)
                     else "in_progress"
                     if any(t["status"] != "pending" for t in tasks)
                     or (position is not None and position[0] == n)

@@ -1,17 +1,18 @@
 # Phase 2 — Core Dashboard & Financial Analytics
 
 **Project:** Financial Copilot — Unified Personal and Small Business Financial Intelligence  
-**Version:** 0.4 — Phase 02 planning integration, 2026-12-08
-**Status:** Provisional design baseline; mandatory repository reconciliation before implementation  
+**Version:** 0.5 — P2-01 accepted-predecessor reconciliation, 2026-12-08
+**Status:** Current-source reconciliation in P2-01; step/phase authority remains explicit
 **Target market:** United States  
 **Dependencies:** Phase 0 — Product & Technical Foundation; Phase 1 — Financial Data Foundation  
 **Next phase:** Phase 3 — Business Expense Intelligence & Tax Readiness  
 **Suggested repository path:** `docs/phases/PHASE_02_FINANCIAL_ANALYTICS.md`
 
-Current planning pack: [37 proposed steps](../implementation/phase-02/README.md),
+Current implementation inventory: [52 steps](../implementation/phase-02/README.md),
 [schema-1 manifest](../implementation/phase-02/implementation.yaml) and
 [provisional reconciliation](PHASE_02_RECONCILIATION.md). The maintainer requested
-the same public checklist format as Phases00/01; all Phase02 steps remain pending.
+the same public checklist format as Phases00/01. P2-01 is explicitly assigned
+after independent acceptance of Phase1/P1-26 at26c49d2; all later steps remain pending.
 Visibility is not denominator/phase/pack acceptance or execution authorization.
 MODERN and Quiltt MX/Finicity are included in this Phase02 plan; accepted Phase01
 work is not reopened or expanded. Further Phase03 documentation work is deferred
@@ -37,20 +38,20 @@ Before writing implementation code:
 
 | Area | Design expectation | Actual behavior / evidence | Gap and action | Status |
 |---|---|---|---|---|
-| Workspace and account grants | Separate ownership, access and attribution | TBD | Reuse/adapt/block | Open |
-| Canonical transactions | Stable internal IDs and source revisions | TBD | Reuse/adapt/block | Open |
-| Money and dates | Exact amounts, explicit signs, currencies and date semantics | TBD | Reuse/adapt/block | Open |
-| Balance snapshots | Account-specific current/available semantics and freshness | TBD | Reuse/adapt/block | Open |
-| Categories and enrichment | Versioned mappings, preserved user decisions | TBD | Reuse/adapt/block | Open |
-| Allocations | Exact reconciliation; explicit cross-workspace disclosure | TBD | Reuse/adapt/block | Open |
-| Transfer candidates | Existing evidence and candidate lifecycle | TBD | Reuse/adapt/block | Open |
-| Pending, removed and duplicate records | Reconciled by Phase 1 | TBD | Reuse/adapt/block | Open |
-| Data quality and history coverage | Readiness contract with warnings | TBD | Reuse/adapt/block | Open |
-| Events and workers | Reliable delivery and idempotency | TBD | Reuse/adapt/block | Open |
-| Consent, deletion and export | Scoped processing and lifecycle controls | TBD | Reuse/adapt/block | Open |
-| Existing UI and API | Reusable transaction browser and workspace selector | TBD | Reuse/adapt/block | Open |
-| Provider and derived-data rights | Permitted analytics and retention | TBD | Verify | Open |
-| Sandbox completion | Phase 1 mandatory gates evidenced | TBD | Verify/block | Open |
+| Workspace and account grants | Separate ownership, access and attribution | ADR-014/021/022; verified tenant transaction and resolve_scope; Owner source reads versus8-field recipient projection | Reuse source checks; P2-02 defines derived authority under ADR-025 | Reuse/adapt |
+| Canonical transactions | Stable internal IDs and source revisions | finance/reconciliation and immutable transaction_versions; pending/posted corrections and explicit removals verified | Reuse; economic relationships belong to P2-04, not canonical identity merging | Reuse |
+| Money and dates | Exact amounts, explicit signs, currencies and date semantics | Domain Money/SourceFacts and normalization; exact minor units and currency/exponent; date-only versus timestamp preserved | P2-03 pins metric/golden semantics; no FX or float | Reuse |
+| Balance snapshots | Account-specific current/available semantics and freshness | P1-14 snapshots and P1-19 quality; null available stays unknown | P2-12 uses known available cash; LIQ-ADAPT-01 remains separate | Reuse/adapt |
+| Categories and enrichment | Versioned mappings, preserved user decisions | P1-15/16 immutable enrichment and protected manual category/purpose decisions | Reuse; new analytics never overwrites confirmed interpretation | Reuse |
+| Allocations | Exact reconciliation; explicit cross-workspace disclosure | Atomic signed allocation conservation; source ownership and grants independent | ADR-025 permits future derived projection totals only, not wider source reads | Reuse/adapt |
+| Transfer candidates | Existing evidence and candidate lifecycle | attribution.candidates/review_transfer; proposals do not establish economic classification | P2-04/05/06 add economic relationship model, evidence and review states | Missing future slice |
+| Pending, removed and duplicate records | Reconciled by Phase1 | P1-13 explicit correction/removal and confirmed identity links with stable source facts | Reuse; uncertain similarity never merges or proves deletion | Reuse |
+| Data quality and history coverage | Readiness contract with warnings | data_quality.evaluate caps25 accounts/100 current headers; financial_history.page caps25; bounded_local_window | P2-13 adds generation-bound coverage proof; samples cannot establish completeness | Compatible adaptation |
+| Events and workers | Reliable delivery and idempotency | P1-18 version1 reference-only envelopes, transactional outbox, actual broker crash/replay/revoke tests | P2-21 authorized re-read/invalidation; no default worker activation | Reuse/adapt |
+| Consent, deletion and export | Scoped processing and lifecycle controls | P1-21 protected export/erasure and genuine restore; review activation off, repeated-erasure replay quarantined | P2-22 extends lifecycle to derived stores; preserve explicit unresolved stages | Reuse/adapt |
+| Existing UI and API | Reusable transaction browser and workspace selector | P1-20 financial browser/BFF, P1-23 manual source, generated OpenAPI/client and CLASSIC shell | P2-15-20/26-27 add real analytics/shared CLASSIC-MODERN; no demo arrays | Reuse/adapt |
+| Provider and derived-data rights | Permitted analytics and retention | Recorded synthetic Sandbox and minimal managed FinGoal fields; broad rights/commercial/live coverage remain unknown | P2-25/28-30 prove affected hosted capabilities separately; internal analytics makes no provider calls | Qualified follow-up |
+| Sandbox completion | Phase1 mandatory gates evidenced | Maintainer accepted P1-26/Phase1 at26c49d2 with retained limits and load deferral; published b055940/0032 review/synthetic | Use accepted synthetic foundation; do not relabel as full hosted Sandbox/production readiness | Accepted scope |
 
 The report must distinguish observed repository behavior from proposed changes. Record relevant file paths, test names, ADRs, migration revisions, impact, owner and verification procedure. For breaking changes include compatibility, migration/backfill and rollback plans. Identify which Phase 2 tasks can proceed independently of blockers.
 
@@ -1266,7 +1267,7 @@ original Mock acceptance are not evidence of actual MX/Finicity app readiness.
 **P2-12 — Baseline liquidity estimate**
 
 - Implement the time-ordered minimum-headroom algorithm and no-future-income sensitivity. Handle pending balance semantics and missing input abstention.
-- Acceptance: all 2.13 examples and corresponding tests pass; no combined personal/business spending figure. If deferred at P2-01, transfer the contract and tests to Phase 4 explicitly.
+- Acceptance: all 2.13 examples and corresponding tests pass; no combined personal/business spending figure. ADR-024 keeps this deterministic baseline in Phase2; predictive extensions remain Phase4. Insufficient inputs require truthful unavailability, not deferral of the estimator.
 
 **P2-13 — Readiness extension**
 

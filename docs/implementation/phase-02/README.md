@@ -1,6 +1,12 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Date: 2026-12-08. **Draft implementation pack / maintainer-requested checklist.**
+Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
+
+Current decision: Phase1/P1-26 accepted at26c49d2; main integration recorded at
+ccbeb12. The maintainer explicitly assigned P2-01 against this52-step plan.
+See the [P2-01 report](reports/P2-01_REPORT.md) and refreshed reconciliation.
+No remaining predecessor-acceptance question or Safe to Spend placement question
+is reopened. Load testing stays deferred; no bulk phase execution is implied.
 The maintainer authorized preparing/publicly listing this pack, integrating MODERN
 and Quiltt MX/Finicity, correcting stale documentation and merging to main.
 This is not independent pack/phase acceptance or permission to begin Phase 02 code.
@@ -37,21 +43,25 @@ test matrix/future register; no missing proof is reported passed.
 The [ADR-025 decision record](../../decisions/ADR-025-phase-02-review-decisions.md)
 records all ten answers. The [test assignment matrix](TEST_ACCEPTANCE_MATRIX.md)
 maps concrete F2/provider/role/presentation and decision cases to all52 steps.
+Case assignments are obligations, not executed results; P2-01 DOC-01/02/03
+verification is recorded separately.
 The [future delivery register](../FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md) places
 MAIL-01, HH-01 and OPS-UI-01 in the early Phase03 access/operations stage after
 P3-02; AI assistance is Phase05, production mail-domain transition Phase07,
 advanced household restrictions and organization overrides Phase08.
 
-Scope decisions are recorded; all tasks remain pending and the pack is still
-draft until current-source reconciliation, required independent review and phase
-execution authorization. This update is not P2-01 implementation or completion.
+Scope decisions are recorded and P2-01 refreshes the execution baseline against
+accepted Phase1. Its report records actual reconciliation/checks; all later steps
+remain pending. Only the explicitly assigned step runs; this does not self-accept
+Phase2 or authorize a bulk execution.
 
 ## Current baseline and explicit decisions
 
 Original planning baseline1120246 recorded23/26 visible source completions.
 During this integration, main advanced to b055940 after maintainer acceptance of
 P1-23/P1-25 at1ac0cfa with further load testing deferred. Current source has
-P1-01–25 completed,25/26 visible; P1-26 remains the assigned independent closure.
+P1-01–25 completed,25/26 visible at that historical snapshot. The current
+maintainer decision additionally accepts P1-26/Phase1 at26c49d2; all26 are closed.
 The deferral is not a passing load test or a hardware-only root-cause conclusion.
 
 Rebased the52-step pack onto that main without changing Phase01 scope, manifest,
@@ -75,7 +85,9 @@ changes no privacy/provider/worker activation.
 
 ## Checklist and task mapping
 
-The schema-1 manifest contains **52 pending proposed tasks**, P2-01–52.
+The schema-1 manifest contains **52 task IDs**, P2-01–52. Current execution
+is P2-01; all later steps remain pending. Historical all-pending snapshots below
+are preserved as planning history.
 P2-01–37 retain their identifiers, including P2-25 Plaid. P2-38–51 are new.
 The closure originally moved from P2-25 to P2-38 and now moves to P2-52 under
 ADR-026; historical reports keep the original37/38-step source-bound evidence.

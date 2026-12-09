@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "Draft52-step checklist: shared exact analytics and baseline planning, CLASSIC/MODERN, Sandbox bank providers, tenant/operations administration and separate P2-38–51 mock-first registration/platform tenant management. Phase01 scope is unchanged. Required registration scope is real internal L0/L1; actual email/SMS delivery and Google/Apple/Facebook hosted proof are named early Phase03 L2 obligations. Closure P2-52 is independent. All tasks pending; no new counting denominator, execution, deployment or real-provider readiness approval."
+      "Current52-step plan reconciles the accepted Phase1 foundation under ADR-024/025/026. P2-01 is explicitly assigned; all later steps remain pending. CLASSIC/MODERN, baseline Safe to Spend, Plaid/Quiltt capabilities, scoped administration and internal registration remain separate verifiable tasks. Load testing is deferred; task visibility does not approve a numerical denominator or phase acceptance."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -388,7 +388,7 @@
     "P1-24": "Verified fifteen deterministic failure/recovery scenarios with an independent evaluation oracle and exact 10000-transaction replay through restricted writers. Stable identities, exact money, history and events preserved. Mock verification does not establish vendor capabilities.",
     "P1-23": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate.",
     "P1-25": "Maintainer accepted the verified synthetic implementation with further load testing deferred. Financial/security checks remain required; phase acceptance is separate.",
-    "P2-01": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-01": "Assigned current-source reconciliation after independent Phase1 acceptance. Canonical contracts,52-task graph/test ownership and bounded future delivery are being verified; no analytics/provider/identity feature is claimed.",
     "P2-02": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-03": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-04": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -840,7 +840,7 @@
     "2026-12-03: Review source approved for publication and deployed; final independent work-item acceptance remains pending."
   ],
   "development": {
-    "current_phase": 1,
+    "current_phase": 2,
     "checkpoint": "P1-26"
   }
 }

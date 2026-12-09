@@ -2,9 +2,11 @@
 
 Date: 2026-12-08. Decisions: [ADR-025](../../decisions/ADR-025-phase-02-review-decisions.md).
 Status: reviewed planning obligations; no tests or implementation claimed passed.
-All52 steps remain pending. This supplements, not replaces, financial/access,
+P2-01 is explicitly assigned after independent Phase1 acceptance; all later steps
+remain pending. DOC-01/02/03 results belong to its source-bound report. This
+supplements, not replaces, financial/access,
 consent/privacy and independent phase gates. A shared case is scoped to the
-task's interface; integrated end-to-end repetition belongs to P2-24/38.
+task's interface; integrated end-to-end repetition belongs to P2-24/51 and independent closure P2-52.
 
 ## Catalogue sources and evidence
 

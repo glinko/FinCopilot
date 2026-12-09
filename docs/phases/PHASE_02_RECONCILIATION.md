@@ -1,7 +1,10 @@
-# Phase 02 reconciliation — provisional planning baseline
+# Phase02 reconciliation — P2-01 current accepted predecessor
 
 Date: 2026-12-08. Source112024672081cde0d86260127d0de617a3193fc2.
-Status: **Provisional; final delta reconciliation after Phase01 acceptance required.**
+Current status: **Reconciled against accepted Phase1 source; P2-01 explicitly assigned.**
+Acceptance: P1-26/Phase1 at26c49d2364cade12761fc5719c082f5e41da2830.
+Execution base: ccbeb12c6235449f9d2b1f9380ab41544e23aff3.
+Historical planning snapshots below retain their original approval/evidence scope.
 Prepared on explicit maintainer request for an English checklist/pack with MODERN
 and Quiltt MX/Finicity. This is not Phase01/02 acceptance or execution authority.
 
@@ -111,3 +114,62 @@ states. Do not widen the ADR-022 source response or treat bounded quality sample
 unknown balances/history, manual provenance or proposed history work as complete
 analytics evidence. Phase1 acceptance and the Phase2 execution baseline remain
 separate pending reviews; this note approves no pack, denominator or execution.
+
+## P2-01 accepted-source delta reconciliation
+
+The maintainer accepted P1-26 and Phase1, preserved the load deferral and explicitly
+assigned P2-01 against the current52-step plan. This resolves the predecessor
+acceptance gate; do not ask for it again. The assignment authorizes this bounded
+reconciliation, not automatic implementation of the remaining51 steps or phase
+self-acceptance. Existing52-task IDs and accepted ADR-024/025/026 remain unchanged.
+
+The current specification section2.0.2 replaces14 TBD rows with inspected source
+seams and concrete reuse/adapt/missing dispositions. The accepted canonical
+[handoff](../implementation/phase-01/PHASE_01_HANDOFF.md) and43-item audit remain
+the contract foundation. API/domain sources equal fc799d7; UI/client equal fb063a1.
+All32 migration fingerprints remain immutable. No new schema/model/store is needed
+for P2-01 and no raw external financial data or credential was read.
+
+### Concrete gaps owned by later steps
+
+- P2-02: derived evidence and current-source/recipient scope; membership, financial
+  attribution and presentation never grant source access.
+- P2-03-12: metric/golden semantics, economic relationships, transfer/refund/card
+  treatment, recurrence, commitments and deterministic baseline liquidity. Existing
+  candidate review is reused, not misreported as complete economic matching.
+- P2-13: current bounded25-account/100-header quality and25-record history windows
+  do not prove full-period coverage. Add generation-bound evidence with acquisition
+  coordination before complete analytics claims.
+- P2-15-22/26-27: typed analytics, actual UI and derived privacy/invalidation; retain
+  one canonical engine and principal-wide CLASSIC/MODERN preference. The current
+  ADR-022 response stays8 fields; ADR-025 derived-only totals use a separate surface.
+- P2-25/28-30: direct/mediated Plaid and Quiltt MX/Finicity hosted evidence remains
+  task-specific. A configured integration, internal fixture or supplied key is
+  not a hosted pass or storage/redistribution right. FinGoal/MX Enrichment policy
+  stays as recorded; dashboards do not trigger provider acquisition.
+- P2-31-51: tenant/operations/registration contracts and real internal L1 work are
+  planned, not inherited from current Keycloak username flow or technical operator
+  access. Actual email/SMS/social L2 and production L3 retain named later owners.
+
+No unresolved material scope choice was found for P2-01. Removed the stale37-task
+header and the old P2-12 deferral alternative; section2.15.4 already correctly
+requires the baseline estimator and was preserved. ADR-024/025/026 are applied,
+not superseded. Routine projection work recognizes an explicitly completed phase
+without approving a numeric denominator; pending visible tasks remain unaccepted.
+
+### Explicit limits and downstream planning
+
+Performance and the1M profile stay deferred. The API overload cause remains open,
+not attributed solely to hardware. Review privacy activation, repeated-erasure
+restore replay, provider/commercial/live-business rights and security/CI follow-ups
+retain their P1-26 owners and revisit conditions. They constrain affected processing,
+not technically independent synthetic reconciliation. No waived financial/security
+check or all-green hosted CI is inferred.
+
+DOC-03 retains MAIL-01/HH-01/OPS-UI-01 in early Phase3 after its contract review,
+AI in Phase5, production mail in Phase7, advanced household/preferences in Phase8.
+Phase3 remains a provisional specification without a pack; broader authoring stays
+deferred. Missing standalone Phase4 predictive detail is a later planning proposal
+(PLAN-04-001), not authority to create it or a blocker to this step. At52 tasks,
+DOC-02 validates specs/test mappings and global acyclic dependency/closure coverage;
+future test assignment is not future passing evidence or denominator approval.
