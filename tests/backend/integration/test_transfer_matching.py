@@ -639,7 +639,7 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         before_functions, before_data, before_index = functions(db), preserved(db), index(db)
         assert before_data[0] == head and owned <= set(before_functions)
         assert (
-            "(tenant_id, currency, currency_exponent, amount_minor, transaction_date, transaction_id, revision)"
+            "(tenant_id, source_workspace_id, currency, currency_exponent, amount_minor, transaction_date, transaction_id, revision)"
             in before_index
         )
         assert "WHERE" in before_index and "'posted'" in before_index
@@ -663,11 +663,12 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         plan = db.scalar(
             text(
                 "EXPLAIN (FORMAT JSON) SELECT transaction_id FROM app.transaction_versions "
-                "WHERE tenant_id=:tenant AND currency='USD' AND currency_exponent=2 "
+                "WHERE tenant_id=:tenant AND source_workspace_id=:workspace "
+                "AND currency='USD' AND currency_exponent=2 "
                 "AND amount_minor=1200 AND status='posted' "
                 "AND transaction_date BETWEEN DATE '2026-11-22' AND DATE '2026-11-28'"
             ),
-            {"tenant": ledger[3].tenant_id},
+            {"tenant": ledger[3].tenant_id, "workspace": ledger[3].id},
         )
 
         def index_names(value):
