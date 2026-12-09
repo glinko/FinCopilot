@@ -163,3 +163,26 @@ migrations/infrastructure/harness and migration/restore test inputs against9c;
 those inputs are identical. A second schema run after only this fixture change
 would not test a new schema behavior. Any later relevant byte change requires
 fresh migration/recovery evidence. No canceled or failed worker receipt is reused.
+
+## Ordered-index capability repair (test-only)
+
+At304cee1f14c14f82e4921cb74a8e013d7bca8dec, worker exited1:
+261passed/632.73s, two legacy EXPLAIN assertions failed. Both reset cases and all23
+new cases passed. The tiny unordered0036/0037 probes selected existingcr7_parent_4
+rather than the expected composite index. That is a valid cost choice, not proof
+of a missing index or failed bounded financial lookup. Retain failed private log;
+no passing263 receipt or query performance result is claimed.
+
+Keep the exact expected IndexName assertions and all real functional query,
+DDL/function/ACL/RLS/whole-row preservation tests. Refine only the capability
+probes: ORDER BY the remaining composite suffix after equality predicates;
+LOCAL enable_seqscan/sort/incremental_sort off; assert no Sort node. This proves
+the actual index supports those predicates plus that ordering without changing
+application settings, schema/data or deadlines. Production candidate queries
+keyset-order by t.id: this separate probe does NOT prove their default planner
+choice/cost, latency, representative data distribution or load readiness.
+Independent read-only P209 review checked both real index definitions and the
+probe suffixes; no weakened financial test or new permission requirement found.
+No new source/domain/migration/harness or migration/restore-test input changes;
+9c schema receipts remain separately source-bound and byte-identical in scope.
+Repeat full263/current Python/API/secrets at the final test-only revision.

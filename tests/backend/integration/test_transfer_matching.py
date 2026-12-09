@@ -19,6 +19,7 @@ from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialC
 from fincopilot_financial_domain.models import AccountInput, ClassificationInput
 from fincopilot_financial_domain.money import Money
 from fincopilot_financial_domain.transfer_matching import MatchPolicy
+from index_plan_fixture import plan_property
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_analytics_races import run_fenced_read
@@ -671,30 +672,27 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
             assert row[0] is True and row[1] == ["search_path=pg_catalog, pg_temp"]
             assert row[2] == "fincopilot_migrator" and row[4] is False and row[5] is False
             assert row[3] is (not signature.startswith("app.transfer_guard("))
-        # Force the planner to consider index access for this tiny correctness
-        # fixture; this proves capability, not latency or representative load.
+        # Probe the real composite index's predicate+ordering capability, not
+        # production keyset order/default planner cost or representative load.
+        # Tiny ledgers can correctly prefer the legacy FK index for an unordered
+        # query. Require an index-ordered path here without changing app settings.
         db.execute(text("SET LOCAL enable_seqscan=off"))
+        db.execute(text("SET LOCAL enable_sort=off"))
+        db.execute(text("SET LOCAL enable_incremental_sort=off"))
         plan = db.scalar(
             text(
                 "EXPLAIN (FORMAT JSON) SELECT transaction_id FROM app.transaction_versions "
                 "WHERE tenant_id=:tenant AND source_workspace_id=:workspace "
                 "AND currency='USD' AND currency_exponent=2 "
                 "AND amount_minor=1200 AND status='posted' "
-                "AND transaction_date BETWEEN DATE '2026-11-22' AND DATE '2026-11-28'"
+                "AND transaction_date BETWEEN DATE '2026-11-22' AND DATE '2026-11-28' "
+                "ORDER BY transaction_date,transaction_id,revision"
             ),
             {"tenant": ledger[3].tenant_id, "workspace": ledger[3].id},
         )
 
-        def index_names(value):
-            if isinstance(value, list):
-                return {name for child in value for name in index_names(child)}
-            if isinstance(value, dict):
-                return ({value["Index Name"]} if "Index Name" in value else set()) | {
-                    name for child in value.values() for name in index_names(child)
-                }
-            return set()
-
-        assert "transfer_posted_amount_date" in index_names(plan)
+        assert "transfer_posted_amount_date" in plan_property(plan, "Index Name")
+        assert not {"Sort", "Incremental Sort"} & plan_property(plan, "Node Type")
     with pytest.raises(DBAPIError) as denied:
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             await context.session.execute(

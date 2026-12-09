@@ -20,6 +20,7 @@ from fincopilot_financial_domain.errors import (
     FinancialValidation,
 )
 from fincopilot_financial_domain.money import Money
+from index_plan_fixture import plan_property
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_economic_relationship_invariants import economic_ledger as economic_ledger
@@ -512,17 +513,21 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
             assert properties[3] is (not signature.startswith("app.contribution_source("))
             assert properties[4] is False and properties[5] is False
         db.execute(text("SET LOCAL enable_seqscan=off"))
+        # Actual ordered-index capability only. Production candidates keyset by
+        # t.id; this does not assert their default plan/cost on a tiny fixture.
+        db.execute(text("SET LOCAL enable_sort=off"))
+        db.execute(text("SET LOCAL enable_incremental_sort=off"))
         plan = db.scalar(
             text(
                 "EXPLAIN (FORMAT JSON) SELECT transaction_id FROM app.transaction_versions "
                 "WHERE tenant_id=:tenant AND source_workspace_id=:workspace AND currency='USD' AND currency_exponent=2 "
-                "AND transaction_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-30' AND status='posted' AND amount_minor<0"
+                "AND transaction_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-30' AND status='posted' AND amount_minor<0 "
+                "ORDER BY transaction_date,amount_minor,transaction_id,revision"
             ),
             {"tenant": ledger[3].tenant_id, "workspace": ledger[3].id},
         )
-        assert "refund_posted_date_amount" in str(
-            plan
-        )  # Tiny fixture index capability, not latency.
+        assert "refund_posted_date_amount" in plan_property(plan, "Index Name")
+        assert not {"Sort", "Incremental Sort"} & plan_property(plan, "Node Type")
     with pytest.raises(DBAPIError) as denied:
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             await context.session.scalar(
