@@ -276,25 +276,31 @@ async def test_current_history_reader_rechecks_owner_and_revoked_consent(
 
 
 async def test_history_proof_table_and_private_producer_are_not_app_writable(
-    ledger, trusted_history_source
+    ledger, trusted_history_source, migration_engine
 ):
     for operation in (
         "DELETE FROM app.analytics_history_heads WHERE false",
         "SELECT app.analytics_history_valid('{}'::jsonb)",
+        "SELECT worker.sync_commit_pre_coverage(NULL::uuid,NULL::uuid,NULL::uuid,NULL::uuid,"
+        "NULL::integer,NULL::jsonb,NULL::bytea,NULL::text,NULL::text,NULL::boolean)",
     ):
         with pytest.raises(DBAPIError) as denied:
             async with tenant_transaction(ledger[0], ledger[1]) as context:
                 await context.session.execute(text(operation))
         assert getattr(denied.value.orig, "sqlstate", None) == "42501"
-    async with tenant_transaction(ledger[0], ledger[1]) as context:
-        assert (
-            await context.session.scalar(
-                text(
-                    "SELECT has_function_privilege(current_user,'worker.sync_commit_pre_coverage(uuid,uuid,uuid,uuid,integer,jsonb,bytea,text,text,boolean)','EXECUTE')"
-                )
-            )
-            is False
-        )
+    # The app intentionally cannot resolve names in the private worker schema.
+    # Observe the exact function ACL separately without granting schema USAGE.
+    with migration_engine.connect() as db:
+        permissions = db.execute(
+            text(
+                "SELECT has_schema_privilege('fincopilot_app','worker','USAGE'),"
+                "has_function_privilege('fincopilot_app',to_regprocedure(:signature),'EXECUTE')"
+            ),
+            {
+                "signature": "worker.sync_commit_pre_coverage(uuid,uuid,uuid,uuid,integer,jsonb,bytea,text,text,boolean)"
+            },
+        ).one()
+        assert tuple(permissions) == (False, False)
 
 
 async def test_history_read_serializes_source_correction_and_old_proof_becomes_unknown(
