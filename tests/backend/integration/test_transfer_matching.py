@@ -5,16 +5,22 @@ from datetime import date
 from uuid import uuid4
 
 import pytest
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from financial_fixture import tenant_transaction
 from fincopilot_api import analytics_scope, finance, privacy
 from fincopilot_api import economic_relationships as economic
 from fincopilot_api import transfer_matching as matching
+from fincopilot_api.migrate import migration_head
+from fincopilot_api.migrations.versions import p205_0036_transfer_matching as matching_migration
+from fincopilot_api.settings import load_migration_settings
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
 from fincopilot_financial_domain.models import AccountInput, ClassificationInput
 from fincopilot_financial_domain.money import Money
 from fincopilot_financial_domain.transfer_matching import MatchPolicy
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from test_analytics_races import run_fenced_read
 from test_economic_relationship_invariants import bank_digest
 from test_economic_relationship_invariants import economic_ledger as economic_ledger
@@ -479,3 +485,244 @@ async def test_saved_owner_selection_is_denied_to_another_tenant_member(economic
     await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
     with pytest.raises(FinancialAccessDenied):
         await candidates(ledger, selected, debit)
+
+
+async def test_legacy_reverse_confirmed_header_is_reused_without_double_consumption(
+    economic_ledger,
+):
+    ledger = economic_ledger
+    peer = await account(ledger, "matching-reverse-confirmed-peer")
+    debit = await write(ledger, "matching-reverse-confirmed-debit", -1200)
+    credit = await write(ledger, "matching-reverse-confirmed-credit", 1200, target=peer)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        proof = await economic.snapshot(context, scope, credit.id, debit.id)
+        legacy = await economic.propose(
+            context,
+            scope,
+            economic.RelationshipDraft(
+                kind="internal_transfer",
+                source_id=credit.id,
+                target_id=debit.id,
+                matched_amount_minor="1200",
+                currency="USD",
+                evidence_revision=proof.evidence_revision,
+            ),
+            uuid4(),
+        )
+    confirmed = await review(ledger, legacy)
+    selected = await selection(ledger)
+    for anchor, other in ((debit, credit), (credit, debit)):
+        assert (await candidates(ledger, selected, anchor)).items == ()
+        current = await propose(
+            ledger, selected, anchor, other, confirmed.current_evidence_revision
+        )
+        assert current.id == confirmed.id and current.state == "confirmed"
+        assert current.revision == confirmed.revision
+    result = await effects(ledger, selected, debit, credit)
+    assert result[debit.id].economic_excluded and result[credit.id].economic_excluded
+    assert result[debit.id].cash_movement == Money(-1200, "USD", 2)
+    assert result[credit.id].cash_movement == Money(1200, "USD", 2)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        assert (
+            await context.session.scalar(
+                text("SELECT count(*) FROM app.economic_relationships WHERE tenant_id=:tenant"),
+                {"tenant": ledger[3].tenant_id},
+            )
+            == 1
+        )
+
+
+async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_existing_data(
+    economic_ledger, migration_engine, monkeypatch
+):
+    """Exercise only0036 index/functions, retaining ledger, source and P204 history."""
+    ledger = economic_ledger
+    settings = load_migration_settings()
+    head = migration_head()
+    assert head == "p205_0036", "Review owned rollback scope at a later schema head"
+    peer = await account(ledger, "matching-ddl-peer")
+    debit = await write(ledger, "matching-ddl-debit", -1200)
+    credit = await write(ledger, "matching-ddl-credit", 1200, target=peer)
+    purchase = await write(ledger, "matching-ddl-preserved-manual-expense", -99)
+    await manual_type(ledger, purchase, "expense")
+    selected = await selection(ledger)
+    offered = (await candidates(ledger, selected, debit)).items[0]
+    confirmed = await review(
+        ledger, await propose(ledger, selected, debit, credit, offered.evidence_revision)
+    )
+    before_bank = await bank_digest(ledger)
+    owned = {
+        "app.transfer_guard(uuid[],uuid[],date,date,text)",
+        "app.transfer_posting(uuid[],uuid[],uuid,date,date,text)",
+        "app.transfer_pair(uuid[],uuid[],uuid,uuid,date,date,text,integer)",
+        "app.transfer_candidates(uuid[],uuid[],uuid,date,date,text,integer,uuid,integer)",
+        "app.transfer_effect_inputs(uuid[],uuid[],uuid[],date,date,text)",
+    }
+
+    def guard(db):
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+                )
+            ).one()
+        ) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "
+                    "FROM pg_roles WHERE rolname=current_user"
+                )
+            ).one()
+        ) == ("fincopilot_migrator", False, False, False, False, False)
+        db.execute(text("SELECT pg_advisory_xact_lock(7093002)"))
+
+    def functions(db):
+        return {
+            name.replace(", ", ","): (definition, security, tuple(config or ()), acl, owner)
+            for name, definition, security, config, acl, owner in db.execute(
+                text(
+                    "SELECT n.nspname||'.'||p.proname||'('||oidvectortypes(p.proargtypes)||')',"
+                    "md5(pg_get_functiondef(p.oid)),p.prosecdef,p.proconfig,p.proacl::text,r.rolname "
+                    "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+                    "JOIN pg_roles r ON r.oid=p.proowner WHERE n.nspname='app' AND p.prokind IN ('f','p')"
+                )
+            ).all()
+        }
+
+    def preserved(db):
+        state = [db.scalar(text("SELECT version_num FROM app.alembic_version"))]
+        # Hashes establish exact row preservation without putting private row
+        # payloads in assertion diagnostics. These are the nonempty source,
+        # decision, history and receipt tables touched by the assigned seam.
+        for table in (
+            "transactions",
+            "transaction_versions",
+            "classifications",
+            "economic_relationships",
+            "economic_relationship_history",
+            "economic_relationship_requests",
+        ):
+            state.append(
+                tuple(
+                    db.execute(
+                        text(
+                            "SELECT count(*),md5(COALESCE(jsonb_agg(to_jsonb(x) ORDER BY to_jsonb(x)::text)::text,'[]')) "
+                            f"FROM app.{table} x WHERE tenant_id=:tenant"
+                        ),
+                        {"tenant": ledger[3].tenant_id},
+                    ).one()
+                )
+            )
+        state.append(
+            tuple(
+                db.execute(
+                    text(
+                        "SELECT c.relname,r.rolname,c.relrowsecurity,c.relforcerowsecurity "
+                        "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+                        "JOIN pg_roles r ON r.oid=c.relowner WHERE n.nspname='app' "
+                        "AND c.relkind IN ('r','p') ORDER BY c.relname"
+                    )
+                ).all()
+            )
+        )
+        return tuple(state)
+
+    def index(db):
+        return db.scalar(
+            text("SELECT pg_get_indexdef(to_regclass('app.transfer_posted_amount_date'))")
+        )
+
+    with migration_engine.begin() as db:
+        guard(db)
+        before_functions, before_data, before_index = functions(db), preserved(db), index(db)
+        assert before_data[0] == head and owned <= set(before_functions)
+        assert (
+            "(tenant_id, currency, currency_exponent, amount_minor, transaction_date, transaction_id, revision)"
+            in before_index
+        )
+        assert "WHERE" in before_index and "'posted'" in before_index
+        for signature in sorted(owned):
+            row = db.execute(
+                text(
+                    "SELECT p.prosecdef,p.proconfig,r.rolname,"
+                    "has_function_privilege('fincopilot_app',p.oid,'EXECUTE'),"
+                    "has_function_privilege('fincopilot_worker',p.oid,'EXECUTE'),"
+                    "EXISTS(SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee=0) "
+                    "FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner WHERE p.oid=to_regprocedure(:signature)"
+                ),
+                {"signature": signature},
+            ).one()
+            assert row[0] is True and row[1] == ["search_path=pg_catalog, pg_temp"]
+            assert row[2] == "fincopilot_migrator" and row[4] is False and row[5] is False
+            assert row[3] is (not signature.startswith("app.transfer_guard("))
+        # Force the planner to consider index access for this tiny correctness
+        # fixture; this proves capability, not latency or representative load.
+        db.execute(text("SET LOCAL enable_seqscan=off"))
+        plan = db.scalar(
+            text(
+                "EXPLAIN (FORMAT JSON) SELECT transaction_id FROM app.transaction_versions "
+                "WHERE tenant_id=:tenant AND currency='USD' AND currency_exponent=2 "
+                "AND amount_minor=1200 AND status='posted' "
+                "AND transaction_date BETWEEN DATE '2026-11-22' AND DATE '2026-11-28'"
+            ),
+            {"tenant": ledger[3].tenant_id},
+        )
+
+        def index_names(value):
+            if isinstance(value, list):
+                return {name for child in value for name in index_names(child)}
+            if isinstance(value, dict):
+                return ({value["Index Name"]} if "Index Name" in value else set()) | {
+                    name for child in value.values() for name in index_names(child)
+                }
+            return set()
+
+        assert "transfer_posted_amount_date" in index_names(plan)
+    with pytest.raises(DBAPIError) as denied:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await context.session.execute(
+                text(
+                    "SELECT app.transfer_guard(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),"
+                    "DATE '2026-11-01',DATE '2026-12-01','USD')"
+                ),
+                {"workspaces": [ledger[3].id], "accounts": [ledger[8].id, peer.id]},
+            )
+    assert getattr(denied.value.orig, "sqlstate", None) == "42501"
+    dropped = False
+    try:
+        with migration_engine.begin() as db:
+            guard(db)
+            with monkeypatch.context() as patch:
+                patch.setattr(matching_migration, "op", Operations(MigrationContext.configure(db)))
+                matching_migration.downgrade()
+        dropped = True
+        with migration_engine.begin() as db:
+            guard(db)
+            downgraded = functions(db)
+            assert set(before_functions) - set(downgraded) == owned
+            assert downgraded == {k: v for k, v in before_functions.items() if k not in owned}
+            assert index(db) is None and preserved(db) == before_data
+    finally:
+        if dropped:
+            with migration_engine.begin() as db:
+                guard(db)
+                with monkeypatch.context() as patch:
+                    patch.setattr(
+                        matching_migration, "op", Operations(MigrationContext.configure(db))
+                    )
+                    matching_migration.upgrade()
+    with migration_engine.begin() as db:
+        guard(db)
+        assert functions(db) == before_functions and preserved(db) == before_data
+        assert index(db) == before_index
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        current = await economic.get(
+            context, await resolve_scope(context, "unified", None), confirmed.id
+        )
+        assert current.state == "confirmed" and current.revision == confirmed.revision
+    assert all(
+        item.economic_excluded for item in (await effects(ledger, selected, debit, credit)).values()
+    )
+    assert await bank_digest(ledger) == before_bank
