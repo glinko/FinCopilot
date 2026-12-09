@@ -8,6 +8,7 @@ not a provider freshness SLA, holiday calendar or prediction confidence.
 import calendar
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass
 from datetime import date
 from typing import Literal, cast
@@ -68,6 +69,32 @@ class SeriesCoverage:
             or proof.status not in {"ready", "ready_with_warnings", "not_ready", "unknown"}
         ):
             raise FinancialValidation("Invalid recurrence history readiness")
+
+
+@dataclass(frozen=True, slots=True)
+class RecurringHint:
+    """One positive, current stored enrichment hint; not a verified series."""
+
+    transaction_id: UUID
+    source_revision: int
+    provider: str
+    rule_version: str
+    reference_revision: str
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.transaction_id) is not UUID
+            or type(self.source_revision) is not int
+            or not 1 <= self.source_revision <= 2_147_483_647
+            or any(
+                type(value) is not str
+                or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", value) is None
+                for value in (self.provider, self.rule_version)
+            )
+            or type(self.reference_revision) is not str
+            or re.fullmatch(r"[a-f0-9]{64}", self.reference_revision) is None
+        ):
+            raise FinancialValidation("Invalid current recurring enrichment hint")
 
 
 @dataclass(frozen=True, slots=True)
@@ -347,17 +374,23 @@ def _candidate(
     request: DetectionRequest,
     coverage: tuple[SeriesCoverage, ...],
     split: bool,
+    hints: tuple[RecurringHint, ...],
 ) -> Candidate | None:
     dates = tuple(value.record.posting.date for value in values)
-    if len(dates) < 2:
+    ids = {value.record.posting.id for value in values}
+    relevant_hints = tuple(hint for hint in hints if hint.transaction_id in ids)
+    if len(dates) < 2 and not relevant_hints:
         return None
     warnings: set[str] = set()
+    if relevant_hints:
+        warnings.add("provider_recurring_hint_not_verified_series")
     duplicate_dates = len(set(dates)) != len(dates)
-    matches = () if duplicate_dates else _matches(dates)
+    matches = () if duplicate_dates or len(dates) < 2 else _matches(dates)
     if not matches:
-        if not duplicate_dates:
+        if not duplicate_dates and not relevant_hints:
             return None
-        warnings.add("same_day_multiple_observations")
+        if duplicate_dates:
+            warnings.add("same_day_multiple_observations")
     cadence: Cadence = matches[0].cadence if matches else "ambiguous"
     ambiguous = not matches or len({m.cadence for m in matches if m.score == matches[0].score}) > 1
     kind = cast(Kind, identity[5])
@@ -416,6 +449,7 @@ def _candidate(
             key,
             asdict(request),
             [asdict(value) for value in values],
+            [asdict(hint) for hint in relevant_hints],
             [
                 asdict(item)
                 for item in sorted(
@@ -456,6 +490,8 @@ def detect(
     contributions: tuple[Contributions, ...],
     request: DetectionRequest,
     coverage: tuple[SeriesCoverage, ...] = (),
+    *,
+    hints: tuple[RecurringHint, ...] = (),
 ) -> DetectionReport:
     if (
         type(contributions) is not tuple
@@ -465,6 +501,9 @@ def detect(
         or type(coverage) is not tuple
         or len(coverage) > 75
         or any(not isinstance(value, SeriesCoverage) for value in coverage)
+        or type(hints) is not tuple
+        or len(hints) > 100
+        or any(not isinstance(value, RecurringHint) for value in hints)
     ):
         raise FinancialValidation("Invalid bounded recurrence inputs")
     unique: dict[UUID, Contributions] = {}
@@ -491,6 +530,19 @@ def detect(
             ignored.add(posting.id)
             continue
         groups.setdefault(_identity(value, kind, merchant), []).append(value)
+    unique_hints: dict[UUID, RecurringHint] = {}
+    for hint in hints:
+        hint_source = unique.get(hint.transaction_id)
+        if (
+            hint_source is None
+            or hint.source_revision != hint_source.record.posting.source_revision
+        ):
+            continue
+        previous_hint = unique_hints.get(hint.transaction_id)
+        if previous_hint is not None and previous_hint != hint:
+            raise FinancialValidation("Conflicting recurring hint for one current source")
+        unique_hints[hint.transaction_id] = hint
+    current_hints = tuple(sorted(unique_hints.values(), key=lambda hint: hint.transaction_id))
     candidates: list[Candidate] = []
     for identity, rows in sorted(groups.items()):
         values = tuple(
@@ -499,7 +551,9 @@ def detect(
         lanes = _lanes(values)
         used: set[UUID] = set()
         for lane_values, lane in lanes:
-            candidate = _candidate(lane_values, identity, lane, request, coverage, len(lanes) > 1)
+            candidate = _candidate(
+                lane_values, identity, lane, request, coverage, len(lanes) > 1, current_hints
+            )
             if candidate is not None:
                 candidates.append(candidate)
                 used.update(candidate.transaction_ids)

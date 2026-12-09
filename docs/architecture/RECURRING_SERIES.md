@@ -59,6 +59,19 @@ are required for moderate inferred evidence. Two are low-evidence review candida
 Annual recurrence stays tentative even with three observations until a separate
 user confirmation. No candidate is automatically confirmed or a planning obligation.
 
+The optional `hints=` input accepts bounded `RecurringHint(transaction_id,
+source_revision,provider,rule_version,reference_revision)` carriers. The collector
+must derive a **positive** indicator from actual permitted current stored P1
+enrichment, with current canonical source, selected route and lifecycle checked;
+this is not a request to fetch enrichment or an HTTP attestation. The reference
+revision binds actual provenance. A current hint can create a one-observation
+low-evidence `needs_review` candidate with ambiguous cadence and no next date.
+Stale or unselected hints cannot promote data, and hints never override economic
+meaning, confirm a series, or prove a future obligation. Repeated identical hint
+delivery is idempotent; conflicting current provenance is rejected. Providers'
+verified complete recurring-series objects remain unsupported rather than being
+fabricated from a boolean indicator.
+
 ## Completeness, missing observations and revisions
 
 `SeriesCoverage(account_id,start,end_exclusive,readiness)` carries the actual
