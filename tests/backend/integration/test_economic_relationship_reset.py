@@ -34,13 +34,17 @@ async def test_demo_reset_batches_economic_children_atomically_and_preserves_oth
     )
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         scope = await resolve_scope(context, "unified", list(dataset.workspace_ids))
+        assert dataset.transaction_count <= 100
         records = await finance.list_transactions(context, scope, limit=100)
+        assert len(records) == dataset.transaction_count
         # UUID order is random. This reset test requires a compatible posted
         # pair, never an explicitly removed scenario or a different currency.
         purchase = next(
             row
             for row in records
-            if row.facts.status == "posted" and row.facts.normalized().amount_minor < 0
+            if row.facts.status == "posted"
+            and row.facts.normalized().amount_minor < 0
+            and row.facts.normalized().currency == "USD"
         )
         credit = next(
             row

@@ -140,3 +140,26 @@ Use explicit UTF-8 and update that exact expectation, retaining the stronger
 263-case producer set. Corrected validator16/1.063s and exporter12/1.043s pass.
 No canceled/partial receipt is reused or labeled passed. Final source repeats all
 selected checks with original budgets and fresh isolated resources.
+
+## Current schema verification and remaining fixture repair
+
+At9c3eb085a44681da8900a09853dc669a7ce8a1c8, repeated actual clean1/3.01s,
+0006upgrade1/1.41s and privacy restore1/8.46s passed. Exact receipts independently
+verify_saved checked at clean EXACT9c3eb08 before checkout changes. No new schema
+or application code change follows this source; retain these actual schema receipts,
+do not relabel them as a later Git revision. Current full worker run exited1:
+262passed/610.94s, one existing fixture failed in credit selection with StopIteration.
+All23 new cases, including actual131-request/132-revision reset rollback/drain,
+passed. No passing263 receipt issued; failed log retained.
+
+The fixture selected its first posted negative across both USD and EUR. The
+generator's EUR stream has only a monthly fee, so a matching EUR credit does not
+exist. Explicitly select posted USD purchase/credit, and assert the complete
+fixture fits100 and every declared record was read. No financial assertion,
+removed/currency negative, deadline, source logic or migration is weakened.
+The final test-only fix repeats the complete263 worker and full Python/API/secret
+checks. Reuse9c schema/recovery evidence only after byte-comparing all app/domain/
+migrations/infrastructure/harness and migration/restore test inputs against9c;
+those inputs are identical. A second schema run after only this fixture change
+would not test a new schema behavior. Any later relevant byte change requires
+fresh migration/recovery evidence. No canceled or failed worker receipt is reused.
