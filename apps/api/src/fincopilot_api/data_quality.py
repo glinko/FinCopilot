@@ -108,9 +108,16 @@ ORDER BY o.result_revision DESC,o.recorded_at DESC,o.id DESC LIMIT 1
 
 @measured("quality")
 async def evaluate(
-    context: VerifiedTenantTransaction, scope: WorkspaceScope, request: Request, policy: Policy
+    context: VerifiedTenantTransaction,
+    scope: WorkspaceScope,
+    request: Request,
+    policy: Policy,
+    *,
+    trusted_history: bool = False,
 ) -> QualityReport:
     """No provider I/O, schedule, cache, money aggregate or financial mutation."""
+    if type(trusted_history) is not bool:
+        raise ValueError("Invalid internal history mode")
     finance.check_scope(context, scope)
     fresh = await resolve_scope(
         context, scope.mode, list(scope.workspace_ids) if scope.workspace_ids else None
@@ -276,6 +283,12 @@ async def evaluate(
                 if row["upstream_authorization"] in {"expired", "revoked"}
                 else row["connectivity"],
             )
+            if trusted_history:
+                # Fixed private SQL derives actual current Owner/source authority.
+                # This internal opt-in accepts no caller-supplied proof fields.
+                from fincopilot_api.analytics_history import current
+
+                evidence = (await current(context, key)).apply(evidence)
             observations.append(
                 AccountObservation(
                     key,

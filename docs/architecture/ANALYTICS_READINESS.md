@@ -34,23 +34,23 @@ transaction dates and ingestion timestamps cannot acquire this origin. Existing
 hosted source bounds are not accepted automatically; P2-25/29 require actual
 adapter capability/evidence before extending the closed origin contract.
 
-## Planned atomic producer/read contract
+## Atomic producer/read contract (native verification pending)
 
-Reserved0035 follows P2-04's0034. A fixed outer worker.sync_commit wrapper will
+Additive0035 follows P2-04's0034. A fixed outer worker.sync_commit wrapper does
 preserve the original signature/private ACL and every existing lease, source,
 reconciliation, budget, normalization and checkpoint gate. A current head per
-binding will reset on every new relevant run before any new page completes.
+binding resets on every new relevant run before any new page completes.
 Stable attestation on all pages, complete inventory, zero issues and exact
 accepted/current canonical membership are prerequisites for a complete interval.
 Source/reconciliation mutations invalidate the derived head. No missing source
 fact is deleted to make a manifest reconcile.
 
-`app.analytics_history_evidence(account_uuid)` will be Owner/consent-only and
+`app.analytics_history_evidence(account_uuid)` is Owner/consent-only and
 derive the selected source from actual current routes/bindings, never request
-flags. It will compare current mapping/config/profile/consent/lifecycle proofs
+flags. It compares current mapping/config/profile/consent/lifecycle proofs
 against captured acquisition. Missing, partial, unsupported or changed evidence
-will remain qualified; authorization loss denies reads. This planned function
-and storage are not claimed implemented by the initial carrier commit.
+remain qualified; authorization loss denies reads. Storage and SQL are now
+implemented; actual PostgreSQL proof remains pending.
 
 Source freshness and completeness are independent. A proof will retain the
 source's observed clock; local run/update times remain technical fields only.
@@ -76,9 +76,22 @@ are outside this task's prerequisite evaluation.
 ## Lifecycle and independent evidence
 
 Proof is derived scoped metadata, not another financial store or bearer grant.
-Final0035 must include first-consumer export/erasure/restore handling, nesting the
+0035 includes first-consumer export/erasure/restore handling, nesting the
 actual0034 privacy wrapper rather than copying applied predecessor code. Private
 canonical/source proofs do not enter recipient fields or logs. Current authority
 is rechecked on each use; no cache may serve a formerly ready report after loss.
 Actual PG/broker/restore/races and source-specific tests remain pending until
 coordinator execution. Local carrier/type/unit checks do not substitute for them.
+
+The SQL reader returns only closed state/reason, generation/revision and source
+origin/interval/observed clock. Binding/run IDs, manifests and generation proofs
+remain private. `analytics_history.current` parses that fixed result. Internal
+`data_quality.evaluate(..., trusted_history=True)` fetches this actual SQL proof
+while retaining its original per-record evidence collector; defaultFalse keeps
+accepted P1 behavior. No HTTP option or client proof injection is introduced.
+
+Heads have one-to-one current run association and follow existing bounded run
+erasure by ON DELETE CASCADE. Section0 privacy export augments existing account
+rows with minimal captured metadata without changing keys/cursors; all remaining
+sections delegate to the immediate0034 wrapper. Captured metadata is explicitly
+not a reusable current-authority proof.

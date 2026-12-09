@@ -66,3 +66,24 @@ steps. Phase3 broad authoring remains deferred; ADR024 predictive Phase4 boundar
 and later access/operations stages remain unchanged. P2-09/10/12 consume the
 trusted readiness contract later; P2-21/22/24 repeat integrated lifecycle evidence,
 not permission to defer first-consumer privacy/authorization. P2-52 is independent.
+
+## Independent producer implementation checkpoint
+
+Implemented strict optional Mock attestation, private current-head schema and
+fixed outer worker commit in0035, current Owner-only evidence read, invalidation
+on new runs/source mutations/reconciliation links, and minimal section0 capture
+export nesting the immediate0034 wrapper. Existing bounded run deletion cascades
+at most one head per run; no new retention schedule or generic erasure bypass.
+Added server-only trusted-history opt-in to the existing quality collector with
+default behavior unchanged. No age defaults, HTTP route or recipient exposure.
+
+Local actual checks before integration:93 existing initial-sync/normalization/
+metric units passed3.25s at the carrier checkpoint; independent test author
+reported21 new reader/attestation units passed1.65s at0c9e133. Current changed
+4 Python source modules passed mypy Linux; changed source/migration Ruff passed.
+First combined unit collection after0035 correctly failed because its assigned
+0034 parent is not yet present in this isolated branch (KeyError p204_0034),
+not a passing test. Integrate the shared predecessor then rerun. Real SQL,
+worker/source/consent races, privacy export/erase/restore and quality regressions
+are pending root native execution. No completion or financial/provider capability
+is inferred from static checks.
