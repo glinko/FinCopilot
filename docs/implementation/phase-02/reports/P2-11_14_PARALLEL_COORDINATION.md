@@ -284,3 +284,19 @@ the private runner's selected paths change; exact31identities and no failure/ski
 are checked. No official full-profile receipt or passing294 result is emitted by
 this diagnostic. Full quality/schema/privacy/294/API/scanners still run afterward
 on the same frozen source; this is not a bypass of their closed identity sets.
+
+Diagnostic474b3c07b2cd56279381b6a0999f89542d7cc980 exited1:20passed/55.68s,
+then the real finite-history case found no unusual rule. It was not a passing31
+or full294 profile. Both endpoint/correction assertions passed before this case.
+The real adapter had used standalone readiness, whose generic collector does
+not bind current economic contributions; therefore it correctly withheld with
+economic_interpretation_unavailable. Pure ready-proof fixtures had not exposed
+this adapter defect. c2c6421 now reuses the existing P208/P210 _readiness helper
+with actual current collected contributions and truncation for generation and
+quality read/history revalidation. No fabricated READY or changed threshold.
+Current scope/profile/explicit asof/backdating fences remain. Peer67units/6.61s,
+two-source mypy/Ruff pass; isolated import-resolution errors are retained in its
+report b203f2b. Independent8424476 adds real P206 window/classification and actual
+P208 bound gross/income prerequisites, with bounded readiness reason diagnostics,
+without relaxing exact amounts/MAD/refs/income expectations.31PGidentities and
+1375unit/294worker final expectations are unchanged. Fresh diagnostic next.
