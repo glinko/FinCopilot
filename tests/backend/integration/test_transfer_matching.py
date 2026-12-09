@@ -135,6 +135,39 @@ async def manual_type(ledger, row, kind):
         )
 
 
+async def relationship_count(ledger, migration_engine):
+    """Private rows stay denied to the app; a guarded observer counts this nonce."""
+    tenant = ledger[3].tenant_id
+    assert tenant == ledger[0].kw["info"]["tenant_id"]
+    statement = text("SELECT count(*) FROM app.economic_relationships WHERE tenant_id=:tenant")
+    with pytest.raises(DBAPIError) as denied:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await context.session.scalar(statement, {"tenant": tenant})
+    assert getattr(denied.value.orig, "sqlstate", None) == "42501"
+    settings = load_migration_settings()
+    with migration_engine.connect() as db:
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+                )
+            ).one()
+        ) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "
+                    "FROM pg_roles WHERE rolname=current_user"
+                )
+            ).one()
+        ) == ("fincopilot_migrator", False, False, False, False, False)
+        assert (
+            db.scalar(text("SELECT slug FROM app.tenants WHERE id=:tenant"), {"tenant": tenant})
+            == "finance-" + tenant.hex
+        )
+        return db.scalar(statement, {"tenant": tenant})
+
+
 async def test_card_purchase_and_confirmed_repayment_keep_one_expense_and_literal_cash(
     economic_ledger,
 ):
@@ -320,7 +353,7 @@ async def test_missing_and_private_counterparts_have_the_same_nonrevealing_searc
 
 
 async def test_legacy_reverse_rejection_cannot_be_reoffered_or_bypassed_with_a_second_header(
-    economic_ledger,
+    economic_ledger, migration_engine
 ):
     ledger = economic_ledger
     peer = await account(ledger, "matching-reverse-peer")
@@ -352,14 +385,7 @@ async def test_legacy_reverse_rejection_cannot_be_reoffered_or_bypassed_with_a_s
         )
         assert repeated.id == rejected.id and repeated.state == "rejected"
         assert repeated.revision == rejected.revision
-    async with tenant_transaction(ledger[0], ledger[1]) as context:
-        assert (
-            await context.session.scalar(
-                text("SELECT count(*) FROM app.economic_relationships WHERE tenant_id=:tenant"),
-                {"tenant": ledger[3].tenant_id},
-            )
-            == 1
-        )
+    assert await relationship_count(ledger, migration_engine) == 1
 
 
 async def test_source_correction_invalidates_transfer_exclusion_and_preserves_literal_bank_history(
@@ -402,7 +428,7 @@ async def test_source_correction_invalidates_transfer_exclusion_and_preserves_li
 
 
 async def test_one_sided_current_manual_settlement_uses_existing_confirmation_and_no_fake_counterpart(
-    economic_ledger,
+    economic_ledger, migration_engine
 ):
     ledger = economic_ledger
     paying = await write(ledger, "matching-one-sided-payment", -12500)
@@ -414,14 +440,7 @@ async def test_one_sided_current_manual_settlement_uses_existing_confirmation_an
     assert result.economic_excluded is True and result.treatment == "excluded"
     assert result.cash_movement == Money(-12500, "USD", 2)
     assert result.counterparty_selected is False
-    async with tenant_transaction(ledger[0], ledger[1]) as context:
-        assert (
-            await context.session.scalar(
-                text("SELECT count(*) FROM app.economic_relationships WHERE tenant_id=:tenant"),
-                {"tenant": ledger[3].tenant_id},
-            )
-            == 0
-        )
+    assert await relationship_count(ledger, migration_engine) == 0
     assert await bank_digest(ledger) == before
 
 
@@ -488,7 +507,7 @@ async def test_saved_owner_selection_is_denied_to_another_tenant_member(economic
 
 
 async def test_legacy_reverse_confirmed_header_is_reused_without_double_consumption(
-    economic_ledger,
+    economic_ledger, migration_engine
 ):
     ledger = economic_ledger
     peer = await account(ledger, "matching-reverse-confirmed-peer")
@@ -523,14 +542,7 @@ async def test_legacy_reverse_confirmed_header_is_reused_without_double_consumpt
     assert result[debit.id].economic_excluded and result[credit.id].economic_excluded
     assert result[debit.id].cash_movement == Money(-1200, "USD", 2)
     assert result[credit.id].cash_movement == Money(1200, "USD", 2)
-    async with tenant_transaction(ledger[0], ledger[1]) as context:
-        assert (
-            await context.session.scalar(
-                text("SELECT count(*) FROM app.economic_relationships WHERE tenant_id=:tenant"),
-                {"tenant": ledger[3].tenant_id},
-            )
-            == 1
-        )
+    assert await relationship_count(ledger, migration_engine) == 1
 
 
 async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_existing_data(
