@@ -88,6 +88,21 @@ def by_rule(batch, rule):
     return tuple(item for item in batch.items if item.rule_id == rule)
 
 
+def test_relationship_review_binds_both_legs_once_and_withholds_a_missing_counterpart():
+    values = observations()
+    endpoints = tuple(value.record.posting.id for value in values[:2])
+    (first,) = by_rule(rules(values, unresolved_evidence=(endpoints,)), "unresolved_money_movement")
+    assert first.evidence_refs == tuple(sorted(endpoints))
+    (reordered,) = by_rule(
+        rules(values, unresolved_evidence=(endpoints[::-1], endpoints)),
+        "unresolved_money_movement",
+    )
+    assert reordered.key == first.key and reordered.facts_revision == first.facts_revision
+    assert not by_rule(
+        rules(values[:1], unresolved_evidence=(endpoints,)), "unresolved_money_movement"
+    )
+
+
 @pytest.mark.parametrize("state", ["dismissed", "matched_pending", "settled", "needs_review"])
 def test_upcoming_observation_requires_current_confirmed_unsettled_intent(state):
     item = Occurrence(

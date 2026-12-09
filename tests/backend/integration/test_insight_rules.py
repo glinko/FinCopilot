@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import attribution, finance, insight_rules, privacy
+from fincopilot_api import attribution, economic_relationships, finance, insight_rules, privacy
 from fincopilot_api.providers.contracts import ProviderTransaction
 from fincopilot_api.providers.mock import MockDataset
 from fincopilot_api.settings import load_migration_settings
@@ -394,13 +394,35 @@ async def test_actual_relationship_candidate_is_review_only_and_rejection_resolv
         assert value.content["facts"] == {"reason": "unresolved_relationship"}
         refs.update(value.content["evidence_refs"])
     assert refs == {str(debit.id), str(credit.id)}
+    assert len(movements) == 1
+    assert await bank_digest(ledger) == before
+    corrected = await write(
+        ledger,
+        "independent-insight-transfer-in",
+        20000,
+        target=cash,
+        expected=credit.source_revision,
+        merchant_name="Independent corrected transfer counterpart",
+    )
+    assert corrected.id == credit.id and corrected.source_revision == credit.source_revision + 1
+    assert corrected.facts.normalized().amount_minor == 20000
+    after_correction = await bank_digest(ledger)
+    for value in movements:
+        stale = await get(ledger, choice, value.id)
+        assert stale.evidence_revision != stale.current_evidence_revision
+        assert stale.effective_state == "invalidated" and stale.content == {}
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        relation = await economic_relationships.get(
+            context, await resolve_scope(context, "workspace", [ledger[3].id]), relation.id
+        )
+    assert relation.evidence_revision != relation.current_evidence_revision
     rejected = await review_relationship(ledger, relation, "rejected")
     assert rejected.state == "rejected"
     refreshed = await refresh(ledger, choice)
     assert all(value.rule_id != "unresolved_money_movement" for value in refreshed.items)
     final = [await get(ledger, choice, value.id) for value in movements]
     assert all(value.state == "resolved" for value in final)
-    assert await bank_digest(ledger) == before
+    assert await bank_digest(ledger) == after_correction
 
 
 @pytest.mark.parametrize("trusted_history_source", [ROBUST_SOURCE], indirect=True)
