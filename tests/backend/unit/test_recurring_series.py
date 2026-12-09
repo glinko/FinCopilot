@@ -158,6 +158,21 @@ def test_even_observation_median_is_an_observed_integer_not_rounded_half_minor()
     assert actual.status == "needs_review" and actual.evidence_level == "low"
 
 
+def test_alternating_monthly_utility_amounts_do_not_disappear_as_unsupported_bimonthly_lanes():
+    request = DetectionRequest(date(2026, 1, 1), date(2026, 7, 1), date(2026, 6, 30))
+    values = tuple(
+        source(index, date(2026, index, 1), -10000 if index % 2 else -15000)
+        for index in range(1, 7)
+    )
+    actual = detect(values, request, (proof(request),))
+    assert len(actual.candidates) == 1
+    item = actual.candidates[0]
+    assert item.cadence == "monthly" and item.variable
+    assert item.min_amount == Money(10000, "USD", 2)
+    assert item.max_amount == Money(15000, "USD", 2)
+    assert len(item.transaction_ids) == 6 and actual.ignored_transaction_ids == ()
+
+
 def test_same_merchant_overlapping_amount_lanes_are_separate_reviewable_streams():
     values = tuple(
         source(identity, date(2026, month, day), amount)

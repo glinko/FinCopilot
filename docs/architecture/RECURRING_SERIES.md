@@ -25,12 +25,16 @@ units without guessing fractional cents. Variation is explicit; an observed rang
 is not a guaranteed future bill. A signed source magnitude outside positive Money
 bounds is rejected rather than clipped or converted through floating point.
 
-Same-merchant overlapping repeated exact-amount streams produce separate candidate
+Same-merchant overlapping repeated exact-amount streams with compatible individual
+cadences produce separate candidate
 keys and a multiple-stream warning, rather than one automatically merged series.
 This partition is a review hint, not proof of two contracts. Same-amount expense
 records compatible with a semimonthly schedule remain ambiguous: they may be two
 monthly subscriptions. Same-day collisions are also explicitly ambiguous. A price
-change without overlapping lanes remains a variable candidate for review.
+change without overlapping lanes remains a variable candidate for review. Repeated
+alternating utility amounts are kept in their observed variable monthly series
+when the price partitions have no supported cadence; repeated prices alone are
+not evidence of independent schedules.
 
 ## Versioned deterministic calendar methodology
 
