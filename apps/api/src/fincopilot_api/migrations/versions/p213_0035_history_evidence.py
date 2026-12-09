@@ -122,6 +122,8 @@ DECLARE data jsonb;ids uuid[];tenant uuid;account uuid;BEGIN
  ELSIF TG_TABLE_NAME='transactions' THEN
   IF TG_OP='UPDATE' AND NEW.source_revision=OLD.source_revision THEN RETURN NEW;END IF;
   ids=ARRAY[(data->>'account_id')::uuid];
+ ELSIF TG_TABLE_NAME IN ('reconciliation_source_choices','provider_route_revisions','account_external_refs') THEN
+  ids=ARRAY[(data->>'account_id')::uuid];
  ELSIF TG_TABLE_NAME='reconciliation_account_links' THEN
   ids=ARRAY[(data->>'account_id')::uuid,(data->>'canonical_account_id')::uuid];
  ELSE
@@ -135,6 +137,12 @@ DECLARE data jsonb;ids uuid[];tenant uuid;account uuid;BEGIN
 CREATE TRIGGER analytics_history_transaction AFTER INSERT OR UPDATE OF source_revision OR DELETE ON app.transactions
  FOR EACH ROW EXECUTE FUNCTION app.analytics_history_changed();
 CREATE TRIGGER analytics_history_version AFTER INSERT OR DELETE ON app.transaction_versions
+ FOR EACH ROW EXECUTE FUNCTION app.analytics_history_changed();
+CREATE TRIGGER analytics_history_source_choice AFTER INSERT OR DELETE ON app.reconciliation_source_choices
+ FOR EACH ROW EXECUTE FUNCTION app.analytics_history_changed();
+CREATE TRIGGER analytics_history_route AFTER INSERT OR DELETE ON app.provider_route_revisions
+ FOR EACH ROW EXECUTE FUNCTION app.analytics_history_changed();
+CREATE TRIGGER analytics_history_mapping AFTER INSERT OR DELETE ON app.account_external_refs
  FOR EACH ROW EXECUTE FUNCTION app.analytics_history_changed();
 CREATE TRIGGER analytics_history_account_link AFTER INSERT OR DELETE ON app.reconciliation_account_links
  FOR EACH ROW EXECUTE FUNCTION app.analytics_history_changed();
@@ -259,8 +267,11 @@ DECLARE tenant uuid=app.current_tenant_id();a app.accounts;binding uuid;h app.an
  PERFORM app.analytics_owner_authority(ARRAY[a.source_workspace_id]);
  IF EXISTS(SELECT 1 FROM app.reconciliation_excluded(tenant,ARRAY[a.source_workspace_id],'account') excluded WHERE excluded=p_account) THEN
   RAISE EXCEPTION 'History account is not canonical' USING ERRCODE='42501';END IF;
- SELECT transactions_binding_id INTO binding FROM app.provider_route_revisions WHERE tenant_id=tenant AND account_id=p_account ORDER BY revision DESC LIMIT 1;
+ SELECT binding_id INTO binding FROM app.reconciliation_source_choices WHERE tenant_id=tenant AND account_id=p_account ORDER BY revision DESC LIMIT 1;
  IF NOT FOUND THEN
+  SELECT transactions_binding_id INTO binding FROM app.provider_route_revisions WHERE tenant_id=tenant AND account_id=p_account ORDER BY revision DESC LIMIT 1;
+ END IF;
+ IF binding IS NULL THEN
   SELECT CASE WHEN count(*)=1 THEN min(binding_id::text)::uuid ELSE NULL END INTO binding FROM app.account_external_refs WHERE tenant_id=tenant AND account_id=p_account;
  END IF;
  IF binding IS NOT NULL THEN
