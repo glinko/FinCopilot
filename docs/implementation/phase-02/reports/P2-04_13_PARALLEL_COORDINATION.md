@@ -143,3 +143,19 @@ line10. Its local revision hash variable conflicted with an unqualified revision
 ORDER BY. Qualified both source-choice/route lookups; no provenance, clock, policy
 or expected result changed.65-case task and migration rerun remains required;
 no usable-completeness or full P2-13 closure is claimed from the failing run.
+
+Runf30fcd6d399b7bedf76dc8a0c7152ddd21a87b02 reached58passes/100.33s, then
+failed the absent-attestation reason assertion. The first real3-page Mock proof
+and immediate new-run invalidation now passed; a bare source correctly returned
+unknown but the reader overwrote its precise unattested reason with source_changed.
+Reader now preserves stored reasons while forcing inconsistent evidence unknown;
+the changed-attestation oracle accordingly checks exact inconsistent, retaining
+all null-interval/clock and genuine source_changed assertions. Missing metadata
+never becomes proof, and source corrections remain source_changed. Exit1 is
+retained; later cases/migration profiles were not run. No policy/default age,
+financial calculation, capability or assertion admission was relaxed.
+
+A documentation-only profile proposal arrived with a CP1252 dash in one Markdown
+file. Root recovered intended text and normalized UTF8/LF; all new text files are
+UTF8-decodable. This did not affect the native SQL source, but final hygiene must
+validate the corrected documentation. The freshness choice is still pending.
