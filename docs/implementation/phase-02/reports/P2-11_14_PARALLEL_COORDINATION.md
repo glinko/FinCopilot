@@ -223,3 +223,13 @@ actual schema/restore, full quality/PG-broker/API/scanner checks remain required
 at the next frozen source; earlier b725 receipts retain only their own four-rule
 source and failed worker result. Shared security inventory/access/lifecycle/threat
 docs include the new state and current producer proof, without new access/retention.
+
+Final expanded read-only review found no further confirmed invariant blocker.
+Upcoming uses the actual prepared calendar and explicit reporting date; real
+income observations cannot fund an estimate; robust policy and real source/rights
+proof remain separate. A proposed simultaneous-two-Owner reproduction was
+retracted after checking the existing one_workspace_owner constraint. The final
+current-actor planning filter is defensive consistency with the actual creator
+plan-read contract, not evidence of a supported multi-Owner/transfer regression.
+No unsupported ownership fixture or passing claim is introduced. Fresh full
+verification now freezes the combined source; P214 remains in_progress.
