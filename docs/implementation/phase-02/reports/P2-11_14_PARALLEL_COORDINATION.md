@@ -117,3 +117,14 @@ failure, and the empty evidence directory is not passing XML. Protected native
 p21114-migration-437f72c.log retains the failure; actual isolated resources were
 cleaned by the unchanged nonce guard. Live review/sourceeed686b/schema0038 was
 never a test target. Next attempt uses a new committed source, not relabeled437.
+
+Second native sourcefe73735c0f05ac5ecd74ebc5bebc98761ac85516: clean1/3.36s and
+protected0006upgrade1/2.30s passed, with actual0040 head, stable IDs/history/nulls/
+exact currency totals and owner/ACL/runtime RLS fidelity. Privacy-restore prepare
+failed1/10.18s in actual insight_put line35: PostgreSQL InvalidRegularExpression
+for the600-character bounded regex. Fixed by separate length1..600 and anchored
+allowed-character check; the exact accepted language/cap and other validations
+are retained. Other SQL quantifiers audited below the engine bound. No privacy
+restore/worker/full quality/scan pass is claimed from this attempt. Its actual
+clean/recovery receipts stay bound tofe73735, not the next source. The next full
+schema/recovery run repeats them under its own committed source.
