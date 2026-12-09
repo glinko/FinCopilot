@@ -116,9 +116,9 @@ class BalanceRequest:
             aware(self.history_start)
             aware(self.history_end_exclusive)
             if (
-                not 0
-                < (self.history_end_exclusive - self.history_start).total_seconds()
-                <= 3660 * 86400
+                not timedelta(0)
+                < (self.history_end_exclusive - self.history_start)
+                <= timedelta(days=3660)
             ):
                 raise FinancialValidation("Invalid historical balance interval")
 
