@@ -176,6 +176,9 @@ explicit non-backdated evaluation time and matching profile. No readiness flag,
 history claim, threshold or test expectation is overwritten or weakened. The
 actual finite-history PG test remains the required regression; the test author
 can add bounded current producer prerequisite diagnostics without disclosing data.
-Local own23+independent44 units67passed/6.61s, one-source mypy exit0 and Ruff/diff
-pass. These are not passing PostgreSQL claims; root repeats the diagnostic at the
+Local own23+independent44 units67passed/6.61s, two-source mypy exit0 and Ruff/diff
+pass. The initial API-only mypy invocation failed5 import-untyped errors because
+the financial-domain sources were not supplied as analysis roots; the corrected
+command explicitly includes both insight modules, without ignores or suppressed
+assertions. These are not passing PostgreSQL claims; root repeats the diagnostic at the
 new source before the full suite. No schema, policy or SQL timeout change.
