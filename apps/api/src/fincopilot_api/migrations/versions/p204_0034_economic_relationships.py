@@ -144,7 +144,7 @@ DECLARE r app.economic_relationships;s jsonb;state text;BEGIN
  IF NOT FOUND THEN RAISE EXCEPTION 'Relationship access denied' USING ERRCODE='42501';END IF;
  s=app.economic_snapshot(p_ids,r.source_id,r.target_id);state=r.state;
  IF s->>'evidence_revision' IS DISTINCT FROM r.evidence_revision THEN
-  IF r.state='confirmed' THEN state='invalidated';
+  IF r.state IN('confirmed','invalidated') THEN state='invalidated';
   ELSIF r.state<>'rejected' OR r.source_token IS DISTINCT FROM s->'source'->>'input_token' OR r.target_token IS DISTINCT FROM s->'target'->>'input_token' THEN state='needs_review';END IF;
  END IF;
  RETURN jsonb_build_object('id',r.id,'tenant_id',r.tenant_id,'kind',r.kind,'state',state,'revision',r.revision,
