@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "catalog_version": "1",
+  "scope": "synthetic_reference_only",
+  "historical": {
+    "period": {"start": "2026-11-01", "end_exclusive": "2026-12-01"},
+    "reporting_timezone": "America/New_York",
+    "accounts": {
+      "personal_checking": {"context": "personal", "cash_asset": true},
+      "business_checking": {"context": "business", "cash_asset": true},
+      "personal_card": {"context": "personal", "cash_asset": false},
+      "business_card": {"context": "business", "cash_asset": false}
+    },
+    "records": [
+      {"id": "salary", "account": "personal_checking", "amount_minor": "480000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "status": "posted", "economic_type": "income", "purpose": "personal", "canonical_current": true, "source_revision": 1, "decision_revision": 1},
+      {"id": "client", "account": "business_checking", "amount_minor": "700000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "status": "posted", "economic_type": "income", "purpose": "business", "canonical_current": true, "source_revision": 1, "decision_revision": 1},
+      {"id": "transfer_out", "account": "personal_checking", "amount_minor": "-100000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "status": "posted", "economic_type": "transfer", "purpose": "transfer", "canonical_current": true, "source_revision": 1, "decision_revision": 1},
+      {"id": "transfer_in", "account": "business_checking", "amount_minor": "100000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "status": "posted", "economic_type": "transfer", "purpose": "transfer", "canonical_current": true, "source_revision": 1, "decision_revision": 1},
+      {"id": "laptop", "account": "personal_card", "amount_minor": "-120000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "status": "posted", "economic_type": "expense", "purpose": "business", "canonical_current": true, "source_revision": 1, "decision_revision": 1},
+      {"id": "groceries", "account": "business_card", "amount_minor": "-15000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "status": "posted", "economic_type": "expense", "purpose": "personal", "canonical_current": true, "source_revision": 1, "decision_revision": 1},
+      {"id": "card_payment", "account": "business_checking", "amount_minor": "-50000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "status": "posted", "economic_type": "credit_card_repayment", "purpose": "business", "canonical_current": true, "source_revision": 1, "decision_revision": 1},
+      {"id": "card_receipt", "account": "business_card", "amount_minor": "50000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "status": "posted", "economic_type": "credit_card_repayment", "purpose": "business", "canonical_current": true, "source_revision": 1, "decision_revision": 1},
+      {"id": "refund", "account": "personal_card", "amount_minor": "20000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-26", "status": "posted", "economic_type": "refund", "purpose": "business", "canonical_current": true, "source_revision": 1, "decision_revision": 1},
+      {"id": "loan", "account": "business_checking", "amount_minor": "200000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "status": "posted", "economic_type": "financing", "purpose": "business", "canonical_current": true, "source_revision": 1, "decision_revision": 1}
+    ],
+    "verified_relationships": [
+      {"kind": "cross_context_transfer", "records": ["transfer_out", "transfer_in"], "revision": 1},
+      {"kind": "card_settlement", "records": ["card_payment", "card_receipt"], "revision": 1},
+      {"kind": "purchase_refund", "records": ["laptop", "refund"], "revision": 1}
+    ],
+    "expected": {
+      "economic_income": "1180000", "gross_spending": "135000", "spending_refunds": "20000",
+      "net_spending": "115000", "economic_surplus": "1065000",
+      "cash_inflows": "1480000", "cash_outflows": "150000", "net_cash_movement": "1330000",
+      "financing_inflows": "200000", "financing_outflows": "0",
+      "cross_context_transfers": {"signed_minor": "0", "inflows_minor": "100000", "outflows_minor": "100000", "count": 2},
+      "purpose_net_spending": {"business": "100000", "personal": "15000"},
+      "account_activity_net_spending": {"personal": "100000", "business": "15000"},
+      "account_net_cash_movement": {"personal_checking": "380000", "business_checking": "950000"}
+    }
+  },
+  "snapshots": {
+    "observations": [
+      {"account": "personal_cash", "owner": "person", "kind": "cash", "current_minor": "285000", "available_minor": "280000", "currency": "USD", "currency_exponent": 2, "observed_at": "2026-12-01T12:00:00Z", "source_revision": 1, "semantics_revision": 1},
+      {"account": "business_cash", "owner": "business", "kind": "cash", "current_minor": "1200000", "available_minor": "1190000", "currency": "USD", "currency_exponent": 2, "observed_at": "2026-12-01T11:00:00Z", "source_revision": 1, "semantics_revision": 1},
+      {"account": "personal_debt", "owner": "person", "kind": "debt", "obligation_minor": "75000", "currency": "USD", "currency_exponent": 2, "observed_at": "2026-12-01T10:00:00Z", "source_revision": 1, "semantics_revision": 1}
+    ],
+    "expected": {
+      "observed_cash_current": {"person": "285000", "business": "1200000"},
+      "observed_cash_available": {"person": "280000", "business": "1190000"},
+      "observed_liabilities": {"person": "75000"},
+      "observed_net_position": {"person": "210000"}
+    }
+  },
+  "currencies": {
+    "inputs": [
+      {"amount_minor": "1180000", "currency": "USD", "currency_exponent": 2},
+      {"amount_minor": "10000", "currency": "EUR", "currency_exponent": 2}
+    ],
+    "expected_groups": {"USD": "1180000", "EUR": "10000"},
+    "combined_total": null
+  },
+  "refund_only_period": {
+    "period": {"start": "2026-12-01", "end_exclusive": "2027-01-01"},
+    "records": [
+      {"id": "prior_purchase", "date": "2026-11-30", "amount_minor": "-120000", "economic_type": "expense", "status": "posted"},
+      {"id": "actual_refund", "date": "2026-12-01", "amount_minor": "20000", "economic_type": "refund", "status": "posted"}
+    ],
+    "expected": {"gross_spending": "0", "spending_refunds": "20000", "net_spending": "-20000", "economic_income": "0"}
+  },
+  "precision": {
+    "first": {"amount_minor": "9007199254740993", "currency": "USD", "currency_exponent": 2},
+    "second": {"amount_minor": "9007199254740992", "currency": "USD", "currency_exponent": 2},
+    "expected_difference": {"amount_minor": "1", "currency": "USD", "currency_exponent": 2}
+  },
+  "dates": {
+    "start": "2026-11-01", "end_exclusive": "2026-12-01",
+    "presentation_timezones": ["America/Los_Angeles", "America/New_York", "Pacific/Kiritimati"],
+    "cases": [
+      {"date": "2026-10-31", "included": false}, {"date": "2026-11-01", "included": true},
+      {"date": "2026-11-30", "included": true}, {"date": "2026-12-01", "included": false}
+    ]
+  },
+  "activity": {
+    "records": [
+      {"id": "unknown_out", "amount_minor": "-800", "status": "posted", "canonical_current": true, "economic_type": "unknown"},
+      {"id": "unknown_in", "amount_minor": "400", "status": "posted", "canonical_current": true, "economic_type": "unknown"},
+      {"id": "pending_active", "amount_minor": "-500", "status": "pending", "canonical_current": true, "economic_type": "unknown"},
+      {"id": "pending_replaced", "amount_minor": "-1000", "status": "pending", "canonical_current": false, "economic_type": "unknown"},
+      {"id": "removed", "amount_minor": "-9000", "status": "removed", "canonical_current": true, "economic_type": "unknown"}
+    ],
+    "expected": {
+      "unresolved_activity": {"inflows_minor": "400", "outflows_minor": "800", "signed_minor": "-400", "count": 2},
+      "pending_activity": {"inflows_minor": "0", "outflows_minor": "500", "signed_minor": "-500", "count": 1}
+    }
+  },
+  "recurring": {
+    "occurrences": [
+      {"id": "confirmed", "date": "2026-12-03", "amount_minor": "-40000", "state": "confirmed", "revision": 1},
+      {"id": "inferred", "date": "2026-12-04", "amount_minor": "-12000", "state": "inferred", "revision": 1}
+    ],
+    "expected": {"recurring_commitments": {"confirmed_outflows_minor": "40000", "inferred_outflows_minor": "12000"}}
+  },
+  "recipient": {
+    "metric_id": "granted_business_expenses", "definition_version": "1", "runtime_reference": "granted_business_expenses_v1",
+    "projections": [
+      {"id": "projection_a", "business_id": "business", "amount_minor": "-12000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "merchant": "Synthetic office", "purpose": "business"},
+      {"id": "projection_a_again", "business_id": "business", "amount_minor": "-12000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "merchant": "Synthetic office", "purpose": "business"},
+      {"id": "projection_b", "business_id": "business", "amount_minor": "-3000", "currency": "USD", "currency_exponent": 2, "date": "2026-11-25", "merchant": "Synthetic office", "purpose": "business"}
+    ],
+    "private_verification": [
+      {"projection": "projection_a", "canonical_contribution": "contribution_a", "current_authority": true, "source_revision": 1, "allocation_revision": 1, "grant_revision": 1},
+      {"projection": "projection_a_again", "canonical_contribution": "contribution_a", "current_authority": true, "source_revision": 1, "allocation_revision": 1, "grant_revision": 1},
+      {"projection": "projection_b", "canonical_contribution": "contribution_b", "current_authority": true, "source_revision": 1, "allocation_revision": 1, "grant_revision": 1}
+    ],
+    "expected": {"raw_signed_minor": "-15000", "expense_magnitude_minor": "15000", "canonical_contributions": 2},
+    "conflicting_same_key": {"canonical_contribution": "contribution_a", "changed_amount_minor": "-12001", "expected_value_minor": null, "reason": "unproven_overlap"},
+    "revoked": {"expected_value_minor": null, "reason": "denied"},
+    "distinct_verified_identical_visible_items": {"amount_minor": "-12000", "canonical_contributions": ["distinct_a", "distinct_b"], "expected_expense_magnitude_minor": "24000"}
+  },
+  "liquidity": {
+    "primary_policy": "no_future_inflows_strict_available_cash",
+    "currency": "USD", "currency_exponent": 2,
+    "vectors": [
+      {"id": "example_a", "metric_id": "safe_to_spend_estimate", "available_minor": "285000", "reserve_minor": "50000", "horizon_days": 11, "events": [{"day": 3, "amount_minor": "-160800", "kind": "required_outflow", "already_reflected": false}], "expected_primary": {"ending_minor": "124200", "minimum_headroom_minor": "74200", "estimate_minor": "74200", "shortfall_minor": "0"}, "expected_daily_floor_minor": "6745"},
+      {"id": "bill_before_paycheck", "metric_id": "safe_to_spend_estimate", "available_minor": "50000", "reserve_minor": "10000", "horizon_days": 5, "events": [{"day": 1, "amount_minor": "-60000", "kind": "required_outflow", "already_reflected": false}, {"day": 3, "amount_minor": "100000", "kind": "confirmed_future_income", "already_reflected": false}], "expected_primary": {"ending_minor": "-10000", "minimum_headroom_minor": "-20000", "estimate_minor": "0", "shortfall_minor": "20000"}, "expected_conditional": {"ending_minor": "90000", "minimum_headroom_minor": "-20000", "estimate_minor": "0", "shortfall_minor": "20000"}},
+      {"id": "income_before_bill", "metric_id": "safe_to_spend_estimate", "available_minor": "50000", "reserve_minor": "10000", "horizon_days": 5, "events": [{"day": 1, "amount_minor": "100000", "kind": "confirmed_future_income", "already_reflected": false}, {"day": 3, "amount_minor": "-60000", "kind": "required_outflow", "already_reflected": false}], "expected_primary": {"ending_minor": "-10000", "minimum_headroom_minor": "-20000", "estimate_minor": "0", "shortfall_minor": "20000"}, "expected_conditional": {"ending_minor": "90000", "minimum_headroom_minor": "40000", "estimate_minor": "40000", "shortfall_minor": "0"}},
+      {"id": "same_day_outflows_first", "metric_id": "safe_to_spend_estimate", "available_minor": "50000", "reserve_minor": "10000", "horizon_days": 5, "events": [{"day": 1, "amount_minor": "100000", "kind": "confirmed_future_income", "already_reflected": false}, {"day": 1, "amount_minor": "-60000", "kind": "required_outflow", "already_reflected": false}], "expected_primary": {"ending_minor": "-10000", "minimum_headroom_minor": "-20000", "estimate_minor": "0", "shortfall_minor": "20000"}, "expected_conditional": {"ending_minor": "90000", "minimum_headroom_minor": "-20000", "estimate_minor": "0", "shortfall_minor": "20000"}},
+      {"id": "reflected_pending", "metric_id": "safe_to_spend_estimate", "current_minor": "100000", "available_minor": "90000", "reserve_minor": "0", "horizon_days": 1, "events": [{"day": 0, "amount_minor": "-10000", "kind": "required_outflow", "already_reflected": true}], "expected_primary": {"ending_minor": "90000", "minimum_headroom_minor": "90000", "estimate_minor": "90000", "shortfall_minor": "0"}},
+      {"id": "available_unknown", "metric_id": "safe_to_spend_estimate", "current_minor": "100000", "available_minor": null, "reserve_minor": "0", "horizon_days": 1, "events": [], "expected_primary": {"estimate_minor": null, "status": "not_ready"}},
+      {"id": "reliable_zero", "metric_id": "safe_to_spend_estimate", "current_minor": "100000", "available_minor": "0", "reserve_minor": "0", "horizon_days": 1, "events": [], "expected_primary": {"ending_minor": "0", "minimum_headroom_minor": "0", "estimate_minor": "0", "shortfall_minor": "0"}},
+      {"id": "business_context_only", "metric_id": "business_unallocated_cash", "available_minor": "1200000", "reserve_minor": "100000", "horizon_days": 5, "events": [{"day": 1, "amount_minor": "-200000", "kind": "required_outflow", "already_reflected": false}], "expected_primary": {"ending_minor": "1000000", "minimum_headroom_minor": "900000", "estimate_minor": "900000", "shortfall_minor": "0"}, "excluded_personal_available_minor": "50000"},
+      {"id": "personal_excludes_business", "metric_id": "safe_to_spend_estimate", "available_minor": "50000", "reserve_minor": "0", "horizon_days": 5, "events": [], "expected_primary": {"ending_minor": "50000", "minimum_headroom_minor": "50000", "estimate_minor": "50000", "shortfall_minor": "0"}, "excluded_business_available_minor": "1200000"},
+      {"id": "after_horizon_excluded", "metric_id": "safe_to_spend_estimate", "available_minor": "50000", "reserve_minor": "10000", "horizon_days": 5, "events": [{"day": 6, "amount_minor": "-60000", "kind": "required_outflow", "already_reflected": false}], "expected_primary": {"ending_minor": "50000", "minimum_headroom_minor": "40000", "estimate_minor": "40000", "shortfall_minor": "0"}}
+    ]
+  }
+}
