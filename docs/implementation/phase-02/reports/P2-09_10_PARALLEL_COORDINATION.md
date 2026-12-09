@@ -102,3 +102,31 @@ native clean/0006upgrade/privacyrestore plus realPG checks pass. Restore fixture
 now creates actual monthly candidates/explicit overrides in both workspaces;
 after suppression replay all erased derived rows must be gone, other scope intact.
 No old-provider/source receipt is reused as new evidence.
+
+## First actual native run and bounded repair
+
+At90fbb4f04a3b788bea41d762782a194dffae9625, actual clean1/3.86s,
+protected0006-to0038 upgrade1/1.49s and privacy restore1/8.96s passed, including
+real recurring candidates/overrides, erased-scope suppression, retained other
+workspace and bounded readiness503/liveness200. These are actual results at that
+source, not final-source receipts.
+
+Worker profile exited1:261passed,1failed and1teardownerror/554.71s. All22 new
+P209/P210 cases passed, but no passing262 receipt was issued. Retained private
+`p20910-worker-90fbb4f.log`. Existing economic demo-reset test failed before reset
+in economic_propose with23514: its unfiltered first negative/positive rows depend
+on random UUID order and may select removed or currency-incompatible synthetic
+scenarios. Select explicitly posted/same-currency rows for this batch/reset test;
+all original financial/count/rollback/timeout assertions remain. Source removed
+and currency negatives remain covered by their dedicated cases.
+
+Fixture cleanup independently hit actual42702 in new reset: local array accounts
+collided with the table row name in an unqualified SQL expression. Rename it
+v_accounts; no validation/ACL/FK/deferred guard weakened. Secondary ledger cleanup
+correctly rejected the still-registered demo resources. Add one meaningful actual
+new-reset branch case:131 real requests/132 revisions, bare batch128 cannot commit,
+full reset drains derived children and Demo source while preserving another
+namespace/confirmed override. Exact sets become151task/263worker; no skip or
+deadline change. This is finite functional regression, not load evidence.
+New source must repeat clean/upgrade/privacy restore and the complete checks;
+earlier failures remain failures, not a hardware-only diagnosis or acceptance.

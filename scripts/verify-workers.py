@@ -301,6 +301,7 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_balance_analytics.py",
                     "tests/backend/integration/test_period_trends.py",
                     "tests/backend/integration/test_recurring_series.py",
+                    "tests/backend/integration/test_recurring_demo_reset.py",
                     "tests/backend/integration/test_attribution.py",
                     "tests/backend/integration/test_data_quality.py",
                     "tests/backend/integration/test_initial_sync.py",

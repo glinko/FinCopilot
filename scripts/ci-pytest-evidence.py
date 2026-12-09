@@ -1082,6 +1082,10 @@ PERIOD_TREND_IDENTITIES = frozenset(
 RECURRING_SERIES_IDENTITIES = frozenset(
     [
         (
+            "tests.backend.integration.test_recurring_demo_reset",
+            "test_demo_reset_drains_recurring_children_atomically_and_preserves_other_namespace",
+        ),
+        (
             "tests.backend.integration.test_recurring_series",
             "test_actual_current_enrichment_hint_is_low_evidence_and_never_backfilled_after_change[latest_false]",
         ),

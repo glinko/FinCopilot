@@ -347,7 +347,7 @@ ALTER FUNCTION app.demo_reset_batch(uuid,text) RENAME TO demo_reset_batch_pre_re
 REVOKE ALL ON FUNCTION app.demo_reset_batch_pre_recurring(uuid,text) FROM PUBLIC,fincopilot_app;
 CREATE FUNCTION app.demo_reset_batch(p_id uuid,p_instance text) RETURNS integer
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE d app.demo_datasets;r record;accounts uuid[];selected uuid[];removed integer;BEGIN
+DECLARE d app.demo_datasets;r record;v_accounts uuid[];selected uuid[];removed integer;BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
  PERFORM app.demo_require_environment(p_instance);
  SELECT * INTO d FROM app.demo_datasets WHERE tenant_id=app.current_tenant_id() AND owner_user_id=app.tenant_actor_id() AND id=p_id AND instance_id=p_instance FOR UPDATE;
@@ -361,10 +361,10 @@ DECLARE d app.demo_datasets;r record;accounts uuid[];selected uuid[];removed int
  IF EXISTS(SELECT 1 FROM app.connections c WHERE c.tenant_id=d.tenant_id AND c.provider_namespace_id=d.namespace_id
   AND NOT EXISTS(SELECT 1 FROM app.demo_resources x WHERE x.tenant_id=d.tenant_id AND x.dataset_id=d.id AND x.connection_id=c.id))
  THEN RAISE EXCEPTION 'Unregistered source retained' USING ERRCODE='42501';END IF;
- SELECT array_agg(a.id ORDER BY a.id) INTO accounts FROM app.accounts a WHERE a.tenant_id=d.tenant_id AND EXISTS(
+ SELECT array_agg(a.id ORDER BY a.id) INTO v_accounts FROM app.accounts a WHERE a.tenant_id=d.tenant_id AND EXISTS(
   SELECT 1 FROM app.demo_resources x WHERE x.tenant_id=d.tenant_id AND x.dataset_id=d.id AND x.connection_id=a.connection_id);
- PERFORM 1 FROM app.accounts WHERE tenant_id=d.tenant_id AND id=ANY(accounts) ORDER BY id FOR UPDATE;
- SELECT array_agg(id ORDER BY id) INTO selected FROM(SELECT id FROM app.recurring_series WHERE tenant_id=d.tenant_id AND account_id=ANY(accounts) ORDER BY id LIMIT 128 FOR UPDATE) page;
+ PERFORM 1 FROM app.accounts WHERE tenant_id=d.tenant_id AND id=ANY(v_accounts) ORDER BY id FOR UPDATE;
+ SELECT array_agg(id ORDER BY id) INTO selected FROM(SELECT id FROM app.recurring_series WHERE tenant_id=d.tenant_id AND account_id=ANY(v_accounts) ORDER BY id LIMIT 128 FOR UPDATE) page;
  IF cardinality(selected)>0 THEN
   INSERT INTO app.demo_reset_batches VALUES(d.tenant_id,d.id) ON CONFLICT DO NOTHING;
   DELETE FROM app.recurring_requests WHERE ctid IN(SELECT ctid FROM app.recurring_requests WHERE tenant_id=d.tenant_id AND series_id=ANY(selected) LIMIT 128);
