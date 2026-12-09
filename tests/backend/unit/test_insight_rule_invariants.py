@@ -10,14 +10,18 @@ import pytest
 from fincopilot_financial_domain.errors import FinancialValidation
 from fincopilot_financial_domain.insight_rules import (
     CurrencyThreshold,
+    ObservationPolicy,
     RulePolicy,
     evaluate,
     render,
 )
 from fincopilot_financial_domain.metric_readiness import MetricReadiness
 from fincopilot_financial_domain.money import Money
+from fincopilot_financial_domain.planning_inputs import AmountRange, DateRange, Occurrence
 from fincopilot_financial_domain.recurring_series import DetectionRequest, SeriesCoverage, detect
 from test_economic_contributions_invariants import contribution
+from test_income_cashflow_invariants import income as actual_income
+from test_income_cashflow_invariants import ready as income_readiness
 from test_income_cashflow_invariants import typed
 from test_period_trend_invariants import PERIODS, compared, value
 
@@ -76,11 +80,126 @@ def observations(amounts=(6000, 6000, 7500), *, kind="expense", **changes):
 def rules(values=None, *, proofs=True, as_of=date(2026, 4, 1), configured=True, **changes):
     values = observations() if values is None else tuple(values)
     current = detect(values, DetectionRequest(START, END, as_of), (proof(),) if proofs else ())
-    return evaluate(SCOPE, current, values, policy=policy() if configured else None, **changes)
+    config = changes.pop("policy", policy() if configured else None)
+    return evaluate(SCOPE, current, values, policy=config, **changes)
 
 
 def by_rule(batch, rule):
     return tuple(item for item in batch.items if item.rule_id == rule)
+
+
+@pytest.mark.parametrize("state", ["dismissed", "matched_pending", "settled", "needs_review"])
+def test_upcoming_observation_requires_current_confirmed_unsettled_intent(state):
+    item = Occurrence(
+        UUID(int=8801),
+        ACCOUNT,
+        "bill",
+        AmountRange(Money(5000, "USD", 2), Money(7000, "USD", 2)),
+        DateRange(date(2026, 4, 3), date(2026, 4, 5)),
+        "confirmed",
+    )
+    confirmed = rules(occurrences=(item,), reporting_date=date(2026, 4, 1))
+    (supported,) = by_rule(confirmed, "upcoming_confirmed_commitment")
+    assert dict(supported.facts)["minimum_minor"] == "5000"
+    assert dict(supported.facts)["maximum_minor"] == "7000"
+    assert supported.evidence_refs == (item.id,)
+    assert not by_rule(
+        rules(occurrences=(replace(item, state=state),), reporting_date=date(2026, 4, 1)),
+        "upcoming_confirmed_commitment",
+    )
+
+
+@pytest.mark.parametrize("latest,triggered", [(18000, False), (19000, True)])
+def test_unusual_purchase_uses_exact_median_mad_and_independent_absolute_boundary(
+    latest, triggered
+):
+    values = observations((10000, 12000, 14000, latest))
+    config = policy(observation=ObservationPolicy(3, 7000, 3, 1, 2))
+    batch = rules(values, policy=config, readiness=(proof().readiness,))
+    found = by_rule(batch, "unusual_transaction")
+    assert bool(found) is triggered
+    if found:
+        facts = dict(found[0].facts)
+        assert facts["baseline_numerator"] == "12000" and facts["baseline_denominator"] == "1"
+        assert facts["mad_numerator"] == "2000" and facts["mad_denominator"] == "1"
+        assert set(found[0].evidence_refs) == {value.record.posting.id for value in values}
+
+
+def test_unusual_purchase_cannot_borrow_complete_history_from_another_currency():
+    values = observations((10000, 12000, 14000, 19000), currency="EUR")
+    current = detect(values, DetectionRequest(START, END, date(2026, 4, 20)), ())
+    config = policy(observation=ObservationPolicy(3, 7000, 3, 1, 2))
+    assert not by_rule(
+        evaluate(SCOPE, current, values, policy=config, readiness=(proof().readiness,)),
+        "unusual_transaction",
+    )
+    (actual,) = by_rule(
+        evaluate(
+            SCOPE,
+            current,
+            values,
+            policy=config,
+            readiness=(proof(currency="EUR").readiness,),
+        ),
+        "unusual_transaction",
+    )
+    assert dict(actual.facts)["currency"] == "EUR"
+
+
+@pytest.mark.parametrize("reporting_day,triggered", [(23, False), (24, True)])
+def test_income_pattern_requires_covered_regular_stream_and_explicit_delay(
+    reporting_day, triggered
+):
+    values = tuple(
+        contribution(typed(8900 + index, 100000, account=ACCOUNT, day=date(2026, 11, day)))
+        for index, day in enumerate((1, 8, 15))
+    )
+    income = actual_income(values, readiness=income_readiness())
+    assert income.groups[0].income.complete is not None
+    assert income.groups[0].sources[0].interval_days == (7, 7)
+    config = policy(observation=ObservationPolicy(3, 7000, 3, 1, 2))
+    current = detect((), DetectionRequest(START, END, date(2026, 4, 1)), ())
+    found = by_rule(
+        evaluate(
+            SCOPE,
+            current,
+            values,
+            policy=config,
+            income=income,
+            reporting_date=date(2026, 11, reporting_day),
+        ),
+        "income_pattern_changed",
+    )
+    assert bool(found) is triggered
+    if found:
+        facts = dict(found[0].facts)
+        assert facts["last_date"] == "2026-11-15" and facts["expected_date"] == "2026-11-22"
+        assert facts["interval_days"] == "7"
+        assert set(found[0].evidence_refs) == {value.record.posting.id for value in values}
+        (later,) = by_rule(
+            evaluate(
+                SCOPE,
+                current,
+                values,
+                policy=config,
+                income=income,
+                reporting_date=date(2026, 11, 25),
+            ),
+            "income_pattern_changed",
+        )
+        assert later.key == found[0].key and later.facts_revision == found[0].facts_revision
+    missing = actual_income(values)
+    assert not by_rule(
+        evaluate(
+            SCOPE,
+            current,
+            values,
+            policy=config,
+            income=missing,
+            reporting_date=date(2026, 11, reporting_day),
+        ),
+        "income_pattern_changed",
+    )
 
 
 def test_three_current_monthly_payments_support_exact_observed_increase_not_a_contract_claim():
