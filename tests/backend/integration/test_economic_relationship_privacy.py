@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
@@ -14,7 +14,7 @@ from fincopilot_api.workspace_authorization import resolve_scope
 from sqlalchemy import text
 from test_analytics_races import run_fenced_read
 from test_analytics_scope import add_source
-from test_attribution import expense
+from test_attribution import decide, expense
 from test_attribution import reviewed as reviewed
 from test_economic_relationship_invariants import decision, proposal
 from test_economic_relationship_invariants import economic_ledger as economic_ledger
@@ -29,11 +29,36 @@ pytestmark = pytest.mark.integration
 
 
 async def test_owner_export_merges_economic_and_purpose_history_without_keyset_loss(
-    economic_ledger, reviewed, lifecycle_http, lifecycle_worker, lifecycle_control
+    economic_ledger, reviewed, lifecycle_http, lifecycle_worker, lifecycle_control, migration_engine
 ):
     """More than25 actual history rows exercise section7's merged continuation."""
     ledger = economic_ledger
     await expense(ledger, reviewed)
+    await decide(ledger, reviewed, purpose="personal", state="rejected")
+    # Re-key only two actual synthetic review receipts under the existing
+    # maintenance role. Source facts/decisions and append-only UPDATE guards
+    # stay intact. Bare UUIDs must fall on BOTH sides of the economic: prefix.
+    purpose_ids = {str(UUID(prefix + uuid4().hex[1:])) for prefix in ("0", "f")}
+    assert min(purpose_ids) < "economic:" < max(purpose_ids)
+    with migration_engine.begin() as db:
+        actual = db.scalars(
+            text(
+                "SELECT to_jsonb(p) FROM app.purpose_reviews p WHERE tenant_id=:tenant AND transaction_id=:id ORDER BY revision"
+            ),
+            {"tenant": ledger[3].tenant_id, "id": reviewed.id},
+        ).all()
+        assert len(actual) == 2
+        db.execute(
+            text("DELETE FROM app.purpose_reviews WHERE tenant_id=:tenant AND transaction_id=:id"),
+            {"tenant": ledger[3].tenant_id, "id": reviewed.id},
+        )
+        for value, identity in zip(actual, sorted(purpose_ids), strict=True):
+            db.execute(
+                text(
+                    "INSERT INTO app.purpose_reviews SELECT * FROM jsonb_populate_record(NULL::app.purpose_reviews,CAST(:value AS jsonb))"
+                ),
+                {"value": json.dumps({**value, "id": identity})},
+            )
     expected = set()
     for index in range(2):
         refund = await imported(ledger, "economic-export-refund-" + str(index), 1000)
@@ -59,7 +84,7 @@ async def test_owner_export_merges_economic_and_purpose_history_without_keyset_l
     assert {(row["relationship_id"], row["revision"], row["state"]) for row in exported} == expected
     assert len({row["id"] for row in exported}) == 30
     assert all(row["matched_amount_minor"] == "1000" for row in exported)
-    assert any(row["record_type"] == "purpose_review" for row in rows)
+    assert {row["id"] for row in rows if row["record_type"] == "purpose_review"} == purpose_ids
     assert not any(
         {"source_token", "target_token", "authority_revision", "external_id"} & set(row)
         for row in exported
