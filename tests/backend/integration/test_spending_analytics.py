@@ -349,8 +349,10 @@ async def test_actual_current_personal_pending_survives_purpose_filters_without_
     assert actual.observed is None and actual.complete is None
 
 
+@pytest.mark.parametrize("invalid_target_kind", [False, True])
 async def test_actual_legacy_personal_classification_and_business_allocation_stay_unresolved(
     contribution_ledger,
+    invalid_target_kind,
 ):
     ledger = contribution_ledger
     purchase = await write(ledger, "spending-legacy-purpose-conflict", -1000)
@@ -363,7 +365,9 @@ async def test_actual_legacy_personal_classification_and_business_allocation_sta
             purchase.id,
             1,
             0,
-            ClassificationInput(purpose="personal", economic_type="expense"),
+            ClassificationInput(
+                purpose="business" if invalid_target_kind else "personal", economic_type="expense"
+            ),
         )
         await finance.finalize_allocations(
             context,
@@ -371,7 +375,13 @@ async def test_actual_legacy_personal_classification_and_business_allocation_sta
             purchase.id,
             1,
             0,
-            (Allocation(ledger[4].id, Money(-1000, "USD", 2), "business"),),
+            (
+                Allocation(
+                    ledger[3].id if invalid_target_kind else ledger[4].id,
+                    Money(-1000, "USD", 2),
+                    "business",
+                ),
+            ),
         )
     before = await bank_digest(ledger)
     ordinary = group(await report(ledger, await selection(ledger)))
