@@ -261,3 +261,34 @@ rollout or infrastructure change. Runtime remainsb055940/schema0032 review/synth
 Step closes under [STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md), not
 self-acceptance of Phase2. Standing metadata-only roadmap publication follows;
 its final checks/receipt are recorded separately below.
+
+## Final metadata checks and actual roadmap publication
+
+Metadata revision `c4b54abd99fe59c671977b73062356230f3194ee` differs from the actual
+tested22094aa ONLY in seven scoped documentation/manifest/public-projection files.
+No API/domain/test/harness/migration/client byte changes. All prior task acceptances
+and the existing CR registry are preserved exactly; only P2-08 closes, tied to the
+actual tested source rather than the metadata commit.
+
+Final Linux checks all exit0:167repository/3.691s (one existing Windows-only
+omission),29progressunits/7.83s,233formatfiles plus94unchanged legacy, repository
+syntax/link hygiene, actual OpenAPI equivalence, incremental redacted Gitleaks
+zero findings and committed snapshot generation. No financial test rerun is claimed
+for this documentation-only delta; exact source-bound receipts remain22094aa.
+
+Published2026-12-09T15:08:05.812384+00:00 (Dec9,10:08 America/New_York).
+SnapshotSHA256 `44c99592973788e11359e0aa62a9e86bb1983b4adca7c22b9c19bf92fea58ce3`.
+Private actual receipt:
+`/srv/fincopilot/deployment-records/p208-step-metadata-c4b54abd-publication/receipt.json`.
+Previous metadata0a9da0cc; actual deployed API parser and `read_snapshot` report
+Phase2/checkpointP2-08,9closed of52listed, mandatory/progress null, stale=false;
+canonical HTTPS200. P0/P1 and all other P2 acceptances unchanged. All six runtime
+container identities/images/start times/healthy states and release/deployment
+marker bytes unchanged. Appb055940/schema0032 review/synthetic is not redeployed.
+
+Root handoff: `codex/p2-08-income-balances-cashflow` in
+`C:/Users/admin/.codex/worktrees/p208-integration/FinCopilot`. One verified step
+complete. No push, main merge, Actions, app rollout, load test, provider activation
+or next-step execution. API-EXT-01 remains a visible proposal for maintainer/P215
+planning; no new external-app authorization was implemented by answering the
+frontend question. The next continuation can assess P2-09 under current contracts.
