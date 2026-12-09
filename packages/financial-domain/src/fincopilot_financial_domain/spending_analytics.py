@@ -305,10 +305,52 @@ def _rows(
             reasons,
         )
 
+    allocations_current = (
+        purpose_current
+        and record.allocation_state == "finalized"
+        and record.allocation_revision > 0
+        and bool(record.allocations)
+    )
     if posting.status == "pending":
-        waiting = row(posting.amount, "pending", reasons=("pending_not_posted",))
-        include = request.basis == "account_activity" or _selected(waiting, request)
-        return (), ((waiting,) if include else ()), (), ()
+        if request.basis == "account_activity":
+            waiting = (row(posting.amount, "pending", reasons=("pending_not_posted",)),)
+        elif allocations_current:
+            validate_allocations(posting.amount, record.allocations)
+            waiting = tuple(
+                row(
+                    part.amount,
+                    "pending",
+                    workspace=part.workspace_id,
+                    purpose=part.purpose,
+                    allocation=ordinal,
+                    reasons=("pending_not_posted",),
+                )
+                for ordinal, part in enumerate(record.allocations)
+            )
+        elif purpose_current and local_purpose == "personal" and not record.allocations:
+            waiting = (
+                row(
+                    posting.amount,
+                    "pending",
+                    workspace=posting.workspace_id,
+                    purpose="personal",
+                    reasons=("pending_not_posted",),
+                ),
+            )
+        else:
+            waiting = (
+                row(posting.amount, "pending", purpose="unknown", reasons=("pending_not_posted",)),
+            )
+        return (
+            (),
+            tuple(
+                item
+                for item in waiting
+                if request.basis == "account_activity" or _selected(item, request)
+            ),
+            (),
+            (),
+        )
     relevant = tuple(
         part for part in value.parts if part.kind in {"expense", "refund", "unresolved"}
     )
@@ -324,12 +366,6 @@ def _rows(
             (),
         )
     missing: set[str] = set()
-    allocations_current = (
-        purpose_current
-        and record.allocation_state == "finalized"
-        and record.allocation_revision > 0
-        and bool(record.allocations)
-    )
     if allocations_current:
         validate_allocations(posting.amount, record.allocations)
         single_kind = (
