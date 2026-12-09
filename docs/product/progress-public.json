@@ -773,7 +773,7 @@
       "Internal Owner lifecycle only; no HTTP/UI, new poller/provider activation or retention duration. Source completion is separate from review/synthetic rollout; load/1M deferred."
     ],
     "P2-11": [
-      "Internal Owner service; HTTP/calendar UI remain P2-15/19. No app rollout.",
+      "Published in review/synthetic at c98cd65 as an internal Owner service. HTTP/calendar UI remain P2-15/19; no new financial endpoint.",
       "P2-12 must verify actual reliable available cash, restricted funds, freshness and payment/reserve reflection; user reserve mode or matching is insufficient.",
       "Expected income stays conditional. Operational policies/hosted coverage and load/1M remain separate or deferred."
     ],
@@ -787,7 +787,7 @@
     "P2-14": [
       "In progress: tenth cash-shortfall rule lacks actual P2-12 ready estimate/minimum-headroom producer; nine tested families are not full step acceptance.",
       "Explicit versioned thresholds/robust policies and current producer proof required. Feedback never grants access or confirms bank facts; captured quantitative output requires real refresh.",
-      "Internal service only; transport/UI, hosted activation and load/1M remain separate or deferred."
+      "Nine tested rule families/feedback are published internally in review/synthetic at c98cd65; the step remains in progress. Transport/UI, hosted activation and load/1M remain separate or deferred."
     ],
     "P2-15": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -913,6 +913,7 @@
     }
   ],
   "changelog": [
+    "2026-12-09: main includes c280381 and verified P2-11/P2-14 progress. Published review-20261209-p211-c98cd65 with schema40, preserved data/rights, normal HTTPS browser and six healthy services. 12 of52 steps closed; P2-14 in progress. CI browser/image follow-ups remain visible.",
     "2026-12-09: P2-11 verified at 9b15e76. Parallel P2-14 has nine tested rule families and feedback; its shortfall rule awaits real P2-12. 1,375 unit tests, 294 database/broker scenarios, clean setup, upgrade and privacy restore passed. 12 of 52 steps closed; application rollout separate, load testing deferred.",
     "2026-12-09: P2-09/P2-10 verified at10668cf: qualified comparisons and protected recurring evidence/reviews.1233 units/263 PG-broker plus clean/legacy/privacy restore.11 of52 listed closed; load deferred; no app rollout.",
     "2026-12-09: P2-08 verified at22094aa: qualified income, selected-source balances and literal cash. 1139 units/240 real PostgreSQL-RabbitMQ cases;9 of52 listed steps closed. Unknowns and source/consent boundaries preserved; load deferred, application rollout separate.",

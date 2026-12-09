@@ -13,8 +13,8 @@ remains P2-14's responsibility; no four-rule waiver or full completion is claime
 Phase2/checkpointP2-11:12closed of52listed,39pending,1in_progress; mandatory
 percentage and independent phase acceptance remain separate. Actual1375units/
 294restrictedPG-broker, current clean/0006upgrade/privacy restore and types/style/
-OpenAPI/secrets pass. Additive0039/0040 preserve all38 predecessors. App stays
-eed686b/schema0038 review/synthetic; [release receipt](docs/implementation/review-environment/P2-10_PUBLICATION.md)
+OpenAPI/secrets pass. Additive0039/0040 preserve all38 predecessors. App now
+c98cd65/schema0040 review/synthetic; [release receipt](docs/implementation/review-environment/P2-11_PUBLICATION.md)
 is separate from source/metadata progress. Load/1M remains deferred.
 Earlier checkpoints below preserve their actual evidence.
 

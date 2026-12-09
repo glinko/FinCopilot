@@ -23,9 +23,9 @@ pins source and remaining scope. These are internal services; Safe to Spend,
 transport/UI and application rollout are separate work.
 Economic relationship lifecycle and metric-specific readiness
 are verified in [the bounded parallel report](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
-Published application: `review-20261209-p210-eed686b`, schema `p210_0038`,
+Published application: `review-20261209-p211-c98cd65`, schema `p214_0040`,
 review/synthetic, including Platform Observer and the verified internal analytics.
-[Actual deployment receipt](docs/implementation/review-environment/P2-10_PUBLICATION.md)
+[Actual deployment receipt](docs/implementation/review-environment/P2-11_PUBLICATION.md)
 records recovery, preservation and hosted browser evidence.
 Load testing remains deferred.
 

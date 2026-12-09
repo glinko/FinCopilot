@@ -17,8 +17,8 @@ calendar and actual deterministic insights remain internal services. P2-12 owns
 the real Safe to Spend calculation; P2-15/19 own transport/calendar/review UI.
 No inferred occurrence is an automatic bill; matching never proves its reflection
 in available cash. No further task is implemented by this handoff.
-Actual application stays eed686b/0038 review/synthetic; see its
-[release receipt](../review-environment/P2-10_PUBLICATION.md). Source progress and
+Actual application is c98cd65/0040 review/synthetic; see its
+[release receipt](../review-environment/P2-11_PUBLICATION.md). Source progress and
 roadmap metadata are separate from code rollout. Load/1M remains deferred.
 
 Earlier checkpoint: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
