@@ -13,6 +13,7 @@ from typing import Literal, Protocol
 from uuid import UUID
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from fincopilot_financial_domain.history_coverage import HistoryAttestation
 from fincopilot_financial_domain.normalization import NormalizationContext, SourceScope
 from pydantic import Field, StrictInt
 from sqlalchemy import Engine, text
@@ -70,8 +71,13 @@ class SyncClaim(DataModel):
 class BankPage:
     rows: tuple[object, ...]
     next_cursor: str | None
+    history_attestation: HistoryAttestation | None = None
 
     def __post_init__(self) -> None:
+        if self.history_attestation is not None and not isinstance(
+            self.history_attestation, HistoryAttestation
+        ):
+            raise TerminalFailure("invalid_page")
         if type(self.rows) is not tuple or len(self.rows) > 100:
             raise TerminalFailure("invalid_page")
         if self.next_cursor is not None and (
@@ -245,7 +251,10 @@ def normalized_page(claim: SyncClaim, page: BankPage, retrieved_at: datetime) ->
                     "upstream_provider": item.upstream_provider,
                 }
             )
-    return {"accepted": accepted, "issues": issues}
+    result: dict[str, object] = {"accepted": accepted, "issues": issues}
+    if page.history_attestation is not None:
+        result["history_attestation"] = page.history_attestation.to_json()
+    return result
 
 
 def cursor_digest(cursor: str | None) -> str:
