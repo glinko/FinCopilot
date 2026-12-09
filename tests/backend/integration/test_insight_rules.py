@@ -6,7 +6,15 @@ from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import attribution, economic_relationships, finance, insight_rules, privacy
+from fincopilot_api import (
+    attribution,
+    economic_contributions,
+    economic_relationships,
+    finance,
+    income_cashflow,
+    insight_rules,
+    privacy,
+)
 from fincopilot_api.providers.contracts import ProviderTransaction
 from fincopilot_api.providers.mock import MockDataset
 from fincopilot_api.settings import load_migration_settings
@@ -463,6 +471,44 @@ async def test_actual_finite_history_supports_robust_purchase_and_covered_income
         observation=ObservationPolicy(3, 7000, 3, 1, 2),
     )
     async with tenant_transaction(ledger[0], ledger[1]) as context:
+        current = await economic_contributions.contributions(context, choice)
+        assert len(current.items) == 7 and not current.truncated
+        expenses = [
+            value for value in current.items if value.record.posting.economic_type == "expense"
+        ]
+        assert len(expenses) == 4
+        assert all(
+            value.record.category.category_code == "expenses.utilities"
+            and value.record.category.confirmed
+            and not value.record.category.needs_review
+            and tuple(part.kind for part in value.parts) == ("expense",)
+            for value in expenses
+        )
+        assert sorted(-value.record.posting.amount.amount_minor for value in expenses) == [
+            10000,
+            12000,
+            14000,
+            19000,
+        ]
+        # Bind readiness through the real P208 producer to these actual current
+        # canonical contributions. Standalone P213 proof cannot attest economics.
+        proof, _ = await income_cashflow._readiness(
+            context,
+            choice,
+            EVALUATED,
+            SOURCE_PROFILE,
+            current.items,
+            current.truncated,
+            ("gross_spending", "economic_income"),
+        )
+        assert {value.metric_id for value in proof} == {"gross_spending", "economic_income"}
+        for value in proof:
+            assert value.comparison_eligible and not value.missing_requirements, (
+                value.metric_id,
+                value.status,
+                value.missing_requirements,
+                value.warnings,
+            )
         result = await insight_rules.refresh(
             context,
             choice,
