@@ -110,7 +110,7 @@ async def test_partial_refunds_conserve_purchase_and_each_refund(economic_ledger
     before = await bank_digest(ledger)
     confirmed = []
     for refund in refunds:
-        row = await proposal(ledger, purchase, refund, refund.amount.amount_minor)
+        row = await proposal(ledger, purchase, refund, refund.facts.normalized().amount_minor)
         confirmed.append(await decision(ledger, row))
     assert [row.state for row in confirmed] == ["confirmed", "confirmed"]
     assert sum(int(row.matched_amount_minor) for row in confirmed) == 5000
