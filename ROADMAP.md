@@ -195,7 +195,7 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | FOLLOWUP-CI-PREVIEW-01 | CI tenant preview | Hosted identity scenarios pass; subsequent preview fails before browser scenarios on main b573271; investigate actual reusable-image inspection/tool compatibility and reproduce | Further attention required; no scenario claimed passing or assertions weakened | CI owner; [rollout receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md), before full browser-green claim |
 | FOLLOWUP-QUILTT-MULTI-01 | Phase02 P2-28–30, maintainer-directed placement | [MX/Finicity Sandbox plan](docs/implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md), stages A–F/QMF-01–18; preserve the [configuration receipt](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md) | Configuration is not hosted proof; capability/rights/cost, protected integration and per-upstream Sandbox E2E remain open; MX Enrichment stays off | Provider/pack owner; no P1 reopening or provider activation; actual fallback/history evidence before use |
 | PLAN-03-001 | Phase 3 | Preserve provisional spec; targeted early MAIL-01/HH-01/OPS-UI-01 stage now recorded; complete pack authoring later during Phase02 | Bounded amendments authorized by review answers; no implementation pack or execution | Pack owner; map new stages and full tests after P3-02 reconciliation |
-| PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
+| PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; apply accepted ADR-024 boundary and reconcile reuse of Phase2 contracts | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
 | PLAN-05-001 | Phase 5 | Create first AI Copilot specification with tool boundaries and evaluation gates | Proposed | Planning agent; Phase 3 lookahead |
 | PLAN-06-001 | Phase 6 | Create first engagement/monetization specification with user protection and commercial assumptions | Proposed | Planning agent; Phase 4 lookahead |
 | PLAN-07-001 | Phase 7 | Create first controlled beta readiness specification with security, provider, legal and operational gates | Proposed | Planning agent; Phase 5 lookahead; security work already begins in Phase 0 |
@@ -245,3 +245,13 @@ independent phase review. P1-26 is review, not completed; no full end-to-end
 Sandbox Ready/Production Ready or numerical phase percentage is claimed.
 Current-source Phase2 planning is52 steps under ADR-025/026, all pending.
 Phase2 execution and broader Phase3 authoring do not start in this task.
+
+## Verified P2-01 checkpoint publication
+
+At2026-12-09T00:23:24.376278Z (December8,19:23 America/New_York), source58d253e
+was published as roadmap metadata only: Phase1 completed/26 accepted, current
+Phase2/P2-01 with1 closed/52 listed and51 pending, no mandatory percentage.
+Actual deployed parser/reader and normal HTTPS200 pass; six container identities,
+images/start times and release markers remain unchanged. App remains
+b055940/0032 review/synthetic. See the [P2-01 receipt](docs/implementation/phase-02/reports/P2-01_REPORT.md#metadata-publication).
+Load testing remains deferred. No P2-02 implementation or new application rollout.

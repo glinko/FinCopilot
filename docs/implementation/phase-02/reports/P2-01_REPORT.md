@@ -121,7 +121,7 @@ resource lock, synthetic-only code/fixtures, no load/DB/broker/provider workload
 | Hygiene/syntax |9aca5c8; python scripts/check_repository.py --syntax |0|No errors; binary reference assets excluded from heuristic text scan |
 | Actual API equivalence |9aca5c8; python scripts/export-openapi.py --check |0|No OpenAPI/client change |
 | Style |9aca5c8; Ruff check and format --check exporter + progress test module |0|Pass |
-| DOC/source audit |python deployment-records/p201-verify.py9aca5c8... |0|DOC-01/02/03 true;52 specs/mappings;51 closure predecessors;32 immutable migrations; source equivalence |
+| DOC/source audit |python deployment-records/p201-verify.py 9aca5c8... |0|DOC-01/02/03 true;52 specs/mappings;51 closure predecessors;32 immutable migrations; source equivalence |
 
 Protected logs/receipt: /srv/fincopilot/deployment-records/p201-*-9aca5c8.*;
 operator helper p201-verify.py. API/domain matchfc799d7; UI/client matchfb063a1.
@@ -165,6 +165,28 @@ needed from the maintainer for this completed reconciliation.
 
 ## Metadata publication
 
-Final completion-state projection will be checked and, under standing roadmap
-upkeep authorization, published as frozen metadata only. Record its actual result
-separately; do not report a new application deployment or full Phase2 acceptance.
+Final completion-state checks at58d253e passed60 tests/24 subtests in9.40s,
+exit0. The frozen101281-byte snapshot has SHA-256
+56af3e3a84a34175a73628fae55c16521730528331de43bb09d19710745544ac.
+The actual deployed API parsed these bytes and read the published snapshot with
+stale=false. Publication succeeded2026-12-09T00:23:24.376278Z (December8,19:23
+America/New_York), source58d253e2570f234f7b7dc48a1f22cf95cbc2c8e3.
+
+Observed transition: prior43eec823 Phase1/P1-25 to Phase2/P2-01;26 accepted
+Phase1 tasks and completed phase,1 accepted of52 Phase2 tasks,51 pending, both
+mandatory percentages null. Only P1-26 and P2-01 advancement was permitted by
+the inspected one-off publisher; all other task status/acceptance records stayed
+unchanged. Source ancestry, frozen SHA, actual parser/reader, operation/snapshot
+locks, protected prior pair, atomic replacement/rollback and normal HTTPS200
+were verified. Six healthy container IDs/images/start times and release/deployment
+marker hashes compare unchanged. Runtime remains b055940/0032 review/synthetic;
+no application deployment, financial read/write, provider/worker/privacy activation
+or schedule change.
+
+Protected prior pair/minimal receipt:
+/srv/fincopilot/deployment-records/p201-phase-entry-metadata-58d253e2-publication/.
+Inspected stdlib-only publisher: deployment-records/p201-metadata-publish.py;
+closed log: p201-metadata-publication.log. Its approved delta is explicit and
+does not allow a later task to inherit blanket acceptance. Final task-delta
+Gitleaks scan and whitespace check pass; no full-history vulnerability/CI claim.
+The receipt-only report append does not change the frozen published source.
