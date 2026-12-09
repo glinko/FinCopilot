@@ -10,7 +10,12 @@ from datetime import date, timedelta
 from typing import Literal
 from uuid import UUID
 
-from fincopilot_financial_domain.economic_contributions import Contributions
+from fincopilot_financial_domain.economic_contributions import (
+    Contributions,
+)
+from fincopilot_financial_domain.economic_contributions import (
+    purpose_current as current_purpose,
+)
 from fincopilot_financial_domain.errors import FinancialValidation
 from fincopilot_financial_domain.metric_readiness import MetricReadiness
 from fincopilot_financial_domain.models import validate_allocations
@@ -269,12 +274,16 @@ def _rows(
     if merchant is None:
         warnings.add("merchant_unknown")
     attribution = record.attribution
-    purpose_current = (
+    purpose_current = current_purpose(record)
+    purpose_conflict = (
         attribution is not None
         and attribution.confirmed
         and not attribution.needs_review
-        and attribution.source_revision == posting.source_revision
         and attribution.purpose in {"personal", "business", "mixed"}
+        and record.allocation_state == "finalized"
+        and record.allocation_revision > 0
+        and bool(record.allocations)
+        and not purpose_current
     )
     local_purpose = (
         attribution.purpose
@@ -346,6 +355,7 @@ def _rows(
                     "pending",
                     purpose="unknown",
                     reasons=("pending_not_posted", "pending_purpose_unknown")
+                    + (("purpose_allocation_conflict",) if purpose_conflict else ())
                     + (
                         ("unassigned_purpose_target",)
                         if request.purpose_workspaces is not None
@@ -370,6 +380,8 @@ def _rows(
         return (), (), (), ()
     if local_purpose == "unknown":
         warnings.add("purpose_unknown")
+    if purpose_conflict:
+        warnings.add("purpose_allocation_conflict")
     if request.basis == "account_activity":
         return (
             tuple(row(part.amount, part.kind, reasons=part.reasons) for part in relevant),
@@ -378,7 +390,20 @@ def _rows(
             (),
         )
     missing: set[str] = set()
-    if allocations_current:
+    projected: tuple[_Row, ...]
+    if purpose_conflict:
+        # Legacy classification and allocation writers may leave individually
+        # current but contradictory decisions. Neither wins automatically.
+        projected = (
+            row(
+                posting.amount,
+                "unresolved",
+                purpose="unknown",
+                reasons=("purpose_allocation_conflict",),
+            ),
+        )
+        missing.add("confirmed_purpose_required")
+    elif allocations_current:
         validate_allocations(posting.amount, record.allocations)
         single_kind = (
             len({part.kind for part in value.parts}) == 1
