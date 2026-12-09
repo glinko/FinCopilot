@@ -12,6 +12,7 @@ from uuid import UUID
 from fincopilot_financial_domain.economic_contributions import Contributions
 from fincopilot_financial_domain.errors import FinancialValidation
 from fincopilot_financial_domain.income_cashflow import IncomeReport
+from fincopilot_financial_domain.liquidity import LiquidityReport
 from fincopilot_financial_domain.metric_readiness import MetricReadiness
 from fincopilot_financial_domain.money import MAX_MINOR, Money
 from fincopilot_financial_domain.period_trends import TrendReport
@@ -29,6 +30,7 @@ Rule = Literal[
     "income_pattern_changed",
     "unresolved_money_movement",
     "account_usage_mismatch",
+    "potential_cash_shortfall",
 ]
 RULES = frozenset(
     {
@@ -41,6 +43,7 @@ RULES = frozenset(
         "income_pattern_changed",
         "unresolved_money_movement",
         "account_usage_mismatch",
+        "potential_cash_shortfall",
     }
 )
 
@@ -100,6 +103,18 @@ def _validate_facts(rule: str, facts: dict[str, str]) -> None:
         },
         "unresolved_money_movement": {"reason"},
         "account_usage_mismatch": {"reason", "purpose"},
+        "potential_cash_shortfall": {
+            "plan_id",
+            "metric_id",
+            "currency",
+            "currency_exponent",
+            "reserve_shortfall_minor",
+            "nominal_cash_shortfall_minor",
+            "minimum_cash_minor",
+            "minimum_headroom_date",
+            "horizon_start",
+            "horizon_end_exclusive",
+        },
     }[rule]
     if set(facts) != expected or any(not value for value in facts.values()):
         raise FinancialValidation("Invalid closed insight facts")
@@ -133,6 +148,29 @@ def _validate_facts(rule: str, facts: dict[str, str]) -> None:
     if facts["currency_exponent"] != "2":
         raise FinancialValidation("Invalid insight currency exponent")
     Money(0, facts["currency"], 2)
+    if rule == "potential_cash_shortfall":
+        try:
+            UUID(facts["plan_id"])
+            for key in (
+                "reserve_shortfall_minor",
+                "nominal_cash_shortfall_minor",
+                "minimum_cash_minor",
+            ):
+                if re.fullmatch(r"-?(?:0|[1-9][0-9]{0,18})", facts[key]) is None:
+                    raise ValueError
+                Money(int(facts[key]), facts["currency"], 2)
+            if (
+                int(facts["reserve_shortfall_minor"]) <= 0
+                or int(facts["nominal_cash_shortfall_minor"])
+                != max(0, -int(facts["minimum_cash_minor"]))
+                or facts["metric_id"] not in {"safe_to_spend_estimate", "business_unallocated_cash"}
+                or not date.fromisoformat(facts["horizon_start"])
+                <= date.fromisoformat(facts["minimum_headroom_date"])
+                < date.fromisoformat(facts["horizon_end_exclusive"])
+            ):
+                raise ValueError
+        except ValueError:
+            raise FinancialValidation("Invalid verified liquidity facts") from None
     if rule == "upcoming_confirmed_commitment":
         try:
             UUID(facts["occurrence_id"])
@@ -346,7 +384,7 @@ class Insight:
     rule_id: Rule
     title_key: str
     body_key: str
-    priority: Literal["data_integrity", "informational"]
+    priority: Literal["data_integrity", "cash_shortfall", "informational"]
     facts: tuple[tuple[str, str], ...]
     evidence_refs: tuple[UUID, ...]
     facts_revision: str
@@ -358,8 +396,7 @@ class Insight:
             or self.rule_version != VERSION
             or self.title_key != self.rule_id + ".title"
             or self.body_key != self.rule_id + ".body"
-            or self.priority
-            != ("data_integrity" if self.rule_id == "data_quality_issue" else "informational")
+            or self.priority != _priority(self.rule_id)
             or type(self.key) is not str
             or re.fullmatch(r"[a-f0-9]{64}", self.key) is None
             or type(self.facts) is not tuple
@@ -410,6 +447,16 @@ class InsightBatch:
         return self.items[: self.dashboard_limit]
 
 
+def _priority(rule: str) -> Literal["data_integrity", "cash_shortfall", "informational"]:
+    return (
+        "data_integrity"
+        if rule == "data_quality_issue"
+        else "cash_shortfall"
+        if rule == "potential_cash_shortfall"
+        else "informational"
+    )
+
+
 def _insight(
     scope: str, rule: Rule, subject: object, facts: dict[str, str], refs: tuple[UUID, ...]
 ) -> Insight:
@@ -420,7 +467,7 @@ def _insight(
         rule,
         rule + ".title",
         rule + ".body",
-        "data_integrity" if rule == "data_quality_issue" else "informational",
+        _priority(rule),
         ordered,
         identities,
         _hash(rule, VERSION, ordered, identities),
@@ -440,6 +487,8 @@ def evaluate(
     income: IncomeReport | None = None,
     unresolved_refs: tuple[UUID, ...] = (),
     unresolved_evidence: tuple[tuple[UUID, ...], ...] = (),
+    liquidity: LiquidityReport | None = None,
+    liquidity_plan_id: UUID | None = None,
 ) -> InsightBatch:
     """Inputs are current internal producer results; the repository reauthorizes."""
     if (
@@ -462,6 +511,9 @@ def evaluate(
         or len({value.id for value in occurrences}) != len(occurrences)
         or (reporting_date is not None and type(reporting_date) is not date)
         or (income is not None and not isinstance(income, IncomeReport))
+        or (liquidity is not None and not isinstance(liquidity, LiquidityReport))
+        or (liquidity_plan_id is not None and type(liquidity_plan_id) is not UUID)
+        or ((liquidity is None) != (liquidity_plan_id is None))
         or type(unresolved_refs) is not tuple
         or len(unresolved_refs) > 100
         or any(type(value) is not UUID for value in unresolved_refs)
@@ -478,6 +530,31 @@ def evaluate(
         raise FinancialValidation("Invalid bounded current insight inputs")
     sources = {value.record.posting.id: value for value in observations}
     items: dict[str, Insight] = {}
+    if (
+        liquidity is not None
+        and liquidity_plan_id is not None
+        and liquidity.readiness == "ready"
+        and not liquidity.missing_requirements
+        and liquidity.primary is not None
+        and liquidity.primary.reserve_shortfall.amount_minor > 0
+    ):
+        path = liquidity.primary
+        refs = (liquidity_plan_id, *liquidity.observation_ids, *liquidity.included_commitments)
+        if len(set(refs)) <= 100:
+            facts = {
+                "plan_id": str(liquidity_plan_id),
+                "metric_id": liquidity.metric_id,
+                "currency": path.reserve_shortfall.currency,
+                "currency_exponent": str(path.reserve_shortfall.currency_exponent),
+                "reserve_shortfall_minor": str(path.reserve_shortfall.amount_minor),
+                "nominal_cash_shortfall_minor": str(path.nominal_cash_shortfall.amount_minor),
+                "minimum_cash_minor": str(path.minimum_cash.amount_minor),
+                "minimum_headroom_date": path.minimum_headroom_date.isoformat(),
+                "horizon_start": liquidity.inputs.start.isoformat(),
+                "horizon_end_exclusive": liquidity.inputs.end_exclusive.isoformat(),
+            }
+            item = _insight(scope_key, "potential_cash_shortfall", liquidity_plan_id, facts, refs)
+            items[item.key] = item
     related: set[UUID] = set()
     for endpoints in unresolved_evidence:
         # A relationship is one review item, with every selected authorized leg.
@@ -843,7 +920,11 @@ def evaluate(
     result = tuple(
         sorted(
             items.values(),
-            key=lambda item: (item.priority != "data_integrity", item.rule_id, item.key),
+            key=lambda item: (
+                {"data_integrity": 0, "cash_shortfall": 1, "informational": 2}[item.priority],
+                item.rule_id,
+                item.key,
+            ),
         )
     )
     if len(result) > 100:
@@ -866,6 +947,11 @@ def render(item: Insight) -> tuple[str, str]:
     if not isinstance(item, Insight):
         raise FinancialValidation("Invalid insight template input")
     facts = dict(item.facts)
+    if item.rule_id == "potential_cash_shortfall":
+        return (
+            "Known commitments may exceed protected cash",
+            f"The no-future-income plan reaches a reserve shortfall of {facts['reserve_shortfall_minor']} minor units of {facts['currency']} on {facts['minimum_headroom_date']}. The nominal cash shortfall is {facts['nominal_cash_shortfall_minor']} minor units. Review cash and commitments; this is not an overdraft prediction.",
+        )
     if item.rule_id == "upcoming_confirmed_commitment":
         return (
             "Confirmed upcoming commitment",

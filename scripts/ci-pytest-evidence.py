@@ -1281,6 +1281,76 @@ PLANNING_INSIGHT_IDENTITIES = frozenset(
     ]
 )
 
+LIQUIDITY_IDENTITIES = frozenset(
+    {
+        ("tests.backend.integration.test_liquidity", "test_actual_example_a_and_dated_observation"),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_actual_available_null_zero_and_reflected_hold[None-None]",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_actual_available_null_zero_and_reflected_hold[0-0]",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_actual_available_null_zero_and_reflected_hold[90000-90000]",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_actual_conditional_income_cannot_replace_primary",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_current_clock_policy_is_required_not_a_new_default[options0-reporting_calendar_unconfigured]",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_current_clock_policy_is_required_not_a_new_default[options1-metric_policy_unconfigured]",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_current_clock_policy_is_required_not_a_new_default[options2-fresh_balance_required]",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_current_consent_and_foreign_actor_deny_cash",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_other_business_cash_not_in_personal_plan",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_unproven_ownership_withholds_even_when_user_can_read_account",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_liquidity_delivery_serializes_concurrent_consent_revocation",
+        ),
+        (
+            "tests.backend.integration.test_liquidity_insights",
+            "test_actual_shortfall_facts_refs_and_priority_are_from_current_plan",
+        ),
+        (
+            "tests.backend.integration.test_liquidity_insights",
+            "test_balance_correction_invalidates_saved_shortfall_then_resolves",
+        ),
+        (
+            "tests.backend.integration.test_liquidity_insights",
+            "test_shortfall_dismissal_is_stable_until_actual_facts_change",
+        ),
+        (
+            "tests.backend.integration.test_liquidity_insights",
+            "test_no_fabricated_ready_or_foreign_saved_cash_insight",
+        ),
+        (
+            "tests.backend.integration.test_liquidity_insights",
+            "test_plan_revision_invalidates_current_cash_warning",
+        ),
+    }
+)
+
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
@@ -1301,6 +1371,7 @@ TASK_CHECK_IDENTITIES = (
     | PERIOD_TREND_IDENTITIES
     | RECURRING_SERIES_IDENTITIES
     | PLANNING_INSIGHT_IDENTITIES
+    | LIQUIDITY_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -1460,6 +1531,7 @@ REQUIRED_INTEGRATION = (
     | PERIOD_TREND_IDENTITIES
     | RECURRING_SERIES_IDENTITIES
     | PLANNING_INSIGHT_IDENTITIES
+    | LIQUIDITY_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {

@@ -203,3 +203,24 @@ technically independent work; no extra approval gate is invented. Once P212 is
 verified, implement/test the adapter and recheck full catalogue before P214 closure.
 0039/0040 sealed at this verified preliminary schema; future DDL is additive.
 No step acceptance/phase closure/production activation is claimed here.
+
+## Explicit final-family assignment — 2026-12-09
+
+Maintainer requests P2-12 then completion of this remaining family. New branch
+codex/p2-12-14-liquidity starts from main48aabe4. Actual P2-12 restricted PG
+checkpoint37a7e6d passed11cases before this adapter was implemented. The tenth
+potential_cash_shortfall rule now consumes that actual current producer, emits
+separate reserve/nominal shortfall and dated minimum, links the plan, current
+balance observations and included obligations, and prioritizes cash shortfall
+after data integrity. No conditional paycheck replaces primary cash.
+
+Additive0041 extends only closed insight catalogue/functions/evidence. Original
+0040 and earlier migrations remain untouched. Current source proof now includes
+the latest selected-source balances, selected namespace/lifecycle, planning and
+original source evidence. Old rules cannot substitute balance/plan IDs for their
+transaction references. Saved quantitative reads still require refresh; no new
+HTTP/UI/access role, stored estimate, retention, external provider or worker.
+Existing child-first privacy/reset/restore cover the same insight rows/history.
+Native schema/lifecycle/privacy/CAS/regression evidence is still pending at this
+checkpoint; no full P2-14 closure is claimed yet. Current targeted99units pass;
+four source modules pass mypy; exact native source results follow.

@@ -8,6 +8,8 @@ from financial_fixture import tenant_transaction
 from fincopilot_api import liquidity, planning_inputs, privacy
 from fincopilot_api.balance_analytics import ReportingCalendar
 from fincopilot_financial_domain.errors import FinancialAccessDenied
+from sqlalchemy import text
+from test_analytics_races import run_fenced_read
 from test_balance_analytics import NOW, PROFILE, record
 from test_finance import ledger as ledger
 from test_planning_inputs import make_plan, money, occurrence_data, plan_data, put_occurrence
@@ -154,3 +156,43 @@ async def test_unproven_ownership_withholds_even_when_user_can_read_account(plan
     result = await read(ledger, selected, plan)
     assert result.report.primary is None
     assert "eligible_economic_ownership_required" in result.report.missing_requirements
+
+
+async def test_liquidity_delivery_serializes_concurrent_consent_revocation(
+    planning_ledger, migration_engine
+):
+    ledger = planning_ledger
+    selected, plan = await setup(ledger)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        consent = next(
+            value.id
+            for value in await privacy.list_consents(context, limit=100)
+            if value.workspace_id == ledger[3].id
+            and value.purpose == "financial_data"
+            and value.revoked_at is None
+        )
+
+    async def reader(captured, entered, release):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            captured["reader_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            captured["value"] = await liquidity.owner(
+                context,
+                selected,
+                plan.id,
+                NOW + timedelta(minutes=1),
+                profile=PROFILE,
+                calendar=ReportingCalendar("synthetic-utc-v1", timezone.utc, (ledger[3].id,)),
+            )
+            assert captured["value"].report.primary.estimate.amount_minor == 74200
+            entered.set()
+            await release.wait()
+
+    async def revoker(captured, attempting):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            captured["waiting_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            attempting.set()
+            await privacy.revoke(context, consent)
+
+    await run_fenced_read(reader, revoker, migration_engine)
+    with pytest.raises(FinancialAccessDenied):
+        await read(ledger, selected, plan)

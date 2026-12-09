@@ -209,3 +209,50 @@ def test_cash_result_overflow_fails_closed():
             inputs(reserve=0),
             include_confirmed_income=True,
         )
+
+
+@pytest.mark.parametrize("cash", [-500, 0, 1, 100, 100000])
+def test_primary_income_invariance_and_event_permutation(cash):
+    bills = (occurrence(100, 2), occurrence(200, 1))
+    income = occurrence(100000, 0, "expected_income")
+    plain = run(cash, bills, inputs(reserve=50)).primary
+    with_income = run(cash, (income, *reversed(bills)), inputs(reserve=50)).primary
+    assert plain == with_income
+    assert plain.estimate.amount_minor == max(0, cash - 350)
+    assert plain.reserve_shortfall.amount_minor == max(0, 350 - cash)
+
+
+def test_known_two_account_cash_requires_both_observations_and_no_duplicate():
+    second, observation = uuid4(), uuid4()
+    plan = replace(inputs(reserve=0), account_ids=(ACCOUNT, second))
+    with pytest.raises(FinancialValidation):
+        estimate(
+            plan,
+            (),
+            (
+                CashAccount(ACCOUNT, WORKSPACE, money(500), observation),
+                CashAccount(second, WORKSPACE, money(500), observation),
+            ),
+            DAY,
+            context_kind="personal",
+        )
+
+
+def test_business_result_is_separately_named_and_bounded_to_its_context():
+    result = estimate(
+        inputs(reserve=0),
+        (),
+        (CashAccount(ACCOUNT, WORKSPACE, money(1200000), uuid4()),),
+        DAY,
+        context_kind="business",
+    )
+    assert result.metric_id == "business_unallocated_cash"
+    assert result.primary.estimate == money(1200000)
+
+
+def test_overdue_bill_is_an_immediate_obligation_and_unknown_date_withholds():
+    result = run(500, (occurrence(600, -1),), inputs(reserve=0))
+    assert result.primary.minimum_headroom_date == DAY
+    assert result.primary.nominal_cash_shortfall == money(100)
+    unknown = run(events=(occurrence(due=None),))
+    assert unknown.primary is None and "occurrence_date_unknown" in unknown.missing_requirements

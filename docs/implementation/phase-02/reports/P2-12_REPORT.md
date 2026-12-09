@@ -41,3 +41,16 @@ UI evidence remains with its assigned delivery tasks.
 
 Current implementation and test evidence pending. Do not treat this report as
 completion, a current hosted-provider check or permission to enable processing.
+
+## First actual restricted PostgreSQL checkpoint
+
+Exact source37a7e6d9bbdb314cf3023b42e321f7d56746ff41 passed11new actual PG
+cases in19.96s using the existing nonce-owned isolated backend harness. Native
+source hashes checked; no official full-profile receipt was exported by this
+focused diagnostic. Available null/zero/reflected hold, ExampleA, conditional
+income, profile/calendar/staleness, consent/foreign actor, separate business cash
+and unknown ownership exercised real functions/rows. Additional pure tests28pass;
+full Windows units found1390pass/2fail/11skip (124.23s): pre-existing Linux-only
+O_NOFOLLOW and fcntl are unavailable on Windows. These failures are retained, not
+waived or reported passed. Full current-source Linux quality/PG/recovery follows.
+No P2-14 code was started before this11-case producer verification passed.
