@@ -434,3 +434,29 @@ or hosted provider activation is included. Current worktree/branch above contain
 committed source, tests and reports; original dirty checkout and main preserved.
 This final observation is a receipt-only commit, not a rebranding of tested9b
 or publishedbc source revisions.
+
+## Concurrent main planning update observed during final preservation audit
+
+The final local hygiene check passed985text files(6binary/large skipped); the
+receipt-only secret scan at2a6ee811 also passed with zero findings. A separate
+assertion that main would still equal startup94d7d40 failed: main had advanced
+concurrently viaad8f513/c280381f7d6ff32786d40119f17688baa72c11b9. This is not a
+financial-test failure or a main change by this run. The original dirty checkout
+remains65af0dd2e7dc05c68a6b5840d89ffd122516c0bf; integration is clean.
+
+Read/audited all affected selected contracts: the68-file main delta is planning/
+documentation only, including a documentation validator; no application/domain/
+migration/test/config source changes. P211/P214 specs and52-task manifest are
+byte-identical to startup94d7d40. ADR-027 tenant-staff analysis explicitly preserves
+current Owner-only runtime and does not modify P211/P214; its separately authorized
+future readers require role/agreement/source rights. Its broadened future staff
+contract is not retroactively implemented or denied by these Owner producers.
+No new permission, scope waiver or reimplementation of closed tasks follows.
+
+Before next work/authorized integration, use currentmainc280381 and its approved
+USER_STORY_TASK_MAP, ADR-027 and updatedP212 task: USR-08-AC2 consumes the actual
+P211 inputs without changing this producer. Preserve both the concurrent approved
+planning records and this verified source/status when integrating; this run did
+not merge/cherry-pick the unrelated main planning bundle or alter main. The current
+branch remains based on verified startup94d7d40, with tested9b15e764 and published
+metadata bc610c83 unchanged. P211 closure and P214 realP212 handoff are unaffected.
