@@ -598,10 +598,128 @@ ANALYTICS_RACE_IDENTITIES = {
         "test_analytics_functions_keep_fixed_search_path_and_no_private_table_authority[recipient-selected]",
     )
 }
+ECONOMIC_RELATIONSHIP_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_partial_refunds_conserve_purchase_and_each_refund",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_refund_endpoint_cannot_be_consumed_twice",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_parallel_refunds_cannot_overconsume_one_purchase",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_rejection_survives_reproposal_and_auto_attempt",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_relationship_request_replay_is_current_and_collision_is_denied",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_source_revision_invalidates_link_without_rewriting_allocations",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_pending_source_cannot_be_manually_confirmed",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_saved_relationship_and_evidence_do_not_survive_consent_revocation",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_incompatible_source_pair_cannot_be_confirmed[refund-needs-negative-purchase]",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_incompatible_source_pair_cannot_be_confirmed[refund-needs-positive-credit]",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_incompatible_source_pair_cannot_be_confirmed[no-implicit-fx]",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_incompatible_source_pair_cannot_be_confirmed[transfer-needs-full-pair]",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_business_projection_does_not_grant_economic_source_access",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_relationship_and_history_keysets_preserve_every_current_receipt",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_economic_private_tables_and_internal_proof_functions_are_not_app_grants",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_owner_export_merges_economic_and_purpose_history_without_keyset_loss",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_erasure_drains_economic_receipts_in_bounded_batches_before_source_rows",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_cross_workspace_erasure_removes_derived_links_preserves_other_bank_and_invalidates_export",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_cross_workspace_export_rechecks_other_endpoint_after_revoke",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_actual_export_read_fences_new_cross_workspace_relationship_then_cancels_old_proof",
+        ),
+    ]
+)
+ANALYTICS_HISTORY_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_actual_mock_pages_publish_only_exhausted_current_declared_interval",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_new_acquisition_immediately_invalidates_previous_complete_proof",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_exhausted_bare_source_rows_remain_unknown_instead_of_date_inference",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_inconsistent_attestation_across_actual_pages_cannot_publish_complete",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_current_history_reader_rechecks_owner_and_revoked_consent",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_history_proof_table_and_private_producer_are_not_app_writable",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_history_read_serializes_source_correction_and_old_proof_becomes_unknown",
+        ),
+    ]
+)
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
     | ANALYTICS_RACE_IDENTITIES
+    | ECONOMIC_RELATIONSHIP_IDENTITIES
+    | ANALYTICS_HISTORY_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -745,6 +863,8 @@ REQUIRED_INTEGRATION = (
     | MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
     | ANALYTICS_RACE_IDENTITIES
+    | ECONOMIC_RELATIONSHIP_IDENTITIES
+    | ANALYTICS_HISTORY_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {

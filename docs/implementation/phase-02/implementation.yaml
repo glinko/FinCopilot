@@ -46,7 +46,7 @@ tasks:
   report: reports/P2-03_REPORT.md
 - id: P2-04
   name: Economic relationship model and review states
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
