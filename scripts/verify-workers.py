@@ -235,7 +235,7 @@ def main(evidence_dir=None, task_checks=False):
                 "pytest",
                 "-q",
                 "--tb=short",
-                "--maxfail=1",
+                "--maxfail=0" if task_checks else "--maxfail=1",
                 "-p",
                 "no:cacheprovider",
                 "--junitxml=/tmp/ci-pytest.xml",

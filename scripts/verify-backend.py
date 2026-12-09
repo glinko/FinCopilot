@@ -309,7 +309,7 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                     "pytest",
                     "-q",
                     "--tb=short",
-                    "--maxfail=1",
+                    "--maxfail=0" if task_checks else "--maxfail=1",
                     "-p",
                     "no:cacheprovider",
                     "--junitxml=/tmp/ci-pytest.xml",

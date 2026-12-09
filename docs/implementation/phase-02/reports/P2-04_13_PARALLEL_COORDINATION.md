@@ -159,3 +159,14 @@ A documentation-only profile proposal arrived with a CP1252 dash in one Markdown
 file. Root recovered intended text and normalized UTF8/LF; all new text files are
 UTF8-decodable. This did not affect the native SQL source, but final hygiene must
 validate the corrected documentation. The freshness choice is still pending.
+
+Run050fe41d635eaa96c6f3d34e80d056b2935dd6a0:61passes/109.77s,1failure,
+exit1. Real full/partial/new-run/unattested/inconsistent/current-Owner+consent
+history cases passed. The private-producer negative then hit the existing stronger
+boundary: app lacks worker-schema USAGE, so resolving a private regprocedure for
+has_function_privilege raised42501 instead of returningfalse. Test now inspects
+ACL via the existing migration observer and separately requires actual app call
+42501; no schema grant is added. Correction/away-back/P125 still awaited at this
+failed source. Optional task-check profiles now collect all failures instead of
+stopping at the first, retaining identical SQL/process budgets, exact mandatory
+identities and fail-closed export; default full harness behavior stays unchanged.
