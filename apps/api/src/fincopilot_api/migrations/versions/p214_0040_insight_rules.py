@@ -115,8 +115,10 @@ BEGIN
   v_history=v_history||jsonb_build_array(app.analytics_history_evidence(v_account.id));
  END LOOP;
  IF v_count<>cardinality(p_accounts) THEN RAISE EXCEPTION 'Insight access denied' USING ERRCODE='42501';END IF;
- FOR v_row IN SELECT t.id FROM app.transactions t WHERE t.tenant_id=app.current_tenant_id() AND t.account_id=ANY(p_accounts)
-  AND t.transaction_date>=p_start AND t.transaction_date<p_end AND app.reconciliation_current(t.tenant_id,t.id,'transaction')
+ FOR v_row IN SELECT t.id FROM app.transactions t JOIN app.transaction_versions v
+  ON(v.tenant_id,v.transaction_id,v.revision)=(t.tenant_id,t.id,t.source_revision)
+  WHERE t.tenant_id=app.current_tenant_id() AND t.account_id=ANY(p_accounts)
+  AND v.transaction_date>=p_start AND v.transaction_date<p_end AND app.reconciliation_current(t.tenant_id,t.id,'transaction')
   ORDER BY t.id LIMIT 101 LOOP
   v_source=app.economic_snapshot(p_ids,v_row.id,NULL);
   v_records=v_records||jsonb_build_array(jsonb_build_array(v_source,app.taxonomy_snapshot(v_row.id)));
