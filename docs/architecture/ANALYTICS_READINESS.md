@@ -95,3 +95,18 @@ erasure by ON DELETE CASCADE. Section0 privacy export augments existing account
 rows with minimal captured metadata without changing keys/cursors; all remaining
 sections delegate to the immediate0034 wrapper. Captured metadata is explicitly
 not a reusable current-authority proof.
+
+## Source mutation and acquisition lock order
+
+The fixed outer commit first validates the registered worker, then takes the
+existing tenant reconciliation mutex before work/head/source rows. Its immediate
+predecessor retains every current run/lease/source/CAS check. Direct Mock import
+(including explicit source correction/removal), initial/history schedule, webhook
+seed, incremental poll, demo reset and verified privacy erasure use same-signature
+outer wrappers to take that mutex before source/head mutations. Reconciliation
+already takes it before source rows. Owner evidence keeps the current head FOR
+SHARE until transaction end. This prevents a source-row -> head versus head ->
+source-row inversion and makes new-run invalidation serialize with retained reads.
+Private old aliases are revoked; no financial consent is added to privacy erasure
+and no SQL timeout is changed. Manual CSV remains isolated provider=manual with
+immutable imports and cannot acquire the Mock-only history origin.
