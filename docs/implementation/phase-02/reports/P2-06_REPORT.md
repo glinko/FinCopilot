@@ -29,3 +29,35 @@ Phase2 actual6 verified steps of52 listed at entry; mandatory denominator/percen
 
 ## Handoff / stop
 Stop after this bounded pair, actual decision/blocker or phase gate. No push, main merge, Actions, app deployment, infrastructure or provider activation in this invocation. Existing automatic metadata-only roadmap refresh authorization applies after verified closure; preserve runtime/release markers and snapshot prior acceptances. Final results pending.
+
+## Integrated checkpoint before native consumer checks
+
+P206 pure source3465836/613d108 integrated93f1873/f5f492e; P2071833157 integrated
+3d654a9. Independent29economic+24spending tests integratedc1a3be6/e5f6a59;
+actual combined with existing readiness81passed/0.77s, repeated81passed/0.52s
+exit0. Root3new/changed service/readiness files targeted mypy passed after fixing
+Pydantic Literal constructor typing and redundant cast; full Windows mypy has
+26POSIX-onlyerrors in5existingfiles,161fileschecked, exit1. Actual Linux remains
+required, not substituted with a platform flag. Hygiene923textfiles passed; Ruff
+all backend/domain/tests passed. No current PG consumer pass is claimed here.
+
+Cross-review found and repaired actual edges: nonrefund paired proof must use
+requested current-period IDs (only refund has selected out-of-period exception);
+explicit matched refund portions may be smaller than a credit; unknown-purpose
+activity must remain visible under selected target filters; current personal
+purpose without allocations is valid rather than requiring fabricated rows;
+pending purpose filters preserve actual personal/current allocation amounts and
+explicit unknown-target reasons. Two initial independent economic tests exposed
+capacity rejection and an impossible unknown one-sided financing fixture; capacity
+now rejects malformed proof, and the fixture uses actual supported paired evidence
+while retaining the unknown one-sided negative. First spending run20passed/2failed
+found unrelated basis/currency proof handling; fixed without weakening assertions.
+Pure pending patch initially failed mypy tuple-shape inference in its owner lane,
+then corrected629acbe; root current2files mypy passed. Failed trials are retained.
+
+Root inspects actual closed scopes/ACL/current consent/canonical/proof and no
+additional confirmed defect remains in static cross-review; this is not independent
+phase acceptance or real database evidence. New8PG cases collected only. Source
+migration trialc99404a runs on existing native isolated resources while remaining
+Owner/recipient scenarios are independently authored. Earlier36migration bytes
+remain untouched. No load or hosted customer/provider readiness claim.
