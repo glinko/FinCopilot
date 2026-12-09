@@ -189,7 +189,8 @@ BEGIN
   OR(v_rule<>'data_quality_issue' AND jsonb_array_length(v_refs)=0)
  THEN RAISE EXCEPTION 'Insight references outside source scope' USING ERRCODE='23514';END IF;
  IF v_rule='data_quality_issue' AND(v_facts->>'status' NOT IN('unknown','not_ready') OR v_facts->>'metric_id'!~'^[a-z][a-z0-9_]{0,79}$'
-  OR v_facts->>'reasons'!~'^[a-z0-9_,]{1,600}$' OR v_facts->>'currency' NOT IN('USD','EUR','unavailable'))
+  OR length(v_facts->>'reasons') NOT BETWEEN 1 AND 600 OR v_facts->>'reasons'!~'^[a-z0-9_,]+$'
+  OR v_facts->>'currency' NOT IN('USD','EUR','unavailable'))
  THEN RAISE EXCEPTION 'Invalid insight quality facts' USING ERRCODE='23514';END IF;
  IF v_rule IN('recurring_price_increase','recurring_payment_discovered') AND(v_facts->>'series_key'!~'^[a-f0-9]{64}$'
   OR length(v_facts->>'merchant')>200 OR v_facts->>'cadence' NOT IN('weekly','biweekly','semimonthly','monthly','quarterly','annual')
