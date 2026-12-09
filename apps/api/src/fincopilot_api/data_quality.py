@@ -1,11 +1,14 @@
 """Bounded, database-first quality over existing source-authorized repositories."""
 
-from dataclasses import dataclass
+import hashlib
+import json
+from dataclasses import asdict, dataclass
 from datetime import date, datetime
 from uuid import UUID
 
 from fincopilot_financial_domain.attribution import assess as assess_attribution
 from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
+from fincopilot_financial_domain.metric_readiness import MetricAccount, MetricWindow
 from fincopilot_financial_domain.quality import (
     AccountEvidence,
     GroupReadiness,
@@ -56,13 +59,13 @@ class QualityReport:
 ACCOUNTS = """
 SELECT a.id,a.provider,a.currency,a.currency_exponent,a.source_workspace_id,a.account_type,
  b.current_minor IS NOT NULL AS balance_present,b.available_minor IS NOT NULL AS available_known,b.observed_at,b.binding_id,
- b.timestamp_source,b.timestamp_precision,
+ b.timestamp_source,b.timestamp_precision,b.id AS balance_observation_id,
  COALESCE(l.connectivity,'unknown') AS connectivity,COALESCE(l.control,'enabled') AS control,
  COALESCE(l.source_authorization,'unknown') AS upstream_authorization,
  r.status AS sync_state
 FROM app.accounts a
 LEFT JOIN LATERAL (
- SELECT h.current_minor,h.available_minor,h.observed_at,h.binding_id,h.timestamp_source,h.timestamp_precision
+ SELECT h.id,h.current_minor,h.available_minor,h.observed_at,h.binding_id,h.timestamp_source,h.timestamp_precision
  FROM app.balance_history h WHERE h.tenant_id=a.tenant_id AND h.display_account_id=a.id
  AND h.source_workspace_id=a.source_workspace_id AND h.source_current
  ORDER BY h.observed_at DESC NULLS LAST,h.recorded_at DESC,h.id DESC LIMIT 1
@@ -106,11 +109,37 @@ ORDER BY o.result_revision DESC,o.recorded_at DESC,o.id DESC LIMIT 1
 """
 
 
-@measured("quality")
-async def evaluate(
-    context: VerifiedTenantTransaction, scope: WorkspaceScope, request: Request, policy: Policy
-) -> QualityReport:
+@dataclass(frozen=True, slots=True)
+class CollectedQuality:
+    accounts: tuple[AccountObservation, ...]
+    groups: tuple[MetricWindow, ...]
+    accounts_truncated: bool
+    records_truncated: bool
+    revision: str
+
+
+async def _collect(
+    context: VerifiedTenantTransaction,
+    scope: WorkspaceScope,
+    request: Request,
+    *,
+    trusted_history: bool = False,
+    selected_accounts: tuple[UUID, ...] | None = None,
+    currency: str | None = None,
+    include_pending: bool = False,
+) -> CollectedQuality:
     """No provider I/O, schedule, cache, money aggregate or financial mutation."""
+    if type(trusted_history) is not bool or type(include_pending) is not bool:
+        raise ValueError("Invalid internal history mode")
+    if selected_accounts is not None and (
+        type(selected_accounts) is not tuple
+        or len(selected_accounts) > 100
+        or any(not isinstance(value, UUID) for value in selected_accounts)
+        or len(set(selected_accounts)) != len(selected_accounts)
+    ):
+        raise ValueError("Invalid internal account selection")
+    if currency is not None and currency not in {"USD", "EUR"}:
+        raise ValueError("Invalid internal currency selection")
     finance.check_scope(context, scope)
     fresh = await resolve_scope(
         context, scope.mode, list(scope.workspace_ids) if scope.workspace_ids else None
@@ -121,8 +150,20 @@ async def evaluate(
         "tenant": context.scope.tenant_id,
         "workspaces": list(scope.workspace_ids),
     }
+    accounts_sql = ACCOUNTS
+    if selected_accounts is not None:
+        accounts_sql = accounts_sql.replace(
+            "ORDER BY a.id LIMIT 26",
+            "AND a.id=ANY(CAST(:selected_accounts AS uuid[])) ORDER BY a.id LIMIT 26",
+        )
+        params["selected_accounts"] = list(selected_accounts)
+    if currency is not None:
+        accounts_sql = accounts_sql.replace(
+            "ORDER BY a.id LIMIT 26", "AND a.currency=:selected_currency ORDER BY a.id LIMIT 26"
+        )
+        params["selected_currency"] = currency
     try:
-        rows = (await context.session.execute(text(ACCOUNTS), params)).mappings().all()
+        rows = (await context.session.execute(text(accounts_sql), params)).mappings().all()
         account_overflow = len(rows) > MAX_ACCOUNTS
         selected = rows[:MAX_ACCOUNTS]
         ids = [r["id"] for r in selected]
@@ -132,7 +173,7 @@ async def evaluate(
             )
             # Re-read under the locked authorization/identity roots. Never use
             # pre-lock timestamps/metadata after a concurrent source change.
-            rows = (await context.session.execute(text(ACCOUNTS), params)).mappings().all()
+            rows = (await context.session.execute(text(accounts_sql), params)).mappings().all()
             if [r["id"] for r in rows[:MAX_ACCOUNTS]] != ids or (
                 len(rows) > MAX_ACCOUNTS
             ) != account_overflow:
@@ -152,13 +193,14 @@ async def evaluate(
             records = []
         record_overflow = len(records) > MAX_RECORDS
         flags: dict[UUID, list[RecordEvidence]] = {key: [] for key in ids}
+        pending_flags: dict[UUID, list[RecordEvidence]] = {key: [] for key in ids}
         local_times: dict[UUID, list[datetime]] = {key: [] for key in ids}
         days: dict[UUID, list[date]] = {key: [] for key in ids}
         enrichment_times: dict[UUID, list[datetime]] = {key: [] for key in ids}
         received_times: dict[UUID, list[datetime]] = {key: [] for key in ids}
         for row in records[:MAX_RECORDS]:
             if (
-                row["status"] != "posted"
+                row["status"] not in ({"posted", "pending"} if include_pending else {"posted"})
                 or not request.start <= row["transaction_date"] <= request.end
             ):
                 continue
@@ -215,7 +257,8 @@ async def evaluate(
                 if category is not None
                 else None
             )
-            flags[row["account_id"]].append(
+            target_flags = pending_flags if row["status"] == "pending" else flags
+            target_flags[row["account_id"]].append(
                 RecordEvidence(
                     categorized=categorized,
                     category_suggested=category.state == "suggested"
@@ -245,7 +288,8 @@ async def evaluate(
                     if value is not None:
                         target[row["account_id"]].append(value)
         observations = []
-        grouped: dict[tuple[str, int], tuple[list[AccountEvidence], list[RecordEvidence]]] = {}
+        history_revisions: list[str] = []
+        grouped: dict[tuple[str, int], tuple[list[MetricAccount], list[RecordEvidence]]] = {}
         for row in selected:
             key = row["id"]
             trusted = (
@@ -276,6 +320,16 @@ async def evaluate(
                 if row["upstream_authorization"] in {"expired", "revoked"}
                 else row["connectivity"],
             )
+            history_origin = None
+            if trusted_history:
+                # Fixed private SQL derives actual current Owner/source authority.
+                # This internal opt-in accepts no caller-supplied proof fields.
+                from fincopilot_api.analytics_history import current
+
+                history = await current(context, key)
+                evidence = history.apply(evidence)
+                history_origin = history.origin
+                history_revisions.append(history.revision)
             observations.append(
                 AccountObservation(
                     key,
@@ -286,45 +340,102 @@ async def evaluate(
                 )
             )
             group = grouped.setdefault((evidence.currency, evidence.exponent), ([], []))
-            group[0].append(evidence)
+            group[0].append(
+                MetricAccount(
+                    evidence,
+                    "provider_record_instant"
+                    if row["timestamp_source"] == "provider_record"
+                    and row["timestamp_precision"] == "instant"
+                    else "mock_balance_observation_v1"
+                    if row["provider"] == "mock" and row["binding_id"] is None
+                    else None,
+                    history_origin,
+                )
+            )
             group[1].extend(flags[key])
         groups = tuple(
-            assess(
+            MetricWindow(
                 tuple(a),
                 tuple(t),
-                request,
-                policy,
-                truncated=account_overflow
-                or (record_overflow and request.capability != "account_overview"),
+                account_overflow,
+                record_overflow,
+                tuple(
+                    flag
+                    for row in selected
+                    if (row["currency"], row["currency_exponent"]) == unit
+                    for flag in pending_flags[row["id"]]
+                )
+                if include_pending
+                else None,
             )
-            for _, (a, t) in sorted(grouped.items())
+            for unit, (a, t) in sorted(grouped.items())
         )
-        status: Status = (
-            "not_ready"
-            if not groups or any(g.status == "not_ready" for g in groups)
-            else "unknown"
-            if any(g.status == "unknown" for g in groups)
-            else "ready_with_warnings"
-            if len(groups) > 1 or any(g.status == "ready_with_warnings" for g in groups)
-            else "ready"
-        )
-        warnings = tuple(["separate_currency_groups"] if len(groups) > 1 else [])
-        # Require the same live context at return; this is evidence, not a grant
-        # that a caller may reuse after revocation or transaction completion.
         context.require_scope(scope.tenant)
-        return QualityReport(
-            context.scope.tenant_id,
-            request.capability,
-            request.purpose,
-            status,
-            tuple(observations),
-            groups,
-            account_overflow,
-            record_overflow,
-            request.evaluated_at,
-            warnings,
+        revision = hashlib.sha256(
+            json.dumps(
+                [
+                    [dict(row) for row in selected],
+                    [dict(row) for row in records],
+                    [asdict(group) for group in groups],
+                    history_revisions,
+                    account_overflow,
+                    record_overflow,
+                ],
+                sort_keys=True,
+                separators=(",", ":"),
+                default=str,
+            ).encode("utf-8")
+        ).hexdigest()
+        return CollectedQuality(
+            tuple(observations), groups, account_overflow, record_overflow, revision
         )
     except DBAPIError as error:
         if getattr(error.orig, "sqlstate", None) == "42501":
             raise FinancialAccessDenied("Quality scope unavailable") from None
         raise
+
+
+@measured("quality")
+async def evaluate(
+    context: VerifiedTenantTransaction,
+    scope: WorkspaceScope,
+    request: Request,
+    policy: Policy,
+    *,
+    trusted_history: bool = False,
+) -> QualityReport:
+    """Accepted P1 response/assessment; internal collection is shared, not guessed."""
+    collected = await _collect(context, scope, request, trusted_history=trusted_history)
+    groups = tuple(
+        assess(
+            tuple(a.evidence for a in group.accounts),
+            group.records,
+            request,
+            policy,
+            truncated=collected.accounts_truncated
+            or (collected.records_truncated and request.capability != "account_overview"),
+        )
+        for group in collected.groups
+    )
+    status: Status = (
+        "not_ready"
+        if not groups or any(g.status == "not_ready" for g in groups)
+        else "unknown"
+        if any(g.status == "unknown" for g in groups)
+        else "ready_with_warnings"
+        if len(groups) > 1 or any(g.status == "ready_with_warnings" for g in groups)
+        else "ready"
+    )
+    context.require_scope(scope.tenant)
+    return QualityReport(
+        context.scope.tenant_id,
+        request.capability,
+        request.purpose,
+        status,
+        collected.accounts,
+        groups,
+        collected.accounts_truncated,
+        collected.records_truncated,
+        request.evaluated_at,
+        ("separate_currency_groups",) if len(groups) > 1 else (),
+    )

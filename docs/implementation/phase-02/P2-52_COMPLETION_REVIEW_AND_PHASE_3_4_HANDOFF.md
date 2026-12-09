@@ -55,7 +55,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 
 ## Test scenarios and acceptance criteria
 
-[Authoritative assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-38). All listed IDs are mandatory within their defined scope; this is a test plan, not passing evidence.
+[Authoritative assignment and evidence policy](TEST_ACCEPTANCE_MATRIX.md#p2-52). All listed IDs are mandatory within their defined scope; this is a test plan, not passing evidence.
 
 | Case | Scenario | Required result / evidence |
 |---|---|---|

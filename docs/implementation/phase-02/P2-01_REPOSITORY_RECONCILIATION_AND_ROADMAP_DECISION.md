@@ -1,6 +1,6 @@
 # P2-01 — Repository reconciliation and roadmap decision
 
-Status: proposed task; execution pending. Phase: 2. Criticality: high.
+Status: completed; implementer_verified at9aca5c8 under STEP_ACCEPTANCE_POLICY. Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements
@@ -81,3 +81,12 @@ Normal step completion follows STEP_ACCEPTANCE_POLICY: implementer_verified only
 No self-approval of the pack, phase transition, deployment or next task is implied.
 Record actual implemented/tested source and hand off verified interfaces; future
 tasks must revalidate authority rather than trusting a manifest flag alone.
+
+## Current authority and inspected baseline
+
+Phase1/P1-26 acceptance is26c49d2; recording/main base is ccbeb12. The maintainer
+explicitly assigned this reconciliation against the current52-task plan. DOC-01
+records supplied acceptance rather than inventing another gate. DOC-02 verifies
+all52 specs/mappings/closure coverage and existing ADR-024/025/026 without changing
+financial semantics. DOC-03 preserves the bounded future-stage schedule.
+No load run, new schema, provider/identity activation or next task is in scope.

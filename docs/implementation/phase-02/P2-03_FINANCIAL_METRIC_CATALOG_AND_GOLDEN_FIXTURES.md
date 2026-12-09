@@ -1,6 +1,6 @@
 # P2-03 — Financial metric catalog and golden fixtures
 
-Status: proposed task; execution pending. Phase: 2. Criticality: high.
+Status: implemented and verified; see the current manifest and task report. Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

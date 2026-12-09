@@ -4,10 +4,32 @@ Interactive architecture and task evidence: [Platform Observer](docs/operations/
 Route `/observer` is a separate application feature; see its report for actual
 validation/publication state. This link does not assert that it is already deployed.
 
-Current acceptance: Phase1/P1-26 at26c49d2364cade12761fc5719c082f5e41da2830. All26
-listed steps are completed with recorded limitations; load testing stays deferred.
-P2-01 is explicitly assigned against the current52-step plan. Prior checkpoints
-below preserve their actual evidence and are superseded by this decision.
+
+Current acceptance: Phase 1/P1-26 and prior P2 closures retain their recorded
+scopes. P2-09/P2-10 are implementer_verified at 10668cfab6c062f9b87b25f34ddfc9ea3aceee03.
+Phase 2/checkpoint P2-10: 11 closed of 52 listed, 41 pending; no approved mandatory
+percentage. Actual1233 units/263 restricted PostgreSQL-RabbitMQ cases, clean install,
+protected0006upgrade and real privacy restore pass. Additive0038 retains all37
+predecessor migrations. Runtime staysb055940/schema0032 review/synthetic; source
+progress and application rollout are separate. Load/1M remains deferred.
+Earlier checkpoints below preserve their actual evidence.
+
+P2-08 delivers [income/cash flow](docs/architecture/INCOME_AND_CASHFLOW_ANALYTICS.md)
+and [selected-source balances](docs/architecture/BALANCE_ANALYTICS.md), with
+[current-source evidence](docs/implementation/phase-02/reports/P2-08_REPORT.md).
+The bounded P2-09/P2-10 batch now delivers qualified comparable periods and
+protected recurring-series candidates/reviews. [Evidence](docs/implementation/phase-02/reports/P2-09_10_PARALLEL_COORDINATION.md)
+retains actual tests and limits. P2-11 can be assessed by a new continuation; it is
+not started by this closure.
+
+API-EXT-01 (proposal, not approved scope): the tenant-frontend question identifies
+an external-client contract to reconcile before P2-15 API delivery. Existing86 HTTP
+operations/75paths include service endpoints; finance currently requires the
+cookie BFF, selected tenant/generation and CSRF, not generic Bearer access from an
+arbitrary domain. Propose registered applications, scoped user delegation,
+redirect/origin policy, revocation, versioning/limits and a developer example.
+Owner: maintainer/P2-15 planning; revisit before committing external-client auth.
+No API key, new role, CORS exception or implementation approval is inferred.
 
 Current acceptance: P1-23/P1-25 at1ac0cfa, maintainer-confirmed2026-12-08,
 with further load testing deferred.25 steps closed/26 visible; P1-26 in review.
@@ -69,8 +91,8 @@ This document tracks phase intent, documentation readiness and implementation ev
 | Phase | Intended outcome | Prerequisite phases | Documentation readiness | Implementation pack | Implementation evidence / authorization |
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
-| 1 | Financial Data Foundation | 0 | `specified`, source reconciliation maintained per task; full-pack/material proposals reviewed individually | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; denominator not approved) | P1-01 through P1-25 closed:25 source steps; P1-23 and P1-25 accepted, load testing deferred by maintainer on2026-12-08; P1-26 independent acceptance pending. Verified appb055940/0032 review/synthetic; provider/worker/privacy activation remains separately gated |
-| 2 | Core Dashboard & Financial Analytics | 1 | `draft` pack with provisional source reconciliation; final review/phase gate pending | `docs/implementation/phase-02/implementation.yaml` (52 proposed tasks; checklist visible, denominator unapproved) | All tasks pending; includes analytics/CLASSIC/MODERN, Sandbox providers, bounded admin tracks and P2-38–51 internal registration/platform tenant management; no execution authorization |
+| 1 | Financial Data Foundation | 0 | `reconciled`; independently accepted scoped synthetic outcome | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; numerical mandatory denominator unapproved) | All26 tasks and Phase1 accepted at26c49d2; load testing deferred and external/privacy/security limits retained. Published b055940/0032 review/synthetic; activation unchanged |
+| 2 | Core Dashboard & Financial Analytics | 1 | `reconciled` against accepted Phase1 in P2-01; existing ADR-024/025/026 applied | `docs/implementation/phase-02/implementation.yaml` (52 task IDs; denominator unapproved) | P2-01/02/03/04/05/13 completed; latest verified sourceef84ae4.46 pending steps; no phase acceptance, mandatory percentage or app deployment implied |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` retained with targeted early MAIL-01/HH-01/OPS-UI-01 stage under ADR-025; comprehensive authoring later during Phase02 | Not prepared | Named future delivery stages recorded; no implementation or pack/execution acceptance |
 
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
@@ -197,7 +219,7 @@ Use stable proposal IDs (not task IDs); link existing reports rather than duplic
 | FOLLOWUP-CI-PREVIEW-01 | CI tenant preview | Hosted identity scenarios pass; subsequent preview fails before browser scenarios on main b573271; investigate actual reusable-image inspection/tool compatibility and reproduce | Further attention required; no scenario claimed passing or assertions weakened | CI owner; [rollout receipt](docs/implementation/review-environment/P1-10_PUBLICATION_RECEIPT.md), before full browser-green claim |
 | FOLLOWUP-QUILTT-MULTI-01 | Phase02 P2-28–30, maintainer-directed placement | [MX/Finicity Sandbox plan](docs/implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md), stages A–F/QMF-01–18; preserve the [configuration receipt](docs/providers/QUILTT_MULTI_AGGREGATOR_ASSESSMENT.md) | Configuration is not hosted proof; capability/rights/cost, protected integration and per-upstream Sandbox E2E remain open; MX Enrichment stays off | Provider/pack owner; no P1 reopening or provider activation; actual fallback/history evidence before use |
 | PLAN-03-001 | Phase 3 | Preserve provisional spec; targeted early MAIL-01/HH-01/OPS-UI-01 stage now recorded; complete pack authoring later during Phase02 | Bounded amendments authorized by review answers; no implementation pack or execution | Pack owner; map new stages and full tests after P3-02 reconciliation |
-| PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; resolve Phase 2/4 boundary | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
+| PLAN-04-001 | Phase 4 | Create first predictive intelligence specification; apply accepted ADR-024 boundary and reconcile reuse of Phase2 contracts | Proposed | Planning agent; Phase 2 lookahead, or earlier material dependency change |
 | PLAN-05-001 | Phase 5 | Create first AI Copilot specification with tool boundaries and evaluation gates | Proposed | Planning agent; Phase 3 lookahead |
 | PLAN-06-001 | Phase 6 | Create first engagement/monetization specification with user protection and commercial assumptions | Proposed | Planning agent; Phase 4 lookahead |
 | PLAN-07-001 | Phase 7 | Create first controlled beta readiness specification with security, provider, legal and operational gates | Proposed | Planning agent; Phase 5 lookahead; security work already begins in Phase 0 |
@@ -247,3 +269,73 @@ independent phase review. P1-26 is review, not completed; no full end-to-end
 Sandbox Ready/Production Ready or numerical phase percentage is claimed.
 Current-source Phase2 planning is52 steps under ADR-025/026, all pending.
 Phase2 execution and broader Phase3 authoring do not start in this task.
+
+## Verified P2-01 checkpoint publication
+
+At2026-12-09T00:23:24.376278Z (December8,19:23 America/New_York), source58d253e
+was published as roadmap metadata only: Phase1 completed/26 accepted, current
+Phase2/P2-01 with1 closed/52 listed and51 pending, no mandatory percentage.
+Actual deployed parser/reader and normal HTTPS200 pass; six container identities,
+images/start times and release markers remain unchanged. App remains
+b055940/0032 review/synthetic. See the [P2-01 receipt](docs/implementation/phase-02/reports/P2-01_REPORT.md#metadata-publication).
+Load testing remains deferred. No P2-02 implementation or new application rollout.
+
+## Verified P2-02/03 analytics foundations
+
+The maintainer accepted P2-01 and explicitly authorized technically independent
+parallel steps. P2-02 delivers bounded current-authority analytics selection,
+non-capability evidence/cache validation and selected recipient expense totals;
+P2-03 delivers21 versioned definitions and independent golden fixtures.
+Actual35-case PostgreSQL/concurrency/rollback profile, clean/upgrade/privacy restore,
+889units,145-file mypy and repository/format/API checks pass at their documented
+source revisions. See [P2-02](docs/implementation/phase-02/reports/P2-02_REPORT.md)
+and [P2-03](docs/implementation/phase-02/reports/P2-03_REPORT.md).
+Load testing remains deferred. No phase acceptance, app rollout, provider activation
+or extra task chain follows. P2-04 and trusted coverage P2-13 are next candidates;
+P2-13 should precede complete/comparative analytics claims. Existing Phase3/4
+planning deferrals and unapproved mandatory denominator remain unchanged.
+
+Metadata publication verified2026-12-09T02:05:12Z (December8,21:05 NewYork):
+source49550ad, Phase2/P2-03,3/52 listed. Deployed reader stale=false and HTTPS200;
+six container identities/images/start times and runtime release markers unchanged.
+App remains b055940/0032 review/synthetic. Receipt in the P2-02/03 reports.
+
+
+## P2-04/P2-13 verified parallel handoff
+
+Atbdec9b2341760f84042e44539f5b4e3af4e0eb72, exact relationship conservation/lifecycle/rights and trusted bounded
+Mock history/metric readiness are verified. See the [coordination and actual
+evidence](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
+Only the assigned pair closes; future engines and operational ages are not
+simulated. All earlier load/provider/security/privacy conditions remain.
+
+
+Roadmap-only publication350d8124 is live: Phase2/P2-13,5closed of52listed,
+stale=false/HTTPS200. Six runtime services/release markers remain unchanged.
+[Publication proof](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md#final-metadata-verification-and-roadmap-publication).
+
+
+## P2-05 verified handoff
+
+Atef84ae4dc009d3c78617be7cf269f6b9f39e616f, scoped indexed candidates and qualified per-leg transfer/card
+settlement effects are verified. [Actual evidence and limitations](docs/implementation/phase-02/reports/P2-05_REPORT.md).
+Only P2-05 closes; P2-06 and later calculators retain their assigned scope.
+
+
+Roadmap-only publication84077c4e is live: Phase2/P2-05,6closed of52listed,
+stale=false/HTTPS200. Runtimeb055940/schema0032 and six services remain unchanged.
+[Actual receipt](docs/implementation/phase-02/reports/P2-05_REPORT.md#final-metadata-verification-and-roadmap-publication).
+
+## P2-06/P2-07 verified handoff
+
+The explicitly authorized bounded parallel pair is verified at15067db with1091units,
+224PG/broker cases, clean/legacy/privacy restore and current scope/financial checks.
+[P2-06 evidence](docs/implementation/phase-02/reports/P2-06_REPORT.md) and
+[P2-07 evidence](docs/implementation/phase-02/reports/P2-07_REPORT.md) retain failed
+trials and precise repairs. Refund/financing/unresolved signed parts feed qualified
+gross/refunds/net and exact source/purpose/currency breakdowns; current recipient
+grants remain eight-field only. No provider issuer, live source, role or retention
+expansion. Only these two tasks close;8of52listed,44pending, independent Phase2
+closure and mandatory denominator remain separate. Next eligible continuation is
+P2-08 income/balances/cash movement, not an automatic chain. Existing Phase3/4
+planning and load/provider/security/privacy follow-ups remain unchanged.

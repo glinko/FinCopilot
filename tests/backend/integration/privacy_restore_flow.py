@@ -11,12 +11,13 @@ import os
 import re
 import secrets
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from uuid import UUID, uuid4
 
 import httpx2 as httpx
-from fincopilot_api import finance, privacy
+from fincopilot_api import finance, privacy, recurring_series
+from fincopilot_api.analytics_scope import AnalyticsQuery, select_owner
 from fincopilot_api.app import create_app
 from fincopilot_api.database import create_database, session_scope
 from fincopilot_api.identity import Principal, principal_for_identity
@@ -30,7 +31,7 @@ from fincopilot_api.worker.privacy import PrivacyHint, execute_hint
 from fincopilot_api.worker.store import TransientFailure, database
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_api.workspaces import WorkspaceCreate, create_workspace
-from fincopilot_financial_domain.models import AccountInput, SourceFacts
+from fincopilot_financial_domain.models import AccountInput, ClassificationInput, SourceFacts
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
@@ -162,11 +163,66 @@ async def prepare(engine):
                         date(2026, 12, 1),
                     ),
                 )
+                # Actual read-only derived state and explicit review are captured
+                # in the same protected dump; no fabricated persistence rows.
+                for month in (8, 9, 10):
+                    recurring = await finance.import_transaction(
+                        context,
+                        scope,
+                        account.id,
+                        f"restore-recurring-{month}",
+                        SourceFacts(
+                            Money(-1599, "USD", 2),
+                            "debit_negative",
+                            date(2026, month, 15),
+                            merchant_name="Synthetic restored subscription",
+                        ),
+                    )
+                    await finance.classify(
+                        context,
+                        scope,
+                        recurring.id,
+                        recurring.source_revision,
+                        recurring.classification_revision,
+                        ClassificationInput(economic_type="expense"),
+                    )
+                selection = await select_owner(
+                    context,
+                    AnalyticsQuery(
+                        view="personal",
+                        workspace_ids=(workspace.id,),
+                        account_ids=(account.id,),
+                        start=date(2026, 8, 1),
+                        end_exclusive=date(2026, 11, 1),
+                    ),
+                )
+                detected = await recurring_series.refresh(
+                    context,
+                    selection,
+                    datetime(2026, 11, 1, 12, tzinfo=timezone.utc),
+                    reporting_date=date(2026, 11, 1),
+                )
+                assert len(detected.items) == 1
+                candidate = detected.items[0]
+                reviewed = await recurring_series.review(
+                    context,
+                    selection,
+                    candidate.id,
+                    recurring_series.SeriesReview(
+                        expected_revision=candidate.revision,
+                        evidence_revision=candidate.current_evidence_revision,
+                        request_id=uuid4(),
+                        state="confirmed",
+                        amount_minor="1701",
+                    ),
+                )
+                assert reviewed.state == "confirmed" and reviewed.override["amount_minor"] == "1701"
                 records.append(
                     {
                         "workspace": str(workspace.id),
                         "consent": str(consent.id),
                         "transaction": str(transaction.id),
+                        "recurring_series": str(reviewed.id),
                     }
                 )
         STATE.write_text(
@@ -218,6 +274,22 @@ async def erase(state, target, engine):
                 break
         assert result == "waiting_backup"
         with engine.connect() as db:
+            for table in ("recurring_series", "recurring_history", "recurring_requests"):
+                column = "id" if table == "recurring_series" else "series_id"
+                assert (
+                    db.scalar(
+                        text(f"SELECT count(*) FROM app.{table} WHERE {column}=:id"),
+                        {"id": UUID(state["records"][0]["recurring_series"])},
+                    )
+                    == 0
+                )
+            assert (
+                db.scalar(
+                    text("SELECT state FROM app.recurring_series WHERE id=:id"),
+                    {"id": UUID(state["records"][1]["recurring_series"])},
+                )
+                == "confirmed"
+            )
             assert (
                 db.scalar(
                     text("SELECT count(*) FROM app.transactions WHERE source_workspace_id=:id"),
@@ -297,6 +369,16 @@ async def verify(engine):
     factory = async_sessionmaker(db_engine, expire_on_commit=False)
     try:
         with engine.connect() as db:
+            for record in state["records"]:
+                assert (
+                    db.scalar(
+                        text(
+                            "SELECT override->>'amount_minor' FROM app.recurring_series WHERE id=:id"
+                        ),
+                        {"id": UUID(record["recurring_series"])},
+                    )
+                    == "1701"
+                )
             assert db.scalar(text("SELECT seq FROM app.privacy_authority")) == 0
             assert (
                 db.scalar(

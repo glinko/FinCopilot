@@ -129,3 +129,8 @@ values, explicit trustworthy source clock and caller-supplied age policy.
 Current-balance presence and available-cash presence remain independent; an
 available zero is known, missing availability is unknown, and credit capacity is
 never cash. Quality returns qualifications, not amounts or a Safe-to-Spend result.
+
+
+## P2-08 consumer handoff
+
+P208 now adds the internal selected-source balance analytics consumer; see BALANCE_ANALYTICS.md. Current selection order/source normalization and no-backfill semantics remain unchanged; history is not reconstructed and calendar/source-incomparable cash comparisons withhold.

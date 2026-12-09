@@ -38,6 +38,8 @@ class PytestEvidenceExport(unittest.TestCase):
     def fixture(self, *, profile="backend-golden", omitted=False):
         if profile == "backend-golden":
             names = {GUARD["GOLDEN"]}
+        elif profile == "workers-task-checks":
+            names = set(GUARD["WORKER_TASK_CHECK_IDENTITIES"])
         else:
             names = set(GUARD["REQUIRED_INTEGRATION"])
             if omitted:
@@ -87,6 +89,18 @@ class PytestEvidenceExport(unittest.TestCase):
         self.assertEqual(payload["cases"], 1)
         self.assertEqual(payload["skipped"], 0)
         self.assertEqual(set(next(clean.iter("testcase")).attrib), {"classname", "name", "time"})
+
+    def test_exact_analytics_broker_profile_exports_without_private_diagnostics(self):
+        original = self.fixture(profile="workers-task-checks")
+        payload = EXPORT.sanitize_report(self.report, "workers-task-checks", VALIDATOR)
+        raw = base64.b64decode(payload["xml"])
+        self.assertNotIn(SECRET.encode(), raw)
+        self.assertEqual(payload["cases"], 263)
+        self.assertEqual(payload["skipped"], 0)
+        self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
+        report, receipt = EXPORT.paths(self.directory, "workers-task-checks")
+        self.assertEqual(report.name, "workers-task-checks.xml")
+        self.assertEqual(receipt.name, "workers-task-checks.receipt.json")
 
     def test_preserves_only_fixed_permitted_current_broker_skip(self):
         self.fixture(profile="backend-current", omitted=True)

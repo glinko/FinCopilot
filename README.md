@@ -3,6 +3,25 @@
 [Platform Observer](docs/operations/PLATFORM_OBSERVER.md) documents the interactive
 architecture/roadmap map at `/observer`; actual publication is tracked in its report.
 
+Current development: Phase 2, checkpoint P2-10; P2-01–10 and P2-13 completed,
+41 of 52 listed steps pending. Current income, selected-source balances and literal
+cash-flow calculations are verified in the
+[P2-08 report](docs/implementation/phase-02/reports/P2-08_REPORT.md).
+[Income and cash flow](docs/architecture/INCOME_AND_CASHFLOW_ANALYTICS.md) and
+[balance analytics](docs/architecture/BALANCE_ANALYTICS.md) remain internal services;
+analytics HTTP/client delivery belongs to P2-15.
+[P2-09 comparisons](docs/architecture/PERIOD_TRENDS.md) and
+[P2-10 recurring candidates/reviews](docs/architecture/RECURRING_SERIES.md) are verified
+internal consumers; [joint evidence](docs/implementation/phase-02/reports/P2-09_10_PARALLEL_COORDINATION.md)
+records real PostgreSQL, migration and privacy-restore checks.
+Economic relationship lifecycle and metric-specific readiness
+are verified in [the bounded parallel report](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
+The application remains `review-20261208-p12325-b055940`, schema `p123_0032`,
+review/synthetic; source/roadmap progress does not imply an application rollout.
+Load testing remains deferred.
+
+The following dated checkpoints preserve historical evidence.
+
 Latest roadmap-only refresh from5d6ed79 at2026-12-08T11:57:20Z:
 Phase1/P1-20,20 completions, no percentage, stale=false, HTTPS200. Actual runtime
 release/images/start times are unchanged; application remains91255b1/0028.
@@ -28,7 +47,7 @@ isolated review profile, validated repository snapshots, protected uploads and
 encrypted recovery. Task/source acceptance is recorded separately.
 [Accepted source and publication evidence](docs/implementation/review-environment/SOURCE_PUBLICATION_ACCEPTANCE.md)
 distinguish source acceptance, deployed runtime and final task acceptance.
-Latest verified review release is `review-20261207-p119-91255b1`, schema `p118_0028`;
+At the P1-19 checkpoint the verified review release was `review-20261207-p119-91255b1`, schema `p118_0028`;
 see the [publication receipt](docs/implementation/review-environment/P1-19_PUBLICATION.md).
 The P1-19 publication checkpoint had19 closed steps through maintainer-accepted P1-19 at17792b5,
 with tested source dccfa6c/schema0027. The bounded large-demo reset repair is
@@ -262,3 +281,42 @@ P1-13 adds explicit internal reconciliation of observed bank versions and proved
 source identity with preserved history; no new provider operation or public API
 is activated. See [transaction lifecycle](docs/architecture/TRANSACTION_LIFECYCLE.md)
 and [task evidence](docs/implementation/phase-01/reports/P1-13_REPORT.md).
+
+## Internal analytics foundations (P2-02/03)
+
+The [authorized scope/evidence contract](docs/architecture/ANALYTICS_SCOPE_AND_EVIDENCE.md)
+provides bounded current-authority Owner inputs and separately granted recipient
+expense contributions. It adds no HTTP route or active cache. The
+[versioned metric catalog](docs/architecture/FINANCIAL_METRIC_CATALOG.md) and
+`tests/evaluation/phase2_metric_golden_v1.json` pin definitions and independent
+reference amounts; later steps implement actual dashboard/forecast algorithms.
+Run `python scripts/verify-backend.py --isolated-only --task-checks` for the exact
+synthetic scope/regression profile on the established isolated test environment.
+`--migration-checks` separately selects clean, recovery and privacy-restore checks.
+Both preserve the existing SQL deadlines; neither runs deferred load profiles.
+
+The internal [economic relationship model](docs/architecture/ECONOMIC_RELATIONSHIPS.md)
+adds current-Owner review, exact matched-amount caps, revision history and scoped
+lifecycle cleanup. It reuses canonical bank identity; matching engines and public
+relationship screens remain later tasks. No current provider supplies the explicit
+economic proof required to enable automatic confirmation.
+
+[Trusted Mock history evidence](docs/architecture/ANALYTICS_READINESS.md) is a
+separate bounded acquisition proof. It does not infer history from local writes,
+page exhaustion or minimum/maximum transaction dates. The metric freshness profile
+is still a documented proposal awaiting the maintainer's choice; there is no
+implicit age/SLA. Authorized bank facts remain readable without that profile.
+Use `python scripts/verify-workers.py --task-checks --evidence-dir <private-dir>`
+for the exact analytics/sync/privacy regression profile on the existing isolated
+real PostgreSQL/RabbitMQ harness. This selects no deferred load profile.
+
+Internal [transfer/card matching](docs/architecture/TRANSFER_MATCHING.md) reuses
+current Owner selections and economic review history; it adds no bank write or UI.
+
+Internal [economic contributions](docs/architecture/ECONOMIC_CONTRIBUTIONS.md) and
+[spending analytics](docs/architecture/SPENDING_ANALYTICS.md) separate refunds,
+financing and unresolved activity from exact gross/refunds/net. Current Owner
+source and actual recipient eight-field grants retain separate producer paths.
+There is no new route/UI/provider activation; complete totals require actual
+current history and an explicit server metric profile. Implementation evidence
+and current status belong to the P2-06/P2-07 reports and manifest.

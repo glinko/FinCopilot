@@ -1,6 +1,6 @@
 # P2-04 — Economic relationship model and review states
 
-Status: proposed task; execution pending. Phase: 2. Criticality: high.
+Status: completed under delegated step verification; see the source-bound report. Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

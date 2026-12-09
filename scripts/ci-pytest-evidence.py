@@ -498,17 +498,844 @@ MANUAL_IDENTITIES = {
         "test_foreign_owner_provider_account_and_revocation_cannot_import",
     ),
 }
-TASK_CHECK_IDENTITIES = MANUAL_IDENTITIES | {
+ANALYTICS_IDENTITIES = {
     (
-        "tests.backend.integration.p125_privacy_cases",
-        "test_two_live_erasures_then_old_authority_replay_stays_quarantined",
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_views_use_only_current_authorized_source_kind[personal]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_views_use_only_current_authorized_source_kind[business-a]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_views_use_only_current_authorized_source_kind[household-existing-owner]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_unified_preserves_owner_sources_and_canonical_account_dedup",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_membership_and_context_labels_never_authorize_sources[wrong-kind]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_membership_and_context_labels_never_authorize_sources[unshared-household]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_membership_and_context_labels_never_authorize_sources[other-owner]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_foreign_tenant_admin_and_account_references_are_denied",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_scope_cache_and_evidence_never_collide_across_workspaces",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_period_scope_is_bound_to_evidence_and_cache",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_source_revision_invalidates_saved_evidence_and_cache",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_revoked_owner_consent_denies_saved_scope_evidence_and_cache",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_cache_validation_delivers_fresh_authorized_payload",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_totals_are_exact_selected_expense_parts_and_eight_fields",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_selected_grant_evidence_and_cache_are_scope_bound",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_saved_selection_evidence_and_cache_cannot_survive_changed_authority[grant]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_saved_selection_evidence_and_cache_cannot_survive_changed_authority[consent]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_saved_selection_evidence_and_cache_cannot_survive_changed_authority[source]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_saved_selection_evidence_and_cache_cannot_survive_changed_authority[membership]",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_owner_or_foreign_tenant_is_not_a_recipient_grant_bypass",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_recipient_cache_validation_rereads_instead_of_delivering_cached_payload",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_unproven_duplicate_contribution_withholds_total_without_source_writes",
+    ),
+}
+ANALYTICS_RACE_IDENTITIES = {
+    ("tests.backend.integration.test_analytics_races", name)
+    for name in (
+        "test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data_and_acl",
+        "test_owner_read_serializes_consent_revocation_and_denies_saved_authority",
+        "test_recipient_read_serializes_grant_revocation_and_denies_saved_authority",
+        "test_analytics_functions_keep_fixed_search_path_and_no_private_table_authority[owner-authority]",
+        "test_analytics_functions_keep_fixed_search_path_and_no_private_table_authority[recipient-selected]",
     )
 }
-REQUIRED_INTEGRATION = REQUIRED_INTEGRATION | MANUAL_IDENTITIES
+ECONOMIC_RELATIONSHIP_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_partial_refunds_conserve_purchase_and_each_refund",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_refund_endpoint_cannot_be_consumed_twice",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_parallel_refunds_cannot_overconsume_one_purchase",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_rejection_survives_reproposal_and_auto_attempt",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_relationship_request_replay_is_current_and_collision_is_denied",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_source_revision_invalidates_link_without_rewriting_allocations",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_pending_source_cannot_be_manually_confirmed",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_saved_relationship_and_evidence_do_not_survive_consent_revocation",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_incompatible_source_pair_cannot_be_confirmed[refund-needs-negative-purchase]",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_incompatible_source_pair_cannot_be_confirmed[refund-needs-positive-credit]",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_incompatible_source_pair_cannot_be_confirmed[no-implicit-fx]",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_incompatible_source_pair_cannot_be_confirmed[transfer-needs-full-pair]",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_business_projection_does_not_grant_economic_source_access",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_relationship_and_history_keysets_preserve_every_current_receipt",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_economic_private_tables_and_internal_proof_functions_are_not_app_grants",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_owner_export_merges_economic_and_purpose_history_without_keyset_loss",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_erasure_drains_economic_receipts_in_bounded_batches_before_source_rows",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_cross_workspace_erasure_removes_derived_links_preserves_other_bank_and_invalidates_export",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_cross_workspace_export_rechecks_other_endpoint_after_revoke",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_privacy",
+            "test_actual_export_read_fences_new_cross_workspace_relationship_then_cancels_old_proof",
+        ),
+    ]
+)
+ECONOMIC_READ_RACE_IDENTITIES = frozenset(
+    {
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_waiting_relationship_getter_returns_committed_review_not_stale_confirmed_header",
+        )
+    }
+)
+ANALYTICS_HISTORY_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_actual_mock_pages_publish_only_exhausted_current_declared_interval",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_new_acquisition_immediately_invalidates_previous_complete_proof",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_exhausted_bare_source_rows_remain_unknown_instead_of_date_inference",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_inconsistent_attestation_across_actual_pages_cannot_publish_complete",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_current_history_reader_rechecks_owner_and_revoked_consent",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_history_proof_table_and_private_producer_are_not_app_writable",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_history_read_serializes_source_correction_and_old_proof_becomes_unknown",
+        ),
+    ]
+)
+ANALYTICS_ADDITIONAL_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_economic_relationship_reset",
+            "test_demo_reset_batches_economic_children_atomically_and_preserves_other_provenance",
+        ),
+        (
+            "tests.backend.integration.test_economic_relationship_reconciliation",
+            "test_pending_posted_existing_canonical_transition_revalidates_relationship_without_double_count",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_actual_mock_pages_publish_only_exhausted_current_declared_interval",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_new_acquisition_immediately_invalidates_previous_complete_proof",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_exhausted_bare_source_rows_remain_unknown_instead_of_date_inference",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_inconsistent_attestation_across_actual_pages_cannot_publish_complete",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_current_history_reader_rechecks_owner_and_revoked_consent",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_history_proof_table_and_private_producer_are_not_app_writable",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_history_read_serializes_source_correction_and_old_proof_becomes_unknown",
+        ),
+        (
+            "tests.backend.integration.test_analytics_history_proof",
+            "test_route_away_and_back_cannot_resurrect_old_verified_history",
+        ),
+    ]
+)
+METRIC_RECIPIENT_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_metric_recipient_readiness",
+            "test_recipient_readiness_uses_real_deduplicated_selected_contributions_without_owner_fields",
+        ),
+        (
+            "tests.backend.integration.test_metric_recipient_readiness",
+            "test_recipient_missing_profile_is_unknown_without_fabricating_unavailable_grant_evidence",
+        ),
+        (
+            "tests.backend.integration.test_metric_recipient_readiness",
+            "test_recipient_saved_readiness_selection_denied_after_real_grant_revoke_even_without_profile",
+        ),
+        (
+            "tests.backend.integration.test_metric_recipient_readiness",
+            "test_recipient_readiness_withholds_unproven_overlap_from_existing_projection_producer",
+        ),
+    ]
+)
+METRIC_PENDING_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_metric_pending_evidence",
+            "test_actual_complete_source_proves_known_empty_pending_window_only_when_selected",
+        ),
+        (
+            "tests.backend.integration.test_metric_pending_evidence",
+            "test_actual_pending_rows_are_collected_without_fabricating_complete_source_proof",
+        ),
+    ]
+)
+METRIC_READINESS_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_metric_readiness_scope",
+            "test_missing_metric_profile_recollects_current_owner_and_never_bypasses_revoke",
+        ),
+        (
+            "tests.backend.integration.test_metric_readiness_scope",
+            "test_metric_owner_collector_keeps_exact_account_currency_scope_and_current_source_revision",
+        ),
+        (
+            "tests.backend.integration.test_metric_readiness_scope",
+            "test_actual_available_null_zero_and_same_clock_new_balance_have_distinct_readiness",
+        ),
+    ]
+)
+TRANSFER_MATCHING_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_card_purchase_and_confirmed_repayment_keep_one_expense_and_literal_cash",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_internal_transfer_reverse_anchor_reuses_one_confirmation_and_net_zero_cash",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_cross_entity_transfer_keeps_selected_entity_cash_without_hidden_leg_cancellation",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_equal_merchant_purchases_are_preserved_as_two_genuine_bank_records",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_ambiguous_candidates_page_by_visible_counterpart_without_auto_confirmation",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_candidate_sql_obeys_exact_selected_accounts_currency_period_and_posted_state",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_missing_and_private_counterparts_have_the_same_nonrevealing_search_result",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_legacy_reverse_rejection_cannot_be_reoffered_or_bypassed_with_a_second_header",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_source_correction_invalidates_transfer_exclusion_and_preserves_literal_bank_history",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_one_sided_current_manual_settlement_uses_existing_confirmation_and_no_fake_counterpart",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_source_minimum_has_no_overflow_or_impossible_positive_counterpart",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_matching_read_holds_real_consent_fence_then_saved_selection_is_denied",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_saved_owner_selection_is_denied_to_another_tenant_member",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_legacy_reverse_confirmed_header_is_reused_without_double_consumption",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_existing_data",
+        ),
+    ]
+)
+ECONOMIC_CONTRIBUTION_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_confirmed_financing_principal_and_explicit_interest_stay_separate",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_current_refund_uses_its_own_month_and_authorized_out_of_period_reference",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_partial_and_multiple_refunds_conserve_source_and_reject_actual_overmatch",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_concurrent_refund_confirmation_cannot_double_consume_a_purchase",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_refund_rejection_idempotency_and_source_change_keep_current_evidence_truthful",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_confirmed_refund_becomes_unresolved_after_original_source_correction",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_unknown_owner_related_and_unselected_original_do_not_create_supported_income",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_current_contribution_scope_and_refund_search_deny_revoked_or_other_owner",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_explicit_partial_credit_larger_than_original_retains_unresolved_remainder",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_current_evidence",
+        ),
+    ]
+)
+SPENDING_ANALYTICS_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_historical_golden_spending_matches_source_and_purpose_axes",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_refund_in_next_month_produces_negative_net_without_rewriting_purchase",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_current_mixed_allocation_is_exact_and_multiple_currency_sources_stay_separate",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_mock_history_and_current_personal_proof_enable_only_the_verified_period",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_unassigned_economic_purpose_remains_visible_under_default_targets_and_revocation",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_later_enrichment_cannot_replace_the_current_manual_spending_category",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_current_personal_pending_survives_purpose_filters_without_posted_spending",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_legacy_personal_classification_and_business_allocation_stay_unresolved[False]",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_legacy_personal_classification_and_business_allocation_stay_unresolved[True]",
+        ),
+    ]
+)
+SPENDING_RECIPIENT_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_spending_recipient",
+            "test_spending_recipient_uses_deduplicated_current_eight_field_grants",
+        ),
+        (
+            "tests.backend.integration.test_spending_recipient",
+            "test_spending_recipient_withholds_real_unproven_derived_overlap",
+        ),
+        (
+            "tests.backend.integration.test_spending_recipient",
+            "test_spending_recipient_rechecks_grant_revoke_and_rejects_owner_impersonation",
+        ),
+    ]
+)
+INCOME_CASHFLOW_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_golden_income_surplus_cash_and_entity_legs_reconcile",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_income_purpose_filter_does_not_rewrite_source_cash",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_unknown_deposit_and_financing_remain_separate_from_income",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_income_correction_invalidates_manual_meaning_and_keeps_literal_cash",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_cash_and_income_keep_currency_and_large_minor_units_exact",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_real_mock_history_enables_only_its_actual_current_income_cash_period",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_current_owner_income_read_fences_revoke_and_no_other_actor_bypass",
+        ),
+        (
+            "tests.backend.integration.test_income_cashflow",
+            "test_actual_pending_income_is_separate_and_removed_source_is_not_counted",
+        ),
+    ]
+)
+BALANCE_ANALYTICS_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_cash_zero_available_and_credit_capacity_have_separate_owner_groups",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_new_unknown_balance_does_not_backfill_but_untimed_arrival_keeps_timed_selection",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_history_has_only_real_snapshots_exact_source_delta_and_no_interpolation",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_bound_normalizer_establishes_debt_sign_without_credit_as_cash",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_balance_inventory_keeps_unknown_accounts_and_currency_precision",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_current_balance_read_fences_revocation_and_saved_selection_never_bypasses",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_comparable_snapshot_delta_warns_on_cash_mismatch_without_balancing_records",
+        ),
+        (
+            "tests.backend.integration.test_balance_analytics",
+            "test_actual_alias_balance_source_choice_is_unique_and_noop_selection_changes_revision",
+        ),
+    ]
+)
+PERIOD_TREND_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_acquisition_generation_and_source_age_invalidate_saved_comparability[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_actual_finite_mock_acquisition_proves_two_comparable_periods[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_actual_observed_periods_keep_date_only_and_partial_absolute_change",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_current_category_correction_rebuilds_both_evidence_sets_without_source_rewrite[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_current_owner_comparison_fences_revoke_and_rejects_other_actor",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_new_account_without_trusted_history_cannot_prove_a_decline[trusted_history_source0]",
+        ),
+    ]
+)
+
+RECURRING_SERIES_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_recurring_demo_reset",
+            "test_demo_reset_drains_recurring_children_atomically_and_preserves_other_namespace",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_current_enrichment_hint_is_low_evidence_and_never_backfilled_after_change[latest_false]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_current_enrichment_hint_is_low_evidence_and_never_backfilled_after_change[route_off]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_current_enrichment_hint_is_low_evidence_and_never_backfilled_after_change[source_revision]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_finite_mock_acquisition_proves_only_its_fresh_monthly_interval[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_monthly_detection_persists_once_without_rewriting_bank_facts",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_app_role_cannot_write_or_read_private_candidate_payload_tables",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_current_series_read_rechecks_owner_and_fences_consent_revocation",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_other_tenant_cannot_use_a_saved_selection_or_series_identity",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_owner_confirmation_override_and_dismissal_survive_automatic_refresh",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_owner_privacy_export_contains_minimized_series_and_manual_revision_history",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_removed_source_returns_only_minimal_review_state_and_preserves_owner_override",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_review_is_idempotent_and_stale_revision_cannot_overwrite_manual_state",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_saved_automatic_candidate_requires_new_evaluation_on_get_and_list[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_scoped_erasure_removes_series_history_and_receipts_preserving_other_workspace",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_source_correction_invalidates_candidate_evidence_without_losing_owner_override",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_unknown_history_never_automatically_ends_a_missing_observation",
+        ),
+    ]
+)
+
+TASK_CHECK_IDENTITIES = (
+    MANUAL_IDENTITIES
+    | ANALYTICS_IDENTITIES
+    | ANALYTICS_RACE_IDENTITIES
+    | ECONOMIC_RELATIONSHIP_IDENTITIES
+    | ECONOMIC_READ_RACE_IDENTITIES
+    | ANALYTICS_HISTORY_IDENTITIES
+    | ANALYTICS_ADDITIONAL_IDENTITIES
+    | METRIC_READINESS_IDENTITIES
+    | METRIC_PENDING_IDENTITIES
+    | METRIC_RECIPIENT_IDENTITIES
+    | TRANSFER_MATCHING_IDENTITIES
+    | ECONOMIC_CONTRIBUTION_IDENTITIES
+    | SPENDING_ANALYTICS_IDENTITIES
+    | SPENDING_RECIPIENT_IDENTITIES
+    | INCOME_CASHFLOW_IDENTITIES
+    | BALANCE_ANALYTICS_IDENTITIES
+    | PERIOD_TREND_IDENTITIES
+    | RECURRING_SERIES_IDENTITIES
+    | {
+        (
+            "tests.backend.integration.p125_privacy_cases",
+            "test_two_live_erasures_then_old_authority_replay_stays_quarantined",
+        )
+    }
+)
+# Static reviewed testcase inventory is part of the frozen validator source.
+WORKER_ANALYTICS_CASES = {
+    "tests.backend.integration.test_attribution": [
+        "test_atomic_mixed_review_preserves_bank_category_economic_and_tax",
+        "test_invalid_split_and_target_leave_previous_valid_state",
+        "test_same_key_replay_and_competing_reviews",
+        "test_manual_conflict_rejection_and_source_change_keep_history",
+        "test_membership_alone_never_grants_source_or_business_projection",
+        "test_owner_review_queue_is_local_qualified_and_clears_only_current_feedback",
+        "test_projection_is_exact_allowlist_and_scoped_business_part_only",
+        "test_grant_requires_independent_current_expense_and_purpose_confirmation",
+        "test_changed_rights_or_inputs_cannot_revive_old_projection[source]",
+        "test_changed_rights_or_inputs_cannot_revive_old_projection[allocation]",
+        "test_changed_rights_or_inputs_cannot_revive_old_projection[purpose]",
+        "test_changed_rights_or_inputs_cannot_revive_old_projection[consent]",
+        "test_changed_rights_or_inputs_cannot_revive_old_projection[membership]",
+        "test_changed_rights_or_inputs_cannot_revive_old_projection[tenant_member]",
+        "test_explicit_revocation_serializes_with_read_and_leaves_bank_access",
+        "test_other_owner_cross_tenant_and_revoked_source_denials[snapshot]",
+        "test_other_owner_cross_tenant_and_revoked_source_denials[history]",
+        "test_other_owner_cross_tenant_and_revoked_source_denials[review]",
+        "test_other_owner_cross_tenant_and_revoked_source_denials[grant]",
+        "test_other_owner_cross_tenant_and_revoked_source_denials[context]",
+        "test_other_owner_cross_tenant_and_revoked_source_denials[queue]",
+        "test_private_tables_helpers_and_foreign_projection_deny",
+        "test_source_change_racing_grant_never_publishes_stale_projection",
+        "test_transfer_candidates_never_merge_or_reclassify_and_keep_stale_history",
+        "test_one_sided_explicit_transfer_has_no_fabricated_partner",
+        "test_version_anchor_preserves_exact_source_workspace_and_revision",
+        "test_business_purchase_on_personal_card_preserves_ownership_and_partial_disclosure",
+        "test_personal_purchase_on_business_card_stays_private_after_review",
+    ],
+    "tests.backend.integration.test_data_quality": [
+        "test_local_success_and_empty_history_are_not_bank_completeness",
+        "test_missing_stale_future_balance_never_uses_local_recording_time[None]",
+        "test_missing_stale_future_balance_never_uses_local_recording_time[when1]",
+        "test_missing_stale_future_balance_never_uses_local_recording_time[when2]",
+        "test_newer_unknown_balance_never_backfills_old_value",
+        "test_zero_available_is_known_and_credit_capacity_is_never_cash",
+        "test_current_confirmed_categories_and_purposes_use_posted_period_denominator",
+        "test_currencies_are_separate_and_never_aggregated",
+        "test_scope_bounds_are_sample_flags_not_fabricated_complete_denominators",
+        "test_hidden_same_tenant_accounts_are_filtered_before_limits_and_counts",
+        "test_authorized_account_overflow_is_explicit_not_a_total_bank_count",
+        "test_foreign_tenant_admin_and_no_consent_never_leak_account_references",
+        "test_accountant_and_stranger_cannot_use_source_readiness_as_access_grant",
+        "test_quality_locks_authorization_through_commit_and_revoke_removes_all_counts",
+        "test_source_revision_mismatch_refuses_a_false_ready_report",
+        "test_upstream_outage_preserves_bank_facts_without_bypassing_enrichment_authority",
+        "test_worker_cannot_execute_human_quality_authorization",
+    ],
+    "tests.backend.integration.test_initial_sync": [
+        "test_all_available_pages_partial_history_exact_metadata_and_idempotence",
+        "test_interrupted_page_retries_keep_checkpoint_and_fence_expired_claim",
+        "test_current_consent_at_schedule_start_commit_and_regrant[schedule]",
+        "test_current_consent_at_schedule_start_commit_and_regrant[start]",
+        "test_current_consent_at_schedule_start_commit_and_regrant[commit]",
+        "test_current_consent_at_schedule_start_commit_and_regrant[regrant]",
+        "test_owner_cross_tenant_principal_and_direct_dml_denied",
+        "test_source_generation_lifecycle_and_identity_changes_cancel_stale_work[binding]",
+        "test_source_generation_lifecycle_and_identity_changes_cancel_stale_work[profile]",
+        "test_source_generation_lifecycle_and_identity_changes_cancel_stale_work[configuration]",
+        "test_source_generation_lifecycle_and_identity_changes_cancel_stale_work[context]",
+        "test_source_generation_lifecycle_and_identity_changes_cancel_stale_work[disconnect]",
+        "test_source_generation_lifecycle_and_identity_changes_cancel_stale_work[namespace]",
+        "test_source_generation_lifecycle_and_identity_changes_cancel_stale_work[tenant]",
+        "test_source_generation_lifecycle_and_identity_changes_cancel_stale_work[membership]",
+        "test_source_generation_lifecycle_and_identity_changes_cancel_stale_work[principal]",
+        "test_retry_after_is_durable_and_does_not_advance_source_checkpoint",
+        "test_existing_mock_port_uses_same_writer_without_rescaling_or_currency_merge",
+        "test_same_source_schedules_and_deliveries_are_serialized",
+        "test_unordered_history_and_incomplete_snapshots_preserve_confirmed_state",
+        "test_verified_historical_wakeup_real_broker_crash_and_duplicate_recovery",
+        "test_corrupt_page_rolls_back_facts_metadata_checkpoint_and_outbox",
+    ],
+    "tests.backend.integration.test_incremental_sync": [
+        "test_lost_notification_periodic_snapshot_recovers_available_changes",
+        "test_inflight_requests_coalesce_without_crossing_captured_barrier",
+        "test_initial_import_delays_but_does_not_drop_incremental_request",
+        "test_retry_after_survives_stop_new_run_and_other_binding",
+        "test_circuit_and_retry_exhaustion_require_explicit_new_policy",
+        "test_revoked_polling_authority_cannot_resume[consent]",
+        "test_revoked_polling_authority_cannot_resume[configuration]",
+        "test_revoked_polling_authority_cannot_resume[principal]",
+        "test_polling_owner_tenant_principal_and_private_writers_denied",
+        "test_page_failure_keeps_poll_barrier_checkpoint_and_circuit_state",
+        "test_unordered_changed_snapshot_is_gap_not_stale_overwrite",
+        "test_generic_verified_notice_real_broker_crash_and_duplicate_recovery",
+    ],
+    "tests.backend.integration.test_reconciliation": [
+        "test_pending_posted_preserves_identity_decisions_history_and_revalidates_allocations",
+        "test_source_revision_cas_and_competing_observation_cannot_overwrite",
+        "test_explicit_mock_removal_retains_history_and_absence_never_removes",
+        "test_confirmed_category_on_shadow_prevents_implicit_reconciliation_loss",
+        "test_confirmed_purpose_on_shadow_prevents_implicit_reconciliation_loss",
+        "test_identical_genuine_purchases_stay_distinct_until_explicit_confirmation",
+        "test_confirmed_cross_provider_account_and_transaction_identity_cutover_and_rollback",
+        "test_confirmed_alias_enrichment_keeps_both_sources_and_current_bank_revision",
+        "test_reconciliation_denies_wrong_or_revoked_authority[owner]",
+        "test_reconciliation_denies_wrong_or_revoked_authority[tenant]",
+        "test_reconciliation_denies_wrong_or_revoked_authority[consent]",
+        "test_reconciliation_runtime_cannot_read_or_mutate_private_evidence",
+        "test_partial_and_multiple_captures_are_not_automatically_paired",
+        "test_page_failure_rolls_back_bank_observations_facts_and_checkpoint",
+        "test_reconnection_reference_maps_without_recreating_canonical_account_or_transaction",
+        "test_scoped_reference_constraints_and_concurrent_parent_deletion",
+    ],
+    "tests.backend.integration.test_privacy_lifecycle": [
+        "test_privacy_action_requires_real_signed_fresh_same_actor_and_exact_one_use",
+        "test_owner_export_uses_restricted_worker_encrypted_chunks_current_session_and_expiry",
+        "test_owner_erase_after_revocation_preserves_other_scope_and_has_truthful_backup_receipt",
+        "test_private_job_tables_and_worker_capabilities_are_not_app_grants",
+        "test_worker_rejects_another_principal_claim_and_actual_current_authority",
+        "test_replayed_source_revoke_suppresses_old_restored_consent",
+        "test_projection_export_is_exactly_eight_fields_and_recipient_cannot_erase_or_read_source",
+        "test_projection_revoke_cancels_queued_export_and_denies_prepared_download",
+        "test_projection_revoke_replay_keeps_grant_denied_with_source_consent_active",
+        "test_sandbox_shared_profile_erase_is_local_only_preserves_other_binding_and_staging_is_gone",
+        "test_erasure_preflight_conflict_keeps_intent_job_head_and_foreign_attribution_unchanged",
+        "test_live_connector_escrow_survives_cleanup_failure_until_verified_revoke",
+        "test_private_binding_audit_rejects_missing_foreign_and_stale_proof[missing]",
+        "test_private_binding_audit_rejects_missing_foreign_and_stale_proof[foreign_workspace]",
+        "test_private_binding_audit_rejects_missing_foreign_and_stale_proof[stale_claim]",
+        "test_private_binding_audit_rejects_missing_foreign_and_stale_proof[stale_registration]",
+        "test_unverified_private_erasure_receipt_cannot_commit",
+    ],
+}
+WORKER_ANALYTICS_REGRESSIONS = frozenset(
+    (module, name) for module, names in WORKER_ANALYTICS_CASES.items() for name in names
+)
+WORKER_TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | WORKER_ANALYTICS_REGRESSIONS
+REQUIRED_INTEGRATION = (
+    REQUIRED_INTEGRATION
+    | MANUAL_IDENTITIES
+    | ANALYTICS_IDENTITIES
+    | ANALYTICS_RACE_IDENTITIES
+    | ECONOMIC_RELATIONSHIP_IDENTITIES
+    | ECONOMIC_READ_RACE_IDENTITIES
+    | ANALYTICS_HISTORY_IDENTITIES
+    | ANALYTICS_ADDITIONAL_IDENTITIES
+    | METRIC_READINESS_IDENTITIES
+    | METRIC_PENDING_IDENTITIES
+    | METRIC_RECIPIENT_IDENTITIES
+    | TRANSFER_MATCHING_IDENTITIES
+    | ECONOMIC_CONTRIBUTION_IDENTITIES
+    | SPENDING_ANALYTICS_IDENTITIES
+    | SPENDING_RECIPIENT_IDENTITIES
+    | INCOME_CASHFLOW_IDENTITIES
+    | BALANCE_ANALYTICS_IDENTITIES
+    | PERIOD_TREND_IDENTITIES
+    | RECURRING_SERIES_IDENTITIES
+    | WORKER_ANALYTICS_REGRESSIONS
+)
 MINIMUM_CASES = {
     "unit": 296,
     "backend-current": 128,
     "backend-task-checks": len(TASK_CHECK_IDENTITIES),
+    "workers-task-checks": len(WORKER_TASK_CHECK_IDENTITIES),
     "workers": 128,
     "backend-clean": 1,
     "backend-recovery": 1,
@@ -577,7 +1404,11 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
     )
     if not required <= identities:
         raise ValueError("Required invariant evidence missing")
-    if profile == "backend-task-checks" and identities != TASK_CHECK_IDENTITIES:
+    exact_tasks = {
+        "backend-task-checks": TASK_CHECK_IDENTITIES,
+        "workers-task-checks": WORKER_TASK_CHECK_IDENTITIES,
+    }
+    if profile in exact_tasks and identities != exact_tasks[profile]:
         raise ValueError("Unexpected task-check collection")
     if profile in LOAD_IDENTITIES and identities != {LOAD_IDENTITIES[profile]}:
         raise ValueError("Unexpected Phase1 load collection")

@@ -185,3 +185,15 @@ or actual delivery/provider activation is implied.
 The integration report records publication source43eec823 with52 pending Phase02
 steps and current Phase01/P1-25 acceptance. It preserves the separately published
 healthy b055940 runtime; earlier source-bound receipts are not rewritten.
+
+## P2-01 phase transition
+
+Phase1/P1-26 acceptance is26c49d2; all26 listed tasks are completed. P2-01 is
+verified against accepted source under STEP_ACCEPTANCE_POLICY; development moves
+to Phase2/checkpointP2-01 with1 of52 listed tasks closed. A recorded phase closure
+and all accepted displayed tasks may produce status completed without approving
+a numeric mandatory denominator. Pending visible tasks do not start/accept a phase.
+Public phases1/2 still have mandatory/progress null. Metadata-only updates must
+use source-pinned frozen bytes, actual deployed parser, existing operation/snapshot
+locks, protected prior pair and exact runtime-marker/container comparison; no
+restart, financial query, provider activation or new GitHub credential is needed.

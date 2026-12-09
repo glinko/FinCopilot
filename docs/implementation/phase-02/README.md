@@ -1,9 +1,27 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Date: 2026-12-08. **Draft implementation pack / maintainer-requested checklist.**
-The maintainer authorized preparing/publicly listing this pack, integrating MODERN
-and Quiltt MX/Finicity, correcting stale documentation and merging to main.
-This is not independent pack/phase acceptance or permission to begin Phase 02 code.
+Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
+
+Current decision: P2-09/P2-10 verified at 10668cfab6c062f9b87b25f34ddfc9ea3aceee03:1233 units,
+263 restricted PostgreSQL/broker cases pass. Unchanged0038 schema has clean/legacy/
+privacy-restore evidence at9c3eb08; the joint report pins exact input fidelity.
+Phase 2 has11 of52 listed steps closed,41 pending. Exact period comparisons
+and recurring candidate/Owner-review lifecycle remain internal services.
+[Joint evidence](reports/P2-09_10_PARALLEL_COORDINATION.md) pins source and limits.
+No automatic pattern becomes a confirmed planning obligation or cancellation.
+Runtime staysb055940/0032; load is deferred. Phase acceptance and mandatory
+percentage remain separate.
+
+Earlier checkpoint: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
+P2-01/02/03 are maintainer-confirmed. The next explicitly authorized parallel
+P2-04/P2-13 batch is implementer_verified atbdec9b2341760f84042e44539f5b4e3af4e0eb72:
+5 of52 listed steps closed,47pending, no mandatory percentage. Actual187 scoped
+PG/broker cases,978units and migration/recovery passed; reports preserve exact
+source and limits. Runtime remainsb055940/0032 review/synthetic.
+The existing independent Phase2 completion gate and current-source continuation
+rules remain. This bounded pair does not authorize another task chain, load,
+provider activation, push/main merge or app deployment. Broader Phase3 planning
+remains deferred; Phase4 is a proposal, not implementation permission.
 
 [Manifest](implementation.yaml) · [Phase specification](../../phases/PHASE_02_FINANCIAL_ANALYTICS.md)
 · [Provisional reconciliation](../../phases/PHASE_02_RECONCILIATION.md)
@@ -37,21 +55,25 @@ test matrix/future register; no missing proof is reported passed.
 The [ADR-025 decision record](../../decisions/ADR-025-phase-02-review-decisions.md)
 records all ten answers. The [test assignment matrix](TEST_ACCEPTANCE_MATRIX.md)
 maps concrete F2/provider/role/presentation and decision cases to all52 steps.
+Case assignments are obligations, not executed results; P2-01 DOC-01/02/03
+verification is recorded separately.
 The [future delivery register](../FUTURE_ACCESS_AND_OPERATIONS_DELIVERY.md) places
 MAIL-01, HH-01 and OPS-UI-01 in the early Phase03 access/operations stage after
 P3-02; AI assistance is Phase05, production mail-domain transition Phase07,
 advanced household restrictions and organization overrides Phase08.
 
-Scope decisions are recorded; all tasks remain pending and the pack is still
-draft until current-source reconciliation, required independent review and phase
-execution authorization. This update is not P2-01 implementation or completion.
+Scope decisions are recorded and P2-01 refreshes the execution baseline against
+accepted Phase1. Its report records actual reconciliation/checks; all later steps
+remain pending. Only the explicitly assigned step runs; this does not self-accept
+Phase2 or authorize a bulk execution.
 
 ## Current baseline and explicit decisions
 
 Original planning baseline1120246 recorded23/26 visible source completions.
 During this integration, main advanced to b055940 after maintainer acceptance of
 P1-23/P1-25 at1ac0cfa with further load testing deferred. Current source has
-P1-01–25 completed,25/26 visible; P1-26 remains the assigned independent closure.
+P1-01–25 completed,25/26 visible at that historical snapshot. The current
+maintainer decision additionally accepts P1-26/Phase1 at26c49d2; all26 are closed.
 The deferral is not a passing load test or a hardware-only root-cause conclusion.
 
 Rebased the52-step pack onto that main without changing Phase01 scope, manifest,
@@ -75,7 +97,9 @@ changes no privacy/provider/worker activation.
 
 ## Checklist and task mapping
 
-The schema-1 manifest contains **52 pending proposed tasks**, P2-01–52.
+The schema-1 manifest contains **52 task IDs**, P2-01–52. Current execution
+is P2-01; all later steps remain pending. Historical all-pending snapshots below
+are preserved as planning history.
 P2-01–37 retain their identifiers, including P2-25 Plaid. P2-38–51 are new.
 The closure originally moved from P2-25 to P2-38 and now moves to P2-52 under
 ADR-026; historical reports keep the original37/38-step source-bound evidence.
@@ -83,7 +107,8 @@ P2-52 is the single independent phase closure carrier, listed last.
 Historical planning/publication reports preserve their original 37-task evidence.
 No task is completed by preparing its specification.
 Public task visibility is approved by this request; mandatory denominator and
-percentage remain unapproved/null. Current development remains Phase01.
+percentage remain unapproved/null. Current development is explicitly assigned
+Phase2/P2-01 after accepted Phase1; publication and task closure remain source-bound.
 
 | Tasks | Deliverable |
 |---|---|
@@ -127,7 +152,9 @@ maintainer advisory policy. They do not grant a task or remove financial/access 
 
 ## Pre-execution decisions and gates
 
-P2-01 must refresh reconciliation after accepted P1-26 and resolve actual gaps.
+P2-01 has refreshed reconciliation against accepted P1-26, validated DOC-01/02/03
+and corrected actual documentation/projection drift. The recorded maintainer
+assignment authorized this entry step; no repeat predecessor acceptance is needed.
 The maintainer must review the intended spec/pack source and explicitly authorize
 Phase02 execution; a visible checklist or ordinary Continue invocation does not
 approve the next phase. P2-52 requires independent phase review/acceptance.
@@ -176,3 +203,32 @@ P2-15/16/27. Each task closes only with its entire assigned evidence. Contracts,
 privacy and invalidation accompany their first consumer; P2-21/22 are the final
 integration checks, not permission to delay those controls. Normal one-task
 execution/phase authorization remain unchanged.
+
+## P2-02/03 integrated handoff
+
+[Scope/evidence](../../architecture/ANALYTICS_SCOPE_AND_EVIDENCE.md) and
+[metric catalogue](../../architecture/FINANCIAL_METRIC_CATALOG.md) are delivered
+internal foundations. Actual35-case restricted PostgreSQL/concurrency/rollback,
+clean/upgrade/privacy-restore and889unit checks are source-bound in the two reports.
+No HTTP/UI calculator or active cache is implied. P2-04 consumes economic evidence;
+P2-13 can independently extend trusted coverage before comparative analytics.
+The bounded authorized batch ends here; no further step is dispatched implicitly.
+
+
+## P2-04/P2-13 integrated handoff
+
+[Economic relationships](../../architecture/ECONOMIC_RELATIONSHIPS.md) and
+[metric readiness](../../architecture/ANALYTICS_READINESS.md) now accompany the
+current scope/catalogue. Source-bound actual evidence and limitations are in
+[coordination](reports/P2-04_13_PARALLEL_COORDINATION.md), [P2-04](reports/P2-04_REPORT.md)
+and [P2-13](reports/P2-13_REPORT.md). Matching/interpretation and later calculators
+consume these contracts; they never treat a saved readiness result as authority.
+
+
+## P2-05 integrated handoff
+
+[Transfer matching](../../architecture/TRANSFER_MATCHING.md) adds indexed current
+Owner candidates and exact per-leg settlement effects to the established lifecycle.
+[P2-05 source-bound evidence](reports/P2-05_REPORT.md) includes optional-worker clean
+bootstrap, actual ACL/DDL roundtrip and financial/privacy regressions. No broader
+calculator, new access, app deployment or next-task execution is implied.

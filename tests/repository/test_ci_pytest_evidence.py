@@ -40,6 +40,8 @@ class PytestEvidence(unittest.TestCase):
         )
         if profile == "backend-task-checks":
             required = GUARD.TASK_CHECK_IDENTITIES
+        if profile == "workers-task-checks":
+            required = GUARD.WORKER_TASK_CHECK_IDENTITIES
         prefix = (
             "tests.backend.unit.test_fixture"
             if profile == "unit"
@@ -68,13 +70,13 @@ class PytestEvidence(unittest.TestCase):
     def test_task_checks_require_exact_current_manual_and_recovery_cases(self):
         profile = "backend-task-checks"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (8, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (151, 0))
         for kind in ("missing", "extra", "substituted", "skipped"):
             with self.subTest(kind=kind):
                 suite = self.fixture(profile)
                 if kind == "missing":
                     suite.remove(suite[-1])
-                    suite.set("tests", "7")
+                    suite.set("tests", str(len(suite)))
                 elif kind == "extra":
                     ET.SubElement(
                         suite,
@@ -82,7 +84,7 @@ class PytestEvidence(unittest.TestCase):
                         classname="tests.backend.integration.test_fixture",
                         name="test_unrelated",
                     )
-                    suite.set("tests", "9")
+                    suite.set("tests", str(len(suite)))
                 elif kind == "substituted":
                     suite[0].set("name", "test_unrelated")
                 else:
@@ -90,6 +92,34 @@ class PytestEvidence(unittest.TestCase):
                         suite[0], "skipped", type="pytest.skip", message=GUARD.WORKER_REASON
                     )
                     suite.set("skipped", "1")
+                self.write(suite)
+                with self.assertRaises(ValueError):
+                    GUARD.validate(self.report, profile)
+
+    def test_worker_task_checks_require_exact_broker_regression_cases(self):
+        profile = "workers-task-checks"
+        self.write(self.fixture(profile))
+        self.assertEqual(GUARD.validate(self.report, profile), (263, 0))
+        for kind in ("missing", "extra", "substituted", "skipped"):
+            with self.subTest(kind=kind):
+                suite = self.fixture(profile)
+                if kind == "missing":
+                    suite.remove(suite[-1])
+                elif kind == "extra":
+                    ET.SubElement(
+                        suite,
+                        "testcase",
+                        classname="tests.backend.integration.test_fixture",
+                        name="test_unrelated",
+                    )
+                elif kind == "substituted":
+                    suite[0].set("name", "test_unrelated")
+                else:
+                    ET.SubElement(
+                        suite[0], "skipped", type="pytest.skip", message=GUARD.WORKER_REASON
+                    )
+                    suite.set("skipped", "1")
+                suite.set("tests", str(len(suite)))
                 self.write(suite)
                 with self.assertRaises(ValueError):
                     GUARD.validate(self.report, profile)

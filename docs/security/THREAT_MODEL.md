@@ -1,5 +1,16 @@
 # Threat model — P0-11
 
+P2-09/P2-10 extend internal derived analytics only. Coverage/client flags and old
+automatic recurrence results are not current truth or access grants. Mitigations:
+actual acquisition-bound coverage, current canonical/source/consent checks,
+same-definition comparable windows, exact arithmetic, private RLS recurrence
+tables, append-only review/request records, CAS and current-proof replay guards.
+False/null/stale enrichment never reuses an older positive hint; unknown history
+cannot prove cancellation. Manual confirmations/overrides survive detection;
+incompatible source evidence becomes review, and source/Owner revocation still
+denies. Privacy export/delete/reset/restore cover new stored state from its first
+consumer. No new public API, provider request, financial AI or processing activation.
+
 Scope: current modular monolith and separately authorized synthetic review system.
 Consent/audit extend accepted identity, tenant, source, worker and telemetry
 contracts. Customer banking, payments and external financial AI are disabled.

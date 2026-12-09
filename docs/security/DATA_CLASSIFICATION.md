@@ -1,5 +1,11 @@
 # Data inventory and classification — P0-11
 
+P2-10 derived recurring candidates and explicit review history are sensitive
+financial data: permitted source references, merchant, cadence/date estimates,
+exact amount ranges and Owner overrides. They stay in the existing tenant-scoped
+database, never logs/metrics labels or external services. Current Owner/source/
+consent is required; an inferred pattern is not a confirmed financial obligation.
+
 All current financial records are fictional synthetic fixtures. Treat the same
 fields as sensitive by design; synthetic-only does not make secrets or authenticated
 metadata safe to disclose. Never collect bank passwords, full account/card numbers,
@@ -195,3 +201,14 @@ Sensitive headers and SSN/full-number shaped values are rejected before optional
 source-ID hashing. Hashes and request digests remain private metadata. Current
 Owner/source consent applies independently of tenant/admin membership. See the
 [bounded format and source contract](../development/MANUAL_CSV.md).
+
+## P2-04 economic relationship intent
+
+Matched amounts, source references/revisions, relationship decisions, confirmation
+actors, evidence digests and idempotency receipts are private financial
+derivatives. They grant neither source access nor recipient disclosure. Source
+amounts/classifications/allocations remain authoritative and separate. No new
+provider payload, notes, credentials, external destination or financial event
+payload is collected. Current Owner and consent checks apply to both endpoints;
+eight-field recipient projections stay unchanged. See the
+[internal lifecycle contract](../architecture/ECONOMIC_RELATIONSHIPS.md).

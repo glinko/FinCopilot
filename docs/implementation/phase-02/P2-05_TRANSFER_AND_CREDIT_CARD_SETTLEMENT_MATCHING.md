@@ -1,6 +1,6 @@
 # P2-05 — Transfer and credit card settlement matching
 
-Status: proposed task; execution pending. Phase: 2. Criticality: high.
+Status: completed under delegated step verification; see the source-bound report. Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

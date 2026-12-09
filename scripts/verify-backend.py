@@ -22,7 +22,7 @@ EXPORT = importlib.util.module_from_spec(EXPORT_SPEC)
 EXPORT_SPEC.loader.exec_module(EXPORT)
 
 
-def main(isolated_only=False, task_checks=False, evidence_dir=None):
+def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_checks=False):
     selected_exports = (
         ("backend-task-checks",)
         if task_checks
@@ -34,6 +34,8 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None):
             "backend-privacy-restore",
         )
     )
+    if migration_checks:
+        selected_exports = ("backend-clean", "backend-recovery", "backend-privacy-restore")
     exporter = (
         EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, selected_exports)
         if evidence_dir is not None
@@ -113,10 +115,31 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None):
                 "task-checks",
                 [
                     "tests/backend/integration/test_manual_import.py",
+                    "tests/backend/integration/test_analytics_scope.py",
+                    "tests/backend/integration/test_analytics_races.py",
+                    "tests/backend/integration/test_economic_relationship_invariants.py",
+                    "tests/backend/integration/test_economic_relationship_privacy.py",
+                    "tests/backend/integration/test_economic_relationship_reset.py",
+                    "tests/backend/integration/test_economic_relationship_reconciliation.py",
+                    "tests/backend/integration/test_analytics_history_proof.py",
+                    "tests/backend/integration/test_metric_readiness_scope.py",
+                    "tests/backend/integration/test_metric_pending_evidence.py",
+                    "tests/backend/integration/test_metric_recipient_readiness.py",
+                    "tests/backend/integration/test_transfer_matching.py",
+                    "tests/backend/integration/test_economic_contributions.py",
+                    "tests/backend/integration/test_spending_analytics.py",
+                    "tests/backend/integration/test_spending_recipient.py",
+                    "tests/backend/integration/test_income_cashflow.py",
+                    "tests/backend/integration/test_balance_analytics.py",
+                    "tests/backend/integration/test_period_trends.py",
+                    "tests/backend/integration/test_recurring_series.py",
+                    "tests/backend/integration/test_recurring_demo_reset.py",
                     "tests/backend/integration/p125_privacy_cases.py",
                 ],
             )
         ]
+    if migration_checks:
+        profiles = profiles[2:]
     directory = STACK.ROOT.parent / "deployment-records"
     with tempfile.TemporaryDirectory(prefix="p003-test-", dir=directory) as private:
         env_file = Path(private) / ".env"
@@ -298,7 +321,7 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None):
                     "pytest",
                     "-q",
                     "--tb=short",
-                    "--maxfail=1",
+                    "--maxfail=0" if task_checks else "--maxfail=1",
                     "-p",
                     "no:cacheprovider",
                     "--junitxml=/tmp/ci-pytest.xml",
@@ -551,10 +574,16 @@ if __name__ == "__main__":
         action="store_true",
         help="Generate test-only configuration without reading the live stack.",
     )
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
         "--task-checks",
         action="store_true",
-        help="Only the exact P1-23/P1-25 scoped integration checks; requires --isolated-only.",
+        help="Exact manual/privacy/analytics scoped integration checks; requires --isolated-only.",
+    )
+    selection.add_argument(
+        "--migration-checks",
+        action="store_true",
+        help="Existing clean, upgrade/recovery and privacy-restore profiles only; requires --isolated-only.",
     )
     parser.add_argument(
         "--evidence-dir",
@@ -564,6 +593,8 @@ if __name__ == "__main__":
     arguments = parser.parse_args()
     if arguments.task_checks and not arguments.isolated_only:
         parser.error("--task-checks requires --isolated-only")
+    if arguments.migration_checks and not arguments.isolated_only:
+        parser.error("--migration-checks requires --isolated-only")
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
         with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
@@ -577,6 +608,7 @@ if __name__ == "__main__":
                 isolated_only=arguments.isolated_only,
                 task_checks=arguments.task_checks,
                 evidence_dir=arguments.evidence_dir,
+                migration_checks=arguments.migration_checks,
             )
     except STACK.StackError as error:
         raise SystemExit(str(error))

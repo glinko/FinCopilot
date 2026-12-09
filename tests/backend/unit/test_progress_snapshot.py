@@ -23,14 +23,14 @@ def test_source_fingerprint_preserves_png_bytes_and_text_checkout_equivalence():
 
 def test_progress_uses_actual_manifest_and_no_future_percentages():
     snapshot = SYNC.generate(ROOT)
-    assert len(snapshot.phases) == 9 and snapshot.current_phase == 1
+    assert len(snapshot.phases) == 9 and snapshot.current_phase == 2
     assert (
         snapshot.checkpoint
         == json.loads((ROOT / "docs/product/progress-public.json").read_text(encoding="utf-8"))[
             "development"
         ]["checkpoint"]
     )
-    assert snapshot.phases[1].status == "in_progress"
+    assert snapshot.phases[1].status == "completed"
     phase = snapshot.phases[1]
     manifest = yaml.safe_load(
         (ROOT / "docs/implementation/phase-01/implementation.yaml").read_text()
@@ -49,7 +49,7 @@ def test_progress_uses_actual_manifest_and_no_future_percentages():
     assert snapshot.changes[0]["status"] == "closed"
 
 
-def test_phase02_checklist_uses_manifest_without_advancing_execution_or_counting():
+def test_phase02_execution_tracks_only_verified_step_without_counting():
     snapshot = SYNC.generate(ROOT)
     manifest = yaml.safe_load(
         (ROOT / "docs/implementation/phase-02/implementation.yaml").read_text()
@@ -57,10 +57,28 @@ def test_phase02_checklist_uses_manifest_without_advancing_execution_or_counting
     phase = snapshot.phases[2]
     assert [task.id for task in phase.tasks] == [task["id"] for task in manifest["tasks"]]
     assert len(phase.tasks) == 52
-    assert phase.status == "not_started" and phase.accepted == 0
+    expected_status = manifest["tasks"][0]["status"]
+    assert expected_status in {"in_progress", "completed"}
+    assert phase.status == "in_progress"
+    assert phase.accepted == sum(task["status"] == "completed" for task in manifest["tasks"])
     assert phase.mandatory is None and phase.progress is None
-    assert all(task.status == "pending" and task.acceptance is None for task in phase.tasks)
-    assert snapshot.current_phase == 1
+    assert phase.tasks[0].id == "P2-01" and phase.tasks[0].status == expected_status
+    if expected_status == "completed":
+        assert phase.tasks[0].acceptance.accepted
+    else:
+        assert phase.tasks[0].acceptance is None
+    assert [task.status for task in phase.tasks] == [task["status"] for task in manifest["tasks"]]
+    assert all(task.acceptance is None for task in phase.tasks if task.status != "completed")
+    assert snapshot.current_phase == 2
+    checkpoint = json.loads(
+        (ROOT / "docs/product/progress-public.json").read_text(encoding="utf-8")
+    )["development"]["checkpoint"]
+    assert snapshot.checkpoint == checkpoint
+    if checkpoint.startswith("P2-"):
+        current = next(task for task in phase.tasks if task.id == checkpoint)
+        assert current.status == "completed" and current.acceptance.accepted
+    else:
+        assert expected_status != "completed" and checkpoint == "P1-26"
     assert next(task for task in phase.tasks if task.id == "P2-01").dependencies == ["P1-26"]
     assert phase.tasks[-1].id == "P2-52"
     plaid = next(task for task in phase.tasks if task.id == "P2-25")
@@ -81,9 +99,106 @@ def test_phase02_task_visibility_cannot_fabricate_a_completion_percentage():
     with pytest.raises(ValueError):
         snapshot.validate_consistency()
     phase.progress = None
-    phase.tasks[0].status = "completed"
+    next(task for task in phase.tasks if task.status == "pending").status = "completed"
     with pytest.raises(ValueError):
         snapshot.validate_consistency()
+
+
+def test_visible_future_pack_does_not_start_or_accept_it(monkeypatch):
+    manifest_path = ROOT / "docs/implementation/phase-02/implementation.yaml"
+    public_path = ROOT / "docs/product/progress-public.json"
+    manifest = yaml.safe_load(manifest_path.read_text())
+    manifest["status"] = "pending"
+    for task in manifest["tasks"]:
+        task["status"] = "pending"
+    public = json.loads(public_path.read_text())
+    public["development"] = {"current_phase": 1, "checkpoint": "P1-26"}
+    original = Path.read_text
+
+    def read(path, *args, **kwargs):
+        if path == manifest_path:
+            return yaml.safe_dump(manifest)
+        if path == public_path:
+            return json.dumps(public)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read)
+    snapshot = SYNC.generate(ROOT)
+    phase = snapshot.phases[2]
+    assert snapshot.current_phase == 1
+    assert phase.status == "not_started" and phase.accepted == 0
+    assert phase.mandatory is None and phase.progress is None
+    assert len(phase.tasks) == 52
+    assert all(task.status == "pending" and task.acceptance is None for task in phase.tasks)
+
+
+def test_verified_first_step_advances_checkpoint_without_accepting_phase_or_denominator(
+    monkeypatch,
+):
+    manifest_path = ROOT / "docs/implementation/phase-02/implementation.yaml"
+    public_path = ROOT / "docs/product/progress-public.json"
+    manifest = yaml.safe_load(manifest_path.read_text())
+    for task in manifest["tasks"]:
+        task["status"] = "pending"
+    manifest["tasks"][0]["status"] = "completed"
+    public = json.loads(public_path.read_text())
+    public["acceptance"]["P2-01"] = {
+        "accepted": True,
+        "evidence": "synthetic-verified-step-fixture",
+        "revision": public["acceptance"]["P1-26"]["revision"],
+    }
+    public["development"] = {"current_phase": 2, "checkpoint": "P2-01"}
+    original = Path.read_text
+
+    def read(path, *args, **kwargs):
+        if path == manifest_path:
+            return yaml.safe_dump(manifest)
+        if path == public_path:
+            return json.dumps(public)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read)
+    snapshot = SYNC.generate(ROOT)
+    phase = snapshot.phases[2]
+    assert snapshot.current_phase == 2 and snapshot.checkpoint == "P2-01"
+    assert phase.status == "in_progress" and phase.accepted == 1
+    assert phase.mandatory is None and phase.progress is None
+    assert all(task.status == "pending" and task.acceptance is None for task in phase.tasks[1:])
+
+
+@pytest.mark.parametrize("mutation", ["phase_not_closed", "closure_reopened"])
+def test_uncounted_phase_requires_recorded_closure_and_all_accepted_steps(monkeypatch, mutation):
+    path = ROOT / "docs/implementation/phase-01/implementation.yaml"
+    manifest = yaml.safe_load(path.read_text())
+    public_path = ROOT / "docs/product/progress-public.json"
+    public = json.loads(public_path.read_text())
+    public["development"] = {"current_phase": 2, "checkpoint": "P1-26"}
+    if mutation == "phase_not_closed":
+        manifest["status"] = "in_progress"
+    else:
+        next(task for task in manifest["tasks"] if task["id"] == "P1-26")["status"] = "reopened"
+    original = Path.read_text
+
+    def read(candidate, *args, **kwargs):
+        if candidate == path:
+            return yaml.safe_dump(manifest)
+        if candidate == public_path:
+            return json.dumps(public)
+        return original(candidate, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read)
+    if mutation == "closure_reopened":
+        # A reopened checkpoint must fail closed. Use the prior still-accepted
+        # checkpoint only to inspect the resulting incomplete phase display.
+        with pytest.raises(ValueError, match="Checkpoint has not completed"):
+            SYNC.generate(ROOT)
+        public["development"]["checkpoint"] = "P1-25"
+    phase = SYNC.generate(ROOT).phases[1]
+    assert phase.status == "in_progress"
+    assert phase.accepted == (26 if mutation == "phase_not_closed" else 25)
+    assert phase.mandatory is None and phase.progress is None
+    if mutation == "closure_reopened":
+        assert next(task for task in phase.tasks if task.id == "P1-26").acceptance is None
 
 
 @pytest.mark.parametrize("field,value", [("progress", 53.85), ("accepted", 0), ("mandatory", 26)])
@@ -145,7 +260,7 @@ def test_legacy_public_inventory_keeps_future_tasks_hidden(monkeypatch):
     [
         {"current_phase": True, "checkpoint": "P1-12"},
         {"current_phase": 8, "checkpoint": "P1-12"},
-        {"current_phase": 2, "checkpoint": "P2-01"},
+        {"current_phase": 2, "checkpoint": "P2-02"},
         {"current_phase": 0, "checkpoint": "P1-12"},
         {"current_phase": 1, "checkpoint": "P1-99"},
     ],
@@ -153,6 +268,9 @@ def test_legacy_public_inventory_keeps_future_tasks_hidden(monkeypatch):
 def test_development_position_rejects_unstarted_phase_or_unaccepted_checkpoint(position):
     public = json.loads((ROOT / "docs/product/progress-public.json").read_text())
     public["development"] = position
+    if position == {"current_phase": 2, "checkpoint": "P2-02"}:
+        # Keep an explicitly unaccepted fixture after the real step has closed.
+        public["acceptance"].pop("P2-02", None)
     with pytest.raises(ValueError):
         SYNC.development_position(ROOT, public)
 
