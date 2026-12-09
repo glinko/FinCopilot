@@ -456,10 +456,10 @@ try {
   await page.reload();
   await page.getByLabel("Preferred presentation").waitFor();
   require(await page.getByLabel("Preferred presentation").inputValue() === "CLASSIC");
-  await choose(page, a);
-  require((await api(page, "/api/v1/users/me/presentation")).data.revision === 1);
-  await choose(page, b);
+  active = await choose(page, b);
   require((await api(page, "/api/v1/users/me/presentation")).data.choice === "CLASSIC");
+  active = await choose(page, a);
+  require((await api(page, "/api/v1/users/me/presentation")).data.revision === 1);
   stage = "tenant scoped workspace settings resume";
   await page.goto(origin + "/settings/workspace");
   await page

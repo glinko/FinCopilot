@@ -92,6 +92,6 @@ export const sections: Section[] = [
     icon: Settings2,
     eyebrow: "Make it yours",
     description:
-      "Preview the places for workspace and privacy preferences. No preferences are saved yet.",
+      "Workspace, privacy and account-wide presentation preferences.",
   },
 ];

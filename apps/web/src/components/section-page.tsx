@@ -84,7 +84,7 @@ export function SectionPage({ section }: { section: Section }) {
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
               <span className="small-note">
-                Insights, forecasts and saved preferences are not active yet.
+                Insights and forecasts are not active yet.
               </span>
             </section>
           </div>

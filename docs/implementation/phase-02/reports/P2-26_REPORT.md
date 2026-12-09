@@ -144,3 +144,14 @@ financial execution. Fixed the prefix, raised exact fixture counts182→187 and
 294→299, and added a negative check for omission of each new identity. Full/source
 profile checks, skip policy and every original identity remain mandatory. This
 failed quality attempt is retained; it is not passing909a2b8 evidence.
+
+At cleaneaddf92 the complete Python stage passed:1390units/76.55s, strict zero
+skips,179mypy modules,264formatted files/93unchanged debt;168repository tests
+with the existing Windows-only DPAPI omission, plus bootstrap/infrastructure.
+Before expensive queued integration, a read-only review found the newly extended
+identity script left tenantB selected before the original tenantA workspace test.
+Only this run's queued parent shell was stopped during its web quality child;
+no worker/DB test had started. The web child was allowed to finish before source
+updates. The fixture now returns to A and refreshes active proof, preserving the
+original version-conflict assertions. The candidate is refrozen for final checks;
+no outer-pipeline success or final browser pass is inferred from eaddf92.

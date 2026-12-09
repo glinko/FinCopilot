@@ -27,7 +27,7 @@ export default function Settings() {
           <h2>Privacy & permissions</h2>
           <p>Preview the controls for your data and consent.</p>
           <span>
-            No preferences saved <ArrowRight size={17} aria-hidden="true" />
+            Review data controls <ArrowRight size={17} aria-hidden="true" />
           </span>
         </Link>
       </div>
