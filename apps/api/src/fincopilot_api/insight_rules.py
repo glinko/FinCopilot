@@ -16,7 +16,9 @@ from pydantic import Field, StrictBool
 from fincopilot_api import (
     analytics_readiness,
     economic_contributions,
+    income_cashflow,
     period_trends,
+    planning_inputs,
     recurring_series,
 )
 from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest, scalar
@@ -43,6 +45,8 @@ class InsightView(ApiModel):
     content: dict[str, Any]
     created_at: UtcDatetime
     updated_at: UtcDatetime
+    feedback: Literal["helpful", "not_helpful"] | None = None
+    reviewed: bool = False
 
 
 class InsightDismiss(ApiModel):
@@ -55,6 +59,10 @@ class InsightDismiss(ApiModel):
 class InsightPage(ApiModel):
     items: list[InsightView]
     next_cursor: UUID | None
+
+
+class InsightFeedback(InsightDismiss):
+    action: Literal["helpful", "not_helpful", "reviewed"]
 
 
 class InsightHistory(ApiModel):
@@ -142,11 +150,24 @@ async def refresh(
     reporting_date: date | None = None,
     policy: RulePolicy | None = None,
     periods: PeriodPair | None = None,
+    plan_id: UUID | None = None,
 ) -> OwnerInsights:
     selection = await _selected(context, selection)
     aware(evaluated_at)
     if policy is not None and not isinstance(policy, RulePolicy):
         raise FinancialValidation("Invalid trusted insight policy")
+    if plan_id is not None and (type(plan_id) is not UUID or reporting_date is None):
+        raise FinancialValidation("Planning insights require an explicit plan and reporting date")
+    calendar = (
+        await planning_inputs.calendar(context, selection, plan_id, reporting_date)
+        if plan_id is not None and reporting_date is not None
+        else None
+    )
+    income = (
+        await income_cashflow.owner(context, selection, evaluated_at, profile=profile)
+        if policy is not None and policy.observation is not None
+        else None
+    )
     # The canonical producer supplies actual facts and current source/history
     # evidence. No HTTP model or a saved insight can attest completeness.
     recurring = await recurring_series.refresh(
@@ -185,6 +206,21 @@ async def refresh(
         trends=trend.report if trend is not None and not truncated else None,
         policy=policy,
         readiness=readiness.groups,
+        occurrences=tuple(
+            item.domain(item.effective_state)
+            for item in calendar.items
+            if str(item.id)
+            in {entry["occurrence"]["id"] for entry in calendar.prepared["calendar"]}
+        )
+        if calendar is not None
+        and not calendar.truncated
+        and "planning_scope_changed" not in calendar.prepared["missing_requirements"]
+        else (),
+        reporting_date=reporting_date,
+        income=income.income if income is not None and not truncated else None,
+        unresolved_refs=tuple(UUID(value) for value in proof.get("unresolved_ids", ()))
+        if not truncated
+        else (),
     )
     # A previously confirmed series is no longer a newly discovered candidate.
     batch = replace(
@@ -343,6 +379,26 @@ async def dismiss(
             "id": identity,
             "decision": json.dumps(decision.model_dump(mode="json")),
         },
+    )
+    return await _deliver(context, selection, _visible(selection, raw), evaluated_at, profile)
+
+
+async def feedback(
+    context: VerifiedTenantTransaction,
+    selection: OwnerSelection,
+    identity: UUID,
+    decision: InsightFeedback,
+    *,
+    evaluated_at: datetime | None = None,
+    profile: MetricProfile | None = None,
+) -> InsightView:
+    selection = await _selected(context, selection)
+    if not isinstance(decision, InsightFeedback) or not decision.confirmed:
+        raise FinancialValidation("Explicit insight feedback required")
+    raw = await scalar(
+        context,
+        "SELECT app.insight_feedback(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:id,CAST(:decision AS jsonb))",
+        {**_params(selection), "id": identity, "decision": decision.model_dump_json()},
     )
     return await _deliver(context, selection, _visible(selection, raw), evaluated_at, profile)
 

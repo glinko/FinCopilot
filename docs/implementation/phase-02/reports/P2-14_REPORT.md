@@ -10,6 +10,11 @@ branch `codex/p214-insight-rules`, isolated control-host worktree
 worktrees are unchanged. Root owns integration, real PostgreSQL, recovery,
 privacy-restore extension, shared security docs, manifest/progress and closure.
 
+Current completion work continues from actual combinedb72552ce02947b984bdcc3b667eccc47c53766b6
+in `codex/p214-completion`, fresh isolated
+`C:/Users/admin/.codex/worktrees/p214-completion/FinCopilot`. Earlier branches and
+evidence below are preserved. No diverged merge/reset/rebase occurred.
+
 ## Audit, reconciliation and implementation
 
 Inspected effective AGENTS/STEP_ACCEPTANCE/advisory/documentation rules, P2-14,
@@ -92,3 +97,37 @@ The new13-case owned unit file imports actual API, and this isolated parallel
 branch lacks peer0039; collection correctly fails missingp211_0039 until root
 combines the real migration. No stub/skip or fake passing result is introduced;
 root executes this final case on the combined actual source before native closure.
+
+## Catalogue reconciliation and compatible completion
+
+Read-only scope audit found that phase2.14 lists ten rule families, while the
+matrix's F2-043/044/057 supplements the phase requirements. No approved four-rule
+scope reduction or named downstream implementation owner was found. The earlier
+future-adapter wording is therefore not acceptance authority. P2-14 remains
+in_progress: the potential-cash-shortfall family needs the still absent actual
+P2-12 ready estimate/minimum-headroom producer. P2-12 owns its calculation; its
+real insight adapter remains P2-14 responsibility. No synthetic fake READY result
+or silent functional deferral is introduced.
+
+Compatible additions consume the actual combined P2-11 calendar, P2-08 income,
+P2-04/05 relationships, P1 attribution assessments and P2-13 exact current coverage.
+There are now nine implemented rule families, closed templates, optional explicit
+versioned robust observation policy, exact median/MAD and delayed-interval checks,
+current planning occurrence references, minimal usefulness feedback and reviewed
+actions with current authorization/CAS/request replay/history. The existing0040
+is still unsealed in this task; no predecessor migration changes. Its proof now
+includes current attribution, selected relationship and planning/occurrence state.
+Source scopes are bounded before selection; occurrence IDs are explicitly typed
+as planning evidence, not silently accepted as bank transaction references.
+
+Local Windows checks at this incremental working revision:
+- `PYTHONPATH=apps/api/src;packages/financial-domain/src`, actual sharedvenv
+  `python -m pytest tests/backend/unit/test_insight_rules.py tests/backend/unit/test_insight_rule_invariants.py -q`:
+  exit0,55passed/4.76s (own21 plus existing independent34). This does not claim
+  the independent author's new completion tests or PostgreSQL were run here.
+- `python -m mypy packages/financial-domain/src/fincopilot_financial_domain/insight_rules.py apps/api/src/fincopilot_api/insight_rules.py --follow-imports=silent`:
+  exit0,2sourcefiles after correcting reused local variable types. Initial
+  failures retained here; no ignore or assertion reduction.
+- Ruff check/fix/format owned files and `git diff --check`: pass. Final expanded
+  schema/ACL/privacy/race/restore and full regression evidence belongs to root
+  at the newly integrated source, not the earlier four-rule native revision.

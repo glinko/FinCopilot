@@ -14,6 +14,7 @@ PUBLIC = (
     "insight_finish(uuid[],uuid[],text,text[],date,date,text)",
     "insight_read(uuid[],uuid[],uuid)",
     "insight_dismiss(uuid[],uuid[],uuid,jsonb)",
+    "insight_feedback(uuid[],uuid[],uuid,jsonb)",
     "insight_list(uuid[],uuid[],text,integer,uuid)",
     "insight_history(uuid[],uuid[],uuid,integer,integer)",
 )
@@ -51,9 +52,10 @@ CREATE TABLE app.insights(
  workspace_ids uuid[] NOT NULL CHECK(cardinality(workspace_ids) BETWEEN 1 AND 100),
  account_ids uuid[] NOT NULL CHECK(cardinality(account_ids) BETWEEN 1 AND 25),
  scope_key text NOT NULL CHECK(scope_key ~ '^[a-f0-9]{64}$'),key text NOT NULL CHECK(key ~ '^[a-f0-9]{64}$'),
- rule_id text NOT NULL CHECK(rule_id IN('recurring_price_increase','recurring_payment_discovered','category_spend_increase','data_quality_issue')),
+ rule_id text NOT NULL CHECK(rule_id IN('recurring_price_increase','recurring_payment_discovered','category_spend_increase','data_quality_issue','upcoming_confirmed_commitment','unusual_transaction','income_pattern_changed','unresolved_money_movement','account_usage_mismatch')),
  revision integer NOT NULL CHECK(revision BETWEEN 1 AND 2147483646),
  state text NOT NULL CHECK(state IN('active','dismissed','resolved')),
+ feedback text CHECK(feedback IN('helpful','not_helpful')),reviewed boolean NOT NULL DEFAULT false,
  facts_revision text NOT NULL CHECK(facts_revision ~ '^[a-f0-9]{64}$'),
  evidence_revision text NOT NULL CHECK(evidence_revision ~ '^[a-f0-9]{64}$'),
  period_start date NOT NULL,period_end_exclusive date NOT NULL CHECK(period_end_exclusive>period_start AND period_end_exclusive-period_start<=7320),
@@ -68,7 +70,7 @@ CREATE INDEX insight_account ON app.insights USING gin(account_ids);
 CREATE TABLE app.insight_history(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL,insight_id uuid NOT NULL,
  workspace_ids uuid[] NOT NULL,revision integer NOT NULL,record jsonb NOT NULL,
- reason text NOT NULL CHECK(reason IN('generated','refreshed','dismissed','resolved')),
+ reason text NOT NULL CHECK(reason IN('generated','refreshed','dismissed','resolved','feedback')),
  actor_id uuid,recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),UNIQUE(tenant_id,insight_id,revision),
  FOREIGN KEY(tenant_id,insight_id) REFERENCES app.insights(tenant_id,id) ON DELETE CASCADE
 );
@@ -101,6 +103,7 @@ CREATE FUNCTION app.insight_scope(p_ids uuid[],p_accounts uuid[],p_start date,p_
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE v_authority text;v_accounts jsonb='[]';v_records jsonb='[]';v_series jsonb;v_account app.accounts;
  v_row record;v_source jsonb;v_ids jsonb='[]';v_count integer=0;v_history jsonb='[]';
+ v_planning jsonb='[]';v_occurrences jsonb='[]';v_relationships jsonb='[]';v_unresolved jsonb='[]';v_view jsonb;v_plan_count integer=0;
 BEGIN
  v_authority=app.analytics_owner_authority(p_ids);
  IF p_accounts IS NULL OR cardinality(p_accounts) NOT BETWEEN 1 AND 25 OR array_ndims(p_accounts) IS DISTINCT FROM 1
@@ -121,7 +124,7 @@ BEGIN
   AND v.transaction_date>=p_start AND v.transaction_date<p_end AND app.reconciliation_current(t.tenant_id,t.id,'transaction')
   ORDER BY t.id LIMIT 101 LOOP
   v_source=app.economic_snapshot(p_ids,v_row.id,NULL);
-  v_records=v_records||jsonb_build_array(jsonb_build_array(v_source,app.taxonomy_snapshot(v_row.id)));
+  v_records=v_records||jsonb_build_array(jsonb_build_array(v_source,app.taxonomy_snapshot(v_row.id),app.attribution_snapshot(v_row.id)));
   v_ids=v_ids||jsonb_build_array(v_row.id);
  END LOOP;
  SELECT coalesce(jsonb_agg(value ORDER BY id),'[]') INTO v_series FROM(
@@ -129,8 +132,27 @@ BEGIN
   FROM app.recurring_series r WHERE r.tenant_id=app.current_tenant_id() AND r.account_id=ANY(p_accounts)
   ORDER BY r.id LIMIT 2501) page;
  IF jsonb_array_length(v_series)>2500 THEN RAISE EXCEPTION 'Insight recurring scope bound exceeded' USING ERRCODE='23514';END IF;
- RETURN jsonb_build_object('evidence_revision',encode(sha256(convert_to(jsonb_build_array(v_authority,p_start,p_end,v_accounts,v_records,v_history,v_series)::text,'UTF8')),'hex'),
-  'source_ids',v_ids,'truncated',jsonb_array_length(v_records)>100);
+ FOR v_row IN SELECT r.id FROM app.economic_relationships r WHERE r.tenant_id=app.current_tenant_id()
+  AND v_ids ? r.source_id::text AND r.workspace_id=ANY(p_ids)
+  AND(r.target_id IS NULL OR(v_ids ? r.target_id::text AND r.target_workspace_id=ANY(p_ids))) ORDER BY r.id LIMIT 2501 LOOP
+  v_view=app.economic_read(p_ids,v_row.id);v_relationships=v_relationships||jsonb_build_array(v_view);
+  IF v_view->>'state' IN('candidate','needs_review') AND v_view->>'evidence_revision'=v_view->>'current_evidence_revision' AND NOT v_unresolved ?(v_view->>'source_id')
+   THEN v_unresolved=v_unresolved||jsonb_build_array(v_view->>'source_id');END IF;
+ END LOOP;
+ IF jsonb_array_length(v_relationships)>2500 THEN RAISE EXCEPTION 'Insight relationship bound exceeded' USING ERRCODE='23514';END IF;
+ FOR v_row IN SELECT p.id,p.workspace_id FROM app.planning_plans p WHERE p.tenant_id=app.current_tenant_id()
+  AND p.workspace_id=ANY(p_ids) AND p.account_ids<@p_accounts ORDER BY p.id LIMIT 101 LOOP
+  v_plan_count=v_plan_count+1;IF v_plan_count>100 THEN RAISE EXCEPTION 'Insight planning bound exceeded' USING ERRCODE='23514';END IF;
+  v_planning=v_planning||jsonb_build_array(app.planning_plan_read(v_row.workspace_id,v_row.id));
+  FOR v_source IN SELECT app.planning_occurrence_read(o.workspace_id,o.id) FROM app.planning_occurrences o
+   WHERE o.tenant_id=app.current_tenant_id() AND o.plan_id=v_row.id ORDER BY o.id LIMIT 101 LOOP
+   v_planning=v_planning||jsonb_build_array(v_source);v_occurrences=v_occurrences||jsonb_build_array(v_source->>'id');
+   IF jsonb_array_length(v_occurrences)>100 THEN RAISE EXCEPTION 'Insight planning bound exceeded' USING ERRCODE='23514';END IF;
+  END LOOP;
+ END LOOP;
+ IF jsonb_array_length(v_planning)>200 OR jsonb_array_length(v_occurrences)>100 THEN RAISE EXCEPTION 'Insight planning bound exceeded' USING ERRCODE='23514';END IF;
+ RETURN jsonb_build_object('evidence_revision',encode(sha256(convert_to(jsonb_build_array(v_authority,p_start,p_end,v_accounts,v_records,v_history,v_series,v_relationships,v_planning)::text,'UTF8')),'hex'),
+  'source_ids',v_ids||v_occurrences,'occurrence_ids',v_occurrences,'unresolved_ids',v_unresolved,'truncated',jsonb_array_length(v_records)>100);
 END $$;
 
 CREATE FUNCTION app.insight_record(p_id uuid,p_reason text) RETURNS void
@@ -163,7 +185,7 @@ BEGIN
  IF p_scope IS NULL OR p_scope!~'^[a-f0-9]{64}$' OR jsonb_typeof(p_content) IS DISTINCT FROM 'object'
   OR p_content->>'key' IS NULL OR p_content->>'key'!~'^[a-f0-9]{64}$'
   OR p_content->>'facts_revision' IS NULL OR p_content->>'facts_revision'!~'^[a-f0-9]{64}$'
-  OR v_rule IS NULL OR v_rule NOT IN('recurring_price_increase','recurring_payment_discovered','category_spend_increase','data_quality_issue')
+  OR v_rule IS NULL OR v_rule NOT IN('recurring_price_increase','recurring_payment_discovered','category_spend_increase','data_quality_issue','upcoming_confirmed_commitment','unusual_transaction','income_pattern_changed','unresolved_money_movement','account_usage_mismatch')
   OR p_content->>'rule_version' IS DISTINCT FROM 'insight-rules-v1'
   OR p_content->>'title_key' IS DISTINCT FROM v_rule||'.title' OR p_content->>'body_key' IS DISTINCT FROM v_rule||'.body'
   OR p_content->>'priority' IS DISTINCT FROM(CASE WHEN v_rule='data_quality_issue' THEN 'data_integrity' ELSE 'informational' END)
@@ -177,6 +199,11 @@ BEGIN
   WHEN 'data_quality_issue' THEN ARRAY['metric_id','status','reasons','currency']
   WHEN 'category_spend_increase' THEN ARRAY['category','currency','currency_exponent','old_amount_minor','new_amount_minor','change_minor','previous_start','previous_end_exclusive','current_start','current_end_exclusive']
   WHEN 'recurring_price_increase' THEN ARRAY['merchant','cadence','currency','currency_exponent','series_key','old_amount_minor','new_amount_minor','change_minor','previous_date','observed_date']
+  WHEN 'upcoming_confirmed_commitment' THEN ARRAY['occurrence_id','kind','minimum_minor','maximum_minor','currency','currency_exponent','due_start','due_end']
+  WHEN 'unusual_transaction' THEN ARRAY['category','amount_minor','baseline_numerator','baseline_denominator','mad_numerator','mad_denominator','currency','currency_exponent']
+  WHEN 'income_pattern_changed' THEN ARRAY['source_key','last_date','expected_date','interval_days','currency','currency_exponent']
+  WHEN 'unresolved_money_movement' THEN ARRAY['reason']
+  WHEN 'account_usage_mismatch' THEN ARRAY['reason','purpose']
   ELSE ARRAY['merchant','cadence','currency','currency_exponent','series_key'] END;
  IF NOT v_facts ?& v_fields OR(SELECT count(*) FROM jsonb_object_keys(v_facts))<>cardinality(v_fields)
   OR EXISTS(SELECT 1 FROM unnest(ARRAY['profile_revision','policy_revision']) x(k)
@@ -187,6 +214,8 @@ BEGIN
   OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(v_refs) x(id) WHERE NOT(s->'source_ids') ? id)
   OR(v_rule='data_quality_issue' AND jsonb_array_length(v_refs)<>0)
   OR(v_rule<>'data_quality_issue' AND jsonb_array_length(v_refs)=0)
+  OR(v_rule='upcoming_confirmed_commitment' AND(jsonb_array_length(v_refs)<>1 OR NOT(s->'occurrence_ids') ?(v_facts->>'occurrence_id') OR v_refs->>0 IS DISTINCT FROM v_facts->>'occurrence_id'))
+  OR(v_rule NOT IN('data_quality_issue','upcoming_confirmed_commitment') AND EXISTS(SELECT 1 FROM jsonb_array_elements_text(v_refs) x(id) WHERE(s->'occurrence_ids') ? id))
  THEN RAISE EXCEPTION 'Insight references outside source scope' USING ERRCODE='23514';END IF;
  IF v_rule='data_quality_issue' AND(v_facts->>'status' NOT IN('unknown','not_ready') OR v_facts->>'metric_id'!~'^[a-z][a-z0-9_]{0,79}$'
   OR length(v_facts->>'reasons') NOT BETWEEN 1 AND 600 OR v_facts->>'reasons'!~'^[a-z0-9_,]+$'
@@ -212,6 +241,22 @@ BEGIN
  IF v_rule='category_spend_increase' AND NOT((v_facts->>'previous_start')::date<(v_facts->>'previous_end_exclusive')::date
   AND(v_facts->>'previous_end_exclusive')::date<=(v_facts->>'current_start')::date AND(v_facts->>'current_start')::date<(v_facts->>'current_end_exclusive')::date)
  THEN RAISE EXCEPTION 'Invalid insight comparison dates' USING ERRCODE='23514';END IF;
+ IF v_rule IN('upcoming_confirmed_commitment','unusual_transaction','income_pattern_changed') AND(v_facts->>'currency' NOT IN('USD','EUR') OR v_facts->>'currency_exponent'<>'2') THEN RAISE EXCEPTION 'Invalid insight currency' USING ERRCODE='23514';END IF;
+ IF v_rule='upcoming_confirmed_commitment' THEN
+  FOREACH v_field IN ARRAY ARRAY['minimum_minor','maximum_minor'] LOOP
+   IF v_facts->>v_field!~'^[1-9][0-9]{0,18}$' OR(v_facts->>v_field)::numeric>9223372036854775807 THEN RAISE EXCEPTION 'Invalid exact commitment amount' USING ERRCODE='23514';END IF;
+  END LOOP;
+  IF(v_facts->>'minimum_minor')::numeric>(v_facts->>'maximum_minor')::numeric OR(v_facts->>'due_start')::date>(v_facts->>'due_end')::date OR v_facts->>'kind' NOT IN('bill','essential_spending','debt_payment') THEN RAISE EXCEPTION 'Invalid commitment facts' USING ERRCODE='23514';END IF;
+ END IF;
+ IF v_rule='unusual_transaction' THEN
+  FOREACH v_field IN ARRAY ARRAY['amount_minor','baseline_numerator','baseline_denominator','mad_numerator','mad_denominator'] LOOP
+   IF v_facts->>v_field!~'^(0|[1-9][0-9]{0,19})$' THEN RAISE EXCEPTION 'Invalid exact baseline' USING ERRCODE='23514';END IF;
+  END LOOP;
+  IF(v_facts->>'amount_minor')::numeric NOT BETWEEN 1 AND 9223372036854775807 OR(v_facts->>'baseline_denominator')::numeric NOT BETWEEN 1 AND 2 OR(v_facts->>'mad_denominator')::numeric NOT BETWEEN 1 AND 2 OR p_content->>'profile_revision' IS NULL OR p_content->>'policy_revision' IS NULL THEN RAISE EXCEPTION 'Invalid robust policy facts' USING ERRCODE='23514';END IF;
+ END IF;
+ IF v_rule='income_pattern_changed' AND(v_facts->>'source_key'!~'^[a-f0-9]{64}$' OR v_facts->>'interval_days'!~'^[1-9][0-9]{0,2}$' OR(v_facts->>'interval_days')::integer>366 OR(v_facts->>'last_date')::date>=(v_facts->>'expected_date')::date OR p_content->>'profile_revision' IS NULL OR p_content->>'policy_revision' IS NULL) THEN RAISE EXCEPTION 'Invalid income observation facts' USING ERRCODE='23514';END IF;
+ IF v_rule='unresolved_money_movement' AND v_facts->>'reason' NOT IN('unresolved_relationship','ambiguous_economic_flow') THEN RAISE EXCEPTION 'Invalid movement review facts' USING ERRCODE='23514';END IF;
+ IF v_rule='account_usage_mismatch' AND(v_facts->>'reason' NOT IN('business_on_personal','personal_on_business','possible_business_use','possible_personal_use') OR v_facts->>'purpose' NOT IN('personal','business','mixed','unknown')) THEN RAISE EXCEPTION 'Invalid usage review facts' USING ERRCODE='23514';END IF;
  SELECT * INTO r FROM app.insights WHERE tenant_id=app.current_tenant_id() AND key=p_content->>'key' FOR UPDATE;
  IF FOUND THEN
   IF r.scope_key<>p_scope OR r.workspace_ids<>p_ids OR r.account_ids<>p_accounts OR r.rule_id<>v_rule
@@ -221,6 +266,7 @@ BEGIN
   UPDATE app.insights SET content=p_content,facts_revision=p_content->>'facts_revision',evidence_revision=p_evidence,
    period_start=p_start,period_end_exclusive=p_end,
    state=CASE WHEN r.state='dismissed' AND NOT v_changed THEN 'dismissed' ELSE 'active' END,
+   feedback=CASE WHEN v_changed THEN NULL ELSE r.feedback END,reviewed=CASE WHEN v_changed THEN false ELSE r.reviewed END,
    revision=revision+1,updated_at=clock_timestamp() WHERE id=r.id;
   PERFORM app.insight_record(r.id,'refreshed');
  ELSE
@@ -270,6 +316,33 @@ DECLARE v_view jsonb;r app.insights;receipt app.insight_requests;v_request uuid;
   PERFORM app.insight_record(p_id,'dismissed');
  END IF;
  INSERT INTO app.insight_requests VALUES(r.tenant_id,v_request,r.id,r.workspace_ids,app.tenant_actor_id(),v_digest);
+ RETURN app.insight_read(p_ids,p_accounts,p_id);
+END $$;
+
+CREATE FUNCTION app.insight_feedback(p_ids uuid[],p_accounts uuid[],p_id uuid,p_decision jsonb) RETURNS jsonb
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE v_feedback_view jsonb;r app.insights;receipt app.insight_requests;request uuid;signature text;action text;
+BEGIN
+ v_feedback_view=app.insight_read(p_ids,p_accounts,p_id);action=p_decision->>'action';
+ IF jsonb_typeof(p_decision) IS DISTINCT FROM 'object' OR p_decision->>'confirmed' IS DISTINCT FROM 'true'
+  OR action IS NULL OR action NOT IN('helpful','not_helpful','reviewed')
+  OR p_decision->>'expected_revision' IS NULL OR p_decision->>'expected_revision'!~'^[1-9][0-9]{0,9}$'
+  OR p_decision->>'evidence_revision' IS DISTINCT FROM v_feedback_view->>'current_evidence_revision'
+  OR EXISTS(SELECT 1 FROM jsonb_object_keys(p_decision) x(k) WHERE k<>ALL(ARRAY['action','confirmed','expected_revision','evidence_revision','request_id']))
+ THEN RAISE EXCEPTION 'Insight feedback changed or invalid' USING ERRCODE='40001';END IF;
+ request=(p_decision->>'request_id')::uuid;IF request IS NULL THEN RAISE EXCEPTION 'Request identity required' USING ERRCODE='23514';END IF;
+ signature=encode(sha256(convert_to(jsonb_build_array('feedback',p_id,p_decision,app.tenant_actor_id())::text,'UTF8')),'hex');
+ SELECT * INTO receipt FROM app.insight_requests WHERE tenant_id=app.current_tenant_id() AND request_id=request;
+ IF FOUND THEN
+  IF receipt.insight_id<>p_id OR receipt.actor_id<>app.tenant_actor_id() OR receipt.digest<>signature THEN RAISE EXCEPTION 'Insight request conflict' USING ERRCODE='40001';END IF;
+  RETURN app.insight_read(p_ids,p_accounts,p_id);
+ END IF;
+ SELECT * INTO r FROM app.insights WHERE tenant_id=app.current_tenant_id() AND id=p_id FOR UPDATE;
+ IF r.revision<>(p_decision->>'expected_revision')::bigint THEN RAISE EXCEPTION 'Insight revision changed' USING ERRCODE='40001';END IF;
+ UPDATE app.insights SET feedback=CASE WHEN action='reviewed' THEN feedback ELSE action END,
+  reviewed=reviewed OR action='reviewed',revision=revision+1,updated_at=clock_timestamp() WHERE id=p_id;
+ PERFORM app.insight_record(p_id,'feedback');
+ INSERT INTO app.insight_requests VALUES(r.tenant_id,request,r.id,r.workspace_ids,app.tenant_actor_id(),signature);
  RETURN app.insight_read(p_ids,p_accounts,p_id);
 END $$;
 

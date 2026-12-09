@@ -4,15 +4,18 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
+from fractions import Fraction
 from typing import Literal
 from uuid import UUID
 
 from fincopilot_financial_domain.economic_contributions import Contributions
 from fincopilot_financial_domain.errors import FinancialValidation
+from fincopilot_financial_domain.income_cashflow import IncomeReport
 from fincopilot_financial_domain.metric_readiness import MetricReadiness
 from fincopilot_financial_domain.money import MAX_MINOR, Money
 from fincopilot_financial_domain.period_trends import TrendReport
+from fincopilot_financial_domain.planning_inputs import Occurrence
 from fincopilot_financial_domain.recurring_series import DetectionReport
 
 VERSION = "insight-rules-v1"
@@ -21,6 +24,11 @@ Rule = Literal[
     "recurring_payment_discovered",
     "category_spend_increase",
     "data_quality_issue",
+    "upcoming_confirmed_commitment",
+    "unusual_transaction",
+    "income_pattern_changed",
+    "unresolved_money_movement",
+    "account_usage_mismatch",
 ]
 RULES = frozenset(
     {
@@ -28,6 +36,11 @@ RULES = frozenset(
         "recurring_payment_discovered",
         "category_spend_increase",
         "data_quality_issue",
+        "upcoming_confirmed_commitment",
+        "unusual_transaction",
+        "income_pattern_changed",
+        "unresolved_money_movement",
+        "account_usage_mismatch",
     }
 )
 
@@ -57,6 +70,36 @@ def _validate_facts(rule: str, facts: dict[str, str]) -> None:
             "current_end_exclusive",
         },
         "data_quality_issue": {"metric_id", "status", "reasons", "currency"},
+        "upcoming_confirmed_commitment": {
+            "occurrence_id",
+            "kind",
+            "minimum_minor",
+            "maximum_minor",
+            "currency",
+            "currency_exponent",
+            "due_start",
+            "due_end",
+        },
+        "unusual_transaction": {
+            "category",
+            "amount_minor",
+            "baseline_numerator",
+            "baseline_denominator",
+            "mad_numerator",
+            "mad_denominator",
+            "currency",
+            "currency_exponent",
+        },
+        "income_pattern_changed": {
+            "source_key",
+            "last_date",
+            "expected_date",
+            "interval_days",
+            "currency",
+            "currency_exponent",
+        },
+        "unresolved_money_movement": {"reason"},
+        "account_usage_mismatch": {"reason", "purpose"},
     }[rule]
     if set(facts) != expected or any(not value for value in facts.values()):
         raise FinancialValidation("Invalid closed insight facts")
@@ -69,9 +112,86 @@ def _validate_facts(rule: str, facts: dict[str, str]) -> None:
         ):
             raise FinancialValidation("Invalid data quality insight facts")
         return
+    if rule in {"unresolved_money_movement", "account_usage_mismatch"}:
+        if rule == "account_usage_mismatch" and (
+            facts["reason"]
+            not in {
+                "business_on_personal",
+                "personal_on_business",
+                "possible_business_use",
+                "possible_personal_use",
+            }
+            or facts["purpose"] not in {"personal", "business", "mixed", "unknown"}
+        ):
+            raise FinancialValidation("Invalid account usage review facts")
+        if rule == "unresolved_money_movement" and facts["reason"] not in {
+            "unresolved_relationship",
+            "ambiguous_economic_flow",
+        }:
+            raise FinancialValidation("Invalid money movement review facts")
+        return
     if facts["currency_exponent"] != "2":
         raise FinancialValidation("Invalid insight currency exponent")
     Money(0, facts["currency"], 2)
+    if rule == "upcoming_confirmed_commitment":
+        try:
+            UUID(facts["occurrence_id"])
+            low, high = int(facts["minimum_minor"]), int(facts["maximum_minor"])
+            if (
+                any(
+                    re.fullmatch(r"[1-9][0-9]{0,18}", facts[key]) is None
+                    for key in ("minimum_minor", "maximum_minor")
+                )
+                or not 0 < low <= high <= MAX_MINOR
+                or date.fromisoformat(facts["due_start"]) > date.fromisoformat(facts["due_end"])
+                or facts["kind"] not in {"bill", "essential_spending", "debt_payment"}
+            ):
+                raise ValueError
+        except ValueError:
+            raise FinancialValidation("Invalid verified commitment facts") from None
+    if rule == "unusual_transaction":
+        if (
+            any(
+                re.fullmatch(r"(?:0|[1-9][0-9]{0,19})", facts[key]) is None
+                for key in (
+                    "amount_minor",
+                    "baseline_numerator",
+                    "baseline_denominator",
+                    "mad_numerator",
+                    "mad_denominator",
+                )
+            )
+            or any(
+                int(facts[key]) > (MAX_MINOR if key == "amount_minor" else 2 * MAX_MINOR)
+                for key in ("amount_minor", "baseline_numerator", "mad_numerator")
+            )
+            or min(
+                int(facts["amount_minor"]),
+                int(facts["baseline_denominator"]),
+                int(facts["mad_denominator"]),
+            )
+            <= 0
+            or int(facts["baseline_denominator"]) not in {1, 2}
+            or int(facts["mad_denominator"]) not in {1, 2}
+        ):
+            raise FinancialValidation("Invalid exact robust baseline")
+    if rule == "income_pattern_changed":
+        try:
+            if (
+                re.fullmatch(r"[a-f0-9]{64}", facts["source_key"]) is None
+                or re.fullmatch(r"[1-9][0-9]{0,2}", facts["interval_days"]) is None
+                or not 1 <= int(facts["interval_days"]) <= 366
+                or not date.fromisoformat(facts["last_date"])
+                < date.fromisoformat(facts["expected_date"])
+                or (
+                    date.fromisoformat(facts["expected_date"])
+                    - date.fromisoformat(facts["last_date"])
+                ).days
+                != int(facts["interval_days"])
+            ):
+                raise ValueError
+        except ValueError:
+            raise FinancialValidation("Invalid income observation dates") from None
     if "series_key" in facts and (
         re.fullmatch(r"[a-f0-9]{64}", facts["series_key"]) is None
         or len(facts["merchant"]) > 200
@@ -132,11 +252,43 @@ class CurrencyThreshold:
 
 
 @dataclass(frozen=True, slots=True)
+class ObservationPolicy:
+    """Explicit cohort settings; no operational defaults or universal guidance."""
+
+    minimum_history: int
+    absolute_increase_minor: int
+    mad_multiplier_numerator: int
+    mad_multiplier_denominator: int
+    income_delay_days: int
+
+    def __post_init__(self) -> None:
+        if (
+            any(
+                type(value) is not int
+                for value in (
+                    self.minimum_history,
+                    self.absolute_increase_minor,
+                    self.mad_multiplier_numerator,
+                    self.mad_multiplier_denominator,
+                    self.income_delay_days,
+                )
+            )
+            or not 3 <= self.minimum_history <= 99
+            or not 1 <= self.absolute_increase_minor <= MAX_MINOR
+            or not 1 <= self.mad_multiplier_numerator <= 1000
+            or not 1 <= self.mad_multiplier_denominator <= 1000
+            or not 0 <= self.income_delay_days <= 31
+        ):
+            raise FinancialValidation("Explicit bounded robust observation policy required")
+
+
+@dataclass(frozen=True, slots=True)
 class RulePolicy:
     policy_id: str
     version: int
     thresholds: tuple[CurrencyThreshold, ...]
     dashboard_limit: int = 5
+    observation: "ObservationPolicy | None" = None
 
     def __post_init__(self) -> None:
         if (
@@ -150,6 +302,9 @@ class RulePolicy:
             or len({value.currency for value in self.thresholds}) != len(self.thresholds)
             or type(self.dashboard_limit) is not int
             or not 1 <= self.dashboard_limit <= 25
+            or (
+                self.observation is not None and not isinstance(self.observation, ObservationPolicy)
+            )
         ):
             raise FinancialValidation("Invalid immutable insight policy")
 
@@ -160,6 +315,7 @@ class RulePolicy:
             self.version,
             [vars_for_threshold(value) for value in self.thresholds],
             self.dashboard_limit,
+            self.observation,
         )
 
     def threshold(self, currency: str, exponent: int) -> CurrencyThreshold | None:
@@ -279,6 +435,10 @@ def evaluate(
     trends: TrendReport | None = None,
     policy: RulePolicy | None = None,
     readiness: tuple[MetricReadiness, ...] = (),
+    occurrences: tuple[Occurrence, ...] = (),
+    reporting_date: date | None = None,
+    income: IncomeReport | None = None,
+    unresolved_refs: tuple[UUID, ...] = (),
 ) -> InsightBatch:
     """Inputs are current internal producer results; the repository reauthorizes."""
     if (
@@ -295,10 +455,197 @@ def evaluate(
         or type(readiness) is not tuple
         or len(readiness) > 100
         or any(not isinstance(value, MetricReadiness) for value in readiness)
+        or type(occurrences) is not tuple
+        or len(occurrences) > 100
+        or any(not isinstance(value, Occurrence) for value in occurrences)
+        or len({value.id for value in occurrences}) != len(occurrences)
+        or (reporting_date is not None and type(reporting_date) is not date)
+        or (income is not None and not isinstance(income, IncomeReport))
+        or type(unresolved_refs) is not tuple
+        or len(unresolved_refs) > 100
+        or any(type(value) is not UUID for value in unresolved_refs)
     ):
         raise FinancialValidation("Invalid bounded current insight inputs")
     sources = {value.record.posting.id: value for value in observations}
     items: dict[str, Insight] = {}
+    for occurrence in occurrences:
+        if (
+            reporting_date is None
+            or occurrence.state != "confirmed"
+            or occurrence.kind == "expected_income"
+            or occurrence.amount is None
+            or occurrence.due is None
+            or occurrence.due.start < reporting_date
+        ):
+            continue
+        unit = occurrence.amount.minimum
+        item = _insight(
+            scope_key,
+            "upcoming_confirmed_commitment",
+            occurrence.id,
+            {
+                "occurrence_id": str(occurrence.id),
+                "kind": occurrence.kind,
+                "minimum_minor": str(unit.amount_minor),
+                "maximum_minor": str(occurrence.amount.maximum.amount_minor),
+                "currency": unit.currency,
+                "currency_exponent": str(unit.currency_exponent),
+                "due_start": occurrence.due.start.isoformat(),
+                "due_end": occurrence.due.end.isoformat(),
+            },
+            (occurrence.id,),
+        )
+        items[item.key] = item
+    for value in observations:
+        posting = value.record.posting
+        if posting.status != "posted":
+            continue
+        attribution = value.record.attribution
+        if attribution is not None and attribution.review_state == "candidate":
+            reasons = set(attribution.reasons) & {
+                "business_on_personal",
+                "personal_on_business",
+                "possible_business_use",
+                "possible_personal_use",
+            }
+            if (
+                reasons
+                and "inputs_changed" not in attribution.reasons
+                and "manual_conflict" not in attribution.reasons
+            ):
+                item = _insight(
+                    scope_key,
+                    "account_usage_mismatch",
+                    posting.id,
+                    {"reason": sorted(reasons)[0], "purpose": attribution.purpose},
+                    (posting.id,),
+                )
+                items[item.key] = item
+        if posting.id in unresolved_refs:
+            item = _insight(
+                scope_key,
+                "unresolved_money_movement",
+                posting.id,
+                {"reason": "unresolved_relationship"},
+                (posting.id,),
+            )
+            items[item.key] = item
+        elif any(part.kind == "unresolved" for part in value.parts) and posting.economic_type in {
+            "transfer",
+            "credit_card_repayment",
+            "owner_related",
+        }:
+            item = _insight(
+                scope_key,
+                "unresolved_money_movement",
+                posting.id,
+                {"reason": "ambiguous_economic_flow"},
+                (posting.id,),
+            )
+            items[item.key] = item
+    settings = policy.observation if policy else None
+    if settings is not None:
+        for value in observations:
+            posting = value.record.posting
+            category = value.record.category.category_code
+            if not any(
+                proof.metric_id == "gross_spending"
+                and proof.comparison_eligible
+                and not proof.missing_requirements
+                and (proof.currency, proof.exponent)
+                == (posting.amount.currency, posting.amount.currency_exponent)
+                for proof in readiness
+            ):
+                continue
+            if (
+                posting.status != "posted"
+                or len(value.parts) != 1
+                or value.parts[0].kind != "expense"
+                or value.record.category.needs_review
+                or category in {"expenses.unknown", "unknown"}
+            ):
+                continue
+            historical = [
+                other
+                for other in observations
+                if other.record.posting.account_id == posting.account_id
+                and other.record.posting.workspace_id == posting.workspace_id
+                and other.record.posting.amount.currency == posting.amount.currency
+                and other.record.posting.date < posting.date
+                and other.record.posting.status == "posted"
+                and other.record.category.category_code == category
+                and not other.record.category.needs_review
+                and len(other.parts) == 1
+                and other.parts[0].kind == "expense"
+            ]
+            if len(historical) < settings.minimum_history:
+                continue
+            amounts = sorted(
+                Fraction(-other.record.posting.amount.amount_minor) for other in historical
+            )
+            median = _median(amounts)
+            mad = _median(sorted(abs(amount - median) for amount in amounts))
+            robust_delta = -posting.amount.amount_minor - median
+            if robust_delta < settings.absolute_increase_minor or robust_delta <= mad * Fraction(
+                settings.mad_multiplier_numerator, settings.mad_multiplier_denominator
+            ):
+                continue
+            facts = {
+                "category": category,
+                "amount_minor": str(-posting.amount.amount_minor),
+                "baseline_numerator": str(median.numerator),
+                "baseline_denominator": str(median.denominator),
+                "mad_numerator": str(mad.numerator),
+                "mad_denominator": str(mad.denominator),
+                "currency": posting.amount.currency,
+                "currency_exponent": str(posting.amount.currency_exponent),
+            }
+            item = _insight(
+                scope_key,
+                "unusual_transaction",
+                posting.id,
+                facts,
+                tuple(other.record.posting.id for other in historical) + (posting.id,),
+            )
+            items[item.key] = item
+    if (
+        settings is not None
+        and income is not None
+        and reporting_date is not None
+        and income.request.start <= reporting_date < income.request.end_exclusive
+    ):
+        for income_group in income.groups:
+            if (
+                not income_group.income.comparison_eligible
+                or income_group.income.missing_requirements
+                or income_group.income.complete is None
+            ):
+                continue
+            for source in income_group.sources:
+                if (
+                    source.transaction_count < settings.minimum_history
+                    or len(source.interval_days) < 2
+                    or len(set(source.interval_days)) != 1
+                    or not source.observed_dates
+                    or not 1 <= source.interval_days[0] <= 366
+                    or not set(source.transaction_ids) <= sources.keys()
+                ):
+                    continue
+                expected = max(source.observed_dates) + timedelta(days=source.interval_days[0])
+                if reporting_date < expected + timedelta(days=settings.income_delay_days):
+                    continue
+                facts = {
+                    "source_key": _hash(source.key),
+                    "last_date": max(source.observed_dates).isoformat(),
+                    "expected_date": expected.isoformat(),
+                    "interval_days": str(source.interval_days[0]),
+                    "currency": income_group.currency,
+                    "currency_exponent": str(income_group.currency_exponent),
+                }
+                item = _insight(
+                    scope_key, "income_pattern_changed", source.key, facts, source.transaction_ids
+                )
+                items[item.key] = item
     for candidate in recurring.candidates:
         if len(candidate.transaction_ids) != len(candidate.source_revisions) or len(
             set(candidate.transaction_ids)
@@ -469,11 +816,41 @@ def evaluate(
     )
 
 
+def _median(values: list[Fraction]) -> Fraction:
+    middle = len(values) // 2
+    return values[middle] if len(values) % 2 else (values[middle - 1] + values[middle]) / 2
+
+
 def render(item: Insight) -> tuple[str, str]:
     """English plain text reference templates. Future clients must render as text."""
     if not isinstance(item, Insight):
         raise FinancialValidation("Invalid insight template input")
     facts = dict(item.facts)
+    if item.rule_id == "upcoming_confirmed_commitment":
+        return (
+            "Confirmed upcoming commitment",
+            f"Your confirmed {facts['kind']} is due {facts['due_start']} through {facts['due_end']}, between {facts['minimum_minor']} and {facts['maximum_minor']} minor units of {facts['currency']}.",
+        )
+    if item.rule_id == "unusual_transaction":
+        return (
+            "Observed purchase differs from prior activity",
+            f"This {facts['category']} purchase is larger than the configured robust historical baseline. Review its evidence; this is not a fraud determination.",
+        )
+    if item.rule_id == "income_pattern_changed":
+        return (
+            "Usual income timing differs",
+            f"A previously regular income stream expected around {facts['expected_date']} has not appeared in the currently covered observations. It may be delayed; no lost income is assumed.",
+        )
+    if item.rule_id == "unresolved_money_movement":
+        return (
+            "Review unresolved money movement",
+            "Review this current ambiguous flow or relationship candidate to improve your reports. No transfer is automatically confirmed.",
+        )
+    if item.rule_id == "account_usage_mismatch":
+        return (
+            "Review account usage",
+            f"An existing purpose review flag ({facts['reason']}) may need attention. This does not determine tax treatment or change the source transaction.",
+        )
     if item.rule_id == "recurring_price_increase":
         return (
             "Observed payment increased",

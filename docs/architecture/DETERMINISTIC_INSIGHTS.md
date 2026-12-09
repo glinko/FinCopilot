@@ -1,7 +1,7 @@
 # Current deterministic insight evidence — P2-14
 
 Internal `insight_rules.refresh(context, selection, evaluated_at, profile=...,`
-`reporting_date=..., policy=..., periods=...)` composes the actual P2-10 recurring
+`reporting_date=..., policy=..., periods=..., plan_id=...)` composes the actual P2-10 recurring
 producer, canonical P2-06 contributions, optional P2-09 comparable periods and
 P2-13 metric readiness in one current verified tenant transaction. It creates no
 HTTP route, frontend calculator, provider call, LLM request, worker or external
@@ -15,14 +15,30 @@ data flow. Source facts and manual classification/recurring decisions are retain
 | `recurring_payment_discovered` | The same current moderate series/source requirements; no annual/low-evidence/hint-only/repayment/transfer/financing promotion. Previously confirmed, dismissed, paused, ended or incompatible manual states do not become new discoveries. The neutral template says may recur and asks for review, not a confirmed obligation. |
 | `category_spend_increase` | Actual P2-09 category contributor with comparable complete periods, positive baseline and defined exact relative ratio. Both explicitly configured absolute and relative thresholds must be met. Periods, exact amounts/currency and actual source references are retained. Partial observed differences and unknown category cannot create a definitive comparison. |
 | `data_quality_issue` | Actual current P2-13 `unknown`/`not_ready` prerequisite result with a named missing requirement. It has no fabricated monetary value or invented stale age. Its priority precedes discretionary-spending observations. |
+| `upcoming_confirmed_commitment` | Actual P2-11 current calendar for the explicit selected plan and reporting date. Only confirmed future bill/debt/essential occurrences with explicit exact amount/date ranges; settled, pending-matched, dismissed, changed or unknown inputs are withheld. Evidence references are authorized occurrence IDs, not fictional transaction IDs. |
+| `unusual_transaction` | Actual posted economic expense and same-account/workspace/currency/category prior expenses, with complete eligible P2-13 spending coverage for that currency. Explicit versioned sample count, absolute threshold and median-absolute-deviation multiplier. No fraud claim. |
+| `income_pattern_changed` | Actual P2-08 income source with sufficient observations, at least two equal positive date intervals, current complete eligible income coverage and explicit delay policy. The reporting date lies in the covered interval. Neutral timing observation, never a lost-paycheck assertion. |
+| `unresolved_money_movement` | Actual current P2-04/05 candidate relationship with selected scoped references, or an unresolved contribution with an explicit transfer/repayment/owner-related classification. No amount-only matching or automatic confirmation. |
+| `account_usage_mismatch` | Actual P1 attribution assessment reason: business_on_personal, personal_on_business, possible_business_use or possible_personal_use. Current candidate review only; stale/conflicting/acknowledged inputs do not become new flags. No tax conclusion or source rewrite. |
 
-The wider phase rule table also gives example consumers needing future producers:
-upcoming confirmed commitments require the separately implemented P2-11 calendar;
-cash-shortfall requires actual P2-12 liquidity; unusual-transaction/income-change
-rules need their own validated comparable baselines; money-movement and usage
-prompts need explicit current scoped producer adapters. They are not registered as
-fake callable rules or inferred from an unavailable producer in this slice. Later
-UI/integration delivery can compose those verified producers under the same engine.
+The remaining tenth phase family, potential cash shortfall, requires the actual
+P2-12 ready baseline estimate and dated minimum-headroom producer. It is not
+implemented or registered as a fake READY adapter. P2-14 remains in_progress
+until this real prerequisite and its adapter are delivered and checked. P2-12
+owns the calculation; completing the insight adapter remains P2-14 work, rather
+than an implicit UI/integration deferral. The three named matrix cases are minimum
+evidence obligations, not an approved reduction of the phase rule catalogue.
+
+`ObservationPolicy(minimum_history, absolute_increase_minor,
+mad_multiplier_numerator, mad_multiplier_denominator, income_delay_days)` is
+optional explicit versioned configuration within RulePolicy. No values are
+operational defaults. Prior sample size is3..99; delay0..31 days. An anomaly
+requires exact positive difference >= absolute threshold and strictly greater
+than the configured rational multiple of MAD. Median and MAD use exact fractions,
+including a zero-MAD baseline. Income requires the explicit minimum sample size
+and identical positive observed intervals; delay meets the inclusive configured
+boundary. These conservative rules do not claim representative cohort tuning.
+Clock changes alone are excluded from income-event facts/dismissal identity.
 
 `RulePolicy(policy_id, version, thresholds, dashboard_limit)` is an internal trusted
 configuration object, not a client policy selector. Its immutable content revision
@@ -85,6 +101,15 @@ has one effect; another request payload/subject conflicts. Replay rechecks live
 rights and source authority. Source correction/removal changes current proof and
 withdraws stored content even before an explicit rebuild. Dismissal can still
 record suppression using current scope/proof without disclosing old facts.
+
+`InsightFeedback` adds action `helpful`, `not_helpful` or `reviewed` to the same
+explicit revision/proof/request confirmation. `feedback(...)` reauthorizes and
+records latest minimal usefulness feedback plus a reviewed marker, immutable
+history and idempotent request receipt. It preserves dismissed/resolved state and
+changes no financial source, classification, relationship or planning decision.
+Meaningfully changed facts reset feedback/review markers; unchanged refresh keeps
+them. P2-15 owns transport and P2-19 actual review presentation; snooze is optional
+and absent. Captured non-quality delivery still withholds old financial facts.
 
 Captured `get/list_insights/history` are not fresh period or recurrence producers.
 Quantitative/recurrence content is withheld on captured delivery and requires an

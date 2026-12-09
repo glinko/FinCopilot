@@ -11,6 +11,7 @@ from fincopilot_api.tenancy import TenantScope
 from fincopilot_financial_domain.errors import FinancialValidation
 from fincopilot_financial_domain.insight_rules import (
     CurrencyThreshold,
+    ObservationPolicy,
     RulePolicy,
     evaluate,
     render,
@@ -26,12 +27,76 @@ from fincopilot_financial_domain.period_trends import (
     TrendGroup,
     TrendReport,
 )
+from fincopilot_financial_domain.planning_inputs import AmountRange, DateRange, Occurrence
 from fincopilot_financial_domain.recurring_series import DetectionReport
 
 SCOPE = "b" * 64
 THRESHOLD = CurrencyThreshold("USD", 2, 200, 1, 5, 1500)
 POLICY = RulePolicy("synthetic-insight-examples", 1, (THRESHOLD,), 2)
 EMPTY = DetectionReport((), (), ())
+
+
+def test_confirmed_upcoming_range_is_exact_and_settlement_or_unknowns_withhold():
+    occurrence = Occurrence(
+        UUID(int=90),
+        UUID(int=91),
+        "bill",
+        AmountRange(Money(5000, "USD", 2), Money(6000, "USD", 2)),
+        DateRange(date(2026, 11, 4), date(2026, 11, 6)),
+    )
+    batch = evaluate(SCOPE, EMPTY, (), occurrences=(occurrence,), reporting_date=date(2026, 11, 1))
+    (item,) = batch.items
+    assert item.rule_id == "upcoming_confirmed_commitment"
+    assert dict(item.facts)["maximum_minor"] == "6000"
+    assert item.evidence_refs == (occurrence.id,)
+    assert "5000 and 6000" in render(item)[1]
+    for change in (
+        {"state": "settled"},
+        {"state": "matched_pending"},
+        {"state": "needs_review"},
+        {"amount": None},
+        {"due": None},
+        {"kind": "expected_income"},
+    ):
+        assert not evaluate(
+            SCOPE,
+            EMPTY,
+            (),
+            occurrences=(replace(occurrence, **change),),
+            reporting_date=date(2026, 11, 1),
+        ).items
+    changed = evaluate(
+        SCOPE,
+        EMPTY,
+        (),
+        occurrences=(
+            replace(occurrence, amount=AmountRange(Money(7000, "USD", 2), Money(7000, "USD", 2))),
+        ),
+        reporting_date=date(2026, 11, 2),
+    ).items[0]
+    assert changed.key == item.key and changed.facts_revision != item.facts_revision
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        (2, 100, 3, 1, 1),
+        (3, 0, 3, 1, 1),
+        (3, 100, 0, 1, 1),
+        (3, 100, 3, 0, 1),
+        (3, 100, 3, 1, -1),
+        (True, 100, 3, 1, 1),
+    ],
+)
+def test_robust_observation_policy_requires_explicit_valid_bounded_values(values):
+    with pytest.raises(FinancialValidation):
+        ObservationPolicy(*values)
+
+
+def test_observation_settings_bind_versioned_policy_without_becoming_money_facts():
+    first = replace(POLICY, observation=ObservationPolicy(3, 100, 3, 1, 1))
+    second = replace(first, observation=ObservationPolicy(3, 100, 4, 1, 1))
+    assert first.revision != second.revision
 
 
 def trend(*, comparable=True, ratio=ExactRatio(1, 5), previous=1000, current=1200):
