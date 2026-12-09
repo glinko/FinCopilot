@@ -17,6 +17,13 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_analytics_history_proof import trusted_history_source as trusted_history_source
 from test_analytics_races import run_fenced_read
+from test_period_trends import DATASET as TREND_SOURCE
+from test_period_trends import EVALUATED as TREND_EVALUATED
+from test_period_trends import PAIR as TREND_PERIODS
+from test_period_trends import PROFILE as TREND_PROFILE
+from test_period_trends import acquire as acquire_trend_source
+from test_period_trends import classify_acquired
+from test_period_trends import query as trend_query
 from test_recurring_series import (
     END,
     EVALUATED,
@@ -365,3 +372,58 @@ async def test_private_insight_tables_and_fixed_function_acl_are_not_app_write_a
             )
         ).one()
     assert tuple(row) == (True, ["search_path=pg_catalog, pg_temp"], False, False)
+
+
+@pytest.mark.parametrize("trusted_history_source", [TREND_SOURCE], indirect=True)
+async def test_category_rule_reuses_actual_two_period_contributors_and_requires_both_thresholds(
+    insight_ledger,
+    trusted_history_source,
+):
+    ledger = insight_ledger
+    await acquire_trend_source(ledger, trusted_history_source)
+    cash = trusted_history_source[2]["cash"]
+    rows = await classify_acquired(ledger, cash)
+    choice = await trend_query(ledger, accounts=(cash,))
+    before = await bank_digest(ledger)
+
+    async def actual(policy):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            return await insight_rules.refresh(
+                context,
+                choice,
+                TREND_EVALUATED,
+                profile=TREND_PROFILE,
+                reporting_date=TREND_PERIODS.current.start,
+                policy=policy,
+                periods=TREND_PERIODS,
+            )
+
+    boundary = RulePolicy(
+        "independent-category-both-boundaries",
+        1,
+        (CurrencyThreshold("USD", 2, 16500, 33, 59, 1500),),
+    )
+    result = await actual(boundary)
+    category = of_rule(result, "category_spend_increase")
+    facts = category.content["facts"]
+    assert facts["old_amount_minor"] == "29500"
+    assert facts["new_amount_minor"] == "46000" and facts["change_minor"] == "16500"
+    assert facts["currency"] == "USD" and facts["category"].startswith("expenses.food")
+    assert set(category.content["evidence_refs"]) == {str(row.id) for row in rows}
+    assert category.period_start == TREND_PERIODS.previous.start
+    assert category.period_end_exclusive == TREND_PERIODS.current.end_exclusive
+    for name, version, threshold in (
+        (
+            "independent-category-stricter-absolute",
+            2,
+            CurrencyThreshold("USD", 2, 16501, 33, 59, 1500),
+        ),
+        (
+            "independent-category-stricter-relative",
+            3,
+            CurrencyThreshold("USD", 2, 16500, 34, 59, 1500),
+        ),
+    ):
+        suppressed = await actual(RulePolicy(name, version, (threshold,)))
+        assert all(item.rule_id != "category_spend_increase" for item in suppressed.items)
+    assert await bank_digest(ledger) == before
