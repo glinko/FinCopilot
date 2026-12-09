@@ -40,6 +40,8 @@ calendar items, future required outflows, separate conditional income, raw-input
 qualification and reserve preparation. Future income is always excluded from primary
 outflows; unknown income affects only conditional_missing. Its latest possible
 date must lie inside the selected horizon to be an eligible conditional inflow.
+An overdue unreceived income remains in the calendar with conditional date review;
+it cannot be credited again as a future inflow until its date is explicitly revised.
 Unknown critical outflow/reserve/coverage withholds input readiness. Input readiness
 is not cash/freshness readiness. estimate is always null: P2-12 owns the separately
 authorized short-horizon calculation and its additional evidence requirements.

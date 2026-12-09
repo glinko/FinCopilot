@@ -122,3 +122,30 @@ def test_conditional_income_that_may_arrive_after_horizon_is_not_counted():
     assert result.conditional_income == ()
     assert result.conditional_missing == ("income_date_range_crosses_horizon",)
     assert result.estimate is None
+
+
+def test_overdue_unreceived_income_is_not_a_future_conditional_inflow():
+    account = uuid4()
+    inputs = domain.PlanningInput(
+        uuid4(),
+        (account,),
+        "USD",
+        2,
+        START,
+        START + timedelta(days=10),
+        (),
+        domain.Coverage(True, True, True),
+    )
+    income = domain.Occurrence(
+        uuid4(),
+        account,
+        "expected_income",
+        domain.AmountRange(Money(100, "USD", 2), Money(100, "USD", 2)),
+        domain.DateRange(START - timedelta(days=2), START - timedelta(days=1)),
+    )
+    result = domain.prepare(inputs, (income,), START)
+    assert result.readiness == "ready"
+    assert result.conditional_income == ()
+    assert result.conditional_missing == ("income_date_requires_review",)
+    assert result.calendar[0].presentation == "overdue_unmatched"
+    assert result.estimate is None

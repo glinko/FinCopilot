@@ -229,7 +229,9 @@ def prepare(
             calendar.append(CalendarEntry(item, "needs_review"))
             continue
         if item.kind == "expected_income":
-            if item.due.end < inputs.end_exclusive:
+            if item.due.end < evaluated_on:
+                conditional_missing.add("income_date_requires_review")
+            elif item.due.end < inputs.end_exclusive:
                 income.append(item)
             else:
                 conditional_missing.add("income_date_range_crosses_horizon")
