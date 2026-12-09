@@ -30,7 +30,7 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.fixture
-async def trusted_history_source(ledger, migration_engine):
+async def trusted_history_source(ledger, migration_engine, request):
     factory, actor, _, workspace, *_ = ledger
     url = os.environ.get("FINCOPILOT_SCENARIO_WORKER_DATABASE_URL") or os.environ.get(
         "FINCOPILOT_WORKER_DATABASE_URL"
@@ -42,7 +42,7 @@ async def trusted_history_source(ledger, migration_engine):
             text("SELECT configuration_ref FROM app.provider_namespaces WHERE id=:id"),
             {"id": factory.kw["info"]["namespace_id"]},
         )
-    provider = MockProvider()
+    provider = MockProvider(dataset=getattr(request, "param", None))
     context = ProviderContext(
         NamespaceIdentity(
             workspace.tenant_id, factory.kw["info"]["namespace_id"], "mock", "synthetic", reference
