@@ -344,6 +344,7 @@ DECLARE result jsonb;workspace uuid;selected uuid;proof jsonb;roots jsonb='[]';c
   proof=app.privacy_owner_proof(p_tenant,p_actor,selected,true);IF proof IS NULL THEN RETURN NULL;END IF;
   roots=roots||jsonb_build_array(jsonb_build_array(selected,proof));
  END LOOP;
+ IF roots='[]'::jsonb THEN RETURN result;END IF;
  RETURN jsonb_set(result,'{proof}',result->'proof'||jsonb_build_object('economic_roots',roots));
 END $$;
 REVOKE ALL ON FUNCTION app.privacy_scope_authority(uuid,uuid,text,jsonb) FROM PUBLIC,fincopilot_app;
