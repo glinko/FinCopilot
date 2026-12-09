@@ -1,30 +1,78 @@
 """Real restricted recurrence lifecycle and privacy; no completeness flag fixtures."""
 
 import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import privacy, recurring_series
+from fincopilot_api import enrichment, finance, privacy, recurring_series
+from fincopilot_api.providers.contracts import ProviderTransaction
+from fincopilot_api.providers.mock import MockDataset
 from fincopilot_api.settings import load_migration_settings
+from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
+from fincopilot_financial_domain.metric_readiness import ClockRule, MetricProfile, MetricRule
+from fincopilot_financial_domain.models import SourceFacts
+from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from test_analytics_history_proof import trusted_history_source as trusted_history_source
 from test_analytics_races import run_fenced_read
+from test_balance_sync import sync_source as sync_source
 from test_economic_contributions import contribution_ledger as contribution_ledger
 from test_economic_relationship_invariants import economic_ledger as economic_ledger
+from test_enrichment import NOW as ENRICHMENT_TIME
+from test_enrichment import complete as complete_enrichment
+from test_enrichment import enriched as enriched
+from test_enrichment import prepare as prepare_enrichment
+from test_enrichment import store as store_enrichment
 from test_finance import ledger as ledger
+from test_initial_sync import execute_page, start
+from test_initial_sync import sandbox as sandbox
+from test_initial_sync import source as source
 from test_privacy import clear_financial_consent
 from test_privacy_lifecycle import action_for, claim, finish, request_job
 from test_privacy_lifecycle import lifecycle_http as lifecycle_http
 from test_privacy_lifecycle import lifecycle_worker as lifecycle_worker
+from test_reconciliation import mock_binding as mock_binding
+from test_reconciliation import recon_source as recon_source
+from test_spending_analytics import category
 from test_transfer_matching import account, bank_digest, manual_type, selection, write
 
 pytestmark = pytest.mark.integration
 EVALUATED = datetime(2026, 11, 1, 12, tzinfo=timezone.utc)
 START, END = date(2026, 8, 1), date(2026, 11, 1)
 TABLES = ("recurring_requests", "recurring_history", "recurring_series")
+FINITE_SOURCE = MockDataset(
+    tuple(
+        ProviderTransaction(
+            account_id="cash",
+            external_id=f"independent-recurring-finite-{month}",
+            facts=SourceFacts(
+                Money(-1599, "USD", 2),
+                "debit_negative",
+                date(2026, month, 15),
+                merchant_name="Independent acquired monthly subscription",
+            ),
+        )
+        for month in (8, 9, 10)
+    ),
+    START,
+    END,
+    EVALUATED - timedelta(minutes=1),
+)
+SOURCE_PROFILE = MetricProfile(
+    "independent-recurring-actual-acquisition",
+    "fixture-v1",
+    tuple(
+        MetricRule(
+            name,
+            history=ClockRule(timedelta(hours=2), frozenset({"mock-bounded-snapshot-v1"})),
+        )
+        for name in ("gross_spending", "economic_income", "net_cash_movement")
+    ),
+)
 
 
 @pytest.fixture
@@ -396,3 +444,96 @@ async def test_scoped_erasure_removes_series_history_and_receipts_preserving_oth
                 == -1599
             )
     assert (await current(ledger, business, retained.id)).id == retained.id
+
+
+@pytest.mark.parametrize("trusted_history_source", [FINITE_SOURCE], indirect=True)
+async def test_actual_finite_mock_acquisition_proves_only_its_fresh_monthly_interval(
+    recurring_ledger, trusted_history_source
+):
+    ledger = recurring_ledger
+    worker_source, reader, accounts = trusted_history_source
+
+    async def acquire():
+        hint = await start(ledger, worker_source, kind="historical")
+        for _ in range(10):
+            outcome = await execute_page(worker_source[1], hint, worker_source[2], reader)
+            if outcome == "complete":
+                return
+        raise AssertionError("Finite real source did not complete within its bounded pages")
+
+    await acquire()
+    choice = await selected(ledger, accounts=(accounts["cash"],))
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "workspace", [ledger[3].id])
+        records = await finance.list_transactions(context, scope, limit=100)
+    acquired = [row for row in records if row.account_id == accounts["cash"].id]
+    assert len(acquired) == 3
+    for row in acquired:
+        await manual_type(ledger, row, "expense")
+        await category(ledger, row, "expenses.utilities")
+    # Refresh the genuine source head after manual decisions; no proof row is
+    # inserted or edited by the fixture consumer.
+    await acquire()
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        actual = await recurring_series.refresh(context, choice, EVALUATED, profile=SOURCE_PROFILE)
+    assert len(actual.detection.candidates) == len(actual.items) == 1
+    candidate = actual.detection.candidates[0]
+    assert candidate.cadence == "monthly" and candidate.evidence_level == "moderate"
+    assert candidate.status == "inferred" and candidate.missing_requirements == ()
+    assert set(candidate.transaction_ids) == {row.id for row in acquired}
+    assert candidate.typical_amount == Money(1599, "USD", 2)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        stale = await recurring_series.refresh(
+            context, choice, EVALUATED + timedelta(days=40), profile=SOURCE_PROFILE
+        )
+    stale_candidate = stale.detection.candidates[0]
+    assert stale_candidate.evidence_level == "low"
+    assert stale_candidate.status not in {"possibly_inactive", "ended"}
+    assert stale_candidate.missing_requirements
+    await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
+    with pytest.raises(FinancialAccessDenied):
+        await current(ledger, choice, actual.items[0].id)
+
+
+@pytest.mark.parametrize("change", ["latest_false", "route_off", "source_revision"])
+async def test_actual_current_enrichment_hint_is_low_evidence_and_never_backfilled_after_change(
+    recurring_ledger, enriched, change
+):
+    ledger = recurring_ledger
+    await manual_type(ledger, enriched[1], "expense")
+    scope = await prepare_enrichment(ledger, enriched)
+    positive = complete_enrichment().model_copy(update={"recurring": True})
+    await store_enrichment(ledger, scope, positive)
+    choice = await selection(
+        ledger,
+        accounts=(ledger[8],),
+        start=date(2026, 11, 1),
+        end_exclusive=date(2026, 12, 1),
+    )
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        actual = await recurring_series.refresh(context, choice, ENRICHMENT_TIME)
+    assert len(actual.detection.candidates) == len(actual.items) == 1
+    candidate = actual.detection.candidates[0]
+    assert candidate.transaction_ids == (enriched[1].id,)
+    assert candidate.evidence_level == "low" and candidate.status == "needs_review"
+    assert candidate.cadence == "ambiguous" and candidate.next_expected is None
+    assert actual.items[0].state != "confirmed"
+    if change == "latest_false":
+        await store_enrichment(
+            ledger,
+            scope,
+            complete_enrichment(ENRICHMENT_TIME + timedelta(minutes=1)),
+        )
+    elif change == "route_off":
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await enrichment.configure(
+                context, enriched[0], ledger[8].id, scope.route_revision, False, uuid4()
+            )
+    else:
+        await write(ledger, "synthetic-enrichment", -1200, expected=enriched[1].source_revision)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        after = await recurring_series.refresh(
+            context, choice, ENRICHMENT_TIME + timedelta(minutes=2)
+        )
+    assert after.detection.candidates == ()
+    assert after.items == ()
