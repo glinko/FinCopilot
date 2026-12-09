@@ -322,7 +322,19 @@ async def test_unknown_owner_related_and_unselected_original_do_not_create_suppo
     await manual_type(ledger, owner, "owner_related")
     selected = await selection(ledger, accounts=(ledger[8],))
     before = await bank_digest(ledger)
-    assert (await offers(ledger, selected, refund)).items == ()
+    offered = await offers(ledger, selected, refund)
+    # A larger credit may be partially matched to this visible debit after an
+    # explicit review; the unselected original supplies no candidate or proof.
+    assert offered.anchor.id == refund.id
+    assert tuple(item.purchase.id for item in offered.items) == (unknown.id,)
+    candidate = offered.items[0]
+    assert candidate.source_id == unknown.id and candidate.target_id == refund.id
+    assert candidate.purchase.account_id == ledger[8].id
+    assert candidate.purchase.amount == Money(-800, "USD", 2)
+    assert candidate.auto_confirm_eligible is False
+    assert candidate.relationship_id is None and candidate.state is None
+    assert offered.next_cursor is None
+    assert str(purchase.id) not in repr(offered) and str(peer.id) not in repr(offered)
     result = await current(ledger, selected, refund, unknown, owner)
     assert {value.record.posting.id: amounts(value) for value in result.items} == {
         refund.id: {"unresolved": 3000},
