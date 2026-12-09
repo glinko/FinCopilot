@@ -218,6 +218,7 @@ BEGIN
   IF r.content=p_content AND r.evidence_revision=p_evidence AND r.state<>'resolved' THEN RETURN app.insight_read(p_ids,p_accounts,r.id);END IF;
   v_changed=r.content->'facts' IS DISTINCT FROM v_facts OR r.content->'evidence_refs' IS DISTINCT FROM v_refs;
   UPDATE app.insights SET content=p_content,facts_revision=p_content->>'facts_revision',evidence_revision=p_evidence,
+   period_start=p_start,period_end_exclusive=p_end,
    state=CASE WHEN r.state='dismissed' AND NOT v_changed THEN 'dismissed' ELSE 'active' END,
    revision=revision+1,updated_at=clock_timestamp() WHERE id=r.id;
   PERFORM app.insight_record(r.id,'refreshed');

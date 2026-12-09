@@ -5,6 +5,9 @@ from datetime import date
 from uuid import UUID
 
 import pytest
+from fincopilot_api.analytics_scope import AnalyticsQuery, OwnerSelection
+from fincopilot_api.insight_rules import _identity_scope
+from fincopilot_api.tenancy import TenantScope
 from fincopilot_financial_domain.errors import FinancialValidation
 from fincopilot_financial_domain.insight_rules import (
     CurrencyThreshold,
@@ -157,3 +160,30 @@ def test_unrecognized_quality_reason_or_state_cannot_enter_a_verified_template()
     )
     with pytest.raises(FinancialValidation):
         evaluate(SCOPE, EMPTY, (), readiness=(proof,))
+
+
+def test_dismissal_identity_does_not_bind_rotating_authority_or_report_clock():
+    tenant = TenantScope(UUID(int=1), UUID(int=2), 1, 1, "tenant_user")
+    query = AnalyticsQuery(
+        view="personal",
+        workspace_ids=(UUID(int=3),),
+        account_ids=(UUID(int=4),),
+        start=date(2026, 1, 1),
+        end_exclusive=date(2026, 2, 1),
+    )
+    first = OwnerSelection(query, tenant, (UUID(int=4),), "a" * 64, "b" * 64)
+    changed = replace(
+        first,
+        tenant=replace(tenant, membership_version=2),
+        scope_key="c" * 64,
+        authority_revision="d" * 64,
+    )
+    assert _identity_scope(first) == _identity_scope(changed)
+    changed = replace(
+        changed,
+        query=query.model_copy(
+            update={"start": date(2026, 2, 1), "end_exclusive": date(2026, 3, 1)}
+        ),
+    )
+    assert _identity_scope(first) == _identity_scope(changed)
+    assert _identity_scope(first) != _identity_scope(replace(first, account_ids=(UUID(int=5),)))

@@ -73,3 +73,22 @@ P2-22 extends the same scoped privacy routines. P2-12 owns shortfall calculation
 P2-11 planning inputs do not become an automatic required producer for the four
 independent rules. Broader Phase3 authoring and load testing stay deferred; no new
 phase acceptance or default financial threshold is inferred.
+
+
+## Pre-native review corrections
+
+Schema audit corrected the own insight source-window query to join the actual
+current transaction_versions; canonical transactions headers have no date column.
+Complete source proof covers both actual period windows and filters before LIMIT.
+A truncated union withholds quantitative/recurrence claims and sets an explicit
+warning instead of storing references beyond captured evidence.
+
+Separate stable financial identity now excludes rotating OwnerSelection cache/
+authority and account display metadata. Source proof and captured window still
+refresh under live rights; unchanged dismissal survives non-meaningful changes.
+The appended boundary test checks membership/cache/report-date changes versus a
+real account-scope change. Mypy2 source files passes after these corrections.
+The new13-case owned unit file imports actual API, and this isolated parallel
+branch lacks peer0039; collection correctly fails missingp211_0039 until root
+combines the real migration. No stub/skip or fake passing result is introduced;
+root executes this final case on the combined actual source before native closure.

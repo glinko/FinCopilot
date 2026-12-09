@@ -49,6 +49,12 @@ category/period. Relevant facts and source IDs bind a separate `facts_revision`;
 evaluation time, source-receipt/history clocks, policy tuning and authorization
 hash alone do not constitute meaningful new facts. Evidence proof is independent
 and must remain current at every generation/delivery/review. Identical keys dedupe.
+The financial identity uses tenant/user, selected workspace/account IDs, view,
+basis, currency and pending selection. It excludes rotating authorization/cache
+keys, membership versions, display names and rolling observation dates. Category
+comparison separately binds its actual periods. Each refresh updates its captured
+source window/proof; stable identity never bypasses current authorization.
+
 The full bounded batch is persisted; `batch.dashboard` selects a small explicit
 limit after deterministic data-integrity priority. Full list pagination is separate.
 
@@ -61,6 +67,9 @@ tenant reconciliation and account quality fences, revalidate current Owner,
 consent, canonical accounts and actual source scope, then bind canonical facts,
 taxonomy, history acquisition and protected recurring-state revisions. The
 combined comparison date span is explicit and bounded; filtering precedes LIMIT.
+A truncated combined source window withholds quantitative/recurrence claims and
+returns insight_evidence_scope_truncated while retaining only actual producer
+quality issues. References outside the captured proof never enter a claim.
 There is no copied canonical source ledger or cross-tenant/recipient projection.
 
 `refresh` returns newly evaluated current facts and atomically upserts/deduplicates

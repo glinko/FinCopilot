@@ -81,6 +81,22 @@ def _params(selection: OwnerSelection) -> dict[str, object]:
     }
 
 
+def _identity_scope(selection: OwnerSelection) -> str:
+    """Stable financial grouping, never the current authorization/cache token."""
+    query = selection.query
+    return digest(
+        "insight-financial-identity-v1",
+        selection.tenant.tenant_id,
+        selection.tenant.user_id,
+        query.view,
+        query.workspace_ids,
+        selection.account_ids,
+        query.basis,
+        query.currency,
+        query.include_pending,
+    )
+
+
 async def _selected(
     context: VerifiedTenantTransaction, selection: OwnerSelection
 ) -> OwnerSelection:
@@ -93,7 +109,7 @@ async def _selected(
 def _visible(selection: OwnerSelection, raw: object) -> InsightView:
     value = InsightView.model_validate(raw)
     if (
-        value.scope_key != selection.scope_key
+        value.scope_key != _identity_scope(selection)
         or not set(value.account_ids) <= set(selection.account_ids)
         or not set(value.workspace_ids) <= set(selection.query.workspace_ids)
     ):
@@ -154,11 +170,19 @@ async def refresh(
         if periods is not None
         else None
     )
+    start = min(selection.query.start, periods.previous.start) if periods else selection.query.start
+    end = (
+        max(selection.query.end_exclusive, periods.current.end_exclusive)
+        if periods
+        else selection.query.end_exclusive
+    )
+    proof = await _scope(context, selection, start, end)
+    truncated = window.truncated or recurring.truncated or bool(proof["truncated"])
     batch = evaluate(
-        selection.scope_key,
-        detection,
-        window.items,
-        trends=trend.report if trend else None,
+        _identity_scope(selection),
+        replace(detection, candidates=()) if truncated else detection,
+        () if truncated else window.items,
+        trends=trend.report if trend is not None and not truncated else None,
         policy=policy,
         readiness=readiness.groups,
     )
@@ -174,9 +198,11 @@ async def refresh(
             )
         ),
     )
-    start = min(selection.query.start, periods.previous.start) if periods else selection.query.start
-    end = selection.query.end_exclusive
-    proof = await _scope(context, selection, start, end)
+    if truncated:
+        batch = replace(
+            batch,
+            warnings=tuple(sorted(set(batch.warnings + ("insight_evidence_scope_truncated",)))),
+        )
     items = []
     for item in batch.items:
         content = {
@@ -192,7 +218,7 @@ async def refresh(
                 **_params(selection),
                 "start": start,
                 "end": end,
-                "scope": selection.scope_key,
+                "scope": _identity_scope(selection),
                 "content": json.dumps(content),
                 "evidence": proof["evidence_revision"],
             },
@@ -203,7 +229,7 @@ async def refresh(
         "SELECT app.insight_finish(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:scope,CAST(:keys AS text[]),:start,:end,:evidence)",
         {
             **_params(selection),
-            "scope": selection.scope_key,
+            "scope": _identity_scope(selection),
             "keys": [value.key for value in batch.items],
             "start": start,
             "end": end,
@@ -225,7 +251,7 @@ async def refresh(
             evaluated_at,
         ),
         evaluated_at,
-        window.truncated or recurring.truncated,
+        truncated,
     )
 
 
@@ -340,7 +366,12 @@ async def list_insights(
     raw = await scalar(
         context,
         "SELECT app.insight_list(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:scope,:limit,:cursor)",
-        {**_params(selection), "scope": selection.scope_key, "limit": limit, "cursor": cursor},
+        {
+            **_params(selection),
+            "scope": _identity_scope(selection),
+            "limit": limit,
+            "cursor": cursor,
+        },
     )
     page = InsightPage.model_validate(raw)
     items = [
