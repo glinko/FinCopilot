@@ -176,3 +176,27 @@ Any other concrete producer absence remains explicit. These are P214 remaining
 requirements, not an invented transfer to P215/19 nor a new approval question.
 P211 verification/closure is assessed independently. No claim of complete P214,
 13closed steps or full catalogue delivery is made by this checkpoint.
+
+Actual b72552ce02947b984bdcc3b667eccc47c53766b6: full Linux quality passed
+1355units/81.99s, mypy176sourcefiles,260format+93unchanged legacy;167repository/
+9.988s(one existing Windows DPAPI omission),22bootstrap/0.012s,26infra/0.461s.
+Clean1/3.24s,0006upgrade1/1.51s,privacy prepare1/14.22s and actual suppression/
+verification/readiness503-liveness200 passed. Strict four partial receipts were
+verified at this exact clean native HEAD before later checkout changes. Their
+validator isf0fdfcc101ec19a189df5211a6d803230a54ef2a541caa268a740473d3fdc157.
+Unit XMLb566457b3561f6a75446eb3854c99ace365e9659be254e5f887b532bb987ba8a;
+clean46260d33453a299154d5fbb1ae4c3923c3228194ad041183724b87b0a217c0b8;
+recoverye3dad12f65cd5244cbfe93e08ca16cacbe65a41c97a296c7b5032b3d7b1089e1;
+privacy91ffae91301775316998555b02426e5e338a74eba8e0bab4138534e181383d91.
+
+Its worker exited1:288passed/738.00s, unknown-date persistence now passed.
+The actual pending/posted alias case failed before assertions with StopIteration: 
+shared synthetic reader used scope.accounts[0], whose order depends on random
+UUIDs; trusted source contains USD cash and EUR account. Own bounded fixture
+reader now explicitly uses authorized external cash and real start/execute_page
+normalization/reconciliation. No source SQL, completeness attestation or relaxed
+settlement assertion. Repair cdc1380 affects only this own test file, also fixing
+the identical account-order assumption in the other acquired reconciliation case.
+No passing289receipt, later OpenAPI or scanner result is claimed from b725.
+Fresh final verification follows integration of this repair and the approved
+remaining feasible P214 rules/feedback; full P214 still requires actual P212.
