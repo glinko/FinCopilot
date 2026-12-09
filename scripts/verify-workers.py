@@ -284,6 +284,7 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_transfer_matching.py",
                     "tests/backend/integration/test_economic_contributions.py",
                     "tests/backend/integration/test_spending_analytics.py",
+                    "tests/backend/integration/test_spending_recipient.py",
                     "tests/backend/integration/test_attribution.py",
                     "tests/backend/integration/test_data_quality.py",
                     "tests/backend/integration/test_initial_sync.py",

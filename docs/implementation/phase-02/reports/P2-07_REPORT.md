@@ -61,3 +61,53 @@ phase acceptance or real database evidence. New8PG cases collected only. Source
 migration trialc99404a runs on existing native isolated resources while remaining
 Owner/recipient scenarios are independently authored. Earlier36migration bytes
 remain untouched. No load or hosted customer/provider readiness claim.
+
+## First native migration trial and final producer pin
+
+Atc99404aae4eca250456227152afec43c34384e8f actual existing Linux Python3.12.3,
+verify-backend.py --isolated-only --migration-checks exited0: clean1/3.34s,
+protected0006restore/current0037upgrade1/1.92s, privacy checkpoint1/5.25s plus
+actual suppress/verify restore and sanitized outage503/liveness200. Source-bound
+private migration receipts/logs are under /srv/fincopilot/deployment-records/
+p20607-migration-evidence-c99404a and p20607-migration-c99404a.log. This is a trial
+before later consumer/purpose fixes; final complete source must be revalidated.
+Test resources are nonce-owned, synthetic, existing configured dev VM only.
+Read-only resource discovery:5925MiB total,4375MiB available,6150MiB free disk;
+operatorPython3.12.3, pinned imagePython3.12.16. No sizing change or load claim.
+
+Final static review additionally reproduced an actual legacy writer allowing
+confirmed purpose inconsistent with finalized allocation purposes/selected target
+kind. Shared pure purpose_current now enforces current purpose agreement; P207
+withholds economic-purpose assignment for contradiction while account/source
+facts remain unchanged. Root P213 reuses the SAME predicate, not a second money
+engine or fictitious allocated flag. Selected target context type is checked only
+through already authorized current Owner workspace metadata; no hidden target
+lookups/grants. New independent real-writer negative covers this normalization.
+A new target_kinds type annotation initially failed targeted mypy; corrected to
+explicit dict[UUID,str], then2files passed. Current5changed/new producer files
+mypy pass; backend/domain/test Ruff pass, targeted81unit/0.70s pass. Remaining
+native consumer regression, final unit additions and receipt verification pending.
+
+## Final pre-native freeze
+
+Independent final new unit set62passed/0.59s; cross-review re-execution62/0.57s.
+Root current combined readiness/economic/spending90passed/0.67s. Actual22newPG
+identities collected (10economic,9Owner spending including two legacy parameters,
+3actualrecipient) in0.84s; collection is NOT execution. Static exact evidence
+inventory now requires112task /224worker-broker identities; no skips/thresholds
+relaxed. Validator16+evidence-export12repository tests passed. All36sealed
+migrations compared byte-for-byte to acceptedbcd8839 and fingerprints, passed.
+Hygiene926textfiles and backend/domain/test Ruff passed; producer5files mypy passed.
+
+The final new empty-needs_review pure test first failed61pass/1fail because its
+unfiltered E oracle incorrectly expected a targeted-view zero. Corrected BOTH
+approved views: unfiltered known expense stays exactly1000 in UNKNOWN purpose,
+no personal attribution/complete total; selected Personal target view has gross0
+and unresolved1000. No source or assertion threshold was changed to hide this;
+052c929 now verifies both contracts. This is a missing-filter oracle correction,
+not a product regression or a new broad financial semantics decision.
+
+All producer/test ownership lanes frozen after source-bound static review with no
+remaining confirmed issue. Full native current-source check is next; task status
+stays in_progress until actual evidence and documentation close. Existing load,
+provider/commercial/P0security and phase-review boundaries remain unchanged.

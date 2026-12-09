@@ -185,7 +185,7 @@ async def contributions(
         raise FinancialValidation("Invalid contribution response")
     # Type is context metadata of the already selected current Owner workspaces,
     # not an extra grant. Never fetch hidden/unselected allocation target metadata.
-    target_kinds = dict(
+    target_kinds: dict[UUID, str] = dict(
         (
             await context.session.execute(
                 text(

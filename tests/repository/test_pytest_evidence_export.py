@@ -95,7 +95,7 @@ class PytestEvidenceExport(unittest.TestCase):
         payload = EXPORT.sanitize_report(self.report, "workers-task-checks", VALIDATOR)
         raw = base64.b64decode(payload["xml"])
         self.assertNotIn(SECRET.encode(), raw)
-        self.assertEqual(payload["cases"], 202)
+        self.assertEqual(payload["cases"], 224)
         self.assertEqual(payload["skipped"], 0)
         self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
         report, receipt = EXPORT.paths(self.directory, "workers-task-checks")

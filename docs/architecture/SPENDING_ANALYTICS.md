@@ -30,7 +30,13 @@ on top. `economic_purpose` projects actual CURRENT finalized confirmed allocatio
 filters may select personal/business/unknown and currently selected Owner target
 workspaces. Financial attribution grants no access to a target or the rest of a
 personal account. Stale/nonfinalized allocation amounts are not applied to a new
-source. Mixed recognized+unresolved economic slices cannot be proportionally
+source. The shared purpose_current predicate also requires actual allocation
+purposes to agree with the protected current personal/business/mixed decision.
+Legacy-writer contradictions remain unassigned unresolved money, never silently
+choose a business portion. Business targets in the currently selected Owner
+workspaces must actually be business workspaces; the collector qualifies a
+contradictory target for review without fetching hidden target metadata or
+rewriting stored decisions. Mixed recognized+unresolved economic slices cannot be proportionally
 assigned to business/personal amounts without evidence: actual selected allocation
 amounts remain unresolved, preserving their exact money. A fully supported single
 economic kind can use actual allocations without proration.

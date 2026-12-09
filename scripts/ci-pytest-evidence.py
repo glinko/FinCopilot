@@ -878,6 +878,106 @@ TRANSFER_MATCHING_IDENTITIES = frozenset(
         ),
     ]
 )
+ECONOMIC_CONTRIBUTION_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_confirmed_financing_principal_and_explicit_interest_stay_separate",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_current_refund_uses_its_own_month_and_authorized_out_of_period_reference",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_partial_and_multiple_refunds_conserve_source_and_reject_actual_overmatch",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_concurrent_refund_confirmation_cannot_double_consume_a_purchase",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_refund_rejection_idempotency_and_source_change_keep_current_evidence_truthful",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_confirmed_refund_becomes_unresolved_after_original_source_correction",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_unknown_owner_related_and_unselected_original_do_not_create_supported_income",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_current_contribution_scope_and_refund_search_deny_revoked_or_other_owner",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_explicit_partial_credit_larger_than_original_retains_unresolved_remainder",
+        ),
+        (
+            "tests.backend.integration.test_economic_contributions",
+            "test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_current_evidence",
+        ),
+    ]
+)
+SPENDING_ANALYTICS_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_historical_golden_spending_matches_source_and_purpose_axes",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_refund_in_next_month_produces_negative_net_without_rewriting_purchase",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_current_mixed_allocation_is_exact_and_multiple_currency_sources_stay_separate",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_mock_history_and_current_personal_proof_enable_only_the_verified_period",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_unassigned_economic_purpose_remains_visible_under_default_targets_and_revocation",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_later_enrichment_cannot_replace_the_current_manual_spending_category",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_current_personal_pending_survives_purpose_filters_without_posted_spending",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_legacy_personal_classification_and_business_allocation_stay_unresolved[False]",
+        ),
+        (
+            "tests.backend.integration.test_spending_analytics",
+            "test_actual_legacy_personal_classification_and_business_allocation_stay_unresolved[True]",
+        ),
+    ]
+)
+SPENDING_RECIPIENT_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_spending_recipient",
+            "test_spending_recipient_uses_deduplicated_current_eight_field_grants",
+        ),
+        (
+            "tests.backend.integration.test_spending_recipient",
+            "test_spending_recipient_withholds_real_unproven_derived_overlap",
+        ),
+        (
+            "tests.backend.integration.test_spending_recipient",
+            "test_spending_recipient_rechecks_grant_revoke_and_rejects_owner_impersonation",
+        ),
+    ]
+)
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
@@ -890,6 +990,9 @@ TASK_CHECK_IDENTITIES = (
     | METRIC_PENDING_IDENTITIES
     | METRIC_RECIPIENT_IDENTITIES
     | TRANSFER_MATCHING_IDENTITIES
+    | ECONOMIC_CONTRIBUTION_IDENTITIES
+    | SPENDING_ANALYTICS_IDENTITIES
+    | SPENDING_RECIPIENT_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -1041,6 +1144,9 @@ REQUIRED_INTEGRATION = (
     | METRIC_PENDING_IDENTITIES
     | METRIC_RECIPIENT_IDENTITIES
     | TRANSFER_MATCHING_IDENTITIES
+    | ECONOMIC_CONTRIBUTION_IDENTITIES
+    | SPENDING_ANALYTICS_IDENTITIES
+    | SPENDING_RECIPIENT_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {
