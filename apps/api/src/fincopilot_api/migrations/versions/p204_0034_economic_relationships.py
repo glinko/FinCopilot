@@ -404,7 +404,7 @@ ALTER FUNCTION app.demo_reset_batch(uuid,text) RENAME TO demo_reset_batch_pre_ec
 REVOKE ALL ON FUNCTION app.demo_reset_batch_pre_economic(uuid,text) FROM PUBLIC,fincopilot_app;
 CREATE FUNCTION app.demo_reset_batch(p_id uuid,p_instance text) RETURNS integer
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE d app.demo_datasets;resource record;connections uuid[];selected uuid[];removed integer;
+DECLARE d app.demo_datasets;resource record;connection_ids uuid[];selected uuid[];removed integer;
 BEGIN
  -- Every relationship mutation uses this same mutex. Keep it through the
  -- original atomic reset loop so no new receipt can race a completed drain.
@@ -423,15 +423,15 @@ BEGIN
    AND c.namespace=d.owner_user_id AND c.provider='mock' FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Demo provenance denied' USING ERRCODE='42501';END IF;
  END LOOP;
- SELECT coalesce(array_agg(connection_id),'{}'::uuid[]) INTO connections FROM app.demo_resources
-  WHERE tenant_id=d.tenant_id AND dataset_id=d.id;
- IF EXISTS(SELECT 1 FROM app.connections WHERE tenant_id=d.tenant_id AND provider_namespace_id=d.namespace_id
-  AND NOT(id=ANY(connections))) THEN RAISE EXCEPTION 'Unregistered source retained' USING ERRCODE='42501';END IF;
- PERFORM id FROM app.accounts WHERE tenant_id=d.tenant_id AND connection_id=ANY(connections) ORDER BY id FOR UPDATE;
+ SELECT coalesce(array_agg(r.connection_id),'{}'::uuid[]) INTO connection_ids FROM app.demo_resources r
+  WHERE r.tenant_id=d.tenant_id AND r.dataset_id=d.id;
+ IF EXISTS(SELECT 1 FROM app.connections c WHERE c.tenant_id=d.tenant_id AND c.provider_namespace_id=d.namespace_id
+  AND NOT(c.id=ANY(connection_ids))) THEN RAISE EXCEPTION 'Unregistered source retained' USING ERRCODE='42501';END IF;
+ PERFORM a.id FROM app.accounts a WHERE a.tenant_id=d.tenant_id AND a.connection_id=ANY(connection_ids) ORDER BY a.id FOR UPDATE;
  SELECT array_agg(id ORDER BY id) INTO selected FROM(
   SELECT r.id FROM app.economic_relationships r WHERE r.tenant_id=d.tenant_id AND EXISTS(
    SELECT 1 FROM app.transactions t JOIN app.accounts a ON(a.tenant_id,a.id)=(t.tenant_id,t.account_id)
-    WHERE t.tenant_id=d.tenant_id AND t.id IN(r.source_id,r.target_id) AND a.connection_id=ANY(connections))
+    WHERE t.tenant_id=d.tenant_id AND t.id IN(r.source_id,r.target_id) AND a.connection_id=ANY(connection_ids))
   ORDER BY r.id LIMIT 128 FOR UPDATE OF r) bounded;
  IF cardinality(selected)>0 THEN
   -- The existing deferred completion guard still forbids committing only child
