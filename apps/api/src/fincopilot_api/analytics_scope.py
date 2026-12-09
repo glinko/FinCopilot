@@ -150,7 +150,7 @@ async def select_owner(context: VerifiedTenantTransaction, query: AnalyticsQuery
     )
     if not isinstance(proof, str) or not re.fullmatch(r"[a-f0-9]{64}", proof):
         raise FinancialValidation("Invalid authority proof")
-    kinds = dict(
+    kinds: dict[UUID, str] = dict(
         (
             await context.session.execute(
                 text(
@@ -326,11 +326,9 @@ async def validate_owner_cache(
     context: VerifiedTenantTransaction, selection: OwnerSelection, cached: OwnerWindow
 ) -> OwnerWindow:
     current = await owner_records(context, selection, cached.cursor, cached.limit)
-    if (
-        cached.scope_key != current.scope_key
-        or cached.cache_key != current.cache_key
-        or cached.revision != current.revision
-    ):
+    if cached.scope_key != current.scope_key:
+        raise FinancialAccessDenied("Cached analytics scope denied")
+    if cached.cache_key != current.cache_key or cached.revision != current.revision:
         raise FinancialConflict("Cached analytics changed")
     return current  # Never deliver caller-supplied cached financial payloads.
 
@@ -455,7 +453,7 @@ async def resolve_recipient_evidence(
         if value["id"] == str(reference.object_id):
             if reference.revision != digest("recipient-evidence-v1", current.scope_key, value):
                 raise FinancialConflict("Evidence revision changed")
-            return value
+            return dict(value)
     raise FinancialAccessDenied("Evidence access denied")
 
 
@@ -463,6 +461,8 @@ async def validate_recipient_cache(
     context: VerifiedTenantTransaction, selection: RecipientSelection, cached: RecipientSummary
 ) -> RecipientSummary:
     current = await recipient_summary(context, selection)
-    if cached.scope_key != current.scope_key or cached.cache_key != current.cache_key:
+    if cached.scope_key != current.scope_key:
+        raise FinancialAccessDenied("Cached analytics scope denied")
+    if cached.cache_key != current.cache_key:
         raise FinancialConflict("Cached analytics changed")
     return current
