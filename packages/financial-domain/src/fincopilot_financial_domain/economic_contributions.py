@@ -320,6 +320,7 @@ def evaluate(
     supported: dict[Kind, int] = {}
     conflict = False
     snapshot_conflict = False
+    current_capacity = 0
     for evidence in relationships:
         link, source, target = evidence.link, evidence.source, evidence.target
         if not _current(evidence, posting):
@@ -328,6 +329,7 @@ def evaluate(
         if own != posting:
             snapshot_conflict = True
             continue
+        current_capacity += link.matched.amount_minor
         if link.kind in {"owner_transfer_candidate", "reimbursement_candidate"}:
             conflict = True
             continue
@@ -390,6 +392,8 @@ def evaluate(
             conflict = True
             continue
         supported[kind] = supported.get(kind, 0) + link.matched.amount_minor
+    if current_capacity > abs(posting.amount.amount_minor):
+        raise FinancialValidation("Current relationships exceed source capacity")
     if snapshot_conflict:
         return whole("unresolved", "current_source_snapshot_conflict")
     if conflict:
@@ -397,8 +401,6 @@ def evaluate(
     if manual is not None:
         return whole(manual, "current_manual_classification")
     consumed = sum(supported.values())
-    if consumed > abs(posting.amount.amount_minor):
-        return whole("unresolved", "relationship_amounts_exceed_source")
     if not supported:
         return whole("unresolved", "economic_meaning_unconfirmed")
     sign = -1 if posting.amount.amount_minor < 0 else 1
