@@ -238,3 +238,20 @@ If P2-12/14 introduces another migration head, retain both sealed histories and
 add a reviewed empty merge revision, then rerun combined migration/restore and
 affected regressions before deployment. Keep MODERN disabled until its actual
 consumer is ready. No automatic next task, main merge or review rollout.
+
+### Completion metadata validation and handoff receipt
+
+Metadata candidate5db9faf changes only five approved documentation/projection/
+manifest files after tested dde832c. All application, migration, test, harness,
+generated client and dependency bytes are identical to the frozen tested source.
+Actual metadata verification:29progress units/8.75s, syntax/link hygiene and
+git diff --check pass. A new private committed snapshot validates all nine phases,
+checkpointP2-26 and13of52listed completions; mandatory denominator/percentage stay
+null. It points P2-26 acceptance to actual tested dde832c. The snapshot was generated
+only in protected deployment-records, never published to the live portal.
+
+The final report receipt is documentation-only. Source is handed off through
+`codex/p2-26-presentation-preference` in the existing GitHub repository, without
+main merge, deployment, source rewriting or automatic consumer dispatch. Hosted
+Actions results, if triggered by branch publication, are separate from the actual
+native results above and are not predeclared successful.
