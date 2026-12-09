@@ -1,0 +1,79 @@
+# P2-11 / P2-14 bounded parallel implementation
+
+## Authorization, source and ownership
+
+Maintainer explicitly requests P2-11 from main and P2-14 in parallel if compatible,
+with subagents (2026-12-09). Both are eligible within the accepted Phase2 plan:
+P211 reuses P202/P210; P214 reuses verified P209/P210/P213. Real P211/P212 planning
+results are not fabricated for insight examples needing those future producers.
+No phase acceptance, extra task, app deployment, main modification, GitHub push,
+Actions dispatch, load/1M, external provider/paid/worker activation or infra change.
+Standing roadmap-only closure refresh remains separate from application rollout.
+
+Base main and origin/main verified clean at
+94d7d4048585eb9b5d5886f7fe0df0bdb2b80c4b. Actual application sourceeed686b, schema
+p210_0038, review/synthetic. Earlier pack runtime statement corrected factually,
+not by altering old test/acceptance evidence. Original dirty checkout and four
+snapshots retained; no source changes there. Closed CR0001 and effective step,
+advisory, execution, documentation and planning rules inspected.
+
+| Owner | Worktree/branch | Exclusive files |
+| --- | --- | --- |
+| Root | p21114-integration / codex/p2-11-14-planning-insights | Common manifests/reports/progress/security, harness registry/source fingerprints, privacy restore and final serial integration |
+| P211 implementer | p211-planning / codex/p211-planning-inputs | New planning_inputs domain/API,0039, own units, PLANNING_INPUTS contract and task audit report |
+| P214 implementer | p214-insights / codex/p214-insight-rules | New insight_rules domain/API,0040, own units, DETERMINISTIC_INSIGHTS contract and task audit report |
+| Independent tests | p21114-tests / codex/p21114-independent-tests | New independent planning/insight unit oracles and real PostgreSQL files only |
+
+Migrations serialize p210_0038 → p211_0039 → p214_0040. P211 owns first-consumer
+privacy section8 and *_pre_planning wrappers; P214 chains section9 and
+*_pre_insights after coordinating signatures. No predecessor migration edit. Root
+is sole SSH/Docker operator and owns common resource/operation locks; agents use
+local synthetic unit/collection checks. Peer commits integrated one at a time.
+
+## Reconciliation and intended acceptance
+
+Reuse exact Money, current canonical source/Owner/consent/tenant selection,
+protected series review, periods and actual metric readiness. Compatible adaptation:
+new derived plan/occurrence and insight lifecycles with stable identities, CAS and
+request replay, first-consumer export/erase/reset/restore. No second financial
+ledger, new role, HTTP/client/UI or global freshness/monetary default. P212 owns
+Safe to Spend, P215 transport and P219 calendar/review UI.
+
+P211 preserves gross obligation and requires review when source amount, settlement
+or actual balance-reflection proof is unknown/incompatible. A matching pending or
+posted item does not itself attest its effect on an available-cash snapshot.
+Explicit coverage/reserve semantics and expected income remain separate; primary
+future planning excludes every inflow under ADR025. Unknown is not zero.
+
+P214 derives actual producer facts with versioned explicit thresholds, exact
+parameters and current scoped proof. Relevant fact identity is distinct from
+technical evaluation/receipt clocks, so unchanged dismissed facts do not resurface.
+No LLM, unsupported permanent-price/cancellation/fraud claim or financial advice.
+
+## Validation plan and current evidence
+
+Independent peer baseline:85 existing recurrence/trend units pass at main94d7d40
+in22.39s (exit0); this is local pure evidence, not PostgreSQL or hosted proof.
+Root baseline, implementation results, actual native restricted PG/broker, clean
+and legacy upgrade, privacy restore, lint/type/security evidence remain pending.
+No generated code or collection result is a complete task. Required case IDs:
+F2-035/040/041, OCC-01, LIQ-03; F2-043/044/057.
+
+## Documentation and rolling-wave assessment
+
+Required: own architecture contracts, task evidence, shared first-consumer access/
+classification/retention and threats; exact schema/restore/reset/harness source
+inputs; main README/ROADMAP/phase pack/reconciliation and public progress at closure.
+No API/OpenAPI regeneration unless a real transport change appears (not planned).
+Actual11 of52 listed steps closed; at most13 listed after verified pair, not an
+approved mandatory percentage. No50%/75% milestone or Phase2 closure inferred.
+Phase3 provisional specification retained; comprehensive authoring remains deferred.
+Phase4 standalone detail remains the existing later planning proposal, no new pack.
+API-EXT-01 remains the P215 planning question; no external auth changes here.
+
+## Recovery checkpoint
+
+Status: in_progress. New isolated worktrees created from exact main. Three peers
+are assigned nonoverlapping implementation/test files. No tests of new behavior
+yet claimed. Root will record exact source and evidence before closure; no further
+P212/P215 task is automatically started by this bounded pair.

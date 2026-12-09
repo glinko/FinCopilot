@@ -124,7 +124,7 @@ tasks:
   report: reports/P2-10_REPORT.md
 - id: P2-11
   name: Planning inputs and commitments calendar
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
@@ -157,7 +157,7 @@ tasks:
   report: reports/P2-13_REPORT.md
 - id: P2-14
   name: Deterministic insight rules and lifecycle
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

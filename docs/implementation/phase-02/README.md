@@ -9,8 +9,15 @@ Phase 2 has11 of52 listed steps closed,41 pending. Exact period comparisons
 and recurring candidate/Owner-review lifecycle remain internal services.
 [Joint evidence](reports/P2-09_10_PARALLEL_COORDINATION.md) pins source and limits.
 No automatic pattern becomes a confirmed planning obligation or cancellation.
-Runtime staysb055940/0032; load is deferred. Phase acceptance and mandatory
+Published runtime: eed686b/0038 review/synthetic (see the actual
+[P2-10 release receipt](../review-environment/P2-10_PUBLICATION.md)); load is deferred.
+Phase acceptance and mandatory
 percentage remain separate.
+
+Current assigned pair: P2-11 planning inputs and P2-14 deterministic insights,
+from main94d7d40. Separate worktrees/modules; migrations0039 then0040; root owns
+shared privacy-restore/harness/status integration. Neither task is complete yet.
+No app rollout, main merge, push, load or provider activation is included.
 
 Earlier checkpoint: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
 P2-01/02/03 are maintainer-confirmed. The next explicitly authorized parallel
