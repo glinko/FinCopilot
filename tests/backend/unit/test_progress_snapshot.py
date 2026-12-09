@@ -145,7 +145,7 @@ def test_legacy_public_inventory_keeps_future_tasks_hidden(monkeypatch):
     [
         {"current_phase": True, "checkpoint": "P1-12"},
         {"current_phase": 8, "checkpoint": "P1-12"},
-        {"current_phase": 1, "checkpoint": "P1-26"},
+        {"current_phase": 2, "checkpoint": "P2-01"},
         {"current_phase": 0, "checkpoint": "P1-12"},
         {"current_phase": 1, "checkpoint": "P1-99"},
     ],

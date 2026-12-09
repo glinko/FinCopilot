@@ -1,5 +1,9 @@
 # P1-26 — Phase Completion and Handoff
 
+Current decision: maintainer accepted P1-26 and Phase1 at26c49d2364cade12761fc5719c082f5e41da2830;
+load testing remains deferred. P2-01 is explicitly assigned. Historical review
+wording below is retained as evidence, not a remaining acceptance gate.
+
 Status: review; independent phase acceptance pending | Phase: 1 | Criticality: critical
 
 This task carries independent **phase** review/acceptance under

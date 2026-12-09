@@ -2,7 +2,11 @@
 
 ## Status and review
 
-Status: review. Closure mode: independent_phase_acceptance, pending.
+Status: completed. Closure mode: independent_phase_acceptance; maintainer accepted.
+Accepted revision: 26c49d2364cade12761fc5719c082f5e41da2830.
+Current decision: maintainer explicitly accepted P1-26 and Phase1, kept load tests
+deferred, authorized main integration and assigned P2-01 against the current plan.
+Historical review/pending statements below retain their original checkpoints.
 Explicit maintainer assignment: accept P1-23/P1-25 with load tests deferred,
 push/merge/deploy review/synthetic, then perform P1-26 and stop for phase review.
 The implementer does not accept Phase1 or authorize Phase2 execution.
@@ -173,3 +177,12 @@ Do not overwrite that newer metadata with the older38-step deployment snapshot.
 The final review branch retains52 steps and P1-26 review; that unaccepted review
 state is not merged/deployed as an accepted phase. The tested executable inputs
 are unchanged after this documentation merge and final evidence append.
+
+## Independent maintainer acceptance
+
+The maintainer explicitly accepted P1-26 and Phase1 at26c49d2364cade12761fc5719c082f5e41da2830
+and requested push/main integration and P2-01. This records the supplied decision,
+not agent self-acceptance. Existing external/operational and performance limits
+remain in the accepted audit/handoff; no full hosted Sandbox/production readiness
+or passing deferred load test is inferred. No application deployment is requested
+by this acceptance; runtime remains b055940/0032 review/synthetic.

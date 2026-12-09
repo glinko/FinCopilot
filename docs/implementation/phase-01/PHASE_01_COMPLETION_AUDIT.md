@@ -1,5 +1,9 @@
 # Phase1 completion audit — P1-26
 
+Current decision: maintainer accepted P1-26 and Phase1 at26c49d2364cade12761fc5719c082f5e41da2830;
+load testing remains deferred. P2-01 is explicitly assigned. Historical review
+wording below is retained as evidence, not a remaining acceptance gate.
+
 Status: review candidate; independent phase acceptance pending. Source mainb055940,
 publication receiptdbc1c34; latest planning ADR-025/026 retained. The maintainer
 accepted P1-23/P1-25 at1ac0cfa with load testing deferred. No checklist tick below

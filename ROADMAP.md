@@ -1,5 +1,10 @@
 # Financial Copilot — Development Roadmap
 
+Current acceptance: Phase1/P1-26 at26c49d2364cade12761fc5719c082f5e41da2830. All26
+listed steps are completed with recorded limitations; load testing stays deferred.
+P2-01 is explicitly assigned against the current52-step plan. Prior checkpoints
+below preserve their actual evidence and are superseded by this decision.
+
 Current acceptance: P1-23/P1-25 at1ac0cfa, maintainer-confirmed2026-12-08,
 with further load testing deferred.25 steps closed/26 visible; P1-26 in review.
 Prior accepted batch: P1-21/P1-22/P1-24 at9812b54.

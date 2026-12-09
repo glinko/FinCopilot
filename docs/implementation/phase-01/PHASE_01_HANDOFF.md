@@ -1,5 +1,9 @@
 # Phase1 financial foundation handoff
 
+Current decision: maintainer accepted P1-26 and Phase1 at26c49d2364cade12761fc5719c082f5e41da2830;
+load testing remains deferred. P2-01 is explicitly assigned. Historical review
+wording below is retained as evidence, not a remaining acceptance gate.
+
 Review candidate P1-26; Phase1 acceptance remains pending. Accepted source:
 b055940/schema0032, review/synthetic. See the [publication receipt](../review-environment/P1-23-25_PUBLICATION.md)
 and [completion audit](PHASE_01_COMPLETION_AUDIT.md). No Phase2 execution or
