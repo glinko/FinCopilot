@@ -335,6 +335,9 @@ REVOKE ALL ON FUNCTION app.privacy_scope_authority_pre_economic(uuid,uuid,text,j
 CREATE FUNCTION app.privacy_scope_authority(p_tenant uuid,p_actor uuid,p_kind text,p_scope jsonb) RETURNS jsonb
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE result jsonb;workspace uuid;selected uuid;proof jsonb;roots jsonb='[]';count integer=0;BEGIN
+ IF p_kind='export' AND p_scope->>'kind'='workspace' THEN
+  PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||p_tenant::text,0));
+ END IF;
  result=app.privacy_scope_authority_pre_economic(p_tenant,p_actor,p_kind,p_scope);
  IF result IS NULL OR p_kind<>'export' OR p_scope->>'kind'<>'workspace' THEN RETURN result;END IF;
  workspace=(result->>'workspace_id')::uuid;
