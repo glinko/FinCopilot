@@ -70,6 +70,7 @@ class Reserve:
     amount: Money
     mode: Literal["minimum_floor", "incremental", "already_excluded"]
     covers: tuple[UUID, ...] = ()
+    purpose: Literal["emergency", "operating", "tax", "goal", "other"] = "other"
 
     def __post_init__(self) -> None:
         if (
@@ -77,6 +78,7 @@ class Reserve:
             or not isinstance(self.amount, Money)
             or self.amount.amount_minor < 0
             or self.mode not in {"minimum_floor", "incremental", "already_excluded"}
+            or self.purpose not in {"emergency", "operating", "tax", "goal", "other"}
         ):
             raise FinancialValidation("Invalid explicitly typed reserve")
         _ids(self.covers, 0, 100)
@@ -133,7 +135,8 @@ class Occurrence:
             type(self.id) is not UUID
             or type(self.account_id) is not UUID
             or self.kind not in {"bill", "essential_spending", "debt_payment", "expected_income"}
-            or self.state not in {"confirmed", "dismissed", "matched_pending", "settled", "needs_review"}
+            or self.state
+            not in {"confirmed", "dismissed", "matched_pending", "settled", "needs_review"}
             or self.origin not in {"manual", "recurring"}
             or (self.amount is not None and not isinstance(self.amount, AmountRange))
             or (self.due is not None and not isinstance(self.due, DateRange))
@@ -146,7 +149,9 @@ class Occurrence:
 @dataclass(frozen=True, slots=True)
 class CalendarEntry:
     occurrence: Occurrence
-    presentation: Literal["confirmed_upcoming", "overdue_unmatched", "matched_pending", "settled", "needs_review"]
+    presentation: Literal[
+        "confirmed_upcoming", "overdue_unmatched", "matched_pending", "settled", "needs_review"
+    ]
 
 
 @dataclass(frozen=True, slots=True)
@@ -247,21 +252,21 @@ def prepare(
             continue
         overlap = unit
         for identity in reserve.covers:
-            item = by_id.get(identity)
+            covered_item = by_id.get(identity)
             if identity in covered:
                 missing.add("reserve_overlap_unresolved")
             covered.add(identity)
             if (
-                item is None
-                or item.kind == "expected_income"
-                or item.state != "confirmed"
-                or item.amount is None
-                or item.due is None
-                or item.due.start >= inputs.end_exclusive
+                covered_item is None
+                or covered_item.kind == "expected_income"
+                or covered_item.state != "confirmed"
+                or covered_item.amount is None
+                or covered_item.due is None
+                or covered_item.due.start >= inputs.end_exclusive
             ):
                 missing.add("reserve_overlap_unresolved")
                 continue
-            overlap += item.amount.maximum
+            overlap += covered_item.amount.maximum
         incremental += Money(
             max(0, reserve.amount.amount_minor - overlap.amount_minor),
             unit.currency,
@@ -271,7 +276,15 @@ def prepare(
     return PreparedPlan(
         tuple(outflows),
         tuple(income),
-        tuple(sorted(calendar, key=lambda item: (item.occurrence.due.start if item.occurrence.due else date.min, item.occurrence.id))),
+        tuple(
+            sorted(
+                calendar,
+                key=lambda item: (
+                    item.occurrence.due.start if item.occurrence.due else date.min,
+                    item.occurrence.id,
+                ),
+            )
+        ),
         None if reserve_missing else floor,
         None if reserve_missing else incremental,
         tuple(sorted(missing)),
