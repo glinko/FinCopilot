@@ -1,0 +1,68 @@
+# P2-13 — Trusted history coverage and metric readiness
+
+Status: in_progress. Explicit parallel assignment with P2-04. Base
+51a9c43066bb9e2f103b21a31129167641fc41a3; isolated worktree
+`C:/Users/admin/.codex/worktrees/p213-readiness/FinCopilot`, branch
+`codex/p2-13-trusted-readiness`, clean at entry. Preserve older cleanup and original
+worktrees. Root owns integration, manifest/roadmap and all native execution.
+
+## Audit and actual decision boundary
+
+Read effective AGENTS, execution/documentation/planning policies, assigned P2-13,
+Phase2§2.20/HIST-01/02/LIQ-02, accepted ADR025 and actual quality/analytics,
+initial/incremental acquisition, Mock source and privacy contracts. Accepted
+P2-02/03 provide scope/metric definitions; they deliberately do not provide numeric
+freshness thresholds. DATA_QUALITY and FINANCIAL_BROWSER explicitly reject implicit
+24/48/72-hour defaults. Existing Policy requires explicit positive ages<=366days
+and a version. Current local completion, transaction min/max, ingestion time and
+source_readiness ranges do not prove source history completeness/freshness.
+
+Root has asked the maintainer to approve an explicit trusted server-owned
+metric-policy registry with no implicit age. Unconfigured metric =>unknown or
+withheld; named synthetic test ages only until configured. The answer remains
+pending at this audit. No elapsed wait, task assignment or fixture adopts numeric
+product ages. Policy-dependent implementation/closure waits for that decision;
+independent producer work is authorized. Use the existing four quality statuses;
+partial/stale/blocked are reasons/dimensions rather than a fifth response status.
+
+## Producer plan and ownership
+
+Existing actual Mock SyncBatch advertises a finite source snapshot, explicit
+history interval and source clock. Bridge it through optional typed BankPage
+metadata. A strict Mock-only adapter validates actual profile/connection/account
+inventory and bounded full-source manifest, then every real ingested page. A
+fixed private worker wrapper commits generation-bound proof atomically with the
+existing actual lease/page/checkpoint writer. No app DML/proof writer, complete
+boolean, client evidence, local-time freshness or empty-page inference is added.
+
+One current head per binding is invalidated immediately on a new initial,
+historical or incremental run, source change and relevant reconciliation change.
+Stable attestation on every page, complete mapped inventory, zero issues and exact
+accepted/current source membership are prerequisites. The finite Mock interval
+proves only that interval; multi-month/hosted comparisons remain unknown without
+their own adapter proof. Unsupported origins never inherit Mock capability.
+
+Reserved additive revision p213_0035 follows the separately owned p204_0034.
+Applied33 predecessors stay immutable. Coordinate shared privacy wrapper nesting:
+0035 calls the actual0034 wrapper, preserves cursors/sections, and includes only
+minimal captured proof metadata in Owner export. Derived current heads follow
+bounded existing parent deletion/cascade and current restore/authority checks;
+no new retention period, worker/service or external source is activated.
+
+## Documentation, validation and planning
+
+Create an architecture contract and this report; assess current quality/source
+handoff docs at final integration. Root alone changes coordination/harness files.
+Independent test agent owns new tests after the typed producer API is pinned.
+Run owned local unit/types/style checks with owned API/domain paths ahead of
+editable root. Actual PG/worker/recovery/quality regressions belong to root;
+no result is claimed before execution. Load/SSH/provider/deployment stay outside
+this lane. Rollback/forward-fix must preserve source facts and immutable applied
+migrations; new derived proof is not a financial store.
+
+At base P2-01/02/03 are completed; current approved mandatory denominator remains
+unknown. No threshold percentage or phase acceptance is inferred from52 listed
+steps. Phase3 broad authoring remains deferred; ADR024 predictive Phase4 boundary
+and later access/operations stages remain unchanged. P2-09/10/12 consume the
+trusted readiness contract later; P2-21/22/24 repeat integrated lifecycle evidence,
+not permission to defer first-consumer privacy/authorization. P2-52 is independent.
