@@ -87,3 +87,14 @@ not a passing test. Integrate the shared predecessor then rerun. Real SQL,
 worker/source/consent races, privacy export/erase/restore and quality regressions
 are pending root native execution. No completion or financial/provider capability
 is inferred from static checks.
+
+After importing the separately owned0034 dependency locally, existing regression
+selection passed119 tests in1.95s (exit0). A concrete static lock audit found the
+new head could create direct source-row/head inversion. Root approved a compatible
+serialization repair: registered-principal -> existing tenant mutex -> work/head/
+source rows, plus identical-signature wrappers for direct Mock import, schedule,
+webhook seed, incremental poll, demo reset and verified privacy erasure. Immediate
+predecessor guards/CAS and private ACLs remain; current Owner reads hold the head
+FOR SHARE. Manual CSV cannot have Mock proof and remains unchanged. Actual
+correction/producer/new-run concurrency and unchanged SQL deadlines need root
+PostgreSQL evidence before claiming race closure.
