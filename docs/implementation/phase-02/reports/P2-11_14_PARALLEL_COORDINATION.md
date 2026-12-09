@@ -128,3 +128,21 @@ are retained. Other SQL quantifiers audited below the engine bound. No privacy
 restore/worker/full quality/scan pass is claimed from this attempt. Its actual
 clean/recovery receipts stay bound tofe73735, not the next source. The next full
 schema/recovery run repeats them under its own committed source.
+
+## Final read-only review correction
+
+Frozenfe1dc3b clean/legacy/privacy restore all passed; the actual289PG/broker
+run continues, so its final result is not yet claimed. Read-only P211 review
+found numeric epochs silently coerced into calendar dates by Pydantic. Narrow
+API constructor validation now accepts only an actual date or canonical ISO
+date-shaped string; int/float/bool/Decimal/timestamps are rejected. No schema,
+financial calculation, bank facts or timing policy changed.29 new regressions
+cover all four date bounds plus accepted explicit date forms. Root integrated
+peer6090dca as87ff9fa: actual combined122new units passed/4.45s, exit0. The final
+native source must include this correction; earlier receipts remainfe1dc3b.
+
+Read-only P214 and independent test reviews found no other concrete blocker.
+The26new PG cases are substantively registered; metadata-only source/rights
+changes preserving dismissal and meaningful-fact reactivation also have pure/SQL
+review evidence, without claiming a full PG lifecycle for every such combination.
+No external activation, next task or runtime rollout is inferred from the reviews.
