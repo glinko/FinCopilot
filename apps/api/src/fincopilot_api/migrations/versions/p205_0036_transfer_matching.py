@@ -24,10 +24,14 @@ def upgrade() -> None:
     )
     op.execute(FUNCTIONS)
     for signature in SIGNATURES:
+        op.execute("REVOKE ALL ON FUNCTION app." + signature + " FROM PUBLIC,fincopilot_app")
+        # Worker is optional on a clean database. Do not provision a role merely
+        # to revoke a privilege; PUBLIC remains denied before any later grant.
         op.execute(
-            "REVOKE ALL ON FUNCTION app."
+            "DO $$BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_worker') "
+            "THEN EXECUTE 'REVOKE ALL ON FUNCTION app."
             + signature
-            + " FROM PUBLIC,fincopilot_app,fincopilot_worker"
+            + " FROM fincopilot_worker'; END IF; END $$"
         )
     for signature in SIGNATURES[1:]:
         op.execute("GRANT EXECUTE ON FUNCTION app." + signature + " TO fincopilot_app")

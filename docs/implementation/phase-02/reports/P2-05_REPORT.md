@@ -163,3 +163,18 @@ admission is weakened. No successful receipt or full-step closure is inferred;
 later migration/quality/secret stages were not run after this failure. Full202
 rerun remains required at the corrected test source. Original failure log remains
 private in deployment-records/p205-worker-cd53ab9.log; owned test resources cleaned.
+
+
+Source26cf9ed870cdc1ccd21e6a889f98d4243c863ae7 actualworkers202 profile passed:
+202passed/371.10s, exit0, strictzero skips, installed-source audit and owned
+cleanup. All three corrected physicalcount cases and actualapp42501 negatives
+passed. Receipt: deployment-records/p205-worker-evidence-26cf9ed.
+The next clean profile then failed before a test body:0036 unconditionally
+revoked fincopilot_worker, but that optional role is absent in clean/no-worker
+bootstrap (UndefinedObject). Exit1, no clean/recovery/privacy/quality success
+claimed at that source. The additive, still-unsealed0036 now always revokes
+PUBLIC/app, and revokes worker only if the existing role is present. It creates
+no role and grants no extra privilege. All35 sealed migrations stay unchanged;
+new function bodies/index and when-worker-present ACLs are equivalent. Actual
+fresh clean plus worker-existing ACL/roundtrip/full202 rerun is required; retain
+the failed log p205-migration-26cf9ed.log instead of treating it as passing.
