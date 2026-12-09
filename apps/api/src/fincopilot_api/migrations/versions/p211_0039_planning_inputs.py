@@ -225,7 +225,11 @@ DECLARE o app.planning_occurrences;p app.planning_plans;plan jsonb;s jsonb;r jso
     AND o.payload->'due'<>'null'::jsonb AND(s->>'date')::date BETWEEN(o.payload->'due'->>'start')::date AND(o.payload->'due'->>'end')::date
     AND(s->>'source_revision'=o.settlement_source->>'source_revision' OR(o.settlement_source->>'status'='pending' AND s->>'status'='posted' AND s->>'amount_minor'=o.settlement_source->>'amount_minor' AND s->>'date'=o.settlement_source->>'date'));
   END IF;
-  IF valid AND effective<>'needs_review' THEN effective=CASE WHEN s->>'status'='posted' THEN 'settled' ELSE 'matched_pending' END;reason='cash_reflection_unverified';ELSE effective='needs_review';reason='settlement_source_changed';END IF;
+  IF valid AND EXISTS(SELECT 1 FROM app.planning_occurrences x LEFT JOIN app.reconciliation_transaction_links l ON l.tenant_id=x.tenant_id AND l.transaction_id=x.settlement_id
+   WHERE x.tenant_id=p.tenant_id AND x.workspace_id=p_workspace AND x.id<>o.id AND x.payload->>'state'<>'dismissed'
+    AND coalesce(l.canonical_transaction_id,x.settlement_id)=(s->>'canonical_id')::uuid) THEN valid=false;reason='settlement_family_conflict';END IF;
+  IF valid AND effective NOT IN('needs_review','dismissed') THEN effective=CASE WHEN s->>'status'='posted' THEN 'settled' ELSE 'matched_pending' END;reason='cash_reflection_unverified';
+  ELSIF effective<>'dismissed' THEN effective='needs_review';reason=coalesce(reason,'settlement_source_changed');END IF;
  END IF;
  RETURN(to_jsonb(o)-'payload'-'settlement_source'-'series_evidence')||o.payload||jsonb_build_object('effective_state',effective,'reason',reason,
   'settlement',CASE WHEN o.settlement_id IS NOT NULL AND valid THEN jsonb_build_object('transaction_id',s->'canonical_id','source_revision',s->'source_revision','status',s->'status','cash_reflection','unverified') ELSE NULL END,'current_evidence_revision',plan->>'current_evidence_revision');
@@ -278,9 +282,10 @@ DECLARE o app.planning_occurrences;p app.planning_plans;old app.planning_request
  IF FOUND THEN IF old.actor_id<>app.tenant_actor_id() OR old.resource_id<>p_id OR old.digest<>signature THEN RAISE EXCEPTION 'Settlement request conflict' USING ERRCODE='40001';END IF;RETURN view;END IF;
  IF o.revision<>(p_decision->>'expected_revision')::integer OR p_decision->>'evidence_revision' IS DISTINCT FROM view->>'current_evidence_revision' THEN RAISE EXCEPTION 'Settlement revision conflict' USING ERRCODE='40001';END IF;
  IF v_transaction IS NOT NULL THEN
+  IF o.payload->>'state'='dismissed' THEN RAISE EXCEPTION 'Restore an explicitly dismissed occurrence before matching' USING ERRCODE='23514';END IF;
   s=app.planning_source(p_workspace,p.account_ids,v_transaction);
   IF s->>'account_id'<>o.account_id::text OR s->>'currency'<>p.currency OR s->>'source_revision' IS DISTINCT FROM p_decision->>'source_revision' THEN RAISE EXCEPTION 'Settlement source changed' USING ERRCODE='40001';END IF;
-  IF EXISTS(SELECT 1 FROM app.planning_occurrences x LEFT JOIN app.reconciliation_transaction_links l ON l.tenant_id=x.tenant_id AND l.transaction_id=x.settlement_id WHERE x.tenant_id=p.tenant_id AND x.workspace_id=p_workspace AND x.id<>p_id AND coalesce(l.canonical_transaction_id,x.settlement_id)=(s->>'canonical_id')::uuid) THEN RAISE EXCEPTION 'Bank posting already matches an occurrence' USING ERRCODE='23514';END IF;
+  IF EXISTS(SELECT 1 FROM app.planning_occurrences x LEFT JOIN app.reconciliation_transaction_links l ON l.tenant_id=x.tenant_id AND l.transaction_id=x.settlement_id WHERE x.tenant_id=p.tenant_id AND x.workspace_id=p_workspace AND x.id<>p_id AND x.payload->>'state'<>'dismissed' AND coalesce(l.canonical_transaction_id,x.settlement_id)=(s->>'canonical_id')::uuid) THEN RAISE EXCEPTION 'Bank posting already matches an occurrence' USING ERRCODE='23514';END IF;
  END IF;
  UPDATE app.planning_occurrences SET settlement_id=CASE WHEN v_transaction IS NULL THEN NULL ELSE(s->>'canonical_id')::uuid END,settlement_source=s,revision=revision+1,updated_at=clock_timestamp() WHERE id=p_id;
  INSERT INTO app.planning_requests VALUES(p.tenant_id,request,p.id,p_workspace,p_id,app.tenant_actor_id(),signature);PERFORM app.planning_record(p.id,p_id,CASE WHEN v_transaction IS NULL THEN 'unmatched' ELSE 'matched' END);RETURN app.planning_occurrence_read(p_workspace,p_id);

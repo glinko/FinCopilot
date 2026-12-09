@@ -1,4 +1,4 @@
-# Explicit planning inputs and commitments — P2-11
+# Explicit planning inputs and commitments â€” P2-11
 
 Internal planning_inputs services consume the existing current OwnerSelection and
 verified tenant transaction. One Personal/Household/Business workspace per plan,
@@ -92,3 +92,9 @@ unrelated decisions rather than silently deleting/rewriting them. A later outer
 consumer must repeat this guard before its own early-return cleanup. All38 prior
 migrations remain immutable. Historical decisions require forward repair or a
 verified protected restore, not an unsupported destructive downgrade.
+
+Current delivery also rechecks canonical posting-family uniqueness. If two formerly
+distinct matched postings are later explicitly reconciled into one family, both
+occurrences become needs_review/settlement_family_conflict without an arbitrary
+winner or duplicate settled claim. An explicitly dismissed occurrence cannot be
+matched until restored by a new Owner decision; automatic matching never undismisses it.
