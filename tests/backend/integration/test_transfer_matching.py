@@ -552,7 +552,7 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
     ledger = economic_ledger
     settings = load_migration_settings()
     head = migration_head()
-    assert head == "p205_0036", "Review owned rollback scope at a later schema head"
+    assert head in {"p205_0036", "p206_0037"}, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)
     credit = await write(ledger, "matching-ddl-credit", 1200, target=peer)

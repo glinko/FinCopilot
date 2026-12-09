@@ -81,7 +81,7 @@ BEGIN
     AND app.reconciliation_current(r.tenant_id,a.id,'transaction')
     AND(r.target_id IS NULL OR(b.source_workspace_id=ANY(p_ids) AND b.account_id=ANY(p_accounts)
      AND bv.currency=av.currency AND bv.currency_exponent=av.currency_exponent AND app.reconciliation_current(r.tenant_id,b.id,'transaction')))
-    AND(r.kind NOT IN('internal_transfer','credit_card_payment') OR(r.source_id=ANY(p_transactions) AND(r.target_id IS NULL OR r.target_id=ANY(p_transactions))))
+    AND(r.kind='refund' OR(r.source_id=ANY(p_transactions) AND(r.target_id IS NULL OR r.target_id=ANY(p_transactions))))
    ORDER BY r.id LIMIT 101
   LOOP
    v_count=v_count+1;

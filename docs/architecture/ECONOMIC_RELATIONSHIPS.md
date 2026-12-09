@@ -114,3 +114,12 @@ P2-05 now implements indexed scoped matching and qualified per-leg settlement
 effects in [TRANSFER_MATCHING](TRANSFER_MATCHING.md), reusing this lifecycle and
 privacy controls. General contribution policy remains P2-06 and later engines;
 heuristics still cannot auto-confirm.
+
+## Current economic consumer
+
+[P2-06 contributions](ECONOMIC_CONTRIBUTIONS.md) now consume current confirmed
+source-bound relationships and protected manual meanings without duplicating
+source facts. Refund originals may be verified outside the reporting period only
+inside the same currently selected account/workspace/consent boundary. Other
+paired proof requires both requested reporting IDs. P204 capacity/CAS/history,
+privacy and lack of a verified auto-confirm issuer remain unchanged.

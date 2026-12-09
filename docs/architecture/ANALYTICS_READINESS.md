@@ -1,6 +1,6 @@
 # Trusted analytics readiness and source coverage — P2-13
 
-Status: implementation in progress. Internal explicit-profile contract is
+Status: P2-13 verified; see its source-bound report. Internal explicit-profile contract is
 authorized by the accepted versioned Policy/no-default design. No operational
 numeric policy is activated, and no new HTTP route is introduced.
 Existing ready / ready_with_warnings / not_ready / unknown remain the response
@@ -35,7 +35,7 @@ transaction dates and ingestion timestamps cannot acquire this origin. Existing
 hosted source bounds are not accepted automatically; P2-25/29 require actual
 adapter capability/evidence before extending the closed origin contract.
 
-## Atomic producer/read contract (native verification pending)
+## Atomic producer/read contract
 
 Additive0035 follows P2-04's0034. A fixed outer worker.sync_commit wrapper does
 preserve the original signature/private ACL and every existing lease, source,
@@ -50,8 +50,8 @@ fact is deleted to make a manifest reconcile.
 derives the selected source from actual current routes/bindings, never request
 flags. It compares current mapping/config/profile/consent/lifecycle proofs
 against captured acquisition. Missing, partial, unsupported or changed evidence
-remain qualified; authorization loss denies reads. Storage and SQL are now
-implemented; actual PostgreSQL proof remains pending.
+remain qualified; authorization loss denies reads. Actual PostgreSQL/broker proof is recorded in the P2-13 report; this
+contract never substitutes for current task evidence.
 
 Source freshness and completeness are independent. A proof will retain the
 source's observed clock; local run/update times remain technical fields only.
@@ -256,9 +256,16 @@ request/evaluation time, selected source/classification/allocation revisions,
 trusted history head revisions and actual balance observation identity. There is
 no active cache or reusable authority token.
 
-The P1 collector's categorization/purpose flags are not P2-06 effective economic
-interpretation/relationship evidence. Relevant economic metrics therefore report
-that missing producer rather than become ready from those flags. Recurrence and
+The P1 collector's categorization/purpose flags are not effective economic
+interpretation/relationship evidence. Without an actual P206 result tuple,
+economic metrics retain economic_interpretation_unavailable. P207's internal
+spending producer now composes current P206 Contributions with this SAME current
+selected source window/tenant transaction. MetricWindow.economic_contributions
+defaults toNone for existing callers; a present tuple requires unique actual
+posted IDs, currency/period alignment, exact posted count and no unresolved
+parts before it can discharge that one prerequisite. Actual P213 history,
+explicit policy ages and all truncation/purpose gates remain independent. It is
+not a client proof field or grant. See SPENDING_ANALYTICS.md. Recurrence and
 planning producers remain unavailable until their assigned tasks. The private collector includes current pending evidence only when the current
 Owner query explicitly selected pending and the requested metric needs it. Posted
 records remain separate and accepted P1 evaluation stays posted-only. An actual

@@ -200,7 +200,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
     """Only0033's two functions disappear; the owned database always returns to head."""
     settings = load_migration_settings()
     head = migration_head()
-    assert head in {"p202_0033", "p204_0034", "p213_0035", "p205_0036"}, (
+    assert head in {"p202_0033", "p204_0034", "p213_0035", "p205_0036", "p206_0037"}, (
         "Review scope before testing a later head"
     )
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)

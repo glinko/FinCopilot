@@ -301,3 +301,11 @@ real PostgreSQL/RabbitMQ harness. This selects no deferred load profile.
 
 Internal [transfer/card matching](docs/architecture/TRANSFER_MATCHING.md) reuses
 current Owner selections and economic review history; it adds no bank write or UI.
+
+Internal [economic contributions](docs/architecture/ECONOMIC_CONTRIBUTIONS.md) and
+[spending analytics](docs/architecture/SPENDING_ANALYTICS.md) separate refunds,
+financing and unresolved activity from exact gross/refunds/net. Current Owner
+source and actual recipient eight-field grants retain separate producer paths.
+There is no new route/UI/provider activation; complete totals require actual
+current history and an explicit server metric profile. Implementation evidence
+and current status belong to the P2-06/P2-07 reports and manifest.
