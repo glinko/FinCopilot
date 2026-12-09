@@ -55,6 +55,7 @@ async def evaluate_owner(
         trusted_history=True,
         selected_accounts=selection.account_ids,
         currency=query.currency,
+        include_pending=query.include_pending and metric_id == "pending_activity",
     )
     windows = inputs.groups or (
         MetricWindow(

@@ -155,3 +155,18 @@ in1.92s, exit0. Independent test author reported23 new pure-contract cases passe
 in0.37s on a19bc3a; root integrates/runs their exact commit separately. Current
 collector/selection integration, full Linux and final native evidence remain the
 coordinator's work; no unrun check or full-step completion is claimed here.
+
+
+### Pending-evidence compatibility correction
+
+A later source audit found that existing bounded RECORDS already reads canonical
+status/date, so treating all pending evidence as permanently unavailable merely
+because legacy quality filters posted was too broad. Private collection now
+accepts include_pending only from the current Owner query/metric composition and
+uses existing actual source-authorized snapshots for those selected current rows.
+Posted RecordEvidence remains separate and old evaluate semantics are unchanged.
+MetricWindow.pending_records None means uncollected; an actual bounded tuple,
+including empty, means collected. History/source-clock/generation/period and
+truncation still prevent unsupported complete claims. An unselected pending query
+is not_ready/pending_not_selected. No pending sum, provider call, role or SQL
+schema change is added; earlier unavailable-only notes are superseded by this fix.

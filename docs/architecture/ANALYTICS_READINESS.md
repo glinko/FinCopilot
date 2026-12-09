@@ -258,10 +258,14 @@ no active cache or reusable authority token.
 The P1 collector's categorization/purpose flags are not P2-06 effective economic
 interpretation/relationship evidence. Relevant economic metrics therefore report
 that missing producer rather than become ready from those flags. Recurrence and
-planning producers remain unavailable until their assigned tasks. The existing
-collector is posted-only: pending_activity reports unavailable; a query that did
-not select pending is additionally not_ready/pending_not_selected. This adds no
-pending scan or broader query. Restricted recipient analytics keeps its existing
+planning producers remain unavailable until their assigned tasks. The private collector includes current pending evidence only when the current
+Owner query explicitly selected pending and the requested metric needs it. Posted
+records remain separate and accepted P1 evaluation stays posted-only. An actual
+bounded pending tuple (including a genuinely empty tuple) replaces the unknown
+uncollected state; current history clocks/generations, dates and truncation still
+gate a complete pending conclusion. A query that did not select pending is
+not_ready/pending_not_selected. No pending amount calculation or broader account
+selection is introduced. Restricted recipient analytics keeps its existing
 P2-02 service; Owner collection does not impersonate that audience or invent its
 projection proof. These prerequisite results are not claims that future metric
 calculators, recurrence or planning algorithms have been implemented.
