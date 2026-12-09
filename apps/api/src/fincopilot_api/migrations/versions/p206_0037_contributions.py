@@ -106,7 +106,6 @@ BEGIN
  v_purchase=app.contribution_source(p_ids,p_accounts,p_purchase,p_currency);
  IF v_purchase->>'status'<>'posted' OR v_refund->>'status'<>'posted'
   OR(v_purchase->>'amount_minor')::numeric>=0 OR(v_refund->>'amount_minor')::numeric<=0
-  OR(v_refund->>'amount_minor')::numeric>-(v_purchase->>'amount_minor')::numeric
   OR v_purchase->>'currency'<>v_refund->>'currency' OR v_purchase->>'currency_exponent'<>v_refund->>'currency_exponent'
   OR(v_refund->>'date')::date-(v_purchase->>'date')::date NOT BETWEEN 0 AND p_days
  THEN RAISE EXCEPTION 'Incompatible refund evidence' USING ERRCODE='23514';END IF;
@@ -130,7 +129,6 @@ BEGIN
   JOIN app.transactions t ON t.tenant_id=v.tenant_id AND t.id=v.transaction_id AND t.source_revision=v.revision
   WHERE v.tenant_id=app.current_tenant_id() AND v.source_workspace_id=ANY(p_ids) AND v.currency=v_refund->>'currency'
    AND v.currency_exponent=(v_refund->>'currency_exponent')::integer AND v.status='posted' AND v.amount_minor<0
-   AND v.amount_minor<=-(v_refund->>'amount_minor')::bigint
    AND v.transaction_date BETWEEN(v_refund->>'date')::date-p_days AND(v_refund->>'date')::date
    AND t.account_id=ANY(p_accounts) AND t.source_workspace_id=ANY(p_ids) AND(p_cursor IS NULL OR t.id>p_cursor)
    AND app.reconciliation_current(t.tenant_id,t.id,'transaction')

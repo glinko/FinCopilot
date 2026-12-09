@@ -401,13 +401,47 @@ def assess_metric(
         purpose_records = (
             window.pending_records if request.metric_id == "pending_activity" else window.records
         )
-        if (
-            request.basis == "economic_purpose"
-            and purpose_records is not None
-            and any(not r.attributed or not r.allocated for r in purpose_records)
-        ):
-            missing.add("confirmed_purpose_allocations_required")
-            blocked = True
+        if request.basis == "economic_purpose":
+            values = window.economic_contributions
+            if values is not None and request.metric_id != "pending_activity":
+                # Current personal purpose needs no fictitious allocation row.
+                # Spending does not require purpose for independently proven
+                # non-spending meaning, which contributes no spending slice.
+                applicable_values = tuple(
+                    value
+                    for value in values
+                    if request.metric_id
+                    not in {"gross_spending", "spending_refunds", "net_spending"}
+                    or any(part.kind in {"expense", "refund", "unresolved"} for part in value.parts)
+                )
+                purpose_missing = any(
+                    value.record.attribution is None
+                    or not value.record.attribution.confirmed
+                    or value.record.attribution.needs_review
+                    or not (
+                        (
+                            value.record.attribution.purpose == "personal"
+                            and not value.record.allocations
+                        )
+                        or (
+                            value.record.attribution.purpose in {"personal", "business", "mixed"}
+                            and value.record.allocation_state == "finalized"
+                            and value.record.allocation_revision > 0
+                            and bool(value.record.allocations)
+                            and all(
+                                entry.purpose != "unknown" for entry in value.record.allocations
+                            )
+                        )
+                    )
+                    for value in applicable_values
+                )
+            else:
+                purpose_missing = purpose_records is not None and any(
+                    not r.attributed or not r.allocated for r in purpose_records
+                )
+            if purpose_missing:
+                missing.add("confirmed_purpose_allocations_required")
+                blocked = True
         if request.metric_id in _PLANNING:
             missing.add("planning_inputs_unavailable")
             unknown = True
