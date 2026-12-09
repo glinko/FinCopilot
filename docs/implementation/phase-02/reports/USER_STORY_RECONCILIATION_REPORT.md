@@ -80,9 +80,9 @@ This forward handoff is non-blocking for independent current tasks; actual missi
 rights/interfaces block only the affected implementation slice. No new downstream
 scope is approved by this report.
 
-## Delivery handoff
+## Initial delivery handoff (historical, before main integration)
 
-This branch is an isolated reviewable documentation change. It does not merge, cherry-pick, publish or modify the main/adjacent worktrees. Integrate it with the current main using normal repository review procedures; append-only shared roadmap/README amendments should be preserved alongside newer P2-11/P2-14 progress. Do not restore the old main snapshot or replace either active report.
+The initial submission at `ad8f513782f4878ac85b479131f6b1da86f33848` was an isolated reviewable documentation change. It did not merge, cherry-pick, publish or modify the main/adjacent worktrees. That original handoff is superseded by the authorized main integration below. Append-only shared roadmap/README amendments must remain alongside any later P2-11/P2-14 progress; do not restore the old main snapshot or replace either active report.
 
 Each next agent consults the current manifest, maps its assigned story criteria, verifies concrete interfaces under advisory dependencies and executes one bounded authorized step. Current agreement/role/source/privacy fences apply from the first read. Existing step completion policy still applies; independent phase acceptance is mandatory. Product decisions already given do not require redundant approval, while actual technical/data-rights/retention departures must remain visible.
 
@@ -104,3 +104,54 @@ before commit. The checker is a **pinned reconciliation audit**, not an ongoing 
 gate against future legitimate changes to the protected manifest or tasks.
 
 Read-only final source observation: main `94d7d4048585eb9b5d5886f7fe0df0bdb2b80c4b`; adjacent agent HEAD `f99f24722a7516f4910100d09feeb807675b78ac`. Its progress is independently advancing; none of those branch files or commits were modified by this assignment. The implementation commit identifier is recorded externally with the delivered branch, avoiding a self-referential report hash.
+
+## Authorized main integration — 2026-12-09
+
+The maintainer subsequently explicitly requested merging this change into current
+main while preserving neighboring P2-11/P2-14 results and closed-task statuses.
+This authorizes the local main integration; no remote push, deployment, task
+closure or integration of the unfinished neighboring implementation is implied.
+
+`git fetch origin` succeeded (exit 0). Local main and origin/main both pointed to
+`94d7d4048585eb9b5d5886f7fe0df0bdb2b80c4b`, with a clean main worktree.
+`git merge --ff-only --no-edit codex/p2-user-story-reconciliation` succeeded
+(exit 0), advancing main to `ad8f513782f4878ac85b479131f6b1da86f33848` without
+conflict or history rewrite. A follow-up commit records this receipt and the
+portable protection-check correction; its final identifier is external metadata.
+
+The actual main checkout is
+`C:\Users\admin\.codex\worktrees\main-history-integration\FinCopilot`.
+P2-11/P2-14 remain `in_progress` in the neighboring branch
+`codex/p2-11-14-planning-insights` at
+`f99f24722a7516f4910100d09feeb807675b78ac`; its HEAD, tracked tree and worktree
+were preserved. Their pending statuses in main's older manifest were also left
+unchanged. No unfinished code or completion claims were imported from that branch.
+
+### Integration verification
+
+| Check | Actual result |
+|---|---|
+| Main baseline hygiene | `python scripts/check_repository.py`: exit 0, 967 text files, no errors |
+| Manifest and closure preservation | Manifest unchanged; P2-01–10/P2-13 remain completed; every other status/dependency/count unchanged; all 169 protected Git blobs match the pinned baseline |
+| Runtime/source preservation | All pre-existing non-documentation Git blobs unchanged; no application source, migration or configuration edits |
+| Neighbor preservation | Before/after branch HEAD and tree match; existing commits remain reachable; no neighboring worktree writes |
+| Accepted requirements and assignments | `python docs/implementation/phase-02/validate_user_story_reconciliation.py`: exit 0; 29 accepted sections, 96 criteria, 78 story/scenario rows, 65 changed Markdown files; no errors |
+| Final repository hygiene | `python scripts/check_repository.py`: exit 0, 982 text files, 6 binary/large files skipped, no errors |
+| Integration receipt patch | `git -c core.safecrlf=false diff --cached --check`: exit 0, no errors |
+| Future branch compatibility | `git merge-tree --write-tree main codex/p2-11-14-planning-insights` at main `ad8f513` / neighbor `f99f247`: exit 0, conflict-free candidate tree `222b6ca6ad59055be7ccf68cac5b6a9bf4d8234c`; no branch/index/worktree change and no functional test claim |
+
+The first audit in the main checkout flagged raw SHA256 differences in the
+unchanged closed files P1-23_MANUAL_CSV.md and P1-25_INTEGRATION_REVIEW.md. Main
+already used LF for those files while the source worktree used CRLF. Their Git
+blobs and normalized text match; neither closed file was rewritten. The original
+raw hashes remain historical provenance. The checker now compares Git-cleaned
+working content with the pinned baseline Git blobs using `git hash-object
+--stdin-paths`, retaining all existing accepted-criterion and scope checks.
+An in-memory control confirmed equivalent LF/CRLF inputs match the baseline and
+a changed-content input is rejected; no protected file was modified to test this.
+This fixes cross-checkout verification without accepting changed task content.
+
+Final hygiene, traceability and patch checks passed against this receipt before its
+commit. Application/DB/browser/provider tests remain unrun because this integration
+changes no runtime behavior. The independent implementation/phase acceptance
+gates, neighboring agent ownership and all original source/privacy limits remain.

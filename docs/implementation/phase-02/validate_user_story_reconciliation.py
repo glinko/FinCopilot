@@ -21,10 +21,26 @@ def main() -> int:
     provenance = json.loads((PACK / 'USER_STORY_SOURCE_INPUTS.json').read_text(encoding='utf-8'))
     registry = json.loads((PACK / 'USER_STORY_TASK_MAP.json').read_text(encoding='utf-8'))
     errors: list[str] = []
+    # A second checkout can legitimately use LF where the original Windows
+    # snapshot used CRLF. Compare Git-cleaned content to the pinned Git blobs;
+    # retain the original raw SHA256 snapshot as historical provenance.
+    baseline_tree = subprocess.check_output(
+        ['git', '-C', str(ROOT), 'ls-tree', '-r', provenance['base']], text=True)
+    baseline_blobs = {line.split('\t', 1)[1]: line.split()[2]
+                      for line in baseline_tree.splitlines()}
+    protected_paths = list(provenance['protected_files'])
+    existing_paths = [path for path in protected_paths if (ROOT / path).is_file()]
+    current_blobs = subprocess.run(
+        ['git', '-c', 'core.safecrlf=false', '-C', str(ROOT), 'hash-object', '--stdin-paths'],
+        input='\n'.join(existing_paths)+'\n', capture_output=True, text=True, check=True)
+    current_blobs = dict(zip(existing_paths, current_blobs.stdout.splitlines(), strict=True))
+    checkout_encoding_differences = []
     for path, expected in provenance['protected_files'].items():
         target = ROOT / path
-        if not target.is_file() or digest(target.read_bytes()) != expected:
+        if not target.is_file() or current_blobs.get(path) != baseline_blobs.get(path):
             errors.append(f'Protected baseline changed: {path}')
+        elif digest(target.read_bytes()) != expected:
+            checkout_encoding_differences.append(path)
 
     tasks = {}
     for block in (PACK / 'implementation.yaml').read_text(encoding='utf-8').split('\n- id: ')[1:]:
@@ -123,6 +139,7 @@ def main() -> int:
     result = {'status': 'failed' if errors else 'passed', 'accepted_stories': len(approved),
               'accepted_criteria': accepted_criteria, 'catalogue_stories_and_scenarios': len(seen_stories),
               'protected_files': len(provenance['protected_files']),
+              'checkout_encoding_differences': checkout_encoding_differences,
               'changed_markdown_checked': len(markdown_files), 'errors': errors,
               'scope': 'pinned planning reconciliation; no runtime, DB, browser or provider test claim'}
     print(json.dumps(result, ensure_ascii=False, indent=2))
