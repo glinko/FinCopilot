@@ -187,6 +187,7 @@ class MetricWindow:
     records: tuple[RecordEvidence, ...] = ()
     accounts_truncated: bool = False
     records_truncated: bool = False
+    pending_records: tuple[RecordEvidence, ...] | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -196,6 +197,14 @@ class MetricWindow:
             or type(self.records) is not tuple
             or len(self.records) > 250
             or any(not isinstance(r, RecordEvidence) for r in self.records)
+            or (
+                self.pending_records is not None
+                and (
+                    type(self.pending_records) is not tuple
+                    or len(self.pending_records) > 250
+                    or any(not isinstance(r, RecordEvidence) for r in self.pending_records)
+                )
+            )
             or type(self.accounts_truncated) is not bool
             or type(self.records_truncated) is not bool
         ):
@@ -358,8 +367,13 @@ def assess_metric(
             # proof. Never promote categorization or a heuristic into that proof.
             missing.add("economic_interpretation_unavailable")
             unknown = True
-        if request.basis == "economic_purpose" and any(
-            not r.attributed or not r.allocated for r in window.records
+        purpose_records = (
+            window.pending_records if request.metric_id == "pending_activity" else window.records
+        )
+        if (
+            request.basis == "economic_purpose"
+            and purpose_records is not None
+            and any(not r.attributed or not r.allocated for r in purpose_records)
         ):
             missing.add("confirmed_purpose_allocations_required")
             blocked = True
@@ -369,7 +383,7 @@ def assess_metric(
         if request.metric_id == "recurring_commitments":
             missing.add("recurrence_inputs_unavailable")
             unknown = True
-        if request.metric_id == "pending_activity":
+        if request.metric_id == "pending_activity" and window.pending_records is None:
             missing.add("pending_evidence_unavailable")
             unknown = True
         if request.metric_id == "granted_business_expenses":

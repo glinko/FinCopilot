@@ -126,9 +126,10 @@ async def _collect(
     trusted_history: bool = False,
     selected_accounts: tuple[UUID, ...] | None = None,
     currency: str | None = None,
+    include_pending: bool = False,
 ) -> CollectedQuality:
     """No provider I/O, schedule, cache, money aggregate or financial mutation."""
-    if type(trusted_history) is not bool:
+    if type(trusted_history) is not bool or type(include_pending) is not bool:
         raise ValueError("Invalid internal history mode")
     if selected_accounts is not None and (
         type(selected_accounts) is not tuple
@@ -192,13 +193,14 @@ async def _collect(
             records = []
         record_overflow = len(records) > MAX_RECORDS
         flags: dict[UUID, list[RecordEvidence]] = {key: [] for key in ids}
+        pending_flags: dict[UUID, list[RecordEvidence]] = {key: [] for key in ids}
         local_times: dict[UUID, list[datetime]] = {key: [] for key in ids}
         days: dict[UUID, list[date]] = {key: [] for key in ids}
         enrichment_times: dict[UUID, list[datetime]] = {key: [] for key in ids}
         received_times: dict[UUID, list[datetime]] = {key: [] for key in ids}
         for row in records[:MAX_RECORDS]:
             if (
-                row["status"] != "posted"
+                row["status"] not in ({"posted", "pending"} if include_pending else {"posted"})
                 or not request.start <= row["transaction_date"] <= request.end
             ):
                 continue
@@ -255,7 +257,8 @@ async def _collect(
                 if category is not None
                 else None
             )
-            flags[row["account_id"]].append(
+            target_flags = pending_flags if row["status"] == "pending" else flags
+            target_flags[row["account_id"]].append(
                 RecordEvidence(
                     categorized=categorized,
                     category_suggested=category.state == "suggested"
@@ -351,8 +354,21 @@ async def _collect(
             )
             group[1].extend(flags[key])
         groups = tuple(
-            MetricWindow(tuple(a), tuple(t), account_overflow, record_overflow)
-            for _, (a, t) in sorted(grouped.items())
+            MetricWindow(
+                tuple(a),
+                tuple(t),
+                account_overflow,
+                record_overflow,
+                tuple(
+                    flag
+                    for row in selected
+                    if (row["currency"], row["currency_exponent"]) == unit
+                    for flag in pending_flags[row["id"]]
+                )
+                if include_pending
+                else None,
+            )
+            for unit, (a, t) in sorted(grouped.items())
         )
         context.require_scope(scope.tenant)
         revision = hashlib.sha256(
