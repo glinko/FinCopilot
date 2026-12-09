@@ -91,3 +91,13 @@ Review_required: false. Normal implementer-verified step closure follows the
 [step policy](../STEP_ACCEPTANCE_POLICY.md) only within approved scope and with
 current mandatory evidence. Independent phase acceptance is P2-52. No phase,
 provider/real delivery or deployment acceptance is implied by this document.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: USR-01, OPD-02 (draft), OPD-09 (draft), OPD-11 (draft), OPD-12 (draft), TAD-02 (draft), TAD-03 (draft), TAD-04 (draft), TAD-05 (draft), TAD-07 (draft), TAD-08 (draft).
+
+Deliver current published brand, method/enrollment policy and capability ceilings used by USR-01/02/17. Include tenant agreement document/version publication contract with P2-38/41; changing content invalidates stale acceptance attempts and never creates customer acceptance. Brand/entitlement publication does not grant raw staff access or enable provider/live/AI/paid services.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

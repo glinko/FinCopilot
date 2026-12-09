@@ -6,6 +6,17 @@ permission/overview reference. [UI foundation](UI_FOUNDATION.md) describes the
 existing shell. The [MODERN plan](modern/IMPLEMENTATION_PLAN.md) reconciles the
 supplied English specification with current contracts and Phase 02 tasks.
 
+Current product traceability (2026-12-09): [USR-01–20](END_USER_USER_STORIES.md),
+[OPD-17–25](OPERATOR_STORIES_17_25_ACCEPTANCE.md), [tenant/specialist direction](TENANT_ADMIN_USER_STORIES.md)
+and [role sidebar](ROLE_BASED_SIDEBAR.md) are mapped into the
+[current Phase2 pack](../implementation/phase-02/USER_STORY_TASK_MAP.md).
+The original metadata-only tenant-admin overview is extended by the approved
+[staff analysis model](../decisions/ADR-027-tenant-staff-analysis-access.md):
+administrator role sees all eligible own-tenant customer accounts/transactions;
+specialists have narrower profiles and their own destinations. Separate effective
+agreement/source/role checks remain mandatory. Principal-wide presentation
+preference under ADR-025 and the existing CLASSIC/MODERN design remain unchanged.
+
 ## Independent concepts
 
 | Concept | Meaning |

@@ -1,0 +1,4279 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "base_revision": "94d7d4048585eb9b5d5886f7fe0df0bdb2b80c4b",
+  "authority": "USER_STORY_TASK_MAP.md",
+  "manifest_policy": "unchanged; no status or dependency transitions",
+  "stories": [
+    {
+      "story": "USR-01",
+      "title": "узнать организацию, в которую я пришёл",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-40",
+        "P2-49"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-01-AC1",
+          "text": "Показаны опубликованные сведения нужного тенанта; неизвестная или закрытая организация имеет отдельное понятное состояние.",
+          "delivery_owners": [
+            "P2-40",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-01-AC2",
+          "text": "Вход и регистрация сохраняют контекст организации; внешний экран провайдера обозначается честно.",
+          "delivery_owners": [
+            "P2-40",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-01-AC3",
+          "text": "Страница не раскрывает чужих пользователей или счета и не присоединяет к организации автоматически.",
+          "delivery_owners": [
+            "P2-40",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "df6887f8c3ea36cc3a4c143d8c8a2c6fdf925aa194c43775947d9b0ba5983271"
+    },
+    {
+      "story": "USR-02",
+      "title": "зарегистрироваться, войти и восстановить доступ",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-42",
+        "P2-43",
+        "P2-44",
+        "P2-45",
+        "P2-46",
+        "P2-47",
+        "P2-39"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-02-AC1",
+          "text": "Доступны только настроенные методы; подтверждение контакта, ошибки и истечение кода обрабатываются понятно.",
+          "delivery_owners": [
+            "P2-42",
+            "P2-43",
+            "P2-44",
+            "P2-45",
+            "P2-46",
+            "P2-47",
+            "P2-39"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-02-AC2",
+          "text": "Повторный вход сохраняет аккаунт; совпадающий email не объединяет чужие аккаунты, а привязка нового метода требует подтверждения.",
+          "delivery_owners": [
+            "P2-42",
+            "P2-43",
+            "P2-44",
+            "P2-45",
+            "P2-46",
+            "P2-47",
+            "P2-39"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-02-AC3",
+          "text": "Восстановление и смена контакта защищены и не оставляют пользователя без рабочего способа входа; mock-режим явно обозначен.",
+          "delivery_owners": [
+            "P2-42",
+            "P2-43",
+            "P2-44",
+            "P2-45",
+            "P2-46",
+            "P2-47",
+            "P2-39"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "e3ae1488c88efdb04a4018f9e85e7f855cce7c16aa80a5589138c24217589f99"
+    },
+    {
+      "story": "USR-03",
+      "title": "понять и принять соглашение об анализе",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-38",
+        "P2-41",
+        "P2-22"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-03-AC1",
+          "text": "Явно раскрыт просмотр счетов и транзакций администратором тенанта и назначенными специалистами; это не называется только обезличенной статистикой.",
+          "delivery_owners": [
+            "P2-38",
+            "P2-41",
+            "P2-22"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-03-AC2",
+          "text": "Принятие фиксируется моим действием и связано с организацией и версией документа; администратор не принимает условия за меня.",
+          "delivery_owners": [
+            "P2-38",
+            "P2-41",
+            "P2-22"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-03-AC3",
+          "text": "Отказ и изменение разрешений имеют понятные последствия; соглашение, банковская авторизация и маркетинговые разрешения различаются.",
+          "delivery_owners": [
+            "P2-38",
+            "P2-41",
+            "P2-22"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "326e7502b37a42314e90c7c64cca9314bee4e54eafc3350c391db3e9a89356a4"
+    },
+    {
+      "story": "USR-04",
+      "title": "настроить свои финансовые контексты",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-41",
+        "P2-16",
+        "P2-17"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-04-AC1",
+          "text": "Создаются только разрешённые пространства; выбор семейного или бизнес-контекста не открывает чужие счета.",
+          "delivery_owners": [
+            "P2-41",
+            "P2-16",
+            "P2-17"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-04-AC2",
+          "text": "Настройку можно продолжить позднее; повтор действия не создаёт дубликаты.",
+          "delivery_owners": [
+            "P2-41",
+            "P2-16",
+            "P2-17"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-04-AC3",
+          "text": "Запрашиваются необходимые данные; выбор целей не меняет юридическое владение деньгами и права на источники.",
+          "delivery_owners": [
+            "P2-41",
+            "P2-16",
+            "P2-17"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "a1bd92a9b8897bca89b13dfe2948556519d072fa662bb688009241df3cecb120"
+    },
+    {
+      "story": "USR-05",
+      "title": "подключить банк",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-25",
+        "P2-29",
+        "P2-15"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-30"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-05-AC1",
+          "text": "Доступность банка и провайдера показана честно; банковский пароль не собирается в собственной форме приложения.",
+          "delivery_owners": [
+            "P2-25",
+            "P2-29",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-30"
+          ]
+        },
+        {
+          "id": "USR-05-AC2",
+          "text": "Запрашивается минимальный доступ только для чтения; результат подключения проверяется сервером.",
+          "delivery_owners": [
+            "P2-25",
+            "P2-29",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-30"
+          ]
+        },
+        {
+          "id": "USR-05-AC3",
+          "text": "Отмена, повтор и ошибка не создают дубли и не выполняют операции с деньгами.",
+          "delivery_owners": [
+            "P2-25",
+            "P2-29",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-30"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "080870bafea1393b3e877742b246af18e1dd9b4d7eb199b8ca83a00ae0d60b2c"
+    },
+    {
+      "story": "USR-06",
+      "title": "выбрать счета и их назначение",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-16",
+        "P2-15",
+        "P2-25",
+        "P2-29"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-06-AC1",
+          "text": "Подключаются выбранные разрешённые источники; ограничения провайдера объясняются до подтверждения.",
+          "delivery_owners": [
+            "P2-16",
+            "P2-15",
+            "P2-25",
+            "P2-29"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-06-AC2",
+          "text": "Назначение счёта не меняет банковские факты, владельца или автоматически назначение каждой операции.",
+          "delivery_owners": [
+            "P2-16",
+            "P2-15",
+            "P2-25",
+            "P2-29"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-06-AC3",
+          "text": "Нельзя назначить чужое пространство без права; повтор подключения не удваивает счета.",
+          "delivery_owners": [
+            "P2-16",
+            "P2-15",
+            "P2-25",
+            "P2-29"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "b758593195f24c51391feb9036219460f6ac852554c49b17eba1d701a36eb244"
+    },
+    {
+      "story": "USR-07",
+      "title": "понимать ход импорта и полноту истории",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-15",
+        "P2-16",
+        "P2-21",
+        "P2-25",
+        "P2-29"
+      ],
+      "reuse_only": [
+        "P2-13"
+      ],
+      "integration_owners": [
+        "P2-24",
+        "P2-30"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-07-AC1",
+          "text": "Показаны фактическое время обновления, полнота и ошибки; отсутствующий баланс не заменяется нулём.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-16",
+            "P2-21",
+            "P2-25",
+            "P2-29"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-30"
+          ]
+        },
+        {
+          "id": "USR-07-AC2",
+          "text": "Незавершённая история не называется полной; задержка обогащения не скрывает уже доступные банковские данные.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-16",
+            "P2-21",
+            "P2-25",
+            "P2-29"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-30"
+          ]
+        },
+        {
+          "id": "USR-07-AC3",
+          "text": "Разрешённая локальная история остаётся доступной при сбое провайдера; повтор импорта не создаёт дубли.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-16",
+            "P2-21",
+            "P2-25",
+            "P2-29"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-30"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "b290956de9e0826d284a7035a10bd74686221051ee40c5d465daf7f5cbd41c35"
+    },
+    {
+      "story": "USR-08",
+      "title": "увидеть своё текущее финансовое положение",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-16",
+        "P2-12",
+        "P2-18"
+      ],
+      "reuse_only": [
+        "P2-07",
+        "P2-08",
+        "P2-13"
+      ],
+      "integration_owners": [
+        "P2-24"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-08-AC1",
+          "text": "Понятны финансовый контекст, период и валюта; деньги, долги, доступный кредит и чистый капитал различаются.",
+          "delivery_owners": [
+            "P2-16",
+            "P2-12",
+            "P2-18"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-08-AC2",
+          "text": "Видны источник и актуальность показателей; неполнота объясняется, Safe to Spend не выдумывается.",
+          "delivery_owners": [
+            "P2-16",
+            "P2-12",
+            "P2-18"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-08-AC3",
+          "text": "Из карточек доступны составляющие данные; цифры согласованы с общим финансовым движком.",
+          "delivery_owners": [
+            "P2-16",
+            "P2-12",
+            "P2-18"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "e90f1fd83799a4f541ce66c38df80b062bc1b1bcf4780bf41430d944654891d7"
+    },
+    {
+      "story": "USR-09",
+      "title": "переключать личный, семейный и бизнес-контекст",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-16",
+        "P2-17",
+        "P2-21"
+      ],
+      "reuse_only": [
+        "P2-02"
+      ],
+      "integration_owners": [
+        "P2-24"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-09-AC1",
+          "text": "Каждый режим содержит только разрешённые источники своего тенанта; разные тенанты не объединяются.",
+          "delivery_owners": [
+            "P2-16",
+            "P2-17",
+            "P2-21"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-09-AC2",
+          "text": "Unified сохраняет владельцев и права; бизнес-деньги не объявляются личными свободными средствами.",
+          "delivery_owners": [
+            "P2-16",
+            "P2-17",
+            "P2-21"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-09-AC3",
+          "text": "Смена контекста очищает устаревшие данные и перепроверяет доступ.",
+          "delivery_owners": [
+            "P2-16",
+            "P2-17",
+            "P2-21"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "a82d16b7a7ec8d32bbfbfc73427c0af740195b543971fe335f8eddfc821a00f3"
+    },
+    {
+      "story": "USR-10",
+      "title": "найти нужные операции",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-18",
+        "P2-15"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-10-AC1",
+          "text": "Поиск и постраничная загрузка выполняются сервером в моих текущих правах.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-10-AC2",
+          "text": "Ожидающие, проведённые операции и неполная история различаются; пустая выборка имеет понятное объяснение.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-10-AC3",
+          "text": "Список, итоги и детали согласованы; разные валюты не складываются без явной конверсии.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "8c69480c217930e2ffb3178b00c49e4dff4870084338f9693df18dd018e1e00e"
+    },
+    {
+      "story": "USR-11",
+      "title": "понять детали транзакции",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-18",
+        "P2-15"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-11-AC1",
+          "text": "Банковский факт отделён от обогащения, предложений и пользовательских подтверждений.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-11-AC2",
+          "text": "Исправление интерпретации не меняет исходную сумму, дату, владельца или идентификатор операции.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-11-AC3",
+          "text": "Отозванная или недоступная операция не раскрывается через прямую ссылку, кэш или старую вкладку.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "f6dd78d407adaf35df840e7b5393e3a497ae31925e96f9bff6007658d2dcf25c"
+    },
+    {
+      "story": "USR-12",
+      "title": "подтвердить или исправить категорию",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-19",
+        "P2-21",
+        "P2-15"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-12-AC1",
+          "text": "Подтверждённая мной классификация не перезаписывается автоматически новым обогащением.",
+          "delivery_owners": [
+            "P2-19",
+            "P2-21",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-12-AC2",
+          "text": "Изменения соответствуют правам; конфликт версии объясняется, ошибка не уничтожает прежнее корректное решение.",
+          "delivery_owners": [
+            "P2-19",
+            "P2-21",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-12-AC3",
+          "text": "Отчёты обновляются согласованно, сохраняя исходный факт и историю изменений.",
+          "delivery_owners": [
+            "P2-19",
+            "P2-21",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "639fe7d3f23ce1751ae3b811d808aa4aff77775c24deafc9d127200efe680b07"
+    },
+    {
+      "story": "USR-13",
+      "title": "правильно учитывать переводы и возвраты",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-18",
+        "P2-19"
+      ],
+      "reuse_only": [
+        "P2-04",
+        "P2-05",
+        "P2-06"
+      ],
+      "integration_owners": [
+        "P2-24"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-13-AC1",
+          "text": "Подтверждённые внутренние переводы и погашение кредитной карты не удваивают расходы; заём не становится обычным доходом.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-19"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-13-AC2",
+          "text": "Возвраты сохраняют связь с исходными операциями; сомнительные совпадения не объединяются автоматически.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-19"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-13-AC3",
+          "text": "Назначение переводов между разными владельцами или бизнесами не угадывается; неопределённость показана.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-19"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "c2bca6302423bfd8ac7e4174e42ff41ccdbd038d2412aeaa4c5d4fe270e55d3c"
+    },
+    {
+      "story": "USR-14",
+      "title": "разделить личную и бизнес-часть операции",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-19",
+        "P2-17",
+        "P2-15"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-14-AC1",
+          "text": "Части точно сходятся к исходной сумме и валюте; неверное изменение сохраняет прежнее корректное распределение.",
+          "delivery_owners": [
+            "P2-19",
+            "P2-17",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-14-AC2",
+          "text": "Бизнес-назначение не меняет владельца счёта и не раскрывает всю личную историю другим участникам.",
+          "delivery_owners": [
+            "P2-19",
+            "P2-17",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-14-AC3",
+          "text": "Бизнес-использование не объявляется автоматически налоговым вычетом.",
+          "delivery_owners": [
+            "P2-19",
+            "P2-17",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "b5fdc1ad8094f9f5d4f1fbaa5fc973924e3f787ee5cc7a9e509ec03f6908280e"
+    },
+    {
+      "story": "USR-15",
+      "title": "понимать структуру доходов и расходов",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-18",
+        "P2-16",
+        "P2-17"
+      ],
+      "reuse_only": [
+        "P2-07",
+        "P2-08",
+        "P2-09",
+        "P2-14"
+      ],
+      "integration_owners": [
+        "P2-24"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-15-AC1",
+          "text": "Общий финансовый движок корректно учитывает переводы, возвраты, валюты и выбранные источники.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-16",
+            "P2-17"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-15-AC2",
+          "text": "Наблюдение содержит основание; неполная история и неопределённая классификация ограничивают выводы.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-16",
+            "P2-17"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-15-AC3",
+          "text": "Графики, таблицы и операции согласованы; аналитика не отправляет данные во внешнюю AI-систему автоматически.",
+          "delivery_owners": [
+            "P2-18",
+            "P2-16",
+            "P2-17"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "032e9734746192b6d849002978e4b4ecf94414ee5ddcebe695e20607b77cc8fb"
+    },
+    {
+      "story": "USR-16",
+      "title": "видеть регулярные обязательства",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-19",
+        "P2-20"
+      ],
+      "reuse_only": [
+        "P2-10",
+        "P2-11"
+      ],
+      "integration_owners": [
+        "P2-24"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-16-AC1",
+          "text": "Предположение о повторении отличается от подтверждённого обязательства; неизвестные даты и суммы не выдумываются.",
+          "delivery_owners": [
+            "P2-19",
+            "P2-20"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-16-AC2",
+          "text": "Можно уточнить разрешённую плановую запись без изменения исходных банковских операций.",
+          "delivery_owners": [
+            "P2-19",
+            "P2-20"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        },
+        {
+          "id": "USR-16-AC3",
+          "text": "Уведомления требуют настроенного разрешённого канала; календарь не выполняет платежи и не обещает гарантированный прогноз.",
+          "delivery_owners": [
+            "P2-19",
+            "P2-20"
+          ],
+          "integration_owners": [
+            "P2-24"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "eb76f06b01c9805c4c80359104f5a10e9e09295a469cd0113d44d1d12926a9b3"
+    },
+    {
+      "story": "USR-17",
+      "title": "выбрать удобное представление",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-26",
+        "P2-27",
+        "P2-50",
+        "P2-16"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-17-AC1",
+          "text": "Доступны только реализованные и разрешённые организацией режимы; переключение не расширяет права.",
+          "delivery_owners": [
+            "P2-26",
+            "P2-27",
+            "P2-50",
+            "P2-16"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-17-AC2",
+          "text": "При одинаковых контексте, периоде, валюте и версии данных цифры совпадают, а контекст работы сохраняется.",
+          "delivery_owners": [
+            "P2-26",
+            "P2-27",
+            "P2-50",
+            "P2-16"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-17-AC3",
+          "text": "Выбор работает на поддерживаемых экранах; ещё не реализованный PROFESSIONAL не обещается.",
+          "delivery_owners": [
+            "P2-26",
+            "P2-27",
+            "P2-50",
+            "P2-16"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "2839fa785258ee6a558d16c32f3c55936fbfce031e2f240d04415bcd0bf4a583"
+    },
+    {
+      "story": "USR-18",
+      "title": "восстановить или отключить подключение",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-25",
+        "P2-29",
+        "P2-22",
+        "P2-15"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-30",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-18-AC1",
+          "text": "До действия понятны затронутые счета и последствия; смена провайдера не обещает перенос авторизации без подтверждения.",
+          "delivery_owners": [
+            "P2-25",
+            "P2-29",
+            "P2-22",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-30",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-18-AC2",
+          "text": "Локальное отключение, отзыв у провайдера и удаление данных различаются; временная ошибка не удаляет историю.",
+          "delivery_owners": [
+            "P2-25",
+            "P2-29",
+            "P2-22",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-30",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-18-AC3",
+          "text": "Повторы безопасны; прекращение разрешения блокирует соответствующую новую обработку без затрагивания чужих источников.",
+          "delivery_owners": [
+            "P2-25",
+            "P2-29",
+            "P2-22",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-30",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "c3f469ff756f9b74bc575e602d1e3c4fbd9d1eb0bdc5361fb93d063a2cbb8074"
+    },
+    {
+      "story": "USR-19",
+      "title": "понимать, кто имеет доступ к моим данным",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-22",
+        "P2-41",
+        "P2-38"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-19-AC1",
+          "text": "Показаны применимые условия доступа администратора и специалистов; нет обещания «только вы видите данные».",
+          "delivery_owners": [
+            "P2-22",
+            "P2-41",
+            "P2-38"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-19-AC2",
+          "text": "Изменение разрешений объясняет последствия для сервиса и хранения без ложного обещания мгновенного удаления всего.",
+          "delivery_owners": [
+            "P2-22",
+            "P2-41",
+            "P2-38"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-19-AC3",
+          "text": "Маркетинг, банковское подключение и разрешение анализа различаются; мои действия не меняют чужие разрешения.",
+          "delivery_owners": [
+            "P2-22",
+            "P2-41",
+            "P2-38"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "83e3858578cc0d8000619c44c720fe77ed0fdc43a57a7a327b94cdd282632ef7"
+    },
+    {
+      "story": "USR-20",
+      "title": "запросить выгрузку или удаление данных",
+      "source": "docs/design/END_USER_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-22",
+        "P2-15"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "USR-20-AC1",
+          "text": "Экспорт содержит только разрешённые мне данные, без чужих записей, секретов и банковских токенов.",
+          "delivery_owners": [
+            "P2-22",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-20-AC2",
+          "text": "Удаление финансовых данных, выход из организации и удаление глобального аккаунта различаются; последствия и исключения объяснены.",
+          "delivery_owners": [
+            "P2-22",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "USR-20-AC3",
+          "text": "Повторы, фоновые задачи и восстановление резервных копий не возвращают отозванный доступ; завершение подтверждается фактической проверкой.",
+          "delivery_owners": [
+            "P2-22",
+            "P2-15"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "2e786ac1f92cb5bb853b85bfd9877e7a088b711e8fd7728ea8757d7b314652bd"
+    },
+    {
+      "story": "OPD-01",
+      "title": "открыть рабочий обзор",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-01-AC1",
+          "text": "Видны окружение, обзор, блок внимания, список тенантов и последние изменения в пределах текущих прав.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-01-AC2",
+          "text": "Первичная загрузка, пустое состояние и ошибка отличаются; до проверки доступа чужие сведения не отображаются.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-01-AC3",
+          "text": "В dashboard нет балансов, транзакций, банковских токенов и ссылок для входа под видом клиента.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-01-AC4",
+          "text": "Возврат на главную не создаёт tenant, membership или другое действие с данными.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-02",
+      "title": "увидеть сводку статусов",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48",
+        "P2-49"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-02-AC1",
+          "text": "Сводка различает lifecycle состояния; область расчёта и время актуальности понятны.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-02-AC2",
+          "text": "Нажатие карточки открывает соответствующий фильтр списка с согласованным количеством.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-02-AC3",
+          "text": "Организация учитывается один раз в своём lifecycle состоянии; архив и неизвестные значения обозначены явно.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-02-AC4",
+          "text": "Неудачный запрос показывает недоступность/устаревшие данные, а не нулевое число организаций.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-03",
+      "title": "найти и отфильтровать тенантов",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-03-AC1",
+          "text": "Доступны поиск, lifecycle status, наличие неопубликованных изменений и наличие attention items; дополнительные фильтры добавляются после согласования.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-03-AC2",
+          "text": "Фильтры можно сочетать и явно сбросить; видны активные ограничения и число результатов, если оно достоверно.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-03-AC3",
+          "text": "Серверная пагинация и стабильная сортировка не требуют загрузки всех организаций в браузер.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-03-AC4",
+          "text": "«Ничего не найдено» не выдаётся за отсутствие организаций на платформе; ошибки поиска показаны отдельно.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-04",
+      "title": "открыть организацию и вернуться к списку",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-04-AC1",
+          "text": "Строка показывает название, slug, lifecycle, publication state и разрешённую краткую сводку внимания.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-04-AC2",
+          "text": "Переход открывает management detail конкретного tenant с явным названием организации.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-04-AC3",
+          "text": "Возврат сохраняет поиск, фильтры и допустимую позицию страницы; данные перепроверяются после изменений.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-04-AC4",
+          "text": "Если права отозваны или организация недоступна, приватные сведения скрываются и даётся безопасный путь назад.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-05",
+      "title": "начать создание организации",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-05-AC1",
+          "text": "«Создать организацию» открывает отдельный flow с минимально необходимыми полями и валидацией.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-05-AC2",
+          "text": "Сохранение создаёт draft tenant; организация не становится опубликованной/активной автоматически.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-05-AC3",
+          "text": "Повтор/timeout не создаёт дубликат; результат можно восстановить и открыть.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-05-AC4",
+          "text": "Не создаются финансовый workspace клиента, bank connection, платная подписка или глобальный admin account.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-06",
+      "title": "пригласить администратора организации",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48",
+        "P2-32",
+        "P2-42"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-06-AC1",
+          "text": "До отправки явно показаны организация, адресат и разрешённая управленческая роль.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-32",
+            "P2-42"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-06-AC2",
+          "text": "Оператор не может делегировать больше полномочий, чем разрешено его management authority; финансовые права не выдаются.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-32",
+            "P2-42"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-06-AC3",
+          "text": "Статусы приглашения, mock capture, реальной отправки и принятия различаются. В mock режиме разрешённый QA harness получает сообщение по [mock delivery plan](../implementation/phase-02/REGISTRATION_MOCK_DELIVERY_PLAN.md).",
+          "delivery_owners": [
+            "P2-48",
+            "P2-32",
+            "P2-42"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-06-AC4",
+          "text": "Токен приглашения/verification code не виден в обычном dashboard или audit feed; истечение/отзыв/retry обрабатываются безопасно.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-32",
+            "P2-42"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-07",
+      "title": "перейти к изменению статуса организации",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-07-AC1",
+          "text": "Dashboard переводит в контекстную операцию с организацией, текущим статусом, причиной, последствиями и подтверждением.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-07-AC2",
+          "text": "Доступны только допустимые переходы и операции текущего пользователя; при необходимости запрашивается повторное подтверждение личности.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-07-AC3",
+          "text": "Устаревшая revision, потеря права или неизвестный исход не приводят к повторному слепому действию.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-07-AC4",
+          "text": "Изменение lifecycle не означает удаление финансовой истории, банковских подключений или глобальных identity клиентов; эффект соответствует принятому admin contract и аудируется.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-08",
+      "title": "понять, что требует внимания",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48",
+        "P2-36"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-08-AC1",
+          "text": "У записи есть tenant, понятная причина, область настройки, приоритет и результат последней доступной проверки.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-36"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-08-AC2",
+          "text": "Blocking, warning и informational различаются по смыслу, а не только цветом. Неизвестный результат не означает успешную проверку.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-36"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-08-AC3",
+          "text": "В первой версии источники ограничены разрешёнными management проверками: brand/publication, admin setup, registration policy/method readiness, capability/template validation.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-36"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-08-AC4",
+          "text": "Несколько причин одной организации не увеличивают число «организаций, требующих внимания» несколько раз; сами причины доступны отдельно.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-36"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-09",
+      "title": "перейти от проблемы к её решению",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48",
+        "P2-36",
+        "P2-49"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-09-AC1",
+          "text": "Действие ведёт к конкретному tenant и соответствующей настройке; не переключает организацию незаметно.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-36",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-09-AC2",
+          "text": "Если у оператора только просмотр, отображается причина ограничения и согласованный путь передачи ответственному без автоматической отправки сообщений.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-36",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-09-AC3",
+          "text": "После сохранения и перепроверки item обновляется; простое открытие страницы не помечает проблему решённой.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-36",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-09-AC4",
+          "text": "Если проблема уже устранена/изменилась или источник проверки недоступен, UI показывает актуальный результат, сохраняя доступную историю.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-36",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-10",
+      "title": "отличать ожидаемый mock-режим от неисправности",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48",
+        "P2-39"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-10-AC1",
+          "text": "Для email/SMS и Google/Apple/Facebook раздельно видны policy enabled, configuration/readiness и доступный уровень проверки, без секретов.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-39"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-10-AC2",
+          "text": "«Mock», «не настроено», «проверено во внутреннем тесте», «проверено с реальным провайдером» и «неизвестно» не подменяют друг друга.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-39"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-10-AC3",
+          "text": "В synthetic development mock mode показан как ожидаемый режим. Blocking при release или запрете политики определяется согласованным server-side правилом, а не универсальной красной ошибкой.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-39"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-10-AC4",
+          "text": "Из карточки нельзя прочитать OTP, переключить protected environment в live/mock или включить платную интеграцию.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-39"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-11",
+      "title": "увидеть последние административные изменения",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48",
+        "P2-33",
+        "P2-49"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-11-AC1",
+          "text": "Feed содержит разрешённые события создания/lifecycle, brand/config publication, capabilities/templates и admin invitations/authority changes.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-33",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-11-AC2",
+          "text": "Событие показывает tenant, тип операции, доступный actor label, время с понятным часовым поясом, outcome и revision/receipt reference при наличии.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-33",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-11-AC3",
+          "text": "Можно открыть соответствующую организацию/историю; неудачная попытка не изображается как завершённое изменение.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-33",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-11-AC4",
+          "text": "Feed не раскрывает customer contacts, verification links, secret values или financial records; доступ к history проверяется отдельно от наличия блока на UI.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-33",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-12",
+      "title": "просмотреть неопубликованные изменения",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-49",
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-12-AC1",
+          "text": "Draft revision и действующая published revision явно различаются; черновик не означает, что пользователь уже видит изменения.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-12-AC2",
+          "text": "Переход открывает разрешённый diff/preview с именем организации и validation state; preview использует synthetic данные.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-12-AC3",
+          "text": "Publish происходит в отдельном проверяемом flow с правами, текущей revision и подтверждением; нажатие карточки не публикует автоматически.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-12-AC4",
+          "text": "Конфликт/invalid config оставляет прежнюю рабочую publication; restore не возвращает отозванные права/capabilities.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-13",
+      "title": "видеть только разрешённые действия и данные",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48",
+        "P2-35"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-13-AC1",
+          "text": "Read-only и mutation capabilities различаются; запрет объясняется без раскрытия чужих сведений.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-35"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-13-AC2",
+          "text": "Прямой URL/API, подмена tenant ID и скрытая кнопка не позволяют обойти серверные проверки.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-35"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-13-AC3",
+          "text": "При отзыве права или истечении сессии данные/действия перестают быть доступны; старая вкладка не завершает запрещённую операцию.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-35"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-13-AC4",
+          "text": "Platform console не даёт impersonation, financial grants или доступ к чужим global memberships/credentials.",
+          "delivery_owners": [
+            "P2-48",
+            "P2-35"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-14",
+      "title": "понимать актуальность и частичные ошибки",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-14-AC1",
+          "text": "У блока есть loading/ready/empty/stale/unavailable состояние; неизвестные значения не заменяются нулями.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-14-AC2",
+          "text": "Сбой feed не уничтожает доступный tenant list; неполная сводка помечена и не называется полной.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-14-AC3",
+          "text": "Есть явное обновление; повтор read безопасен. Mutation с неизвестным исходом сначала восстанавливает receipt/state.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-14-AC4",
+          "text": "После изменения список/карточки согласуются с подтверждённой server revision; время обновления не выдумывается по времени рендера.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-15",
+      "title": "пользоваться экраном с клавиатуры и на разных устройствах",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-15-AC1",
+          "text": "Ключевые блоки, фильтры и действия доступны без hover-only управления; focus и labels понятны.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-15-AC2",
+          "text": "Status/priority не передаются только цветом; поддержаны контраст и screen-reader сообщения об ошибках/обновлениях.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-15-AC3",
+          "text": "Компоновка сохраняет tenant identity и контекст действия на узком экране; таблица имеет доступное адаптивное представление.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-15-AC4",
+          "text": "Обновление списка не переносит focus неожиданно и не запускает destructive action.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-16",
+      "title": "начать работу на пустой платформе",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-16-AC1",
+          "text": "Различаются «организаций ещё нет», «у вас нет доступных организаций», «фильтр не нашёл результатов» и «данные недоступны».",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-16-AC2",
+          "text": "Создание первой организации доступно только после явного operator bootstrap/authority; первый зарегистрировавшийся клиент не становится оператором.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-16-AC3",
+          "text": "Показан следующий разрешённый шаг; sample tenant не появляется в обычном режиме как настоящий.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-16-AC4",
+          "text": "В mock development разрешён явный synthetic fixture mode; его наличие обозначено, а данные изолированы от release environment.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "OPD-17",
+      "title": "закрепить тенантов",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-17-AC1",
+          "text": "Закрепления принадлежат конкретному оператору, сохраняются между сессиями и не меняют экран коллег.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-17-AC2",
+          "text": "Организацию можно закрепить, открепить, переместить и открыть непосредственно из блока.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-17-AC3",
+          "text": "Закрепление не предоставляет дополнительных прав. При отзыве доступа сведения об организации скрываются, включая сохранённые в интерфейсе.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-17-AC4",
+          "text": "Удаление или приостановка тенанта корректно отражается в закреплениях; закрепление не меняет его статус.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "cb6ea045a4ab344650ff2af2b2cf047167dea794fe3b0afcc41b433129f03e15"
+    },
+    {
+      "story": "OPD-18",
+      "title": "сохранить фильтры",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-18-AC1",
+          "text": "Сохраняются условия поиска, фильтры и сортировка, а не копия результатов.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-18-AC2",
+          "text": "При применении заново загружаются актуальные данные в пределах текущих прав оператора.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-18-AC3",
+          "text": "Устаревшее или недоступное условие явно обозначается; система не расширяет выборку незаметно.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-18-AC4",
+          "text": "Фильтры личные по умолчанию. Их сохранение или передача ссылки не предоставляют доступ к организациям.",
+          "delivery_owners": [
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "6e32a98d866ba92032b8d0c3d52175d8d21510c0982ee609aa22536204937525"
+    },
+    {
+      "story": "OPD-19",
+      "title": "назначить ответственного за проблему",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-36",
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-19-AC1",
+          "text": "Ответственным можно выбрать только активного сотрудника с необходимым доступом к организации и этой категории проблем.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-19-AC2",
+          "text": "Назначение не выдаёт дополнительных прав; видны автор и время назначения.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-19-AC3",
+          "text": "Одновременные изменения не перезаписывают друг друга незаметно. При потере доступа ответственным проблема требует переназначения.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-19-AC4",
+          "text": "Назначение отражается в истории изменений. Внешние email/SMS/Slack-уведомления автоматически не включаются.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "81b7b244de5a5d48bc6dda7f9fafa8035caeccf463450d7058964c3ad6fddb73"
+    },
+    {
+      "story": "OPD-20",
+      "title": "отметить «В работе»",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-36",
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-20-AC1",
+          "text": "Отметка «В работе» не означает, что проблема устранена.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-20-AC2",
+          "text": "Изменять состояние могут только уполномоченные сотрудники; автор и время изменения сохраняются.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-20-AC3",
+          "text": "Устранение подтверждается повторной проверкой. Недоступность проверки не считается успешным исправлением.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-20-AC4",
+          "text": "Повторно возникшая проблема снова требует внимания; прежнее завершение не скрывает её.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "049780192c1cfed0540ec6d7fb3f46cc2667fa42f81eb28e7992ebe4d662e9e9"
+    },
+    {
+      "story": "OPD-21",
+      "title": "напомнить позже",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-36",
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-21-AC1",
+          "text": "Можно задать, изменить и отменить время напоминания; часовой пояс указан явно.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-21-AC2",
+          "text": "По наступлении срока проблема возвращается в обычную личную очередь, если она ещё актуальна.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-21-AC3",
+          "text": "Отложенная проблема остаётся нерешённой в общем обзоре. Критические проблемы видны команде; повышение важности обрабатывается отдельно от личного отложения.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-21-AC4",
+          "text": "Отложение не меняет чужую очередь. Устранённая проблема или потеря доступа не приводят к показу устаревших либо запрещённых сведений.",
+          "delivery_owners": [
+            "P2-36",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "54fa3b0fed6cb0d36db954a089d376af916b2bc00ebdeb434e9e39b45330a031"
+    },
+    {
+      "story": "OPD-22",
+      "title": "увидеть число клиентов тенанта",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-35",
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-22-AC1",
+          "text": "Определено, кто считается клиентом. Администраторы, сотрудники, непринятые приглашения и тестовые аккаунты не смешиваются с клиентской статистикой.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-22-AC2",
+          "text": "Один клиент учитывается один раз внутри выбранного тенанта; дата среза и период понятны.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-22-AC3",
+          "text": "Показатель выдаётся через отдельно разрешённую статистическую сводку, без доступа к личным и финансовым записям клиентов.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-22-AC4",
+          "text": "Неизвестный результат отличается от нуля. Правила доступа, хранения и защиты малых групп применяются и к сравнению периодов.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "e5da7cb533ceda286a823be7bb646078ba0d24606308b0b31030ac53e087b082"
+    },
+    {
+      "story": "OPD-23",
+      "title": "понять распределение назначения счетов",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-35",
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-23-AC1",
+          "text": "Категория берётся из актуального явного назначения счёта. Она не угадывается по расходам, названию банка или банковскому типу счёта.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-23-AC2",
+          "text": "Один допустимый канонический счёт учитывается один раз; версии, повторные подключения и технические повторы не увеличивают показатель.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-23-AC3",
+          "text": "Неизвестное назначение включается в знаменатель. Доли счетов не выдаются за доли клиентов; округление и неполное покрытие объясняются.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-23-AC4",
+          "text": "Малые или раскрывающие сведения группы скрываются либо укрупняются. Нельзя перейти от диаграммы к отдельному человеку, банковскому счёту, балансу или операциям.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "3cc0cabe7f8ab2bc9e2e2d502f78e055fbc51261ef74cba2d859be41d323d590"
+    },
+    {
+      "story": "OPD-24",
+      "title": "оценить использование и техническую готовность",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-35",
+        "P2-48"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-24-AC1",
+          "text": "У каждой метрики есть определение, период, источник и знаменатель. Повторные попытки не создают дополнительных клиентов.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-24-AC2",
+          "text": "Воронка onboarding сравнивает согласованную группу пользователей; отсутствие события не объявляется отказом без основания.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-24-AC3",
+          "text": "Mock, тестовые, Sandbox и production-данные разделены. Неполнота или недоступность источника видна в интерфейсе.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-24-AC4",
+          "text": "Собираются только необходимые разрешённые события и признаки, без содержимого финансовых страниц, сумм, продавцов и идентификаторов банковских счетов. Внешняя аналитическая система автоматически не подключается.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "60cc2ff8eb719d40030779cd3ab0c44c3c396275a1a2b00fdff12e8fa64389af"
+    },
+    {
+      "story": "OPD-25",
+      "title": "понимать privacy и достоверность статистики",
+      "source": "docs/design/PLATFORM_OPERATOR_DASHBOARD_USER_STORIES.md",
+      "approval": "accepted_product",
+      "delivery_owners": [
+        "P2-35",
+        "P2-48",
+        "P2-22",
+        "P2-21"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "OPD-25-AC1",
+          "text": "Скрытое или неизвестное значение не заменяется нулём и не передаётся браузеру скрытым полем, подсказкой или выгрузкой.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48",
+            "P2-22",
+            "P2-21"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-25-AC2",
+          "text": "Проценты, итоги, соседние периоды и сохранённые фильтры не позволяют обойти правила защиты малых групп.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48",
+            "P2-22",
+            "P2-21"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-25-AC3",
+          "text": "Оператор получает только разрешённые агрегаты; исходные и псевдонимизированные записи обрабатываются в отдельно защищённом контуре.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48",
+            "P2-22",
+            "P2-21"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "OPD-25-AC4",
+          "text": "Для метрики определены цель обработки, права на данные, сроки хранения и поведение при отзыве разрешений или удалении данных. Отсутствие имён само по себе не считается доказательством анонимности.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-48",
+            "P2-22",
+            "P2-21"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": "197987261d79916e38a84bbaab6e98432ee2a1c19ceef723fa9d0e25a5cdd8be"
+    },
+    {
+      "story": "TAD-01",
+      "title": "главный обзор организации",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-01-AC1",
+          "text": "Явно показаны организация, её статус и актуальность данных.",
+          "delivery_owners": [
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-01-AC2",
+          "text": "В обзор попадают только разрешённые данные выбранного тенанта; недоступные блоки объясняют причину.",
+          "delivery_owners": [
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-01-AC3",
+          "text": "Статус организации, публикация настроек и готовность регистрации показаны отдельно.",
+          "delivery_owners": [
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-02",
+      "title": "настроить бренд",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-49",
+        "P2-33"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-02-AC1",
+          "text": "Проверяются формат/размер безопасного логотипа, допустимые цвета, ссылки и читаемость.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-33"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-02-AC2",
+          "text": "Сохранение создаёт черновик и не меняет опубликованное оформление автоматически.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-33"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-02-AC3",
+          "text": "Arbitrary scripts/styles и настройки чужой организации недоступны.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-33"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-03",
+      "title": "проверить пользовательский вид",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-49",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-03-AC1",
+          "text": "Предпросмотр использует выбранный черновик и явно отличается от опубликованной версии.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-03-AC2",
+          "text": "Реальные клиентские данные и verification secrets в preview не используются.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-03-AC3",
+          "text": "Внешний Google/Apple/Facebook экран сохраняет требования провайдера; полностью своё оформление там не обещается.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-04",
+      "title": "опубликовать и восстановить настройки",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-49"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-04-AC1",
+          "text": "Публикуется только валидная текущая версия при наличии нужного права; конфликт не затирает чужое изменение.",
+          "delivery_owners": [
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-04-AC2",
+          "text": "Ошибка публикации сохраняет предыдущую рабочую версию, результат операции можно восстановить после timeout.",
+          "delivery_owners": [
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-04-AC3",
+          "text": "Восстановление создаёт новую проверенную версию и не возвращает отозванные права/функции.",
+          "delivery_owners": [
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-05",
+      "title": "выбрать доступные функции",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-49"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-05-AC1",
+          "text": "Изменяются только реализованные и предоставленные платформой tenant capabilities.",
+          "delivery_owners": [
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-05-AC2",
+          "text": "Влияние отключения на пользовательские экраны понятно до сохранения; backend также проверяет ограничения.",
+          "delivery_owners": [
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-05-AC3",
+          "text": "Checkbox не активирует платный provider, AI processing, live banking или новую обработку данных автоматически.",
+          "delivery_owners": [
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-06",
+      "title": "настроить пользовательские дашборды",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-06-AC1",
+          "text": "Доступен только утверждённый каталог; общие финансовые расчёты и права пользователей не меняются.",
+          "delivery_owners": [
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-06-AC2",
+          "text": "Есть synthetic preview; сохранение/публикация и fallback пользовательских настроек согласованы.",
+          "delivery_owners": [
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-06-AC3",
+          "text": "Отсутствующая функция показывается честно, без чужих данных или выдачи mock за реальные финансы.",
+          "delivery_owners": [
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-07",
+      "title": "выбрать способы регистрации",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-49",
+        "P2-40"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-07-AC1",
+          "text": "Можно включить только разрешённый платформой и действительно доступный для нужного окружения метод.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-40"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-07-AC2",
+          "text": "Mock/internal testing и real provider verification различаются; тестовые коды администратору не раскрываются.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-40"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-07-AC3",
+          "text": "Администратор не меняет protected issuer/credentials/delivery mode, а отключение не оставляет пользователя без согласованного пути доступа.",
+          "delivery_owners": [
+            "P2-49",
+            "P2-40"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-08",
+      "title": "определить правила присоединения",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-41",
+        "P2-49"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-08-AC1",
+          "text": "Политика явно опубликована и проверяется сервером; старый signup attempt не обходит новую политику.",
+          "delivery_owners": [
+            "P2-41",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-08-AC2",
+          "text": "Присоединение требует необходимых подтверждений identity/contact и явного действия пользователя.",
+          "delivery_owners": [
+            "P2-41",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-08-AC3",
+          "text": "Клиентская регистрация не выдаёт административную роль или доступ к финансам других клиентов.",
+          "delivery_owners": [
+            "P2-41",
+            "P2-49"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-09",
+      "title": "работать с клиентами и заявками",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-31",
+        "P2-41",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-09-AC1",
+          "text": "Membership lists tenant-scoped и минимизированы; accounts/transactions открываются в отдельно разрешённом read-only customer-data разделе под analysis agreement, без global cross-tenant identity search.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-41",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-09-AC2",
+          "text": "Одобрение, отказ, отзыв приглашения и изменение членства требуют прав, подтверждения и истории; повтор не создаёт дубликат.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-41",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-09-AC3",
+          "text": "Приостановка членства не удаляет глобальный аккаунт, чужие memberships или банковскую историю; финансовые grants остаются отдельным контрактом.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-41",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-10",
+      "title": "управлять командой администраторов",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-31",
+        "P2-32",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-10-AC1",
+          "text": "Нельзя делегировать больше прав, чем позволяет собственная authority и политика платформы.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-32",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-10-AC2",
+          "text": "Приглашения одноразовые/ограниченные по времени, отзыв прав применяется к последующим действиям и старым вкладкам.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-32",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-10-AC3",
+          "text": "Есть согласованный путь восстановления последнего администратора; role grants дают только явно разрешённый tenant/purpose scope. Tenant Administrator включает accounts+transactions read, узкие management/analyst роли не наследуют его целиком.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-32",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-11",
+      "title": "устранять проблемы организации",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-34",
+        "P2-33"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-11-AC1",
+          "text": "Видны только own-tenant findings и допустимые действия; где нужен оператор платформы, причина ограничения понятна.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-33"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-11-AC2",
+          "text": "Assignment не даёт прав, а workflow/snooze не скрывает unresolved/critical finding и не означает исправление.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-33"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-11-AC3",
+          "text": "История, повторная проверка, сроки и потеря доступа обрабатываются так же безопасно, как в согласованных операторских требованиях.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-33"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-12",
+      "title": "видеть статистику своей организации",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-35",
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-12-AC1",
+          "text": "Own-tenant statistics использует aggregate projection без скрытого raw drill-down; admin/другие identified-read роли открывают отдельный customer/account/transaction workspace с собственной authorization.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-12-AC2",
+          "text": "Определения, unknown/partial/stale и защита малых групп сохраняются; нельзя восстановить скрытое значение через проценты/периоды.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-12-AC3",
+          "text": "Purpose/rights/retention и privacy review выполнены до реальных customer data; mock/Sandbox/production не смешиваются.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-13",
+      "title": "видеть историю изменений",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-33",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-13-AC1",
+          "text": "Видны разрешённые actor/action/time/outcome/revision без secrets и лишних клиентских контактов.",
+          "delivery_owners": [
+            "P2-33",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-13-AC2",
+          "text": "Неуспешная попытка не изображается как завершённая операция; доступ к истории проверяется отдельно.",
+          "delivery_owners": [
+            "P2-33",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-13-AC3",
+          "text": "Management history не раскрывает чужие tenant или transaction bodies и не редактируется как обычная настройка; protected financial-read audit — отдельная разрешённая проекция.",
+          "delivery_owners": [
+            "P2-33",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-14",
+      "title": "просматривать все счета и транзакции своего тенанта",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-31",
+        "P2-38",
+        "P2-15",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-14-AC1",
+          "text": "Роль администратора включает accounts.read + transactions.read по умолчанию для всего authorized customer scope выбранного tenant, без назначения себе дополнительной transaction-role.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-38",
+            "P2-15",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-14-AC2",
+          "text": "Доступ пересекается с effective customer analysis agreement/source/purpose rights, не меняет ownership и не затрагивает accounts того же человека в другом tenant.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-38",
+            "P2-15",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-14-AC3",
+          "text": "Только чтение, bounded API/RLS, provenance/freshness и protected read audit; после role/agreement/source revoke старые вкладки/jobs/cache не продолжают запрещённый доступ.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-38",
+            "P2-15",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-15",
+      "title": "делегировать специализированные аналитические роли",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-31",
+        "P2-38",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-15-AC1",
+          "text": "Delegation доступна только уполномоченному admin в рамках approved tenant capability catalog; нельзя выдать platform/cross-tenant или неразрешённые поля/цели.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-38",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-15-AC2",
+          "text": "Aggregate-only роль не открывает individual data, Account Reviewer не видит transactions без capability, а Transaction Analyst не получает management settings автоматически.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-38",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-15-AC3",
+          "text": "Grant/revoke versioned и аудируется, assignee получает только свой scope; export/AI/действия с деньгами не включаются вслед за read permission.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-38",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-16",
+      "title": "контролировать покрытие соглашениями",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-38",
+        "P2-41",
+        "P2-22",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-16-AC1",
+          "text": "Соглашение связывает customer/tenant/document/version/purpose/принятие; раскрывает identified staff account/transaction read, не только unnamed statistics.",
+          "delivery_owners": [
+            "P2-38",
+            "P2-41",
+            "P2-22",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-16-AC2",
+          "text": "Нет admin acceptance за клиента и legacy auto-backfill; отсутствующее/отозванное/несовместимое основание закрывает соответствующий staff read.",
+          "delivery_owners": [
+            "P2-38",
+            "P2-41",
+            "P2-22",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-16-AC3",
+          "text": "Состояния source authorization, agreement, role и bank connection различаются; соглашение не заменяет provider rights или применимые data/privacy требования.",
+          "delivery_owners": [
+            "P2-38",
+            "P2-41",
+            "P2-22",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAD-17",
+      "title": "работать через боковую панель ролей",
+      "source": "docs/design/TENANT_ADMIN_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAD-17-AC1",
+          "text": "Administrator group и её dashboards идут первыми; все tenant role groups раскрываются кликом/клавиатурой, leaf открывает правильный main workspace с active indicator и явным tenant/profile.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-17-AC2",
+          "text": "Администратор видит полный tenant role catalog, narrow staff — только назначенные profiles; header expand не меняет grants. Platform Operator section требует отдельной platform authority, а admin default accounts+transactions read не требует дополнительной self-role.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAD-17-AC3",
+          "text": "Unavailable entries объясняют состояние; personal expand preference, mobile/keyboard и role revoke/logout/tenant switch не возвращают запрещённые данные. API/DB authorization остаётся независимой от меню.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAN-01",
+      "title": "открыть свой аналитический workspace",
+      "source": "docs/design/TENANT_ANALYST_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAN-01-AC1",
+          "text": "Видны tenant, профиль, разрешённые инструменты и актуальность данных; недоступные роли не включаются через URL.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-01-AC2",
+          "text": "Management functions не появляются без отдельной capability; смена профиля не расширяет data scope.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-01-AC3",
+          "text": "После отзыва роли/истечения сессии старые результаты скрываются, API/jobs/cache также прекращают запрещённый доступ.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAN-02",
+      "title": "анализировать aggregate statistics",
+      "source": "docs/design/TENANT_ANALYST_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-35",
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAN-02-AC1",
+          "text": "Используется отдельная metric projection; aggregate-only роль не открывает raw accounts/transactions/customer identity list.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-02-AC2",
+          "text": "Population/window, distinct contributors, designation/denominators и protection по малым группам/разности сохраняются.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-02-AC3",
+          "text": "Mock, Sandbox и production разделены; отсутствие данных не выдаётся за нулевую активность.",
+          "delivery_owners": [
+            "P2-35",
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAN-03",
+      "title": "просматривать разрешённые счета клиентов",
+      "source": "docs/design/TENANT_ANALYST_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-15",
+        "P2-31",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAN-03-AC1",
+          "text": "Каждый list/detail/count проверяет role grant, tenant, customer agreement и source rights; чужой tenant или excluded source отсутствуют.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-31",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-03-AC2",
+          "text": "Legal ownership, account usage, currency, unavailable balances и freshness различаются; source facts не редактируются.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-31",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-03-AC3",
+          "text": "Transaction feed отсутствует без transaction capability, а balance null не превращается в zero.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-31",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAN-04",
+      "title": "исследовать отдельные транзакции",
+      "source": "docs/design/TENANT_ANALYST_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-15",
+        "P2-31",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAN-04-AC1",
+          "text": "Scope/fields/period применяются сервером ко всем поискам/страницам/detail; минимальный account context не даёт доступ к другим счетам.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-31",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-04-AC2",
+          "text": "Exact Money/currency, source versus enrichment, pending/posted/correction/removal, provenance и uncertainty остаются достоверными.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-31",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-04-AC3",
+          "text": "Нет source editing, payment actions, implicit exports или отправки данных во внешние AI/analytics tools.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-31",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAN-05",
+      "title": "переходить между аналитическими представлениями",
+      "source": "docs/design/TENANT_ANALYST_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50",
+        "P2-26"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAN-05-AC1",
+          "text": "Target проверяется независимо; raw detail доступен только при соответствующей capability и действующем agreement/source scope.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50",
+            "P2-26"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-05-AC2",
+          "text": "Aggregate-only chart не получает скрытый обход suppression; отдельный identified workspace явно обозначает свой уровень доступа.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50",
+            "P2-26"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-05-AC3",
+          "text": "Back/forward, saved filters и переподключение браузера не возвращают данные после утраты роли/согласия.",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50",
+            "P2-26"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAN-06",
+      "title": "понимать основание доступа",
+      "source": "docs/design/TENANT_ANALYST_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-38",
+        "P2-15",
+        "P2-22",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAN-06-AC1",
+          "text": "Видны только необходимые policy/version/scope metadata, без чужих подписей/документов/credentials.",
+          "delivery_owners": [
+            "P2-38",
+            "P2-15",
+            "P2-22",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-06-AC2",
+          "text": "Missing/expired authorization показывает понятный отказ, а не возможность оформить согласие за клиента.",
+          "delivery_owners": [
+            "P2-38",
+            "P2-15",
+            "P2-22",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-06-AC3",
+          "text": "Нельзя увеличить поля/period/customer scope вводом reason или переключением фильтра.",
+          "delivery_owners": [
+            "P2-38",
+            "P2-15",
+            "P2-22",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAN-07",
+      "title": "продолжать работу при частичных данных",
+      "source": "docs/design/TENANT_ANALYST_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-15",
+        "P2-34"
+      ],
+      "reuse_only": [
+        "P2-13"
+      ],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAN-07-AC1",
+          "text": "Ошибка/unknown не заменяется нулём; неполный период не называется полной историей.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-07-AC2",
+          "text": "Падение провайдера не стирает разрешённую локальную историю, но stale/ограниченная coverage видна.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-07-AC3",
+          "text": "Dashboard не инициирует новые bank/paid refresh calls и не выдаёт broad provider token ради обновления charts.",
+          "delivery_owners": [
+            "P2-15",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "TAN-08",
+      "title": "работать с проверяемым доступом и результатами",
+      "source": "docs/design/TENANT_ANALYST_USER_STORIES.md",
+      "approval": "discussion_draft",
+      "delivery_owners": [
+        "P2-31",
+        "P2-15",
+        "P2-22",
+        "P2-34"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-24",
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "TAN-08-AC1",
+          "text": "Audit хранит actor/tenant/purpose/target reference/version/time/outcome без transaction body в application logs.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-15",
+            "P2-22",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-08-AC2",
+          "text": "Role/consent/source revoke, queued jobs и restore не воскрешают старую authority или ранее подготовленный результат.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-15",
+            "P2-22",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        },
+        {
+          "id": "TAN-08-AC3",
+          "text": "Возможность смотреть данные не означает возможность скачать их, поделиться наружу или запустить стороннюю AI обработку.",
+          "delivery_owners": [
+            "P2-31",
+            "P2-15",
+            "P2-22",
+            "P2-34"
+          ],
+          "integration_owners": [
+            "P2-24",
+            "P2-51"
+          ]
+        }
+      ],
+      "accepted_section_sha256": null
+    },
+    {
+      "story": "NAV-01",
+      "title": "При первом tenant-admin входе его группа первая/раскрыта, собственные dashboards выше остальных tools/roles",
+      "source": "docs/design/ROLE_BASED_SIDEBAR.md",
+      "approval": "accepted_product_direction",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "NAV-01",
+          "text": "При первом tenant-admin входе его группа первая/раскрыта, собственные dashboards выше остальных tools/roles",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ]
+    },
+    {
+      "story": "NAV-02",
+      "title": "Все tenant role groups раскрываются/сворачиваются кликом и keyboard независимо, несколько могут оставаться открыты",
+      "source": "docs/design/ROLE_BASED_SIDEBAR.md",
+      "approval": "accepted_product_direction",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "NAV-02",
+          "text": "Все tenant role groups раскрываются/сворачиваются кликом и keyboard независимо, несколько могут оставаться открыты",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ]
+    },
+    {
+      "story": "NAV-03",
+      "title": "Leaf открывает правильный authorized workspace, active/breadcrumb/tenant/profile согласованы; direct URL сохраняет проверки",
+      "source": "docs/design/ROLE_BASED_SIDEBAR.md",
+      "approval": "accepted_product_direction",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "NAV-03",
+          "text": "Leaf открывает правильный authorized workspace, active/breadcrumb/tenant/profile согласованы; direct URL сохраняет проверки",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ]
+    },
+    {
+      "story": "NAV-04",
+      "title": "Narrow staff roles видят только допустимые profiles; tenant-admin default accounts+transactions не требует повторной self-role выдачи",
+      "source": "docs/design/ROLE_BASED_SIDEBAR.md",
+      "approval": "accepted_product_direction",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "NAV-04",
+          "text": "Narrow staff roles видят только допустимые profiles; tenant-admin default accounts+transactions не требует повторной self-role выдачи",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ]
+    },
+    {
+      "story": "NAV-05",
+      "title": "Tenant-admin без platform authority не получает Platform Operator tools; отдельная platform role не даёт raw tenant data",
+      "source": "docs/design/ROLE_BASED_SIDEBAR.md",
+      "approval": "accepted_product_direction",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "NAV-05",
+          "text": "Tenant-admin без platform authority не получает Platform Operator tools; отдельная platform role не даёт raw tenant data",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ]
+    },
+    {
+      "story": "NAV-06",
+      "title": "Expansion не изменяет grants и не запускает provider/analytics writes; unavailable tools не выдают данные",
+      "source": "docs/design/ROLE_BASED_SIDEBAR.md",
+      "approval": "accepted_product_direction",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "NAV-06",
+          "text": "Expansion не изменяет grants и не запускает provider/analytics writes; unavailable tools не выдают данные",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ]
+    },
+    {
+      "story": "NAV-07",
+      "title": "Personal expanded state, active path, tenant switch/logout/revocation/schema update не восстанавливают запрещённый content/catalog",
+      "source": "docs/design/ROLE_BASED_SIDEBAR.md",
+      "approval": "accepted_product_direction",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "NAV-07",
+          "text": "Personal expanded state, active path, tenant switch/logout/revocation/schema update не восстанавливают запрещённый content/catalog",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ]
+    },
+    {
+      "story": "NAV-08",
+      "title": "Mobile/keyboard/screen reader/focus/active state и длинные labels проверены; main content сохраняет понятный context",
+      "source": "docs/design/ROLE_BASED_SIDEBAR.md",
+      "approval": "accepted_product_direction",
+      "delivery_owners": [
+        "P2-34",
+        "P2-50"
+      ],
+      "reuse_only": [],
+      "integration_owners": [
+        "P2-51"
+      ],
+      "evidence_state": "not_verified_by_this_reconciliation",
+      "criteria": [
+        {
+          "id": "NAV-08",
+          "text": "Mobile/keyboard/screen reader/focus/active state и длинные labels проверены; main content сохраняет понятный context",
+          "delivery_owners": [
+            "P2-34",
+            "P2-50"
+          ],
+          "integration_owners": [
+            "P2-51"
+          ]
+        }
+      ]
+    }
+  ]
+}

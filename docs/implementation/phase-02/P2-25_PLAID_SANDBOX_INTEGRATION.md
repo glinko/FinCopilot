@@ -190,3 +190,13 @@ environment-specific secret; [transaction API](https://plaid.com/docs/api/produc
 and [synthetic data guide](https://plaid.com/docs/sandbox/user-custom/) describe
 available test mechanisms. Actual entitlements and observed behavior take precedence
 over assumptions from documentation or the earlier narrow probe.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: USR-05, USR-06, USR-07, USR-18.
+
+Cover USR-05/06/07/18 on the direct Plaid Sandbox path: honest availability, hosted credentials, selected read-only accounts, repeat/cancel/idempotent ingestion, freshness/local-history continuity, repair/disconnect/revoke distinctions. Respect the existing supported/verified_unsupported/blocked evidence policy; no live activation or silent provider-authorization migration.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

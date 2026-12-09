@@ -69,14 +69,14 @@ not silently passed, waived or counted as delivered by a fixture.
 | TR-09 | Invitation negative paths | Wrong actor/tenant/contact/role, expiry/replay/revocation denied; scanner prefetch GET does not accept an invitation. | L1 |
 | TR-10 | Concurrent provisioning | Enroll/callback/retry/crash yields one membership and intended workspace, recoverable receipts, no extra financial grants. | L1 |
 | TR-11 | Policy and lifecycle race | Changed policy/tenant/actor between begin, callback and join prevents stale authorization. | L1 |
-| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and admins without financial grants; stale tabs cleared. | L1 |
+| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and actors lacking effective agreement/role/source staff-read authority; eligible administrator positives are required by TAA-01; stale tabs cleared. | L1 |
 | TR-16 | Separate lifecycle operations | Membership suspension, scoped erasure and global identity deletion cannot touch foreign tenant/bank data; queued work cannot revive access. | L1 |
 | TR-17 | Outage and partial failure | Delivery/issuer outage, denied consent, closed enrollment and partial provisioning show truthful retry without fail-open, mock or demo fallback. | L1 internal; L2 later |
 | TR-23 | Identity is not bank authorization | Membership/contact verification gives no bank consent, KYC, financial MFA or admin bypass; exact Money and source rights preserved. | L1 |
 | MR-03 | Verification prerequisite | Contact input or capture receipt alone does not verify ownership; enrollment denied before appropriate test verification. | L1 |
 | MR-08 | Enrollment states | Invite/approval/closed/open and recipient negatives; GET prefetch cannot accept. | L1 |
 | MR-10 | Exactly-once local effects | Duplicate/concurrent callbacks/verification/join/retry/crash cannot duplicate identity, membership or workspace. | L1 |
-| MR-12 | Financial regressions | Synthetic exact Money, source consent, RLS and administrator financial denials remain after enrollment. | L1 |
+| MR-12 | Financial regressions | Synthetic exact Money, source consent and RLS remain after enrollment; no-authority/cross-tenant administrator reads are denied, while eligible ADR-027 own-tenant account/transaction reads pass TAA-01. | L1 |
 
 ## Deliverables and handoff
 
@@ -89,3 +89,13 @@ Review_required: false. Normal implementer-verified step closure follows the
 [step policy](../STEP_ACCEPTANCE_POLICY.md) only within approved scope and with
 current mandatory evidence. Independent phase acceptance is P2-52. No phase,
 provider/real delivery or deployment acceptance is implied by this document.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: USR-03, USR-04, USR-19, TAD-08 (draft), TAD-09 (draft), TAD-16 (draft).
+
+Deliver USR-03 and USR-19 agreement disclosure with identified administrator/specialist account+transaction review, customer-owned affirmative version/digest evidence, separate bank/marketing/analysis authority and refusal/change consequences. Enroll/onboard idempotently into only owned/authorized workspaces; resume later without duplicates. Legacy acceptance is never fabricated; enrollment is not staff role assignment.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

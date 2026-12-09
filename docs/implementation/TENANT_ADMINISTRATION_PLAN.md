@@ -4,6 +4,16 @@ Date: 2026-12-08 (America/New_York)
 
 Status: **Draft delivery plan; product scope approved, implementation not authorized.**
 
+**2026-12-09 reconciliation:** this is the original management-endpoint plan.
+The prior absolute exclusion of tenant-admin customer financial access is
+superseded for the future staff-read path by [ADR-027](../decisions/ADR-027-tenant-staff-analysis-access.md).
+Administrator role covers all eligible own-tenant accounts AND transactions,
+subject to effective customer agreement/source/purpose rights. Metadata endpoints
+remain minimized, no impersonation or source ownership grants. Current delivery
+and criterion ownership are in the [Phase2 story map](phase-02/USER_STORY_TASK_MAP.md)
+and [analysis plan](phase-02/TENANT_ANALYSIS_ACCESS_PLAN.md). Closed Phase1 and
+P2 tasks are not reopened; current runtime capability remains source-bound.
+
 Source decision: [TENANT-ADMIN-2026-12-08](../product/TENANT_ADMINISTRATION.md).
 Baseline: main `fc54fd83b2dd0c4229a1d6393d0d4d14a736d328`.
 Evidence and documentation impact: [planning report](reports/TENANT_ADMINISTRATION_PLANNING_REPORT.md).
@@ -44,7 +54,7 @@ work under the maintainer's advisory-dependency rule.
 | Tenant authority | Existing `tenant_admin` / `tenant_user`, lifecycle versions and verified transaction context | Product administration policy and bounded participant directory |
 | Storage | Existing tenant/member/settings roots, FORCE RLS, narrow writers and maintenance audit | Minimal invitation persistence, administration writers/projections and concurrency controls; additive reviewed migrations only |
 | Frontend | Current organization selector, scope invalidation, settings shell and generated clients | Administration screens and all English copy; no active control until its API is verified |
-| Financial isolation | ADR-014, source/Owner/consent gates, ADR-021/022 narrow recipient gates | Regression evidence showing admin mutations never widen financial access |
+| Financial isolation | ADR-014, source/Owner/consent gates, ADR-021/022 narrow recipient gates; explicit ADR-027 staff authorization | No unauthorized access widening from management mutations; scoped staff delegation is verified separately and never changes ownership or customer consent |
 | Operations | Existing sanitized telemetry/audit conventions | Separate tenant administration audit projection and retention contract; no financial labels or operator-feed disclosure |
 
 ## 3. Proposed implementation slices
@@ -94,7 +104,7 @@ These are future acceptance obligations, **not tests executed by this planning r
 | Case | Required evidence |
 |---|---|
 | TADM-TEST-01 | Same-tenant active admin can use exactly its administration capabilities; tenant_user, revoked admin, anonymous and cross-tenant actor are denied for lists, objects, counts and writes |
-| TADM-TEST-02 | Admin without financial grants cannot read finances, source/consent inventories, exports, financial counts or indirect data before or after invitation, role or settings changes |
+| TADM-TEST-02 | Actor without effective ADR-027 staff-read authority (role + customer agreement + source/purpose rights) cannot read customer finances or indirect counts; membership/settings never expose private source/consent inventories or exports. An eligible tenant administrator has account AND transaction scope by role, without an extra analyst grant |
 | TADM-TEST-03 | Self-demotion, deactivation and concurrent removal/demotion cannot leave a tenant without an active administrator; rejected changes preserve state |
 | TADM-TEST-04 | Invitation substitution, replay, wrong recipient/tenant, expiry, canceled/replaced token, lost issuer authority and concurrent acceptance fail safely; no identity or membership enumeration |
 | TADM-TEST-05 | Membership/role loss serializes with in-flight requests; current session/worker/source authorization and late-response/cache invalidation hold; no automatic finance transfer/deletion |

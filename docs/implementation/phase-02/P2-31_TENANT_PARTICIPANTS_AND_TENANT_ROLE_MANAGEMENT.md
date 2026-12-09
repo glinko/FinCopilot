@@ -5,11 +5,11 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 ## Objective and functional requirements
 
-- Implement the minimum selected-tenant directory and lifecycle/tenant_user versus tenant_admin management under the accepted tenant-administration scope.
-- Use narrow audited writers, current browser/admin/generation and version checks. Protect the last active administrator atomically; no platform/workspace/source grants, ownership transfer, participant finance or destructive identity deletion.
-- Acceptance evidence: Verify bounded directory/object/count denial, cross-tenant/admin-loss/CSRF, concurrent last-admin changes, self-demotion invalidation, stable ownership and absence of financial disclosure with real database authority.
+- Implement the minimum selected-tenant directory and lifecycle/tenant_user versus tenant_admin management and the scoped staff analysis profiles under ADR-027.
+- Use narrow audited writers, current browser/admin/generation and version checks. Protect the last active administrator atomically; no platform/workspace/source ownership grants, ownership transfer, financial payloads in membership endpoints or destructive identity deletion. Authorized staff analysis uses the separate ADR-027 path.
+- Acceptance evidence: Verify bounded directory/object/count denial, cross-tenant/admin-loss/CSRF, concurrent last-admin changes, self-demotion invalidation, stable ownership and no financial payload disclosure through membership endpoints with real database authority. Separately verify eligible administrator positives and missing-authority negatives under TAA-01–06.
 
-- Phase02 supports membership deactivation/reactivation and role changes only. Reject permanent membership removal, identity deletion, ownership transfer and any finance grant through these endpoints. Revalidate current source/worker/session authority on membership loss.
+- Phase02 supports membership deactivation/reactivation and role changes only. Reject permanent membership removal, identity deletion, ownership transfer and any implicit source/workspace/Owner grant through membership endpoints. Explicit staff delegation follows ADR-027 and never grants rights merely from membership. Revalidate current source/worker/session authority on membership loss.
 
 ## Context and prerequisites
 
@@ -44,7 +44,9 @@ execution authorization remain separate. Complete one assigned task per run.
 
 Reuse one canonical financial store/engine and generated clients. Exact Money,
 currency, revisions and source facts remain authoritative. Context, attribution,
-tenant/operations roles and presentation mode grant no financial access. Preserve
+management metadata, operations roles and presentation mode do not grant financial access.
+The explicit ADR-027 tenant-staff read capability is separately authorized by current
+role, customer agreement and source/purpose rights; it is not an Owner/RLS bypass. Preserve
 current source/consent and actual-recipient ADR-021/022/023 boundaries, protected
 manual decisions, atomic allocation conservation, idempotency and revocation races.
 Unknown/stale/partial is not zero or complete. No cross-tenant totals, automatic
@@ -59,7 +61,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | Case | Scenario | Required result / evidence |
 |---|---|---|
 | TADM-TEST-01 | TADM-TEST-01 source requirement | Same-tenant active admin can use exactly its administration capabilities; tenant_user, revoked admin, anonymous and cross-tenant actor are denied for lists, objects, counts and writes |
-| TADM-TEST-02 | TADM-TEST-02 source requirement | Admin without financial grants cannot read finances, source/consent inventories, exports, financial counts or indirect data before or after invitation, role or settings changes |
+| TADM-TEST-02 | TADM-TEST-02 source requirement | Actor without effective ADR-027 staff-read authority (role + customer agreement + source/purpose rights) cannot read customer finances or indirect counts; membership/settings never expose private source/consent inventories or exports. An eligible tenant administrator has account AND transaction scope by role, without an extra analyst grant |
 | TADM-TEST-03 | TADM-TEST-03 source requirement | Self-demotion, deactivation and concurrent removal/demotion cannot leave a tenant without an active administrator; rejected changes preserve state |
 | TADM-TEST-05 | TADM-TEST-05 source requirement | Membership/role loss serializes with in-flight requests; current session/worker/source authorization and late-response/cache invalidation hold; no automatic finance transfer/deletion |
 | TADM-TEST-07 | TADM-TEST-07 source requirement | RLS and direct-writer privilege negatives run on real PostgreSQL; administration audit has actual attribution and tenant scope without tokens, financial data or broad user-security/operator events |
@@ -86,3 +88,13 @@ Normal step completion follows STEP_ACCEPTANCE_POLICY: implementer_verified only
 No self-approval of the pack, phase transition, deployment or next task is implied.
 Record actual implemented/tested source and hand off verified interfaces; future
 tasks must revalidate authority rather than trusting a manifest flag alone.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: TAD-09 (draft), TAD-10 (draft), TAD-14 (draft), TAD-15 (draft), TAN-03 (draft), TAN-04 (draft), TAN-08 (draft).
+
+Extend beyond the original two-role metadata plan with ADR-027 staff delegation and revocation. Administrator role itself grants all eligible own-tenant accounts AND transactions; no separate self-assigned analyst grant. Implement Statistics Analyst, Account Reviewer and Transaction Analyst scoped capabilities with no privilege escalation. Separate minimized membership endpoints from authorized financial readers. Check effective agreement/source rights, last-admin races and TAA-01/02/03/05/06 on real restricted PostgreSQL.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

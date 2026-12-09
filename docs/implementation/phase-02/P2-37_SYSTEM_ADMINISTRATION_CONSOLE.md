@@ -46,7 +46,9 @@ execution authorization remain separate. Complete one assigned task per run.
 
 Reuse one canonical financial store/engine and generated clients. Exact Money,
 currency, revisions and source facts remain authoritative. Context, attribution,
-tenant/operations roles and presentation mode grant no financial access. Preserve
+management metadata, operations roles and presentation mode do not grant financial access.
+The explicit ADR-027 tenant-staff read capability is separately authorized by current
+role, customer agreement and source/purpose rights; it is not an Owner/RLS bypass. Preserve
 current source/consent and actual-recipient ADR-021/022/023 boundaries, protected
 manual decisions, atomic allocation conservation, idempotency and revocation races.
 Unknown/stale/partial is not zero or complete. No cross-tenant totals, automatic

@@ -99,7 +99,7 @@ whole source case passed based on only its earlier evidence level.
 | TR-12 | Link/unlink protection | Same email with different subject never auto-links; current identity plus new authenticator proof, uniqueness/conflict and last-working-method protection. | L1/L2 |
 | TR-13 | Challenge abuse | Guess/replay/resend/expiry, aggregate failure budgets and SMS-pumping simulations remain bounded under concurrency. | L1 |
 | TR-14 | Recovery and contact change | Reassigned number, lost methods, reauthentication/step-up, session invalidation and protected notices preserve identity and tenant restrictions. | L1/L2 |
-| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and admins without financial grants; stale tabs cleared. | L1 |
+| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and actors lacking effective agreement/role/source staff-read authority; eligible administrator positives are required by TAA-01; stale tabs cleared. | L1 |
 | TR-16 | Separate lifecycle operations | Membership suspension, scoped erasure and global identity deletion cannot touch foreign tenant/bank data; queued work cannot revive access. | L1 |
 | TR-17 | Outage and partial failure | Delivery/issuer outage, denied consent, closed enrollment and partial provisioning show truthful retry without fail-open, mock or demo fallback. | L1/L2 |
 | TR-18 | Accessible branded UX | Mobile/keyboard/screen reader and two-brand contrast; errors and destination respect global CLASSIC/MODERN user choice. | L1 |
@@ -140,7 +140,7 @@ whole source case passed based on only its earlier evidence level.
 | MR-09 | Inbox isolation | Tenant/actor/run isolation for inbox/capture/API/membership, including direct object guesses. | L1 |
 | MR-10 | Exactly-once local effects | Duplicate/concurrent callbacks/verification/join/retry/crash cannot duplicate identity, membership or workspace. | L1 |
 | MR-11 | Abuse simulation | Guessing and SMS-pumping attempts remain bounded across new challenges and concurrent requests. | L0/L1 |
-| MR-12 | Financial regressions | Synthetic exact Money, source consent, RLS and administrator financial denials remain after enrollment. | L1 |
+| MR-12 | Financial regressions | Synthetic exact Money, source consent and RLS remain after enrollment; no-authority/cross-tenant administrator reads are denied, while eligible ADR-027 own-tenant account/transaction reads pass TAA-01. | L1 |
 | MR-13 | Social stubs | Cancel/missing email/same-email-different-subject/forbidden auto-link through isolated test broker; no claim of hosted provider readiness. | L0/L1 |
 | MR-14 | No outbound delivery | Prove no external send/DNS/SMTP/API or billing dependency at delivery boundaries; internal owned issuer/DB/Redis traffic remains necessary and allowed. | L1 |
 | MR-15 | Fail-closed release configuration | Reject mock/live mixing, missing real secrets and test inbox/issuer in production configuration; negative config tests are not a real release. | L0/L1 |
@@ -439,3 +439,37 @@ Required real internal L1, not real external delivery or hosted social-provider 
 
 [Completion review and Phase 3–4 handoff](P2-52_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md). Required case IDs: DOC-01, DOC-02, DOC-03, PHASE-01, PROV-01, PLD-09, MOD-04, PRIV-01, R2-LEVEL-01, R2-GUARD-01.
 Independently verify all52 task receipts, full P2-24 integration and staged L2/L3 handoff. No automatic next-phase or deployment approval.
+
+## Story/access reconciliation assignments — 2026-12-09
+
+[Criterion-level map](USER_STORY_TASK_MAP.md) and [machine-readable assignments](USER_STORY_TASK_MAP.json)
+are additional forward obligations for pending consumers, not reopened evidence
+for completed P2-01–10/P2-13 or active P2-11/P2-14. Original catalogue/closure
+records above are historical; current status is the manifest/report. Accepted
+USR-01–20 and OPD-17–25 criteria are unchanged. Draft detailed TAD/TAN criteria
+are distinguished from approved administrator/default-role/sidebar decisions.
+
+TADM-TEST-02, TR-15 and MR-12 deny actors missing effective staff authorization,
+customer agreement or source/purpose rights; they no longer mean a blanket denial
+for an eligible administrator. TAA-01 is the required positive counterpart.
+TA-02 remains the minimum platform registry contract; protected statistics use a
+separate purpose-authorized projection. SADM technical-operations exclusions stay
+in force; they do not make a platform operator a customer-data reader.
+
+| Cases | Required catalogue / outcome | Delivery owners | Integrated evidence |
+|---|---|---|---|
+| TAA-01–08 | [Staff read/roles/agreement/lifecycle](TENANT_ANALYSIS_ACCESS_PLAN.md#required-evidence); administrator default all eligible accounts AND transactions, narrower profiles, no bypass | P2-38/31/15/34/41/50/21/22 at each affected interface | P2-24/51; independent closure P2-52 |
+| STAT-01–04 | [Protected statistics](TENANT_STATISTICS_PLAN.md#additional-evidence-cases); explicit denominators/cohorts, suppression/differencing, separate authority and isolated collector lifecycle | P2-35 projection, P2-48 platform UI, P2-34/50 tenant destinations, P2-21/22 lifecycle | P2-24/51 |
+| OPW-01 | OPD-17/18 personal pins and saved conditions persist, reorder/open, revalidate current access/status and filter schema; no copied result rows or silent broadening | P2-48 | P2-51 |
+| OPW-02 | OPD-19/20 eligible assignee/self-assign, attribution/revisions/reassignment and In progress versus verified resolution/reopen; no new grants or automatic external message | P2-36 backend, P2-48 platform UI | P2-51 |
+| OPW-03 | OPD-21 personal due/change/cancel, explicit timezone, controlled clock, unresolved/critical shared visibility; resolution/escalation/access-loss races reveal no stale data | P2-36 backend, P2-48 platform UI | P2-51 |
+| NAV-01–08 | [Role sidebar scenarios](../../design/ROLE_BASED_SIDEBAR.md#5-проверочные-сценарии): admin first, independent expansion, authorized destinations, narrow profiles, platform separation, invalidation and accessible mobile/keyboard | P2-34 shell/destinations, P2-50 typed catalogue | P2-51 plus financial consumer proof P2-24 |
+| USR-01–20 AC1–AC3 | All 60 accepted criteria, exact per-story delivery assignments in the map; existing Phase1/closed/active domain evidence is reuse-only | Each mapped pending consumer | P2-24 financial; P2-51 identity/management/privacy |
+| OPD-17–25 AC1–AC4 | All 36 accepted criteria, including UI, workflow, privacy and actual protected statistics; all partials visible | P2-48/36/35/21/22 as mapped | P2-51, applicable financial/privacy P2-24 |
+
+Required task reports carry criterion IDs, source revision, exact command,
+environment, expected/observed results and limitations. No new case is passed by
+this document. Shared owners verify actual interfaces from first exposure;
+security fences do not wait for final integration. P2-51 explicitly retains the
+approved real-delivery/social L2 and release L3 handoffs; mocks never close a whole
+provider feature. No manifest graph/status transition or phase acceptance here.

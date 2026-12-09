@@ -68,7 +68,7 @@ not silently passed, waived or counted as delivered by a fixture.
 | R2-PHONE-01 | Complete internal phone slice | Real selected compatible verifier consumes captured random OTP with TTL/rate/replay and independent recovery; fake-only phone UI cannot close this step. | L1 |
 | TR-13 | Challenge abuse | Guess/replay/resend/expiry, aggregate failure budgets and SMS-pumping simulations remain bounded under concurrency. | L1 |
 | TR-14 | Recovery and contact change | Reassigned number, lost methods, reauthentication/step-up, session invalidation and protected notices preserve identity and tenant restrictions. | L1 internal; L2 later |
-| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and admins without financial grants; stale tabs cleared. | L1 |
+| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and actors lacking effective agreement/role/source staff-read authority; eligible administrator positives are required by TAA-01; stale tabs cleared. | L1 |
 | TR-19 | Migration and compatibility | Clean/nonempty upgrade preserves UUIDs, subjects, memberships and compatible existing username login. | L1 |
 | MR-02 | Captured phone path | Capture SMS challenge, validate normally, stable identity and correct tenant; real approved verifier required, not just a phone form. | L1 |
 | MR-04 | Invalid challenge | Wrong/expired/reused challenge and changed purpose/browser/tenant denied. | L0/L1 |
@@ -88,3 +88,13 @@ Review_required: false. Normal implementer-verified step closure follows the
 [step policy](../STEP_ACCEPTANCE_POLICY.md) only within approved scope and with
 current mandatory evidence. Independent phase acceptance is P2-52. No phase,
 provider/real delivery or deployment acceptance is implied by this document.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: USR-02.
+
+Own captured phone signup/verification/recovery/contact-change and applicable USR-02 identity/linking cases, bounded resend/replay/expiry and recovery safety. No claim of actual SMS delivery; SMS-L2-01 remains tracked.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

@@ -252,6 +252,12 @@ recipient ADR-021/022 path stays separate. Household relationship and business
 attribution do not grant source access. Unified remains a computed same-tenant
 authorized selection, with writes resolved to an exact permitted resource.
 
+The future tenant-staff read path is explicitly authorized by
+[ADR-027](../decisions/ADR-027-tenant-staff-analysis-access.md) and section 2.15.6;
+admin role covers eligible own-tenant account/transaction scope under customer
+agreement and source rights. This does not widen the current Owner or narrow
+recipient resolver, nor change accepted P2-02 evidence.
+
 ### 2.6.1. Scope contract
 
 Illustrative internal request:
@@ -805,27 +811,39 @@ freshness, authorized coverage and permitted calculation evidence; do not enable
 unimplemented sharing/export/erasure or expose hidden-source names/counts. EUSR
 references map existing proposed P2 work and are not extra dispatched task IDs.
 
-### 2.15.6. Separate tenant administration track — 2026-12-08
+### 2.15.6. Tenant administration and separate analysis workspaces — updated 2026-12-09
 
-The maintainer approved [tenant administration product scope](../product/TENANT_ADMINISTRATION.md):
-participants, tenant roles, invitations and safe organization settings, with no
-access to other users' finances. Include [PLAN-TENANT-ADMIN-001](../implementation/TENANT_ADMINISTRATION_PLAN.md)
-in Phase 2 reconciliation as a separate proposed delivery track alongside the
-financial dashboard work. Its TADM references are planning slices, not approved
-P2 task IDs or changes to the existing table/manifest/denominator.
+The original 2026-12-08 metadata-only administration decision is amended by
+[ADR-027](../decisions/ADR-027-tenant-staff-analysis-access.md). An active Tenant
+Administrator has read access by role to **all eligible customer accounts and all
+transactions within its selected tenant**, without an extra analyst self-grant.
+Every read intersects effective customer analysis agreement, source/provider/
+purpose rights and current membership/role generations. No cross-tenant access,
+Owner impersonation, widened recipient envelope or RLS bypass. Current Owner-only
+source behavior and closed task evidence remain unchanged until this explicit
+staff authorization path is implemented and verified.
 
-Use a separate administration surface with English copy, current tenant/admin
-authorization and minimal administrative history. `tenant_admin` is independent
-of financial Owner/source/consent permissions; no participant finances, source
-inventory, financial counts or cross-tenant information enter this dashboard.
-System operations remain a separately authorized P1-22 concern. CLASSIC/MODERN
-presentation choices grant no role or access.
+P2-38 defines role/agreement/data contracts, P2-31 scoped delegation, P2-15 staff
+read APIs, P2-34 management and distinct specialist workspaces, and P2-50 the safe
+role/dashboard catalogue. Administrators delegate Statistics Analyst (protected
+aggregates), Account Reviewer (accounts without implicit transaction feed) and
+Transaction Analyst (scoped transactions). The left sidebar has expandable tenant
+role groups, administrator dashboards first, with dashboards/tools per group.
+Expansion neither assigns roles nor changes data purpose. Platform Operator and
+technical operations remain separate scopes with no implicit raw financial access.
 
-Reconcile existing identity/session, membership lifecycle, invitation recipient
-binding, narrow writers/RLS, audit/privacy, settings validation and revocation
-before coding. Assign reviewed implementation tasks and explicit execution
-authorization under the existing phase gate. This approved product decision does
-not approve the full Phase 2 specification, accept its task pack or reopen Phase 1.
+P2-41 discloses identified human account/transaction review and records the
+customer's actual versioned agreement action; no admin acceptance or legacy
+backfill. P2-21/22 own lifecycle/invalidation integration, enforced already by every
+first reader. P2-24/51 verify positives, negatives and races. Management directory,
+settings and audit endpoints stay minimized; confidential analysis and protected
+statistics use their separate authorized paths. CLASSIC/MODERN remain presentation
+choices under ADR-025's principal-wide preference, not roles or grants.
+
+[Accepted story/criterion mapping](../implementation/phase-02/USER_STORY_TASK_MAP.md)
+is the current handoff into the unchanged 52-task pack. No closed step, P2-11 or
+P2-14 is reopened or given new requirements by this amendment. New customer/live
+provider use, deployment and independent phase acceptance retain separate gates.
 
 ### 2.15.7. Separate system administration track — 2026-12-08
 
@@ -1121,7 +1139,8 @@ not reserved identifiers or evidence of acceptance.
 | ADR / planning reference | Decision |
 |---|---|
 | [ADR-024](../decisions/ADR-024-phase-02-04-planning-boundary.md) | Accepted baseline planning in Phase 2, predictive forecasts/scenarios in Phase 4; detailed contracts still require reconciliation |
-| ADR-027 | Account-basis versus purpose-basis financial analytics |
+| [ADR-027](../decisions/ADR-027-tenant-staff-analysis-access.md) | Maintainer-approved tenant staff analysis access; technical implementation pending |
+| Planning reference (unnumbered) | Account-basis versus purpose-basis financial analytics; no ADR number reserved |
 | ADR-028 | Metric catalog, exact money and period semantics |
 | ADR-029 | Economic relationship matching and review policy |
 | ADR-030 | Recurring detection evidence and confirmation lifecycle |
@@ -1436,7 +1455,7 @@ The phase is complete only when every mandatory item has a corresponding test, d
 - [ ] Restricted recipient totals reconcile only granted contributions; hidden fields/cash and uncertain overlaps are not inferred.
 - [ ] Global principal mode defaults/persistence/fallback and shared CLASSIC/MODERN capability parity pass.
 - [ ] Direct Plaid, Quiltt-Plaid, MX and Finicity required functional routes have separate actual Sandbox proof; PLD-03 disposition and other limitations are truthful.
-- [ ] Capture-only invitations, membership deactivation/reactivation, last-admin races and tenant admin financial isolation pass.
+- [ ] Capture-only invitations, membership deactivation/reactivation and last-admin races pass; administrator all-eligible-own-tenant account/transaction reads and agreement/role/source/cross-tenant isolation pass TAA-01–08.
 - [ ] Protected manual operations enrollment, bounded technical projections/incident console and absent unimplemented controls pass.
 - [ ] All52 step mappings and the complete test matrix have current evidence, including trusted coverage, privacy/restore and future delivery handoff.
 

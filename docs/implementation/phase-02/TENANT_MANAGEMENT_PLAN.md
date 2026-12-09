@@ -16,7 +16,7 @@ DB/issuer secrets to the browser or infer management from a portal/tenant role.
 | Authority | Permitted planned scope | Boundary |
 |---|---|---|
 | Protected manually enrolled platform tenant manager | Minimum tenant registry, draft/create, explicit lifecycle and first tenant-admin bootstrap; approved catalog/publication authority | Separate capability/tenant scope; no finance, customer-contact search, identity impersonation or arbitrary command/SQL |
-| Current own-tenant administrator | Members/tenant roles and captured invitations; delegated safe brand/registration/preset settings within published platform limits | No foreign tenant, platform entitlement self-grant, operations enrollment, private customer financial/source inventory or environment switch |
+| Planned own-tenant administrator | Members/tenant roles, captured invitations, safe brand/registration/preset settings; all eligible customer accounts **and transactions** through the explicit ADR-027 staff-read path | Own tenant only; current customer agreement/source/purpose rights required; no platform entitlement self-grant, operations enrollment, bank credentials/tokens or environment switch |
 | Technical operations principal | Existing P2-35–37 monitoring/incident capabilities | Read authority is not a platform tenant-management writer; OPS-UI-01 remains Phase03 |
 | Financial principal | Existing exact workspace/source/recipient grants and consent | Management metadata never substitutes for financial authorization |
 
@@ -28,7 +28,19 @@ tenant is closed/unpublished; email-addressed new-user acceptance is integrated
 after P2-42 in P2-51. No fake verification flag or public signup dependency is
 introduced to bootstrap the management foundation itself.
 Current role mapping/assurance/last-admin and lifecycle semantics must be pinned
-before writers. No new universal role or arbitrary delegated subrole is invented.
+before writers. [ADR-027](../../decisions/ADR-027-tenant-staff-analysis-access.md)
+adds the explicitly approved Statistics Analyst, Account Reviewer and Transaction
+Analyst profiles, with scoped delegation under P2-31/38. No arbitrary custom-role
+designer or universal platform role is introduced. Management endpoints stay
+minimized; staff analysis has its own authorized readers and dashboards.
+
+The earlier absolute exclusion of customer finance for tenant administrators is
+superseded as a future product requirement, not reported as an existing runtime
+capability. [Analysis delivery](TENANT_ANALYSIS_ACCESS_PLAN.md) and the
+[criterion map](USER_STORY_TASK_MAP.md) bind this to pending tasks. Administrator
+role itself covers all eligible own-tenant accounts and transactions; no extra
+analyst self-grant is required. The platform registry remains metadata-only;
+OPD-22–25 use the separately authorized [statistics projection](TENANT_STATISTICS_PLAN.md).
 
 ## Delivery mapping
 

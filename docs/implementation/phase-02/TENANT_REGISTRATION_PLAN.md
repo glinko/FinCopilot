@@ -78,7 +78,18 @@ Enforce tenant/user uniqueness and atomic invite consume/membership transitions.
 Membership, intended owned empty-workspace provisioning and notifications use
 separate recoverable idempotent states/outbox. No extra grants after crash/retry.
 Capture minimum terms/privacy version acceptance; marketing and financial-data
-consent are separate. Recovery never clears tenant suspension or restores grants.
+consent are separate. [USR-03/19](USER_STORY_TASK_MAP.md) additionally require the
+versioned tenant analysis agreement under [ADR-027](../../decisions/ADR-027-tenant-staff-analysis-access.md):
+explicitly disclose identified human account and transaction review by tenant
+administrators and authorized specialists, not only anonymous statistics. P2-38
+defines and P2-41 records the customer's own affirmative acceptance with tenant,
+document/version/content digest and timestamp, refusal/withdrawal consequences
+and effective state. No staff acceptance for a customer, legacy acceptance
+backfill or permission inferred from bank OAuth, identity or marketing. Current
+agreement and source/provider/purpose rights must intersect every staff read;
+administrator role supplies all eligible own-tenant account/transaction scope
+without an extra analyst role. See [analysis plan](TENANT_ANALYSIS_ACCESS_PLAN.md).
+Recovery never clears tenant suspension or restores grants.
 Membership suspension, financial erasure and global identity deletion are distinct;
 no bank/history transfer across tenants. Do not add permanent member removal to
 the ADR-025 Phase02 deactivation/reactivation scope.
@@ -156,7 +167,7 @@ internal verifier incompatibility remains an actual blocker to its assigned slic
 | TR-12 | Link/unlink protection | Same email with different subject never auto-links; current identity plus new authenticator proof, uniqueness/conflict and last-working-method protection. | L1/L2 |
 | TR-13 | Challenge abuse | Guess/replay/resend/expiry, aggregate failure budgets and SMS-pumping simulations remain bounded under concurrency. | L1 |
 | TR-14 | Recovery and contact change | Reassigned number, lost methods, reauthentication/step-up, session invalidation and protected notices preserve identity and tenant restrictions. | L1/L2 |
-| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and admins without financial grants; stale tabs cleared. | L1 |
+| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and actors lacking effective agreement/role/source staff-read authority; eligible administrator positives are required by TAA-01; stale tabs cleared. | L1 |
 | TR-16 | Separate lifecycle operations | Membership suspension, scoped erasure and global identity deletion cannot touch foreign tenant/bank data; queued work cannot revive access. | L1 |
 | TR-17 | Outage and partial failure | Delivery/issuer outage, denied consent, closed enrollment and partial provisioning show truthful retry without fail-open, mock or demo fallback. | L1/L2 |
 | TR-18 | Accessible branded UX | Mobile/keyboard/screen reader and two-brand contrast; errors and destination respect global CLASSIC/MODERN user choice. | L1 |

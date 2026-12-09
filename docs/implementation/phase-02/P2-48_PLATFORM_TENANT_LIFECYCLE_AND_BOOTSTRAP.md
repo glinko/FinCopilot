@@ -97,3 +97,13 @@ Review_required: false. Normal implementer-verified step closure follows the
 [step policy](../STEP_ACCEPTANCE_POLICY.md) only within approved scope and with
 current mandatory evidence. Independent phase acceptance is P2-52. No phase,
 provider/real delivery or deployment acceptance is implied by this document.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: OPD-01 (draft), OPD-02 (draft), OPD-03 (draft), OPD-04 (draft), OPD-05 (draft), OPD-06 (draft), OPD-07 (draft), OPD-08 (draft), OPD-09 (draft), OPD-10 (draft), OPD-11 (draft), OPD-12 (draft), OPD-13 (draft), OPD-14 (draft), OPD-15 (draft), OPD-16 (draft), OPD-17, OPD-18, OPD-19, OPD-20, OPD-21, OPD-22, OPD-23, OPD-24, OPD-25.
+
+Own the platform-operator tenant overview, separate from P2-37 technical operations. Implement OPD-17/18 personal persistent pins/order/open and saved search/filter/sort conditions (not result snapshots); schema changes and revoked/suspended tenants cannot restore unauthorized content or silently widen filters. Integrate scoped P2-36 finding assignment/In progress/personal reminder controls and P2-35 protected OPD-22–25 cards/quality/suppression. Registry TA-02 still exposes no customer rows/financial counts: statistics are a separate purpose-authorized projection. No implicit raw finance, operations enrollment or external notifications.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

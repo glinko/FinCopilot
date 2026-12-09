@@ -22,6 +22,17 @@ substituted identities or broaden source grants. Role loss and membership lifecy
 changes invalidate access without transferring ownership or deleting financial
 facts. ADR-014 and the foundational financial/privacy invariants remain unchanged.
 
+**2026-12-09 future staff-read extension:** [ADR-027](../decisions/ADR-027-tenant-staff-analysis-access.md)
+approves the administrator-role default for all eligible accounts and transactions
+of customers of the selected tenant, intersected with effective customer analysis
+agreement and source/provider/purpose rights. Narrower specialist profiles are
+delegated explicitly. Implement separate bounded staff readers with current-role
+checks and real RLS, not an Owner identity substitute or widened ADR-021 recipient
+projection. Platform authority stays separate. The Phase0 role table and current
+Owner runtime below remain historical/current implementation descriptions;
+they do not override this planned Phase2 authorization extension. Delivery:
+[analysis plan](../implementation/phase-02/TENANT_ANALYSIS_ACCESS_PLAN.md).
+
 ```mermaid
 flowchart TD
     ID[OIDC identity] --> CT[Verified tenant context]

@@ -83,3 +83,13 @@ Review_required: false. Normal implementer-verified step closure follows the
 [step policy](../STEP_ACCEPTANCE_POLICY.md) only within approved scope and with
 current mandatory evidence. Independent phase acceptance is P2-52. No phase,
 provider/real delivery or deployment acceptance is implied by this document.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: USR-03, USR-19, TAD-14 (draft), TAD-15 (draft), TAD-16 (draft), TAN-06 (draft).
+
+Pin ADR-027 role/resource/field/period/purpose matrix, administrator default account+transaction access, separate platform versus tenant authority and additive staff read/RLS seam. Define versioned customer human-analysis agreement evidence, refusal/withdrawal/legacy transition (no backfilled acceptance), session assurance, minimized staff read audit and source-provider rights. No concrete legal or provider permission is inferred from a checkbox. Coordinate P2-31/15 by actual interfaces without changing manifest edges.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

@@ -232,3 +232,27 @@ Owner candidates and exact per-leg settlement effects to the established lifecyc
 [P2-05 source-bound evidence](reports/P2-05_REPORT.md) includes optional-worker clean
 bootstrap, actual ACL/DDL roundtrip and financial/privacy regressions. No broader
 calculator, new access, app deployment or next-task execution is implied.
+
+## User-story reconciliation — 2026-12-09
+
+The [current story/criterion map](USER_STORY_TASK_MAP.md) binds accepted USR-01–20 (60 criteria)
+and OPD-17–25 (36 criteria) to existing pending Phase2 steps. TAD/TAN detailed
+stories keep their recorded draft status; administrator all-eligible-account AND
+transaction access, specialist role direction and the role sidebar are approved
+product decisions under [ADR-027](../../decisions/ADR-027-tenant-staff-analysis-access.md). This supersedes the absolute future
+metadata-only tenant-admin exclusion, with customer agreement/source/purpose,
+RLS and cross-tenant boundaries preserved. Existing Owner runtime is not declared
+staff-ready by this documentation.
+
+P2-15/16–20 own financial API/UI consumers, P2-26/27 presentation; P2-31/38/41
+role/analysis agreement, P2-34/50 admin/specialist sidebar/workspaces;
+P2-35/36/48 protected statistics, issue workflow and platform-operator overview.
+P2-21/22 privacy duties apply from each first read; P2-24/51 collect integrated
+proof. P2-37 remains the separate technical operations console. Registration L2/L3
+handoffs and ADR-025 global presentation preference remain unchanged.
+
+Closed tasks and P2-11/P2-14 specs/reports are untouched. Their actual outputs are
+reused, not retroactively assigned new acceptance. This reconciliation changes no
+manifest status, dependency, task count, runtime publication or phase acceptance.
+Read current reports for progress; the source snapshot/provenance and checks are
+in the [reconciliation report](reports/USER_STORY_RECONCILIATION_REPORT.md).

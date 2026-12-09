@@ -75,7 +75,7 @@ not silently passed, waived or counted as delivered by a fixture.
 | TR-12 | Link/unlink protection | Same email with different subject never auto-links; current identity plus new authenticator proof, uniqueness/conflict and last-working-method protection. | L1 internal; L2 later |
 | TR-13 | Challenge abuse | Guess/replay/resend/expiry, aggregate failure budgets and SMS-pumping simulations remain bounded under concurrency. | L1 |
 | TR-14 | Recovery and contact change | Reassigned number, lost methods, reauthentication/step-up, session invalidation and protected notices preserve identity and tenant restrictions. | L1 internal; L2 later |
-| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and admins without financial grants; stale tabs cleared. | L1 |
+| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and actors lacking effective agreement/role/source staff-read authority; eligible administrator positives are required by TAA-01; stale tabs cleared. | L1 |
 | TR-16 | Separate lifecycle operations | Membership suspension, scoped erasure and global identity deletion cannot touch foreign tenant/bank data; queued work cannot revive access. | L1 |
 | TR-17 | Outage and partial failure | Delivery/issuer outage, denied consent, closed enrollment and partial provisioning show truthful retry without fail-open, mock or demo fallback. | L1 internal; L2 later |
 | TR-18 | Accessible branded UX | Mobile/keyboard/screen reader and two-brand contrast; errors and destination respect global CLASSIC/MODERN user choice. | L1 |
@@ -114,7 +114,7 @@ not silently passed, waived or counted as delivered by a fixture.
 | MR-09 | Inbox isolation | Tenant/actor/run isolation for inbox/capture/API/membership, including direct object guesses. | L1 |
 | MR-10 | Exactly-once local effects | Duplicate/concurrent callbacks/verification/join/retry/crash cannot duplicate identity, membership or workspace. | L1 |
 | MR-11 | Abuse simulation | Guessing and SMS-pumping attempts remain bounded across new challenges and concurrent requests. | L0/L1 |
-| MR-12 | Financial regressions | Synthetic exact Money, source consent, RLS and administrator financial denials remain after enrollment. | L1 |
+| MR-12 | Financial regressions | Synthetic exact Money, source consent and RLS remain after enrollment; no-authority/cross-tenant administrator reads are denied, while eligible ADR-027 own-tenant account/transaction reads pass TAA-01. | L1 |
 | MR-13 | Social stubs | Cancel/missing email/same-email-different-subject/forbidden auto-link through isolated test broker; no claim of hosted provider readiness. | L0/L1 |
 | MR-14 | No outbound delivery | Prove no external send/DNS/SMTP/API or billing dependency at delivery boundaries; internal owned issuer/DB/Redis traffic remains necessary and allowed. | L1 |
 | MR-15 | Fail-closed release configuration | Reject mock/live mixing, missing real secrets and test inbox/issuer in production configuration; negative config tests are not a real release. | L0/L1 |
@@ -143,3 +143,13 @@ Review_required: false. Normal implementer-verified step closure follows the
 [step policy](../STEP_ACCEPTANCE_POLICY.md) only within approved scope and with
 current mandatory evidence. Independent phase acceptance is P2-52. No phase,
 provider/real delivery or deployment acceptance is implied by this document.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: USR-01, USR-02, USR-03, USR-04, USR-06, USR-17, USR-18, USR-19, USR-20, OPD-01 (draft), OPD-02 (draft), OPD-03 (draft), OPD-04 (draft), OPD-05 (draft), OPD-06 (draft), OPD-07 (draft), OPD-08 (draft), OPD-09 (draft), OPD-10 (draft), OPD-11 (draft), OPD-12 (draft), OPD-13 (draft), OPD-14 (draft), OPD-15 (draft), OPD-16 (draft), OPD-17, OPD-18, OPD-19, OPD-20, OPD-21, OPD-22, OPD-23, OPD-24, OPD-25, TAD-01 (draft), TAD-02 (draft), TAD-03 (draft), TAD-04 (draft), TAD-05 (draft), TAD-06 (draft), TAD-07 (draft), TAD-08 (draft), TAD-09 (draft), TAD-10 (draft), TAD-11 (draft), TAD-12 (draft), TAD-13 (draft), TAD-14 (draft), TAD-15 (draft), TAD-16 (draft), TAD-17 (draft), TAN-01 (draft), TAN-02 (draft), TAN-03 (draft), TAN-04 (draft), TAN-05 (draft), TAN-06 (draft), TAN-07 (draft), TAN-08 (draft), NAV-01, NAV-02, NAV-03, NAV-04, NAV-05, NAV-06, NAV-07, NAV-08.
+
+Maintain a criterion-level ledger for accepted USR-01–20 and OPD-17–25, distinguishing implemented slice, interface tests, integrated proof and future provider L2/L3. Verify TAA-01–08, STAT-01–04, OPW-01–03 and NAV-01–08 with actual owned internal issuer/DB/API/browser and synthetic customers. Positive admin all-client accounts+transactions by role is mandatory; so are agreement/source/role/tenant negatives, narrower profiles and revoke/restore races. Do not close the whole social/delivery feature from mocks or promote detailed TAD/TAN drafts to accepted criteria.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

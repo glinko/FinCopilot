@@ -40,11 +40,31 @@ approves participant, tenant-role, invitation and safe organization-settings
 management for a current same-tenant `tenant_admin`. These future administration
 permissions require separate verified APIs, narrow writers, audit and revocation
 controls under the [draft plan](../implementation/TENANT_ADMINISTRATION_PLAN.md).
-They do not grant workspace/source/consent permissions, participant finances,
-financial counts, global identity management or impersonation. Last-active-admin
+Management endpoints do not return workspace/source/consent permissions,
+participant financial payloads or financial counts, or grant global identity
+management/impersonation. The later explicit staff-read authority is described
+below. Last-active-admin
 protection and invitation race/identity checks are mandatory acceptance criteria.
 The current own-user security-audit surface is not widened to all tenant events.
 The source-bound implementation matrix below remains the current baseline.
+
+### Tenant staff analysis amendment — 2026-12-09; implementation pending
+
+[ADR-027](../decisions/ADR-027-tenant-staff-analysis-access.md) supersedes the
+absolute metadata-only administrator role assumption for future Phase2 reads.
+Tenant Administrator role supplies all eligible own-tenant customer account AND
+transaction scope without an additional analyst self-grant. Narrower Statistics
+Analyst, Account Reviewer and Transaction Analyst profiles are delegable within
+actual authority. Every staff read independently checks active staff membership,
+selected tenant, role/resource/field/period, effective customer analysis agreement,
+source/provider/purpose rights and current generations. No Owner impersonation,
+source ownership change, RLS bypass, global operator raw access or implicit export,
+AI/mutation capability. The customer must be told about identified human access.
+No automatic acceptance for legacy customers; revoke/withdrawal fences reads,
+jobs, caches and restore. [Phase2 delivery](../implementation/phase-02/TENANT_ANALYSIS_ACCESS_PLAN.md)
+owns the extension and real restricted DB/API/browser tests. Statements below
+describe the current implemented Owner/recipient paths, not a prohibition on this
+approved future capability. This documentation does not claim it implemented.
 
 ## Current implemented access baseline
 

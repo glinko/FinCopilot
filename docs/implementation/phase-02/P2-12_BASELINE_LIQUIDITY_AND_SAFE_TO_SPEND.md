@@ -43,7 +43,9 @@ execution authorization remain separate. Complete one assigned task per run.
 
 Reuse one canonical financial store/engine and generated clients. Exact Money,
 currency, revisions and source facts remain authoritative. Context, attribution,
-tenant/operations roles and presentation mode grant no financial access. Preserve
+management metadata, operations roles and presentation mode do not grant financial access.
+The explicit ADR-027 tenant-staff read capability is separately authorized by current
+role, customer agreement and source/purpose rights; it is not an Owner/RLS bypass. Preserve
 current source/consent and actual-recipient ADR-021/022/023 boundaries, protected
 manual decisions, atomic allocation conservation, idempotency and revocation races.
 Unknown/stale/partial is not zero or complete. No cross-tenant totals, automatic
@@ -89,3 +91,13 @@ Normal step completion follows STEP_ACCEPTANCE_POLICY: implementer_verified only
 No self-approval of the pack, phase transition, deployment or next task is implied.
 Record actual implemented/tested source and hand off verified interfaces; future
 tasks must revalidate authority rather than trusting a manifest flag alone.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: USR-08.
+
+Keep baseline Safe to Spend within ADR-024: USR-08-AC2 consumes actual eligible cash/commitments/readiness and explains withholding. Reuse P2-11 when verified; no task/spec change to that active producer.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

@@ -86,3 +86,13 @@ Review_required: false. Normal implementer-verified step closure follows the
 [step policy](../STEP_ACCEPTANCE_POLICY.md) only within approved scope and with
 current mandatory evidence. Independent phase acceptance is P2-52. No phase,
 provider/real delivery or deployment acceptance is implied by this document.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: USR-17, TAD-03 (draft), TAD-06 (draft), TAD-12 (draft), TAD-17 (draft), TAN-01 (draft), TAN-02 (draft), TAN-05 (draft), NAV-01, NAV-02, NAV-03, NAV-04, NAV-05, NAV-06, NAV-07, NAV-08.
+
+Provide typed role-profile navigation/dashboard/tool catalogue and approved administrator/statistics/account/transaction templates for P2-34, plus safe end-user presets. Preserve NAV behavior, actual destination readiness, ACL-filtered role groups and principal-wide mode preference. No arbitrary SQL/code, new grants by navigation, raw drill-down from aggregate chart or second financial engine.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

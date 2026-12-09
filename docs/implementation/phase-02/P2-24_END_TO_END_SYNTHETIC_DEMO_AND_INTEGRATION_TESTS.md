@@ -45,7 +45,9 @@ execution authorization remain separate. Complete one assigned task per run.
 
 Reuse one canonical financial store/engine and generated clients. Exact Money,
 currency, revisions and source facts remain authoritative. Context, attribution,
-tenant/operations roles and presentation mode grant no financial access. Preserve
+management metadata, operations roles and presentation mode do not grant financial access.
+The explicit ADR-027 tenant-staff read capability is separately authorized by current
+role, customer agreement and source/purpose rights; it is not an Owner/RLS bypass. Preserve
 current source/consent and actual-recipient ADR-021/022/023 boundaries, protected
 manual decisions, atomic allocation conservation, idempotency and revocation races.
 Unknown/stale/partial is not zero or complete. No cross-tenant totals, automatic
@@ -138,7 +140,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | UI-01 | Responsive accessible real states | Authenticated screens at320/390/768px and desktop/200% zoom provide keyboard/focus/table alternatives; loading/empty/partial/stale/denied/conflict/error do not fabricate zero or restore a previous scope. |
 | PRIV-01 | New entity lifecycle | Planning/relationships/recurrence/insights, global preference, recipient-derived reads and admin records follow explicit export/erasure/retention/restore rules; permission loss denies reads before asynchronous cleanup. |
 | TADM-TEST-01 | TADM-TEST-01 source requirement | Same-tenant active admin can use exactly its administration capabilities; tenant_user, revoked admin, anonymous and cross-tenant actor are denied for lists, objects, counts and writes |
-| TADM-TEST-02 | TADM-TEST-02 source requirement | Admin without financial grants cannot read finances, source/consent inventories, exports, financial counts or indirect data before or after invitation, role or settings changes |
+| TADM-TEST-02 | TADM-TEST-02 source requirement | Actor without effective ADR-027 staff-read authority (role + customer agreement + source/purpose rights) cannot read customer finances or indirect counts; membership/settings never expose private source/consent inventories or exports. An eligible tenant administrator has account AND transaction scope by role, without an extra analyst grant |
 | TADM-TEST-03 | TADM-TEST-03 source requirement | Self-demotion, deactivation and concurrent removal/demotion cannot leave a tenant without an active administrator; rejected changes preserve state |
 | TADM-TEST-04 | TADM-TEST-04 source requirement | Invitation substitution, replay, wrong recipient/tenant, expiry, canceled/replaced token, lost issuer authority and concurrent acceptance fail safely; no identity or membership enumeration |
 | TADM-TEST-05 | TADM-TEST-05 source requirement | Membership/role loss serializes with in-flight requests; current session/worker/source authorization and late-response/cache invalidation hold; no automatic finance transfer/deletion |
@@ -193,7 +195,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | TR-12 | Link/unlink protection | Same email with different subject never auto-links; current identity plus new authenticator proof, uniqueness/conflict and last-working-method protection. Assigned scope: L1 internal; L2 later |
 | TR-13 | Challenge abuse | Guess/replay/resend/expiry, aggregate failure budgets and SMS-pumping simulations remain bounded under concurrency. Assigned scope: L1 |
 | TR-14 | Recovery and contact change | Reassigned number, lost methods, reauthentication/step-up, session invalidation and protected notices preserve identity and tenant restrictions. Assigned scope: L1 internal; L2 later |
-| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and admins without financial grants; stale tabs cleared. Assigned scope: L1 |
+| TR-15 | Tenant and financial isolation | Real RLS/API/browser/cache/export/worker negatives across tenants and actors lacking effective agreement/role/source staff-read authority; eligible administrator positives are required by TAA-01; stale tabs cleared. Assigned scope: L1 |
 | TR-16 | Separate lifecycle operations | Membership suspension, scoped erasure and global identity deletion cannot touch foreign tenant/bank data; queued work cannot revive access. Assigned scope: L1 |
 | TR-17 | Outage and partial failure | Delivery/issuer outage, denied consent, closed enrollment and partial provisioning show truthful retry without fail-open, mock or demo fallback. Assigned scope: L1 internal; L2 later |
 | TR-18 | Accessible branded UX | Mobile/keyboard/screen reader and two-brand contrast; errors and destination respect global CLASSIC/MODERN user choice. Assigned scope: L1 |
@@ -232,7 +234,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | MR-09 | Inbox isolation | Tenant/actor/run isolation for inbox/capture/API/membership, including direct object guesses. Assigned scope: L1 |
 | MR-10 | Exactly-once local effects | Duplicate/concurrent callbacks/verification/join/retry/crash cannot duplicate identity, membership or workspace. Assigned scope: L1 |
 | MR-11 | Abuse simulation | Guessing and SMS-pumping attempts remain bounded across new challenges and concurrent requests. Assigned scope: L0/L1 |
-| MR-12 | Financial regressions | Synthetic exact Money, source consent, RLS and administrator financial denials remain after enrollment. Assigned scope: L1 |
+| MR-12 | Financial regressions | Synthetic exact Money, source consent and RLS remain after enrollment; no-authority/cross-tenant administrator reads are denied, while eligible ADR-027 own-tenant account/transaction reads pass TAA-01. Assigned scope: L1 |
 | MR-13 | Social stubs | Cancel/missing email/same-email-different-subject/forbidden auto-link through isolated test broker; no claim of hosted provider readiness. Assigned scope: L0/L1 |
 | MR-14 | No outbound delivery | Prove no external send/DNS/SMTP/API or billing dependency at delivery boundaries; internal owned issuer/DB/Redis traffic remains necessary and allowed. Assigned scope: L1 |
 | MR-15 | Fail-closed release configuration | Reject mock/live mixing, missing real secrets and test inbox/issuer in production configuration; negative config tests are not a real release. Assigned scope: L0/L1 |
@@ -270,3 +272,13 @@ Normal step completion follows STEP_ACCEPTANCE_POLICY: implementer_verified only
 No self-approval of the pack, phase transition, deployment or next task is implied.
 Record actual implemented/tested source and hand off verified interfaces; future
 tasks must revalidate authority rather than trusting a manifest flag alone.
+
+## User-story handoff — 2026-12-09
+
+[Current criterion-level map](USER_STORY_TASK_MAP.md) / [machine-readable assignments](USER_STORY_TASK_MAP.json). Accepted USR/OPD criteria retain their approved text; draft details keep their recorded approval status. The task owns only its listed interface and integration scope; partial coverage must stay visible.
+
+Traceability: USR-04, USR-05, USR-06, USR-07, USR-08, USR-09, USR-10, USR-11, USR-12, USR-13, USR-14, USR-15, USR-16, USR-17, USR-18, USR-19, USR-20, OPD-22, OPD-23, OPD-24, OPD-25, TAD-14 (draft), TAN-08 (draft).
+
+Collect criterion-level financial end-user UI/API/DB evidence, including reuse-only domain outputs, selected sources, history, classification/allocation, relationships, recurrence and both presentations. Integrate TAA/STAT cases touching financial readers and privacy; registration/management-specific closure also belongs to P2-51. Closed/active producers are not rewritten to backfill new UI acceptance.
+
+Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.

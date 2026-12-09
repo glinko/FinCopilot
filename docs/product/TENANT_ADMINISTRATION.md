@@ -6,11 +6,31 @@ Decision date: 2026-12-08 (America/New_York)
 
 Status: **Product scope approved by the maintainer; implementation pending.**
 
-The maintainer approved management of tenant participants, tenant roles,
-invitations and organization settings, without access to other users' finances,
-and requested English documentation and development planning. This records that
-instruction; it does not claim acceptance of an implementation or a complete
-technical plan. All new documentation and dashboard copy for this scope use English.
+The original 2026-12-08 scope approved management of tenant participants, tenant
+roles, invitations and organization settings with a metadata-only boundary.
+The **2026-12-09 maintainer amendment** below supersedes that absolute financial
+exclusion for the planned staff-analysis path. Existing implementation and closed
+acceptance evidence remain unchanged. New technical documentation and dashboard
+copy for this scope use English; imported approved story text keeps its original language.
+
+## Current product amendment — 2026-12-09
+
+[ADR-027](../decisions/ADR-027-tenant-staff-analysis-access.md) records the explicit
+decision: Tenant Administrator sees **all eligible accounts and all transactions
+of customers of its own tenant by administrator role**, without another analyst
+self-grant. Each read still requires active membership, selected tenant, effective
+customer analysis agreement and source/provider/purpose rights. No impersonation,
+cross-tenant access or RLS bypass. Administrator delegates narrower Statistics
+Analyst, Account Reviewer and Transaction Analyst profiles, each with distinct
+dashboards. Administrator dashboards appear first in the left role accordion.
+
+P2-38/31/15/34/50 implement the contracts, delegation, explicit read ports and
+workspaces; P2-41 owns customer acceptance, P2-21/22 lifecycle and P2-24/51
+integration. [Current story/criterion mapping](../implementation/phase-02/USER_STORY_TASK_MAP.md)
+is authoritative for delivery. Membership and settings endpoints remain minimal;
+their metadata does not become a raw financial payload. Platform Operator retains
+separate authority and gains no global raw customer browser. The Owner-restricted
+runtime remains the actual baseline until the new path is verified.
 
 Authority: [ADR-014](../decisions/ADR-014-tenancy.md),
 [access controls](../security/ACCESS_CONTROL.md) and
@@ -22,7 +42,7 @@ Accepted overview: [dashboard reference and implementation handoff](../design/mo
 Use the Tenant administrator example within this scope; participant/invitation
 changes there are local simulations, not financial grants or implemented APIs.
 
-## 1. Role and authority
+## 1. Original management endpoint scope (retained)
 
 `tenant_admin` administers one explicitly selected organization. Reuse the current
 tenant roles `tenant_admin` and `tenant_user`; this decision does not introduce a
@@ -31,7 +51,8 @@ custom role designer or rename workspace roles.
 Every operation requires a verified identity, active tenant, current active
 `tenant_admin` membership and fresh server-side authorization. A person who is
 also a financial Owner uses that separate permission in a separate financial
-context. The administration dashboard never acquires financial access from it.
+context. Management endpoints do not inherit that Owner authority. The new
+ADR-027 analysis destinations use explicit staff-read authorization instead.
 
 | Capability | Approved scope | Data boundary |
 |---|---|---|
@@ -46,12 +67,14 @@ Administrative history is a required accountability mechanism for the approved
 management actions. Its exact schema, retention and projection remain part of
 technical planning. The existing own-user audit API is not silently broadened.
 
-## 2. Explicit exclusions
+## 2. Original metadata endpoint exclusions and continuing prohibitions
 
-Tenant administration does not grant access to other participants' accounts,
+The original metadata-only management endpoints do not return other participants' accounts,
 balances, transactions, merchants, categories, allocations, financial reports,
 source connections, grant inventories, personal consents or financial exports.
 Hidden objects must not be disclosed through counts, search, errors or audit links.
+These endpoint restrictions do not prohibit the separately authorized ADR-027
+account/transaction readers; the earlier blanket role-level exclusion is superseded.
 
 An administrator cannot impersonate another user; grant consent on their behalf;
 connect, repair or refresh their bank; change financial classifications; transfer
@@ -124,7 +147,10 @@ to it never changes or grants roles. CLASSIC/MODERN are presentation choices onl
 Use fictional fixtures such as Northstar Demo, Alex Demo, Sam Demo and
 `invitee@example.invalid`. Counts and histories must derive from the same fixture.
 Do not add total balances, bank-connection counts, spending, financial health
-scores or participant financial drill-downs to this dashboard.
+scores or participant financial drill-downs to this management overview. The
+separate ADR-027 analysis destinations in the role sidebar do provide the approved
+eligible customer account/transaction browser; this original overview restriction
+must not be read as a blanket role-level denial.
 
 Every screen includes loading, empty, stale, denied, validation conflict and error
 states. Stale/unknown counts do not become zero; writes wait for fresh authority.
