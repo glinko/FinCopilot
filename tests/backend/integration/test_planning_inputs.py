@@ -3,7 +3,7 @@
 import asyncio
 import json
 from datetime import date, timedelta
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
@@ -378,6 +378,53 @@ async def test_one_bank_posting_cannot_settle_two_occurrences_across_plans(plann
         await settle(ledger, choice, second, source)
     unchanged = await get_occurrence(ledger, choice, second.id)
     assert unchanged.revision == second.revision and unchanged.settlement_id is None
+
+
+async def test_explicit_reconciliation_after_two_settlements_withholds_both_colliding_occurrences(
+    planning_ledger,
+    trusted_history_source,
+):
+    """A later canonical merge cannot turn one cash posting into two settlements."""
+    ledger = planning_ledger
+    source = trusted_history_source[0]
+    cash = trusted_history_source[2]["cash"]
+    day = date(2026, 12, 1)
+    observed = await ingest(
+        ledger,
+        source,
+        ("independent-plan-family-a", "-5000", "posted"),
+        ("independent-plan-family-b", "-5000", "posted"),
+    )
+    postings = [row for row in await transactions(ledger) if row.account_id == cash.id]
+    assert len(postings) == 2
+    first_source, second_source = postings
+    choice = await selection(
+        ledger, accounts=(cash,), start=day, end_exclusive=day + timedelta(days=30)
+    )
+    _, plan, _ = await make_plan(
+        ledger, choice=choice, data=plan_data(ledger, accounts=(cash,), start=day)
+    )
+    first, _ = await put_occurrence(
+        ledger, choice, plan, data=occurrence_data(ledger, account_id=cash.id, due=day)
+    )
+    second, _ = await put_occurrence(
+        ledger, choice, plan, data=occurrence_data(ledger, account_id=cash.id, due=day)
+    )
+    first, _ = await settle(ledger, choice, first, first_source)
+    second, _ = await settle(ledger, choice, second, second_source)
+    assert first.effective_state == second.effective_state == "settled"
+    observation = next(row for row in observed if UUID(row["transaction_id"]) == second_source.id)
+    await apply_reconciliation(ledger, source, observation, first_source.id, 1, "same_transaction")
+    after_merge = await bank_digest(ledger)
+    current = [await get_occurrence(ledger, choice, item.id) for item in (first, second)]
+    assert len({item.id for item in current}) == 2
+    assert all(item.effective_state == "needs_review" for item in current)
+    assert all(item.reason == "settlement_family_conflict" for item in current)
+    assert all(item.amount.maximum.amount_minor == "5000" for item in current)
+    result = await calendar(ledger, choice, plan, day=day)
+    assert result.prepared["readiness"] == "not_ready" and result.prepared["estimate"] is None
+    assert "occurrence_requires_review" in result.prepared["missing_requirements"]
+    assert await bank_digest(ledger) == after_merge
 
 
 async def test_simultaneous_explicit_settlement_review_has_one_cas_winner_and_one_effect(
