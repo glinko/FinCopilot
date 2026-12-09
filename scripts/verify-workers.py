@@ -195,6 +195,8 @@ def main(evidence_dir=None, task_checks=False):
                 "spending_analytics",
                 "income_cashflow",
                 "balance_analytics",
+                "period_trends",
+                "recurring_series",
                 "synthetic.service",
                 "finance",
                 "providers.quiltt",
@@ -202,6 +204,7 @@ def main(evidence_dir=None, task_checks=False):
                 "providers.sync_pages",
                 "providers.sync_runtime",
                 "providers.mock_history",
+                "providers.mock",
             ):
                 path = STACK.ROOT / "apps/api/src/fincopilot_api" / (name.replace(".", "/") + ".py")
                 hashes["fincopilot_api." + name] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -246,6 +249,8 @@ def main(evidence_dir=None, task_checks=False):
                 "spending_analytics",
                 "income_cashflow",
                 "balance_analytics",
+                "period_trends",
+                "recurring_series",
             ):
                 hashes["fincopilot_financial_domain." + name] = hashlib.sha256(
                     (
@@ -294,6 +299,8 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_spending_recipient.py",
                     "tests/backend/integration/test_income_cashflow.py",
                     "tests/backend/integration/test_balance_analytics.py",
+                    "tests/backend/integration/test_period_trends.py",
+                    "tests/backend/integration/test_recurring_series.py",
                     "tests/backend/integration/test_attribution.py",
                     "tests/backend/integration/test_data_quality.py",
                     "tests/backend/integration/test_initial_sync.py",

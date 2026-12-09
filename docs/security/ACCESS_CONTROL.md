@@ -1,5 +1,13 @@
 # Access and audit controls — P0-11
 
+P2-09/P2-10 internal analytics reuse current Owner/source/consent. Recurrence
+candidate/review tables have forced RLS and no direct application DML; fixed
+functions verify selected canonical account, exact source evidence and optimistic
+revision/request receipts. Stored automatic inference is captured evidence until
+fresh evaluation. Incompatible removed sources disclose only a minimal review
+state after account authorization, not old source payload. No tenant-admin bypass,
+recipient/source expansion, new role or external-app credential is introduced.
+
 ## End-user context boundary — 2026-12-08
 
 [END-USER-2026-12-08](../product/END_USER_ACCESS.md) consolidates Personal, Household,

@@ -1050,6 +1050,104 @@ BALANCE_ANALYTICS_IDENTITIES = frozenset(
         ),
     ]
 )
+PERIOD_TREND_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_acquisition_generation_and_source_age_invalidate_saved_comparability[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_actual_finite_mock_acquisition_proves_two_comparable_periods[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_actual_observed_periods_keep_date_only_and_partial_absolute_change",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_current_category_correction_rebuilds_both_evidence_sets_without_source_rewrite[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_current_owner_comparison_fences_revoke_and_rejects_other_actor",
+        ),
+        (
+            "tests.backend.integration.test_period_trends",
+            "test_new_account_without_trusted_history_cannot_prove_a_decline[trusted_history_source0]",
+        ),
+    ]
+)
+
+RECURRING_SERIES_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_current_enrichment_hint_is_low_evidence_and_never_backfilled_after_change[latest_false]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_current_enrichment_hint_is_low_evidence_and_never_backfilled_after_change[route_off]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_current_enrichment_hint_is_low_evidence_and_never_backfilled_after_change[source_revision]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_finite_mock_acquisition_proves_only_its_fresh_monthly_interval[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_actual_monthly_detection_persists_once_without_rewriting_bank_facts",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_app_role_cannot_write_or_read_private_candidate_payload_tables",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_current_series_read_rechecks_owner_and_fences_consent_revocation",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_other_tenant_cannot_use_a_saved_selection_or_series_identity",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_owner_confirmation_override_and_dismissal_survive_automatic_refresh",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_owner_privacy_export_contains_minimized_series_and_manual_revision_history",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_removed_source_returns_only_minimal_review_state_and_preserves_owner_override",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_review_is_idempotent_and_stale_revision_cannot_overwrite_manual_state",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_saved_automatic_candidate_requires_new_evaluation_on_get_and_list[trusted_history_source0]",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_scoped_erasure_removes_series_history_and_receipts_preserving_other_workspace",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_source_correction_invalidates_candidate_evidence_without_losing_owner_override",
+        ),
+        (
+            "tests.backend.integration.test_recurring_series",
+            "test_unknown_history_never_automatically_ends_a_missing_observation",
+        ),
+    ]
+)
+
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
@@ -1067,6 +1165,8 @@ TASK_CHECK_IDENTITIES = (
     | SPENDING_RECIPIENT_IDENTITIES
     | INCOME_CASHFLOW_IDENTITIES
     | BALANCE_ANALYTICS_IDENTITIES
+    | PERIOD_TREND_IDENTITIES
+    | RECURRING_SERIES_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -1223,6 +1323,8 @@ REQUIRED_INTEGRATION = (
     | SPENDING_RECIPIENT_IDENTITIES
     | INCOME_CASHFLOW_IDENTITIES
     | BALANCE_ANALYTICS_IDENTITIES
+    | PERIOD_TREND_IDENTITIES
+    | RECURRING_SERIES_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {

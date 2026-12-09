@@ -102,3 +102,57 @@ scope. This document does not claim hosted-provider recurrence or production acc
 
 Actual execution and lifecycle/privacy evidence belongs in
 [P2-10 report](../implementation/phase-02/reports/P2-10_REPORT.md).
+
+## Durable internal Owner lifecycle
+
+`fincopilot_api.recurring_series.refresh` obtains current canonical economic
+contributions and actual per-account history/readiness under the same verified
+tenant transaction. At most25 accounts/100 records/75 metric proofs; truncation
+withholds complete inference. Explicit trusted MetricProfile remains optional;
+absence yields qualified low evidence, not a chosen production age.
+
+An optional trusted server `reporting_date` controls elapsed-time assessment. No
+workspace timezone is silently adopted from a datetime's offset. Without that
+input use only an observed historical anchor and warn reporting_date_unconfigured /
+inactive_assessment_withheld. This cannot label a missing payment inactive.
+
+Current stored P1 hints are read through a fixed Owner/consent function: latest
+immutable observation, current canonical source revision and exact current
+`enrichment_prepare` proof/selected route must agree. A false/null/new incompatible
+observation never falls back to an older true hint. No provider is contacted.
+One valid hint can persist only low/ambiguous/needs_review evidence without a next
+date; it is not income, an obligation or proof of a recurring subscription.
+
+Additive0038 stores recurring_series, immutable recurring_history and idempotent
+recurring_requests, all FORCE RLS and denied to direct application DML. Fixed
+functions revalidate current Owner, consent, selected canonical account and source
+facts/meanings/taxonomy/history/inventory before read or mutation. Stable keys do
+not bind the observation period or authorization token. Current source proof is
+separate from the detector's method/evidence hash. Repeated identical detection
+has no second effect; explicit review uses revision+current proof+one request UUID.
+
+Confirm/edit/pause/dismiss/end preserves manual amount/date/cadence overrides.
+Automatic refresh never changes a terminal/suppression decision or silently
+overwrites confirmation. Incompatible existing source meaning/cadence marks the
+effective result needs_review while preserving manual state/override/history.
+Candidate detection is not a confirmed planning occurrence; P2-11 owns those.
+
+`get/list_series` deliver captured evidence, not a fresh automatic inference:
+inferred/possibly_inactive has effective_state=needs_review and
+captured_requires_refresh until a fresh evaluated `refresh` response. Stored
+confirmation is an explicit user decision, not current bank completeness. A
+source correction qualifies the captured result; removed/superseded evidence
+returns only minimal incompatible/requires_refresh metadata after current account
+Owner/consent checks, preserving overrides. No old source fields or historical
+payload are disclosed through this incompatible path. History reports
+source_incompatible instead of claiming a complete empty history. Owner can
+explicitly dismiss/end; confirmation requires refreshed compatible evidence.
+Revoked/foreign account, Owner, tenant or source authority still denies reads.
+
+The first consumer includes section7 paged privacy export of all scoped review
+revisions, bounded child-first erasure and atomic guarded demo reset. Suppression
+replay before restored access invokes the same erasure wrapper; no erased series
+is recreated. There is no new retention duration, share grant, external flow,
+public endpoint, poller or scheduled activation. Existing manual external/backup
+completion requirements remain. Forward repair/protected restore preserve user
+history; no destructive downgrade of explicit decisions is provided.

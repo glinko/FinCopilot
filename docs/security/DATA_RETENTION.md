@@ -1,5 +1,13 @@
 # Data lifecycle and retention — P0-11
 
+P2-10 adds derived recurring candidates, immutable decision history and idempotency
+receipts under the existing source/workspace lifecycle, not a new retention term.
+Scoped privacy export includes all authorized revisions; deletion drains receipts,
+history and headers in bounded batches before source rows. Account/workspace
+deletion cascades remaining children. Guarded demo reset and restored suppression
+use the same controls; backup/external completion still requires actual evidence.
+No erased candidate is re-created by restoring an old local database alone.
+
 This records the current synthetic lifecycle and outstanding production decisions.
 It approves no invented universal period, tax/legal hold, indefinite source-history
 right or customer deletion SLA. Existing backup schedules keep their prior scope.

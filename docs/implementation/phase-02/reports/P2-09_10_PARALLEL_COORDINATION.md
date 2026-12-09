@@ -64,3 +64,41 @@ deferred and Phase4 remains a proposal. API-EXT-01 remains maintainer/P215 plann
 not external application auth permission. Operational ages/calendar stay explicit
 server inputs, not silently chosen defaults. Load/1M remains deferred, not passed.
 Stop after this pair or a real decision/blocker; do not start P211/P212.
+
+## Integrated pre-native checkpoint
+
+P209's five owned files integrated froma3aeb4d; P210 pure/test/docs from9ec1a20,
+ee7a60f,15b1464,934190c. Independent unitscb096b5/9394086 and PG63cba9c/6823ed6/
+e479632 integrated serially. Root implements durable Owner service and0038,
+first-consumer privacy/reset/restore and finite Mock support. Actual new units94
+passed/9.99s; provider/source29passed/1.51s, targeted3sourcefilesmypy and Ruff pass.
+Exact collected22newPG cases (6trends/16recurrence) extend static150task/262worker
+sets without omissions/deadline changes. Validator16/0.930s and exporter12/1.063s
+pass; hygiene954textfiles pass. No native execution claimed at this checkpoint.
+
+Retained local corrections: first source-unit referred to accounts rather than
+HistoryAttestation.account_counts (28pass/1fail; fixed test field only). Initial
+single-module mypy resolved an older editable package; including actual domain
+targets corrected discovery without ignores. Actual new service typing errors
+(Any return and reused proof variable) fixed before freeze. Peer pure regression
+found alternating variable monthly bills being split into unsupported price lanes;
+detector now requires cadence-supported lanes and two independent literal tests
+cover the original variable monthly stream. Test-only helper/oracle corrections
+are recorded in individual final reports; no failure is called passing evidence.
+
+Read-only cross-reviews found and corrected SQL state-name ambiguity, NULL JSON
+validation and duplicate evidence IDs, single-current-hint persistence minimum,
+removed-source review access and stale captured inference. Revoked/foreign/source
+authority remains denied. Incompatible source delivery is minimized; current
+automatic output is available only after fresh evaluation. Trusted reporting_date
+is explicit; no operational timezone or numeric freshness default is adopted.
+
+Reviewed old DDL regression guards against actual0038: it adds separate derived
+objects/wrappers without changing owned0033/0036/0037 function/index definitions.
+Guards now recognize0038 while retaining the exact before/after whole-schema
+definition/ACL/state comparisons, all financial assertions and original deadlines.
+All37 applied migration files remain unchanged.0038 is unsealed until current
+native clean/0006upgrade/privacyrestore plus realPG checks pass. Restore fixture
+now creates actual monthly candidates/explicit overrides in both workspaces;
+after suppression replay all erased derived rows must be gone, other scope intact.
+No old-provider/source receipt is reused as new evidence.

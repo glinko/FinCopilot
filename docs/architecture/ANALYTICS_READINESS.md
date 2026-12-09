@@ -30,6 +30,16 @@ that source manifest. Unknown/inconsistent metadata yields no attestation.
 It never imports the independently stored test oracle. The one-day default Mock
 snapshot proves only its advertised one-day interval, not multi-month bank data.
 
+P2-09/P2-10 add an explicit immutable `MockDataset` server/test configuration to
+the same exact MockProvider: at most100 unique fixed-inventory source records,
+validated date interval and aware source clock, content-bound snapshot identity.
+Default data remains the same one-day snapshot. This is actual synthetic source
+input, not a declaration about local database contents or a test oracle imported
+by the reader. The unchanged reader verifies full source/page/inventory and the
+existing producer revalidates every generation/checkpoint/current source. No new
+history origin, hosted capability or complete flag is accepted. Multi-period and
+recurrence positive fixtures must execute that full acquisition path.
+
 Quiltt/Scenario subclasses, bare empty BankPage, local completion, min/max
 transaction dates and ingestion timestamps cannot acquire this origin. Existing
 hosted source bounds are not accepted automatically; P2-25/29 require actual
