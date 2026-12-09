@@ -1,7 +1,8 @@
 # Trusted analytics readiness and source coverage — P2-13
 
-Status: implementation in progress. Numeric metric policy approval remains
-pending. No implicit product freshness ages or new HTTP route is introduced.
+Status: implementation in progress. Internal explicit-profile contract is
+authorized by the accepted versioned Policy/no-default design. No operational
+numeric policy is activated, and no new HTTP route is introduced.
 Existing ready / ready_with_warnings / not_ready / unknown remain the response
 states; partial, stale and blocked describe evidence/reasons.
 
@@ -57,15 +58,16 @@ source's observed clock; local run/update times remain technical fields only.
 Future timestamps are unknown at evaluation. A query outside the declared
 interval cannot become comparable merely because all available pages finished.
 
-## Metric policy decision
+## Metric policy contract and optional operational configuration
 
 Audit found no adopted numeric metric ages. Existing domain Policy validates a
 version and explicit positive balance/history ages<=366days. Proposed policy is a
 trusted server-owned per-metric registry with explicit origins/applicability;
 unconfigured metrics remain unknown/withheld, without falling back to a global
 age. Named synthetic policies may test precise boundaries without becoming
-product defaults or provider update SLAs. The maintainer answer is pending; this
-document is a proposal for those dependent parts, not its approval.
+product defaults or provider update SLAs. The internal contract needs no new approval under the
+already accepted Policy design. Actual product ages remain unset; the open
+question is an optional later Sandbox configuration choice, not a code gate.
 
 All21 metric definitions retain their own source/decision evidence requirements.
 Observed subsets can remain available with warnings. Unknown available cash and
@@ -111,16 +113,16 @@ Private old aliases are revoked; no financial consent is added to privacy erasur
 and no SQL timeout is changed. Manual CSV remains isolated provider=manual with
 immutable imports and cannot acquire the Mock-only history origin.
 
-## Concrete metric-profile proposal — decision pending
+## Explicit metric profile — implemented contract, no operational ages
 
-This section is a documentation proposal, not an activated policy or permission
-for policy-dependent implementation. The open maintainer question is whether to
-approve explicit server-owned immutable profiles with no implicit freshness age.
-No production or Sandbox product age has been selected. Approval of that approach
-would permit the registry/readiness implementation and named synthetic test
-profiles; it would not activate a configured profile or establish provider SLAs.
+The internal profile/readiness contract below implements the already accepted
+explicit versioned Policy/no-default design. It is not an activated operational
+policy. No maintainer answer or new policy approval is claimed. No production or
+Sandbox product age has been selected; choosing operational ages remains an
+optional later configuration decision. Named synthetic test profiles provide
+repeatable test boundaries, without establishing defaults or provider SLAs.
 
-A profile would have `profile_id`, immutable `version`, a canonical-content
+A profile has `profile_id`, immutable `version`, a canonical-content
 `revision` digest and an explicit entry for each catalog metric/version. Each
 entry declares each clock's applicability, allowed evidence origins and its own
 `max_age_seconds`. Applicable configured ages must be positive and at most366days
@@ -148,7 +150,7 @@ configuration or chosen age:
 }
 ```
 
-The proposed explicit entries below cover all21 current catalog metrics. `unset`
+The explicit applicability entries below cover all21 current catalog metrics. `unset`
 means that metric's applicable age is still unconfigured, not that another row's
 age can be reused. Applicability describes qualified whole-period conclusions;
 authorized source facts and explicitly labeled observed subsets remain readable.
@@ -181,7 +183,7 @@ The metric catalog's other financial/evidence requirements remain in force.
 For history clocks, the only implemented completeness origin is the bounded
 actual Mock origin above; its one-day default interval cannot qualify a longer
 period. Future hosted origins need their actual P2-25/29 acquisition proof and a
-separately explicit allowed-origin entry. Balance-clock origins would reuse the
+separately explicit allowed-origin entry. Balance-clock origins reuse the
 existing trusted P1 provenance (`provider_record` with `instant` precision, or an
 existing explicit synthetic Mock balance observation). Local ingestion, last
 transaction date, unbound source_readiness and run completion remain excluded.
@@ -212,13 +214,54 @@ age-expiry boundary must also be honored; a cache hit never extends freshness.
 Each use revalidates current authority and evidence. Replacing/removing the active
 profile makes older ready entries unusable. This proposal adds no cache now.
 
-The unresolved choice is approval/rejection of this explicit-profile/no-default
-approach. Actual numeric per-metric ages remain unset until separately configured
-and justified for the intended environment and proven origins. Only clearly named
-synthetic test profiles may supply test ages, with exact boundary/future/expiry
-oracles; those values are never copied into product defaults or provider claims.
+Actual numeric per-metric operational ages remain unset until explicitly
+configured and justified for the intended environment and proven origins. The
+optional open question concerns that later Sandbox configuration, not permission
+to implement this existing contract. Clearly named synthetic profiles supply
+only test ages and exact boundary/future/expiry oracles; those values are never
+copied into product defaults or provider claims.
 
 The proposed evaluation clock comes from trusted backend composition, not an HTTP
 claim that can backdate a current estimate. Explicit historical as-of analysis
 must remain labeled separately from current readiness; deterministic fixture
 clocks and ages establish tests only.
+
+## Internal implementation and current evidence availability
+
+`metric_readiness.MetricProfile(profile_id, version, rules)` is frozen; rules are
+an immutable tuple of unique MetricRule entries, with closed origins in frozen
+sets. ClockRule carries an explicit max_age orNone; applicable absent entries
+stay unknown. Non-applicable clocks must remainNone. The profile content revision
+hash includes exact age microseconds and sorted origin sets, so different content
+cannot share a readiness fingerprint merely by repeating the version label.
+
+`assess_metric(MetricWindow, MetricRequest, profile)` inspects only applicable
+inputs and returns four-status prerequisites, missing reasons, warnings, observed
+subset availability and comparison eligibility. It computes no money: value is
+alwaysNone. Balance-only readiness does not depend on historical record count or
+age; historical readiness does not require an unrelated balance. Available cash
+uses its known-presence proof independently of current balance; zero is present.
+Partial/stale required history prevents comparison while stored facts stay readable.
+
+The existing data-quality retrieval is shared through private `_collect`, retaining
+its actual per-record flags and authorization locks. Its accepted evaluate(...,
+Request, Policy) output/default remains unchanged. Internal analytics_readiness
+.evaluate_owner revalidates the current P2-02 OwnerSelection first, even without a
+profile, then filters the exact selected account IDs/currency before bounded
+collection and grouping. Period and basis come from that current selection.
+No caller supplies a completeness flag, raw trusted evidence or a client policy
+selector. The read-result revision binds exact policy content, scope/authority,
+request/evaluation time, selected source/classification/allocation revisions,
+trusted history head revisions and actual balance observation identity. There is
+no active cache or reusable authority token.
+
+The P1 collector's categorization/purpose flags are not P2-06 effective economic
+interpretation/relationship evidence. Relevant economic metrics therefore report
+that missing producer rather than become ready from those flags. Recurrence and
+planning producers remain unavailable until their assigned tasks. The existing
+collector is posted-only: pending_activity reports unavailable; a query that did
+not select pending is additionally not_ready/pending_not_selected. This adds no
+pending scan or broader query. Restricted recipient analytics keeps its existing
+P2-02 service; Owner collection does not impersonate that audience or invent its
+projection proof. These prerequisite results are not claims that future metric
+calculators, recurrence or planning algorithms have been implemented.
