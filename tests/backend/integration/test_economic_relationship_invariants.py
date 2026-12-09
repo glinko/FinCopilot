@@ -18,6 +18,7 @@ from fincopilot_financial_domain.models import AccountInput, Allocation
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from test_analytics_races import run_fenced_read
 from test_attribution import expense, share
 from test_attribution import reviewed as reviewed
 from test_finance import facts, imported
@@ -451,3 +452,47 @@ async def test_economic_private_tables_and_internal_proof_functions_are_not_app_
             async with tenant_transaction(ledger[0], ledger[1]) as context:
                 await context.session.execute(text(f"DELETE FROM app.{table} WHERE false"))
         assert getattr(denied.value.orig, "sqlstate", None) == "42501"
+
+
+async def test_waiting_relationship_getter_returns_committed_review_not_stale_confirmed_header(
+    economic_ledger, migration_engine
+):
+    ledger = economic_ledger
+    purchase = await imported(ledger, "economic-header-race-purchase", -10000)
+    refund = await imported(ledger, "economic-header-race-refund", 3000)
+    confirmed = await decision(ledger, await proposal(ledger, purchase, refund, 3000))
+    assert confirmed.state == "confirmed"
+
+    async def writer(captured, entered, release):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            scope = await resolve_scope(context, "workspace", [ledger[3].id])
+            captured["reader_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            captured["written"] = await economic.review(
+                context,
+                scope,
+                confirmed.id,
+                economic.RelationshipReview(
+                    expected_revision=confirmed.revision,
+                    evidence_revision=confirmed.current_evidence_revision,
+                    state="rejected",
+                    request_id=uuid4(),
+                ),
+            )
+            assert captured["written"].state == "rejected"
+            entered.set()
+            await release.wait()
+
+    async def getter(captured, attempting):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            scope = await resolve_scope(context, "workspace", [ledger[3].id])
+            captured["waiting_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            attempting.set()
+            captured["delivered"] = await economic.get(context, scope, confirmed.id)
+
+    # The existing helper observes actual database blocking before releasing
+    # the writer; the held/blocked sessions are not timing-only simulations.
+    captured = await run_fenced_read(writer, getter, migration_engine)
+    delivered, written = captured["delivered"], captured["written"]
+    assert delivered.state == written.state == "rejected"
+    assert delivered.revision == written.revision > confirmed.revision
+    assert (await current(ledger, confirmed.id)).state == "rejected"
