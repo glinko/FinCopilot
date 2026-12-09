@@ -131,6 +131,7 @@ END $$;
 CREATE FUNCTION app.economic_current(p_id uuid) RETURNS boolean
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE r app.economic_relationships;s jsonb;BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
  SELECT * INTO r FROM app.economic_relationships WHERE tenant_id=app.current_tenant_id() AND id=p_id;
  IF NOT FOUND OR r.state<>'confirmed' THEN RETURN false;END IF;
  BEGIN
@@ -141,6 +142,7 @@ END $$;
 CREATE FUNCTION app.economic_value(p_ids uuid[],p_id uuid) RETURNS jsonb
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE r app.economic_relationships;s jsonb;state text;BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('reconciliation:'||app.current_tenant_id()::text,0));
  SELECT * INTO r FROM app.economic_relationships WHERE tenant_id=app.current_tenant_id() AND id=p_id;
  IF NOT FOUND THEN RAISE EXCEPTION 'Relationship access denied' USING ERRCODE='42501';END IF;
  s=app.economic_snapshot(p_ids,r.source_id,r.target_id);state=r.state;
