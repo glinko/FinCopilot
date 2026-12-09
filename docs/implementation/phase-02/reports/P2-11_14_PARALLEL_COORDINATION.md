@@ -146,3 +146,13 @@ The26new PG cases are substantively registered; metadata-only source/rights
 changes preserving dismissal and meaningful-fact reactivation also have pure/SQL
 review evidence, without claiming a full PG lifecycle for every such combination.
 No external activation, next task or runtime rollout is inferred from the reviews.
+
+Actualfe1dc3b broker run exited1:288passed/819.71s and one failed unknown-input
+case. The fixture eagerly constructed DueInput(None,None) before applying its
+requested unknown date, so it failed before persistence; no passing289receipt or
+unknown-input SQL proof is claimed. Narrow helper repair now constructs due=None
+directly; every stored-null/not_ready/missing-requirement assertion remains.
+The failure log and separately passing schema receipts are retained. Quality,
+OpenAPI and scanner stages did not run after that failure. Peer449e2e7 fixes only
+this helper; final verification repeats at the current corrected date-only/API
+and fixture source, with1355expected units and the unchanged289PG/broker cases.
