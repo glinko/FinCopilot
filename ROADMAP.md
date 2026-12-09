@@ -1,12 +1,27 @@
 # Financial Copilot — Development Roadmap
 
-Current acceptance: Phase1/P1-26 and earlier P2 closures remain accepted with
-recorded limitations. P2-06/P2-07 are implementer_verified at15067dbaee2cad72c6e3c51b11a2895ba763e8b6.
-Current phase2/checkpointP2-07:8closed of52listed,44pending, no mandatory percentage.
-Actual1091units,224scoped PostgreSQL/RabbitMQ cases and clean/legacy/privacy restore
-pass. Load/1M remains deferred. Runtime remainsb055940/schema0032 review/synthetic;
-source/roadmap progress remains separate from app deployment.
+Current acceptance: Phase 1/P1-26 and prior P2 closures retain their recorded
+scopes and limitations. P2-08 is implementer_verified at 22094aa60a45074a5e679d96102440fb21c1dedc.
+Current Phase 2/checkpoint P2-08: 9 closed of 52 listed, 43 pending; no approved
+mandatory percentage. Actual 1139 units and 240 restricted PostgreSQL/RabbitMQ
+cases pass. All 37 migrations are unchanged; clean/legacy/privacy recovery remains
+prior P2-06/P2-07 evidence, not a new run. Load/1M remains deferred. Runtime stays
+b055940/schema0032 review/synthetic; roadmap progress and app deployment are separate.
 Earlier checkpoints below preserve their actual evidence.
+
+P2-08 delivers [income/cash flow](docs/architecture/INCOME_AND_CASHFLOW_ANALYTICS.md)
+and [selected-source balances](docs/architecture/BALANCE_ANALYTICS.md), with
+[current-source evidence](docs/implementation/phase-02/reports/P2-08_REPORT.md).
+Next continuation can assess P2-09; it is not started by this closure.
+
+API-EXT-01 (proposal, not approved scope): the tenant-frontend question identifies
+an external-client contract to reconcile before P2-15 API delivery. Existing86 HTTP
+operations/75paths include service endpoints; finance currently requires the
+cookie BFF, selected tenant/generation and CSRF, not generic Bearer access from an
+arbitrary domain. Propose registered applications, scoped user delegation,
+redirect/origin policy, revocation, versioning/limits and a developer example.
+Owner: maintainer/P2-15 planning; revisit before committing external-client auth.
+No API key, new role, CORS exception or implementation approval is inferred.
 
 Current acceptance: P1-23/P1-25 at1ac0cfa, maintainer-confirmed2026-12-08,
 with further load testing deferred.25 steps closed/26 visible; P1-26 in review.

@@ -235,3 +235,25 @@ Only8of52listed steps close,44pending; no mandatory percentage/phase acceptance.
 P208 and later consumers retain own current authorization and uncertainty; Phase3/4
 planning and existing load/provider/security/privacy conditions remain unchanged.
 Appb055940/schema0032 review/synthetic is separate from source/roadmap progress.
+
+## P2-08 current-source handoff
+
+Verified22094aa60a45074a5e679d96102440fb21c1dedc: one selected step, parallel
+income/cash, balance-domain and independent-test workstreams. Reuse current
+canonical Owner/source/consent, typed economic contributions, same-basis spending,
+actual trusted history and existing RLS balance views. No schema/source writer,
+role, retention, provider activation or public endpoint. All37 migrations unchanged.
+Actual1139units/240restrictedPG-broker cases pass, zero mandatory omissions;
+types/style/OpenAPI/secrets pass. First run's FK test-cleanup error is retained
+and repaired without weakening constraints or deadlines. Existing15067db recovery
+is prior evidence only. [Task report](../implementation/phase-02/reports/P2-08_REPORT.md)
+pins commands, current receipt hashes and financial/access criteria.
+
+Only9of52listed steps close,43pending; independent phase acceptance and mandatory
+percentage remain separate. New results retain exact currency, ownership and
+literal-vs-economic bases, unknowns, sparse observed history and current revisions.
+Absent operational freshness/calendar policy does not produce complete/comparable
+claims. P209/P210/P215 revalidate their own actual interfaces. API-EXT-01 is a future
+external-client proposal in ROADMAP, not a new auth contract or active task.
+Phase3/4 planning, load/provider/security/privacy conditions and appb055940/0032
+review/synthetic remain unchanged.

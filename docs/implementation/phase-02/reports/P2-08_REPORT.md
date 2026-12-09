@@ -1,11 +1,14 @@
 # P2-08 — Income, balances and cash-flow analytics
 
 ## Status and review
-Status: in_progress. Single selected step under approved Phase2; user accepted
+Status: completed; closure_mode: implementer_verified. Verified implementation/test
+revision: 22094aa60a45074a5e679d96102440fb21c1dedc. Single selected step under approved Phase2; user accepted
 P206/P207 and requested continuation with parallel development where possible.
 Parallelism is within P208: income/cash, balance domain, independent tests. No
 second task, phase acceptance, push/main merge, Actions or app rollout authorized.
 Normal STEP_ACCEPTANCE_POLICY implementer_verified route applies after checks.
+Current verified closure and exact results are recorded below. Earlier checkpoints
+preserve the state and evidence available at that time; they are not current blockers.
 
 ## Git and environment
 Basec04298cef85a9eda1fd2553d69415dc0e787706e; branch
@@ -154,3 +157,107 @@ P206/P207 actualclean/0006restore/privacyrestore at15067 remains prior-source
 schema37 evidence, NOTa newP208migrationrun. No persistent/schema/writer change
 inP208, so no newmigration/restore behavior claimed or needed; actualcurrent
 RLS/source/alias/revoke/concurrency consumers MUSTstillpass realPostgreSQL.
+
+## Current-source result and retained failed run
+
+Verified on 2026-12-09 at **22094aa60a45074a5e679d96102440fb21c1dedc**.
+Existing private dev VM, isolated synthetic PostgreSQL/RabbitMQ resources,
+restricted application role and existing migrator; root was the sole SSH operator.
+Operator Python3.12.3, locked test image Python3.12.16. Installed worker/domain
+source hashes match this checkout. No Actions or hosted provider call.
+
+First native run at444f0b9: all240 test bodies passed, but teardown failed with
+ForeignKeyViolation after437.72s. The new calendar test left two balance children
+referencing its trusted source binding. This correctly prevented parent deletion;
+that run exited1 and has no passing worker receipt. Added a dependent fixture in
+the NEW test file: verify development/synthetic/project/instance, least-privilege
+migrator, exact nonce tenant/mock namespace/Owner/binding/workspace, then remove
+only that fixture's balance children before parent cleanup. No product, old fixture,
+FK, financial assertion, SQL deadline or process timeout was weakened. Failed log
+`/srv/fincopilot/deployment-records/p208-worker-444f0b9.log` is retained.
+
+| Check | Exact command / artifact | Exit | Actual result |
+|---|---|---|---|
+| Restricted database and broker | `scripts/verify-workers.py --task-checks --evidence-dir <private>` | 0 | 240passed/423.98s, zero skips;16 new income/balance cases plus prior224 |
+| Unit calculations and regressions | `scripts/ci-check.py python`, including `pytest -q tests/backend/unit --junitxml=artifacts/ci-unit.xml` | 0 | 1139passed/64.12s, zero skips;48 new independent units |
+| Types/style/source | same Python pipeline | 0 | mypy165source files; Ruff;233format files;94 unchanged legacy files; applied migrations immutable |
+| Repository/infrastructure | same pipeline unittest discoveries | 0 | 167repository/3.358s, one existing Windows-only omission;22bootstrap/0.009s;26infrastructure/0.301s; no mandatory financial/broker omission |
+| API compatibility | `scripts/export-openapi.py --check` | 0 | actual schema equivalent; no new route or generated-client contract |
+| Secret scanner controls | `ci-check.verify_secret_scanner` with existing checksum-installed Gitleaks | 0 | public hash allowed, adjacent key and synthetic canary rejected |
+| Secret diff | `gitleaks git --redact=100 --no-banner --log-opts=c04298c..22094aa --report-format=json --report-path=<private>` | 0 | zero findings; unchanged scanner policy; not a CVE certification |
+| Immutable migrations | byte comparison of all37 files againstc042 and accepted fingerprints | 0 | no changed migration/schema, no new migration/recovery claim |
+
+Logs are private `p208-{worker,python-quality,openapi,scanner-self-test,secrets}-22094aa.log`
+under `/srv/fincopilot/deployment-records/`. Sanitized source-bound XML/receipts in
+`p208-worker-evidence-22094aa` and `p208-unit-evidence-22094aa` were freshly exported
+and `verify_saved` checked while the native checkout remained clean at EXACT tested
+HEAD, before metadata changes. Cases240/1139, skips0; validator SHA256
+`4446a1a902450752e2c9a6ac7c93aceeb6e206a8dfb290104bd28fb962917fda`.
+Unit XML SHA256 `d668308ab4b8fd2a8019b3d8f5bee44d6bcea6f4ac219142a2d450069d8a9c70`;
+worker XML SHA256 `424db82ab1fdd41b63f604f55b3d16c7f6817d28eb14d593a6333278604b4389`.
+No failed/older run receipt was reused. Existing15067db clean/0006upgrade/privacy
+restore remains prior-source evidence only; no persistent/schema/source-writer
+change in this step requires a new recovery behavior.
+
+## Acceptance evidence
+
+| Criterion | Actual current evidence |
+|---|---|
+| F2-006 | actual PG golden income1180000, same-basis surplus1065000, literal cash1330000 incl200000financing; personal380000/business950000; source hashes unchanged |
+| F2-007 | independent card purchase/settlement case: one economic expense; only real checking repayment enters cash |
+| F2-008/F2-009 | actual confirmed full current transfer, both visible legs; no new income, selected contexts retain their own cash; unselected/stale proof never exposes or fabricates a counter-leg |
+| F2-013 | actual loan proceeds and repayments are separate financing; unknown deposits/categories never establish earned income or unsupported principal/interest split |
+| F2-024 | actual zero available stays known; missing/newer null remains unknown without old-field backfill; unknown account remains in completeness inventory |
+| F2-025 | actual credit capacity excluded from cash; source-bound normalizer proves debt sign, legacy unbound sign stays unknown and verified overpayment is not liquid cash |
+| F2-058 | qualified income/surplus, literal cash and per-owner balances have no profit, taxable income, distributable cash or full-net-worth contract |
+| History/reconciliation | actual sparse observations and exact source-family anchors; explicit fixture calendar plus genuine current Mock history yields mismatch/cause_unresolved without new bank records; missing policy/history remains not_comparable |
+| Current authority/source | actual Owner denial/revocation races, real canonical alias/source choice, no alternate-source sum, same-value choice revision changes; prior access/consent/tenant regressions repeat in240 profile |
+| Exact values | separate currency/exponent groups, large integer minor units, deterministic duplicate handling/overflow rejection and exact rational variability; no frontend or float calculator |
+
+Income and balance agents reviewed the integrated contracts read-only; the final
+scope audit of22094aa found no confirmed mandatory-case gap. Those audits are
+step evidence, not independent phase acceptance. All current mandatory checks and
+documentation are complete; no unresolved P208 decision or deviation remains.
+
+## Implemented files, preservation and rollback
+
+New domain `income_cashflow.py`/`balance_analytics.py` and corresponding API internal
+services; compatible per-metric purpose readiness refinement; four new independent
+test files. Existing harness/source-identity and static evidence sets now include
+the16 real cases: backend-task-checks128/workers-task-checks240. No reduced minimum,
+skip allowance or deadline. Shared changes integrated serially; no migration/client/
+dependency conflict across agents. No new persisted entity, cache, event producer,
+role or provider/consent/retention policy. Rollback removes these new read consumers
+and their evidence registrations; existing source facts, mappings and schema remain.
+Never reset a non-demo database. Future caches/exports must reuse current rights
+and privacy controls; this ephemeral result is not a grant.
+
+## Documentation impact assessment and rolling-wave closure
+
+| Trigger | Document/action | Result / owner |
+|---|---|---|
+| First income/cash and balance consumers | create INCOME_AND_CASHFLOW_ANALYTICS and BALANCE_ANALYTICS contracts | done; source facts, bases, provenance, unknowns and calendar qualification explicit |
+| Existing shared consumers | update ANALYTICS_READINESS and BALANCE_SYNCHRONIZATION | done; compatible producer/readiness handoff |
+| Verified step and planning state | update README/ROADMAP/phaseREADME/manifest/reconciliation/report/public progress | done;9 of52 listed closed,43pending, no approved mandatory denominator/percentage |
+| Trust/privacy/storage review | inspect ACCESS_CONTROL/THREAT_MODEL/DATA_CLASSIFICATION/CONSENT_MODEL/DATA_RETENTION and existing architecture | no policy change needed: no new right, field destination, role, duration, external flow or persistent derivative |
+| HTTP/API compatibility | compare actual OpenAPI/client | unchanged; new analytics transport remains P215 |
+| External frontend side question | API-EXT-01 proposal in report and ROADMAP | maintainer/P215 planning; revisit before adopting an external-client contract, no implementation approval inferred |
+| Migration/recovery | verify37 immutable migration bytes and existing schema | no new schema run needed/claimed; prior tested recovery stays prior evidence |
+
+Phase2 remains in_progress. No50/75percent milestone or independent phase acceptance
+is inferred from9/52 listed tasks. Phase3 broad authoring stays deferred, its early
+access/operations placement unchanged; Phase4 remains a proposal. Existing hosted
+provider/commercial/privacy/P0-security follow-ups retain their owners and triggers.
+Load/1M testing remains explicitly deferred, not passed or attributed solely to weak
+hardware. This step introduces no new external provider evidence.
+
+Operational freshness ages and reporting calendar remain unconfigured: observed
+facts are useful but completeness/comparability is withheld where policy/proof is
+absent. P209 can consume these results with current authority and compatible history;
+P210 owns recurrence, P211/12 commitments/liquidity, P215 HTTP/client. No next task
+is started. Original dirty checkout untouched; no push, main merge, Actions, app
+rollout or infrastructure change. Runtime remainsb055940/schema0032 review/synthetic.
+
+Step closes under [STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md), not
+self-acceptance of Phase2. Standing metadata-only roadmap publication follows;
+its final checks/receipt are recorded separately below.

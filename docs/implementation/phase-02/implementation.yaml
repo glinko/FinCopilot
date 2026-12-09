@@ -89,7 +89,7 @@ tasks:
   report: reports/P2-07_REPORT.md
 - id: P2-08
   name: Income, balances and cash-flow analytics
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

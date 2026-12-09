@@ -1,9 +1,12 @@
 # Financial Copilot
 
-Current development: Phase2, checkpointP2-07; P2-01/02/03/04/05/06/07/13 completed,
-44of52listed steps pending. Current economic contributions and qualified spending
-are verified in the [P2-06 report](docs/implementation/phase-02/reports/P2-06_REPORT.md)
-and [P2-07 report](docs/implementation/phase-02/reports/P2-07_REPORT.md).
+Current development: Phase 2, checkpoint P2-08; P2-01–08 and P2-13 completed,
+43 of 52 listed steps pending. Current income, selected-source balances and literal
+cash-flow calculations are verified in the
+[P2-08 report](docs/implementation/phase-02/reports/P2-08_REPORT.md).
+[Income and cash flow](docs/architecture/INCOME_AND_CASHFLOW_ANALYTICS.md) and
+[balance analytics](docs/architecture/BALANCE_ANALYTICS.md) remain internal services;
+analytics HTTP/client delivery belongs to P2-15.
 Economic relationship lifecycle and metric-specific readiness
 are verified in [the bounded parallel report](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
 The application remains `review-20261208-p12325-b055940`, schema `p123_0032`,

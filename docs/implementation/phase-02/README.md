@@ -2,10 +2,13 @@
 
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
-Current decision: P2-06/P2-07 verified at15067dbaee2cad72c6e3c51b11a2895ba763e8b6 with1091units,
-224PG/broker cases and clean/legacy/privacy restore. Current Phase2 has8of52listed
-steps closed,44pending; runtime staysb055940/0032 and load remains deferred.
-See the source-bound task reports; phase acceptance/percentage remain separate.
+Current decision: P2-08 verified at 22094aa60a45074a5e679d96102440fb21c1dedc: 1139 units and
+240 restricted PostgreSQL/broker cases pass. Phase 2 has 9 of 52 listed steps
+closed, 43 pending. Income, selected-source balances and literal cash are internal
+services; [P2-08 evidence](reports/P2-08_REPORT.md) records limits and the repaired
+test cleanup. All 37 migrations are unchanged; prior recovery evidence is retained
+as prior evidence. Runtime stays b055940/0032 and load remains deferred.
+Independent phase acceptance and a numerical mandatory percentage remain separate.
 
 Earlier checkpoint: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
 P2-01/02/03 are maintainer-confirmed. The next explicitly authorized parallel
