@@ -296,3 +296,6 @@ implicit age/SLA. Authorized bank facts remain readable without that profile.
 Use `python scripts/verify-workers.py --task-checks --evidence-dir <private-dir>`
 for the exact analytics/sync/privacy regression profile on the existing isolated
 real PostgreSQL/RabbitMQ harness. This selects no deferred load profile.
+
+Internal [transfer/card matching](docs/architecture/TRANSFER_MATCHING.md) reuses
+current Owner selections and economic review history; it adds no bank write or UI.

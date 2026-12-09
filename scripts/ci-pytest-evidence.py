@@ -814,6 +814,70 @@ METRIC_READINESS_IDENTITIES = frozenset(
         ),
     ]
 )
+TRANSFER_MATCHING_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_card_purchase_and_confirmed_repayment_keep_one_expense_and_literal_cash",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_internal_transfer_reverse_anchor_reuses_one_confirmation_and_net_zero_cash",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_cross_entity_transfer_keeps_selected_entity_cash_without_hidden_leg_cancellation",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_equal_merchant_purchases_are_preserved_as_two_genuine_bank_records",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_ambiguous_candidates_page_by_visible_counterpart_without_auto_confirmation",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_candidate_sql_obeys_exact_selected_accounts_currency_period_and_posted_state",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_missing_and_private_counterparts_have_the_same_nonrevealing_search_result",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_legacy_reverse_rejection_cannot_be_reoffered_or_bypassed_with_a_second_header",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_source_correction_invalidates_transfer_exclusion_and_preserves_literal_bank_history",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_one_sided_current_manual_settlement_uses_existing_confirmation_and_no_fake_counterpart",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_source_minimum_has_no_overflow_or_impossible_positive_counterpart",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_matching_read_holds_real_consent_fence_then_saved_selection_is_denied",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_saved_owner_selection_is_denied_to_another_tenant_member",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_legacy_reverse_confirmed_header_is_reused_without_double_consumption",
+        ),
+        (
+            "tests.backend.integration.test_transfer_matching",
+            "test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_existing_data",
+        ),
+    ]
+)
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
@@ -825,6 +889,7 @@ TASK_CHECK_IDENTITIES = (
     | METRIC_READINESS_IDENTITIES
     | METRIC_PENDING_IDENTITIES
     | METRIC_RECIPIENT_IDENTITIES
+    | TRANSFER_MATCHING_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -975,6 +1040,7 @@ REQUIRED_INTEGRATION = (
     | METRIC_READINESS_IDENTITIES
     | METRIC_PENDING_IDENTITIES
     | METRIC_RECIPIENT_IDENTITIES
+    | TRANSFER_MATCHING_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {

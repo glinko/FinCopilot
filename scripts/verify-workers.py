@@ -190,6 +190,7 @@ def main(evidence_dir=None, task_checks=False):
                 "economic_relationships",
                 "analytics_history",
                 "analytics_readiness",
+                "transfer_matching",
                 "synthetic.service",
                 "finance",
                 "providers.quiltt",
@@ -230,6 +231,12 @@ def main(evidence_dir=None, task_checks=False):
                     / "packages/financial-domain/src/fincopilot_financial_domain/metric_readiness.py"
                 ).read_bytes()
             ).hexdigest()
+            hashes["fincopilot_financial_domain.transfer_matching"] = hashlib.sha256(
+                (
+                    STACK.ROOT
+                    / "packages/financial-domain/src/fincopilot_financial_domain/transfer_matching.py"
+                ).read_bytes()
+            ).hexdigest()
             audit = (
                 "import importlib.util,hashlib,json; from pathlib import Path; expected=json.loads("
                 + repr(json.dumps(hashes))
@@ -264,6 +271,7 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_metric_readiness_scope.py",
                     "tests/backend/integration/test_metric_pending_evidence.py",
                     "tests/backend/integration/test_metric_recipient_readiness.py",
+                    "tests/backend/integration/test_transfer_matching.py",
                     "tests/backend/integration/test_attribution.py",
                     "tests/backend/integration/test_data_quality.py",
                     "tests/backend/integration/test_initial_sync.py",

@@ -19,7 +19,7 @@ SIGNATURES = (
 def upgrade() -> None:
     op.execute(
         "CREATE INDEX transfer_posted_amount_date ON app.transaction_versions "
-        "(tenant_id,currency,currency_exponent,amount_minor,transaction_date,transaction_id,revision) "
+        "(tenant_id,source_workspace_id,currency,currency_exponent,amount_minor,transaction_date,transaction_id,revision) "
         "WHERE status='posted'"
     )
     op.execute(FUNCTIONS)
@@ -122,7 +122,7 @@ BEGIN
   SELECT t.id FROM app.transaction_versions v
   JOIN app.transactions t ON t.tenant_id=v.tenant_id AND t.id=v.transaction_id AND t.source_revision=v.revision
   JOIN app.accounts a ON a.tenant_id=t.tenant_id AND a.id=t.account_id
-  WHERE v.tenant_id=v_tenant AND v.currency=v_a->>'currency' AND v.currency_exponent=(v_a->>'currency_exponent')::integer
+  WHERE v.tenant_id=v_tenant AND v.source_workspace_id=ANY(p_ids) AND v.currency=v_a->>'currency' AND v.currency_exponent=(v_a->>'currency_exponent')::integer
    AND v.status='posted' AND v.amount_minor=v_opposite::bigint
    AND v.transaction_date BETWEEN greatest(p_start,(v_a->>'date')::date-p_days) AND least(p_end-1,(v_a->>'date')::date+p_days)
    AND t.id<>p_anchor AND(p_cursor IS NULL OR t.id>p_cursor) AND t.account_id=ANY(p_accounts)

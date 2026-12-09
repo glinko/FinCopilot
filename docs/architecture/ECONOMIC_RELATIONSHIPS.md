@@ -108,3 +108,9 @@ Migration0034 is additive; all33 predecessors remain unchanged. Because decision
 history is durable, rollback uses reviewed forward repair or protected restore,
 not destructive downgrade. Source-bound native schema/privacy/recovery evidence
 belongs in the [P2-04 report](../implementation/phase-02/reports/P2-04_REPORT.md).
+
+
+P2-05 now implements indexed scoped matching and qualified per-leg settlement
+effects in [TRANSFER_MATCHING](TRANSFER_MATCHING.md), reusing this lifecycle and
+privacy controls. General contribution policy remains P2-06 and later engines;
+heuristics still cannot auto-confirm.

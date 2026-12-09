@@ -99,3 +99,33 @@ Existing load/provider/commercial/privacy/P0security follow-ups remain unchanged
 Stop after this task's verified closure or actual unresolved decision. No push,
 main merge, Actions, infrastructure change or app deployment in this invocation.
 Automatic roadmap-only refresh after closure retains its existing authorization.
+
+
+## Integrated pre-native checkpoint
+
+Domain sourceb670cc4/39b193d integrated as27c9182/e0da0e2; independent51unit cases
+277ad40 integrated7bac144. Rootservice/new0036 at9bb4b2d; independent15PG cases
+f7caad9/788bde3 integrated30e932f/3314da4. Scope-prefix refinement adds explicit
+source_workspace_id before currency/amount/date in the index/query and strengthens
+the independent expected index/EXPLAIN predicate (testa31195c equivalent bytes).
+No earlier sealed source is edited; the0033-only DDL test explicitly admits head36.
+
+Reviewer caught a pure policy defect before native execution: an automatic
+candidate/stale link overrode independent current valid manual classification.
+Domain now preserves that manual proof; true current conflicting pair meanings
+remain unresolved. Independent51 cases cover it. Initial rootmypy reported3
+DTO typing errors, fixed with validated Pydantic dictionary construction and a
+closed kind guard, no type ignore or money widening. Root mypy --platform linux
+on Windows passed2sourcefiles; this is not yet actual Linux evidence. Root51unit
+cases passed0.53s; combined independent unit/evidence controls79passed plus101
+subtests/2.82s. Ruff/diff checks pass. The independent PG file collects15cases;
+collection/source review never substitute for SQL execution.
+
+Final static inventory:90scoped mandatory cases (prior75 plus new15), or202 on
+actual workers harness (same90 plus112legacy). Both retain strict zero skips,
+exact identities, source-bound sanitized export and unchanged SQL/task budgets.
+Root runs actual202 plus clean/recovery/privacy restore and whole Python quality
+on the existing test VM; no load/1M or new live processing. Checkpoint remains
+in_progress until actual receipts and documentation closure. Source reviewer
+found no remaining confirmed defect at9bb4b2d; the index-scope refinement is
+compatible with the same selected-source predicates.
