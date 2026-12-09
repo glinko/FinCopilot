@@ -1,0 +1,67 @@
+# P2-04 / P2-13 — bounded parallel coordination
+
+Status: in_progress. Base51a9c43066bb9e2f103b21a31129167641fc41a3; integration
+branch codex/p2-04-13-analytics-model in the separate p20413-integration worktree.
+The maintainer accepted P2-02/03 and explicitly requested parallel development.
+This authorizes this bounded pair, not a phase/task chain, app deployment, main
+merge, infrastructure/provider activation or load testing. Original dirty checkout
+and all earlier worktrees are preserved. No new credentials are needed.
+
+## Pre-implementation reconciliation and ownership
+
+Actual effective AGENTS0.5, advisory dependencies, step-completion policy,
+execution/documentation/planning protocols, accepted CR closure, Phase2 task
+specifications/matrix, accepted ADR024/025/026, Phase1 handoff and current P2-02/03
+reports inspected. P2-02 internal scope/evidence functions and P2-03 immutable
+registry are implemented/verified and now maintainer-confirmed. Actual889Linux
+units,35PG scope/race/rollback cases, clean/recovery/privacy restore and unchanged
+OpenAPI precede this batch. Baseline61 attribution/quality/catalogue unit cases
+actually passed in the separate test worktree using Python3.12.13,0.78s,exit0.
+
+P2-04 owner: economic links worktree; migration0034 only, new relationship service,
+model/docs and own report. P2-13 owner: readiness worktree; migration0035 only if
+needed after0034, current BankPage optional evidence bridge and new trusted Mock
+reader/readiness/coverage modules, docs and own report. Separate test agent owns
+new test files and independent contract/review checks. Root owns old0033 rollback
+test adaptation, native verification, manifest/harness/roadmap and serial integration.
+No concurrent shared migration/API/client/lockfile edits. No agent uses SSH.
+
+P2-04 reuses canonical identity and source authorization; economic links must
+never recreate pending-to-posted bank identity. Current provider contracts contain
+no explicit economic source linkage, so source identity proof/heuristic similarity
+cannot auto-confirm economic meaning. No new external provider capability is
+invented to make a positive auto path; actual manual Owner lifecycle and conditional
+source-verification gate are the assigned model, future matching is P2-05/06.
+
+P2-13 reuses qualified Phase1 Policy/readiness and actual bounded acquisition.
+Sync completion, local writes, page exhaustion or min/max dates alone cannot
+establish complete history. Current actual Mock SyncBatch declares a bounded
+one-day snapshot: a producer may attest only that exact interval, after successful
+verified ingestion of every relevant page/account with current source generations.
+Hosted providers remain unknown absent their separate actual capability proof.
+There is no accepted numeric freshness default; the existing contract explicitly
+requires chosen positive versioned ages and rejects implicit24/48/72h rules.
+A concise async question is pending on a trusted server profile with no default;
+age-dependent code/closure waits for the actual answer. Independent producer and
+model work may proceed; elapsed time is not an answer or a blocker to P2-04.
+
+## Validation, migration and documentation plan
+
+Run independent unit/reference cases, actual scoped PG CAS/overlap/refund and
+source/permission/consent races, trusted coverage acquisition/generation/freshness
+negatives, clean/upgrade/recovery/privacy checks, relevant existing financial and
+sync regressions. Preserve SQL budgets and source-bound sanitized receipts. No
+load, external provider experiment or customer data. Existing0033-only function
+rollback test must exercise only its sealed two-function DDL at newer heads,
+leaving later tables/data and revision ledger untouched; its earlier full0033→0032
+actual receipt remains historical proof. All33 old migration fingerprints stay
+unchanged; new fingerprints only after real successful verification.
+
+Create/update required relationship/readiness contracts, task reports/specs,
+manifest, README/reconciliation/roadmap/public metadata in scope. Evaluate export,
+erasure/revocation/restore for first new persisted entities, not only later P2-21/22.
+Actual API/client equivalence should remain unchanged for these internal services.
+No numeric mandatory denominator/percentage or phase acceptance is inferred.
+Phase3 broad authoring and Phase4 predictive specification proposal retain their
+existing deferrals/owners; no50/75-percent milestone is invented from52 listed tasks.
+Stop after this pair at verified closure or the actual unresolved decision.

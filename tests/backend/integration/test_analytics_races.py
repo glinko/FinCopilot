@@ -5,11 +5,13 @@ import hashlib
 import json
 
 import pytest
-from alembic import command
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from financial_fixture import tenant_transaction
 from fincopilot_api import analytics_scope as analytics
 from fincopilot_api import attribution, privacy
-from fincopilot_api.migrate import migration_config, migration_head
+from fincopilot_api.migrate import migration_head
+from fincopilot_api.migrations.versions import p202_0033_analytics as analytics_migration
 from fincopilot_api.settings import load_migration_settings
 from fincopilot_financial_domain.errors import FinancialAccessDenied
 from sqlalchemy import text
@@ -193,11 +195,14 @@ async def test_analytics_functions_keep_fixed_search_path_and_no_private_table_a
 
 
 async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data_and_acl(
-    ledger, migration_engine
+    ledger, migration_engine, monkeypatch
 ):
     """Only0033's two functions disappear; the owned database always returns to head."""
     settings = load_migration_settings()
-    assert migration_head() == "p202_0033", "Review round-trip scope before testing a later head"
+    head = migration_head()
+    assert head in {"p202_0033", "p204_0034", "p213_0035"}, (
+        "Review scope before testing a later head"
+    )
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         selected = await analytics.select_owner(context, query("personal", ledger[3]))
@@ -277,19 +282,21 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
 
     with migration_engine.begin() as db:
         guarded(db)
-        assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == "p202_0033"
+        assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == head
         before_functions = functions(db)
         before_data = preserved_data(db)
     assert signatures <= set(before_functions)
     try:
         with migration_engine.begin() as db:
             guarded(db)
-            config = migration_config()
-            config.attributes["connection"] = db
-            command.downgrade(config, "p123_0032")
+            # Exercise only the sealed0033 function DDL. Never downgrade later
+            # relationship/coverage tables or rewrite their revision ledger.
+            with monkeypatch.context() as patch:
+                patch.setattr(analytics_migration, "op", Operations(MigrationContext.configure(db)))
+                analytics_migration.downgrade()
         with migration_engine.begin() as db:
             guarded(db)
-            assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == "p123_0032"
+            assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == head
             downgraded = functions(db)
             assert set(before_functions) - set(downgraded) == signatures
             assert downgraded == {
@@ -297,16 +304,16 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
             }
             assert preserved_data(db) == before_data
     finally:
-        # A committed downgrade or an assertion failure must not strand the
-        # session-scoped disposable fixture below the source head.
+        # A committed function removal or an assertion failure must not strand
+        # the disposable fixture without the exact sealed0033 definitions.
         with migration_engine.begin() as db:
             guarded(db)
-            config = migration_config()
-            config.attributes["connection"] = db
-            command.upgrade(config, "head")
+            with monkeypatch.context() as patch:
+                patch.setattr(analytics_migration, "op", Operations(MigrationContext.configure(db)))
+                analytics_migration.upgrade()
     with migration_engine.begin() as db:
         guarded(db)
-        assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == "p202_0033"
+        assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == head
         assert functions(db) == before_functions
         assert preserved_data(db) == before_data
     async with tenant_transaction(ledger[0], ledger[1]) as context:
