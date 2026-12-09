@@ -57,7 +57,7 @@ tasks:
   report: reports/P2-04_REPORT.md
 - id: P2-05
   name: Transfer and credit card settlement matching
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

@@ -1,7 +1,9 @@
 # Financial Copilot
 
-Current development: Phase2, checkpointP2-13; P2-01/02/03/04/13 completed,47 of52
-listed steps pending. Economic relationship lifecycle and metric-specific readiness
+Current development: Phase2, checkpointP2-05; P2-01/02/03/04/05/13 completed,46 of52
+listed steps pending. Scoped transfer/card matching is verified in
+[the P2-05 report](docs/implementation/phase-02/reports/P2-05_REPORT.md).
+Economic relationship lifecycle and metric-specific readiness
 are verified in [the bounded parallel report](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
 The application remains `review-20261208-p12325-b055940`, schema `p123_0032`,
 review/synthetic; source/roadmap progress does not imply an application rollout.

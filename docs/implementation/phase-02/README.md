@@ -2,7 +2,11 @@
 
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
-Current decision: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
+Current decision: P2-05 is verified at ef84ae4 with1029units/202PG-broker cases
+and clean/legacy/privacy restore. Current Phase2 has6of52listed steps closed,
+46pending; runtime staysb055940/0032 and load remains deferred.
+
+Earlier checkpoint: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
 P2-01/02/03 are maintainer-confirmed. The next explicitly authorized parallel
 P2-04/P2-13 batch is implementer_verified atbdec9b2341760f84042e44539f5b4e3af4e0eb72:
 5 of52 listed steps closed,47pending, no mandatory percentage. Actual187 scoped
@@ -213,3 +217,12 @@ current scope/catalogue. Source-bound actual evidence and limitations are in
 [coordination](reports/P2-04_13_PARALLEL_COORDINATION.md), [P2-04](reports/P2-04_REPORT.md)
 and [P2-13](reports/P2-13_REPORT.md). Matching/interpretation and later calculators
 consume these contracts; they never treat a saved readiness result as authority.
+
+
+## P2-05 integrated handoff
+
+[Transfer matching](../../architecture/TRANSFER_MATCHING.md) adds indexed current
+Owner candidates and exact per-leg settlement effects to the established lifecycle.
+[P2-05 source-bound evidence](reports/P2-05_REPORT.md) includes optional-worker clean
+bootstrap, actual ACL/DDL roundtrip and financial/privacy regressions. No broader
+calculator, new access, app deployment or next-task execution is implied.

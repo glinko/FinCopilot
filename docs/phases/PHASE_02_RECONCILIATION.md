@@ -204,3 +204,18 @@ P2-05/06 and later calculations remain assigned future work, hosted proof remain
 P2-25/29, operational ages remain unset and load remains deferred. Relevant
 contract handoffs are documented; broader Phase3 and Phase4 planning keeps its
 existing sequencing and authorization. App runtime remainsb055940/schema0032.
+
+
+## P2-05 current-source handoff
+
+Verified sourceef84ae4dc009d3c78617be7cf269f6b9f39e616f, one selected task after accepted P204/P213. Reuse
+canonical identity/Owner/P204 lifecycle; add scoped amount/date index and guarded
+read functions plus exact cash/settlement primitives. No new store, source writer,
+role, consent, implicit FX or unsupported auto-confirmation. Actual1029units,202
+PG/broker cases, clean/upgrade/privacy restore and source/ACL/DDL fidelity pass.
+[P2-05 report](../implementation/phase-02/reports/P2-05_REPORT.md) retains the initial
+private-count test errors, optional-worker migration failure and final repairs.
+P206 and later engines consume primitives with their own current interpretation
+proofs. Only6 of52listed steps close; Phase2 stays in_progress with independent
+phase gate and unknown mandatory denominator. Existing Phase3/4 planning and
+load/provider/security/privacy conditions remain; app runtimeb055940/0032 unchanged.

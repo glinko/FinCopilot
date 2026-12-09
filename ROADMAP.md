@@ -1,13 +1,12 @@
 # Financial Copilot — Development Roadmap
 
-Current acceptance: Phase1/P1-26 at26c49d2; all26 listed steps and the phase are
-accepted with retained limitations. P2-01/02/03 remain completed; the bounded
-parallel P2-04/P2-13 batch is implementer_verified atbdec9b2341760f84042e44539f5b4e3af4e0eb72.
-Current phase is2/checkpointP2-13:5 closed of52 listed,47pending, no mandatory
-percentage. Actual978 units,187 restricted PostgreSQL/RabbitMQ cases and
-clean/legacy/privacy restore pass; load/1M stays deferred. Runtime remains
-b055940/schema0032 review/synthetic. Source acceptance and roadmap publication
-are separate from app deployment. Earlier checkpoints below preserve history.
+Current acceptance: Phase1/P1-26 and P2-01/02/03/04/13 remain accepted with
+recorded limitations. P2-05 is implementer_verified atef84ae4dc009d3c78617be7cf269f6b9f39e616f.
+Current phase is2/checkpointP2-05:6closed of52listed,46pending, no mandatory
+percentage. Actual1029units,202scoped PostgreSQL/RabbitMQ cases and clean/legacy/
+privacy restore pass. Load/1M remains deferred. Runtime remainsb055940/schema0032
+review/synthetic; source/roadmap progress is separate from app deployment.
+Earlier checkpoints below preserve their actual evidence.
 
 Current acceptance: P1-23/P1-25 at1ac0cfa, maintainer-confirmed2026-12-08,
 with further load testing deferred.25 steps closed/26 visible; P1-26 in review.
@@ -70,7 +69,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
 | 1 | Financial Data Foundation | 0 | `reconciled`; independently accepted scoped synthetic outcome | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; numerical mandatory denominator unapproved) | All26 tasks and Phase1 accepted at26c49d2; load testing deferred and external/privacy/security limits retained. Published b055940/0032 review/synthetic; activation unchanged |
-| 2 | Core Dashboard & Financial Analytics | 1 | `reconciled` against accepted Phase1 in P2-01; existing ADR-024/025/026 applied | `docs/implementation/phase-02/implementation.yaml` (52 task IDs; denominator unapproved) | P2-01/02/03/04/13 completed; latest bounded parallel sourcebdec9b2.47 pending steps; no phase acceptance, mandatory percentage or app deployment implied |
+| 2 | Core Dashboard & Financial Analytics | 1 | `reconciled` against accepted Phase1 in P2-01; existing ADR-024/025/026 applied | `docs/implementation/phase-02/implementation.yaml` (52 task IDs; denominator unapproved) | P2-01/02/03/04/05/13 completed; latest verified sourceef84ae4.46 pending steps; no phase acceptance, mandatory percentage or app deployment implied |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` retained with targeted early MAIL-01/HH-01/OPS-UI-01 stage under ADR-025; comprehensive authoring later during Phase02 | Not prepared | Named future delivery stages recorded; no implementation or pack/execution acceptance |
 
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |
@@ -291,3 +290,10 @@ simulated. All earlier load/provider/security/privacy conditions remain.
 Roadmap-only publication350d8124 is live: Phase2/P2-13,5closed of52listed,
 stale=false/HTTPS200. Six runtime services/release markers remain unchanged.
 [Publication proof](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md#final-metadata-verification-and-roadmap-publication).
+
+
+## P2-05 verified handoff
+
+Atef84ae4dc009d3c78617be7cf269f6b9f39e616f, scoped indexed candidates and qualified per-leg transfer/card
+settlement effects are verified. [Actual evidence and limitations](docs/implementation/phase-02/reports/P2-05_REPORT.md).
+Only P2-05 closes; P2-06 and later calculators retain their assigned scope.

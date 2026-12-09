@@ -2,7 +2,7 @@
 
 ## Status and review
 
-Status: in_progress. Invocation: maintainer accepted P2-04/P2-13 and requested
+Status: completed; closure_mode: implementer_verified. Invocation: maintainer accepted P2-04/P2-13 and requested
 continuation. Select ONE next eligible task P2-05 in approved Phase2; existing
 parallel-development authorization applies to substreams within this task, not
 another task batch. STEP_ACCEPTANCE_POLICY/advisory rules apply. No scope decision,
@@ -178,3 +178,82 @@ no role and grants no extra privilege. All35 sealed migrations stay unchanged;
 new function bodies/index and when-worker-present ACLs are equivalent. Actual
 fresh clean plus worker-existing ACL/roundtrip/full202 rerun is required; retain
 the failed log p205-migration-26cf9ed.log instead of treating it as passing.
+
+
+Current retry checkpoint: ef84ae4dc009d3c78617be7cf269f6b9f39e616f is pinned
+clean in p205-verification; bounded pipeline order is migration/recovery FIRST,
+then full202workers, whole Python quality/OpenAPI and redacted secret checks.
+Existing role conditions and selected-workspace index refinement received an
+independent read-only source review with no confirmed remaining defect. This is
+not native acceptance. New run logs/evidence use p205-*-ef84ae4. Root sole native
+owner; task stays in_progress until actual final outcomes. No source role,
+timeout, severity, mandatory identity or original user files are changed.
+
+
+## Final verified implementation and acceptance evidence
+
+Status: completed; closure_mode: implementer_verified under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md). Implemented/tested
+revision `ef84ae4dc009d3c78617be7cf269f6b9f39e616f`. The selected task conforms to acceptedADR024/025/026 and the
+approved phase/task scope; no unresolved material decision remains. This closes
+only P2-05, not P2-06, Phase2 or deployment. Earlier running/failed checkpoints
+above remain historical evidence and are superseded by the following actual results.
+
+Actual isolated Linux final commands, all exit0 at this clean source:
+
+| Command / source-bound artifact | Actual outcome | Limit |
+|---|---|---|
+| `python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir /srv/fincopilot/deployment-records/p205-migration-evidence-ef84ae4` |clean1/2.58s; recovery1/1.44s; privacy checkpoint1/5.38s plus actual restore/suppress/verify | Genuine protected0006dump/restore/upgrade to0036, idempotence/ACL/RLS/IDs/history/nulls/exactcurrency totals; no newly seeded nonempty P205 backup claim |
+| `python scripts/verify-workers.py --task-checks --evidence-dir /srv/fincopilot/deployment-records/p205-worker-evidence-ef84ae4` |202passed/368.48s, zero skips; installed-source audit/owned cleanup |90mandatory scoped cases plus112existing relevant regressions, not the full default worker/load suite |
+| `python scripts/ci-check.py python` |1029units/63.44s without skips;156sourcefiles mypy;167repository tests/3.452s (one Windows-only omission),22+26infrastructure tests; Ruff,217format+94unchanged legacy, offline lock and hygiene/syntax pass | Existing compatible Linux3.12.3 operator venv; actual database/broker test image is pinned3.12.16. No runtime/dependency change |
+| `python scripts/export-openapi.py --check` |Actual schema equivalent | Internal service only; no HTTP/UI/client change or invented new browser E2E |
+| Redacted Gitleaks range8fd5138..ef84ae4 and unchanged scanner canary controls |zero findings; publichash allow / adjacent generic-key and synthetic-secret reject pass | Secret scan, not new CVE/container/security-certification evidence |
+
+Worker202, all three migration pairs and1029unit XML/receipts were reverified
+with verify_saved against the exact source. Unit export labels the actual owned
+execution honestly as local_report_validated_against_checkout; directory
+`/srv/fincopilot/deployment-records/p205-unit-evidence-ef84ae4`. No old receipt is
+relabeled as final. Clean/no-worker bootstrap and existing-worker privateACL/DDL
+roundtrip both pass after the optional-role repair. New0036 fingerprint is sealed
+after successful checks; all35 prior migration bytes/pins remain unchanged.
+
+| Mandatory criterion | Actual evidence / result |
+|---|---|
+| F2-007 | Real card purchase and repayment: purchase remains unexcluded, two confirmed settlement legs excluded economically, cash repayment retained; independent literal12500 oracle |
+| F2-008 | Real reviewed internal transfer; exact signedcash sums0 only with both selected legs; no automatic merge/confirmation |
+| F2-009 | Personal/business cash directions retained individually; selected-only scope cannot inspect or cancel the other leg |
+| F2-010 | Equal amount/merchant genuine purchases keep distinct canonical IDs/source versions and remain unexcluded |
+| F2-011 | Five plausible pairs use bounded stable keyset pages, all review-only; no guessed confidence/automatic choice |
+| F2-012 | Missing/private/out-of-period/account/currency counterparts give closed nonrevealing results; reliable existing one-sided manual proof needs no second confirmation/fake record |
+| REL-01 | Legacy reverse rejection and confirmation reuse same header/revision, preserve capacity and history; source correction invalidates exclusion/CAS; no current provider has explicit economic link issuer, so no automatic positive is fabricated |
+| Financial/security/DDL integration | Actual consent read fence and another-member denial, app private-table42501, strictObserver0/1counts, privateguard/workerACL, scoped index capability and nonempty owned0036DDL downgrade/upgrade preserve ledger/source/history/receipts/oldobjects/owners/RLS |
+
+The focused51independent new units also cover MIN/MAX and >2**53 precision,
+calendar boundaries, unsupported types/currencies/pending/partial pairs, reverse
+ordering, unknowncashNone, independent manual decisions and current conflicts.
+IndexEXPLAIN uses enable_seqscanoff only on its tiny fixture to prove capability;
+no latency/load/25k/1M pass is claimed. No assertions, SQL/process limits, scanner
+thresholds, role boundaries or mandatory identities were relaxed.
+
+## Final documentation, planning and handoff
+
+Required documentation passes: focused TRANSFER_MATCHING architecture, existing
+economic lifecycle, README, task/manifest/report, ROADMAP/reconciliation and public
+projection are aligned. Source index/functions and ephemeral matching/effect data
+reuse existing financial classification, Owner/consent and privateP204 export,
+128child erasure/reset and restore suppression. No new entity/role/retention/
+consent purpose/external destination exists; access/threat/provider/client docs
+need no material revision. No acceptedADR is superseded.
+
+Only P2-05 advances. Phase2 remains in_progress:6closed of52listed,46pending;
+mandatory denominator/percentage and independent Phase2 acceptance remain separate.
+No50/75%milestone is inferred. P206 receives current per-leg settlement primitives,
+not a general income/spending/refund/financing calculator or authority token.
+It must independently validate additional interpretation/relationship revisions;
+P207/08 later consumers preserve allocations, provenance and uncertainty. Accepted
+P204/P213 source and maintainer confirmation remain unchanged. Phase3 broad
+planning/Phase4 proposal, load/1M and existing provider/commercial/privacy/P0security
+follow-ups retain their owners/conditions. Stop after this task; no automatic
+second implementation, push/main merge, Actions, new infrastructure or app rollout.
+Application remainsb055940/schema0032 review/synthetic. Roadmap-only publication
+is separately verified below under its existing authorization.
