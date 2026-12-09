@@ -1,7 +1,7 @@
 """Independent exact snapshot oracles; pure carriers are not source grants."""
 
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from uuid import UUID
 
 import pytest
@@ -331,3 +331,22 @@ def test_balance_sum_overflow_is_rejected_and_unknown_is_not_silently_zeroed():
     with pytest.raises(FinancialValidation):
         aggregate((account(1, point(1, MAX_MINOR)), account(2, point(2, 1))), request())
     assert aggregate((), request()).groups == ()
+
+
+def test_aware_dst_fold_is_sorted_by_actual_instant_not_repeated_local_wall_time():
+    class RepeatedClock(tzinfo):
+        def utcoffset(self, value):
+            return timedelta(hours=-4 - value.fold)
+
+        def dst(self, value):
+            return timedelta(0)
+
+    zone = RepeatedClock()
+    first = datetime(2026, 11, 1, 1, 30, tzinfo=zone, fold=0)
+    second = datetime(2026, 11, 1, 1, 30, tzinfo=zone, fold=1)
+    earlier = point(99, 100, 90, at=first, recorded=NOW)
+    later = point(1, 200, 190, at=second, recorded=NOW)
+    actual = aggregate((account(1, earlier, later),), request())
+    assert actual.accounts[0].latest.id == later.id
+    assert usd(actual).cash_current.observed == Money(200, "USD", 2)
+    assert actual.accounts[0].latest.observed_at is second
