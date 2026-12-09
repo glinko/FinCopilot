@@ -197,6 +197,8 @@ def main(evidence_dir=None, task_checks=False):
                 "balance_analytics",
                 "period_trends",
                 "recurring_series",
+                "planning_inputs",
+                "insight_rules",
                 "synthetic.service",
                 "finance",
                 "providers.quiltt",
@@ -251,6 +253,8 @@ def main(evidence_dir=None, task_checks=False):
                 "balance_analytics",
                 "period_trends",
                 "recurring_series",
+                "planning_inputs",
+                "insight_rules",
             ):
                 hashes["fincopilot_financial_domain." + name] = hashlib.sha256(
                     (
@@ -302,6 +306,9 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_period_trends.py",
                     "tests/backend/integration/test_recurring_series.py",
                     "tests/backend/integration/test_recurring_demo_reset.py",
+                    "tests/backend/integration/test_planning_inputs.py",
+                    "tests/backend/integration/test_insight_rules.py",
+                    "tests/backend/integration/test_planning_insight_demo_reset.py",
                     "tests/backend/integration/test_attribution.py",
                     "tests/backend/integration/test_data_quality.py",
                     "tests/backend/integration/test_initial_sync.py",

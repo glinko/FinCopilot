@@ -1,5 +1,29 @@
 # Data lifecycle and retention — P0-11
 
+## P2-11 / P2-14 first-consumer lifecycle
+
+Insight feedback/review flags and receipts follow the same scoped lifecycle. The
+protected restore fixture persists non-null helpful/reviewed decisions, verifies
+their restoration and then erases only the suppressed context before access.
+
+Planning intent/occurrences/revision receipts and insight facts/suppression/history
+follow the existing financial-data lifecycle, without a new retention duration.
+Scoped export merges planning revisions into section8 and insights into section9
+without replacing predecessor rows; cursor paging remains bounded. A single
+workspace export withholds multi-workspace insight content rather than disclosing
+other contexts. Current export/erasure authority and existing independent journal
+custody remain mandatory; unsupported external/backup completion stays explicit.
+
+Child-first128-row erasure and guarded demo reset include the new stores before
+parent source cleanup. A mixed demo/manual plan requires an explicit Owner edit
+before reset; failure leaves both derived and bank state intact. Demo-only state
+can be drained while unrelated manual namespaces remain. Restored old planning,
+settlement or dismissal state is suppressed by the same independent authority
+before restored access; fixture/schema success alone is not deletion proof.
+Forward repair or protected restore preserves history; no destructive downgrade.
+Actual verification belongs in the source-bound
+[joint report](../implementation/phase-02/reports/P2-11_14_PARALLEL_COORDINATION.md).
+
 P2-10 adds derived recurring candidates, immutable decision history and idempotency
 receipts under the existing source/workspace lifecycle, not a new retention term.
 Scoped privacy export includes all authorized revisions; deletion drains receipts,

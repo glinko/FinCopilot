@@ -200,9 +200,16 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
     """Only0033's two functions disappear; the owned database always returns to head."""
     settings = load_migration_settings()
     head = migration_head()
-    assert head in {"p202_0033", "p204_0034", "p213_0035", "p205_0036", "p206_0037", "p210_0038"}, (
-        "Review scope before testing a later head"
-    )
+    assert head in {
+        "p202_0033",
+        "p204_0034",
+        "p213_0035",
+        "p205_0036",
+        "p206_0037",
+        "p210_0038",
+        "p211_0039",
+        "p214_0040",
+    }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         selected = await analytics.select_owner(context, query("personal", ledger[3]))

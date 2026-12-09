@@ -2,15 +2,24 @@
 
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
-Current decision: P2-09/P2-10 verified at 10668cfab6c062f9b87b25f34ddfc9ea3aceee03:1233 units,
-263 restricted PostgreSQL/broker cases pass. Unchanged0038 schema has clean/legacy/
-privacy-restore evidence at9c3eb08; the joint report pins exact input fidelity.
-Phase 2 has11 of52 listed steps closed,41 pending. Exact period comparisons
-and recurring candidate/Owner-review lifecycle remain internal services.
-[Joint evidence](reports/P2-09_10_PARALLEL_COORDINATION.md) pins source and limits.
-No automatic pattern becomes a confirmed planning obligation or cancellation.
-Runtime staysb055940/0032; load is deferred. Phase acceptance and mandatory
-percentage remain separate.
+Current decision: P2-11 verified at `9b15e7644c74416bb54b0988a69d2d949286176a`;
+P2-14 remains in_progress with nine tested producer-backed rule families and
+helpful/not_helpful/reviewed actions. Actual1375units/294PG-broker, current clean/
+0006upgrade/privacy restore, types/style/OpenAPI/secrets pass. The tenth shortfall
+rule needs actual P2-12 ready-liquidity evidence and remains P2-14 scope; named
+matrix cases do not waive the full phase catalogue.
+[Joint evidence](reports/P2-11_14_PARALLEL_COORDINATION.md) preserves source and
+failed trials.12of52listed steps closed,39pending,1in_progress; no approved
+mandatory percentage or independent phase acceptance.
+
+The explicit bounded parallel pair starts from main94d7d40. Planning decisions,
+calendar and actual deterministic insights remain internal services. P2-12 owns
+the real Safe to Spend calculation; P2-15/19 own transport/calendar/review UI.
+No inferred occurrence is an automatic bill; matching never proves its reflection
+in available cash. No further task is implemented by this handoff.
+Actual application stays eed686b/0038 review/synthetic; see its
+[release receipt](../review-environment/P2-10_PUBLICATION.md). Source progress and
+roadmap metadata are separate from code rollout. Load/1M remains deferred.
 
 Earlier checkpoint: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
 P2-01/02/03 are maintainer-confirmed. The next explicitly authorized parallel

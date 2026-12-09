@@ -16,7 +16,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import httpx2 as httpx
-from fincopilot_api import finance, privacy, recurring_series
+from fincopilot_api import finance, insight_rules, planning_inputs, privacy, recurring_series
 from fincopilot_api.analytics_scope import AnalyticsQuery, select_owner
 from fincopilot_api.app import create_app
 from fincopilot_api.database import create_database, session_scope
@@ -150,7 +150,15 @@ async def prepare(engine):
                     scope,
                     workspace.id,
                     connection.id,
-                    AccountInput("restore", "Synthetic restore", "USD", 2),
+                    AccountInput(
+                        "restore",
+                        "Synthetic restore",
+                        "USD",
+                        2,
+                        account_type="checking",
+                        ownership="individual",
+                        usage="personal",
+                    ),
                 )
                 transaction = await finance.import_transaction(
                     context,
@@ -217,12 +225,128 @@ async def prepare(engine):
                     ),
                 )
                 assert reviewed.state == "confirmed" and reviewed.override["amount_minor"] == "1701"
+                # New first-consumer planning/insight state uses actual Owner
+                # services. Unknown source history stays unknown; no fake profile.
+                plan_data = planning_inputs.PlanInput.model_validate(
+                    {
+                        "workspace_id": workspace.id,
+                        "account_ids": [account.id],
+                        "currency": "USD",
+                        "currency_exponent": 2,
+                        "start": "2026-11-01",
+                        "end_exclusive": "2026-11-30",
+                        "reserves": [
+                            {
+                                "id": uuid4(),
+                                "amount": {
+                                    "amount_minor": "50000",
+                                    "currency": "USD",
+                                    "currency_exponent": 2,
+                                },
+                                "mode": "minimum_floor",
+                                "covers": [],
+                                "purpose": "emergency",
+                            }
+                        ],
+                        "coverage": {
+                            "accounts": True,
+                            "obligations": True,
+                            "essential_spending": True,
+                        },
+                    }
+                )
+                plan_proof = await planning_inputs.scope_revision(context, selection, plan_data)
+                plan = await planning_inputs.put_plan(
+                    context,
+                    selection,
+                    plan_data,
+                    planning_inputs.PlanDecision(
+                        id=uuid4(),
+                        expected_revision=0,
+                        request_id=uuid4(),
+                        evidence_revision=plan_proof,
+                    ),
+                )
+                planned = await planning_inputs.put_occurrence(
+                    context,
+                    selection,
+                    plan.id,
+                    planning_inputs.OccurrenceInput.model_validate(
+                        {
+                            "id": uuid4(),
+                            "account_id": account.id,
+                            "kind": "bill",
+                            "amount": {
+                                "minimum": {
+                                    "amount_minor": "1701",
+                                    "currency": "USD",
+                                    "currency_exponent": 2,
+                                },
+                                "maximum": {
+                                    "amount_minor": "1701",
+                                    "currency": "USD",
+                                    "currency_exponent": 2,
+                                },
+                            },
+                            "due": {"start": "2026-11-15", "end": "2026-11-15"},
+                            "state": "confirmed",
+                            "origin": "recurring",
+                            "series_id": reviewed.id,
+                        }
+                    ),
+                    planning_inputs.WriteDecision(
+                        expected_revision=0,
+                        request_id=uuid4(),
+                        evidence_revision=await planning_inputs.scope_revision(
+                            context, selection, plan_data
+                        ),
+                    ),
+                )
+                actual_insights = await insight_rules.refresh(
+                    context,
+                    selection,
+                    datetime(2026, 11, 1, 12, tzinfo=timezone.utc),
+                    reporting_date=date(2026, 11, 1),
+                )
+                assert actual_insights.items and all(
+                    value.rule_id == "data_quality_issue" for value in actual_insights.items
+                )
+                dismissed = await insight_rules.dismiss(
+                    context,
+                    selection,
+                    actual_insights.items[0].id,
+                    insight_rules.InsightDismiss(
+                        expected_revision=actual_insights.items[0].revision,
+                        evidence_revision=actual_insights.items[0].current_evidence_revision,
+                        request_id=uuid4(),
+                    ),
+                )
+                assert dismissed.state == "dismissed"
+                for action in ("helpful", "reviewed"):
+                    dismissed = await insight_rules.feedback(
+                        context,
+                        selection,
+                        dismissed.id,
+                        insight_rules.InsightFeedback(
+                            expected_revision=dismissed.revision,
+                            evidence_revision=dismissed.current_evidence_revision,
+                            request_id=uuid4(),
+                            action=action,
+                        ),
+                    )
+                assert dismissed.state == "dismissed"
+                assert dismissed.feedback == "helpful" and dismissed.reviewed
+                assert planned.id is not None
                 records.append(
                     {
                         "workspace": str(workspace.id),
                         "consent": str(consent.id),
                         "transaction": str(transaction.id),
                         "recurring_series": str(reviewed.id),
+                        "planning_plan": str(plan.id),
+                        "planning_occurrence": str(planned.id),
+                        "insights": [str(item.id) for item in actual_insights.items],
+                        "dismissed_insight": str(dismissed.id),
                     }
                 )
         STATE.write_text(
@@ -283,6 +407,50 @@ async def erase(state, target, engine):
                     )
                     == 0
                 )
+            erased_plan = UUID(state["records"][0]["planning_plan"])
+            retained_plan = UUID(state["records"][1]["planning_plan"])
+            for table in (
+                "planning_plans",
+                "planning_occurrences",
+                "planning_revisions",
+                "planning_requests",
+            ):
+                column = "id" if table == "planning_plans" else "plan_id"
+                assert (
+                    db.scalar(
+                        text(f"SELECT count(*) FROM app.{table} WHERE {column}=:id"),
+                        {"id": erased_plan},
+                    )
+                    == 0
+                )
+                assert (
+                    db.scalar(
+                        text(f"SELECT count(*) FROM app.{table} WHERE {column}=:id"),
+                        {"id": retained_plan},
+                    )
+                    > 0
+                )
+            for record, expected in ((state["records"][0], 0), (state["records"][1], 1)):
+                for identity in record["insights"]:
+                    for table in ("insights", "insight_history"):
+                        column = "id" if table == "insights" else "insight_id"
+                        count = db.scalar(
+                            text(f"SELECT count(*) FROM app.{table} WHERE {column}=:id"),
+                            {"id": UUID(identity)},
+                        )
+                        assert count == 0 if expected == 0 else count > 0
+                    receipts = db.scalar(
+                        text("SELECT count(*) FROM app.insight_requests WHERE insight_id=:id"),
+                        {"id": UUID(identity)},
+                    )
+                    assert receipts == (
+                        3 if expected == 1 and identity == record["dismissed_insight"] else 0
+                    )
+            retained_feedback = db.execute(
+                text("SELECT state,feedback,reviewed FROM app.insights WHERE id=:id"),
+                {"id": UUID(state["records"][1]["dismissed_insight"])},
+            ).one()
+            assert tuple(retained_feedback) == ("dismissed", "helpful", True)
             assert (
                 db.scalar(
                     text("SELECT state FROM app.recurring_series WHERE id=:id"),
@@ -379,6 +547,48 @@ async def verify(engine):
                     )
                     == "1701"
                 )
+            for record in state["records"]:
+                assert (
+                    db.scalar(
+                        text("SELECT count(*) FROM app.planning_plans WHERE id=:id"),
+                        {"id": UUID(record["planning_plan"])},
+                    )
+                    == 1
+                )
+                assert (
+                    db.scalar(
+                        text("SELECT count(*) FROM app.planning_occurrences WHERE id=:id"),
+                        {"id": UUID(record["planning_occurrence"])},
+                    )
+                    == 1
+                )
+                assert (
+                    db.scalar(
+                        text("SELECT count(*) FROM app.planning_revisions WHERE plan_id=:id"),
+                        {"id": UUID(record["planning_plan"])},
+                    )
+                    >= 2
+                )
+                for identity in record["insights"]:
+                    assert (
+                        db.scalar(
+                            text("SELECT count(*) FROM app.insights WHERE id=:id"),
+                            {"id": UUID(identity)},
+                        )
+                        == 1
+                    )
+                    assert (
+                        db.scalar(
+                            text("SELECT count(*) FROM app.insight_history WHERE insight_id=:id"),
+                            {"id": UUID(identity)},
+                        )
+                        >= 1
+                    )
+                saved_feedback = db.execute(
+                    text("SELECT state,feedback,reviewed FROM app.insights WHERE id=:id"),
+                    {"id": UUID(record["dismissed_insight"])},
+                ).one()
+                assert tuple(saved_feedback) == ("dismissed", "helpful", True)
             assert db.scalar(text("SELECT seq FROM app.privacy_authority")) == 0
             assert (
                 db.scalar(

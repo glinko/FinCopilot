@@ -1,5 +1,29 @@
 # Access and audit controls — P0-11
 
+## P2-11 planning and P2-14 insight boundaries
+
+Usefulness (helpful/not_helpful) and reviewed actions share current source proof,
+CAS/request replay and history; they never confirm bank facts, settle an obligation,
+restore dismissed content or grant financial access. Expanded proof includes actual
+selected planning revisions, relationship state and current attribution.
+
+Planning writes/read/calendar/settlement require current same-tenant Owner,
+financial-data consent, one selected workspace and its explicit canonical cash
+accounts. Account kind/currency/access eligibility is not proof of legal/economic
+cash availability or an available-balance observation. Manual input readiness
+always leaves estimate=null; P2-12 separately validates usable cash and reflection.
+Tenant/portal/operations roles and Unified display confer no planning authority.
+
+All seven new private planning/insight tables enforce RLS with no direct app DML.
+Fixed scoped functions fence revision/request replay, source choices, canonical
+settlement families and current permissions. Later reconciliation cannot make one
+bank posting silently settle two obligations. Current unknown/incompatible
+settlement retains the original intent and requires review. Insight financial
+identity is stable across technical authority/receipt changes; current proof is
+revalidated separately. Captured quantitative facts require actual refresh;
+quality delivery also requires actual matching-profile evaluation. Dismissal is
+scoped and revision-bound; no new recipient fields, roles, HTTP or external grant.
+
 P2-09/P2-10 internal analytics reuse current Owner/source/consent. Recurrence
 candidate/review tables have forced RLS and no direct application DML; fixed
 functions verify selected canonical account, exact source evidence and optimistic
