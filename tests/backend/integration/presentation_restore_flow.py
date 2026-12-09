@@ -56,9 +56,7 @@ async def main(stage: str) -> None:
             )
             descriptor = os.open(RECEIPT, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(descriptor, "w") as output:
-                json.dump(
-                    {"cutover": cutover, "state": state.model_dump(mode="json")}, output
-                )
+                json.dump({"cutover": cutover, "state": state.model_dump(mode="json")}, output)
         elif stage == "verify":
             expected = json.loads(RECEIPT.read_text())
             actual = await preference(factory, principal)

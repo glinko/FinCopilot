@@ -17,9 +17,7 @@ pytestmark = pytest.mark.integration
 @pytest.fixture
 def rollout(migration_engine):
     with migration_engine.begin() as db:
-        saved = (
-            db.execute(text("SELECT * FROM app.presentation_rollout")).mappings().one()
-        )
+        saved = db.execute(text("SELECT * FROM app.presentation_rollout")).mappings().one()
         db.execute(
             text(
                 "UPDATE app.presentation_rollout SET modern_available=false,first_available_at=NULL"
@@ -35,19 +33,11 @@ def rollout(migration_engine):
         )
 
 
-async def test_principal_choice_crosses_tenant_contexts_not_principals(
-    tenant_db, rollout
-):
+async def test_principal_choice_crosses_tenant_contexts_not_principals(tenant_db, rollout):
     factory, (a, b, none), (ta, tb) = tenant_db
     initial = await preference(factory, a)
-    assert (
-        initial.choice is None
-        and initial.revision == 0
-        and initial.effective_mode == "CLASSIC"
-    )
-    stored = await preference(
-        factory, a, PresentationChange(choice="CLASSIC", expected_revision=0)
-    )
+    assert initial.choice is None and initial.revision == 0 and initial.effective_mode == "CLASSIC"
+    stored = await preference(factory, a, PresentationChange(choice="CLASSIC", expected_revision=0))
     assert stored.revision == 1
     for tenant in (ta, tb):
         async with tenant_transaction(factory, a) as ctx:
@@ -61,9 +51,7 @@ async def test_principal_choice_crosses_tenant_contexts_not_principals(
         assert (await preference(factory, other)).revision == 0
     # No tenant membership is required to edit identity-only presentation metadata.
     assert (
-        await preference(
-            factory, none, PresentationChange(choice="CLASSIC", expected_revision=0)
-        )
+        await preference(factory, none, PresentationChange(choice="CLASSIC", expected_revision=0))
     ).revision == 1
 
 
@@ -76,12 +64,8 @@ async def test_cas_concurrent_devices_and_reset_no_aba(tenant_db, rollout):
         return_exceptions=True,
     )
     assert sum(not isinstance(value, Exception) for value in results) == 1
-    assert [
-        value.status_code for value in results if isinstance(value, HTTPException)
-    ] == [409]
-    reset = await preference(
-        factory, a, PresentationChange(choice=None, expected_revision=1)
-    )
+    assert [value.status_code for value in results if isinstance(value, HTTPException)] == [409]
+    reset = await preference(factory, a, PresentationChange(choice=None, expected_revision=1))
     assert reset.choice is None and reset.revision == 2
     with pytest.raises(HTTPException) as error:
         await preference(factory, a, change)
@@ -93,9 +77,7 @@ async def test_rollout_cutover_defaults_disable_and_reenable(tenant_db, rollout)
     factory, (a, b, _), _ = tenant_db
     with rollout.begin() as db:
         db.execute(text("SELECT app.presentation_set_availability(true)"))
-        cutover = db.scalar(
-            text("SELECT first_available_at FROM app.presentation_rollout")
-        )
+        cutover = db.scalar(text("SELECT first_available_at FROM app.presentation_rollout"))
         db.execute(
             text("UPDATE app.users SET created_at=:at WHERE id=:id"),
             {"at": cutover - timedelta(seconds=1), "id": a.id},
@@ -106,29 +88,19 @@ async def test_rollout_cutover_defaults_disable_and_reenable(tenant_db, rollout)
         )
     assert (await preference(factory, a)).default_mode == "CLASSIC"
     assert (await preference(factory, b)).default_mode == "MODERN"
-    modern = await preference(
-        factory, a, PresentationChange(choice="MODERN", expected_revision=0)
-    )
+    modern = await preference(factory, a, PresentationChange(choice="MODERN", expected_revision=0))
     with rollout.begin() as db:
         db.execute(text("SELECT app.presentation_set_availability(false)"))
     fallback = await preference(factory, a)
     assert fallback.choice == "MODERN" and fallback.effective_mode == "CLASSIC"
-    assert (
-        fallback.revision == modern.revision
-        and fallback.updated_at == modern.updated_at
-    )
+    assert fallback.revision == modern.revision and fallback.updated_at == modern.updated_at
     with pytest.raises(HTTPException) as error:
-        await preference(
-            factory, b, PresentationChange(choice="MODERN", expected_revision=0)
-        )
+        await preference(factory, b, PresentationChange(choice="MODERN", expected_revision=0))
     assert error.value.status_code == 409
     assert (await preference(factory, b)).revision == 0
     with rollout.begin() as db:
         db.execute(text("SELECT app.presentation_set_availability(true)"))
-        assert (
-            db.scalar(text("SELECT first_available_at FROM app.presentation_rollout"))
-            == cutover
-        )
+        assert db.scalar(text("SELECT first_available_at FROM app.presentation_rollout")) == cutover
     assert (await preference(factory, a)).effective_mode == "MODERN"
 
 
@@ -151,9 +123,7 @@ async def test_direct_tables_and_activation_denied_to_runtime(tenant_db, rollout
         ).all()
         assert len(rows) == 2 and all(tuple(row) == (True, True) for row in rows)
         if db.scalar(
-            text(
-                "SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_worker')"
-            )
+            text("SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_worker')")
         ):
             for signature in (
                 "presentation_read()",
@@ -161,16 +131,12 @@ async def test_direct_tables_and_activation_denied_to_runtime(tenant_db, rollout
                 "presentation_set_availability(boolean)",
             ):
                 assert not db.scalar(
-                    text(
-                        "SELECT has_function_privilege('fincopilot_worker',:signature,'EXECUTE')"
-                    ),
+                    text("SELECT has_function_privilege('fincopilot_worker',:signature,'EXECUTE')"),
                     {"signature": "app." + signature},
                 )
             for table in ("presentation_preferences", "presentation_rollout"):
                 assert not db.scalar(
-                    text(
-                        "SELECT has_table_privilege('fincopilot_worker',:table,'SELECT')"
-                    ),
+                    text("SELECT has_table_privilege('fincopilot_worker',:table,'SELECT')"),
                     {"table": "app." + table},
                 )
 
@@ -188,9 +154,7 @@ async def test_no_actor_denied_and_no_financial_mutation(tenant_db, rollout):
             async with db.begin():
                 await db.execute(text("SELECT app.presentation_read()"))
         assert error.value.orig.sqlstate == "42501"
-    await preference(
-        factory, a, PresentationChange(choice="CLASSIC", expected_revision=0)
-    )
+    await preference(factory, a, PresentationChange(choice="CLASSIC", expected_revision=0))
     with rollout.begin() as db:
         after = db.scalar(
             text(

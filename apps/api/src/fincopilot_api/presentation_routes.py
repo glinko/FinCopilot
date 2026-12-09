@@ -17,9 +17,7 @@ from fincopilot_api.sessions import require_principal
 router = APIRouter(
     prefix="/api/v1/users/me/presentation",
     tags=["presentation"],
-    responses={
-        code: {"model": ErrorEnvelope} for code in (401, 403, 409, 422, 500, 503)
-    },
+    responses={code: {"model": ErrorEnvelope} for code in (401, 403, 409, 422, 500, 503)},
 )
 CurrentUser = Annotated[Principal, Depends(require_principal)]
 

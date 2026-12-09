@@ -90,9 +90,7 @@ async def preference(
         # This legacy-named transaction binds user_id only, intentionally no tenant.
         async with tenant_transaction(factory, principal) as context:
             if change is None:
-                result = await context.session.scalar(
-                    text("SELECT app.presentation_read()")
-                )
+                result = await context.session.scalar(text("SELECT app.presentation_read()"))
             else:
                 result = await context.session.scalar(
                     text("SELECT app.presentation_write(:choice,:revision)"),

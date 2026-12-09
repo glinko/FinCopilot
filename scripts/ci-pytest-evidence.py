@@ -1494,11 +1494,7 @@ MINIMUM_CASES = {
 def validate(report: Path, profile: str) -> tuple[int, int]:
     if profile not in MINIMUM_CASES:
         raise ValueError("Unknown evidence profile")
-    if (
-        report.is_symlink()
-        or not report.is_file()
-        or report.stat().st_size > 16 * 1024 * 1024
-    ):
+    if report.is_symlink() or not report.is_file() or report.stat().st_size > 16 * 1024 * 1024:
         raise ValueError("Missing or unsafe evidence report")
     raw = report.read_bytes()
     if b"<!" in raw:
@@ -1516,8 +1512,7 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
         rows = [row for row in children if row.tag == "testcase"]
         try:
             declared = [
-                int(suite.attrib[key])
-                for key in ("tests", "errors", "failures", "skipped")
+                int(suite.attrib[key]) for key in ("tests", "errors", "failures", "skipped")
             ]
         except (KeyError, ValueError):
             raise ValueError("Invalid evidence counters") from None
@@ -1534,9 +1529,7 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
             raise ValueError("Inconsistent evidence counters")
         cases.extend(rows)
     identities = {(row.get("classname"), row.get("name")) for row in cases}
-    if len(identities) != len(cases) or any(
-        not all(identity) for identity in identities
-    ):
+    if len(identities) != len(cases) or any(not all(identity) for identity in identities):
         raise ValueError("Duplicate or missing testcase identity")
     if len(cases) < MINIMUM_CASES[profile]:
         raise ValueError("Incomplete testcase collection")
@@ -1571,9 +1564,7 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
         raise ValueError("Unexpected golden profile collection")
     if profile == "backend-privacy-restore" and identities != {PRIVACY_RESTORE}:
         raise ValueError("Unexpected privacy restore profile collection")
-    allowed_prefix = (
-        "tests.backend.unit." if profile == "unit" else "tests.backend.integration."
-    )
+    allowed_prefix = "tests.backend.unit." if profile == "unit" else "tests.backend.integration."
     skipped = 0
     for row in cases:
         identity = row.get("classname"), row.get("name")

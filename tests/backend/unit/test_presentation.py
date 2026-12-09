@@ -73,9 +73,7 @@ async def test_http_rejects_account_switch_before_persistence(monkeypatch):
         pytest.fail("Mismatched principal must not reach persistence")
 
     monkeypatch.setattr("fincopilot_api.presentation_routes.preference", forbidden)
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as client:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         result = await client.patch(
             "/api/v1/users/me/presentation",
             headers={"X-Preference-Principal": str(uuid4())},
@@ -92,17 +90,13 @@ async def test_http_requires_authentication_and_csrf(settings):
     # The browser session is deliberately invalid; never override its actual guard.
     app.state.sessions_store = Sessions(settings, None)
     app.state.oidc = object()
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as client:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         assert (await client.get("/api/v1/users/me/presentation")).status_code == 401
     session = Sessions(settings, None)
     from fastapi import HTTPException
     from starlette.requests import Request
 
-    request = Request(
-        {"type": "http", "headers": [(b"origin", b"https://foreign.invalid")]}
-    )
+    request = Request({"type": "http", "headers": [(b"origin", b"https://foreign.invalid")]})
     with pytest.raises(HTTPException) as error:
         session.check_csrf(request, {"csrf": "a" * 64})
     assert error.value.status_code == 403

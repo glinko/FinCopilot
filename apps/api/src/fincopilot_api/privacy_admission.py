@@ -11,9 +11,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from fincopilot_api.errors import error_response
 from fincopilot_api.settings import Settings
 
-FINANCIAL_REQUEST: ContextVar[bool] = ContextVar(
-    "privacy_financial_request", default=False
-)
+FINANCIAL_REQUEST: ContextVar[bool] = ContextVar("privacy_financial_request", default=False)
 
 METADATA = frozenset(
     {
@@ -27,9 +25,7 @@ METADATA = frozenset(
         "/api/v1/workspaces/pair",
     }
 )
-IDENTITY = (
-    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-)
+IDENTITY = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 
 
 def financial_processing(path: str) -> bool:
@@ -38,11 +34,7 @@ def financial_processing(path: str) -> bool:
         return True
     if path != "/api/v1" and not path.startswith("/api/v1/"):
         return False
-    if (
-        path in METADATA
-        or path == "/api/v1/portal"
-        or path.startswith("/api/v1/portal/")
-    ):
+    if path in METADATA or path == "/api/v1/portal" or path.startswith("/api/v1/portal/"):
         return False
     if re.fullmatch(r"/api/v1/workspaces/" + IDENTITY, path):
         return False
@@ -53,9 +45,7 @@ def financial_processing(path: str) -> bool:
     return True
 
 
-async def authority_ready(
-    settings: Settings, sessions: async_sessionmaker[AsyncSession]
-) -> bool:
+async def authority_ready(settings: Settings, sessions: async_sessionmaker[AsyncSession]) -> bool:
     from fincopilot_api.privacy_lifecycle import authority_ready as verify
 
     return await verify(settings, sessions)
@@ -75,9 +65,7 @@ class PrivacyAdmissionMiddleware:
                 admitted = False
                 try:
                     async with asyncio.timeout(settings.readiness_timeout):
-                        admitted = await authority_ready(
-                            settings, request.app.state.sessions
-                        )
+                        admitted = await authority_ready(settings, request.app.state.sessions)
                 except Exception:
                     pass
                 if not admitted:

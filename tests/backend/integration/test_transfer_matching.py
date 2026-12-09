@@ -35,9 +35,7 @@ pytestmark = pytest.mark.integration
 POLICY = MatchPolicy("independent-pg-calendar-v1", 3)
 
 
-async def account(
-    ledger, name, *, workspace=None, actor=None, kind="checking", currency="USD"
-):
+async def account(ledger, name, *, workspace=None, actor=None, kind="checking", currency="USD"):
     workspace = workspace or ledger[3]
     actor = actor or ledger[1]
     async with tenant_transaction(ledger[0], actor) as context:
@@ -45,9 +43,7 @@ async def account(
         if workspace.id == ledger[3].id:
             connection = ledger[7]
         else:
-            await privacy.grant(
-                context, workspace.id, "financial_data", privacy.POLICY_VERSION
-            )
+            await privacy.grant(context, workspace.id, "financial_data", privacy.POLICY_VERSION)
             connection = await finance.create_connection(
                 context,
                 scope,
@@ -64,9 +60,7 @@ async def account(
         )
 
 
-async def write(
-    ledger, reference, minor, *, target=None, actor=None, expected=0, **changes
-):
+async def write(ledger, reference, minor, *, target=None, actor=None, expected=0, **changes):
     target = target or ledger[8]
     async with tenant_transaction(ledger[0], actor or ledger[1]) as context:
         return await finance.import_transaction(
@@ -79,9 +73,7 @@ async def write(
         )
 
 
-async def selection(
-    ledger, *, workspaces=None, accounts=None, currency="USD", **changes
-):
+async def selection(ledger, *, workspaces=None, accounts=None, currency="USD", **changes):
     values = {
         "view": "unified",
         "workspace_ids": tuple(w.id for w in (workspaces or (ledger[3],))),
@@ -92,23 +84,17 @@ async def selection(
         **changes,
     }
     async with tenant_transaction(ledger[0], ledger[1]) as context:
-        return await analytics_scope.select_owner(
-            context, analytics_scope.AnalyticsQuery(**values)
-        )
+        return await analytics_scope.select_owner(context, analytics_scope.AnalyticsQuery(**values))
 
 
 async def candidates(ledger, selected, anchor, **options):
     async with tenant_transaction(ledger[0], ledger[1]) as context:
-        return await matching.candidates(
-            context, selected, anchor.id, POLICY, **options
-        )
+        return await matching.candidates(context, selected, anchor.id, POLICY, **options)
 
 
 async def effects(ledger, selected, *records):
     async with tenant_transaction(ledger[0], ledger[1]) as context:
-        result = await matching.effects(
-            context, selected, tuple(record.id for record in records)
-        )
+        result = await matching.effects(context, selected, tuple(record.id for record in records))
     return {item.posting_id: item for item in result.items}
 
 
@@ -156,9 +142,7 @@ async def relationship_count(ledger, migration_engine):
     """Private rows stay denied to the app; a guarded observer counts this nonce."""
     tenant = ledger[3].tenant_id
     assert tenant == ledger[0].kw["info"]["tenant_id"]
-    statement = text(
-        "SELECT count(*) FROM app.economic_relationships WHERE tenant_id=:tenant"
-    )
+    statement = text("SELECT count(*) FROM app.economic_relationships WHERE tenant_id=:tenant")
     with pytest.raises(DBAPIError) as denied:
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             await context.session.scalar(statement, {"tenant": tenant})
@@ -204,9 +188,7 @@ async def test_card_purchase_and_confirmed_repayment_keep_one_expense_and_litera
     offers = await candidates(ledger, selected, paying)
     assert len(offers.items) == 1 and offers.items[0].kind == "credit_card_payment"
     assert offers.items[0].auto_confirm_eligible is False
-    proposed = await propose(
-        ledger, selected, paying, receipt, offers.items[0].evidence_revision
-    )
+    proposed = await propose(ledger, selected, paying, receipt, offers.items[0].evidence_revision)
     assert proposed.state != "confirmed"
     await review(ledger, proposed)
     result = await effects(ledger, selected, purchase, paying, receipt)
@@ -214,10 +196,7 @@ async def test_card_purchase_and_confirmed_repayment_keep_one_expense_and_litera
     assert result[paying.id].economic_excluded is True
     assert result[receipt.id].economic_excluded is True
     assert result[paying.id].cash_movement == Money(-12500, "USD", 2)
-    assert (
-        result[purchase.id].cash_movement is None
-        and result[receipt.id].cash_movement is None
-    )
+    assert result[purchase.id].cash_movement is None and result[receipt.id].cash_movement is None
     assert (
         sum(
             -record.facts.normalized().amount_minor
@@ -249,13 +228,9 @@ async def test_internal_transfer_reverse_anchor_reuses_one_confirmation_and_net_
             credit.id,
         )
         assert found.items[0].auto_confirm_eligible is False
-    proposed = await propose(
-        ledger, selected, credit, debit, reverse.items[0].evidence_revision
-    )
+    proposed = await propose(ledger, selected, credit, debit, reverse.items[0].evidence_revision)
     confirmed = await review(ledger, proposed)
-    repeated = await propose(
-        ledger, selected, debit, credit, confirmed.current_evidence_revision
-    )
+    repeated = await propose(ledger, selected, debit, credit, confirmed.current_evidence_revision)
     assert repeated.id == confirmed.id and repeated.state == "confirmed"
     result = await effects(ledger, selected, debit, credit)
     assert all(item.economic_excluded for item in result.values())
@@ -274,9 +249,7 @@ async def test_cross_entity_transfer_keeps_selected_entity_cash_without_hidden_l
     credit = await write(ledger, "matching-business-transfer", 20000, target=business)
     unified = await selection(ledger, workspaces=(ledger[3], ledger[4]))
     offered = (await candidates(ledger, unified, debit)).items[0]
-    await review(
-        ledger, await propose(ledger, unified, debit, credit, offered.evidence_revision)
-    )
+    await review(ledger, await propose(ledger, unified, debit, credit, offered.evidence_revision))
     result = await effects(ledger, unified, debit, credit)
     assert result[debit.id].cash_movement == Money(-20000, "USD", 2)
     assert result[credit.id].cash_movement == Money(20000, "USD", 2)
@@ -316,9 +289,7 @@ async def test_ambiguous_candidates_page_by_visible_counterpart_without_auto_con
     ledger = economic_ledger
     peer = await account(ledger, "matching-many-peer")
     anchor = await write(ledger, "matching-many-debit", -6000)
-    peers = [
-        await write(ledger, f"matching-many-{i}", 6000, target=peer) for i in range(5)
-    ]
+    peers = [await write(ledger, f"matching-many-{i}", 6000, target=peer) for i in range(5)]
     selected = await selection(ledger)
     before = await bank_digest(ledger)
     seen, cursor = [], None
@@ -350,9 +321,7 @@ async def test_candidate_sql_obeys_exact_selected_accounts_currency_period_and_p
         target=peer,
         transaction_date=date(2026, 11, 26),
     )
-    await write(
-        ledger, "matching-window-unselected-record", 20000, target=outside_account
-    )
+    await write(ledger, "matching-window-unselected-record", 20000, target=outside_account)
     await write(ledger, "matching-window-euro-record", 20000, target=euro_account)
     await write(
         ledger,
@@ -391,10 +360,7 @@ async def test_missing_and_private_counterparts_have_the_same_nonrevealing_searc
         actor=ledger[2],
     )
     hidden = await candidates(ledger, selected, anchor)
-    assert (
-        absent.items == hidden.items == ()
-        and absent.next_cursor == hidden.next_cursor is None
-    )
+    assert absent.items == hidden.items == () and absent.next_cursor == hidden.next_cursor is None
     assert absent.revision == hidden.revision
     assert str(private.id) not in repr(asdict(hidden))
     messages = []
@@ -455,8 +421,7 @@ async def test_source_correction_invalidates_transfer_exclusion_and_preserves_li
         await propose(ledger, selected, debit, credit, offered.evidence_revision),
     )
     assert all(
-        item.economic_excluded
-        for item in (await effects(ledger, selected, debit, credit)).values()
+        item.economic_excluded for item in (await effects(ledger, selected, debit, credit)).values()
     )
     changed = await write(ledger, "matching-change-debit", -1199, expected=1)
     result = await effects(ledger, selected, changed, credit)
@@ -532,21 +497,15 @@ async def test_matching_read_holds_real_consent_fence_then_saved_selection_is_de
 
     async def reader(captured, entered, release):
         async with tenant_transaction(ledger[0], ledger[1]) as context:
-            captured["reader_pid"] = await context.session.scalar(
-                text("SELECT pg_backend_pid()")
-            )
-            captured["page"] = await matching.candidates(
-                context, selected, debit.id, POLICY
-            )
+            captured["reader_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            captured["page"] = await matching.candidates(context, selected, debit.id, POLICY)
             assert len(captured["page"].items) == 1
             entered.set()
             await release.wait()
 
     async def revoke(captured, attempting):
         async with tenant_transaction(ledger[0], ledger[1]) as context:
-            captured["waiting_pid"] = await context.session.scalar(
-                text("SELECT pg_backend_pid()")
-            )
+            captured["waiting_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
             attempting.set()
             await privacy.revoke(context, consent)
 
@@ -722,9 +681,7 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
 
     def index(db):
         return db.scalar(
-            text(
-                "SELECT pg_get_indexdef(to_regclass('app.transfer_posted_amount_date'))"
-            )
+            text("SELECT pg_get_indexdef(to_regclass('app.transfer_posted_amount_date'))")
         )
 
     with migration_engine.begin() as db:
@@ -752,9 +709,7 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
                 {"signature": signature},
             ).one()
             assert row[0] is True and row[1] == ["search_path=pg_catalog, pg_temp"]
-            assert (
-                row[2] == "fincopilot_migrator" and row[4] is False and row[5] is False
-            )
+            assert row[2] == "fincopilot_migrator" and row[4] is False and row[5] is False
             assert row[3] is (not signature.startswith("app.transfer_guard("))
         # Probe the real composite index's predicate+ordering capability, not
         # production keyset order/default planner cost or representative load.
@@ -792,18 +747,14 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         with migration_engine.begin() as db:
             guard(db)
             with monkeypatch.context() as patch:
-                patch.setattr(
-                    matching_migration, "op", Operations(MigrationContext.configure(db))
-                )
+                patch.setattr(matching_migration, "op", Operations(MigrationContext.configure(db)))
                 matching_migration.downgrade()
         dropped = True
         with migration_engine.begin() as db:
             guard(db)
             downgraded = functions(db)
             assert set(before_functions) - set(downgraded) == owned
-            assert downgraded == {
-                k: v for k, v in before_functions.items() if k not in owned
-            }
+            assert downgraded == {k: v for k, v in before_functions.items() if k not in owned}
             assert index(db) is None and preserved(db) == before_data
     finally:
         if dropped:
@@ -826,7 +777,6 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         )
         assert current.state == "confirmed" and current.revision == confirmed.revision
     assert all(
-        item.economic_excluded
-        for item in (await effects(ledger, selected, debit, credit)).values()
+        item.economic_excluded for item in (await effects(ledger, selected, debit, credit)).values()
     )
     assert await bank_digest(ledger) == before_bank

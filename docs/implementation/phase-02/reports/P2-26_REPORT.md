@@ -125,3 +125,14 @@ Candidate1524882 records the implementation and guard adaptation. A following
 candidate adds explicit worker ACL assertions and the new p226 migration pin,
 preserving all40 previous pins and every formatting-debt entry. No scanner,
 deadline, financial assertion or accepted prior task state is weakened.
+
+### Candidate transfer/format correction
+
+The first clean-source binding stopped safely: Windows git archive exported CRLF
+for some text files, so the native staged tree did not match candidate19cfcb2.
+No checkout/passing receipt was claimed. Its attempted Python quality stage then
+failed the format ratchet: an operator stdin formatter had used Ruff's default88
+instead of this project's100-column configuration. The operator helper now passes
+the actual pyproject.toml; text export is normalized before Git-tree equivalence.
+These corrections change formatting/transport only. All41 migration pins remain
+unchanged. Final checks use a newly committed, clean source, not relabeled19cfcb2.

@@ -96,14 +96,10 @@ def amounts(value):
 
 async def offers(ledger, selected, refund, **options):
     async with tenant_transaction(ledger[0], ledger[1]) as context:
-        return await economic.refund_candidates(
-            context, selected, refund.id, POLICY, **options
-        )
+        return await economic.refund_candidates(context, selected, refund.id, POLICY, **options)
 
 
-async def propose(
-    ledger, selected, purchase, refund, matched, proof, *, request_id=None
-):
+async def propose(ledger, selected, purchase, refund, matched, proof, *, request_id=None):
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         return await economic.propose_refund(
             context,
@@ -139,10 +135,7 @@ async def test_confirmed_financing_principal_and_explicit_interest_stay_separate
         principal.id: {"financing": -10000},
         interest.id: {"expense": -1250},
     }
-    assert (
-        sum(part.amount.amount_minor for item in result.items for part in item.parts)
-        == 488750
-    )
+    assert sum(part.amount.amount_minor for item in result.items for part in item.parts) == 488750
     assert await bank_digest(ledger) == before
 
 
@@ -160,17 +153,13 @@ async def test_current_refund_uses_its_own_month_and_authorized_out_of_period_re
     refund = await write(
         ledger, "contribution-december-refund", 3000, transaction_date=date(2026, 12, 1)
     )
-    december = await selection(
-        ledger, start=date(2026, 12, 1), end_exclusive=date(2027, 1, 1)
-    )
+    december = await selection(ledger, start=date(2026, 12, 1), end_exclusive=date(2027, 1, 1))
     found = await offers(ledger, december, refund)
     assert len(found.items) == 1 and found.items[0].purchase.id == purchase.id
     assert found.items[0].auto_confirm_eligible is False
     confirmed = await review(
         ledger,
-        await propose(
-            ledger, december, purchase, refund, 3000, found.items[0].evidence_revision
-        ),
+        await propose(ledger, december, purchase, refund, 3000, found.items[0].evidence_revision),
     )
     assert confirmed.state == "confirmed"
     before = await bank_digest(ledger)
@@ -208,15 +197,11 @@ async def test_partial_and_multiple_refunds_conserve_source_and_reject_actual_ov
     )
     await review(
         ledger,
-        await propose(
-            ledger, selected, purchase, first, 3000, first_offer.evidence_revision
-        ),
+        await propose(ledger, selected, purchase, first, 3000, first_offer.evidence_revision),
     )
     await review(
         ledger,
-        await propose(
-            ledger, selected, purchase, second, 2000, second_offer.evidence_revision
-        ),
+        await propose(ledger, selected, purchase, second, 2000, second_offer.evidence_revision),
     )
     result = await current(ledger, selected, purchase, first, second)
     by_id = {item.record.posting.id: amounts(item) for item in result.items}
@@ -231,9 +216,7 @@ async def test_partial_and_multiple_refunds_conserve_source_and_reject_actual_ov
         for item in (await offers(ledger, selected, third)).items
         if item.purchase.id == purchase.id
     )
-    candidate = await propose(
-        ledger, selected, purchase, third, 6000, offered.evidence_revision
-    )
+    candidate = await propose(ledger, selected, purchase, third, 6000, offered.evidence_revision)
     with pytest.raises(FinancialValidation):
         await review(ledger, candidate)
     assert await bank_digest(ledger) == before
@@ -248,9 +231,7 @@ async def test_concurrent_refund_confirmation_cannot_double_consume_a_purchase(
 ):
     ledger = contribution_ledger
     purchase = await write(ledger, "contribution-race-purchase", -10000)
-    refunds = [
-        await write(ledger, f"contribution-race-refund-{i}", 6000) for i in range(2)
-    ]
+    refunds = [await write(ledger, f"contribution-race-refund-{i}", 6000) for i in range(2)]
     selected = await selection(ledger)
     proposals = []
     for refund in refunds:
@@ -260,9 +241,7 @@ async def test_concurrent_refund_confirmation_cannot_double_consume_a_purchase(
             if item.purchase.id == purchase.id
         )
         proposals.append(
-            await propose(
-                ledger, selected, purchase, refund, 6000, offered.evidence_revision
-            )
+            await propose(ledger, selected, purchase, refund, 6000, offered.evidence_revision)
         )
 
     async def confirm(candidate):
@@ -277,9 +256,7 @@ async def test_concurrent_refund_confirmation_cannot_double_consume_a_purchase(
         "overmatched",
     ]
     result = await current(ledger, selected, purchase, *refunds)
-    purchase_part = next(
-        value for value in result.items if value.record.posting.id == purchase.id
-    )
+    purchase_part = next(value for value in result.items if value.record.posting.id == purchase.id)
     assert amounts(purchase_part) == {"expense": -6000, "unresolved": -4000}
     assert (
         sum(
@@ -338,21 +315,14 @@ async def test_refund_rejection_idempotency_and_source_change_keep_current_evide
         ledger, selected, purchase, refund, 3000, rejected.current_evidence_revision
     )
     assert repeated.id == rejected.id and repeated.state == "rejected"
-    assert amounts((await current(ledger, selected, refund)).items[0]) == {
-        "unresolved": 3000
-    }
+    assert amounts((await current(ledger, selected, refund)).items[0]) == {"unresolved": 3000}
     assert await relationship_count(ledger, migration_engine) == 1
     changed = await write(ledger, "contribution-reject-purchase", -11000, expected=1)
     assert changed.id == purchase.id and changed.source_revision == 2
     fresh = (await offers(ledger, selected, refund)).items[0]
-    assert (
-        fresh.purchase.id == purchase.id
-        and fresh.evidence_revision != offered.evidence_revision
-    )
+    assert fresh.purchase.id == purchase.id and fresh.evidence_revision != offered.evidence_revision
     with pytest.raises(FinancialConflict):
-        await propose(
-            ledger, selected, changed, refund, 3000, offered.evidence_revision
-        )
+        await propose(ledger, selected, changed, refund, 3000, offered.evidence_revision)
 
 
 async def test_confirmed_refund_becomes_unresolved_after_original_source_correction(
@@ -365,13 +335,9 @@ async def test_confirmed_refund_becomes_unresolved_after_original_source_correct
     offered = (await offers(ledger, selected, refund)).items[0]
     confirmed = await review(
         ledger,
-        await propose(
-            ledger, selected, purchase, refund, 3000, offered.evidence_revision
-        ),
+        await propose(ledger, selected, purchase, refund, 3000, offered.evidence_revision),
     )
-    assert amounts((await current(ledger, selected, refund)).items[0]) == {
-        "refund": 3000
-    }
+    assert amounts((await current(ledger, selected, refund)).items[0]) == {"refund": 3000}
     await write(ledger, "contribution-change-purchase", -9000, expected=1)
     result = await current(ledger, selected, refund)
     assert amounts(result.items[0]) == {"unresolved": 3000}
@@ -445,9 +411,7 @@ async def test_explicit_partial_credit_larger_than_original_retains_unresolved_r
     )
     confirmed = await review(
         ledger,
-        await propose(
-            ledger, selected, purchase, refund, 3000, offered.evidence_revision
-        ),
+        await propose(ledger, selected, purchase, refund, 3000, offered.evidence_revision),
     )
     result = await current(ledger, selected, purchase, refund)
     assert {row.record.posting.id: amounts(row) for row in result.items} == {
@@ -476,18 +440,14 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     contribution_ledger, migration_engine, monkeypatch
 ):
     ledger = contribution_ledger
-    assert migration_head() in {"p214_0040", "p226_pref1"}, (
-        "Review owned DDL scope at a later head"
-    )
+    assert migration_head() in {"p214_0040", "p226_pref1"}, "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
     selected = await selection(ledger)
     offered = (await offers(ledger, selected, refund)).items[0]
     confirmed = await review(
         ledger,
-        await propose(
-            ledger, selected, purchase, refund, 3000, offered.evidence_revision
-        ),
+        await propose(ledger, selected, purchase, refund, 3000, offered.evidence_revision),
     )
     before_bank = await bank_digest(ledger)
     before_window = await current(ledger, selected, purchase, refund)
@@ -590,9 +550,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
                 ["search_path=pg_catalog, pg_temp"],
                 "fincopilot_migrator",
             )
-            assert properties[3] is (
-                not signature.startswith("app.contribution_source(")
-            )
+            assert properties[3] is (not signature.startswith("app.contribution_source("))
             assert properties[4] is False and properties[5] is False
         db.execute(text("SET LOCAL enable_seqscan=off"))
         # Actual ordered-index capability only. Production candidates keyset by
@@ -640,9 +598,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
             after = functions(db)
             assert set(before_functions) - set(after) == owned
             assert after == {
-                name: value
-                for name, value in before_functions.items()
-                if name not in owned
+                name: value for name, value in before_functions.items() if name not in owned
             }
             assert index(db) is None and state(db) == before_state
     finally:
@@ -664,10 +620,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
             and index(db) == before_index
         )
     actual = await current(ledger, selected, purchase, refund)
-    assert (
-        actual.revision == before_window.revision
-        and actual.items == before_window.items
-    )
+    assert actual.revision == before_window.revision and actual.items == before_window.items
     assert await bank_digest(ledger) == before_bank
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         restored = await economic_relationships.get(

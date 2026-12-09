@@ -12,9 +12,7 @@ import socket
 import tempfile
 from pathlib import Path
 
-SPEC = importlib.util.spec_from_file_location(
-    "dev_stack", Path(__file__).with_name("dev-stack.py")
-)
+SPEC = importlib.util.spec_from_file_location("dev_stack", Path(__file__).with_name("dev-stack.py"))
 STACK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STACK)
 EXPORT_SPEC = importlib.util.spec_from_file_location(
@@ -24,9 +22,7 @@ EXPORT = importlib.util.module_from_spec(EXPORT_SPEC)
 EXPORT_SPEC.loader.exec_module(EXPORT)
 
 
-def main(
-    isolated_only=False, task_checks=False, evidence_dir=None, migration_checks=False
-):
+def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_checks=False):
     selected_exports = (
         ("backend-task-checks",)
         if task_checks
@@ -160,9 +156,7 @@ def main(
         env_file = Path(private) / ".env"
         descriptor = os.open(env_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, "w") as stream:
-            stream.write(
-                "".join(key + "=" + value + "\n" for key, value in values.items())
-            )
+            stream.write("".join(key + "=" + value + "\n" for key, value in values.items()))
         override = Path(private) / "scenario-worker.json"
         capacity_env = Path(private) / "capacity.env"
 
@@ -171,26 +165,19 @@ def main(
                 # Two real 10k observation replays exceed the old 192MiB DB
                 # tmpfs. This is temporary test capacity, never a SQL deadline.
                 fields = dict(
-                    line.split(":", 1)
-                    for line in Path("/proc/meminfo").read_text().splitlines()
+                    line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines()
                 )
                 if int(fields["MemAvailable"].split()[0]) < 1536 * 1024:
                     raise STACK.StackError(
                         "Golden profile needs 1.5GiB available memory for bounded temporary resources."
                     )
-            descriptor = os.open(
-                capacity_env, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600
-            )
+            descriptor = os.open(capacity_env, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(descriptor, "w") as stream:
                 stream.write(
-                    "FINCOPILOT_TEST_POSTGRES_MEMORY="
-                    + ("768m" if golden else "384m")
-                    + "\n"
+                    "FINCOPILOT_TEST_POSTGRES_MEMORY=" + ("768m" if golden else "384m") + "\n"
                 )
                 stream.write(
-                    "FINCOPILOT_TEST_POSTGRES_TMPFS="
-                    + ("512m" if golden else "192m")
-                    + "\n"
+                    "FINCOPILOT_TEST_POSTGRES_TMPFS=" + ("512m" if golden else "192m") + "\n"
                 )
 
         capacity(profiles[0][0] == "golden")
@@ -279,17 +266,13 @@ def main(
             ).splitlines()
             if project + "_private" in names:
                 network = json.loads(
-                    STACK.docker(
-                        "network", "inspect", project + "_private", values=values
-                    )
+                    STACK.docker("network", "inspect", project + "_private", values=values)
                 )[0]
                 if (
                     network["Labels"].get("cv.fincopilot.test-run") != nonce
                     or not network["Internal"]
                 ):
-                    raise STACK.StackError(
-                        "Refused: isolated test network ownership mismatch."
-                    )
+                    raise STACK.StackError("Refused: isolated test network ownership mismatch.")
 
         existing = STACK.docker(
             "ps",
@@ -319,14 +302,11 @@ def main(
                 timeout=150,
             )
             start_runner(
-                worker=profiles[0][0]
-                in {"current", "golden", "privacy-restore", "task-checks"}
+                worker=profiles[0][0] in {"current", "golden", "privacy-restore", "task-checks"}
             )
             ownership()
             hashes = {
-                str(path.relative_to(STACK.ROOT)): hashlib.sha256(
-                    path.read_bytes()
-                ).hexdigest()
+                str(path.relative_to(STACK.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                 for folder in ("tests/backend", "tests/evaluation")
                 for path in (STACK.ROOT / folder).rglob("*")
                 if path.is_file() and path.suffix in {".py", ".json"}
@@ -338,9 +318,7 @@ def main(
             )
             presentation_hashes = {
                 "fincopilot_api." + name: hashlib.sha256(
-                    (
-                        STACK.ROOT / "apps/api/src/fincopilot_api" / (name + ".py")
-                    ).read_bytes()
+                    (STACK.ROOT / "apps/api/src/fincopilot_api" / (name + ".py")).read_bytes()
                 ).hexdigest()
                 for name in ("presentation", "presentation_routes")
             }
@@ -372,8 +350,7 @@ def main(
                     # Fresh app/recovery migrations must also work without the
                     # optional worker role. Only source scenarios need its login.
                     start_runner(
-                        worker=profile
-                        in {"current", "golden", "privacy-restore", "task-checks"}
+                        worker=profile in {"current", "golden", "privacy-restore", "task-checks"}
                     )
                     ownership()
                 print("Running isolated database profile: " + profile, flush=True)
@@ -436,9 +413,7 @@ sys.exit(r.returncode)
                     # The full current suite now contains519 cases. Match the
                     # existing full-worker process budget; individual database
                     # statement/lock and task deadlines remain unchanged.
-                    process_budget = (
-                        900 if profile in {"current", "task-checks"} else 600
-                    )
+                    process_budget = 900 if profile in {"current", "task-checks"} else 600
                     output = compose(
                         "exec",
                         "-T",
@@ -602,9 +577,7 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                         "SELECT version_num FROM app.alembic_version;",
                     ).strip()
                     if checkpoint != "p0cr_0006":
-                        raise STACK.StackError(
-                            "Refused: recovery source checkpoint mismatch."
-                        )
+                        raise STACK.StackError("Refused: recovery source checkpoint mismatch.")
                     # Only this nonce-owned tmpfs PostgreSQL. No live DB/dump/volume.
                     compose(
                         "exec",
@@ -704,9 +677,7 @@ if __name__ == "__main__":
         parser.error("--migration-checks requires --isolated-only")
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
-        with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open(
-            "a"
-        ) as lock:
+        with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
@@ -722,6 +693,4 @@ if __name__ == "__main__":
     except STACK.StackError as error:
         raise SystemExit(str(error))
     except Exception:
-        raise SystemExit(
-            "Backend verification failed; sensitive diagnostics suppressed."
-        ) from None
+        raise SystemExit("Backend verification failed; sensitive diagnostics suppressed.") from None
