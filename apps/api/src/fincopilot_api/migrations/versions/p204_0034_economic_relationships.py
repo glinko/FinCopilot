@@ -98,6 +98,7 @@ CREATE TABLE app.economic_relationship_requests(
 );
 CREATE INDEX economic_requests_workspace ON app.economic_relationship_requests(tenant_id,workspace_id,request_id);
 CREATE INDEX economic_requests_target_workspace ON app.economic_relationship_requests(tenant_id,target_workspace_id,request_id);
+CREATE INDEX economic_requests_relationship ON app.economic_relationship_requests(tenant_id,relationship_id,request_id);
 CREATE TRIGGER economic_history_immutable BEFORE UPDATE ON app.economic_relationship_history FOR EACH ROW EXECUTE FUNCTION app.provider_reject_update();
 CREATE TRIGGER economic_request_immutable BEFORE UPDATE ON app.economic_relationship_requests FOR EACH ROW EXECUTE FUNCTION app.provider_reject_update();
 """
