@@ -159,6 +159,9 @@ def test_verified_first_step_advances_checkpoint_without_accepting_phase_or_deno
 def test_uncounted_phase_requires_recorded_closure_and_all_accepted_steps(monkeypatch, mutation):
     path = ROOT / "docs/implementation/phase-01/implementation.yaml"
     manifest = yaml.safe_load(path.read_text())
+    public_path = ROOT / "docs/product/progress-public.json"
+    public = json.loads(public_path.read_text())
+    public["development"] = {"current_phase": 2, "checkpoint": "P1-26"}
     if mutation == "phase_not_closed":
         manifest["status"] = "in_progress"
     else:
@@ -166,11 +169,19 @@ def test_uncounted_phase_requires_recorded_closure_and_all_accepted_steps(monkey
     original = Path.read_text
 
     def read(candidate, *args, **kwargs):
-        return (
-            yaml.safe_dump(manifest) if candidate == path else original(candidate, *args, **kwargs)
-        )
+        if candidate == path:
+            return yaml.safe_dump(manifest)
+        if candidate == public_path:
+            return json.dumps(public)
+        return original(candidate, *args, **kwargs)
 
     monkeypatch.setattr(Path, "read_text", read)
+    if mutation == "closure_reopened":
+        # A reopened checkpoint must fail closed. Use the prior still-accepted
+        # checkpoint only to inspect the resulting incomplete phase display.
+        with pytest.raises(ValueError, match="Checkpoint has not completed"):
+            SYNC.generate(ROOT)
+        public["development"]["checkpoint"] = "P1-25"
     phase = SYNC.generate(ROOT).phases[1]
     assert phase.status == "in_progress"
     assert phase.accepted == (26 if mutation == "phase_not_closed" else 25)
