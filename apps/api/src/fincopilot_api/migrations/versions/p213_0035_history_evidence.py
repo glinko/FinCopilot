@@ -285,7 +285,7 @@ DECLARE tenant uuid=app.current_tenant_id();a app.accounts;binding uuid;h app.an
    reason='source_changed';
    IF proof IS NOT NULL AND proof=h.source_proof AND p_account=ANY(h.account_ids) THEN
     state=h.state;reason=h.reason;
-    IF NOT h.consistent THEN state='unknown';reason='source_changed';END IF;
+    IF NOT h.consistent THEN state='unknown';END IF;
     IF state='complete' AND NOT EXISTS(SELECT 1 FROM app.sync_runs WHERE tenant_id=tenant AND id=h.run_id AND status='complete') THEN
      state='unknown';reason='new_acquisition';END IF;
    END IF;
