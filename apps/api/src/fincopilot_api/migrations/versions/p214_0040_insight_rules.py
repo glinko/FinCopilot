@@ -166,7 +166,7 @@ BEGIN
   OR v_rule IS NULL OR v_rule NOT IN('recurring_price_increase','recurring_payment_discovered','category_spend_increase','data_quality_issue')
   OR p_content->>'rule_version' IS DISTINCT FROM 'insight-rules-v1'
   OR p_content->>'title_key' IS DISTINCT FROM v_rule||'.title' OR p_content->>'body_key' IS DISTINCT FROM v_rule||'.body'
-  OR p_content->>'priority' IS DISTINCT FROM CASE WHEN v_rule='data_quality_issue' THEN 'data_integrity' ELSE 'informational' END
+  OR p_content->>'priority' IS DISTINCT FROM(CASE WHEN v_rule='data_quality_issue' THEN 'data_integrity' ELSE 'informational' END)
   OR jsonb_typeof(v_facts) IS DISTINCT FROM 'object' OR jsonb_typeof(v_refs) IS DISTINCT FROM 'array'
   OR jsonb_array_length(v_refs)>100 OR length(p_content::text)>16000
   OR p_content->>'evaluated_at' IS NULL OR p_content->>'evaluated_at'!~'(Z|[+-][0-9]{2}:[0-9]{2})$'
