@@ -322,3 +322,20 @@ def test_pending_collection_input_retains_typed_bounded_window_contract():
                 RecordEvidence(True, False, True, True, True, True) for _ in range(251)
             ),
         )
+
+
+def test_recipient_metric_policy_has_no_inapplicable_or_dummy_clock_age():
+    entry = MetricRule("granted_business_expenses")
+    configured = MetricProfile("recipient-no-clock-test", "test-v1", (entry,))
+    assert configured.rule("granted_business_expenses") == entry
+    assert entry.balance is entry.history is None
+    with pytest.raises(FinancialValidation):
+        MetricRule(
+            "granted_business_expenses",
+            balance=ClockRule(timedelta(hours=2), frozenset({BALANCE_ORIGIN})),
+        )
+    with pytest.raises(FinancialValidation):
+        MetricRule(
+            "granted_business_expenses",
+            history=ClockRule(timedelta(hours=2), frozenset({HISTORY_ORIGIN})),
+        )
