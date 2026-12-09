@@ -46,6 +46,15 @@ Unknown critical outflow/reserve/coverage withholds input readiness. Input readi
 is not cash/freshness readiness. estimate is always null: P2-12 owns the separately
 authorized short-horizon calculation and its additional evidence requirements.
 
+The planning_scope cash-account check establishes current financial Owner access,
+selected context, canonical account kind and currency. It does not certify legal
+or economic ownership, unrestricted availability, reliable bank available-balance
+semantics or whether those funds are usable by this planning entity. P2-12 must
+separately verify actual available-observation provenance/age, legal/economic
+context, excluded/restricted funds and pending/reserve reflection before computing
+any cash result. Unknown account ownership or business funds in a Personal context
+cannot be promoted into spendable personal cash by prepared.readiness=ready.
+
 ## Persistence, CAS and settlement
 
 Additive0039 creates forced-RLS planning_plans/occurrences/revisions/requests.
