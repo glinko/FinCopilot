@@ -682,6 +682,14 @@ ECONOMIC_RELATIONSHIP_IDENTITIES = frozenset(
         ),
     ]
 )
+ECONOMIC_READ_RACE_IDENTITIES = frozenset(
+    {
+        (
+            "tests.backend.integration.test_economic_relationship_invariants",
+            "test_waiting_relationship_getter_returns_committed_review_not_stale_confirmed_header",
+        )
+    }
+)
 ANALYTICS_HISTORY_IDENTITIES = frozenset(
     [
         (
@@ -758,6 +766,38 @@ ANALYTICS_ADDITIONAL_IDENTITIES = frozenset(
         ),
     ]
 )
+METRIC_RECIPIENT_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_metric_recipient_readiness",
+            "test_recipient_readiness_uses_real_deduplicated_selected_contributions_without_owner_fields",
+        ),
+        (
+            "tests.backend.integration.test_metric_recipient_readiness",
+            "test_recipient_missing_profile_is_unknown_without_fabricating_unavailable_grant_evidence",
+        ),
+        (
+            "tests.backend.integration.test_metric_recipient_readiness",
+            "test_recipient_saved_readiness_selection_denied_after_real_grant_revoke_even_without_profile",
+        ),
+        (
+            "tests.backend.integration.test_metric_recipient_readiness",
+            "test_recipient_readiness_withholds_unproven_overlap_from_existing_projection_producer",
+        ),
+    ]
+)
+METRIC_PENDING_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_metric_pending_evidence",
+            "test_actual_complete_source_proves_known_empty_pending_window_only_when_selected",
+        ),
+        (
+            "tests.backend.integration.test_metric_pending_evidence",
+            "test_actual_pending_rows_are_collected_without_fabricating_complete_source_proof",
+        ),
+    ]
+)
 METRIC_READINESS_IDENTITIES = frozenset(
     [
         (
@@ -779,9 +819,12 @@ TASK_CHECK_IDENTITIES = (
     | ANALYTICS_IDENTITIES
     | ANALYTICS_RACE_IDENTITIES
     | ECONOMIC_RELATIONSHIP_IDENTITIES
+    | ECONOMIC_READ_RACE_IDENTITIES
     | ANALYTICS_HISTORY_IDENTITIES
     | ANALYTICS_ADDITIONAL_IDENTITIES
     | METRIC_READINESS_IDENTITIES
+    | METRIC_PENDING_IDENTITIES
+    | METRIC_RECIPIENT_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -926,9 +969,12 @@ REQUIRED_INTEGRATION = (
     | ANALYTICS_IDENTITIES
     | ANALYTICS_RACE_IDENTITIES
     | ECONOMIC_RELATIONSHIP_IDENTITIES
+    | ECONOMIC_READ_RACE_IDENTITIES
     | ANALYTICS_HISTORY_IDENTITIES
     | ANALYTICS_ADDITIONAL_IDENTITIES
     | METRIC_READINESS_IDENTITIES
+    | METRIC_PENDING_IDENTITIES
+    | METRIC_RECIPIENT_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {

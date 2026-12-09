@@ -262,6 +262,8 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_economic_relationship_reconciliation.py",
                     "tests/backend/integration/test_analytics_history_proof.py",
                     "tests/backend/integration/test_metric_readiness_scope.py",
+                    "tests/backend/integration/test_metric_pending_evidence.py",
+                    "tests/backend/integration/test_metric_recipient_readiness.py",
                     "tests/backend/integration/test_attribution.py",
                     "tests/backend/integration/test_data_quality.py",
                     "tests/backend/integration/test_initial_sync.py",

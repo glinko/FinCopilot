@@ -123,6 +123,8 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                     "tests/backend/integration/test_economic_relationship_reconciliation.py",
                     "tests/backend/integration/test_analytics_history_proof.py",
                     "tests/backend/integration/test_metric_readiness_scope.py",
+                    "tests/backend/integration/test_metric_pending_evidence.py",
+                    "tests/backend/integration/test_metric_recipient_readiness.py",
                     "tests/backend/integration/p125_privacy_cases.py",
                 ],
             )
