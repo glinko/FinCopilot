@@ -156,3 +156,23 @@ The failure log and separately passing schema receipts are retained. Quality,
 OpenAPI and scanner stages did not run after that failure. Peer449e2e7 fixes only
 this helper; final verification repeats at the current corrected date-only/API
 and fixture source, with1355expected units and the unchanged289PG/broker cases.
+
+## Full-catalogue scope correction before closure
+
+A final cross-check of phase2 section2.14 found a real scope gap, not an additional
+acceptance gate. Its table lists ten rule families and the lifecycle also requires
+helpful/not_helpful and review actions; only snooze is optional. The task matrix
+supplements rather than replaces that phase scope. No accepted four-rule subset
+or downstream ownership waiver exists. The earlier implementer-authored
+future-adapter notes do not authorize narrowing the approved scope. Therefore
+P214 remains in_progress even if the current four-rule289-case source passes.
+
+Compatible missing real-producer rules and feedback are now assigned to the same
+P214 implementer, with independent tests in separate owned worktrees. Upcoming
+commitments have the actual combined P211 producer and are not unavailable.
+Potential cash shortfall still needs actual P212 ready-liquidity evidence; no
+synthetic substitute or unauthorized third-task implementation is permitted.
+Any other concrete producer absence remains explicit. These are P214 remaining
+requirements, not an invented transfer to P215/19 nor a new approval question.
+P211 verification/closure is assessed independently. No claim of complete P214,
+13closed steps or full catalogue delivery is made by this checkpoint.
