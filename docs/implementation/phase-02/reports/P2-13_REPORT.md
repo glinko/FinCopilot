@@ -257,3 +257,25 @@ commercial/privacy and P0 security follow-ups retain existing owners/conditions.
 No push, main merge, Actions, new infrastructure/provider activation or app
 rollout. Published application remains b055940/schema0032 review/synthetic;
 roadmap-only publication is recorded separately below.
+
+
+## Final metadata verification and roadmap publication
+
+Metadata source `350d8124f087333adad6da1c7dda34d1008f4613` changes only documentation,
+acceptance metadata and two new migration fingerprints relative to tested bdec9b2;
+API/domain/test/harness bytes are unchanged. Actual final Linux rerun exited0:
+167repository tests/3.584s (one Windows-only omission),29progress units/8.56s,
+format212files plus94unchanged legacy,905-file hygiene/syntax, actual OpenAPI
+equivalence and redacted incremental Gitleaks with zero findings. The Windows
+fcntl limitation is therefore covered by actual Linux execution without emulation.
+
+Published2026-12-09T04:22:01.032192+00:00 (Dec8,23:22 America/New_York).
+Receipt: `/srv/fincopilot/deployment-records/p20413-step-metadata-350d8124-publication/receipt.json`.
+Previous source49550ad; only P2-04/P2-13 advance, both tied to actual bdec9b2.
+Actual deployed API parser/read_snapshot accepts Phase2/checkpointP2-13,5closed
+of52listed and unknown mandatory denominator/percentage; stale=false and
+canonical HTTPS200. Prior Phase0/Phase1 and P2-01/02/03 acceptance is preserved.
+All six service container IDs, image digests, start times and healthy states,
+release/deployment marker bytes remain unchanged: applicationb055940/schema0032,
+review/synthetic. No app rollout, worker/provider activation, Actions, push or
+main merge. The assigned pair ends here; later work requires the next invocation.
