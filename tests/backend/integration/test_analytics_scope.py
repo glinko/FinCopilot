@@ -259,7 +259,7 @@ async def test_revoked_owner_consent_denies_saved_scope_evidence_and_cache(ledge
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         selection = await analytics.select_owner(context, query("personal", ledger[3]))
         saved = await analytics.owner_records(context, selection)
-    await clear_financial_consent(ledger[0], ledger[1], ledger[3])
+    await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
     for operation in ("records", "evidence", "cache"):
         with pytest.raises(FinancialAccessDenied):
             async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -433,7 +433,7 @@ async def test_recipient_saved_selection_evidence_and_cache_cannot_survive_chang
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             await attribution.revoke(context, first)
     elif change == "consent":
-        await clear_financial_consent(ledger[0], ledger[1], ledger[3])
+        await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
     elif change == "source":
         await imported(ledger, "transaction", -120001, expected=transaction.source_revision)
     else:
