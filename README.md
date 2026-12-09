@@ -272,3 +272,18 @@ Run `python scripts/verify-backend.py --isolated-only --task-checks` for the exa
 synthetic scope/regression profile on the established isolated test environment.
 `--migration-checks` separately selects clean, recovery and privacy-restore checks.
 Both preserve the existing SQL deadlines; neither runs deferred load profiles.
+
+The internal [economic relationship model](docs/architecture/ECONOMIC_RELATIONSHIPS.md)
+adds current-Owner review, exact matched-amount caps, revision history and scoped
+lifecycle cleanup. It reuses canonical bank identity; matching engines and public
+relationship screens remain later tasks. No current provider supplies the explicit
+economic proof required to enable automatic confirmation.
+
+[Trusted Mock history evidence](docs/architecture/ANALYTICS_READINESS.md) is a
+separate bounded acquisition proof. It does not infer history from local writes,
+page exhaustion or minimum/maximum transaction dates. The metric freshness profile
+is still a documented proposal awaiting the maintainer's choice; there is no
+implicit age/SLA. Authorized bank facts remain readable without that profile.
+Use `python scripts/verify-workers.py --task-checks --evidence-dir <private-dir>`
+for the exact analytics/sync/privacy regression profile on the existing isolated
+real PostgreSQL/RabbitMQ harness. This selects no deferred load profile.
