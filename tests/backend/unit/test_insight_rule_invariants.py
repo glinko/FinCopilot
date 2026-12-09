@@ -116,7 +116,18 @@ def test_variable_previous_amounts_decreases_and_equal_amounts_do_not_claim_fixe
 
 @pytest.mark.parametrize("kind", ["credit_card_repayment", "transfer", "financing", "income"])
 def test_settlement_financing_and_income_streams_are_not_subscription_price_increases(kind):
-    assert not by_rule(rules(observations(kind=kind)), "recurring_price_increase")
+    values = observations(kind=kind)
+    metric = "economic_income" if kind == "income" else "net_cash_movement"
+    basis = "account_activity" if kind == "income" else "cash_movement"
+    current = detect(
+        values,
+        DetectionRequest(START, END, date(2026, 4, 1)),
+        (proof(metric_id=metric, basis=basis),),
+    )
+    assert len(current.candidates) == 1 and current.candidates[0].evidence_level == "moderate"
+    assert not by_rule(
+        evaluate(SCOPE, current, values, policy=policy()), "recurring_price_increase"
+    )
 
 
 def test_low_or_unconfigured_history_is_not_promoted_to_comparable_recurring_price_evidence():
