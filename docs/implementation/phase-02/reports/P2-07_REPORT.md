@@ -111,3 +111,26 @@ All producer/test ownership lanes frozen after source-bound static review with n
 remaining confirmed issue. Full native current-source check is next; task status
 stays in_progress until actual evidence and documentation close. Existing load,
 provider/commercial/P0security and phase-review boundaries remain unchanged.
+
+## First complete native consumer trial — retained failure
+
+Source4816d26c5eb1c7f190134da7b591411426707419 on actual Linux:
+verify-backend.py --isolated-only --migration-checks exited0: clean1/3.15s,
+protected0006upgrade1/1.42s, privacy checkpoint1/4.93s plus real suppress/verify
+restore and outage checks. verify-workers.py --task-checks exited1:223passed,
+1failed in400.55s, no accepted strict worker receipt. Python/OpenAPI/scanner
+stages did not run after this failure. Private log p20607-worker-4816d26.log
+and migration source-bound evidence retained, never relabeled successful.
+
+Only failed case: unknown_owner_related_and_unselected_original expected an
+EMPTY refund-candidate list. After the approved explicit partial-credit policy,
+a selected posted -800 debit is a valid REVIEW-ONLY partial candidate for the
++3000 credit, independent of the unselected -10000 purchase. Static trace plus
+actual nonempty result exposed the obsolete magnitude assumption; it did not
+prove a hidden source grant. Corrected875ad26 now asserts the EXACT visible UUID,
+selected account, -800Money, refund target, no auto-confirmation/header, no hidden
+purchase/account IDs, stable cursor, unchanged unresolved contributions,
+hidden-proposal denial and unchanged bank hash. No product code, access/financial
+assertion, threshold or timeout changes. One early test edit selected the wrong
+identical assertion, Ruff detected undefined names, corrected before integration.
+Ruff/10case collection pass; full actual native current-source rerun required.
