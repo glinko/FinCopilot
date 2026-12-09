@@ -99,6 +99,34 @@ def test_observation_settings_bind_versioned_policy_without_becoming_money_facts
     assert first.revision != second.revision
 
 
+def test_anomaly_absolute_minor_threshold_never_falls_back_to_unconfigured_currency():
+    from test_economic_contributions_invariants import contribution
+    from test_income_cashflow_invariants import ready, typed
+
+    values = tuple(
+        contribution(
+            typed(
+                900 + index,
+                -amount,
+                kind="expense",
+                code="expenses.utilities",
+                currency="EUR",
+                account=UUID(int=99),
+                day=date(2026, 1, index + 1),
+            )
+        )
+        for index, amount in enumerate((100, 100, 100, 1000))
+    )
+    configured = replace(POLICY, observation=ObservationPolicy(3, 100, 3, 1, 1))
+    proof = ready(metrics=("gross_spending",), currency="EUR")
+    assert not evaluate(SCOPE, EMPTY, values, policy=configured, readiness=proof).items
+    configured = replace(configured, thresholds=(replace(THRESHOLD, currency="EUR"),))
+    assert [
+        item.rule_id
+        for item in evaluate(SCOPE, EMPTY, values, policy=configured, readiness=proof).items
+    ] == ["unusual_transaction"]
+
+
 def trend(*, comparable=True, ratio=ExactRatio(1, 5), previous=1000, current=1200):
     change = MetricComparison(
         "net_spending",

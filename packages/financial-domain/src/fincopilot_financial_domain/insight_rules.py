@@ -548,6 +548,12 @@ def evaluate(
         for value in observations:
             posting = value.record.posting
             category = value.record.category.category_code
+            if (
+                policy is None
+                or policy.threshold(posting.amount.currency, posting.amount.currency_exponent)
+                is None
+            ):
+                continue
             if not any(
                 proof.metric_id == "gross_spending"
                 and proof.comparison_eligible

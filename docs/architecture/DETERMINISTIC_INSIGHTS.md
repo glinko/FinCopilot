@@ -35,6 +35,7 @@ optional explicit versioned configuration within RulePolicy. No values are
 operational defaults. Prior sample size is3..99; delay0..31 days. An anomaly
 requires exact positive difference >= absolute threshold and strictly greater
 than the configured rational multiple of MAD. Median and MAD use exact fractions,
+and only explicitly configured policy currencies may use its minor-unit threshold,
 including a zero-MAD baseline. Income requires the explicit minimum sample size
 and identical positive observed intervals; delay meets the inclusive configured
 boundary. These conservative rules do not claim representative cohort tuning.
