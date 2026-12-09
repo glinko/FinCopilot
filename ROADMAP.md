@@ -1,18 +1,21 @@
 # Financial Copilot — Development Roadmap
 
 Current acceptance: Phase 1/P1-26 and prior P2 closures retain their recorded
-scopes and limitations. P2-08 is implementer_verified at 22094aa60a45074a5e679d96102440fb21c1dedc.
-Current Phase 2/checkpoint P2-08: 9 closed of 52 listed, 43 pending; no approved
-mandatory percentage. Actual 1139 units and 240 restricted PostgreSQL/RabbitMQ
-cases pass. All 37 migrations are unchanged; clean/legacy/privacy recovery remains
-prior P2-06/P2-07 evidence, not a new run. Load/1M remains deferred. Runtime stays
-b055940/schema0032 review/synthetic; roadmap progress and app deployment are separate.
+scopes. P2-09/P2-10 are implementer_verified at 10668cfab6c062f9b87b25f34ddfc9ea3aceee03.
+Phase 2/checkpoint P2-10: 11 closed of 52 listed, 41 pending; no approved mandatory
+percentage. Actual1233 units/263 restricted PostgreSQL-RabbitMQ cases, clean install,
+protected0006upgrade and real privacy restore pass. Additive0038 retains all37
+predecessor migrations. Runtime staysb055940/schema0032 review/synthetic; source
+progress and application rollout are separate. Load/1M remains deferred.
 Earlier checkpoints below preserve their actual evidence.
 
 P2-08 delivers [income/cash flow](docs/architecture/INCOME_AND_CASHFLOW_ANALYTICS.md)
 and [selected-source balances](docs/architecture/BALANCE_ANALYTICS.md), with
 [current-source evidence](docs/implementation/phase-02/reports/P2-08_REPORT.md).
-Next continuation can assess P2-09; it is not started by this closure.
+The bounded P2-09/P2-10 batch now delivers qualified comparable periods and
+protected recurring-series candidates/reviews. [Evidence](docs/implementation/phase-02/reports/P2-09_10_PARALLEL_COORDINATION.md)
+retains actual tests and limits. P2-11 can be assessed by a new continuation; it is
+not started by this closure.
 
 API-EXT-01 (proposal, not approved scope): the tenant-frontend question identifies
 an external-client contract to reconcile before P2-15 API delivery. Existing86 HTTP

@@ -1,6 +1,8 @@
 # P2-09/P2-10 — Authorized parallel execution
 
-Status: in_progress. The maintainer accepted P2-08 and explicitly requested
+Status: completed; closure_mode: implementer_verified. Current tested unit/worker/
+quality source10668cfab6c062f9b87b25f34ddfc9ea3aceee03; unchanged schema/recovery
+source9c3eb085a44681da8900a09853dc669a7ce8a1c8. The maintainer accepted P2-08 and explicitly requested
 parallel P2-09/P2-10 if technically compatible. Both depend on accepted current
 P2-05/06/07/08/13 interfaces, not on each other. This authorizes only this bounded
 pair; ordinary verified step closure follows STEP_ACCEPTANCE_POLICY. No phase
@@ -186,3 +188,72 @@ probe suffixes; no weakened financial test or new permission requirement found.
 No new source/domain/migration/harness or migration/restore-test input changes;
 9c schema receipts remain separately source-bound and byte-identical in scope.
 Repeat full263/current Python/API/secrets at the final test-only revision.
+
+## Final verified result and source-bound evidence
+
+Both assigned steps conform to the approved plan, with complete mandatory evidence
+and documentation and no unresolved decision/deviation. STEP_ACCEPTANCE_POLICY
+allows ordinary implementer_verified closure; source generation/green build alone
+was not used as acceptance. Phase2 still requires its independent completion gate.
+
+| Check | Exact command / artifact | Exit | Actual result |
+|---|---|---|---|
+| Current PG/broker | `scripts/verify-workers.py --task-checks --evidence-dir <private>` | 0 | 263passed/616.85s, zero skips, exact151task+112broker-regression identities; includes all23new cases |
+| Current units | `scripts/ci-check.py python`, including `pytest -q tests/backend/unit --junitxml=artifacts/ci-unit.xml` | 0 | 1233passed/74.02s, zero skips,94new units |
+| Types/style | same actual Linux pipeline | 0 | mypy170sourcefiles, Ruff,248formatfiles and93unchanged legacy; applied migrations immutable |
+| Repository/infra | same pipeline unittest discoveries | 0 | 167repository/9.096s, one existing Windows-only omission;22bootstrap/0.009s;26infrastructure/0.575s; no mandatory backend/broker omission |
+| Schema/recovery at9c | `scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir <private>` | 0 | clean1/3.01s,0006upgrade1/1.41s,privacy restore1/8.46s, real suppress/verify and readiness503/liveness200 |
+| API compatibility | `scripts/export-openapi.py --check` | 0 | actual schema equivalent, no new route/generated-client contract |
+| Scanner self-test | `ci-check.verify_secret_scanner` with checksum-installed Gitleaks | 0 | legitimate public hash allowed, adjacent generic key and synthetic canary rejected |
+| Secret diff | `gitleaks git --redact=100 --no-banner --log-opts=a108500..10668cf --report-format=json --report-path=<private>` | 0 | zero findings; unchanged configuration/thresholds, not a CVE certification |
+
+Current private records: `/srv/fincopilot/deployment-records/p20910-{worker,
+python-quality,openapi,scanner-self-test,secrets}-10668cf.log`, and current
+worker/unit-evidence-10668cf. Fresh `verify_saved` at clean EXACT10668cf checks
+1233/263 cases, skips0, installed source and XML identities. Unit XML SHA256
+`691f6a690932ee49b8bf1d07d64a7ef619c7a57ab126bf07d57702a227b989f1`;
+worker XML SHA256 `5d0df4434c632b7e216c844f15381bb0d90db1373fac8dac9bb4223abb41af8b`.
+Validator SHA256 `4c0b71fd0ed37e304e43130157d60c469c3afd6ec32e9f5dcf28f22a2e3ca02a`.
+
+Schema receipts separately retain source9c3eb08 and were verify_saved checked at
+that exact clean HEAD before checkout change. Clean XML SHA256
+`9139b933a83b8c3675a865fc5f5d1e1a3d43c1da3be0cc2dc32666e8f8541d0f`;
+recovery `12e1f4dd137f792c9729f9dcd6f9a1ebac96848a76ede4fb175e20d3472d2e5e`;
+privacy restore `371726aef99e533eb009bfbfd31ca98fdd1830e0c2869627da6ffbbd69b3fabe`.
+Validator same4c0b71f. Exact Git diff9c→10668cf contains ONLY this report and four
+test/helper files (reset fixture, two ordered probes, helper); all app/domain/
+schema/harness/migration/recovery inputs unchanged. Evidence is current for those
+identical inputs; no receipt is relabeled or copied to a false Git source.
+
+Additional Windows full mypy with the host's default platform reported26 existing
+POSIX-attribute errors in5untouched storage/telemetry/portal/runtime files. With
+the real Linux target (`mypy --platform linux`),170sourcefiles pass; actual native
+Linux full pipeline independently passes. No platform stub/ignore/code change or
+claim of full Windows runtime support is introduced.
+
+## Documentation and planning closure
+
+Required focused period/recurrence contracts, source coverage, security access/
+threat/classification/retention, reports/manifest/README/ROADMAP/phaseREADME/
+reconciliation and public projection are updated. Actual0038 fingerprint sealed
+only after successful current checks and identical-schema recovery evidence; all37
+prior pins/bytes preserved. Existing consent/incident/provider/API policies need
+no changed external scope, contact, role, duration or public transport. No new ADR
+or scope departure. API-EXT-01 remains maintainer/P215 planning with a revisit before
+external-client authentication/public contract; no application key/CORS exception.
+
+Actual Phase2 now11of52listed closed,41pending; denominator/percentage unapproved,
+no50/75percent/phase-acceptance assertion. Phase3 broad authoring and Phase4 proposal
+unchanged. Hosted commercial/provider/privacy/P0-security follow-ups retain owners.
+Operational numeric ages/calendar remain explicit/unconfigured. Load/1M deferred,
+not passed; ordered probes are not a performance result or hardware diagnosis.
+
+Stop after this pair. P211 planning inputs/commitments is future work; no auto-chain.
+Original dirty checkout untouched. No push, main merge, Actions, provider activation,
+infrastructure change or application rollout. Runtime remainsb055940/schema0032
+review/synthetic; source task closure is distinct from runtime publication.
+Final metadata checks and the actual roadmap-only receipt follow below.
+
+Sealed0038 normalized-file SHA256:
+`5fabf390ae31068b404f2ef212d0a8e6dbb3360992e0346f8893e17c7dfffbaf`.
+The37 predecessor pins are unchanged; no historical migration was rewritten.

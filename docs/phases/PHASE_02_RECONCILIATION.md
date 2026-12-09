@@ -257,3 +257,25 @@ claims. P209/P210/P215 revalidate their own actual interfaces. API-EXT-01 is a f
 external-client proposal in ROADMAP, not a new auth contract or active task.
 Phase3/4 planning, load/provider/security/privacy conditions and appb055940/0032
 review/synthetic remain unchanged.
+
+## P2-09/P2-10 bounded parallel handoff
+
+Verified current10668cfab6c062f9b87b25f34ddfc9ea3aceee03:1233units/263restricted
+PG-broker cases, types/style/OpenAPI/secrets pass. Unchanged0038 schema and actual
+clean/0006upgrade/privacy restore passed at9c3eb08; exact source/harness/recovery
+input fidelity is recorded, never relabeling receipts. Reuse current canonical
+Owner/source/consent, exact contributions/spending/income and trusted acquisition.
+Add qualified equivalent-period comparisons and observed recurring candidates with
+protected Owner decisions. No automatic pattern becomes an obligation/cancellation.
+
+First-consumer privacy export/erase/reset/restored suppression covers0038 state;
+37predecessor migrations unchanged. Retained failed fixtures/SQL ambiguity/ordered
+probe repairs and every actual check are in the
+[coordination report](../implementation/phase-02/reports/P2-09_10_PARALLEL_COORDINATION.md).
+No new role, source writer, retention, external destination or public endpoint.
+
+Only11of52listed closed,41pending; independent phase acceptance and mandatory
+percentage remain separate. P211/P212 planning and P215/18/19 transport/UI retain
+their own current-evidence checks. API-EXT-01 stays a proposal; Phase3/4 planning,
+load/provider/security/privacy follow-ups and appb055940/0032 review/synthetic are
+unchanged. No next task or app deployment follows this bounded closure.
