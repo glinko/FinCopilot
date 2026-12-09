@@ -324,7 +324,8 @@ def _rows(
                     workspace=part.workspace_id,
                     purpose=part.purpose,
                     allocation=ordinal,
-                    reasons=("pending_not_posted",),
+                    reasons=("pending_not_posted",)
+                    + (("pending_purpose_unknown",) if part.purpose == "unknown" else ()),
                 )
                 for ordinal, part in enumerate(record.allocations)
             )
@@ -340,7 +341,17 @@ def _rows(
             )
         else:
             waiting = (
-                row(posting.amount, "pending", purpose="unknown", reasons=("pending_not_posted",)),
+                row(
+                    posting.amount,
+                    "pending",
+                    purpose="unknown",
+                    reasons=("pending_not_posted", "pending_purpose_unknown")
+                    + (
+                        ("unassigned_purpose_target",)
+                        if request.purpose_workspaces is not None
+                        else ()
+                    ),
+                ),
             )
         return (
             (),
