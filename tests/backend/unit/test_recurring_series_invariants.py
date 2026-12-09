@@ -139,6 +139,18 @@ def test_variable_utilities_keep_exact_observed_range_and_robust_typical_amount(
     assert item.typical_amount == Money(12002, "USD", 2)
 
 
+def test_alternating_bill_amounts_do_not_destroy_the_observed_monthly_series():
+    values = observations(
+        [date(2026, month, 10) for month in range(1, 7)],
+        amounts=[-10000, -15000, -10000, -15000, -10000, -15000],
+    )
+    item = only(report(values, end=date(2026, 7, 1), evaluated=date(2026, 6, 11)))
+    assert item.cadence == "monthly" and item.variable
+    assert len(item.transaction_ids) == 6
+    assert item.min_amount == Money(10000, "USD", 2)
+    assert item.max_amount == Money(15000, "USD", 2)
+
+
 def test_two_observations_are_low_evidence_and_not_a_confirmed_series():
     item = only(report(observations([date(2026, 1, 12), date(2026, 2, 12)])))
     assert item.evidence_level == "low"
