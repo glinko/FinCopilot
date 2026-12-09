@@ -3,6 +3,8 @@
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timedelta
 
+from fincopilot_financial_domain.errors import FinancialValidation
+from fincopilot_financial_domain.metric_catalog import metric_definition
 from fincopilot_financial_domain.metric_readiness import (
     MetricProfile,
     MetricReadiness,
@@ -10,10 +12,16 @@ from fincopilot_financial_domain.metric_readiness import (
     MetricWindow,
     assess_metric,
 )
-from fincopilot_financial_domain.quality import Request, Status
+from fincopilot_financial_domain.quality import Request, Status, aware
 
 from fincopilot_api import data_quality
-from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest
+from fincopilot_api.analytics_scope import (
+    OwnerSelection,
+    RecipientSelection,
+    current_owner,
+    digest,
+    recipient_summary,
+)
 from fincopilot_api.tenancy import VerifiedTenantTransaction
 from fincopilot_api.workspace_authorization import resolve_scope
 
@@ -43,6 +51,8 @@ async def evaluate_owner(
     # An absent profile never skips live authority or turns a saved selection
     # into a reusable financial grant. Re-read before touching any source input.
     selection = await current_owner(context, selection)
+    if metric_id == "granted_business_expenses":
+        raise FinancialValidation("Recipient metric requires its current recipient selection")
     query = selection.query
     request = MetricRequest(metric_id, query.basis, query.start, query.end_exclusive, evaluated_at)
     scope = await resolve_scope(context, "unified", list(query.workspace_ids))
@@ -102,6 +112,76 @@ async def evaluate_owner(
         groups,
         selection.scope_key,
         selection.authority_revision,
+        revision,
+        evaluated_at,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class RecipientReadiness(OwnerReadiness):
+    """Same readiness-only shape; never source account or granted item payloads."""
+
+
+async def evaluate_recipient(
+    context: VerifiedTenantTransaction,
+    selection: RecipientSelection,
+    evaluated_at: datetime,
+    *,
+    profile: MetricProfile | None = None,
+) -> RecipientReadiness:
+    """Use the existing actual-recipient producer, not Owner collection or flags."""
+    summary = await recipient_summary(context, selection)
+    aware(evaluated_at)
+    if profile is not None and not isinstance(profile, MetricProfile):
+        raise FinancialValidation("Invalid metric profile")
+    definition = metric_definition("granted_business_expenses", basis="recipient_contribution")
+    missing: set[str] = set()
+    if profile is None or profile.rule(definition.metric_id) is None:
+        missing.add("metric_policy_unconfigured")
+    if summary.data["status"] == "withheld":
+        missing.add(summary.data["reason"])
+    units = sorted(
+        {(item["currency"], item["currency_exponent"]) for item in summary.data["items"]}
+    )
+    if not units:
+        missing.add("recipient_scope_empty")
+    status: Status = "unknown" if missing else "ready_with_warnings"
+    groups = tuple(
+        MetricReadiness(
+            definition.metric_id,
+            definition.definition_version,
+            "recipient_contribution",
+            currency,
+            exponent,
+            status,
+            tuple(sorted(missing)),
+            ("selected_grants_only",),
+            None,
+            bool(summary.data["items"]),
+            False,
+            profile.profile_id if profile else None,
+            profile.version if profile else None,
+            profile.revision if profile else None,
+        )
+        for currency, exponent in (units or [(None, None)])
+    )
+    context.require_scope(selection.tenant)
+    revision = digest(
+        "recipient-readiness-v1",
+        definition.versioned_id,
+        summary.scope_key,
+        summary.data["revision"],
+        summary.cache_key,
+        evaluated_at,
+        profile.revision if profile else None,
+        [asdict(group) for group in groups],
+    )
+    return RecipientReadiness(
+        definition.metric_id,
+        status,
+        groups,
+        summary.scope_key,
+        summary.data["revision"],
         revision,
         evaluated_at,
     )

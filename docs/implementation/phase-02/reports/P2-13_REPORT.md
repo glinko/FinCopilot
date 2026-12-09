@@ -170,3 +170,20 @@ including empty, means collected. History/source-clock/generation/period and
 truncation still prevent unsupported complete claims. An unselected pending query
 is not_ready/pending_not_selected. No pending sum, provider call, role or SQL
 schema change is added; earlier unavailable-only notes are superseded by this fix.
+
+
+### Current recipient producer reuse
+
+A final audit confirms P2-02 already provides the actual selected-grant producer,
+so recipient readiness is not a missing future capability. Added internal
+analytics_readiness.evaluate_recipient: current recipient_summary is called first
+for every invocation even profileNone; an explicit no-age metric entry and actual
+ready proof yield ready_with_warnings/selected_grants_only per currency, while
+withheld overlap/canonical proof or missing policy remains unknown. Results are
+readiness-only, valueNone, and include no items/grant IDs/Owner source fields or
+new monetary calculation. Fingerprints bind current recipient summary/scope and
+exact policy revision/evaluation time. Owner path explicitly rejects the recipient
+metric. Pure account-window inputs still cannot fabricate recipient authority.
+Mypy Linux on3 relevant modules and Ruff passed; actual recipient selection/revoke/
+withheld/schema evidence is independently authored and root-native verification
+remains pending. No SQL, role, existing projection contract or age changes.
