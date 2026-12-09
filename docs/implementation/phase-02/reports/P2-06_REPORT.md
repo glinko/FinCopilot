@@ -1,0 +1,31 @@
+# P2-06 — Refund, financing and unresolved contributions
+
+## Status and review
+Status: in_progress. Bounded parallel batch P2-06/P2-07 explicitly authorized by the maintainer's continuation with parallel tasks when technically possible. Normal step closure uses STEP_ACCEPTANCE_POLICY only after current evidence; no phase acceptance implied.
+
+## Git and environment
+Base bcd8839725cc75cd07a9d93614cdfdfc3b370340, branch codex/p2-06-07-economic-spending, isolated C:/Users/admin/.codex/worktrees/p20607-integration/FinCopilot. Original dirty C:/Users/admin/FinCopilot untouched. Main ccbeb12, live application b055940/schema0032 review/synthetic unchanged. Root baseline actual Windows Python3.12 explicit current PYTHONPATH: metric_catalog, transfer_matching_invariants, economic_relationship_contracts 88passed/2.51s exit0. Independent tests baseline 88passed/4.25s exit0. No current-batch PostgreSQL evidence yet.
+
+## Pre-implementation audit
+Read applicable AGENTS, execution/step/advisory/documentation/planning policies, CR-0001 closure, vision/roadmap, phase2 specification and reconciliation, assigned specifications/matrix and P204/P205/P213 reports and accepted scope/taxonomy/attribution/privacy contracts. Reuse canonical Money, currentOwner, actual source snapshots and protected classifications, P204 relationship CAS/history/capacity, P205 per-leg settlement semantics, P202 restricted eight-field recipient and P213 actual history evidence. Compatible additions only; no new source store, issuer, role, consent purpose, transport, provider, UI or implicit freshness SLA.
+
+## Continuation / coordination
+Root owns migration0037, both backend input/services, readiness producer seam, shared docs/manifest/harness and only native SSH operator. Pure P206 agent owns only economic_contributions.py in p206-contribution-domain; pure P207 agent owns only spending_analytics.py in p207-spending-domain; independent test agent owns four NEW unit/PG test files in p20607-independent-tests. All pinned to same base, serialize integration. Cross-review after source pin. No concurrent migration/shared-doc/lock/client edits.
+
+## Implementation plan and scope
+Pin pure typed contribution API before independent consumer implementation. Separate current-period contributions from existing selected relationship proof outside period; never broaden account/workspace/consent rights. Signed exact parts reconcile to source; manual current decisions are not duplicated by matching; partial remainder unresolved; stale/candidate links never become confirmed proof. No category inheritance from a hidden original. Bounded current collector, explicit versioned refund lookback, no automatic confirmation. P207 consumes these results, uses actual allocations without prorating ambiguous portions, exact currency groups/median, and source-bound current history readiness. Unknown/partial is not complete or zero. Restricted recipient reuses current granted-only projection, never source expansion.
+
+## Contracts, migrations and rollback / forward-fix
+New0037 additive scoped helpers/index only; preserve all36 applied migrations byte-for-byte. No persistent contribution/cache state or backfill. Conditional optional-worker revocation compatible clean DB. Supported downgrade removes only0037 objects; protected upgrade/privacy restore revalidated. Freeze fingerprint only after actual checks. SQL/process deadlines unchanged.
+
+## Test evidence and acceptance
+Pending new independent literal/negative/concurrency tests, actual isolated restricted PostgreSQL plus existing worker/broker regression, clean/upgrade/privacy restore, units/types/repository/format/hygiene/OpenAPI and secret checks. Never report collection as execution or skip as pass. Load/1M remains explicitly deferred on existing weak hardware. Record actual commands/source/exits and retain failed trials.
+
+## Documentation impact assessment
+Create focused ECONOMIC_CONTRIBUTIONS/SPENDING_ANALYTICS architecture contracts and reports; update existing readiness/economic/scope docs, task manifest/README/ROADMAP/reconciliation and actual public metadata/evidence inventory. Review security/access/retention docs: no new rights, data fields, duration or external flow. OpenAPI/client unchanged if internal-only plan holds. No speculative documentation module or material policy change.
+
+## Rolling-wave planning assessment
+Phase2 actual6 verified steps of52 listed at entry; mandatory denominator/percentage unapproved. Projected8 if both complete is not current acceptance. No50/75milestone asserted. Preserve Phase3 broad-authoring deferral, Phase4 proposal and outstanding provider/commercial/privacy/P0-security/load follow-ups. No future phase execution.
+
+## Handoff / stop
+Stop after this bounded pair, actual decision/blocker or phase gate. No push, main merge, Actions, app deployment, infrastructure or provider activation in this invocation. Existing automatic metadata-only roadmap refresh authorization applies after verified closure; preserve runtime/release markers and snapshot prior acceptances. Final results pending.
