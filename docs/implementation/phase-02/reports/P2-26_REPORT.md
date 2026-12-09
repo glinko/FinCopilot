@@ -136,3 +136,11 @@ instead of this project's100-column configuration. The operator helper now passe
 the actual pyproject.toml; text export is normalized before Git-tree equivalence.
 These corrections change formatting/transport only. All41 migration pins remain
 unchanged. Final checks use a newly committed, clean source, not relabeled19cfcb2.
+
+At clean909a2b8 the format ratchet passed264files with93unchanged legacy files.
+Repository evidence-validator tests then correctly rejected the new registry's
+short classname (it must be tests.backend.integration.test_presentation), before
+financial execution. Fixed the prefix, raised exact fixture counts182→187 and
+294→299, and added a negative check for omission of each new identity. Full/source
+profile checks, skip policy and every original identity remain mandatory. This
+failed quality attempt is retained; it is not passing909a2b8 evidence.

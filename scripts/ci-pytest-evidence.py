@@ -1442,7 +1442,7 @@ WORKER_ANALYTICS_REGRESSIONS = frozenset(
     (module, name) for module, names in WORKER_ANALYTICS_CASES.items() for name in names
 )
 PRESENTATION_IDENTITIES = frozenset(
-    ("test_presentation", name)
+    ("tests.backend.integration.test_presentation", name)
     for name in (
         "test_principal_choice_crosses_tenant_contexts_not_principals",
         "test_cas_concurrent_devices_and_reset_no_aba",

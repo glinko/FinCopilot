@@ -70,7 +70,7 @@ class PytestEvidence(unittest.TestCase):
     def test_task_checks_require_exact_current_manual_and_recovery_cases(self):
         profile = "backend-task-checks"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (182, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (187, 0))
         for kind in ("missing", "extra", "substituted", "skipped"):
             with self.subTest(kind=kind):
                 suite = self.fixture(profile)
@@ -99,7 +99,7 @@ class PytestEvidence(unittest.TestCase):
     def test_worker_task_checks_require_exact_broker_regression_cases(self):
         profile = "workers-task-checks"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (294, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (299, 0))
         for kind in ("missing", "extra", "substituted", "skipped"):
             with self.subTest(kind=kind):
                 suite = self.fixture(profile)
@@ -123,6 +123,18 @@ class PytestEvidence(unittest.TestCase):
                 self.write(suite)
                 with self.assertRaises(ValueError):
                     GUARD.validate(self.report, profile)
+
+    def test_presentation_cases_cannot_be_omitted_from_full_profile(self):
+        self.assertEqual(len(GUARD.PRESENTATION_IDENTITIES), 5)
+        for missing in GUARD.PRESENTATION_IDENTITIES:
+            suite = self.fixture("workers")
+            for row in list(suite):
+                if (row.get("classname"), row.get("name")) == missing:
+                    suite.remove(row)
+            suite.set("tests", str(len(suite)))
+            self.write(suite)
+            with self.assertRaisesRegex(ValueError, "Required invariant evidence missing"):
+                GUARD.validate(self.report, "workers")
 
     def test_backend_allows_only_enumerated_worker_omissions(self):
         self.write(self.fixture("backend-current", skips=True))
