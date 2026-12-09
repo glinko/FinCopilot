@@ -427,7 +427,7 @@ async def test_actual_finite_history_supports_robust_purchase_and_covered_income
     rows = [row for row in rows if row.account_id == cash.id]
     assert len(rows) == 7
     for row in rows:
-        kind = "income" if row.facts.amount.amount_minor > 0 else "expense"
+        kind = "income" if row.facts.normalized().amount_minor > 0 else "expense"
         await manual_type(ledger, row, kind)
         await confirm_category(
             ledger, row, "income.salary" if kind == "income" else "expenses.utilities"
@@ -455,7 +455,7 @@ async def test_actual_finite_history_supports_robust_purchase_and_covered_income
     assert facts["baseline_denominator"] == facts["mad_denominator"] == "1"
     assert facts["mad_numerator"] == "2000"
     assert set(unusual.content["evidence_refs"]) == {
-        str(row.id) for row in rows if row.facts.amount.amount_minor < 0
+        str(row.id) for row in rows if row.facts.normalized().amount_minor < 0
     }
     delayed = of_rule(result, "income_pattern_changed")
     assert delayed.content["facts"]["last_date"] == "2026-09-15"
@@ -463,7 +463,7 @@ async def test_actual_finite_history_supports_robust_purchase_and_covered_income
     assert "observed_through" not in delayed.content["facts"]
     assert delayed.content["facts"]["interval_days"] == "7"
     assert set(delayed.content["evidence_refs"]) == {
-        str(row.id) for row in rows if row.facts.amount.amount_minor > 0
+        str(row.id) for row in rows if row.facts.normalized().amount_minor > 0
     }
     assert await bank_digest(ledger) == before
 
