@@ -663,7 +663,8 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         plan = db.scalar(
             text(
                 "EXPLAIN (FORMAT JSON) SELECT transaction_id FROM app.transaction_versions "
-                "WHERE tenant_id=:tenant AND source_workspace_id=:workspace AND currency='USD' AND currency_exponent=2 "
+                "WHERE tenant_id=:tenant AND source_workspace_id=:workspace "
+                "AND currency='USD' AND currency_exponent=2 "
                 "AND amount_minor=1200 AND status='posted' "
                 "AND transaction_date BETWEEN DATE '2026-11-22' AND DATE '2026-11-28'"
             ),
