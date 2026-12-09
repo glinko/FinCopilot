@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from types import MappingProxyType
 
-from fincopilot_financial_domain.economic_contributions import Contributions
+from fincopilot_financial_domain.economic_contributions import Contributions, purpose_current
 from fincopilot_financial_domain.errors import FinancialValidation
 from fincopilot_financial_domain.history_coverage import MOCK_ORIGIN
 from fincopilot_financial_domain.metric_catalog import METRICS, metric_definition
@@ -415,25 +415,7 @@ def assess_metric(
                     or any(part.kind in {"expense", "refund", "unresolved"} for part in value.parts)
                 )
                 purpose_missing = any(
-                    value.record.attribution is None
-                    or not value.record.attribution.confirmed
-                    or value.record.attribution.needs_review
-                    or not (
-                        (
-                            value.record.attribution.purpose == "personal"
-                            and not value.record.allocations
-                        )
-                        or (
-                            value.record.attribution.purpose in {"personal", "business", "mixed"}
-                            and value.record.allocation_state == "finalized"
-                            and value.record.allocation_revision > 0
-                            and bool(value.record.allocations)
-                            and all(
-                                entry.purpose != "unknown" for entry in value.record.allocations
-                            )
-                        )
-                    )
-                    for value in applicable_values
+                    not purpose_current(value.record) for value in applicable_values
                 )
             else:
                 purpose_missing = purpose_records is not None and any(

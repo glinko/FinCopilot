@@ -2,7 +2,7 @@
 
 import hmac
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from typing import Any, Literal
 from uuid import UUID
@@ -24,6 +24,7 @@ from fincopilot_financial_domain.models import Allocation
 from fincopilot_financial_domain.money import Money
 from fincopilot_financial_domain.taxonomy import CategoryProjection
 from fincopilot_financial_domain.transfer_matching import Posting
+from sqlalchemy import text
 
 from fincopilot_api import economic_relationships as economic
 from fincopilot_api import financial_history
@@ -182,6 +183,18 @@ async def contributions(
     )
     if not isinstance(raw, list) or len(raw) != len(ids):
         raise FinancialValidation("Invalid contribution response")
+    # Type is context metadata of the already selected current Owner workspaces,
+    # not an extra grant. Never fetch hidden/unselected allocation target metadata.
+    target_kinds = dict(
+        (
+            await context.session.execute(
+                text(
+                    "SELECT id,type::text FROM app.workspaces WHERE tenant_id=:tenant AND id=ANY(CAST(:ids AS uuid[]))"
+                ),
+                {"tenant": context.scope.tenant_id, "ids": list(selection.query.workspace_ids)},
+            )
+        ).all()
+    )
     results = []
     for identity, row in zip(ids, raw, strict=True):
         value = _posting(row["posting"], selection, reporting=True)
@@ -209,11 +222,25 @@ async def contributions(
             category.reason,
             source_alignment=category.source_alignment,
         )
+        purpose = assess(
+            row["posting"], category.code if not category.needs_review else "uncategorized"
+        )
+        if tx.active_allocations and any(
+            entry.purpose == "business"
+            and entry.workspace_id in target_kinds
+            and target_kinds[entry.workspace_id] != "business"
+            for entry in tx.active_allocations.entries
+        ):
+            purpose = replace(
+                purpose,
+                needs_review=True,
+                reasons=tuple(sorted(set(purpose.reasons) | {"allocation_target_kind_conflict"})),
+            )
         record = EconomicRecord(
             value,
             projected,
             tx.merchant_name,
-            assess(row["posting"], category.code if not category.needs_review else "uncategorized"),
+            purpose,
             tuple(
                 Allocation(
                     entry.workspace_id,
