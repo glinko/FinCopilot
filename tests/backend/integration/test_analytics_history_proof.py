@@ -255,7 +255,7 @@ async def test_inconsistent_attestation_across_actual_pages_cannot_publish_compl
 
     await complete(ledger, trusted_history_source, reader=inconsistent)
     result = await evidence(ledger, accounts["cash"])
-    assert result.state == "unknown" and result.reason == "source_changed"
+    assert result.state == "unknown" and result.reason == "inconsistent"
     assert result.start is result.end_exclusive is result.observed_at is None
 
 
