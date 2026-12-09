@@ -150,6 +150,29 @@ async def test_direct_tables_and_activation_denied_to_runtime(tenant_db, rollout
             )
         ).all()
         assert len(rows) == 2 and all(tuple(row) == (True, True) for row in rows)
+        if db.scalar(
+            text(
+                "SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_worker')"
+            )
+        ):
+            for signature in (
+                "presentation_read()",
+                "presentation_write(text,integer)",
+                "presentation_set_availability(boolean)",
+            ):
+                assert not db.scalar(
+                    text(
+                        "SELECT has_function_privilege('fincopilot_worker',:signature,'EXECUTE')"
+                    ),
+                    {"signature": "app." + signature},
+                )
+            for table in ("presentation_preferences", "presentation_rollout"):
+                assert not db.scalar(
+                    text(
+                        "SELECT has_table_privilege('fincopilot_worker',:table,'SELECT')"
+                    ),
+                    {"table": "app." + table},
+                )
 
 
 async def test_no_actor_denied_and_no_financial_mutation(tenant_db, rollout):

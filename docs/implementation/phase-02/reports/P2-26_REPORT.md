@@ -110,3 +110,18 @@ indexes, ACLs or privacy wrappers. The owned0033/0036/0037 round-trip tests now
 explicitly allow p226_pref1, while retaining all body/ACL/data equality and timeout
 assertions. First native preflight was started before this guard extension and
 must not be mislabeled as the final verified candidate.
+
+### Retained first real PostgreSQL/broker result
+
+The initial native preflight finished with296passed/3failed in766.20s. All five
+new presentation cases executed successfully against restricted real PostgreSQL;
+only the three reviewed schema-head guards above failed before their DDL. This
+is **not** passing full regression evidence. Owned test resources were cleaned;
+the private log remains p226-workers-preflight.log. Source was the original
+uncommitted native preflight, not final candidate1524882. The passing guards and
+full frozen candidate must be rerun before completion.
+
+Candidate1524882 records the implementation and guard adaptation. A following
+candidate adds explicit worker ACL assertions and the new p226 migration pin,
+preserving all40 previous pins and every formatting-debt entry. No scanner,
+deadline, financial assertion or accepted prior task state is weakened.
