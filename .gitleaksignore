@@ -13,3 +13,21 @@ c6d683ddbea1d85ba48a70188807a73d72084617:tests/backend/unit/test_profile_client.
 7f27f5d9067fc93c61355ff17a349567392ecb57:docs/implementation/phase-01/reports/P1-01_BASELINE.json:generic-api-key:7
 7f27f5d9067fc93c61355ff17a349567392ecb57:docs/implementation/phase-01/reports/P1-01_BASELINE.json:generic-api-key:86
 7f27f5d9067fc93c61355ff17a349567392ecb57:docs/implementation/phase-01/reports/P1-01_BASELINE.json:generic-api-key:109
+
+# Publication audit: imported f1e96af source SHA256 values, each independently
+# rehashed against its recorded Git blob (including original newline encoding).
+# Exact snapshot findings only; all detectors and other values remain active.
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:26
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:87
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:110
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:118
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:130
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:226
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:228
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:233
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:282
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:314
+e7a96c0ec8deeb7af94a4905a92dae20bda6e045:SOURCE-CHECKSUMS.json:generic-api-key:316
+# Reviewed historical planning prose spanning the pending count and catalogue.
+# It contains no issued credential; this exact historical finding only.
+efacff367682a68e245325c1d87e1cf24fb018ae:docs/implementation/phase-02/TEST_ACCEPTANCE_MATRIX.md:generic-api-key:5
