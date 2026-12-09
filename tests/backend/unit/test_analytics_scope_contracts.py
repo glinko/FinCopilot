@@ -133,6 +133,9 @@ def test_closed_recipient_shape_preserves_negative_items_and_qualified_positive_
         pytest.param("items", "amount_minor", "12000", id="positive-issued-expense-denied"),
         pytest.param("items", "amount_minor", "0", id="zero-issued-expense-denied"),
         pytest.param("totals", "amount_minor", "-12000", id="negative-expense-total-denied"),
+        pytest.param(
+            "totals", "amount_minor", "9223372036854775808", id="bounded-money-overflow-denied"
+        ),
         pytest.param("totals", "count", True, id="boolean-total-count-denied"),
         pytest.param("groups", "count", 1.0, id="float-group-count-denied"),
         pytest.param("items", "currency_exponent", True, id="boolean-currency-exponent-denied"),
