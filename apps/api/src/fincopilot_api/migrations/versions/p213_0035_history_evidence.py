@@ -169,13 +169,13 @@ CREATE FUNCTION app.analytics_history_valid(p jsonb) RETURNS boolean LANGUAGE pl
  END LOOP;
  RETURN total<=100 AND (SELECT count(DISTINCT value->>'external_id') FROM jsonb_array_elements(p->'account_counts'))
   =jsonb_array_length(p->'account_counts');
- EXCEPTION WHEN invalid_text_representation OR datetime_field_overflow OR numeric_value_out_of_range THEN RETURN false;
+ EXCEPTION WHEN data_exception THEN RETURN false;
 END $$;
 
 -- At most100 declared source rows; inspect bounded canonical candidate windows
 -- before versions/observations. Extra facts remain stored and make proof partial.
 CREATE FUNCTION app.analytics_history_inventory(p_tenant uuid,p_run uuid,p jsonb) RETURNS boolean
- LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+ LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE r app.sync_runs;f record;expected integer;actual integer;bad integer;total integer=0;BEGIN
  SELECT * INTO r FROM app.sync_runs WHERE tenant_id=p_tenant AND id=p_run;
  IF NOT FOUND OR NOT app.analytics_history_valid(p) THEN RETURN false;END IF;
