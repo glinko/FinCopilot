@@ -192,6 +192,7 @@ def main(evidence_dir=None, task_checks=False):
                 "providers.normalization",
                 "providers.sync_pages",
                 "providers.sync_runtime",
+                "providers.mock_history",
             ):
                 path = STACK.ROOT / "apps/api/src/fincopilot_api" / (name.replace(".", "/") + ".py")
                 hashes["fincopilot_api." + name] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -211,6 +212,12 @@ def main(evidence_dir=None, task_checks=False):
                 (
                     STACK.ROOT
                     / "packages/financial-domain/src/fincopilot_financial_domain/quality.py"
+                ).read_bytes()
+            ).hexdigest()
+            hashes["fincopilot_financial_domain.history_coverage"] = hashlib.sha256(
+                (
+                    STACK.ROOT
+                    / "packages/financial-domain/src/fincopilot_financial_domain/history_coverage.py"
                 ).read_bytes()
             ).hexdigest()
             audit = (

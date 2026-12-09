@@ -146,7 +146,7 @@ tasks:
   report: reports/P2-12_REPORT.md
 - id: P2-13
   name: Analytics readiness and data-quality extensions
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
