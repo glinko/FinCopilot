@@ -64,7 +64,7 @@ CREATE TABLE app.economic_relationships(
  state text NOT NULL CHECK(state IN('candidate','confirmed','rejected','invalidated','needs_review')),
  revision integer NOT NULL CHECK(revision BETWEEN 1 AND 2147483646),source_revision integer NOT NULL,target_revision integer,
  source_token text NOT NULL,target_token text,authority_revision text NOT NULL,evidence_revision text NOT NULL,
- matched_amount_minor numeric(20,0) NOT NULL CHECK(matched_amount_minor>0 AND matched_amount_minor<=9223372036854775808),
+ matched_amount_minor numeric(20,0) NOT NULL CHECK(matched_amount_minor>0 AND matched_amount_minor<=9223372036854775807),
  currency text NOT NULL CHECK(currency IN('USD','EUR')),currency_exponent integer NOT NULL CHECK(currency_exponent=2),
  evidence_codes text[] NOT NULL,method_version text NOT NULL DEFAULT 'economic_relationships_v1' CHECK(method_version='economic_relationships_v1'),
  confirmed_by uuid,confirmed_at timestamptz,created_at timestamptz NOT NULL DEFAULT clock_timestamp(),updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
@@ -167,7 +167,7 @@ CREATE FUNCTION app.economic_validate(p_kind text,p_amount numeric,p_currency te
 DECLARE a jsonb=p_snapshot->'source';b jsonb=p_snapshot->'target';left_amount numeric;right_amount numeric;classification text;
 BEGIN
  IF p_kind IS NULL OR p_kind NOT IN('internal_transfer','credit_card_payment','refund','reversal','financing','owner_transfer_candidate','reimbursement_candidate')
-  OR p_amount IS NULL OR p_amount<>trunc(p_amount) OR p_amount<=0 OR p_amount>9223372036854775808 OR p_currency IS NULL OR p_exponent IS DISTINCT FROM 2
+  OR p_amount IS NULL OR p_amount<>trunc(p_amount) OR p_amount<=0 OR p_amount>9223372036854775807 OR p_currency IS NULL OR p_exponent IS DISTINCT FROM 2
   OR a IS NULL OR a='null'::jsonb OR a->>'currency' IS DISTINCT FROM p_currency OR(a->>'currency_exponent')::integer IS DISTINCT FROM p_exponent
   OR a->>'status'='removed' OR(p_snapshot->>'source_current')::boolean IS DISTINCT FROM true OR(p_snapshot->>'target_current')::boolean IS DISTINCT FROM true THEN
   RAISE EXCEPTION 'Invalid relationship evidence' USING ERRCODE='23514';END IF;
