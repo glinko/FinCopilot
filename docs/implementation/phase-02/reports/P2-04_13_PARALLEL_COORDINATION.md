@@ -170,3 +170,42 @@ ACL via the existing migration observer and separately requires actual app call
 failed source. Optional task-check profiles now collect all failures instead of
 stopping at the first, retaining identical SQL/process budgets, exact mandatory
 identities and fail-closed export; default full harness behavior stays unchanged.
+
+
+## Successful native checkpoint and profile-contract correction
+
+At25e8f17798593a075c3d285c98b7494287332365 actual isolated Linux task checks
+passed65/116.30s, exit0, zero skips. Source-bound sanitized receipt:
+`/srv/fincopilot/deployment-records/p20413-task-evidence-25e8f17`.
+The same source passed clean migration1/2.90s, genuine protected legacy restore
+and upgrade/idempotence/ACL/RLS checks1/1.35s, and actual privacy restore
+checkpoint1/6.76s plus suppression/restore verification. Those existing restore
+fixtures do not claim newly seeded nonempty economic/history-proof backups.
+Receipts: `p20413-migration-evidence-25e8f17`.
+Actual Linux full units950/64.86s; repository167/9.921s with one Windows-only
+omission; mypy151sourcefiles; Ruff, format208 plus94 unchanged legacy, hygiene,
+syntax and actual OpenAPI equivalence all passed, exit0. No broker/load verdict
+is inferred from this DB-only profile. Final additional contracts still need repin.
+
+Re-audit corrected the early signoff interpretation: accepted DATA_QUALITY and
+FINANCIAL_BROWSER already authorize explicit immutable versioned policy with
+no age defaults. Routine implementation needs no new approval. The unanswered
+question is optional later Sandbox configuration, not a current blocker; no
+user answer, operational numeric age or provider SLA is claimed. The final
+contract/tests use named synthetic profiles only, leaving product ages unset.
+
+Independent final source review found a real P2-04 lifecycle read race: the
+relationship header was read before waiting on the tenant mutex, permitting a
+concurrent review to commit before the old header returned. d9e74e1 acquires
+that existing mutex before first header SELECT in economic_value/current.
+This is a pre-seal compatible fix, not a modified previously applied migration.
+Actual reader/review serialization must pass on final source. P2-13 pending
+collection likewise reuses existing actual status/date evidence only when the
+verified selection explicitly includes pending; old posted quality stays intact.
+
+Local root after internal profile integration:66 focused units/1.49s and
+28 evidence/export tests plus101subtests/2.71s passed. A root editing helper
+used a default Windows decoder for one existing UTF8 test file and stopped;
+only the expected profile count remained old, so one assertion failed180vs177.
+Explicit UTF8 edit restored the correct new count; all28 then passed. No
+admission threshold, assertion semantics, mandatory identity or skip rule changed.

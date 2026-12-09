@@ -758,6 +758,22 @@ ANALYTICS_ADDITIONAL_IDENTITIES = frozenset(
         ),
     ]
 )
+METRIC_READINESS_IDENTITIES = frozenset(
+    [
+        (
+            "tests.backend.integration.test_metric_readiness_scope",
+            "test_missing_metric_profile_recollects_current_owner_and_never_bypasses_revoke",
+        ),
+        (
+            "tests.backend.integration.test_metric_readiness_scope",
+            "test_metric_owner_collector_keeps_exact_account_currency_scope_and_current_source_revision",
+        ),
+        (
+            "tests.backend.integration.test_metric_readiness_scope",
+            "test_actual_available_null_zero_and_same_clock_new_balance_have_distinct_readiness",
+        ),
+    ]
+)
 TASK_CHECK_IDENTITIES = (
     MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
@@ -765,6 +781,7 @@ TASK_CHECK_IDENTITIES = (
     | ECONOMIC_RELATIONSHIP_IDENTITIES
     | ANALYTICS_HISTORY_IDENTITIES
     | ANALYTICS_ADDITIONAL_IDENTITIES
+    | METRIC_READINESS_IDENTITIES
     | {
         (
             "tests.backend.integration.p125_privacy_cases",
@@ -911,6 +928,7 @@ REQUIRED_INTEGRATION = (
     | ECONOMIC_RELATIONSHIP_IDENTITIES
     | ANALYTICS_HISTORY_IDENTITIES
     | ANALYTICS_ADDITIONAL_IDENTITIES
+    | METRIC_READINESS_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
 )
 MINIMUM_CASES = {
