@@ -46,7 +46,7 @@ Source/reconciliation mutations invalidate the derived head. No missing source
 fact is deleted to make a manifest reconcile.
 
 `app.analytics_history_evidence(account_uuid)` is Owner/consent-only and
-derive the selected source from actual current routes/bindings, never request
+derives the selected source from actual current routes/bindings, never request
 flags. It compares current mapping/config/profile/consent/lifecycle proofs
 against captured acquisition. Missing, partial, unsupported or changed evidence
 remain qualified; authorization loss denies reads. Storage and SQL are now
@@ -110,3 +110,110 @@ source-row inversion and makes new-run invalidation serialize with retained read
 Private old aliases are revoked; no financial consent is added to privacy erasure
 and no SQL timeout is changed. Manual CSV remains isolated provider=manual with
 immutable imports and cannot acquire the Mock-only history origin.
+
+## Concrete metric-profile proposal — decision pending
+
+This section is a documentation proposal, not an activated policy or permission
+for policy-dependent implementation. The open maintainer question is whether to
+approve explicit server-owned immutable profiles with no implicit freshness age.
+No production or Sandbox product age has been selected. Approval of that approach
+would permit the registry/readiness implementation and named synthetic test
+profiles; it would not activate a configured profile or establish provider SLAs.
+
+A profile would have `profile_id`, immutable `version`, a canonical-content
+`revision` digest and an explicit entry for each catalog metric/version. Each
+entry declares each clock's applicability, allowed evidence origins and its own
+`max_age_seconds`. Applicable configured ages must be positive and at most366days
+(the existing domain Policy constraint, not a new wider range). A not-applicable
+clock has an explicit null age; it must not be implemented by a fabricated dummy
+age. An applicable null age means unconfigured/unknown. There is no inheritance,
+profile-wide age, fallback24hours, or inference from a provider refresh schedule.
+An absent/invalid profile or missing applicable entry cannot make a metric ready.
+A changed entry requires a new immutable version/revision, never in-place mutation.
+Only trusted server configuration selects the profile; client query flags,
+account metadata and provider response fields cannot select or edit it.
+
+For example, the following is an intentionally inactive entry, not a runnable
+configuration or chosen age:
+
+```json
+{
+  "profile_id": "sandbox-explicit-metric-policy",
+  "version": "1",
+  "configuration_state": "unconfigured",
+  "metric_id": "gross_spending",
+  "definition_version": "1",
+  "balance": {"applicability": "not_applicable", "max_age_seconds": null, "origins": []},
+  "history": {"applicability": "required_for_complete_period", "max_age_seconds": null, "origins": ["mock-bounded-snapshot-v1"]}
+}
+```
+
+The proposed explicit entries below cover all21 current catalog metrics. `unset`
+means that metric's applicable age is still unconfigured, not that another row's
+age can be reused. Applicability describes qualified whole-period conclusions;
+authorized source facts and explicitly labeled observed subsets remain readable.
+The metric catalog's other financial/evidence requirements remain in force.
+
+| Metric ID, definition1 | Balance age entry | History age entry | Additional critical evidence |
+|---|---|---|---|
+| observed_cash_current | Required, unset | Not applicable | Cash semantics; current observation per unique account |
+| observed_cash_available | Required, unset | Not applicable | Reliable reported available cash; null stays unknown |
+| observed_liabilities | Required, unset | Not applicable | Verified debt/sign semantics; no credit-limit substitution |
+| observed_net_position | Required, unset | Not applicable | Known scoped asset/debt coverage; no full-net-worth claim |
+| economic_income | Not applicable | Required for complete period, unset | Current recognized economic type and purpose evidence |
+| gross_spending | Not applicable | Required for complete period, unset | Current expense recognition and canonical identity |
+| spending_refunds | Not applicable | Required for complete period, unset | Current supported refund relationship/recognition |
+| net_spending | Not applicable | Required for complete period, unset | Same-scope/version gross and refund inputs |
+| economic_surplus | Not applicable | Required for complete period, unset | Same-scope/version income and net spending |
+| cash_inflows | Not applicable | Required for complete period, unset | Current verified cash-asset account semantics |
+| cash_outflows | Not applicable | Required for complete period, unset | Current verified cash-asset account semantics |
+| net_cash_movement | Not applicable | Required for complete period, unset | Same-scope/version inflow and outflow evidence |
+| financing_inflows | Not applicable | Required for complete period, unset | Supported financing recognition; no income relabeling |
+| financing_outflows | Not applicable | Required for complete period, unset | Supported principal treatment; no inferred interest split |
+| cross_context_transfers | Not applicable | Required for complete period, unset | Current verified relationship; no inferred hidden leg |
+| unresolved_activity | Not applicable | Required for complete period, unset | Explicit unresolved direction/category, never forced income/expense |
+| pending_activity | Not applicable | Required for complete period, unset | Active canonical pending revision; posted replacement excluded |
+| recurring_commitments | Not applicable | Required for relevant pattern interval, unset | P2-11 occurrence/settlement methodology and sufficient observations |
+| safe_to_spend_estimate | Required, unset | Explicitly noncritical for a confirmed short-horizon plan | Eligible context, known available cash, confirmed required outflows, reserve/date/overlap proof |
+| business_unallocated_cash | Required, unset | Explicitly noncritical for a confirmed short-horizon plan | Eligible operating context and same strict planning proof; no distributable-cash claim |
+| granted_business_expenses | Not applicable | Not applicable | Actual current eight-field recipient grants and private contribution deduplication; selected contributions only |
+
+For history clocks, the only implemented completeness origin is the bounded
+actual Mock origin above; its one-day default interval cannot qualify a longer
+period. Future hosted origins need their actual P2-25/29 acquisition proof and a
+separately explicit allowed-origin entry. Balance-clock origins would reuse the
+existing trusted P1 provenance (`provider_record` with `instant` precision, or an
+existing explicit synthetic Mock balance observation). Local ingestion, last
+transaction date, unbound source_readiness and run completion remain excluded.
+A clock-origin entry does not grant access, invent a timestamp or establish
+complete account/source coverage. Recurrence/planning prerequisite entries do
+not implement their future algorithms or make unknown obligations zero.
+
+Raw completeness is the bounded acquisition's current-generation interval and
+membership proof. Freshness is a separate comparison of its actual source clock
+against explicit evaluation time and that metric's configured maximum age. A
+complete but stale interval cannot support a definitive current comparison;
+unknown/future/untrusted clocks remain unknown. Unknown available cash withholds
+planning even when current cash is known. Known available0 remains a real zero.
+
+The existing statuses remain `ready`, `ready_with_warnings`, `not_ready` and
+`unknown`. Proven critical missing/stale evidence is not_ready; unconfigured or
+unproven critical evidence is unknown. Both withhold an unsupported estimate or
+comparison with value=null. Ready_with_warnings may describe an explicitly
+qualified observed subset, and must not downgrade a critical planning blocker.
+Partial, stale and blocked are dimensions/reasons, not extra top-level statuses.
+Stored facts remain accessible under current rights regardless of profile
+configuration; no profile retroactively revokes an already authorized fact read.
+
+Any future cache key must bind exact profile ID/version/content revision,
+metric-definition version, basis/period/currency and current scope/authority and
+source-generation evidence revisions. Evaluation time and the first applicable
+age-expiry boundary must also be honored; a cache hit never extends freshness.
+Each use revalidates current authority and evidence. Replacing/removing the active
+profile makes older ready entries unusable. This proposal adds no cache now.
+
+The unresolved choice is approval/rejection of this explicit-profile/no-default
+approach. Actual numeric per-metric ages remain unset until separately configured
+and justified for the intended environment and proven origins. Only clearly named
+synthetic test profiles may supply test ages, with exact boundary/future/expiry
+oracles; those values are never copied into product defaults or provider claims.

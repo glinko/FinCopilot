@@ -98,3 +98,25 @@ predecessor guards/CAS and private ACLs remain; current Owner reads hold the hea
 FOR SHARE. Manual CSV cannot have Mock proof and remains unchanged. Actual
 correction/producer/new-run concurrency and unchanged SQL deadlines need root
 PostgreSQL evidence before claiming race closure.
+
+## Concrete pending profile decision (documentation only)
+
+ANALYTICS_READINESS now contains a reviewable inactive-profile proposal: immutable
+server-selected profile/version/content revision; one explicit entry per all21
+catalog metrics; per-clock applicability, allowed origins and unset ages; positive
+configured ages bounded by the existing Policy maximum366days. No inheritance,
+global24-hour default, fabricated unused age, hosted proof or provider SLA is
+proposed. Balance and history clocks have independent origin requirements; raw
+current-generation completeness is not freshness. Planning does not make partial
+history an automatic veto on a confirmed short-horizon plan, while available
+cash/obligations/reserve/overlap remain critical. Recipient contributions retain
+only their existing actual-current grant/identity requirements and selected scope.
+
+Unconfigured entries keep readiness unknown/estimates withheld while current
+source facts remain readable. Existing four statuses and exact profile/evidence
+cache-binding/expiry requirements are explicit. The only unresolved maintainer
+choice remains the asynchronous question approving this approach. Numeric product
+ages are not chosen and policy-dependent code is not implemented. Named synthetic
+test profiles are proposed only for reproducible exact boundary tests after the
+approach is approved. No new code, migration, infrastructure or test pass is
+claimed by this documentation checkpoint. Native producer checks remain root-owned.
