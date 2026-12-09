@@ -7,7 +7,7 @@ credit capacity, transaction history nor a missing observation creates cash.
 
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 from uuid import UUID
 
@@ -117,7 +117,10 @@ class BalanceRequest:
             aware(self.history_end_exclusive)
             if (
                 not timedelta(0)
-                < (self.history_end_exclusive - self.history_start)
+                < (
+                    self.history_end_exclusive.astimezone(timezone.utc)
+                    - self.history_start.astimezone(timezone.utc)
+                )
                 <= timedelta(days=3660)
             ):
                 raise FinancialValidation("Invalid historical balance interval")
@@ -176,19 +179,34 @@ class BalanceReport:
     rule_version: str = RULE
 
 
+def _instant(value: datetime) -> datetime:
+    # A provider timestamp is an instant, including either fold of a US clock
+    # change. Keep the original object for display; compare absolute instants.
+    return value.astimezone(timezone.utc)
+
+
 def _latest(values: tuple[BalanceObservation, ...]) -> BalanceObservation | None:
     # Accepted P1 source-time ordering. Arrival time cannot replace a timed fact.
     timed = tuple(value for value in values if value.observed_at is not None)
     if timed:
-        return max(timed, key=lambda value: (value.observed_at, value.recorded_at, value.id))
-    return max(values, key=lambda value: (value.recorded_at, value.id), default=None)
+        return max(
+            timed,
+            key=lambda value: (
+                _instant(value.observed_at)
+                if value.observed_at is not None
+                else _instant(value.recorded_at),
+                _instant(value.recorded_at),
+                value.id,
+            ),
+        )
+    return max(values, key=lambda value: (_instant(value.recorded_at), value.id), default=None)
 
 
 def _trusted(value: BalanceObservation, evaluated_at: datetime) -> bool:
     return (
         value.origin in ORIGINS
         and value.observed_at is not None
-        and value.observed_at <= evaluated_at
+        and _instant(value.observed_at) <= _instant(evaluated_at)
     )
 
 
@@ -212,30 +230,38 @@ def _account(account: AccountBalances, request: BalanceRequest) -> AccountBalanc
         eligible = tuple(
             value
             for value in values
-            if value.observed_at is not None and value.observed_at <= request.evaluated_at
+            if value.observed_at is not None
+            and _instant(value.observed_at) <= _instant(request.evaluated_at)
         )
         history = tuple(
             sorted(
                 (
                     value
                     for value in eligible
-                    if value.observed_at is not None and start <= value.observed_at < end
+                    if value.observed_at is not None
+                    and _instant(start) <= _instant(value.observed_at) < _instant(end)
                 ),
-                key=lambda value: (value.observed_at, value.recorded_at, value.id),
+                key=lambda value: (
+                    _instant(value.observed_at)
+                    if value.observed_at is not None
+                    else _instant(value.recorded_at),
+                    _instant(value.recorded_at),
+                    value.id,
+                ),
             )
         )
         opening = _latest(
             tuple(
                 value
                 for value in eligible
-                if value.observed_at is not None and value.observed_at <= start
+                if value.observed_at is not None and _instant(value.observed_at) <= _instant(start)
             )
         )
         closing = _latest(
             tuple(
                 value
                 for value in eligible
-                if value.observed_at is not None and value.observed_at <= end
+                if value.observed_at is not None and _instant(value.observed_at) <= _instant(end)
             )
         )
         if not history:
@@ -248,7 +274,7 @@ def _account(account: AccountBalances, request: BalanceRequest) -> AccountBalanc
             and closing.current is not None
             and opening.observed_at is not None
             and closing.observed_at is not None
-            and opening.observed_at < closing.observed_at
+            and _instant(opening.observed_at) < _instant(closing.observed_at)
             and _trusted(opening, request.evaluated_at)
             and _trusted(closing, request.evaluated_at)
             and opening.source_key is not None
