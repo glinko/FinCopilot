@@ -233,3 +233,23 @@ current-actor planning filter is defensive consistency with the actual creator
 plan-read contract, not evidence of a supported multi-Owner/transfer regression.
 No unsupported ownership fixture or passing claim is introduced. Fresh full
 verification now freezes the combined source; P214 remains in_progress.
+
+Superseded source0fd7e7b0dfc652086ef5066eee3420cbd02be494 passed full native
+quality:1372units/69.99s, mypy176files,260format+93legacy,167repository/3.688s
+(one existing Windows DPAPI omission),22bootstrap/0.015s,26infra/0.320s. Its actual
+unit-only receipt was strictly checked at exact clean0fd7e7b: XML
+3428df098b5a90267d11cd148119f3037c8e4bad83c3628cd2e99cff32dfd259, validator
+705af3468afa98d0a83aa2b0848b3e1de9ede505b1c98a2b25336d03f6503c7d.
+Migration image build was deliberately interrupted via SIGINT to that exact
+isolated harness after finding a real currency-policy flaw in the expanded
+unusual-expense rule. No schema/recovery/worker/API/scanner pass is claimed for
+this interrupted attempt. The unchanged harness cleanup completed; no isolated
+backend/worker containers remained. No shared application process was targeted.
+
+Frozen peer09262d9 fixes robust minor thresholds to explicitly configured
+currencies; no USD fallback. Its new EUR-negative/explicit-positive owned test
+adds one case. Independent e1dc6ea configures EUR explicitly while retaining
+USD-proof-negative/EUR-proof-positive assertions; it does not weaken isolation.
+Peer95units passed/8.33s (independent73 plus own22). API/0040 unchanged by this
+correction. Fresh source expects1373units/294PG-broker, with140new units and31PG
+cases. P214 still in_progress pending its real P212 shortfall adapter.
