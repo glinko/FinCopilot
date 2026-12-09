@@ -140,7 +140,7 @@ BEGIN
    THEN v_unresolved=v_unresolved||jsonb_build_array(v_view->>'source_id');END IF;
  END LOOP;
  IF jsonb_array_length(v_relationships)>2500 THEN RAISE EXCEPTION 'Insight relationship bound exceeded' USING ERRCODE='23514';END IF;
- FOR v_row IN SELECT p.id,p.workspace_id FROM app.planning_plans p WHERE p.tenant_id=app.current_tenant_id()
+ FOR v_row IN SELECT p.id,p.workspace_id FROM app.planning_plans p WHERE p.tenant_id=app.current_tenant_id() AND p.owner_id=app.tenant_actor_id()
   AND p.workspace_id=ANY(p_ids) AND p.account_ids<@p_accounts ORDER BY p.id LIMIT 101 LOOP
   v_plan_count=v_plan_count+1;IF v_plan_count>100 THEN RAISE EXCEPTION 'Insight planning bound exceeded' USING ERRCODE='23514';END IF;
   v_planning=v_planning||jsonb_build_array(app.planning_plan_read(v_row.workspace_id,v_row.id));
