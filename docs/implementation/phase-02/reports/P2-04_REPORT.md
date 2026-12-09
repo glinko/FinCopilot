@@ -121,3 +121,16 @@ Phase3 planning remains deferred under the maintainer's sequencing instruction.
 Future P2-21 should add a correct typed relationship-change event only when an
 actual consumer requires it; no incorrect existing transaction event is emitted.
 No load profiles, Actions, SSH, push/main merge or deployment were run by this lane.
+
+## Final source-review correction: relationship header read order
+
+Source review found `economic_value` and the private `economic_current` read the
+relationship header before their subsequent snapshot acquired the reconciliation
+mutex. A concurrent review could commit a new state or matched amount while the
+getter waited, leaving the getter's previously read header stale despite current
+source evidence. Both functions now acquire the same transaction-scoped tenant
+mutex before their first header read. Existing tenant, Owner, consent, source and
+canonical checks are unchanged and still run; no evidence becomes a capability.
+The independent test lane owns an actual concurrent getter/review regression.
+This fix has local Ruff/diff validation only; source-bound PostgreSQL race evidence
+must come from the coordinator before closure.
