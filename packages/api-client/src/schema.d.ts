@@ -2160,7 +2160,7 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "accepted" | "refused" | "withdrawn";
+            state: "accepted" | "refused" | "withdrawn" | "quarantined";
             /** Workspace Ids */
             workspace_ids: string[];
         };

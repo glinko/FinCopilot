@@ -546,7 +546,8 @@
             "enum": [
               "accepted",
               "refused",
-              "withdrawn"
+              "withdrawn",
+              "quarantined"
             ],
             "title": "State",
             "type": "string"

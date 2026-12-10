@@ -119,7 +119,7 @@ class DelegationDecision(ScopedDecision):
 class AgreementState(ApiModel):
     customer_id: UUID
     revision: int
-    state: Literal["accepted", "refused", "withdrawn"]
+    state: Literal["accepted", "refused", "withdrawn", "quarantined"]
     workspace_ids: tuple[UUID, ...]
     account_ids: tuple[UUID, ...]
     fields: tuple[str, ...]
@@ -299,3 +299,19 @@ async def audit_page(
             context, "SELECT app.staff_audit(:limit,:offset)", {"limit": limit, "offset": offset}
         )
     )
+
+
+async def denied(
+    context: VerifiedTenantTransaction,
+    action: Literal[
+        "agreement.accept",
+        "agreement.refuse",
+        "agreement.withdraw",
+        "source_rights",
+        "delegation",
+        "read.accounts",
+        "read.transactions",
+    ],
+) -> None:
+    """Call only in a fresh verified transaction after an authority failure rolled back."""
+    await scalar(context, "SELECT app.staff_denied(:action)", {"action": action})

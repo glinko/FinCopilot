@@ -51,6 +51,7 @@ def upgrade() -> None:
         "staff_delegate(jsonb)",
         "staff_read(jsonb)",
         "staff_audit(integer,integer)",
+        "staff_denied(text)",
     ):
         op.execute(f"REVOKE ALL ON FUNCTION app.{signature} FROM PUBLIC")
         op.execute(
@@ -69,7 +70,7 @@ def downgrade() -> None:
 SCHEMA = r"""
 CREATE TABLE app.staff_analysis_agreements(
  tenant_id uuid NOT NULL REFERENCES app.tenants(id), customer_id uuid NOT NULL REFERENCES app.users(id),
- revision integer NOT NULL CHECK(revision>0), state text NOT NULL CHECK(state IN('accepted','refused','withdrawn')),
+ revision integer NOT NULL CHECK(revision>0), state text NOT NULL CHECK(state IN('accepted','refused','withdrawn','quarantined')),
  workspace_ids uuid[] NOT NULL CHECK(cardinality(workspace_ids) BETWEEN 1 AND 100),
  account_ids uuid[] NOT NULL CHECK(cardinality(account_ids)<=100),
  fields text[] NOT NULL CHECK(cardinality(fields) BETWEEN 1 AND 12),
@@ -206,9 +207,11 @@ BEGIN
   IF act='accept' AND proof IS NULL THEN RAISE EXCEPTION 'Current financial authority required' USING ERRCODE='42501';END IF;
   roots=roots||jsonb_build_object(selected::text,proof);
  END LOOP;
- FOR source IN SELECT a.id,c.id connection_id,c.provider_namespace_id,coalesce(l.generation,0) generation FROM app.accounts a JOIN app.connections c ON(c.tenant_id,c.id)=(a.tenant_id,a.connection_id)
+ FOR source IN SELECT a.id,c.id connection_id,c.provider_namespace_id,n.event_generation namespace_generation,coalesce(l.generation,0) generation FROM app.accounts a JOIN app.connections c ON(c.tenant_id,c.id)=(a.tenant_id,a.connection_id)
+  JOIN app.provider_namespaces n ON(n.tenant_id,n.id)=(c.tenant_id,c.provider_namespace_id)
   LEFT JOIN app.connection_lifecycle l ON(l.tenant_id,l.connection_id)=(c.tenant_id,c.id) WHERE a.tenant_id=app.current_tenant_id() AND a.id=ANY(accounts) LOOP
-  roots=roots||jsonb_build_object('account:'||source.id::text,jsonb_build_array(source.connection_id,source.provider_namespace_id,source.generation));
+  roots=roots||jsonb_build_object('account:'||source.id::text,jsonb_build_array(source.connection_id,source.provider_namespace_id,source.namespace_generation,source.generation));
+  roots=roots||jsonb_build_object('connection:'||source.connection_id::text,jsonb_build_array(source.provider_namespace_id,source.namespace_generation,source.generation));
  END LOOP;
  INSERT INTO app.staff_analysis_agreements VALUES(app.current_tenant_id(),app.tenant_actor_id(),current_rev+1,
   CASE act WHEN 'accept' THEN 'accepted' WHEN 'refuse' THEN 'refused' ELSE 'withdrawn' END,ids,accounts,fs,
@@ -221,7 +224,7 @@ BEGIN
 END $$;
 
 CREATE FUNCTION app.staff_source_rights(p jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE r app.staff_analysis_source_rights;ids uuid[];current_rev integer;answer jsonb;roots jsonb='{}';selected uuid;proof jsonb;
+DECLARE r app.staff_analysis_source_rights;ids uuid[];current_rev integer;answer jsonb;roots jsonb='{}';selected uuid;proof jsonb;source record;
 BEGIN
  PERFORM app.staff_context();
  IF jsonb_typeof(p) IS DISTINCT FROM 'object' OR length(p::text)>10000 OR EXISTS(SELECT 1 FROM jsonb_object_keys(p) x(k)
@@ -240,6 +243,10 @@ BEGIN
   proof=app.staff_customer_proof(app.tenant_actor_id(),selected);
   IF (p->>'active')::boolean AND proof IS NULL THEN RAISE EXCEPTION 'Current financial authority required' USING ERRCODE='42501';END IF;
   roots=roots||jsonb_build_object(selected::text,proof);
+ END LOOP;
+ FOR source IN SELECT DISTINCT n.id,n.event_generation FROM app.connections c JOIN app.provider_namespaces n ON(n.tenant_id,n.id)=(c.tenant_id,c.provider_namespace_id)
+  WHERE c.tenant_id=app.current_tenant_id() AND c.workspace_id=ANY(ids) AND n.provider='mock' AND n.environment='synthetic' LOOP
+  roots=roots||jsonb_build_object('namespace:'||source.id::text,source.event_generation);
  END LOOP;
  INSERT INTO app.staff_analysis_source_rights VALUES(app.current_tenant_id(),app.tenant_actor_id(),current_rev+1,(p->>'active')::boolean,ids,
   (p->>'start')::date,(p->>'end_exclusive')::date,'customer_financial_analysis','mock','synthetic',roots)
@@ -293,7 +300,7 @@ READERS = r"""
 CREATE FUNCTION app.staff_eligible(p_account uuid,p_kind text,p_start date,p_end date,p_fields text[]) RETURNS boolean
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE a app.accounts;w app.workspaces;c app.connections;n app.provider_namespaces;g app.staff_analysis_agreements;r app.staff_analysis_source_rights;
- actor_member app.tenant_memberships;delegate app.staff_analysis_delegations;consent app.consents;root jsonb;source_proof jsonb;
+ actor_member app.tenant_memberships;delegate app.staff_analysis_delegations;consent app.consents;root jsonb;source_proof jsonb;lifecycle_generation integer;
 BEGIN
  SELECT * INTO a FROM app.accounts WHERE tenant_id=app.current_tenant_id() AND id=p_account FOR SHARE;
  IF NOT FOUND OR EXISTS(SELECT 1 FROM app.reconciliation_account_links WHERE tenant_id=a.tenant_id AND account_id=a.id) THEN RETURN false;END IF;
@@ -323,8 +330,16 @@ BEGIN
  IF NOT FOUND OR NOT r.active OR NOT w.id=ANY(r.workspace_ids) OR p_start<r.start OR p_end>r.end_exclusive THEN RETURN false;END IF;
  root=app.staff_customer_proof(w.owner_user_id,w.id);
  IF root IS NULL OR g.authority->w.id::text IS DISTINCT FROM root OR r.authority->w.id::text IS DISTINCT FROM root THEN RETURN false;END IF;
+ IF r.authority ? ('namespace:'||n.id::text) THEN
+  IF r.authority->('namespace:'||n.id::text) IS DISTINCT FROM to_jsonb(n.event_generation) THEN RETURN false;END IF;
+ ELSIF NOT g.later_sources OR n.event_generation<>1 THEN RETURN false;END IF;
+ lifecycle_generation=coalesce((SELECT generation FROM app.connection_lifecycle WHERE tenant_id=a.tenant_id AND connection_id=c.id),0);
+ source_proof=jsonb_build_array(c.provider_namespace_id,n.event_generation,lifecycle_generation);
+ IF g.authority ? ('connection:'||c.id::text) THEN
+  IF g.authority->('connection:'||c.id::text) IS DISTINCT FROM source_proof THEN RETURN false;END IF;
+ ELSIF NOT g.later_sources OR lifecycle_generation>1 THEN RETURN false;END IF;
  IF g.authority ? ('account:'||a.id::text) THEN
-  source_proof=jsonb_build_array(c.id,c.provider_namespace_id,coalesce((SELECT generation FROM app.connection_lifecycle WHERE tenant_id=a.tenant_id AND connection_id=c.id),0));
+  source_proof=jsonb_build_array(c.id,c.provider_namespace_id,n.event_generation,lifecycle_generation);
   IF g.authority->('account:'||a.id::text) IS DISTINCT FROM source_proof THEN RETURN false;END IF;
  END IF;
  SELECT * INTO actor_member FROM app.tenant_memberships WHERE tenant_id=a.tenant_id AND user_id=app.tenant_actor_id() AND status='active' FOR SHARE;
@@ -420,6 +435,17 @@ BEGIN
  n=jsonb_array_length(items);IF n>p_limit THEN items=items-(n-1);END IF;
  RETURN jsonb_build_object('items',items,'next_offset',CASE WHEN n>p_limit THEN p_offset+p_limit ELSE NULL END);
 END $$;
+
+CREATE FUNCTION app.staff_denied(p_action text) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+BEGIN
+ PERFORM app.staff_context();
+ IF p_action IS NULL OR p_action NOT IN('agreement.accept','agreement.refuse','agreement.withdraw','source_rights','delegation','read.accounts','read.transactions')
+ THEN RAISE EXCEPTION 'Invalid staff audit action' USING ERRCODE='23514';END IF;
+ -- The fresh BFF transaction supplies the actual current member. No object,
+ -- customer selector, source fact, request body or guessed identifier is accepted.
+ INSERT INTO app.staff_analysis_audit(tenant_id,actor_id,customer_id,action,outcome)
+ VALUES(app.current_tenant_id(),app.tenant_actor_id(),NULL,p_action,'denied');
+END $$;
 """
 
 PRIVACY = r"""
@@ -461,7 +487,7 @@ CREATE FUNCTION app.privacy_export_rows(p_tenant uuid,p_actor uuid,p_workspace u
 DECLARE base jsonb;extra jsonb;result jsonb;
 BEGIN
  base=app.privacy_export_rows_pre_staff(p_tenant,p_actor,p_workspace,p_section,p_cursor);IF p_section<>9 THEN RETURN base;END IF;
- SELECT coalesce(jsonb_agg(value ORDER BY key),'[]') INTO extra FROM(
+ SELECT coalesce(jsonb_agg(value ORDER BY key),'[]') INTO extra FROM(SELECT key,value FROM(
   SELECT 'staff.agreement:'||g.customer_id::text key,jsonb_build_object('key','staff.agreement:'||g.customer_id::text,'value',
    to_jsonb(g)-ARRAY['tenant_id','authority','workspace_ids','account_ids']||jsonb_build_object('workspace_id',p_workspace,'record_type','staff_agreement')) value
    FROM app.staff_analysis_agreements g WHERE g.tenant_id=p_tenant AND g.customer_id=p_actor AND p_workspace=ANY(g.workspace_ids)
@@ -475,7 +501,7 @@ BEGIN
    to_jsonb(d)-ARRAY['tenant_id','authority','account_ids']||jsonb_build_object('workspace_id',p_workspace,'record_type','staff_delegation'))
    FROM app.staff_analysis_delegations d WHERE d.tenant_id=p_tenant AND d.customer_id=p_actor
     AND EXISTS(SELECT 1 FROM app.accounts a WHERE a.tenant_id=p_tenant AND a.source_workspace_id=p_workspace AND a.id=ANY(d.account_ids))
- ) x WHERE p_cursor IS NULL OR key>p_cursor;
+ ) x WHERE p_cursor IS NULL OR key>p_cursor ORDER BY key LIMIT 25) bounded;
  SELECT coalesce(jsonb_agg(value ORDER BY value->>'key'),'[]') INTO result FROM(
   SELECT value FROM jsonb_array_elements(base||extra) x(value) WHERE p_cursor IS NULL OR value->>'key'>p_cursor ORDER BY value->>'key' LIMIT 25) page;
  RETURN result;
@@ -537,7 +563,7 @@ CREATE FUNCTION app.staff_restore_quarantine() RETURNS void
 BEGIN
  -- Protected restore runs this before application exposure. Historical audit is
  -- retained under the existing policy; restored capabilities never auto-reactivate.
- UPDATE app.staff_analysis_agreements SET state='withdrawn',revision=revision+1;
+ UPDATE app.staff_analysis_agreements SET state='quarantined',revision=revision+1;
  UPDATE app.staff_analysis_source_rights SET active=false,revision=revision+1;
  UPDATE app.staff_analysis_delegations SET active=false,revision=revision+1;
  DELETE FROM app.staff_analysis_requests;
