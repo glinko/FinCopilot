@@ -83,3 +83,74 @@ An equivalent scope-object refresh must not enter the load-effect identity;
 the regression test checks retained DOM and unchanged financial request count.
 The browser fixture adds explicit test-only records/denial/foreign payloads;
 it does not establish real authentication, financial authority or P2-15 support.
+
+## Criterion-level disposition
+
+| Required obligation | Preliminary disposition |
+|---|---|
+| F2-001 / HH-BASE-01 | Current single Owner Personal/Household observations only; no new family grant. Actual identity/DB UI result is recorded separately below. Full analytics remains outstanding. |
+| F2-003 / F2-005 | Existing server canonical-account exclusion and Business/Unified preview reused; no new aggregate/deduplication engine. Full dashboard evidence deferred to integration. |
+| F2-024 / F2-025 | UI never substitutes current balances or credit for available cash; unknown remains unknown. Actual liquidity/credit-limit scenario acceptance awaits P2-15. |
+| F2-050 | Unit coverage rejects malformed/foreign replies and hides prior facts on failure. Real browser denial/source validation result recorded below. |
+| UI-01 | Bounded loading/error/empty/partial/unknown, exact Money, late-response and equivalent refresh cases; responsive/keyboard/200% CSS-zoom evidence below. Actual producer stale/denied/conflict semantics and full assistive-technology acceptance remain outstanding. |
+| LIQ-01 / LIQ-02 | Not run as integrated Today criteria: real P2-12/P2-15 envelope not available on this branch. No invented estimate. |
+| MOD-04 / USR-17 | CLASSIC preliminary presentation only; P2-26 preference is preserved. MODERN remains unavailable/P2-27, with no parity claim. |
+| USR-04/06/07/08/09/15 | Partial presentation contribution only, not whole-story or criterion acceptance. First-run account selection/designation and actual analytics/insight integration remain in this task's continuation. |
+
+## Source and test custody
+
+Application implementation is pinned by26cf4ddc1ee4a3311421c1c285af1404467d907d.
+41ae0a4 changes only a negative browser locator: Next's route announcer is also
+`role=alert`, so the test now requires the visible snapshot-specific alert and
+still requires zero source figures/links. The original26cf4dd browser log retains
+14passed/2failed (ambiguous selector); those failures are not relabeled as passes.
+Desktop1440/mobile390 synthetic screenshots from the passing presentation scenario
+were inspected: readable cards, separate currencies/unknowns, no clipped controls.
+The200% check uses CSS zoom, not an OS/browser zoom accessibility certification.
+
+Native source is isolated at `/srv/fincopilot/p216-verification`; source revision
+and clean Git were checked before harness execution. Private logs/screenshots are
+outside published customer data. The p226 sealed source/evidence is unchanged.
+The first rerun at41ae0a4 was safely refused by the shared lock while the other
+agent's p215-focused-native profile ran; no lock bypass or process interference.
+
+## Actual verification results
+
+Native pinned Node24.22.3/pnpm10.34.9; isolated Linux worktree, synthetic data only.
+Logs below are private operator records under `/srv/fincopilot/deployment-records/`.
+
+| Command / profile | Actual result |
+|---|---|
+| Existing baseline `vitest run tests/demo-panel.test.tsx tests/workspace-isolation.test.tsx tests/navigation.test.tsx` at4033585 |7passed /6.32s, exit0 |
+| `pnpm --filter @fincopilot/web test` after implementation |166passed across24files /54.16s, exit0;19new Today cases |
+| Frozen26cf4dd `vitest run tests/today-overview.test.tsx` |19passed /3.36s;41ae0a4 changes only the browser locator, no application/unit source |
+| Web TypeScript and ESLint, repeated on frozen41ae0a4 | Both exit0; one unchanged review-profile.mjs unused-variable warning, zero errors |
+| Native `pnpm --filter @fincopilot/web build` | Exit0,22pages; production Docker build independently checks final application source |
+| Client `typecheck` / `check:generated` | Both exit0; generated TypeScript matches local OpenAPI. No backend/schema change |
+| `pytest -q tests/backend/unit/test_progress_snapshot.py` |29passed /10.56s, exit0 |
+| `scripts/review-sync.py --output <private>` | Exit0, validated snapshot, nine phases and unchanged accepted P2-26 checkpoint. P2-16 in_progress; no invented percentage |
+| `node --test tests/browser-contracts/tenant-progress.test.mjs` |8passed, zero skips, exit0 |
+| `scripts/check_repository.py` | Exit0,1019text files, no errors; heuristic hygiene only |
+| `scripts/verify-tenant-frontend.py`,41ae0a4-r2 |16actual Playwright scenarios pass /1.2min, exit0, no skips. Existing13regressions plus Today responsive/scope/refresh, foreign-envelope rejection and404denial. Owned resources removed |
+| Gitleaks8.30.1 incremental4033585..26cf4dd | Exit0, no findings; no whole-history/container/dependency scan claim |
+| `scripts/verify-tenant-identity.py`,41ae0a4 | Not run: shared compact-VM lock held by the separate P2-15 verifier; refused before creating identity resources. Added real Today assertions remain unverified |
+
+Initial failed browser selector and lock refusals remain in their original logs;
+the successful rerun is `p216-preview-41ae0a4-r2.log`, not an overwritten failure.
+Final lint/type logs use `p216-frozen-*-41ae0a4.log`. Full backend/worker/migration
+suites were not repeated for this UI-only partial slice: unchanged accepted
+P2-26 evidence is preserved, not represented as a new P2-16 acceptance run.
+
+## Continuation boundary
+
+Keep P2-16 in_progress. P2-15 integration, complete financial/readiness/selection
+states, actual identity-backed Today results, mandatory matrix closure and MODERN
+parity remain outstanding. Retry the existing identity command when its normal
+resource lock is free; do not bypass it or change another agent's tests.
+No main merge, financial data migration, shared-runtime deployment, tenant grant,
+provider activation or P2-27 dispatch occurred in this change set.
+
+The identity retry waited up to45seconds for the normal shared lock, timed out
+without launching the harness, and left the P2-15 verifier untouched. This is an
+explicit pending test, not a failing authorization result or passing acceptance.
+Source delivery can be reviewed/integrated separately; full P2-16 closure cannot.
