@@ -390,3 +390,22 @@ transport/UI; this invocation implements no next step, push, merge or app rollou
 |backend-recovery|1/0|`62df5ae33356cba9db025fc6c79d838c8a070df481d6b61afcff67a3386461d6`|
 |backend-privacy-restore|1/0|`9fd212c7927239aa5f80ad845afb4b0e0bdaecb506642d1b7c35eb4b8b9e0df4`|
 |workers-task-checks|315/0|`aa2f9505abcf4538ce5ec4576ca38878537b927a5fcd1e1e79700db6aebe2470`|
+
+
+## Completion metadata verification
+
+Financial/apps/domain/tests/harness bytes remain exactly the tested28d4aa2 source.
+Completion metadata9bb9442 was verified on a separate clean native checkout:
+167repository tests pass (one existing Windows-only omission),29progress tests
+pass/8.54s, format266checked/93unchanged legacy and all41immutable migration
+hashes pass, repository hygiene and actual OpenAPI pass, redacted Git28d4aa2..9bb9442
+scanner exits0. The first private snapshot probe used a nonexistent helper name;
+that operator-only probe failed before generating a snapshot, without a repository
+change. The corrected real `review-sync.generate` at exact committed9bb9442 passes:
+Phase2/P2-14,14of52,38pending, mandatory/progressnull, unchanged16/26 predecessors.
+
+A Windows-only metadata progress run retained28pass/1fail (20.62s) because fcntl
+is unavailable, the same known platform condition already recorded above. The
+actual current native29/29 pass is the relevant final progress evidence; no skip,
+assertion reduction or false Windows pass was introduced. This final observation
+is documentation-only; it does not relabel28d4aa2 as a later tested financial source.
