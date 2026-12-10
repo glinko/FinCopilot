@@ -631,7 +631,10 @@ print('ok')
             )
             if summary.get("privacy_lifecycle") is not True:
                 raise S.StackError("Missing hosted privacy lifecycle evidence.")
-            if summary.get("context_dashboards") is not True or summary.get("modern_presentation") is not True:
+            if (
+                summary.get("context_dashboards") is not True
+                or summary.get("modern_presentation") is not True
+            ):
                 raise S.StackError("Missing actual context dashboard/presentation evidence.")
             print(
                 "PASS actual recipient granted summary/minimization/revocation; isolated multi-business Owner/Unified dashboards with separate currencies.",
