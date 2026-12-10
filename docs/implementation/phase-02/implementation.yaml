@@ -169,7 +169,7 @@ tasks:
   report: reports/P2-14_REPORT.md
 - id: P2-15
   name: Analytics API and typed frontend contracts
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
@@ -376,7 +376,7 @@ tasks:
   report: reports/P2-30_REPORT.md
 - id: P2-31
   name: Tenant participants and tenant-role management
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:
@@ -452,7 +452,7 @@ tasks:
   report: reports/P2-37_REPORT.md
 - id: P2-38
   name: Identity, enrollment and platform management contracts
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:
@@ -484,7 +484,7 @@ tasks:
   report: reports/P2-40_REPORT.md
 - id: P2-41
   name: Verified customer enrollment, approval and first-run onboarding
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:

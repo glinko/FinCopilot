@@ -16,7 +16,14 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import httpx2 as httpx
-from fincopilot_api import finance, insight_rules, planning_inputs, privacy, recurring_series
+from fincopilot_api import (
+    finance,
+    insight_rules,
+    planning_inputs,
+    privacy,
+    recurring_series,
+    staff_authority,
+)
 from fincopilot_api.analytics_scope import AnalyticsQuery, select_owner
 from fincopilot_api.app import create_app
 from fincopilot_api.balance_analytics import ReportingCalendar
@@ -393,6 +400,38 @@ async def prepare(engine):
                         "dismissed_insight": str(dismissed.id),
                     }
                 )
+        # Actual customer-owned human-review facts enter the protected dump.
+        # They must never be restored as usable staff consent.
+        async with verified_tenant_transaction(factory, owner, tenant) as context:
+            document = await staff_authority.document(context)
+            agreement = await staff_authority.agreement(
+                context,
+                staff_authority.AgreementDecision(
+                    workspace_ids=tuple(UUID(record["workspace"]) for record in records),
+                    expected_revision=0,
+                    action="accept",
+                    document_id=document.document_id,
+                    document_version=document.document_version,
+                    document_digest=document.document_digest,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    fields=("date", "amount_minor", "currency", "currency_exponent"),
+                    later_sources=True,
+                    request_id=uuid4(),
+                ),
+            )
+            rights = await staff_authority.source_rights(
+                context,
+                staff_authority.SourceRightsDecision(
+                    workspace_ids=agreement.workspace_ids,
+                    expected_revision=0,
+                    active=True,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    request_id=uuid4(),
+                ),
+            )
+            assert agreement.state == "accepted" and rights.active
         STATE.write_text(
             json.dumps(
                 {
@@ -537,6 +576,23 @@ async def suppress(engine):
         async with verified_tenant_transaction(
             factory, Principal(id=UUID(state["actor"]), email=None), UUID(state["tenant"])
         ) as context:
+            document = await staff_authority.document(context)
+            await staff_authority.agreement(
+                context,
+                staff_authority.AgreementDecision(
+                    workspace_ids=tuple(UUID(record["workspace"]) for record in state["records"]),
+                    expected_revision=1,
+                    action="withdraw",
+                    document_id=document.document_id,
+                    document_version=document.document_version,
+                    document_digest=document.document_digest,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    fields=("date", "amount_minor", "currency", "currency_exponent"),
+                    later_sources=True,
+                    request_id=uuid4(),
+                ),
+            )
             await privacy.revoke(context, UUID(state["records"][0]["consent"]))
     finally:
         await db_engine.dispose()
@@ -636,6 +692,22 @@ async def verify(engine):
             assert db.scalar(text("SELECT seq FROM app.privacy_authority")) == 0
             assert (
                 db.scalar(
+                    text("SELECT state FROM app.staff_analysis_agreements WHERE tenant_id=:tenant"),
+                    {"tenant": UUID(state["tenant"])},
+                )
+                == "accepted"
+            )
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT active FROM app.staff_analysis_source_rights WHERE tenant_id=:tenant"
+                    ),
+                    {"tenant": UUID(state["tenant"])},
+                )
+                is True
+            )
+            assert (
+                db.scalar(
                     text("SELECT revoked_at IS NULL FROM app.consents WHERE id=:id"),
                     {"id": UUID(state["records"][0]["consent"])},
                 )
@@ -669,6 +741,25 @@ async def verify(engine):
         finally:
             guarded.dispose()
         assert await asyncio.to_thread(replay_authority, engine, load_control(CONTROL)) == 2
+        with engine.connect() as db:
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT count(*) FROM app.staff_analysis_agreements WHERE state='accepted'"
+                    )
+                )
+                == 0
+            )
+            assert (
+                db.scalar(
+                    text("SELECT count(*) FROM app.staff_analysis_source_rights WHERE active")
+                )
+                == 0
+            )
+            assert (
+                db.scalar(text("SELECT count(*) FROM app.staff_analysis_delegations WHERE active"))
+                == 0
+            )
         assert await authority_ready(settings, factory)
         await erase(state, "fincopilot_demo", engine)
         # Replaying the same independent authority cannot recreate erased rows.

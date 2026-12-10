@@ -40,6 +40,15 @@ class AnalyticsQuery(Frozen):
     currency: Literal["USD", "EUR"] | None = None
     include_pending: StrictBool = False
 
+    @field_validator("start", "end_exclusive", mode="before")
+    @classmethod
+    def date_only(cls, value: Any) -> Any:
+        if type(value) is not date and (
+            type(value) is not str or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None
+        ):
+            raise ValueError("Explicit date-only analytics bounds required")
+        return value
+
     @field_validator("workspace_ids", "account_ids")
     @classmethod
     def unique_ids(cls, value: tuple[UUID, ...] | None) -> tuple[UUID, ...] | None:

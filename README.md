@@ -3,7 +3,10 @@
 [Platform Observer](docs/operations/PLATFORM_OBSERVER.md) documents the interactive
 architecture/roadmap map at `/observer`; actual publication is tracked in its report.
 
-Current development: Phase 2 / P2-14; 14 of 52 listed steps closed, 38 pending.
+Current development: Phase 2 / P2-15 in_progress; 14 of 52 listed steps closed, 34 pending, 4 in_progress.
+Owner/recipient analytics transport is being implemented. The required staff-read
+authority interface is not yet available; see the [P2-15 report](docs/implementation/phase-02/reports/P2-15_REPORT.md).
+The following P2-12/P2-14 checkpoint retains its actual verified source and results.
 P2-12 baseline liquidity and all ten P2-14 insight families are implementer_verified
 at `28d4aa2bee910cdac6ed80ffc4d79d10da3e054d`. Actual 1,410 unit cases, 315 PostgreSQL/broker cases and 24 focused cases, clean/real0006upgrade/
 protected privacyrestore, types/style/OpenAPI/scanner controls pass. Exact evidence,
@@ -16,7 +19,7 @@ Primary excludes every future inflow; conditional stays separate. Missing critic
 proof withholds; only qualified Mock/synthetic semantics are currently supported.
 [Insights](docs/architecture/DETERMINISTIC_INSIGHTS.md) consume that actual producer
 with typed current evidence and protected suppression/feedback. These are internal
-services; P2-15 / P2-19 own transport/UI. The next eligible continuation may select P2-15.
+services; P2-15 / P2-19 own transport/UI. P2-15 is the selected current task; it is not yet closed.
 
 Independent phase acceptance and an approved mandatory percentage remain separate;
 load / 1M and broader Phase 3 authoring retain their recorded deferrals. Application

@@ -139,6 +139,10 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                     "tests/backend/integration/test_planning_insight_demo_reset.py",
                     "tests/backend/integration/test_liquidity.py",
                     "tests/backend/integration/test_liquidity_insights.py",
+                    "tests/backend/integration/test_analytics_http.py",
+                    "tests/backend/integration/test_analytics_lifecycle_http.py",
+                    "tests/backend/integration/test_analytics_lifecycle_decisions_http.py",
+                    "tests/backend/integration/test_staff_analysis.py",
                     "tests/backend/integration/p125_privacy_cases.py",
                 ],
             )

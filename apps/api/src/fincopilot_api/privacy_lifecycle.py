@@ -328,6 +328,11 @@ def replay_authority(engine: Engine, control: PrivacyControl) -> int:
             ).one()
             if current.seq > head.seq or (current.seq == head.seq and current.mac != head.mac):
                 raise PrivacyUnavailable()
+            # Staff authority is intentionally not recovered as usable consent.
+            # Every protected restore/recovery runs this while still offline,
+            # even when the external privacy head already matches the snapshot.
+            # Fresh customer decisions/source rights/delegations are required.
+            database.execute(text("SELECT app.staff_restore_quarantine()"))
             for entry in rows:
                 if entry.seq <= current.seq:
                     continue
