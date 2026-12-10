@@ -209,6 +209,9 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p210_0038",
         "p211_0039",
         "p214_0040",
+        # 0041 changes only insight scope/catalogue; the full function/ACL and
+        # nonempty data fingerprints below also cover its new private wrapper.
+        "p214_0041",
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:

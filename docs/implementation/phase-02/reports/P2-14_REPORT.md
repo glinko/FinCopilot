@@ -255,3 +255,27 @@ resources were started by that failed launch, and that unrelated run was not
 modified/stopped. Resume waits for its lock to release before actual17diagnostic,
 clean/0006upgrade/extended privacyrestore and full311PG/broker checks. This pending
 queue is not passing financial evidence or a new maintainer approval question.
+
+
+## First full311 run — retained guarded-head failure
+
+Actualc43b292 full native worker run exited1:308passed/3failed in775.69s.
+All three failures occurred before their DDL operations: the0033/0036/0037 owned
+round-trip tests explicitly required review when the current migration head is
+newer than0040. This is not a passing311 receipt; none was exported. The actual
+new17case diagnostic passed40.74s separately atc43b292. Current protected clean1/
+3.42s, real0006upgrade1/1.66s, privacyrestore prepare1/22.70s plus actual suppress/
+verify/readiness503-liveness200 passed and their source-bound receipts were checked.
+The extended protected restore includes real cash-shortfall helpful/reviewed state.
+
+Review of all three owned DDL operations and0041 confirms disjoint ownership:
+0041 extends only insights constraint/scope/put, not0033 authority functions,
+0036 transfer functions/index or0037 contribution/refund functions/index. The
+explicit permitted head is updated to0041 only; future heads still fail closed.
+All exact all-function definitions/owners/ACL/security flags, bank/history/digest,
+nonempty data/RLS, guarded target/role, index capability and finally restoration
+assertions remain. Their fingerprints include the new private scope wrapper.
+No CAS/money/access assertion, scanner threshold, timeout or test count is lowered.
+Only these three test guard declarations/comments change; all financial/module/
+0041 bytes remain identical toc43b292. A new frozen revision will rerun real
+owned-DDL diagnostics and full current-source quality/schema/privacy/311 evidence.

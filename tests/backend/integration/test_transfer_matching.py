@@ -553,7 +553,9 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
     ledger = economic_ledger
     settings = load_migration_settings()
     head = migration_head()
-    assert head in {"p205_0036", "p206_0037", "p210_0038", "p211_0039", "p214_0040"}, (
+    # 0041 owns no transfer index/function. Preserve every unrelated definition,
+    # including the new insight wrapper, through the same exact fingerprints.
+    assert head in {"p205_0036", "p206_0037", "p210_0038", "p211_0039", "p214_0040", "p214_0041"}, (
         "Review owned rollback scope at a later schema head"
     )
     peer = await account(ledger, "matching-ddl-peer")
