@@ -11,7 +11,8 @@ import {
 import Link from "next/link";
 import { useTenant } from "./tenant-provider";
 import { tenantQueryKey, type TenantScope } from "@/lib/tenant-controller";
-import { SESSION_VERIFIED } from "@/lib/session-events";
+import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
+import { subscribeTenantReset } from "@/lib/tenant-events";
 import {
   checkResponse,
   verifiedWorkspace,
@@ -41,6 +42,13 @@ type Snapshot = {
   offset: number;
 };
 const Context = createContext<State | null>(null);
+// One tab-local intent, never facts or permission. Revalidate it after an error
+// remount; it cannot carry across actor, tenant or server-session generation.
+let rememberedChoice: { key: string; value: string } | null = null;
+if (typeof window !== "undefined")
+  window.addEventListener(SESSION_INVALID, () => {
+    rememberedChoice = null;
+  });
 class SelectionUnavailable extends Error {
   constructor(
     readonly items: Workspace[],
@@ -161,22 +169,39 @@ export function WorkspaceProvider({
   const [status, setStatus] = useState<State["status"]>("loading");
   const [selection, setSelection] = useState("");
   const [hasMore, setHasMore] = useState(false);
-  const choice = useRef("");
+  const intentKey = JSON.stringify([
+    tenant.actor,
+    tenant.tenant,
+    tenant.sessionGeneration,
+  ]);
+  const choice = useRef(
+    rememberedChoice?.key === intentKey ? rememberedChoice.value : "",
+  );
+  const remember = useCallback(
+    (value: string) => {
+      choice.current = value;
+      rememberedChoice = { key: intentKey, value };
+    },
+    [intentKey],
+  );
   const generation = useRef(0);
   const offset = useRef(0);
   const verified = useRef(false);
   const refreshing = useRef<Promise<void> | null>(null);
-  const apply = useCallback((snapshot: Snapshot, request: number) => {
-    if (request !== generation.current) return;
-    choice.current = snapshot.selection;
-    verified.current = true;
-    offset.current = snapshot.offset;
-    setItems(snapshot.items);
-    setScope(snapshot.scope);
-    setSelection(snapshot.selection);
-    setHasMore(snapshot.hasMore);
-    setStatus("ready");
-  }, []);
+  const apply = useCallback(
+    (snapshot: Snapshot, request: number) => {
+      if (request !== generation.current) return;
+      remember(snapshot.selection);
+      verified.current = true;
+      offset.current = snapshot.offset;
+      setItems(snapshot.items);
+      setScope(snapshot.scope);
+      setSelection(snapshot.selection);
+      setHasMore(snapshot.hasMore);
+      setStatus("ready");
+    },
+    [remember],
+  );
   const fail = useCallback((request: number, error?: unknown) => {
     if (request !== generation.current) return;
     // Intent is not authorization. Keep it for a fresh retry, but discard the
@@ -194,7 +219,7 @@ export function WorkspaceProvider({
       if (preferred === undefined && refreshing.current)
         return refreshing.current;
       const request = ++generation.current;
-      if (preferred !== undefined) choice.current = preferred;
+      if (preferred !== undefined) remember(preferred);
       if (!verified.current || preferred !== undefined) {
         verified.current = false;
         setStatus("loading");
@@ -216,12 +241,12 @@ export function WorkspaceProvider({
       });
       return task;
     },
-    [apply, fail, tenant, begin],
+    [apply, fail, tenant, begin, remember],
   );
   const choose = useCallback(
     (value: string) => {
       const request = ++generation.current;
-      choice.current = value;
+      remember(value);
       verified.current = false;
       setStatus("loading");
       setScope(null);
@@ -229,7 +254,7 @@ export function WorkspaceProvider({
         try {
           const resolved = await readScope(tenant, value, begin());
           if (request !== generation.current) return;
-          choice.current = value;
+          remember(value);
           verified.current = true;
           setSelection(value);
           setScope(resolved);
@@ -244,7 +269,7 @@ export function WorkspaceProvider({
       });
       return task;
     },
-    [fail, tenant, begin],
+    [fail, tenant, begin, remember],
   );
   const more = useCallback(async () => {
     const request = ++generation.current;
@@ -285,12 +310,16 @@ export function WorkspaceProvider({
     const wake = () => void reload();
     window.addEventListener("focus", wake);
     window.addEventListener(SESSION_VERIFIED, wake);
+    const unsubscribeReset = subscribeTenantReset(() => {
+      rememberedChoice = null;
+    });
     return () => {
       alive.current = false;
       pending.current?.abort();
       ++requestGeneration.current;
       window.removeEventListener("focus", wake);
       window.removeEventListener(SESSION_VERIFIED, wake);
+      unsubscribeReset();
     };
   }, [apply, fail, reload, tenant, begin]);
   return (

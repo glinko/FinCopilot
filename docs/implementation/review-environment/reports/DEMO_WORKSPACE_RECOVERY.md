@@ -95,3 +95,67 @@ states require no change. ROADMAP and the existing Phase2/P2-16 projection remai
 accurate; this correction crosses no planning threshold and authorizes no new
 phase work. Existing deferred load/security follow-ups remain visible in their
 original records and are not declared resolved here.
+
+## Subsequent actual diagnostics — still not closed
+
+The five new workspace regression cases all fail against detached c034d7d and
+pass against the correction. Native56ea35f web/types/lint/build212 and23browser
+scenarios pass, but its identity stage fails as recorded above. Identity-only
+19e809d and full-candidate63bd153 fail too. Native558b08d fails in the actual
+activation/retention scenario with last HTTP200; that coarse stage does not
+identify the individual failed assertion. Native51190fc also fails; its closed
+route diagnostic contains punctuation rejected by the outer allowlist, so the
+harness correctly suppresses that output. None is passing OIDC evidence.
+
+The request slot additionally now remains occupied until the complete bounded
+API response body has arrived, rather than only its headers. A clone preserves
+the original Response and readable body. This includes request-scoped dependency
+teardown in the scheduling consideration without extending any timeout. A new
+streaming-response test demonstrates that the next request cannot start at
+headers alone. Abort/denial/write boundaries remain covered.
+
+At1878fe8,54targeted frontend checks pass across6files, including the existing
+session-backpressure/tenant/isolation tests. The preceding63bd153 Windows full
+run passes216cases/30files; that earlier result is not relabeled as a full run of
+the body-completion amendment. Native candidate1878fe8 runs first through actual
+identity, then the full web/scanner/secrets/hygiene/browser checks if it succeeds.
+Protected status: deployment-records/demo-recovery-r6-status.json. Its result is
+pending at this checkpoint. The diagnostics now fit the existing closed output
+allowlist, and an observed-scope promise rejection cannot escape before reporting
+the failing assertion. No assertion, denial check or server-failure gate removed.
+
+Live source remains183bede; main remainsc034d7d. No application deployment,
+user-data reset, human credential change or maintenance has taken place in this
+correction. Only a prepared, inactive, host-scoped maintenance template exists.
+
+### Periodic revalidation diagnosis and final candidate changes
+
+Actual1878fe8 completes activation, exact scope verification, populated analytics
+and the first focus session check, then fails the retained-workspace assertion
+after16seconds. Its closed diagnostic records one auth/session503. The previous
+body-completion amendment alone is therefore insufficient. An auxiliary24sample
+aggregate of the isolated PostgreSQL wait categories contains idle/client-read
+states, not a captured lock wait; this coarse sampling does not prove the origin
+of every failed request and is not load-test evidence.
+
+The next candidate gives safe verification GETs priority over queued calculations
+without preempting the active request or changing the original deadline. Today
+also coalesces same-context focus/session refreshes while its existing request is
+running, preserving its original12second bound; actual query/scope changes still
+cancel the old request. This avoids cancel/restart traffic for the same read.
+
+Selection intent additionally survives an error-driven provider remount in one
+tab-local memory entry keyed by actor/tenant/server-session generation. Only a
+workspace ID is remembered; no facts, rows, scope, grant or reusable capability
+are cached. Each remount starts unverified and checks the server anew. Explicit
+session invalidation and cross-tab reset clear it; a different actor, tenant or
+server generation cannot reuse it. No localStorage, sessionStorage, cookies or
+new persistence is introduced. This corrects the fallback even if genuine
+unavailability requires removing protected content and reconstructing the UI.
+
+Tests explicitly cover priority without interrupting a write, same-query refresh
+coalescing, failed fresh authorization on remount, recovery of the exact intended
+workspace, and new-session/new-actor/sign-out boundaries.71focused cases pass
+before the additional actor-negative case; final native verification remains
+pending. Failed prior runs retain their actual results. No deployment authorized
+by this report alone and no success claimed for the periodic scenario yet.

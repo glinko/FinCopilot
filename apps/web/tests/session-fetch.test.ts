@@ -113,3 +113,28 @@ it("holds the slot through the response body while preserving it for the caller"
   expect(await (await second).text()).toBe("next");
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+it("prioritizes verification ahead of queued calculations without interrupting an active write", async () => {
+  let complete!: (response: Response) => void;
+  const fetcher = vi.fn((input: RequestInfo | URL) =>
+    input === "/active-write"
+      ? new Promise<Response>((resolve) => {
+          complete = resolve;
+        })
+      : Promise.resolve(new Response("{}")),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  const write = sessionFetch("/active-write", { method: "POST" });
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+  const calculation = sessionFetch("/calculation");
+  const verification = sessionFetch("/verification", undefined, true);
+  await Promise.resolve();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  complete(new Response("{}"));
+  await Promise.all([write, calculation, verification]);
+  expect(fetcher.mock.calls.map(([input]) => input)).toEqual([
+    "/active-write",
+    "/verification",
+    "/calculation",
+  ]);
+});

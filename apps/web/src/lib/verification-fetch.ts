@@ -14,7 +14,7 @@ export async function verificationFetch(
   const signal = init?.signal ?? request?.signal;
   for (let attempt = 0; ; attempt++) {
     signal?.throwIfAborted();
-    const response = await sessionFetch(input, init);
+    const response = await sessionFetch(input, init, method === "GET");
     if (method !== "GET" || response.status !== 503 || attempt === 2)
       return response;
     await response.body?.cancel();

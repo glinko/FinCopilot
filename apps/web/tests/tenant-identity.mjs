@@ -1060,10 +1060,13 @@ try {
   stage = "Salaried actual session HTTP " + verifiedSession.status();
   require(verifiedSession.status() === 200 && (await verifiedSession.json()).active_tenant?.tenant_id === a);
   await page.waitForTimeout(16000);
-  stage = "Salaried retained workspace after periodic verification";
+  stage = "Salaried selected workspace survives periodic verification";
   require((await page.getByLabel("Workspace", { exact: true }).inputValue()) === demoWorkspace);
+  stage = "Salaried workspace proof remains verified";
   require(!(await page.locator("#workspace-scope-note").textContent()).includes("could not be verified"));
+  stage = "Salaried organization remains selected";
   require((await page.getByLabel("Organization", { exact: true }).inputValue()) === a);
+  stage = "Salaried route remains Today";
   require(page.url() === origin + "/today");
   stage = "membership revocation and tenant suspension";
   control("revoke");

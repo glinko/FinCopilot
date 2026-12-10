@@ -364,6 +364,7 @@ export function TodayAnalytics({
   const [generation, setGeneration] = useState(0);
   const live = useRef(0),
     request = useRef<AbortController | null>(null);
+  const refreshing = useRef(false);
   const queryKey = JSON.stringify(query);
   const [loadedKey, setLoadedKey] = useState("");
   const view =
@@ -393,12 +394,17 @@ export function TodayAnalytics({
       : "";
   const currentLiquidity =
     liquidityKey && liquidity?.key === liquidityKey ? liquidity.value : null;
-  const refresh = useCallback(() => setGeneration((v) => v + 1), []);
+  const refresh = useCallback(() => {
+    if (refreshing.current) return;
+    refreshing.current = true;
+    setGeneration((v) => v + 1);
+  }, []);
   useEffect(() => {
     const controller = new AbortController(),
       version = ++live.current;
     request.current?.abort();
     request.current = controller;
+    refreshing.current = true;
     queueMicrotask(() => {
       if (!controller.signal.aborted) {
         setBusy(true);
@@ -439,10 +445,15 @@ export function TodayAnalytics({
         }
       })
       .finally(() => {
-        if (!controller.signal.aborted && version === live.current)
-          setBusy(false);
+        if (version === live.current) {
+          refreshing.current = false;
+          if (!controller.signal.aborted) setBusy(false);
+        }
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      if (request.current === controller) refreshing.current = false;
+    };
   }, [tenantScope, isCurrent, queryKey, generation, onAccessLost]);
   useEffect(() => {
     window.addEventListener("focus", refresh);

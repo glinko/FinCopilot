@@ -15,6 +15,7 @@ import {
   type TodayQuery,
 } from "@/lib/today-analytics";
 import { WorkspaceError } from "@/lib/workspaces";
+import { SESSION_VERIFIED } from "@/lib/session-events";
 
 const T = "11111111-1111-4111-8111-111111111111",
   W = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
@@ -329,6 +330,36 @@ function plannedData(): TodayAnalyticsData {
 }
 
 describe("Today live controller", () => {
+  it("coalesces focus and session checks while the same authorized query is still running", async () => {
+    let finish!: (value: TodayAnalyticsData) => void;
+    fixture.read.mockReset().mockImplementation(
+      () =>
+        new Promise<TodayAnalyticsData>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(
+      <TodayAnalytics
+        context={context}
+        accounts={[]}
+        hasMore={false}
+        more={() => {}}
+        onAccessLost={fixture.deny}
+      />,
+    );
+    await waitFor(() => expect(fixture.read).toHaveBeenCalledTimes(1));
+    const signal = fixture.read.mock.calls[0][2] as AbortSignal;
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+      window.dispatchEvent(new Event(SESSION_VERIFIED));
+    });
+    expect(fixture.read).toHaveBeenCalledTimes(1);
+    expect(signal.aborted).toBe(false);
+    await act(async () => finish(data()));
+    fixture.read.mockResolvedValue(data());
+    await act(async () => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+    await waitFor(() => expect(fixture.read).toHaveBeenCalledTimes(2));
+  });
   it("removes a saved-plan estimate when refresh no longer returns that plan", async () => {
     const initial = plannedData();
     fixture.read.mockReset().mockResolvedValue(initial);

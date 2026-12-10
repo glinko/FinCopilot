@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import {
   WorkspaceProvider,
   WorkspaceSelector,
@@ -8,7 +8,7 @@ import {
   useWorkspaces,
 } from "@/components/workspace-provider";
 import { DemoPanel } from "@/components/demo-panel";
-import { SESSION_VERIFIED } from "@/lib/session-events";
+import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
 import { workspaceApi, type Workspace } from "@/lib/workspaces";
 import type { TenantScope } from "@/lib/tenant-controller";
 import { A, B, ACTOR } from "./tenant-fixtures";
@@ -23,6 +23,7 @@ const tenant: TenantScope = {
   generation: 1,
   instance: "synthetic",
 };
+beforeEach(() => window.dispatchEvent(new Event(SESSION_INVALID)));
 const row = (id: string): Workspace => ({
   id,
   tenant_id: A.id,
