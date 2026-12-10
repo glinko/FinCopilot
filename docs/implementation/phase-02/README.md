@@ -2,9 +2,14 @@
 
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
-Current development: Phase 2 / P2-15 in_progress; 14 of 52 listed steps closed, 34 pending, 4 in_progress.
-Owner/recipient/lifecycle and separate Sandbox staff API are implemented; final
-native regression/recovery checks are running. See the [P2-15 report](reports/P2-15_REPORT.md).
+Current development: Phase 2; P2-15 implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
+15 of 52 listed steps closed, 34 pending, 3 partial steps in_progress.
+Owner/recipient/lifecycle API, exact typed client and separate Sandbox staff reads
+are verified: 1,566 units, 361 restricted PG/RabbitMQ cases, clean/0006upgrade/
+protected restore, types/style/OpenAPI/scanner controls. See [P2-15](reports/P2-15_REPORT.md).
+The approved minimum P2-31/P2-38/P2-41 slices remain partial; those whole steps
+are not closed. The next continuation may select P2-16. No new runtime rollout
+is asserted; load/1M deferrals and independent phase acceptance remain separate.
 The following P2-12/P2-14 checkpoint retains its actual verified source and results.
 P2-12 baseline liquidity and all ten P2-14 insight families are implementer_verified
 at `28d4aa2bee910cdac6ed80ffc4d79d10da3e054d`. Actual 1,410 unit cases, 315 PostgreSQL/broker cases and 24 focused cases, clean/real0006upgrade/
@@ -18,7 +23,7 @@ Primary excludes every future inflow; conditional stays separate. Missing critic
 proof withholds; only qualified Mock/synthetic semantics are currently supported.
 [Insights](../../architecture/DETERMINISTIC_INSIGHTS.md) consume that actual producer
 with typed current evidence and protected suppression/feedback. These are internal
-services; P2-15 / P2-19 own transport/UI. P2-15 is the selected current task; it is not yet closed.
+services with the current P2-15 API; P2-19 owns review UI.
 
 Independent phase acceptance and an approved mandatory percentage remain separate;
 load / 1M and broader Phase 3 authoring retain their recorded deferrals. Application

@@ -34,3 +34,13 @@ story map. Keep remaining enrollment/management/UI and final integrated requirem
 visible and revalidate this seam at the next task continuation. P2-15 receives only
 this verified contract after its current native checks pass. No phase acceptance,
 load testing, external service activation, push/main merge or deployment is included.
+
+## Verified prerequisite handoff
+
+Actual minimum implementation source `0c3dbc0525680d873a1645d0922c45b90f703cd2` passes the P2-15 native
+1566unit/361restricted PG-RabbitMQ regression and clean/upgrade/protectedrestore,
+including actual customer authority, scoped delegation/read/races/audit and
+same-head restore quarantine. Full source-bound receipt custody and failed
+attempts are in [P2-15](P2-15_REPORT.md). Those receipts prove only the listed
+minimum slice here. **P2-38 remains partial in_progress**; no full-step acceptance,
+UI/enrollment/management completion or phase approval is asserted.

@@ -103,7 +103,7 @@
     "P2-11": "Scoped planning inputs/calendar with exact reserve semantics, protected settlement and explicit uncertainty; actual Safe to Spend remains P2-12.",
     "P2-12": "Required baseline Safe to Spend: main excludes future income and requires reliable known available cash; a separate conditional result may include user-confirmed expected income. Unknown inputs withhold the estimate.",
     "P2-13": "Metric-specific readiness plus trusted generation-bound history coverage and source freshness; incomplete acquisition or source changes cannot become complete comparable history.",
-    "P2-14": "Deterministic insights and scoped lifecycle: nine tested families plus feedback; tenth shortfall adapter awaits real P2-12 and remains part of P2-14.",
+    "P2-14": "All ten deterministic insight families and protected lifecycle, including actual qualified P2-12 shortfall evidence; current transport is P2-15.",
     "P2-15": "Analytics API and typed frontend contracts. Extend existing API, pagination, response envelopes, optimistic concurrency and generated clients. Document evidence references and data revisions.",
     "P2-16": "Personal and household Today dashboards. Build Today using actual API results, including coverage, freshness, optional planning estimate and insights. Reuse workspace selector and design system.",
     "P2-17": "Business and Unified dashboards with separate ownership/basis, deduplicated authorized results and granted-only recipient totals; no hidden-source, complete-business-cash or profit inference.",
@@ -423,6 +423,11 @@
       "accepted": true,
       "evidence": "implementer-verified-ten-producer-backed-insight-families-and-lifecycle",
       "revision": "28d4aa2bee910cdac6ed80ffc4d79d10da3e054d"
+    },
+    "P2-15": {
+      "accepted": true,
+      "evidence": "implementer-verified-scoped-analytics-api-and-sandbox-staff-read-ports",
+      "revision": "0c3dbc0525680d873a1645d0922c45b90f703cd2"
     }
   },
   "report_summaries": {
@@ -472,7 +477,7 @@
     "P2-12": "Verified exact minimum-headroom planning from current eligible available cash and confirmed commitments. Primary excludes all future inflows; conditional result is separate and dated. Own metric freshness, context/reserves, missing-input abstention and current source/Owner/consent checks.",
     "P2-13": "Verified current-generation bounded Mock acquisition proof and explicit per-metric readiness. Actual Owner account/currency selection, pending collection, recipient grants/revocation, known zero versus missing available cash, and source/profile changes pass. No money calculator or default freshness SLA.",
     "P2-14": "Verified all ten producer-backed families, including dated reserve/nominal cash shortfall from actual P2-12. Typed evidence, priority, invalidation, stable dismissal across equal balance observations and protected feedback/review history.",
-    "P2-15": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-15": "Verified Owner/recipient/lifecycle API, exact string Money and typed client; separate customer-owned Sandbox agreement/source rights, bounded staff delegation/read/audit and protected restore quarantine. Normal step closure; phase acceptance remains independent.",
     "P2-16": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-17": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-18": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -487,7 +492,7 @@
     "P2-28": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-29": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-30": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-31": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-31": "Scoped staff delegation/revoke verified only as the maintainer-authorized minimum P2-15 prerequisite; full task remains in progress.",
     "P2-32": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-33": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-34": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -496,10 +501,10 @@
     "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-25": "Planned integration; no credential-validity, hosted connectivity or data-manipulation result is claimed.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-38": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-38": "Sandbox authority/document/source rights contracts verified only as the maintainer-authorized minimum P2-15 prerequisite; full task remains in progress.",
     "P2-39": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-40": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
-    "P2-41": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-41": "Customer-owned agreement decisions and current revisions verified only as the maintainer-authorized minimum P2-15 prerequisite; full task remains in progress.",
     "P2-42": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-43": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-44": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
@@ -637,6 +642,20 @@
     "P2-12": [
       "Verified exact source 28d4aa2 on Linux: 1,410 units and 315 restricted PG/RabbitMQ cases, no backend omissions.",
       "24 focused actual PG cases, clean install, protected0006 upgrade→0041 and extended privacyrestore/suppression; own metric clocks, source/rights and exact Money verified. Types/style/OpenAPI/redacted scanner controls pass."
+    ],
+    "P2-15": [
+      "Exact source0c3dbc0:1566 Linux units and361 real restricted PostgreSQL/RabbitMQ cases, no backend omissions.",
+      "Clean migration, protected0006dump/restore upgrade to0042 and privacyrestore/suppression/same-head staff quarantine pass. Types/style/OpenAPI/client and redacted scanner controls pass.",
+      "134 frontend cases pass; current generated API client and web types pass."
+    ],
+    "P2-31": [
+      "Minimum slice verified within current P2-15 native API/authority/restore regression; this is not full-task acceptance."
+    ],
+    "P2-38": [
+      "Minimum slice verified within current P2-15 native API/authority/restore regression; this is not full-task acceptance."
+    ],
+    "P2-41": [
+      "Minimum slice verified within current P2-15 native API/authority/restore regression; this is not full-task acceptance."
     ]
   },
   "limitations": {
@@ -806,7 +825,9 @@
       "Hosted activation, API/UI, production banking, operational policies and load/1M remain separate or deferred."
     ],
     "P2-15": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "P2-31/P2-38/P2-41 minimum prerequisite slices are verified; whole steps and enrollment/management UI remain open.",
+      "Staff human-review source rights are verified Mock/synthetic only; other provider rights, protected statistics, external-client authentication and operational policies remain separate.",
+      "Source completion does not imply deployment or phase acceptance. Load/1M tests remain deferred."
     ],
     "P2-16": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -851,7 +872,7 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-31": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Only the approved P2-15 prerequisite slice is implemented. Remaining full task, UI/enrollment/management and phase acceptance are not claimed."
     ],
     "P2-32": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -878,7 +899,7 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-38": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "Only the approved P2-15 prerequisite slice is implemented. Remaining full task, UI/enrollment/management and phase acceptance are not claimed."
     ],
     "P2-39": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
@@ -887,7 +908,7 @@
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
     ],
     "P2-41": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "Only the approved P2-15 prerequisite slice is implemented. Remaining full task, UI/enrollment/management and phase acceptance are not claimed."
     ],
     "P2-42": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
@@ -929,6 +950,7 @@
     }
   ],
   "changelog": [
+    "2026-12-09: P2-15 implementer_verified at0c3dbc0:1566units/361PG-broker cases and clean/upgrade/protectedrestore pass.15 of52 listed steps closed; minimum P2-31/38/41 slices remain partial. No runtime rollout or phase closure implied.",
     "2026-12-09: P2-12 baseline liquidity and final P2-14 shortfall family verified at 28d4aa2. 1,410units/315 PG/broker cases, 24 focused cases and clean/upgrade/privacyrestore pass.14 of 52 listed steps closed; source metadata, rollout and phase acceptance remain separate.",
     "2026-12-09: main includes c280381 and verified P2-11/P2-14 progress. Published review-20261209-p211-c98cd65 with schema40, preserved data/rights, normal HTTPS browser and six healthy services. 12 of52 steps closed; P2-14 in progress. CI browser/image follow-ups remain visible.",
     "2026-12-09: P2-11 verified at 9b15e76. Parallel P2-14 has nine tested rule families and feedback; its shortfall rule awaits real P2-12. 1,375 unit tests, 294 database/broker scenarios, clean setup, upgrade and privacy restore passed. 12 of 52 steps closed; application rollout separate, load testing deferred.",
@@ -979,6 +1001,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-14"
+    "checkpoint": "P2-15"
   }
 }

@@ -169,7 +169,7 @@ tasks:
   report: reports/P2-14_REPORT.md
 - id: P2-15
   name: Analytics API and typed frontend contracts
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

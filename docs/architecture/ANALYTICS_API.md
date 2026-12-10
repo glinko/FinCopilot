@@ -1,6 +1,7 @@
 # Analytics browser API — P2-15
 
-Implementation checkpoint; current native verification is pending. The generated
+Implementer-verified source0c3dbc0; task closure and actual evidence are recorded in
+the [P2-15 report](../implementation/phase-02/reports/P2-15_REPORT.md). The generated
 [OpenAPI](../api/openapi.json) and `packages/api-client` describe the actual routes.
 These routes reuse existing financial producers and are local reads: no provider
 request, recurring detection refresh, insight refresh or durable financial write

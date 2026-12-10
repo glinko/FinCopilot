@@ -1,6 +1,9 @@
 # P2-15 — Analytics API and typed frontend contracts
 
-Status: **in_progress**. Selected by the maintainer's continuation with parallel
+Status: **completed — implementer_verified** under STEP_ACCEPTANCE_POLICY.md.
+Implemented and fully tested source `0c3dbc0525680d873a1645d0922c45b90f703cd2`; no unresolved decision
+remains for this approved Sandbox step. Phase2 acceptance remains independent.
+Selected by the maintainer's continuation with parallel
 development. Branch `codex/p2-15-analytics-api`, worktree `p215-integration/FinCopilot`,
 base `c7acfbe8803e706dfaaa00d450dc7b3e14ed4b25`; initial status clean. Original
 `C:/Users/admin/FinCopilot` dirty checkout is preserved. No publication is authorized
@@ -199,3 +202,100 @@ Source747389e migration/protected restore now passes, native quality passes1557
 units/100.06s, and361-case worker regression is running. Its receipts will retain
 747389e; they will not be relabeled as the final date-validation revision. Final
 source-bound checks remain pending; current task remains in_progress.
+
+## Final closure — current verified revision
+
+Closure mode: **implementer_verified**, policy STEP_ACCEPTANCE_POLICY.md and
+maintainer's bounded prerequisite authorization above. Exact implemented/tested
+source `0c3dbc0525680d873a1645d0922c45b90f703cd2`, branch
+`codex/p2-15-analytics-api`. All earlier failures/operational attempts retain their
+actual results above. Final metadata records this revision; it does not pretend
+older receipts prove a different source. Static subagent contract/tests/final
+reviews were separated from implementation and do not constitute phase acceptance.
+
+Final native environment: existing approved Linux development VM, pinned Python3.12
+workspace dependencies, explicit current-root PYTHONPATH, unprivileged source-checked
+runner, nonce-owned isolated PostgreSQL/Redis/RabbitMQ resources. Verification root
+`/srv/fincopilot/p215-final-verification` remains frozen at this source. Standard
+backend verification lock serialized compact-VM work; SQL/task/retry timeouts and
+scanner assertions/thresholds were not reduced or increased. Load profiles remain off.
+
+| Actual final command / check | Exit | Actual result |
+|---|---|---|
+| `python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir <private>` |0|Clean1/3.08s; real0006 pg_dump/restore→0042 upgrade/idempotence1/1.50s; exact IDs/history/nulls/currency/RLS/ACL preserved |
+| Same protected privacyrestore harness |0|Prepare1/20.34s; actual suppress+verify pass, staff snapshots restored then quarantined; fresh retained-workspace CAS renewal and matching-head quarantine pass; stopped DB readiness503/liveness200 |
+| `python scripts/ci-check.py python` |0|1566units/98.71s, zero pytest omissions;187mypy sourcefiles; Ruff/format;167repository cases(1 existing Windows-only omission),22bootstrap,26infrastructure |
+| `python scripts/verify-workers.py --task-checks --evidence-dir <private>` |0|361 real restricted PG/RabbitMQ cases/872.26s, zero failures/errors/skips; all46 new API/staff identities plus predecessor tests and3 exact owned-DDL roundtrips |
+| `python scripts/export-openapi.py --check` |0|Actual backend schema matches |
+| Generated TypeScript `generate.mjs --check`, api-client `tsc --noEmit` and web `tsc` with current-worktree client path |0|Current typed client/web compatibility; no JS Number Money accepted |
+| Frontend `vitest run --root apps/web` |0|134cases/22files; unchanged frontend runtime, current API-client types checked separately |
+| Pinned scanner self-test and redacted Git48aabe4..this source |0|Public-hash/adjacent-key/canary controls pass; zero Git secret findings. This is not a new runtime image/CVE certification |
+
+All5 retained sanitized XML/receipt pairs were actually revalidated with
+`verify_saved(root,directory,profile)` against this frozen source BEFORE metadata
+closure: source/tree/validator/XML/identities/counters agree, diagnostics_retained=false.
+Profiles: unit1566; backend-clean1; backend-recovery1; backend-privacy-restore1;
+workers-task-checks361, all skipped0. Private custody under the existing operator
+`deployment-records`: `p215-{unit,migration,worker}-evidence-0c3dbc0`; full status/log
+`p215-full-0c3dbc0-status.json` / `.log`. Original0c3dbc0 verification checkout is
+not changed to the metadata commit. Actual initial0c queue/total elapsed2035.04s
+includes waiting for the previous owned source; it is not a load benchmark.
+
+### Required criterion evidence
+
+- F2-001/002/023/047: current source-selected personal/businessA/B/currency groups,
+  distinct scope/evidence keys and real producer/isolation negatives in the full
+  profile. No cross-currency total or scope-derived access grant.
+- F2-026/API-01: source dates stay date-only; query and both comparison interfaces
+  reject epoch/datetime coercion before financial reads. Bounded pages/search,
+  invalid inputs, actual plan/series/insight CAS conflicts and request replay pass.
+- F2-048/050/052: current source/grant revoke denies old evidence; errors/unavailable
+  remain qualified/error/null, never fake zero; actual >2^53 transaction and staff
+  available-balance Money stay strings. A newer unknown balance does not reuse an
+  older known observation; original bank facts remain unchanged by user reviews.
+- RECIP-01/02: actual selected grants120+30USD=150USD, canonical duplicate delivery
+  counts once; existing current producer proof covers unproven-overlap withholding.
+  HTTP summary/paging/resolve retain exactly8 fields and revoke immediately denies.
+- TAA-01/02/03: administrator reads two actual eligible customers without self-grants;
+  later sources require explicit coverage and separate rights. Cross-tenant/legacy/
+  missing/withdrawn/forged bounds deny; account reviewer/transaction analyst scopes
+  intersect fields/accounts/customer/period. Statistics-only identified reads deny;
+  actual protected statistics producer stays P2-34, not falsely claimed here.
+- TAA-04 read prerequisite: real customer-owned document/version/digest accept/
+  refuse/withdraw, no admin-for-customer or legacy backfill; self/current-tenant
+  authority getter supplies actual CAS revisions. Full P2-41 enrollment/UI remains open.
+- TAA-05/06: actual row-lock revoke races, namespace/member/financial-consent
+  reactivation no-revival, private operator restore quarantine and source/Owner/
+  recipient boundaries pass. Staff read does not authorize bank/source management,
+  classification/allocation mutation, export, AI, erasure or platform-global access.
+- TAA-07: minimized per-customer allowed read/delegation audit with actual agreement
+  revision; bounded own audit transparency, denied audit after rollback in a fresh
+  current browser transaction, no probed IDs/financial payload/token disclosure.
+
+### Documentation, migration and handoff
+
+Updated API/OpenAPI/generated client, current producer contract links, recovery
+runbook, reports, manifest, public progress acceptance/checkpoint and current
+README/ROADMAP/phase pointers together. New0042 is sealed in the formatting
+control's immutable-migration map only after successful native verification;
+all41 predecessor hashes and format-debt exemptions stay unchanged. Supported
+rollback remains forward repair or protected restore, without dropping consent/
+audit history. Actual review runtime, identity/provider setup and main stay unchanged.
+
+Phase2 now has15/52 listed closed steps,34pending and3partial in_progress. Mandatory
+percentage remains unapproved/null; no planning threshold or phase closure is inferred.
+The next continuation can select P2-16 Today dashboards, reuse source-qualified
+metrics and preserve missing-policy/calendar/coverage/error states. It must not
+invent operational policy defaults or household sharing. P2-31/P2-38/P2-41 keep
+separate partial reports and remaining management/enrollment/UI work. No further
+step, push, main merge, hosted Actions or application rollout is performed here.
+
+### Metadata closure checks
+
+Local current metadata hygiene/OpenAPI/control checks pass; actual snapshot parser
+returns Phase2/P2-15,15completed/34pending/3in_progress, mandatory/progress null.
+The29-case Windows progress run has28passed and1 fcntl-unavailable failure; this
+POSIX-only synchronization check will be run natively on the metadata-only source,
+not skipped or relabeled passed. Current12 format-control tests pass. Product
+apps/packages/scripts/tests/workers/infrastructure remain byte-identical to0c3dbc0;
+metadata-only native validation and redacted final delta scan follow separately.
