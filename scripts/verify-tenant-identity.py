@@ -508,7 +508,7 @@ if cmd['op']=='presentation_available':
  assert type(cmd.get('enabled')) is bool
  enabled='true' if cmd['enabled'] else 'false'
  compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin='SELECT app.presentation_set_availability('+enabled+');')
-elif cmd['op'] in ('enroll','revoke','suspend','seed_finance','share_business','seed_portal','portal_reviewer'):
+elif cmd['op'] in ('enroll','enroll_context_member','revoke','suspend','seed_finance','share_business','seed_portal','portal_reviewer'):
  sql="SELECT id FROM app.tenants WHERE slug='fincopilot';"
  tenant=compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-XAtqc',sql).strip()
  assert re.fullmatch(r'[a-f0-9-]{36}',tenant)
@@ -516,6 +516,12 @@ elif cmd['op'] in ('enroll','revoke','suspend','seed_finance','share_business','
   sql="INSERT INTO app.tenants(id,slug,display_name) VALUES ('"+PARTNER+"','harbor-review','Harbor'); INSERT INTO app.tenant_settings(tenant_id,display_name,accent_color,canvas_color,text_color,features) VALUES ('"+PARTNER+"','Harbor','#7a3f18','#fff7ed','#332419','{\\"workspace_management\\":true}'); "
   for t,role in [(tenant,'tenant_user'),(PARTNER,'tenant_admin')]:
    sql+="INSERT INTO app.tenant_memberships(tenant_id,user_id,role) SELECT '"+t+"',id,'"+role+"' FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"'; "
+ elif cmd['op']=='enroll_context_member':
+  # Existing tenant_user role only, for a newly registered synthetic principal.
+  # No membership in another principal's financial workspace is created.
+  member=cmd['member']
+  assert re.fullmatch(r'[a-f0-9-]{36}',member)
+  sql="INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES ('"+tenant+"','"+member+"','tenant_user');"
  elif cmd['op']=='seed_portal':
   sql="INSERT INTO app.projects(id,tenant_id,name) VALUES ('HOSTED_PROJECT','"+tenant+"','Financial Copilot review'); INSERT INTO app.project_memberships(tenant_id,project_id,user_id,role) SELECT '"+tenant+"','HOSTED_PROJECT',id,'owner' FROM app.users WHERE oidc_subject='"+SUBJECT+"'; INSERT INTO app.feedback_notes(tenant_id,project_id,author_id,target,kind,title,body,visibility) SELECT '"+tenant+"','HOSTED_PROJECT',id,'project','implementation_note','Internal hosted sentinel','Synthetic internal implementation note.','internal' FROM app.users WHERE oidc_subject='"+SUBJECT+"';"
  elif cmd['op']=='portal_reviewer':

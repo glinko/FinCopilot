@@ -1216,11 +1216,61 @@ try {
     const button = Array.from(document.querySelectorAll("button")).find(button => button.textContent === "Activate synthetic demo");
     return button && !button.disabled;
   });
-  stage = "P2-17 select Multiple businesses profile after reset";
-  await page.getByLabel("Demo persona", { exact: true }).selectOption("multiple_businesses");
-  const multipleResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/demo/activate" && response.request().method() === "POST");
+  // The original Owner intentionally retains a revoked manual source. Its
+  // Unified scope must keep failing closed; do not regrant that consent to make
+  // a positive dashboard scenario pass. Use another actual synthetic principal.
+  stage = "P2-17 fresh dashboard principal browser context";
+  const dashboardContext = await context();
+  const dashboardPage = await dashboardContext.newPage();
+  stage = "P2-17 fresh dashboard principal OIDC registration page";
+  await dashboardPage.goto(origin + "/api/auth/login?mode=register");
+  for (const [fieldIndex, [id, value]] of [
+    ["username", input.username + "-contexts"],
+    ["email", input.username + "-contexts@example.invalid"],
+    ["firstName", "Synthetic"],
+    ["lastName", "Context Owner"],
+    ["password", input.registration_password],
+    ["password-confirm", input.registration_password],
+  ].entries()) {
+    stage = "P2-17 fresh dashboard registration field index " + fieldIndex;
+    if (await dashboardPage.locator("#" + id).count()) await dashboardPage.locator("#" + id).fill(value);
+  }
+  stage = "P2-17 fresh dashboard principal registration submit";
+  await dashboardPage.locator('input[type="submit"]').click();
+  stage = "P2-17 fresh dashboard principal actual OIDC callback";
+  await dashboardPage.waitForURL(origin + "/today", { timeout: 15000 });
+  stage = "P2-17 fresh dashboard principal has no organization";
+  await dashboardPage.getByRole("heading", { name: "No organization access yet", exact: true }).waitFor();
+  const dashboardIdentity = await session(dashboardPage);
+  stage = "P2-17 fresh dashboard principal no implicit enrollment";
+  require(dashboardIdentity.user.id !== principal && dashboardIdentity.active_tenant === null && (await api(dashboardPage, "/api/v1/tenants")).data.items.length === 0);
+  stage = "P2-17 fresh dashboard principal default preference";
+  const dashboardDefault = await api(dashboardPage, "/api/v1/users/me/presentation");
+  stage = "P2-17 fresh dashboard principal actual Modern default";
+  require(dashboardDefault.status === 200 && dashboardDefault.data.choice === null && dashboardDefault.data.revision === 0 && dashboardDefault.data.default_mode === "MODERN" && dashboardDefault.data.effective_mode === "MODERN" && dashboardDefault.data.modern_available === true && dashboardDefault.data.principal_id === dashboardIdentity.user.id);
+  stage = "P2-17 fresh dashboard principal explicit tenant user enrollment";
+  control("enroll_context_member", { member: dashboardIdentity.user.id });
+  stage = "P2-17 fresh dashboard principal chooses existing tenant";
+  await dashboardPage.reload();
+  const dashboardSession = await choose(dashboardPage, a);
+  stage = "P2-17 fresh dashboard principal empty Owner catalogue response";
+  const emptyDashboardSpaces = await api(dashboardPage, "/api/v1/workspaces?limit=100", { headers: proofs(dashboardSession, a) });
+  stage = "P2-17 fresh dashboard principal empty Owner inventory";
+  require(emptyDashboardSpaces.status === 200 && emptyDashboardSpaces.data.items.length === 0 && emptyDashboardSpaces.data.has_more === false);
+  stage = "P2-17 fresh dashboard principal actual Modern navigation";
+  await dashboardPage.getByRole("navigation", { name: "Modern perspectives", exact: true }).waitFor();
+  stage = "P2-17 fresh dashboard principal ready Activate button";
+  await dashboardPage.waitForFunction(() => {
+    const button = Array.from(document.querySelectorAll("button")).find(button => button.textContent === "Activate synthetic demo");
+    return button && !button.disabled;
+  });
+  stage = "P2-17 fresh dashboard principal no existing active demo control";
+  require(await dashboardPage.getByRole("button", { name: "Reset this dataset", exact: true }).count() === 0);
+  stage = "P2-17 fresh principal selects Multiple businesses profile";
+  await dashboardPage.getByLabel("Demo persona", { exact: true }).selectOption("multiple_businesses");
+  const multipleResponse = dashboardPage.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/demo/activate" && response.request().method() === "POST");
   stage = "P2-17 actual Multiple businesses activation click";
-  await page.getByRole("button", { name: "Activate synthetic demo", exact: true }).click();
+  await dashboardPage.getByRole("button", { name: "Activate synthetic demo", exact: true }).click();
   stage = "P2-17 actual Multiple businesses activation POST response";
   const multipleActivated = await multipleResponse;
   stage = "P2-17 multiple businesses activation HTTP " + multipleActivated.status();
@@ -1230,24 +1280,26 @@ try {
   stage = "P2-17 Multiple businesses activation receipt shape";
   require(multipleDataset.config.persona === "multiple_businesses" && multipleDataset.workspace_ids.length === 3 && multipleDataset.account_count > 3 && multipleDataset.transaction_count > 0);
   stage = "P2-17 Multiple businesses initial Owner context proof";
-  await page.waitForFunction(id => document.getElementById("workspace-choice")?.value === id && document.getElementById("workspace-scope-note")?.textContent?.includes("Owner access"), multipleDataset.workspace_ids[0]);
+  await dashboardPage.waitForFunction(id => document.getElementById("workspace-choice")?.value === id && document.getElementById("workspace-scope-note")?.textContent?.includes("Owner access"), multipleDataset.workspace_ids[0]);
   stage = "P2-17 Multiple businesses current Owner session";
-  const ownerSession = await session(page);
+  const ownerSession = await session(dashboardPage);
   stage = "P2-17 Multiple businesses actual workspace catalogue response";
-  const multipleSpaces = await api(page, "/api/v1/workspaces?limit=100", { headers: proofs(ownerSession, a) });
+  const multipleSpaces = await api(dashboardPage, "/api/v1/workspaces?limit=100", { headers: proofs(ownerSession, a) });
   stage = "P2-17 Multiple businesses workspace catalogue HTTP " + multipleSpaces.status;
   require(multipleSpaces.status === 200);
+  stage = "P2-17 fresh principal exact dataset Owner catalogue only";
+  require(multipleSpaces.data.items.length === 3 && multipleSpaces.data.has_more === false && new Set(multipleDataset.workspace_ids).size === 3 && JSON.stringify(multipleSpaces.data.items.map(workspace => workspace.id).sort()) === JSON.stringify([...multipleDataset.workspace_ids].sort()) && multipleSpaces.data.items.every(workspace => workspace.role === "Owner" && workspace.tenant_id === a && !spaces.some(previous => previous.id === workspace.id)));
   const demoBusinesses = multipleSpaces.data.items.filter(workspace => multipleDataset.workspace_ids.includes(workspace.id) && workspace.type === "business");
   stage = "P2-17 Multiple businesses catalogue Owner count " + demoBusinesses.length;
   require(demoBusinesses.length === 2 && demoBusinesses.every(workspace => workspace.role === "Owner" && workspace.tenant_id === a));
-  const waitBalances = (predicate) => page.waitForResponse(response => {
+  const waitBalances = (predicate) => dashboardPage.waitForResponse(response => {
     if (new URL(response.url()).pathname !== "/api/v1/analytics/owner/balances" || response.request().method() !== "POST") return false;
     return predicate(response.request().postDataJSON().query);
   });
   for (const [businessIndex, business] of demoBusinesses.entries()) {
     const businessBalances = waitBalances(query => query.view === "business" && query.workspace_ids.length === 1 && query.workspace_ids[0] === business.id);
     stage = "P2-17 Business context selection index " + businessIndex;
-    await page.getByLabel("Workspace", { exact: true }).selectOption(business.id);
+    await dashboardPage.getByLabel("Workspace", { exact: true }).selectOption(business.id);
     stage = "P2-17 Business balance response index " + businessIndex;
     const balancesResponse = await businessBalances;
     stage = "P2-17 Business balance HTTP " + balancesResponse.status() + " index " + businessIndex;
@@ -1258,7 +1310,7 @@ try {
     require(balanceData.report.accounts.length > 0 && balanceData.report.accounts.every(account => account.workspace_id === business.id));
     stage = "P2-17 Business exact balance group scope index " + businessIndex;
     require(balanceData.report.workspace_groups.length > 0 && balanceData.report.workspace_groups.every(group => group.workspace_id === business.id));
-    const businessRegion = page.getByRole("region", { name: "Business cash & activity", exact: true });
+    const businessRegion = dashboardPage.getByRole("region", { name: "Business cash & activity", exact: true });
     stage = "P2-17 Business rendered selected context heading index " + businessIndex;
     await businessRegion.getByRole("heading", { name: business.name + " · USD", exact: true }).waitFor();
     stage = "P2-17 Business source scope disclosure index " + businessIndex;
@@ -1276,7 +1328,7 @@ try {
   }
   const unifiedBalances = waitBalances(query => query.view === "unified" && multipleDataset.workspace_ids.every(id => query.workspace_ids.includes(id)));
   stage = "P2-17 Unified explicit context selection";
-  await page.getByLabel("Workspace", { exact: true }).selectOption("unified");
+  await dashboardPage.getByLabel("Workspace", { exact: true }).selectOption("unified");
   stage = "P2-17 Unified balance response";
   const unifiedResponse = await unifiedBalances;
   stage = "P2-17 Unified balance HTTP " + unifiedResponse.status();
@@ -1284,13 +1336,15 @@ try {
   stage = "P2-17 Unified balance JSON";
   const unifiedData = await unifiedResponse.json();
   const unifiedQuery = unifiedResponse.request().postDataJSON().query;
+  stage = "P2-17 Unified query contains only fresh principal dataset contexts";
+  require(JSON.stringify([...unifiedQuery.workspace_ids].sort()) === JSON.stringify([...multipleDataset.workspace_ids].sort()));
   stage = "P2-17 Unified account payload authorized context bounds";
   require(unifiedData.report.accounts.every(account => unifiedQuery.workspace_ids.includes(account.workspace_id)));
   stage = "P2-17 Unified balance group authorized context bounds";
   require(unifiedData.report.workspace_groups.every(group => unifiedQuery.workspace_ids.includes(group.workspace_id)));
   stage = "P2-17 Unified payload has separate USD and EUR groups";
   require(unifiedData.report.groups.some(group => group.currency === "USD") && unifiedData.report.groups.some(group => group.currency === "EUR"));
-  const unifiedRegion = page.getByRole("region", { name: "Unified financial overview", exact: true });
+  const unifiedRegion = dashboardPage.getByRole("region", { name: "Unified financial overview", exact: true });
   stage = "P2-17 Unified rendered financial context section";
   await unifiedRegion.getByRole("heading", { name: "Balances by financial context", exact: true }).waitFor();
   for (const [businessIndex, business] of demoBusinesses.entries()) {
@@ -1325,6 +1379,8 @@ try {
     stage = "P2-17 Unified exact EUR excludes business USD context index " + businessIndex;
     require(await unifiedRegion.getByRole("heading", { name: business.name + " · USD", exact: true }).count() === 0);
   }
+  stage = "P2-17 close isolated fresh dashboard principal context";
+  await dashboardContext.close();
   stage = "membership revocation and tenant suspension";
   control("revoke");
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
