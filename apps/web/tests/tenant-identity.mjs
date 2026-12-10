@@ -1037,21 +1037,28 @@ try {
   const activationResponse = page.waitForResponse((r) => r.url() === origin + "/api/v1/demo/activate" && r.request().method() === "POST");
   await activateDemo.click();
   const activated = await activationResponse;
+  stage = "Salaried activation HTTP " + activated.status();
   require(activated.ok());
   const activatedDataset = await activated.json();
   demoWorkspace = activatedDataset.workspace_ids[0];
+  stage = "Salaried returned workspace identity";
   require(typeof demoWorkspace === "string" && demoWorkspace !== spaces[0].id);
   await page.waitForFunction((id) => document.getElementById("workspace-choice")?.value === id && document.getElementById("workspace-scope-note")?.textContent?.includes("Owner access"), demoWorkspace);
   const scopeResponse = await activatedScope;
+  stage = "Salaried verified scope HTTP " + scopeResponse.status();
   require(scopeResponse.status() === 200);
   const demoSelected = await scopeResponse.json();
+  stage = "Salaried exact authorized scope";
   require(demoSelected.tenant_id === a && demoSelected.workspace_ids.length === 1 && demoSelected.workspace_ids[0] === demoWorkspace);
+  stage = "Salaried populated analytics";
   await page.getByRole("heading", { name: "Cash, debt & coverage", exact: true }).waitFor();
   const periodicSession = page.waitForResponse((r) => r.url() === origin + "/api/auth/session" && r.request().method() === "GET");
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   const verifiedSession = await periodicSession;
+  stage = "Salaried actual session HTTP " + verifiedSession.status();
   require(verifiedSession.status() === 200 && (await verifiedSession.json()).active_tenant?.tenant_id === a);
   await page.waitForTimeout(16000);
+  stage = "Salaried retained workspace after periodic verification";
   require((await page.getByLabel("Workspace", { exact: true }).inputValue()) === demoWorkspace);
   require(!(await page.locator("#workspace-scope-note").textContent()).includes("could not be verified"));
   require((await page.getByLabel("Organization", { exact: true }).inputValue()) === a);
@@ -1131,6 +1138,9 @@ try {
   require(serverFailures.length === 0);
   process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true }));
 } catch (error) {
+  if (stage.startsWith("Salaried") || stage.startsWith("actual Salaried")) {
+    stage += " server failures " + serverFailures.slice(0, 8).join(" ") + " client errors " + clientErrors.slice(0, 3).join(" ");
+  }
   if (stage.startsWith("P1-20")) {
     stage += " catalogue " + (financialResponses.get("catalogue") ?? 0) + " detail " + (financialResponses.get("detail") ?? 0) + " history " + (financialResponses.get("history") ?? 0) + " client " + (clientErrors[0] ?? "none") + " server " + serverFailures.length;
   }
