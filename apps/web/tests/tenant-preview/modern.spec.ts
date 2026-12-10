@@ -161,7 +161,9 @@ async function choose(page: Page, path = "/today") {
   await page.waitForLoadState("networkidle");
 }
 async function switchTo(page: Page, mode: "CLASSIC" | "MODERN") {
-  await page.getByLabel("View", { exact: true }).selectOption(mode);
+  const view = page.getByLabel("View", { exact: true });
+  await view.focus();
+  await view.selectOption(mode);
 }
 async function noOverflow(page: Page) {
   expect(
@@ -285,7 +287,10 @@ test("Modern and Classic retain canonical transaction facts and explicit categor
 }) => {
   const fixture = await history(page);
   await choose(page, `/transactions/${identity}?currency=USD#evidence`);
-  const category = page.getByLabel("Internal category", { exact: true });
+  const category = page.getByRole("combobox", {
+    name: "Internal category",
+    exact: true,
+  });
   await expect(category).toBeEnabled();
   await category.evaluate((node) =>
     node.setAttribute("data-mode-proof", "same-editor"),
@@ -345,7 +350,10 @@ test("a conflicted category save keeps the confirmed layout and dirty editor", a
 }) => {
   const fixture = await history(page, true);
   await choose(page, `/transactions/${identity}`);
-  const category = page.getByLabel("Internal category", { exact: true });
+  const category = page.getByRole("combobox", {
+    name: "Internal category",
+    exact: true,
+  });
   await category.selectOption("expenses.equipment");
   await switchTo(page, "MODERN");
   await page
