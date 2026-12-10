@@ -1,6 +1,7 @@
 import type { TenantScope } from "./tenant-controller";
 import { createApiClient, type components } from "@fincopilot/api-client";
 import { verificationFetch } from "./verification-fetch";
+import { sessionFetch } from "./session-fetch";
 
 export type Workspace = components["schemas"]["Workspace"];
 export type WorkspaceCreate = components["schemas"]["WorkspaceCreate"];
@@ -22,7 +23,7 @@ export function workspaceApi(scope: TenantScope) {
         url.pathname === "/api/v1/workspaces" ||
         url.pathname === "/api/v1/workspaces/scope" ||
         /^\/api\/v1\/workspaces\/[a-f0-9-]{36}$/.test(url.pathname);
-      return metadata ? verificationFetch(input) : fetch(input);
+      return metadata ? verificationFetch(input) : sessionFetch(input);
     },
     headers: {
       "X-Tenant-Id": scope.tenant,

@@ -36,6 +36,26 @@ No backend, dependency, migration, pool, SQL/lock deadline or infrastructure cha
 Rollback uses the previous compatible frontend with the same schema/API. Do not
 reset the user's dataset or rotate human credentials to test this correction.
 
+### Actual activation exposed remaining request contention
+
+The first native run at56ea35f passes212frontend tests,23browser scenarios,
+types/lint/build, scanner controls, secret scan and hygiene. The real OIDC run
+does **not** pass: activation/retention assertions succeed but its final strict
+server-failure check finds two503responses. An identity-only diagnostic revision
+19e809d retains that failure check and classifies only closed route categories;
+its actual activation stage fails on `/api/auth/session` HTTP503. Both failed
+runs are preserved in protected demo-recovery[-r2] logs and are not passing evidence.
+
+Browser transactions deliberately hold one PostgreSQL session authority lock
+through commit. Serializing only each financial component still allows separate
+components, activation and metadata checks to compete for the3connection pool.
+The additional correction queues this tab's common session/tenant/workspace API
+requests before dispatch. Each retains its original abort/deadline and request
+headers/body; writes are never replayed. Cancellation removes an unsent command,
+does not let later reads overtake an active request, and releases an abandoned
+scope without accepting a delayed response. This changes transport scheduling,
+not the server authority/commit contract. Genuine failures still fail closed.
+
 ## Verification plan and actual checkpoint
 
 Existing focused baseline checks pass10cases. New checks exercise the actual

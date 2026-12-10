@@ -1,3 +1,5 @@
+import { sessionFetch } from "./session-fetch";
+
 /** A transient unavailable read is not proof that a principal or grant changed.
  * Retry only safe GETs, within the caller's existing deadline and abort signal.
  * Denials/conflicts and every write are returned immediately, without replay. */
@@ -12,7 +14,7 @@ export async function verificationFetch(
   const signal = init?.signal ?? request?.signal;
   for (let attempt = 0; ; attempt++) {
     signal?.throwIfAborted();
-    const response = await fetch(input, init);
+    const response = await sessionFetch(input, init);
     if (method !== "GET" || response.status !== 503 || attempt === 2)
       return response;
     await response.body?.cancel();
