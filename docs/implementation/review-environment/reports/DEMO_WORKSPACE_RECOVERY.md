@@ -56,6 +56,16 @@ does not let later reads overtake an active request, and releases an abandoned
 scope without accepting a delayed response. This changes transport scheduling,
 not the server authority/commit contract. Genuine failures still fail closed.
 
+The third diagnostic run at63bd153 fails on the new scenario's own direct
+`session(page)` probe during activation. That helper uses raw page.fetch, outside
+the application scheduler, while populated analytics is loading. The corrected
+new scenario observes the real WorkspaceProvider scope response (exact tenant
+and returned workspace), waits for the populated analytics cards, then observes
+the real focus-triggered session response and periodic retention. It introduces
+no extra competing raw probe at that point. The existing four parallel raw
+session probes and the final zero-unexpected-server-failures assertion remain
+unchanged. This is not recorded as a pass for any of the three failed revisions.
+
 ## Verification plan and actual checkpoint
 
 Existing focused baseline checks pass10cases. New checks exercise the actual

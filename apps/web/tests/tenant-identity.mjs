@@ -1026,21 +1026,36 @@ try {
   await activateDemo.waitFor();
   await page.waitForFunction(() => !Array.from(document.querySelectorAll("button")).find((button) => button.textContent === "Activate synthetic demo")?.disabled);
   await page.getByLabel("Demo persona", { exact: true }).selectOption("salaried");
+  let demoWorkspace;
+  // Observe the user's actual verification request. An extra raw fetch here
+  // would bypass the tab's scheduler and race the populated analytics read.
+  const activatedScope = page.waitForResponse((r) => {
+    const url = new URL(r.url());
+    return url.origin === origin && url.pathname === "/api/v1/workspaces/scope" &&
+      demoWorkspace && url.searchParams.get("workspace_id") === demoWorkspace;
+  });
   const activationResponse = page.waitForResponse((r) => r.url() === origin + "/api/v1/demo/activate" && r.request().method() === "POST");
   await activateDemo.click();
   const activated = await activationResponse;
   require(activated.ok());
   const activatedDataset = await activated.json();
-  const demoWorkspace = activatedDataset.workspace_ids[0];
+  demoWorkspace = activatedDataset.workspace_ids[0];
   require(typeof demoWorkspace === "string" && demoWorkspace !== spaces[0].id);
   await page.waitForFunction((id) => document.getElementById("workspace-choice")?.value === id && document.getElementById("workspace-scope-note")?.textContent?.includes("Owner access"), demoWorkspace);
-  const demoSelected = await api(page, "/api/v1/workspaces/scope?mode=workspace&workspace_id=" + demoWorkspace, { headers: proofs(await session(page), a) });
-  require(demoSelected.status === 200 && demoSelected.data.workspace_ids.length === 1 && demoSelected.data.workspace_ids[0] === demoWorkspace);
+  const scopeResponse = await activatedScope;
+  require(scopeResponse.status() === 200);
+  const demoSelected = await scopeResponse.json();
+  require(demoSelected.tenant_id === a && demoSelected.workspace_ids.length === 1 && demoSelected.workspace_ids[0] === demoWorkspace);
+  await page.getByRole("heading", { name: "Cash, debt & coverage", exact: true }).waitFor();
+  const periodicSession = page.waitForResponse((r) => r.url() === origin + "/api/auth/session" && r.request().method() === "GET");
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  const verifiedSession = await periodicSession;
+  require(verifiedSession.status() === 200 && (await verifiedSession.json()).active_tenant?.tenant_id === a);
   await page.waitForTimeout(16000);
   require((await page.getByLabel("Workspace", { exact: true }).inputValue()) === demoWorkspace);
   require(!(await page.locator("#workspace-scope-note").textContent()).includes("could not be verified"));
-  require((await session(page)).active_tenant?.tenant_id === a);
+  require((await page.getByLabel("Organization", { exact: true }).inputValue()) === a);
+  require(page.url() === origin + "/today");
   stage = "membership revocation and tenant suspension";
   control("revoke");
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
