@@ -89,3 +89,27 @@ it("returns failures once and allows the next independently authorized request",
   expect((await sessionFetch("/next")).status).toBe(503);
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+it("holds the slot through the response body while preserving it for the caller", async () => {
+  let finish!: () => void;
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("synthetic"));
+      finish = () => controller.close();
+    },
+  });
+  const fetcher = vi.fn(
+    async (input: RequestInfo | URL) =>
+      new Response(input === "/stream" ? body : "next"),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  const first = sessionFetch("/stream");
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+  const second = sessionFetch("/next");
+  await Promise.resolve();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  finish();
+  expect(await (await first).text()).toBe("synthetic");
+  expect(await (await second).text()).toBe("next");
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});

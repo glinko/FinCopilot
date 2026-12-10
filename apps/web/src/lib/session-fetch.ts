@@ -43,7 +43,12 @@ export async function sessionFetch(
   try {
     await abortable(previous, signal);
     signal?.throwIfAborted();
-    return await abortable(fetch(input, init), signal);
+    const response = await abortable(fetch(input, init), signal);
+    // fetch resolves at headers. Keep the slot until the bounded API body has
+    // finished, so the server can release request-scoped dependencies too.
+    // A clone preserves the original Response/URL and readable body for callers.
+    await abortable(response.clone().arrayBuffer(), signal);
+    return response;
   } finally {
     // An aborted queued request must not let later requests overtake the one
     // still running. An aborted in-flight request cannot hold a new scope hostage.

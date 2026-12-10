@@ -1033,7 +1033,7 @@ try {
     const url = new URL(r.url());
     return url.origin === origin && url.pathname === "/api/v1/workspaces/scope" &&
       demoWorkspace && url.searchParams.get("workspace_id") === demoWorkspace;
-  });
+  }).then((response) => ({ response }), () => ({ response: null }));
   const activationResponse = page.waitForResponse((r) => r.url() === origin + "/api/v1/demo/activate" && r.request().method() === "POST");
   await activateDemo.click();
   const activated = await activationResponse;
@@ -1044,7 +1044,9 @@ try {
   stage = "Salaried returned workspace identity";
   require(typeof demoWorkspace === "string" && demoWorkspace !== spaces[0].id);
   await page.waitForFunction((id) => document.getElementById("workspace-choice")?.value === id && document.getElementById("workspace-scope-note")?.textContent?.includes("Owner access"), demoWorkspace);
-  const scopeResponse = await activatedScope;
+  const scopeResponse = (await activatedScope).response;
+  stage = "Salaried actual scope response observed";
+  require(scopeResponse);
   stage = "Salaried verified scope HTTP " + scopeResponse.status();
   require(scopeResponse.status() === 200);
   const demoSelected = await scopeResponse.json();
@@ -1148,7 +1150,7 @@ try {
     ? error.name
     : "Error";
   process.stderr.write(
-    "Tenant identity check failed at: " + stage + " last HTTP " + lastHttp + " error " + kind + ".",
+    "Tenant identity check failed at: " + stage.replace(/[^a-zA-Z0-9 /-]/g, "-").slice(0, 180) + " last HTTP " + lastHttp + " error " + kind + ".",
   );
   process.exitCode = 1;
 } finally {
