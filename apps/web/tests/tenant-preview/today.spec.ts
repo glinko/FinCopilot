@@ -111,7 +111,7 @@ for (const failure of ["foreign", "denied"])
     await page
       .getByLabel("Organization", { exact: true })
       .selectOption("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
-    await expect(page.getByRole("alert")).toContainText("Snapshot unavailable");
+    await expect(page.getByRole("alert").filter({ hasText: "Snapshot unavailable" })).toBeVisible();
     await expect(
       page.getByText("90071992547409.93 USD", { exact: true }),
     ).toHaveCount(0);
