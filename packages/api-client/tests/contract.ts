@@ -25,6 +25,7 @@ const exact: components["schemas"]["MoneyValue"] = {
   amount_minor: "9007199254740993", currency: "USD", currency_exponent: 2,
 };
 void exact;
+void api.GET("/api/v1/staff-analysis/authority");
 // @ts-expect-error financial minor units cannot be represented by a JS Number
 const imprecise: components["schemas"]["MoneyValue"] = { ...exact, amount_minor: 9007199254740993 };
 void imprecise;

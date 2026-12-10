@@ -768,11 +768,17 @@ async def verify(engine):
             factory, Principal(id=UUID(state["actor"]), email=None), UUID(state["tenant"])
         ) as context:
             document = await staff_authority.document(context)
+            current = await staff_authority.current_authority(context)
+            assert current.agreement is not None and current.source_rights is not None
+            assert current.agreement.state == "quarantined"
+            assert current.agreement.workspace_ids == (UUID(state["records"][1]["workspace"]),)
+            assert current.source_rights.workspace_ids == current.agreement.workspace_ids
+            assert current.source_rights.active is False
             fresh = await staff_authority.agreement(
                 context,
                 staff_authority.AgreementDecision(
                     workspace_ids=(UUID(state["records"][1]["workspace"]),),
-                    expected_revision=0,
+                    expected_revision=current.agreement.revision,
                     action="accept",
                     document_id=document.document_id,
                     document_version=document.document_version,
@@ -788,7 +794,7 @@ async def verify(engine):
                 context,
                 staff_authority.SourceRightsDecision(
                     workspace_ids=fresh.workspace_ids,
-                    expected_revision=0,
+                    expected_revision=current.source_rights.revision,
                     active=True,
                     start=date(2026, 12, 1),
                     end_exclusive=date(2027, 1, 1),

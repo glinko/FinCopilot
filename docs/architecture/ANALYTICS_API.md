@@ -103,6 +103,7 @@ management and UI steps remain open. `/api/v1/staff-analysis` provides:
 | Method/path | Boundary |
 |---|---|
 | GET `/document` | Tenant-specific explicit human-review document/version/digest |
+| GET `/authority` | Own recorded agreement/source-right state and current CAS revisions; no customer selector |
 | POST `/agreement` | Customer-owned accept/refuse/withdraw; no admin acceptance or legacy backfill |
 | POST `/source-rights` | Separate explicit Mock/synthetic human-review permission |
 | POST `/delegations` | Administrator grants/revokes a bounded existing member's specialist profile |

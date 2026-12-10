@@ -144,6 +144,11 @@ class SourceRightsState(ApiModel):
     environment: Literal["synthetic"]
 
 
+class StaffAuthorityState(ApiModel):
+    agreement: AgreementState | None
+    source_rights: SourceRightsState | None
+
+
 class DelegationState(ApiModel):
     recipient_id: UUID
     customer_id: UUID
@@ -238,6 +243,10 @@ class StaffAuditPage(ApiModel):
 
 async def document(context: VerifiedTenantTransaction) -> StaffDocument:
     return StaffDocument.model_validate(await scalar(context, "SELECT app.staff_document()", {}))
+
+
+async def current_authority(context: VerifiedTenantTransaction) -> StaffAuthorityState:
+    return StaffAuthorityState.model_validate(await scalar(context, "SELECT app.staff_state()", {}))
 
 
 async def agreement(context: VerifiedTenantTransaction, value: AgreementDecision) -> AgreementState:

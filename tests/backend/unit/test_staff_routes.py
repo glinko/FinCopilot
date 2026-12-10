@@ -48,6 +48,11 @@ def staff_http(settings, monkeypatch):
         calls.append(("document", None))
         return document
 
+    async def current_authority(actual):
+        assert actual is context
+        calls.append(("current_authority", None))
+        return authority.StaffAuthorityState(agreement=None, source_rights=None)
+
     async def agreement(actual, value):
         assert actual is context
         calls.append(("agreement", value))
@@ -183,6 +188,7 @@ def staff_http(settings, monkeypatch):
     monkeypatch.setattr("fincopilot_api.workspace_authorization.resolve_scope", no_owner)
     monkeypatch.setattr("fincopilot_api.analytics_scope.select_owner", no_owner)
     app = create_app(settings)
+    monkeypatch.setattr(authority, "current_authority", current_authority)
     app.include_router(routes.router)
     app.dependency_overrides[require_principal] = lambda: principal
     headers = {"X-Tenant-Id": str(tenant), "X-Session-Generation": "d" * 64}
@@ -229,6 +235,15 @@ def test_document_is_tenant_bound_sandbox_disclosure(staff_http):
     assert response.status_code == 200, response.text
     assert response.json() == document.model_dump(mode="json")
     assert calls == [("browser", "GET"), ("document", None)]
+    assert response.headers["cache-control"] == "no-store"
+
+
+def test_current_authority_uses_only_verified_actor_and_selected_tenant(staff_http):
+    client, headers, _, _, calls = staff_http
+    response = client.get(BASE + "/authority", headers=headers)
+    assert response.status_code == 200, response.text
+    assert response.json() == {"agreement": None, "source_rights": None}
+    assert calls == [("browser", "GET"), ("current_authority", None)]
     assert response.headers["cache-control"] == "no-store"
 
 
@@ -525,6 +540,7 @@ def test_staff_schema_is_closed_and_keeps_source_credentials_out():
         BASE + suffix
         for suffix in (
             "/document",
+            "/authority",
             "/agreement",
             "/source-rights",
             "/delegations",

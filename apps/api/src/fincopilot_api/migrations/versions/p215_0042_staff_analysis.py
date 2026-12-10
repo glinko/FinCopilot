@@ -46,6 +46,7 @@ def upgrade() -> None:
         )
     for signature in (
         "staff_document()",
+        "staff_state()",
         "staff_agreement(jsonb)",
         "staff_source_rights(jsonb)",
         "staff_delegate(jsonb)",
@@ -297,6 +298,19 @@ END $$;
 """
 
 READERS = r"""
+CREATE FUNCTION app.staff_state() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE g app.staff_analysis_agreements;r app.staff_analysis_source_rights;agreement jsonb='null';rights jsonb='null';
+BEGIN
+ PERFORM app.staff_context();
+ SELECT * INTO g FROM app.staff_analysis_agreements WHERE tenant_id=app.current_tenant_id() AND customer_id=app.tenant_actor_id() FOR SHARE;
+ IF FOUND THEN agreement=to_jsonb(g)-ARRAY['tenant_id','authority'];END IF;
+ SELECT * INTO r FROM app.staff_analysis_source_rights WHERE tenant_id=app.current_tenant_id() AND customer_id=app.tenant_actor_id() FOR SHARE;
+ IF FOUND THEN rights=to_jsonb(r)-ARRAY['tenant_id','authority'];END IF;
+ -- Self-only decision metadata, including an operator's quarantine/shrink CAS.
+ -- No subject selector or financial source resolver is accepted or implied.
+ RETURN jsonb_build_object('agreement',agreement,'source_rights',rights);
+END $$;
+
 CREATE FUNCTION app.staff_eligible(p_account uuid,p_kind text,p_start date,p_end date,p_fields text[]) RETURNS boolean
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE a app.accounts;w app.workspaces;c app.connections;n app.provider_namespaces;g app.staff_analysis_agreements;r app.staff_analysis_source_rights;
@@ -418,8 +432,9 @@ BEGIN
   RAISE EXCEPTION 'Staff selection denied or unavailable' USING ERRCODE='42501';END IF;
  SELECT coalesce(jsonb_agg(item ORDER BY ordinal),'[]') INTO page FROM jsonb_array_elements(items) WITH ORDINALITY x(item,ordinal) WHERE ordinal>v_offset AND ordinal<=v_offset+v_limit;
  FOR audit_customer IN SELECT DISTINCT (item->>'customer_id')::uuid FROM jsonb_array_elements(items) x(item) LOOP
-  INSERT INTO app.staff_analysis_audit(tenant_id,actor_id,customer_id,workspace_ids,action,outcome) VALUES(app.current_tenant_id(),app.tenant_actor_id(),audit_customer,
-   ARRAY(SELECT DISTINCT (item->>'workspace_id')::uuid FROM jsonb_array_elements(items) x(item) WHERE item->>'customer_id'=audit_customer::text),'read.'||kind,'allowed');
+  INSERT INTO app.staff_analysis_audit(tenant_id,actor_id,customer_id,workspace_ids,action,outcome,revision) VALUES(app.current_tenant_id(),app.tenant_actor_id(),audit_customer,
+   ARRAY(SELECT DISTINCT (item->>'workspace_id')::uuid FROM jsonb_array_elements(items) x(item) WHERE item->>'customer_id'=audit_customer::text),'read.'||kind,'allowed',
+   (SELECT g.revision FROM app.staff_analysis_agreements g WHERE g.tenant_id=app.current_tenant_id() AND g.customer_id=audit_customer));
  END LOOP;
  RETURN jsonb_build_object('items',page,'statistics','[]'::jsonb,'total_count',n,'next_offset',CASE WHEN v_offset+v_limit<n THEN v_offset+v_limit ELSE NULL END,
   'revision',encode(sha256(convert_to(jsonb_build_array(app.tenant_actor_id(),p,proof,items)::text,'UTF8')),'hex'),

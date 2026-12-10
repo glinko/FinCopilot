@@ -157,3 +157,25 @@ Final source additionally includes unchanged-invariant owned DDL head0042 guards
 expanded real protected restore (including same-head fresh authority quarantine)
 and current documentation. Full migration/recovery, native quality and361-case
 worker regression are next; task remains in_progress until they pass.
+
+## Full-gate attempt b784537 and corrective evidence
+
+Sourceb784537 clean migration passes1/2.91s; protected real0006dump/restore upgrade
+passes1/1.61s with exact IDs/history/nulls/currency/RLS/ACL fidelity. Privacy prepare
+passes1/21.13s and actual suppress succeeds. Final verify fails with a genuine
+FinancialConflict: the new same-head fixture assumed CAS0 after erasing only the
+first workspace, but scoped cleanup correctly retains the second workspace's
+quarantined agreement/source-right rows and increments their versions. The full
+pipeline stops before quality/worker/scanner; those stages are not claimed run.
+
+Correction preserves scoped records and strictCAS: expose self/currenttenant-only
+GET/authority through the fixed staff_state function, assert quarantined retained
+workspace state, then submit its actual revisions through the real customer writer.
+No SQL backfill/reset/timeout increase is used. This also makes post-recovery own
+agreement renewal usable by a real frontend. The allowed per-customer read audit
+now persists the actual already-locked agreement revision, satisfying version
+provenance; denied reads retain no invented authorized-object revision.
+
+Local frontend regression passes134cases/22files,107.47s. Existing web TypeScript
+passes with explicit current-worktree api-client path mapping, in addition to the
+actual generated client tsc check. These tests do not replace native recovery.

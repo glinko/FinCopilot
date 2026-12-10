@@ -277,6 +277,11 @@ async def test_customer_agreement_is_explicit_versioned_and_admin_cannot_accept_
         fixture, fixture.owner_a, fixture.ledger[3]
     )
     assert accepted["revision"] == 1
+    current = await fixture.client.get(BASE + "/authority", headers=owner_headers)
+    assert current.status_code == 200, current.text
+    assert current.json()["agreement"] == accepted
+    assert current.json()["source_rights"]["revision"] == 1
+    assert "authority" not in current.json()["agreement"]
     replay = await fixture.client.post(BASE + "/agreement", headers=owner_headers, json=agreement)
     assert replay.status_code == 200 and replay.json()["revision"] == 1
     stale_version = await fixture.client.post(
@@ -291,6 +296,8 @@ async def test_customer_agreement_is_explicit_versioned_and_admin_cannot_accept_
     )
     assert stale_version.status_code == 422
     administrator_headers = await fixture.login(fixture.administrator)
+    own = await fixture.client.get(BASE + "/authority", headers=administrator_headers)
+    assert own.status_code == 200 and own.json() == {"agreement": None, "source_rights": None}
     forbidden = await fixture.client.post(
         BASE + "/agreement",
         headers=administrator_headers,
@@ -586,6 +593,8 @@ async def test_staff_query_search_count_pagination_and_minimized_customer_audit(
             "recorded_at",
         }
     assert str(fixture.administrator.id) in audit.text
+    reads = [item for item in audit.json()["items"] if item["action"] == "read.transactions"]
+    assert reads and all(item["revision"] == 1 for item in reads)
     for forbidden in (
         "merchant",
         "amount_minor",

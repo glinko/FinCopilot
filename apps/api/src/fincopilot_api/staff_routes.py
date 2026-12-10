@@ -24,6 +24,7 @@ from fincopilot_api.staff_authority import (
     SourceRightsDecision,
     SourceRightsState,
     StaffAuditPage,
+    StaffAuthorityState,
     StaffDocument,
     StaffReadPage,
     StaffReadQuery,
@@ -99,6 +100,18 @@ async def document(
 ) -> StaffDocument:
     async with operation(request, principal, tenant) as context:
         return await staff_authority.document(context)
+
+
+@router.get(
+    "/authority",
+    response_model=StaffAuthorityState,
+    operation_id="read_own_staff_analysis_authority",
+)
+async def current_authority(
+    request: Request, principal: CurrentUser, tenant: SelectedTenant
+) -> StaffAuthorityState:
+    async with operation(request, principal, tenant) as context:
+        return await staff_authority.current_authority(context)
 
 
 @router.post(
