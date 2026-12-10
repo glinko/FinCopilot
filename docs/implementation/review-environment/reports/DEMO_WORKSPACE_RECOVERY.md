@@ -201,10 +201,10 @@ separate receipt; physical-phone reproduction is not claimed.
 
 ## Actual hosted publication
 
-Source679ec099721a07795ef7da4d86f5e7f5af5d55e1is verification documentation only
-over the tested e9f60f7product/test bytes. It was merged into main and published
-as review-demo-recovery-679ec09 at2026-12-10T20:51:14.381574+00:00. Actual guarded
-deployment exits0;6services, private/public hosted browser, encrypted recovery,
+Source `679ec099721a07795ef7da4d86f5e7f5af5d55e1` adds verification documentation only
+over the tested e9f60f7 product/test bytes. It was merged into main and published
+as `review-demo-recovery-679ec09` at `2026-12-10T20:51:14.381574+00:00`. Actual guarded
+deployment exits 0; six services, private/public hosted browser, encrypted recovery,
 original data/security, credentials, source pins and schedules are verified in
 the linked receipt. Schema remains p216_0043 and all45sealed migrations match.
 No existing human dataset was reset and no human password changed. Explicit
