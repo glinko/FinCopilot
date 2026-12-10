@@ -64,7 +64,7 @@ export function usePresentationDraft(editor: PresentationEditor) {
   useLayoutEffect(() => {
     latest.current = editor;
   });
-  useEffect(
+  useLayoutEffect(
     () =>
       register?.(key, {
         label,
@@ -88,7 +88,7 @@ export function usePresentationProof(
   useLayoutEffect(() => {
     latest.current = proof;
   });
-  useEffect(
+  useLayoutEffect(
     () =>
       register?.(key, () =>
         typeof latest.current === "function"
@@ -127,6 +127,21 @@ export function PresentationProvider({
   const decide = useRef<((value: Decision) => void) | null>(null);
   const dialog = useRef<HTMLDialogElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const [commitVersion, setCommitVersion] = useState(0);
+  const afterCommit = useRef<(() => void) | null>(null);
+  const waitForCommit = useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        afterCommit.current = resolve;
+        setCommitVersion((value) => value + 1);
+      }),
+    [],
+  );
+  useLayoutEffect(() => {
+    const resolve = afterCommit.current;
+    afterCommit.current = null;
+    resolve?.();
+  }, [commitVersion]);
   const registerDraft = useCallback(
     (key: string, value: PresentationEditor) => {
       editors.current.set(key, value);
@@ -168,6 +183,8 @@ export function PresentationProvider({
     request.current?.abort();
     request.current = null;
     writing.current = false;
+    afterCommit.current?.();
+    afterCommit.current = null;
     reading.current = null;
     current.current = null;
     mustReload.current = true;
@@ -290,11 +307,9 @@ export function PresentationProvider({
                 );
                 return false;
               }
-              // A confirmed financial save can queue a React revision update.
-              // Inspect the committed proof before writing a preference.
-              await new Promise<void>((resolve) =>
-                window.requestAnimationFrame(() => resolve()),
-              );
+              // Commit this provider and its financial children together. A
+              // frame callback can run before React commits a queued save.
+              await waitForCommit();
               if (!valid()) {
                 setError(
                   "A saved edit changed the evidence. Verify refreshed data and any remaining edits before switching.",
@@ -304,9 +319,7 @@ export function PresentationProvider({
             }
           } else {
             dirty.forEach((editor) => editor.discard());
-            await new Promise<void>((resolve) =>
-              window.requestAnimationFrame(() => resolve()),
-            );
+            await waitForCommit();
           }
         }
         if (!valid()) {
@@ -351,7 +364,7 @@ export function PresentationProvider({
         }
       }
     },
-    [gateway, signature],
+    [gateway, signature, waitForCommit],
   );
   useEffect(() => {
     const generation = epoch;
@@ -363,6 +376,8 @@ export function PresentationProvider({
     return () => {
       window.clearTimeout(timer);
       ++generation.current;
+      afterCommit.current?.();
+      afterCommit.current = null;
       request.current?.abort();
       decide.current?.("cancel");
       decide.current = null;

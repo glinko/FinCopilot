@@ -111,7 +111,7 @@ CAS revision and bounded authenticated gateway; no tenant override/local choice
 storage or second financial reader is added.
 
 Financial forms register dirty/save/discard and a live actor/scope/evidence proof.
-Cancel or failed/unconfirmed save prevents switching. A frame after an editor save
+Cancel or failed/unconfirmed save prevents switching. A provider/child layout commit after an editor save
 allows the committed evidence revision to be checked before preference writes;
 changed evidence requires the refreshed view and an explicit retry. Mode changes
 do not remount a financial form. Session/principal invalidation clears client
