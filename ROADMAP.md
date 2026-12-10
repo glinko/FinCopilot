@@ -1,5 +1,16 @@
 # Financial Copilot — Development Roadmap
 
+Current development: Phase 2; P2-16 completed `implementer_verified` at
+`1516fb54fb31893b7da23a4500af6ae1df1ea6b3` under STEP_ACCEPTANCE_POLICY.
+17 of 52 listed steps closed,32pending and3partial in_progress. Mandatory progress
+remains unapproved/null. CLASSIC Personal/Household Today consumes actual P2-15
+analytics and saved-plan liquidity; P2-26 preferences and all sealed predecessors
+are preserved. Actual1581units/182web/368PG-broker,20browser, real Keycloak and
+clean/legacy upgrade/protected restore pass. See the [P2-16 report](docs/implementation/phase-02/reports/P2-16_REPORT.md).
+Operational policy/calendar configuration, MODERN, deployment and independent
+Phase2 acceptance remain separate. The following checkpoint counts are historical.
+
+
 P2-26 dashboard foundation is implementer_verified atdde832c on its separate
 branch alongside P2-12/14:1390units,299realPG/broker,147web cases, migration/restore,
 actual Keycloak and13browser scenarios pass. [Task evidence](docs/implementation/phase-02/reports/P2-26_REPORT.md)
@@ -12,7 +23,7 @@ Route `/observer` is a separate application feature; see its report for actual
 validation/publication state. This link does not assert that it is already deployed.
 
 
-Current development: Phase 2; P2-15 implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
+Historical P2-15 checkpoint: implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
 15 of 52 listed steps closed, 34 pending, 3 partial steps in_progress.
 Owner/recipient/lifecycle API, exact typed client and separate Sandbox staff reads
 are verified: 1,566 units, 361 restricted PG/RabbitMQ cases, clean/0006upgrade/

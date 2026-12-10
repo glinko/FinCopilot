@@ -1,6 +1,131 @@
 # P2-16 — Personal and Household Today interfaces
 
+## Final integrated completion — 2026-12-10
+
+Status: completed. Closure mode: implementer_verified under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md). The maintainer explicitly
+requested P2-15 integration and completion of this ordinary step; required checks
+now pass, with no unresolved scope decision. This is not independent phase acceptance.
+
+Product/backend/test source:1516fb54fb31893b7da23a4500af6ae1df1ea6b3.
+Browser/OIDC source:4e495e6d1a496bd1139c9b01096c9a4bfd2fb8d8;1516fb5 changes
+only a comment's formatting in an integration test. Apps/packages/scripts/workers/
+infrastructure/locks are byte-identical; those actual browser results are not
+relabelled as a run at a different commit. Native source remains frozen separately
+at1516fb5 and all five receipt/XML pairs were verified against that unchanged source.
+
+| Actual command / profile | Exit | Actual result |
+|---|---|---|
+| scripts/ci-check.py python |0|1581units/112.27s, zero skips;192mypy modules;289format checks,93unchanged debt;168repository checks(one existing Windows-only omission),22bootstrap,26infrastructure |
+| scripts/ci-check.py web |0|182cases/56.55s across25files; web/client types, ESLint, actual OpenAPI/generated drift checks and production build pass. One existing unused-variable warning retained |
+| verify-tenant-frontend.py |0|20actual browser cases/1.3min: responsive320/390/768/1440, keyboard/200% CSS zoom, source/currency/plan/conditional/filter/focus/scroll and404/409/503. Mobile390/desktop1440 screenshots inspected |
+| verify-tenant-identity.py |0|Actual isolated Keycloak/OIDC/PKCE, registration, current tenant/Owner/recipient/privacy; Today unknown available cash and Household removal of personal records. Owned resources cleaned |
+| verify-backend.py --isolated-only --migration-checks |0|Clean1/3.98s; actual0006 pg_dump/restore then p216_0043 upgrade/idempotence1/1.63s; stable IDs/history/nulls/exact currency/ACL/RLS |
+| Same protected privacy/restore profile |0|Prepare1/23.15s, actual suppression/verification, staff quarantine and principal presentation roundtrip pass; stopped DB readiness503/liveness200 |
+| verify-workers.py --task-checks |0|368actual restricted PostgreSQL/RabbitMQ cases/860.92s, zero failures/errors/skips; strict union includes P2-15, P2-26 and both new plan-picker identities, plus exact owned-DDL roundtrips |
+| Pinned Gitleaks8.30.1 incremental c6100b7..1516fb5 |0|No findings, redacted report; not a runtime CVE/container/dependency certification |
+
+Native private custody: /srv/fincopilot/deployment-records/
+p216-final-1516fb5-1796905859-{unit,migrations,workers}; stage logs and status JSON
+share that prefix. Complete=true, all four stages exit0. Receipt profiles unit,
+backend-clean, backend-recovery, backend-privacy-restore and workers-task-checks
+have exact current source/tree/validator/identity/counter proofs and no diagnostics.
+All protected predecessors and earlier failed logs/receipts remain intact.
+The first final Python attempt correctly failed on one missing space in a comment;
+1516fb5 fixes only that formatting, without removing a check or changing assertions.
+The known generated next-env.d.ts build delta was restored only after exact byte
+comparison; unexpected source deltas are refused by the operator pipeline.
+
+All owned criteria described below now have actual current evidence: F2-001/003/005,
+F2-024/025/050, HH-BASE-01, LIQ-01/02 and UI-01 within the defined CLASSIC scope.
+Real PG cases establish financial calculations and current authorization; synthetic
+browser fixtures establish display/controller behavior. This separation is deliberate.
+MOD-04/full cross-task story acceptance stays at integrated Phase2/P2-27/P2-50;
+the task explicitly conditions second-presentation support on its availability.
+No MODERN shell, broader sharing, planning editor or Review workflow is claimed.
+
+Documentation lifecycle: current Today/API/access/recovery/frontend handoffs,
+generated contracts, manifest, public acceptance/limitations and README/ROADMAP/
+phase pointers are updated together. The empty merge and plan-list revisions are
+sealed only after successful verification; all43 earlier hashes remain unchanged.
+Rollback keeps the compatible schema and restores application source; no applied
+migration, financial data or financial decision history is rewritten or dropped.
+
+Planning assessment:17listed completed/32pending/3partial. Mandatory denominator
+and percentage remain unapproved/null, so no50/75% planning trigger or independent
+phase closure is inferred. Existing Phase3/4 deferrals remain. P2-31/38/41 partial
+states and all predecessors remain unchanged. No next-task dispatch, production
+provider activation, public runtime deployment or main merge occurred here.
+
+
 ## Integration resumption — 2026-12-10
+
+### Integrated implementation / verification checkpoint
+
+Implementation559c991 integrates main8e4c7a7 into the existing branch. Subsequent
+dd00750 corrects only the browser's accessible combobox selector; b0fd234 and
+4e495e6 finish scoped form/focus styles and the explicit mobile saved-plan test.
+The current product/test source is4e495e6d1a496bd1139c9b01096c9a4bfd2fb8d8.
+The native integration checkout is frozen at that revision, separately from the
+sealed P2-15/P2-26 verification roots and all historical receipts.
+
+Actual checks so far: pre-freeze Ruff and strict mypy pass192source modules;
+35focused Today unit cases pass. The initial182case web run has181passed/1failed:
+its explicit stale-state fixture used a generic freshness-required code, so it was
+corrected to an actual stale code without weakening rendering assertions. Current
+TypeScript passes after explicit period/page bounds and runtime validation of JSON
+tuples widened by openapi-fetch. These early runs are not final receipt exports.
+
+At dd00750,19actual browser scenarios and the actual isolated Keycloak/PostgreSQL
+identity/privacy/Owner/recipient workflow pass. The latter now checks Today's
+unknown available cash and Household's inability to inherit personal source facts.
+At4e495e6,20actual browser scenarios pass, including the mobile saved-plan primary
+zero/reserve-shortfall and separate dated future-income scenario, retained open
+details/scroll after focus, filters/drafts, foreign source data and404/409/503.
+The ready-liquidity browser fixture proves transport/display behavior only;
+actual calculation/eligibility proof belongs to the real PG profiles below.
+Final mobile390/desktop1440 screenshots were inspected after form/focus styling;
+320/390/768/1440 and200% CSS zoom have actual browser assertions. This is not an
+OS/browser zoom or assistive-technology certification.
+
+The first browser attempt at559c991 retained18passed/1failed: exact label lookup
+could not select the already correctly named accessible combobox. Only the locator
+changed; assertions stayed. Original failed logs are retained. The first command
+using an Alembic INI failed because this repository uses programmatic configuration;
+the actual migration_head() then returned the single p216_0043. Root-only uv sync
+was corrected to --all-packages before current imports; no dependencies changed.
+
+Final actual unit/web/clean/upgrade/restore/PG-broker profiles are pending at this
+checkpoint. No completion is claimed by this interim subsection. They run in the
+existing shared lock, with no source mutation or reduced timeouts/identity sets.
+
+### Owned criteria and subsequent consumers
+
+F2-001/HH-BASE-01 use current Owner Personal/Household only; actual OIDC selection
+and backend source/tenant/consent tests cover removal rather than inherited grants.
+F2-003/F2-005 reuse actual canonical-account exclusion/qualified same-tenant Unified
+producers; this task creates no duplicate merge or freely spendable Unified cash.
+F2-024/F2-025 retain null/known-zero/current/available/debt/credit separation; exact
+cases include test_actual_cash_zero_available_and_credit_capacity_have_separate_owner_groups
+and test_actual_available_null_zero_and_reflected_hold. LIQ-01/02 retain the actual
+test_actual_conditional_income_cannot_replace_primary with primary0/shortfall200
+and conditional400, plus browser presentation of those exact server-style values.
+F2-050/UI-01 cover errors, stale qualifications, late replies and current filters;
+new plan-list cases require actual Owner/foreign/consent/worker/raw-table boundaries.
+
+USR-04-AC1–3 and USR-06-AC1–3 own the current workspace/setup/account selection and
+designation consumer, reusing guarded existing forms and provider restrictions;
+new provider/registration enrollment remains its separately mapped tasks.
+USR-07-AC1–3 / USR-08-AC1–3 consume explicit current qualification, dates, currency,
+coverage, null/partial observations and canonical source links. Actual imported
+provider/worker states retain their existing API and later integration owners.
+USR-09-AC1–3 preserve tenant/context authority and safe switches; Business/Unified
+new dashboards remain P2-17. USR-15-AC1–3 display the common exact server engine's
+observations; complete charts/comparisons/drill-down remain P2-18.
+USR-17-AC1–3/MOD-04 own the CLASSIC consumer and shared PresentationView DTO/URL/
+authority/data-revision identity here. Actual MODERN activation/full Phase2 parity
+remains P2-27/P2-50 under the task's explicit "when available" condition. No whole
+cross-task story or independent phase acceptance is declared by this checkpoint.
 
 Maintainer explicitly requested integration of merged P2-15 and completion of this
 step. Base is c6100b7 on the same branch; fetched main is8e4c7a7, with verified
@@ -32,7 +157,9 @@ report/manifest/public snapshot and current phase summary together. Future-phase
 deferrals remain; listed completion remains below50% with no approved mandatory
 percentage. No Phase2 acceptance, other task dispatch or review deployment follows.
 
-Status: in_progress; preliminary interface delivery. Date: 2026-12-10.
+## Historical preliminary record (superseded by final completion above)
+
+Status at that checkpoint: in_progress; preliminary interface delivery. Date: 2026-12-10.
 Maintainer explicitly requested continued interface development in the same branch,
 while the other agent completes P2-15 and integrates its P2-12/P2-14 work.
 This is not task completion, phase acceptance, MODERN activation or deployment.

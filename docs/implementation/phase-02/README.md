@@ -1,6 +1,17 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Current combined branch: P2-15 from main8e4c7a7 is integrated with the verified
+Current development: Phase 2; P2-16 completed `implementer_verified` at
+`1516fb54fb31893b7da23a4500af6ae1df1ea6b3` under STEP_ACCEPTANCE_POLICY.
+17 of 52 listed steps closed,32pending and3partial in_progress. Mandatory progress
+remains unapproved/null. CLASSIC Personal/Household Today consumes actual P2-15
+analytics and saved-plan liquidity; P2-26 preferences and all sealed predecessors
+are preserved. Actual1581units/182web/368PG-broker,20browser, real Keycloak and
+clean/legacy upgrade/protected restore pass. See the [P2-16 report](reports/P2-16_REPORT.md).
+Operational policy/calendar configuration, MODERN, deployment and independent
+Phase2 acceptance remain separate. The following checkpoint counts are historical.
+
+
+Historical integration checkpoint: P2-15 from main8e4c7a7 is integrated with the verified
 P2-26 foundation. P2-16 is in_progress under explicit maintainer assignment;
 16of52 listed steps are completed,32pending and4in_progress. There is still no
 approved mandatory percentage. Current integration verification and preservation
@@ -17,7 +28,7 @@ existing completion evidence and deployment remain unchanged by this work.
 
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
-Current development: Phase 2; P2-15 implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
+Historical P2-15 checkpoint: implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
 15 of 52 listed steps closed, 34 pending, 3 partial steps in_progress.
 Owner/recipient/lifecycle API, exact typed client and separate Sandbox staff reads
 are verified: 1,566 units, 361 restricted PG/RabbitMQ cases, clean/0006upgrade/
