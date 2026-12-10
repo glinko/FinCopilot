@@ -1,6 +1,9 @@
 # Review session and organization revalidation correction
 
-Status: implementer_verified; rollout pending actual publication evidence below.
+Status: implementer_verified; published review/synthetic at183bede.
+Actual [publication and preservation receipt](../SESSION_REVALIDATION_PUBLICATION.md)
+confirms207frontend/23browser plus OIDC verification,6healthy services and unchanged
+financial rows/security/human credentials. Physical-phone recheck remains separate.
 Authorized scope: investigate/fix the post-login failure on
 the existing review/synthetic site following the P2-16 publication. Base/main
 25b5ba490673518118f2dbed84dc32c7f6a4ff83; deployed source07038f7 (same product bytes).

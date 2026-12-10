@@ -1,6 +1,13 @@
 # Review deployment and recovery runbook
 
-Current verified release: `review-p216-07038f7`, source07038f7, schema
+Current verified release: `review-sessionfix-183bede`, source183bede, schema
+`p216_0043`, review/synthetic. See [actual organization revalidation publication](../implementation/review-environment/SESSION_REVALIDATION_PUBLICATION.md).
+Immutable checkout: `/srv/fincopilot/review-source-183bede`. API production source
+and its previous healthy immutable image are retained; only the web repair is
+promoted. Six healthy services and private/public hosted auth are verified, with
+data/permissions/credentials/schedules preserved. Prior release records follow.
+
+Previous verified release: `review-p216-07038f7`, source07038f7, schema
 `p216_0043`, review/synthetic. See [actual P2-16 publication](../implementation/review-environment/P2-16_PUBLICATION.md).
 Immutable checkout: `/srv/fincopilot/review-source-07038f7`. Six services and
 private/public hosted OIDC are verified; existing data/security, human credentials
