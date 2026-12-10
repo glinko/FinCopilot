@@ -663,6 +663,15 @@ try {
   await availableMetric.getByText("Unknown", { exact: true }).waitFor();
   require(await availableMetric.getByText("1.00 USD", { exact: true }).count() === 0);
   await page.getByRole("heading", { name: "Safe to Spend", exact: true }).waitFor();
+  stage = "P2-16 populated Today survives actual periodic authority checks";
+  const populatedToday = await page.getByRole("heading", { name: "Cash, debt & coverage", exact: true }).elementHandle();
+  const populatedTheme = await page.locator(".tenant-theme").elementHandle();
+  await page.waitForTimeout(32000);
+  require(await populatedToday.evaluate(element=>element.isConnected));
+  require(await populatedTheme.evaluate(element=>element.isConnected));
+  require(await page.getByRole("heading",{name:"Organization unavailable",exact:true}).count()===0);
+  require(await page.getByRole("heading",{name:"Verifying your session",exact:true}).count()===0);
+  require(await availableMetric.getByText("Unknown",{exact:true}).count()===1);
   stage = "P2-16 actual household selection cannot inherit personal records";
   await page.getByLabel("Workspace", { exact: true }).selectOption(spaces[1].id);
   await page.getByRole("heading", { name: "Your household, in view.", exact: true }).waitFor();

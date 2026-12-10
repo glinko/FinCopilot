@@ -5,6 +5,7 @@ import { useOptionalTenant } from "@/components/tenant-provider";
 import { signalTenantReset, subscribeTenantReset } from "@/lib/tenant-events";
 import { browserIdentity } from "@/lib/tenants";
 import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
+import { verificationFetch } from "@/lib/verification-fetch";
 
 export function SessionGuard({
   children,
@@ -46,7 +47,7 @@ export function SessionGuard({
         if (alive && request === generation) invalidate();
       }, 4000);
       try {
-        const response = await fetch("/api/auth/session", {
+        const response = await verificationFetch("/api/auth/session", {
           cache: "no-store",
           signal: abort.signal,
         });

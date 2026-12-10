@@ -130,6 +130,11 @@ are unmounted on verification/switch/error/revocation/logout, including their dr
 No persistent cache, localStorage/sessionStorage, token or selected-ID persistence
 is added. Focus/pageshow/visible-tab and15-second checks revalidate; BroadcastChannel
 transmits only a reset hint to other tabs, never an identity, grant or configuration.
+Session/tenant GET503 may be retried at most three times with150/300ms backoff
+inside that same abort/deadline. This is pending verification, not an extended
+session or cached authorization. Denials/conflicts, malformed responses, network
+errors and writes are not replayed; cancellation prevents any later retry. Genuine
+failure or expiry of the original deadline still removes protected content.
 Browsers cannot retroactively retract previously served data; the API remains the
 authorization boundary. A future financial read must add fresh server authorization.
 

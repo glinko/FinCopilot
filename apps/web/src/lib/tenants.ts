@@ -1,4 +1,5 @@
 import { createApiClient, type components } from "@fincopilot/api-client";
+import { verificationFetch } from "./verification-fetch";
 
 export type Tenant = components["schemas"]["TenantSummary"];
 export type Configuration = components["schemas"]["TenantConfiguration"];
@@ -192,7 +193,10 @@ export interface TenantGateway {
   ): Promise<Configuration>;
 }
 function api() {
-  return createApiClient({ baseUrl: window.location.origin });
+  return createApiClient({
+    baseUrl: window.location.origin,
+    fetch: verificationFetch,
+  });
 }
 function check(status: number): never {
   throw new TenantError(status === 401);

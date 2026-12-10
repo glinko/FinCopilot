@@ -13,6 +13,11 @@ Current/available cash, liabilities, net position, spending, income and cash
 movement stay distinct. Complete values and observed subsets retain their server
 qualification; null never becomes zero. Source evaluation time is not freshness.
 Canonical account/history links and current usage/setup forms are reused.
+The five analytics reads run sequentially under the existing overall12second
+deadline. Each holds the same browser-session authority lock; concurrent fan-out
+would reserve small-pool connections for lock waiters and obstruct metadata
+verification. Denial or abort stops the sequence. No SQL deadline or pool capacity
+is increased, and no financial decision/write is retried.
 
 The bounded current-Owner `/plans/list` reuses `planning_plan_read` for each own
 same-tenant plan and intersects selected accounts/currency before delivery.

@@ -163,29 +163,44 @@ export async function readTodayAnalytics(
     signal,
     cache: "no-store" as const,
   };
-  const [balances, spending, cashflow, insights, plans] = await Promise.all([
-    api.POST("/api/v1/analytics/owner/balances", options),
-    api.POST("/api/v1/analytics/owner/spending", {
+  // Each read holds the same browser-session authority transaction. Fan-out
+  // would occupy the small shared SQL pool with waiters on that one lock,
+  // starving session/tenant verification instead of running calculations faster.
+  const balances = result(
+    await api.POST("/api/v1/analytics/owner/balances", options),
+  );
+  signal.throwIfAborted();
+  const spending = result(
+    await api.POST("/api/v1/analytics/owner/spending", {
       ...options,
       body: { query, period: "month" },
     }),
-    api.POST("/api/v1/analytics/owner/cashflow", {
+  );
+  signal.throwIfAborted();
+  const cashflow = result(
+    await api.POST("/api/v1/analytics/owner/cashflow", {
       ...options,
       body: { query, period: "month" },
     }),
-    api.POST("/api/v1/analytics/owner/insights/page", {
+  );
+  signal.throwIfAborted();
+  const insights = result(
+    await api.POST("/api/v1/analytics/owner/insights/page", {
       ...options,
       body: { query, limit: 25 },
     }),
-    api.POST("/api/v1/analytics/owner/plans/list", options),
-  ]);
+  );
+  signal.throwIfAborted();
+  const plans = result(
+    await api.POST("/api/v1/analytics/owner/plans/list", options),
+  );
   return validateTodayAnalytics(
     {
-      balances: result(balances),
-      spending: result(spending),
-      cashflow: result(cashflow),
-      insights: result(insights),
-      plans: result(plans),
+      balances,
+      spending,
+      cashflow,
+      insights,
+      plans,
     },
     query,
     tenant,

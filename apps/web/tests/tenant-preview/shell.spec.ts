@@ -2,23 +2,87 @@ import { test, expect, type Page } from "@playwright/test";
 const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
-test("principal presentation settings preserve responsive drafts and server choice", async ({ page }) => {
+for (const busy of ["session", "organization"])
+  test(`temporary ${busy}503 preserves mobile organization and draft during focus verification`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/settings");
+    await choose(page);
+    const draft = page.getByLabel("Preferred presentation");
+    await draft.selectOption("CLASSIC");
+    const element = await draft.elementHandle();
+    let failures = busy === "session" ? 2 : 1;
+    const route =
+      busy === "session" ? "**/api/auth/session" : "**/api/v1/tenants?*";
+    await page.route(route, async (request) => {
+      if (failures > 0) {
+        failures--;
+        await request.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: "{}",
+        });
+      } else await request.continue();
+    });
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => failures).toBe(0);
+    await page.waitForTimeout(700);
+    await expect(draft).toHaveValue("CLASSIC");
+    expect(await element!.evaluate((node) => node.isConnected)).toBe(true);
+    await expect(
+      page.getByRole("heading", {
+        name: "Organization unavailable",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", {
+        name: "Verifying your session",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    await expect(page.locator(".tenant-theme")).toHaveAttribute(
+      "style",
+      /--blue/,
+    );
+  });
+
+test("principal presentation settings preserve responsive drafts and server choice", async ({
+  page,
+}) => {
   await page.goto("/settings");
   await choose(page);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(page.getByLabel("Preferred presentation")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    ).toBe(true);
   }
   await page.getByLabel("Preferred presentation").selectOption("CLASSIC");
-  await page.evaluate(() => window.dispatchEvent(new Event("fincopilot-session-verified")));
-  await expect(page.getByLabel("Preferred presentation")).toHaveValue("CLASSIC");
-  await page.getByRole("button", { name: "Save presentation", exact: true }).click();
-  await expect(page.getByText("Presentation preference saved.", { exact: true })).toBeVisible();
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("fincopilot-session-verified")),
+  );
+  await expect(page.getByLabel("Preferred presentation")).toHaveValue(
+    "CLASSIC",
+  );
+  await page
+    .getByRole("button", { name: "Save presentation", exact: true })
+    .click();
+  await expect(
+    page.getByText("Presentation preference saved.", { exact: true }),
+  ).toBeVisible();
   await choose(page, B);
-  await expect(page.getByLabel("Preferred presentation")).toHaveValue("CLASSIC");
+  await expect(page.getByLabel("Preferred presentation")).toHaveValue(
+    "CLASSIC",
+  );
   await page.reload();
-  await expect(page.getByLabel("Preferred presentation")).toHaveValue("CLASSIC");
+  await expect(page.getByLabel("Preferred presentation")).toHaveValue(
+    "CLASSIC",
+  );
 });
 async function choose(page: Page, id = A) {
   await expect(page.getByLabel("Organization", { exact: true })).toBeEnabled();
