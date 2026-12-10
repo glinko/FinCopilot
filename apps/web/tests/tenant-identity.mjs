@@ -46,7 +46,10 @@ async function context() {
       financialResponses.set(kind, response.status());
     }
     if (url.origin === origin && url.pathname.startsWith("/api/") && response.status() >= 500) {
-      serverFailures.push(response.status());
+      // Closed route categories only: never print a URL, identifier or payload.
+      const operation = ["/api/auth/session", "/api/v1/workspaces", "/api/v1/workspaces/scope", "/api/v1/demo/activate", "/api/v1/demo/profiles", "/api/v1/demo/current", "/api/v1/accounts", "/api/v1/transactions", "/api/v1/summary/cash"].includes(url.pathname)
+        ? url.pathname : url.pathname.startsWith("/api/v1/analytics/owner/") ? "owner-analytics" : "other";
+      serverFailures.push(response.status() + ":" + operation + ":" + (stage === "actual Salaried demo activation and workspace retention" ? "activation" : "other-scenario"));
     }
   });
   return c;
