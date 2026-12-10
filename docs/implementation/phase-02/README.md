@@ -1,5 +1,12 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
+Current combined branch: P2-15 from main8e4c7a7 is integrated with the verified
+P2-26 foundation. P2-16 is in_progress under explicit maintainer assignment;
+16of52 listed steps are completed,32pending and4in_progress. There is still no
+approved mandatory percentage. Current integration verification and preservation
+of both sealed schema branches are recorded in [P2-16](reports/P2-16_REPORT.md).
+The checkpoint counts and next-task wording below are historical source receipts.
+
 Parallel dashboard foundation: P2-26 is completed implementer_verified atdde832c;
 see [report](reports/P2-26_REPORT.md) and [shared contract](../../architecture/PRESENTATION_CONTRACT.md).
 1390units/299realPG-broker/147web and actual migration/restore/Keycloak/13browser

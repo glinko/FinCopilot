@@ -1,5 +1,14 @@
 # Access and audit controls — P0-11
 
+## P2-16 current Owner plan picker
+
+Today uses existing browser/CSRF proof and Owner analytics selection. A bounded
+SQL function reuses planning_plan_read for each own same-tenant plan, including
+current source/financial-consent checks. The service intersects selected accounts
+and currency before returning bodies. Only function execution is added; PUBLIC,
+worker execution and raw plan-table access remain denied. No new financial grant,
+plan mutation, source refresh or staff/recipient impersonation is introduced.
+
 ## P2-26 principal presentation metadata
 
 The [presentation contract](../architecture/PRESENTATION_CONTRACT.md) defines a

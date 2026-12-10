@@ -652,6 +652,27 @@ http
       }
       return;
     }
+    if (state.today && url.pathname.startsWith("/api/v1/analytics/owner/")) {
+      if (req.method !== "POST" || req.headers["x-tenant-id"] !== active?.tenant_id || req.headers["x-session-generation"] !== proof() || req.headers["x-csrf-token"] !== proof()) { send(404, {}); return; }
+      let raw = ""; for await (const chunk of req) { raw += chunk; if (raw.length > 4096) { send(413, {}); return; } }
+      let body; try { body = JSON.parse(raw); } catch { send(422, {}); return; }
+      const q = body.query;
+      if (!q || q.workspace_ids.length !== 1 || !todaySpaces.includes(q.workspace_ids[0])) { send(404, {}); return; }
+      if (state.analyticsMode) { send(Number(state.analyticsMode), {}); return; }
+      const currency = q.currency ?? "USD", amount = (amount_minor) => ({ amount_minor, currency, currency_exponent: 2 });
+      const stamp = "a".repeat(64), instant = "2026-12-10T10:00:00Z";
+      const envelope = { scope_key: stamp, authority_revision: stamp, revision: stamp, evaluated_at: instant, rule_version: "explicit-synthetic-fixture" };
+      const request = { start: q.start, end_exclusive: q.end_exclusive, basis: q.basis, period: "month", purpose_workspaces: null, purposes: null };
+      const metric = { metric_id: "fixture", observed: amount("12345"), complete: null, status: "not_ready", warnings: [], missing_requirements: ["metric_policy_unconfigured"], known_accounts: 1, eligible_accounts: 2, missing_account_ids: [], observation_ids: [], transaction_ids: [], comparison_eligible: false };
+      const suffix = url.pathname.slice("/api/v1/analytics/owner/".length);
+      if (suffix === "balances") send(200, { ...envelope, report: { request: { evaluated_at: instant, history_start: null, history_end_exclusive: null }, groups: [{ currency, currency_exponent: 2, workspace_id: q.workspace_ids[0], account_ids: [], cash_current: metric, cash_available: { ...metric, observed: null }, liabilities: { ...metric, observed: amount("500") }, net_position: { ...metric, observed: null }, debt_overpayment: null, warnings: [] }], workspace_groups: [], accounts: [], rule_version: "fixture" }, accounts_truncated: false, reconciliation: [] });
+      else if (suffix === "spending") send(200, { ...envelope, source_revision: stamp, report: { request, groups: [], rule_version: "fixture" } });
+      else if (suffix === "cashflow") send(200, { ...envelope, source_revision: stamp, income: { request, groups: [], rule_version: "fixture" }, cash: { request: { start: q.start, end_exclusive: q.end_exclusive, period: "month" }, groups: [], rule_version: "fixture" } });
+      else if (suffix === "insights/page") send(200, { items: [], next_cursor: null });
+      else if (suffix === "plans/list") send(200, []);
+      else { ++forbidden; send(503, {}); }
+      return;
+    }
     // Synthetic empty workspace surface; real ownership/writes are exercised
     // only by the separately hosted PostgreSQL/Keycloak workflow.
     if (

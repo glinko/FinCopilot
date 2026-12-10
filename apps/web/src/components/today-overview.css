@@ -1,6 +1,131 @@
 .today-overview {
   margin-bottom: 28px;
 }
+.today-analytics {
+  margin-bottom: 30px;
+}
+.today-analytics > .panel {
+  margin: 20px 0;
+}
+.today-filters {
+  padding: 24px;
+}
+.today-filter-fields,
+.today-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.today-filter-fields label,
+.today-analytics fieldset label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  min-width: 0;
+}
+.today-analytics input,
+.today-analytics select {
+  max-width: 100%;
+  min-width: 0;
+}
+.today-analytics input[type="checkbox"] {
+  width: auto;
+  margin: 0 8px 0 0;
+}
+.today-analytics details {
+  margin: 18px 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.today-analytics summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+}
+.today-analytics fieldset {
+  border: 1px solid var(--line);
+  padding: 15px;
+  margin: 16px 0;
+}
+.today-analytics fieldset label {
+  flex-direction: row;
+  align-items: baseline;
+  margin: 8px 0;
+}
+.today-analytics button {
+  min-height: 40px;
+}
+.today-metric-group {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 20px;
+}
+.today-metric {
+  min-width: 0;
+  padding: 12px 0;
+}
+.today-metric h4 {
+  font-size: 14px;
+  margin: 0;
+}
+.today-metric p,
+.today-reasons {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.today-metric .today-money {
+  font-size: clamp(20px, 2vw, 27px);
+  color: var(--ink);
+}
+.today-reasons {
+  padding-left: 18px;
+  margin-top: 8px;
+}
+.today-observed strong {
+  display: block;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.today-evidence-row,
+.today-insight-list > li {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.today-insight-list {
+  list-style: none;
+  padding: 0;
+}
+.today-insight-list h4 {
+  font-size: 14px;
+}
+.today-insight-list p,
+.today-plan-facts {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.today-plan-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.today-plan-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.today-refresh-status {
+  min-height: 20px;
+}
+@media (max-width: 650px) {
+  .today-filter-fields,
+  .today-metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .today-filters {
+    padding: 18px;
+  }
+}
 .today-overview-heading,
 .today-section-heading,
 .today-card-top {

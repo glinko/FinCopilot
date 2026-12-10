@@ -79,6 +79,7 @@ an explicit review, settlement or durable refresh.
 | Prefix | Operations |
 |---|---|
 | `/plans` | `/prepare` current proof without writing, `/read`, `/write`, `/calendar`, `/history` |
+| `/plans/list` | Current Owner saved plans for selected workspace/accounts/currency; bounded to the existing25 plans, no write/refresh |
 | `/occurrences` | `/read`, `/write`, `/settle` with source revision when matched |
 | `/liquidity` | Current qualified primary/conditional estimate for the explicit plan ID |
 | `/recurring` | `/page`, `/read`, `/refresh`, `/review`, `/history` |

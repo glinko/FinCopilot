@@ -1,5 +1,13 @@
 # Review deployment and recovery runbook
 
+P2-16 integration adds single-head p216_0043 after the empty p216_merge1 join of
+sealed p215_0042 and p226_pref1. Preserve both predecessor bodies/parents and their
+history.0043 adds only the Owner plan-picker read function; no rows are rewritten.
+Use the protected full upgrade/restore/quarantine procedure below before traffic.
+Rollback compatible application source while keeping schema/data; do not downgrade
+sealed branches or drop presentation/planning/staff records. This is source guidance,
+not permission or evidence of a review deployment.
+
 Source0042 adds a required protected-recovery step; this paragraph does not claim
 that0042 is deployed. Keep restored databases offline from application and worker
 traffic until migration and `privacy_lifecycle.replay_authority` finish. That

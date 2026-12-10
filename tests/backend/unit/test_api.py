@@ -126,6 +126,7 @@ def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
         "/api/v1/analytics/owner/insights/history",
         "/api/v1/analytics/owner/plans/prepare",
         "/api/v1/analytics/owner/plans/read",
+        "/api/v1/analytics/owner/plans/list",
         "/api/v1/analytics/owner/plans/write",
         "/api/v1/analytics/owner/occurrences/read",
         "/api/v1/analytics/owner/occurrences/write",

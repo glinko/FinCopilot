@@ -23,10 +23,12 @@ export function TodayOverview({
   context,
   state,
   facts,
+  analytics = false,
 }: {
   context: Workspace;
   state: TodayState;
   facts: TodayFacts | null;
+  analytics?: boolean;
 }) {
   const household = context.type === "household";
   const ready = state === "ready" && facts !== null;
@@ -281,27 +283,29 @@ export function TodayOverview({
               </div>
             </>
           )}
-          <section
-            className="today-next"
-            aria-label="Additional financial views"
-          >
-            <article className="panel today-unavailable">
-              <span className="eyebrow">PLANNING ESTIMATE</span>
-              <h3>Safe to Spend</h3>
-              <p>Not available in this preview yet.</p>
-              <span className="today-caption">
-                A recorded balance is not a spending allowance.
-              </span>
-            </article>
-            <article className="panel today-unavailable">
-              <span className="eyebrow">FINANCIAL ANALYTICS</span>
-              <h3>Income, spending & insights</h3>
-              <p>Not available in this preview yet.</p>
-              <span className="today-caption">
-                No totals are inferred from a limited transaction page.
-              </span>
-            </article>
-          </section>
+          {!analytics && (
+            <section
+              className="today-next"
+              aria-label="Additional financial views"
+            >
+              <article className="panel today-unavailable">
+                <span className="eyebrow">PLANNING ESTIMATE</span>
+                <h3>Safe to Spend</h3>
+                <p>Not available in this preview yet.</p>
+                <span className="today-caption">
+                  A recorded balance is not a spending allowance.
+                </span>
+              </article>
+              <article className="panel today-unavailable">
+                <span className="eyebrow">FINANCIAL ANALYTICS</span>
+                <h3>Income, spending & insights</h3>
+                <p>Not available in this preview yet.</p>
+                <span className="today-caption">
+                  No totals are inferred from a limited transaction page.
+                </span>
+              </article>
+            </section>
+          )}
         </>
       )}
     </section>

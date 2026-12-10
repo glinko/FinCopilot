@@ -1,10 +1,10 @@
 # Frontend setup and verification
 
-P2-16 preliminary CLASSIC Personal/Household Today: see the
+P2-16 CLASSIC Personal/Household Today: see the
 [current presentation boundary and P2-15 integration handoff](../architecture/TODAY_PRESENTATION.md).
-Existing scoped DTO observations are displayed without a new calculator; current
-balances have unverified freshness and are not spendable cash. P2-16 remains in
-progress until the actual analytics integration and mandatory acceptance pass.
+Current Owner analytics and saved-plan liquidity retain exact server values,
+readiness and explicit unknown states. No frontend calculator or invented policy.
+See the task report for actual verification/status; MODERN remains P2-27.
 
 P1-20 source: see the [financial browser contract](../architecture/FINANCIAL_BROWSER.md)
 for the current local-history and narrow recipient surfaces. Run

@@ -654,10 +654,15 @@ try {
   stage = "P2-16 actual personal source observations, not available cash";
   await page.goto(origin + "/today");
   await page.getByRole("heading", { name: "Your account snapshot.", exact: true }).waitFor();
-  await page.getByText("1.00 USD", { exact: true }).waitFor();
+  await page.locator(".today-cash-grid").getByText("1.00 USD", { exact: true }).waitFor();
   await page.getByText("Freshness unverified", { exact: true }).waitFor();
   await page.getByText("Observation time unknown", { exact: true }).waitFor();
   await page.getByText("−90071992547409.93 USD", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Cash, debt & coverage", exact: true }).waitFor();
+  const availableMetric = page.locator(".today-metric").filter({ has: page.getByRole("heading", { name: "Available cash", exact: true }) });
+  await availableMetric.getByText("Unknown", { exact: true }).waitFor();
+  require(await availableMetric.getByText("1.00 USD", { exact: true }).count() === 0);
+  await page.getByRole("heading", { name: "Safe to Spend", exact: true }).waitFor();
   stage = "P2-16 actual household selection cannot inherit personal records";
   await page.getByLabel("Workspace", { exact: true }).selectOption(spaces[1].id);
   await page.getByRole("heading", { name: "Your household, in view.", exact: true }).waitFor();

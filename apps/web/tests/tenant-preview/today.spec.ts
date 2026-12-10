@@ -119,3 +119,34 @@ for (const failure of ["foreign", "denied"])
       page.getByText("Synthetic personal account", { exact: true }),
     ).toHaveCount(0);
   });
+
+test("analytics filters retain explicit drafts and healthy focus DOM; denial clears source facts", async ({ page }) => {
+  await page.goto("/today");
+  await page.getByLabel("Organization", { exact: true }).selectOption("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+  const cards = page.getByRole("heading", { name: "Cash, debt & coverage", exact: true });
+  await expect(cards).toBeVisible();
+  await expect(page.getByText("Complete value not established", { exact: false })).toHaveCount(4);
+  await page.getByLabel("Reporting currency", { exact: true }).selectOption("EUR");
+  await cards.evaluate((node) => node.setAttribute("data-live-proof", "retained"));
+  const refreshed = page.waitForResponse((r) => new URL(r.url()).pathname.endsWith("/analytics/owner/balances"));
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await refreshed; await page.waitForLoadState("networkidle");
+  await expect(cards).toHaveAttribute("data-live-proof", "retained");
+  await expect(page.getByLabel("Reporting currency", { exact: true })).toHaveValue("EUR");
+  const selected = page.waitForRequest((r) => new URL(r.url()).pathname.endsWith("/analytics/owner/balances") && r.postDataJSON().query.currency === "EUR");
+  await page.getByRole("button", { name: "Apply report selection", exact: true }).click(); await selected;
+  await expect(page.getByText("123.45 EUR", { exact: true })).toBeVisible();
+  await page.route("**/api/v1/analytics/owner/**", (route) => route.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await page.getByRole("button", { name: "Reload current analytics", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Snapshot unavailable", exact: true })).toBeVisible();
+  await expect(page.getByText("123.45 EUR", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Synthetic personal account", exact: true })).toHaveCount(0);
+});
+
+for (const code of [409, 503]) test(`analytics ${code} remains explicit without fabricated totals`, async ({ page, request }) => {
+  await request.post("/api/v1/_fixture", { data: { today: true, analyticsMode: code } });
+  await page.goto("/today");
+  await page.getByLabel("Organization", { exact: true }).selectOption("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+  await expect(page.getByRole("alert").filter({ hasText: code === 409 ? "The source or selection changed" : "Analytics are unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cash, debt & coverage", exact: true })).toHaveCount(0);
+});

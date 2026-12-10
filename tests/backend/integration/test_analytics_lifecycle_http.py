@@ -5,8 +5,9 @@ from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import attribution
+from fincopilot_api import attribution, privacy
 from fincopilot_api.balance_analytics import ReportingCalendar
+from sqlalchemy import text
 from test_analytics_scope import PROJECTION_FIELDS
 from test_analytics_scope import granted_parts as granted_parts
 from test_attribution import reviewed as reviewed
@@ -14,10 +15,70 @@ from test_finance import ledger as ledger
 from test_liquidity import NOW, PROFILE, setup
 from test_planning_inputs import occurrence_data, plan_data
 from test_planning_inputs import planning_ledger as planning_ledger
+from test_privacy import clear_financial_consent
 from test_privacy import privacy_http as privacy_http
 
 pytestmark = pytest.mark.integration
 BASE = "/api/v1/analytics/owner"
+
+
+async def test_today_plan_picker_reads_current_owner_only_and_does_not_write(
+    privacy_http, planning_ledger
+):
+    ledger = planning_ledger
+    _, plan = await setup(ledger)
+    client, login, actor, stranger, *_ = privacy_http
+    headers = await login(actor)
+    body = {"query": query(ledger)}
+    first = await client.post(BASE + "/plans/list", headers=headers, json=body)
+    assert first.status_code == 200, first.text
+    assert [row["id"] for row in first.json()] == [str(plan.id)]
+    assert first.json()[0]["owner_id"] == str(actor.id)
+    assert first.json()[0]["revision"] == plan.revision
+    again = await client.post(BASE + "/plans/list", headers=headers, json=body)
+    assert again.status_code == 200 and again.json() == first.json()
+    wrong = await client.post(
+        BASE + "/plans/list", headers={**headers, "X-Tenant-Id": str(uuid4())}, json=body
+    )
+    assert wrong.status_code == 404 and "items" not in wrong.json()
+    headers = await login(stranger)
+    denied = await client.post(BASE + "/plans/list", headers=headers, json=body)
+    assert denied.status_code == 404 and str(plan.id) not in denied.text
+
+
+async def test_today_plan_picker_rechecks_source_consent_and_has_no_worker_or_raw_table_grant(
+    privacy_http, planning_ledger
+):
+    ledger = planning_ledger
+    await setup(ledger)
+    client, login, actor, *_ = privacy_http
+    headers = await login(actor)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        assert not (
+            await context.session.execute(
+                text(
+                    "SELECT has_function_privilege('fincopilot_worker','app.planning_plan_list(uuid)','EXECUTE')"
+                )
+            )
+        ).scalar_one()
+        assert not (
+            await context.session.execute(
+                text("SELECT has_table_privilege('fincopilot_app','app.planning_plans','SELECT')")
+            )
+        ).scalar_one()
+        consent = next(
+            value
+            for value in await privacy.list_consents(context, limit=100)
+            if value.workspace_id == ledger[3].id and value.purpose == "financial_data"
+        )
+        await privacy.revoke(context, consent.id)
+    try:
+        denied = await client.post(
+            BASE + "/plans/list", headers=headers, json={"query": query(ledger)}
+        )
+        assert denied.status_code == 404
+    finally:
+        await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
 
 
 def query(ledger):

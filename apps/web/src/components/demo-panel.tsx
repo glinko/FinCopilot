@@ -6,6 +6,7 @@ import type { components } from "@fincopilot/api-client";
 import { useWorkspaces } from "@/components/workspace-provider";
 import { AccountDesignation } from "./account-setup";
 import { TodayOverview } from "./today-overview";
+import { TodayAnalytics } from "./today-analytics";
 import { todayContext, validateTodayFacts } from "@/lib/today";
 import { checkResponse, csrfHeaders, workspaceApi } from "@/lib/workspaces";
 
@@ -45,6 +46,9 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
   const scopeKey = `${tenantScope.tenant}:${tenantScope.sessionGeneration}:${mode}:${workspaceIds}`;
   const displayStatus = workspaceStatus === "error" ? "error"
     : workspaceStatus !== "ready" || loadedScope !== scopeKey ? "loading" : status;
+  const denyOverview = useCallback(() => {
+    setAccounts([]); setTransactions([]); setSummary(null); setStatus("error");
+  }, []);
 
   const load = useCallback(async (nextOffset: number, signal: AbortSignal) => {
     if (workspaceStatus !== "ready" || !mode) return;
@@ -70,6 +74,9 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
     if (!t.data) checkResponse(t.response.status);
     if (s && !s.data) checkResponse(s.response.status);
     if (signal.aborted || !isCurrent()) return;
+    if (overviewId && (a.data!.some((item) => !workspaceIds.split(",").includes(item.source_workspace_id)) ||
+        t.data!.some((item) => !workspaceIds.split(",").includes(item.source_workspace_id))))
+      throw new Error("Workspace scope changed");
     if (overviewId && nextOffset === 0 && s?.data)
       validateTodayFacts(tenantScope.tenant, {
         tenant_id: tenantScope.tenant, mode,
@@ -191,8 +198,17 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
   }
 
   return <>
-    {overviewWorkspace && <TodayOverview context={overviewWorkspace} state={displayStatus}
+    {overviewWorkspace && <TodayOverview context={overviewWorkspace} state={displayStatus} analytics
       facts={displayStatus === "ready" && summary ? { accounts, transactions, cash: summary } : null} />}
+    {overviewWorkspace && displayStatus === "ready" && (accounts.length > 0 || transactions.length > 0 || !!summary?.groups.length) && <TodayAnalytics
+      key={`${tenantScope.actor}:${scopeKey}`} context={overviewWorkspace} accounts={accounts}
+      hasMore={hasMore && !paging} onAccessLost={denyOverview} more={() => {
+        const signal = current.current?.signal;
+        if (!signal || paging) return;
+        setPaging(true);
+        void load(offset, signal).catch(() => { if (!signal.aborted && isCurrent()) denyOverview(); })
+          .finally(() => setPaging(false));
+      }} />}
     <section className="panel demo-panel" aria-label="Synthetic financial demo">
     <span className="badge neutral-badge">SYNTHETIC DATA ONLY</span>
     <h2>{view === "today" ? "Your demo activity" : "Authorized accounts"}</h2>

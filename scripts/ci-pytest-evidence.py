@@ -1728,7 +1728,14 @@ PRESENTATION_IDENTITIES = frozenset(
         "test_no_actor_denied_and_no_financial_mutation",
     )
 )
-TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | PRESENTATION_IDENTITIES
+TODAY_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_analytics_lifecycle_http", name)
+    for name in (
+        "test_today_plan_picker_reads_current_owner_only_and_does_not_write",
+        "test_today_plan_picker_rechecks_source_consent_and_has_no_worker_or_raw_table_grant",
+    )
+)
+TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | PRESENTATION_IDENTITIES | TODAY_IDENTITIES
 WORKER_TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | WORKER_ANALYTICS_REGRESSIONS
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
@@ -1755,6 +1762,7 @@ REQUIRED_INTEGRATION = (
     | ANALYTICS_API_IDENTITIES
     | WORKER_ANALYTICS_REGRESSIONS
     | PRESENTATION_IDENTITIES
+    | TODAY_IDENTITIES
 )
 MINIMUM_CASES = {
     "unit": 296,

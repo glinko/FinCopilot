@@ -213,7 +213,11 @@ async def prepare_plan(
         )
 
 
-@router.post("/plans/list", response_model=tuple[planning_inputs.PlanView, ...], operation_id="list_owner_plans")
+@router.post(
+    "/plans/list",
+    response_model=tuple[planning_inputs.PlanView, ...],
+    operation_id="list_owner_plans",
+)
 async def list_plans(
     request: Request, principal: CurrentUser, tenant: SelectedTenant, value: OwnerRequest
 ) -> tuple[planning_inputs.PlanView, ...]:

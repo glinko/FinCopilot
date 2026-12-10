@@ -10,7 +10,6 @@ from fincopilot_financial_domain import planning_inputs as domain
 from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialValidation
 from fincopilot_financial_domain.money import Money
 from pydantic import Field, StrictBool, field_validator, model_validator
-from sqlalchemy import text
 
 from fincopilot_api.analytics_scope import OwnerSelection, current_owner, scalar
 from fincopilot_api.contracts import ApiModel, UtcDatetime
@@ -272,10 +271,14 @@ async def list_plans(
     context: VerifiedTenantTransaction, selection: OwnerSelection
 ) -> tuple[PlanView, ...]:
     selection = await _selected(context, selection)
-    rows = (await context.session.execute(
-        text("SELECT app.planning_plan_list(:workspace)"),
+    rows = await scalar(
+        context,
+        "SELECT coalesce(jsonb_agg(value ORDER BY value->>'id'),'[]'::jsonb) "
+        "FROM app.planning_plan_list(:workspace) AS plans(value)",
         {"workspace": selection.query.workspace_ids[0]},
-    )).scalars().all()
+    )
+    if not isinstance(rows, list):
+        raise FinancialValidation("Invalid planning collection")
     result = []
     for raw in rows:
         value = PlanView.model_validate(raw)

@@ -1,4 +1,51 @@
-# CLASSIC Today — preliminary P2-16 handoff
+# CLASSIC Today — P2-16
+
+## Current P2-15 integration
+
+The integrated Today consumes generated Owner analytics DTOs. Reporting uses
+explicit date-only bounds, currency, account activity/economic-purpose basis and
+optional account selection. Default dates cover the current UTC month through
+today (exclusive end tomorrow); these dates are a reporting selection, not a
+trusted financial calendar. Apply changes explicitly. No client financial sums,
+currency conversion, readiness policy or liquidity calculation is introduced.
+
+Current/available cash, liabilities, net position, spending, income and cash
+movement stay distinct. Complete values and observed subsets retain their server
+qualification; null never becomes zero. Source evaluation time is not freshness.
+Canonical account/history links and current usage/setup forms are reused.
+
+The bounded current-Owner `/plans/list` reuses `planning_plan_read` for each own
+same-tenant plan and intersects selected accounts/currency before delivery.
+PUBLIC/worker execution and raw table access remain denied. A revoked source
+conservatively denies the list; it cannot disclose a captured plan body. Selecting
+an existing plan requests actual liquidity. Primary excludes all future income;
+the separate opt-in conditional scenario exposes dated assumptions. Missing
+policy/calendar/available cash/planning proof withholds estimates with reasons.
+
+Saved insights expose current/captured state and observation period; numeric
+captured content remains withheld. Reading never refreshes or accepts decisions.
+Review workflow remains P2-19. No new family grant or planning semantics.
+
+Tenant/CSRF proof, no-store, timeout/abort and request epochs protect reads. Changed
+context removes prior results; healthy focus/session refresh retains DOM, scroll,
+open controls and filter drafts. Failure removes analytics figures; access denial
+also removes the source snapshot. Conflicts/unavailability remain retryable.
+The shared PresentationView retains the same DTO object, canonical URL, authority,
+selection and data revisions for P2-27. No financial browser storage or new mode.
+
+`p216_merge1` joins sealed p215_0042 and p226_pref1 without DDL or predecessor
+changes. `p216_0043` adds only the plan-list function; no rows are rewritten.
+Use protected upgrade/restore to the single head. Application rollback keeps the
+compatible schema; do not downgrade sealed parents or drop financial history.
+Clean/legacy upgrade, protected restore and the union of strict regressions must
+pass. Current evidence and completion are recorded in the report and manifest.
+CLASSIC is this task's consumer; MODERN activation/full phase parity remain
+P2-27/P2-50. Deployment and independent Phase2 acceptance are separate.
+
+## Historical preliminary handoff
+
+The remainder records the original pre-P2-15 boundary and continuation checklist;
+it does not override the integrated behavior above or current task evidence.
 
 Implemented scope and evidence: [P2-16 report](../implementation/phase-02/reports/P2-16_REPORT.md).
 This is an existing-DTO presentation boundary, not a new financial or P2-15 API.
