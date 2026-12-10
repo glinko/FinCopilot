@@ -30,6 +30,10 @@ Tenant/CSRF proof, no-store, timeout/abort and request epochs protect reads. Cha
 context removes prior results; healthy focus/session refresh retains DOM, scroll,
 open controls and filter drafts. Failure removes analytics figures; access denial
 also removes the source snapshot. Conflicts/unavailability remain retryable.
+Liquidity cards are bound to the current authority/source/plan revisions and the
+selected conditional scenario. If a refreshed plan disappears or its proof changes,
+the old estimate is withheld until a matching current response arrives; a late
+aborted response cannot restore it. An unchanged refresh retains the current DOM.
 The shared PresentationView retains the same DTO object, canonical URL, authority,
 selection and data revisions for P2-27. No financial browser storage or new mode.
 

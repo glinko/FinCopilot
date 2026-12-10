@@ -1,5 +1,33 @@
 # P2-16 — Personal and Household Today interfaces
 
+## Post-completion review correction
+
+Maintainer authorized correction, full regression, main integration and deployment
+to the existing review/synthetic host. Review base is
+8613f58852ec04ffbdb99509e0f22746384538bf, branch codex/p2-16-review-fix.
+The original review regression reproduced a stale Safe to Spend card after the
+selected plan disappeared from a successful refresh (16 existing focused cases
+passed, the added removal case failed). Original verification below remains
+historical evidence, not proof that this additional case was covered.
+
+The controller now binds liquidity to the current authority, source and saved-plan
+revisions, selected plan and conditional-income choice. Missing or changed proof
+withholds the previous card immediately. An unchanged healthy refresh preserves
+the same DOM; aborted/late responses cannot restore a removed plan's calculation.
+No backend financial semantics, consent, migration, timeout or scanner threshold
+changes. Rollback is a compatible application-source rollback retaining the schema.
+
+Local focused check: `node apps/web/node_modules/vitest/vitest.mjs run --root
+apps/web tests/today-analytics.test.tsx` passes 23 cases, including removal, plan/
+evidence/authority/source changes, unchanged refresh and late replies. An actual
+browser removal regression was added. Full source-bound native checks and rollout
+evidence are pending and will be appended after execution; no new pass is inferred.
+
+Documentation impact: update this report and the Today contract for the corrected
+display boundary; append actual deployment evidence to the existing release
+documentation. Phase planning/status/acceptance remain unchanged. This is a
+compatible P2-16 correction, not a new task or independent Phase2 acceptance.
+
 ## Final integrated completion — 2026-12-10
 
 Status: completed. Closure mode: implementer_verified under

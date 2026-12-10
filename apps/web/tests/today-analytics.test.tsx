@@ -313,7 +313,134 @@ describe("Today transport and financial presentation", () => {
   });
 });
 
+function plannedData(): TodayAnalyticsData {
+  const value = data();
+  value.plans = [
+    {
+      id: P,
+      revision: 1,
+      current_evidence_revision: proof,
+      inputs: liquidity().report.inputs,
+      currency: "USD",
+      effective_state: "confirmed",
+    },
+  ] as unknown as TodayAnalyticsData["plans"];
+  return value;
+}
+
 describe("Today live controller", () => {
+  it("removes a saved-plan estimate when refresh no longer returns that plan", async () => {
+    const initial = plannedData();
+    fixture.read.mockReset().mockResolvedValue(initial);
+    fixture.liquidity.mockReset().mockResolvedValue(liquidity());
+    render(
+      <TodayAnalytics
+        context={context}
+        accounts={[]}
+        hasMore={false}
+        more={() => {}}
+        onAccessLost={fixture.deny}
+      />,
+    );
+    await userEvent.selectOptions(
+      await screen.findByLabelText("Saved plan"),
+      P,
+    );
+    expect(
+      await screen.findByText("200.00 USD", { exact: true }),
+    ).toBeVisible();
+    fixture.read.mockResolvedValue(data());
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reload current analytics" }),
+    );
+    await screen.findByText(/No authorized plan matches/);
+    expect(screen.queryByText("200.00 USD", { exact: true })).toBeNull();
+    expect(screen.queryByText("0.00 USD", { exact: true })).toBeNull();
+  });
+  it.each(["unchanged", "plan", "evidence", "authority", "source"])(
+    "keeps liquidity only for matching current revisions on %s refresh",
+    async (change) => {
+      fixture.read.mockReset().mockResolvedValue(plannedData());
+      fixture.liquidity.mockReset().mockResolvedValueOnce(liquidity());
+      render(
+        <TodayAnalytics
+          context={context}
+          accounts={[]}
+          hasMore={false}
+          more={() => {}}
+          onAccessLost={fixture.deny}
+        />,
+      );
+      await userEvent.selectOptions(
+        await screen.findByLabelText("Saved plan"),
+        P,
+      );
+      const oldValue = await screen.findByText("200.00 USD", { exact: true });
+      const next = plannedData();
+      if (change === "plan") next.plans[0].revision = 2;
+      if (change === "evidence")
+        next.plans[0].current_evidence_revision = "b".repeat(64);
+      if (change === "authority")
+        next.balances.authority_revision = "b".repeat(64);
+      if (change === "source") next.balances.revision = "b".repeat(64);
+      let finish!: (value: Liquidity) => void;
+      fixture.liquidity.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      );
+      fixture.read.mockResolvedValue(next);
+      await userEvent.click(
+        screen.getByRole("button", { name: "Reload current analytics" }),
+      );
+      await waitFor(() => expect(fixture.liquidity).toHaveBeenCalledTimes(2));
+      if (change === "unchanged")
+        expect(screen.getByText("200.00 USD", { exact: true })).toBe(oldValue);
+      else expect(screen.queryByText("200.00 USD", { exact: true })).toBeNull();
+      const refreshed = liquidity();
+      refreshed.report.primary!.reserve_shortfall = usd("30000");
+      await act(async () => finish(refreshed));
+      expect(
+        await screen.findByText("300.00 USD", { exact: true }),
+      ).toBeVisible();
+    },
+  );
+  it("rejects a late liquidity reply after its plan disappears", async () => {
+    fixture.read.mockReset().mockResolvedValue(plannedData());
+    let finish!: (value: Liquidity) => void;
+    fixture.liquidity.mockReset().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(
+      <TodayAnalytics
+        context={context}
+        accounts={[]}
+        hasMore={false}
+        more={() => {}}
+        onAccessLost={fixture.deny}
+      />,
+    );
+    await userEvent.selectOptions(
+      await screen.findByLabelText("Saved plan"),
+      P,
+    );
+    await waitFor(() => expect(finish).toBeTypeOf("function"));
+    fixture.read.mockResolvedValue(data());
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reload current analytics" }),
+    );
+    await screen.findByText(/No authorized plan matches/);
+    await act(async () => finish(liquidity()));
+    expect(screen.queryByText("200.00 USD", { exact: true })).toBeNull();
+    expect(screen.queryByText("0.00 USD", { exact: true })).toBeNull();
+    expect(
+      screen.queryByText("Checking current plan and cash evidence…"),
+    ).toBeNull();
+  });
   it("applies explicit filters, keeps healthy refresh DOM/drafts and removes values on denial", async () => {
     fixture.read
       .mockReset()

@@ -355,7 +355,10 @@ export function TodayAnalytics({
     [error, setError] = useState("");
   const [plan, setPlan] = useState(""),
     [conditional, setConditional] = useState(false),
-    [liquidity, setLiquidity] = useState<Liquidity | null>(null),
+    [liquidity, setLiquidity] = useState<{
+      key: string;
+      value: Liquidity;
+    } | null>(null),
     [planError, setPlanError] = useState(""),
     [planBusy, setPlanBusy] = useState(false);
   const [generation, setGeneration] = useState(0);
@@ -377,6 +380,19 @@ export function TodayAnalytics({
         )
       : null;
   const current = view?.data ?? null;
+  // A calculation belongs to the exact authorized source and saved-plan revision
+  // that produced it. A refreshed response must never revive an older estimate.
+  const liquidityKey =
+    view && plan && view.data.plans.some((value) => value.id === plan)
+      ? JSON.stringify([
+          view.authorityKey,
+          view.dataRevision,
+          plan,
+          conditional,
+        ])
+      : "";
+  const currentLiquidity =
+    liquidityKey && liquidity?.key === liquidityKey ? liquidity.value : null;
   const refresh = useCallback(() => setGeneration((v) => v + 1), []);
   useEffect(() => {
     const controller = new AbortController(),
@@ -438,7 +454,7 @@ export function TodayAnalytics({
   }, [refresh]);
   useEffect(() => {
     const controller = new AbortController();
-    if (plan && current) {
+    if (liquidityKey) {
       queueMicrotask(() => {
         if (!controller.signal.aborted) {
           setPlanBusy(true);
@@ -453,7 +469,8 @@ export function TodayAnalytics({
         AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
       )
         .then((value) => {
-          if (!controller.signal.aborted && isCurrent()) setLiquidity(value);
+          if (!controller.signal.aborted && isCurrent())
+            setLiquidity({ key: liquidityKey, value });
         })
         .catch((reason: unknown) => {
           if (!controller.signal.aborted && isCurrent()) {
@@ -464,9 +481,25 @@ export function TodayAnalytics({
         .finally(() => {
           if (!controller.signal.aborted) setPlanBusy(false);
         });
+    } else {
+      queueMicrotask(() => {
+        if (!controller.signal.aborted) {
+          setLiquidity(null);
+          setPlanBusy(false);
+          setPlanError("");
+        }
+      });
     }
     return () => controller.abort();
-  }, [plan, conditional, tenantScope, isCurrent, queryKey, current]);
+  }, [
+    plan,
+    conditional,
+    tenantScope,
+    isCurrent,
+    queryKey,
+    current,
+    liquidityKey,
+  ]);
 
   function apply(event: React.FormEvent) {
     event.preventDefault();
@@ -700,7 +733,9 @@ export function TodayAnalytics({
               {planBusy ? "Checking current plan and cash evidence…" : ""}
             </p>
             {planError && <p role="alert">{planError}</p>}
-            {liquidity && <TodayLiquidityCard value={liquidity} />}
+            {currentLiquidity && (
+              <TodayLiquidityCard value={currentLiquidity} />
+            )}
           </section>
           <section
             className="panel today-details"

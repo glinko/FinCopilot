@@ -151,6 +151,22 @@ for (const code of [409, 503]) test(`analytics ${code} remains explicit without 
   await expect(page.getByRole("heading", { name: "Cash, debt & coverage", exact: true })).toHaveCount(0);
 });
 
+test("refresh removes liquidity when the selected saved plan is no longer returned", async ({ page, request }) => {
+  await request.post("/api/v1/_fixture", { data: { today: true, plan: true } });
+  await page.goto("/today");
+  await page.getByLabel("Organization", { exact: true }).selectOption("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+  await page.getByRole("combobox", { name: "Saved plan", exact: true }).selectOption("dddddddd-dddd-4ddd-8ddd-dddddddddddd");
+  const planning = page.getByRole("region", { name: "Safe to Spend", exact: true });
+  await expect(planning.getByText("200.00 USD", { exact: true })).toBeVisible();
+  await page.route("**/api/v1/analytics/owner/plans/list", (route) => route.fulfill({
+    status: 200, contentType: "application/json", body: "[]",
+  }));
+  await page.getByRole("button", { name: "Reload current analytics", exact: true }).click();
+  await expect(planning.getByText(/No authorized plan matches/)).toBeVisible();
+  await expect(planning.getByText("200.00 USD", { exact: true })).toHaveCount(0);
+  await expect(planning.getByText("0.00 USD", { exact: true })).toHaveCount(0);
+});
+
 test("saved plan selection renders primary zero separately from opt-in future income and survives focus", async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await request.post("/api/v1/_fixture", { data: { today: true, plan: true } });
