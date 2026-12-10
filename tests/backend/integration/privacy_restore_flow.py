@@ -762,8 +762,61 @@ async def verify(engine):
             )
         assert await authority_ready(settings, factory)
         await erase(state, "fincopilot_demo", engine)
-        # Replaying the same independent authority cannot recreate erased rows.
+        # A new real decision for the retained workspace is also quarantined by
+        # recovery when the external head already matches (no missing intents).
+        async with verified_tenant_transaction(
+            factory, Principal(id=UUID(state["actor"]), email=None), UUID(state["tenant"])
+        ) as context:
+            document = await staff_authority.document(context)
+            fresh = await staff_authority.agreement(
+                context,
+                staff_authority.AgreementDecision(
+                    workspace_ids=(UUID(state["records"][1]["workspace"]),),
+                    expected_revision=0,
+                    action="accept",
+                    document_id=document.document_id,
+                    document_version=document.document_version,
+                    document_digest=document.document_digest,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    fields=("date", "amount_minor", "currency", "currency_exponent"),
+                    later_sources=True,
+                    request_id=uuid4(),
+                ),
+            )
+            rights = await staff_authority.source_rights(
+                context,
+                staff_authority.SourceRightsDecision(
+                    workspace_ids=fresh.workspace_ids,
+                    expected_revision=0,
+                    active=True,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    request_id=uuid4(),
+                ),
+            )
+            assert fresh.state == "accepted" and rights.active
+        with engine.connect() as db:
+            assert db.scalar(text("SELECT seq FROM app.privacy_authority")) == 2
+        # Same-head replay cannot keep live staff authority or recreate erasure.
         assert await asyncio.to_thread(replay_authority, engine, load_control(CONTROL)) == 2
+        with engine.connect() as db:
+            assert (
+                db.scalar(
+                    text("SELECT state FROM app.staff_analysis_agreements WHERE tenant_id=:tenant"),
+                    {"tenant": UUID(state["tenant"])},
+                )
+                == "quarantined"
+            )
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT active FROM app.staff_analysis_source_rights WHERE tenant_id=:tenant"
+                    ),
+                    {"tenant": UUID(state["tenant"])},
+                )
+                is False
+            )
     finally:
         await db_engine.dispose()
 

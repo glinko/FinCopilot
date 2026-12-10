@@ -72,3 +72,88 @@ and insight refresh/dismiss/feedback. No read silently refreshes durable content
 All mutations require explicit true confirmation plus underlying CAS/request-ID/
 current evidence checks. Server-only calendar/policy wiring stays explicit; absent
 calendar yields unavailable calendar or qualified liquidity, never invented cash.
+
+## Integration checkpoint af839c8 (native verification in progress)
+
+Integrated Owner/recipient/lifecycle transport, generated OpenAPI/TypeScript and
+staff kernel/routes at `af839c87abba33175ebffe970c7189500f2df576`. Parallel author
+commits are imported by disjoint files; no unrelated branch merge, main mutation,
+push or deployment was performed. Contract94dec96, recipient36622df, staffroute
+86eb8be, staffkernel3f2e397 and test40d895e/32e0a2a/bd5e8e1 retain their source
+history. Source0042 is new; all41 accepted predecessor migrations remain unchanged.
+
+Actual local working-copy checks (Windows, pinned existing Python dependencies,
+explicit current-worktree PYTHONPATH) passed152 HTTP/transport/API units /31.44s,
+Mypy --platform linux187 sourcefiles, Ruff, OpenAPI generation/client generation
+and TypeScript tsc. The precision contract rejects JS Number Money and caller
+policy claims; refresh requires explicit confirmation. Repository hygiene syntax
+passes1033 textfiles. Exact evidence inventory now adds46 actual collected API/staff
+case identities to the existing203 task /315 worker inventories, requiring249 /
+361 cases respectively. Collection is not a PostgreSQL execution result.
+
+Repository unittest initially ran167 with2 errors and21 Windows omissions because
+two format-control tests require this worktree's .venv executable. After linking
+the existing pinned local virtualenv, its12 format-control cases pass /4.025s.
+The native full repository gate remains required; Windows omissions are not passes.
+
+Operational attempts preserve their actual outcome: first detached launcher had
+a string-escaping SyntaxError before any test; sourceef56790 next attempt found
+standard backend-lock busy and did not execute SQL. Sourceaf839c8 first diagnostic
+acquired the lock but runner source validation hit PermissionError on a newly
+checked-out test file: the operator had used private umask077 during Git checkout.
+No pytest case or migration was executed by those attempts. The owned verification
+checkout's tracked modes were restored from Git100644/100755 (no byte/hash change);
+private logs stay077. Source-identical retry is queued/running under the standard
+lock, with isolated nonce-owned resources and exact46-case validation. Nothing is
+reported passed from these preflight failures. SQL timeouts/assertions unchanged.
+
+The next source also adapts exactly three predecessor owned-DDL guards to0042:
+staff authority/private privacy wrappers own none of0033/0036/0037's selected
+functions/indexes. All unrelated function/ACL and nonempty data fingerprints remain
+mandatory. Actual roundtrips still must execute in the full native gate.
+
+## Staff scope and remaining phase work
+
+Current Sandbox staff session assurance reuses actual validated browser identity,
+selected tenant/generation and current role; it introduces no production assurance
+claim. Source rights are explicit Mock/synthetic only, separate from agreement and
+processing consent. Current generation roots prevent revoke/reactivation revival;
+switched/merged source families are conservatively ineligible. Search cannot probe
+ungranted merchant/label fields; balances require actual current source observation
+inside the UTC selected period. Missing balances stay null.
+
+P2-38/P2-31/P2-41 remain partial in_progress with separate reports. Their full
+management/enrollment/UI work, specialist statistics producer(P2-34), external
+app auth(API-EXT-01), production/provider human-review entitlement, load/1M and
+broader Phase3 authoring are not implemented or claimed. The protected restore
+quarantines staff authority unconditionally even at a matching external head;
+new agreement state quarantined is a technical operator action, never a fabricated
+customer withdrawal. Original customer recorded_at is preserved. Actual dump/
+restore now captures real customer-owned agreement/source-right facts and tests
+that restored rights cannot survive that required offline recovery procedure.
+
+## First actual native SQL checkpoint
+
+Exact clean source `af839c87abba33175ebffe970c7189500f2df576`, isolated native
+PostgreSQL/unprivileged runner: **46 passed /82.31s**, exit0. The focused operator
+used the unchanged nonce/ownership/cleanup backend harness, selected all46 new
+registered API/staff identities and checked exact successful JUnit identities
+with no skips. Source manifest hashes were checked inside the real runner. This
+is an actual diagnostic subset, not a full-profile evidence receipt. Its private
+status/log are `p215-focused-af839c8-r2-status.json` / `.log` in the existing
+operator deployment-records directory; total elapsed324.9s includes isolated setup.
+
+Those actual cases cover current BFF auth/CSRF/tenant/generation, Owner personal/
+businessA/B, >2^53 Money/date/evidence, correction/revoke, all five analytics read
+DTOs, plan prepare/write/replay/CAS, calendar absence and trusted clock, liquidity
+74200 exact, explicit recurring/insight refresh, nonempty recurring/insight review/
+feedback/current invalidation, recipient120+30=150 with exact eight fields and
+immediate revoke, admin two customers/no self-grants, later-source coverage,
+versioned own agreement, source rights, specialist ceilings, denied audit, actual
+row-lock revocation races, namespace/member/consent reactivation and private ACLs.
+No hosted provider, full external OIDC/browser or new deployment result is inferred.
+
+Final source additionally includes unchanged-invariant owned DDL head0042 guards,
+expanded real protected restore (including same-head fresh authority quarantine)
+and current documentation. Full migration/recovery, native quality and361-case
+worker regression are next; task remains in_progress until they pass.

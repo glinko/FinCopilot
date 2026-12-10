@@ -1,6 +1,6 @@
 # Analytics browser API — P2-15
 
-Implementation checkpoint; the whole P2-15 task remains open. The generated
+Implementation checkpoint; current native verification is pending. The generated
 [OpenAPI](../api/openapi.json) and `packages/api-client` describe the actual routes.
 These routes reuse existing financial producers and are local reads: no provider
 request, recurring detection refresh, insight refresh or durable financial write
@@ -69,13 +69,86 @@ access (404), conflicting current revisions (409), invalid input (422) and
 unavailable processing (503). No financial payloads are logged as diagnostics.
 
 Existing account/history/detail/designation/classification/allocation/privacy
-routes remain their established interfaces. Durable recurring, planning and
-insight mutation transport must preserve the underlying expected revision,
-request ID, explicit confirmation and evidence revision; a read cannot silently
-perform these writes. Those remaining transport surfaces and the ADR-027 staff
-reader must be verified before claiming complete P2-15 delivery.
+routes remain their established interfaces. The Owner analytics lifecycle API
+adds the following explicit POST operations. Every mutation requires top-level
+`confirmed: true`; protected reviews also pass the existing decision's expected
+revision, request ID and current evidence revision. A read never substitutes for
+an explicit review, settlement or durable refresh.
 
-The actual missing staff authority/agreement/delegation interface and required
-TAA evidence are tracked in the [task report](../implementation/phase-02/reports/P2-15_REPORT.md).
-Tenant Administrator metadata privilege alone does not activate that future
-reader, widen the Owner path or expose the recipient's underlying source.
+| Prefix | Operations |
+|---|---|
+| `/plans` | `/prepare` current proof without writing, `/read`, `/write`, `/calendar`, `/history` |
+| `/occurrences` | `/read`, `/write`, `/settle` with source revision when matched |
+| `/liquidity` | Current qualified primary/conditional estimate for the explicit plan ID |
+| `/recurring` | `/page`, `/read`, `/refresh`, `/review`, `/history` |
+| `/insights` | `/page`, `/read`, `/refresh`, `/dismiss`, `/feedback`, `/history` |
+
+Lists and revision histories are bounded to25. History exposes revision/state/
+reason/timestamps only, with the existing current-authorized/incompatible/captured
+coverage. It does not dump historical financial bodies. Captured numeric insight
+content is withheld as `null` until its real producer is refreshed; incompatible
+recurring evidence remains a typed minimal refresh requirement. An explicit
+server-owned `analytics_calendar` is needed for calendar display and planning
+insights. It must cover exactly the selected workspace. Liquidity with missing
+calendar/policy remains qualified unavailable. Insight thresholds similarly come
+only from a trusted `analytics_insight_policy`, never from HTTP input. This source
+adds transport seams, not a configured operational policy or numeric default.
+
+## Separate Sandbox staff authority
+
+The maintainer authorized only the necessary P2-38/P2-31/P2-41 prerequisites for
+the ADR-027 reader. Their full enrollment, approval, invitation, membership/role
+management and UI steps remain open. `/api/v1/staff-analysis` provides:
+
+| Method/path | Boundary |
+|---|---|
+| GET `/document` | Tenant-specific explicit human-review document/version/digest |
+| POST `/agreement` | Customer-owned accept/refuse/withdraw; no admin acceptance or legacy backfill |
+| POST `/source-rights` | Separate explicit Mock/synthetic human-review permission |
+| POST `/delegations` | Administrator grants/revokes a bounded existing member's specialist profile |
+| POST `/accounts/query` | Current eligible account list/detail/search/count |
+| POST `/transactions/query` | Current eligible transaction list/detail/search/count |
+| GET `/audit` | Bounded minimized own-customer/own-actor audit transparency |
+
+All reads use a separate minimized database read port. Owner RLS and the
+eight-field recipient envelope remain intact; no identity substitution,
+BYPASSRLS or broad financial-table grant is introduced. Tenant Administrator
+needs no extra analyst self-grant and covers all eligible tenant customers.
+Eligibility still intersects current active tenant/member/role generations,
+customer-owned agreement, source rights, financial-processing consent, fields,
+period and purpose. An account reviewer gains no transaction permission;
+transaction analysts stay within delegated customer/accounts/fields/period.
+Statistics-only profiles are denied identified reads. A protected statistics
+producer/UI remains P2-34 scope; this interface does not label results anonymous.
+
+Agreement resources/fields/dates and later-source coverage are explicit. Current
+namespace, membership, consent, source and delegation generations prevent an old
+agreement/grant from reviving after revoke/reactivation. New later sources require
+both actual agreement coverage and separately valid source rights. Only verified
+Mock/synthetic source semantics are supported here. Switched/merged account
+families and reconciled transaction source decisions are conservatively excluded;
+there is no assertion of Quiltt/Plaid/FinGoal human-review entitlement. Account
+balance fields use actual current observations within the explicit UTC date
+window; missing/unqualified observations are `null`, with no historical fallback.
+Search cannot probe a merchant/label field absent from the effective selection.
+Pagination/counts share the same current visibility; unrequested fields are absent.
+
+Allowed read audit records are attributable to each contributing customer,
+without monetary values, merchant bodies, tokens or provider credentials.
+Rejected financial operations try one fresh current browser transaction after
+rollback for a fixed minimized denied outcome. A failed/revoked session cannot
+gain access merely to write audit; existing sanitized HTTP telemetry remains,
+and an audit-storage failure does not turn denial into success or expose a body.
+
+New state participates in scoped privacy export/erasure and bounded demo reset.
+Every protected restore runs private operator-only `staff_restore_quarantine()`
+inside `replay_authority` before application/worker exposure, including a matching
+privacy head. Restored agreements become technical `quarantined` state, not a
+fabricated customer withdrawal; original `recorded_at` remains the customer
+decision timestamp. Source rights/delegations are disabled and request receipts
+cleared. Fresh customer decisions/rights and admin delegation are required.
+Arbitrary operator restoration directly into a serving database is unsupported;
+the database alone cannot detect a bypass of the protected recovery procedure.
+
+Actual required TAA and source-bound results remain tracked in the
+[task report](../implementation/phase-02/reports/P2-15_REPORT.md).

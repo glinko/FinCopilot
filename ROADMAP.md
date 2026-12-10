@@ -6,8 +6,8 @@ validation/publication state. This link does not assert that it is already deplo
 
 
 Current development: Phase 2 / P2-15 in_progress; 14 of 52 listed steps closed, 34 pending, 4 in_progress.
-Owner/recipient analytics transport is being implemented. The required staff-read
-authority interface is not yet available; see the [P2-15 report](docs/implementation/phase-02/reports/P2-15_REPORT.md).
+Owner/recipient/lifecycle and separate Sandbox staff API are implemented; final
+native regression/recovery checks are running. See the [P2-15 report](docs/implementation/phase-02/reports/P2-15_REPORT.md).
 The following P2-12/P2-14 checkpoint retains its actual verified source and results.
 P2-12 baseline liquidity and all ten P2-14 insight families are implementer_verified
 at `28d4aa2bee910cdac6ed80ffc4d79d10da3e054d`. Actual 1,410 unit cases, 315 PostgreSQL/broker cases and 24 focused cases, clean/real0006upgrade/
