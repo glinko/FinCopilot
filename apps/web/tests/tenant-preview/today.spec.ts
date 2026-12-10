@@ -150,3 +150,29 @@ for (const code of [409, 503]) test(`analytics ${code} remains explicit without 
   await expect(page.getByRole("alert").filter({ hasText: code === 409 ? "The source or selection changed" : "Analytics are unavailable" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Cash, debt & coverage", exact: true })).toHaveCount(0);
 });
+
+test("saved plan selection renders primary zero separately from opt-in future income and survives focus", async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await request.post("/api/v1/_fixture", { data: { today: true, plan: true } });
+  await page.goto("/today");
+  await page.getByLabel("Organization", { exact: true }).selectOption("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+  await page.getByRole("combobox", { name: "Saved plan", exact: true }).selectOption("dddddddd-dddd-4ddd-8ddd-dddddddddddd");
+  const planning = page.getByRole("region", { name: "Safe to Spend", exact: true });
+  await expect(planning.getByText("0.00 USD", { exact: true })).toBeVisible();
+  await expect(planning.getByText("200.00 USD", { exact: true })).toBeVisible();
+  await expect(planning.getByText(/excludes all future income/)).toBeVisible();
+  await expect(planning.getByText("400.00 USD", { exact: true })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "Also request the separate confirmed-income scenario", exact: true }).check();
+  await planning.getByText("Conditional scenario — includes confirmed future income", { exact: true }).click();
+  await expect(planning.getByText("400.00 USD", { exact: true })).toBeVisible();
+  await expect(planning.getByText(/Conditional ending cash: 900.00 USD/)).toBeVisible();
+  await expect(planning.getByText(/2026-12-11: 1000.00 USD/)).toBeVisible();
+  await planning.evaluate((node) => node.setAttribute("data-plan-live", "retained"));
+  const scroll = await page.evaluate(() => scrollY);
+  const reloaded = page.waitForResponse((r) => new URL(r.url()).pathname.endsWith("/analytics/owner/liquidity"));
+  await page.evaluate(() => window.dispatchEvent(new Event("focus"))); await reloaded; await page.waitForLoadState("networkidle");
+  await expect(planning).toHaveAttribute("data-plan-live", "retained");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(scroll);
+  await expect(planning.getByText("400.00 USD", { exact: true })).toBeVisible();
+  await expect(planning.getByText("0.00 USD", { exact: true })).toBeVisible();
+});

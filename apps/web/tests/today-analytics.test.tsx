@@ -175,9 +175,9 @@ function liquidity(): Liquidity {
         end_exclusive: "2026-12-21",
         reserves: [],
         coverage: {
-          accounts: "complete",
-          obligations: "complete",
-          essential_spending: "complete",
+          accounts: true,
+          obligations: true,
+          essential_spending: true,
         },
       },
       metric_id: "safe_to_spend_estimate",
