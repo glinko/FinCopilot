@@ -5,12 +5,16 @@ from uuid import uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import liquidity, planning_inputs, privacy
+from fincopilot_api import finance, liquidity, planning_inputs, privacy
 from fincopilot_api.balance_analytics import ReportingCalendar
+from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied
+from fincopilot_financial_domain.metric_readiness import ClockRule, MetricProfile, MetricRule
+from fincopilot_financial_domain.models import AccountInput
 from sqlalchemy import text
 from test_analytics_races import run_fenced_read
-from test_balance_analytics import NOW, PROFILE, record
+from test_balance_analytics import NOW, record
+from test_balance_analytics import PROFILE as BALANCE_PROFILE
 from test_finance import ledger as ledger
 from test_planning_inputs import make_plan, money, occurrence_data, plan_data, put_occurrence
 from test_planning_inputs import planning_ledger as planning_ledger
@@ -19,6 +23,20 @@ from test_transfer_matching import account, selection
 
 pytestmark = pytest.mark.integration
 DAY = date(2026, 12, 1)
+PROFILE = MetricProfile(
+    "p212-explicit-planning",
+    "fixture-v1",
+    (
+        *BALANCE_PROFILE.rules,
+        *(
+            MetricRule(
+                metric,
+                balance=ClockRule(timedelta(hours=2), frozenset({"mock_balance_observation_v1"})),
+            )
+            for metric in ("safe_to_spend_estimate", "business_unallocated_cash")
+        ),
+    ),
+)
 
 
 async def setup(ledger, *, available=285000, reserve=50000, amount=160800):
@@ -196,3 +214,109 @@ async def test_liquidity_delivery_serializes_concurrent_consent_revocation(
     await run_fenced_read(reader, revoker, migration_engine)
     with pytest.raises(FinancialAccessDenied):
         await read(ledger, selected, plan)
+
+
+@pytest.mark.parametrize("mode", ["observed_only", "planning_only", "stricter_planning"])
+async def test_planning_uses_only_its_own_explicit_balance_age_rule(planning_ledger, mode):
+    ledger = planning_ledger
+    selected, plan = await setup(ledger)
+    age = timedelta(seconds=10) if mode == "stricter_planning" else timedelta(hours=2)
+    rule = MetricRule(
+        "safe_to_spend_estimate", balance=ClockRule(age, frozenset({"mock_balance_observation_v1"}))
+    )
+    configured = (
+        BALANCE_PROFILE
+        if mode == "observed_only"
+        else MetricProfile(
+            "p212-own-clock",
+            "v1",
+            (rule,) if mode == "planning_only" else (*BALANCE_PROFILE.rules, rule),
+        )
+    )
+    result = await read(ledger, selected, plan, profile=configured)
+    assert result.metric_readiness.metric_id == "safe_to_spend_estimate"
+    if mode == "planning_only":
+        assert result.report.primary.estimate.amount_minor == 74200
+        assert result.metric_readiness.status in {"ready", "ready_with_warnings"}
+    else:
+        assert result.report.primary is None
+        assert (
+            "metric_policy_unconfigured" if mode == "observed_only" else "fresh_balance_required"
+        ) in result.report.missing_requirements
+
+
+async def test_business_uses_operating_cash_policy_without_personal_or_observed_default(
+    planning_ledger,
+):
+    ledger = planning_ledger
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        await privacy.grant(context, ledger[4].id, "financial_data", privacy.POLICY_VERSION)
+        connection = await finance.create_connection(
+            context,
+            scope,
+            ledger[4].id,
+            "p212-operating",
+            namespace_id=ledger[0].kw["info"]["namespace_id"],
+        )
+        business = await finance.create_account(
+            context,
+            scope,
+            ledger[4].id,
+            connection.id,
+            AccountInput(
+                "operating",
+                "Synthetic operating cash",
+                "USD",
+                2,
+                "checking",
+                "business",
+                "business",
+            ),
+        )
+    await record(ledger, business, "p212-operating-balance", 550000, 550000)
+    chosen = await selection(ledger, workspaces=(ledger[4],), accounts=(business,), view="business")
+    chosen, plan, _ = await make_plan(
+        ledger,
+        choice=chosen,
+        data=plan_data(
+            ledger,
+            workspace=ledger[4],
+            accounts=(business,),
+            start=DAY,
+            reserves=(
+                planning_inputs.ReserveInput(
+                    id=uuid4(), amount=money(100000), mode="minimum_floor"
+                ),
+            ),
+        ),
+    )
+    await put_occurrence(
+        ledger,
+        chosen,
+        plan,
+        data=occurrence_data(
+            ledger, account_id=business.id, minor=50000, due=DAY + timedelta(days=1)
+        ),
+    )
+    policy = MetricProfile(
+        "p212-business-own-clock",
+        "v1",
+        (
+            MetricRule(
+                "business_unallocated_cash",
+                balance=ClockRule(timedelta(hours=2), frozenset({"mock_balance_observation_v1"})),
+            ),
+        ),
+    )
+    actual = await read(
+        ledger,
+        chosen,
+        plan,
+        profile=policy,
+        calendar=ReportingCalendar("business-synthetic-utc", timezone.utc, (ledger[4].id,)),
+    )
+    assert (
+        actual.report.metric_id == actual.metric_readiness.metric_id == "business_unallocated_cash"
+    )
+    assert actual.report.primary.estimate.amount_minor == 400000

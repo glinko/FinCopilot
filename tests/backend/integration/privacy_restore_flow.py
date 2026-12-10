@@ -325,7 +325,7 @@ async def prepare(engine):
                     "v1",
                     (
                         MetricRule(
-                            "observed_cash_available",
+                            "safe_to_spend_estimate",
                             balance=ClockRule(
                                 timedelta(hours=2), frozenset({"mock_balance_observation_v1"})
                             ),

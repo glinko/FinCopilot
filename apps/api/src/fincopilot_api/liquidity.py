@@ -1,12 +1,17 @@
 """Current-authority liquidity collector; no saved estimate is a cash grant."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from uuid import UUID
 
 from fincopilot_financial_domain import liquidity as domain
 from fincopilot_financial_domain.errors import FinancialValidation
-from fincopilot_financial_domain.metric_readiness import MetricProfile
+from fincopilot_financial_domain.metric_readiness import (
+    MetricProfile,
+    MetricReadiness,
+    MetricRequest,
+    assess_metric,
+)
 from fincopilot_financial_domain.quality import aware
 
 from fincopilot_api import balance_analytics, planning_inputs
@@ -27,6 +32,7 @@ class OwnerLiquidity:
     planning_revision: str
     balance_observed_at: tuple[tuple[UUID, datetime | None], ...]
     warnings: tuple[str, ...]
+    metric_readiness: MetricReadiness
 
 
 async def owner(
@@ -81,7 +87,7 @@ async def owner(
                 "workspace_ids": (inputs.workspace_id,),
                 "account_ids": inputs.account_ids,
                 "currency": inputs.currency,
-                "basis": "account_activity",
+                "basis": "cash_movement",
             }
         ),
     )
@@ -89,10 +95,6 @@ async def owner(
     by_id = {value.account_id: value for value in balances.report.accounts}
     if balances.accounts_truncated:
         missing.add("complete_selected_scope")
-    for group in balances.report.groups:
-        missing.update(group.cash_available.missing_requirements)
-        if group.cash_available.complete is None:
-            missing.add("ready_available_cash_required")
     cash = []
     source_families = set()
     for row in rows:
@@ -154,6 +156,28 @@ async def owner(
         include_confirmed_income=include_confirmed_income,
         missing_requirements=tuple(sorted(missing)),
     )
+    # Reuse the actual collector evidence, not another metric's configured age.
+    # Only the actual calculated planning report discharges P2-13's missing
+    # planning-producer prerequisite. A generic readiness call stays unavailable.
+    if len(balances.metric_windows) != 1:
+        raise FinancialValidation("One complete current cash currency window required")
+    proof = assess_metric(
+        replace(balances.metric_windows[0], planning_report=result),
+        MetricRequest(
+            result.metric_id, "cash_movement", inputs.start, inputs.end_exclusive, evaluated_at
+        ),
+        profile,
+    )
+    if proof.missing_requirements or proof.status not in {"ready", "ready_with_warnings"}:
+        result = domain.estimate(
+            inputs,
+            tuple(value.domain(value.effective_state) for value in prepared.items),
+            tuple(cash),
+            evaluated_on,
+            context_kind=kind,
+            include_confirmed_income=include_confirmed_income,
+            missing_requirements=tuple(sorted(missing | set(proof.missing_requirements))),
+        )
     # Lock ordering is the existing reconciliation/quality path. Repeat the
     # current plan and balance collectors before returning, detecting source/CAS
     # changes even at READ COMMITTED. No caller supplies a reflected=true flag.
@@ -171,6 +195,7 @@ async def owner(
         balances.revision,
         [dict(row) for row in rows],
         asdict(result),
+        asdict(proof),
         profile.revision if profile else None,
         calendar.version if calendar else None,
         str(calendar.zone) if calendar else None,
@@ -191,15 +216,12 @@ async def owner(
         ),
         tuple(
             sorted(
-                {
-                    reason
-                    for group in balances.report.groups
-                    for reason in group.cash_available.warnings
-                }
+                set(proof.warnings)
                 | {
                     "planning_support_not_spending_guarantee",
                     "synthetic_mock_available_cash_contract",
                 }
             )
         ),
+        proof,
     )

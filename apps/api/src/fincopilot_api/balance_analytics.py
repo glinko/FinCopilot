@@ -76,6 +76,7 @@ class OwnerBalances:
     accounts_truncated: bool
     reconciliation: tuple[SnapshotReconciliation, ...] = ()
     rule_version: str = "balance-analytics-v1"
+    metric_windows: tuple[MetricWindow, ...] = ()
 
 
 async def _rows(
@@ -343,6 +344,10 @@ async def owner(
         ),
         evaluated_at,
         truncated,
+        metric_windows=tuple(
+            MetricWindow(tuple(group), accounts_truncated=truncated)
+            for _, group in sorted(grouped.items())
+        ),
     )
 
     if history_start is not None and history_end_exclusive is not None:

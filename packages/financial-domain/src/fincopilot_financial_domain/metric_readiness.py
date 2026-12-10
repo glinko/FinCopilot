@@ -9,6 +9,7 @@ from types import MappingProxyType
 from fincopilot_financial_domain.economic_contributions import Contributions, purpose_current
 from fincopilot_financial_domain.errors import FinancialValidation
 from fincopilot_financial_domain.history_coverage import MOCK_ORIGIN
+from fincopilot_financial_domain.liquidity import LiquidityReport
 from fincopilot_financial_domain.metric_catalog import METRICS, metric_definition
 from fincopilot_financial_domain.quality import (
     AccountEvidence,
@@ -190,6 +191,7 @@ class MetricWindow:
     records_truncated: bool = False
     pending_records: tuple[RecordEvidence, ...] | None = None
     economic_contributions: tuple[Contributions, ...] | None = None
+    planning_report: LiquidityReport | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -209,10 +211,24 @@ class MetricWindow:
             )
             or type(self.accounts_truncated) is not bool
             or type(self.records_truncated) is not bool
+            or (
+                self.planning_report is not None
+                and not isinstance(self.planning_report, LiquidityReport)
+            )
         ):
             raise FinancialValidation("Invalid metric evidence window")
         if len({(a.evidence.currency, a.evidence.exponent) for a in self.accounts}) > 1:
             raise FinancialValidation("Evaluate metric currencies separately")
+        if (
+            self.planning_report is not None
+            and self.accounts
+            and (
+                self.planning_report.inputs.currency,
+                self.planning_report.inputs.currency_exponent,
+            )
+            != (self.accounts[0].evidence.currency, self.accounts[0].evidence.exponent)
+        ):
+            raise FinancialValidation("Planning evidence currency differs from current cash")
         values = self.economic_contributions
         if values is not None and (
             type(values) is not tuple
@@ -431,8 +447,20 @@ def assess_metric(
                 missing.add("confirmed_purpose_allocations_required")
                 blocked = True
         if request.metric_id in _PLANNING:
-            missing.add("planning_inputs_unavailable")
-            unknown = True
+            plan = window.planning_report
+            if plan is None:
+                missing.add("planning_inputs_unavailable")
+                unknown = True
+            elif (
+                plan.metric_id != request.metric_id
+                or plan.inputs.start != request.start
+                or plan.inputs.end_exclusive != request.end_exclusive
+            ):
+                missing.add("current_matching_planning_inputs_required")
+                blocked = True
+            elif plan.readiness != "ready" or plan.primary is None or plan.missing_requirements:
+                missing.update(plan.missing_requirements or ("planning_inputs_unavailable",))
+                blocked = True
         if request.metric_id == "recurring_commitments":
             missing.add("recurrence_inputs_unavailable")
             unknown = True

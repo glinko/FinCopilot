@@ -11,9 +11,9 @@ from fincopilot_api.settings import load_migration_settings
 from fincopilot_financial_domain.errors import FinancialAccessDenied
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from test_balance_analytics import NOW, PROFILE, record
+from test_balance_analytics import NOW, record
 from test_finance import ledger as ledger
-from test_liquidity import DAY, setup
+from test_liquidity import DAY, PROFILE, setup
 from test_planning_inputs import money
 from test_planning_inputs import planning_ledger as planning_ledger
 

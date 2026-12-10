@@ -70,3 +70,26 @@ clean/upgrade/privacyrestore and311PG-broker checks wait for the existing native
 p226-verification lock owner. The separate private operation queue preserves
 standard exclusivity and does not alter that other run or shared review runtime.
 Current status remainsin_progress until those source-bound checks are complete.
+
+
+## Per-metric policy reconciliation correction
+
+Further review of the accepted P2-13 applicability table exposed a production
+adapter error in the initial consumer: observed_cash_available's age must not be
+reused as the Safe to Spend/operating metric's age. The current adapter now reuses
+actual typed balance evidence windows and assesses the planning metric's own
+explicit origin/age under its accepted cash_movement basis. MetricWindow accepts
+an actual typed liquidity report for the previously unavailable planning producer;
+standalone readiness with no report stays unavailable. No HTTP ready boolean,
+policy fallback, operational numeric age or new financial formula is introduced.
+
+New pure tests retain the first3failures caused by using account_activity in the
+new fixture; the accepted catalogue requires cash_movement, now used by production
+and tests. Corrected89targeted units pass. Four new real PG identities cover
+observed-only rejection, planning-only success, a stricter planning age that must
+not borrow observed freshness, and separately named operating cash under a
+business-only policy. Existing privacyrestore now uses only its actual planning
+policy. Source0041/money calculations remain unchanged. The in-flight75d6ad8 full
+worker run was deliberately interrupted through its verified owned PID's normal
+SIGINT/finally cleanup before claiming a full result. A new source must rerun the
+current1410units/315PG-broker/schema/privacy gates; no earlier receipt is relabeled.

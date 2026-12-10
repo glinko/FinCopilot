@@ -1348,6 +1348,22 @@ LIQUIDITY_IDENTITIES = frozenset(
             "tests.backend.integration.test_liquidity_insights",
             "test_plan_revision_invalidates_current_cash_warning",
         ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_planning_uses_only_its_own_explicit_balance_age_rule[observed_only]",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_planning_uses_only_its_own_explicit_balance_age_rule[planning_only]",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_planning_uses_only_its_own_explicit_balance_age_rule[stricter_planning]",
+        ),
+        (
+            "tests.backend.integration.test_liquidity",
+            "test_business_uses_operating_cash_policy_without_personal_or_observed_default",
+        ),
     }
 )
 

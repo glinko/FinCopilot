@@ -19,8 +19,10 @@ Mock available is already net of reflected holds: never subtract pending amounts
 again. A matched payment alone still cannot prove cash reflection. Such plans and
 owner-only `already_excluded` reserve assertions remain not_ready with reasons.
 
-The existing `observed_cash_available` MetricProfile must explicitly configure its
-origin/age; no global freshness duration is introduced. A trusted ReportingCalendar
+The planning metric’s own MetricProfile row (`safe_to_spend_estimate` or
+`business_unallocated_cash`) must explicitly configure its origin/age; no global freshness duration or reuse of another metric’s age is introduced.
+Raw current balance evidence is reused through P2-08 internal metric_windows;
+P2-13 accepts the actual typed planning report, never a caller ready flag. A trusted ReportingCalendar
 must bind the workspace and reporting date. Known available0 is computed0; null,
 current-only, missing/old balances or unconfirmed critical coverage return primary
 null with machine-readable missing requirements. Partial historical transaction
