@@ -1,6 +1,7 @@
 """ADR-027 staff reads with actual synthetic customers, BFF sessions and PostgreSQL."""
 
 import time
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -19,6 +20,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_analytics_races import run_fenced_read
 from test_analytics_scope import add_source
+from test_balance_analytics import record as record_balance
 from test_finance import imported
 from test_finance import ledger as ledger
 from test_financial_tenants import second_tenant as second_tenant
@@ -231,6 +233,14 @@ async def test_administrator_reads_two_eligible_customers_without_self_grants(st
     fixture = staff_http
     ledger = fixture.ledger
     first = await imported(ledger, amount=-9007199254740993)
+    await record_balance(
+        ledger,
+        ledger[8],
+        "p215-staff-known",
+        9007199254741000,
+        9007199254740993,
+        at=datetime(2026, 11, 25, 12, tzinfo=timezone.utc),
+    )
     second_account, second = await add_source(ledger, ledger[2], ledger[6], "staff-second", -3000)
     await authorize_customer(fixture, fixture.owner_a, ledger[3])
     await authorize_customer(fixture, fixture.owner_b, ledger[6])
@@ -247,6 +257,26 @@ async def test_administrator_reads_two_eligible_customers_without_self_grants(st
         str(ledger[9].id),
         str(second_account.id),
     }
+    actual = next(item for item in accounts.json()["items"] if item["id"] == str(ledger[8].id))
+    assert actual["available"] == {
+        "amount_minor": "9007199254740993",
+        "currency": "USD",
+        "currency_exponent": 2,
+    }
+    assert actual["observed_at"].startswith("2026-11-25T12:00:00")
+    await record_balance(
+        ledger,
+        ledger[8],
+        "p215-staff-newer-unknown",
+        None,
+        None,
+        at=datetime(2026, 11, 26, 12, tzinfo=timezone.utc),
+    )
+    unknown = await read(fixture, headers, "accounts", account_id=str(ledger[8].id))
+    assert unknown.status_code == 200, unknown.text
+    assert unknown.json()["items"][0]["available"] is None
+    assert unknown.json()["items"][0]["current"] is None
+    assert unknown.json()["items"][0]["observed_at"].startswith("2026-11-26T12:00:00")
     assert "9007199254740993" in transactions.text
     for forbidden in ("external_id", "provider_token", "source_facts", "full_number", "allocation"):
         assert forbidden not in transactions.text + accounts.text

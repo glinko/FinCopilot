@@ -179,3 +179,23 @@ provenance; denied reads retain no invented authorized-object revision.
 Local frontend regression passes134cases/22files,107.47s. Existing web TypeScript
 passes with explicit current-worktree api-client path mapping, in addition to the
 actual generated client tsc check. These tests do not replace native recovery.
+
+## Final static review correction and freeze
+
+Independent subagent review of747389e found comparison-only bounds still accepted
+midnight datetime/epoch coercion although the declared API contract is date-only.
+Reuse the same explicit date-only validator for TrendsRequest previous bounds
+and optional InsightRefresh comparison bounds; None still means no comparison.
+Actual HTTP negative tests deny both forms before any financial port is called.
+Related local route/lifecycle units pass76/5.46s; Mypy187 and Ruff pass. OpenAPI
+stays identical because its format already correctly declared date. This change
+introduces no financial calculation, permission, source or retention policy.
+
+The final native source also strengthens the existing admin-positive case with
+actual >2^53 available-balance Money/freshness and a newer unknown observation
+that must not fall back to an older known balance. Registered PG identities/counts
+stay249 task /361 worker. These new assertions still require native execution.
+Source747389e migration/protected restore now passes, native quality passes1557
+units/100.06s, and361-case worker regression is running. Its receipts will retain
+747389e; they will not be relabeled as the final date-validation revision. Final
+source-bound checks remain pending; current task remains in_progress.

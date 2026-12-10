@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fincopilot_financial_domain.errors import FinancialValidation
 from fincopilot_financial_domain.insight_rules import RulePolicy
 from fincopilot_financial_domain.period_trends import DateWindow, PeriodPair
-from pydantic import Field, StrictBool, model_validator
+from pydantic import Field, StrictBool, field_validator, model_validator
 
 from fincopilot_api import insight_rules, liquidity, planning_inputs, recurring_series
 from fincopilot_api.analytics_contracts import Revision
@@ -25,6 +25,7 @@ from fincopilot_api.analytics_lifecycle_contracts import (
     RecurringSeriesResponse,
 )
 from fincopilot_api.analytics_routes import OwnerRequest, metric_profile, owner_operation
+from fincopilot_api.analytics_scope import date_only_value
 from fincopilot_api.balance_analytics import ReportingCalendar
 from fincopilot_api.contracts import ApiModel, ErrorEnvelope
 from fincopilot_api.finance_routes import CurrentUser
@@ -105,6 +106,11 @@ class InsightRefresh(ExplicitRequest):
     previous_start: date | None = None
     previous_end_exclusive: date | None = None
     comparison_mode: Literal["equal_elapsed", "full_months", "custom"] = "custom"
+
+    @field_validator("previous_start", "previous_end_exclusive", mode="before")
+    @classmethod
+    def optional_previous_date_only(cls, value: object) -> object:
+        return None if value is None else date_only_value(value)
 
     def periods(self) -> PeriodPair | None:
         if self.previous_start is None or self.previous_end_exclusive is None:

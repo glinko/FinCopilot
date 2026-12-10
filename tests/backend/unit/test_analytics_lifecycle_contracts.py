@@ -89,3 +89,15 @@ def test_lifecycle_nested_financial_payloads_have_explicit_closed_shapes():
                 # every record/object shape is otherwise closed.
                 assert shape.get("additionalProperties") is False
     assert InsightResponse.model_fields["content"].annotation is not dict
+
+
+def test_insight_refresh_allows_absent_comparison_without_inventing_dates():
+    value = InsightRefresh.model_validate(
+        {
+            "query": query(),
+            "confirmed": True,
+            "previous_start": None,
+            "previous_end_exclusive": None,
+        }
+    )
+    assert value.periods() is None

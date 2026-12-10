@@ -363,3 +363,35 @@ def test_owner_openapi_declares_closed_typed_read_contracts_and_error_envelopes(
             ].endswith("/ErrorEnvelope")
     money = schemas["MoneyValue"]["properties"]["amount_minor"]
     assert money["type"] == "string"
+
+
+@pytest.mark.parametrize("endpoint", ["trends", "insights/refresh"])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("previous_start", "2026-10-01T00:00:00Z"),
+        ("previous_start", 1790812800),
+        ("previous_end_exclusive", "2026-11-01T00:00:00Z"),
+        ("previous_end_exclusive", 1793491200),
+    ],
+)
+async def test_comparison_http_rejects_datetime_and_epoch_coercion_before_financial_reads(
+    monkeypatch, endpoint, field, value
+):
+    from fincopilot_api.analytics_lifecycle_routes import router as lifecycle_router
+
+    _, observed = install_ports(monkeypatch)
+    app = application()
+    app.include_router(lifecycle_router)
+    payload = {
+        "query": QUERY,
+        "previous_start": "2026-10-01",
+        "previous_end_exclusive": "2026-11-01",
+        field: value,
+    }
+    if endpoint == "insights/refresh":
+        payload["confirmed"] = True
+    response = await post(app, endpoint, payload)
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "validation_error"
+    assert observed == []

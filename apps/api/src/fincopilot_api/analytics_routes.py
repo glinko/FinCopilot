@@ -14,7 +14,7 @@ from fincopilot_financial_domain.errors import (
 )
 from fincopilot_financial_domain.metric_readiness import MetricProfile
 from fincopilot_financial_domain.period_trends import DateWindow, PeriodPair
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from fincopilot_api import (
     analytics_readiness,
@@ -32,7 +32,12 @@ from fincopilot_api.analytics_contracts import (
     SpendingResponse,
     TrendsResponse,
 )
-from fincopilot_api.analytics_scope import AnalyticsQuery, EvidenceRef, OwnerSelection
+from fincopilot_api.analytics_scope import (
+    AnalyticsQuery,
+    EvidenceRef,
+    OwnerSelection,
+    date_only_value,
+)
 from fincopilot_api.business_projection_routes import recipient_operation
 from fincopilot_api.contracts import ApiModel, ErrorEnvelope
 from fincopilot_api.finance_routes import CurrentUser
@@ -63,6 +68,11 @@ class TrendsRequest(OwnerRequest):
     previous_start: date
     previous_end_exclusive: date
     mode: Literal["equal_elapsed", "full_months", "custom"] = "custom"
+
+    @field_validator("previous_start", "previous_end_exclusive", mode="before")
+    @classmethod
+    def previous_date_only(cls, value: object) -> object:
+        return date_only_value(value)
 
     def periods(self) -> PeriodPair:
         return PeriodPair(
