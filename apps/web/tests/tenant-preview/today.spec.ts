@@ -126,13 +126,13 @@ test("analytics filters retain explicit drafts and healthy focus DOM; denial cle
   const cards = page.getByRole("heading", { name: "Cash, debt & coverage", exact: true });
   await expect(cards).toBeVisible();
   await expect(page.getByText("Complete value not established", { exact: false })).toHaveCount(4);
-  await page.getByLabel("Reporting currency", { exact: true }).selectOption("EUR");
+  await page.getByRole("combobox", { name: "Reporting currency", exact: true }).selectOption("EUR");
   await cards.evaluate((node) => node.setAttribute("data-live-proof", "retained"));
   const refreshed = page.waitForResponse((r) => new URL(r.url()).pathname.endsWith("/analytics/owner/balances"));
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await refreshed; await page.waitForLoadState("networkidle");
   await expect(cards).toHaveAttribute("data-live-proof", "retained");
-  await expect(page.getByLabel("Reporting currency", { exact: true })).toHaveValue("EUR");
+  await expect(page.getByRole("combobox", { name: "Reporting currency", exact: true })).toHaveValue("EUR");
   const selected = page.waitForRequest((r) => new URL(r.url()).pathname.endsWith("/analytics/owner/balances") && r.postDataJSON().query.currency === "EUR");
   await page.getByRole("button", { name: "Apply report selection", exact: true }).click(); await selected;
   await expect(page.getByText("123.45 EUR", { exact: true })).toBeVisible();
