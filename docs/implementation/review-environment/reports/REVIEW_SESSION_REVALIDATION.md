@@ -1,6 +1,7 @@
 # Review session and organization revalidation correction
 
-Status: in_progress. Authorized scope: investigate/fix the post-login failure on
+Status: implementer_verified; rollout pending actual publication evidence below.
+Authorized scope: investigate/fix the post-login failure on
 the existing review/synthetic site following the P2-16 publication. Base/main
 25b5ba490673518118f2dbed84dc32c7f6a4ff83; deployed source07038f7 (same product bytes).
 Branch: codex/review-session-revalidation. Original dirty user checkout preserved.
@@ -79,3 +80,34 @@ and the actual publication record. Phase2 state/count remains17of52, with P2-31/
 38/41 partial and the existing downstream planning/load-test deferrals unchanged.
 The backend, financial domain, migration chain and worker behavior are unchanged;
 reuse their existing exact-source evidence only after a complete byte comparison.
+
+## Final source-bound verification
+
+The maintainer confirmed that the failure is Organization unavailable, without
+returning to login, and occurs in any workspace mode. Both the common tenant
+boundary and the common source snapshot are therefore covered by this correction.
+
+Frozen tested source: `1e35d98457828f9e94c7ddc632cd2048cfb37da2`, checkout
+`/srv/fincopilot/sessionfix-r3-verification`. Actual protected status:
+`/srv/fincopilot/deployment-records/sessionfix-r3-status.json`, complete=true,
+all6stages exit0. No test, build, SQL/pool deadline or scanner threshold was weakened.
+
+| Actual command/profile | Result |
+|---|---|
+| `scripts/ci-check.py web` |207tests/28files; web/client types, ESLint, generated/OpenAPI drift and production build, exit0 |
+| `verify-tenant-frontend.py` |23actual browser scenarios, including mobile transient session/organization503 with the same draft/DOM, genuine denial, scope changes and liquidity regressions, exit0 |
+| `verify-tenant-identity.py` |Actual OIDC/PKCE/registration, A/B/CSRF, revocation, Owner/recipient/privacy, signed step-up and TTL expiry; populated Today retained across32seconds of real periodic checks, exit0 |
+| Pinned scanner controls and incremental Git scan |Both exit0; zero findings, no exemptions added |
+| `scripts/check_repository.py` |Exit0 |
+
+The API/domain/backend tests/scripts/workers/infrastructure/locks are byte-identical
+to dcdc5e7. The5original sanitized receipt/XML pairs were actually revalidated in
+their unchanged frozen source:1581units,368restricted PG/broker scenarios and clean/
+upgrade/privacy recovery. These remain inherited backend evidence, not new runs
+at1e35d98. Current frontend and actual identity/browser checks are fresh as above.
+The historical failures and intermediate source results remain preserved separately.
+
+No successful authentication on the user's physical phone is claimed. The shared
+failure mechanism is reproduced by baseline differential regressions and current
+browser/identity scenarios. Publication uses the existing guarded same-schema
+review/synthetic backup/maintenance/hosted-auth procedure, with a separate receipt.
