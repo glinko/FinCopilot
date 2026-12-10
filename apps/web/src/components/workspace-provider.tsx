@@ -18,6 +18,7 @@ import {
   workspaceApi,
   type Workspace,
   type WorkspaceScope,
+  WorkspaceError,
 } from "@/lib/workspaces";
 
 type State = {
@@ -40,6 +41,15 @@ type Snapshot = {
   offset: number;
 };
 const Context = createContext<State | null>(null);
+class SelectionUnavailable extends Error {
+  constructor(
+    readonly items: Workspace[],
+    readonly hasMore: boolean,
+    readonly offset: number,
+  ) {
+    super("Selected workspace is unavailable");
+  }
+}
 
 async function readScope(
   tenant: TenantScope,
@@ -89,14 +99,23 @@ async function readSnapshot(
       signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
     });
     if (selected.data) items.push(verifiedWorkspace(selected.data, tenant));
-    else if (selected.response.status === 404) selection = "";
+    else if (selected.response.status === 404)
+      throw new SelectionUnavailable(items, data!.has_more, data!.items.length);
     else checkResponse(selected.response.status);
   }
   if (!selection) selection = items[0]?.id ?? "";
+  let resolved: WorkspaceScope;
+  try {
+    resolved = await readScope(tenant, selection, signal);
+  } catch (error) {
+    if (error instanceof WorkspaceError && error.status === 404)
+      throw new SelectionUnavailable(items, data!.has_more, data!.items.length);
+    throw error;
+  }
   return {
     items,
     selection,
-    scope: await readScope(tenant, selection, signal),
+    scope: resolved,
     hasMore: data!.has_more,
     offset: data!.items.length,
   };
@@ -158,14 +177,16 @@ export function WorkspaceProvider({
     setHasMore(snapshot.hasMore);
     setStatus("ready");
   }, []);
-  const fail = useCallback((request: number) => {
+  const fail = useCallback((request: number, error?: unknown) => {
     if (request !== generation.current) return;
-    choice.current = "";
+    // Intent is not authorization. Keep it for a fresh retry, but discard the
+    // verified scope and facts; a failed read must not select another workspace.
     verified.current = false;
-    setItems([]);
+    if (error instanceof SelectionUnavailable) offset.current = error.offset;
+    setItems(error instanceof SelectionUnavailable ? error.items : []);
     setScope(null);
     setSelection("");
-    setHasMore(false);
+    setHasMore(error instanceof SelectionUnavailable ? error.hasMore : false);
     setStatus("error");
   }, []);
   const reload = useCallback(
@@ -173,6 +194,7 @@ export function WorkspaceProvider({
       if (preferred === undefined && refreshing.current)
         return refreshing.current;
       const request = ++generation.current;
+      if (preferred !== undefined) choice.current = preferred;
       if (!verified.current || preferred !== undefined) {
         verified.current = false;
         setStatus("loading");
@@ -184,8 +206,8 @@ export function WorkspaceProvider({
             await readSnapshot(tenant, preferred ?? choice.current, begin()),
             request,
           );
-        } catch {
-          fail(request);
+        } catch (error) {
+          fail(request, error);
         }
       })();
       refreshing.current = task;
@@ -197,22 +219,30 @@ export function WorkspaceProvider({
     [apply, fail, tenant, begin],
   );
   const choose = useCallback(
-    async (value: string) => {
+    (value: string) => {
       const request = ++generation.current;
+      choice.current = value;
       verified.current = false;
       setStatus("loading");
       setScope(null);
-      try {
-        const resolved = await readScope(tenant, value, begin());
-        if (request !== generation.current) return;
-        choice.current = value;
-        verified.current = true;
-        setSelection(value);
-        setScope(resolved);
-        setStatus("ready");
-      } catch {
-        fail(request);
-      }
+      const task = (async () => {
+        try {
+          const resolved = await readScope(tenant, value, begin());
+          if (request !== generation.current) return;
+          choice.current = value;
+          verified.current = true;
+          setSelection(value);
+          setScope(resolved);
+          setStatus("ready");
+        } catch (error) {
+          fail(request, error);
+        }
+      })();
+      refreshing.current = task;
+      void task.finally(() => {
+        if (refreshing.current === task) refreshing.current = null;
+      });
+      return task;
     },
     [fail, tenant, begin],
   );
@@ -250,7 +280,7 @@ export function WorkspaceProvider({
     alive.current = true;
     void readSnapshot(tenant, choice.current, begin())
       .then((snapshot) => apply(snapshot, request))
-      .catch(() => fail(request));
+      .catch((error: unknown) => fail(request, error));
     const requestGeneration = generation;
     const wake = () => void reload();
     window.addEventListener("focus", wake);
@@ -285,6 +315,7 @@ export function WorkspaceProvider({
 export function WorkspaceSelector() {
   const state = useWorkspaces();
   const ready = state.status === "ready";
+  const canChoose = state.status !== "loading" && !!state.items.length;
   return (
     <div className="workspace-choice">
       <label htmlFor="workspace-choice" className="sr-only">
@@ -293,7 +324,7 @@ export function WorkspaceSelector() {
       <select
         id="workspace-choice"
         value={ready ? state.selection : ""}
-        disabled={!ready || !state.items.length}
+        disabled={!canChoose}
         onChange={(event) => void state.choose(event.target.value)}
         aria-describedby="workspace-scope-note"
       >
@@ -306,13 +337,13 @@ export function WorkspaceSelector() {
                 : "No workspaces yet"}
           </option>
         )}
-        {ready &&
+        {canChoose &&
           state.items.map((row) => (
             <option value={row.id} key={row.id}>
               {row.name} · {row.type}
             </option>
           ))}
-        {ready && !!state.items.length && (
+        {canChoose && (
           <option value="unified">Unified · authorized spaces</option>
         )}
       </select>

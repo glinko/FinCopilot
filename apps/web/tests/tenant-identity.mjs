@@ -1018,6 +1018,27 @@ try {
   await page.goto(origin + "/today");
   stage = "membership revocation and tenant suspension";
   await choose(page, a);
+  stage = "actual Salaried demo activation and workspace retention";
+  const activateDemo = page.getByRole("button", { name: "Activate synthetic demo", exact: true });
+  await activateDemo.waitFor();
+  await page.waitForFunction(() => !Array.from(document.querySelectorAll("button")).find((button) => button.textContent === "Activate synthetic demo")?.disabled);
+  await page.getByLabel("Demo persona", { exact: true }).selectOption("salaried");
+  const activationResponse = page.waitForResponse((r) => r.url() === origin + "/api/v1/demo/activate" && r.request().method() === "POST");
+  await activateDemo.click();
+  const activated = await activationResponse;
+  require(activated.ok());
+  const activatedDataset = await activated.json();
+  const demoWorkspace = activatedDataset.workspace_ids[0];
+  require(typeof demoWorkspace === "string" && demoWorkspace !== spaces[0].id);
+  await page.waitForFunction((id) => document.getElementById("workspace-choice")?.value === id && document.getElementById("workspace-scope-note")?.textContent?.includes("Owner access"), demoWorkspace);
+  const demoSelected = await api(page, "/api/v1/workspaces/scope?mode=workspace&workspace_id=" + demoWorkspace, { headers: proofs(await session(page), a) });
+  require(demoSelected.status === 200 && demoSelected.data.workspace_ids.length === 1 && demoSelected.data.workspace_ids[0] === demoWorkspace);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.waitForTimeout(16000);
+  require((await page.getByLabel("Workspace", { exact: true }).inputValue()) === demoWorkspace);
+  require(!(await page.locator("#workspace-scope-note").textContent()).includes("could not be verified"));
+  require((await session(page)).active_tenant?.tenant_id === a);
+  stage = "membership revocation and tenant suspension";
   control("revoke");
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await page

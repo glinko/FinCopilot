@@ -1,5 +1,6 @@
 import type { TenantScope } from "./tenant-controller";
 import { createApiClient, type components } from "@fincopilot/api-client";
+import { verificationFetch } from "./verification-fetch";
 
 export type Workspace = components["schemas"]["Workspace"];
 export type WorkspaceCreate = components["schemas"]["WorkspaceCreate"];
@@ -13,6 +14,16 @@ export class WorkspaceError extends Error {
 }
 export function workspaceApi(scope: TenantScope) {
   return createApiClient({
+    fetch: (input) => {
+      const url = new URL(input.url);
+      // Retry only verification metadata, never a demo command or financial read.
+      const metadata =
+        url.pathname === "/api/auth/session" ||
+        url.pathname === "/api/v1/workspaces" ||
+        url.pathname === "/api/v1/workspaces/scope" ||
+        /^\/api\/v1\/workspaces\/[a-f0-9-]{36}$/.test(url.pathname);
+      return metadata ? verificationFetch(input) : fetch(input);
+    },
     headers: {
       "X-Tenant-Id": scope.tenant,
       "X-Session-Generation": scope.sessionGeneration,
