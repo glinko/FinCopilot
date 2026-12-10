@@ -299,3 +299,13 @@ POSIX-only synchronization check will be run natively on the metadata-only sourc
 not skipped or relabeled passed. Current12 format-control tests pass. Product
 apps/packages/scripts/tests/workers/infrastructure remain byte-identical to0c3dbc0;
 metadata-only native validation and redacted final delta scan follow separately.
+
+Metadata revision `c0a1c36059d4cd3cb719057290c678b2c4c097f7` is natively verified
+in a separate metadata checkout:29progress cases/31.83s pass;167repository cases/
+16.325s pass(1 existing Windows-only omission);282current Python files format-
+checked with42sealed migrations, hygiene/OpenAPI and redacted0c3dbc0..metadata Git
+scanner all exit0. `git diff --quiet 0c3dbc0 HEAD -- apps packages scripts tests
+workers infrastructure uv.lock pnpm-lock.yaml` passes on both control and native
+hosts. The Windows fcntl case is therefore resolved by actual native execution,
+not omission. This final receipt paragraph changes documentation only; the fully
+tested product source and frozen5receipt custody remain unchanged.
