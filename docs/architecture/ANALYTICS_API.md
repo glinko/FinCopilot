@@ -155,3 +155,24 @@ the database alone cannot detect a bypass of the protected recovery procedure.
 
 Actual required TAA and source-bound results remain tracked in the
 [task report](../implementation/phase-02/reports/P2-15_REPORT.md).
+
+
+## P2-17 compatible dashboard consumers
+
+Business/Unified use the existing Owner balances/spending/cashflow DTOs and
+server authorization, with explicit source workspace IDs, period, basis and
+currency. A Business source-account report does not silently include allocations
+from private sources. Unified balances stay grouped by financial context/currency;
+no combined spendable-cash or profit claim is introduced. Legal ownership comes
+from account facts, independently of workspace type and economic attribution.
+The balance inventory can be truncated at25 while flow reports cover up to100
+selected authorized accounts; truncation is displayed and is not a permission list.
+Explicit account filters and source workspace boundaries still apply.
+
+The business-share list uses only the distinct recipient summary API, selecting
+up to25 currently visible grant IDs. Backend verified deduplication, positive
+expense totals and per-date/merchant groups are rendered exactly. The visible
+selection is partial, never whole-business cash/profit/category information.
+Unproven overlap withholds totals; current denial invalidates both summary and
+pending list reads so a late list response cannot restore withdrawn facts.
+No API, generated schema, grant, financial calculation or migration is changed.

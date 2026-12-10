@@ -8,6 +8,7 @@ import { tenantQueryKey } from "@/lib/tenant-controller";
 import { workspaceApi, checkResponse } from "@/lib/workspaces";
 import { SESSION_VERIFIED } from "@/lib/session-events";
 import { exactMoney } from "@/lib/financial";
+import { GrantedBusinessSummary } from "./granted-business-summary";
 import {
   shareReference,
   UUID_PATTERN,
@@ -121,6 +122,13 @@ function ScopedShares({
   const alive = useRef(false),
     sequence = useRef(0),
     pending = useRef<AbortController | null>(null);
+  const denySummary = useCallback(() => {
+    ++sequence.current;
+    pending.current?.abort();
+    setRows([]);
+    setNext(null);
+    setStatus("error");
+  }, []);
   const load = useCallback(async () => {
     pending.current?.abort();
     const abort = new AbortController();
@@ -217,6 +225,14 @@ function ScopedShares({
       )}
       {status === "ready" && (
         <>
+          {!projectionId && businessId && (
+            <GrantedBusinessSummary
+              tenant={pinned.scope}
+              businessId={businessId}
+              rows={rows}
+              onAccessLost={denySummary}
+            />
+          )}
           {!rows.length && (
             <p>No currently permitted entries in this window.</p>
           )}

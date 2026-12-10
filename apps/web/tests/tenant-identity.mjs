@@ -172,6 +172,13 @@ function proofs(s, tenant) {
     "X-Session-Generation": s.session_generation,
   };
 }
+// Formatting only: expected financial values are supplied by the actual API.
+function displayedMoney(value) {
+  require(value && value.currency_exponent === 2 && /^(0|-?[1-9][0-9]*)$/.test(value.amount_minor));
+  const negative = value.amount_minor.startsWith("-");
+  const digits = value.amount_minor.replace(/^-/, "").padStart(3, "0");
+  return (negative ? "−" : "") + digits.slice(0, -2) + "." + digits.slice(-2) + " " + value.currency;
+}
 async function choose(page, tenant) {
   const select = page.getByLabel("Organization", { exact: true });
   await select.waitFor();
@@ -675,6 +682,56 @@ try {
   require(await page.getByRole("heading",{name:"Organization unavailable",exact:true}).count()===0);
   require(await page.getByRole("heading",{name:"Verifying your session",exact:true}).count()===0);
   require(await availableMetric.getByText("Unknown",{exact:true}).count()===1);
+  stage = "P2-27 protected isolated cutover and existing principal default";
+  control("presentation_available", { enabled: true });
+  await page.goto(origin + "/settings");
+  await page.waitForFunction(() => {
+    const option = document.querySelector('#presentation-choice option[value="MODERN"]');
+    return option && !option.disabled;
+  });
+  const existingDefault = await api(page, "/api/v1/users/me/presentation");
+  require(existingDefault.status === 200 && existingDefault.data.default_mode === "CLASSIC" && existingDefault.data.choice === "CLASSIC");
+  const classicDetail = await api(page, "/api/v1/financial/transactions/" + financialId + "?mode=unified", { headers: proofs(await session(page), a) });
+  require(classicDetail.status === 200);
+  stage = "P2-27 actual saved Modern preference and reload";
+  await page.getByLabel("Preferred presentation").selectOption("MODERN");
+  await page.getByRole("button", { name: "Save presentation", exact: true }).click();
+  await page.getByText("Presentation preference saved.", { exact: true }).waitFor();
+  await page.reload();
+  const modernNav = page.getByRole("navigation", { name: "Modern perspectives", exact: true });
+  await modernNav.waitFor();
+  const modernPreference = await api(page, "/api/v1/users/me/presentation");
+  require(modernPreference.status === 200 && modernPreference.data.choice === "MODERN" && modernPreference.data.effective_mode === "MODERN" && modernPreference.data.principal_id === principal);
+  stage = "P2-27 actual Present and Past canonical financial parity";
+  await modernNav.getByRole("link", { name: "Present", exact: true }).click();
+  await page.getByRole("heading", { name: "Cash, debt & coverage", exact: true }).waitFor();
+  await page.getByText("−90071992547409.93 USD", { exact: true }).waitFor();
+  await modernNav.getByRole("link", { name: "Past", exact: true }).click();
+  await page.getByText("−90071992547409.93 USD", { exact: true }).waitFor();
+  const canonicalDetailLink = page.locator(`a[href="/transactions/${financialId}"]`);
+  await canonicalDetailLink.waitFor();
+  await canonicalDetailLink.click();
+  await page.getByRole("region", { name: "Transaction details", exact: true }).getByText(/Bank amount:.*90071992547409\.93 USD/).waitFor();
+  const modernDetail = await api(page, "/api/v1/financial/transactions/" + financialId + "?mode=unified", { headers: proofs(await session(page), a) });
+  require(modernDetail.status === 200 && JSON.stringify(modernDetail.data) === JSON.stringify(classicDetail.data));
+  stage = "P2-27 unavailable Modern retains choice and falls back";
+  control("presentation_available", { enabled: false });
+  await page.goto(origin + "/settings");
+  await page.getByText("MODERN is unavailable. CLASSIC is shown; your saved choice is retained.", { exact: true }).waitFor();
+  const fallback = await api(page, "/api/v1/users/me/presentation");
+  require(fallback.status === 200 && fallback.data.choice === "MODERN" && fallback.data.effective_mode === "CLASSIC" && fallback.data.fallback_reason === "modern_unavailable" && fallback.data.revision === modernPreference.data.revision);
+  require(await modernNav.count() === 0);
+  stage = "P2-27 restored rollout preserves Modern selection";
+  control("presentation_available", { enabled: true });
+  await page.reload();
+  await modernNav.waitFor();
+  require((await api(page, "/api/v1/users/me/presentation")).data.choice === "MODERN");
+  // The rest of the existing regression keeps its original Classic rendering.
+  await page.getByLabel("Preferred presentation").selectOption("CLASSIC");
+  await page.getByRole("button", { name: "Save presentation", exact: true }).click();
+  await page.getByText("Presentation preference saved.", { exact: true }).waitFor();
+  await page.goto(origin + "/today");
+  await page.getByRole("heading", { name: "Cash, debt & coverage", exact: true }).waitFor();
   stage = "P2-16 actual household selection cannot inherit personal records";
   await page.getByLabel("Workspace", { exact: true }).selectOption(spaces[1].id);
   await page.getByRole("heading", { name: "Your household, in view.", exact: true }).waitFor();
@@ -821,11 +878,15 @@ try {
   await recipientPage.getByRole("heading", { name: "No organization access yet" }).waitFor();
   const unenrolled = await session(recipientPage);
   require(unenrolled.active_tenant === null && (await api(recipientPage, "/api/v1/tenants")).data.items.length === 0);
+  stage = "P2-27 actual new principal Modern account default";
+  const recipientDefault = await api(recipientPage, "/api/v1/users/me/presentation");
+  require(recipientDefault.status === 200 && recipientDefault.data.choice === null && recipientDefault.data.revision === 0 && recipientDefault.data.default_mode === "MODERN" && recipientDefault.data.effective_mode === "MODERN" && recipientDefault.data.modern_available === true && recipientDefault.data.principal_id === unenrolled.user.id);
   const sharedBusiness = spaces.find(w => w.type === "business");
   require(sharedBusiness);
   stage = "P1-20 synthetic Owner grant for actual Accountant recipient";
   control("share_business", { workspace: spaces[0].id, business: sharedBusiness.id, recipient: unenrolled.user.id });
   await recipientPage.goto(origin + "/business-shares?business=" + sharedBusiness.id);
+  const grantedResponse = recipientPage.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/analytics/recipient/summary" && response.request().method() === "POST");
   const recipientSession = await choose(recipientPage, a);
   stage = "P1-20 real permitted business list and strict eight fields";
   const permitted = await api(recipientPage, "/api/v1/business-projections?business_id=" + sharedBusiness.id, { headers: proofs(recipientSession, a) });
@@ -833,6 +894,26 @@ try {
   const businessEntry = permitted.data.items[0];
   require(Object.keys(businessEntry).sort().join(",") === ["id", "business_id", "amount_minor", "currency", "currency_exponent", "date", "merchant", "purpose"].sort().join(","));
   require(businessEntry.amount_minor === "-84000" && businessEntry.purpose === "business");
+  stage = "P2-17 actual granted expense summary and minimized evidence";
+  const summaryResponse = await grantedResponse;
+  require(summaryResponse.status() === 200);
+  const summaryRequest = summaryResponse.request().postDataJSON();
+  require(summaryRequest.business_id === sharedBusiness.id && JSON.stringify(summaryRequest.projection_ids) === JSON.stringify([businessEntry.id]));
+  const granted = await summaryResponse.json();
+  require(Object.keys(granted).sort().join(",") === ["data", "evidence", "scope_key", "cache_key"].sort().join(","));
+  require(granted.data.status === "ready" && granted.data.reason === null && granted.data.metric === "granted_business_expenses_v1" && granted.data.coverage === "selected_grants_only");
+  require(granted.data.items.length === 1 && granted.data.totals.length === 1 && granted.evidence.length === 1);
+  require(Object.keys(granted.data.items[0]).sort().join(",") === Object.keys(businessEntry).sort().join(",") && Object.keys(businessEntry).every(key => granted.data.items[0][key] === businessEntry[key]));
+  require(Object.keys(granted.evidence[0]).sort().join(",") === ["kind", "object_id", "scope_key", "revision"].sort().join(","));
+  require(granted.evidence[0].kind === "recipient" && granted.evidence[0].object_id === businessEntry.id && granted.evidence[0].scope_key === granted.scope_key);
+  require(granted.data.totals[0].amount_minor === "84000" && granted.data.totals[0].currency === "USD" && granted.data.totals[0].business_id === sharedBusiness.id && granted.data.totals[0].count === 1);
+  const grantedRegion = recipientPage.getByRole("region", { name: "Granted business activity", exact: true });
+  await grantedRegion.getByText("840.00 USD", { exact: true }).waitFor();
+  require(await grantedRegion.getByText("Selected granted portions on this page. This is a partial view.", { exact: true }).isVisible());
+  require(await recipientPage.locator('a[href^="/accounts/"],a[href^="/transactions/"]').count() === 0);
+  require(!(await grantedRegion.textContent()).includes("Synthetic hosted cash"));
+  require(await recipientPage.getByRole("navigation", { name: "Modern perspectives", exact: true }).isVisible());
+  stage = "P1-20 actual permitted business detail after granted summary";
   await recipientPage.getByText("−840.00 USD", { exact: true }).waitFor();
   await recipientPage.getByRole("link", { name: "Open permitted entry", exact: true }).click();
   await recipientPage.getByRole("heading", { name: "Synthetic shared business merchant", exact: true }).waitFor();
@@ -855,6 +936,16 @@ try {
   require((await api(recipientPage, "/api/v1/business-projections/" + businessEntry.id, { headers: proofs(recipientAfter, a) })).status === 404);
   const withdrawnList = await api(recipientPage, "/api/v1/business-projections?business_id=" + sharedBusiness.id, { headers: proofs(recipientAfter, a) });
   require(withdrawnList.status === 200 && withdrawnList.data.items.length === 0);
+  stage = "P2-17 consent withdrawal denies previous granted summary";
+  const withdrawnSummary = await api(recipientPage, "/api/v1/analytics/recipient/summary", {
+    method: "POST", headers: { ...proofs(recipientAfter, a), "Content-Type": "application/json" },
+    body: JSON.stringify({ business_id: sharedBusiness.id, projection_ids: [businessEntry.id] }),
+  });
+  require(withdrawnSummary.status === 404);
+  await recipientPage.goto(origin + "/business-shares?business=" + sharedBusiness.id);
+  await recipientPage.getByText("No currently granted portions on this page. This does not establish whole-business spending.", { exact: true }).waitFor();
+  require(await recipientPage.getByText("840.00 USD", { exact: true }).count() === 0);
+  require(await recipientPage.getByRole("article", { name: "Shared business portion", exact: true }).count() === 0);
   await recipientContext.close();
   active = await session(page);
   require((await api(page, "/api/v1/financial/transactions/" + financialId + "/history?mode=unified", { headers: proofs(active, a) })).status === 404);
@@ -1068,6 +1159,81 @@ try {
   require((await page.getByLabel("Organization", { exact: true }).inputValue()) === a);
   stage = "Salaried route remains Today";
   require(page.url() === origin + "/today");
+  stage = "P2-17 reset only owned Salaried demo before multi-business activation";
+  page.once("dialog", dialog => dialog.accept());
+  const resetResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/demo/reset" && response.request().method() === "POST");
+  await page.getByRole("button", { name: "Reset this dataset", exact: true }).click();
+  require((await resetResponse).status() === 204);
+  await page.waitForFunction(() => {
+    const button = Array.from(document.querySelectorAll("button")).find(button => button.textContent === "Activate synthetic demo");
+    return button && !button.disabled;
+  });
+  await page.getByLabel("Demo persona", { exact: true }).selectOption("multiple_businesses");
+  stage = "P2-17 actual multiple businesses activation";
+  const multipleResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/demo/activate" && response.request().method() === "POST");
+  await page.getByRole("button", { name: "Activate synthetic demo", exact: true }).click();
+  const multipleActivated = await multipleResponse;
+  stage = "P2-17 multiple businesses activation HTTP " + multipleActivated.status();
+  require(multipleActivated.status() === 200);
+  const multipleDataset = await multipleActivated.json();
+  require(multipleDataset.config.persona === "multiple_businesses" && multipleDataset.workspace_ids.length === 3 && multipleDataset.account_count > 3 && multipleDataset.transaction_count > 0);
+  await page.waitForFunction(id => document.getElementById("workspace-choice")?.value === id && document.getElementById("workspace-scope-note")?.textContent?.includes("Owner access"), multipleDataset.workspace_ids[0]);
+  const ownerSession = await session(page);
+  const multipleSpaces = await api(page, "/api/v1/workspaces?limit=100", { headers: proofs(ownerSession, a) });
+  require(multipleSpaces.status === 200);
+  const demoBusinesses = multipleSpaces.data.items.filter(workspace => multipleDataset.workspace_ids.includes(workspace.id) && workspace.type === "business");
+  require(demoBusinesses.length === 2 && demoBusinesses.every(workspace => workspace.role === "Owner" && workspace.tenant_id === a));
+  const waitBalances = (predicate) => page.waitForResponse(response => {
+    if (new URL(response.url()).pathname !== "/api/v1/analytics/owner/balances" || response.request().method() !== "POST") return false;
+    return predicate(response.request().postDataJSON().query);
+  });
+  for (const business of demoBusinesses) {
+    stage = "P2-17 actual isolated Business selected-source dashboard";
+    const businessBalances = waitBalances(query => query.view === "business" && query.workspace_ids.length === 1 && query.workspace_ids[0] === business.id);
+    await page.getByLabel("Workspace", { exact: true }).selectOption(business.id);
+    const balancesResponse = await businessBalances;
+    require(balancesResponse.status() === 200);
+    const balanceData = await balancesResponse.json();
+    require(balanceData.report.accounts.length > 0 && balanceData.report.accounts.every(account => account.workspace_id === business.id));
+    require(balanceData.report.workspace_groups.length > 0 && balanceData.report.workspace_groups.every(group => group.workspace_id === business.id));
+    const businessRegion = page.getByRole("region", { name: "Business cash & activity", exact: true });
+    await businessRegion.getByRole("heading", { name: business.name + " · USD", exact: true }).waitFor();
+    require(await businessRegion.getByText(/This report covers the selected source accounts/).isVisible());
+    const currentCash = balanceData.report.workspace_groups.find(group => group.currency === "USD").cash_current.observed;
+    require(currentCash);
+    await businessRegion.getByText(displayedMoney(currentCash), { exact: true }).first().waitFor();
+    const other = demoBusinesses.find(candidate => candidate.id !== business.id);
+    require(await businessRegion.getByRole("heading", { name: other.name + " · USD", exact: true }).count() === 0);
+    require(await businessRegion.getByRole("heading", { name: /^(profit|taxable income)$/i }).count() === 0);
+  }
+  stage = "P2-17 actual Unified context and currency separation";
+  const unifiedBalances = waitBalances(query => query.view === "unified" && multipleDataset.workspace_ids.every(id => query.workspace_ids.includes(id)));
+  await page.getByLabel("Workspace", { exact: true }).selectOption("unified");
+  const unifiedResponse = await unifiedBalances;
+  require(unifiedResponse.status() === 200);
+  const unifiedData = await unifiedResponse.json();
+  const unifiedQuery = unifiedResponse.request().postDataJSON().query;
+  require(unifiedData.report.accounts.every(account => unifiedQuery.workspace_ids.includes(account.workspace_id)));
+  require(unifiedData.report.workspace_groups.every(group => unifiedQuery.workspace_ids.includes(group.workspace_id)));
+  require(unifiedData.report.groups.some(group => group.currency === "USD") && unifiedData.report.groups.some(group => group.currency === "EUR"));
+  const unifiedRegion = page.getByRole("region", { name: "Unified financial overview", exact: true });
+  await unifiedRegion.getByRole("heading", { name: "Balances by financial context", exact: true }).waitFor();
+  for (const business of demoBusinesses) await unifiedRegion.getByRole("heading", { name: business.name + " · USD", exact: true }).waitFor();
+  const personalDemo = multipleSpaces.data.items.find(workspace => multipleDataset.workspace_ids.includes(workspace.id) && workspace.type === "personal");
+  require(personalDemo);
+  await unifiedRegion.getByRole("heading", { name: personalDemo.name + " · EUR", exact: true }).waitFor();
+  require(await unifiedRegion.getByText(/Business funds remain separate from personal spending money/).isVisible());
+  require(await unifiedRegion.getByRole("heading", { name: /combined spendable|total spendable|free business cash|^profit$/i }).count() === 0);
+  stage = "P2-17 actual narrow Unified reporting currency";
+  const euroBalances = waitBalances(query => query.view === "unified" && query.currency === "EUR");
+  await unifiedRegion.getByRole("combobox", { name: "Reporting currency", exact: true }).selectOption("EUR");
+  await unifiedRegion.getByRole("button", { name: "Apply report selection", exact: true }).click();
+  const euroResponse = await euroBalances;
+  require(euroResponse.status() === 200);
+  const euroData = await euroResponse.json();
+  require(euroData.report.workspace_groups.length > 0 && euroData.report.workspace_groups.every(group => group.currency === "EUR"));
+  await unifiedRegion.getByRole("heading", { name: personalDemo.name + " · EUR", exact: true }).waitFor();
+  for (const business of demoBusinesses) require(await unifiedRegion.getByRole("heading", { name: business.name + " · USD", exact: true }).count() === 0);
   stage = "membership revocation and tenant suspension";
   control("revoke");
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
@@ -1141,8 +1307,11 @@ try {
   await again.close();
   stage = "no hidden browser API server failures count " + serverFailures.length + " HTTP " + serverFailures.slice(0, 8).join(" ");
   require(serverFailures.length === 0);
-  process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true }));
+  process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true, context_dashboards: true, modern_presentation: true }));
 } catch (error) {
+  if (stage.startsWith("P2-17") || stage.startsWith("P2-27")) {
+    stage += " server failures " + serverFailures.length + " client " + (clientErrors[0] ?? "none");
+  }
   if (stage.startsWith("Salaried") || stage.startsWith("actual Salaried")) {
     stage += " server failures " + serverFailures.slice(0, 8).join(" ") + " client errors " + clientErrors.slice(0, 3).join(" ");
   }

@@ -502,7 +502,13 @@ def compose(*args,stdin=None):
   index=args.index('psql')+1
   args=(*args[:index],'-v','VERBOSITY=sqlstate',*args[index:])
  return s.docker('compose','--project-name',project,'--env-file',ENV,'-f',COMPOSE,*args,stdin=stdin)
-if cmd['op'] in ('enroll','revoke','suspend','seed_finance','share_business','seed_portal','portal_reviewer'):
+if cmd['op']=='presentation_available':
+ # Operator-only function, never an HTTP flag. The exact disposable project /
+ # nonce ownership check above applies before this isolated rollout mutation.
+ assert type(cmd.get('enabled')) is bool
+ enabled='true' if cmd['enabled'] else 'false'
+ compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin='SELECT app.presentation_set_availability('+enabled+');')
+elif cmd['op'] in ('enroll','revoke','suspend','seed_finance','share_business','seed_portal','portal_reviewer'):
  sql="SELECT id FROM app.tenants WHERE slug='fincopilot';"
  tenant=compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-XAtqc',sql).strip()
  assert re.fullmatch(r'[a-f0-9-]{36}',tenant)
@@ -570,7 +576,9 @@ print('ok')
                 input=json.dumps(payload),
                 text=True,
                 capture_output=True,
-                timeout=240,
+                # Additional real Business/Unified activation and presentation
+                # cutover/parity flows; SQL and per-request deadlines stay fixed.
+                timeout=360,
             )
             if result.returncode:
                 message = result.stderr.strip()
@@ -623,6 +631,16 @@ print('ok')
             )
             if summary.get("privacy_lifecycle") is not True:
                 raise S.StackError("Missing hosted privacy lifecycle evidence.")
+            if summary.get("context_dashboards") is not True or summary.get("modern_presentation") is not True:
+                raise S.StackError("Missing actual context dashboard/presentation evidence.")
+            print(
+                "PASS actual recipient granted summary/minimization/revocation; isolated multi-business Owner/Unified dashboards with separate currencies.",
+                flush=True,
+            )
+            print(
+                "PASS actual Modern persistence/canonical transaction parity, protected rollout fallback and new-principal default.",
+                flush=True,
+            )
             print(
                 "PASS actual Keycloak forced reauthentication, signed fresh action proof, one-use queued export and mobile privacy controls.",
                 flush=True,

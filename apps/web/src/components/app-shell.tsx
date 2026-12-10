@@ -4,6 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Orbit, X } from "lucide-react";
 import { sections } from "@/lib/navigation";
+import { ModernNavigation } from "./modern-navigation";
+import {
+  PresentationSwitcher,
+  useOptionalPresentation,
+} from "./presentation-provider";
 
 import { SignOut } from "@/components/session-guard";
 import {
@@ -47,6 +52,8 @@ function BrandLink({ name, logo }: { name: string; logo: boolean }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
+  const presentation = useOptionalPresentation();
+  const modern = presentation?.mode === "MODERN";
   const links = sections.map(({ href, label, icon: Icon }) => (
     <Link
       key={href}
@@ -63,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     </Link>
   ));
   return (
-    <div className="app-frame">
+    <div className={`app-frame${modern ? " presentation-modern" : ""}`}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -89,6 +96,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <TenantSelector />
           </div>
           <div className="topbar-actions">
+            {presentation && <PresentationSwitcher />}
             <span className="badge preview-badge">Synthetic preview</span>
             <SignOut />
             <button
@@ -111,10 +119,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           id="mobile-navigation"
           className="mobile-navigation"
           aria-label="Mobile navigation"
-          hidden={!menu}
+          hidden={!menu || modern}
         >
           {links}
         </nav>
+        {modern && <ModernNavigation />}
         <main id="main" tabIndex={-1}>
           {children}
         </main>

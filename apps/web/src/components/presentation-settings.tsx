@@ -10,13 +10,153 @@ import {
 } from "@/lib/presentation";
 import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
 import { subscribeTenantReset } from "@/lib/tenant-events";
+import {
+  useOptionalPresentation,
+  usePresentation,
+} from "./presentation-provider";
 
 /** Only the existing settings route exposes the editor. P2-27 owns rendering
  * MODERN and the shell switch; changing metadata never simulates that feature. */
 export function PresentationSettings({
-  gateway = presentationGateway,
+  gateway,
 }: {
   gateway?: PresentationGateway;
+}) {
+  const global = useOptionalPresentation();
+  return global && !gateway ? (
+    <GlobalPresentationSettings
+      key={global.preference?.principal_id ?? "unverified"}
+    />
+  ) : (
+    <StandalonePresentationSettings gateway={gateway ?? presentationGateway} />
+  );
+}
+
+function GlobalPresentationSettings() {
+  const global = usePresentation();
+  const [edit, setEdit] = useState<{
+    choice: PresentationChoice;
+    revision: number;
+  } | null>(null);
+  const [notice, setNotice] = useState("");
+  const current = global.preference;
+  return (
+    <section
+      className="panel settings-form"
+      aria-labelledby="presentation-title"
+      aria-busy={global.busy}
+    >
+      <h2 id="presentation-title">Presentation</h2>
+      <p>
+        Your presentation choice applies across your organizations and devices.
+        It does not change access to financial data.
+      </p>
+      {!current ? (
+        <p role="status">
+          {global.status === "loading"
+            ? "Loading presentation preference…"
+            : "Presentation preference is unavailable."}
+        </p>
+      ) : (
+        <>
+          <p>
+            Current presentation: <strong>{current.effective_mode}</strong>
+          </p>
+          {current.fallback_reason && (
+            <p role="status">
+              MODERN is unavailable. CLASSIC is shown; your saved choice is
+              retained.
+            </p>
+          )}
+          {!current.modern_available && (
+            <p>MODERN is not available in this release.</p>
+          )}
+          <label htmlFor="presentation-choice">Preferred presentation</label>{" "}
+          <select
+            id="presentation-choice"
+            value={(edit ? edit.choice : current.choice) ?? "default"}
+            disabled={global.busy}
+            onChange={(event) => {
+              setEdit({
+                choice:
+                  event.target.value === "default"
+                    ? null
+                    : (event.target.value as PresentationChoice),
+                revision: edit?.revision ?? current.revision,
+              });
+              setNotice("");
+            }}
+          >
+            <option value="default">
+              Use account default ({current.default_mode})
+            </option>
+            <option value="CLASSIC">CLASSIC</option>
+            <option value="MODERN" disabled={!current.modern_available}>
+              MODERN{!current.modern_available ? " — unavailable" : ""}
+            </option>
+          </select>
+          {edit && (
+            <div className="presentation-draft-actions">
+              <Button
+                type="button"
+                disabled={global.busy || global.status !== "ready"}
+                onClick={async () => {
+                  if (await global.choose(edit.choice, edit.revision)) {
+                    setEdit(null);
+                    setNotice("Presentation preference saved.");
+                  }
+                }}
+              >
+                Save presentation
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={global.busy}
+                onClick={() => {
+                  setEdit(null);
+                  setNotice("Unsaved presentation choice discarded.");
+                }}
+              >
+                Discard changes
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={global.busy}
+                onClick={() => {
+                  setEdit(null);
+                  setNotice("Presentation change cancelled.");
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+      {global.error && <p role="alert">{global.error}</p>}
+      {global.status === "error" && !global.busy && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setEdit(null);
+            void global.reload();
+          }}
+        >
+          Reload presentation preference
+        </Button>
+      )}
+      {notice && <p role="status">{notice}</p>}
+    </section>
+  );
+}
+
+function StandalonePresentationSettings({
+  gateway,
+}: {
+  gateway: PresentationGateway;
 }) {
   const [state, setState] = useState<PresentationPreference | null>(null);
   const [draft, setDraft] = useState<PresentationChoice>(null);

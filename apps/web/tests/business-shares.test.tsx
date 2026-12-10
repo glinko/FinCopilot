@@ -7,6 +7,7 @@ import { shareReference, verifiedProjection } from "@/lib/business-shares";
 
 const f = vi.hoisted(() => ({
   get: vi.fn(),
+  post: vi.fn(),
   push: vi.fn(),
   tenant: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   actor: "recipient",
@@ -30,8 +31,10 @@ vi.mock("@/components/workspace-provider", () => ({
     throw new Error("Recipient must not require Owner workspaces");
   },
 }));
-vi.mock("@/lib/workspaces", () => ({
-  workspaceApi: () => ({ GET: f.get }),
+vi.mock("@/lib/workspaces", async (original) => ({
+  ...(await original<typeof import("@/lib/workspaces")>()),
+  workspaceApi: () => ({ GET: f.get, POST: f.post }),
+  csrfHeaders: async () => ({}),
   checkResponse: () => {
     throw new Error("unavailable");
   },
@@ -52,6 +55,7 @@ const row = () => ({
 const ok = (data: unknown) => ({ data, response: { status: 200 } });
 beforeEach(() => {
   f.get.mockReset();
+  f.post.mockReset().mockResolvedValue({ response: { status: 503 } });
   f.push.mockReset();
   f.tenant = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   f.actor = "recipient";
@@ -142,6 +146,70 @@ it("paginates only permitted business entries without a hidden total", async () 
     limit: 25,
     offset: 25,
   });
+});
+
+it("a denied summary invalidates an older successful list refresh", async () => {
+  const page = { items: [row()], next_offset: null };
+  const proof = "a".repeat(64);
+  f.get.mockResolvedValue(ok(page));
+  f.post.mockResolvedValue(
+    ok({
+      data: {
+        status: "ready",
+        reason: null,
+        metric: "granted_business_expenses_v1",
+        coverage: "selected_grants_only",
+        items: [row()],
+        totals: [
+          {
+            business_id: business,
+            amount_minor: "9007199254740993",
+            currency: "USD",
+            currency_exponent: 2,
+            count: 1,
+          },
+        ],
+        groups: [],
+        revision: proof,
+      },
+      evidence: [
+        { kind: "recipient", object_id: id, scope_key: proof, revision: proof },
+      ],
+      scope_key: proof,
+      cache_key: proof,
+    }),
+  );
+  render(<BusinessShares businessId={business} />);
+  expect(await screen.findByText("90071992547409.93 USD")).toBeVisible();
+  await screen.findByRole("heading", { name: "Synthetic shared merchant" });
+
+  let release!: (value: unknown) => void;
+  f.get.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+  );
+  f.post.mockResolvedValue({ response: { status: 404 } });
+  act(() => window.dispatchEvent(new Event("focus")));
+  await waitFor(() => expect(f.get).toHaveBeenCalledTimes(2));
+  await screen.findByRole("alert");
+  expect(
+    screen.queryByText("Synthetic shared merchant"),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText("90071992547409.93 USD")).not.toBeInTheDocument();
+
+  // A second denial must not hide a transient restoration of the old list.
+  f.post.mockImplementation(() => new Promise(() => {}));
+  // The transport ignores its aborted signal and delivers the earlier success.
+  await act(async () => release(ok(page)));
+  expect(
+    screen.queryByRole("article", { name: "Shared business portion" }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText("90071992547409.93 USD")).not.toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Shared entry unavailable",
+  );
 });
 
 it("opens only same-site opaque references and does not read financial data on the landing page", async () => {

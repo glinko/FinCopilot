@@ -24,6 +24,7 @@ const tenants = [
 let state = {},
   forbidden = 0;
 let unexpected = [];
+let contextQueries = [], recipientQueries = [];
 let generation = 1,
   active = null;
 const proof = () => String(generation).padStart(64, "0");
@@ -52,6 +53,121 @@ function todayRecords(scope) {
       transaction_date: "2026-12-01", status: "posted", merchant_name: "Synthetic market", provider_category: null }],
     cash: { ...scope, groups: [group, { ...group, currency: "EUR", known_current_minor: null, valued_account_count: 0 }] },
   };
+}
+// P2-17 browser-only contract values. These do not implement the producers or
+// prove database deduplication/authorization; real suites own that evidence.
+const contextSpaces = [
+  { id: "10101010-1010-4010-8010-101010101010", name: "Personal reserve", type: "personal" },
+  { id: "20202020-2020-4020-8020-202020202020", name: "Business A", type: "business" },
+  { id: "30303030-3030-4030-8030-303030303030", name: "Business B", type: "business" },
+];
+const contextAccounts = [
+  { id: "41414141-4141-4141-8141-414141414141", workspace: contextSpaces[0].id, name: "Personal reserve source", ownership: "individual", currency: "USD", current: "75000", available: "70000", debt: "0" },
+  { id: "42424242-4242-4242-8242-424242424242", workspace: contextSpaces[1].id, name: "Business A checking", ownership: "business", currency: "USD", current: "1234500", available: "1000000", debt: "50000" },
+  { id: "43434343-4343-4343-8343-434343434343", workspace: contextSpaces[2].id, name: "Business B checking", ownership: "business", currency: "USD", current: "55555", available: "50000", debt: "30000" },
+  { id: "44444444-4444-4444-8444-444444444444", workspace: contextSpaces[2].id, name: "Business B euro account", ownership: "business", currency: "EUR", current: "99999", available: null, debt: null },
+];
+const contextInstant = "2026-12-10T10:00:00Z";
+const contextStamp = "c".repeat(64);
+const contextMoney = (amount_minor, currency = "USD") => amount_minor === null ? null : ({ amount_minor, currency, currency_exponent: 2 });
+function contextScope(url) {
+  const mode = url.searchParams.get("mode") === "workspace" ? "workspace" : "unified";
+  const all = state.recipientOnly || active.tenant_id !== tenants[0].id ? [] : contextSpaces.map((row) => row.id);
+  const ids = mode === "workspace" ? url.searchParams.getAll("workspace_id") : all;
+  if (ids.some((id) => !all.includes(id))) return null;
+  return { tenant_id: active.tenant_id, mode, workspace_ids: ids };
+}
+function contextRecords(scope) {
+  const selected = state.contextEmpty ? [] : contextAccounts.filter((row) => scope.workspace_ids.includes(row.workspace));
+  if (!selected.length) return { accounts: [], transactions: [], cash: { ...scope, groups: [] } };
+  const accounts = selected.map((row) => ({ tenant_id: scope.tenant_id, id: row.id, source_workspace_id: row.workspace,
+    connection_id: row.id, name: row.name, provider: "mock", currency: row.currency, currency_exponent: 2,
+    account_type: "checking", ownership: row.ownership, usage: row.ownership === "business" ? "business" : "personal" }));
+  const groups = selected.map((row) => ({ ownership: row.ownership, currency: row.currency, currency_exponent: 2,
+    known_current_minor: row.current, account_count: 1, valued_account_count: 1,
+    oldest_observed_at: contextInstant, observation_complete: true }));
+  // Existing source-summary DTO groups by ownership/currency. Explicit fixed
+  // aggregate values keep that contract truthful without client fixture math.
+  const cashGroups = scope.mode === "unified" ? [
+    { ...groups[0], ownership: "individual", currency: "USD", known_current_minor: "75000" },
+    { ...groups[0], ownership: "business", currency: "USD", known_current_minor: "1290055", account_count: 2, valued_account_count: 2 },
+    { ...groups[0], ownership: "business", currency: "EUR", known_current_minor: "99999" },
+  ] : groups;
+  return { accounts, transactions: [], cash: { ...scope, groups: cashGroups } };
+}
+function contextOwnerReports(query) {
+  const selected = state.contextEmpty ? [] : contextAccounts.filter((row) => query.workspace_ids.includes(row.workspace) && (!query.currency || row.currency === query.currency));
+  const envelope = { scope_key: contextStamp, authority_revision: contextStamp, revision: contextStamp,
+    evaluated_at: contextInstant, rule_version: "explicit-context-browser-fixture" };
+  const metric = (amount, currency, name = "fixture") => ({ metric_id: name, observed: contextMoney(amount, currency), complete: null,
+    status: "not_ready", known_accounts: 1, eligible_accounts: 1, missing_account_ids: [], observation_ids: [],
+    warnings: [], missing_requirements: [state.contextStale ? "stale_balance_observation" : "metric_policy_unconfigured"] });
+  const balanceGroup = (row) => ({ currency: row.currency, currency_exponent: 2, workspace_id: row.workspace, account_ids: [row.id],
+    cash_current: metric(row.current, row.currency, "cash_current"), cash_available: metric(row.available, row.currency, "cash_available"),
+    liabilities: metric(row.debt, row.currency, "liabilities"), net_position: metric(null, row.currency, "net_position"), debt_overpayment: null, warnings: [] });
+  const balances = { ...envelope, accounts_truncated: false, reconciliation: [], report: {
+    request: { evaluated_at: contextInstant, history_start: null, history_end_exclusive: null },
+    groups: !selected.length ? [] : query.view === "unified" ? [
+      { ...balanceGroup(contextAccounts[0]), workspace_id: null, account_ids: contextAccounts.filter((row) => row.currency === "USD").map((row) => row.id),
+        cash_current: metric("1365055", "USD", "cash_current"), cash_available: metric(null, "USD", "cash_available"), liabilities: metric("80000", "USD", "liabilities"), net_position: metric(null, "USD", "net_position") },
+      { ...balanceGroup(contextAccounts[3]), workspace_id: null },
+    ].filter((row) => !query.currency || row.currency === query.currency) : selected.map(balanceGroup),
+    workspace_groups: selected.map(balanceGroup),
+    accounts: selected.map((row) => ({ account_id: row.id, workspace_id: row.workspace, account_type: "checking", currency: row.currency, currency_exponent: 2,
+      latest: { id: row.id, current: contextMoney(row.current, row.currency), available: contextMoney(row.available, row.currency), observed_at: contextInstant,
+        recorded_at: contextInstant, origin: "mock_balance_observation_v1", rule_version: "balance-v1", source_key: contextStamp },
+      history: [], opening: null, closing: null, observed_delta: null, history_truncated: false, warnings: [] })), rule_version: "fixture" } };
+  const request = { start: query.start, end_exclusive: query.end_exclusive, basis: query.basis, period: "month", purpose_workspaces: null, purposes: null };
+  const usd = query.view === "unified" ? { gross: "18000", refunds: "2000", net: "16000", income: "400000", surplus: "384000", inflows: "500000", outflows: "67000", cash: "433000", financing: "100000" }
+    : query.workspace_ids[0] === contextSpaces[1].id ? { gross: "10000", refunds: "0", net: "10000", income: "200000", surplus: "190000", inflows: "250000", outflows: "45000", cash: "205000", financing: "50000" }
+      : query.workspace_ids[0] === contextSpaces[0].id ? { gross: "5000", refunds: "2000", net: "3000", income: "150000", surplus: "147000", inflows: "180000", outflows: "13000", cash: "167000", financing: "30000" }
+        : { gross: "3000", refunds: "0", net: "3000", income: "50000", surplus: "47000", inflows: "70000", outflows: "9000", cash: "61000", financing: "20000" };
+  const eur = { gross: "4500", refunds: "0", net: "4500", income: "20000", surplus: "15500", inflows: "40000", outflows: "14000", cash: "26000", financing: "20000" };
+  const currencies = [...new Set(selected.map((row) => row.currency))];
+  const flowMetric = (amount, currency, name) => ({ metric_id: name, basis: query.basis, observed: contextMoney(amount, currency), complete: null,
+    status: "not_ready", warnings: [], missing_requirements: ["metric_policy_unconfigured"], transaction_ids: [], comparison_eligible: false });
+  const spendingAmounts = (values, currency) => ({ gross: contextMoney(values.gross, currency), refunds: contextMoney(values.refunds, currency), net: contextMoney(values.net, currency),
+    transaction_count: 2, allocation_count: 1, purchase_count: 1, refund_count: values.refunds === "0" ? 0 : 1, typical_gross: null, transaction_ids: [] });
+  const spending = { ...envelope, source_revision: contextStamp, report: { request, rule_version: "fixture", groups: currencies.map((currency) => {
+    const values = currency === "EUR" ? eur : usd;
+    return { currency, currency_exponent: 2, status: "not_ready", observed: spendingAmounts(values, currency), complete: null,
+      buckets: [], unresolved: null, pending: null, warnings: [], missing_requirements: ["metric_policy_unconfigured"], comparison_eligible: false, coverage: "observed_subset" };
+  }) } };
+  const cashflow = { ...envelope, source_revision: contextStamp,
+    income: { request, rule_version: "fixture", groups: currencies.map((currency) => {
+      const values = currency === "EUR" ? eur : usd;
+      return { currency, currency_exponent: 2, income: flowMetric(values.income, currency, "income"), economic_surplus: flowMetric(values.surplus, currency, "economic_surplus"),
+        spending: spending.report.groups.find((group) => group.currency === currency), sources: [], unresolved: null, pending: null, warnings: [], missing_requirements: ["metric_policy_unconfigured"] };
+    }) },
+    cash: { request: { start: query.start, end_exclusive: query.end_exclusive, period: "month" }, rule_version: "fixture", groups: currencies.map((currency) => {
+      const values = currency === "EUR" ? eur : usd;
+      return { currency, currency_exponent: 2, inflows: flowMetric(values.inflows, currency, "inflows"), outflows: flowMetric(values.outflows, currency, "outflows"),
+        net: flowMetric(values.cash, currency, "cash_movement"), financing_inflows: flowMetric(values.financing, currency, "financing_inflows"), financing_outflows: flowMetric("0", currency, "financing_outflows"),
+        cross_context_transfers: flowMetric("0", currency, "transfers"), transfer_activity: null, unresolved: null, pending: null,
+        accounts: [], workspaces: [], periods: [], cross_context_legs: [], warnings: [], missing_requirements: ["metric_policy_unconfigured"] };
+    }) } };
+  return { balances, spending, cashflow };
+}
+const recipientRows = [
+  { id: "51515151-5151-4151-8151-515151515151", business_id: contextSpaces[1].id, amount_minor: "-12000", currency: "USD", currency_exponent: 2, date: "2026-12-03", merchant: "Granted client A", purpose: "business" },
+  { id: "52525252-5252-4252-8252-525252525252", business_id: contextSpaces[1].id, amount_minor: "-3000", currency: "USD", currency_exponent: 2, date: "2026-12-04", merchant: "Granted client B", purpose: "business" },
+];
+const recipientDuplicate = { ...recipientRows[0], id: "53535353-5353-4353-8353-535353535353" };
+function contextRecipientRows() { return state.recipientMode === "revoked" ? [] : state.recipientMode === "duplicate" ? [...recipientRows, recipientDuplicate] : recipientRows; }
+function contextRecipientSummary(ids) {
+  const withheld = state.recipientMode === "withheld";
+  // Duplicate delivery is represented by a third grant but the response carries
+  // the server's two canonical contributions. No browser total is calculated.
+  const items = recipientRows.filter((row) => ids.includes(row.id));
+  const total = { business_id: contextSpaces[1].id, currency: "USD", currency_exponent: 2, amount_minor: "15000", count: 2 };
+  return { data: { status: withheld ? "withheld" : "ready", reason: withheld ? "unproven_overlap" : null,
+    metric: "granted_business_expenses_v1", coverage: "selected_grants_only", items,
+    totals: withheld ? [] : [total], groups: withheld ? [] : [
+      { ...total, amount_minor: "12000", count: 1, date: recipientRows[0].date, merchant: recipientRows[0].merchant },
+      { ...total, amount_minor: "3000", count: 1, date: recipientRows[1].date, merchant: recipientRows[1].merchant },
+    ], revision: contextStamp },
+    evidence: items.map((row) => ({ kind: "recipient", object_id: row.id, scope_key: contextStamp, revision: contextStamp })),
+    scope_key: contextStamp, cache_key: contextStamp };
 }
 const session = () => ({
   user: { id: state.actor ?? actor },
@@ -108,6 +224,8 @@ http
             state = update;
             forbidden = 0;
             unexpected = [];
+            contextQueries = [];
+            recipientQueries = [];
             active = null;
             generation++;
           }
@@ -116,7 +234,7 @@ http
           return;
         }
       }
-      send(200, { forbidden, unexpected });
+      send(200, { forbidden, unexpected, contextQueries, recipientQueries });
       return;
     }
     if (url.pathname === "/api/auth/session") {
@@ -132,10 +250,15 @@ http
         const body = JSON.parse(raw);
         if (req.headers["x-csrf-token"] !== proof()) { send(403, {}); return; }
         if (req.headers["x-preference-principal"] !== (state.actor ?? actor) || body.expected_revision !== current.revision) { send(409, {}); return; }
-        if (![null, "CLASSIC"].includes(body.choice)) { send(409, {}); return; }
+        if (![null, "CLASSIC", "MODERN"].includes(body.choice) || (body.choice === "MODERN" && !state.modernAvailable)) { send(409, {}); return; }
         state.presentation = { choice: body.choice, revision: current.revision + 1, updated_at: new Date().toISOString() };
       }
-      send(200, { principal_id: state.actor ?? actor, ...(state.presentation ?? current), default_mode: "CLASSIC", effective_mode: "CLASSIC", modern_available: false, fallback_reason: null, rollout_revision: 1, contract_version: "presentation-v1" });
+      const preference = state.presentation ?? current;
+      const defaultMode = state.modernDefault ? "MODERN" : "CLASSIC";
+      const requestedMode = preference.choice ?? defaultMode;
+      const fallback = requestedMode === "MODERN" && !state.modernAvailable;
+      send(200, { principal_id: state.actor ?? actor, ...preference, default_mode: defaultMode, effective_mode: fallback ? "CLASSIC" : requestedMode,
+        modern_available: !!state.modernAvailable, fallback_reason: fallback ? "modern_unavailable" : null, rollout_revision: state.modernAvailable || state.modernDefault ? 2 : 1, contract_version: "presentation-v1" });
       return;
     }
     if (url.pathname === "/api/auth/tenant" && req.method === "POST") {
@@ -652,6 +775,59 @@ http
       }
       return;
     }
+    if (state.contextDashboards && url.pathname.startsWith("/api/v1/analytics/owner/")) {
+      if (state.recipientOnly || req.method !== "POST" || active?.tenant_id !== tenants[0].id || req.headers["x-tenant-id"] !== active.tenant_id || req.headers["x-session-generation"] !== proof() || req.headers["x-csrf-token"] !== proof()) { ++forbidden; send(404, {}); return; }
+      let raw = ""; for await (const chunk of req) { raw += chunk; if (raw.length > 4096) { send(413, {}); return; } }
+      let body; try { body = JSON.parse(raw); } catch { send(422, {}); return; }
+      const q = body.query, all = contextSpaces.map((row) => row.id);
+      const ids = q?.workspace_ids;
+      const valid = q && Array.isArray(ids) && ids.length > 0 && ids.every((id) => all.includes(id)) &&
+        ((q.view === "unified" && ids.length === all.length && new Set(ids).size === all.length) ||
+          (q.view === "business" && ids.length === 1 && ids[0] !== contextSpaces[0].id) ||
+          (q.view === "personal" && ids.length === 1 && ids[0] === contextSpaces[0].id));
+      if (!valid) { ++forbidden; send(404, {}); return; }
+      const suffix = url.pathname.slice("/api/v1/analytics/owner/".length);
+      if (contextQueries.length < 100) contextQueries.push({ view: q.view, workspace_ids: ids, currency: q.currency, basis: q.basis, suffix });
+      if (state.analyticsMode) { send(Number(state.analyticsMode), {}); return; }
+      if (suffix === "insights/page") send(200, { items: [], next_cursor: null });
+      else if (suffix === "plans/list") send(200, []);
+      else if (["balances", "spending", "cashflow"].includes(suffix)) send(200, contextOwnerReports(q)[suffix]);
+      else { ++forbidden; send(503, {}); }
+      return;
+    }
+    if (state.contextDashboards && url.pathname.startsWith("/api/v1/business-projections")) {
+      if (req.method !== "GET" || active?.tenant_id !== tenants[0].id || req.headers["x-tenant-id"] !== active.tenant_id || req.headers["x-session-generation"] !== proof()) { send(404, {}); return; }
+      const rows = contextRecipientRows();
+      if (url.pathname === "/api/v1/business-projections") {
+        if (url.searchParams.get("business_id") !== contextSpaces[1].id) { send(404, {}); return; }
+        send(200, { items: rows, next_offset: null });
+      } else {
+        const row = rows.find((item) => url.pathname === "/api/v1/business-projections/" + item.id);
+        send(row ? 200 : 404, row ?? {});
+      }
+      return;
+    }
+    if (state.contextDashboards && url.pathname.startsWith("/api/v1/analytics/recipient/")) {
+      if (req.method !== "POST" || active?.tenant_id !== tenants[0].id || req.headers["x-tenant-id"] !== active.tenant_id || req.headers["x-session-generation"] !== proof() || req.headers["x-csrf-token"] !== proof()) { send(404, {}); return; }
+      let raw = ""; for await (const chunk of req) { raw += chunk; if (raw.length > 4096) { send(413, {}); return; } }
+      let body; try { body = JSON.parse(raw); } catch { send(422, {}); return; }
+      const suffix = url.pathname.slice("/api/v1/analytics/recipient/".length);
+      const selection = suffix === "summary" ? body : body.selection;
+      const selected = selection?.projection_ids;
+      const allowed = contextRecipientRows();
+      if (!allowed.length) { send(404, {}); return; }
+      if (selection?.business_id !== contextSpaces[1].id || !Array.isArray(selected) || selected.length !== allowed.length || new Set(selected).size !== allowed.length || allowed.some((row) => !selected.includes(row.id))) { ++forbidden; send(404, {}); return; }
+      if (recipientQueries.length < 100) recipientQueries.push({ business_id: selection.business_id, projection_ids: selected, suffix });
+      const result = contextRecipientSummary(selected);
+      if (suffix === "summary") send(200, result);
+      else if (suffix === "evidence/page") send(200, { items: result.data.items, evidence: result.evidence, scope_key: result.scope_key, revision: result.data.revision,
+        cache_key: result.cache_key, offset: 0, limit: body.limit ?? 25, next_offset: null, coverage: "selected_grants_only" });
+      else if (suffix === "evidence/resolve") {
+        const row = result.data.items.find((item) => body.reference?.kind === "recipient" && body.reference.object_id === item.id && body.reference.scope_key === contextStamp && body.reference.revision === contextStamp);
+        send(row ? 200 : 404, row ?? {});
+      } else { ++forbidden; send(503, {}); }
+      return;
+    }
     if (state.today && url.pathname.startsWith("/api/v1/analytics/owner/")) {
       if (req.method !== "POST" || req.headers["x-tenant-id"] !== active?.tenant_id || req.headers["x-session-generation"] !== proof() || req.headers["x-csrf-token"] !== proof()) { send(404, {}); return; }
       let raw = ""; for await (const chunk of req) { raw += chunk; if (raw.length > 4096) { send(413, {}); return; } }
@@ -696,9 +872,10 @@ http
       send(
         200,
         url.pathname.endsWith("/scope")
-          ? state.today ? todayScope(url) : { tenant_id: active.tenant_id, mode: "unified", workspace_ids: [] }
+          ? state.contextDashboards ? contextScope(url) : state.today ? todayScope(url) : { tenant_id: active.tenant_id, mode: "unified", workspace_ids: [] }
           : {
-              items: state.today ? todaySpaces.map((id, index) => ({ id, tenant_id: active.tenant_id,
+              items: state.contextDashboards ? state.recipientOnly || active.tenant_id !== tenants[0].id ? [] : contextSpaces.map((row) => ({ ...row, tenant_id: active.tenant_id, role: "Owner", version: 1,
+                created_at: "2026-12-05T00:00:00Z", business: row.type === "business" ? { id: row.id, legal_name: row.name, entity_type: "unknown" } : null })) : state.today ? todaySpaces.map((id, index) => ({ id, tenant_id: active.tenant_id,
                 name: index ? "Synthetic household" : "Synthetic personal", type: index ? "household" : "personal", role: "Owner", version: 1,
                 created_at: "2026-12-05T00:00:00Z", business: null })) : state.connector
                 ? [
@@ -752,6 +929,15 @@ http
         );
       else if (url.pathname === "/api/v1/demo/current")
         send(200, { dataset_id: null });
+      else if (state.contextDashboards) {
+        if (state.recipientOnly) { ++forbidden; send(404, {}); return; }
+        const scope = contextScope(url);
+        if (!scope) send(404, {});
+        else {
+          const records = contextRecords(scope);
+          send(200, url.pathname.endsWith("/cash") ? records.cash : url.pathname.endsWith("/accounts") ? records.accounts : records.transactions);
+        }
+      }
       else if (state.today) {
         const scope = todayScope(url);
         if (!scope || state.today === "denied") send(404, {});

@@ -5,6 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { components } from "@fincopilot/api-client";
 import { useWorkspaces } from "./workspace-provider";
 import { AccountDesignation } from "./account-setup";
+import {
+  usePresentationProof,
+  usePresentationDraft,
+} from "./presentation-provider";
 import { exactMoney } from "@/lib/financial";
 import { SESSION_VERIFIED } from "@/lib/session-events";
 import {
@@ -49,7 +53,7 @@ function Reasons({ values }: { values: readonly string[] }) {
     </ul>
   ) : null;
 }
-function Metric({
+export function DashboardMetric({
   title,
   observed,
   complete,
@@ -63,7 +67,7 @@ function Metric({
   reasons?: readonly string[];
 }) {
   return (
-    <article className="today-metric">
+    <article className="today-metric" aria-label={title}>
       <h4>{title}</h4>
       <p className="today-money">{money(complete)}</p>
       <p>
@@ -111,7 +115,7 @@ export function TodayMetricCards({ data }: { data: TodayAnalyticsData }) {
                 ].map(([label, raw]) => {
                   const value = raw as typeof group.cash_current;
                   return (
-                    <Metric
+                    <DashboardMetric
                       key={String(label)}
                       title={String(label)}
                       observed={value.observed}
@@ -175,7 +179,7 @@ export function TodayMetricCards({ data }: { data: TodayAnalyticsData }) {
           <div className="today-metric-group" key={group.currency}>
             <h4>{group.currency}</h4>
             <div className="today-metrics-grid">
-              <Metric
+              <DashboardMetric
                 title="Income"
                 {...group.income}
                 reasons={[
@@ -183,7 +187,7 @@ export function TodayMetricCards({ data }: { data: TodayAnalyticsData }) {
                   ...group.income.warnings,
                 ]}
               />
-              <Metric
+              <DashboardMetric
                 title="Economic surplus"
                 {...group.economic_surplus}
                 reasons={[
@@ -196,7 +200,7 @@ export function TodayMetricCards({ data }: { data: TodayAnalyticsData }) {
         ))}
         {data.spending.report.groups.map((group) => (
           <div className="today-metric-group" key={group.currency}>
-            <Metric
+            <DashboardMetric
               title={`Spending · ${group.currency}`}
               observed={group.observed?.net ?? null}
               complete={group.complete?.net ?? null}
@@ -219,17 +223,17 @@ export function TodayMetricCards({ data }: { data: TodayAnalyticsData }) {
         {data.cashflow.cash.groups.map((group) => (
           <div className="today-metric-group" key={group.currency}>
             <div className="today-metrics-grid">
-              <Metric
+              <DashboardMetric
                 title={`Cash inflows · ${group.currency}`}
                 {...group.inflows}
                 reasons={group.inflows.missing_requirements}
               />
-              <Metric
+              <DashboardMetric
                 title={`Cash outflows · ${group.currency}`}
                 {...group.outflows}
                 reasons={group.outflows.missing_requirements}
               />
-              <Metric
+              <DashboardMetric
                 title={`Net cash movement · ${group.currency}`}
                 {...group.net}
                 reasons={group.net.missing_requirements}
@@ -512,8 +516,24 @@ export function TodayAnalytics({
     liquidityKey,
   ]);
 
-  function apply(event: React.FormEvent) {
-    event.preventDefault();
+  const presentationProof = () =>
+    view && isCurrent() && !busy && !error
+      ? JSON.stringify([
+          view.authorityKey,
+          view.dataRevision,
+          queryKey,
+          liquidityKey,
+        ])
+      : null;
+  usePresentationProof(presentationProof);
+  usePresentationDraft({
+    label: "Financial report filters",
+    dirty: () => JSON.stringify(draft) !== queryKey,
+    proof: presentationProof,
+    save: async () => applyFilters(),
+    discard: () => setDraft(query),
+  });
+  function applyFilters() {
     if (
       !dateOnly(draft.start) ||
       !dateOnly(draft.end_exclusive) ||
@@ -523,12 +543,17 @@ export function TodayAnalytics({
       setError(
         "Choose valid date-only bounds and at least one account, or all authorized accounts.",
       );
-      return;
+      return false;
     }
     setQuery(draft);
     setPlan("");
     setLiquidity(null);
     refresh();
+    return true;
+  }
+  function apply(event: React.FormEvent) {
+    event.preventDefault();
+    applyFilters();
   }
   return (
     <section

@@ -98,3 +98,25 @@ and sealed, preserve both branches' revision bodies/parents; if they create two
 heads, the integrator adds an empty Alembic merge revision after checking their
 independence, then repeats clean/upgrade/restore checks. Main must have exactly one
 head before application startup/deployment. No applied or sealed migration is rewritten.
+
+
+## P2-27 first shared Present/Past consumer
+
+The authenticated presentation provider wraps the same tenant/workspace/content
+React tree. The shell changes its class/navigation in place; Today and
+Transactions display Present/Past while canonical routes, IDs and existing
+financial components remain unchanged. Future is explicitly unavailable.
+Principal-wide Settings and the shell switch share the same confirmed preference,
+CAS revision and bounded authenticated gateway; no tenant override/local choice
+storage or second financial reader is added.
+
+Financial forms register dirty/save/discard and a live actor/scope/evidence proof.
+Cancel or failed/unconfirmed save prevents switching. A frame after an editor save
+allows the committed evidence revision to be checked before preference writes;
+changed evidence requires the refreshed view and an explicit retry. Mode changes
+do not remount a financial form. Session/principal invalidation clears client
+preference and pending decisions. Unavailable Modern falls back to Classic while
+preserving the server choice. Protected rollout activation is tested only in an
+isolated synthetic database; this implementation does not activate hosted Modern.
+Business/Unified and permitted recipient summaries reuse these same renderers.
+Whole-Phase2 future capability parity remains its integrated closure requirement.

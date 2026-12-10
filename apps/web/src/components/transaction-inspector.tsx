@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { components } from "@fincopilot/api-client";
 import { useWorkspaces } from "./workspace-provider";
 import { SESSION_VERIFIED } from "@/lib/session-events";
+import { usePresentationProof } from "./presentation-provider";
+import { usePresentationForm } from "./presentation-form";
 import { checkResponse, csrfHeaders, workspaceApi } from "@/lib/workspaces";
 import {
   amountText,
@@ -45,6 +47,21 @@ export function TransactionInspector({
   const [stale, setStale] = useState(false);
   const loaded = useRef<FinancialRecord | null>(null);
   const pending = useRef<AbortController | null>(null);
+  usePresentationProof(() =>
+    value && !stale && isCurrent()
+      ? JSON.stringify([
+          tenantScope,
+          scope,
+          identity,
+          value.transaction.source_revision,
+          value.transaction.classification_revision,
+          value.transaction.allocation_revision,
+          value.category_revision,
+          value.purpose.input_token,
+          value.purpose.review_revision,
+        ])
+      : null,
+  );
   const reload = useCallback(async () => {
     pending.current?.abort();
     const abort = new AbortController();
@@ -260,11 +277,33 @@ function CategoryEditor({
     [message, setMessage] = useState("");
   const control = useRef<AbortController | null>(null);
   useEffect(() => () => control.current?.abort(), []);
+  const { bindForm, complete: completeDraft } = usePresentationForm({
+    label: "Transaction category",
+    proof: () =>
+      isCurrent()
+        ? JSON.stringify([
+            tenantScope,
+            scope,
+            initial.transaction.id,
+            initial.transaction.source_revision,
+            initial.transaction.classification_revision,
+            initial.category_revision,
+          ])
+        : null,
+    discard: () => {
+      setCategory(initial.category.code);
+      setMessage("");
+    },
+  });
   return (
     <form
+      ref={bindForm}
       onSubmit={async (event) => {
         event.preventDefault();
-        if (busy || !isCurrent() || initial.category_revision === null) return;
+        if (busy || !isCurrent() || initial.category_revision === null) {
+          completeDraft(false);
+          return;
+        }
         const abort = new AbortController();
         control.current = abort;
         setBusy(true);
@@ -302,6 +341,7 @@ function CategoryEditor({
             result.data.transaction.id !== initial.transaction.id
           )
             throw new Error("Invalid scope");
+          completeDraft(true);
           saved(result.data);
         } catch {
           if (isCurrent() && !abort.signal.aborted)
@@ -309,6 +349,7 @@ function CategoryEditor({
               "Save unconfirmed. Reload current data before saving again.",
             );
         } finally {
+          completeDraft(false);
           if (isCurrent() && !abort.signal.aborted) setBusy(false);
         }
       }}
@@ -389,12 +430,37 @@ function PurposeEditor({
     [message, setMessage] = useState("");
   const control = useRef<AbortController | null>(null);
   useEffect(() => () => control.current?.abort(), []);
+  const { bindForm, complete: completeDraft } = usePresentationForm({
+    label: "Transaction purpose and allocations",
+    proof: () =>
+      isCurrent()
+        ? JSON.stringify([
+            tenantScope,
+            scope,
+            initial.transaction.id,
+            initial.transaction.source_revision,
+            initial.transaction.classification_revision,
+            initial.transaction.allocation_revision,
+            initial.purpose.input_token,
+            initial.purpose.review_revision,
+          ])
+        : null,
+    discard: () => {
+      setPurpose(initial.purpose.purpose as PurposeWrite["purpose"]);
+      setParts(defaults());
+      setReplace(false);
+      setMessage("");
+    },
+  });
   const change = (index: number, patch: Partial<DraftPart>) =>
     setParts((values) =>
       values.map((p, i) => (i === index ? { ...p, ...patch } : p)),
     );
   async function submit(state: "confirmed" | "rejected") {
-    if (busy || !isCurrent()) return;
+    if (busy || !isCurrent()) {
+      completeDraft(false);
+      return;
+    }
     let entries: Part[] | null = null;
     if (state === "confirmed" && replace) {
       try {
@@ -410,6 +476,7 @@ function PurposeEditor({
           },
         }));
       } catch {
+        completeDraft(false);
         setMessage("Enter signed amounts with at most two decimal places.");
         return;
       }
@@ -449,6 +516,7 @@ function PurposeEditor({
         result.data.transaction.id !== initial.transaction.id
       )
         throw new Error("Invalid scope");
+      completeDraft(true);
       saved(result.data);
     } catch {
       if (isCurrent() && !abort.signal.aborted)
@@ -456,11 +524,13 @@ function PurposeEditor({
           "Save unconfirmed. Reload current data before saving again.",
         );
     } finally {
+      completeDraft(false);
       if (isCurrent() && !abort.signal.aborted) setBusy(false);
     }
   }
   return (
     <form
+      ref={bindForm}
       onSubmit={(event) => {
         event.preventDefault();
         void submit("confirmed");

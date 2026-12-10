@@ -11,6 +11,8 @@ import {
   type CategoryCatalogue,
 } from "@/lib/financial";
 import { TransactionInspector } from "./transaction-inspector";
+import { usePresentationProof } from "./presentation-provider";
+import { usePresentationForm } from "./presentation-form";
 
 type Filters = {
   search?: string;
@@ -65,6 +67,28 @@ function ScopedBrowser({
   const [status, setStatus] = useState("loading");
   const request = useRef(0);
   const pending = useRef<AbortController | null>(null);
+  const proof =
+    status === "ready" && page && isCurrent()
+      ? JSON.stringify([
+          tenantScope,
+          scope,
+          filters,
+          cursor,
+          page.items.map((row) => [
+            row.transaction.id,
+            row.transaction.source_revision,
+            row.transaction.classification_revision,
+            row.transaction.allocation_revision,
+            row.category_revision,
+            row.purpose.input_token,
+          ]),
+        ])
+      : null;
+  usePresentationProof(proof);
+  const { bindForm, complete: completeFilterDraft } = usePresentationForm({
+    label: "History filters",
+    proof: () => proof,
+  });
   const load = useCallback(async () => {
     pending.current?.abort();
     const abort = new AbortController();
@@ -150,10 +174,12 @@ function ScopedBrowser({
         <Link href="/settings/privacy">Privacy &amp; permissions</Link>
       </nav>
       <form
+        ref={bindForm}
         className="financial-filters"
         onSubmit={(event) => {
           event.preventDefault();
           const values = new FormData(event.currentTarget);
+          completeFilterDraft(true);
           setSelected(null);
           setStatus("loading");
           setPage(null);

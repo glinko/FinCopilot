@@ -1,0 +1,238 @@
+/* Operate mode: inherited tenant palette, clear chronology, no second data UI. */
+.presentation-switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+.presentation-switcher label {
+  color: var(--muted, #526378);
+}
+.presentation-switcher select {
+  min-height: 2.75rem;
+  max-width: 14rem;
+}
+.presentation-switcher p {
+  flex-basis: 100%;
+  margin: 0.25rem 0;
+  max-width: 65ch;
+}
+.presentation-switcher [role="alert"] {
+  color: var(--ink, #16283f);
+}
+.presentation-modern .sidebar {
+  display: none;
+}
+.presentation-modern .workspace {
+  width: 100%;
+  min-width: 0;
+  margin-left: 0;
+}
+.presentation-modern .mobile-brand {
+  display: block;
+}
+.presentation-modern .workspace-switcher {
+  display: block;
+}
+.presentation-modern .menu-button {
+  display: none;
+}
+.presentation-modern .page-content {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 2rem clamp(1rem, 3vw, 3rem) 3rem;
+}
+.presentation-modern .page-heading {
+  margin-bottom: 1.75rem;
+}
+.presentation-modern .page-heading h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.presentation-modern .today-overview-heading > div {
+  display: flex;
+  flex-direction: column;
+}
+.presentation-modern .today-overview-heading h2 {
+  order: 0;
+}
+.presentation-modern .today-overview-heading .today-context-name {
+  order: 1;
+}
+.presentation-modern .today-overview-heading .eyebrow {
+  order: 2;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-top: 0.25rem;
+}
+.presentation-modern .today-money {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.presentation-modern .financial-filters {
+  align-items: end;
+}
+.presentation-modern .financial-table {
+  overflow-x: auto;
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+.presentation-modern .financial-table table {
+  font-variant-numeric: tabular-nums;
+}
+.presentation-modern .panel {
+  box-shadow: none;
+}
+.modern-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.75rem clamp(1rem, 3vw, 3rem);
+  background: var(--paper, #fff);
+  border-bottom: 1px solid var(--line, #e1e7ef);
+}
+.modern-perspectives,
+.modern-utilities {
+  display: flex;
+  align-items: stretch;
+  gap: 0.375rem;
+}
+.modern-navigation a,
+.modern-navigation button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  color: var(--muted, #526378);
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.modern-navigation a:hover {
+  color: var(--ink, #16283f);
+  background: var(--canvas, #f6f8fb);
+}
+.modern-navigation a[aria-current="page"] {
+  color: var(--blue, #245cbd);
+  border-color: currentColor;
+  background: color-mix(in srgb, var(--blue, #245cbd) 7%, white);
+  font-weight: 650;
+}
+.modern-navigation button:disabled {
+  color: var(--muted, #526378);
+  cursor: not-allowed;
+}
+.modern-navigation small {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.modern-navigation a:focus-visible,
+.presentation-switcher :focus-visible,
+.presentation-draft-dialog :focus-visible {
+  outline: 3px solid var(--blue, #245cbd);
+  outline-offset: 3px;
+}
+.presentation-draft-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  border: 1px solid var(--line, #e1e7ef);
+  border-radius: 0.875rem;
+  padding: 1.5rem;
+  color: var(--ink, #16283f);
+  background: #fff;
+  box-shadow: 0 0.75rem 2.5rem #16283f26;
+}
+.presentation-draft-dialog::backdrop {
+  background: #16283f66;
+}
+.presentation-draft-dialog h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+.presentation-draft-dialog p {
+  line-height: 1.55;
+}
+.presentation-draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+.presentation-draft-actions button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+}
+@media (max-width: 48rem) {
+  .presentation-modern .page-content {
+    padding: 1.25rem 1rem 2rem;
+  }
+  .presentation-modern .workspace {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+  }
+  .presentation-modern .topbar {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .presentation-modern .workspace-switcher {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  .presentation-modern .topbar-actions {
+    flex-wrap: wrap;
+  }
+  .presentation-modern .page-heading h1 {
+    font-size: 1.625rem;
+  }
+  .presentation-modern .today-money {
+    font-size: 1.375rem;
+  }
+  .modern-navigation {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -0.25rem 1rem #16283f0a;
+  }
+  .modern-perspectives {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .modern-perspectives > * {
+    flex: 1;
+    min-width: 0;
+    padding: 0.375rem 0.5rem;
+  }
+  .modern-utilities {
+    width: 100%;
+    justify-content: center;
+  }
+  .modern-utilities a {
+    min-height: 2.75rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .modern-navigation small {
+    font-size: 0.625rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .modern-navigation a {
+    transition:
+      color 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+}

@@ -1,0 +1,164 @@
+.context-dashboard {
+  display: grid;
+  gap: 1.75rem;
+  margin-block: 1rem 2.5rem;
+  color: var(--ink);
+}
+.context-dashboard-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.context-dashboard-heading h2 {
+  font-size: clamp(1.55rem, 3vw, 2.1rem);
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: 0 0 0.5rem;
+}
+.context-dashboard p {
+  max-width: 72ch;
+}
+.context-scope-note,
+.context-status {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--canvas);
+}
+.context-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--line);
+}
+.context-filters label {
+  display: grid;
+  gap: 0.5rem;
+  flex: 1 1 11rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.context-filters input,
+.context-filters select {
+  min-height: 2.75rem;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+}
+.context-dashboard h3 {
+  font-size: 1.25rem;
+  margin: 1.75rem 0 0.75rem;
+}
+.context-dashboard h4 {
+  margin: 0.5rem 0 0.75rem;
+}
+.context-balance-record,
+.context-activity-record {
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.context-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
+}
+.context-dashboard .today-metric {
+  padding: 0.5rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.context-dashboard .today-money,
+.granted-business-summary .today-money {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.context-observed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+.context-observed dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.context-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 1rem;
+}
+.context-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.context-table-wrap caption {
+  text-align: left;
+  font-weight: 600;
+  padding-block: 0.75rem;
+}
+.context-table-wrap th,
+.context-table-wrap td {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  padding: 0.75rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+.context-sources article {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.context-sources a {
+  display: inline-block;
+  margin-block: 0.5rem;
+}
+.granted-business-summary {
+  margin-block: 1.5rem 2rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+}
+.granted-business-summary h2 {
+  font-size: 1.5rem;
+  margin: 0 0 0.75rem;
+}
+.granted-business-summary .granted-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+.granted-business-summary .granted-totals article {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+@media (max-width: 540px) {
+  .context-dashboard-heading {
+    flex-direction: column;
+  }
+  .context-metrics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .context-filters {
+    align-items: stretch;
+  }
+  .context-filters label,
+  .context-filters button {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .context-observed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .context-table-wrap th,
+  .context-table-wrap td {
+    padding: 0.6rem 0.35rem;
+    font-size: 0.85rem;
+  }
+}

@@ -8,23 +8,18 @@ import { QuilttPanel } from "./quiltt-panel";
 import { ConnectionsPanel } from "./connections-panel";
 import { FinancialBrowser } from "./financial-browser";
 import { FinancialQuality } from "./financial-quality";
+import { PresentationHeading } from "./presentation-heading";
 
 export function SectionPage({ section }: { section: Section }) {
   const today = section.href === "/today";
   return (
     <div className="page-content">
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">{section.eyebrow}</span>
-          <h1>{today ? "Your money, in focus." : section.label}</h1>
-          <p>
-            {today
-              ? "A little clarity for the decisions ahead."
-              : section.description}
-          </p>
-        </div>
-        <span className="page-step">SYNTHETIC DEMO</span>
-      </div>
+      <PresentationHeading
+        href={section.href}
+        label={section.label}
+        eyebrow={section.eyebrow}
+        description={section.description}
+      />
       {today ? (
         <DemoPanel view="today" />
       ) : section.label === "Accounts" ? (
@@ -36,7 +31,10 @@ export function SectionPage({ section }: { section: Section }) {
           <FinancialQuality />
         </>
       ) : section.href === "/transactions" || section.href === "/review" ? (
-        <><FinancialBrowser review={section.href === "/review"} /><FinancialQuality /></>
+        <>
+          <FinancialBrowser review={section.href === "/review"} />
+          <FinancialQuality />
+        </>
       ) : section.href === "/connections" ? (
         <ConnectionsPanel />
       ) : (

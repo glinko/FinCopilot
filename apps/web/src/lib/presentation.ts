@@ -1,5 +1,6 @@
 import { createApiClient, type components } from "@fincopilot/api-client";
 import { browserIdentity } from "./tenants";
+import { verificationFetch } from "./verification-fetch";
 
 export type PresentationPreference =
   components["schemas"]["PresentationPreference"];
@@ -74,7 +75,10 @@ export interface PresentationGateway {
   ): Promise<PresentationPreference>;
 }
 function api() {
-  return createApiClient({ baseUrl: window.location.origin });
+  return createApiClient({
+    baseUrl: window.location.origin,
+    fetch: verificationFetch,
+  });
 }
 export const presentationGateway: PresentationGateway = {
   async read(signal) {

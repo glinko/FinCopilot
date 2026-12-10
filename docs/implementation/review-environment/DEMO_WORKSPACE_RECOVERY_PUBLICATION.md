@@ -1,6 +1,8 @@
 # Synthetic demo workspace recovery — publication
 
 Status: published. Actual receipt: `2026-12-10T20:51:14.381574+00:00`.
+Maintainer confirmed the reported scenario works and accepted this correction
+on2026-12-10: «Проверил, теперь работает. Принято.»
 Selected source: `679ec099721a07795ef7da4d86f5e7f5af5d55e1`.
 Release: `review-demo-recovery-679ec09`, review/synthetic.
 Immutable checkout: `/srv/fincopilot/review-source-679ec09`.

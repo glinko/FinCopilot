@@ -2,6 +2,9 @@
 
 Status: implementer_verified at e9f60f78e1a3e910154e85925c1ad7b10354c485;
 published review/synthetic at679ec09. See the [actual publication receipt](../DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
+Maintainer acceptance: 2026-12-10, current development conversation:
+«Проверил, теперь работает. Принято.» This confirms the reported user scenario,
+not independent Phase2 acceptance or a new device-specific test by the implementer.
 Historical checkpoints below
 retain their actual failed/pending states; the final checkpoint supersedes them.
 Base: c034d7d059358c6db17dc52a9e660cd8c999d3f2.

@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { SessionGuard } from "@/components/session-guard";
 import { TenantBoundary, TenantProvider } from "@/components/tenant-provider";
+import { PresentationProvider } from "@/components/presentation-provider";
 export default async function WorkspaceLayout({
   children,
 }: {
@@ -38,17 +39,19 @@ export default async function WorkspaceLayout({
     );
   return (
     <SessionGuard clearOnUnverified>
-      <TenantProvider>
-        <AppShell>
-          <TenantBoundary>
-            <TenantWorkspaceProvider>
-              <WorkspaceSelector />
-              <WorkspaceScopeNote />
-              {children}
-            </TenantWorkspaceProvider>
-          </TenantBoundary>
-        </AppShell>
-      </TenantProvider>
+      <PresentationProvider>
+        <TenantProvider>
+          <AppShell>
+            <TenantBoundary>
+              <TenantWorkspaceProvider>
+                <WorkspaceSelector />
+                <WorkspaceScopeNote />
+                {children}
+              </TenantWorkspaceProvider>
+            </TenantBoundary>
+          </AppShell>
+        </TenantProvider>
+      </PresentationProvider>
     </SessionGuard>
   );
 }

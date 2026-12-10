@@ -196,7 +196,7 @@ tasks:
   report: reports/P2-16_REPORT.md
 - id: P2-17
   name: Business and unified dashboards
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
@@ -332,7 +332,7 @@ tasks:
   report: reports/P2-26_REPORT.md
 - id: P2-27
   name: MODERN Present and Past desktop and mobile
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

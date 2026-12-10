@@ -1,5 +1,12 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
+Current development — 2026-12-10: authorized parallel P2-17 Business/Unified
+and P2-27 first Modern Present/Past are in_progress.17 of52 listed steps closed,
+30pending and5in_progress (including existing partial P2-31/38/41). Mandatory
+percentage remains null. Main/hosted accepted recovery is unchanged; no new
+rollout, load test or Phase2 acceptance is implied. The older checkpoints below
+retain their source-bound historical evidence.
+
 Current development: Phase 2; P2-16 completed `implementer_verified` at
 `1516fb54fb31893b7da23a4500af6ae1df1ea6b3` under STEP_ACCEPTANCE_POLICY.
 17 of 52 listed steps closed,32pending and3partial in_progress. Mandatory progress
