@@ -11,6 +11,8 @@ from starlette.middleware.cors import CORSMiddleware
 
 from fincopilot_api import __version__
 from fincopilot_api.account_setup_routes import router as account_setup_router
+from fincopilot_api.analytics_lifecycle_routes import router as analytics_lifecycle_router
+from fincopilot_api.analytics_routes import router as analytics_router
 from fincopilot_api.auth_routes import auth
 from fincopilot_api.business_projection_routes import (
     router as business_projection_router,
@@ -36,10 +38,12 @@ from fincopilot_api.privacy_lifecycle_routes import router as privacy_lifecycle_
 from fincopilot_api.privacy_routes import router as privacy_router
 from fincopilot_api.privacy_storage import PrivacyUnavailable
 from fincopilot_api.privacy_worker_guard import PrivacySession
+from fincopilot_api.recipient_analytics_routes import router as recipient_analytics_router
 from fincopilot_api.routes import router
 from fincopilot_api.sandbox_connector_routes import router as sandbox_connector_router
 from fincopilot_api.sessions import Sessions
 from fincopilot_api.settings import Settings, load_settings
+from fincopilot_api.staff_routes import router as staff_router
 from fincopilot_api.synthetic_routes import router as synthetic_router
 from fincopilot_api.telemetry.metrics import Telemetry
 from fincopilot_api.telemetry.server import MetricsConfig, MetricsServer
@@ -62,6 +66,10 @@ def base_app() -> FastAPI:
     app.include_router(workspace_router)
     app.include_router(finance_router)
     app.include_router(financial_history_router)
+    app.include_router(analytics_router)
+    app.include_router(analytics_lifecycle_router)
+    app.include_router(recipient_analytics_router)
+    app.include_router(staff_router)
     app.include_router(business_projection_router)
     app.include_router(tenant_router)
     app.include_router(portal_router)

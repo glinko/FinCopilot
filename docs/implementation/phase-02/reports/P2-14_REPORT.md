@@ -1,5 +1,8 @@
 # P2-14 — Deterministic insight rules and lifecycle
 
+Status: completed. Closure mode: implementer_verified. Verified source `28d4aa2bee910cdac6ed80ffc4d79d10da3e054d`.
+Earlier status/branch/checkpoints below are historical; current closure follows at the end.
+
 ## Status and authorization
 
 Status: in_progress. This implementer slice does not claim final step or phase
@@ -203,3 +206,206 @@ technically independent work; no extra approval gate is invented. Once P212 is
 verified, implement/test the adapter and recheck full catalogue before P214 closure.
 0039/0040 sealed at this verified preliminary schema; future DDL is additive.
 No step acceptance/phase closure/production activation is claimed here.
+
+## Explicit final-family assignment — 2026-12-09
+
+Maintainer requests P2-12 then completion of this remaining family. New branch
+codex/p2-12-14-liquidity starts from main48aabe4. Actual P2-12 restricted PG
+checkpoint37a7e6d passed11cases before this adapter was implemented. The tenth
+potential_cash_shortfall rule now consumes that actual current producer, emits
+separate reserve/nominal shortfall and dated minimum, links the plan, current
+balance observations and included obligations, and prioritizes cash shortfall
+after data integrity. No conditional paycheck replaces primary cash.
+
+Additive0041 extends only closed insight catalogue/functions/evidence. Original
+0040 and earlier migrations remain untouched. Current source proof now includes
+the latest selected-source balances, selected namespace/lifecycle, planning and
+original source evidence. Old rules cannot substitute balance/plan IDs for their
+transaction references. Saved quantitative reads still require refresh; no new
+HTTP/UI/access role, stored estimate, retention, external provider or worker.
+Existing child-first privacy/reset/restore cover the same insight rows/history.
+Native schema/lifecycle/privacy/CAS/regression evidence is still pending at this
+checkpoint; no full P2-14 closure is claimed yet. Current targeted99units pass;
+four source modules pass mypy; exact native source results follow.
+
+
+## Review correction before final verification
+
+A new balance snapshot with identical financial amounts is not meaningful new
+facts. The0041 shortfall-specific lifecycle comparison ignores rotation of balance
+observation IDs when deciding whether to reopen a dismissal, while retaining
+current observation refs/source proof and meaningful plan/commitment references.
+The strengthened actual PG test retains dismissal across a newly recorded equal
+balance, then expects reopening for a real larger shortfall. Other rule comparison
+semantics are unchanged. The source-bound01370cb preliminary native quality passed
+1407Linuxunits,179mypy,167repository(one existing Windows-only omission),22bootstrap
+and26infra; no final evidence is inferred for the later correction. Its focused PG diagnostic actually passed17cases/36.41s. A prepared diagnostic
+stop was not applied to the already loaded operator. The following migration
+launch exited1 before resources because the private outer wrapper held the same
+standard verification lock the CLI required. This is an operator coordination
+error, not a migration pass/failure. The outer lock is now separately named;
+standard resource locks and source-bound proof checks are retained.
+
+
+## Current source quality and queued native verification
+
+Exactc43b292a0c2f742b2c827e081ec2fa1a7cff8680 passed Linux Python quality:
+1407units/99.24s,179mypy source files,266formattedfiles/93unchanged legacy,
+167repository/21.897s(one existing Windows-only omission),22bootstrap/0.010s,
+26infra/10.273s. The following focused launch exited1 at the unchanged standard
+lock: another chat's p226-verification already owned the compact test VM. No new
+resources were started by that failed launch, and that unrelated run was not
+modified/stopped. Resume waits for its lock to release before actual17diagnostic,
+clean/0006upgrade/extended privacyrestore and full311PG/broker checks. This pending
+queue is not passing financial evidence or a new maintainer approval question.
+
+
+## First full311 run — retained guarded-head failure
+
+Actualc43b292 full native worker run exited1:308passed/3failed in775.69s.
+All three failures occurred before their DDL operations: the0033/0036/0037 owned
+round-trip tests explicitly required review when the current migration head is
+newer than0040. This is not a passing311 receipt; none was exported. The actual
+new17case diagnostic passed40.74s separately atc43b292. Current protected clean1/
+3.42s, real0006upgrade1/1.66s, privacyrestore prepare1/22.70s plus actual suppress/
+verify/readiness503-liveness200 passed and their source-bound receipts were checked.
+The extended protected restore includes real cash-shortfall helpful/reviewed state.
+
+Review of all three owned DDL operations and0041 confirms disjoint ownership:
+0041 extends only insights constraint/scope/put, not0033 authority functions,
+0036 transfer functions/index or0037 contribution/refund functions/index. The
+explicit permitted head is updated to0041 only; future heads still fail closed.
+All exact all-function definitions/owners/ACL/security flags, bank/history/digest,
+nonempty data/RLS, guarded target/role, index capability and finally restoration
+assertions remain. Their fingerprints include the new private scope wrapper.
+No CAS/money/access assertion, scanner threshold, timeout or test count is lowered.
+Only these three test guard declarations/comments change; all financial/module/
+0041 bytes remain identical toc43b292. A new frozen revision will rerun real
+owned-DDL diagnostics and full current-source quality/schema/privacy/311 evidence.
+
+
+## Final verified closure — 2026-12-09
+
+Status: completed. Closure mode: implementer_verified under STEP_ACCEPTANCE_POLICY.
+Exact implemented/tested source `28d4aa2bee910cdac6ed80ffc4d79d10da3e054d`, branch codex/p2-12-14-liquidity,
+base48aabe4. Explicit assignment authorizes P2-12 followed by the final P2-14
+family. Approved-plan conformance, current required evidence and no unresolved
+question/deviation; no independent phase acceptance is inferred. Earlier attempts
+retain their actual sources/results and are not relabeled passed.
+
+| Actual command / profile on exact clean native source | Exit | Result |
+| --- | --- | --- |
+| `python scripts/ci-check.py python` |0|1410units/69.74s;179mypy files; full lint/format/repository/bootstrap/infra checks. One existing Windows-only repository omission; zero backend omissions |
+| Existing isolated backend harness with21new cases plus3owned-DDL cases |0|24passed/46.29s, real PG/current source/rights/own metric policy. Diagnostic is not a full-profile receipt |
+| `python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir <private>` |0|Clean1, protected real0006dump/restore→0041upgrade/idempotence1, privacyrestore1 plus actual suppress/verify and stopped-DB readiness503/liveness200 |
+| `python scripts/verify-workers.py --task-checks --evidence-dir <private>` |0|315exact actual PG/broker identities, zero failures/errors/skips; predecessor294 plus21new cases; no load profile |
+| `python scripts/export-openapi.py --check` |0|Actual OpenAPI unchanged; internal services introduce no HTTP/client route |
+| Pinned Gitleaks self-test/negative controls and redacted Git48aabe4..this source |0|Zero findings; no detector/threshold/assertion reduction. Final documentation delta checked separately |
+
+Native checkout `/srv/fincopilot/p21214-verification`; private records under
+`/srv/fincopilot/deployment-records/`, p21214-python-quality-,
+p21214-liquidity-diagnostic-, p21214-migration-, p21214-worker-, p21214-openapi-,
+p21214-scanner-self-test- and p21214-secrets-, each with28d4aa2 suffix. Strict saved
+unit/clean/recovery/privacyrestore/worker receipts were verified for source/tree,
+validator/XML/identities/counters at this exact clean HEAD before metadata changes.
+Unit receipt is p21214-unit-evidence-28d4aa2; migration/worker evidence uses
+p21214-<kind>-evidence-28d4aa2. No private payload/financial identifier is included.
+
+### Financial/access and acceptance evidence
+
+- F2-036: actual pure and PG ExampleA yields74200minor and6745daily floor.
+- F2-037/042/056: exact no-future-income primary and separately dated conditional
+  path; early20000reserve versus10000nominal shortfall persists despite later
+  90000conditional ending cash; conservative same-day/range ordering.
+- LIQ-01: actual confirmed income tomorrow/bill in3days: primary0/20000shortfall,
+  separate conditional40000estimate. No future inflow replaces primary cash.
+- F2-038: actual business cash excluded from personal; known business ownership
+  plus its own operating policy yields400000operating cash, never personal/unified
+  spending money or distributable profit.
+- F2-039/040/041, LIQ-02/03: null versus known zero, reflected holds without a
+  second deduction, exact named reserve overlap, unknown amount/date/coverage/
+  reflection,1..30day horizon, actual ownership, clock/profile/calendar, overflow,
+  live consent/foreign actor and concurrent revocation checks.
+- Own-policy regressions: observed-only age cannot qualify planning; planning-only
+  works without another metric's clock; stricter planning age cannot borrow
+  observed freshness; business-only policy works. Missing typed report retains
+  P2-13 planning_inputs_unavailable; wrong horizon/critical input stays withheld.
+- F2-043/044/057: unchanged actual price/source/dismissal cases plus current cash
+  correction/plan revision invalidation, equal-balance observation rotation without
+  resurfacing, true increased shortfall reopening, typed refs and no foreign/fake
+  ready disclosure. Protected restore captures actual shortfall helpful/reviewed
+  state before erasing only the suppressed context.
+- USR-08-AC2 producer scope: actual cash/commitments/readiness and specific missing
+  reasons. Full story/UI delivery remains P2-15/19; no UI acceptance is fabricated.
+
+### Contracts, preservation, recovery and limitations
+
+P2-12 adds no durable store. Exact paths reuse current P2-11 plan and actual P2-08
+balance evidence; P2-13 receives the actual typed calculation under the catalogue
+cash_movement basis and that planning metric's own explicit origin/age, never a
+borrowed age or caller ready flag. All ten P2-14 families now use real producers;
+shortfall is distinct from overdraft prediction, and data integrity precedes cash
+shortfall then informational items. Existing CAS/replay/suppression/feedback and
+current Owner/source/consent remain mandatory at generation/delivery.
+
+Only Mock/synthetic currently proves unrestricted available/hold semantics.
+Non-Mock/unknown ownership, current-only, unverified matched-payment or excluded-
+reserve reflection and missing critical inputs withhold. LIQ-ADAPT-01 remains a
+separately reviewed source adaptation, not hosted support inferred from fixtures.
+No operational numeric freshness default or financial guarantee is introduced.
+
+Additive0041 changes only closed insight constraint/scope/put/current balance proof;
+no table or bank-data rewrite. All40 predecessor migration bytes, facts, allocations,
+manual decisions and grants remain. Existing captured proof requires fresh lookup
+following upgrade; dismissal/history remain. Use forward repair/protected restore,
+not an old-image-only destructive schema rollback. Existing bounded section9
+export/child-first erasure/guarded reset/restore suppression cover the same rows.
+Evidence refs are bounded100: larger cash evidence sets withhold the quantitative
+insight and report explicit truncation. No timeouts, severities, roles, retention,
+provider/worker/AI activation, production banking, load/1M or app rollout is added.
+
+### Documentation and rolling-wave gate
+
+Required docs passed: BASELINE_LIQUIDITY, DETERMINISTIC_INSIGHTS, ANALYTICS_READINESS,
+access/classification/retention, README/ROADMAP/phaseREADME, reports, manifest and
+public source metadata. Existing consent purpose/metric catalog/ADRs, HTTP/client,
+identity/incident contracts remain accurate; no new policy is inferred. The3owned
+DDL tests were narrowly reviewed for0041 while preserving exact functions/ACL,
+nonempty data/RLS, index, guarded target/role and finally restoration assertions.
+Parallel p226 source was inspected: latest0040, no41 numbering conflict at audit.
+
+Actual14of52listed Phase2steps closed,38pending; no approved mandatory percentage
+or50/75% milestone/independent phase acceptance. Phase3 broad authoring and load/1M
+retain their deferrals. Phase4 reuses the deterministic baseline for separately
+approved predictions. Existing hosted/security/browser/operational-policy follow-ups
+retain their owners/scope. No new unresolved task decision remains. P2-15/19 own
+transport/UI; this invocation implements no next step, push, merge or app rollout.
+
+### Sanitized retained receipt identity
+
+| Profile | Cases / skipped | XML SHA256 |
+| --- | --- | --- |
+|unit|1410/0|`64d159a551519e041345397f51a011fcd2d88080e34f767c919aa08c47050560`|
+|backend-clean|1/0|`2f36b018ece4ac9e939a2ca1ba5115da8971695a827a77fa712b6966c0f09f3e`|
+|backend-recovery|1/0|`62df5ae33356cba9db025fc6c79d838c8a070df481d6b61afcff67a3386461d6`|
+|backend-privacy-restore|1/0|`9fd212c7927239aa5f80ad845afb4b0e0bdaecb506642d1b7c35eb4b8b9e0df4`|
+|workers-task-checks|315/0|`aa2f9505abcf4538ce5ec4576ca38878537b927a5fcd1e1e79700db6aebe2470`|
+
+
+## Completion metadata verification
+
+Financial/apps/domain/tests/harness bytes remain exactly the tested28d4aa2 source.
+Completion metadata9bb9442 was verified on a separate clean native checkout:
+167repository tests pass (one existing Windows-only omission),29progress tests
+pass/8.54s, format266checked/93unchanged legacy and all41immutable migration
+hashes pass, repository hygiene and actual OpenAPI pass, redacted Git28d4aa2..9bb9442
+scanner exits0. The first private snapshot probe used a nonexistent helper name;
+that operator-only probe failed before generating a snapshot, without a repository
+change. The corrected real `review-sync.generate` at exact committed9bb9442 passes:
+Phase2/P2-14,14of52,38pending, mandatory/progressnull, unchanged16/26 predecessors.
+
+A Windows-only metadata progress run retained28pass/1fail (20.62s) because fcntl
+is unavailable, the same known platform condition already recorded above. The
+actual current native29/29 pass is the relevant final progress evidence; no skip,
+assertion reduction or false Windows pass was introduced. This final observation
+is documentation-only; it does not relabel28d4aa2 as a later tested financial source.

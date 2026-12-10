@@ -212,6 +212,14 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p211_0039",
         "p214_0040",
         "p226_pref1",
+        # 0041 changes only insight scope/catalogue; the full function/ACL and
+        # nonempty data fingerprints below also cover its new private wrapper.
+        "p214_0041",
+        # 0042 staff functions/privacy wrappers own neither of0033's functions.
+        # Existing all-function/ACL and nonempty-data fingerprints stay exact.
+        "p215_0042",
+        "p216_merge1",  # Empty merge owns no domain DDL; exact fingerprints remain.
+        "p216_0043",  # Plan picker owns neither analytics function; preserve its ACL too.
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:

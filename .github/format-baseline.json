@@ -179,6 +179,8 @@
     "apps/api/src/fincopilot_api/migrations/versions/p210_0038_recurring_series.py": "5fabf390ae31068b404f2ef212d0a8e6dbb3360992e0346f8893e17c7dfffbaf",
     "apps/api/src/fincopilot_api/migrations/versions/p211_0039_planning_inputs.py": "577e42262135eb70eed980c7b5ddf42486292de76b3b54cb2d552cea0d6a868d",
     "apps/api/src/fincopilot_api/migrations/versions/p214_0040_insight_rules.py": "2588c5befc6872f720ec16bc1ccdcd7eefcf903b09f86e5914efabf38bd825d2",
-    "apps/api/src/fincopilot_api/migrations/versions/p226_pref1_presentation.py": "a02e1341e11b0675b4cb34840be914cf1f4e6a05d772e3478ccc83d08d1dc2dd"
+    "apps/api/src/fincopilot_api/migrations/versions/p226_pref1_presentation.py": "a02e1341e11b0675b4cb34840be914cf1f4e6a05d772e3478ccc83d08d1dc2dd",
+    "apps/api/src/fincopilot_api/migrations/versions/p214_0041_liquidity_insights.py": "91f3e7c9be84904f086633dcb5a27098a208e7bf5537c9495a914404f50d9d9d",
+    "apps/api/src/fincopilot_api/migrations/versions/p215_0042_staff_analysis.py": "dc53499a85a892db2c11b8064abf3400cfac510a25147892ae56cff7808f21cd"
   }
 }

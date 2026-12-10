@@ -30,6 +30,14 @@ class Frozen(ApiModel):
     model_config = ConfigDict(frozen=True)
 
 
+def date_only_value(value: object) -> object:
+    if type(value) is not date and (
+        type(value) is not str or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None
+    ):
+        raise ValueError("Explicit date-only analytics bounds required")
+    return value
+
+
 class AnalyticsQuery(Frozen):
     view: Literal["personal", "household", "business", "unified"]
     workspace_ids: tuple[UUID, ...] = Field(min_length=1, max_length=100)
@@ -39,6 +47,11 @@ class AnalyticsQuery(Frozen):
     basis: Literal["account_activity", "economic_purpose", "cash_movement"] = "account_activity"
     currency: Literal["USD", "EUR"] | None = None
     include_pending: StrictBool = False
+
+    @field_validator("start", "end_exclusive", mode="before")
+    @classmethod
+    def date_only(cls, value: Any) -> Any:
+        return date_only_value(value)
 
     @field_validator("workspace_ids", "account_ids")
     @classmethod

@@ -1,5 +1,29 @@
 # Trusted analytics readiness and source coverage — P2-13
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
+## P2-12 consumer boundary
+
+The internal [liquidity collector](BASELINE_LIQUIDITY.md) reuses actual P2-08
+selected balance observations and its internal typed `metric_windows`. It assesses
+`safe_to_spend_estimate` or `business_unallocated_cash` under that metric's own
+explicit origin/age row and the catalogue's `cash_movement` basis. An observed-
+balance rule cannot qualify planning; a planning-only profile does not require
+an unrelated observed-metric clock. No operational age default is introduced.
+
+`MetricWindow.planning_report` accepts only the actual typed pure liquidity
+producer result, not a caller ready boolean. A missing report retains the P2-13
+planning_inputs_unavailable prerequisite; wrong metric/horizon/currency or missing
+critical actual plan inputs withhold readiness. Actual eligible ownership, source
+available/hold/restriction semantics, calendar, coverage/reserves and reflection
+are checked by P2-12 in addition to the current balance/authority inputs. History
+alone remains explicitly noncritical for a confirmed near-term plan. A temporary
+internal mathematical result never reaches delivery until its own metric clock
+and current source/Owner/consent checks qualify it. Public/API callers cannot inject
+this internal proof. Primary excludes all future income; conditional stays separate.
+
 Status: P2-13 verified; see its source-bound report. Internal explicit-profile contract is
 authorized by the accepted versioned Policy/no-default design. No operational
 numeric policy is activated, and no new HTTP route is introduced.

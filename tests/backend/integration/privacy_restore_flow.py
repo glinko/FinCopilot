@@ -11,14 +11,22 @@ import os
 import re
 import secrets
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from uuid import UUID, uuid4
 
 import httpx2 as httpx
-from fincopilot_api import finance, insight_rules, planning_inputs, privacy, recurring_series
+from fincopilot_api import (
+    finance,
+    insight_rules,
+    planning_inputs,
+    privacy,
+    recurring_series,
+    staff_authority,
+)
 from fincopilot_api.analytics_scope import AnalyticsQuery, select_owner
 from fincopilot_api.app import create_app
+from fincopilot_api.balance_analytics import ReportingCalendar
 from fincopilot_api.database import create_database, session_scope
 from fincopilot_api.identity import Principal, principal_for_identity
 from fincopilot_api.privacy_lifecycle import authority_ready, replay_authority
@@ -31,7 +39,13 @@ from fincopilot_api.worker.privacy import PrivacyHint, execute_hint
 from fincopilot_api.worker.store import TransientFailure, database
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_api.workspaces import WorkspaceCreate, create_workspace
-from fincopilot_financial_domain.models import AccountInput, ClassificationInput, SourceFacts
+from fincopilot_financial_domain.metric_readiness import ClockRule, MetricProfile, MetricRule
+from fincopilot_financial_domain.models import (
+    AccountInput,
+    BalanceInput,
+    ClassificationInput,
+    SourceFacts,
+)
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
@@ -302,22 +316,59 @@ async def prepare(engine):
                         ),
                     ),
                 )
+                await finance.record_balance(
+                    context,
+                    scope,
+                    account.id,
+                    "restore-liquidity-cash",
+                    BalanceInput(
+                        Money(50000, "USD", 2),
+                        Money(50000, "USD", 2),
+                        observed_at=datetime(2026, 11, 1, 12, tzinfo=timezone.utc),
+                    ),
+                )
+                cash_profile = MetricProfile(
+                    "restore-synthetic-cash",
+                    "v1",
+                    (
+                        MetricRule(
+                            "safe_to_spend_estimate",
+                            balance=ClockRule(
+                                timedelta(hours=2), frozenset({"mock_balance_observation_v1"})
+                            ),
+                        ),
+                    ),
+                )
                 actual_insights = await insight_rules.refresh(
                     context,
                     selection,
                     datetime(2026, 11, 1, 12, tzinfo=timezone.utc),
                     reporting_date=date(2026, 11, 1),
+                    plan_id=plan.id,
+                    profile=cash_profile,
+                    liquidity_calendar=ReportingCalendar(
+                        "restore-utc-v1", timezone.utc, (workspace.id,)
+                    ),
                 )
-                assert actual_insights.items and all(
-                    value.rule_id == "data_quality_issue" for value in actual_insights.items
+                assert {value.rule_id for value in actual_insights.items} == {
+                    "data_quality_issue",
+                    "upcoming_confirmed_commitment",
+                    "potential_cash_shortfall",
+                }
+                cash_insight = next(
+                    value
+                    for value in actual_insights.items
+                    if value.rule_id == "potential_cash_shortfall"
                 )
+                assert cash_insight.content["facts"]["reserve_shortfall_minor"] == "1701"
+                assert cash_insight.content["facts"]["nominal_cash_shortfall_minor"] == "0"
                 dismissed = await insight_rules.dismiss(
                     context,
                     selection,
-                    actual_insights.items[0].id,
+                    cash_insight.id,
                     insight_rules.InsightDismiss(
-                        expected_revision=actual_insights.items[0].revision,
-                        evidence_revision=actual_insights.items[0].current_evidence_revision,
+                        expected_revision=cash_insight.revision,
+                        evidence_revision=cash_insight.current_evidence_revision,
                         request_id=uuid4(),
                     ),
                 )
@@ -349,6 +400,38 @@ async def prepare(engine):
                         "dismissed_insight": str(dismissed.id),
                     }
                 )
+        # Actual customer-owned human-review facts enter the protected dump.
+        # They must never be restored as usable staff consent.
+        async with verified_tenant_transaction(factory, owner, tenant) as context:
+            document = await staff_authority.document(context)
+            agreement = await staff_authority.agreement(
+                context,
+                staff_authority.AgreementDecision(
+                    workspace_ids=tuple(UUID(record["workspace"]) for record in records),
+                    expected_revision=0,
+                    action="accept",
+                    document_id=document.document_id,
+                    document_version=document.document_version,
+                    document_digest=document.document_digest,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    fields=("date", "amount_minor", "currency", "currency_exponent"),
+                    later_sources=True,
+                    request_id=uuid4(),
+                ),
+            )
+            rights = await staff_authority.source_rights(
+                context,
+                staff_authority.SourceRightsDecision(
+                    workspace_ids=agreement.workspace_ids,
+                    expected_revision=0,
+                    active=True,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    request_id=uuid4(),
+                ),
+            )
+            assert agreement.state == "accepted" and rights.active
         STATE.write_text(
             json.dumps(
                 {
@@ -493,6 +576,23 @@ async def suppress(engine):
         async with verified_tenant_transaction(
             factory, Principal(id=UUID(state["actor"]), email=None), UUID(state["tenant"])
         ) as context:
+            document = await staff_authority.document(context)
+            await staff_authority.agreement(
+                context,
+                staff_authority.AgreementDecision(
+                    workspace_ids=tuple(UUID(record["workspace"]) for record in state["records"]),
+                    expected_revision=1,
+                    action="withdraw",
+                    document_id=document.document_id,
+                    document_version=document.document_version,
+                    document_digest=document.document_digest,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    fields=("date", "amount_minor", "currency", "currency_exponent"),
+                    later_sources=True,
+                    request_id=uuid4(),
+                ),
+            )
             await privacy.revoke(context, UUID(state["records"][0]["consent"]))
     finally:
         await db_engine.dispose()
@@ -592,6 +692,22 @@ async def verify(engine):
             assert db.scalar(text("SELECT seq FROM app.privacy_authority")) == 0
             assert (
                 db.scalar(
+                    text("SELECT state FROM app.staff_analysis_agreements WHERE tenant_id=:tenant"),
+                    {"tenant": UUID(state["tenant"])},
+                )
+                == "accepted"
+            )
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT active FROM app.staff_analysis_source_rights WHERE tenant_id=:tenant"
+                    ),
+                    {"tenant": UUID(state["tenant"])},
+                )
+                is True
+            )
+            assert (
+                db.scalar(
                     text("SELECT revoked_at IS NULL FROM app.consents WHERE id=:id"),
                     {"id": UUID(state["records"][0]["consent"])},
                 )
@@ -625,10 +741,88 @@ async def verify(engine):
         finally:
             guarded.dispose()
         assert await asyncio.to_thread(replay_authority, engine, load_control(CONTROL)) == 2
+        with engine.connect() as db:
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT count(*) FROM app.staff_analysis_agreements WHERE state='accepted'"
+                    )
+                )
+                == 0
+            )
+            assert (
+                db.scalar(
+                    text("SELECT count(*) FROM app.staff_analysis_source_rights WHERE active")
+                )
+                == 0
+            )
+            assert (
+                db.scalar(text("SELECT count(*) FROM app.staff_analysis_delegations WHERE active"))
+                == 0
+            )
         assert await authority_ready(settings, factory)
         await erase(state, "fincopilot_demo", engine)
-        # Replaying the same independent authority cannot recreate erased rows.
+        # A new real decision for the retained workspace is also quarantined by
+        # recovery when the external head already matches (no missing intents).
+        async with verified_tenant_transaction(
+            factory, Principal(id=UUID(state["actor"]), email=None), UUID(state["tenant"])
+        ) as context:
+            document = await staff_authority.document(context)
+            current = await staff_authority.current_authority(context)
+            assert current.agreement is not None and current.source_rights is not None
+            assert current.agreement.state == "quarantined"
+            assert current.agreement.workspace_ids == (UUID(state["records"][1]["workspace"]),)
+            assert current.source_rights.workspace_ids == current.agreement.workspace_ids
+            assert current.source_rights.active is False
+            fresh = await staff_authority.agreement(
+                context,
+                staff_authority.AgreementDecision(
+                    workspace_ids=(UUID(state["records"][1]["workspace"]),),
+                    expected_revision=current.agreement.revision,
+                    action="accept",
+                    document_id=document.document_id,
+                    document_version=document.document_version,
+                    document_digest=document.document_digest,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    fields=("date", "amount_minor", "currency", "currency_exponent"),
+                    later_sources=True,
+                    request_id=uuid4(),
+                ),
+            )
+            rights = await staff_authority.source_rights(
+                context,
+                staff_authority.SourceRightsDecision(
+                    workspace_ids=fresh.workspace_ids,
+                    expected_revision=current.source_rights.revision,
+                    active=True,
+                    start=date(2026, 12, 1),
+                    end_exclusive=date(2027, 1, 1),
+                    request_id=uuid4(),
+                ),
+            )
+            assert fresh.state == "accepted" and rights.active
+        with engine.connect() as db:
+            assert db.scalar(text("SELECT seq FROM app.privacy_authority")) == 2
+        # Same-head replay cannot keep live staff authority or recreate erasure.
         assert await asyncio.to_thread(replay_authority, engine, load_control(CONTROL)) == 2
+        with engine.connect() as db:
+            assert (
+                db.scalar(
+                    text("SELECT state FROM app.staff_analysis_agreements WHERE tenant_id=:tenant"),
+                    {"tenant": UUID(state["tenant"])},
+                )
+                == "quarantined"
+            )
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT active FROM app.staff_analysis_source_rights WHERE tenant_id=:tenant"
+                    ),
+                    {"tenant": UUID(state["tenant"])},
+                )
+                is False
+            )
     finally:
         await db_engine.dispose()
 

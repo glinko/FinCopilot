@@ -10,24 +10,34 @@ existing completion evidence and deployment remain unchanged by this work.
 
 Date: 2026-12-08. **Current-source reconciled task pack; execution is task-scoped.**
 
-Historical P2-11 checkpoint (before P2-26): verified at `9b15e7644c74416bb54b0988a69d2d949286176a`;
-P2-14 remains in_progress with nine tested producer-backed rule families and
-helpful/not_helpful/reviewed actions. Actual1375units/294PG-broker, current clean/
-0006upgrade/privacy restore, types/style/OpenAPI/secrets pass. The tenth shortfall
-rule needs actual P2-12 ready-liquidity evidence and remains P2-14 scope; named
-matrix cases do not waive the full phase catalogue.
-[Joint evidence](reports/P2-11_14_PARALLEL_COORDINATION.md) preserves source and
-failed trials.12of52listed steps closed,39pending,1in_progress; no approved
-mandatory percentage or independent phase acceptance.
+Current development: Phase 2; P2-15 implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
+15 of 52 listed steps closed, 34 pending, 3 partial steps in_progress.
+Owner/recipient/lifecycle API, exact typed client and separate Sandbox staff reads
+are verified: 1,566 units, 361 restricted PG/RabbitMQ cases, clean/0006upgrade/
+protected restore, types/style/OpenAPI/scanner controls. See [P2-15](reports/P2-15_REPORT.md).
+The approved minimum P2-31/P2-38/P2-41 slices remain partial; those whole steps
+are not closed. The next continuation may select P2-16. No new runtime rollout
+is asserted; load/1M deferrals and independent phase acceptance remain separate.
+The following P2-12/P2-14 checkpoint retains its actual verified source and results.
+P2-12 baseline liquidity and all ten P2-14 insight families are implementer_verified
+at `28d4aa2bee910cdac6ed80ffc4d79d10da3e054d`. Actual 1,410 unit cases, 315 PostgreSQL/broker cases and 24 focused cases, clean/real0006upgrade/
+protected privacyrestore, types/style/OpenAPI/scanner controls pass. Exact evidence,
+failed attempts and receipt custody are in [P2-12](reports/P2-12_REPORT.md)
+and [P2-14](reports/P2-14_REPORT.md).
 
-The explicit bounded parallel pair starts from main94d7d40. Planning decisions,
-calendar and actual deterministic insights remain internal services. P2-12 owns
-the real Safe to Spend calculation; P2-15/19 own transport/calendar/review UI.
-No inferred occurrence is an automatic bill; matching never proves its reflection
-in available cash. No further task is implemented by this handoff.
-Actual application is c98cd65/0040 review/synthetic; see its
-[release receipt](../review-environment/P2-11_PUBLICATION.md). Source progress and
-roadmap metadata are separate from code rollout. Load/1M remains deferred.
+[Baseline liquidity](../../architecture/BASELINE_LIQUIDITY.md) uses eligible available
+cash and explicit confirmed planning, with its own per-metric freshness policy.
+Primary excludes every future inflow; conditional stays separate. Missing critical
+proof withholds; only qualified Mock/synthetic semantics are currently supported.
+[Insights](../../architecture/DETERMINISTIC_INSIGHTS.md) consume that actual producer
+with typed current evidence and protected suppression/feedback. These are internal
+services with the current P2-15 API; P2-19 owns review UI.
+
+Independent phase acceptance and an approved mandatory percentage remain separate;
+load / 1M and broader Phase 3 authoring retain their recorded deferrals. Application
+publication is tracked separately in [deployment receipts](../review-environment/P2-11_PUBLICATION.md).
+This source completion does not assert a new runtime rollout. Earlier checkpoints
+below preserve their actual evidence.
 
 Earlier checkpoint: Phase1/P1-26 accepted at26c49d2; main integrationccbeb12.
 P2-01/02/03 are maintainer-confirmed. The next explicitly authorized parallel

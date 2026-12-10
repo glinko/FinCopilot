@@ -1,5 +1,37 @@
 # P2-16 — Personal and Household Today interfaces
 
+## Integration resumption — 2026-12-10
+
+Maintainer explicitly requested integration of merged P2-15 and completion of this
+step. Base is c6100b7 on the same branch; fetched main is8e4c7a7, with verified
+P2-12/P2-14/P2-15 source and their separate scoped follow-ups retained. Historical
+preliminary results below remain unchanged and are not current integrated proof.
+
+Reconciliation: reuse actual Owner analytics POSTs, lifecycle/insight and liquidity
+producers, generated client, current account designation/setup and shared P2-26
+presentation contract. UI must preserve qualified observations, exact Money,
+separate current/available cash/debt, server readiness, coverage and evidence.
+No freshness/calendar/insight policy is configured by a browser. CLASSIC completion
+is this task; future integrated MODERN parity remains P2-27/P2-50, not its activation.
+
+Integration first joins sealed p226_pref1 and p215_0042 with an empty merge revision;
+neither parent/body is rewritten. Union both strict evidence case sets and source
+checks, regenerate combined OpenAPI/client, and repeat actual native clean/upgrade/
+restore/full regression profiles. No lower thresholds, omissions or fake receipts.
+
+Implementation plan: actual per-period/currency/account analytics selection,
+source-current read/unknown/error/denied/conflict states, optional saved-plan
+liquidity with separate conditional income, current/captured insights and evidence,
+and responsive first-run/account designation. A bounded current-Owner saved-plan
+picker is a compatible missing read interface, not new planning semantics. Add it
+through current plan authority functions with no raw runtime table grant, test its
+foreign/source/worker boundaries and preserve existing data in an additive revision.
+
+Documentation gate: update Today handoff, access/API/migration-recovery descriptions,
+report/manifest/public snapshot and current phase summary together. Future-phase
+deferrals remain; listed completion remains below50% with no approved mandatory
+percentage. No Phase2 acceptance, other task dispatch or review deployment follows.
+
 Status: in_progress; preliminary interface delivery. Date: 2026-12-10.
 Maintainer explicitly requested continued interface development in the same branch,
 while the other agent completes P2-15 and integrates its P2-12/P2-14 work.

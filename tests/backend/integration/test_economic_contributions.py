@@ -440,7 +440,13 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     contribution_ledger, migration_engine, monkeypatch
 ):
     ledger = contribution_ledger
-    assert migration_head() in {"p214_0040", "p226_pref1"}, "Review owned DDL scope at a later head"
+    # 0041 owns only insight DDL; the exact all-function fingerprint below must
+    # retain its wrapper/ACL while0037's four functions and index round-trip.
+    # 0042 adds staff authority and privacy wrappers, not the0037 owned index or
+    # contribution functions. Preserve all unrelated fingerprints below.
+    # The empty integration merge owns no functions or data; all fingerprints stay exact.
+    #0043 adds only a plan read function; the exact fingerprint includes it too.
+    assert migration_head() == "p216_0043", "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
     selected = await selection(ledger)
@@ -531,6 +537,8 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
             index(db),
         )
         assert before_state[0] == migration_head() and owned <= set(before_functions)
+        before_functions, before_state, before_index = functions(db), state(db), index(db)
+        assert before_state[0] == "p216_0043" and owned <= set(before_functions)
         assert (
             "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"
             in before_index

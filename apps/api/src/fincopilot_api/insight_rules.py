@@ -16,11 +16,13 @@ from pydantic import Field, StrictBool
 from fincopilot_api import (
     economic_contributions,
     income_cashflow,
+    liquidity,
     period_trends,
     planning_inputs,
     recurring_series,
 )
 from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest, scalar
+from fincopilot_api.balance_analytics import ReportingCalendar
 from fincopilot_api.contracts import ApiModel, UtcDatetime
 from fincopilot_api.tenancy import VerifiedTenantTransaction
 
@@ -150,6 +152,7 @@ async def refresh(
     policy: RulePolicy | None = None,
     periods: PeriodPair | None = None,
     plan_id: UUID | None = None,
+    liquidity_calendar: ReportingCalendar | None = None,
 ) -> OwnerInsights:
     selection = await _selected(context, selection)
     aware(evaluated_at)
@@ -160,6 +163,13 @@ async def refresh(
     calendar = (
         await planning_inputs.calendar(context, selection, plan_id, reporting_date)
         if plan_id is not None and reporting_date is not None
+        else None
+    )
+    cash_plan = (
+        await liquidity.owner(
+            context, selection, plan_id, evaluated_at, profile=profile, calendar=liquidity_calendar
+        )
+        if plan_id is not None
         else None
     )
     income = (
@@ -228,6 +238,8 @@ async def refresh(
         )
         if not truncated
         else (),
+        liquidity=cash_plan.report if cash_plan is not None else None,
+        liquidity_plan_id=cash_plan.plan_id if cash_plan is not None else None,
     )
     # A previously confirmed series is no longer a newly discovered candidate.
     batch = replace(
@@ -246,6 +258,20 @@ async def refresh(
             batch,
             warnings=tuple(sorted(set(batch.warnings + ("insight_evidence_scope_truncated",)))),
         )
+    if (
+        cash_plan is not None
+        and len(
+            set(
+                (
+                    cash_plan.plan_id,
+                    *cash_plan.report.observation_ids,
+                    *cash_plan.report.included_commitments,
+                )
+            )
+        )
+        > 100
+    ):
+        batch = replace(batch, warnings=(*batch.warnings, "liquidity_evidence_scope_truncated"))
     items = []
     for item in batch.items:
         content = {

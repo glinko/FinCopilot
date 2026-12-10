@@ -1,5 +1,18 @@
 # Review deployment and recovery runbook
 
+Source0042 adds a required protected-recovery step; this paragraph does not claim
+that0042 is deployed. Keep restored databases offline from application and worker
+traffic until migration and `privacy_lifecycle.replay_authority` finish. That
+operator-only routine now unconditionally quarantines all restored staff analysis
+authority **even if the external privacy head already matches**. Never skip it
+because the head is current. Customer agreements become technical `quarantined`
+state (the original customer `recorded_at` is preserved), source-review rights and
+delegations become inactive, and stale request receipts are cleared. Require fresh
+customer agreement/source permission and administrator delegation before staff
+reads. This deliberately conservative restore behavior avoids resurrecting access
+from a backup predating withdrawal. No new retention period or provider rights are
+introduced. See [the API contract](../architecture/ANALYTICS_API.md).
+
 Current verified release: `review-20261209-p211-c98cd65`, sourcec98cd65, schema
 `p214_0040`, review/synthetic. See [actual receipt](../implementation/review-environment/P2-11_PUBLICATION.md).
 Immutable operator checkout: `/srv/fincopilot/review-source-c98cd65`. Existing

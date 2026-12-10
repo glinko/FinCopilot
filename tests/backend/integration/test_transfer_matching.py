@@ -576,6 +576,9 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
     ledger = economic_ledger
     settings = load_migration_settings()
     head = migration_head()
+
+    # 0041/0042 own no transfer index/function. Preserve every unrelated definition,
+    # including staff/privacy wrappers, through the same exact fingerprints.
     assert head in {
         "p205_0036",
         "p206_0037",
@@ -583,6 +586,10 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         "p211_0039",
         "p214_0040",
         "p226_pref1",
+        "p214_0041",
+        "p215_0042",
+        "p216_merge1",  # Empty merge owns no domain DDL; exact fingerprints remain.
+        "p216_0043",  # Plan picker owns neither matching function; preserve its ACL too.
     }, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)

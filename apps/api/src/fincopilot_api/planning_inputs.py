@@ -10,6 +10,7 @@ from fincopilot_financial_domain import planning_inputs as domain
 from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialValidation
 from fincopilot_financial_domain.money import Money
 from pydantic import Field, StrictBool, field_validator, model_validator
+from sqlalchemy import text
 
 from fincopilot_api.analytics_scope import OwnerSelection, current_owner, scalar
 from fincopilot_api.contracts import ApiModel, UtcDatetime
@@ -265,6 +266,26 @@ async def get_plan(
     value = PlanView.model_validate(raw)
     _visible(selection, value.inputs)
     return value
+
+
+async def list_plans(
+    context: VerifiedTenantTransaction, selection: OwnerSelection
+) -> tuple[PlanView, ...]:
+    selection = await _selected(context, selection)
+    rows = (await context.session.execute(
+        text("SELECT app.planning_plan_list(:workspace)"),
+        {"workspace": selection.query.workspace_ids[0]},
+    )).scalars().all()
+    result = []
+    for raw in rows:
+        value = PlanView.model_validate(raw)
+        # An account/currency-filtered dashboard never receives another plan's body.
+        if set(value.account_ids).issubset(selection.account_ids) and (
+            selection.query.currency is None or value.currency == selection.query.currency
+        ):
+            _visible(selection, value.inputs)
+            result.append(value)
+    return tuple(result)
 
 
 async def put_plan(

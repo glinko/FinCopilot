@@ -12,29 +12,34 @@ Route `/observer` is a separate application feature; see its report for actual
 validation/publication state. This link does not assert that it is already deployed.
 
 
-Current acceptance: prior Phase1/P2 closures retain their recorded scopes.
-P2-11 is implementer_verified at `9b15e7644c74416bb54b0988a69d2d949286176a`; P2-14 remains
-in_progress with nine tested rule families and usefulness/review feedback. Its
-tenth cash-shortfall adapter needs the actual P2-12 ready-liquidity producer and
-remains P2-14's responsibility; no four-rule waiver or full completion is claimed.
-Phase2/checkpointP2-11:12closed of52listed,39pending,1in_progress; mandatory
-percentage and independent phase acceptance remain separate. Actual1375units/
-294restrictedPG-broker, current clean/0006upgrade/privacy restore and types/style/
-OpenAPI/secrets pass. Additive0039/0040 preserve all38 predecessors. App now
-c98cd65/schema0040 review/synthetic; [release receipt](docs/implementation/review-environment/P2-11_PUBLICATION.md)
-is separate from source/metadata progress. Load/1M remains deferred.
-Earlier checkpoints below preserve their actual evidence.
+Current development: Phase 2; P2-15 implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
+15 of 52 listed steps closed, 34 pending, 3 partial steps in_progress.
+Owner/recipient/lifecycle API, exact typed client and separate Sandbox staff reads
+are verified: 1,566 units, 361 restricted PG/RabbitMQ cases, clean/0006upgrade/
+protected restore, types/style/OpenAPI/scanner controls. See [P2-15](docs/implementation/phase-02/reports/P2-15_REPORT.md).
+The approved minimum P2-31/P2-38/P2-41 slices remain partial; those whole steps
+are not closed. The next continuation may select P2-16. No new runtime rollout
+is asserted; load/1M deferrals and independent phase acceptance remain separate.
+The following P2-12/P2-14 checkpoint retains its actual verified source and results.
+P2-12 baseline liquidity and all ten P2-14 insight families are implementer_verified
+at `28d4aa2bee910cdac6ed80ffc4d79d10da3e054d`. Actual 1,410 unit cases, 315 PostgreSQL/broker cases and 24 focused cases, clean/real0006upgrade/
+protected privacyrestore, types/style/OpenAPI/scanner controls pass. Exact evidence,
+failed attempts and receipt custody are in [P2-12](docs/implementation/phase-02/reports/P2-12_REPORT.md)
+and [P2-14](docs/implementation/phase-02/reports/P2-14_REPORT.md).
 
-P2-08 delivers [income/cash flow](docs/architecture/INCOME_AND_CASHFLOW_ANALYTICS.md)
-and [selected-source balances](docs/architecture/BALANCE_ANALYTICS.md), with
-[current-source evidence](docs/implementation/phase-02/reports/P2-08_REPORT.md).
-The bounded P2-09/P2-10 batch now delivers qualified comparable periods and
-protected recurring-series candidates/reviews. [Evidence](docs/implementation/phase-02/reports/P2-09_10_PARALLEL_COORDINATION.md)
-retains actual tests and limits. P2-11 now supplies explicit planning inputs and
-confirmed/manual commitments. P2-14's nine tested insight families and feedback
-remain preliminary until its actual P2-12 adapter exists.
-[Current evidence](docs/implementation/phase-02/reports/P2-11_14_PARALLEL_COORDINATION.md)
-records scope and checks. Next continuation may select P2-12; it is not started here.
+[Baseline liquidity](docs/architecture/BASELINE_LIQUIDITY.md) uses eligible available
+cash and explicit confirmed planning, with its own per-metric freshness policy.
+Primary excludes every future inflow; conditional stays separate. Missing critical
+proof withholds; only qualified Mock/synthetic semantics are currently supported.
+[Insights](docs/architecture/DETERMINISTIC_INSIGHTS.md) consume that actual producer
+with typed current evidence and protected suppression/feedback. These are internal
+services with the current P2-15 API; P2-19 owns review UI.
+
+Independent phase acceptance and an approved mandatory percentage remain separate;
+load / 1M and broader Phase 3 authoring retain their recorded deferrals. Application
+publication is tracked separately in [deployment receipts](docs/implementation/review-environment/P2-11_PUBLICATION.md).
+This source completion does not assert a new runtime rollout. Earlier checkpoints
+below preserve their actual evidence.
 
 API-EXT-01 (proposal, not approved scope): the tenant-frontend question identifies
 an external-client contract to reconcile before P2-15 API delivery. Existing86 HTTP

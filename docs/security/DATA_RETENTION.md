@@ -11,6 +11,16 @@ includes preference and immutable first-availability cutover consistently. Exist
 session invalidation and retention policies apply; no new duration/deletion promise.
 See [contract and recovery](../architecture/PRESENTATION_CONTRACT.md).
 
+## P2-12 / final P2-14 lifecycle
+
+The liquidity calculation adds no durable store or new retention term. The
+cash-shortfall family's facts, typed references, dismissal, usefulness and review
+history follow existing insight export section9, child-first erasure, guarded
+reset and protected restore suppression. The extended synthetic restore scenario
+captures this actual current producer and its helpful/reviewed dismissal; passing
+source-bound recovery evidence is recorded in the P2-12/P2-14 reports. No external
+or backup deletion is declared complete by an application row change.
+
 ## P2-11 / P2-14 first-consumer lifecycle
 
 Insight feedback/review flags and receipts follow the same scoped lifecycle. The
