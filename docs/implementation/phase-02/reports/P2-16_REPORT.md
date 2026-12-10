@@ -1,5 +1,12 @@
 # P2-16 — Personal and Household Today interfaces
 
+Actual authorized publication is complete: source07038f7, schema0043,
+review/synthetic, six healthy services, private/public hosted browser checks pass,
+existing financial rows/security/human credentials preserved and Phase2/P2-16
+roadmap17of52 published. See [actual release evidence](../../review-environment/P2-16_PUBLICATION.md).
+The correction's actual full test source remainsdcdc5e7 below. Phase acceptance
+and deferred load testing retain their separate boundaries.
+
 ## Post-completion review correction
 
 Maintainer authorized correction, full regression, main integration and deployment

@@ -1,5 +1,12 @@
 # Review deployment and recovery runbook
 
+Current verified release: `review-p216-07038f7`, source07038f7, schema
+`p216_0043`, review/synthetic. See [actual P2-16 publication](../implementation/review-environment/P2-16_PUBLICATION.md).
+Immutable checkout: `/srv/fincopilot/review-source-07038f7`. Six services and
+private/public hosted OIDC are verified; existing data/security, human credentials
+and schedules are preserved. Roadmap is Phase2/P2-16,17of52listed closed steps,
+without an approved mandatory percentage. Earlier release records below are historical.
+
 P2-16 integration adds single-head p216_0043 after the empty p216_merge1 join of
 sealed p215_0042 and p226_pref1. Preserve both predecessor bodies/parents and their
 history.0043 adds only the Owner plan-picker read function; no rows are rewritten.
@@ -21,7 +28,7 @@ reads. This deliberately conservative restore behavior avoids resurrecting acces
 from a backup predating withdrawal. No new retention period or provider rights are
 introduced. See [the API contract](../architecture/ANALYTICS_API.md).
 
-Current verified release: `review-20261209-p211-c98cd65`, sourcec98cd65, schema
+Previous verified release: `review-20261209-p211-c98cd65`, sourcec98cd65, schema
 `p214_0040`, review/synthetic. See [actual receipt](../implementation/review-environment/P2-11_PUBLICATION.md).
 Immutable operator checkout: `/srv/fincopilot/review-source-c98cd65`. Existing
 periodic pins/schedules restored; Phase2/P2-11 count12/52 and P214in_progress,
