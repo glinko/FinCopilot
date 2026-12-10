@@ -27,6 +27,32 @@ let unexpected = [];
 let generation = 1,
   active = null;
 const proof = () => String(generation).padStart(64, "0");
+// Explicit test-only records: never a product fallback or financial API contract.
+const todaySpaces = ["eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", "ffffffff-ffff-4fff-8fff-ffffffffffff"];
+function todayScope(url) {
+  const mode = url.searchParams.get("mode") === "workspace" ? "workspace" : "unified";
+  const ids = mode === "workspace" ? url.searchParams.getAll("workspace_id") : todaySpaces;
+  if (ids.some((id) => !todaySpaces.includes(id))) return null;
+  return { tenant_id: active.tenant_id, mode, workspace_ids: ids };
+}
+function todayRecords(scope) {
+  const household = scope.workspace_ids[0] === todaySpaces[1];
+  const id = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const tenant_id = state.today === "foreign" ? tenants[1].id : scope.tenant_id;
+  const source_workspace_id = scope.workspace_ids[0];
+  const group = { ownership: household ? "joint" : "individual", currency: "USD", currency_exponent: 2,
+    known_current_minor: "9007199254740993", account_count: 2, valued_account_count: 1,
+    oldest_observed_at: null, observation_complete: false };
+  return {
+    accounts: [{ tenant_id, id, source_workspace_id, connection_id: id, name: household ? "Synthetic household account" : "Synthetic personal account",
+      provider: "mock", currency: "USD", currency_exponent: 2, account_type: "checking", ownership: group.ownership, usage: "personal" }],
+    transactions: [{ tenant_id, id, account_id: id, source_workspace_id, source_revision: 1, allocation_revision: 0, classification_revision: 0,
+      allocation_state: "unresolved", amount: { amount_minor: "-1234", currency: "USD", currency_exponent: 2 },
+      source_amount: { amount_minor: "-1234", currency: "USD", currency_exponent: 2 }, source_sign: "debit_negative",
+      transaction_date: "2026-12-01", status: "posted", merchant_name: "Synthetic market", provider_category: null }],
+    cash: { ...scope, groups: [group, { ...group, currency: "EUR", known_current_minor: null, valued_account_count: 0 }] },
+  };
+}
 const session = () => ({
   user: { id: state.actor ?? actor },
   csrf_token: proof(),
@@ -642,9 +668,11 @@ http
       send(
         200,
         url.pathname.endsWith("/scope")
-          ? { tenant_id: active.tenant_id, mode: "unified", workspace_ids: [] }
+          ? state.today ? todayScope(url) : { tenant_id: active.tenant_id, mode: "unified", workspace_ids: [] }
           : {
-              items: state.connector
+              items: state.today ? todaySpaces.map((id, index) => ({ id, tenant_id: active.tenant_id,
+                name: index ? "Synthetic household" : "Synthetic personal", type: index ? "household" : "personal", role: "Owner", version: 1,
+                created_at: "2026-12-05T00:00:00Z", business: null })) : state.connector
                 ? [
                     {
                       id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
@@ -696,6 +724,14 @@ http
         );
       else if (url.pathname === "/api/v1/demo/current")
         send(200, { dataset_id: null });
+      else if (state.today) {
+        const scope = todayScope(url);
+        if (!scope || state.today === "denied") send(404, {});
+        else {
+          const records = todayRecords(scope);
+          send(200, url.pathname.endsWith("/cash") ? records.cash : url.pathname.endsWith("/accounts") ? records.accounts : records.transactions);
+        }
+      }
       else if (url.pathname === "/api/v1/summary/cash")
         send(200, {
           tenant_id: active.tenant_id,

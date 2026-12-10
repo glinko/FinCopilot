@@ -186,7 +186,7 @@ tasks:
   report: reports/P2-15_REPORT.md
 - id: P2-16
   name: Personal and household Today dashboards
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

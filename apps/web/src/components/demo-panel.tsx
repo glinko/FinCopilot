@@ -5,6 +5,8 @@ import Link from "next/link";
 import type { components } from "@fincopilot/api-client";
 import { useWorkspaces } from "@/components/workspace-provider";
 import { AccountDesignation } from "./account-setup";
+import { TodayOverview } from "./today-overview";
+import { todayContext, validateTodayFacts } from "@/lib/today";
 import { checkResponse, csrfHeaders, workspaceApi } from "@/lib/workspaces";
 
 type Profile = components["schemas"]["DemoProfile"];
@@ -21,7 +23,9 @@ function exactMoney(amount: string, currency: string, exponent: number) {
 }
 
 export function DemoPanel({ view }: { view: "today" | "accounts" }) {
-  const { tenantScope, isCurrent, reload, scope, status: workspaceStatus } = useWorkspaces();
+  const { tenantScope, isCurrent, reload, scope, items, status: workspaceStatus } = useWorkspaces();
+  const overviewWorkspace = view === "today" ? todayContext(items, scope, tenantScope.tenant) : null;
+  const overviewId = overviewWorkspace?.id;
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [persona, setPersona] = useState<Profile["key"]>("salaried");
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -66,6 +70,11 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
     if (!t.data) checkResponse(t.response.status);
     if (s && !s.data) checkResponse(s.response.status);
     if (signal.aborted || !isCurrent()) return;
+    if (overviewId && nextOffset === 0 && s?.data)
+      validateTodayFacts(tenantScope.tenant, {
+        tenant_id: tenantScope.tenant, mode,
+        workspace_ids: workspaceIds.split(","),
+      }, a.data, t.data, s.data);
     if (a.data!.some((item) => item.tenant_id !== tenantScope.tenant) ||
         t.data!.some((item) => item.tenant_id !== tenantScope.tenant))
       throw new Error("Tenant scope changed");
@@ -79,7 +88,7 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
     setHasMore(a.data!.length === 20 || t.data!.length === 20);
     setLoadedScope(scopeKey);
     setStatus("ready");
-  }, [tenantScope, isCurrent, workspaceStatus, mode, workspaceIds, scopeKey]);
+  }, [tenantScope, isCurrent, workspaceStatus, mode, workspaceIds, scopeKey, overviewId]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -181,10 +190,13 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
     }
   }
 
-  return <section className="panel demo-panel" aria-label="Synthetic financial demo">
+  return <>
+    {overviewWorkspace && <TodayOverview context={overviewWorkspace} state={displayStatus}
+      facts={displayStatus === "ready" && summary ? { accounts, transactions, cash: summary } : null} />}
+    <section className="panel demo-panel" aria-label="Synthetic financial demo">
     <span className="badge neutral-badge">SYNTHETIC DATA ONLY</span>
     <h2>{view === "today" ? "Your demo activity" : "Authorized accounts"}</h2>
-    <p>Financial records shown here come from your selected workspace.</p>
+    <p>{overviewWorkspace ? "Manage synthetic test records for this workspace. No live bank is connected." : "Financial records shown here come from your selected workspace."}</p>
     <div className="demo-controls">
       <label htmlFor="demo-persona">Demo persona</label>
       <select id="demo-persona" value={persona} onChange={(event) => setPersona(event.target.value as Profile["key"])}>
@@ -198,11 +210,11 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
     </div>
     <p className="small-note">Synthetic processing consent is requested on activation. Manage consent in <Link href="/settings/privacy">Privacy settings</Link>.</p>
     {error && <p role="alert">{error}</p>}
-    {displayStatus === "loading" && <p role="status">Loading authorized records…</p>}
-    {displayStatus === "error" && <p role="alert">Records are unavailable. Change workspace or retry.</p>}
-    {displayStatus === "ready" && !accounts.length && !transactions.length &&
+    {!overviewWorkspace && displayStatus === "loading" && <p role="status">Loading authorized records…</p>}
+    {!overviewWorkspace && displayStatus === "error" && <p role="alert">Records are unavailable. Change workspace or retry.</p>}
+    {!overviewWorkspace && displayStatus === "ready" && !accounts.length && !transactions.length &&
       <p>No synthetic records in this workspace yet.</p>}
-    {displayStatus === "ready" && <>
+    {!overviewWorkspace && displayStatus === "ready" && <>
       {summary && <div aria-label="Known cash balances">
         <h3>Known cash balances</h3>
         {summary.groups.length === 0 && <p>No cash balance observations are available.</p>}
@@ -234,5 +246,5 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
           .finally(() => setPaging(false));
       }}>{paging ? "Loading…" : "Load more"}</button>}
     </>}
-  </section>;
+  </section></>;
 }

@@ -1,0 +1,245 @@
+.today-overview {
+  margin-bottom: 28px;
+}
+.today-overview-heading,
+.today-section-heading,
+.today-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.today-overview-heading {
+  align-items: flex-start;
+}
+.today-overview-heading h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  margin: 6px 0 8px;
+}
+.today-context-name {
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.today-overview-heading .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: normal;
+}
+.today-scope-note {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 850px;
+  margin: 18px 0 26px;
+}
+.today-section-heading {
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.today-section-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.today-section-heading > span,
+.today-section-heading > a {
+  font-size: 11px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.today-section-heading > a {
+  color: var(--blue);
+  font-weight: 600;
+  min-height: 28px;
+}
+.today-cash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.today-cash-card {
+  padding: 22px 24px;
+}
+.today-card-top {
+  color: var(--muted);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.today-currency {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.today-money {
+  font-size: clamp(20px, 2.3vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  margin: 18px 0 9px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.today-coverage,
+.today-observation {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.today-quality {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 11px;
+  margin: 14px 0 6px;
+  color: var(--muted);
+}
+.today-caption {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 12px;
+}
+.today-details-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 26px;
+}
+.today-details {
+  padding: 22px 24px;
+  min-width: 0;
+}
+.today-account-list,
+.today-activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.today-account-list > li,
+.today-activity-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.today-account-list > li:last-child,
+.today-activity-list > li:last-child {
+  border-bottom: 0;
+}
+.today-account-list li > div,
+.today-activity-list li > div {
+  flex: 1;
+  min-width: 0;
+}
+.today-account-list a,
+.today-activity-list strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.today-account-list a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.today-account-list p,
+.today-activity-list p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.today-account-icon,
+.today-status-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--canvas);
+  color: var(--muted);
+  width: 36px;
+  height: 36px;
+}
+.today-record-money {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 48%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.today-next {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+.today-unavailable {
+  padding: 22px 24px;
+  background: transparent;
+  border-style: dashed;
+}
+.today-unavailable h3 {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+.today-unavailable > p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.today-status {
+  padding: 30px;
+}
+.today-status h3 {
+  font-size: 19px;
+  margin: 14px 0 12px;
+}
+.today-status p,
+.today-inline-note {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.today-status p {
+  max-width: 650px;
+  margin-bottom: 20px;
+}
+.today-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.today-inline-note {
+  padding: 22px;
+}
+@media (max-width: 850px) {
+  .today-cash-grid,
+  .today-details-grid,
+  .today-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .today-overview-heading {
+    flex-direction: column;
+  }
+  .today-overview-heading h2 {
+    font-size: 24px;
+  }
+  .today-details,
+  .today-cash-card,
+  .today-unavailable,
+  .today-status {
+    padding: 18px;
+  }
+  .today-record-money {
+    max-width: 42%;
+  }
+}

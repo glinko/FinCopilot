@@ -468,7 +468,7 @@
     "P2-13": "Verified current-generation bounded Mock acquisition proof and explicit per-metric readiness. Actual Owner account/currency selection, pending collection, recipient grants/revocation, known zero versus missing available cash, and source/profile changes pass. No money calculator or default freshness SLA.",
     "P2-14": "In progress: nine actual producer-backed insight families and helpful/not helpful/reviewed actions have current exact/proof/CAS/lifecycle tests. The tenth potential cash-shortfall rule needs actual P2-12 ready liquidity/minimum-headroom evidence; no fake estimate or full catalogue completion.",
     "P2-15": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-16": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-16": "In progress: CLASSIC Personal and Household Today displays existing authorized account and recorded-balance facts with explicit unknown and partial states. Analytics, planning estimates and complete acceptance await the published P2-15 integration.",
     "P2-17": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-18": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-19": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -805,7 +805,9 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-16": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Preliminary source interface only; no new financial calculations, family sharing or review deployment.",
+      "Recorded current balances have unverified freshness and are not available cash. Analytics, Safe to Spend, account-selection integration and complete state/financial acceptance remain outstanding.",
+      "P2-15 integration and MODERN parity require their actual published contracts and verification; this task remains in progress."
     ],
     "P2-17": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -927,6 +929,7 @@
     }
   ],
   "changelog": [
+    "2026-12-10: P2-16 preliminary Personal and Household Today interface started on the existing UI branch; task completion, analytics integration and publication remain separate.",
     "2026-12-09: P2-26 shared presentation contracts and account-wide preference verified; MODERN rendering and review deployment remain separate.",
     "2026-12-09: main includes c280381 and verified P2-11/P2-14 progress. Published review-20261209-p211-c98cd65 with schema40, preserved data/rights, normal HTTPS browser and six healthy services. 12 of52 steps closed; P2-14 in progress. CI browser/image follow-ups remain visible.",
     "2026-12-09: P2-11 verified at 9b15e76. Parallel P2-14 has nine tested rule families and feedback; its shortfall rule awaits real P2-12. 1,375 unit tests, 294 database/broker scenarios, clean setup, upgrade and privacy restore passed. 12 of 52 steps closed; application rollout separate, load testing deferred.",

@@ -651,6 +651,19 @@ try {
       interpreted.data.classification.provenance === "user_confirmed" &&
       interpreted.data.amount.amount_minor === "-9007199254740993",
   );
+  stage = "P2-16 actual personal source observations, not available cash";
+  await page.goto(origin + "/today");
+  await page.getByRole("heading", { name: "Your account snapshot.", exact: true }).waitFor();
+  await page.getByText("1.00 USD", { exact: true }).waitFor();
+  await page.getByText("Freshness unverified", { exact: true }).waitFor();
+  await page.getByText("Observation time unknown", { exact: true }).waitFor();
+  await page.getByText("−90071992547409.93 USD", { exact: true }).waitFor();
+  stage = "P2-16 actual household selection cannot inherit personal records";
+  await page.getByLabel("Workspace", { exact: true }).selectOption(spaces[1].id);
+  await page.getByRole("heading", { name: "Your household, in view.", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "A clearer picture starts with your accounts", exact: true }).waitFor();
+  require(await page.getByText("1.00 USD", { exact: true }).count() === 0);
+  require(await page.getByText("−90071992547409.93 USD", { exact: true }).count() === 0);
   stage = "P1-20 actual account detail and unknown balance";
   await page.goto(origin + "/accounts/" + accountRows.data[0].id);
   await page.getByRole("heading", { name: "Balance observations", exact: true }).waitFor();
