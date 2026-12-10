@@ -311,6 +311,53 @@ it("ignores a late preference reply after session invalidation", async () => {
     "CLASSIC:unverified",
   );
 });
+it("settles a pending custom save after provider unmount without awaiting another commit", async () => {
+  const api = gateway();
+  let finish!: (success: boolean) => void;
+  const save = vi.fn(
+    () =>
+      new Promise<boolean>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  let switching: Promise<boolean> | undefined;
+  function StartSwitch() {
+    const { choose, status } = usePresentation();
+    return (
+      <button
+        disabled={status !== "ready"}
+        onClick={() => {
+          switching = choose("MODERN");
+        }}
+      >
+        Start pending switch
+      </button>
+    );
+  }
+  const view = render(
+    <PresentationProvider gateway={api}>
+      <StartSwitch />
+      <Editor save={save} />
+    </PresentationProvider>,
+  );
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Start pending switch" }),
+    ).toBeEnabled(),
+  );
+  await userEvent.type(screen.getByLabelText("Financial draft"), " saved");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Start pending switch" }),
+  );
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Save edits first" }),
+  );
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  view.unmount();
+  await act(async () => finish(true));
+  await expect(switching).resolves.toBe(false);
+  expect(api.write).not.toHaveBeenCalled();
+});
 it("keeps saved Modern choice while the server explicitly requires Classic fallback", async () => {
   const api = await mounted({
     start: {

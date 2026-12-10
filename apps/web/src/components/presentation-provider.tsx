@@ -307,6 +307,8 @@ export function PresentationProvider({
                 );
                 return false;
               }
+              if (version !== epoch.current || abort.signal.aborted)
+                return false;
               // Commit this provider and its financial children together. A
               // frame callback can run before React commits a queued save.
               await waitForCommit();
@@ -319,6 +321,7 @@ export function PresentationProvider({
             }
           } else {
             dirty.forEach((editor) => editor.discard());
+            if (version !== epoch.current || abort.signal.aborted) return false;
             await waitForCommit();
           }
         }
