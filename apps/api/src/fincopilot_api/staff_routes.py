@@ -2,7 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -39,10 +39,41 @@ router = APIRouter(
     },
 )
 
+DeniedAction = Literal[
+    "agreement.accept",
+    "agreement.refuse",
+    "agreement.withdraw",
+    "source_rights",
+    "delegation",
+    "read.accounts",
+    "read.transactions",
+]
+AGREEMENT_ACTIONS: dict[str, DeniedAction] = {
+    "accept": "agreement.accept",
+    "refuse": "agreement.refuse",
+    "withdraw": "agreement.withdraw",
+}
+
+
+async def record_denial(
+    request: Request, principal: CurrentUser, tenant: UUID, action: DeniedAction | None
+) -> None:
+    """One new current-authority transaction after the rejected transaction rolled back."""
+    if action is None:
+        return
+    try:
+        async with browser_tenant_transaction(request, principal, tenant) as current:
+            await staff_authority.denied(current, action)
+    except Exception:
+        # No denied read becomes allowed when its audit cannot be committed.
+        # A revoked browser/tenant cannot manufacture an attributed audit entry;
+        # the original generic HTTP denial still provides ordinary telemetry.
+        pass
+
 
 @asynccontextmanager
 async def operation(
-    request: Request, principal: CurrentUser, tenant: UUID
+    request: Request, principal: CurrentUser, tenant: UUID, action: DeniedAction | None = None
 ) -> AsyncIterator[VerifiedTenantTransaction]:
     try:
         # Staff uses its own authority/read functions, never source Owner scope.
@@ -50,10 +81,13 @@ async def operation(
         async with browser_tenant_transaction(request, principal, tenant) as context:
             yield context
     except FinancialAccessDenied:
+        await record_denial(request, principal, tenant, action)
         raise HTTPException(404) from None
     except FinancialConflict:
+        await record_denial(request, principal, tenant, action)
         raise HTTPException(409) from None
     except FinancialValidation:
+        await record_denial(request, principal, tenant, action)
         raise HTTPException(422) from None
 
 
@@ -75,7 +109,7 @@ async def document(
 async def agreement(
     request: Request, principal: CurrentUser, tenant: SelectedTenant, body: AgreementDecision
 ) -> AgreementState:
-    async with operation(request, principal, tenant) as context:
+    async with operation(request, principal, tenant, AGREEMENT_ACTIONS[body.action]) as context:
         return await staff_authority.agreement(context, body)
 
 
@@ -87,7 +121,7 @@ async def agreement(
 async def source_rights(
     request: Request, principal: CurrentUser, tenant: SelectedTenant, body: SourceRightsDecision
 ) -> SourceRightsState:
-    async with operation(request, principal, tenant) as context:
+    async with operation(request, principal, tenant, "source_rights") as context:
         return await staff_authority.source_rights(context, body)
 
 
@@ -99,7 +133,7 @@ async def source_rights(
 async def delegation(
     request: Request, principal: CurrentUser, tenant: SelectedTenant, body: DelegationDecision
 ) -> DelegationState:
-    async with operation(request, principal, tenant) as context:
+    async with operation(request, principal, tenant, "delegation") as context:
         return await staff_authority.delegate(context, body)
 
 
@@ -114,7 +148,7 @@ async def accounts(
 ) -> StaffReadPage:
     if body.kind != "accounts":
         raise HTTPException(422)
-    async with operation(request, principal, tenant) as context:
+    async with operation(request, principal, tenant, "read.accounts") as context:
         return await staff_authority.read(context, body)
 
 
@@ -129,7 +163,7 @@ async def transactions(
 ) -> StaffReadPage:
     if body.kind != "transactions":
         raise HTTPException(422)
-    async with operation(request, principal, tenant) as context:
+    async with operation(request, principal, tenant, "read.transactions") as context:
         return await staff_authority.read(context, body)
 
 

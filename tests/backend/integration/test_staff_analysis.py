@@ -765,6 +765,19 @@ async def test_staff_cross_tenant_objects_and_caller_widened_contract_are_denied
         invalid = await read(fixture, headers, **values)
         assert invalid.status_code == 422
         assert "provider_token" not in invalid.text and "external_ai" not in invalid.text
+    # A denied financial read rolls its original transaction back. Its separate
+    # minimized audit transaction must survive without recording the probed IDs.
+    audit = await fixture.client.get(BASE + "/audit", headers=headers)
+    assert audit.status_code == 200, audit.text
+    denied_reads = [
+        item
+        for item in audit.json()["items"]
+        if item["outcome"] == "denied" and item["action"] == "read.transactions"
+    ]
+    assert denied_reads
+    assert all(item["actor_id"] == str(fixture.administrator.id) for item in denied_reads)
+    assert all(item["customer_id"] is None for item in denied_reads)
+    assert str(second_tenant[4].id) not in audit.text and str(second_tenant[3].id) not in audit.text
 
 
 async def test_staff_revision_changes_with_authority_even_when_bank_values_stay_equal(staff_http):

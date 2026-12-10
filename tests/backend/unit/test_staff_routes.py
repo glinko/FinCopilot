@@ -424,6 +424,97 @@ def test_missing_tenant_and_out_of_bounds_audit_are_denied(staff_http):
     assert calls == []
 
 
+@pytest.mark.parametrize(
+    "error,status",
+    [
+        (FinancialAccessDenied("private"), 404),
+        (FinancialConflict("private"), 409),
+        (FinancialValidation("private"), 422),
+    ],
+)
+def test_denied_read_audit_uses_a_new_transaction_after_rollback(
+    staff_http, monkeypatch, error, status
+):
+    client, headers, _, _, _ = staff_http
+    contexts = [object(), object()]
+    events = []
+    attempts = 0
+
+    @asynccontextmanager
+    async def browser(*args):
+        nonlocal attempts
+        index = attempts
+        attempts += 1
+        events.append(("begin", index))
+        try:
+            yield contexts[index]
+        except Exception:
+            events.append(("rollback", index))
+            raise
+        else:
+            events.append(("commit", index))
+
+    async def denied_read(context, value):
+        assert context is contexts[0]
+        events.append(("read", value.kind))
+        raise error
+
+    async def record(context, action):
+        assert context is contexts[1]
+        events.append(("audit", action))
+
+    monkeypatch.setattr(routes, "browser_tenant_transaction", browser)
+    monkeypatch.setattr(authority, "read", denied_read)
+    monkeypatch.setattr(authority, "denied", record)
+    response = client.post(BASE + "/accounts/query", headers=headers, json=query())
+    assert response.status_code == status and "private" not in response.text
+    assert attempts == 2
+    assert events == [
+        ("begin", 0),
+        ("read", "accounts"),
+        ("rollback", 0),
+        ("begin", 1),
+        ("audit", "read.accounts"),
+        ("commit", 1),
+    ]
+
+
+@pytest.mark.parametrize("audit_failure", ["revoked_browser", "storage_unavailable"])
+def test_failed_denial_audit_never_masks_original_denial_or_retries(
+    staff_http, monkeypatch, audit_failure, caplog
+):
+    client, headers, _, _, _ = staff_http
+    context = object()
+    attempts = 0
+    audit_calls = []
+
+    @asynccontextmanager
+    async def browser(*args):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 2 and audit_failure == "revoked_browser":
+            raise HTTPException(401)
+        yield context
+
+    async def denied_read(*args):
+        raise FinancialAccessDenied("private-source-identity")
+
+    async def record(current, action):
+        assert current is context
+        audit_calls.append(action)
+        raise RuntimeError("private-storage-diagnostics")
+
+    monkeypatch.setattr(routes, "browser_tenant_transaction", browser)
+    monkeypatch.setattr(authority, "read", denied_read)
+    monkeypatch.setattr(authority, "denied", record)
+    response = client.post(
+        BASE + "/transactions/query", headers=headers, json=query("transactions")
+    )
+    assert response.status_code == 404 and attempts == 2
+    assert audit_calls == ([] if audit_failure == "revoked_browser" else ["read.transactions"])
+    assert "private-" not in response.text + caplog.text
+
+
 def test_staff_schema_is_closed_and_keeps_source_credentials_out():
     from fastapi import FastAPI
 
