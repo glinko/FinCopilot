@@ -238,6 +238,10 @@ test("Modern Present reuses the same facts and mounted DOM with responsive canon
       nav.getByRole("link", { name: "Present", exact: true }),
     ).toHaveAttribute("aria-current", "page");
     await page.screenshot({
+      path: `../../artifacts/frontend/modern-present-${width}-viewport.png`,
+      fullPage: false,
+    });
+    await page.screenshot({
       path: `../../artifacts/frontend/modern-present-${width}.png`,
       fullPage: true,
     });
@@ -252,8 +256,13 @@ test("Modern Present reuses the same facts and mounted DOM with responsive canon
   ).toBeFocused();
   await page.evaluate(() => {
     document.body.style.zoom = "2";
+    scrollTo(0, 0);
   });
   await noOverflow(page);
+  await page.screenshot({
+    path: "../../artifacts/frontend/modern-present-200pct-viewport.png",
+    fullPage: false,
+  });
   await page.screenshot({
     path: "../../artifacts/frontend/modern-present-200pct.png",
     fullPage: true,
