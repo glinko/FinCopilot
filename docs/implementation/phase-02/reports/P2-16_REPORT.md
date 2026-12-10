@@ -28,6 +28,37 @@ display boundary; append actual deployment evidence to the existing release
 documentation. Phase planning/status/acceptance remain unchanged. This is a
 compatible P2-16 correction, not a new task or independent Phase2 acceptance.
 
+### Actual correction verification
+
+The pending checks above are now complete on frozen clean implementation
+`dcdc5e75d6f0a00fc1aa004c3d7de98eab532c7d` in
+`/srv/fincopilot/p216-review-fix-verification`. All six stages exit0; the five
+sanitized pytest receipt/XML pairs were revalidated against the unchanged source.
+Private custody: `/srv/fincopilot/deployment-records/`, prefix
+`p216-review-fix-dcdc5e7-1796918462`; status JSON has complete=true.
+
+| Actual command/profile | Result |
+|---|---|
+| `scripts/ci-check.py python` |1581unit cases/100.80s, zero omissions; mypy192modules, lint/format,168repository checks (1existing Windows-only omission),22bootstrap,26infrastructure; exit0 |
+| `scripts/ci-check.py web` |189cases/25files, generated/API/client/web types, ESLint and production build; exit0 |
+| `verify-backend.py --isolated-only --migration-checks` |Clean1/3.30s, actual0006dump/restore to0043 upgrade1/1.86s; privacy restore prepare1/21.13s, suppress/verify, presentation/staff quarantine and database-loss readiness503/liveness200; exit0 |
+| `verify-workers.py --task-checks` |368restricted PostgreSQL/RabbitMQ cases/865.28s, no failures/errors/skips; exit0 |
+| `verify-tenant-frontend.py` |21actual browser cases/1.4min, including the new disappeared-plan removal scenario and unchanged-focus conditional rendering; exit0 |
+| `verify-tenant-identity.py` |Actual OIDC/PKCE/registration, A/B/session/CSRF, revocation, scoped Owner/recipient/privacy, exact money/unknowns and protected forced reauthentication; exit0 |
+
+The first native invocation refused an untracked operator `.venv` symlink before
+starting any test. It was replaced only in this owned checkout by an ignored
+directory with dependency links; committed source bytes did not change. The
+successful source-bound run above is separate from that preparation refusal.
+No assertion, deadline, scanner threshold, migration or approved load-test deferral
+was weakened. All owned test resources were removed; live review runtime remained
+unchanged throughout regression. Subsequent closure metadata changes documentation
+only; it does not relabel these tests as a run at another commit.
+
+Current step completion remains implementer_verified under the approved plan.
+Main publication and the explicitly authorized review/synthetic rollout follow
+the guarded release/backup/maintenance procedure and receive separate actual evidence.
+
 ## Final integrated completion — 2026-12-10
 
 Status: completed. Closure mode: implementer_verified under
