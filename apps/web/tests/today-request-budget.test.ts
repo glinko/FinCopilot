@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { readTodayAnalytics } from "@/lib/today-analytics";
+import { readTodayAnalytics, type TodayQuery } from "@/lib/today-analytics";
 import type { TenantScope } from "@/lib/tenant-controller";
 import { deferred } from "./tenant-fixtures";
 const http = vi.hoisted(() => ({ post: vi.fn() }));
@@ -9,11 +9,13 @@ vi.mock("@/lib/workspaces", async (original) => ({
   csrfHeaders: async () => ({}),
 }));
 const tenant = {} as TenantScope;
-const query = {
+const query: TodayQuery = {
   view: "personal" as const,
   workspace_ids: ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"],
   start: "2026-12-01",
   end_exclusive: "2026-12-11",
+  basis: "account_activity",
+  include_pending: false,
 };
 
 it("keeps one financial read in flight instead of occupying the metadata pool with session-lock waiters", async () => {
