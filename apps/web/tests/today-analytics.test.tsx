@@ -213,7 +213,21 @@ const fixture = vi.hoisted(() => ({
   liquidity: vi.fn(),
   deny: vi.fn(),
   current: () => true,
+  presentationProof: null as (() => string | null) | null,
 }));
+const capturedPresentationProof = () => fixture.presentationProof?.() ?? null;
+vi.mock("@/components/presentation-provider", async (original) => {
+  const actual =
+    await original<typeof import("@/components/presentation-provider")>();
+  return {
+    ...actual,
+    usePresentationProof: (value: string | null | (() => string | null)) => {
+      fixture.presentationProof =
+        typeof value === "function" ? value : () => value;
+      actual.usePresentationProof(value);
+    },
+  };
+});
 vi.mock("@/components/workspace-provider", () => ({
   useWorkspaces: () => ({
     tenantScope: tenant,
@@ -330,6 +344,67 @@ function plannedData(): TodayAnalyticsData {
 }
 
 describe("Today live controller", () => {
+  it("freezes presentation on unsettled or failed selected liquidity and keys the actual response", async () => {
+    fixture.presentationProof = null;
+    fixture.read.mockReset().mockResolvedValue(plannedData());
+    let first!: (value: Liquidity) => void;
+    fixture.liquidity.mockReset().mockImplementationOnce(
+      () =>
+        new Promise<Liquidity>((resolve) => {
+          first = resolve;
+        }),
+    );
+    render(
+      <TodayAnalytics
+        context={context}
+        accounts={[]}
+        hasMore={false}
+        more={() => {}}
+        onAccessLost={fixture.deny}
+      />,
+    );
+    await userEvent.selectOptions(
+      await screen.findByLabelText("Saved plan"),
+      P,
+    );
+    await waitFor(() => expect(fixture.liquidity).toHaveBeenCalledTimes(1));
+    expect(capturedPresentationProof()).toBeNull();
+    await act(async () => first(liquidity()));
+    await screen.findByText("200.00 USD", { exact: true });
+    const original = capturedPresentationProof();
+    expect(original).toBeTypeOf("string");
+
+    let refreshed!: (value: Liquidity) => void;
+    fixture.liquidity.mockImplementationOnce(
+      () =>
+        new Promise<Liquidity>((resolve) => {
+          refreshed = resolve;
+        }),
+    );
+    fixture.read.mockResolvedValue(plannedData());
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reload current analytics" }),
+    );
+    await waitFor(() => expect(fixture.liquidity).toHaveBeenCalledTimes(2));
+    expect(capturedPresentationProof()).toBeNull();
+    const changed = liquidity();
+    changed.report.primary!.reserve_shortfall = usd("30000");
+    changed.revision = "b".repeat(64);
+    await act(async () => refreshed(changed));
+    await screen.findByText("300.00 USD", { exact: true });
+    const next = capturedPresentationProof();
+    expect(next).toBeTypeOf("string");
+    expect(next).not.toBe(original);
+
+    fixture.liquidity.mockRejectedValueOnce(new WorkspaceError(503));
+    fixture.read.mockResolvedValue(plannedData());
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reload current analytics" }),
+    );
+    await waitFor(() => expect(fixture.liquidity).toHaveBeenCalledTimes(3));
+    await screen.findByRole("alert");
+    expect(capturedPresentationProof()).toBeNull();
+  });
   it("coalesces focus and session checks while the same authorized query is still running", async () => {
     let finish!: (value: TodayAnalyticsData) => void;
     fixture.read.mockReset().mockImplementation(

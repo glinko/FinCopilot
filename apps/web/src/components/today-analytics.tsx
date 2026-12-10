@@ -517,12 +517,17 @@ export function TodayAnalytics({
   ]);
 
   const presentationProof = () =>
-    view && isCurrent() && !busy && !error
+    view &&
+    isCurrent() &&
+    !busy &&
+    !error &&
+    (!liquidityKey || (!planBusy && !planError && currentLiquidity))
       ? JSON.stringify([
           view.authorityKey,
           view.dataRevision,
           queryKey,
           liquidityKey,
+          currentLiquidity,
         ])
       : null;
   usePresentationProof(presentationProof);

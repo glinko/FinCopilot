@@ -84,3 +84,36 @@ Rollback is compatible frontend/source rollback with unchanged stored facts,
 roles, API and schema. Hosted processing/availability stays unchanged. Completion
 will follow STEP_ACCEPTANCE_POLICY only when actual mandatory checks and
 documentation pass; independent Phase2 closure remains separate.
+
+
+## Integrated implementation and review corrections
+
+Root integrated the separate impeccable P2-27 carrier by its owned file list;
+shared shell/Today/DemoPanel and manifest edits were serialized in this worktree.
+Source consumer commit5b0d3be and formatting-only fcb34d6 are intermediate
+candidates, not final passing evidence. No main/push/runtime action was performed.
+
+New Owner/recipient adapters reuse three current Owner reports or the distinct
+recipient summary, never fallback synthetic DTOs. ContextDashboard renders exact
+server metrics by context/currency and source account ownership; no client sums,
+profit, tax, free-business-cash or FX claims. GrantedBusinessSummary selects only
+current list-page grants and renders backend verified totals/groups/links.
+
+Contract review corrected (1) a delayed list200 reviving facts after summary404,
+by invalidating its sequence and aborting it; (2) valid26th-account flow references
+being rejected by a25-account balance inventory, while preserving current query
+account/source-workspace bounds. Regression tests cover ignored-abort replies,
+late context/query denials, truncated inventories and explicit account filters.
+
+UI integration keeps the same financial tree under Classic/Modern. A committed
+proof barrier after draft save prevents writing preference against an old React
+revision; selected liquidity loading/failure and actual returned evidence are
+included in the view proof. No financial/access/provider policy is weakened.
+
+Traceability in this interface slice: USR-04-AC1/2/3 (reuse explicit scoped setup;
+no new creation semantics), USR-09-AC1/2/3 (current tenant/source/ownership and
+scope clearing), USR-14-AC1/2/3 (reuse exact mixed allocation and minimal grants),
+USR-15-AC1/2/3 (one engine, source/uncertainty provenance and consistent tables;
+no automatic external AI). These remain integration
+checks of the assigned consumer; other assigned delivery owners are not closed.
+Native/UI/actual identity criterion results will be appended after execution.

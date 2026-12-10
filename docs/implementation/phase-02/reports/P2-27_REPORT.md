@@ -141,3 +141,29 @@ Local discovery command, from `apps/web`, exited `0` and listed all six scenario
 `FINCOPILOT_TENANT_PREVIEW_URL=http://127.0.0.1:19327 node node_modules/@playwright/test/cli.js test --config playwright.tenant.config.ts modern.spec.ts --list`.
 This is discovery only, not a passing browser run. Root runs the actual native
 preview and supplies rendered artifacts for final inspection.
+
+
+## Root integration corrections
+
+Serialized integration worktree is codex/p2-17-business-unified at
+C:/Users/admin/.codex/worktrees/p217-business-unified/FinCopilot. Carrier source
+commits ee04081f3c82ff89ca26b33848906a3a79c20fae and
+b2ae02dba9712bea90987cf8d578494e5d0bb34a were copied by owned file list;
+no merge into main or deployment is inferred.
+
+PresentationProvider now sits inside SessionGuard/outside TenantProvider; the
+same AppShell/main/content children retain identity. A primitive-only client
+heading avoids passing a server Section icon function through a client boundary.
+Owner Business/Unified and grant-page renderers register current proof. Existing
+financial form writers remain the sole validated submit/save path.
+
+Review found an actual complete(true)/queued React revision race. Root added a
+frame barrier after each confirmed save/discard before proof comparison. A new
+immediate requestSubmit/complete/setProof regression uses no artificial writer
+delay and verifies the same input, committed new proof and no preference write.
+Today also includes selected liquidity pending/error and returned evidence so a
+presentation write cannot rely on an outdated estimate with unchanged plan ID.
+
+USR-17-AC1/2/3 are the task's presentation integration mapping, subject to actual
+native/browser evidence below. Future and later Phase2 features remain visibly
+unavailable rather than fabricated. Hosted Modern availability stays off.
