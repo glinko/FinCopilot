@@ -62,16 +62,19 @@ export function DemoPanel({ view }: { view: "today" | "accounts" }) {
       cache: "no-store" as const,
       signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
     };
-    const [a, t, s] = await Promise.all([
-      api.GET("/api/v1/accounts", options),
-      api.GET("/api/v1/transactions", options),
-      nextOffset === 0 ? api.GET("/api/v1/summary/cash", {
+    // These reads share one browser-session authority lock. Keep pool slots
+    // available for session/tenant verification in every workspace mode.
+    const a = await api.GET("/api/v1/accounts", options);
+    if (!a.data) checkResponse(a.response.status);
+    options.signal.throwIfAborted();
+    const t = await api.GET("/api/v1/transactions", options);
+    if (!t.data) checkResponse(t.response.status);
+    options.signal.throwIfAborted();
+    const s = nextOffset === 0 ? await api.GET("/api/v1/summary/cash", {
         params: { query: { mode,
           workspace_id: mode === "workspace" ? workspaceIds.split(",") : undefined } },
         cache: "no-store", signal: options.signal,
-      }) : Promise.resolve(null)]);
-    if (!a.data) checkResponse(a.response.status);
-    if (!t.data) checkResponse(t.response.status);
+      }) : null;
     if (s && !s.data) checkResponse(s.response.status);
     if (signal.aborted || !isCurrent()) return;
     if (overviewId && (a.data!.some((item) => !workspaceIds.split(",").includes(item.source_workspace_id)) ||

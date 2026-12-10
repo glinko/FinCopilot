@@ -8,6 +8,10 @@ const fixture = vi.hoisted(() => ({
   dataset: null as string | null,
   post: vi.fn(),
   reload: vi.fn().mockResolvedValue(undefined),
+  activeReads: 0,
+  peakReads: 0,
+  denyAccounts: false,
+  financialReads: [] as string[],
 }));
 const tenant = "11111111-1111-4111-8111-111111111111";
 const first = fixture.workspace;
@@ -35,7 +39,17 @@ vi.mock("@/lib/workspaces", () => ({
             name: "First workspace account", account_type: "checking", currency: "USD" }]
         : path === "/api/v1/transactions" ? []
         : { tenant_id: tenant, mode: "workspace", workspace_ids: [first], groups: [] };
-      return Promise.resolve({ data, response: { status: 200 } });
+      return (async () => {
+        if (["/api/v1/accounts", "/api/v1/transactions", "/api/v1/summary/cash"].includes(path)) {
+          fixture.financialReads.push(path);
+          fixture.peakReads = Math.max(fixture.peakReads, ++fixture.activeReads);
+          await new Promise(resolve => setTimeout(resolve, 2));
+          fixture.activeReads--;
+          if (fixture.denyAccounts && path === "/api/v1/accounts")
+            return { response: { status: 403 } };
+        }
+        return { data, response: { status: 200 } };
+      })();
     },
     POST: fixture.post,
   }),
@@ -65,4 +79,22 @@ it("restores the reset control from the authenticated dataset registry", async (
     expect.objectContaining({ body: { dataset_id: fixture.dataset } })));
   await waitFor(() => expect(fixture.reload).toHaveBeenCalled());
   vi.unstubAllGlobals();
+});
+
+it("does not fill the shared authority pool with parallel source snapshot reads", async () => {
+  fixture.workspace = first; fixture.dataset = null;
+  fixture.activeReads = 0; fixture.peakReads = 0; fixture.financialReads = [];
+  render(<DemoPanel view="accounts" />);
+  await screen.findByText(/First workspace account/);
+  expect(fixture.peakReads).toBe(1);
+  expect(fixture.financialReads).toEqual(["/api/v1/accounts", "/api/v1/transactions", "/api/v1/summary/cash"]);
+});
+it("stops the source snapshot after denial instead of sending remaining financial reads", async () => {
+  fixture.workspace = first; fixture.dataset = null;
+  fixture.financialReads = []; fixture.denyAccounts = true;
+  render(<DemoPanel view="accounts" />);
+  await screen.findByText("Records are unavailable. Change workspace or retry.");
+  expect(fixture.financialReads).toEqual(["/api/v1/accounts"]);
+  expect(screen.queryByText(/First workspace account/)).toBeNull();
+  fixture.denyAccounts = false;
 });

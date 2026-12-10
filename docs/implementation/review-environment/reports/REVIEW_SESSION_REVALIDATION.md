@@ -29,6 +29,11 @@ The prior real-identity test visited populated Today but left before its periodi
 verification; its32second preservation case covered an onboarding form instead.
 These are verified code/test properties, not a claim that a captured HTTP trace
 from the user's phone established the exact origin of its unavailable response.
+The actual sanitized API log additionally contains request not_ready/internal_error
+events during17:21–17:30UTC; PostgreSQL logs classify12actual lock-timeout errors.
+Only closed error categories/counts were inspected, with no SQL text, object IDs,
+credential, financial body or raw exception added here. Internal-error event
+counts are not treated as unique requests or a diagnosis of every500response.
 
 ## Compatible correction
 
@@ -39,6 +44,10 @@ from the user's phone established the exact origin of its unavailable response.
 - Today sends its5reads in sequence under the unchanged12second request deadline,
   instead of filling the pool with same-session lock waiters. Denial or cancellation
   stops subsequent reads. Money, scope and producer validation remain unchanged.
+- The existing accounts/transactions/cash source snapshot also uses sequential
+  reads, including Business/Unified displays, inside its unchanged8second deadline.
+  It stops immediately on denial/cancellation, rather than reserving three pool
+  slots for a single browser-session lock. Financial DTO validation is preserved.
 - Tests cover transient recovery with identical DOM/draft, persistent failure,
   cancellation, genuine denials/conflicts and no financial-write replay. The real
   OIDC scenario now remains on populated Today across32seconds of periodic checks.
@@ -57,6 +66,13 @@ passes3cases, exit0. Baseline run of the2new backpressure cases:2failed, exit1,
 with the actual expected missing-draft/error-state assertions.
 Full frontend/build/native browser/identity, source-bound secret scan and eventual
 publication evidence are pending; no pass is inferred from these local checks.
+The full preliminary Windows run passes204cases; the added cross-realm write
+guard and source-snapshot cases bring the final candidate to207. A93c448 native
+verification passes205cases, types/lint/build and23browser cases; it remains an
+intermediate source before the additional source-snapshot sequencing change.
+Its initial1835def attempt correctly failed typechecking because the new scheduling
+test omitted required basis/include_pending fields; the fixture was completed
+without weakening assertions. Final-source native verification follows separately.
 
 Documentation lifecycle: update this report, frontend/Today revalidation handoff,
 and the actual publication record. Phase2 state/count remains17of52, with P2-31/
