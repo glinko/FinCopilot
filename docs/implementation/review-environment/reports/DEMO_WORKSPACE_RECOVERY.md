@@ -1,6 +1,8 @@
 # Synthetic demo workspace recovery correction
 
-Status: implementation in verification; publication pending.
+Status: implementer_verified at e9f60f78e1a3e910154e85925c1ad7b10354c485;
+native verification complete; publication pending. Historical checkpoints below
+retain their actual failed/pending states; the final checkpoint supersedes them.
 Base: c034d7d059358c6db17dc52a9e660cd8c999d3f2.
 Branch: codex/demo-workspace-recovery. Original dirty checkout preserved.
 Scope: the reported Today/Salaried activation failure on the existing
@@ -159,3 +161,39 @@ workspace, and new-session/new-actor/sign-out boundaries.71focused cases pass
 before the additional actor-negative case; final native verification remains
 pending. Failed prior runs retain their actual results. No deployment authorized
 by this report alone and no success claimed for the periodic scenario yet.
+
+## Final verified checkpoint
+
+Frozen source e9f60f78e1a3e910154e85925c1ad7b10354c485, native checkout
+`/srv/fincopilot/demo-recovery-r7-verification`. Actual status
+`deployment-records/demo-recovery-r7-status.json`: complete=true, all6stages exit0.
+
+| Actual command / check | Result |
+| --- | --- |
+| `python scripts/verify-tenant-identity.py` | exit0; actual OIDC/PKCE/registration/A-B/negative scope/consent/privacy/step-up/revocation/TTL/logout/replay, plus real Salaried activation, exact scope response, populated analytics, focus and16second periodic retention; zero unexpected API5xx |
+| `python scripts/ci-check.py web` | exit0;223tests/31files, client/web types, lint and production build |
+| `verify_secret_scanner` with the pinned local Gitleaks binary | exit0; actual scanner controls |
+| `gitleaks git --redact=100 --no-banner --log-opts=c034d7d..HEAD` | exit0,0findings |
+| `python scripts/check_repository.py` | exit0 |
+| `python scripts/verify-tenant-frontend.py` | exit0;23actual browser scenarios |
+
+Lint retains one existing unused-error warning in unchanged review-profile.mjs;
+there are no lint errors. The generated next-env.d.ts delta was checked against
+the exact expected Next-generated form and restored in this owned checkout;
+the final source binding is unchanged. Dependency locks and backend bytes match
+their baselines. The5original receipt/XML pairs were actually revalidated at
+frozen dcdc5e75d6f0a00fc1aa004c3d7de98eab532c7d:1581units/368PG-broker and
+clean/upgrade/protected restore remain inherited evidence, not new reruns.
+
+Additional targeted old-source checks against1878fe8 reproduce all3new failure
+properties (priority, remount intent, coalescing). All3fail on that detached
+baseline. The earlier5workspace regressions likewise fail on c034d7d. The final
+223case run passes these cases and actor/session/logout boundaries. No tests or
+unexpected-server-failure assertion were weakened to obtain the green result.
+
+Closure mode: implementer_verified ordinary corrective task under
+STEP_ACCEPTANCE_POLICY, within the continuing authorized fix/test/main/deploy
+scope. No phase acceptance, new provider/consent rights, load test or infrastructure
+expansion. Documentation-only verification metadata may be published separately
+from the tested product bytes. Actual hosted publication/preservation remains a
+separate receipt; physical-phone reproduction is not claimed.
