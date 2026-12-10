@@ -3,31 +3,26 @@
 [Platform Observer](docs/operations/PLATFORM_OBSERVER.md) documents the interactive
 architecture/roadmap map at `/observer`; actual publication is tracked in its report.
 
-Current development: Phase2, checkpoint P2-11; P2-01–11 and P2-13 completed.
-12 of 52 listed steps closed; 39 pending and P2-14 in progress.
-Current income, selected-source balances and literal
-cash-flow calculations are verified in the
-[P2-08 report](docs/implementation/phase-02/reports/P2-08_REPORT.md).
-[Income and cash flow](docs/architecture/INCOME_AND_CASHFLOW_ANALYTICS.md) and
-[balance analytics](docs/architecture/BALANCE_ANALYTICS.md) remain internal services;
-analytics HTTP/client delivery belongs to P2-15.
-[P2-09 comparisons](docs/architecture/PERIOD_TRENDS.md) and
-[P2-10 recurring candidates/reviews](docs/architecture/RECURRING_SERIES.md) are verified
-internal consumers; [joint evidence](docs/implementation/phase-02/reports/P2-09_10_PARALLEL_COORDINATION.md)
-records real PostgreSQL, migration and privacy-restore checks.
-[P2-11 planning inputs](docs/architecture/PLANNING_INPUTS.md) are verified;
-[P2-14 insights](docs/architecture/DETERMINISTIC_INSIGHTS.md) have nine tested rule
-families and feedback, with the tenth shortfall adapter still requiring real P2-12.
-[Current evidence](docs/implementation/phase-02/reports/P2-11_14_PARALLEL_COORDINATION.md)
-pins source and remaining scope. These are internal services; Safe to Spend,
-transport/UI and application rollout are separate work.
-Economic relationship lifecycle and metric-specific readiness
-are verified in [the bounded parallel report](docs/implementation/phase-02/reports/P2-04_13_PARALLEL_COORDINATION.md).
-Published application: `review-20261209-p211-c98cd65`, schema `p214_0040`,
-review/synthetic, including Platform Observer and the verified internal analytics.
-[Actual deployment receipt](docs/implementation/review-environment/P2-11_PUBLICATION.md)
-records recovery, preservation and hosted browser evidence.
-Load testing remains deferred.
+Current development: Phase 2 / P2-14; 14 of 52 listed steps closed, 38 pending.
+P2-12 baseline liquidity and all ten P2-14 insight families are implementer_verified
+at `28d4aa2bee910cdac6ed80ffc4d79d10da3e054d`. Actual 1,410 unit cases, 315 PostgreSQL/broker cases and 24 focused cases, clean/real0006upgrade/
+protected privacyrestore, types/style/OpenAPI/scanner controls pass. Exact evidence,
+failed attempts and receipt custody are in [P2-12](docs/implementation/phase-02/reports/P2-12_REPORT.md)
+and [P2-14](docs/implementation/phase-02/reports/P2-14_REPORT.md).
+
+[Baseline liquidity](docs/architecture/BASELINE_LIQUIDITY.md) uses eligible available
+cash and explicit confirmed planning, with its own per-metric freshness policy.
+Primary excludes every future inflow; conditional stays separate. Missing critical
+proof withholds; only qualified Mock/synthetic semantics are currently supported.
+[Insights](docs/architecture/DETERMINISTIC_INSIGHTS.md) consume that actual producer
+with typed current evidence and protected suppression/feedback. These are internal
+services; P2-15 / P2-19 own transport/UI. The next eligible continuation may select P2-15.
+
+Independent phase acceptance and an approved mandatory percentage remain separate;
+load / 1M and broader Phase 3 authoring retain their recorded deferrals. Application
+publication is tracked separately in [deployment receipts](docs/implementation/review-environment/P2-11_PUBLICATION.md).
+This source completion does not assert a new runtime rollout. Earlier checkpoints
+below preserve their actual evidence.
 
 The following dated checkpoints preserve historical evidence.
 

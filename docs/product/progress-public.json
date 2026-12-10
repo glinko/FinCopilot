@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "Twelve of 52 listed Phase 2 steps are verified; 39 remain pending and P2-14 is in progress. Explicit planning inputs/commitments are verified internal services. Nine deterministic insight families and feedback are tested; the tenth cash-shortfall adapter still needs actual P2-12. Dashboard/API delivery, operational policies, hosted coverage, mandatory percentage and independent phase acceptance remain separate. Load testing is deferred."
+      "Fourteen of 52 listed Phase 2 steps are verified; 38 remain pending. P2-12 provides qualified baseline liquidity under its own explicit metric policy and separate conditional income. P2-14 completes all ten deterministic insight families and protected feedback. Internal services; API/UI delivery, operational policies, hosted coverage, mandatory percentage and independent phase acceptance remain separate. Load testing is deferred."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -413,6 +413,16 @@
       "accepted": true,
       "evidence": "implementer-verified-explicit-planning-inputs-and-scoped-commitments",
       "revision": "9b15e7644c74416bb54b0988a69d2d949286176a"
+    },
+    "P2-12": {
+      "accepted": true,
+      "evidence": "implementer-verified-baseline-liquidity-with-own-metric-policy",
+      "revision": "28d4aa2bee910cdac6ed80ffc4d79d10da3e054d"
+    },
+    "P2-14": {
+      "accepted": true,
+      "evidence": "implementer-verified-ten-producer-backed-insight-families-and-lifecycle",
+      "revision": "28d4aa2bee910cdac6ed80ffc4d79d10da3e054d"
     }
   },
   "report_summaries": {
@@ -459,9 +469,9 @@
     "P2-09": "Exact same-basis/current-source period comparisons preserve date-only semantics, equal elapsed MTD windows and undefined zero/negative relative baselines. Merchant/category contributors reconcile; incomplete/new/stale/source or policy mismatches withhold definitive trends. Real two-period Mock acquisition and current authority are verified.",
     "P2-10": "Deterministic observed cadence/ranges and qualified next-date estimates; protected explicit Owner confirmations, overrides, pause/dismiss/end and immutable history. Current-source hints remain low evidence. Captured automatic results require refresh, removed sources are minimized, and real privacy export/delete/restore preserves scope.",
     "P2-11": "Explicit date-only cash-account planning, exact reserves/coverage, confirmed/manual commitments and protected settlement. Stable identity, CAS and current authority preserve gross intent; missing coverage or cash-reflection proof withholds estimates. Expected income remains conditional.",
-    "P2-12": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-12": "Verified exact minimum-headroom planning from current eligible available cash and confirmed commitments. Primary excludes all future inflows; conditional result is separate and dated. Own metric freshness, context/reserves, missing-input abstention and current source/Owner/consent checks.",
     "P2-13": "Verified current-generation bounded Mock acquisition proof and explicit per-metric readiness. Actual Owner account/currency selection, pending collection, recipient grants/revocation, known zero versus missing available cash, and source/profile changes pass. No money calculator or default freshness SLA.",
-    "P2-14": "In progress: nine actual producer-backed insight families and helpful/not helpful/reviewed actions have current exact/proof/CAS/lifecycle tests. The tenth potential cash-shortfall rule needs actual P2-12 ready liquidity/minimum-headroom evidence; no fake estimate or full catalogue completion.",
+    "P2-14": "Verified all ten producer-backed families, including dated reserve/nominal cash shortfall from actual P2-12. Typed evidence, priority, invalidation, stable dismissal across equal balance observations and protected feedback/review history.",
     "P2-15": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-16": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-17": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -621,8 +631,12 @@
       "Current clean/real0006upgrade/privacy restore, types/style/OpenAPI/redacted scanner checks pass. Non-null feedback restore/suppression and atomic scoped reset verified; P2-14 cash-shortfall remains not_run."
     ],
     "P2-14": [
-      "Verified on Linux: 1,375 unit tests and 294 PostgreSQL/RabbitMQ scenarios, with no mandatory skips. Includes 142 new unit cases and 31 new database cases.",
-      "Current clean/real0006upgrade/privacy restore, types/style/OpenAPI/redacted scanner checks pass. Non-null feedback restore/suppression and atomic scoped reset verified; P2-14 cash-shortfall remains not_run."
+      "Verified exact source 28d4aa2 on Linux: 1,410 units and 315 restricted PG/RabbitMQ cases, no backend omissions.",
+      "24 focused actual PG cases, clean install, protected0006 upgrade→0041 and extended privacyrestore/suppression; own metric clocks, source/rights and exact Money verified. Types/style/OpenAPI/redacted scanner controls pass."
+    ],
+    "P2-12": [
+      "Verified exact source 28d4aa2 on Linux: 1,410 units and 315 restricted PG/RabbitMQ cases, no backend omissions.",
+      "24 focused actual PG cases, clean install, protected0006 upgrade→0041 and extended privacyrestore/suppression; own metric clocks, source/rights and exact Money verified. Types/style/OpenAPI/redacted scanner controls pass."
     ]
   },
   "limitations": {
@@ -778,16 +792,18 @@
       "Expected income stays conditional. Operational policies/hosted coverage and load/1M remain separate or deferred."
     ],
     "P2-12": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Internal verified source; API/UI delivery P2-15/19 and runtime rollout are separate.",
+      "Only Mock/synthetic currently qualifies unrestricted available/hold semantics. Non-Mock/unknown ownership, current-only, unsupported reserve/payment reflection and missing critical input withhold. LIQ-ADAPT-01 remains separately reviewed source work.",
+      "Each planning metric needs its own explicit trusted origin/age and reporting calendar; no borrowed age or operational numeric default. Conditional future income never replaces primary cash."
     ],
     "P2-13": [
       "Trusted complete coverage is proved only for the actual bounded one-day Mock snapshot; hosted sources remain unknown until actual adapter verification.",
       "Operational metric ages are unconfigured; named synthetic ages are tests only. Missing future planning/recurrence/economic inputs withhold estimates; selected recipient grants never establish whole-business coverage."
     ],
     "P2-14": [
-      "In progress: tenth cash-shortfall rule lacks actual P2-12 ready estimate/minimum-headroom producer; nine tested families are not full step acceptance.",
-      "Explicit versioned thresholds/robust policies and current producer proof required. Feedback never grants access or confirms bank facts; captured quantitative output requires real refresh.",
-      "Nine tested rule families/feedback are published internally in review/synthetic at c98cd65; the step remains in progress. Transport/UI, hosted activation and load/1M remain separate or deferred."
+      "All ten families are source-verified; runtime deployment is tracked independently.",
+      "Versioned thresholds/current proof required. Feedback never grants access/confirms bank facts; numeric captured reads need refresh. Evidence refs bounded100 with explicit withholding/warning above that scope.",
+      "Hosted activation, API/UI, production banking, operational policies and load/1M remain separate or deferred."
     ],
     "P2-15": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -913,6 +929,7 @@
     }
   ],
   "changelog": [
+    "2026-12-09: P2-12 baseline liquidity and final P2-14 shortfall family verified at 28d4aa2. 1,410units/315 PG/broker cases, 24 focused cases and clean/upgrade/privacyrestore pass.14 of 52 listed steps closed; source metadata, rollout and phase acceptance remain separate.",
     "2026-12-09: main includes c280381 and verified P2-11/P2-14 progress. Published review-20261209-p211-c98cd65 with schema40, preserved data/rights, normal HTTPS browser and six healthy services. 12 of52 steps closed; P2-14 in progress. CI browser/image follow-ups remain visible.",
     "2026-12-09: P2-11 verified at 9b15e76. Parallel P2-14 has nine tested rule families and feedback; its shortfall rule awaits real P2-12. 1,375 unit tests, 294 database/broker scenarios, clean setup, upgrade and privacy restore passed. 12 of 52 steps closed; application rollout separate, load testing deferred.",
     "2026-12-09: P2-09/P2-10 verified at10668cf: qualified comparisons and protected recurring evidence/reviews.1233 units/263 PG-broker plus clean/legacy/privacy restore.11 of52 listed closed; load deferred; no app rollout.",
@@ -962,6 +979,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-11"
+    "checkpoint": "P2-14"
   }
 }

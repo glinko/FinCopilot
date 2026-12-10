@@ -135,7 +135,7 @@ tasks:
   report: reports/P2-11_REPORT.md
 - id: P2-12
   name: Baseline liquidity and Safe to Spend
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -157,7 +157,7 @@ tasks:
   report: reports/P2-13_REPORT.md
 - id: P2-14
   name: Deterministic insight rules and lifecycle
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:
