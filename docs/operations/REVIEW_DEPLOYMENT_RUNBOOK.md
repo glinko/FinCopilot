@@ -1,6 +1,14 @@
 # Review deployment and recovery runbook
 
-Current verified release: `review-sessionfix-183bede`, source183bede, schema
+Current verified release: `review-demo-recovery-679ec09`, source679ec09, schema
+`p216_0043`, review/synthetic. See [actual demo workspace recovery publication](../implementation/review-environment/DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
+Immutable checkout: `/srv/fincopilot/review-source-679ec09`. API image/schema and
+original data/security/credentials are retained.223frontend/23browser and actual
+OIDC/Salaried activation/periodic retention pass;6services and private/public
+hosted auth are verified. Existing timers and source pins are restored; worker,
+provider and privacy processing remain disabled. Earlier receipts follow.
+
+Previous verified release: `review-sessionfix-183bede`, source183bede, schema
 `p216_0043`, review/synthetic. See [actual organization revalidation publication](../implementation/review-environment/SESSION_REVALIDATION_PUBLICATION.md).
 Immutable checkout: `/srv/fincopilot/review-source-183bede`. API production source
 and its previous healthy immutable image are retained; only the web repair is

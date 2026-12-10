@@ -1,7 +1,8 @@
 # Synthetic demo workspace recovery correction
 
 Status: implementer_verified at e9f60f78e1a3e910154e85925c1ad7b10354c485;
-native verification complete; publication pending. Historical checkpoints below
+published review/synthetic at679ec09. See the [actual publication receipt](../DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
+Historical checkpoints below
 retain their actual failed/pending states; the final checkpoint supersedes them.
 Base: c034d7d059358c6db17dc52a9e660cd8c999d3f2.
 Branch: codex/demo-workspace-recovery. Original dirty checkout preserved.
@@ -197,3 +198,20 @@ scope. No phase acceptance, new provider/consent rights, load test or infrastruc
 expansion. Documentation-only verification metadata may be published separately
 from the tested product bytes. Actual hosted publication/preservation remains a
 separate receipt; physical-phone reproduction is not claimed.
+
+## Actual hosted publication
+
+Source679ec099721a07795ef7da4d86f5e7f5af5d55e1is verification documentation only
+over the tested e9f60f7product/test bytes. It was merged into main and published
+as review-demo-recovery-679ec09 at2026-12-10T20:51:14.381574+00:00. Actual guarded
+deployment exits0;6services, private/public hosted browser, encrypted recovery,
+original data/security, credentials, source pins and schedules are verified in
+the linked receipt. Schema remains p216_0043 and all45sealed migrations match.
+No existing human dataset was reset and no human password changed. Explicit
+phase acceptance and prior deferred load/security work remain separate.
+
+Documentation impact is complete: this report, the actual publication receipt
+and the current runbook release pointer are updated. Architecture/authorization/
+consent/API contracts and phase task state remain unchanged. The following
+publication-metadata commit changes documentation only and needs no second
+application deployment; the immutable hosted source remains679ec09.
