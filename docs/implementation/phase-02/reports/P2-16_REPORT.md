@@ -60,6 +60,14 @@ provider activation, public runtime deployment or main merge occurred here.
 
 ## Integration resumption — 2026-12-10
 
+Final metadata revision a62cc32 is natively validated in a separate closure
+checkout:29progress cases/9.44s, sanitized snapshot generation, repository hygiene,
+redacted incremental secret scan and formatting all exit0.45migrations are sealed;
+287current Python files checked and93unchanged debt files retained. Product,
+packages, scripts, tests, workers, infrastructure and dependency locks are byte-
+identical to1516fb5. The original frozen verification checkout and five receipt
+pairs remain untouched. This receipt paragraph changes documentation only.
+
 ### Integrated implementation / verification checkpoint
 
 Implementation559c991 integrates main8e4c7a7 into the existing branch. Subsequent
