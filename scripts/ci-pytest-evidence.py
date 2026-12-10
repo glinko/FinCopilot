@@ -1537,6 +1537,22 @@ ANALYTICS_API_IDENTITIES = frozenset(
             "tests.backend.integration.test_staff_analysis",
             "test_staff_read_does_not_authorize_owner_detail_or_classification_mutation",
         ),
+        (
+            "tests.backend.integration.test_staff_analysis",
+            "test_namespace_generation_reactivation_does_not_revive_old_human_review",
+        ),
+        (
+            "tests.backend.integration.test_staff_analysis",
+            "test_recipient_membership_reactivation_requires_fresh_staff_delegation",
+        ),
+        (
+            "tests.backend.integration.test_staff_analysis",
+            "test_financial_processing_consent_regrant_does_not_revive_staff_authority",
+        ),
+        (
+            "tests.backend.integration.test_staff_analysis",
+            "test_staff_restore_quarantine_is_private_to_migrator",
+        ),
     }
 )
 

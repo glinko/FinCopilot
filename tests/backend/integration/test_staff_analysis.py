@@ -9,7 +9,7 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from financial_fixture import tenant_transaction
-from fincopilot_api import staff_authority
+from fincopilot_api import privacy, staff_authority
 from fincopilot_api.app import create_app
 from fincopilot_api.database import session_scope
 from fincopilot_api.identity import principal_for_identity
@@ -22,6 +22,7 @@ from test_analytics_scope import add_source
 from test_finance import imported
 from test_finance import ledger as ledger
 from test_financial_tenants import second_tenant as second_tenant
+from test_privacy import clear_financial_consent
 
 pytestmark = pytest.mark.integration
 BASE = "/api/v1/staff-analysis"
@@ -815,3 +816,176 @@ async def test_staff_read_does_not_authorize_owner_detail_or_classification_muta
         },
     )
     assert write.status_code == 404
+
+
+async def test_namespace_generation_reactivation_does_not_revive_old_human_review(staff_http):
+    fixture = staff_http
+    transaction = await imported(fixture.ledger)
+    owner_headers, agreement, accepted, rights, permitted = await authorize_customer(
+        fixture, fixture.owner_a, fixture.ledger[3]
+    )
+    headers = await fixture.login(fixture.administrator)
+    assert (await read(fixture, headers, object_id=str(transaction.id))).status_code == 200
+    namespace = fixture.ledger[0].kw["info"]["namespace_id"]
+    with fixture.migration_engine.connect() as db:
+        before = db.scalar(
+            text("SELECT event_generation FROM app.provider_namespaces WHERE id=:id"),
+            {"id": namespace},
+        )
+    for status in ("revoked", "active"):
+        with fixture.migration_engine.begin() as db:
+            db.execute(
+                text("UPDATE app.provider_namespaces SET status=:status WHERE id=:id"),
+                {"id": namespace, "status": status},
+            )
+        denied = await read(fixture, headers, object_id=str(transaction.id))
+        assert denied.status_code == 404
+        assert "amount_minor" not in denied.text
+    with fixture.migration_engine.connect() as db:
+        after = db.scalar(
+            text("SELECT event_generation FROM app.provider_namespaces WHERE id=:id"),
+            {"id": namespace},
+        )
+    assert after > before
+    renewed_agreement = await fixture.client.post(
+        BASE + "/agreement",
+        headers=owner_headers,
+        json={
+            **agreement,
+            "expected_revision": accepted["revision"],
+            "request_id": str(uuid4()),
+        },
+    )
+    assert renewed_agreement.status_code == 200, renewed_agreement.text
+    assert (await read(fixture, headers, object_id=str(transaction.id))).status_code == 404
+    renewed_rights = await fixture.client.post(
+        BASE + "/source-rights",
+        headers=owner_headers,
+        json={
+            **rights,
+            "expected_revision": permitted["revision"],
+            "request_id": str(uuid4()),
+        },
+    )
+    assert renewed_rights.status_code == 200, renewed_rights.text
+    allowed = await read(fixture, headers, object_id=str(transaction.id))
+    assert allowed.status_code == 200, allowed.text
+
+
+async def test_recipient_membership_reactivation_requires_fresh_staff_delegation(staff_http):
+    fixture = staff_http
+    transaction = await imported(fixture.ledger)
+    await authorize_customer(fixture, fixture.owner_a, fixture.ledger[3])
+    delegation, granted = await delegate(fixture)
+    assert granted.status_code == 200, granted.text
+    headers = await fixture.login(fixture.specialist)
+    assert (await read(fixture, headers, object_id=str(transaction.id))).status_code == 200
+    with fixture.migration_engine.connect() as db:
+        before = db.scalar(
+            text(
+                "SELECT version FROM app.tenant_memberships WHERE tenant_id=:tenant AND user_id=:user"
+            ),
+            {"tenant": fixture.tenant, "user": fixture.specialist.id},
+        )
+    for status in ("revoked", "active"):
+        with fixture.migration_engine.begin() as db:
+            db.execute(
+                text(
+                    "UPDATE app.tenant_memberships SET status=:status WHERE tenant_id=:tenant AND user_id=:user"
+                ),
+                {"tenant": fixture.tenant, "user": fixture.specialist.id, "status": status},
+            )
+    # Obtain a genuine current session after reactivation; stale browser generation
+    # rejection alone would not prove the persisted delegation cannot revive.
+    fresh_headers = await fixture.login(fixture.specialist)
+    denied = await read(fixture, fresh_headers, object_id=str(transaction.id))
+    assert denied.status_code == 404
+    with fixture.migration_engine.connect() as db:
+        after = db.scalar(
+            text(
+                "SELECT version FROM app.tenant_memberships WHERE tenant_id=:tenant AND user_id=:user"
+            ),
+            {"tenant": fixture.tenant, "user": fixture.specialist.id},
+        )
+    assert after > before
+    admin_headers = await fixture.login(fixture.administrator)
+    renewed = await fixture.client.post(
+        BASE + "/delegations",
+        headers=admin_headers,
+        json={
+            **delegation,
+            "expected_revision": granted.json()["revision"],
+            "request_id": str(uuid4()),
+        },
+    )
+    assert renewed.status_code == 200, renewed.text
+    allowed = await read(fixture, fresh_headers, object_id=str(transaction.id))
+    assert allowed.status_code == 200, allowed.text
+
+
+async def test_financial_processing_consent_regrant_does_not_revive_staff_authority(staff_http):
+    fixture = staff_http
+    transaction = await imported(fixture.ledger)
+    owner_headers, agreement, accepted, rights, permitted = await authorize_customer(
+        fixture, fixture.owner_a, fixture.ledger[3]
+    )
+    headers = await fixture.login(fixture.administrator)
+    assert (await read(fixture, headers, object_id=str(transaction.id))).status_code == 200
+    await clear_financial_consent(fixture.ledger[0], fixture.owner_a, fixture.ledger[3].id)
+    assert (await read(fixture, headers, object_id=str(transaction.id))).status_code == 404
+    async with tenant_transaction(fixture.ledger[0], fixture.owner_a) as context:
+        await privacy.grant(context, fixture.ledger[3].id, "financial_data", privacy.POLICY_VERSION)
+    owner = await fixture.client.get(
+        "/api/v1/transactions/" + str(transaction.id),
+        headers=owner_headers,
+        params={"mode": "unified"},
+    )
+    assert owner.status_code == 200, owner.text
+    assert (await read(fixture, headers, object_id=str(transaction.id))).status_code == 404
+    renewed_agreement = await fixture.client.post(
+        BASE + "/agreement",
+        headers=owner_headers,
+        json={
+            **agreement,
+            "expected_revision": accepted["revision"],
+            "request_id": str(uuid4()),
+        },
+    )
+    assert renewed_agreement.status_code == 200, renewed_agreement.text
+    assert (await read(fixture, headers, object_id=str(transaction.id))).status_code == 404
+    renewed_rights = await fixture.client.post(
+        BASE + "/source-rights",
+        headers=owner_headers,
+        json={
+            **rights,
+            "expected_revision": permitted["revision"],
+            "request_id": str(uuid4()),
+        },
+    )
+    assert renewed_rights.status_code == 200, renewed_rights.text
+    assert (await read(fixture, headers, object_id=str(transaction.id))).status_code == 200
+
+
+async def test_staff_restore_quarantine_is_private_to_migrator(ledger, migration_engine):
+    with migration_engine.connect() as db:
+        security, configuration, owner = db.execute(
+            text(
+                "SELECT p.prosecdef,p.proconfig,r.rolname FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner "
+                "WHERE p.oid='app.staff_restore_quarantine()'::regprocedure"
+            )
+        ).one()
+        public = db.scalar(
+            text(
+                "SELECT EXISTS(SELECT 1 FROM pg_proc p,"
+                "LATERAL aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a "
+                "WHERE p.oid='app.staff_restore_quarantine()'::regprocedure "
+                "AND a.grantee=0 AND a.privilege_type='EXECUTE')"
+            )
+        )
+    assert security is True and owner == "fincopilot_migrator" and public is False
+    assert {value.replace(" ", "") for value in configuration} == {"search_path=pg_catalog,pg_temp"}
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        with pytest.raises(DBAPIError) as error:
+            async with context.session.begin_nested():
+                await context.session.execute(text("SELECT app.staff_restore_quarantine()"))
+        assert error.value.orig.sqlstate == "42501"
