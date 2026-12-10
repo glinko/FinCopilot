@@ -1,5 +1,9 @@
 # Qualified spending analytics — P2-07
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
 Internal `fincopilot_api.spending_analytics.owner` composes actual current P206
 contributions and P213 history/metric prerequisites in the SAME verified tenant
 transaction and exact current Owner selection. No HTTP/UI/provider/cache or new

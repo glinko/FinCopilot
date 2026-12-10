@@ -1,5 +1,9 @@
 # Baseline liquidity — P2-12
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
 Internal `liquidity.owner` reuses current Owner/source/consent, actual P2-11 plans
 and actual P2-08 balance observations. It has no HTTP request, public endpoint,
 worker, cache or stored estimate. P2-15/19 own transport and user interface.

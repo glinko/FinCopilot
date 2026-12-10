@@ -1,5 +1,9 @@
 # Current deterministic insight evidence — P2-14
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
 Internal `insight_rules.refresh(context, selection, evaluated_at, profile=...,`
 `reporting_date=..., policy=..., periods=..., plan_id=..., liquidity_calendar=...)` composes the actual P2-10 recurring
 producer, canonical P2-06 contributions, optional P2-09 comparable periods and

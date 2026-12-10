@@ -1,5 +1,9 @@
 # Comparable periods and observed contributors — P2-09
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
 Internal `period_trends.owner(context, selection, periods, evaluated_at, profile=...)`
 revalidates current Owner/tenant/consent/source scope, then pins the identical
 canonical account inventory for both periods. Both current selections and results

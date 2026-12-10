@@ -1,5 +1,9 @@
 # Explicit planning inputs and commitments — P2-11
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
 Internal planning_inputs services consume the existing current OwnerSelection and
 verified tenant transaction. One Personal/Household/Business workspace per plan,
 at most25 explicitly eligible canonical checking/savings accounts in one currency.

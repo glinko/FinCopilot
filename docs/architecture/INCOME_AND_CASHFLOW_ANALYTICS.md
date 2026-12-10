@@ -1,5 +1,9 @@
 # Current income and literal cash flow — P2-08
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
 The internal Owner service composes P206 current Contributions, P207 spending and
 P213 actual per-metric coverage/freshness in the same verified tenant transaction.
 No HTTP/UI, provider call, account/source writer, role, cache or secondary store.

@@ -1,5 +1,9 @@
 # Authorized analytics inputs and evidence — P2-02
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
 Internal service: `fincopilot_api.analytics_scope`, additive `p202_0033`.
 No new route, role, source grant, cache store, provider/worker activation or
 retention period. Accepted ADR-025 permits only the separate derived recipient
@@ -82,7 +86,7 @@ No active cache implementation or invalidation subscriber is claimed by this sea
 P2-03's [metric catalog](FINANCIAL_METRIC_CATALOG.md) pins the four bases and
 versioned eligibility/evidence requirements. This input service does not implement
 future spending, economic relationship, recurrence or liquidity calculators.
-P2-13 still owns trusted completeness/freshness extensions; P2-15 later owns HTTP
+P2-13 owns trusted completeness/freshness extensions; P2-15 provides HTTP
 and typed-client transport, and P2-21/22 own derived lifecycle integration.
 
 Actual restricted-role tests cover selected modes/tenants/accounts, no admin

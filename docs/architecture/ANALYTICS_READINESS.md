@@ -1,5 +1,9 @@
 # Trusted analytics readiness and source coverage — P2-13
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
 ## P2-12 consumer boundary
 
 The internal [liquidity collector](BASELINE_LIQUIDITY.md) reuses actual P2-08

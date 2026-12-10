@@ -1,5 +1,9 @@
 # Observed recurring-series evidence — P2-10
 
+P2-15 now provides the [browser API and typed delivery contract](ANALYTICS_API.md)
+for these established internal services. The producer scope below remains
+transport-independent; no numeric policy default or new provider entitlement is implied.
+
 The pure `recurring_series.detect` consumes bounded current canonical economic
 `Contributions`, an explicit date-only `DetectionRequest` and per-account
 `SeriesCoverage` produced from actual history/readiness. None is an access grant.
