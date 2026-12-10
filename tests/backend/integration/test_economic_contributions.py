@@ -445,7 +445,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     # 0042 adds staff authority and privacy wrappers, not the0037 owned index or
     # contribution functions. Preserve all unrelated fingerprints below.
     # The empty integration merge owns no functions or data; all fingerprints stay exact.
-    #0043 adds only a plan read function; the exact fingerprint includes it too.
+    # 0043 adds only a plan read function; the exact fingerprint includes it too.
     assert migration_head() == "p216_0043", "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
