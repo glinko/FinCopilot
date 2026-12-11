@@ -273,6 +273,35 @@ def hint(service, enrollment, job, claimed):
     )
 
 
+def processing_failure(error):
+    """Closed failure metadata only; exclude messages, SQL and bound values."""
+    diagnostic = {
+        "exception": type(error).__name__,
+        "chain": [],
+        "sqlstate": "unknown",
+        "functions": [],
+    }
+    cause = error
+    for _ in range(8):
+        if cause is None:
+            break
+        diagnostic["chain"].append(type(cause).__name__)
+        if isinstance(cause, DBAPIError):
+            state = getattr(cause.orig, "sqlstate", None)
+            if isinstance(state, str) and re.fullmatch(r"[A-Z0-9]{5}", state):
+                diagnostic["sqlstate"] = state
+            detail = getattr(cause.orig, "diag", None)
+            raw_context = getattr(detail, "context", None)
+            if isinstance(raw_context, str):
+                diagnostic["functions"] = re.findall(
+                    r'(?:PL/pgSQL|SQL) function "?([A-Za-z_][A-Za-z0-9_.]{0,100})',
+                    raw_context,
+                )[:8]
+            break
+        cause = cause.__context__
+    return json.dumps(diagnostic)
+
+
 async def committed_insight(context, selected, captured):
     """Verify protected committed evidence without claiming a fresh inference."""
     assert captured.effective_state == "invalidated" and captured.content == {}
@@ -1269,7 +1298,11 @@ async def test_dirty_source_discovery_rebuilds_without_owner_request_and_old_del
     assert await reconcile_and_publish(config, registry, captured) == 1 and len(captured.hints) == 1
     current_hint = captured.hints[0]
     assert current_hint.job_id not in {job.job_id, delayed.job_id}
-    assert await execute_hint_async(config, current_hint, registry) == "completed"
+    try:
+        result = await execute_hint_async(config, current_hint, registry)
+    except Exception as error:
+        raise AssertionError("Dirty automatic refresh: " + processing_failure(error)) from None
+    assert result == "completed"
     assert (
         await execute_hint_async(
             config, hint(service, enrollment, delayed, delayed_claim), registry
@@ -1339,25 +1372,9 @@ async def test_service_refresh_preserves_confirmed_category_series_override_and_
         try:
             produced = await run_job(context, policy)
         except Exception as error:
-            diagnostic = {"exception": type(error).__name__, "sqlstate": "unknown", "functions": []}
-            cause = error
-            for _ in range(8):
-                if isinstance(cause, DBAPIError):
-                    state = getattr(cause.orig, "sqlstate", None)
-                    if isinstance(state, str) and re.fullmatch(r"[A-Z0-9]{5}", state):
-                        diagnostic["sqlstate"] = state
-                    detail = getattr(cause.orig, "diag", None)
-                    raw_context = getattr(detail, "context", None)
-                    if isinstance(raw_context, str):
-                        diagnostic["functions"] = re.findall(
-                            r'(?:PL/pgSQL|SQL) function "?([A-Za-z_][A-Za-z0-9_.]{0,100})',
-                            raw_context,
-                        )[:8]
-                    break
-                if cause is None:
-                    break
-                cause = cause.__context__
-            raise AssertionError("Protected automatic refresh: " + json.dumps(diagnostic)) from None
+            raise AssertionError(
+                "Protected automatic refresh: " + processing_failure(error)
+            ) from None
         assert produced.status == "completed"
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         current = await recurring_series.get(context, selected, confirmed.id)

@@ -104,5 +104,9 @@ current-Owner recurring/insight reconciliation. Stored checkpoints contain no
 financial response and cannot authorize delivery. Existing recipient/staff
 readers still recheck their own rights immediately; no event or rebuild converts
 their grants into Owner access. There is still no active financial response
-cache. A separate background financial service context is proposed, not enabled,
-under ADR-028. Current evidence and scope disposition remain in the P2-21 report.
+cache. Accepted ADR-028 defines the separate bounded Sandbox financial service
+context, implemented and undergoing native verification in P2-21. The
+[service job contract](ANALYTICS_SERVICE_JOBS.md) keeps its explicit Owner
+enrollment, executor identity and closed readers separate from human authority.
+No shared worker or production service is enabled. Current evidence and scope
+disposition remain in the P2-21 report.

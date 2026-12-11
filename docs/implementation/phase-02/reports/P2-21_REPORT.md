@@ -668,3 +668,16 @@ remain. The remaining second refresh after manual category/series/dismissal
 changes needs a concrete cause. A failure-only diagnostic records only domain
 exception class, SQLSTATE and fixed function names through its hidden context;
 no production change is inferred from a truncated traceback. R11 retests all61.
+
+R11 at9d2a63f (digest5775caecfde344a288701d9fe007c286ed15abde3ff5d0510913404b0e7ca856)
+returns60passed/1failed in342.31s, stage382.71s, exit1. The four corrected
+committed-result proofs and actual publication/revocation race pass. The
+protected second refresh also passes without a production change; its earlier
+failure is retained and no unproven cause is claimed. Sole current failure:
+partial-history background recomputation maps FinancialConflict to a sanitized
+TransientFailure. Exact underlying SQLSTATE is not available from that trace.
+Before another full pass, R12 records one bounded case with a closed exception
+chain/function/SQLSTATE diagnostic, unchanged assertions and no retry. This
+diagnostic cannot generate a functional-profile receipt. All original full
+failures remain visible. Architecture/event/scope documents now reference the
+accepted service decision rather than incorrectly calling it proposed.

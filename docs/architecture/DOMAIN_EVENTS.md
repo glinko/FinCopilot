@@ -141,6 +141,9 @@ broker envelope remain unchanged. The wrapper records opaque current notices;
 it does not grant the receipt worker financial access. Atomic source/control
 hooks invalidate even when a revocation event cannot pass its old source proof.
 Current Owner rebuilds reuse canonical recurring/insight producers and publish
-generation-bound metadata only after committed effects. Autonomous financial
-service authority remains the separate proposed ADR-028 decision. See P2-21's
-report for actual current evidence and unfinished scope.
+generation-bound metadata only after committed effects. Accepted ADR-028 defines
+the separate limited Sandbox financial service, implemented under native
+verification in P2-21. Its [closed job contract](ANALYTICS_SERVICE_JOBS.md) uses a
+different login, explicit Owner enrollment and genuine service context; the
+receipt worker still receives no financial grant. No shared runtime is activated.
+See P2-21's report for actual current evidence and unfinished scope.
