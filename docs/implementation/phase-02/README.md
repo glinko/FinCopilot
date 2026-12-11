@@ -1,6 +1,20 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Current development — 2026-12-10: P2-18 Understand and P2-20 Future are completed
+Current development — 2026-12-11: P2-19 Review is completed implementer_verified
+at `4aaf45a`; P2-18/P2-20 maintainer acceptance is recorded.22 of52 listed Phase2
+steps closed,27pending and3partial; mandatory denominator/percentage remains null.
+Current source:1647 Python units,494 frontend,390 actual PostgreSQL/RabbitMQ task
+cases and57 Chromium scenarios pass, plus exact contribution diagnostics, actual
+OIDC/Unified, clean/legacy upgrade/protected restore, contracts/build/secret checks.
+Shared CLASSIC/MODERN Review preserves protected decisions, source facts and
+current authority; candidates and confirmed commitments remain distinct.
+See [P2-19 evidence](reports/P2-19_REPORT.md). P2-21 is the next ordinary continuation candidate;
+revalidate its actual event/privacy contracts before execution. Source completion
+is separate from push/main merge/hosted activation/deployment and phase acceptance.
+Load/1M and broad Phase3 authoring retain their approved deferrals.
+Older checkpoints below preserve their original source/result scopes.
+
+Previous verified checkpoint — 2026-12-10: P2-18 Understand and P2-20 Future are completed
 implementer_verified on `4f8919f` after the authorized parallel batch.
 21 of52 listed Phase2 steps closed;28pending and3partial; mandatory percentage
 remains null. P2-17/P2-27 maintainer acceptance is recorded. Current-source tests:

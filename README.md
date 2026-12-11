@@ -1,6 +1,20 @@
 # Financial Copilot
 
-Current development — 2026-12-10: P2-18 Understand and P2-20 Future are completed
+Current development — 2026-12-11: P2-19 Review is completed implementer_verified
+at `4aaf45a`; P2-18/P2-20 maintainer acceptance is recorded.22 of52 listed Phase2
+steps closed,27pending and3partial; mandatory denominator/percentage remains null.
+Current source:1647 Python units,494 frontend,390 actual PostgreSQL/RabbitMQ task
+cases and57 Chromium scenarios pass, plus exact contribution diagnostics, actual
+OIDC/Unified, clean/legacy upgrade/protected restore, contracts/build/secret checks.
+Shared CLASSIC/MODERN Review preserves protected decisions, source facts and
+current authority; candidates and confirmed commitments remain distinct.
+See [P2-19 evidence](docs/implementation/phase-02/reports/P2-19_REPORT.md). P2-21 is the next ordinary continuation candidate;
+revalidate its actual event/privacy contracts before execution. Source completion
+is separate from push/main merge/hosted activation/deployment and phase acceptance.
+Load/1M and broad Phase3 authoring retain their approved deferrals.
+Older checkpoints below preserve their original source/result scopes.
+
+Previous verified checkpoint — 2026-12-10: P2-18 Understand and P2-20 Future are completed
 implementer_verified on `4f8919f` after the authorized parallel batch.
 21 of52 listed Phase2 steps closed;28pending and3partial; mandatory percentage
 remains null. P2-17/P2-27 maintainer acceptance is recorded. Current-source tests:
@@ -331,12 +345,15 @@ reference amounts; later steps implement actual dashboard/forecast algorithms.
 Run `python scripts/verify-backend.py --isolated-only --task-checks` for the exact
 synthetic scope/regression profile on the established isolated test environment.
 `--migration-checks` separately selects clean, recovery and privacy-restore checks.
-Both preserve the existing SQL deadlines; neither runs deferred load profiles.
+`--contribution-checks` selects only the exact six contribution-batch diagnostics
+on isolated PostgreSQL. Its separate `backend-contributions` receipt cannot
+substitute for the full task or worker regression profiles.
+These profiles preserve the existing SQL deadlines and do not run deferred load profiles.
 
 The internal [economic relationship model](docs/architecture/ECONOMIC_RELATIONSHIPS.md)
 adds current-Owner review, exact matched-amount caps, revision history and scoped
-lifecycle cleanup. It reuses canonical bank identity; matching engines and public
-relationship screens remain later tasks. No current provider supplies the explicit
+lifecycle cleanup. It reuses canonical bank identity; P2-19 delivers the protected
+Owner relationship screens over the existing matching/review services. No current provider supplies the explicit
 economic proof required to enable automatic confirmation.
 
 [Trusted Mock history evidence](docs/architecture/ANALYTICS_READINESS.md) is a

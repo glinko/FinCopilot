@@ -74,3 +74,26 @@ existing durable P204 review history/privacy export/erase/restore suppression is
 unchanged. No new retention duration, cache, queued financial payload or external
 flow. Ephemeral financial results stay out of logs and metric labels. Current
 source-bound tests and limits belong to [P2-06 report](../implementation/phase-02/reports/P2-06_REPORT.md).
+
+## P2-19 bounded statement hydration
+
+Additive migration p219_0044 leaves the45 pre-existing sealed bodies unchanged.
+`app.contribution_batch_inputs` separates the complete selected window (at most100
+unique IDs) from the output batch (at most25 IDs). The Python caller collects all
+batches within one verified transaction, evaluates the original complete graph
+and retains the original result order/revision. A later failure returns no partial
+window. Simply splitting the old function's selected IDs would lose cross-batch
+transfer/card/reversal links and is not an equivalent implementation.
+
+The existing Owner/tenant/consent guard precedes a scoped, sorted lock and current
+header validation for the entire selection. Original source/economic proof
+functions still hydrate output and related records. PUBLIC and worker receive no
+execute right; the app role can call only the protected entry point, without
+private-table access. Statement and lock deadlines are unchanged. This bounds
+individual work, not a promise of full-history coverage or load capacity.
+
+There are no new tables, backfills, financial rights, formulas or retention rules.
+Roll back the Python caller with its consumer before downgrading only0044's read
+helper to p216_0043. See [P2-19 evidence](../implementation/phase-02/reports/P2-19_REPORT.md)
+and [Review contracts](REVIEW_PRESENTATION.md) for parity, negative access,
+revocation, migration/restore and actual OIDC evidence; queued checks are not passes.

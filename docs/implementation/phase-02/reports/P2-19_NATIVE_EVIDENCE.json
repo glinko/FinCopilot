@@ -1,0 +1,340 @@
+{
+  "source_binding": {
+    "source_commit": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd",
+    "source_digest": "735cf02c82b327274b1c7d25c3dc917fcaec33c502314d622a3d906f85c2c687"
+  },
+  "native_checkout": "/srv/fincopilot/p219-api-r5-verification",
+  "stages": [
+    {
+      "name": "contributions",
+      "exit": 0,
+      "seconds": 93.9,
+      "mode": "fresh",
+      "carrier": "p219-api-r5"
+    },
+    {
+      "name": "identity",
+      "exit": 0,
+      "seconds": 664.72,
+      "mode": "fresh",
+      "carrier": "p219-api-r5"
+    },
+    {
+      "name": "workers",
+      "exit": 0,
+      "seconds": 995.59,
+      "mode": "fresh",
+      "carrier": "p219-api-r5"
+    },
+    {
+      "name": "migrations",
+      "exit": 0,
+      "seconds": 218.16,
+      "mode": "fresh",
+      "carrier": "p219-api-r5"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 140.93,
+      "mode": "fresh",
+      "carrier": "p219-api-r5"
+    },
+    {
+      "name": "browser",
+      "exit": 0,
+      "seconds": 172.84,
+      "mode": "fresh",
+      "carrier": "p219-final-r4"
+    },
+    {
+      "name": "web",
+      "exit": 0,
+      "seconds": 265.25,
+      "mode": "fresh",
+      "carrier": "p219-final-r4"
+    },
+    {
+      "name": "scanner-controls",
+      "exit": 0,
+      "seconds": 1.97,
+      "mode": "fresh",
+      "carrier": "p219-final-r4"
+    },
+    {
+      "name": "secrets",
+      "exit": 0,
+      "seconds": 0.82,
+      "mode": "fresh",
+      "carrier": "p219-final-r4"
+    },
+    {
+      "name": "hygiene",
+      "exit": 0,
+      "seconds": 2.87,
+      "mode": "fresh",
+      "carrier": "p219-final-r4"
+    }
+  ],
+  "profiles": {
+    "backend-contributions": {
+      "profile": "backend-contributions",
+      "source_commit": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd",
+      "source_digest": "735cf02c82b327274b1c7d25c3dc917fcaec33c502314d622a3d906f85c2c687",
+      "validator_sha256": "6a71b2071a47b38c3321028509285c5831352c9b9ac675ea9cb7a8c1c00f6279",
+      "xml_sha256": "e891c2c9e908f484903d84773f2f8d02993d5f3b4aea7b050d7c5f0e327331e6",
+      "identities_sha256": "5107963862f1380901417f623442179ad17a646c980dec02e61d529a53e3845c",
+      "cases": 6,
+      "skipped": 0,
+      "strict_profile_validated": true,
+      "diagnostics_retained": false
+    },
+    "workers-task-checks": {
+      "profile": "workers-task-checks",
+      "source_commit": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd",
+      "source_digest": "735cf02c82b327274b1c7d25c3dc917fcaec33c502314d622a3d906f85c2c687",
+      "validator_sha256": "6a71b2071a47b38c3321028509285c5831352c9b9ac675ea9cb7a8c1c00f6279",
+      "xml_sha256": "8c47eb77cc23490dc7ecb77d9142cf11e88e098729145dd908f1779047548747",
+      "identities_sha256": "5167b7c2c7a30fed83bc33e626b4debbe37070d9e39e6f2ad97d0aeb9aec1a43",
+      "cases": 390,
+      "skipped": 0,
+      "strict_profile_validated": true,
+      "diagnostics_retained": false
+    },
+    "backend-clean": {
+      "profile": "backend-clean",
+      "source_commit": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd",
+      "source_digest": "735cf02c82b327274b1c7d25c3dc917fcaec33c502314d622a3d906f85c2c687",
+      "validator_sha256": "6a71b2071a47b38c3321028509285c5831352c9b9ac675ea9cb7a8c1c00f6279",
+      "xml_sha256": "79b53ebd87a246830c95e5a0dd4264995352c88e84bacf781b2c8255eae5d930",
+      "identities_sha256": "6d4856e8dfcbd2e1dccc05fe5a34bdd5c4e50906497a38cb041b0ee4d4626f76",
+      "cases": 1,
+      "skipped": 0,
+      "strict_profile_validated": true,
+      "diagnostics_retained": false
+    },
+    "backend-recovery": {
+      "profile": "backend-recovery",
+      "source_commit": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd",
+      "source_digest": "735cf02c82b327274b1c7d25c3dc917fcaec33c502314d622a3d906f85c2c687",
+      "validator_sha256": "6a71b2071a47b38c3321028509285c5831352c9b9ac675ea9cb7a8c1c00f6279",
+      "xml_sha256": "a82b4e36d3cb310dd4ba10ee00dddf0c4aebceb494c646b9888836cc14b77aa5",
+      "identities_sha256": "5218f7a2e35ab084e6d88282dd129a2a3821ab59d31f0b8c10f3139375aaf0f6",
+      "cases": 1,
+      "skipped": 0,
+      "strict_profile_validated": true,
+      "diagnostics_retained": false
+    },
+    "backend-privacy-restore": {
+      "profile": "backend-privacy-restore",
+      "source_commit": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd",
+      "source_digest": "735cf02c82b327274b1c7d25c3dc917fcaec33c502314d622a3d906f85c2c687",
+      "validator_sha256": "6a71b2071a47b38c3321028509285c5831352c9b9ac675ea9cb7a8c1c00f6279",
+      "xml_sha256": "6016661bfa0df21255c8d7e8fdf11262e6d2c85aa2e5eb46a715d94a30c91181",
+      "identities_sha256": "a2ac16dac0dd2cb56a34316645a9600892e62b234ab18b787f5226ca9fa085f9",
+      "cases": 1,
+      "skipped": 0,
+      "strict_profile_validated": true,
+      "diagnostics_retained": false
+    }
+  },
+  "log_sha256": [
+    {
+      "carrier": "p219-api-r5",
+      "stage": "contributions",
+      "sha256": "b726debcfe6e02f3435af28575536500edb52a8107af5a20f2b384c1453c5c94"
+    },
+    {
+      "carrier": "p219-api-r5",
+      "stage": "identity",
+      "sha256": "2ad7234ca58318e25b25d5c02b2dca8479366ad507f84585d4de4f35262fff92"
+    },
+    {
+      "carrier": "p219-api-r5",
+      "stage": "workers",
+      "sha256": "1d866af59929510aa420637aee3773513b03be55a17ed7ee9837c68ff547446a"
+    },
+    {
+      "carrier": "p219-api-r5",
+      "stage": "migrations",
+      "sha256": "64d2826051e7bb1657f93f1aee335312d30fef655b219e4fb1ddbc8bc794f080"
+    },
+    {
+      "carrier": "p219-api-r5",
+      "stage": "python",
+      "sha256": "40a8f822ad7210553dd1d75362bd5307da1c1d87fab58b0bca39de28b814b794"
+    },
+    {
+      "carrier": "p219-final-r4",
+      "stage": "browser",
+      "sha256": "61a476c5c0e98e4d081f2b86491c4356e325ab34630b373bb3777e9256e107bb"
+    },
+    {
+      "carrier": "p219-final-r4",
+      "stage": "web",
+      "sha256": "8bd1931fe155e73ed781b60fac9681845eeed98f99a280ffb6fdaaea4811e705"
+    },
+    {
+      "carrier": "p219-final-r4",
+      "stage": "scanner-controls",
+      "sha256": "32c36f2732f2bc4a3831786bed7d37c6f181c3be1dfbf828888723fd05abd77b"
+    },
+    {
+      "carrier": "p219-final-r4",
+      "stage": "secrets",
+      "sha256": "dc18caf7828235d6612b4790e257738add41b72b30c7b1023211c90a00deb8cc"
+    },
+    {
+      "carrier": "p219-final-r4",
+      "stage": "hygiene",
+      "sha256": "acebec0ee2b237a2593c88f5815f636ed1ff25f315c7295d170122e93d517389"
+    }
+  ],
+  "test_counts": {
+    "python_units": 1647,
+    "postgresql_broker_task_profile": 390,
+    "contribution_diagnostics": 6,
+    "frontend": 494,
+    "chromium": 57
+  },
+  "complete": true,
+  "boundary": "Isolated synthetic validation; no push/main merge/deployment/phase acceptance",
+  "deferred": [
+    "load/1M testing",
+    "broader Phase3 authoring"
+  ],
+  "rendered": {
+    "source_commit": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd",
+    "files": [
+      {
+        "name": "review-classic-1440-viewport.png",
+        "sha256": "48b66985c59b6d7763e813d11494d066b1f6dfff0ce5050b246e08aa59672f94",
+        "bytes": 397381
+      },
+      {
+        "name": "review-classic-200pct-viewport.png",
+        "sha256": "45713c4c117e700cbb820e5bbc071da2d5bf97a3258abc40984419c763f92f53",
+        "bytes": 954060
+      },
+      {
+        "name": "review-classic-320-viewport.png",
+        "sha256": "e9d3bcf6bef12c48aa90343d2e5848d30880a5b8c85132a2151a83af89f2322a",
+        "bytes": 337126
+      },
+      {
+        "name": "review-classic-390-viewport.png",
+        "sha256": "9de336425b6bd29ee0355ea61c70b0ce41bf3c8065f257639b437ff5a37e3809",
+        "bytes": 336077
+      },
+      {
+        "name": "review-classic-768-viewport.png",
+        "sha256": "d91b5918bf574452bae7f5251e5924b2569b65017340fa3febcf94c8978a06e2",
+        "bytes": 353690
+      },
+      {
+        "name": "review-modern-1440-viewport.png",
+        "sha256": "25b316d209653a355b49a10d0eb828e75675097e4d259e698f67af23af5093ee",
+        "bytes": 375843
+      },
+      {
+        "name": "review-modern-200pct-viewport.png",
+        "sha256": "bc7c6933a64b0a3aab39362bcc04fb9da04ce41b889f8f7fa56b3d70ad4afd4f",
+        "bytes": 863652
+      },
+      {
+        "name": "review-modern-320-viewport.png",
+        "sha256": "fb297aa5e8b9fe76107c4fdce2f9255a0b85ce97440a2cc9cb28b136c3b96fff",
+        "bytes": 335632
+      },
+      {
+        "name": "review-modern-390-viewport.png",
+        "sha256": "189c81c86275b196ec3cc938231e1b67b57e9b6dd31e75475b55cec065cf9ccd",
+        "bytes": 329685
+      },
+      {
+        "name": "review-modern-768-viewport.png",
+        "sha256": "7ec1a87ace71e01a3c51d202c627f2e7b0d880b5bd35e07bbed131541e5891a2",
+        "bytes": 355841
+      }
+    ],
+    "record_directory": "/srv/fincopilot/deployment-records/p219-final-r4-rendered",
+    "manual_review": {
+      "source_commit": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd",
+      "classic_images_viewed": 5,
+      "modern_images_viewed": 5,
+      "root_additional_view": "Classic390",
+      "sha256_and_dimensions_verified": true,
+      "captured_blockers": [],
+      "limits": [
+        "Chromium/CSS zoom only",
+        "No physical Safari/native zoom/spoken AT/contrast certification",
+        "Inherited dense copy and panel padding",
+        "Native plan-select truncation at320px; CSS200 header wrapping",
+        "Focus/anchor/table-scroll capture state retained"
+      ]
+    }
+  },
+  "unit_xml_sha256": "a36124b6a6f07ebb48a5ff12c66dbc5de93292a10243767077968ba15438f00b",
+  "schema": {
+    "head": "p219_0044",
+    "sealed_scripts": 46,
+    "preexisting_sealed_scripts_unchanged": 45,
+    "new_tables": 0,
+    "backfill": false,
+    "application_statement_timeout_ms": 1500,
+    "application_lock_timeout_ms": 1000
+  },
+  "historical_failed_runs": [
+    {
+      "carrier": "p219-ui-r4",
+      "source": "c18f6e43eaaba64a02edd12ada9c75aba9da2aa7",
+      "result": "22 pass;6 new selector/expectation failures;29 subsequent setup failures after preview termination"
+    },
+    {
+      "carrier": "p219-ui-r5",
+      "source": "73849f19454255e52766688e9e500071725899c8",
+      "result": "56 pass;1 Classic320 body-overflow failure, fixed with local grid/field sizing"
+    },
+    {
+      "carrier": "p219-ui-r6",
+      "source": "390412fe7cda28373af90896c1c501a652c160d8",
+      "result": "57 browser/494 frontend/1640 units pass; actual OIDC failed Unified contribution SQL timeout"
+    },
+    {
+      "carrier": "p219-api-r2",
+      "source": "dcc6441419e3e87ea3fb553c885388c9d9afacd6",
+      "result": "272 pass;6 new fixture setup errors; downstream checks not run"
+    },
+    {
+      "carrier": "p219-api-r3",
+      "source": "01088cc3d933e9f1fdd98aa1eb2019faec75be12",
+      "result": "388 pass;2 test-helper failures: raw RLS fingerprint timeout and nondeterministic source currency"
+    },
+    {
+      "carrier": "p219-api-r4",
+      "source": "94e4a27201d25001a586d40ede0679bbabe5e716",
+      "result": "1 fingerprint RLS timeout before fail-fast;remaining5 not run"
+    }
+  ],
+  "scope_notes": [
+    "All final stages fresh at the same runtime source; earlier source receipts are historical, not retargeted.",
+    "390 task-profile cases include all278 backend-task identities; six diagnostics overlap this profile, not six extra distinct cases.",
+    "Source-fact fingerprint uses an existing guarded read-only synthetic migrator connection at1500ms; actual SQL/role/consent/race checks use the restricted application role.",
+    "Only the Review slice of MOD-04 and browser slice of USR-12-AC3 close; whole-phase parity and distributed P2-21 work remain separate."
+  ],
+  "documentation_attempts": [
+    {
+      "carrier": "p219-docs-r1",
+      "source_commit": "ac7335f60c65a5433dbd7ab310a3d726f13f8c45",
+      "catalogue_tests": 29,
+      "catalogue_counts": {
+        "completed": 22,
+        "pending": 27,
+        "in_progress": 3
+      },
+      "hygiene_exit": 0,
+      "secret_scan_exit": 1,
+      "disposition": "Six genuine log SHA-256 values next to API/secret-like dictionary labels caused generic-key false positives. Values verified against protected logs; format changed to explicit carrier/stage/sha256 records. No detector, threshold, allowlist or ignore change. Original failed-source bundle/status retained privately; only the latest wholly-owned unpublished documentation candidate is amended."
+    }
+  ]
+}

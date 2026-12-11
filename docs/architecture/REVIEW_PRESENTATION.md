@@ -101,13 +101,16 @@ No external notification, payment, source mutation or tax-deductibility claim.
 ## Invalidation, drafts and accessibility
 
 All asynchronous delivery checks current semantic context, revision and access;
-denied child proof clears affected parent data. Old successful records cannot
+the common Review fence includes legacy transactions, their inspector and source
+quality as well as the new consumers. Denied child proof clears the whole current
+Review context immediately. Old successful records cannot
 reappear during denied recovery. Masking aborts pending operations and leaves
 their outcome unconfirmed. Failed/conflicting/uncertain writes keep the draft and
 require a fresh read before another submission; no automatic write replay.
 Presentation switching uses the existing Save/Discard/Cancel contract.
 
-Confirmed current decisions emit a local `fincopilot:review-changed` event carrying
+Confirmed current decisions, including legacy category/purpose/allocation writes,
+emit a local `fincopilot:review-changed` event carrying
 only tenant/workspace IDs. Sibling review forms retain their inputs with stale
 proof disabled until reload; the commitment calendar rereads current records.
 Today/Future/Understand use their existing fresh-read lifecycle when opened. This
@@ -120,9 +123,22 @@ fixture previews do not prove native Safari, provider support or live access.
 
 ## Data, recovery and handoff
 
-No new tables, grants, retention, source data, locks or migration revisions.
-All45 sealed migrations and p216_0043 remain unchanged. Roll back the additive
-adapter/client/UI together if necessary; canonical decisions remain preserved.
+No new tables, roles, financial rights, retention or stored source data. The45
+pre-existing sealed migration bodies remain unchanged. Additive p219_0044 adds
+only `app.contribution_batch_inputs`: up to25 output IDs per statement with the
+same complete selected window of up to100 IDs for relationship eligibility.
+The original source/proof functions, exact evaluation and common transaction
+remain authoritative; partial results never escape a failed later batch. Owner,
+consent, tenant, account, period, currency and canonical-source guards apply to
+the full selection. Existing transaction locks fence concurrent revocation;
+SQL deadlines are unchanged. The app role can execute only the guarded entry
+point; PUBLIC/worker and direct private-table access remain denied.
+
+Roll back the additive adapter/client/UI and Python caller together; only then
+downgrade p219_0044 to p216_0043 to drop its new read helper. It removes no source,
+derived decision or other data and needs no backfill. Reapply the migration before
+restoring the new caller. Clean/upgrade/protected-restore evidence belongs to the
+task report, along with the failed OIDC attempt that motivated this repair.
 P2-21 owns later distributed event/invalidation work; broad phase parity, provider
 activation, performance/load evidence and independent Phase2 closure remain their
 separately authorized tasks. Source completion does not publish an application.
