@@ -57,6 +57,15 @@ fails rather than clipping. Distinct currencies never combine or imply FX.
 
 ## Contributors, current classification and evidence
 
+P2-18 adds replay metadata to the browser response: current/previous contribution
+source revisions, the previous scope key and the exact server-pinned previous
+query. That query preserves the compared account inventory, including the
+difference between an omitted account filter and explicit selected accounts.
+Both contributor evidence sets resolve through the current metric-evidence
+adapter under their own period/query/source proof. The evaluation-time report
+hashes remain report identities and are never treated as replayable source hashes.
+The calculation and eligibility policies below are unchanged.
+
 Merchant/category/subcategory deltas come from the same P2-07 buckets and retain
 both evidence sets. Each dimension decomposes the same exact net change; the
 three alternative axes are never added together. Missing buckets become zero

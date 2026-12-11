@@ -11829,14 +11829,32 @@
             "title": "Current Revision",
             "type": "string"
           },
+          "current_source_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Current Source Revision",
+            "type": "string"
+          },
           "evaluated_at": {
             "format": "date-time",
             "title": "Evaluated At",
             "type": "string"
           },
+          "previous_query": {
+            "$ref": "#/components/schemas/AnalyticsQuery"
+          },
           "previous_revision": {
             "pattern": "^[a-f0-9]{64}$",
             "title": "Previous Revision",
+            "type": "string"
+          },
+          "previous_scope_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Previous Scope Key",
+            "type": "string"
+          },
+          "previous_source_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Previous Source Revision",
             "type": "string"
           },
           "report": {
@@ -11865,7 +11883,11 @@
           "rule_version",
           "report",
           "current_revision",
-          "previous_revision"
+          "previous_revision",
+          "current_source_revision",
+          "previous_source_revision",
+          "previous_scope_key",
+          "previous_query"
         ],
         "title": "TrendsResponse",
         "type": "object"

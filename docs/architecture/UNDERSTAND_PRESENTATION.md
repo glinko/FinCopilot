@@ -25,7 +25,12 @@ cannot revive its previous response while new verification is pending.
 
 Comparisons use the existing server trend producer with explicit equivalent
 periods. Zero prior period leaves relative change undefined; partial/new coverage
-does not establish a reliable change. History/search/keyset paging and protected
+does not establish a reliable change.
+Metric and category/merchant comparisons link both contributing record sets using
+the exact returned previous query and each period's source/scope revision. A
+changed evidence response clears the comparison rather than substituting a newly
+calculated report under its old heading.
+History/search/keyset paging and protected
 source/detail readers reuse the established FinancialBrowser/FinancialTransaction.
 Recipient charts and tables share the same current minimized summary, including
 deduplication, unproven-overlap withholding and revocation lifecycle.

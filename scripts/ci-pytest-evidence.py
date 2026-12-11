@@ -1752,6 +1752,7 @@ METRIC_EVIDENCE_IDENTITIES = frozenset(
         "test_metric_evidence_denies_processing_consent_revocation",
         "test_metric_evidence_does_not_expand_to_another_business_or_unknown_record",
         "test_metric_evidence_keeps_real_bff_origin_csrf_and_session_generation_checks",
+        "test_comparison_evidence_replays_both_exact_producer_queries_and_rejects_stale_previous",
     )
 )
 TASK_CHECK_IDENTITIES = (

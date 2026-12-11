@@ -148,6 +148,7 @@ def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
         "/api/v1/analytics/owner/trends",
         "/api/v1/analytics/owner/readiness",
         "/api/v1/analytics/owner/evidence/page",
+        "/api/v1/analytics/owner/evidence/metric",
         "/api/v1/analytics/owner/evidence/resolve",
         "/api/v1/analytics/recipient/summary",
         "/api/v1/analytics/recipient/evidence/page",

@@ -6570,13 +6570,20 @@ export interface components {
             authority_revision: string;
             /** Current Revision */
             current_revision: string;
+            /** Current Source Revision */
+            current_source_revision: string;
             /**
              * Evaluated At
              * Format: date-time
              */
             evaluated_at: string;
+            previous_query: components["schemas"]["AnalyticsQuery"];
             /** Previous Revision */
             previous_revision: string;
+            /** Previous Scope Key */
+            previous_scope_key: string;
+            /** Previous Source Revision */
+            previous_source_revision: string;
             report: components["schemas"]["TrendReportView"];
             /** Revision */
             revision: string;
