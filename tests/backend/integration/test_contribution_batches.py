@@ -12,6 +12,7 @@ from fincopilot_api import finance, privacy, reconciliation
 from fincopilot_api.analytics_scope import digest
 from fincopilot_api.initial_sync import BankPage
 from fincopilot_api.providers.contracts import ProviderTransaction
+from fincopilot_api.settings import load_migration_settings
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialValidation
 from sqlalchemy import text
@@ -40,16 +41,62 @@ async def recon_source(trusted_history_source):
     return trusted_history_source[0]
 
 
-async def bank_digest(ledger, accounts, expected_ids):
-    """All original bank columns/versions within this nonce's explicit accounts."""
+async def bank_digest(ledger, migration_engine, accounts, expected_ids):
+    """Guarded immutable-fact audit; application RLS is tested independently."""
     tenant = ledger[3].tenant_id
     assert tenant == ledger[0].kw["info"]["tenant_id"]
     assert accounts and len(accounts) == len(set(accounts))
     values = {"tenant": tenant, "workspace": ledger[3].id, "accounts": list(accounts)}
-    async with tenant_transaction(ledger[0], ledger[1]) as context:
-        await resolve_scope(context, "workspace", [ledger[3].id])
+    settings = load_migration_settings()
+    with migration_engine.begin() as db:
+        db.execute(text("SET TRANSACTION READ ONLY"))
+        # Match the application deadline; the migration connection normally has
+        # a larger operator deadline, which must not mask an audit regression.
+        db.execute(text("SET LOCAL statement_timeout='1500ms'"))
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+                )
+            ).one()
+        ) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "
+                    "FROM pg_roles WHERE rolname=current_user"
+                )
+            ).one()
+        ) == ("fincopilot_migrator", False, False, False, False, False)
+        assert db.scalar(text("SHOW transaction_read_only")) == "on"
+        assert db.scalar(text("SHOW statement_timeout")) == "1500ms"
+        assert (
+            db.scalar(text("SELECT slug FROM app.tenants WHERE id=:tenant"), values)
+            == "finance-" + tenant.hex
+        )
+        assert (
+            db.scalar(
+                text(
+                    "SELECT owner_user_id FROM app.workspaces WHERE tenant_id=:tenant AND id=:workspace"
+                ),
+                values,
+            )
+            == ledger[1].id
+        )
+        observed_accounts = (
+            db.execute(
+                text(
+                    "SELECT id FROM app.accounts WHERE tenant_id=:tenant AND source_workspace_id=:workspace "
+                    "AND id=ANY(CAST(:accounts AS uuid[])) ORDER BY id"
+                ),
+                values,
+            )
+            .scalars()
+            .all()
+        )
+        assert len(observed_accounts) == len(accounts) and set(observed_accounts) == set(accounts)
         headers = (
-            await context.session.execute(
+            db.execute(
                 text(
                     "SELECT t.id,t.account_id,t.source_workspace_id,t.source_revision,"
                     "t.allocation_revision,t.active_allocation_set_id FROM app.transactions t "
@@ -67,7 +114,7 @@ async def bank_digest(ledger, accounts, expected_ids):
         for offset in range(0, len(identifiers), 25):
             versions.extend(
                 (
-                    await context.session.execute(
+                    db.execute(
                         text(
                             "SELECT t.id,t.source_revision,t.allocation_revision,t.active_allocation_set_id,"
                             "v.revision,v.amount_minor,v.source_amount_minor,v.source_sign,v.currency,"
@@ -76,7 +123,7 @@ async def bank_digest(ledger, accounts, expected_ids):
                             "WHERE t.tenant_id=:tenant AND t.source_workspace_id=:workspace "
                             "AND t.account_id=ANY(CAST(:accounts AS uuid[])) "
                             "AND t.id=ANY(CAST(:transactions AS uuid[])) "
-                            "AND v.tenant_id=:tenant AND v.source_workspace_id=:workspace "
+                            "AND v.tenant_id=:tenant "
                             "ORDER BY t.id,v.revision"
                         ),
                         {**values, "transactions": identifiers[offset : offset + 25]},
@@ -160,7 +207,7 @@ async def compare(ledger, selected, ids, monkeypatch):
 
 
 async def test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_and_exact_revision(
-    contribution_ledger, monkeypatch
+    contribution_ledger, monkeypatch, migration_engine
 ):
     ledger = contribution_ledger
     peer = await account(ledger, "batch-peer")
@@ -197,7 +244,7 @@ async def test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_
     selected = await selection(ledger)
     ids = tuple(row.id for row in rows)
     fingerprint_accounts = (cash.id, card.id, peer.id)
-    before = await bank_digest(ledger, fingerprint_accounts, ids)
+    before = await bank_digest(ledger, migration_engine, fingerprint_accounts, ids)
     window, raw = await compare(ledger, selected, ids, monkeypatch)
     assert (
         len(window.items) == 100 and len({item.record.posting.id for item in window.items}) == 100
@@ -216,7 +263,7 @@ async def test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_
         "refund": 2000
     }
     assert any(item["link"]["state"] == "rejected" for item in raw[5]["relationships"])
-    assert await bank_digest(ledger, fingerprint_accounts, ids) == before
+    assert await bank_digest(ledger, migration_engine, fingerprint_accounts, ids) == before
     corrected = await write(ledger, "batch-parity-4", -12000, expected=1)
     assert corrected.id == rows[4].id and corrected.source_revision == 2
     revised, revised_raw = await compare(ledger, selected, ids, monkeypatch)
@@ -373,7 +420,7 @@ async def test_actual_batch_fence_spans_statements_and_blocks_consent_revocation
 
 
 async def test_actual_late_batch_failure_never_returns_partial_contributions(
-    contribution_ledger, monkeypatch
+    contribution_ledger, monkeypatch, migration_engine
 ):
     ledger = contribution_ledger
     rows = [await write(ledger, "batch-atomic-" + str(n), -1000) for n in range(26)]
@@ -389,11 +436,11 @@ async def test_actual_late_batch_failure_never_returns_partial_contributions(
             values = {**values, "transactions": [uuid4()]}
         return await original(context, statement, values)
 
-    before = await bank_digest(ledger, (ledger[8].id,), ids)
+    before = await bank_digest(ledger, migration_engine, (ledger[8].id,), ids)
     monkeypatch.setattr(api, "scalar", corrupted_output)
     delivered = None
     with pytest.raises(FinancialValidation):
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             delivered = await api.contributions(context, selected, ids)
     assert calls == 2 and delivered is None
-    assert await bank_digest(ledger, (ledger[8].id,), ids) == before
+    assert await bank_digest(ledger, migration_engine, (ledger[8].id,), ids) == before
