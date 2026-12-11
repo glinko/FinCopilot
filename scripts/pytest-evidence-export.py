@@ -23,6 +23,7 @@ PROFILES = frozenset(
         "backend-recovery",
         "backend-privacy-restore",
         "backend-task-checks",
+        "backend-contributions",
     }
 )
 MAX_XML = 16 * 1024 * 1024

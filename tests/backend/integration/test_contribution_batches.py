@@ -1,26 +1,31 @@
 """Actual restricted SQL parity and fences for bounded economic hydration."""
 
-from dataclasses import asdict
+from contextlib import asynccontextmanager
+from dataclasses import asdict, replace
 from datetime import date
 from uuid import UUID, uuid4
 
 import pytest
 from financial_fixture import tenant_transaction
 from fincopilot_api import economic_contributions as api
-from fincopilot_api import privacy
+from fincopilot_api import finance, privacy, reconciliation
 from fincopilot_api.analytics_scope import digest
+from fincopilot_api.initial_sync import BankPage
+from fincopilot_api.providers.contracts import ProviderTransaction
+from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialValidation
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_analytics_history_proof import trusted_history_source as trusted_history_source
 from test_analytics_races import run_fenced_read
 from test_economic_contributions import contribution_ledger as contribution_ledger
-from test_economic_relationship_invariants import bank_digest, decision, proposal
+from test_economic_relationship_invariants import decision, proposal
 from test_economic_relationship_invariants import economic_ledger as economic_ledger
+from test_finance import facts
 from test_finance import ledger as ledger
+from test_initial_sync import execute_page, start
 from test_privacy import clear_financial_consent
 from test_reconciliation import apply as reconcile
-from test_reconciliation import ingest, transactions
 from test_transfer_matching import account, selection, write
 
 pytestmark = pytest.mark.integration
@@ -33,6 +38,86 @@ LEGACY = "SELECT app.contribution_inputs(CAST(:workspaces AS uuid[]),CAST(:accou
 async def recon_source(trusted_history_source):
     """Use the existing restricted DB-only source in either native harness."""
     return trusted_history_source[0]
+
+
+async def bank_digest(ledger, accounts, expected_ids):
+    """All original bank columns/versions within this nonce's explicit accounts."""
+    tenant = ledger[3].tenant_id
+    assert tenant == ledger[0].kw["info"]["tenant_id"]
+    assert accounts and len(accounts) == len(set(accounts))
+    values = {"tenant": tenant, "workspace": ledger[3].id, "accounts": list(accounts)}
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await resolve_scope(context, "workspace", [ledger[3].id])
+        headers = (
+            await context.session.execute(
+                text(
+                    "SELECT t.id,t.account_id,t.source_workspace_id,t.source_revision,"
+                    "t.allocation_revision,t.active_allocation_set_id FROM app.transactions t "
+                    "WHERE t.tenant_id=:tenant AND t.source_workspace_id=:workspace "
+                    "AND t.account_id=ANY(CAST(:accounts AS uuid[])) ORDER BY t.id LIMIT 101"
+                ),
+                values,
+            )
+        ).all()
+        # Never silently omit an unexpected extra source from the fingerprint.
+        assert len(headers) <= 100, "Synthetic fingerprint source bound exceeded"
+        identifiers = [row.id for row in headers]
+        assert len(identifiers) == len(expected_ids) and set(identifiers) == set(expected_ids)
+        versions = []
+        for offset in range(0, len(identifiers), 25):
+            versions.extend(
+                (
+                    await context.session.execute(
+                        text(
+                            "SELECT t.id,t.source_revision,t.allocation_revision,t.active_allocation_set_id,"
+                            "v.revision,v.amount_minor,v.source_amount_minor,v.source_sign,v.currency,"
+                            "v.transaction_date,v.status FROM app.transactions t "
+                            "JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id "
+                            "WHERE t.tenant_id=:tenant AND t.source_workspace_id=:workspace "
+                            "AND t.account_id=ANY(CAST(:accounts AS uuid[])) "
+                            "AND t.id=ANY(CAST(:transactions AS uuid[])) "
+                            "AND v.tenant_id=:tenant AND v.source_workspace_id=:workspace "
+                            "ORDER BY t.id,v.revision"
+                        ),
+                        {**values, "transactions": identifiers[offset : offset + 25]},
+                    )
+                ).all()
+            )
+        return tuple(headers), tuple(versions)
+
+
+async def ingest(ledger, selected, *values):
+    """Acquire exact USD cash observations; never choose a random first account."""
+
+    @asynccontextmanager
+    async def observations(_claim):
+        class Reader:
+            async def fetch(self, claim, cursor):
+                assert cursor is None and claim.adapter == "mock"
+                cash = next(account for account in claim.accounts if account.external_id == "cash")
+                assert cash.currency == "USD" and cash.exponent == 2
+                return BankPage(
+                    tuple(
+                        ProviderTransaction(
+                            cash.external_id,
+                            identity,
+                            replace(
+                                facts(int(amount), currency=cash.currency),
+                                status=status,
+                                transaction_date=date(2026, 12, 1),
+                            ),
+                        )
+                        for identity, amount, status in values
+                    ),
+                    None,
+                )
+
+        yield Reader()
+
+    hint = await start(ledger, selected)
+    assert await execute_page(selected[1], hint, selected[2], observations) == "complete"
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        return await reconciliation.candidates(context, selected[0], 100)
 
 
 def params(selected, ids, output=None):
@@ -111,7 +196,8 @@ async def test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_
         )
     selected = await selection(ledger)
     ids = tuple(row.id for row in rows)
-    before = await bank_digest(ledger)
+    fingerprint_accounts = (cash.id, card.id, peer.id)
+    before = await bank_digest(ledger, fingerprint_accounts, ids)
     window, raw = await compare(ledger, selected, ids, monkeypatch)
     assert (
         len(window.items) == 100 and len({item.record.posting.id for item in window.items}) == 100
@@ -130,7 +216,7 @@ async def test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_
         "refund": 2000
     }
     assert any(item["link"]["state"] == "rejected" for item in raw[5]["relationships"])
-    assert await bank_digest(ledger) == before
+    assert await bank_digest(ledger, fingerprint_accounts, ids) == before
     corrected = await write(ledger, "batch-parity-4", -12000, expected=1)
     assert corrected.id == rows[4].id and corrected.source_revision == 2
     revised, revised_raw = await compare(ledger, selected, ids, monkeypatch)
@@ -214,15 +300,29 @@ async def test_actual_batch_helper_keeps_fixed_owner_role_consent_and_private_ta
 
 
 async def test_actual_batch_helper_rejects_canonical_alias_in_nonoutput_selection(
-    ledger, recon_source
+    ledger, recon_source, trusted_history_source
 ):
-    await ingest(ledger, recon_source, ("batch-canonical", "-1000", "posted"))
-    canonical = (await transactions(ledger))[0]
-    observed = (await ingest(ledger, recon_source, ("batch-observed-alias", "-1000", "posted")))[-1]
+    cash = trusted_history_source[2]["cash"]
+    first = await ingest(ledger, recon_source, ("batch-canonical", "-1000", "posted"))
+    assert len(first) == 1 and first[0]["account_id"] == str(cash.id)
+    canonical_id = UUID(first[0]["transaction_id"])
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        canonical = await finance.get_transaction(
+            context, await resolve_scope(context, "workspace", [ledger[3].id]), canonical_id
+        )
+    assert canonical.account_id == cash.id and canonical.facts.normalized().amount_minor == -1000
+    observed_rows = await ingest(ledger, recon_source, ("batch-observed-alias", "-1000", "posted"))
+    assert len(observed_rows) == 2
+    observed = next(row for row in observed_rows if UUID(row["transaction_id"]) != canonical_id)
+    assert observed["account_id"] == str(cash.id)
     alias = UUID(observed["transaction_id"])
     await reconcile(ledger, recon_source, observed, canonical.id, 1, "same_transaction")
     selected = await selection(ledger, start=date(2026, 12, 1), end_exclusive=date(2027, 1, 1))
     async with tenant_transaction(ledger[0], ledger[1]) as context:
+        allowed = await context.session.scalar(
+            text(SQL), params(selected, (canonical.id,), (canonical.id,))
+        )
+        assert len(allowed) == 1 and allowed[0]["posting"]["id"] == str(canonical.id)
         with pytest.raises(DBAPIError) as denied:
             await context.session.scalar(
                 text(SQL), params(selected, (canonical.id, alias), (canonical.id,))
@@ -289,11 +389,11 @@ async def test_actual_late_batch_failure_never_returns_partial_contributions(
             values = {**values, "transactions": [uuid4()]}
         return await original(context, statement, values)
 
-    before = await bank_digest(ledger)
+    before = await bank_digest(ledger, (ledger[8].id,), ids)
     monkeypatch.setattr(api, "scalar", corrupted_output)
     delivered = None
     with pytest.raises(FinancialValidation):
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             delivered = await api.contributions(context, selected, ids)
     assert calls == 2 and delivered is None
-    assert await bank_digest(ledger) == before
+    assert await bank_digest(ledger, (ledger[8].id,), ids) == before

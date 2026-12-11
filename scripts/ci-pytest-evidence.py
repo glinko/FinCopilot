@@ -1822,6 +1822,7 @@ MINIMUM_CASES = {
     "unit": 296,
     "backend-current": 128,
     "backend-task-checks": len(TASK_CHECK_IDENTITIES),
+    "backend-contributions": len(CONTRIBUTION_BATCH_IDENTITIES),
     "workers-task-checks": len(WORKER_TASK_CHECK_IDENTITIES),
     "workers": 128,
     "backend-clean": 1,
@@ -1892,6 +1893,7 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
     if not required <= identities:
         raise ValueError("Required invariant evidence missing")
     exact_tasks = {
+        "backend-contributions": CONTRIBUTION_BATCH_IDENTITIES,
         "backend-task-checks": TASK_CHECK_IDENTITIES,
         "workers-task-checks": WORKER_TASK_CHECK_IDENTITIES,
     }

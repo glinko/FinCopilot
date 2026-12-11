@@ -42,6 +42,8 @@ class PytestEvidence(unittest.TestCase):
             required = GUARD.TASK_CHECK_IDENTITIES
         if profile == "workers-task-checks":
             required = GUARD.WORKER_TASK_CHECK_IDENTITIES
+        if profile == "backend-contributions":
+            required = GUARD.CONTRIBUTION_BATCH_IDENTITIES
         prefix = (
             "tests.backend.unit.test_fixture"
             if profile == "unit"
@@ -71,6 +73,37 @@ class PytestEvidence(unittest.TestCase):
         profile = "backend-task-checks"
         self.write(self.fixture(profile))
         self.assertEqual(GUARD.validate(self.report, profile), (278, 0))
+        for kind in ("missing", "extra", "substituted", "skipped"):
+            with self.subTest(kind=kind):
+                suite = self.fixture(profile)
+                if kind == "missing":
+                    suite.remove(suite[-1])
+                    suite.set("tests", str(len(suite)))
+                elif kind == "extra":
+                    ET.SubElement(
+                        suite,
+                        "testcase",
+                        classname="tests.backend.integration.test_fixture",
+                        name="test_unrelated",
+                    )
+                    suite.set("tests", str(len(suite)))
+                elif kind == "substituted":
+                    suite[0].set("name", "test_unrelated")
+                else:
+                    ET.SubElement(
+                        suite[0], "skipped", type="pytest.skip", message=GUARD.WORKER_REASON
+                    )
+                    suite.set("skipped", "1")
+                self.write(suite)
+                with self.assertRaises(ValueError):
+                    GUARD.validate(self.report, profile)
+
+    def test_contribution_diagnostics_are_exact_and_cannot_stand_in_for_full_tasks(self):
+        profile = "backend-contributions"
+        self.write(self.fixture(profile))
+        self.assertEqual(GUARD.validate(self.report, profile), (6, 0))
+        with self.assertRaises(ValueError):
+            GUARD.validate(self.report, "backend-task-checks")
         for kind in ("missing", "extra", "substituted", "skipped"):
             with self.subTest(kind=kind):
                 suite = self.fixture(profile)

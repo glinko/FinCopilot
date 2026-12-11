@@ -40,6 +40,8 @@ class PytestEvidenceExport(unittest.TestCase):
             names = {GUARD["GOLDEN"]}
         elif profile == "workers-task-checks":
             names = set(GUARD["WORKER_TASK_CHECK_IDENTITIES"])
+        elif profile == "backend-contributions":
+            names = set(GUARD["CONTRIBUTION_BATCH_IDENTITIES"])
         else:
             names = set(GUARD["REQUIRED_INTEGRATION"])
             if omitted:
@@ -110,6 +112,16 @@ class PytestEvidenceExport(unittest.TestCase):
         self.assertEqual(payload["skipped"], len(GUARD["BROKER_TESTS"]))
         with self.assertRaises(ValueError):
             EXPORT.sanitize_report(self.report, "workers", VALIDATOR)
+
+    def test_contribution_diagnostics_export_only_their_own_six_identities(self):
+        original = self.fixture(profile="backend-contributions")
+        payload = EXPORT.sanitize_report(self.report, "backend-contributions", VALIDATOR)
+        raw = base64.b64decode(payload["xml"])
+        self.assertNotIn(SECRET.encode(), raw)
+        self.assertEqual((payload["cases"], payload["skipped"]), (6, 0))
+        self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
+        with self.assertRaises(ValueError):
+            EXPORT.sanitize_report(self.report, "backend-task-checks", VALIDATOR)
 
     def test_failure_xfail_wrong_counts_and_wrong_identity_never_export(self):
         for mode in ("failure", "xfail", "count", "identity"):

@@ -22,7 +22,13 @@ EXPORT = importlib.util.module_from_spec(EXPORT_SPEC)
 EXPORT_SPEC.loader.exec_module(EXPORT)
 
 
-def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_checks=False):
+def main(
+    isolated_only=False,
+    task_checks=False,
+    evidence_dir=None,
+    migration_checks=False,
+    contribution_checks=False,
+):
     selected_exports = (
         ("backend-task-checks",)
         if task_checks
@@ -40,6 +46,8 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
             "backend-recovery",
             "backend-privacy-restore",
         )
+    if contribution_checks:
+        selected_exports = ("backend-contributions",)
     exporter = (
         EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, selected_exports)
         if evidence_dir is not None
@@ -158,6 +166,9 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                 ],
             )
         ]
+    if contribution_checks:
+        # A strict diagnostic subset, never evidence for the complete task graph.
+        profiles = [("contributions", ["tests/backend/integration/test_contribution_batches.py"])]
     if migration_checks:
         profiles = profiles[2:]
     directory = STACK.ROOT.parent / "deployment-records"
@@ -311,7 +322,8 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                 timeout=150,
             )
             start_runner(
-                worker=profiles[0][0] in {"current", "golden", "privacy-restore", "task-checks"}
+                worker=profiles[0][0]
+                in {"current", "golden", "privacy-restore", "task-checks", "contributions"}
             )
             ownership()
             hashes = {
@@ -359,7 +371,8 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                     # Fresh app/recovery migrations must also work without the
                     # optional worker role. Only source scenarios need its login.
                     start_runner(
-                        worker=profile in {"current", "golden", "privacy-restore", "task-checks"}
+                        worker=profile
+                        in {"current", "golden", "privacy-restore", "task-checks", "contributions"}
                     )
                     ownership()
                 print("Running isolated database profile: " + profile, flush=True)
@@ -410,7 +423,7 @@ sys.exit(r.returncode)
                     "PROFILE",
                     repr(
                         "current"
-                        if profile in {"golden", "privacy-restore", "task-checks"}
+                        if profile in {"golden", "privacy-restore", "task-checks", "contributions"}
                         else profile
                     ),
                 )
@@ -670,6 +683,11 @@ if __name__ == "__main__":
         help="Exact manual/privacy/analytics scoped integration checks; requires --isolated-only.",
     )
     selection.add_argument(
+        "--contribution-checks",
+        action="store_true",
+        help="Exact six contribution batch diagnostics only; requires --isolated-only; not full task evidence.",
+    )
+    selection.add_argument(
         "--migration-checks",
         action="store_true",
         help="Existing clean, upgrade/recovery and privacy-restore profiles only; requires --isolated-only.",
@@ -684,6 +702,8 @@ if __name__ == "__main__":
         parser.error("--task-checks requires --isolated-only")
     if arguments.migration_checks and not arguments.isolated_only:
         parser.error("--migration-checks requires --isolated-only")
+    if arguments.contribution_checks and not arguments.isolated_only:
+        parser.error("--contribution-checks requires --isolated-only")
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
         with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
@@ -698,6 +718,7 @@ if __name__ == "__main__":
                 task_checks=arguments.task_checks,
                 evidence_dir=arguments.evidence_dir,
                 migration_checks=arguments.migration_checks,
+                contribution_checks=arguments.contribution_checks,
             )
     except STACK.StackError as error:
         raise SystemExit(str(error))
