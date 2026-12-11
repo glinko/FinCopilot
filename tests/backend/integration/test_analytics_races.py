@@ -220,6 +220,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p215_0042",
         "p216_merge1",  # Empty merge owns no domain DDL; exact fingerprints remain.
         "p216_0043",  # Plan picker owns neither analytics function; preserve its ACL too.
+        "p219_0044",  # Bounded contribution read helper; all prior DDL/ACL fingerprints stay exact.
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:

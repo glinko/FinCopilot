@@ -172,17 +172,24 @@ async def contributions(
             digest("economic-window-v1", selection.scope_key, page_revisions, truncated),
             truncated,
         )
-    raw = await scalar(
-        context,
-        "SELECT app.contribution_inputs("
-        + PARAMETERS
-        + ",CAST(:transactions AS uuid[]),"
-        + PERIOD
-        + ")",
-        {**parameters(selection), "transactions": list(ids)},
-    )
-    if not isinstance(raw, list) or len(raw) != len(ids):
-        raise FinancialValidation("Invalid contribution response")
+    # Bound expensive source/proof hydration per SQL statement, while retaining
+    # the complete window for cross-batch relationships and the final digest.
+    # Every call uses this same verified transaction; no partial window escapes.
+    raw: list[Any] = []
+    for offset in range(0, len(ids), 25):
+        batch = ids[offset : offset + 25]
+        values = await scalar(
+            context,
+            "SELECT app.contribution_batch_inputs("
+            + PARAMETERS
+            + ",CAST(:selected AS uuid[]),CAST(:transactions AS uuid[]),"
+            + PERIOD
+            + ")",
+            {**parameters(selection), "selected": list(ids), "transactions": list(batch)},
+        )
+        if not isinstance(values, list) or len(values) != len(batch):
+            raise FinancialValidation("Invalid contribution response")
+        raw.extend(values)
     # Type is context metadata of the already selected current Owner workspaces,
     # not an extra grant. Never fetch hidden/unselected allocation target metadata.
     target_kinds: dict[UUID, str] = dict(

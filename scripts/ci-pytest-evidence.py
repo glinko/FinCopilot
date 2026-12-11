@@ -1767,12 +1767,25 @@ RELATIONSHIP_HTTP_IDENTITIES = frozenset(
         "test_actual_other_owner_cannot_read_or_review_saved_relationship",
     )
 )
+CONTRIBUTION_BATCH_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_contribution_batches", name)
+    for name in (
+        "test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_and_exact_revision",
+        "test_actual_batch_helper_rejects_invalid_full_selection_even_when_output_is_allowed",
+        "test_actual_batch_helper_keeps_fixed_owner_role_consent_and_private_table_guards",
+        "test_actual_batch_helper_rejects_canonical_alias_in_nonoutput_selection",
+        "test_actual_batch_fence_spans_statements_and_blocks_consent_revocation",
+        "test_actual_late_batch_failure_never_returns_partial_contributions",
+    )
+)
+
 TASK_CHECK_IDENTITIES = (
     TASK_CHECK_IDENTITIES
     | PRESENTATION_IDENTITIES
     | TODAY_IDENTITIES
     | METRIC_EVIDENCE_IDENTITIES
     | RELATIONSHIP_HTTP_IDENTITIES
+    | CONTRIBUTION_BATCH_IDENTITIES
 )
 WORKER_TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | WORKER_ANALYTICS_REGRESSIONS
 REQUIRED_INTEGRATION = (
@@ -1803,6 +1816,7 @@ REQUIRED_INTEGRATION = (
     | TODAY_IDENTITIES
     | METRIC_EVIDENCE_IDENTITIES
     | RELATIONSHIP_HTTP_IDENTITIES
+    | CONTRIBUTION_BATCH_IDENTITIES
 )
 MINIMUM_CASES = {
     "unit": 296,

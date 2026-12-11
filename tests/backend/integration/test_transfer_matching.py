@@ -590,6 +590,7 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         "p215_0042",
         "p216_merge1",  # Empty merge owns no domain DDL; exact fingerprints remain.
         "p216_0043",  # Plan picker owns neither matching function; preserve its ACL too.
+        "p219_0044",  # Bounded contribution read helper owns neither matching function.
     }, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)

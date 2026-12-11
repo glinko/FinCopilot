@@ -150,6 +150,7 @@ def main(isolated_only=False, task_checks=False, evidence_dir=None, migration_ch
                     "tests/backend/integration/test_analytics_http.py",
                     "tests/backend/integration/test_metric_evidence_http.py",
                     "tests/backend/integration/test_relationship_http.py",
+                    "tests/backend/integration/test_contribution_batches.py",
                     "tests/backend/integration/test_analytics_lifecycle_http.py",
                     "tests/backend/integration/test_analytics_lifecycle_decisions_http.py",
                     "tests/backend/integration/test_staff_analysis.py",

@@ -1,0 +1,294 @@
+"""Actual restricted SQL parity and fences for bounded economic hydration."""
+
+from dataclasses import asdict
+from datetime import date
+from uuid import UUID, uuid4
+
+import pytest
+from financial_fixture import tenant_transaction
+from fincopilot_api import economic_contributions as api
+from fincopilot_api import privacy
+from fincopilot_api.analytics_scope import digest
+from fincopilot_financial_domain.errors import FinancialValidation
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from test_analytics_races import run_fenced_read
+from test_economic_contributions import contribution_ledger as contribution_ledger
+from test_economic_relationship_invariants import bank_digest, decision, proposal
+from test_finance import ledger as ledger
+from test_privacy import clear_financial_consent
+from test_reconciliation import apply as reconcile
+from test_reconciliation import ingest, transactions
+from test_reconciliation import recon_source as recon_source
+from test_transfer_matching import account, selection, write
+
+pytestmark = pytest.mark.integration
+SIGNATURE = "app.contribution_batch_inputs(uuid[],uuid[],uuid[],uuid[],date,date,text)"
+SQL = "SELECT app.contribution_batch_inputs(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),CAST(:selected AS uuid[]),CAST(:transactions AS uuid[]),:start,:end,:currency)"
+LEGACY = "SELECT app.contribution_inputs(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),CAST(:transactions AS uuid[]),:start,:end,:currency)"
+
+
+def params(selected, ids, output=None):
+    return {
+        **api.parameters(selected),
+        "selected": list(ids),
+        "transactions": list(ids if output is None else output),
+    }
+
+
+async def compare(ledger, selected, ids, monkeypatch):
+    """Compare actual legacy whole-window JSON, bounded JSON and original digest."""
+    original = api.scalar
+    batches = []
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        old = await original(context, LEGACY, params(selected, ids))
+
+        async def capture(actual, statement, values):
+            assert actual is context and "app.contribution_batch_inputs(" in statement
+            assert values["selected"] == list(ids) and 1 <= len(values["transactions"]) <= 25
+            result = await original(actual, statement, values)
+            batches.extend(result)
+            return result
+
+        with monkeypatch.context() as patch:
+            patch.setattr(api, "scalar", capture)
+            window = await api.contributions(context, selected, ids)
+        assert batches == old
+        assert tuple(item.record.posting.id for item in window.items) == ids
+        assert window.revision == digest(
+            "economic-window-v1",
+            selected.scope_key,
+            selected.authority_revision,
+            [],
+            old,
+            [asdict(item) for item in window.items],
+            False,
+        )
+        return window, old
+
+
+async def test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_and_exact_revision(
+    contribution_ledger, monkeypatch
+):
+    ledger = contribution_ledger
+    peer = await account(ledger, "batch-peer")
+    cash, card = ledger[8], ledger[9]
+    special = {
+        0: (-9007199254740993, cash),
+        1: (-12000, cash),
+        25: (12000, peer),
+        2: (-8000, cash),
+        50: (8000, card),
+        3: (-7000, cash),
+        75: (7000, cash),
+        4: (-10000, cash),
+        26: (3000, cash),
+        51: (2000, cash),
+        5: (-6000, cash),
+        76: (6000, peer),
+    }
+    rows = []
+    for n in range(100):
+        amount, target = special.get(n, (-1000, cash))
+        rows.append(await write(ledger, "batch-parity-" + str(n), amount, target=target))
+    for left, right, amount, kind, state in (
+        (1, 25, 12000, "internal_transfer", "confirmed"),
+        (2, 50, 8000, "credit_card_payment", "confirmed"),
+        (3, 75, 7000, "reversal", "confirmed"),
+        (4, 26, 3000, "refund", "confirmed"),
+        (4, 51, 2000, "refund", "confirmed"),
+        (5, 76, 6000, "internal_transfer", "rejected"),
+    ):
+        await decision(
+            ledger, await proposal(ledger, rows[left], rows[right], amount, kind=kind), state
+        )
+    selected = await selection(ledger)
+    ids = tuple(row.id for row in rows)
+    before = await bank_digest(ledger)
+    window, raw = await compare(ledger, selected, ids, monkeypatch)
+    assert (
+        len(window.items) == 100 and len({item.record.posting.id for item in window.items}) == 100
+    )
+    assert window.items[0].record.posting.amount.amount_minor == -9007199254740993
+    assert {part.kind: part.amount.amount_minor for part in window.items[1].parts} == {
+        "transfer": -12000
+    }
+    assert {part.kind: part.amount.amount_minor for part in window.items[25].parts} == {
+        "transfer": 12000
+    }
+    assert {part.kind: part.amount.amount_minor for part in window.items[26].parts} == {
+        "refund": 3000
+    }
+    assert {part.kind: part.amount.amount_minor for part in window.items[51].parts} == {
+        "refund": 2000
+    }
+    assert any(item["link"]["state"] == "rejected" for item in raw[5]["relationships"])
+    assert await bank_digest(ledger) == before
+    corrected = await write(ledger, "batch-parity-4", -12000, expected=1)
+    assert corrected.id == rows[4].id and corrected.source_revision == 2
+    revised, revised_raw = await compare(ledger, selected, ids, monkeypatch)
+    assert revised.revision != window.revision
+    assert revised.items[4].record.posting.amount.amount_minor == -12000
+    assert all(item["link"]["state"] == "invalidated" for item in revised_raw[4]["relationships"])
+
+
+async def test_actual_batch_helper_rejects_invalid_full_selection_even_when_output_is_allowed(
+    contribution_ledger,
+):
+    ledger = contribution_ledger
+    valid = await write(ledger, "batch-allowed-output", -1000)
+    outside_date = await write(
+        ledger, "batch-outside-date", -1000, transaction_date=date(2026, 10, 31)
+    )
+    euro = await account(ledger, "batch-euro", currency="EUR")
+    wrong_currency = await write(ledger, "batch-wrong-currency", -1000, target=euro)
+    other = await account(ledger, "batch-other-owner", workspace=ledger[6], actor=ledger[2])
+    foreign = await write(ledger, "batch-other-owner-source", -1000, target=other, actor=ledger[2])
+    selected = await selection(ledger)
+    base = params(selected, (valid.id,), (valid.id,))
+    invalid = [
+        ({"selected": [valid.id, uuid4()]}, "42501"),
+        ({"selected": [valid.id, foreign.id]}, "42501"),
+        ({"selected": [valid.id, outside_date.id]}, "42501"),
+        ({"selected": [valid.id, wrong_currency.id]}, "42501"),
+        ({"selected": [valid.id, valid.id]}, "23514"),
+        ({"selected": None}, "23514"),
+        ({"selected": [valid.id, None]}, "23514"),
+        ({"selected": [uuid4() for _ in range(101)]}, "23514"),
+        ({"transactions": [valid.id, valid.id]}, "23514"),
+        ({"transactions": [uuid4()]}, "23514"),
+        ({"transactions": None}, "23514"),
+        ({"transactions": [uuid4() for _ in range(26)]}, "23514"),
+    ]
+    for patch, state in invalid:
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            with pytest.raises(DBAPIError) as error:
+                await context.session.scalar(text(SQL), {**base, **patch})
+        assert getattr(error.value.orig, "sqlstate", None) == state
+
+
+async def test_actual_batch_helper_keeps_fixed_owner_role_consent_and_private_table_guards(
+    contribution_ledger,
+):
+    ledger = contribution_ledger
+    row = await write(ledger, "batch-role-guard", -1000)
+    selected = await selection(ledger)
+    values = params(selected, (row.id,), (row.id,))
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        properties = (
+            await context.session.execute(
+                text(
+                    "SELECT p.prosecdef,p.proconfig,r.rolname,has_function_privilege(current_user,p.oid,'EXECUTE'),has_function_privilege('fincopilot_worker',p.oid,'EXECUTE'),EXISTS(SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee=0) FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner WHERE p.oid=CAST(:signature AS regprocedure)"
+                ),
+                {"signature": SIGNATURE},
+            )
+        ).one()
+        assert properties[0] is True
+        assert {item.replace(" ", "") for item in properties[1]} == {
+            "search_path=pg_catalog,pg_temp"
+        }
+        assert tuple(properties[2:]) == ("fincopilot_migrator", True, False, False)
+        with pytest.raises(DBAPIError) as denied:
+            async with context.session.begin_nested():
+                await context.session.execute(
+                    text("SELECT * FROM app.economic_relationships LIMIT 1")
+                )
+        assert getattr(denied.value.orig, "sqlstate", None) == "42501"
+        assert len(await context.session.scalar(text(SQL), values)) == 1
+    async with tenant_transaction(ledger[0], ledger[2]) as context:
+        with pytest.raises(DBAPIError) as denied:
+            await context.session.scalar(text(SQL), values)
+    assert getattr(denied.value.orig, "sqlstate", None) == "42501"
+    await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        with pytest.raises(DBAPIError) as denied:
+            await context.session.scalar(text(SQL), values)
+    assert getattr(denied.value.orig, "sqlstate", None) == "42501"
+
+
+async def test_actual_batch_helper_rejects_canonical_alias_in_nonoutput_selection(
+    ledger, recon_source
+):
+    await ingest(ledger, recon_source, ("batch-canonical", "-10.00", "posted"))
+    canonical = (await transactions(ledger))[0]
+    observed = (await ingest(ledger, recon_source, ("batch-observed-alias", "-10.00", "posted")))[
+        -1
+    ]
+    alias = UUID(observed["transaction_id"])
+    await reconcile(ledger, recon_source, observed, canonical.id, 1, "same_transaction")
+    selected = await selection(ledger)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        with pytest.raises(DBAPIError) as denied:
+            await context.session.scalar(
+                text(SQL), params(selected, (canonical.id, alias), (canonical.id,))
+            )
+    assert getattr(denied.value.orig, "sqlstate", None) == "40001"
+
+
+async def test_actual_batch_fence_spans_statements_and_blocks_consent_revocation(
+    contribution_ledger, migration_engine
+):
+    ledger = contribution_ledger
+    rows = [await write(ledger, "batch-fence-" + str(n), -1000) for n in range(26)]
+    selected = await selection(ledger)
+    ids = tuple(row.id for row in rows)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        consent = next(
+            row.id
+            for row in await privacy.list_consents(context, limit=100)
+            if row.workspace_id == ledger[3].id
+            and row.purpose == "financial_data"
+            and row.revoked_at is None
+        )
+
+    async def reader(captured, entered, release):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            captured["reader_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            first = await context.session.scalar(text(SQL), params(selected, ids, ids[:25]))
+            assert len(first) == 25
+            entered.set()
+            await release.wait()
+            last = await context.session.scalar(text(SQL), params(selected, ids, ids[25:]))
+            captured["delivered"] = first + last
+
+    async def revoker(captured, attempting):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            captured["waiting_pid"] = await context.session.scalar(text("SELECT pg_backend_pid()"))
+            attempting.set()
+            await privacy.revoke(context, consent)
+
+    captured = await run_fenced_read(reader, revoker, migration_engine)
+    assert [row["posting"]["id"] for row in captured["delivered"]] == [
+        str(identity) for identity in ids
+    ]
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        with pytest.raises(DBAPIError) as denied:
+            await context.session.scalar(text(SQL), params(selected, ids, ids[25:]))
+    assert getattr(denied.value.orig, "sqlstate", None) == "42501"
+
+
+async def test_actual_late_batch_failure_never_returns_partial_contributions(
+    contribution_ledger, monkeypatch
+):
+    ledger = contribution_ledger
+    rows = [await write(ledger, "batch-atomic-" + str(n), -1000) for n in range(26)]
+    selected = await selection(ledger)
+    ids = tuple(row.id for row in rows)
+    original = api.scalar
+    calls = 0
+
+    async def corrupted_output(context, statement, values):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            values = {**values, "transactions": [uuid4()]}
+        return await original(context, statement, values)
+
+    before = await bank_digest(ledger)
+    monkeypatch.setattr(api, "scalar", corrupted_output)
+    delivered = None
+    with pytest.raises(FinancialValidation):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            delivered = await api.contributions(context, selected, ids)
+    assert calls == 2 and delivered is None
+    assert await bank_digest(ledger) == before
