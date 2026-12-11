@@ -20,6 +20,7 @@ from sqlalchemy import text
 from test_analytics_jobs import (
     JOB_SOURCE,
     acquire_source,
+    committed_insight,
     enroll,
     hint,
     job_policy,
@@ -168,10 +169,12 @@ async def test_actual_analytics_worker_process_persistent_restart_duplicate_and_
             persisted = await insight_rules.list_insights(
                 context, selected, evaluated_at=first.evaluated_at, profile=SOURCE_PROFILE
             )
-        price = of_rule(persisted, "recurring_price_increase")
-        assert (
-            price.effective_state == "active" and price.content["facts"]["change_minor"] == "1500"
-        )
+            price = await committed_insight(
+                context, selected, of_rule(persisted, "recurring_price_increase")
+            )
+        assert price.content["facts"]["old_amount_minor"] == "6000"
+        assert price.content["facts"]["new_amount_minor"] == "7500"
+        assert price.content["facts"]["change_minor"] == "1500"
         stop(first_process)
         until(lambda: queue().consumer_count == 0)
         latest = max(rows, key=lambda row: row.facts.transaction_date)

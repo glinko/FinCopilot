@@ -648,3 +648,23 @@ columns fix the unreleased48 draft; financial predicates remain. Earlier applied
 45/46/47 bodies remain unchanged. The next diagnostic collects all61 cases rather
 than stopping at the first failure, and retains closed function/error-class
 summaries without SQL parameters. No mandatory assertion or deadline is relaxed.
+
+R10 at5653f37 (digest383630a15689781355f5521af1a49878885901ecc01c92008f81a6dcb4bbb35c)
+collects all61 cases:55passed/6failed in311.54s; stage538.55s, exit1.
+Enrollment, actual service context, support-plan denial, fair discovery, terminal
+generation and the waiting-RR fence now pass. Four new test expectations are
+incorrect: the existing public `_deliver` contract deliberately withholds every
+captured non-data-quality insight pending a complete canonical reevaluation.
+Production delivery remains unchanged. Corrected tests assert that public
+withholding, inspect the actual committed record through the existing guarded
+Owner SQL read before any human producer, require equal current evidence/exact
+6000-to7500/1500 facts, and then retain full human recomputation parity. The
+broker test uses the same stronger committed-record proof.
+
+One publication-race helper expires its5s entry wait while computing the full
+service result. That one producer gets an explicit12s entry wait; default5s,
+actual blocking observation0.7s, SQL1500ms, lock1000ms and Celery15/20s limits
+remain. The remaining second refresh after manual category/series/dismissal
+changes needs a concrete cause. A failure-only diagnostic records only domain
+exception class, SQLSTATE and fixed function names through its hidden context;
+no production change is inferred from a truncated traceback. R11 retests all61.

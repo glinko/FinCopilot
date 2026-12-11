@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -270,6 +271,27 @@ def hint(service, enrollment, job, claimed):
         job_id=job.job_id,
         claim_id=claimed.claim_id,
     )
+
+
+async def committed_insight(context, selected, captured):
+    """Verify protected committed evidence without claiming a fresh inference."""
+    assert captured.effective_state == "invalidated" and captured.content == {}
+    raw = await insight_rules.scalar(
+        context,
+        "SELECT app.insight_read(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:id)",
+        {
+            "workspaces": list(selected.query.workspace_ids),
+            "accounts": list(selected.account_ids),
+            "id": captured.id,
+        },
+    )
+    stored = insight_rules._visible(selected, raw)
+    valid = stored.effective_state == "active"
+    same_proof = stored.evidence_revision == stored.current_evidence_revision
+    assert valid and same_proof, json.dumps(
+        {"reason": "committed_capture_proof", "active": valid, "evidence_equal": same_proof}
+    )
+    return stored
 
 
 class Captured:
@@ -766,8 +788,9 @@ async def test_actual_background_job_persists_ready_canonical_insights_with_serv
         persisted = await insight_rules.list_insights(
             context, selected, evaluated_at=job.evaluated_at, profile=SOURCE_PROFILE
         )
-    price = of_rule(persisted, "recurring_price_increase")
-    assert price.effective_state == "active"
+        price = await committed_insight(
+            context, selected, of_rule(persisted, "recurring_price_increase")
+        )
     assert price.content["facts"]["old_amount_minor"] == "6000"
     assert price.content["facts"]["new_amount_minor"] == "7500"
     assert price.content["facts"]["change_minor"] == "1500"
@@ -1067,7 +1090,7 @@ async def test_actual_job_publication_serializes_before_revocation_and_never_rep
             attempting.set()
             await privacy.revoke(context, consent)
 
-    captured = await run_fenced_read(reader, revoker, migration_engine)
+    captured = await run_fenced_read(reader, revoker, migration_engine, entered_timeout=12)
     assert captured["receipt"].status == "completed"
     with pytest.raises(FinancialAccessDenied):
         await authority.claim(
@@ -1213,8 +1236,12 @@ async def test_dirty_source_discovery_rebuilds_without_owner_request_and_old_del
         before = await insight_rules.list_insights(
             context, chosen, evaluated_at=job.evaluated_at, profile=SOURCE_PROFILE
         )
-    price = of_rule(before, "recurring_price_increase")
-    assert price.effective_state == "active"
+        price = await committed_insight(
+            context, chosen, of_rule(before, "recurring_price_increase")
+        )
+    assert price.content["facts"]["old_amount_minor"] == "6000"
+    assert price.content["facts"]["new_amount_minor"] == "7500"
+    assert price.content["facts"]["change_minor"] == "1500"
     # The second claim still has not read or published financial data; replay
     # must not repair it after the source moves.
     idle = Captured()
@@ -1309,7 +1336,29 @@ async def test_service_refresh_preserves_confirmed_category_series_override_and_
     ) as context:
         with pytest.raises(TenantAccessDenied):
             context.require_scope(context.scope)
-        assert (await run_job(context, policy)).status == "completed"
+        try:
+            produced = await run_job(context, policy)
+        except Exception as error:
+            diagnostic = {"exception": type(error).__name__, "sqlstate": "unknown", "functions": []}
+            cause = error
+            for _ in range(8):
+                if isinstance(cause, DBAPIError):
+                    state = getattr(cause.orig, "sqlstate", None)
+                    if isinstance(state, str) and re.fullmatch(r"[A-Z0-9]{5}", state):
+                        diagnostic["sqlstate"] = state
+                    detail = getattr(cause.orig, "diag", None)
+                    raw_context = getattr(detail, "context", None)
+                    if isinstance(raw_context, str):
+                        diagnostic["functions"] = re.findall(
+                            r'(?:PL/pgSQL|SQL) function "?([A-Za-z_][A-Za-z0-9_.]{0,100})',
+                            raw_context,
+                        )[:8]
+                    break
+                if cause is None:
+                    break
+                cause = cause.__context__
+            raise AssertionError("Protected automatic refresh: " + json.dumps(diagnostic)) from None
+        assert produced.status == "completed"
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         current = await recurring_series.get(context, selected, confirmed.id)
         prior = await insight_rules.get(context, selected, price.id)

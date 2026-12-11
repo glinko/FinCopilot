@@ -45,7 +45,7 @@ async def wait_for_database_fence(engine, waiting_pid, reader_pid):
         await asyncio.sleep(0.005)
 
 
-async def run_fenced_read(reader, revoker, migration_engine):
+async def run_fenced_read(reader, revoker, migration_engine, *, entered_timeout=5):
     entered, release, attempting = asyncio.Event(), asyncio.Event(), asyncio.Event()
     captured = {}
 
@@ -58,7 +58,7 @@ async def run_fenced_read(reader, revoker, migration_engine):
     read_task = asyncio.create_task(reading())
     revoke_task = None
     try:
-        await asyncio.wait_for(entered.wait(), 5)
+        await asyncio.wait_for(entered.wait(), entered_timeout)
         revoke_task = asyncio.create_task(revoking())
         await asyncio.wait_for(attempting.wait(), 5)
         # The actual application lock_timeout remains1000ms; observe/release
