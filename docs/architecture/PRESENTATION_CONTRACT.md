@@ -120,3 +120,10 @@ preserving the server choice. Protected rollout activation is tested only in an
 isolated synthetic database; this implementation does not activate hosted Modern.
 Business/Unified and permitted recipient summaries reuse these same renderers.
 Whole-Phase2 future capability parity remains its integrated closure requirement.
+
+Local verification backpressure never authorizes a presentation write. A pending
+switch is permanently cancelled when the financial view is masked; the confirmed
+layout and editor drafts remain. A readonly preference reload holds the same
+metadata reservation across identity and preference reads, and can finish the
+verification that caused its own mask. Releasing the mask permits fresh reads,
+not automatic resubmission of a cancelled choice or an unconfirmed editor save.

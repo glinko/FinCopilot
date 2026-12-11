@@ -12,9 +12,24 @@ export async function verificationFetch(
   const request = typeof input === "object" && "method" in input ? input : null;
   const method = (init?.method ?? request?.method ?? "GET").toUpperCase();
   const signal = init?.signal ?? request?.signal;
+  // A tenant selection belongs to its already reserved verification batch.
+  // Scheduling priority never changes the GET-only retry policy below.
+  const source = request?.url ?? String(input);
+  let selection = false;
+  try {
+    selection =
+      method === "POST" &&
+      new URL(source, "http://localhost").pathname === "/api/auth/tenant";
+  } catch {
+    /* Invalid URLs still fail at fetch, without reserved scheduling. */
+  }
   for (let attempt = 0; ; attempt++) {
     signal?.throwIfAborted();
-    const response = await sessionFetch(input, init, method === "GET");
+    const response = await sessionFetch(
+      input,
+      init,
+      method === "GET" || selection,
+    );
     if (method !== "GET" || response.status !== 503 || attempt === 2)
       return response;
     await response.body?.cancel();

@@ -7,8 +7,105 @@ import {
   validateTenant,
 } from "@/lib/tenants";
 import { A, ACTOR, B, config, deferred, gateway } from "./tenant-fixtures";
+import { getVerificationMasked, sessionFetch } from "@/lib/session-fetch";
 
 afterEach(() => vi.useRealTimers());
+it("reserves the complete tenant verification before starting its unchanged four-second transport bound", async () => {
+  const configuration = deferred<ReturnType<typeof config>>();
+  let hold = false;
+  const g = gateway({
+    configuration: (tenant) =>
+      hold ? configuration.promise : Promise.resolve(config(tenant)),
+  });
+  const actor = vi.spyOn(g, "actor");
+  const controller = new TenantController(g);
+  await controller.reload();
+  await controller.choose(A.id);
+  const original = controller.getSnapshot().scope!;
+  actor.mockClear();
+  const financial = deferred<Response>();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => financial.promise),
+  );
+  const active = sessionFetch("/api/v1/analytics/owner/cashflow", {
+    method: "POST",
+  });
+  hold = true;
+  vi.useFakeTimers();
+  const pending = controller.reload();
+  await vi.advanceTimersByTimeAsync(4500);
+  expect(actor).not.toHaveBeenCalled();
+  expect(controller.getSnapshot().scope).toBe(original);
+  expect(getVerificationMasked()).toBe(true);
+
+  financial.resolve(new Response("{}"));
+  await active;
+  await vi.advanceTimersByTimeAsync(0);
+  expect(actor).toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(3999);
+  expect(controller.getSnapshot().scope).toBe(original);
+  await vi.advanceTimersByTimeAsync(2);
+  expect(controller.getSnapshot().status).toBe("error");
+  expect(controller.getSnapshot().scope).toBeNull();
+  configuration.resolve(config(A));
+  await pending;
+  expect(controller.getSnapshot().scope).toBeNull();
+  controller.stop();
+});
+it("cancels a queued tenant verification without contacting its gateway or restoring its old scope", async () => {
+  const g = gateway();
+  const actor = vi.spyOn(g, "actor");
+  const controller = new TenantController(g);
+  await controller.reload();
+  await controller.choose(A.id);
+  actor.mockClear();
+  const financial = deferred<Response>();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => financial.promise),
+  );
+  const active = sessionFetch("/api/v1/analytics/owner/cashflow", {
+    method: "POST",
+  });
+  const pending = controller.reload();
+  controller.clear();
+  await pending;
+  expect(actor).not.toHaveBeenCalled();
+  expect(controller.getSnapshot().status).toBe("unverified");
+  expect(controller.getSnapshot().scope).toBeNull();
+  financial.resolve(new Response("{}"));
+  await active;
+  expect(controller.getSnapshot().scope).toBeNull();
+  controller.stop();
+});
+it("clears a warm scope when bounded verification admission fails before transport begins", async () => {
+  const g = gateway();
+  const actor = vi.spyOn(g, "actor");
+  const controller = new TenantController(g);
+  await controller.reload();
+  await controller.choose(A.id);
+  actor.mockClear();
+  const financial = deferred<Response>();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => financial.promise),
+  );
+  const active = sessionFetch("/api/v1/analytics/owner/cashflow", {
+    method: "POST",
+  });
+  vi.useFakeTimers();
+  const pending = controller.reload();
+  await vi.advanceTimersByTimeAsync(15001);
+  await pending;
+  expect(actor).not.toHaveBeenCalled();
+  expect(controller.getSnapshot().status).toBe("error");
+  expect(controller.getSnapshot().scope).toBeNull();
+  financial.resolve(new Response("{}"));
+  await active;
+  expect(controller.getSnapshot().scope).toBeNull();
+  controller.stop();
+});
 it("coalesces routine checks and retains exactly the verified scope while unchanged", async () => {
   let held = false;
   const late = deferred<ReturnType<typeof config>>();

@@ -13,6 +13,7 @@ import { useTenant } from "./tenant-provider";
 import { tenantQueryKey, type TenantScope } from "@/lib/tenant-controller";
 import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
 import { subscribeTenantReset } from "@/lib/tenant-events";
+import { beginVerification } from "@/lib/session-fetch";
 import {
   checkResponse,
   verifiedWorkspace,
@@ -56,6 +57,24 @@ class SelectionUnavailable extends Error {
     readonly offset: number,
   ) {
     super("Selected workspace is unavailable");
+  }
+}
+
+async function admittedVerification<T>(
+  signal: AbortSignal,
+  read: () => Promise<T>,
+  denied: (error: unknown) => void,
+): Promise<T> {
+  const admission = beginVerification(signal);
+  try {
+    await admission.ready;
+    signal.throwIfAborted();
+    return await read();
+  } catch (error) {
+    denied(error);
+    throw error;
+  } finally {
+    admission.release();
   }
 }
 
@@ -225,11 +244,18 @@ export function WorkspaceProvider({
         setStatus("loading");
         setScope(null);
       }
+      const signal = begin();
       const task = (async () => {
         try {
-          apply(
-            await readSnapshot(tenant, preferred ?? choice.current, begin()),
-            request,
+          await admittedVerification(
+            signal,
+            async () => {
+              apply(
+                await readSnapshot(tenant, preferred ?? choice.current, signal),
+                request,
+              );
+            },
+            (error) => fail(request, error),
           );
         } catch (error) {
           fail(request, error);
@@ -250,15 +276,22 @@ export function WorkspaceProvider({
       verified.current = false;
       setStatus("loading");
       setScope(null);
+      const signal = begin();
       const task = (async () => {
         try {
-          const resolved = await readScope(tenant, value, begin());
-          if (request !== generation.current) return;
-          remember(value);
-          verified.current = true;
-          setSelection(value);
-          setScope(resolved);
-          setStatus("ready");
+          await admittedVerification(
+            signal,
+            async () => {
+              const resolved = await readScope(tenant, value, signal);
+              if (request !== generation.current) return;
+              remember(value);
+              verified.current = true;
+              setSelection(value);
+              setScope(resolved);
+              setStatus("ready");
+            },
+            (error) => fail(request, error),
+          );
         } catch (error) {
           fail(request, error);
         }
@@ -274,28 +307,31 @@ export function WorkspaceProvider({
   const more = useCallback(async () => {
     const request = ++generation.current;
     setStatus("loading");
+    const signal = begin();
     try {
-      const { data, response } = await workspaceApi(tenant).GET(
-        "/api/v1/workspaces",
-        {
-          params: { query: { limit: 100, offset: offset.current } },
-          cache: "no-store",
-          signal: AbortSignal.any([begin(), AbortSignal.timeout(4000)]),
+      await admittedVerification(
+        signal,
+        async () => {
+          const reply = await workspaceApi(tenant).GET("/api/v1/workspaces", {
+            params: { query: { limit: 100, offset: offset.current } },
+            cache: "no-store",
+            signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
+          });
+          if (!reply.data) checkResponse(reply.response.status);
+          if (request !== generation.current) return;
+          const data = reply.data!;
+          const extra = data.items.map((row) => verifiedWorkspace(row, tenant));
+          offset.current += data.items.length;
+          setItems((previous) => [
+            ...new Map(
+              [...previous, ...extra].map((row) => [row.id, row]),
+            ).values(),
+          ]);
+          setHasMore(data.has_more);
+          setStatus("ready");
         },
+        (error) => fail(request, error),
       );
-      if (!data) checkResponse(response.status);
-      if (request !== generation.current) return;
-      offset.current += data!.items.length;
-      setItems((previous) => [
-        ...new Map(
-          [
-            ...previous,
-            ...data!.items.map((row) => verifiedWorkspace(row, tenant)),
-          ].map((row) => [row.id, row]),
-        ).values(),
-      ]);
-      setHasMore(data!.has_more);
-      setStatus("ready");
     } catch {
       fail(request);
     }
@@ -303,9 +339,14 @@ export function WorkspaceProvider({
   useEffect(() => {
     const request = ++generation.current;
     alive.current = true;
-    void readSnapshot(tenant, choice.current, begin())
-      .then((snapshot) => apply(snapshot, request))
-      .catch((error: unknown) => fail(request, error));
+    const signal = begin();
+    void admittedVerification(
+      signal,
+      async () => {
+        apply(await readSnapshot(tenant, choice.current, signal), request);
+      },
+      (error) => fail(request, error),
+    ).catch((error: unknown) => fail(request, error));
     const requestGeneration = generation;
     const wake = () => void reload();
     window.addEventListener("focus", wake);

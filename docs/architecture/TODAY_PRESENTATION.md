@@ -19,6 +19,20 @@ would reserve small-pool connections for lock waiters and obstruct metadata
 verification. Denial or abort stops the sequence. No SQL deadline or pool capacity
 is increased, and no financial decision/write is retried.
 
+Verification now reserves a complete session/tenant/workspace/presentation
+metadata workflow in that same tab queue. It waits for the already running
+financial response body, then prevents another financial job from starting
+between its metadata steps. The original four-second verification network bound
+starts after admission; admission itself is bounded at fifteen seconds. This is
+local backpressure handling, not cached authorization or a longer SQL deadline.
+After four seconds without completed verification, the financial tree becomes
+invisible, inert and hidden from assistive technology while retaining its DOM,
+layout, selected intent and drafts. Only actual server verification permits it
+to reappear. Real denial, identity change or verification failure still clears
+authority and sensitive state. All server session/source locks remain unchanged.
+The only priority metadata POST is explicit tenant selection; it is never
+retried. Financial requests keep their original absolute deadlines.
+
 The bounded current-Owner `/plans/list` reuses `planning_plan_read` for each own
 same-tenant plan and intersects selected accounts/currency before delivery.
 PUBLIC/worker execution and raw table access remain denied. A revoked source

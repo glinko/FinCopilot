@@ -7,6 +7,7 @@ import {
   type TenantGateway,
   type BrowserIdentity,
 } from "./tenants";
+import { beginVerification } from "./session-fetch";
 
 export type TenantScope = Readonly<{
   actor: string;
@@ -55,7 +56,7 @@ export class TenantController {
   private generation = 0;
   private pending: {
     abort: AbortController;
-    timer: ReturnType<typeof setTimeout>;
+    timer: ReturnType<typeof setTimeout> | null;
   } | null = null;
   private pages = 1;
   private inFlight: Promise<void> | null = null;
@@ -79,7 +80,7 @@ export class TenantController {
   private cancel() {
     if (this.pending) {
       this.pending.abort.abort();
-      clearTimeout(this.pending.timer);
+      if (this.pending.timer !== null) clearTimeout(this.pending.timer);
       this.pending = null;
     }
     ++this.generation;
@@ -128,20 +129,27 @@ export class TenantController {
     this.cancel();
     const generation = this.generation;
     const abort = new AbortController();
-    const timer = setTimeout(() => {
-      abort.abort();
-      if (generation === this.generation) {
-        this.inFlight = null;
-        this.publish({ ...INITIAL_TENANT_STATE, status: "error" });
-      }
-    }, 4000);
-    this.pending = { abort, timer };
+    const pending = {
+      abort,
+      timer: null as ReturnType<typeof setTimeout> | null,
+    };
+    this.pending = pending;
+    const batch = beginVerification(abort.signal);
     const current = () =>
       generation === this.generation && !abort.signal.aborted;
     // Explicit selection/reset is a boundary. A routine same-context check is
     // not: retain the verified scope until evidence changes or the deadline fails.
     if (!retained) this.publish({ ...INITIAL_TENANT_STATE });
     try {
+      await batch.ready;
+      if (!current()) return;
+      pending.timer = setTimeout(() => {
+        if (generation === this.generation) {
+          this.inFlight = null;
+          this.publish({ ...INITIAL_TENANT_STATE, status: "error" });
+        }
+        abort.abort();
+      }, 4000);
       let identity = await this.gateway.actor(abort.signal);
       if (!current()) return;
       if (retained && !matches(identity))
@@ -235,8 +243,9 @@ export class TenantController {
       if (error instanceof TenantError && error.unauthenticated)
         this.unauthenticated();
     } finally {
-      clearTimeout(timer);
+      if (pending.timer !== null) clearTimeout(pending.timer);
       if (generation === this.generation) this.pending = null;
+      batch.release();
     }
   }
 }

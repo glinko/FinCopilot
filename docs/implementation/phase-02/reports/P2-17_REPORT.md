@@ -154,3 +154,25 @@ Final full current-source native checks, validated258-case PostgreSQL export,
 actual OIDC/focus/poll/EUR flow, frontend build and38-browser run remain pending
 at this checkpoint. No step closure, new hosted activation, merge or deployment
 is implied by these partial results. Load testing remains deferred.
+
+### Structural verification correction after R11
+
+R11 failed the existing Salaried periodic-verification selection check, without
+HTTP5xx. This showed that reducing report work alone could not guarantee the
+four-second metadata deadline behind a longer financial HTTP/body operation.
+The server's exclusive session/source authorization remains correct and unchanged.
+
+The client now reserves each complete metadata verification workflow. Admission
+waits for the current financial body and is bounded at15seconds; the existing
+four-second verification network deadline begins after admission. After4seconds
+without completed proof, sensitive content becomes invisible/inert/aria-hidden
+while preserving DOM/layout/drafts. Actual server proof is still required before
+unmasking. Real denial/identity changes clear authority as before. Financial
+request deadlines remain absolute, and no financial POST/write is retried.
+Explicit tenant-selection POST can run inside its metadata reservation without
+being retried. Pending presentation writes are cancelled on a mask; readonly
+preference verification can finish instead of cancelling its own proof.
+
+Local preflight before the final readonly-preference integration passed all304
+frontend tests in36files; focused admission/tenant/Workspace/Guard regressions
+also passed. The final full native carrier remains pending at this checkpoint.

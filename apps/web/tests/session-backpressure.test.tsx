@@ -6,6 +6,7 @@ import { SessionGuard } from "@/components/session-guard";
 import { TenantController } from "@/lib/tenant-controller";
 import { tenantGateway } from "@/lib/tenants";
 import { A, ACTOR, config } from "./tenant-fixtures";
+import { sessionFetch } from "@/lib/session-fetch";
 
 afterEach(() => vi.useRealTimers());
 const identity = () => ({
@@ -83,4 +84,53 @@ it("transient tenant metadata503 does not revoke an unchanged authenticated orga
   expect(controller.getSnapshot().status).toBe("ready");
   expect(controller.getSnapshot().scope).toBe(before);
   controller.stop();
+});
+
+it("starts the real session verification deadline after admission and still rejects a late network proof", async () => {
+  let delayed = false;
+  let finishFinancial!: (response: Response) => void;
+  let finishSession!: (response: Response) => void;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL) => {
+      if (input === "/synthetic-financial-read")
+        return new Promise<Response>((resolve) => {
+          finishFinancial = resolve;
+        });
+      if (delayed)
+        return new Promise<Response>((resolve) => {
+          finishSession = resolve;
+        });
+      return Response.json(identity());
+    }),
+  );
+  render(
+    <SessionGuard clearOnUnverified>
+      <Draft />
+    </SessionGuard>,
+  );
+  const input = await screen.findByLabelText("Verified draft");
+  await userEvent.type(input, "not authority after network deadline");
+  vi.useFakeTimers();
+  const financial = sessionFetch("/synthetic-financial-read", {
+    method: "POST",
+  });
+  await act(async () => {
+    await Promise.resolve();
+  });
+  delayed = true;
+  await act(async () => window.dispatchEvent(new Event("focus")));
+  await act(async () => vi.advanceTimersByTimeAsync(6000));
+  expect(screen.getByLabelText("Verified draft")).toBe(input);
+  expect(input).not.toBeVisible();
+  await act(async () => {
+    finishFinancial(Response.json({}));
+    await financial;
+  });
+  expect(finishSession).toBeTypeOf("function");
+  await act(async () => vi.advanceTimersByTimeAsync(4001));
+  expect(screen.queryByLabelText("Verified draft")).not.toBeInTheDocument();
+  expect(screen.getByText("Verifying your session")).toBeVisible();
+  await act(async () => finishSession(Response.json(identity())));
+  expect(screen.queryByLabelText("Verified draft")).not.toBeInTheDocument();
 });

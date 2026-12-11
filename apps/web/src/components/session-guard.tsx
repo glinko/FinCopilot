@@ -1,11 +1,21 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { useOptionalTenant } from "@/components/tenant-provider";
 import { signalTenantReset, subscribeTenantReset } from "@/lib/tenant-events";
 import { browserIdentity } from "@/lib/tenants";
 import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
 import { verificationFetch } from "@/lib/verification-fetch";
+import {
+  beginVerification,
+  getVerificationMasked,
+  subscribeVerificationMask,
+} from "@/lib/session-fetch";
 
 export function SessionGuard({
   children,
@@ -18,6 +28,11 @@ export function SessionGuard({
 }) {
   const [identityKey, setIdentityKey] = useState<string | null>(null);
   const [epoch, setEpoch] = useState(0);
+  const masked = useSyncExternalStore(
+    subscribeVerificationMask,
+    getVerificationMasked,
+    () => false,
+  );
   const valid = identityKey !== null;
   const signInPath =
     signInReturn === "/roadmap/"
@@ -31,11 +46,11 @@ export function SessionGuard({
     let pending: AbortController | null = null;
     function invalidate() {
       ++generation;
-      pending?.abort();
       busy = false;
       verifiedKey = null;
       setEpoch((value) => value + 1);
       setIdentityKey(null);
+      pending?.abort();
     }
     async function verify() {
       if (busy) return;
@@ -43,10 +58,14 @@ export function SessionGuard({
       const request = ++generation;
       const abort = new AbortController();
       pending = abort;
-      const timer = window.setTimeout(() => {
-        if (alive && request === generation) invalidate();
-      }, 4000);
+      const admission = beginVerification(abort.signal);
+      let timer: number | undefined;
       try {
+        await admission.ready;
+        if (!alive || request !== generation || abort.signal.aborted) return;
+        timer = window.setTimeout(() => {
+          if (alive && request === generation) invalidate();
+        }, 4000);
         const response = await verificationFetch("/api/auth/session", {
           cache: "no-store",
           signal: abort.signal,
@@ -72,7 +91,8 @@ export function SessionGuard({
       } catch {
         if (alive && request === generation) invalidate();
       } finally {
-        window.clearTimeout(timer);
+        if (timer !== undefined) window.clearTimeout(timer);
+        admission.release();
         if (request === generation) {
           busy = false;
           pending = null;
@@ -109,10 +129,31 @@ export function SessionGuard({
       <div
         key={epoch + ":" + (identityKey ?? "unverified")}
         hidden={!valid}
-        inert={!valid}
+        inert={!valid || masked}
+        aria-hidden={!valid || masked ? true : undefined}
+        style={masked ? { visibility: "hidden" } : undefined}
       >
         {clearOnUnverified && !valid ? null : children}
       </div>
+      {masked && valid && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1000,
+            display: "grid",
+            placeContent: "center",
+            padding: "2rem",
+            background: "var(--canvas, #f7f8fb)",
+            color: "var(--ink, #16283f)",
+          }}
+        >
+          <p>Verifying access…</p>
+          <p>Financial content stays hidden until verification completes.</p>
+        </div>
+      )}
       {!valid && (
         <main id="main" aria-live="polite">
           <h1>Verifying your session</h1>

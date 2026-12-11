@@ -17,6 +17,11 @@ import type {
   PresentationPreference,
 } from "@/lib/presentation";
 import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
+import {
+  beginVerification,
+  getVerificationMasked,
+  sessionFetch,
+} from "@/lib/session-fetch";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/transactions/canonical-record",
@@ -36,7 +41,10 @@ const initial: PresentationPreference = {
 function gateway(start = initial) {
   let state = { ...start };
   return {
-    read: vi.fn(async () => state),
+    read: vi.fn(async (signal: AbortSignal) => {
+      signal.throwIfAborted();
+      return state;
+    }),
     write: vi.fn(
       async (current: PresentationPreference, choice: PresentationChoice) => {
         expect(current.revision).toBe(state.revision);
@@ -310,6 +318,84 @@ it("ignores a late preference reply after session invalidation", async () => {
   expect(screen.getByLabelText("Confirmed mode")).toHaveTextContent(
     "CLASSIC:unverified",
   );
+});
+it("cancels a pending dirty switch when verification is masked without losing the confirmed layout or draft", async () => {
+  const api = await mounted({
+    start: { ...initial, choice: "MODERN", effective_mode: "MODERN" },
+    editor: true,
+  });
+  const draft = screen.getByLabelText("Financial draft");
+  await userEvent.type(draft, " changed");
+  await userEvent.selectOptions(screen.getByLabelText("View"), "CLASSIC");
+  await screen.findByRole("dialog", { name: "Keep your current edits" });
+  vi.useFakeTimers();
+  const verification = beginVerification(new AbortController().signal);
+  try {
+    await verification.ready;
+    await act(async () => vi.advanceTimersByTime(4000));
+    expect(getVerificationMasked()).toBe(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Confirmed mode")).toHaveTextContent(
+      "MODERN:0",
+    );
+    expect(draft).toHaveValue("original changed");
+    expect(screen.getByLabelText("View")).toBeDisabled();
+    expect(api.write).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => verification.release());
+    vi.useRealTimers();
+  }
+  await waitFor(() => expect(screen.getByLabelText("View")).toBeEnabled());
+  expect(getVerificationMasked()).toBe(false);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Confirmed mode")).toHaveTextContent("MODERN:0");
+  expect(draft).toHaveValue("original changed");
+  expect(api.write).not.toHaveBeenCalled();
+});
+it("retains a metadata reload through its own admission mask and starts the read deadline after queued financial work", async () => {
+  const api = await mounted({
+    start: { ...initial, choice: "MODERN", effective_mode: "MODERN" },
+    editor: true,
+  });
+  const draft = screen.getByLabelText("Financial draft");
+  await userEvent.type(draft, " retained");
+  let finish!: (response: Response) => void;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    ),
+  );
+  vi.useFakeTimers();
+  const financial = sessionFetch("/synthetic-financial-work");
+  try {
+    await act(async () => window.dispatchEvent(new Event(SESSION_VERIFIED)));
+    await act(async () => vi.advanceTimersByTime(4500));
+    expect(getVerificationMasked()).toBe(true);
+    expect(api.read).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText("Confirmed mode")).toHaveTextContent(
+      "MODERN:0",
+    );
+    expect(draft).toHaveValue("original retained");
+    await act(async () => {
+      finish(new Response("{}"));
+      await financial;
+    });
+    expect(api.read).toHaveBeenCalledTimes(2);
+    expect(api.read.mock.calls[1][0].aborted).toBe(false);
+    expect(getVerificationMasked()).toBe(false);
+    expect(screen.getByLabelText("View")).toBeEnabled();
+    expect(draft).toHaveValue("original retained");
+    expect(api.write).not.toHaveBeenCalled();
+  } finally {
+    finish(new Response("{}"));
+    await financial;
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
 });
 it("settles a pending custom save after provider unmount without awaiting another commit", async () => {
   const api = gateway();

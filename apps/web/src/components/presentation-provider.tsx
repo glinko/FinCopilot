@@ -20,6 +20,11 @@ import {
 } from "@/lib/presentation";
 import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
 import { subscribeTenantReset } from "@/lib/tenant-events";
+import {
+  beginVerification,
+  getVerificationMasked,
+  subscribeVerificationMask,
+} from "@/lib/session-fetch";
 import "./modern-presentation.css";
 
 export type PresentationEditor = {
@@ -202,7 +207,9 @@ export function PresentationProvider({
     const abort = new AbortController();
     request.current = abort;
     const task = (async () => {
+      const admission = beginVerification(abort.signal);
       try {
+        await admission.ready;
         const next = await gateway.read(
           AbortSignal.any([abort.signal, AbortSignal.timeout(4000)]),
         );
@@ -237,6 +244,8 @@ export function PresentationProvider({
             "Presentation could not be verified. The last confirmed layout is retained; reload before changing it.",
           );
         }
+      } finally {
+        admission.release();
       }
     })();
     reading.current = task;
@@ -250,6 +259,7 @@ export function PresentationProvider({
       const initial = current.current;
       if (
         !initial ||
+        getVerificationMasked() ||
         writing.current ||
         mustReload.current ||
         (choice === "MODERN" && !initial.modern_available)
@@ -283,6 +293,7 @@ export function PresentationProvider({
       setError("");
       const valid = () =>
         version === epoch.current &&
+        !getVerificationMasked() &&
         !abort.signal.aborted &&
         current.current?.principal_id === initial.principal_id &&
         signature() === originalProof;
@@ -376,6 +387,30 @@ export function PresentationProvider({
     window.addEventListener(SESSION_INVALID, invalidate);
     window.addEventListener(SESSION_VERIFIED, wake);
     const unsubscribe = subscribeTenantReset(invalidate);
+    const unsubscribeMask = subscribeVerificationMask(() => {
+      if (!getVerificationMasked()) {
+        void reload();
+        return;
+      }
+      // Cancel a mutation attempt permanently. A metadata reload must keep its
+      // admission lease while its own queue wait is temporarily masking access.
+      if (writing.current) {
+        ++generation.current;
+        request.current?.abort();
+        request.current = null;
+        writing.current = false;
+        reading.current = null;
+        afterCommit.current?.();
+        afterCommit.current = null;
+        answer("cancel");
+      }
+      mustReload.current = true;
+      setBusy(false);
+      setStatus("error");
+      setError(
+        "Access is being verified. Your last confirmed presentation and edits are retained.",
+      );
+    });
     return () => {
       window.clearTimeout(timer);
       ++generation.current;
@@ -387,8 +422,9 @@ export function PresentationProvider({
       window.removeEventListener(SESSION_INVALID, invalidate);
       window.removeEventListener(SESSION_VERIFIED, wake);
       unsubscribe();
+      unsubscribeMask();
     };
-  }, [invalidate, reload]);
+  }, [answer, invalidate, reload]);
   useEffect(() => {
     if (!question || !dialog.current) return;
     const element = dialog.current;
