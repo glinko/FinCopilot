@@ -504,6 +504,14 @@ MANUAL_IDENTITIES = {
 ANALYTICS_IDENTITIES = {
     (
         "tests.backend.integration.test_analytics_scope",
+        "test_owner_header_metadata_prunes_only_ineligible_hydration_under_real_rls",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
+        "test_empty_filtered_header_pages_keep_cursor_and_revision_correction_fence",
+    ),
+    (
+        "tests.backend.integration.test_analytics_scope",
         "test_owner_views_use_only_current_authorized_source_kind[personal]",
     ),
     (
