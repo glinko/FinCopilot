@@ -23,7 +23,7 @@
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--line);
 }
-.review-record-list h3 {
+.review-record-list h4 {
   font-size: 1.05rem;
   margin: 0 0 0.5rem;
 }

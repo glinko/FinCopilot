@@ -28,10 +28,10 @@ test.afterEach(async ({ request }) => {
 async function openReview(page: Page) {
   await page.goto("/review");
   await page
-    .getByLabel("Organization", { exact: true })
+    .getByRole("combobox", { name: "Organization", exact: true })
     .selectOption(REVIEW_TENANT);
   await page
-    .getByLabel("Workspace", { exact: true })
+    .getByRole("combobox", { name: "Workspace", exact: true })
     .selectOption(REVIEW_PERSONAL);
   await expect(
     page.getByRole("heading", { name: "Transaction relationships" }),
@@ -42,7 +42,7 @@ async function openReview(page: Page) {
 }
 async function choosePlan(page: Page) {
   await page
-    .getByLabel("Commitment plan", { exact: true })
+    .getByRole("combobox", { name: "Commitment plan", exact: true })
     .selectOption(REVIEW_PLAN);
   await expect(
     page.getByRole("heading", { name: "bill · confirmed" }),
@@ -70,7 +70,9 @@ test("Review shares real decision surfaces across both presentations and remains
       document.body.style.zoom = "";
     });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.getByLabel("View", { exact: true }).selectOption(mode);
+    await page
+      .getByRole("combobox", { name: "View", exact: true })
+      .selectOption(mode);
     if (mode === "MODERN") {
       await expect(page.locator(".app-frame")).toHaveClass(
         /presentation-modern/,
@@ -173,7 +175,7 @@ test("equal-amount relationship suggestion remains unconfirmed until explicit re
     page.getByText("No heuristic match is auto-confirmed.", { exact: false }),
   ).toBeVisible();
   await expect(
-    page.getByLabel("Relationship decision", { exact: true }),
+    page.getByRole("combobox", { name: "Relationship decision", exact: true }),
   ).toHaveValue("rejected");
   await expect(
     page.getByRole("button", { name: "Save relationship decision" }),
@@ -212,10 +214,10 @@ test("a manually proposed financing relationship remains a candidate and require
   await openReview(page);
   await page.getByRole("button", { name: "Suggest a relationship" }).click();
   await page
-    .getByLabel("Relationship type", { exact: true })
+    .getByRole("combobox", { name: "Relationship type", exact: true })
     .selectOption("financing");
   await page
-    .getByLabel("Source transaction", { exact: true })
+    .getByRole("combobox", { name: "Source transaction", exact: true })
     .selectOption(REVIEW_PAYMENT);
   await page
     .getByLabel("Proposed matched amount (USD)", { exact: true })
@@ -257,12 +259,22 @@ test("captured recurring evidence requires explicit local refresh and confirming
     .click();
   await expect(
     page.getByText(
-      "The stored evidence needs a local refresh before this pattern can be reviewed.",
+      "The stored evidence needs a local refresh before this pattern can be confirmed. You can still pause, dismiss or end it explicitly.",
     ),
   ).toBeVisible();
   await expect(
-    page.getByLabel("Recurring decision", { exact: true }),
+    page.getByRole("combobox", { name: "Recurring decision", exact: true }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole("option", {
+      name: "Confirm recurring pattern",
+      exact: true,
+    }),
   ).toBeDisabled();
+  for (const name of ["Pause", "Dismiss suggestion", "Mark ended"]) {
+    await expect(page.getByRole("option", { name, exact: true })).toBeEnabled();
+  }
+  expect(fixture.seriesWrites).toHaveLength(0);
   await page
     .getByRole("button", { name: "Refresh local recurring evidence" })
     .click();
@@ -274,6 +286,15 @@ test("captured recurring evidence requires explicit local refresh and confirming
   await page
     .getByRole("button", { name: "Review pattern Synthetic monthly service" })
     .click();
+  await expect(
+    page.getByRole("option", {
+      name: "Confirm recurring pattern",
+      exact: true,
+    }),
+  ).toBeEnabled();
+  await page
+    .getByRole("combobox", { name: "Recurring decision", exact: true })
+    .selectOption("confirmed");
   await page
     .getByLabel("Amount override (USD)", { exact: true })
     .fill("90071992547409.93");
@@ -324,7 +345,7 @@ test("commitment edit saves exact values then an explicit payment link remains p
   });
   await page.getByRole("button", { name: "Review payment link" }).click();
   await page
-    .getByLabel("Stored payment", { exact: true })
+    .getByRole("combobox", { name: "Stored payment", exact: true })
     .selectOption(REVIEW_PAYMENT);
   await page
     .getByRole("checkbox", {
@@ -371,7 +392,9 @@ test("conflicted commitment draft is retained and cannot be replayed from presen
     page.getByRole("button", { name: "Save commitment" }),
   ).toBeDisabled();
   expect(fixture.occurrenceWrites).toHaveLength(1);
-  await page.getByLabel("View", { exact: true }).selectOption("MODERN");
+  await page
+    .getByRole("combobox", { name: "View", exact: true })
+    .selectOption("MODERN");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Cancel switching" }).click();
   await expect(
@@ -388,7 +411,7 @@ test("missing server calendar remains explicitly unavailable and a denied source
   );
   await openReview(page);
   await page
-    .getByLabel("Commitment plan", { exact: true })
+    .getByRole("combobox", { name: "Commitment plan", exact: true })
     .selectOption(REVIEW_PLAN);
   await expect(
     page.getByText(/Calendar unavailable. The server could not establish/),
@@ -404,7 +427,7 @@ test("missing server calendar remains explicitly unavailable and a denied source
   await expect(page.getByText(/candidate · 90071992547409.93 USD/)).toHaveCount(
     0,
   );
-  await expect(page.getByLabel("Commitment plan", { exact: true })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole("combobox", { name: "Commitment plan", exact: true }),
+  ).toHaveCount(0);
 });

@@ -241,7 +241,7 @@ export function ReviewCommitments({
       className="panel review-commitments"
       aria-labelledby="review-commitments-title"
     >
-      <h2 id="review-commitments-title">Upcoming commitments</h2>
+      <h3 id="review-commitments-title">Upcoming commitments</h3>
       <p>
         Review dated planning records for this workspace. A recurring pattern is
         a suggestion; it becomes a commitment only after your confirmation. No
@@ -343,10 +343,10 @@ export function ReviewCommitments({
                 <ul className="review-record-list">
                   {calendarRows.map((o) => (
                     <li key={o.id}>
-                      <h3>
+                      <h4>
                         {o.kind.replaceAll("_", " ")} ·{" "}
                         {o.effective_state.replaceAll("_", " ")}
-                      </h3>
+                      </h4>
                       <p>
                         Calendar:{" "}
                         {calendarEntries
@@ -446,7 +446,10 @@ export function ReviewCommitments({
           proof={() => proofRef.current}
           saved={saved}
           denied={invalidate}
-          close={() => setEditor(null)}
+          close={(refresh = false) => {
+            setEditor(null);
+            if (refresh) reload();
+          }}
         />
       )}
     </section>
@@ -480,7 +483,7 @@ function CommitmentEditor({
   proof: () => string | null;
   saved: () => void;
   denied: () => void;
-  close: () => void;
+  close: (refresh?: boolean) => void;
 }) {
   const [baseline] = useState(initialPlan);
   const [input, setInput] = useState<OccurrenceInput>(() => ({
@@ -750,7 +753,7 @@ function CommitmentEditor({
     save,
     discard: () => {
       setDirty(false);
-      close();
+      close(uncertain);
     },
   });
   const moneyPattern = "(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,2})?";
@@ -1017,7 +1020,7 @@ function CommitmentEditor({
         disabled={busy}
         onClick={() => {
           if (!dirty || window.confirm("Discard this commitment draft?"))
-            close();
+            close(uncertain);
         }}
       >
         Close draft

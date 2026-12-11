@@ -101,7 +101,7 @@ it("uses the server calendar order and overdue qualification without calling an 
   value.calendar.prepared.calendar[0].presentation = "overdue_unmatched";
   state.read.mockResolvedValue(value);
   await open();
-  const rows = screen.getAllByRole("heading", { level: 3 });
+  const rows = screen.getAllByRole("heading", { level: 4 });
   expect(rows.map((row) => row.textContent)).toEqual([
     "bill · confirmed",
     "expected income · confirmed",
@@ -203,6 +203,30 @@ it("preserves a rejected edit draft and blocks replay after uncertain result", a
     expect(await state.draft!.save!()).toBe(false);
   });
   expect(state.write).toHaveBeenCalledTimes(1);
+  const before = state.inventory.mock.calls.length;
+  let release!: (value: unknown) => void;
+  state.inventory.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+  );
+  const discard = vi.spyOn(window, "confirm").mockReturnValue(true);
+  await userEvent.click(screen.getByRole("button", { name: "Close draft" }));
+  await waitFor(() =>
+    expect(state.inventory.mock.calls.length).toBe(before + 1),
+  );
+  expect(
+    screen.queryByRole("button", { name: "Add commitment" }),
+  ).not.toBeInTheDocument();
+  await act(async () =>
+    release({ plans: [plan()], accounts: [account], accountsLimited: false }),
+  );
+  expect(
+    await screen.findByRole("button", { name: "Add commitment" }),
+  ).toBeVisible();
+  expect(state.write).toHaveBeenCalledTimes(1);
+  discard.mockRestore();
 });
 it("requires explicit confirmation again after changing an amount and registers a dirty protected draft", async () => {
   await edit();

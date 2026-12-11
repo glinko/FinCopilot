@@ -1382,12 +1382,7 @@ function ReviewWorkspace({ workspace }: { workspace: Workspace }) {
             key={`recurring:${queryKey}:${generation}`}
             context={context}
           />
-          <section
-            id="review-commitments"
-            className="review-section"
-            aria-labelledby="review-commitments-title"
-          >
-            <h3 id="review-commitments-title">Upcoming commitments</h3>
+          <div id="review-commitments" className="review-section">
             <ReviewCommitments
               key={`commitments:${generation}`}
               tenant={tenantScope}
@@ -1395,7 +1390,7 @@ function ReviewWorkspace({ workspace }: { workspace: Workspace }) {
               current={isCurrent}
               denied={denied}
             />
-          </section>
+          </div>
         </>
       )}
     </div>
