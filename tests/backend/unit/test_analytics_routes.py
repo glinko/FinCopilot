@@ -60,6 +60,7 @@ ENDPOINTS = (
     "trends",
     "readiness",
     "evidence/page",
+    "evidence/metric",
     "evidence/resolve",
 )
 
@@ -68,6 +69,10 @@ def body(endpoint, **changes):
     extra = {
         "trends": {"previous_start": "2026-10-01", "previous_end_exclusive": "2026-11-01"},
         "readiness": {"metric_id": "gross_spending"},
+        "evidence/metric": {
+            "source_revision": "d" * 64,
+            "transaction_ids": [str(UUID(int=4))],
+        },
         "evidence/resolve": {
             "reference": {
                 "kind": "owner",

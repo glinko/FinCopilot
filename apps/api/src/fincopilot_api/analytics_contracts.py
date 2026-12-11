@@ -522,6 +522,22 @@ class OwnerEvidencePage(ApiModel):
         )
 
 
+class OwnerMetricEvidenceResponse(ApiModel):
+    """Current source facts for IDs from one exact metric contribution window.
+
+    Bank amounts are not bucket amounts: allocations, linked refunds and
+    economic exclusions remain the authoritative producer's separate result.
+    """
+
+    items: tuple[FinancialRecord, ...] = Field(min_length=1, max_length=25)
+    evidence: tuple[EvidenceRef, ...] = Field(min_length=1, max_length=25)
+    scope_key: Revision
+    authority_revision: Revision
+    source_revision: Revision
+    truncated: bool
+    coverage: Literal["bounded_local_window"] = "bounded_local_window"
+
+
 class RecipientEvidencePage(ApiModel):
     items: tuple[BusinessProjection, ...] = Field(max_length=100)
     evidence: tuple[EvidenceRef, ...] = Field(max_length=100)

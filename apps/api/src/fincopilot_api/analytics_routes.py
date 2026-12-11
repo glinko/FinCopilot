@@ -3,6 +3,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
+from hmac import compare_digest
 from typing import Literal
 from uuid import UUID
 
@@ -20,6 +21,8 @@ from fincopilot_api import (
     analytics_readiness,
     analytics_scope,
     balance_analytics,
+    economic_contributions,
+    financial_history,
     income_cashflow,
     period_trends,
     spending_analytics,
@@ -28,6 +31,7 @@ from fincopilot_api.analytics_contracts import (
     BalanceResponse,
     CashflowResponse,
     OwnerEvidencePage,
+    OwnerMetricEvidenceResponse,
     ReadinessResponse,
     SpendingResponse,
     TrendsResponse,
@@ -37,12 +41,14 @@ from fincopilot_api.analytics_scope import (
     EvidenceRef,
     OwnerSelection,
     date_only_value,
+    digest,
 )
 from fincopilot_api.business_projection_routes import recipient_operation
 from fincopilot_api.contracts import ApiModel, ErrorEnvelope
 from fincopilot_api.finance_routes import CurrentUser
 from fincopilot_api.financial_history import FinancialRecord
 from fincopilot_api.tenancy import VerifiedTenantTransaction
+from fincopilot_api.workspace_authorization import WorkspaceScope
 from fincopilot_api.workspace_routes import SelectedTenant
 
 router = APIRouter(
@@ -103,6 +109,18 @@ class OwnerEvidenceRequest(OwnerRequest):
         if self.reference.kind != "owner":
             raise ValueError("Owner evidence required")
         return self
+
+
+class OwnerMetricEvidenceRequest(OwnerRequest):
+    source_revision: str = Field(pattern=r"^[a-f0-9]{64}$")
+    transaction_ids: tuple[UUID, ...] = Field(min_length=1, max_length=25)
+
+    @field_validator("transaction_ids")
+    @classmethod
+    def unique_transactions(cls, value: tuple[UUID, ...]) -> tuple[UUID, ...]:
+        if len(set(value)) != len(value):
+            raise ValueError("Unique metric contribution IDs required")
+        return value
 
 
 def metric_profile(request: Request) -> MetricProfile | None:
@@ -209,6 +227,58 @@ async def evidence_page(
     async with owner_operation(request, principal, tenant, value.query) as (context, selection):
         result = await analytics_scope.owner_records(context, selection, value.cursor, value.limit)
         return OwnerEvidencePage.from_domain(result)
+
+
+@router.post(
+    "/evidence/metric",
+    response_model=OwnerMetricEvidenceResponse,
+    operation_id="read_owner_metric_evidence",
+)
+async def metric_evidence(
+    request: Request,
+    principal: CurrentUser,
+    tenant: SelectedTenant,
+    value: OwnerMetricEvidenceRequest,
+) -> OwnerMetricEvidenceResponse:
+    async with owner_operation(request, principal, tenant, value.query) as (context, selection):
+        # Replay the very same bounded canonical contribution collector used by
+        # spending/cashflow. A history-page hash or report evaluation timestamp
+        # cannot stand in for this source revision. The existing source/authority
+        # locks remain held through the response's current record projections.
+        window = await economic_contributions.contributions(context, selection)
+        if not compare_digest(window.revision, value.source_revision):
+            raise FinancialConflict("Metric source revision changed")
+        current_ids = {item.record.posting.id for item in window.items}
+        if not set(value.transaction_ids) <= current_ids:
+            raise FinancialAccessDenied("Metric evidence unavailable")
+        scope = WorkspaceScope(selection.tenant, "unified", selection.query.workspace_ids)
+        items = tuple(
+            [
+                await financial_history.record(context, scope, identity)
+                for identity in value.transaction_ids
+            ]
+        )
+        if any(not analytics_scope.eligible(item, selection) for item in items):
+            raise FinancialAccessDenied("Metric evidence unavailable")
+        selection = await analytics_scope.current_owner(context, selection)
+        return OwnerMetricEvidenceResponse(
+            items=items,
+            evidence=tuple(
+                EvidenceRef(
+                    kind="owner",
+                    object_id=item.transaction.id,
+                    scope_key=selection.scope_key,
+                    revision=digest(
+                        "owner-evidence-v1", selection.scope_key, item.model_dump(mode="json")
+                    ),
+                )
+                for item in items
+            ),
+            scope_key=selection.scope_key,
+            authority_revision=selection.authority_revision,
+            source_revision=window.revision,
+            truncated=window.truncated,
+        )
 
 
 @router.post(
