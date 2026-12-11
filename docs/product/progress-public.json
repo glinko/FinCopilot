@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "Fourteen of 52 listed Phase 2 steps are verified; 38 remain pending. P2-12 provides qualified baseline liquidity under its own explicit metric policy and separate conditional income. P2-14 completes all ten deterministic insight families and protected feedback. Internal services; API/UI delivery, operational policies, hosted coverage, mandatory percentage and independent phase acceptance remain separate. Load testing is deferred."
+      "Nineteen of 52 listed Phase 2 steps are verified;30 pending and3 partial steps remain. Business/Unified and first shared Modern Present/Past are verified in source. Hosted Modern remains unavailable until separately authorized activation. Mandatory percentage, load testing and independent phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -438,6 +438,16 @@
       "accepted": true,
       "evidence": "implementer-verified-classic-today-scoped-analytics-and-liquidity",
       "revision": "1516fb54fb31893b7da23a4500af6ae1df1ea6b3"
+    },
+    "P2-17": {
+      "accepted": true,
+      "evidence": "implementer-verified-business-unified-and-granted-only-dashboards",
+      "revision": "9c3848d974c47bc3519dea1353697b5a33b8d07a"
+    },
+    "P2-27": {
+      "accepted": true,
+      "evidence": "implementer-verified-shared-modern-present-past-and-guarded-drafts",
+      "revision": "9c3848d974c47bc3519dea1353697b5a33b8d07a"
     }
   },
   "report_summaries": {
@@ -489,7 +499,7 @@
     "P2-14": "Verified all ten producer-backed families, including dated reserve/nominal cash shortfall from actual P2-12. Typed evidence, priority, invalidation, stable dismissal across equal balance observations and protected feedback/review history.",
     "P2-15": "Verified Owner/recipient/lifecycle API, exact string Money and typed client; separate customer-owned Sandbox agreement/source rights, bounded staff delegation/read/audit and protected restore quarantine. Normal step closure; phase acceptance remains independent.",
     "P2-16": "Verified CLASSIC Personal/Household Today over actual scoped analytics: exact qualified balances, income/spending/cash movement, saved insights and optional saved-plan liquidity. Primary excludes future income; conditional assumptions remain separate. Current Owner authorization, explicit selection and unknown/error states pass. Source delivery is separate from deployment and phase acceptance.",
-    "P2-17": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-17": "Verified Owner Business/Unified dashboards over existing exact server metrics, with separate financial contexts/currencies and source ownership. Actual recipients see only selected granted expense portions and allowed evidence; uncertain overlap withholds totals. No profit, free-business-cash or whole-business inference.",
     "P2-18": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-19": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-20": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -497,8 +507,8 @@
     "P2-22": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-23": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-26": "Account-wide presentation preference with concurrent-edit protection, stable defaults and safe fallback. Shared financial view and navigation contracts are verified; MODERN screens remain P2-27 and are unavailable in this release.",
-    "P2-27": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-26": "Verified account-wide presentation metadata and shared contracts, now reused by the first P2-27 consumer. Hosted Modern remains unavailable until separate protected activation; tenant presets and whole-phase parity retain their own tasks.",
+    "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; Future and PROFESSIONAL remain unavailable. Hosted activation and whole-phase parity are separate.",
     "P2-28": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-29": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-30": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -673,6 +683,18 @@
     ],
     "P2-41": [
       "Minimum slice verified within current P2-15 native API/authority/restore regression; this is not full-task acceptance."
+    ],
+    "P2-17": [
+      "Runtime source 5c9f4c0: 305 frontend cases, types/lint/build/OpenAPI/client; exact application/scenario source bytes revalidated at 9c3848d.",
+      "38 Chromium scenarios passed, including scope denials/late replies, recipient overlap/revocation and responsive presentation/draft regressions.",
+      "Actual isolated Keycloak/PostgreSQL: Modern defaults/persistence/fallback, recipient minimal summary/revocation, Salaried retention and MultipleBusiness/Unified/EUR flows passed.",
+      "Fresh 1598 backend unit cases and 258 actual restricted PostgreSQL analytics task cases passed; existing worker/recovery results remain historical."
+    ],
+    "P2-27": [
+      "Runtime source 5c9f4c0: 305 frontend cases, types/lint/build/OpenAPI/client; exact application/scenario source bytes revalidated at 9c3848d.",
+      "38 Chromium scenarios passed, including scope denials/late replies, recipient overlap/revocation and responsive presentation/draft regressions.",
+      "Actual isolated Keycloak/PostgreSQL: Modern defaults/persistence/fallback, recipient minimal summary/revocation, Salaried retention and MultipleBusiness/Unified/EUR flows passed.",
+      "Fresh 1598 backend unit cases and 258 actual restricted PostgreSQL analytics task cases passed; existing worker/recovery results remain historical."
     ]
   },
   "limitations": {
@@ -852,7 +874,9 @@
       "Ready financial calculations have actual PostgreSQL/API evidence; browser fixtures establish presentation behavior, not live provider support. No review deployment or phase acceptance follows."
     ],
     "P2-17": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Business source reports do not automatically include private-source allocations; Unified preserves source ownership and currencies.",
+      "Recipient summaries cover only the current selected grant page; unknown overlap withholds totals. No source account, hidden remainder, category, profit or bank completeness inference.",
+      "Load testing is deferred; mobile density/Classic control affordance remain visible polish follow-ups. No deployment or phase acceptance."
     ],
     "P2-18": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -876,12 +900,15 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-26": [
-      "MODERN rendering and activation require P2-27; PROFESSIONAL is unsupported.",
+      "P2-27 source verifies the first Modern consumer; hosted activation stays separate. PROFESSIONAL is unsupported.",
       "Financial dashboard integration and tenant presets retain their own verification gates.",
       "Implementation completion is separate from main integration, phase acceptance and review deployment."
     ],
     "P2-27": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Hosted Modern remains unavailable; this source verification does not activate the protected rollout.",
+      "Future, PROFESSIONAL and whole-Phase 2 capability parity retain their later delivery/integration tasks.",
+      "Responsive evidence uses Chromium at 320/390/768/1440 and CSS zoom 200%; physical Safari/real browser zoom and load benchmarks are not claimed.",
+      "Nonblocking polish: dense narrow first viewport, compact Future label, and brand wrapping at CSS zoom 200%."
     ],
     "P2-28": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -971,6 +998,7 @@
     }
   ],
   "changelog": [
+    "2026-12-10: P2-17 Business/Unified and P2-27 first Modern Present/Past closed implementer_verified on synthetic evidence.19 of 52 listed steps closed,30 pending and3 partial; main/runtime publication and independent Phase 2 acceptance remain separate.",
     "2026-12-10: P2-16 CLASSIC Today verified after integrating P2-15 and preserving both sealed migration branches. Actual unit/web/browser/OIDC/upgrade/restore/PG-broker evidence retained; MODERN, runtime publication and independent Phase2 acceptance remain separate.",
     "2026-12-09: P2-15 implementer_verified at0c3dbc0:1566units/361PG-broker cases and clean/upgrade/protectedrestore pass.15 of52 listed steps closed; minimum P2-31/38/41 slices remain partial. No runtime rollout or phase closure implied.",
     "2026-12-09: P2-12 baseline liquidity and final P2-14 shortfall family verified at 28d4aa2. 1,410units/315 PG/broker cases, 24 focused cases and clean/upgrade/privacyrestore pass.14 of 52 listed steps closed; source metadata, rollout and phase acceptance remain separate.",
@@ -1025,6 +1053,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-16"
+    "checkpoint": "P2-27"
   }
 }

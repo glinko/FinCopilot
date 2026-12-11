@@ -1,6 +1,6 @@
 # P2-17 â€” Business and Unified dashboards
 
-Status: in_progress. Base/main9d95ef9aca5febdb631c2efb63943b5f18ce7486.
+Status: completed; closure mode implementer_verified. Base/main9d95ef9aca5febdb631c2efb63943b5f18ce7486.
 Branch/worktree: codex/p2-17-business-unified,
 `C:/Users/admin/.codex/worktrees/p217-business-unified/FinCopilot`.
 
@@ -93,8 +93,9 @@ shared shell/Today/DemoPanel and manifest edits were serialized in this worktree
 Source consumer commit5b0d3be and formatting-only fcb34d6 are intermediate
 candidates, not final passing evidence. No main/push/runtime action was performed.
 
-New Owner/recipient adapters reuse three current Owner reports or the distinct
-recipient summary, never fallback synthetic DTOs. ContextDashboard renders exact
+The final Owner adapter consumes balances/cashflow with canonical nested
+spending. The recipient adapter uses only the distinct recipient summary;
+neither supplies fallback synthetic DTOs. ContextDashboard renders exact
 server metrics by context/currency and source account ownership; no client sums,
 profit, tax, free-business-cash or FX claims. GrantedBusinessSummary selects only
 current list-page grants and renders backend verified totals/groups/links.
@@ -187,3 +188,130 @@ actual Redis expiry. No unexpected5xx occurred. The next web stage stopped only
 at prefer-const on the admission timer. That declaration is corrected; complete
 local ESLint passes with the pre-existing review-profile warning unchanged.
 The final current-source native carrier must still complete all remaining gates.
+
+
+## Final source-bound verification and delegated closure
+
+Status: completed. Closure mode: implementer_verified.
+Final validation carrier: `9c3848d974c47bc3519dea1353697b5a33b8d07a`; native source digest
+`ef4c71844a3ffa148f7c9d16bd464dc393c0535cba248016f3155ea3444fb367`. Application/scenario revision
+`5c9f4c0fae2ac4edb2064f084adf946b67300389` was actually exercised for OIDC, web/build and 38 browsers;
+those exact runtime and scenario bytes are unchanged in the final carrier.
+Only two expected testcase counters in a repository control fixture changed.
+Retained successes are explicitly marked in the native record with original
+source binding and log hashes. Python, PostgreSQL and static checks ran fresh
+on the final carrier. Closure follows
+STEP_ACCEPTANCE_POLICY.md and the explicit maintainer parallel continuation.
+No unresolved material question/deviation remains; this is not independent phase
+acceptance or a deployment. [Machine-readable evidence](P2-17_27_NATIVE_EVIDENCE.json).
+
+All checks used isolated owned synthetic resources on the existing dev VM,
+with pinned Node24.22.3/pnpm10.34.9/Python3.12 and frozen locks. R13 actually ran
+OIDC, web/build and the 38 browser scenarios. R14 changed only two expected
+counters in a repository control fixture, verified every other application and
+scenario source byte unchanged, then ran current Python/PostgreSQL/static gates.
+The native record explicitly retains original source bindings and log hashes.
+
+Failed records remain preserved. R1/R3/R4 exposed locator and post-reset fixture
+assumptions; R2 exposed the actual frame-before-React-commit race. R5 correctly
+denied a Unified selection containing a previously revoked source. The positive
+case now uses a fresh synthetic Owner with exactly three authorized contexts.
+
+R6–R8 exposed duplicate expensive report reads and the total analytics deadline:
+spending returned HTTP200 after5657ms; cashflow was then cancelled. The consumer now
+uses canonical nested spending from cashflow. Bounded current-version headers
+avoid irrelevant detail hydration without changing source pagination or RLS.
+R9 passed 258 PostgreSQL cases but the exact evidence registry correctly rejected
+the two new unregistered names; both are now mandatory, with every old identity
+retained. R10 exposed an extra direct helper GET/session bypassing the UI queue;
+the scenario now observes the actual UI verification response instead.
+
+R11 exposed the structural verification-queue failure in Salaried without HTTP 5xx.
+Current client reservations wait for the running financial body and reserve each
+complete metadata workflow. Admission is bounded at 15 seconds; the original 4-second
+verification network deadline starts after admission. Without completed proof,
+content is invisible/inert/aria-hidden after 4 seconds while DOM/layout/drafts stay
+intact. Actual server proof is required before unmasking; actual denial still
+clears authority. Readonly preference verification survives its own mask;
+pending presentation writes are cancelled permanently and never auto-resumed.
+
+R12 passed actual OIDC but stopped on a timer prefer-const lint error. R13 passed
+OIDC, 305 frontend cases, build and 38 browsers, then repository controls exposed
+two remaining old expected counters 256/368. R14 corrects them to 258/370 and
+passes the validated current profile. No assertion, SQL deadline or financial
+request deadline was weakened. Worker370 is a required inventory, not a run.
+
+| Check / exact command | Exit | Actual result |
+|---|---|---|
+| `.venv/bin/python scripts/verify-tenant-identity.py` |0|Actual isolated OIDC/PKCE/registration, principal defaults/save/reload/fallback, canonical transaction parity, strict recipient summary/revocation, Salaried retention for 16 seconds and explicit post-reset Owner selection, two businesses/Unified/EUR, plus the same Unified DOM retained through focus and 16 seconds including a session poll; zero unexpected server5xx. |
+| `.venv/bin/python scripts/ci-check.py web` |0|305 frontend cases/36 files; API/client/web types, lint, actual OpenAPI/generated client and production build. One pre-existing unused error-variable lint warning in review-profile.mjs retained. |
+| `.venv/bin/python scripts/verify-tenant-frontend.py` |0|38 Chromium scenarios; exact large Money, denials/late reads, grants/duplicates/withheld/revoke, actual draft Save/Discard/Cancel and current responsive states. |
+| Existing scanner-control verifier + `gitleaks git --redact=100 --no-banner --log-opts=9d95ef9..HEAD` |0|Controls passed; redacted findings[]; no threshold changes. |
+| `.venv/bin/python scripts/check_repository.py` / source binding |0|Hygiene and exact source binding preserved; no tracked generated-file drift. |
+| `.venv/bin/python scripts/ci-check.py python` |0|1598 current backend unit cases, repository/infrastructure checks, Ruff/format/mypy and frozen-lock validation. |
+| `.venv/bin/python scripts/verify-backend.py --isolated-only --task-checks --evidence-dir /srv/fincopilot/deployment-records/p21727-r14-backend` |0|258actual current PostgreSQL task cases, including two new hydration/cursor/correction regressions; source-bound sanitized receipts retained. |
+
+The financial domain, worker, migration and lock bytes are unchanged. The API
+prunes ineligible detail hydration within the original bounded header window,
+retains current-source/RLS/eligibility checks and versions the window digest.
+Current Python and PostgreSQL checks were rerun after that compatible optimization. No applied migration, role, grant, source
+fact, consent/retention/provider contract, SQL/pool/financial deadline or hosted
+flag is altered. The explicit bounded verification admission/masking behavior is
+documented in TODAY_PRESENTATION.md and PRESENTATION_CONTRACT.md; it never grants
+authority from retained intent or stale data. After a saved draft, the provider waits for a real parent/child layout
+commit, not a frame callback. A late save after unmount settles false without a
+preference write; the 19-case mode suite includes this regression.
+
+Rendered review: seven actual R13 Chromium captures at 320/390/768/1440 and CSS zoom 200%,
+keyboard focus/navigation, exact huge Money and truthful unknown/partial/denied
+states. The impeccable subagent reviewed full pages and initial viewports.
+Physical Safari/native browser zoom and measured load/SLO claims were not made.
+A Windows repository-harness preflight had two errors from its Linux-only
+`.venv/bin/python` path (21 platform skips); no product assertion was relaxed.
+The authoritative Linux repository controls subsequently passed with their
+existing platform skip, followed by 1598 zero-skip backend unit cases. Broker
+and recovery receipts remain historical: task/event/transport code is unchanged,
+and no worker 370-case run is claimed. The changed Owner history reader has no
+references in `workers/` or `apps/api/src/fincopilot_api/worker`; relevant current
+Owner/recipient, race, HTTP and privacy behavior is in the 258-case PostgreSQL run.
+Visible nonblocking follow-ups: narrow-page density, Classic filter affordance,
+compact Future label and brand wrapping under CSS zoom 200%.
+
+Migration/rollback: no migration, source fact rewrite, new grant or financial
+state reset is required. A code rollback keeps protected Modern availability off;
+existing preference data remains valid and versioned read caches are recomputed.
+No cancelled editor save or preference write is automatically replayed.
+
+### Documentation impact and handoff
+
+| Trigger | Artifacts / action | Disposition |
+|---|---|---|
+| New scoped dashboard consumer | ANALYTICS_API.md, task report and tests |done; compatible API, no new semantics/schema |
+| First shared presentation | PRESENTATION_CONTRACT.md, DESIGN_SYSTEM.md, UI_FOUNDATION.md, Modern plan and P2-27 report |done; same engine/DOM, safe drafts, hosted-off |
+| Verified step closure | Manifest, phase README, ROADMAP and public progress catalogue |done; implementer_verified; 19 listed steps, checkpoint P2-27; runtime publication separate |
+| Future phase readiness | Existing Phase3 provisional/Phase4 planning |assessed; no new cross-phase financial contract or approved mandatory percentage. Existing maintainer sequencing retained |
+| Load/performance and visual refinements | Existing deferred benchmarks and later UI polish |deferred visibly; not passing evidence or a security/financial waiver |
+
+No new credentials or maintainer action is needed for this batch. Next eligible
+root continuation is P2-18; later Modern Future/whole-phase parity and partial
+P2-31/38/41 remain with their own tasks. This run stops after the two authorized
+steps. Main merge, push, deployment and hosted availability were not performed.
+
+
+### Criterion-level evidence
+
+| Criterion | Actual evidence / scope |
+|---|---|
+| F2-002 | Current native OIDC BusinessA/B source/group/amount isolation;46 adapter cases and responsive browser context switches. Grant/business bounds use the separate recipient API. |
+| F2-004 | Actual minimal840USD granted expense from a1200USD mixed source; strict eight fields, no360USD private remainder/account/source identity, current recipient-only paths and withdrawal404. |
+| F2-005 | Fresh actual Owner has exactly3authorized contexts; Unified retains per-context USD/EUR and explicit EUR narrowing. Existing revoked-source selection correctly denies rather than expanding authority. |
+| F2-006/F2-020 | Current exact arithmetic/allocation units and fresh restricted PostgreSQL analytics/contribution checks passed; UI preserves actual API Money/IDs, >2^53exact strings, split expenses and backend deduplication. No frontend sums. |
+| F2-058 | Source-qualified cash/activity labels; browser and actual business checks reject profit/taxable-income/combined-spendable claims. |
+| RECIP-01/02 | Actual grant summary and consent withdrawal;120+30USD/proven duplicate/unproven overlap/denied and late-read cases, plus fresh restricted PostgreSQL recipient tests. No grant/source expansion. |
+| UI-01 |38 actual Chromium scenarios and viewed 320/390/768/1440/CSSzoom200 captures; keyboard/focus and real loading/empty/unknown/partial/denied/conflict/error handling. Physical Safari not claimed. |
+| MOD-04 | Current implemented contexts reuse one tree/engine; actual Business/Unified are exercised under the fresh principal's Modern default. Full later Phase 2 capability parity remains its defined integrated/phase requirement. |
+| USR-04/09/14/15 AC1/2/3 | Assigned consumer integration: explicit scope/current Owner authority, source ownership/currency separation, exact retained allocations/minimal grants, qualified metrics and same-engine tables. Other delivery owners remain open. |
+
+Changed consumer groups: context-dashboard/use-dashboard-read/granted-business-summary;
+DemoPanel and business-share integration; context-dashboard/owner-metrics adapters
+and shared Today validation; unit/view/preview/actualOIDC regressions. No migration.

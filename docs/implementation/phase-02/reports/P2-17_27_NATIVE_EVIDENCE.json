@@ -1,0 +1,107 @@
+{
+  "scope": "P2-17/P2-27 synthetic UI verification, not phase acceptance or deployment",
+  "native": {
+    "source_binding": {
+      "source_commit": "9c3848d974c47bc3519dea1353697b5a33b8d07a",
+      "source_digest": "ef4c71844a3ffa148f7c9d16bd464dc393c0535cba248016f3155ea3444fb367"
+    },
+    "runtime_source_binding": {
+      "source_commit": "5c9f4c0fae2ac4edb2064f084adf946b67300389",
+      "source_digest": "0f7faf02459bc4d4b628170d160e9c19a5e57b0e801ccc80f225ce28adc128c7"
+    },
+    "stages": [
+      {
+        "name": "identity",
+        "exit": 0,
+        "seconds": 626.62,
+        "mode": "retained_exact_application_and_scenario_bytes",
+        "carrier": "p21727-r13"
+      },
+      {
+        "name": "web",
+        "exit": 0,
+        "seconds": 230.48,
+        "mode": "retained_exact_application_and_scenario_bytes",
+        "carrier": "p21727-r13"
+      },
+      {
+        "name": "browser",
+        "exit": 0,
+        "seconds": 127.39,
+        "mode": "retained_exact_application_and_scenario_bytes",
+        "carrier": "p21727-r13"
+      },
+      {
+        "name": "python",
+        "exit": 0,
+        "seconds": 134.23,
+        "mode": "fresh"
+      },
+      {
+        "name": "scanner-controls",
+        "exit": 0,
+        "seconds": 1.62,
+        "mode": "fresh"
+      },
+      {
+        "name": "secrets",
+        "exit": 0,
+        "seconds": 1.02,
+        "mode": "fresh"
+      },
+      {
+        "name": "hygiene",
+        "exit": 0,
+        "seconds": 1.32,
+        "mode": "fresh"
+      },
+      {
+        "name": "backend",
+        "exit": 0,
+        "seconds": 660.79,
+        "mode": "fresh"
+      }
+    ],
+    "retained_log_sha256": {
+      "identity": "d9a0946519dfce448703e8c46ef74b374b622c7a5d5a476cd7a27467c68aaa97",
+      "web": "b58b762bbabf77d4345c54808280714f1c4f59587a55acf2804897c5750d49a9",
+      "browser": "df620d75da7c35f3197264c52943f391936ad1705b5825faad90f249c3d9c00b"
+    },
+    "source_difference": [
+      "tests/repository/test_ci_pytest_evidence.py"
+    ],
+    "complete": true
+  },
+  "sanitized_backend_receipt": {
+    "cases": 258,
+    "diagnostics_retained": false,
+    "identities_sha256": "e13a23f93984a22be93a2cafc3a72c8a3d426e1c9d63bc5670893a93d07f2588",
+    "profile": "backend-task-checks",
+    "provenance": "validated_native_harness",
+    "schema_version": 1,
+    "skipped": 0,
+    "source_commit": "9c3848d974c47bc3519dea1353697b5a33b8d07a",
+    "source_digest": "ef4c71844a3ffa148f7c9d16bd464dc393c0535cba248016f3155ea3444fb367",
+    "strict_profile_validated": true,
+    "validator_sha256": "1cf0836a79249d3e7228a1e5a718015867867a56550cac90eb31143118532d9f",
+    "xml_sha256": "30bed5e19b157d7770557471b166e7864ec73ea8c4f504f7152e3101170164c9"
+  },
+  "rendered_capture_sha256": {
+    "context-business-390.png": "1184f99caf4be9ae8b9c3e6512e0de25014696599a874f6063bb499196f28242",
+    "context-unified-1440.png": "68c7773a01dfa8158ae16bb2dd8174afcaf95e7fff7e0cd1e2881307ec74a7aa",
+    "modern-present-1440-viewport.png": "4dbc9af0cc79eda1f8712c34efdd749c9b3774b4615780dc58fbaaa0bcc4d4e0",
+    "modern-present-200pct-viewport.png": "b2a8d10997215e3db685b00a60ca342b470d6e0ab2ae78adf769b5a91942fbcd",
+    "modern-present-320-viewport.png": "a7e69bc91c800cf0f32e139a0225d52d3b19585496d5ae69c5877d2ca208151b",
+    "modern-present-390-viewport.png": "a456d3e4aeed72ba7bd5562e1932b5560933e0d5d3d45234cb119b184e122cc7",
+    "modern-present-768-viewport.png": "59b0671d55da083ead76722ba060764b70a21ca68ab940ac51f2807d1ed5ee9c"
+  },
+  "counts": {
+    "frontend": 305,
+    "browser": 38,
+    "current_backend_unit": 1598,
+    "current_pg_task_checks": 258
+  },
+  "backend_evidence": "Fresh current Python and PostgreSQL analytics task checks; prior worker/recovery evidence remains historical",
+  "load_testing": "deferred by maintainer",
+  "hosted_modern_available": false
+}

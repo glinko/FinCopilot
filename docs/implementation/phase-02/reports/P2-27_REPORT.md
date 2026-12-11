@@ -1,6 +1,6 @@
 # P2-27 â€” MODERN Present/Past implementation
 
-Status: in_progress; native/rendered verification pending. No phase acceptance,
+Status: completed; closure mode implementer_verified. Final native/rendered evidence is appended below. No phase acceptance,
 hosted MODERN activation, push, main merge or deployment is claimed.
 
 Base: `9d95ef9aca5febdb631c2efb63943b5f18ce7486`. Branch: `codex/p2-27-modern`.
@@ -167,3 +167,130 @@ presentation write cannot rely on an outdated estimate with unchanged plan ID.
 USR-17-AC1/2/3 are the task's presentation integration mapping, subject to actual
 native/browser evidence below. Future and later Phase2 features remain visibly
 unavailable rather than fabricated. Hosted Modern availability stays off.
+
+
+## Final source-bound verification and delegated closure
+
+Status: completed. Closure mode: implementer_verified.
+Final validation carrier: `9c3848d974c47bc3519dea1353697b5a33b8d07a`; native source digest
+`ef4c71844a3ffa148f7c9d16bd464dc393c0535cba248016f3155ea3444fb367`. Application/scenario revision
+`5c9f4c0fae2ac4edb2064f084adf946b67300389` was actually exercised for OIDC, web/build and 38 browsers;
+those exact runtime and scenario bytes are unchanged in the final carrier.
+Only two expected testcase counters in a repository control fixture changed.
+Retained successes are explicitly marked in the native record with original
+source binding and log hashes. Python, PostgreSQL and static checks ran fresh
+on the final carrier. Closure follows
+STEP_ACCEPTANCE_POLICY.md and the explicit maintainer parallel continuation.
+No unresolved material question/deviation remains; this is not independent phase
+acceptance or a deployment. [Machine-readable evidence](P2-17_27_NATIVE_EVIDENCE.json).
+
+All checks used isolated owned synthetic resources on the existing dev VM,
+with pinned Node24.22.3/pnpm10.34.9/Python3.12 and frozen locks. R13 actually ran
+OIDC, web/build and the 38 browser scenarios. R14 changed only two expected
+counters in a repository control fixture, verified every other application and
+scenario source byte unchanged, then ran current Python/PostgreSQL/static gates.
+The native record explicitly retains original source bindings and log hashes.
+
+Failed records remain preserved. R1/R3/R4 exposed locator and post-reset fixture
+assumptions; R2 exposed the actual frame-before-React-commit race. R5 correctly
+denied a Unified selection containing a previously revoked source. The positive
+case now uses a fresh synthetic Owner with exactly three authorized contexts.
+
+R6–R8 exposed duplicate expensive report reads and the total analytics deadline:
+spending returned HTTP200 after5657ms; cashflow was then cancelled. The consumer now
+uses canonical nested spending from cashflow. Bounded current-version headers
+avoid irrelevant detail hydration without changing source pagination or RLS.
+R9 passed 258 PostgreSQL cases but the exact evidence registry correctly rejected
+the two new unregistered names; both are now mandatory, with every old identity
+retained. R10 exposed an extra direct helper GET/session bypassing the UI queue;
+the scenario now observes the actual UI verification response instead.
+
+R11 exposed the structural verification-queue failure in Salaried without HTTP 5xx.
+Current client reservations wait for the running financial body and reserve each
+complete metadata workflow. Admission is bounded at 15 seconds; the original 4-second
+verification network deadline starts after admission. Without completed proof,
+content is invisible/inert/aria-hidden after 4 seconds while DOM/layout/drafts stay
+intact. Actual server proof is required before unmasking; actual denial still
+clears authority. Readonly preference verification survives its own mask;
+pending presentation writes are cancelled permanently and never auto-resumed.
+
+R12 passed actual OIDC but stopped on a timer prefer-const lint error. R13 passed
+OIDC, 305 frontend cases, build and 38 browsers, then repository controls exposed
+two remaining old expected counters 256/368. R14 corrects them to 258/370 and
+passes the validated current profile. No assertion, SQL deadline or financial
+request deadline was weakened. Worker370 is a required inventory, not a run.
+
+| Check / exact command | Exit | Actual result |
+|---|---|---|
+| `.venv/bin/python scripts/verify-tenant-identity.py` |0|Actual isolated OIDC/PKCE/registration, principal defaults/save/reload/fallback, canonical transaction parity, strict recipient summary/revocation, Salaried retention for 16 seconds and explicit post-reset Owner selection, two businesses/Unified/EUR, plus the same Unified DOM retained through focus and 16 seconds including a session poll; zero unexpected server5xx. |
+| `.venv/bin/python scripts/ci-check.py web` |0|305 frontend cases/36 files; API/client/web types, lint, actual OpenAPI/generated client and production build. One pre-existing unused error-variable lint warning in review-profile.mjs retained. |
+| `.venv/bin/python scripts/verify-tenant-frontend.py` |0|38 Chromium scenarios; exact large Money, denials/late reads, grants/duplicates/withheld/revoke, actual draft Save/Discard/Cancel and current responsive states. |
+| Existing scanner-control verifier + `gitleaks git --redact=100 --no-banner --log-opts=9d95ef9..HEAD` |0|Controls passed; redacted findings[]; no threshold changes. |
+| `.venv/bin/python scripts/check_repository.py` / source binding |0|Hygiene and exact source binding preserved; no tracked generated-file drift. |
+| `.venv/bin/python scripts/ci-check.py python` |0|1598 current backend unit cases, repository/infrastructure checks, Ruff/format/mypy and frozen-lock validation. |
+| `.venv/bin/python scripts/verify-backend.py --isolated-only --task-checks --evidence-dir /srv/fincopilot/deployment-records/p21727-r14-backend` |0|258actual current PostgreSQL task cases, including two new hydration/cursor/correction regressions; source-bound sanitized receipts retained. |
+
+The financial domain, worker, migration and lock bytes are unchanged. The API
+prunes ineligible detail hydration within the original bounded header window,
+retains current-source/RLS/eligibility checks and versions the window digest.
+Current Python and PostgreSQL checks were rerun after that compatible optimization. No applied migration, role, grant, source
+fact, consent/retention/provider contract, SQL/pool/financial deadline or hosted
+flag is altered. The explicit bounded verification admission/masking behavior is
+documented in TODAY_PRESENTATION.md and PRESENTATION_CONTRACT.md; it never grants
+authority from retained intent or stale data. After a saved draft, the provider waits for a real parent/child layout
+commit, not a frame callback. A late save after unmount settles false without a
+preference write; the 19-case mode suite includes this regression.
+
+Rendered review: seven actual R13 Chromium captures at 320/390/768/1440 and CSS zoom 200%,
+keyboard focus/navigation, exact huge Money and truthful unknown/partial/denied
+states. The impeccable subagent reviewed full pages and initial viewports.
+Physical Safari/native browser zoom and measured load/SLO claims were not made.
+A Windows repository-harness preflight had two errors from its Linux-only
+`.venv/bin/python` path (21 platform skips); no product assertion was relaxed.
+The authoritative Linux repository controls subsequently passed with their
+existing platform skip, followed by 1598 zero-skip backend unit cases. Broker
+and recovery receipts remain historical: task/event/transport code is unchanged,
+and no worker 370-case run is claimed. The changed Owner history reader has no
+references in `workers/` or `apps/api/src/fincopilot_api/worker`; relevant current
+Owner/recipient, race, HTTP and privacy behavior is in the 258-case PostgreSQL run.
+Visible nonblocking follow-ups: narrow-page density, Classic filter affordance,
+compact Future label and brand wrapping under CSS zoom 200%.
+
+Migration/rollback: no migration, source fact rewrite, new grant or financial
+state reset is required. A code rollback keeps protected Modern availability off;
+existing preference data remains valid and versioned read caches are recomputed.
+No cancelled editor save or preference write is automatically replayed.
+
+### Documentation impact and handoff
+
+| Trigger | Artifacts / action | Disposition |
+|---|---|---|
+| New scoped dashboard consumer | ANALYTICS_API.md, task report and tests |done; compatible API, no new semantics/schema |
+| First shared presentation | PRESENTATION_CONTRACT.md, DESIGN_SYSTEM.md, UI_FOUNDATION.md, Modern plan and P2-27 report |done; same engine/DOM, safe drafts, hosted-off |
+| Verified step closure | Manifest, phase README, ROADMAP and public progress catalogue |done; implementer_verified; 19 listed steps, checkpoint P2-27; runtime publication separate |
+| Future phase readiness | Existing Phase3 provisional/Phase4 planning |assessed; no new cross-phase financial contract or approved mandatory percentage. Existing maintainer sequencing retained |
+| Load/performance and visual refinements | Existing deferred benchmarks and later UI polish |deferred visibly; not passing evidence or a security/financial waiver |
+
+No new credentials or maintainer action is needed for this batch. Next eligible
+root continuation is P2-18; later Modern Future/whole-phase parity and partial
+P2-31/38/41 remain with their own tasks. This run stops after the two authorized
+steps. Main merge, push, deployment and hosted availability were not performed.
+
+
+### Criterion-level evidence
+
+| Criterion | Actual evidence / scope |
+|---|---|
+| MOD-01/02 | Actual Modern Present/Past and canonical transaction payload before/after mode switch; same source ID/revisions/Money. Browser confirms stable financial DOM, path/query/fragment and existing category writer. No alternate engine/store/provider call. |
+| MOD-03 | Actual browser Save/Discard/Cancel and category409; real React commit barrier regression, failed preference writes/no replay, stale Settings CAS, authority/data/plan proof changes, late/unmounted save cancellation. |
+| MOD-04 | Current Personal/Household/Business/Unified consumers share components; actual Business/Unified run in Modern. Future/advanced/later views remain truthful unavailable; wholePhase 2 integration remains mandatory at phase closure. |
+| PREF-01 | Real authenticated principal preference, A/B context continuity and separate fresh users; no tenant override or browser preference storage. |
+| PREF-02 | Actual operator-only isolated cutover: existing userClassic, new recipients/OwnerModern, explicit choice wins; no hosted flag changed. |
+| PREF-03 | Actual save/reload, unavailablefallback preservingchoice/revision and re-enable; browser failedPATCH/CAS and unit actor/session/logout invalidation/late replies. |
+| UI-01 | Current38 Chromium scenarios suite, viewed 320/390/768/1440 and CSSzoom200, visible scope/focus/disabledFuture and scrollable content/footer. Native browser zoom/physical Safari/load SLOs not claimed. |
+| USR-17-AC1/2/3 | Implemented permittedClassic/Modern only; no permission expansion, identical current facts/context, responsive choice and no PROFESSIONAL promise. |
+
+Changed UI groups: shared presentation provider/form coordinator/navigation/CSS;
+principal Settings/gateway, stable AppShell/layout/primitive heading; existing
+financial history/category/purpose/account editors and Today/context proof hooks;
+unit and browser/nativeE2E coverage. No new API or migration.
