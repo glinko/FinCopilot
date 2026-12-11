@@ -645,9 +645,9 @@ BEGIN
  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(bounds->'periods') x WHERE x->>'start'=query->>'start' AND x->>'end_exclusive'=query->>'end_exclusive')
  THEN RAISE EXCEPTION 'Missing analytics reporting period' USING ERRCODE='23514';END IF;
  rights=worker.analytics_job_rights(tenant,owner,workspaces,accounts,p_principal);
- IF query->>'currency' IS NOT NULL AND(query->>'currency' NOT IN('USD','EUR') OR EXISTS(SELECT 1 FROM app.accounts WHERE tenant_id=tenant AND id=ANY(accounts) AND currency<>query->>'currency'))
+ IF query->>'currency' IS NOT NULL AND(query->>'currency' NOT IN('USD','EUR') OR EXISTS(SELECT 1 FROM app.accounts enrolled_account WHERE enrolled_account.tenant_id=tenant AND enrolled_account.id=ANY(accounts) AND enrolled_account.currency<>query->>'currency'))
  THEN RAISE EXCEPTION 'Invalid analytics currency' USING ERRCODE='23514';END IF;
- IF query->>'view'<>'unified' AND(cardinality(workspaces)<>1 OR EXISTS(SELECT 1 FROM app.workspaces WHERE tenant_id=tenant AND id=ANY(workspaces) AND type::text<>query->>'view'))
+ IF query->>'view'<>'unified' AND(cardinality(workspaces)<>1 OR EXISTS(SELECT 1 FROM app.workspaces enrolled_workspace WHERE enrolled_workspace.tenant_id=tenant AND enrolled_workspace.id=ANY(workspaces) AND enrolled_workspace.type::text<>query->>'view'))
  THEN RAISE EXCEPTION 'Invalid analytics view' USING ERRCODE='23514';END IF;
  IF bounds->>'evaluated_plan_id' IS NOT NULL AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements_text(bounds->'plan_ids') x WHERE x::uuid=(bounds->>'evaluated_plan_id')::uuid) THEN RAISE EXCEPTION 'Analytics evaluated plan denied' USING ERRCODE='42501';END IF;
  IF EXISTS(SELECT 1 FROM jsonb_array_elements_text(bounds->'plan_ids') x WHERE NOT EXISTS(SELECT 1 FROM app.planning_plans p

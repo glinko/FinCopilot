@@ -471,7 +471,7 @@ def main(
                     "pytest",
                     "-q",
                     "--tb=short",
-                    "--maxfail=0" if task_checks else "--maxfail=1",
+                    "--maxfail=0" if task_checks or rebuild_checks else "--maxfail=1",
                     "-p",
                     "no:cacheprovider",
                     "--junitxml=/tmp/ci-pytest.xml",
@@ -548,6 +548,8 @@ for case in E.parse('/tmp/ci-pytest.xml').getroot().iter('testcase'):
  detail=''.join(failure.itertext());name=case.get('name','')
  rows.append({'case':name if re.fullmatch(r'[a-zA-Z0-9_\[\]-]{1,160}',name) else 'parameterized',
  'types':sorted(set(re.findall(r'^E\s+([A-Za-z][A-Za-z0-9_]{1,63})(?::|$)',detail,re.M))),
+ 'database_classes':sorted(set(re.findall(r'psycopg\.errors\.([A-Za-z]+)',detail))),
+ 'functions':re.findall(r'PL/pgSQL function ([A-Za-z0-9_.]+)\([^\n]*?\) line ([0-9]+)',detail),
  'locations':re.findall(r'(test_[a-z_0-9]+\.py):([0-9]+):',detail)[-4:],
  'http':re.findall(r'<Response \[([1-5][0-9]{2})\b',detail)[:8],
  'concurrent_http':re.findall(r'HTTP statuses=\[[0-9, ]{1,40}\]',detail)[:1],

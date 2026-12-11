@@ -638,3 +638,13 @@ native service/SQL results. Collection verifies31 DB service cases and one actua
 broker/process case, with no missing fixture closure. Strict current inventories
 are345 backend-task,464 worker-task and61 rebuild diagnostics; all prior required
 identities and zero-skip enforcement remain. Native execution is the next check.
+
+First full-service native candidate920b02a (R9, digest
+7ce26c8ae4dd5b42e68a00f6932d20359c793ac020ad93d5b75a9dbd214eec1a)
+fails rebuild diagnostics:24passed/1failed in145.23s; stage297.18s, exit1.
+The new enrollment SQL reports AmbiguousColumn: local `accounts`/`workspaces`
+arrays collide with implicit table-row names. Explicit table aliases and qualified
+columns fix the unreleased48 draft; financial predicates remain. Earlier applied
+45/46/47 bodies remain unchanged. The next diagnostic collects all61 cases rather
+than stopping at the first failure, and retains closed function/error-class
+summaries without SQL parameters. No mandatory assertion or deadline is relaxed.
