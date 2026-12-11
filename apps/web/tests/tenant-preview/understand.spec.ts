@@ -5,6 +5,7 @@ import {
   UNDERSTAND_BUSINESS,
   UNDERSTAND_OTHER_BUSINESS,
   UNDERSTAND_SOURCE,
+  UNDERSTAND_PRIOR_SOURCE,
   UNDERSTAND_TENANT,
 } from "./understand-fixtures";
 
@@ -176,6 +177,81 @@ test("equal elapsed comparisons preserve undefined zero-baseline percentage and 
   await expect(
     comparison.getByText(/Uses the common elapsed calendar days/),
   ).toBeVisible();
+});
+
+test("comparison contributors replay distinct current and previous source windows and invalidate stale previous evidence", async ({
+  page,
+}) => {
+  const fixture = await understandFixtures(page);
+  await openUnderstand(page);
+  await expect(chart(page)).toBeVisible();
+  await page
+    .getByRole("button", { name: "Compare periods", exact: true })
+    .click();
+  const comparison = page.getByRole("region", {
+    name: "Compare observed periods",
+    exact: true,
+  });
+  await comparison
+    .getByText("Merchant and category contributions to changes", {
+      exact: true,
+    })
+    .click();
+  const currentButton = comparison.getByRole("button", {
+    name: "View current category Synthetic category evidence",
+    exact: true,
+  });
+  const previousButton = comparison.getByRole("button", {
+    name: "View previous category Synthetic category evidence",
+    exact: true,
+  });
+  await currentButton.click();
+  const currentEvidence = comparison.getByRole("region", {
+    name: "Current category Synthetic category · Contribution evidence",
+    exact: true,
+  });
+  await expect(
+    currentEvidence.getByText("Bank/source facts", { exact: true }),
+  ).toBeVisible();
+  expect(fixture.evidence.at(-1)?.source_revision).toBe(UNDERSTAND_SOURCE);
+  expect(fixture.evidence.at(-1)?.query).toEqual(
+    fixture.comparisons.at(-1)?.query,
+  );
+  await currentEvidence
+    .getByRole("button", { name: "Close evidence", exact: true })
+    .click();
+  await previousButton.click();
+  const previousEvidence = comparison.getByRole("region", {
+    name: "Previous category Synthetic category · Contribution evidence",
+    exact: true,
+  });
+  await expect(
+    previousEvidence.getByText("−60.00 USD", { exact: true }).first(),
+  ).toBeVisible();
+  const previous = fixture.evidence.at(-1)!;
+  const compared = fixture.comparisons.at(-1)!;
+  expect(previous.source_revision).toBe(UNDERSTAND_PRIOR_SOURCE);
+  expect(previous.query.start).toBe(compared.previous_start);
+  expect(previous.query.end_exclusive).toBe(compared.previous_end_exclusive);
+  expect(previous.query.account_ids).toEqual([
+    "42424242-4242-4242-8242-424242424242",
+  ]);
+  expect(compared.query.account_ids).toBeNull();
+  await previousEvidence
+    .getByRole("button", { name: "Close evidence", exact: true })
+    .click();
+  fixture.evidenceStatus = 409;
+  await previousButton.click();
+  await expect(
+    comparison.getByRole("button", { name: "Retry comparison", exact: true }),
+  ).toBeVisible();
+  await expect(
+    comparison.getByRole("table", {
+      name: "Period changes · USD",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  await expect(previousEvidence).toHaveCount(0);
 });
 
 test("a source-revision conflict removes both the stale report and its contribution drawer until explicit reload", async ({

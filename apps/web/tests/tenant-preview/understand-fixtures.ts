@@ -7,8 +7,11 @@ export const UNDERSTAND_TENANT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 export const UNDERSTAND_BUSINESS = "20202020-2020-4020-8020-202020202020";
 export const UNDERSTAND_OTHER_BUSINESS = "30303030-3030-4030-8030-303030303030";
 export const UNDERSTAND_SOURCE = "c".repeat(64);
+export const UNDERSTAND_PRIOR_SOURCE = "d".repeat(64);
+export const UNDERSTAND_PRIOR_SCOPE = "b".repeat(64);
 const expense = "71717171-7171-4171-8171-717171717171";
 const income = "72727272-7272-4272-8272-727272727272";
+const priorExpense = "73737373-7373-4373-8373-737373737373";
 const account = "42424242-4242-4242-8242-424242424242";
 const money = (amount_minor: string, currency = "USD") => ({
   amount_minor,
@@ -189,7 +192,12 @@ export function understandReport(query: Query) {
 
 function record(query: Query, identity = expense): RecordView {
   const amount = {
-    amount_minor: identity === income ? "200000" : "-10000",
+    amount_minor:
+      identity === income
+        ? "200000"
+        : identity === priorExpense
+          ? "-6000"
+          : "-10000",
     currency: query.currency ?? "USD",
     currency_exponent: 2 as const,
   };
@@ -279,12 +287,18 @@ export async function understandFixtures(page: Page) {
     async (route) => {
       const request = route.request().postDataJSON();
       state.evidence.push(request);
-      expect(request.source_revision).toBe(UNDERSTAND_SOURCE);
+      expect([UNDERSTAND_SOURCE, UNDERSTAND_PRIOR_SOURCE]).toContain(
+        request.source_revision,
+      );
+      const scopeKey =
+        request.source_revision === UNDERSTAND_PRIOR_SOURCE
+          ? UNDERSTAND_PRIOR_SCOPE
+          : UNDERSTAND_SOURCE;
       expect(request.transaction_ids.length).toBeGreaterThan(0);
       expect(request.transaction_ids.length).toBeLessThanOrEqual(25);
       expect(
         request.transaction_ids.every((id: string) =>
-          [expense, income].includes(id),
+          [expense, income, priorExpense].includes(id),
         ),
       ).toBe(true);
       await route.fulfill({
@@ -299,12 +313,12 @@ export async function understandFixtures(page: Page) {
                 evidence: request.transaction_ids.map((id: string) => ({
                   kind: "owner",
                   object_id: id,
-                  scope_key: UNDERSTAND_SOURCE,
+                  scope_key: scopeKey,
                   revision: "e".repeat(64),
                 })),
-                scope_key: UNDERSTAND_SOURCE,
+                scope_key: scopeKey,
                 authority_revision: UNDERSTAND_SOURCE,
-                source_revision: UNDERSTAND_SOURCE,
+                source_revision: request.source_revision,
                 truncated: false,
                 coverage: "bounded_local_window",
               },
@@ -336,6 +350,15 @@ export async function understandFixtures(page: Page) {
         revision: "f".repeat(64),
         current_revision: "a".repeat(64),
         previous_revision: "b".repeat(64),
+        current_source_revision: UNDERSTAND_SOURCE,
+        previous_source_revision: UNDERSTAND_PRIOR_SOURCE,
+        previous_scope_key: UNDERSTAND_PRIOR_SCOPE,
+        previous_query: {
+          ...request.query,
+          start: request.previous_start,
+          end_exclusive: request.previous_end_exclusive,
+          account_ids: [account],
+        },
         evaluated_at: "2026-12-10T10:00:00Z",
         rule_version: "ui-contract-only-v1",
         report: {
@@ -357,7 +380,22 @@ export async function understandFixtures(page: Page) {
               currency,
               currency_exponent: 2,
               metrics: [comparison(false), comparison(true)],
-              contributors: [],
+              contributors: [
+                {
+                  dimension: "category",
+                  key: "Synthetic category",
+                  change: {
+                    ...comparison(false),
+                    previous_observed: money("6000", currency),
+                    observed_change: money("4000", currency),
+                    absolute_change: money("4000", currency),
+                    relative_change: { numerator: "2", denominator: "3" },
+                    previous_ids: [priorExpense],
+                    warnings: [],
+                    observed_count_change: 0,
+                  },
+                },
+              ],
               warnings: [],
             },
           ],
