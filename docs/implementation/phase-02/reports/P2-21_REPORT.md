@@ -172,3 +172,12 @@ and `fcntl` (`test_portal_content`/`test_progress_snapshot`), outside this step'
 implementation. No assertion/platform guard was weakened; run the complete
 current suite on the established Linux test host. These results are not a green
 full unit receipt and the platform skips are not passing evidence.
+
+Native diagnostic r1 at13b95c1 exited1/268.79s before implementation checks:
+root's new `rebuilds` profile was passed literally as the test-schema selector,
+whose actual fixture accepts only current/clean/recovery. Fixed the harness to
+map this diagnostic to current while retaining distinct exact backend-rebuilds
+evidence. Both optional restricted-role startup branches include it. The contracts
+agent independently reviewed the remaining plumbing without finding another
+defect. Original failed source/log/status remain private; no passing receipt was
+exported. SQL deadlines, assertions and evidence inventories were not weakened.

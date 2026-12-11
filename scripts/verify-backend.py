@@ -393,7 +393,14 @@ def main(
                     # optional worker role. Only source scenarios need its login.
                     start_runner(
                         worker=profile
-                        in {"current", "golden", "privacy-restore", "task-checks", "contributions"}
+                        in {
+                            "current",
+                            "golden",
+                            "privacy-restore",
+                            "task-checks",
+                            "contributions",
+                            "rebuilds",
+                        }
                     )
                     ownership()
                 print("Running isolated database profile: " + profile, flush=True)
@@ -444,7 +451,8 @@ sys.exit(r.returncode)
                     "PROFILE",
                     repr(
                         "current"
-                        if profile in {"golden", "privacy-restore", "task-checks", "contributions"}
+                        if profile
+                        in {"golden", "privacy-restore", "task-checks", "contributions", "rebuilds"}
                         else profile
                     ),
                 )
