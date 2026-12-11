@@ -48,6 +48,43 @@ async function choosePlan(page: Page) {
     page.getByRole("heading", { name: "bill · confirmed" }),
   ).toBeVisible();
 }
+async function assertReviewBounds(page: Page, label: string) {
+  const geometry = await page.evaluate(() => ({
+    viewport: innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    elements: Array.from(document.querySelectorAll("body *"))
+      .flatMap((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.width > 0 && (rect.right > innerWidth + 1 || rect.left < -1)
+          ? [
+              {
+                tag: node.tagName,
+                class: (node.getAttribute("class") ?? "").slice(0, 160),
+                left: Math.round(rect.left),
+                right: Math.round(rect.right),
+                width: Math.round(rect.width),
+              },
+            ]
+          : [];
+      })
+      .slice(0, 20),
+  }));
+  if (geometry.scrollWidth > geometry.viewport + 1) {
+    await page.screenshot({
+      path: `../../artifacts/frontend/review-overflow-${label}.png`,
+    });
+    await test
+      .info()
+      .attach(`Review overflow geometry ${label}`, {
+        body: JSON.stringify(geometry),
+        contentType: "application/json",
+      });
+  }
+  expect(
+    geometry.scrollWidth <= geometry.viewport + 1,
+    `${label} ${JSON.stringify(geometry)}`,
+  ).toBe(true);
+}
 
 test("Review shares real decision surfaces across both presentations and remains keyboard accessible at its shipped sizes", async ({
   page,
@@ -96,12 +133,7 @@ test("Review shares real decision surfaces across both presentations and remains
       });
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => scrollTo(0, 0));
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth + 1,
-        ),
-        `${mode} ${width}`,
-      ).toBe(true);
+      await assertReviewBounds(page, `${mode.toLowerCase()}-${width}`);
       if (width <= 390) {
         const table = page.getByRole("region", {
           name: "Transaction review table",
@@ -119,11 +151,10 @@ test("Review shares real decision surfaces across both presentations and remains
           await expect
             .poll(() => table.evaluate((node) => node.scrollLeft))
             .toBeGreaterThan(0);
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth + 1,
-          ),
-        ).toBe(true);
+        await assertReviewBounds(
+          page,
+          `${mode.toLowerCase()}-${width}-keyboard`,
+        );
       }
       const jump = page
         .getByRole("navigation", { name: "Review sections" })
@@ -143,12 +174,7 @@ test("Review shares real decision surfaces across both presentations and remains
     await page.evaluate(() => {
       document.body.style.zoom = "2";
     });
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth + 1,
-      ),
-      `${mode} CSS200`,
-    ).toBe(true);
+    await assertReviewBounds(page, `${mode.toLowerCase()}-200pct`);
     await page.screenshot({
       path: `../../artifacts/frontend/review-${mode.toLowerCase()}-200pct-viewport.png`,
       fullPage: true,
@@ -206,6 +232,86 @@ test("equal-amount relationship suggestion remains unconfirmed until explicit re
     section.getByText(/rejected · 90071992547409.93 USD/),
   ).toBeVisible();
   expect(fixture.relationshipWrites).toHaveLength(1);
+  await choosePlan(page);
+  await page
+    .getByRole("button", { name: "Review relationship 1", exact: true })
+    .click();
+  await page
+    .getByRole("checkbox", {
+      name: "I reviewed the source facts and confirm this decision.",
+      exact: true,
+    })
+    .check();
+  const relationshipSave = page.getByRole("button", {
+    name: "Save relationship decision",
+    exact: true,
+  });
+  await expect(relationshipSave).toBeEnabled();
+  await page
+    .getByRole("button", { name: "Review Synthetic Café", exact: true })
+    .click();
+  const details = page.getByRole("region", {
+    name: "Transaction details",
+    exact: true,
+  });
+  await expect(
+    details.getByRole("combobox", { name: "Internal category", exact: true }),
+  ).toBeEnabled();
+  const bankFacts = await details.getByText(/^Bank amount:/).textContent();
+  const sourceFacts = await details.getByText(/^Source amount:/).textContent();
+  const previousReads = { ...fixture.reads };
+  await details
+    .getByRole("combobox", { name: "Internal category", exact: true })
+    .selectOption("expenses.equipment");
+  await details
+    .getByRole("button", { name: "Save category", exact: true })
+    .click();
+  await expect.poll(() => fixture.categoryWrites.length).toBe(1);
+  await expect(
+    page.getByRole("button", {
+      name: "Reload current relationship records",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Reload current recurring records",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(relationshipSave).toBeDisabled();
+  await expect
+    .poll(() => fixture.reads.calendar)
+    .toBeGreaterThan(previousReads.calendar);
+  await expect(details.getByText(/^Bank amount:/)).toHaveText(bankFacts!);
+  await expect(details.getByText(/^Source amount:/)).toHaveText(sourceFacts!);
+  await expect(
+    details.getByText(/Effective category: Equipment \(user; confirmed\)/),
+  ).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: "Reload current relationship records",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Reload current recurring records",
+      exact: true,
+    })
+    .click();
+  await expect
+    .poll(() => fixture.reads.relationships)
+    .toBeGreaterThan(previousReads.relationships);
+  await expect
+    .poll(() => fixture.reads.recurring)
+    .toBeGreaterThan(previousReads.recurring);
+  expect(fixture.relationshipWrites).toHaveLength(1);
+  expect(fixture.categoryWrites[0]).toMatchObject({
+    source_revision: 3,
+    classification_revision: 0,
+    category_revision: 1,
+  });
 });
 test("a manually proposed financing relationship remains a candidate and requires a separate review decision", async ({
   page,
@@ -417,6 +523,17 @@ test("missing server calendar remains explicitly unavailable and a denied source
     page.getByText(/Calendar unavailable. The server could not establish/),
   ).toBeVisible();
   await expect(page.getByText(/No recorded commitments/)).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Review Synthetic Café", exact: true })
+    .click();
+  await expect(
+    page
+      .getByRole("region", { name: "Transaction details", exact: true })
+      .getByRole("heading", { name: "Synthetic Café", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Transaction review table", exact: true }),
+  ).toBeVisible();
   fixture.denied = true;
   await page
     .getByRole("button", { name: "Refresh local recurring evidence" })
@@ -430,4 +547,14 @@ test("missing server calendar remains explicitly unavailable and a denied source
   await expect(
     page.getByRole("combobox", { name: "Commitment plan", exact: true }),
   ).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Transaction review table", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Transaction details", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Review Synthetic Café", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByText(/^Bank amount:/)).toHaveCount(0);
 });

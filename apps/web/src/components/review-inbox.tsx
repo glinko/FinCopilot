@@ -40,6 +40,7 @@ import {
   type ReviewRelationship,
 } from "@/lib/review-inbox";
 import { FinancialBrowser } from "./financial-browser";
+import { FinancialQuality } from "./financial-quality";
 import { useWorkspaces } from "./workspace-provider";
 import { useDashboardRead } from "./use-dashboard-read";
 import {
@@ -1251,14 +1252,20 @@ export function ReviewRelationships({ context }: { context: Context }) {
     </section>
   );
 }
-function ReviewWorkspace({ workspace }: { workspace: Workspace }) {
-  const { tenantScope, isCurrent } = useWorkspaces();
+function ReviewWorkspace({
+  workspace,
+  onDenied: denied,
+  current: isCurrent,
+}: {
+  workspace: Workspace;
+  onDenied: () => void;
+  current: () => boolean;
+}) {
+  const { tenantScope } = useWorkspaces();
   const [query, setQuery] = useState(() => defaultReviewQuery(workspace)),
     [draft, setDraft] = useState(query);
   const [error, setError] = useState(""),
-    [denial, setDenial] = useState(false),
     [generation, setGeneration] = useState(0);
-  const denied = useCallback(() => setDenial(true), []);
   const queryKey = JSON.stringify(query);
   const context = useMemo(
     () => ({
@@ -1271,7 +1278,7 @@ function ReviewWorkspace({ workspace }: { workspace: Workspace }) {
     [tenantScope, workspace, query, isCurrent, denied],
   );
   const proof = () =>
-    !denial && isCurrent()
+    isCurrent()
       ? JSON.stringify([
           tenantQueryKey(tenantScope, "review"),
           query,
@@ -1309,91 +1316,221 @@ function ReviewWorkspace({ workspace }: { workspace: Workspace }) {
         grants access, and business purpose alone never establishes tax
         deductibility.
       </p>
-      {denial ? (
-        <section role="alert" className="review-unavailable">
-          <h3>Review access unavailable</h3>
-          <p>
-            Current source or workspace access could not be verified. Previous
-            review records have been removed.
-          </p>
-          <button
-            onClick={() => {
-              setDenial(false);
-              setGeneration((value) => value + 1);
-            }}
-          >
-            Reload current review
-          </button>
-        </section>
-      ) : (
-        <>
-          <form
-            className="review-fields review-window"
-            onSubmit={(event) => {
-              event.preventDefault();
-              apply();
-            }}
-          >
-            <label>
-              Evidence start date
-              <input
-                type="date"
-                required
-                value={draft.start}
-                onChange={(event) =>
-                  setDraft({ ...draft, start: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              Evidence end date (excluded)
-              <input
-                type="date"
-                required
-                value={draft.end_exclusive}
-                onChange={(event) =>
-                  setDraft({ ...draft, end_exclusive: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              Evidence currency
-              <select
-                value={draft.currency ?? "USD"}
-                onChange={(event) =>
-                  setDraft({
-                    ...draft,
-                    currency: event.target.value as "USD" | "EUR",
-                  })
-                }
-              >
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-              </select>
-            </label>
-            <button type="submit">Apply evidence window</button>
-          </form>
-          {error && <p role="alert">{error}</p>}
-          <ReviewRelationships
-            key={`relationships:${queryKey}:${generation}`}
-            context={context}
-          />
-          <ReviewRecurring
-            key={`recurring:${queryKey}:${generation}`}
-            context={context}
-          />
-          <div id="review-commitments" className="review-section">
-            <ReviewCommitments
-              key={`commitments:${generation}`}
-              tenant={tenantScope}
-              workspace={workspace}
-              current={isCurrent}
-              denied={denied}
+      <>
+        <form
+          className="review-fields review-window"
+          onSubmit={(event) => {
+            event.preventDefault();
+            apply();
+          }}
+        >
+          <label>
+            Evidence start date
+            <input
+              type="date"
+              required
+              value={draft.start}
+              onChange={(event) =>
+                setDraft({ ...draft, start: event.target.value })
+              }
             />
-          </div>
-        </>
-      )}
+          </label>
+          <label>
+            Evidence end date (excluded)
+            <input
+              type="date"
+              required
+              value={draft.end_exclusive}
+              onChange={(event) =>
+                setDraft({ ...draft, end_exclusive: event.target.value })
+              }
+            />
+          </label>
+          <label>
+            Evidence currency
+            <select
+              value={draft.currency ?? "USD"}
+              onChange={(event) =>
+                setDraft({
+                  ...draft,
+                  currency: event.target.value as "USD" | "EUR",
+                })
+              }
+            >
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </label>
+          <button type="submit">Apply evidence window</button>
+        </form>
+        {error && <p role="alert">{error}</p>}
+        <ReviewRelationships
+          key={`relationships:${queryKey}:${generation}`}
+          context={context}
+        />
+        <ReviewRecurring
+          key={`recurring:${queryKey}:${generation}`}
+          context={context}
+        />
+        <div id="review-commitments" className="review-section">
+          <ReviewCommitments
+            key={`commitments:${generation}`}
+            tenant={tenantScope}
+            workspace={workspace}
+            current={isCurrent}
+            denied={denied}
+          />
+        </div>
+      </>
     </div>
+  );
+}
+function ReviewScope({
+  workspace,
+  permitted,
+  unified,
+  choose,
+  tenant,
+  scopeKey,
+  workspaceIds,
+  current: sourceCurrent,
+}: {
+  workspace: Workspace | null | undefined;
+  permitted: Workspace[];
+  unified: boolean;
+  choose: (id: string) => void;
+  tenant: TenantScope;
+  scopeKey: string;
+  workspaceIds: string[];
+  current: () => boolean;
+}) {
+  const [denial, setDenial] = useState(false),
+    [generation, setGeneration] = useState(0);
+  const alive = useRef(true),
+    deniedNow = useRef(false),
+    epoch = useRef(0),
+    activeWorkspace = useRef(workspace?.id);
+  useLayoutEffect(() => {
+    activeWorkspace.current = workspace?.id;
+  }, [workspace?.id]);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  // A denial invalidates siblings immediately, before React unmounts them.
+  // Recovery gets a new run identity so an old response or callback cannot
+  // restore or mask a fresh view with the same tenant/workspace selection.
+  const current = useCallback(
+    () =>
+      alive.current &&
+      !deniedNow.current &&
+      epoch.current === generation &&
+      sourceCurrent(),
+    [generation, sourceCurrent],
+  );
+  const denied = useCallback(() => {
+    if (!current()) return;
+    deniedNow.current = true;
+    setDenial(true);
+  }, [current]);
+  const workspaceDenied = useCallback(() => {
+    if (activeWorkspace.current === workspace?.id) denied();
+  }, [workspace?.id, denied]);
+  const changed = useCallback(
+    (workspaceId: string) => {
+      if (!current() || !workspaceIds.includes(workspaceId)) return;
+      window.dispatchEvent(
+        new CustomEvent("fincopilot:review-changed", {
+          detail: { tenant_id: tenant.tenant, workspace_id: workspaceId },
+        }),
+      );
+    },
+    [current, workspaceIds, tenant.tenant],
+  );
+  usePresentationProof(() =>
+    current() ? JSON.stringify([scopeKey, generation, workspace?.id]) : null,
+  );
+  if (denial)
+    return (
+      <section role="alert" className="review-unavailable">
+        <h2>Review access unavailable</h2>
+        <p>
+          Current source or workspace access could not be verified. Previous
+          transaction rows, review details and planning records have been
+          removed.
+        </p>
+        <button
+          onClick={() => {
+            epoch.current += 1;
+            deniedNow.current = false;
+            setGeneration(epoch.current);
+            setDenial(false);
+          }}
+        >
+          Reload current review
+        </button>
+      </section>
+    );
+  return (
+    <>
+      <nav aria-label="Review sections" className="review-sections">
+        <a href="#review-transactions">Transactions</a>
+        <a href="#review-relationships">Relationships</a>
+        <a href="#review-recurring">Recurring patterns</a>
+        <a href="#review-commitments">Commitments</a>
+      </nav>
+      <section
+        id="review-transactions"
+        aria-label="Transaction classification and allocations"
+      >
+        <p>
+          Transaction review follows the selected global financial scope.
+          Relationships, recurring patterns and commitments below use one
+          explicitly selected Owner workspace.
+        </p>
+        <FinancialBrowser
+          key={`${scopeKey}:${generation}`}
+          review
+          onDenied={denied}
+          onChanged={changed}
+        />
+      </section>
+      {unified && (
+        <label className="review-workspace-choice">
+          Review workspace
+          <select
+            value={workspace?.id ?? ""}
+            onChange={(event) => choose(event.target.value)}
+          >
+            {permitted.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.name} · {row.type}
+              </option>
+            ))}
+          </select>
+          <span>
+            Unified does not combine permission or ownership. Review one exact
+            workspace at a time.
+          </span>
+        </label>
+      )}
+      {workspace ? (
+        <ReviewWorkspace
+          key={`${scopeKey}:${generation}:${workspace.id}`}
+          workspace={workspace}
+          onDenied={workspaceDenied}
+          current={current}
+        />
+      ) : (
+        <p role="status">
+          The previous workspace is outside the current selection. Choose a
+          current review workspace.
+        </p>
+      )}
+      <FinancialQuality onDenied={denied} />
+    </>
   );
 }
 export function ReviewInbox() {
@@ -1437,55 +1574,17 @@ export function ReviewInbox() {
           <Link href="/business-shares">Open granted business entries</Link>
         </section>
       ) : (
-        <>
-          <nav aria-label="Review sections" className="review-sections">
-            <a href="#review-transactions">Transactions</a>
-            <a href="#review-relationships">Relationships</a>
-            <a href="#review-recurring">Recurring patterns</a>
-            <a href="#review-commitments">Commitments</a>
-          </nav>
-          <section
-            id="review-transactions"
-            aria-label="Transaction classification and allocations"
-          >
-            <p>
-              Transaction review follows the selected global financial scope.
-              Relationships, recurring patterns and commitments below use one
-              explicitly selected Owner workspace.
-            </p>
-            <FinancialBrowser key={key} review />
-          </section>
-          {scope?.mode === "unified" && (
-            <label className="review-workspace-choice">
-              Review workspace
-              <select
-                value={workspace?.id ?? ""}
-                onChange={(event) => setSelected(event.target.value)}
-              >
-                {permitted.map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.name} · {row.type}
-                  </option>
-                ))}
-              </select>
-              <span>
-                Unified does not combine permission or ownership. Review one
-                exact workspace at a time.
-              </span>
-            </label>
-          )}
-          {workspace ? (
-            <ReviewWorkspace
-              key={`${key}:${workspace.id}`}
-              workspace={workspace}
-            />
-          ) : (
-            <p role="status">
-              The previous workspace is outside the current selection. Choose a
-              current review workspace.
-            </p>
-          )}
-        </>
+        <ReviewScope
+          key={key}
+          scopeKey={key}
+          tenant={tenantScope}
+          workspaceIds={scope!.workspace_ids}
+          workspace={workspace}
+          permitted={permitted}
+          unified={scope?.mode === "unified"}
+          choose={setSelected}
+          current={isCurrent}
+        />
       )}
     </div>
   );

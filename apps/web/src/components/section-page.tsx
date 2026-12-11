@@ -32,10 +32,7 @@ export function SectionPage({ section }: { section: Section }) {
           <FinancialQuality />
         </>
       ) : section.href === "/review" ? (
-        <>
-          <ReviewInbox />
-          <FinancialQuality />
-        </>
+        <ReviewInbox />
       ) : section.href === "/transactions" ? (
         <>
           <FinancialBrowser />

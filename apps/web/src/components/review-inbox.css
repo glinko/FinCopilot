@@ -2,7 +2,13 @@
 .review-workspace {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
+}
+.review-inbox > *,
+.review-workspace > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .review-inbox p {
   max-width: 72ch;
@@ -68,6 +74,8 @@
 }
 .review-editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 1rem;
   margin: 1.3rem 0;
 }
@@ -83,6 +91,7 @@
 }
 .review-inbox label {
   display: grid;
+  min-width: 0;
   gap: 0.4rem;
   max-width: 100%;
   margin: 0.5rem 0;
@@ -98,6 +107,7 @@
   min-height: 2.75rem;
   max-width: 100%;
   width: 100%;
+  min-width: 0;
 }
 .review-inbox button {
   font: inherit;
@@ -182,6 +192,9 @@
   .review-fields label,
   .review-actions button {
     width: 100%;
+  }
+  .review-inbox .review-fields label {
+    min-width: 0;
   }
   .review-facts {
     grid-template-columns: 1fr;

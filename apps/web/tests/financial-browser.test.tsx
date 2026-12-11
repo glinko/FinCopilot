@@ -39,12 +39,10 @@ vi.mock("@/components/workspace-provider", () => ({
     ],
   }),
 }));
-vi.mock("@/lib/workspaces", () => ({
+vi.mock("@/lib/workspaces", async (original) => ({
+  ...(await original<object>()),
   workspaceApi: () => ({ GET: f.get, POST: f.post }),
   csrfHeaders: async () => ({ "X-CSRF-Token": "synthetic" }),
-  checkResponse: () => {
-    throw new Error("unavailable");
-  },
 }));
 const catalogue = {
   version: 1,
@@ -267,11 +265,13 @@ it("keeps a category draft on 409 and sends only its independent revision fence"
 
 it("retains draft DOM on a verified refresh, warns on changed inputs and clears on denial", async () => {
   const user = userEvent.setup();
+  const denied = vi.fn();
   render(
     <TransactionInspector
       identity="transaction"
       catalogue={catalogue}
       onSaved={() => {}}
+      onDenied={denied}
     />,
   );
   const category = await screen.findByLabelText("Internal category");
@@ -297,6 +297,7 @@ it("retains draft DOM on a verified refresh, warns on changed inputs and clears 
   act(() => window.dispatchEvent(new Event(SESSION_VERIFIED)));
   expect(await screen.findByRole("alert")).toHaveTextContent("unavailable");
   expect(screen.queryByLabelText("Internal category")).not.toBeInTheDocument();
+  expect(denied).toHaveBeenCalledOnce();
 });
 
 it("submits purpose and exact allocations together; cancel never writes", async () => {

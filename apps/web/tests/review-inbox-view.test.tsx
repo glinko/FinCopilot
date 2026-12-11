@@ -28,6 +28,11 @@ const f = vi.hoisted(() => ({
   role: "Owner",
   mode: "workspace",
   denied: vi.fn(),
+  legacy: [] as {
+    denied?: () => void;
+    changed?: (workspaceId: string) => void;
+  }[],
+  legacyText: "Existing protected transaction review",
 }));
 vi.mock("@/lib/review-inbox", async (original) => ({
   ...(await original<object>()),
@@ -55,7 +60,16 @@ vi.mock("@/components/workspace-provider", () => ({
   }),
 }));
 vi.mock("@/components/financial-browser", () => ({
-  FinancialBrowser: () => <div>Existing protected transaction review</div>,
+  FinancialBrowser: ({
+    onDenied,
+    onChanged,
+  }: {
+    onDenied?: () => void;
+    onChanged?: (workspaceId: string) => void;
+  }) => {
+    f.legacy.push({ denied: onDenied, changed: onChanged });
+    return <div>{f.legacyText}</div>;
+  },
 }));
 vi.mock("@/components/review-commitments", () => ({
   ReviewCommitments: () => <div>Existing commitment editor</div>,
@@ -66,6 +80,8 @@ beforeEach(() => {
   f.current = true;
   f.role = "Owner";
   f.mode = "workspace";
+  f.legacy = [];
+  f.legacyText = "Existing protected transaction review";
   f.recurring.mockResolvedValue({ items: [series()], next_cursor: null });
   f.detail.mockResolvedValue({
     series: series(),
@@ -364,6 +380,9 @@ it("fences all Owner review siblings when the source picker loses access", async
   expect(
     screen.queryByText("Existing commitment editor"),
   ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText("Existing protected transaction review"),
+  ).not.toBeInTheDocument();
 });
 it("keeps a relationship draft but disables its proof after another confirmed review mutation", async () => {
   const user = userEvent.setup();
@@ -423,6 +442,109 @@ it("clears current review details after source authorization is denied", async (
   expect(
     screen.queryByText("Existing commitment editor"),
   ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText("Existing protected transaction review"),
+  ).not.toBeInTheDocument();
+});
+it("a legacy source denial clears transaction rows and every new review consumer", async () => {
+  render(<ReviewInbox />);
+  expect(await screen.findByText("Synthetic monthly service")).toBeVisible();
+  const denied = f.legacy.at(-1)?.denied;
+  expect(denied).toBeTypeOf("function");
+  await act(async () => denied?.());
+  expect(
+    screen.getByRole("heading", { name: "Review access unavailable" }),
+  ).toBeVisible();
+  expect(
+    screen.queryByText("Existing protected transaction review"),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText("Synthetic monthly service"),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText("Existing commitment editor"),
+  ).not.toBeInTheDocument();
+});
+it("an old global-scope denial callback cannot mask a newly selected scope", async () => {
+  const view = render(<ReviewInbox />);
+  expect(await screen.findByText("Synthetic monthly service")).toBeVisible();
+  const oldDenied = f.legacy.at(-1)?.denied;
+  await act(async () => {
+    f.mode = "unified";
+    view.rerender(<ReviewInbox />);
+  });
+  expect(
+    await screen.findByRole("combobox", { name: /Review workspace/ }),
+  ).toBeVisible();
+  await act(async () => oldDenied?.());
+  expect(
+    screen.queryByRole("heading", { name: "Review access unavailable" }),
+  ).not.toBeInTheDocument();
+  expect(await screen.findByText("Synthetic monthly service")).toBeVisible();
+});
+it("recovery remounts a fresh read and late old rows or denial cannot restore or mask it", async () => {
+  let oldResolve!: (value: unknown) => void,
+    freshResolve!: (value: unknown) => void;
+  f.recurring
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          oldResolve = resolve;
+        }),
+    )
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          freshResolve = resolve;
+        }),
+    );
+  const user = userEvent.setup();
+  render(<ReviewInbox />);
+  await waitFor(() => expect(f.recurring).toHaveBeenCalledOnce());
+  const oldDenied = f.legacy.at(-1)?.denied;
+  await act(async () => oldDenied?.());
+  f.legacyText = "Fresh transaction review loading";
+  await user.click(
+    screen.getByRole("button", { name: "Reload current review" }),
+  );
+  await waitFor(() => expect(f.recurring).toHaveBeenCalledTimes(2));
+  await act(async () => {
+    oldResolve({ items: [series()], next_cursor: null });
+    oldDenied?.();
+  });
+  expect(
+    screen.queryByText("Existing protected transaction review"),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText("Synthetic monthly service"),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText("Fresh transaction review loading")).toBeVisible();
+  expect(
+    screen.queryByRole("heading", { name: "Review access unavailable" }),
+  ).not.toBeInTheDocument();
+  const fresh = series();
+  if ("merchant" in fresh.candidate)
+    fresh.candidate.merchant = "Fresh monthly pattern";
+  await act(async () => freshResolve({ items: [fresh], next_cursor: null }));
+  expect(await screen.findByText("Fresh monthly pattern")).toBeVisible();
+});
+it("a confirmed legacy interpretation change notifies only its current workspace siblings", async () => {
+  render(<ReviewInbox />);
+  expect(await screen.findByText("Synthetic monthly service")).toBeVisible();
+  const changed = f.legacy.at(-1)?.changed;
+  await act(async () => changed?.("ffffffff-ffff-4fff-8fff-ffffffffffff"));
+  expect(
+    screen.queryByRole("button", {
+      name: "Reload current relationship records",
+    }),
+  ).not.toBeInTheDocument();
+  await act(async () => changed?.(workspace.id));
+  expect(
+    screen.getByRole("button", { name: "Reload current relationship records" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Reload current recurring records" }),
+  ).toBeVisible();
 });
 it("removes the previous Owner context synchronously when current selection no longer authorizes it", async () => {
   const view = render(<ReviewInbox />);

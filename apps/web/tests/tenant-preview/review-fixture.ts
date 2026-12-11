@@ -29,6 +29,10 @@ export async function installReviewFixture(page: Page) {
     occurrenceWrites: [] as Record<string, unknown>[],
     settlementWrites: [] as Record<string, unknown>[],
     proposals: [] as Record<string, unknown>[],
+    categoryWrites: [] as Record<string, unknown>[],
+    category: payment().category,
+    categoryRevision: payment().category_revision,
+    reads: { relationships: 0, recurring: 0, calendar: 0 },
     captured: true,
     denied: false,
     conflict: false,
@@ -65,11 +69,99 @@ export async function installReviewFixture(page: Page) {
     value.transaction.tenant_id = REVIEW_TENANT;
     value.transaction.source_workspace_id = workspace;
     value.transaction.account_id = REVIEW_ACCOUNT;
+    value.category = structuredClone(state.category);
+    value.category_revision = state.categoryRevision;
     return value;
   };
-  await page.route("**/api/v1/financial/transactions?**", async (route) => {
-    const url = new URL(route.request().url()),
+  await page.route("**/api/v1/financial/**", async (route) => {
+    const request = route.request(),
+      url = new URL(request.url()),
       workspace = url.searchParams.getAll("workspace_id")[0] ?? REVIEW_PERSONAL;
+    expect(request.headers()["x-tenant-id"]).toBe(REVIEW_TENANT);
+    if (url.pathname === "/api/v1/financial/categories") {
+      await route.fulfill({
+        json: {
+          version: 1,
+          categories: [
+            {
+              code: "uncategorized",
+              parent: "activity",
+              label: "Uncategorized",
+            },
+            { code: "food", parent: "expenses", label: "Food" },
+            {
+              code: "expenses.equipment",
+              parent: "expenses",
+              label: "Equipment",
+            },
+          ],
+        },
+      });
+      return;
+    }
+    if (
+      url.pathname === `/api/v1/financial/transactions/${REVIEW_PAYMENT}` &&
+      request.method() === "GET"
+    ) {
+      await route.fulfill({ json: stored(workspace) });
+      return;
+    }
+    if (
+      url.pathname ===
+        `/api/v1/financial/transactions/${REVIEW_PAYMENT}/history` &&
+      request.method() === "GET"
+    ) {
+      await route.fulfill({
+        json: {
+          tenant_id: REVIEW_TENANT,
+          items: [],
+          offset: 0,
+          has_more: false,
+        },
+      });
+      return;
+    }
+    if (
+      url.pathname ===
+        `/api/v1/financial/transactions/${REVIEW_PAYMENT}/category` &&
+      request.method() === "POST"
+    ) {
+      const body = request.postDataJSON();
+      expect(request.headers()["x-csrf-token"]).toMatch(/^[a-f0-9]{64}$/);
+      expect(body).toMatchObject({
+        source_revision: 3,
+        classification_revision: 0,
+        category_revision: state.categoryRevision,
+        category_code: "expenses.equipment",
+      });
+      expect(Object.keys(body).sort()).toEqual([
+        "category_code",
+        "category_revision",
+        "classification_revision",
+        "request_id",
+        "source_revision",
+      ]);
+      state.categoryWrites.push(body);
+      state.categoryRevision = (state.categoryRevision ?? 0) + 1;
+      state.category = {
+        ...state.category,
+        code: "expenses.equipment",
+        label: "Equipment",
+        confirmed: true,
+        needs_review: false,
+        source: "user",
+        state: "confirmed",
+      };
+      await route.fulfill({ json: stored(workspace) });
+      return;
+    }
+    if (
+      url.pathname !== "/api/v1/financial/transactions" ||
+      request.method() !== "GET"
+    ) {
+      await route.fallback();
+      return;
+    }
     await route.fulfill({
       status: 200,
       json: {
@@ -141,6 +233,7 @@ export async function installReviewFixture(page: Page) {
       return;
     }
     if (suffix === "relationships/page") {
+      state.reads.relationships++;
       await route.fulfill({
         json: {
           items: [row(workspace)],
@@ -175,6 +268,7 @@ export async function installReviewFixture(page: Page) {
       return;
     }
     if (suffix === "recurring/page") {
+      state.reads.recurring++;
       await route.fulfill({
         json: { items: [recurring(workspace)], next_cursor: null },
       });
@@ -239,6 +333,7 @@ export async function installReviewFixture(page: Page) {
       return;
     }
     if (suffix === "plans/calendar") {
+      state.reads.calendar++;
       const response = await route.fetch(),
         value = await response.json();
       value.items = state.occurrences.map((item) => ({

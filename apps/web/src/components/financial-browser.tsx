@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useWorkspaces } from "./workspace-provider";
-import { checkResponse, workspaceApi } from "@/lib/workspaces";
+import { checkResponse, workspaceApi, WorkspaceError } from "@/lib/workspaces";
 import {
   exactMoney,
   financialQuery,
@@ -37,23 +43,39 @@ type Filters = {
 export function FinancialBrowser({
   review = false,
   accountId,
+  onDenied,
+  onChanged,
 }: {
   review?: boolean;
   accountId?: string;
+  onDenied?: () => void;
+  onChanged?: (workspaceId: string) => void;
 }) {
   const { tenantScope, scope, status } = useWorkspaces();
   if (status !== "ready" || !scope)
     return <p role="status">Financial scope unavailable or loading.</p>;
   const key = JSON.stringify([tenantScope, scope]);
-  return <ScopedBrowser key={key} review={review} accountId={accountId} />;
+  return (
+    <ScopedBrowser
+      key={key}
+      review={review}
+      accountId={accountId}
+      onDenied={onDenied}
+      onChanged={onChanged}
+    />
+  );
 }
 
 function ScopedBrowser({
   review,
   accountId,
+  onDenied,
+  onChanged,
 }: {
   review: boolean;
   accountId?: string;
+  onDenied?: () => void;
+  onChanged?: (workspaceId: string) => void;
 }) {
   const { tenantScope, scope, isCurrent } = useWorkspaces();
   const [filters, setFilters] = useState<Filters>({
@@ -67,6 +89,19 @@ function ScopedBrowser({
   const [status, setStatus] = useState("loading");
   const request = useRef(0);
   const pending = useRef<AbortController | null>(null);
+  const callbacks = useRef({ onDenied, onChanged });
+  useLayoutEffect(() => {
+    callbacks.current = { onDenied, onChanged };
+  });
+  const denied = useCallback(() => {
+    if (!isCurrent()) return;
+    pending.current?.abort();
+    ++request.current;
+    setPage(null);
+    setSelected(null);
+    setStatus("error");
+    callbacks.current.onDenied?.();
+  }, [isCurrent]);
   const proof =
     status === "ready" && page && isCurrent()
       ? JSON.stringify([
@@ -117,20 +152,25 @@ function ScopedBrowser({
           (row) => row.transaction.tenant_id !== tenantScope.tenant,
         )
       )
-        throw new Error("Invalid scope");
+        throw new WorkspaceError(404);
       if (abort.signal.aborted || !isCurrent() || sequence !== request.current)
         return;
       setPage(result.data!);
       setCatalogue(categories.data!);
       setStatus("ready");
-    } catch {
+    } catch (error) {
       if (abort.signal.aborted || !isCurrent() || sequence !== request.current)
         return;
       setPage(null);
       setSelected(null);
       setStatus("error");
+      if (
+        error instanceof WorkspaceError &&
+        [401, 403, 404].includes(error.status)
+      )
+        denied();
     }
-  }, [tenantScope, scope, isCurrent, filters, cursor]);
+  }, [tenantScope, scope, isCurrent, filters, cursor, denied]);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void load();
@@ -398,7 +438,23 @@ function ScopedBrowser({
           key={selected}
           identity={selected}
           catalogue={catalogue}
-          onSaved={() => void load()}
+          onDenied={denied}
+          onSaved={(record) => {
+            if (!isCurrent()) return;
+            if (
+              record.transaction.tenant_id !== tenantScope.tenant ||
+              !scope!.workspace_ids.includes(
+                record.transaction.source_workspace_id,
+              )
+            ) {
+              denied();
+              return;
+            }
+            callbacks.current.onChanged?.(
+              record.transaction.source_workspace_id,
+            );
+            void load();
+          }}
         />
       )}
     </section>

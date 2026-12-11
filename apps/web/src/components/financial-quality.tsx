@@ -1,17 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { components } from "@fincopilot/api-client";
 import { useWorkspaces } from "./workspace-provider";
-import { workspaceApi, checkResponse } from "@/lib/workspaces";
+import { workspaceApi, checkResponse, WorkspaceError } from "@/lib/workspaces";
 import { financialQuery } from "@/lib/financial";
 
-export function FinancialQuality() {
+export function FinancialQuality({ onDenied }: { onDenied?: () => void }) {
   const { tenantScope, scope, status } = useWorkspaces();
   if (status !== "ready" || !scope) return null;
-  return <ScopedQuality key={JSON.stringify([tenantScope, scope])} />;
+  return (
+    <ScopedQuality
+      key={JSON.stringify([tenantScope, scope])}
+      onDenied={onDenied}
+    />
+  );
 }
-function ScopedQuality() {
+function ScopedQuality({ onDenied }: { onDenied?: () => void }) {
   const { tenantScope, scope, isCurrent } = useWorkspaces();
   const [result, setResult] = useState<
     components["schemas"]["QualityEvaluation"] | null
@@ -19,6 +24,10 @@ function ScopedQuality() {
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const pending = useRef<AbortController | null>(null);
+  const denied = useRef(onDenied);
+  useLayoutEffect(() => {
+    denied.current = onDenied;
+  });
   useEffect(() => () => pending.current?.abort(), []);
   return (
     <section
@@ -70,13 +79,19 @@ function ScopedQuality() {
             );
             if (!response.data) checkResponse(response.response.status);
             if (response.data!.tenant_id !== tenantScope.tenant)
-              throw new Error("Invalid scope");
+              throw new WorkspaceError(404);
             if (!abort.signal.aborted && isCurrent()) setResult(response.data!);
-          } catch {
-            if (!abort.signal.aborted && isCurrent())
+          } catch (error) {
+            if (!abort.signal.aborted && isCurrent()) {
+              if (
+                error instanceof WorkspaceError &&
+                [401, 403, 404].includes(error.status)
+              )
+                denied.current?.();
               setMessage(
                 "Quality evaluation unavailable. Check period, inputs and permissions.",
               );
+            }
           } finally {
             if (!abort.signal.aborted && isCurrent()) setBusy(false);
           }

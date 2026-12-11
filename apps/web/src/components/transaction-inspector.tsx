@@ -1,12 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { components } from "@fincopilot/api-client";
 import { useWorkspaces } from "./workspace-provider";
 import { SESSION_VERIFIED } from "@/lib/session-events";
 import { usePresentationProof } from "./presentation-provider";
 import { usePresentationForm } from "./presentation-form";
-import { checkResponse, csrfHeaders, workspaceApi } from "@/lib/workspaces";
+import {
+  checkResponse,
+  csrfHeaders,
+  workspaceApi,
+  WorkspaceError,
+} from "@/lib/workspaces";
 import {
   amountText,
   amountMinor,
@@ -31,10 +42,12 @@ export function TransactionInspector({
   identity,
   catalogue,
   onSaved,
+  onDenied,
 }: {
   identity: string;
   catalogue: CategoryCatalogue;
-  onSaved: () => void;
+  onSaved: (record: FinancialRecord) => void;
+  onDenied?: () => void;
 }) {
   const workspace = useWorkspaces();
   // Callers key this inspector by the complete semantic tenant/workspace scope.
@@ -47,6 +60,17 @@ export function TransactionInspector({
   const [stale, setStale] = useState(false);
   const loaded = useRef<FinancialRecord | null>(null);
   const pending = useRef<AbortController | null>(null);
+  const callbacks = useRef({ onSaved, onDenied });
+  useLayoutEffect(() => {
+    callbacks.current = { onSaved, onDenied };
+  });
+  const denied = useCallback(() => {
+    if (!isCurrent()) return;
+    loaded.current = null;
+    setValue(null);
+    setHistory(null);
+    callbacks.current.onDenied?.();
+  }, [isCurrent]);
   usePresentationProof(() =>
     value && !stale && isCurrent()
       ? JSON.stringify([
@@ -95,7 +119,7 @@ export function TransactionInspector({
           (row) => row.id !== identity || row.tenant_id !== tenantScope.tenant,
         )
       )
-        throw new Error("Invalid scope");
+        throw new WorkspaceError(404);
       if (abort.signal.aborted || !isCurrent()) return;
       if (!loaded.current) {
         loaded.current = current.data!;
@@ -118,7 +142,7 @@ export function TransactionInspector({
           setStale(true);
       }
       setHistory(past.data!);
-    } catch {
+    } catch (error) {
       if (!abort.signal.aborted && isCurrent()) {
         loaded.current = null;
         setValue(null);
@@ -126,9 +150,14 @@ export function TransactionInspector({
         setMessage(
           "Transaction unavailable for the current source, workspace and permissions.",
         );
+        if (
+          error instanceof WorkspaceError &&
+          [401, 403, 404].includes(error.status)
+        )
+          denied();
       }
     }
-  }, [tenantScope, scope, isCurrent, identity, offset]);
+  }, [tenantScope, scope, isCurrent, identity, offset, denied]);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void reload();
@@ -150,7 +179,7 @@ export function TransactionInspector({
       loaded.current = record;
       setStale(false);
       setValue(record);
-      onSaved();
+      callbacks.current.onSaved(record);
     }
   };
   if (!value)
@@ -222,11 +251,13 @@ export function TransactionInspector({
         initial={value}
         catalogue={catalogue}
         saved={saved}
+        denied={denied}
       />
       <PurposeEditor
         key={`${version}:purpose:${tx.source_revision}:${tx.classification_revision}:${tx.allocation_revision}:${value.purpose.review_revision}`}
         initial={value}
         saved={saved}
+        denied={denied}
       />
       {history && (
         <section aria-label="Bank revision history">
@@ -266,10 +297,12 @@ function CategoryEditor({
   initial,
   catalogue,
   saved,
+  denied,
 }: {
   initial: FinancialRecord;
   catalogue: CategoryCatalogue;
   saved: (value: FinancialRecord) => void;
+  denied: () => void;
 }) {
   const { tenantScope, scope, isCurrent } = useWorkspaces();
   const [category, setCategory] = useState(initial.category.code);
@@ -333,6 +366,7 @@ function CategoryEditor({
           );
           if (!isCurrent() || abort.signal.aborted) return;
           if (!result.data) {
+            if ([401, 403, 404].includes(result.response.status)) denied();
             setMessage(financialMessage(result.response.status));
             return;
           }
@@ -340,14 +374,20 @@ function CategoryEditor({
             result.data.transaction.tenant_id !== tenantScope.tenant ||
             result.data.transaction.id !== initial.transaction.id
           )
-            throw new Error("Invalid scope");
+            throw new WorkspaceError(404);
           completeDraft(true);
           saved(result.data);
-        } catch {
-          if (isCurrent() && !abort.signal.aborted)
+        } catch (error) {
+          if (isCurrent() && !abort.signal.aborted) {
+            if (
+              error instanceof WorkspaceError &&
+              [401, 403, 404].includes(error.status)
+            )
+              denied();
             setMessage(
               "Save unconfirmed. Reload current data before saving again.",
             );
+          }
         } finally {
           completeDraft(false);
           if (isCurrent() && !abort.signal.aborted) setBusy(false);
@@ -396,9 +436,11 @@ function CategoryEditor({
 function PurposeEditor({
   initial,
   saved,
+  denied,
 }: {
   initial: FinancialRecord;
   saved: (value: FinancialRecord) => void;
+  denied: () => void;
 }) {
   const { tenantScope, scope, items, isCurrent } = useWorkspaces();
   const defaults = (): DraftPart[] =>
@@ -508,6 +550,7 @@ function PurposeEditor({
       );
       if (!isCurrent() || abort.signal.aborted) return;
       if (!result.data) {
+        if ([401, 403, 404].includes(result.response.status)) denied();
         setMessage(financialMessage(result.response.status));
         return;
       }
@@ -515,14 +558,20 @@ function PurposeEditor({
         result.data.transaction.tenant_id !== tenantScope.tenant ||
         result.data.transaction.id !== initial.transaction.id
       )
-        throw new Error("Invalid scope");
+        throw new WorkspaceError(404);
       completeDraft(true);
       saved(result.data);
-    } catch {
-      if (isCurrent() && !abort.signal.aborted)
+    } catch (error) {
+      if (isCurrent() && !abort.signal.aborted) {
+        if (
+          error instanceof WorkspaceError &&
+          [401, 403, 404].includes(error.status)
+        )
+          denied();
         setMessage(
           "Save unconfirmed. Reload current data before saving again.",
         );
+      }
     } finally {
       completeDraft(false);
       if (isCurrent() && !abort.signal.aborted) setBusy(false);
