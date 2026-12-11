@@ -1454,6 +1454,21 @@ try {
   require(await unifiedRegion.getByText(/Business funds remain separate from personal spending money/).isVisible());
   stage = "P2-17 Unified no inferred spendable aggregate or profit";
   require(await unifiedRegion.getByRole("heading", { name: /combined spendable|total spendable|free business cash|^profit$/i }).count() === 0);
+  // The original latency defect also queued session verification behind the
+  // report. Retain this exact Unified DOM across focus and a real poll interval.
+  stage = "P2-17 Unified retains exact current context across session verification";
+  const retainedUnified = await unifiedRegion.elementHandle();
+  const verifiedUnified = dashboardPage.waitForResponse(response => new URL(response.url()).pathname === "/api/auth/session" && response.ok());
+  await dashboardPage.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await verifiedUnified;
+  await dashboardPage.waitForTimeout(16000);
+  require(await retainedUnified.evaluate(element => element.isConnected));
+  require(await dashboardPage.getByLabel("Workspace", { exact: true }).inputValue() === "unified");
+  require(await unifiedRegion.getByRole("heading", { name: "Balances by financial context", exact: true }).isVisible());
+  require((await session(dashboardPage)).active_tenant?.tenant_id === a);
   const euroBalances = waitBalances(query => query.view === "unified" && query.currency === "EUR");
   stage = "P2-17 Unified narrow reporting currency selection";
   await unifiedRegion.getByRole("combobox", { name: "Reporting currency", exact: true }).selectOption("EUR");
