@@ -1463,12 +1463,13 @@ try {
     window.dispatchEvent(new Event("focus"));
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await verifiedUnified;
+  const focusedSession = await (await verifiedUnified).json();
+  require(focusedSession.active_tenant?.tenant_id === a);
   await dashboardPage.waitForTimeout(16000);
   require(await retainedUnified.evaluate(element => element.isConnected));
   require(await dashboardPage.getByLabel("Workspace", { exact: true }).inputValue() === "unified");
   require(await unifiedRegion.getByRole("heading", { name: "Balances by financial context", exact: true }).isVisible());
-  require((await session(dashboardPage)).active_tenant?.tenant_id === a);
+  require(await dashboardPage.getByLabel("Organization", { exact: true }).inputValue() === a);
   const euroBalances = waitBalances(query => query.view === "unified" && query.currency === "EUR");
   stage = "P2-17 Unified narrow reporting currency selection";
   await unifiedRegion.getByRole("combobox", { name: "Reporting currency", exact: true }).selectOption("EUR");

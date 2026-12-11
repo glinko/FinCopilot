@@ -171,11 +171,13 @@ function recipientView(): RecipientDashboardData {
   } as unknown as RecipientDashboardData;
 }
 function deferred<T>() {
+  let resolve!: (value: T) => void;
   let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((_resolve, fail) => {
+  const promise = new Promise<T>((complete, fail) => {
+    resolve = complete;
     reject = fail;
   });
-  return { promise, reject };
+  return { promise, resolve, reject };
 }
 function ownerElement(id: string, onAccessLost: () => void) {
   return (
@@ -317,4 +319,35 @@ it("a late denial for the previous granted page cannot clear its replacement", a
   expect(denied).not.toHaveBeenCalled();
   expect(screen.getByText("150.00 USD", { exact: true })).toBeVisible();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+it("retains editable filter drafts while a verified report refresh completes before applying them", async () => {
+  const refresh = deferred<OwnerDashboardData>();
+  reads.owner
+    .mockResolvedValueOnce(ownerView(A))
+    .mockReturnValueOnce(refresh.promise)
+    .mockResolvedValue(ownerView(A, "EUR"));
+  render(ownerElement(A, vi.fn()));
+  await screen.findByRole("heading", { name: "Business A · USD" });
+  const user = userEvent.setup();
+  await user.click(
+    screen.getByRole("button", { name: "Reload current dashboard" }),
+  );
+  await waitFor(() => expect(reads.owner).toHaveBeenCalledTimes(2));
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Reporting currency" }),
+    "EUR",
+  );
+  const apply = screen.getByRole("button", { name: "Apply report selection" });
+  expect(apply).toBeDisabled();
+  await user.click(apply);
+  expect(reads.owner).toHaveBeenCalledTimes(2);
+  expect(
+    screen.getByRole("combobox", { name: "Reporting currency" }),
+  ).toHaveValue("EUR");
+  await act(async () => refresh.resolve(ownerView(A)));
+  await waitFor(() => expect(apply).toBeEnabled());
+  await user.click(apply);
+  await screen.findByRole("heading", { name: "Business A · EUR" });
+  expect(reads.owner.mock.calls[2][1].currency).toBe("EUR");
 });

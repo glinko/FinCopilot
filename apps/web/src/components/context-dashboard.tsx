@@ -95,6 +95,9 @@ export function ContextDashboard({
       : null;
   usePresentationProof(presentationProof);
   function applyFilters() {
+    // Keep a verified report's background refresh serialized. Draft filters
+    // remain editable; the first/error read can still be narrowed or corrected.
+    if (result.busy && data) return false;
     if (
       !dateOnly(draft.start) ||
       !dateOnly(draft.end_exclusive) ||
@@ -205,7 +208,9 @@ export function ContextDashboard({
             <option value="economic_purpose">Economic purpose</option>
           </select>
         </label>
-        <button type="submit">Apply report selection</button>
+        <button type="submit" disabled={result.busy && !!data}>
+          Apply report selection
+        </button>
         <button
           type="button"
           disabled={result.busy && state !== "error"}
