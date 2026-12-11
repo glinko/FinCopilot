@@ -29,7 +29,7 @@ export async function installReviewFixture(page: Page) {
     occurrenceWrites: [] as Record<string, unknown>[],
     settlementWrites: [] as Record<string, unknown>[],
     proposals: [] as Record<string, unknown>[],
-    captured: false,
+    captured: true,
     denied: false,
     conflict: false,
   };
@@ -197,10 +197,15 @@ export async function installReviewFixture(page: Page) {
       return;
     }
     if (suffix === "recurring/refresh") {
-      state.captured = false;
+      const fresh = recurring(workspace);
+      // SQL recurring_read retains this delivery label even in the detector's
+      // response. Freshness comes from the explicit refresh action and its
+      // matching IDs/revisions/evidence, never from dropping the label.
+      if ("merchant" in fresh.candidate)
+        expect(fresh.candidate.delivery).toBe("captured_requires_refresh");
       await route.fulfill({
         json: {
-          items: [recurring(workspace)],
+          items: [fresh],
           ...envelope,
           revision: proof,
           evaluated_at: "2026-12-11T10:00:00Z",

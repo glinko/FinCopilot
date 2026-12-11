@@ -79,6 +79,29 @@ test("Review shares real decision surfaces across both presentations and remains
       ),
       String(width),
     ).toBe(true);
+    if (width <= 390) {
+      const table = page.getByRole("region", {
+        name: "Transaction review table",
+      });
+      await table.evaluate((node) => {
+        node.scrollLeft = 0;
+      });
+      await table.focus();
+      await expect(table).toBeFocused();
+      const overflows = await table.evaluate(
+        (node) => node.scrollWidth > node.clientWidth,
+      );
+      await page.keyboard.press("ArrowRight");
+      if (overflows)
+        await expect
+          .poll(() => table.evaluate((node) => node.scrollLeft))
+          .toBeGreaterThan(0);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      ).toBe(true);
+    }
     const jump = page
       .getByRole("navigation", { name: "Review sections" })
       .getByRole("link", { name: "Commitments" });

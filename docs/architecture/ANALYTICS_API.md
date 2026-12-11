@@ -193,3 +193,17 @@ Current-version date/status/currency exclude irrelevant detail hydration only;
 fresh record eligibility and source authority are still checked. Window digests
 are versioned; missing current-version metadata fails closed. No API, generated
 schema, grant, financial calculation, timeout or migration is changed.
+
+## P2-19 Owner relationship review transport
+
+Five additive POST routes under `/api/v1/analytics/owner/relationships` expose
+`page`, `read`, `prepare`, `propose`, `review` through closed generated DTOs.
+They reuse current BFF/session generation, tenant, CSRF and Owner authority,
+checking both endpoints against selected accounts, dates, currency and pending
+policy. Raw economic snapshots stay internal. Lists are bounded25-header
+windows with preserved cursors; filtered empty does not establish full coverage.
+Only explicit review changes a protected decision; heuristics do not auto-confirm.
+Existing CAS, exact refund capacity, idempotency and source-correction rules bind.
+The UI reuses existing recurring and occurrence writers without new grants,
+retention, migrations or financial calculations. See
+[Review presentation](REVIEW_PRESENTATION.md) and its source-bound task report.

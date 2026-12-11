@@ -131,3 +131,15 @@ layout and editor drafts remain. A readonly preference reload holds the same
 metadata reservation across identity and preference reads, and can finish the
 verification that caused its own mask. Releasing the mask permits fresh reads,
 not automatic resubmission of a cancelled choice or an unconfirmed editor save.
+
+## P2-19 shared Review consumer
+
+`/review` uses the same decision tree in CLASSIC and MODERN, with a direct Modern
+Review utility link. Section navigation retains mounted transaction drafts.
+Relationships/recurrence/commitments narrow Unified to one current Owner workspace;
+transaction review retains its global authorized selection. Explicit confirmation,
+current evidence and protected Save/Discard/Cancel remain independent of styling.
+Sibling decision invalidation preserves draft input while disabling stale proof;
+failed or masked saves never replay automatically. Exact financial tables have
+named keyboard-scroll regions. See [Review presentation](REVIEW_PRESENTATION.md).
+This does not assert whole-phase parity or activate hosted Modern.

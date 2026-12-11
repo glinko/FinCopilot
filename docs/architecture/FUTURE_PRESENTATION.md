@@ -33,3 +33,12 @@ while existing plans remain compatible. Server financial behavior is defined by
 [baseline liquidity](BASELINE_LIQUIDITY.md), [planning inputs](PLANNING_INPUTS.md),
 and [browser contracts](ANALYTICS_API.md); current verification is recorded in the
 [task report](../implementation/phase-02/reports/P2-20_REPORT.md).
+
+## Review authoring handoff
+
+P2-19 adds the separate [Review](REVIEW_PRESENTATION.md) commitment editor using
+the existing occurrence and settlement APIs. Confirming a recurring pattern does
+not implicitly create a bill. Confirmed local planning edits invalidate the
+Review calendar; opening Future recollects its current canonical inputs/results.
+The primary estimate still excludes future income, source facts remain immutable
+and the server alone determines settlement/cash-reflection treatment.

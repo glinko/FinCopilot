@@ -144,6 +144,13 @@ it("rejects a changed plan before even requesting its calendar", async () => {
   ).rejects.toMatchObject({ status: 409 });
   expect(calls.post).toHaveBeenCalledTimes(1);
 });
+it("rejects a different current authorized plan ID before requesting its calendar", async () => {
+  calls.post.mockResolvedValue(ok({ ...plan(), id: PAYMENT }));
+  await expect(
+    readCommitments(tenant, workspace, plan(), signal()),
+  ).rejects.toMatchObject({ status: 409 });
+  expect(calls.post).toHaveBeenCalledTimes(1);
+});
 it("requires occurrence read identity to match requested object", async () => {
   calls.post.mockResolvedValue(ok({ ...occurrence(), id: PAYMENT }));
   await expect(
