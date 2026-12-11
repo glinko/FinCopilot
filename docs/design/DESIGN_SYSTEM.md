@@ -129,3 +129,24 @@ owns the optional advanced-user override. Preserve global fallback and privacy.
 Tenant presets in P2-50 select approved templates/widgets/layout only. They cannot override ADR-025 global principal CLASSIC/MODERN choice or new/existing defaults; no per-tenant preference storage before PREF-ORG-01. Unknown/unavailable widgets remain qualified; no alternative financial engine.
 
 See [ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.
+
+
+## P2-17 / P2-27 implementation handoff
+
+Current source adds Owner Business/Unified dashboards and the first shared Modern
+Present/Past consumer. A presentation change keeps canonical routes, the same
+financial components, exact server results and explicit draft decisions. The
+principal preference remains global; Modern availability is still off on the
+hosted review environment. Future/PROFESSIONAL and later Phase2 capabilities are
+not claimed delivered by this first slice. Actual status, source-bound tests and
+limits are recorded in the P2-17 and P2-27 reports; this catalogue is not acceptance
+or deployment evidence.
+
+Business source reports do not automatically expand to personal-source allocations.
+Unified keeps source ownership and currencies separate. Recipient summaries stay
+selected-grants-only, with unknown/withheld states and no Owner/source expansion.
+Current reports retain the unmeasured/deferred load testing and later integrated
+presentation parity requirements.
+
+[Business/Unified report](../implementation/phase-02/reports/P2-17_REPORT.md) /
+[Modern report](../implementation/phase-02/reports/P2-27_REPORT.md).

@@ -4,9 +4,9 @@ import {
   defaultOwnerDashboardQuery,
   readOwnerDashboard,
   readRecipientDashboard,
-  type OwnerDashboardData,
   type RecipientDashboardData,
 } from "@/lib/context-dashboard";
+import type { OwnerMetrics } from "@/lib/owner-metrics";
 import type { Workspace, WorkspaceScope } from "@/lib/workspaces";
 import type { TenantScope } from "@/lib/tenant-controller";
 import type { components } from "@fincopilot/api-client";
@@ -74,7 +74,7 @@ const json = (value: unknown, status = 200) =>
   });
 afterEach(() => vi.useRealTimers());
 
-function ownerData(q = query): OwnerDashboardData {
+function ownerData(q = query): OwnerMetrics {
   const envelope = {
     scope_key: proof,
     authority_revision: proof,
@@ -167,7 +167,7 @@ function ownerData(q = query): OwnerDashboardData {
     },
   };
 }
-function mixedOwnerData(): OwnerDashboardData {
+function mixedOwnerData(): OwnerMetrics {
   const selection: Query = { ...query, view: "unified", workspace_ids: [A, B] };
   const value = ownerData(selection);
   value.balances.report.groups = [];
@@ -505,7 +505,7 @@ it("builds the same month-to-date UTC/default account basis without inferring bu
     ),
   ).toEqual({ ...query, start: "2026-12-01", end_exclusive: "2027-01-01" });
 });
-it("reads exactly three current Owner metric DTOs without dummy insight/plan requests or loss of large Money", async () => {
+it("reads two current Owner DTOs and reuses canonical nested spending without another calculation or loss of large Money", async () => {
   const wire = ownerData(),
     { posts } = transport(wire);
   const actual = await readOwnerDashboard(
@@ -513,19 +513,17 @@ it("reads exactly three current Owner metric DTOs without dummy insight/plan req
     query,
     new AbortController().signal,
   );
-  expect(actual).toEqual(wire);
+  expect(actual).toEqual({ balances: wire.balances, cashflow: wire.cashflow });
   expect(
     actual.balances.report.groups[0].cash_current.observed?.amount_minor,
   ).toBe("9007199254740993");
   expect(actual.balances.report.groups[0].cash_available.observed).toBeNull();
   expect(posts.map((row) => row.path.split("/").at(-1))).toEqual([
     "balances",
-    "spending",
     "cashflow",
   ]);
   expect(posts.map((row) => row.body)).toEqual([
     { query },
-    { query, period: "month" },
     { query, period: "month" },
   ]);
 });
@@ -538,7 +536,7 @@ it("preserves actual-shaped mixed-currency Unified source and nested metric DTOs
     selected,
     new AbortController().signal,
   );
-  expect(result).toEqual(wire);
+  expect(result).toEqual({ balances: wire.balances, cashflow: wire.cashflow });
   expect(
     result.balances.report.workspace_groups.map((row) => [
       row.workspace_id,
@@ -585,7 +583,7 @@ it.each([403, 409, 503])(
   "stops after an Owner status%s without retrying a read POST or sending later metrics",
   async (status) => {
     const { posts } = transport(ownerData(), recipientData(), {
-      path: "/api/v1/analytics/owner/spending",
+      path: "/api/v1/analytics/owner/cashflow",
       status,
     });
     await expect(
@@ -593,7 +591,7 @@ it.each([403, 409, 503])(
     ).rejects.toMatchObject({ status });
     expect(posts.map((row) => row.path.split("/").at(-1))).toEqual([
       "balances",
-      "spending",
+      "cashflow",
     ]);
   },
 );
@@ -622,13 +620,13 @@ it.each([
       amount_minor: 1.5,
     });
   if (kind === "period")
-    wire.spending.report.request.end_exclusive = "2026-12-12";
+    wire.cashflow.income.request.end_exclusive = "2026-12-12";
   if (kind === "cash dates") wire.cashflow.cash.request.start = "2026-11-01";
   if (kind === "invalid group currency")
     Object.assign(wire.balances.report.groups[0], { currency: "GBP" });
   if (kind === "invalid group exponent")
     Object.assign(wire.balances.report.groups[0], { currency_exponent: 3 });
-  if (kind === "source revision") wire.spending.source_revision = "invalid";
+  if (kind === "source revision") wire.cashflow.source_revision = "invalid";
   transport(wire);
   await expect(
     readOwnerDashboard(tenant, query, new AbortController().signal),
@@ -653,7 +651,11 @@ it.each([false, true])(
       query,
       new AbortController().signal,
     );
-    if (truncated) expect(await response).toEqual(wire);
+    if (truncated)
+      expect(await response).toEqual({
+        balances: wire.balances,
+        cashflow: wire.cashflow,
+      });
     else await expect(response).rejects.toMatchObject({ status: 404 });
   },
 );
@@ -669,7 +671,9 @@ it("does not bypass an explicit account filter for truncated balances", async ()
 });
 it("does not turn an attribution target into source authority", async () => {
   const wire = ownerData();
-  wire.spending.report.groups.push({
+  const spending: NonNullable<
+    OwnerMetrics["cashflow"]["income"]["groups"][number]["spending"]
+  > = {
     currency: "USD",
     currency_exponent: 2,
     status: "not_ready",
@@ -703,6 +707,10 @@ it("does not turn an attribution target into source authority", async () => {
     missing_requirements: ["coverage_required"],
     comparison_eligible: false,
     coverage: "observed_subset",
+  };
+  wire.cashflow.income.groups.push({
+    ...mixedOwnerData().cashflow.income.groups[0],
+    spending,
   });
   transport(wire);
   const result = await readOwnerDashboard(
@@ -710,7 +718,9 @@ it("does not turn an attribution target into source authority", async () => {
     query,
     new AbortController().signal,
   );
-  expect(result.spending.report.groups[0].buckets[0].workspace_id).toBe(B);
+  expect(
+    result.cashflow.income.groups[0].spending!.buckets[0].workspace_id,
+  ).toBe(B);
   expect(
     result.balances.report.accounts.map((row) => row.workspace_id),
   ).toEqual([A]);

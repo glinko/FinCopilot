@@ -158,7 +158,7 @@ Owner Business/Unified and grant-page renderers register current proof. Existing
 financial form writers remain the sole validated submit/save path.
 
 Review found an actual complete(true)/queued React revision race. Root added a
-frame barrier after each confirmed save/discard before proof comparison. A new
+parent/child layout-commit barrier after each confirmed save/discard before proof comparison. A new
 immediate requestSubmit/complete/setProof regression uses no artificial writer
 delay and verifies the same input, committed new proof and no preference write.
 Today also includes selected liquidity pending/error and returned evidence so a

@@ -129,3 +129,12 @@ owns the optional advanced-user override. Preserve global fallback and privacy.
 P2-50 consumes shared CLASSIC/MODERN APIs/components for tenant layout presets under ADR-026. Publication never resets the global principal mode choice or changes money/permissions; actual provider/feature readiness is enforced by server consumers.
 
 See [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.
+
+
+## Current consumer handoff
+
+P2-27 now has a first shared Present/Past consumer alongside P2-17 Business/Unified.
+See the [delivery handoff](../DESIGN_SYSTEM.md#p2-17--p2-27-implementation-handoff)
+and [P2-27 report](../../implementation/phase-02/reports/P2-27_REPORT.md).
+Historical planning-only status above does not replace current task evidence.
+Hosted activation, full integrated capability parity and phase closure stay separate.

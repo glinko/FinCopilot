@@ -7,6 +7,7 @@ export type OwnerMetrics = {
   spending: S["SpendingResponse"];
   cashflow: S["CashflowResponse"];
 };
+export type OwnerCashMetrics = Pick<OwnerMetrics, "balances" | "cashflow">;
 const revision = /^[a-f0-9]{64}$/;
 
 /** Shared transport checks only; no financial calculations or authorization. */
@@ -37,12 +38,17 @@ export function validateAnalyticsWire(value: unknown, depth = 0): void {
 }
 
 /** Existing P2-16 Owner metric checks, shared by compatible dashboard consumers. */
-export function validateOwnerMetrics<T extends OwnerMetrics>(
+export function validateOwnerMetrics<T extends OwnerCashMetrics>(
   data: T,
   query: S["AnalyticsQuery"],
 ): T {
   validateAnalyticsWire(data);
-  for (const envelope of [data.balances, data.spending, data.cashflow]) {
+  const spending = "spending" in data ? (data as OwnerMetrics).spending : null;
+  for (const envelope of [
+    data.balances,
+    ...(spending ? [spending] : []),
+    data.cashflow,
+  ]) {
     if (
       !revision.test(envelope.scope_key) ||
       !revision.test(envelope.revision) ||
@@ -65,7 +71,7 @@ export function validateOwnerMetrics<T extends OwnerMetrics>(
       ...data.balances.report.groups,
       ...data.balances.report.workspace_groups,
       ...data.balances.report.accounts,
-      ...data.spending.report.groups,
+      ...(spending?.report.groups ?? []),
       ...data.cashflow.income.groups,
       ...data.cashflow.cash.groups,
     ].some((row) => row.currency !== query.currency)
@@ -74,7 +80,10 @@ export function validateOwnerMetrics<T extends OwnerMetrics>(
   for (const account of data.balances.report.accounts)
     if (!allowed(account.workspace_id, account.account_id))
       throw new WorkspaceError(404);
-  for (const report of [data.spending.report, data.cashflow.income])
+  for (const report of [
+    ...(spending ? [spending.report] : []),
+    data.cashflow.income,
+  ])
     if (
       report.request.start !== query.start ||
       report.request.end_exclusive !== query.end_exclusive ||

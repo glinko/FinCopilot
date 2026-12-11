@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ContextDashboard } from "@/components/context-dashboard";
@@ -70,6 +70,7 @@ const context = (id: string): OwnerDashboardContext => ({
 function ownerView(
   id: string,
   currency: "USD" | "EUR" = "USD",
+  spendingAvailable = true,
 ): OwnerDashboardData {
   const metric = {
     observed: { amount_minor: "55555", currency, currency_exponent: 2 },
@@ -97,8 +98,48 @@ function ownerView(
         ],
       },
     },
-    spending: { report: { groups: [] } },
-    cashflow: { income: { groups: [] }, cash: { groups: [] } },
+    cashflow: {
+      income: {
+        groups: [
+          {
+            currency,
+            currency_exponent: 2,
+            income: metric,
+            spending: spendingAvailable
+              ? {
+                  currency,
+                  currency_exponent: 2,
+                  observed: {
+                    net: {
+                      amount_minor: "22222",
+                      currency,
+                      currency_exponent: 2,
+                    },
+                    gross: {
+                      amount_minor: "25000",
+                      currency,
+                      currency_exponent: 2,
+                    },
+                    refunds: {
+                      amount_minor: "2778",
+                      currency,
+                      currency_exponent: 2,
+                    },
+                    transaction_count: 2,
+                  },
+                  complete: null,
+                  status: "not_ready",
+                  coverage: "partial",
+                  missing_requirements: ["metric_policy_required"],
+                  warnings: [],
+                  buckets: [],
+                }
+              : null,
+          },
+        ],
+      },
+      cash: { groups: [] },
+    },
   } as unknown as OwnerDashboardData;
 }
 const row = (id: string): BusinessProjection => ({
@@ -153,6 +194,48 @@ function ownerElement(id: string, onAccessLost: () => void) {
 beforeEach(() => {
   reads.owner.mockReset();
   reads.recipient.mockReset();
+});
+
+it("renders canonical spending nested in cashflow without a separate spending envelope", async () => {
+  const data = ownerView(A);
+  expect(Object.keys(data).sort()).toEqual(["balances", "cashflow"]);
+  reads.owner.mockResolvedValue(data);
+  render(ownerElement(A, vi.fn()));
+  const spending = await screen.findByRole("region", {
+    name: "Spending · USD",
+  });
+  expect(
+    within(spending).getByText("222.22 USD", { exact: true }),
+  ).toBeVisible();
+  expect(
+    within(spending).getByText("250.00 USD", { exact: true }),
+  ).toBeVisible();
+  expect(
+    within(spending).getByText("27.78 USD", { exact: true }),
+  ).toBeVisible();
+  expect(
+    within(spending).getByText("Complete value not established", {
+      exact: false,
+    }),
+  ).toBeVisible();
+});
+
+it("keeps null nested spending unavailable instead of showing a zero", async () => {
+  reads.owner.mockResolvedValue(ownerView(A, "USD", false));
+  render(ownerElement(A, vi.fn()));
+  const spending = await screen.findByRole("region", {
+    name: "Spending · USD",
+  });
+  expect(
+    within(spending).getByText(
+      "Spending is unavailable for this currency. A complete zero-spending period is not established.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  expect(
+    within(spending).queryByText("0.00 USD", { exact: true }),
+  ).not.toBeInTheDocument();
+  expect(within(spending).queryByRole("article")).not.toBeInTheDocument();
 });
 
 it("a late denial from an unmounted Business A read cannot clear Business B", async () => {

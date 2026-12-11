@@ -80,6 +80,10 @@ export function ContextDashboard({
   );
   const result = useDashboardRead(proof, read, isCurrent, state === "ready");
   const data = state === "ready" ? result.data : null;
+  const spendingGroups =
+    data?.cashflow.income.groups.flatMap((group) =>
+      group.spending ? [group.spending] : [],
+    ) ?? [];
   const unified = context.view === "unified";
   const names = new Map(context.workspaces.map((row) => [row.id, row.name]));
   const title = unified
@@ -294,7 +298,7 @@ export function ContextDashboard({
               evidence. Refunds, financing, transfers and unresolved activity
               are not new income or duplicate expenses.
             </p>
-            {data.spending.report.groups.map((group) => (
+            {spendingGroups.map((group) => (
               <section
                 className="context-activity-record"
                 key={group.currency}
@@ -365,6 +369,21 @@ export function ContextDashboard({
                 )}
               </section>
             ))}
+            {data.cashflow.income.groups
+              .filter((group) => group.spending === null)
+              .map((group) => (
+                <section
+                  className="context-activity-record"
+                  key={group.currency}
+                  aria-label={`Spending · ${group.currency}`}
+                >
+                  <h4>Spending · {group.currency}</h4>
+                  <p>
+                    Spending is unavailable for this currency. A complete
+                    zero-spending period is not established.
+                  </p>
+                </section>
+              ))}
             {data.cashflow.income.groups.map((group) => (
               <div
                 className="context-metrics context-activity-record"
@@ -426,8 +445,7 @@ export function ContextDashboard({
                 )}
               </section>
             ))}
-            {!data.spending.report.groups.length &&
-              !data.cashflow.income.groups.length &&
+            {!data.cashflow.income.groups.length &&
               !data.cashflow.cash.groups.length && (
                 <p>
                   No qualified activity for these dates. A complete zero-income

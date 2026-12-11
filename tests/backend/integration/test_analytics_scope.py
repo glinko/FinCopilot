@@ -139,6 +139,117 @@ async def test_unified_preserves_owner_sources_and_canonical_account_dedup(ledge
         assert len((await analytics.owner_records(context, repeated)).items) == 1
 
 
+async def test_owner_header_metadata_prunes_only_ineligible_hydration_under_real_rls(
+    ledger, monkeypatch
+):
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        euro = await finance.create_account(
+            context,
+            scope,
+            ledger[3].id,
+            ledger[7].id,
+            AccountInput("analytics-header-eur", "Synthetic EUR header", "EUR", 2, "checking"),
+        )
+        created = {}
+        for name, day, status, account in (
+            ("before", date(2026, 10, 31), "posted", ledger[8]),
+            ("start", date(2026, 11, 1), "posted", ledger[8]),
+            ("posted", date(2026, 11, 15), "posted", ledger[8]),
+            ("end", date(2026, 12, 1), "posted", ledger[8]),
+            ("pending", date(2026, 11, 16), "pending", ledger[8]),
+            ("removed", date(2026, 11, 17), "removed", ledger[8]),
+            ("eur", date(2026, 11, 15), "posted", euro),
+        ):
+            created[name] = await finance.import_transaction(
+                context,
+                scope,
+                account.id,
+                "analytics-header-" + name,
+                replace(
+                    facts(-1000, currency=account.details.currency),
+                    transaction_date=day,
+                    status=status,
+                ),
+            )
+    hydrated = []
+    original = analytics.financial_history.record
+
+    async def record_current(context, scope, identity):
+        hydrated.append(identity)
+        return await original(context, scope, identity)
+
+    monkeypatch.setattr(analytics.financial_history, "record", record_current)
+    for currency, pending, names in (
+        ("USD", False, {"start", "posted"}),
+        ("USD", True, {"start", "posted", "pending"}),
+        (None, True, {"start", "posted", "pending", "eur"}),
+    ):
+        hydrated.clear()
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            request = query("unified", ledger[3], currency=currency).model_copy(
+                update={"include_pending": pending}
+            )
+            selected = await analytics.select_owner(context, request)
+            window = await analytics.owner_records(context, selected)
+        expected = {created[name].id for name in names}
+        assert set(hydrated) == expected
+        assert len(hydrated) == len(expected)
+        assert {row.transaction.id for row in window.items} == expected
+        assert {row.object_id for row in window.evidence} == expected
+        assert window.next_cursor is None
+
+
+async def test_empty_filtered_header_pages_keep_cursor_and_revision_correction_fence(
+    ledger, monkeypatch
+):
+    created = {}
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        scope = await resolve_scope(context, "unified", None)
+        for index in range(6):
+            reference = "analytics-header-cursor-" + str(index)
+            row = await finance.import_transaction(
+                context,
+                scope,
+                ledger[8].id,
+                reference,
+                replace(facts(-1000), transaction_date=date(2026, 10, 31)),
+            )
+            created[row.id] = reference
+    ordered = sorted(created)
+    hydrated = []
+    original = analytics.financial_history.record
+
+    async def record_current(context, scope, identity):
+        hydrated.append(identity)
+        return await original(context, scope, identity)
+
+    monkeypatch.setattr(analytics.financial_history, "record", record_current)
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        selected = await analytics.select_owner(context, query("personal", ledger[3]))
+        first = await analytics.owner_records(context, selected, limit=2)
+        second = await analytics.owner_records(context, selected, cursor=first.next_cursor, limit=2)
+        last = await analytics.owner_records(context, selected, cursor=second.next_cursor, limit=2)
+    assert first.items == second.items == last.items == ()
+    assert first.next_cursor == ordered[1]
+    assert second.next_cursor == ordered[3]
+    assert last.next_cursor is None
+    assert hydrated == []
+    async with tenant_transaction(ledger[0], ledger[1]) as context:
+        await finance.import_transaction(
+            context,
+            await resolve_scope(context, "unified", None),
+            ledger[8].id,
+            created[ordered[0]],
+            replace(facts(-1000), transaction_date=date(2026, 11, 15)),
+            1,
+        )
+    with pytest.raises(FinancialConflict):
+        async with tenant_transaction(ledger[0], ledger[1]) as context:
+            await analytics.validate_owner_cache(context, selected, first)
+    assert hydrated == [ordered[0]]
+
+
 @pytest.mark.parametrize(
     "view,workspace_index,actor_index",
     [

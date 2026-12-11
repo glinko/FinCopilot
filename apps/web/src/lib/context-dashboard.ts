@@ -10,11 +10,11 @@ import {
 import {
   validateAnalyticsWire,
   validateOwnerMetrics,
-  type OwnerMetrics,
+  type OwnerCashMetrics,
 } from "./owner-metrics";
 
 type S = components["schemas"];
-export type OwnerDashboardData = OwnerMetrics;
+export type OwnerDashboardData = OwnerCashMetrics;
 export type OwnerDashboardContext = Readonly<{
   kind: "owner";
   view: "business" | "unified";
@@ -145,13 +145,15 @@ function validateOwnerDashboard(
   query: S["AnalyticsQuery"],
 ): OwnerDashboardData {
   try {
-    if (!exactKeys(data, ["balances", "spending", "cashflow"]))
+    if (!exactKeys(data, ["balances", "cashflow"]))
       throw new WorkspaceError(503);
     for (const list of [
       data.balances.report.groups,
       data.balances.report.workspace_groups,
       data.balances.report.accounts,
-      data.spending.report.groups,
+      data.cashflow.income.groups.flatMap((group) =>
+        group.spending ? [group.spending] : [],
+      ),
       data.cashflow.income.groups,
       data.cashflow.cash.groups,
     ]) {
@@ -176,17 +178,14 @@ function validateOwnerDashboard(
     );
     if (accounts.size !== data.balances.report.accounts.length)
       throw new WorkspaceError(503);
-    for (const envelope of [data.balances, data.spending, data.cashflow])
+    for (const envelope of [data.balances, data.cashflow])
       if (
         typeof envelope.rule_version !== "string" ||
         !envelope.rule_version ||
         !/T.*(?:Z|\+00:00)$/.test(envelope.evaluated_at)
       )
         throw new WorkspaceError(503);
-    if (
-      !revision.test(data.spending.source_revision) ||
-      !revision.test(data.cashflow.source_revision)
-    )
+    if (!revision.test(data.cashflow.source_revision))
       throw new WorkspaceError(503);
     for (const row of data.balances.report.workspace_groups)
       if (!row.workspace_id || !query.workspace_ids.includes(row.workspace_id))
@@ -298,13 +297,6 @@ export async function readOwnerDashboard(
     await api.POST("/api/v1/analytics/owner/balances", options),
   );
   signal.throwIfAborted();
-  const spending = result(
-    await api.POST("/api/v1/analytics/owner/spending", {
-      ...options,
-      body: { query, period: "month" },
-    }),
-  );
-  signal.throwIfAborted();
   const cashflow = result(
     await api.POST("/api/v1/analytics/owner/cashflow", {
       ...options,
@@ -312,7 +304,10 @@ export async function readOwnerDashboard(
     }),
   );
   signal.throwIfAborted();
-  return validateOwnerDashboard({ balances, spending, cashflow }, query);
+  // Cashflow already contains the server's canonical SpendingGroup for each
+  // income currency. Consume that DTO directly; do not repeat its calculation
+  // or invent a standalone spending envelope/revision.
+  return validateOwnerDashboard({ balances, cashflow }, query);
 }
 
 function validateRecipientDashboard(

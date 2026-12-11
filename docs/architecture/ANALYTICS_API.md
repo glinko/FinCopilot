@@ -159,7 +159,9 @@ Actual required TAA and source-bound results remain tracked in the
 
 ## P2-17 compatible dashboard consumers
 
-Business/Unified use the existing Owner balances/spending/cashflow DTOs and
+Business/Unified read the existing Owner balances/cashflow DTOs and render the
+canonical nested `income.groups[].spending` directly. They do not repeat the
+standalone spending calculation or fabricate its envelope/revision. They reuse
 server authorization, with explicit source workspace IDs, period, basis and
 currency. A Business source-account report does not silently include allocations
 from private sources. Unified balances stay grouped by financial context/currency;
@@ -175,4 +177,8 @@ expense totals and per-date/merchant groups are rendered exactly. The visible
 selection is partial, never whole-business cash/profit/category information.
 Unproven overlap withholds totals; current denial invalidates both summary and
 pending list reads so a late list response cannot restore withdrawn facts.
-No API, generated schema, grant, financial calculation or migration is changed.
+Owner history windows retain their bounded authorized headers and continuation.
+Current-version date/status/currency exclude irrelevant detail hydration only;
+fresh record eligibility and source authority are still checked. Window digests
+are versioned; missing current-version metadata fails closed. No API, generated
+schema, grant, financial calculation, timeout or migration is changed.

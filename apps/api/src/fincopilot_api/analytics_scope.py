@@ -255,14 +255,26 @@ async def owner_records(
     if cursor is not None and not isinstance(cursor, UUID):
         raise FinancialValidation("Invalid analytics cursor")
     following = "" if cursor is None else "AND t.id>CAST(:cursor AS uuid)"
-    ids = (
+    headers = (
         (
             await context.session.execute(
-                text(f"""SELECT t.id FROM app.transactions t
+                text(f"""WITH headers AS MATERIALIZED (
+      SELECT t.id,t.tenant_id,t.account_id,t.source_workspace_id,t.source_revision,
+       t.classification_revision,t.allocation_revision,t.allocation_state
+      FROM app.transactions t
       WHERE t.tenant_id=:tenant AND t.source_workspace_id=ANY(CAST(:workspaces AS uuid[]))
        AND t.account_id=ANY(CAST(:accounts AS uuid[])) {following}
        AND t.id NOT IN (SELECT app.reconciliation_excluded(:tenant,CAST(:workspaces AS uuid[]),'transaction'))
-      ORDER BY t.id LIMIT :limit"""),
+      ORDER BY t.id LIMIT :limit
+      )
+      SELECT h.*,v.transaction_id AS current_version_id,v.transaction_date,v.status,
+       v.currency,v.currency_exponent
+      FROM headers h LEFT JOIN LATERAL (
+       SELECT v.transaction_id,v.transaction_date,v.status,v.currency,v.currency_exponent
+       FROM app.transaction_versions v
+       WHERE v.tenant_id=h.tenant_id AND v.transaction_id=h.id AND v.revision=h.source_revision
+        AND v.source_workspace_id=h.source_workspace_id OFFSET 0
+      ) v ON true ORDER BY h.id"""),
                 {
                     "tenant": context.scope.tenant_id,
                     "workspaces": list(selection.query.workspace_ids),
@@ -272,18 +284,39 @@ async def owner_records(
                 },
             )
         )
-        .scalars()
+        .mappings()
         .all()
     )
     scope = WorkspaceScope(context.scope, "unified", selection.query.workspace_ids)
-    scanned = [await financial_history.record(context, scope, identity) for identity in ids[:limit]]
+    bounded = headers[:limit]
+    query = selection.query
+    scanned = []
+    for header in bounded:
+        # Preserve the authorized header window/cursor. Only avoid expensive
+        # projections that cannot enter this query, never skip unknown purpose,
+        # enrichment or economic treatment. Both relations retain their RLS.
+        if header["current_version_id"] is None:
+            raise FinancialAccessDenied("Current analytics source unavailable")
+        if (
+            header["account_id"] in selection.account_ids
+            and query.start <= header["transaction_date"] < query.end_exclusive
+            and (query.currency is None or header["currency"] == query.currency)
+            and (
+                header["status"] == "posted"
+                or (query.include_pending and header["status"] == "pending")
+            )
+        ):
+            scanned.append(await financial_history.record(context, scope, header["id"]))
+    # Recheck freshly hydrated facts too; header metadata is never financial
+    # authority and may not replace the existing current-source projections.
     items = tuple(value for value in scanned if eligible(value, selection))
-    continuation = ids[limit - 1] if len(ids) > limit else None
+    continuation = bounded[-1]["id"] if len(headers) > limit else None
     revision = digest(
-        "owner-window-v1",
+        "owner-window-v2",
         selection.scope_key,
         cursor,
         limit,
+        [dict(header) for header in bounded],
         [value.model_dump(mode="json") for value in scanned],
         continuation,
     )

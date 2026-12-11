@@ -150,3 +150,11 @@ variants, responsive behavior, accessibility and financial display rules into
 task; the broader design-system proposal does not choose a final product identity.
 P0DOC-001 product requirements/decision log remains before real workspace/onboarding
 choices; current shells reuse existing phase requirements without adding scope.
+
+
+## Current consumer handoff
+
+The first Modern Present/Past and Business/Unified consumers now exist in source.
+See the [current delivery handoff](DESIGN_SYSTEM.md#p2-17--p2-27-implementation-handoff)
+and linked task reports for actual status/evidence. Hosted availability stays off;
+no phase acceptance or deployment is inferred.
