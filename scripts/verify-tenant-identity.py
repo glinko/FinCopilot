@@ -568,6 +568,12 @@ print('ok')
             )
             control.chmod(0o600)
             compile(control.read_text(), str(control), "exec")
+            # Private, generated synthetic metric DTOs only. Never auth/session
+            # material or raw diagnostics on stdout; preserve for adapter replay.
+            diagnostic_dir = Path(
+                tempfile.mkdtemp(prefix="p21727-synthetic-ui-", dir=private.parent)
+            )
+            diagnostic_dir.chmod(0o700)
             payload = {
                 "web": "http://" + ports[0],
                 "idp": "http://" + ports[1],
@@ -575,6 +581,7 @@ print('ok')
                 "password": values["FINCOPILOT_DEMO_PASSWORD"],
                 "registration_password": secrets.token_hex(32),
                 "username": "tenant-review-" + secrets.token_hex(8),
+                "diagnostic_path": str(diagnostic_dir / "unified.json"),
             }
             result = subprocess.run(
                 ["node", "apps/web/tests/tenant-identity.mjs"],

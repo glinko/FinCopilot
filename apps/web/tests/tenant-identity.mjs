@@ -1,6 +1,7 @@
 // Actual isolated Keycloak browser flow. Never print raw failures/URLs/credentials.
 import { chromium } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { closeSync, fstatSync, ftruncateSync, lstatSync, openSync, readFileSync, writeSync } from "node:fs";
+import { basename, dirname, isAbsolute } from "node:path";
 import { spawnSync } from "node:child_process";
 import { createServer, request as httpRequest } from "node:http";
 import { phaseForTask, progressPresentation } from "./tenant-progress-contract.mjs";
@@ -12,6 +13,7 @@ let browser,
   proxy,
   stage = "launch";
 let lastHttp = 0;
+let unifiedDiagnostic;
 const serverFailures = [];
 const financialResponses = new Map();
 const clientErrors = [];
@@ -178,6 +180,85 @@ function displayedMoney(value) {
   const negative = value.amount_minor.startsWith("-");
   const digits = value.amount_minor.replace(/^-/, "").padStart(3, "0");
   return (negative ? "−" : "") + digits.slice(0, -2) + "." + digits.slice(-2) + " " + value.currency;
+}
+function observeFreshUnified(page, dataset) {
+  if (typeof input.diagnostic_path !== "string") return null;
+  require(dataset.config.persona === "multiple_businesses" && dataset.workspace_ids.length === 3 && new Set(dataset.workspace_ids).size === 3);
+  const path = input.diagnostic_path, parent = lstatSync(dirname(path));
+  require(isAbsolute(path) && basename(path) === "unified.json" && parent.isDirectory() && !parent.isSymbolicLink() && typeof process.getuid === "function" && parent.uid === process.getuid() && (parent.mode & 0o777) === 0o700);
+  const fd = openSync(path, "wx", 0o600), file = fstatSync(fd);
+  require(file.isFile() && file.uid === process.getuid() && (file.mode & 0o777) === 0o600);
+  const names = ["balances", "spending", "cashflow"], requests = new Map();
+  const responses = Object.fromEntries(names.map(name => [name, { status: 0, elapsed_ms: 0, aborted: false, dto: null }]));
+  let query = null, errorClass = null, active = true;
+  const save = () => {
+    if (!active) return;
+    const aborted_requests = [...requests.values()].filter(value => value.record.aborted).map(value => ({ operation: value.operation, elapsed_ms: value.record.elapsed_ms }));
+    const value = JSON.stringify({ query, responses, aborted_requests, error_class: errorClass });
+    ftruncateSync(fd, 0);
+    writeSync(fd, value, 0, "utf8");
+  };
+  const selected = dataset.workspace_ids.slice().sort().join(",");
+  const request = req => {
+    const url = new URL(req.url()), operation = url.pathname.split("/").at(-1);
+    if (url.origin !== origin || url.pathname !== "/api/v1/analytics/owner/" + operation || !names.includes(operation) || req.method() !== "POST") return;
+    let q;
+    try { q = req.postDataJSON()?.query; } catch { return; }
+    if (!q || q.view !== "unified" || !Array.isArray(q.workspace_ids) || q.workspace_ids.length !== 3 || q.workspace_ids.slice().sort().join(",") !== selected || q.account_ids !== null || ![null, "USD", "EUR"].includes(q.currency) || !["account_activity", "economic_purpose"].includes(q.basis) || typeof q.include_pending !== "boolean" || !/^\d{4}-\d{2}-\d{2}$/.test(q.start) || !/^\d{4}-\d{2}-\d{2}$/.test(q.end_exclusive)) return;
+    const safeQuery = { view: q.view, workspace_ids: q.workspace_ids.slice(), account_ids: null, start: q.start, end_exclusive: q.end_exclusive, basis: q.basis, currency: q.currency, include_pending: q.include_pending };
+    if (query && JSON.stringify(query) !== JSON.stringify(safeQuery)) return;
+    query = safeQuery;
+    const record = { status: 0, elapsed_ms: 0, aborted: false, dto: null };
+    requests.set(req, { operation, record, started: performance.now() });
+    responses[operation] = record;
+    save();
+  };
+  const completed = response => {
+    const value = requests.get(response.request());
+    if (!value || !active) return;
+    value.record.status = response.status();
+    value.record.elapsed_ms = Math.round(performance.now() - value.started);
+    save();
+    // Existing UI response only; no request, header, cookie or identity capture.
+    void response.json().then(dto => {
+      if (!active || response.status() !== 200) return;
+      const forbidden = /^(?:headers?|cookie|authorization|(?:access|refresh|id)_token|password|profile|session|user|user_id|principal_id|username|email|oidc_subject)$/i;
+      const clean = value => !value || typeof value !== "object" || Object.entries(value).every(([key, child]) => !forbidden.test(key) && clean(child));
+      if (!clean(dto)) return;
+      value.record.dto = dto;
+      value.record.elapsed_ms = Math.round(performance.now() - value.started);
+      save();
+    }).catch(() => {});
+  };
+  const failed = req => {
+    const value = requests.get(req);
+    if (!value || !active) return;
+    value.record.aborted = /abort|cancel/i.test(req.failure()?.errorText ?? "");
+    value.record.elapsed_ms = Math.round(performance.now() - value.started);
+    save();
+  };
+  page.on("request", request);
+  page.on("response", completed);
+  page.on("requestfailed", failed);
+  save();
+  return {
+    fail(kind) {
+      require(["source-denied", "access-denied", "revision-conflict", "analytics-unavailable"].includes(kind));
+      errorClass = kind;
+      for (const value of requests.values()) if (!value.record.status && !value.record.elapsed_ms) value.record.elapsed_ms = Math.round(performance.now() - value.started);
+      save();
+      return names.map(name => name[0] + responses[name].status + "-" + responses[name].elapsed_ms + "ms").join(" ") + " abort" + [...requests.values()].filter(value => value.record.aborted).length;
+    },
+    close() {
+      if (!active) return;
+      save();
+      active = false;
+      page.off("request", request);
+      page.off("response", completed);
+      page.off("requestfailed", failed);
+      closeSync(fd);
+    },
+  };
 }
 async function choose(page, tenant) {
   const select = page.getByLabel("Organization", { exact: true });
@@ -1326,6 +1407,7 @@ try {
     stage = "P2-17 Business no inferred profit index " + businessIndex;
     require(await businessRegion.getByRole("heading", { name: /^(profit|taxable income)$/i }).count() === 0);
   }
+  unifiedDiagnostic = observeFreshUnified(dashboardPage, multipleDataset);
   const unifiedBalances = waitBalances(query => query.view === "unified" && multipleDataset.workspace_ids.every(id => query.workspace_ids.includes(id)));
   stage = "P2-17 Unified explicit context selection";
   await dashboardPage.getByLabel("Workspace", { exact: true }).selectOption("unified");
@@ -1345,17 +1427,28 @@ try {
   stage = "P2-17 Unified payload has separate USD and EUR groups";
   require(unifiedData.report.groups.some(group => group.currency === "USD") && unifiedData.report.groups.some(group => group.currency === "EUR"));
   const unifiedRegion = dashboardPage.getByRole("region", { name: "Unified financial overview", exact: true });
+  const waitUnifiedHeading = async (locator, label) => {
+    try { await locator.waitFor(); }
+    catch (error) {
+      const alerts = await unifiedRegion.getByRole("alert").allTextContents().catch(() => []);
+      const text = alerts.join(" ");
+      const kind = /Source access could not be verified/.test(text) ? "source-denied" : /Access could not be verified|session needs renewal/.test(text) ? "access-denied" : /source or selection changed/.test(text) ? "revision-conflict" : "analytics-unavailable";
+      const timing = unifiedDiagnostic?.fail(kind) ?? "capture-disabled";
+      stage = ("P2-17 Unified UI " + label + " " + kind + " " + timing).slice(0, 150);
+      throw error;
+    }
+  };
   stage = "P2-17 Unified rendered financial context section";
-  await unifiedRegion.getByRole("heading", { name: "Balances by financial context", exact: true }).waitFor();
+  await waitUnifiedHeading(unifiedRegion.getByRole("heading", { name: "Balances by financial context", exact: true }), "section");
   for (const [businessIndex, business] of demoBusinesses.entries()) {
     stage = "P2-17 Unified rendered business USD context index " + businessIndex;
-    await unifiedRegion.getByRole("heading", { name: business.name + " · USD", exact: true }).waitFor();
+    await waitUnifiedHeading(unifiedRegion.getByRole("heading", { name: business.name + " · USD", exact: true }), "business" + businessIndex);
   }
   stage = "P2-17 Unified personal context metadata";
   const personalDemo = multipleSpaces.data.items.find(workspace => multipleDataset.workspace_ids.includes(workspace.id) && workspace.type === "personal");
   require(personalDemo);
   stage = "P2-17 Unified rendered personal EUR context";
-  await unifiedRegion.getByRole("heading", { name: personalDemo.name + " · EUR", exact: true }).waitFor();
+  await waitUnifiedHeading(unifiedRegion.getByRole("heading", { name: personalDemo.name + " · EUR", exact: true }), "personal-eur");
   stage = "P2-17 Unified business money separation disclosure";
   require(await unifiedRegion.getByText(/Business funds remain separate from personal spending money/).isVisible());
   stage = "P2-17 Unified no inferred spendable aggregate or profit";
@@ -1374,12 +1467,13 @@ try {
   stage = "P2-17 Unified exact EUR payload groups";
   require(euroData.report.workspace_groups.length > 0 && euroData.report.workspace_groups.every(group => group.currency === "EUR"));
   stage = "P2-17 Unified exact EUR rendered context";
-  await unifiedRegion.getByRole("heading", { name: personalDemo.name + " · EUR", exact: true }).waitFor();
+  await waitUnifiedHeading(unifiedRegion.getByRole("heading", { name: personalDemo.name + " · EUR", exact: true }), "filtered-eur");
   for (const [businessIndex, business] of demoBusinesses.entries()) {
     stage = "P2-17 Unified exact EUR excludes business USD context index " + businessIndex;
     require(await unifiedRegion.getByRole("heading", { name: business.name + " · USD", exact: true }).count() === 0);
   }
   stage = "P2-17 close isolated fresh dashboard principal context";
+  unifiedDiagnostic?.close();
   await dashboardContext.close();
   stage = "membership revocation and tenant suspension";
   control("revoke");
@@ -1474,6 +1568,7 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close();
+  unifiedDiagnostic?.close();
   if (proxy) {
     proxy.closeAllConnections();
     await new Promise((resolve) => proxy.close(resolve));
