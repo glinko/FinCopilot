@@ -52,6 +52,7 @@ async function choosePlan(page: Page) {
 test("Review shares real decision surfaces across both presentations and remains keyboard accessible at its shipped sizes", async ({
   page,
 }) => {
+  test.setTimeout(90000); // Ten rendered captures plus both presentation switches.
   await installReviewFixture(page);
   await openReview(page);
   await choosePlan(page);
@@ -64,70 +65,96 @@ test("Review shares real decision surfaces across both presentations and remains
   await relationships.evaluate((node) =>
     node.setAttribute("data-review-proof", "same-tree"),
   );
-  await page.getByLabel("View", { exact: true }).selectOption("MODERN");
-  await expect(page.locator(".app-frame")).toHaveClass(/presentation-modern/);
-  await expect(relationships).toHaveAttribute("data-review-proof", "same-tree");
-  await expect(
-    page.locator(".modern-navigation").getByRole("link", { name: "Review" }),
-  ).toBeVisible();
-  for (const width of [320, 390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.evaluate(() => scrollTo(0, 0));
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth + 1,
-      ),
-      String(width),
-    ).toBe(true);
-    if (width <= 390) {
-      const table = page.getByRole("region", {
-        name: "Transaction review table",
-      });
-      await table.evaluate((node) => {
-        node.scrollLeft = 0;
-      });
-      await table.focus();
-      await expect(table).toBeFocused();
-      const overflows = await table.evaluate(
-        (node) => node.scrollWidth > node.clientWidth,
+  for (const mode of ["CLASSIC", "MODERN"] as const) {
+    await page.evaluate(() => {
+      document.body.style.zoom = "";
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByLabel("View", { exact: true }).selectOption(mode);
+    if (mode === "MODERN") {
+      await expect(page.locator(".app-frame")).toHaveClass(
+        /presentation-modern/,
       );
-      await page.keyboard.press("ArrowRight");
-      if (overflows)
-        await expect
-          .poll(() => table.evaluate((node) => node.scrollLeft))
-          .toBeGreaterThan(0);
+      await expect(
+        page
+          .locator(".modern-navigation")
+          .getByRole("link", { name: "Review" }),
+      ).toBeVisible();
+    } else
+      await expect(page.locator(".app-frame")).not.toHaveClass(
+        /presentation-modern/,
+      );
+    await expect(relationships).toHaveAttribute(
+      "data-review-proof",
+      "same-tree",
+    );
+    for (const width of [320, 390, 768, 1440]) {
+      await page.evaluate(() => {
+        document.body.style.zoom = "";
+      });
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => scrollTo(0, 0));
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth + 1,
         ),
+        `${mode} ${width}`,
       ).toBe(true);
+      if (width <= 390) {
+        const table = page.getByRole("region", {
+          name: "Transaction review table",
+        });
+        await table.evaluate((node) => {
+          node.scrollLeft = 0;
+        });
+        await table.focus();
+        await expect(table).toBeFocused();
+        const overflows = await table.evaluate(
+          (node) => node.scrollWidth > node.clientWidth,
+        );
+        await page.keyboard.press("ArrowRight");
+        if (overflows)
+          await expect
+            .poll(() => table.evaluate((node) => node.scrollLeft))
+            .toBeGreaterThan(0);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth + 1,
+          ),
+        ).toBe(true);
+      }
+      const jump = page
+        .getByRole("navigation", { name: "Review sections" })
+        .getByRole("link", { name: "Commitments" });
+      await jump.focus();
+      await expect(jump).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("button", { name: "Add commitment" }),
+      ).toBeVisible();
+      await page.screenshot({
+        path: `../../artifacts/frontend/review-${mode.toLowerCase()}-${width}-viewport.png`,
+        fullPage: true,
+      });
     }
-    const jump = page
-      .getByRole("navigation", { name: "Review sections" })
-      .getByRole("link", { name: "Commitments" });
-    await jump.focus();
-    await expect(jump).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(
-      page.getByRole("button", { name: "Add commitment" }),
-    ).toBeVisible();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => {
+      document.body.style.zoom = "2";
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      `${mode} CSS200`,
+    ).toBe(true);
     await page.screenshot({
-      path: `../../artifacts/frontend/review-${width}-viewport.png`,
+      path: `../../artifacts/frontend/review-${mode.toLowerCase()}-200pct-viewport.png`,
       fullPage: true,
     });
+    await page.evaluate(() => {
+      document.body.style.zoom = "";
+    });
   }
-  await page.evaluate(() => {
-    document.body.style.zoom = "2";
-  });
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth + 1,
-    ),
-  ).toBe(true);
-  await page.screenshot({
-    path: "../../artifacts/frontend/review-200pct-viewport.png",
-    fullPage: true,
-  });
 });
 test("equal-amount relationship suggestion remains unconfirmed until explicit review and protected rejection persists", async ({
   page,
