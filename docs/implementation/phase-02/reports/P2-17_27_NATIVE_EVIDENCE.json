@@ -103,5 +103,41 @@
   },
   "backend_evidence": "Fresh current Python and PostgreSQL analytics task checks; prior worker/recovery evidence remains historical",
   "load_testing": "deferred by maintainer",
-  "hosted_modern_available": false
+  "hosted_modern_available": false,
+  "documentation_validation": {
+    "source_commit": "4297b80eee83d153f14a2db7ec99c15fedb318cf",
+    "changes": [
+      "ROADMAP.md",
+      "docs/implementation/phase-02/README.md",
+      "docs/implementation/phase-02/implementation.yaml",
+      "docs/implementation/phase-02/reports/P2-17_27_NATIVE_EVIDENCE.json",
+      "docs/implementation/phase-02/reports/P2-17_REPORT.md",
+      "docs/implementation/phase-02/reports/P2-27_REPORT.md",
+      "docs/product/progress-public.json"
+    ],
+    "stages": [
+      {
+        "name": "snapshot-tests",
+        "exit": 0
+      },
+      {
+        "name": "catalogue",
+        "exit": 0
+      },
+      {
+        "name": "hygiene",
+        "exit": 0
+      },
+      {
+        "name": "secrets",
+        "exit": 0
+      }
+    ],
+    "complete": true,
+    "snapshot_cases": 29,
+    "current_phase": 2,
+    "checkpoint": "P2-27",
+    "closed_listed_steps": 19,
+    "mandatory_progress": null
+  }
 }

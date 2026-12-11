@@ -315,3 +315,20 @@ steps. Main merge, push, deployment and hosted availability were not performed.
 Changed consumer groups: context-dashboard/use-dashboard-read/granted-business-summary;
 DemoPanel and business-share integration; context-dashboard/owner-metrics adapters
 and shared Today validation; unit/view/preview/actualOIDC regressions. No migration.
+
+
+### Final documentation verification
+
+Documentation carrier `4297b80eee83d153f14a2db7ec99c15fedb318cf` was checked separately on the
+existing Linux dev VM, preserving both frozen application/native evidence roots.
+`python -m pytest -q tests/backend/unit/test_progress_snapshot.py` passed29/29
+(exit0). The actual `review-sync.generate`/manifest validation returned phase2,
+checkpoint P2-27,19completed/30pending/3partial, with mandatory/progress bothnull.
+Specification/report paths, dependency references and the Phase2 DAG validated.
+Repository hygiene and redacted `gitleaks git --log-opts=9c3848d..HEAD` passed0.
+No snapshot was published to the running application.
+
+A Windows attempt passed28snapshot cases but could not execute the POSIXfcntl
+sync-lock case. That case was not mocked or skipped: the complete29-case suite
+subsequently passed in Linux. This final note and its receipt entry only record
+those results; application, catalogue and manifest inputs remain unchanged.
