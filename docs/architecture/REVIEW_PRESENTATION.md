@@ -77,8 +77,9 @@ trusted server calendar is unavailable, not an empty list. Show raw local record
 and the server's prepared calendar qualifications, separate expected income,
 unknown amount/date, incomplete coverage, matched-pending and settled states.
 The displayed list follows the server's prepared calendar order and presentation
-states, including overdue/unmatched. Other stored planning records are explicitly
-outside that calendar window, not relabeled as upcoming. No client total,
+states, including overdue/unmatched. Stored records omitted from the server
+calendar are marked as not upcoming without inventing the reason for omission
+(dismissal and a date outside the horizon are distinct). No client total,
 cash-reflection inference or duplicate planning engine is added.
 
 Manual or confirmed-series occurrences use explicit account, kind, positive exact

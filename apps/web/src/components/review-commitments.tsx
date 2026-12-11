@@ -352,7 +352,7 @@ export function ReviewCommitments({
                         {calendarEntries
                           .get(o.id)
                           ?.presentation.replaceAll("_", " ") ??
-                          "Outside the current planning window; this record is not shown as upcoming."}
+                          "Not included in the current server calendar; this record is not shown as upcoming."}
                       </p>
                       <p>
                         {o.due

@@ -92,11 +92,13 @@ async function edit() {
   );
   await screen.findByLabelText("Minimum amount (USD)");
 }
-it("uses the server calendar order and overdue qualification without calling an outside-window record upcoming", async () => {
+it("uses server calendar order and overdue qualification without inventing a reason for an omitted record", async () => {
   const value = commitmentResult();
   const outside = structuredClone(value.calendar.items[0]);
   outside.id = PAYMENT;
   outside.kind = "expected_income";
+  outside.state = "dismissed";
+  outside.effective_state = "dismissed";
   value.calendar.items.unshift(outside);
   value.calendar.prepared.calendar[0].presentation = "overdue_unmatched";
   state.read.mockResolvedValue(value);
@@ -104,12 +106,12 @@ it("uses the server calendar order and overdue qualification without calling an 
   const rows = screen.getAllByRole("heading", { level: 4 });
   expect(rows.map((row) => row.textContent)).toEqual([
     "bill · confirmed",
-    "expected income · confirmed",
+    "expected income · dismissed",
   ]);
   expect(screen.getByText("Calendar: overdue unmatched")).toBeVisible();
   expect(
     screen.getByText(
-      /Outside the current planning window; this record is not shown as upcoming/,
+      /Not included in the current server calendar; this record is not shown as upcoming/,
     ),
   ).toBeVisible();
 });
