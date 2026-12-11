@@ -171,3 +171,12 @@ mandatory/progress null. Runtime, API/domain and all test scenario bytes match
 verified source4f8919f; this final annotation changes only reports/evidence.
 Native record: /srv/fincopilot/deployment-records/p21820-doc-status.json.
 The final annotated catalogue receives a fresh generation/hygiene/secret check.
+
+
+## Maintainer acceptance — 2026-12-11
+
+The maintainer explicitly accepted all delivered work and requested continued
+development. This records acceptance of the completed P2-18 scope carried by
+913d12a, retaining the original source-bound implementation/test evidence above.
+No independent Phase2 acceptance, publication, deployment or load-test result
+is inferred. P2-19 is selected separately under the continuation policy.

@@ -5,6 +5,7 @@ import {
   ArrowLeftRight,
   ChartNoAxesCombined,
   Clock3,
+  ListChecks,
   LayoutDashboard,
   Settings2,
   Wallet,
@@ -50,6 +51,14 @@ export function ModernNavigation() {
         </Link>
       </div>
       <div className="modern-utilities">
+        <Link
+          href="/review"
+          prefetch={false}
+          aria-current={pathname === "/review" ? "page" : undefined}
+        >
+          <ListChecks aria-hidden="true" size={18} />
+          <span>Review</span>
+        </Link>
         <Link
           href="/understand"
           prefetch={false}

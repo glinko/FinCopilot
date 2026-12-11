@@ -7,6 +7,7 @@ import { ConnectorPanel } from "./connector-panel";
 import { QuilttPanel } from "./quiltt-panel";
 import { ConnectionsPanel } from "./connections-panel";
 import { FinancialBrowser } from "./financial-browser";
+import { ReviewInbox } from "./review-inbox";
 import { FinancialQuality } from "./financial-quality";
 import { PresentationHeading } from "./presentation-heading";
 
@@ -30,9 +31,14 @@ export function SectionPage({ section }: { section: Section }) {
           <DemoPanel view="accounts" />
           <FinancialQuality />
         </>
-      ) : section.href === "/transactions" || section.href === "/review" ? (
+      ) : section.href === "/review" ? (
         <>
-          <FinancialBrowser review={section.href === "/review"} />
+          <ReviewInbox />
+          <FinancialQuality />
+        </>
+      ) : section.href === "/transactions" ? (
+        <>
+          <FinancialBrowser />
           <FinancialQuality />
         </>
       ) : section.href === "/connections" ? (

@@ -55,7 +55,7 @@ export const sections: Section[] = [
     icon: ListChecks,
     eyebrow: "Make things clear",
     description:
-      "Confirm categories and purpose with explicit allocation and revision checks.",
+      "Review categories, allocations, transaction relationships and recurring commitments with current evidence.",
   },
   {
     href: "/journey",

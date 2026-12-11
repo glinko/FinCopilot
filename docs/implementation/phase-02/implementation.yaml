@@ -217,7 +217,7 @@ tasks:
   report: reports/P2-18_REPORT.md
 - id: P2-19
   name: Review inbox and recurring/commitment UI
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

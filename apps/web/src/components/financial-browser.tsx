@@ -300,7 +300,14 @@ function ScopedBrowser({
           {!page.items.length && (
             <p>No matching transactions in this window.</p>
           )}
-          <div className="financial-table">
+          <div
+            className="financial-table"
+            role="region"
+            aria-label={
+              review ? "Transaction review table" : "Stored transactions table"
+            }
+            tabIndex={0}
+          >
             <table>
               <caption>
                 {review

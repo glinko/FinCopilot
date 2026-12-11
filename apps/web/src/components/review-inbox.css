@@ -1,0 +1,203 @@
+.review-inbox,
+.review-workspace {
+  min-width: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+.review-inbox p {
+  max-width: 72ch;
+  line-height: 1.6;
+}
+.review-section {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+  scroll-margin-top: 2rem;
+}
+.review-section h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+}
+.review-sections,
+.review-actions,
+.review-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+.review-sections a {
+  padding: 0.65rem 0;
+  min-height: 2.75rem;
+}
+.review-records {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.review-records > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.review-records p {
+  margin: 0.4rem 0 0;
+}
+.review-details {
+  margin: 1.5rem 0;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.review-facts {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr);
+  gap: 0.7rem 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.review-facts dt {
+  color: var(--muted);
+}
+.review-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.review-editor {
+  display: grid;
+  gap: 1rem;
+  margin: 1.3rem 0;
+}
+.review-inbox fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 1rem;
+}
+.review-inbox legend {
+  font-weight: 600;
+  padding: 0 0.4rem;
+}
+.review-inbox label {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 100%;
+  margin: 0.5rem 0;
+}
+.review-inbox input:not([type="checkbox"]),
+.review-inbox select {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.6rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+  width: 100%;
+}
+.review-inbox button {
+  font: inherit;
+  color: var(--blue);
+  border: 1px solid var(--blue);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  padding: 0.6rem 1rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.review-inbox button:hover:not(:disabled) {
+  background: var(--canvas);
+}
+.review-inbox button[type="submit"] {
+  background: var(--blue);
+  color: #fff;
+}
+.review-inbox button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.review-inbox :is(button, input, select, a, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.review-inbox .review-check {
+  display: flex;
+  align-items: start;
+  gap: 0.7rem;
+  margin: 1.2rem 0;
+}
+.review-check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  accent-color: var(--blue);
+}
+.review-inbox summary {
+  min-height: 2.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.review-unavailable {
+  border: 1px solid var(--line);
+  padding: 1.2rem;
+  border-radius: 0.7rem;
+  background: var(--surface);
+}
+.review-notes {
+  line-height: 1.6;
+  padding-left: 1.3rem;
+}
+.review-inbox .financial-browser {
+  min-width: 0;
+}
+.review-inbox .financial-table {
+  overflow: auto;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.review-inbox .financial-table table {
+  width: max-content;
+  min-width: 100%;
+}
+.review-inbox .financial-table td {
+  white-space: nowrap;
+}
+.review-workspace-choice {
+  font-weight: 600;
+}
+.review-workspace-choice span {
+  font-weight: 400;
+}
+@media (max-width: 600px) {
+  .review-fields,
+  .review-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .review-fields label,
+  .review-actions button {
+    width: 100%;
+  }
+  .review-facts {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+  .review-facts dd {
+    margin-bottom: 0.7rem;
+  }
+  .review-records > li {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .review-records button {
+    align-self: start;
+  }
+  .review-sections {
+    gap: 0.6rem 1rem;
+  }
+}
