@@ -6678,6 +6678,95 @@
         "title": "OwnerEvidenceRequest",
         "type": "object"
       },
+      "OwnerMetricEvidenceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "$ref": "#/components/schemas/AnalyticsQuery"
+          },
+          "source_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Revision",
+            "type": "string"
+          },
+          "transaction_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Transaction Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "source_revision",
+          "transaction_ids"
+        ],
+        "title": "OwnerMetricEvidenceRequest",
+        "type": "object"
+      },
+      "OwnerMetricEvidenceResponse": {
+        "additionalProperties": false,
+        "description": "Current source facts for IDs from one exact metric contribution window.\n\nBank amounts are not bucket amounts: allocations, linked refunds and\neconomic exclusions remain the authoritative producer's separate result.",
+        "properties": {
+          "authority_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Revision",
+            "type": "string"
+          },
+          "coverage": {
+            "const": "bounded_local_window",
+            "default": "bounded_local_window",
+            "title": "Coverage",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRef"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FinancialRecord"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "scope_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Scope Key",
+            "type": "string"
+          },
+          "source_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Revision",
+            "type": "string"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "evidence",
+          "scope_key",
+          "authority_revision",
+          "source_revision",
+          "truncated"
+        ],
+        "title": "OwnerMetricEvidenceResponse",
+        "type": "object"
+      },
       "OwnerPageRequest": {
         "additionalProperties": false,
         "properties": {
@@ -13813,6 +13902,135 @@
           }
         },
         "summary": "Cashflow",
+        "tags": [
+          "owner-analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/owner/evidence/metric": {
+      "post": {
+        "operationId": "read_owner_metric_evidence",
+        "parameters": [
+          {
+            "description": "Required active organization selector.",
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required active organization selector.",
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "description": "Required current browser generation.",
+            "in": "header",
+            "name": "X-Session-Generation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required current browser generation.",
+              "title": "X-Session-Generation"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerMetricEvidenceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerMetricEvidenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Metric Evidence",
         "tags": [
           "owner-analytics"
         ]

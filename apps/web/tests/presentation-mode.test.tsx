@@ -500,7 +500,7 @@ it("shares confirmed settings writes with the same global presentation", async (
   expect(screen.getByLabelText("Confirmed mode")).toHaveTextContent("MODERN:1");
   expect(api.write).toHaveBeenCalledTimes(1);
 });
-it("uses canonical Modern links and an honest unavailable Future", () => {
+it("uses canonical Modern links for history, reports and the baseline plan", () => {
   render(<ModernNavigation />);
   expect(screen.getByRole("link", { name: "Past" })).toHaveAttribute(
     "href",
@@ -514,9 +514,14 @@ it("uses canonical Modern links and an honest unavailable Future", () => {
     "href",
     "/today",
   );
-  expect(
-    screen.getByRole("button", { name: "Future — not available yet" }),
-  ).toBeDisabled();
+  expect(screen.getByRole("link", { name: "Future" })).toHaveAttribute(
+    "href",
+    "/future",
+  );
+  expect(screen.getByRole("link", { name: "Understand" })).toHaveAttribute(
+    "href",
+    "/understand",
+  );
 });
 it("preserves the edited settings revision across a remote update and refuses a stale save", async () => {
   const api = gateway();

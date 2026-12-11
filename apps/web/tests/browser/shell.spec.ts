@@ -30,7 +30,7 @@ test("all route shells load and preserve explicit unavailable states", async ({
   }
   await page.goto("/future");
   await expect(
-    page.getByText("Not available yet", { exact: true }),
+    page.getByRole("heading", { name: "Future", exact: true }),
   ).toBeVisible();
   await page.goto("/login");
   await expect(

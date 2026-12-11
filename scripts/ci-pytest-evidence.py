@@ -1743,7 +1743,20 @@ TODAY_IDENTITIES = frozenset(
         "test_today_plan_picker_rechecks_source_consent_and_has_no_worker_or_raw_table_grant",
     )
 )
-TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | PRESENTATION_IDENTITIES | TODAY_IDENTITIES
+METRIC_EVIDENCE_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_metric_evidence_http", name)
+    for name in (
+        "test_metric_evidence_replays_exact_cashflow_source_and_preserves_bank_provenance",
+        "test_metric_evidence_rejects_changed_amount_without_reusing_a_stale_chart",
+        "test_metric_evidence_rejects_changed_interpretation_even_when_bank_amount_is_unchanged",
+        "test_metric_evidence_denies_processing_consent_revocation",
+        "test_metric_evidence_does_not_expand_to_another_business_or_unknown_record",
+        "test_metric_evidence_keeps_real_bff_origin_csrf_and_session_generation_checks",
+    )
+)
+TASK_CHECK_IDENTITIES = (
+    TASK_CHECK_IDENTITIES | PRESENTATION_IDENTITIES | TODAY_IDENTITIES | METRIC_EVIDENCE_IDENTITIES
+)
 WORKER_TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | WORKER_ANALYTICS_REGRESSIONS
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
@@ -1771,6 +1784,7 @@ REQUIRED_INTEGRATION = (
     | WORKER_ANALYTICS_REGRESSIONS
     | PRESENTATION_IDENTITIES
     | TODAY_IDENTITIES
+    | METRIC_EVIDENCE_IDENTITIES
 )
 MINIMUM_CASES = {
     "unit": 296,

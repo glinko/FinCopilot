@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
+  ChartNoAxesCombined,
   Clock3,
   LayoutDashboard,
   Settings2,
@@ -17,7 +18,9 @@ export function ModernNavigation() {
       ? "present"
       : pathname === "/transactions" || pathname.startsWith("/transactions/")
         ? "past"
-        : null;
+        : pathname === "/future"
+          ? "future"
+          : null;
   return (
     <nav className="modern-navigation" aria-label="Modern perspectives">
       <div className="modern-perspectives">
@@ -37,14 +40,24 @@ export function ModernNavigation() {
           <LayoutDashboard aria-hidden="true" size={19} />
           <span>Present</span>
         </Link>
-        <button type="button" disabled aria-label="Future — not available yet">
+        <Link
+          href="/future"
+          prefetch={false}
+          aria-current={current === "future" ? "page" : undefined}
+        >
           <Clock3 aria-hidden="true" size={19} />
-          <span>
-            Future<small>Not available yet</small>
-          </span>
-        </button>
+          <span>Future</span>
+        </Link>
       </div>
       <div className="modern-utilities">
+        <Link
+          href="/understand"
+          prefetch={false}
+          aria-current={pathname === "/understand" ? "page" : undefined}
+        >
+          <ChartNoAxesCombined aria-hidden="true" size={18} />
+          <span>Understand</span>
+        </Link>
         <Link href="/accounts" prefetch={false}>
           <Wallet aria-hidden="true" size={18} />
           <span>Accounts</span>

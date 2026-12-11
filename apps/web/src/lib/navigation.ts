@@ -31,7 +31,7 @@ export const sections: Section[] = [
     icon: ChartNoAxesCombined,
     eyebrow: "See the patterns",
     description:
-      "Spending and income insights will live here once authorized data is available.",
+      "Explore spending, income and cash flow with current evidence and qualified comparisons.",
   },
   {
     href: "/future",
@@ -39,14 +39,15 @@ export const sections: Section[] = [
     icon: Compass,
     eyebrow: "Look ahead",
     description:
-      "Planning tools and forecasts are not available in this foundation preview.",
+      "Review a short-term plan, its assumptions and available-cash limits.",
   },
   {
     href: "/transactions",
     label: "Transactions",
     icon: ListChecks,
     eyebrow: "Your stored history",
-    description: "Search authorized local transactions and review source facts, categories and purpose.",
+    description:
+      "Search authorized local transactions and review source facts, categories and purpose.",
   },
   {
     href: "/review",
@@ -84,7 +85,8 @@ export const sections: Section[] = [
     label: "Connections",
     icon: Wallet,
     eyebrow: "Your data sources",
-    description: "Connection state, supported repair and disconnect controls are separate from deleting stored history.",
+    description:
+      "Connection state, supported repair and disconnect controls are separate from deleting stored history.",
   },
   {
     href: "/settings",

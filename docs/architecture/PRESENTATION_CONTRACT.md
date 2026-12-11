@@ -106,6 +106,10 @@ The authenticated presentation provider wraps the same tenant/workspace/content
 React tree. The shell changes its class/navigation in place; Today and
 Transactions display Present/Past while canonical routes, IDs and existing
 financial components remain unchanged. Future is explicitly unavailable.
+This describes the original P2-27 slice. P2-18/P2-20 now add shared
+[Understand](UNDERSTAND_PRESENTATION.md) and [Future](FUTURE_PRESENTATION.md)
+consumers; MODERN links their canonical routes. Hosted availability remains a
+separate protected activation, not an implication of these source changes.
 Principal-wide Settings and the shell switch share the same confirmed preference,
 CAS revision and bounded authenticated gateway; no tenant override/local choice
 storage or second financial reader is added.

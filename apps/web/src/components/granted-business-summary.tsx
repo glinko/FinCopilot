@@ -10,6 +10,7 @@ import { WorkspaceError } from "@/lib/workspaces";
 import { exactMoney } from "@/lib/financial";
 import type { BusinessProjection } from "@/lib/business-shares";
 import "./context-dashboard.css";
+import { UnderstandRecipientChart } from "./understand-recipient";
 
 /** This consumer has no Owner source/account/balance/category read path. */
 export function GrantedBusinessSummary({
@@ -106,6 +107,7 @@ export function GrantedBusinessSummary({
           )}
           {data?.status === "ready" && (
             <>
+              <UnderstandRecipientChart key={data.revision} data={data} />
               <h3>Granted expense portions</h3>
               <div className="granted-totals">
                 {data.totals.map((total) => (

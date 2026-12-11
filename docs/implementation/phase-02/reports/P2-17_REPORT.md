@@ -217,7 +217,7 @@ assumptions; R2 exposed the actual frame-before-React-commit race. R5 correctly
 denied a Unified selection containing a previously revoked source. The positive
 case now uses a fresh synthetic Owner with exactly three authorized contexts.
 
-R6–R8 exposed duplicate expensive report reads and the total analytics deadline:
+R6â€“R8 exposed duplicate expensive report reads and the total analytics deadline:
 spending returned HTTP200 after5657ms; cashflow was then cancelled. The consumer now
 uses canonical nested spending from cashflow. Bounded current-version headers
 avoid irrelevant detail hydration without changing source pagination or RLS.
@@ -332,3 +332,10 @@ A Windows attempt passed28snapshot cases but could not execute the POSIXfcntl
 sync-lock case. That case was not mocked or skipped: the complete29-case suite
 subsequently passed in Linux. This final note and its receipt entry only record
 those results; application, catalogue and manifest inputs remain unchanged.
+
+
+## Maintainer continuation after 3f22153
+
+The maintainer explicitly accepted P2-17/P2-27 and requested continued parallel
+development. Existing verified scope, historical evidence and hosted-off limitations
+remain. This acceptance does not publish, merge or deploy the branch.

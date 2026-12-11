@@ -33,6 +33,7 @@ view/workspace mismatches, unauthorized accounts and unknown body fields fail.
 | `/trends` | previous_start, previous_end_exclusive, optional mode | Freshly collected current/previous windows and qualified comparisons |
 | `/readiness` | metric_id | Current readiness, reasons and policy revision; never a numeric value |
 | `/evidence/page` | optional cursor, limit 1–25 | Bounded current local records and opaque references |
+| `/evidence/metric` | source_revision, 1–25 unique transaction_ids | Current records from the identical bounded canonical contribution window; changed source revision conflicts |
 | `/evidence/resolve` | owner reference | Current source record if still authorized and revision-compatible |
 
 Evaluation time is server UTC. Date-only source/reporting dates stay date-only;
@@ -68,6 +69,16 @@ proof; a stale scope, changed source or revoked grant cannot be authorized by an
 old reference. Existing sanitized ErrorEnvelope responses distinguish missing
 access (404), conflicting current revisions (409), invalid input (422) and
 unavailable processing (503). No financial payloads are logged as diagnostics.
+
+P2-18 metric drill-down replays the same canonical contribution collector as the
+cashflow/spending producer, compares the requested `source_revision`, and restricts
+records to that current window before returning current Owner-authorized records.
+It does not equate a generic history-page digest or time-dependent report revision
+with a contribution revision. The response carries the source/authority/scope proof
+and bounded-window qualification. Source facts are explanatory evidence; a source
+amount is not an economic contribution total when allocations/refunds/relationships
+change its report contribution. A 409 requires a refreshed report and explicit
+selection; old record IDs never authorize a read.
 
 Existing account/history/detail/designation/classification/allocation/privacy
 routes remain their established interfaces. The Owner analytics lifecycle API

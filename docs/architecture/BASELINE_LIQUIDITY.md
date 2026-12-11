@@ -8,6 +8,10 @@ Internal `liquidity.owner` reuses current Owner/source/consent, actual P2-11 pla
 and actual P2-08 balance observations. It has no HTTP request, public endpoint,
 worker, cache or stored estimate. P2-15/19 own transport and user interface.
 
+P2-20's [Future consumer](FUTURE_PRESENTATION.md) now exposes these existing server
+results and explicit plan inputs in both presentations. Current policy/calendar
+configuration is still required; this UI does not manufacture missing readiness.
+
 One explicit Personal/Household/Business workspace, one currency and at most25
 selected cash accounts; no Unified personal/business spendable figure. Account
 ownership must be known and compatible (individual/joint for Personal/Household,

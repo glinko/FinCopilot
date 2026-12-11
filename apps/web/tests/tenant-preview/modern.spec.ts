@@ -225,9 +225,14 @@ test("Modern Present reuses the same facts and mounted DOM with responsive canon
     page.getByText("Balance unavailable", { exact: true }),
   ).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Modern perspectives" });
-  await expect(
-    nav.getByRole("button", { name: "Future — not available yet" }),
-  ).toBeDisabled();
+  await expect(nav.getByRole("link", { name: "Future" })).toHaveAttribute(
+    "href",
+    "/future",
+  );
+  await expect(nav.getByRole("link", { name: "Understand" })).toHaveAttribute(
+    "href",
+    "/understand",
+  );
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => scrollTo(0, 0));

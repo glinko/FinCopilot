@@ -1,0 +1,195 @@
+.future-planning {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.future-planning p {
+  max-width: 72ch;
+  line-height: 1.6;
+}
+.future-workspace-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.future-workspace-heading h2 {
+  margin: 0;
+}
+.future-section {
+  margin-top: 1.8rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line, #dbe1e9);
+  min-width: 0;
+}
+.future-section h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+}
+.future-section h4 {
+  margin-top: 1.5rem;
+}
+.future-facts {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1.1fr) minmax(0, 1fr);
+  gap: 0.7rem 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.future-facts dt {
+  color: var(--muted, #526378);
+}
+.future-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.future-status {
+  padding: 1.2rem;
+  border: 1px solid var(--line, #dbe1e9);
+  border-radius: 0.7rem;
+  background: var(--surface, #fff);
+}
+.future-status h3,
+.future-status h4 {
+  margin-top: 0;
+}
+.future-fields,
+.future-plan-picker,
+.future-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+.future-plan-picker {
+  margin: 1.5rem 0;
+}
+.future-editor {
+  display: grid;
+  gap: 1.2rem;
+}
+.future-planning label {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+  max-width: 100%;
+}
+.future-planning input:not([type="checkbox"]),
+.future-planning select {
+  min-height: 2.75rem;
+  padding: 0.6rem;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--line, #cad3df);
+  border-radius: 0.5rem;
+  color: inherit;
+  background: var(--surface, #fff);
+  font: inherit;
+}
+.future-planning button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--blue);
+  border-radius: 0.5rem;
+  color: var(--blue);
+  background: var(--surface, #fff);
+  font: inherit;
+  cursor: pointer;
+}
+.future-planning button:hover:not(:disabled) {
+  background: var(--canvas, #f6f8fb);
+}
+.future-planning button[type="submit"] {
+  color: #fff;
+  background: var(--blue);
+}
+.future-planning button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.future-planning
+  :is(button, input, select, summary, a, [tabindex]):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.future-planning fieldset {
+  border: 1px solid var(--line, #dbe1e9);
+  border-radius: 0.6rem;
+  min-width: 0;
+  padding: 1rem;
+}
+.future-planning legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
+}
+.future-planning .future-check {
+  display: flex;
+  align-items: start;
+  gap: 0.7rem;
+}
+.future-check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+}
+.future-reserve {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line, #dbe1e9);
+  margin-bottom: 1rem;
+}
+.future-table-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.future-table-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 38rem;
+  font-variant-numeric: tabular-nums;
+}
+.future-table-scroll th,
+.future-table-scroll td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.8rem;
+  border-bottom: 1px solid var(--line, #dbe1e9);
+}
+.future-table-scroll caption {
+  text-align: left;
+  padding: 0.7rem 0;
+  font-size: 0.9rem;
+  color: var(--muted, #526378);
+}
+.future-planning summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 2.75rem;
+}
+.future-reasons {
+  padding-left: 1.3rem;
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .future-facts {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+  .future-facts dd {
+    margin-bottom: 0.7rem;
+  }
+  .future-fields,
+  .future-plan-picker,
+  .future-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .future-fields label,
+  .future-plan-picker label {
+    width: 100%;
+  }
+}

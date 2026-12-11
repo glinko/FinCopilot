@@ -204,6 +204,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/owner/evidence/metric": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Metric Evidence */
+        post: operations["read_owner_metric_evidence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/owner/evidence/page": {
         parameters: {
             query?: never;
@@ -4520,6 +4537,41 @@ export interface components {
             query: components["schemas"]["AnalyticsQuery"];
             reference: components["schemas"]["EvidenceRef"];
         };
+        /** OwnerMetricEvidenceRequest */
+        OwnerMetricEvidenceRequest: {
+            query: components["schemas"]["AnalyticsQuery"];
+            /** Source Revision */
+            source_revision: string;
+            /** Transaction Ids */
+            transaction_ids: string[];
+        };
+        /**
+         * OwnerMetricEvidenceResponse
+         * @description Current source facts for IDs from one exact metric contribution window.
+         *
+         *     Bank amounts are not bucket amounts: allocations, linked refunds and
+         *     economic exclusions remain the authoritative producer's separate result.
+         */
+        OwnerMetricEvidenceResponse: {
+            /** Authority Revision */
+            authority_revision: string;
+            /**
+             * Coverage
+             * @default bounded_local_window
+             * @constant
+             */
+            coverage: "bounded_local_window";
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceRef"][];
+            /** Items */
+            items: components["schemas"]["FinancialRecord"][];
+            /** Scope Key */
+            scope_key: string;
+            /** Source Revision */
+            source_revision: string;
+            /** Truncated */
+            truncated: boolean;
+        };
         /** OwnerPageRequest */
         OwnerPageRequest: {
             /** Cursor */
@@ -7711,6 +7763,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CashflowResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    read_owner_metric_evidence: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerMetricEvidenceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerMetricEvidenceResponse"];
                 };
             };
             /** @description Unauthorized */
