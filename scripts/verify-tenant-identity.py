@@ -20,9 +20,7 @@ import tempfile
 from pathlib import Path
 from uuid import uuid4
 
-SPEC = importlib.util.spec_from_file_location(
-    "stack", Path(__file__).with_name("dev-stack.py")
-)
+SPEC = importlib.util.spec_from_file_location("stack", Path(__file__).with_name("dev-stack.py"))
 S = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(S)
 
@@ -141,17 +139,13 @@ def build_review_image(kind, values):
     ids = S.docker("image", "ls", "-q", tag, values=values).split()
     if ids:
         image = json.loads(
-            S.docker(
-                "image", "inspect", "--platform", "linux/amd64", tag, values=values
-            )
+            S.docker("image", "inspect", "--platform", "linux/amd64", tag, values=values)
         )[0]
         if (image.get("Config", {}).get("Labels") or {}).get(
             "cv.fincopilot.review-source"
         ) == digest:
             print(
-                "Reused "
-                + kind
-                + " review image: production source fingerprint matches.",
+                "Reused " + kind + " review image: production source fingerprint matches.",
                 flush=True,
             )
             return
@@ -179,13 +173,9 @@ def main():
         text=True,
     )
     if syntax.returncode:
-        raise S.StackError(
-            "Hosted browser script syntax check failed before resources."
-        )
+        raise S.StackError("Hosted browser script syntax check failed before resources.")
     if shutil.disk_usage("/").free < 2 * 1024**3:
-        raise S.StackError(
-            "Insufficient compact-VM disk headroom for isolated identity review."
-        )
+        raise S.StackError("Insufficient compact-VM disk headroom for isolated identity review.")
     nonce = secrets.token_hex(16)
     project = "fincopilot-p005-" + nonce[:12]
     values = {
@@ -223,9 +213,7 @@ def main():
         api["image"] = "fincopilot-api-tenant-test:dev"
         api["command"] = ["fincopilot-api", "serve"]
         api["environment"].pop("FINCOPILOT_MIGRATION_DATABASE_URL")
-        api["environment"]["FINCOPILOT_PRIVACY_CONTROL_FILE"] = (
-            "/tmp/privacy-native/control.json"
-        )
+        api["environment"]["FINCOPILOT_PRIVACY_CONTROL_FILE"] = "/tmp/privacy-native/control.json"
         # Generated inside this owned UID10001 container; no host-readable key
         # bind, live settings, external calls or persistent volume activation.
         api["command"] = [
@@ -301,9 +289,9 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     "FINCOPILOT_INSTANCE_ID",
                 )
             },
-            "FINCOPILOT_MIGRATION_DATABASE_URL": base["services"]["runner"][
-                "environment"
-            ]["FINCOPILOT_MIGRATION_DATABASE_URL"],
+            "FINCOPILOT_MIGRATION_DATABASE_URL": base["services"]["runner"]["environment"][
+                "FINCOPILOT_MIGRATION_DATABASE_URL"
+            ],
         }
         migrator.pop("healthcheck")
         migrator["command"] = ["fincopilot-api", "migrate"]
@@ -321,9 +309,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         )
         subject = str(uuid4())
         realm["users"][0]["id"] = subject
-        realm["users"][0]["credentials"][0]["value"] = values[
-            "FINCOPILOT_DEMO_PASSWORD"
-        ]
+        realm["users"][0]["credentials"][0]["value"] = values["FINCOPILOT_DEMO_PASSWORD"]
         realm["registrationAllowed"] = True
         realm["clients"] = [
             {"clientId": "fincopilot-api", "enabled": True, "bearerOnly": True},
@@ -425,8 +411,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 "/config:uid=1000,gid=1000,size=1m",
             ],
             "volumes": [
-                str(S.ROOT / "infrastructure/compose/Caddyfile")
-                + ":/etc/caddy/Caddyfile:ro"
+                str(S.ROOT / "infrastructure/compose/Caddyfile") + ":/etc/caddy/Caddyfile:ro"
             ],
         }
         config = {
@@ -467,19 +452,13 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             names = S.docker("network", "ls", "--format", "{{.Name}}").splitlines()
             for suffix in ("private", "loopback"):
                 if project + "_" + suffix in names:
-                    network = json.loads(
-                        S.docker("network", "inspect", project + "_" + suffix)
-                    )[0]
-                    if network["Labels"].get(
-                        "cv.fincopilot.test-run"
-                    ) != nonce or network["Internal"] != (suffix == "private"):
-                        raise S.StackError(
-                            "Refused: isolated identity network ownership mismatch."
-                        )
+                    network = json.loads(S.docker("network", "inspect", project + "_" + suffix))[0]
+                    if network["Labels"].get("cv.fincopilot.test-run") != nonce or network[
+                        "Internal"
+                    ] != (suffix == "private"):
+                        raise S.StackError("Refused: isolated identity network ownership mismatch.")
 
-        if S.docker(
-            "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project
-        ).strip():
+        if S.docker("ps", "-aq", "--filter", "label=com.docker.compose.project=" + project).strip():
             raise S.StackError("Refused: isolated identity project already exists.")
         print(
             "Building separate identity test tags sequentially; live tags unchanged.",
@@ -526,9 +505,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 or p.split(":")[1] in ("13000", "18000", "18080")
                 for p in ports
             ):
-                raise S.StackError(
-                    "Refused: invalid isolated identity loopback binding."
-                )
+                raise S.StackError("Refused: invalid isolated identity loopback binding.")
             control = private / "control.py"
             # Test-only operator control, guarded by exact project/nonce at every call.
             control.write_text(
@@ -645,9 +622,7 @@ print('ok')
             if result.returncode:
                 # Closed diagnostic categories and static SQL function names;
                 # never persist/print raw PostgreSQL logs, statements or values.
-                database_logs = compose(
-                    "logs", "--no-color", "--tail", "500", "postgres"
-                )
+                database_logs = compose("logs", "--no-color", "--tail", "500", "postgres")
                 database_categories = [
                     category
                     for category, marker in (
@@ -689,15 +664,8 @@ print('ok')
                         diagnostic,
                     )
                     if rejected:
-                        message = (
-                            message[:-1]
-                            + " server "
-                            + rejected[-1].replace("_", " ")
-                            + "."
-                        )
-                    provider_logs = compose(
-                        "logs", "--no-color", "--tail", "100", "keycloak"
-                    )
+                        message = message[:-1] + " server " + rejected[-1].replace("_", " ") + "."
+                    provider_logs = compose("logs", "--no-color", "--tail", "100", "keycloak")
                     provider_errors = re.findall(r'error="?([a-z_]+)"?', provider_logs)
                     if provider_errors:
                         message = (
@@ -739,9 +707,7 @@ print('ok')
                 summary.get("context_dashboards") is not True
                 or summary.get("modern_presentation") is not True
             ):
-                raise S.StackError(
-                    "Missing actual context dashboard/presentation evidence."
-                )
+                raise S.StackError("Missing actual context dashboard/presentation evidence.")
             print(
                 "PASS actual recipient granted summary/minimization/revocation; isolated multi-business Owner/Unified dashboards with separate currencies.",
                 flush=True,
@@ -771,9 +737,7 @@ if __name__ == "__main__":
     try:
         import fcntl
 
-        with (S.ROOT.parent / "deployment-records/backend-verification.lock").open(
-            "a"
-        ) as lock:
+        with (S.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
