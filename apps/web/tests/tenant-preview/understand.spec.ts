@@ -77,6 +77,51 @@ test("chart, accessible table and keyboard drill-down keep the same exact source
       ),
       String(width),
     ).toBe(true);
+    if (width === 320 || width === 390) {
+      const amounts = await page
+        .locator(".understand-table-wrap td")
+        .evaluateAll((cells) =>
+          cells
+            .filter((cell) =>
+              /^[−-]?\d+(?:\.\d+)? (?:USD|EUR)$/.test(
+                cell.textContent?.trim() ?? "",
+              ),
+            )
+            .map((cell) => {
+              const range = document.createRange();
+              range.selectNodeContents(cell);
+              return {
+                whiteSpace: getComputedStyle(cell).whiteSpace,
+                lines: range.getClientRects().length,
+              };
+            }),
+        );
+      expect(amounts.length).toBeGreaterThan(0);
+      expect(
+        amounts.every(
+          (amount) => amount.whiteSpace === "nowrap" && amount.lines === 1,
+        ),
+        String(width),
+      ).toBe(true);
+      const scroll = page.getByRole("region", {
+        name: "Cash movement table · USD",
+        exact: true,
+      });
+      expect(
+        await scroll.evaluate(
+          (element) => element.scrollWidth > element.clientWidth,
+        ),
+      ).toBe(true);
+      await scroll.focus();
+      await page.keyboard.press("ArrowRight");
+      await expect
+        .poll(() => scroll.evaluate((element) => element.scrollLeft))
+        .toBeGreaterThan(0);
+      await scroll.evaluate((element) => {
+        element.scrollLeft = 0;
+        (element as HTMLElement).blur();
+      });
+    }
     await page.screenshot({
       path: `../../artifacts/frontend/understand-${width}.png`,
       fullPage: true,

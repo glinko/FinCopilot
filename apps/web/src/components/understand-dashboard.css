@@ -6,6 +6,9 @@
 .understand-dashboard p {
   max-width: 72ch;
 }
+.understand-dashboard > section {
+  min-width: 0;
+}
 .understand-scope {
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--border, #e1e7ef);
@@ -139,12 +142,14 @@
   background: #795b2b;
 }
 .understand-table-wrap {
+  min-width: 0;
   max-width: 100%;
   overflow: auto;
 }
 .understand-table-wrap table {
   border-collapse: collapse;
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   text-align: left;
 }
 .understand-table-wrap caption {
@@ -157,7 +162,11 @@
   padding: 0.7rem 0.8rem;
   vertical-align: top;
   border-bottom: 1px solid var(--border, #e1e7ef);
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.understand-table-wrap td {
+  white-space: nowrap;
 }
 .understand-table-wrap th:first-child,
 .understand-table-wrap td:first-child {
@@ -171,7 +180,8 @@
   text-underline-offset: 0.2em;
   text-align: left;
   padding: 0.2rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 .understand-comparison form {
   display: flex;
