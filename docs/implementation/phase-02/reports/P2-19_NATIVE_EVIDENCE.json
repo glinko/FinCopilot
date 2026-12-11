@@ -336,5 +336,53 @@
       "secret_scan_exit": 1,
       "disposition": "Six genuine log SHA-256 values next to API/secret-like dictionary labels caused generic-key false positives. Values verified against protected logs; format changed to explicit carrier/stage/sha256 records. No detector, threshold, allowlist or ignore change. Original failed-source bundle/status retained privately; only the latest wholly-owned unpublished documentation candidate is amended."
     }
-  ]
+  ],
+  "documentation_validation": {
+    "source_binding": {
+      "source_commit": "1005d2e57070a0a91625b60742d326a3973b5339",
+      "source_digest": "7cd78390faaab8bfd5eff17f3a9cd8c419a08eafcea663ca1fb7821c7e943c80"
+    },
+    "runtime_source": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd",
+    "stages": [
+      {
+        "name": "catalogue-tests",
+        "exit": 0,
+        "seconds": 11.86,
+        "mode": "fresh"
+      },
+      {
+        "name": "catalogue",
+        "exit": 0,
+        "seconds": 1.07,
+        "mode": "fresh"
+      },
+      {
+        "name": "hygiene",
+        "exit": 0,
+        "seconds": 2.42,
+        "mode": "fresh"
+      },
+      {
+        "name": "secrets",
+        "exit": 0,
+        "seconds": 0.87,
+        "mode": "fresh"
+      }
+    ],
+    "complete": true,
+    "catalogue_counts": {
+      "completed": 22,
+      "pending": 27,
+      "in_progress": 3
+    },
+    "progress_tests": 29,
+    "catalogue": {
+      "current_phase": 2,
+      "checkpoint": "P2-19",
+      "mandatory": null,
+      "progress": null
+    },
+    "runtime_and_test_inputs_byte_identical": true,
+    "record": "/srv/fincopilot/deployment-records/p219-docs-r2-status.json"
+  }
 }
