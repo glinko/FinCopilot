@@ -94,6 +94,12 @@ it("renders one canonical cashflow read as chart and exact accessible table", as
   expect(within(table).getByText("150.00 USD")).toBeVisible();
   expect(within(table).getByText("30.00 USD")).toBeVisible();
   expect(within(table).getByText("120.00 USD")).toBeVisible();
+  expect(
+    screen.getByRole("region", { name: "category spending table · USD" }),
+  ).toHaveAttribute("tabindex", "0");
+  expect(
+    screen.getByRole("region", { name: "Cash movement table · USD" }),
+  ).toHaveAttribute("tabindex", "0");
   expect(calls.read).toHaveBeenCalledTimes(1);
   expect(calls.evidence).not.toHaveBeenCalled();
   expect(calls.trends).not.toHaveBeenCalled();
@@ -213,6 +219,9 @@ it("comparison explains zero baseline without inventing relative growth", async 
   const table = await screen.findByRole("table", {
     name: "Period changes · USD",
   });
+  expect(
+    screen.getByRole("region", { name: "Period comparison table · USD" }),
+  ).toHaveAttribute("tabindex", "0");
   expect(within(table).getByText("Undefined")).toBeVisible();
   expect(within(table).getByText("0.00 USD")).toBeVisible();
   expect(within(table).getByText("Comparable")).toBeVisible();

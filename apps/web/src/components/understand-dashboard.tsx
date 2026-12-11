@@ -395,7 +395,12 @@ export function UnderstandReportView({
                   label={`Observed ${dimension} spending · ${group.currency}`}
                   onSelect={setSelection}
                 />
-                <div className="understand-table-wrap">
+                <div
+                  className="understand-table-wrap"
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`${dimension} spending table · ${group.currency}`}
+                >
                   <table>
                     <caption>
                       Exact {dimension} spending values · {group.currency}
@@ -467,7 +472,12 @@ export function UnderstandReportView({
                   label={`Observed income sources · ${group.currency}`}
                   onSelect={setSelection}
                 />
-                <div className="understand-table-wrap">
+                <div
+                  className="understand-table-wrap"
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`Income sources table · ${group.currency}`}
+                >
                   <table>
                     <caption>
                       Exact observed income sources · {group.currency}
@@ -553,7 +563,12 @@ export function UnderstandReportView({
             label={`Observed net cash movement by period · ${group.currency}`}
             onSelect={setSelection}
           />
-          <div className="understand-table-wrap">
+          <div
+            className="understand-table-wrap"
+            tabIndex={0}
+            role="region"
+            aria-label={`Cash movement table · ${group.currency}`}
+          >
             <table>
               <caption>Exact observed cash movement · {group.currency}</caption>
               <thead>
@@ -763,7 +778,12 @@ function UnderstandComparison({ query }: { query: UnderstandQuery }) {
             <div key={group.currency}>
               <h3>{group.currency}</h3>
               <Reasons values={group.warnings} />
-              <div className="understand-table-wrap">
+              <div
+                className="understand-table-wrap"
+                tabIndex={0}
+                role="region"
+                aria-label={`Period comparison table · ${group.currency}`}
+              >
                 <table>
                   <caption>Period changes · {group.currency}</caption>
                   <thead>
