@@ -12,20 +12,27 @@ from fincopilot_api.analytics_scope import digest
 from fincopilot_financial_domain.errors import FinancialValidation
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from test_analytics_history_proof import trusted_history_source as trusted_history_source
 from test_analytics_races import run_fenced_read
 from test_economic_contributions import contribution_ledger as contribution_ledger
 from test_economic_relationship_invariants import bank_digest, decision, proposal
+from test_economic_relationship_invariants import economic_ledger as economic_ledger
 from test_finance import ledger as ledger
 from test_privacy import clear_financial_consent
 from test_reconciliation import apply as reconcile
 from test_reconciliation import ingest, transactions
-from test_reconciliation import recon_source as recon_source
 from test_transfer_matching import account, selection, write
 
 pytestmark = pytest.mark.integration
 SIGNATURE = "app.contribution_batch_inputs(uuid[],uuid[],uuid[],uuid[],date,date,text)"
 SQL = "SELECT app.contribution_batch_inputs(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),CAST(:selected AS uuid[]),CAST(:transactions AS uuid[]),:start,:end,:currency)"
 LEGACY = "SELECT app.contribution_inputs(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),CAST(:transactions AS uuid[]),:start,:end,:currency)"
+
+
+@pytest.fixture
+async def recon_source(trusted_history_source):
+    """Use the existing restricted DB-only source in either native harness."""
+    return trusted_history_source[0]
 
 
 def params(selected, ids, output=None):
@@ -209,14 +216,12 @@ async def test_actual_batch_helper_keeps_fixed_owner_role_consent_and_private_ta
 async def test_actual_batch_helper_rejects_canonical_alias_in_nonoutput_selection(
     ledger, recon_source
 ):
-    await ingest(ledger, recon_source, ("batch-canonical", "-10.00", "posted"))
+    await ingest(ledger, recon_source, ("batch-canonical", "-1000", "posted"))
     canonical = (await transactions(ledger))[0]
-    observed = (await ingest(ledger, recon_source, ("batch-observed-alias", "-10.00", "posted")))[
-        -1
-    ]
+    observed = (await ingest(ledger, recon_source, ("batch-observed-alias", "-1000", "posted")))[-1]
     alias = UUID(observed["transaction_id"])
     await reconcile(ledger, recon_source, observed, canonical.id, 1, "same_transaction")
-    selected = await selection(ledger)
+    selected = await selection(ledger, start=date(2026, 12, 1), end_exclusive=date(2027, 1, 1))
     async with tenant_transaction(ledger[0], ledger[1]) as context:
         with pytest.raises(DBAPIError) as denied:
             await context.session.scalar(
