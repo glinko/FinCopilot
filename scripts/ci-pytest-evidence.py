@@ -1822,6 +1822,16 @@ REBUILD_IDENTITIES = frozenset(
         "test_export_contains_only_current_owners_minimized_completion_metadata",
     )
 )
+REBUILD_DIAGNOSTIC_IDENTITIES = (
+    REBUILD_IDENTITIES
+    | CONTRIBUTION_BATCH_IDENTITIES
+    | {
+        (
+            "tests.backend.integration.test_reconciliation",
+            "test_scoped_reference_constraints_and_concurrent_parent_deletion",
+        )
+    }
+)
 
 TASK_CHECK_IDENTITIES = (
     TASK_CHECK_IDENTITIES
@@ -1874,7 +1884,7 @@ MINIMUM_CASES = {
     "backend-current": 128,
     "backend-task-checks": len(TASK_CHECK_IDENTITIES),
     "backend-contributions": len(CONTRIBUTION_BATCH_IDENTITIES),
-    "backend-rebuilds": len(REBUILD_IDENTITIES),
+    "backend-rebuilds": len(REBUILD_DIAGNOSTIC_IDENTITIES),
     "workers-task-checks": len(WORKER_TASK_CHECK_IDENTITIES),
     "workers": 128,
     "backend-clean": 1,
@@ -1946,7 +1956,7 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
         raise ValueError("Required invariant evidence missing")
     exact_tasks = {
         "backend-contributions": CONTRIBUTION_BATCH_IDENTITIES,
-        "backend-rebuilds": REBUILD_IDENTITIES,
+        "backend-rebuilds": REBUILD_DIAGNOSTIC_IDENTITIES,
         "backend-task-checks": TASK_CHECK_IDENTITIES,
         "workers-task-checks": WORKER_TASK_CHECK_IDENTITIES,
     }

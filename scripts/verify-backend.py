@@ -182,7 +182,16 @@ def main(
         profiles = [("contributions", ["tests/backend/integration/test_contribution_batches.py"])]
     if rebuild_checks:
         # Strict new-state diagnostics only; never replaces the complete task suite.
-        profiles = [("rebuilds", ["tests/backend/integration/test_analytics_rebuild.py"])]
+        profiles = [
+            (
+                "rebuilds",
+                [
+                    "tests/backend/integration/test_analytics_rebuild.py",
+                    "tests/backend/integration/test_contribution_batches.py",
+                    "tests/backend/integration/test_reconciliation.py::test_scoped_reference_constraints_and_concurrent_parent_deletion",
+                ],
+            )
+        ]
     if migration_checks:
         profiles = profiles[2:]
     directory = STACK.ROOT.parent / "deployment-records"

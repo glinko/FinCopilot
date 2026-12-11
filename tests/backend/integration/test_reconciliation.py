@@ -23,6 +23,7 @@ from fincopilot_financial_domain.models import Allocation, ClassificationInput
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from test_analytics_races import wait_for_database_fence
 from test_initial_sync import clear_sync_metadata, execute_page, record, start
 from test_initial_sync import ledger as ledger
 from test_initial_sync import sandbox as sandbox
@@ -734,18 +735,22 @@ async def test_scoped_reference_constraints_and_concurrent_parent_deletion(
             context, scope, ledger[8].id, "key-lock-source", facts(-1000)
         )
     entered = threading.Event()
+    captured = {}
 
     def remove_parent():
         try:
             with migration_engine.begin() as db:
+                captured["waiting_pid"] = db.scalar(text("SELECT pg_backend_pid()"))
                 db.execute(text("SET CONSTRAINTS ALL DEFERRED"))
+                # Atomic scope invalidation can fence the first source mutation,
+                # before deletion reaches the canonical transaction FK itself.
+                entered.set()
                 db.execute(
                     text(
                         "DELETE FROM app.transaction_versions WHERE tenant_id=:tenant AND transaction_id=:id"
                     ),
                     {"tenant": ledger[3].tenant_id, "id": fresh.id},
                 )
-                entered.set()
                 db.execute(
                     text("DELETE FROM app.transactions WHERE tenant_id=:tenant AND id=:id"),
                     {"tenant": ledger[3].tenant_id, "id": fresh.id},
@@ -756,8 +761,15 @@ async def test_scoped_reference_constraints_and_concurrent_parent_deletion(
 
     with migration_engine.begin() as db:
         db.execute(insert, {**params, "transaction": fresh.id})
+        captured["reader_pid"] = db.scalar(text("SELECT pg_backend_pid()"))
         deleting = asyncio.create_task(asyncio.to_thread(remove_parent))
         assert await asyncio.to_thread(entered.wait, 5)
+        await asyncio.wait_for(
+            wait_for_database_fence(
+                migration_engine, captured["waiting_pid"], captured["reader_pid"]
+            ),
+            0.7,
+        )
         assert not deleting.done()
     assert await deleting == "23503"
     with migration_engine.connect() as db:

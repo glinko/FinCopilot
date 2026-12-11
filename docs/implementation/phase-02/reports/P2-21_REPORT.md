@@ -227,3 +227,75 @@ global rollout state in finally. The closed19identities are unchanged. No runtim
 migration, financial engine, schema or test-harness code changed from b78bfd8;
 new assertions require a fresh r3 diagnostic rather than being attributed to r2.
 This verifies current controls only, not future P2-49 publication producers.
+
+## Requirement traceability and explicit completion limits
+
+New test names below refer to `tests/backend/integration/test_analytics_rebuild.py`.
+R2 proves the original19cases; R3 adds configuration assertions to the existing
+metadata case without changing identities or runtime. Do not promote pending R3
+or the running full regression to passing evidence. The current traceability is
+component evidence, not closure of the autonomous-job requirement.
+
+| Requirement | Observable new evidence / composition | Limit |
+|---|---|---|
+| F2-018 | `test_actual_source_change_denies_old_rebuild_and_resolves_stale_insight` removed variant: removed source absent, exact -12000 current sum, old request denied, bank digest unchanged by rebuild | Actual Owner-triggered reconciliation |
+| F2-019 | Corrected-source/date movement cases plus existing relationship invalidation/reconciliation cases in the scoped regression | New19 alone do not independently exercise a confirmed relationship mutation |
+| F2-021 | `test_rebuild_preserves_manual_category_series_override_and_dismissal` | Actual category/override/dismissal protection; no new provider experiment |
+| F2-035 / OCC-01 | `test_planning_settlement_generation_rebuild_preserves_one_canonical_occurrence`; existing planning amount-correction/manual-unmatch/concurrent-settlement cases compose the wider matrix | No double future deduction; old full race evidence is not attributed to the new single case |
+| F2-044 | Corrected/removed-source, two-period movement and `test_late_checkpoint_failure_rolls_back_all_actual_derived_writes` | Real persisted insight changes/rollback, not two no-op fresh reads |
+| F2-045 | Ready insight/canonical recomputation, metadata-only duplicate and restricted notice duplicate; full regression adds existing actual reordered broker receipt cases | Receipt/Owner components; autonomous financial job not implemented |
+| F2-046 | Actual revocation denial, observed DB blocking, late CAS rollback and staff source-right withdrawal | Human-context race; not a delegated service-context proof |
+| F2-053 | Duplicate/rollback/notice cases plus existing dispatcher crash and actual persistent queue/lost-ACK worker cases in full regression | Receipt-substrate restart only; full autonomous rebuild-job requirement remains open pending ADR-028 |
+| HIST-02 | Partial backfill/clock-policy/stale-source cases with finite trusted Mock coverage; existing history/source-age/interval-gap cases compose comparisons | No hosted-provider completeness or numeric product SLA |
+| RECIP-02 | Actual15000-minor once-counted contribution/eight-field projection/revoked cached summary; existing unproven-overlap and recipient source guards | No recipient service job or wider fields |
+| TA-18 L1 | Equal-head epoch rotation, old event cutoff, current revoke/private-scope cases; R3 adds actual settings/operator-rollout hook assertions | Future P2-49 publication/preset/enrollment producers absent, not passed |
+
+All mapped story ACs retain full-story delivery with their owning UI/statistics
+tasks. No story state is changed to delivered by this backend lifecycle slice.
+
+| Criterion ID | P2-21 component and remaining boundary |
+|---|---|
+| USR-07-AC1 | Partial/stale history invalidates ready evidence; actual quality UI/browser/provider freshness is not established by the new19 |
+| USR-07-AC2 | Incomplete backfill withholds the prior ready insight while preserving bank facts; no invented complete history |
+| USR-07-AC3 | Duplicate canonical rebuild/notice does not duplicate or rewrite source facts; no new hosted outage or browser proof |
+| USR-09-AC1 | Current Owner/tenant/private-scope guards; foreign actor cannot inspect the generation/receipt |
+| USR-09-AC2 | Existing scoped/Unified/liquidity composition preserves ownership; new recipient lifecycle stays within its eight-field grant |
+| USR-09-AC3 | Old requests/cached recipient results fail after revocation; client switching/clearing remains UI composition |
+| USR-12-AC1 | Current actual protected category/series override/dismissal case; historical taxonomy cases are reuse references, not current428 evidence |
+| USR-12-AC2 | Current rights/private-scope/CAS rollback preserve prior valid state; no new review-error UI |
+| USR-12-AC3 | Current corrections/removals and both date windows converge through the canonical producer with source digest preserved |
+| OPD-25-AC1 | Private metadata/duplicate/export do not deliver cached finance; no new operator statistics projection/UI |
+| OPD-25-AC2 | Request/query/policy/generation fencing only; cohort, differencing and neighboring-filter protection are not implemented here |
+| OPD-25-AC3 | FORCE RLS/transport denial/minimization are lifecycle components; no operator aggregate or protected statistics collector delivered |
+| OPD-25-AC4 | Current consent/revoke/restore/erase/export lifecycle component; no production retention or statistical anonymity claim |
+
+## Full regression r2 failure and focused repair
+
+`python scripts/verify-workers.py --task-checks --evidence-dir <private-dir>` at
+b78bfd8 exits1:426passed,2failed/1230.63s pytest,1294.51s harness. No successful
+worker receipt is exported. Migration/restore and actual OIDC stages were not
+started because the sequential verification stopped at this failure.
+
+1. `test_contribution_batches::test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_and_exact_revision`
+   fails in the unchanged legacy100 reference read, before the bounded25 current
+   producer, with mapped FinancialConflict. Its actual SQLSTATE is not known from
+   that sanitized result; timeout/resource contention is not asserted as fact.
+   A bounded test-only context-chain diagnostic now reports only SQLSTATE/fixed
+   function names/selection count, preserving the one100-record legacy call,
+   current25 batches, exact JSON/digest assertions and all existing SQL limits.
+2. `test_reconciliation::test_scoped_reference_constraints_and_concurrent_parent_deletion`
+   awaited a signal placed after the first source DELETE. The new atomic
+   workspace epoch correctly fences that DELETE before this old staging point.
+   The test now signals before mutation, captures both backend PIDs and requires
+   real `pg_blocking_pids` evidence within the existing0.7s observation bound.
+   Exact final SQLSTATE23503 and the preserved source row assertion remain.
+   This adapts synchronization and strengthens observed blocking; no production
+   constraint, migration or timeout changes.
+
+The diagnostic profile is now closed26cases:19rebuild +6contribution parity +the
+one scoped-FK concurrency case. Its strict inventory/export tests pass33tests/
+109subtests; actual26-case collection passes. It remains a diagnostic subset,
+never substituted for the complete428-case worker regression. R3 was prepared
+but not executed; the next frozen carrier includes these focused repairs and
+the current configuration assertions. All application/migration code remains
+byte-identical to b78bfd8; no ADR-028 authority is implemented.

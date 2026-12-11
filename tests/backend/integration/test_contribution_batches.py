@@ -1,5 +1,6 @@
 """Actual restricted SQL parity and fences for bounded economic hydration."""
 
+import re
 from contextlib import asynccontextmanager
 from dataclasses import asdict, replace
 from datetime import date
@@ -14,7 +15,7 @@ from fincopilot_api.initial_sync import BankPage
 from fincopilot_api.providers.contracts import ProviderTransaction
 from fincopilot_api.settings import load_migration_settings
 from fincopilot_api.workspace_authorization import resolve_scope
-from fincopilot_financial_domain.errors import FinancialValidation
+from fincopilot_financial_domain.errors import FinancialConflict, FinancialValidation
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_analytics_history_proof import trusted_history_source as trusted_history_source
@@ -180,7 +181,38 @@ async def compare(ledger, selected, ids, monkeypatch):
     original = api.scalar
     batches = []
     async with tenant_transaction(ledger[0], ledger[1]) as context:
-        old = await original(context, LEGACY, params(selected, ids))
+        try:
+            old = await original(context, LEGACY, params(selected, ids))
+        except FinancialConflict as error:
+            # The application deliberately hides database diagnostics. Preserve
+            # that boundary while identifying this unchanged reference call's
+            # failure: no SQL, financial values, identifiers or raw messages.
+            state, functions = "unknown", []
+            cause: BaseException | None = error
+            for _ in range(8):
+                if isinstance(cause, DBAPIError):
+                    raw_state = getattr(cause.orig, "sqlstate", None)
+                    if isinstance(raw_state, str) and re.fullmatch(r"[A-Z0-9]{5}", raw_state):
+                        state = raw_state
+                    diagnostic = getattr(cause.orig, "diag", None)
+                    raw_context = getattr(diagnostic, "context", None)
+                    if isinstance(raw_context, str):
+                        functions = re.findall(
+                            r'(?:PL/pgSQL|SQL) function "?([A-Za-z_][A-Za-z0-9_.]{0,100})',
+                            raw_context,
+                        )[:8]
+                    break
+                if cause is None:
+                    break
+                cause = cause.__context__
+            raise AssertionError(
+                "Legacy reference SQLSTATE="
+                + state
+                + " functions="
+                + ",".join(functions)
+                + " selected_count="
+                + str(len(ids))
+            ) from None
 
         async def capture(actual, statement, values):
             assert actual is context and "app.contribution_batch_inputs(" in statement

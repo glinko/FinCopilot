@@ -45,7 +45,7 @@ class PytestEvidence(unittest.TestCase):
         if profile == "backend-contributions":
             required = GUARD.CONTRIBUTION_BATCH_IDENTITIES
         if profile == "backend-rebuilds":
-            required = GUARD.REBUILD_IDENTITIES
+            required = GUARD.REBUILD_DIAGNOSTIC_IDENTITIES
         prefix = (
             "tests.backend.unit.test_fixture"
             if profile == "unit"
@@ -162,7 +162,7 @@ class PytestEvidence(unittest.TestCase):
     def test_rebuild_diagnostics_cannot_hide_missing_restore_or_replace_full_task_evidence(self):
         profile = "backend-rebuilds"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (19, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (26, 0))
         for full_profile in ("backend-task-checks", "workers-task-checks"):
             with self.assertRaises(ValueError):
                 GUARD.validate(self.report, full_profile)

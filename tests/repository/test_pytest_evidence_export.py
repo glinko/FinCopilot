@@ -43,7 +43,7 @@ class PytestEvidenceExport(unittest.TestCase):
         elif profile == "backend-contributions":
             names = set(GUARD["CONTRIBUTION_BATCH_IDENTITIES"])
         elif profile == "backend-rebuilds":
-            names = set(GUARD["REBUILD_IDENTITIES"])
+            names = set(GUARD["REBUILD_DIAGNOSTIC_IDENTITIES"])
         else:
             names = set(GUARD["REQUIRED_INTEGRATION"])
             if omitted:
@@ -130,7 +130,7 @@ class PytestEvidenceExport(unittest.TestCase):
         payload = EXPORT.sanitize_report(self.report, "backend-rebuilds", VALIDATOR)
         raw = base64.b64decode(payload["xml"])
         self.assertNotIn(SECRET.encode(), raw)
-        self.assertEqual((payload["cases"], payload["skipped"]), (19, 0))
+        self.assertEqual((payload["cases"], payload["skipped"]), (26, 0))
         self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
         with self.assertRaises(ValueError):
             EXPORT.sanitize_report(self.report, "workers-task-checks", VALIDATOR)
