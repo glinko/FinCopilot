@@ -299,3 +299,26 @@ never substituted for the complete428-case worker regression. R3 was prepared
 but not executed; the next frozen carrier includes these focused repairs and
 the current configuration assertions. All application/migration code remains
 byte-identical to b78bfd8; no ADR-028 authority is implemented.
+
+R4 at82780c0 exits1/214.25s: actual25passed,1skipped/172.77s. The exact26-case
+guard rejected the profile and exported no passing receipt; Python/full worker
+were not launched. All19 current rebuild/configuration cases and6parity cases
+ran successfully, including the unchanged100-source legacy comparison. This
+does not identify the original full-run FinancialConflict's SQLSTATE or prove
+that full regression is green.
+
+The skipped FK case inherited `test_workers.service` solely for a sync config;
+that fixture starts a real broker and deliberately skips outside its harness.
+The FK case now has a dedicated guarded DB-only reference_source: actual
+restricted worker login/nonce principal, existing source lifecycle/sync generator,
+current tenant/Owner/instance checks and child-first cleanup. It creates no queue,
+process, new role or simulated successful bank call. Original broker fixtures and
+their skip rules remain unchanged. Fixture closure confirms no service/broker
+dependency for this DB constraint case. Next native run must pass all26 without
+an omission; no skip is waived. Runtime and migration remain unchanged.
+
+Read-only follow-up also confirms legacy100 remains reachable through income
+proofs and recurring snapshots; it is not declared deprecated/test-only. No
+speculative calculator/refactor, function replacement, retry or timeout increase
+is made without the actual failure diagnosis. Full scoped regression remains
+required after the focused source/fixture repair.

@@ -2,8 +2,9 @@
 
 import asyncio
 import json
+import os
 import threading
-from contextlib import asynccontextmanager
+from contextlib import aclosing, asynccontextmanager
 from dataclasses import replace
 from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
@@ -13,6 +14,8 @@ from financial_fixture import tenant_transaction
 from fincopilot_api import connection_lifecycle, finance, privacy, reconciliation
 from fincopilot_api.initial_sync import BankPage
 from fincopilot_api.providers.contracts import ProviderTransaction
+from fincopilot_api.settings import load_migration_settings, load_settings
+from fincopilot_api.worker.contracts import WorkerConfig
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import (
     FinancialAccessDenied,
@@ -54,6 +57,77 @@ async def recon_source(sync_source, ledger, migration_engine):
         yield sync_source
     finally:
         cleanup(migration_engine, ledger[3].tenant_id)
+
+
+@pytest.fixture
+async def reference_source(ledger, sandbox, source, migration_engine):
+    """Use real restricted sync SQL for the FK race without starting a broker."""
+    tenant, principal = ledger[3].tenant_id, uuid4()
+    assert tenant == ledger[0].kw["info"]["tenant_id"]
+    settings = load_migration_settings()
+    url = os.environ.get("FINCOPILOT_SCENARIO_WORKER_DATABASE_URL") or os.environ.get(
+        "FINCOPILOT_WORKER_DATABASE_URL"
+    )
+    assert url, "Restricted scenario worker URL required for database reference race"
+    config = WorkerConfig(
+        "amqp://fincopilot:" + "a" * 64 + "@127.0.0.1/fincopilot_demo",
+        url,
+        principal,
+        load_settings().instance_id,
+    )
+
+    def verify_target(db):
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+                )
+            ).one()
+        ) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+        assert tuple(
+            db.execute(
+                text(
+                    "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname=current_user"
+                )
+            ).one()
+        ) == ("fincopilot_migrator", False, False, False, False, False)
+        assert (
+            db.scalar(
+                text(
+                    "SELECT t.slug FROM app.tenants t JOIN app.workspaces w ON w.tenant_id=t.id "
+                    "WHERE t.id=:tenant AND w.id=:workspace AND w.owner_user_id=:owner"
+                ),
+                {"tenant": tenant, "workspace": ledger[3].id, "owner": ledger[1].id},
+            )
+            == "finance-" + tenant.hex
+        )
+
+    with migration_engine.begin() as db:
+        verify_target(db)
+        db.execute(
+            text(
+                "INSERT INTO worker.principals(id,tenant_id,db_role) VALUES(:id,:tenant,'fincopilot_worker')"
+            ),
+            {"id": principal, "tenant": tenant},
+        )
+    try:
+        # Reuse the existing source lifecycle and its teardown; only its config
+        # slot is needed here. No Celery app, queue, subprocess or service fake.
+        async with aclosing(
+            sync_source.__wrapped__(ledger, sandbox, source, (config,), migration_engine)
+        ) as selected:
+            value = await anext(selected)
+            try:
+                yield value
+            finally:
+                cleanup(migration_engine, tenant)
+    finally:
+        with migration_engine.begin() as db:
+            verify_target(db)
+            db.execute(
+                text("DELETE FROM worker.principals WHERE tenant_id=:tenant AND id=:id"),
+                {"tenant": tenant, "id": principal},
+            )
 
 
 @pytest.fixture
@@ -697,9 +771,11 @@ async def test_reconnection_reference_maps_without_recreating_canonical_account_
 
 
 async def test_scoped_reference_constraints_and_concurrent_parent_deletion(
-    recon_source, ledger, second_tenant, migration_engine
+    reference_source, ledger, second_tenant, migration_engine
 ):
-    observed = (await ingest(ledger, recon_source, ("protected-reference", "-10.00", "posted")))[-1]
+    observed = (
+        await ingest(ledger, reference_source, ("protected-reference", "-10.00", "posted"))
+    )[-1]
     canonical = UUID(observed["transaction_id"])
     insert = text(
         "INSERT INTO app.reconciliation_transaction_links(tenant_id,workspace_id,transaction_id,canonical_transaction_id,binding_id,account_id,external_id,observation_id,kind,actor_id) VALUES(:tenant,:workspace,:transaction,:canonical,:binding,:account,:external,:observation,'same_transaction',:actor)"
@@ -708,7 +784,7 @@ async def test_scoped_reference_constraints_and_concurrent_parent_deletion(
         "tenant": ledger[3].tenant_id,
         "workspace": ledger[3].id,
         "canonical": canonical,
-        "binding": recon_source[0],
+        "binding": reference_source[0],
         "account": UUID(observed["account_id"]),
         "external": "synthetic-reference-proof",
         "observation": UUID(observed["id"]),
