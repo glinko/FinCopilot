@@ -37,9 +37,25 @@ async def test_metric_evidence_replays_exact_cashflow_source_and_preserves_bank_
 ):
     row = await imported(ledger, amount=-9007199254740993)
     client, login, actor, *_ = privacy_http
+    async with tenant_transaction(ledger[0], actor) as context:
+        await finance.classify(
+            context,
+            await resolve_scope(context, "unified", None),
+            row.id,
+            1,
+            0,
+            ClassificationInput(purpose="personal", economic_type="expense"),
+        )
     headers = await login(actor)
     selected = query(ledger)
     report = await source(client, headers, selected)
+    spending = report["income"]["groups"][0]["spending"]
+    assert spending["observed"]["net"]["amount_minor"] == "9007199254740993"
+    assert spending["observed"]["transaction_ids"] == [str(row.id)]
+    assert any(
+        bucket["dimension"] == "category" and str(row.id) in bucket["amounts"]["transaction_ids"]
+        for bucket in spending["buckets"]
+    )
     response = await client.post(
         BASE + "/evidence/metric", headers=headers, json=body(selected, report, row.id)
     )
@@ -56,8 +72,10 @@ async def test_metric_evidence_replays_exact_cashflow_source_and_preserves_bank_
     assert record["transaction"]["amount"]["amount_minor"] == "-9007199254740993"
     assert record["transaction"]["source_amount"]["amount_minor"] == "-9007199254740993"
     assert record["transaction"]["source_revision"] == 1
-    assert record["transaction"]["classification"] is None
-    assert not record["category"]["confirmed"] and not record["purpose"]["confirmed"]
+    assert record["transaction"]["classification_revision"] == 1
+    assert record["transaction"]["classification"]["economic_type"] == "expense"
+    assert record["transaction"]["classification"]["provenance"] == "user_confirmed"
+    assert not record["category"]["confirmed"]
     resolved = await client.post(
         BASE + "/evidence/resolve",
         headers=headers,
