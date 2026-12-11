@@ -131,6 +131,10 @@ test("current routes and unavailable features retain the shell", async ({
     expect((await page.goto(path))?.status(), path).toBe(200);
     if (!["/", "/login", "/register"].includes(path)) await choose(page);
     await expect(page.locator("h1")).toBeVisible();
+    if (["/journey", "/ask-ai"].includes(path))
+      await expect(
+        page.getByText("Not available yet", { exact: true }),
+      ).toBeVisible();
     if (path === "/onboarding") {
       await expect(
         page.getByRole("heading", { name: "Choose your workspace" }),
@@ -147,7 +151,10 @@ test("current routes and unavailable features retain the shell", async ({
   await page.goto("/future");
   await choose(page);
   await expect(
-    page.getByText("Not available yet", { exact: true }),
+    page.getByRole("heading", {
+      name: "No Owner planning context",
+      exact: true,
+    }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => [localStorage.length, sessionStorage.length]),
