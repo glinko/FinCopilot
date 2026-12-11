@@ -9037,6 +9037,586 @@
         "title": "RefreshFeedback",
         "type": "object"
       },
+      "RelationshipDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "enum": [
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "currency_exponent": {
+            "const": 2,
+            "default": 2,
+            "title": "Currency Exponent",
+            "type": "integer"
+          },
+          "evidence_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Evidence Revision",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "internal_transfer",
+              "credit_card_payment",
+              "refund",
+              "reversal",
+              "financing",
+              "owner_transfer_candidate",
+              "reimbursement_candidate"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "matched_amount_minor": {
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "title": "Matched Amount Minor",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          }
+        },
+        "required": [
+          "kind",
+          "source_id",
+          "matched_amount_minor",
+          "currency",
+          "evidence_revision"
+        ],
+        "title": "RelationshipDraft",
+        "type": "object"
+      },
+      "RelationshipObjectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "query": {
+            "$ref": "#/components/schemas/AnalyticsQuery"
+          }
+        },
+        "required": [
+          "query",
+          "id"
+        ],
+        "title": "RelationshipObjectRequest",
+        "type": "object"
+      },
+      "RelationshipPageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 25.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "query": {
+            "$ref": "#/components/schemas/AnalyticsQuery"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "RelationshipPageRequest",
+        "type": "object"
+      },
+      "RelationshipPageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Revision",
+            "type": "string"
+          },
+          "coverage": {
+            "const": "bounded_local_window",
+            "default": "bounded_local_window",
+            "title": "Coverage",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RelationshipView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "scope_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Scope Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "scope_key",
+          "authority_revision"
+        ],
+        "title": "RelationshipPageResponse",
+        "type": "object"
+      },
+      "RelationshipPrepareRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "$ref": "#/components/schemas/AnalyticsQuery"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          }
+        },
+        "required": [
+          "query",
+          "source_id"
+        ],
+        "title": "RelationshipPrepareRequest",
+        "type": "object"
+      },
+      "RelationshipProof": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Revision",
+            "type": "string"
+          },
+          "evidence_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Evidence Revision",
+            "type": "string"
+          },
+          "scope_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Scope Key",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          }
+        },
+        "required": [
+          "source_id",
+          "target_id",
+          "evidence_revision",
+          "scope_key",
+          "authority_revision"
+        ],
+        "title": "RelationshipProof",
+        "type": "object"
+      },
+      "RelationshipProposeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RelationshipDraft"
+          },
+          "query": {
+            "$ref": "#/components/schemas/AnalyticsQuery"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "confirmed",
+          "data",
+          "request_id"
+        ],
+        "title": "RelationshipProposeRequest",
+        "type": "object"
+      },
+      "RelationshipResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Revision",
+            "type": "string"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/RelationshipView"
+          },
+          "scope_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Scope Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "relationship",
+          "scope_key",
+          "authority_revision"
+        ],
+        "title": "RelationshipResponse",
+        "type": "object"
+      },
+      "RelationshipReview": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "default": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "evidence_revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Evidence Revision",
+            "type": "string"
+          },
+          "expected_revision": {
+            "maximum": 2147483646.0,
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "matched_amount_minor": {
+            "anyOf": [
+              {
+                "pattern": "^[1-9][0-9]{0,18}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Amount Minor"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "confirmed",
+              "rejected"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "evidence_revision",
+          "state",
+          "request_id"
+        ],
+        "title": "RelationshipReview",
+        "type": "object"
+      },
+      "RelationshipReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/RelationshipReview"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "query": {
+            "$ref": "#/components/schemas/AnalyticsQuery"
+          }
+        },
+        "required": [
+          "query",
+          "confirmed",
+          "id",
+          "decision"
+        ],
+        "title": "RelationshipReviewRequest",
+        "type": "object"
+      },
+      "RelationshipView": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_confirm_eligible": {
+            "const": false,
+            "default": false,
+            "title": "Auto Confirm Eligible",
+            "type": "boolean"
+          },
+          "auto_confirm_reason": {
+            "const": "no_verified_source_link",
+            "default": "no_verified_source_link",
+            "title": "Auto Confirm Reason",
+            "type": "string"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "confirmed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "currency_exponent": {
+            "const": 2,
+            "title": "Currency Exponent",
+            "type": "integer"
+          },
+          "current_evidence_revision": {
+            "title": "Current Evidence Revision",
+            "type": "string"
+          },
+          "evidence_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Codes",
+            "type": "array"
+          },
+          "evidence_revision": {
+            "title": "Evidence Revision",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "internal_transfer",
+              "credit_card_payment",
+              "refund",
+              "reversal",
+              "financing",
+              "owner_transfer_candidate",
+              "reimbursement_candidate"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "matched_amount_minor": {
+            "title": "Matched Amount Minor",
+            "type": "string"
+          },
+          "method_version": {
+            "const": "economic_relationships_v1",
+            "title": "Method Version",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_revision": {
+            "title": "Source Revision",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "candidate",
+              "confirmed",
+              "rejected",
+              "invalidated",
+              "needs_review"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Revision"
+          },
+          "target_workspace_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Workspace Id"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "kind",
+          "state",
+          "revision",
+          "source_id",
+          "target_id",
+          "workspace_id",
+          "target_workspace_id",
+          "source_revision",
+          "target_revision",
+          "matched_amount_minor",
+          "currency",
+          "currency_exponent",
+          "evidence_revision",
+          "current_evidence_revision",
+          "evidence_codes",
+          "method_version",
+          "confirmed_by",
+          "confirmed_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RelationshipView",
+        "type": "object"
+      },
       "RepairStart": {
         "additionalProperties": false,
         "properties": {
@@ -17155,6 +17735,651 @@
         "summary": "Recurring Review",
         "tags": [
           "owner-analytics-lifecycle"
+        ]
+      }
+    },
+    "/api/v1/analytics/owner/relationships/page": {
+      "post": {
+        "operationId": "page_owner_relationships",
+        "parameters": [
+          {
+            "description": "Required active organization selector.",
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required active organization selector.",
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "description": "Required current browser generation.",
+            "in": "header",
+            "name": "X-Session-Generation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required current browser generation.",
+              "title": "X-Session-Generation"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationshipPageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationshipPageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Page",
+        "tags": [
+          "owner-relationship-review"
+        ]
+      }
+    },
+    "/api/v1/analytics/owner/relationships/prepare": {
+      "post": {
+        "operationId": "prepare_owner_relationship",
+        "parameters": [
+          {
+            "description": "Required active organization selector.",
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required active organization selector.",
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "description": "Required current browser generation.",
+            "in": "header",
+            "name": "X-Session-Generation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required current browser generation.",
+              "title": "X-Session-Generation"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationshipPrepareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationshipProof"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Prepare",
+        "tags": [
+          "owner-relationship-review"
+        ]
+      }
+    },
+    "/api/v1/analytics/owner/relationships/propose": {
+      "post": {
+        "operationId": "propose_owner_relationship",
+        "parameters": [
+          {
+            "description": "Required active organization selector.",
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required active organization selector.",
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "description": "Required current browser generation.",
+            "in": "header",
+            "name": "X-Session-Generation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required current browser generation.",
+              "title": "X-Session-Generation"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationshipProposeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationshipResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Propose",
+        "tags": [
+          "owner-relationship-review"
+        ]
+      }
+    },
+    "/api/v1/analytics/owner/relationships/read": {
+      "post": {
+        "operationId": "read_owner_relationship",
+        "parameters": [
+          {
+            "description": "Required active organization selector.",
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required active organization selector.",
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "description": "Required current browser generation.",
+            "in": "header",
+            "name": "X-Session-Generation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required current browser generation.",
+              "title": "X-Session-Generation"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationshipObjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationshipResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Read",
+        "tags": [
+          "owner-relationship-review"
+        ]
+      }
+    },
+    "/api/v1/analytics/owner/relationships/review": {
+      "post": {
+        "operationId": "review_owner_relationship",
+        "parameters": [
+          {
+            "description": "Required active organization selector.",
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required active organization selector.",
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "description": "Required current browser generation.",
+            "in": "header",
+            "name": "X-Session-Generation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required current browser generation.",
+              "title": "X-Session-Generation"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationshipReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationshipResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Review",
+        "tags": [
+          "owner-relationship-review"
         ]
       }
     },

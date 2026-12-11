@@ -629,6 +629,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/owner/relationships/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Page */
+        post: operations["page_owner_relationships"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/owner/relationships/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare */
+        post: operations["prepare_owner_relationship"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/owner/relationships/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose */
+        post: operations["propose_owner_relationship"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/owner/relationships/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read */
+        post: operations["read_owner_relationship"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/owner/relationships/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review */
+        post: operations["review_owner_relationship"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/owner/spending": {
         parameters: {
             query?: never;
@@ -5465,6 +5550,248 @@ export interface components {
              */
             status: "unsupported";
         };
+        /** RelationshipDraft */
+        RelationshipDraft: {
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "USD" | "EUR";
+            /**
+             * Currency Exponent
+             * @default 2
+             * @constant
+             */
+            currency_exponent: 2;
+            /** Evidence Revision */
+            evidence_revision: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "internal_transfer" | "credit_card_payment" | "refund" | "reversal" | "financing" | "owner_transfer_candidate" | "reimbursement_candidate";
+            /** Matched Amount Minor */
+            matched_amount_minor: string;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Target Id */
+            target_id?: string | null;
+        };
+        /** RelationshipObjectRequest */
+        RelationshipObjectRequest: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            query: components["schemas"]["AnalyticsQuery"];
+        };
+        /** RelationshipPageRequest */
+        RelationshipPageRequest: {
+            /** Cursor */
+            cursor?: string | null;
+            /**
+             * Limit
+             * @default 25
+             */
+            limit: number;
+            query: components["schemas"]["AnalyticsQuery"];
+        };
+        /** RelationshipPageResponse */
+        RelationshipPageResponse: {
+            /** Authority Revision */
+            authority_revision: string;
+            /**
+             * Coverage
+             * @default bounded_local_window
+             * @constant
+             */
+            coverage: "bounded_local_window";
+            /** Items */
+            items: components["schemas"]["RelationshipView"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Scope Key */
+            scope_key: string;
+        };
+        /** RelationshipPrepareRequest */
+        RelationshipPrepareRequest: {
+            query: components["schemas"]["AnalyticsQuery"];
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Target Id */
+            target_id?: string | null;
+        };
+        /** RelationshipProof */
+        RelationshipProof: {
+            /** Authority Revision */
+            authority_revision: string;
+            /** Evidence Revision */
+            evidence_revision: string;
+            /** Scope Key */
+            scope_key: string;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Target Id */
+            target_id: string | null;
+        };
+        /** RelationshipProposeRequest */
+        RelationshipProposeRequest: {
+            /** Confirmed */
+            confirmed: boolean;
+            data: components["schemas"]["RelationshipDraft"];
+            query: components["schemas"]["AnalyticsQuery"];
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+        };
+        /** RelationshipResponse */
+        RelationshipResponse: {
+            /** Authority Revision */
+            authority_revision: string;
+            relationship: components["schemas"]["RelationshipView"];
+            /** Scope Key */
+            scope_key: string;
+        };
+        /** RelationshipReview */
+        RelationshipReview: {
+            /**
+             * Confirmed
+             * @default true
+             */
+            confirmed: boolean;
+            /** Evidence Revision */
+            evidence_revision: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Matched Amount Minor */
+            matched_amount_minor?: string | null;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "confirmed" | "rejected";
+        };
+        /** RelationshipReviewRequest */
+        RelationshipReviewRequest: {
+            /** Confirmed */
+            confirmed: boolean;
+            decision: components["schemas"]["RelationshipReview"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            query: components["schemas"]["AnalyticsQuery"];
+        };
+        /** RelationshipView */
+        RelationshipView: {
+            /**
+             * Auto Confirm Eligible
+             * @default false
+             * @constant
+             */
+            auto_confirm_eligible: false;
+            /**
+             * Auto Confirm Reason
+             * @default no_verified_source_link
+             * @constant
+             */
+            auto_confirm_reason: "no_verified_source_link";
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Confirmed By */
+            confirmed_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "USD" | "EUR";
+            /**
+             * Currency Exponent
+             * @constant
+             */
+            currency_exponent: 2;
+            /** Current Evidence Revision */
+            current_evidence_revision: string;
+            /** Evidence Codes */
+            evidence_codes: string[];
+            /** Evidence Revision */
+            evidence_revision: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "internal_transfer" | "credit_card_payment" | "refund" | "reversal" | "financing" | "owner_transfer_candidate" | "reimbursement_candidate";
+            /** Matched Amount Minor */
+            matched_amount_minor: string;
+            /**
+             * Method Version
+             * @constant
+             */
+            method_version: "economic_relationships_v1";
+            /** Revision */
+            revision: number;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Source Revision */
+            source_revision: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "candidate" | "confirmed" | "rejected" | "invalidated" | "needs_review";
+            /** Target Id */
+            target_id: string | null;
+            /** Target Revision */
+            target_revision: number | null;
+            /** Target Workspace Id */
+            target_workspace_id: string | null;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+        };
         /** RepairStart */
         RepairStart: {
             /** Confirmed */
@@ -9845,6 +10172,421 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecurringSeriesResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    page_owner_relationships: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelationshipPageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationshipPageResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    prepare_owner_relationship: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelationshipPrepareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationshipProof"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    propose_owner_relationship: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelationshipProposeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationshipResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    read_owner_relationship: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelationshipObjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationshipResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    review_owner_relationship: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelationshipReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationshipResponse"];
                 };
             };
             /** @description Unauthorized */

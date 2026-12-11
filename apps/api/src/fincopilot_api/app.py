@@ -39,6 +39,7 @@ from fincopilot_api.privacy_routes import router as privacy_router
 from fincopilot_api.privacy_storage import PrivacyUnavailable
 from fincopilot_api.privacy_worker_guard import PrivacySession
 from fincopilot_api.recipient_analytics_routes import router as recipient_analytics_router
+from fincopilot_api.relationship_routes import router as relationship_router
 from fincopilot_api.routes import router
 from fincopilot_api.sandbox_connector_routes import router as sandbox_connector_router
 from fincopilot_api.sessions import Sessions
@@ -68,6 +69,7 @@ def base_app() -> FastAPI:
     app.include_router(financial_history_router)
     app.include_router(analytics_router)
     app.include_router(analytics_lifecycle_router)
+    app.include_router(relationship_router)
     app.include_router(recipient_analytics_router)
     app.include_router(staff_router)
     app.include_router(business_projection_router)

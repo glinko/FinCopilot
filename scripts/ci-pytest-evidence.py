@@ -1755,8 +1755,24 @@ METRIC_EVIDENCE_IDENTITIES = frozenset(
         "test_comparison_evidence_replays_both_exact_producer_queries_and_rejects_stale_previous",
     )
 )
+RELATIONSHIP_HTTP_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_relationship_http", name)
+    for name in (
+        "test_actual_relationship_bff_authentication_csrf_generation_and_tenant",
+        "test_actual_refund_review_replay_rejection_and_exact_bank_fact_preservation",
+        "test_actual_relationship_selected_account_and_period_do_not_expand_to_workspace",
+        "test_actual_source_correction_invalidates_confirmation_and_stale_review_is_atomic",
+        "test_actual_parallel_partial_refunds_cannot_overmatch_purchase_via_http",
+        "test_actual_processing_consent_revocation_denies_prior_relationship_requests",
+        "test_actual_other_owner_cannot_read_or_review_saved_relationship",
+    )
+)
 TASK_CHECK_IDENTITIES = (
-    TASK_CHECK_IDENTITIES | PRESENTATION_IDENTITIES | TODAY_IDENTITIES | METRIC_EVIDENCE_IDENTITIES
+    TASK_CHECK_IDENTITIES
+    | PRESENTATION_IDENTITIES
+    | TODAY_IDENTITIES
+    | METRIC_EVIDENCE_IDENTITIES
+    | RELATIONSHIP_HTTP_IDENTITIES
 )
 WORKER_TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | WORKER_ANALYTICS_REGRESSIONS
 REQUIRED_INTEGRATION = (
@@ -1786,6 +1802,7 @@ REQUIRED_INTEGRATION = (
     | PRESENTATION_IDENTITIES
     | TODAY_IDENTITIES
     | METRIC_EVIDENCE_IDENTITIES
+    | RELATIONSHIP_HTTP_IDENTITIES
 )
 MINIMUM_CASES = {
     "unit": 296,
