@@ -260,9 +260,27 @@ export function validateUnderstandTrends(
   try {
     envelope(value);
     const periods = value.report.periods;
+    validateUnderstandQuery(value.previous_query);
+    const previous = value.previous_query;
     if (
       !revision.test(value.current_revision) ||
       !revision.test(value.previous_revision) ||
+      !revision.test(value.current_source_revision) ||
+      !revision.test(value.previous_source_revision) ||
+      !revision.test(value.previous_scope_key) ||
+      previous.start !== request.previous_start ||
+      previous.end_exclusive !== request.previous_end_exclusive ||
+      previous.view !== request.query.view ||
+      previous.basis !== request.query.basis ||
+      previous.currency !== request.query.currency ||
+      previous.include_pending !== request.query.include_pending ||
+      JSON.stringify(previous.workspace_ids) !==
+        JSON.stringify(request.query.workspace_ids) ||
+      (request.query.account_ids &&
+        (!previous.account_ids ||
+          previous.account_ids.some(
+            (id) => !request.query.account_ids!.includes(id),
+          ))) ||
       periods.current.start !== request.query.start ||
       periods.current.end_exclusive !== request.query.end_exclusive ||
       periods.previous.start !== request.previous_start ||
@@ -279,6 +297,22 @@ export function validateUnderstandTrends(
         ...group.metrics,
         ...group.contributors.map((c) => c.change),
       ]) {
+        for (const ids of [metric.current_ids, metric.previous_ids])
+          if (
+            !Array.isArray(ids) ||
+            ids.length > 100 ||
+            new Set(ids).size !== ids.length ||
+            ids.some((id) => !idPattern.test(id))
+          )
+            throw new WorkspaceError(503);
+        for (const amount of [
+          metric.current_observed,
+          metric.previous_observed,
+          metric.observed_change,
+          metric.absolute_change,
+        ])
+          if (amount && amount.currency !== group.currency)
+            throw new WorkspaceError(503);
         if (
           !metric.comparable &&
           (metric.absolute_change !== null || metric.relative_change !== null)

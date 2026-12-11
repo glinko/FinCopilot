@@ -24,6 +24,7 @@ import {
   type UnderstandContext,
   type UnderstandQuery,
   type UnderstandReport,
+  type UnderstandTrends,
 } from "@/lib/understand";
 import { UnderstandEvidence } from "./understand-evidence";
 import { UnderstandBars } from "./understand-bars";
@@ -675,6 +676,13 @@ function UnderstandComparison({ query }: { query: UnderstandQuery }) {
   const [request, setRequest] = useState(() =>
     understandComparison(query, "previous_period"),
   );
+  const [denied, setDenied] = useState<UnderstandTrends | null>(null);
+  const [selected, setSelected] = useState<{
+    revision: string;
+    frame: "current" | "previous";
+    selection: EvidenceSelection;
+  } | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
   const requestKey = JSON.stringify(request),
     proof = JSON.stringify([
       tenantQueryKey(tenantScope, "understand-trends"),
@@ -686,18 +694,54 @@ function UnderstandComparison({ query }: { query: UnderstandQuery }) {
     [tenantScope, requestKey],
   );
   const result = useDashboardRead(proof, read, isCurrent);
+  const data = result.data !== denied ? result.data : null;
+  const activeSelection =
+    selected?.revision === data?.revision ? selected : null;
   const presentationProof = () =>
-    result.data && !result.busy && !result.error && isCurrent()
-      ? JSON.stringify([proof, result.data])
+    data && !result.busy && !result.error && isCurrent()
+      ? JSON.stringify([proof, data, activeSelection])
       : null;
   usePresentationProof(presentationProof);
   function applyComparison() {
     if (result.busy || !isCurrent()) return false;
     const next = understandComparison(query, mode);
+    setSelected(null);
     setAppliedMode(mode);
     setRequest(next);
     if (requestKey === JSON.stringify(next)) result.refresh();
     return true;
+  }
+  function evidenceButton(
+    metric: S["MetricComparisonView"],
+    label: string,
+    frame: "current" | "previous",
+  ) {
+    const ids = frame === "current" ? metric.current_ids : metric.previous_ids;
+    return (
+      <button
+        type="button"
+        disabled={!ids.length}
+        onClick={() => {
+          if (!data) return;
+          if (document.activeElement instanceof HTMLElement)
+            trigger.current = document.activeElement;
+          setSelected({
+            revision: data.revision,
+            frame,
+            selection: {
+              label: `${frame === "current" ? "Current" : "Previous"} ${label}`,
+              amount:
+                frame === "current"
+                  ? metric.current_observed
+                  : metric.previous_observed,
+              ids,
+            },
+          });
+        }}
+      >
+        View {frame} {label} evidence
+      </button>
+    );
   }
   usePresentationDraft({
     label: "Comparison period",
@@ -741,26 +785,26 @@ function UnderstandComparison({ query }: { query: UnderstandQuery }) {
           Compare periods
         </button>
       </form>
-      {result.busy && !result.data && (
+      {result.busy && !data && (
         <p role="status">
           Reading both currently authorized reporting windows…
         </p>
       )}
-      {result.error && (
+      {(result.error || (denied && denied === result.data)) && (
         <p role="alert">
-          Comparison unavailable. {result.error}{" "}
+          Comparison unavailable or its evidence changed. {result.error}{" "}
           <button type="button" onClick={result.refresh}>
             Retry comparison
           </button>
         </p>
       )}
-      {result.data && (
+      {data && (
         <>
           <p>
-            Current: {result.data.report.periods.current.start} to{" "}
-            {result.data.report.periods.current.end_exclusive} (excluded).
-            Previous: {result.data.report.periods.previous.start} to{" "}
-            {result.data.report.periods.previous.end_exclusive} (excluded).
+            Current: {data.report.periods.current.start} to{" "}
+            {data.report.periods.current.end_exclusive} (excluded). Previous:{" "}
+            {data.report.periods.previous.start} to{" "}
+            {data.report.periods.previous.end_exclusive} (excluded).
           </p>
           {appliedMode === "month_to_date" && (
             <p>
@@ -769,12 +813,9 @@ function UnderstandComparison({ query }: { query: UnderstandQuery }) {
             </p>
           )}
           <Reasons
-            values={[
-              ...result.data.report.warnings,
-              ...result.data.report.periods.warnings,
-            ]}
+            values={[...data.report.warnings, ...data.report.periods.warnings]}
           />
-          {result.data.report.groups.map((group) => (
+          {data.report.groups.map((group) => (
             <div key={group.currency}>
               <h3>{group.currency}</h3>
               <Reasons values={group.warnings} />
@@ -801,8 +842,24 @@ function UnderstandComparison({ query }: { query: UnderstandQuery }) {
                     {group.metrics.map((metric) => (
                       <tr key={metric.metric_id}>
                         <th scope="row">{human(metric.metric_id)}</th>
-                        <td>{money(metric.current_observed)}</td>
-                        <td>{money(metric.previous_observed)}</td>
+                        <td>
+                          {money(metric.current_observed)}
+                          <br />
+                          {evidenceButton(
+                            metric,
+                            human(metric.metric_id),
+                            "current",
+                          )}
+                        </td>
+                        <td>
+                          {money(metric.previous_observed)}
+                          <br />
+                          {evidenceButton(
+                            metric,
+                            human(metric.metric_id),
+                            "previous",
+                          )}
+                        </td>
                         <td>{money(metric.observed_change)}</td>
                         <td>{money(metric.absolute_change)}</td>
                         <td>{understandPercent(metric.relative_change)}</td>
@@ -829,6 +886,21 @@ function UnderstandComparison({ query }: { query: UnderstandQuery }) {
                           ? `qualified change ${money(entry.change.absolute_change)}`
                           : "not comparable"}
                         .<Reasons values={entry.change.warnings} />
+                        <p>
+                          Current observed:{" "}
+                          {money(entry.change.current_observed)}. Previous
+                          observed: {money(entry.change.previous_observed)}.
+                        </p>
+                        {evidenceButton(
+                          entry.change,
+                          `${human(entry.dimension)} ${entry.key}`,
+                          "current",
+                        )}{" "}
+                        {evidenceButton(
+                          entry.change,
+                          `${human(entry.dimension)} ${entry.key}`,
+                          "previous",
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -841,6 +913,33 @@ function UnderstandComparison({ query }: { query: UnderstandQuery }) {
             or unavailable previous baselines. Observed changes alone do not
             establish a trend.
           </p>
+          {activeSelection && (
+            <UnderstandEvidence
+              key={JSON.stringify([data.revision, activeSelection])}
+              data={{
+                scope_key:
+                  activeSelection.frame === "current"
+                    ? data.scope_key
+                    : data.previous_scope_key,
+                authority_revision: data.authority_revision,
+                source_revision:
+                  activeSelection.frame === "current"
+                    ? data.current_source_revision
+                    : data.previous_source_revision,
+              }}
+              query={
+                activeSelection.frame === "current"
+                  ? request.query
+                  : data.previous_query
+              }
+              selection={activeSelection.selection}
+              onInvalid={() => setDenied(data)}
+              onClose={() => {
+                setSelected(null);
+                trigger.current?.focus();
+              }}
+            />
+          )}
         </>
       )}
     </section>

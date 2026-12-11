@@ -13,7 +13,7 @@ import { usePresentationProof } from "./presentation-provider";
 import {
   readUnderstandEvidence,
   type UnderstandQuery,
-  type UnderstandReport,
+  type UnderstandEvidenceProof,
 } from "@/lib/understand";
 import { exactMoney } from "@/lib/financial";
 import { tenantQueryKey } from "@/lib/tenant-controller";
@@ -26,7 +26,7 @@ export function UnderstandEvidence({
   onClose,
   onInvalid,
 }: {
-  data: UnderstandReport;
+  data: UnderstandEvidenceProof;
   query: UnderstandQuery;
   selection: UnderstandSelection;
   onClose: () => void;

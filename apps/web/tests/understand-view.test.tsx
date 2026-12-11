@@ -28,6 +28,7 @@ import {
   trends,
   workspace,
 } from "./understand-fixtures";
+import type { UnderstandTrends } from "@/lib/understand";
 
 const calls = vi.hoisted(() => ({
   read: vi.fn(),
@@ -77,6 +78,12 @@ beforeEach(() => {
     value.report.periods.previous = {
       start: request.previous_start,
       end_exclusive: request.previous_end_exclusive,
+    };
+    value.previous_query = {
+      ...request.query,
+      start: request.previous_start,
+      end_exclusive: request.previous_end_exclusive,
+      account_ids: request.query.account_ids ?? [ACCOUNT],
     };
     return value;
   });
@@ -501,4 +508,147 @@ it("saving comparison draft applies a new verified read before another presentat
     }),
   ).toBeVisible();
   expect(gateway.write).not.toHaveBeenCalled();
+});
+
+function enableComparisonEvidence() {
+  const original = calls.trends.getMockImplementation()!;
+  calls.trends.mockImplementation(async (...args) => {
+    const value = (await original(...args)) as UnderstandTrends;
+    value.current_revision = "e".repeat(64);
+    value.previous_revision = "f".repeat(64);
+    const metric = value.report.groups[0].metrics[0];
+    metric.previous_ids = [REFUND];
+    metric.previous_observed = money("8000");
+    metric.warnings = [];
+    value.report.groups[0].contributors = [
+      {
+        dimension: "merchant",
+        key: "Synthetic Café",
+        change: { ...metric, current_ids: [PURCHASE] },
+      },
+    ];
+    return value;
+  });
+}
+
+it("comparison metric and contributor drill-down replay their frozen current and exact prior source frames", async () => {
+  enableComparisonEvidence();
+  const user = userEvent.setup();
+  render(<UnderstandDashboard />);
+  await screen.findByRole("group", {
+    name: "Observed category spending · USD",
+  });
+  await user.click(screen.getByRole("button", { name: "Compare periods" }));
+  const table = await screen.findByRole("table", {
+    name: "Period changes · USD",
+  });
+  await user.click(
+    within(table).getByRole("button", {
+      name: "View current net spending evidence",
+    }),
+  );
+  await screen.findByRole("region", {
+    name: "Current net spending · Contribution evidence",
+  });
+  await waitFor(() => expect(calls.evidence).toHaveBeenCalledTimes(1));
+  const current = calls.evidence.mock.calls[0];
+  expect(current[1].start).toBe(calls.trends.mock.calls[0][1].query.start);
+  expect(current[2].source_revision).toBe(trends().current_source_revision);
+  expect(current[2].source_revision).not.toBe("e".repeat(64));
+  expect(current[3]).toEqual([PURCHASE, REFUND]);
+  await user.click(screen.getByRole("button", { name: "Close evidence" }));
+  await user.click(
+    within(table).getByRole("button", {
+      name: "View previous net spending evidence",
+    }),
+  );
+  await screen.findByRole("region", {
+    name: "Previous net spending · Contribution evidence",
+  });
+  await waitFor(() => expect(calls.evidence).toHaveBeenCalledTimes(2));
+  const previous = calls.evidence.mock.calls[1];
+  expect(previous[1].start).toBe(calls.trends.mock.calls[0][1].previous_start);
+  expect(previous[1].end_exclusive).toBe(
+    calls.trends.mock.calls[0][1].previous_end_exclusive,
+  );
+  expect(previous[1].account_ids).toEqual([ACCOUNT]);
+  expect(previous[2].scope_key).toBe(trends().previous_scope_key);
+  expect(previous[2].source_revision).toBe(trends().previous_source_revision);
+  expect(previous[2].source_revision).not.toBe("f".repeat(64));
+  expect(previous[3]).toEqual([REFUND]);
+  await user.click(screen.getByRole("button", { name: "Close evidence" }));
+  await user.click(
+    screen.getByText("Merchant and category contributions to changes"),
+  );
+  await user.click(
+    screen.getByRole("button", {
+      name: "View current merchant Synthetic Café evidence",
+    }),
+  );
+  await waitFor(() => expect(calls.evidence).toHaveBeenCalledTimes(3));
+  expect(calls.evidence.mock.calls[2][3]).toEqual([PURCHASE]);
+  await user.click(screen.getByRole("button", { name: "Close evidence" }));
+  await user.click(
+    screen.getByRole("button", {
+      name: "View previous merchant Synthetic Café evidence",
+    }),
+  );
+  await waitFor(() => expect(calls.evidence).toHaveBeenCalledTimes(4));
+  expect(calls.evidence.mock.calls[3][2].source_revision).toBe(
+    trends().previous_source_revision,
+  );
+  expect(calls.evidence.mock.calls[3][3]).toEqual([REFUND]);
+  expect(calls.trends).toHaveBeenCalledTimes(1);
+  expect(calls.read).toHaveBeenCalledTimes(1);
+});
+
+it("a held prior evidence409 fences both comparison periods and retry cannot restore the denied result", async () => {
+  enableComparisonEvidence();
+  let reject!: (error: unknown) => void;
+  calls.evidence.mockImplementationOnce(
+    () =>
+      new Promise((_resolve, fail) => {
+        reject = fail;
+      }),
+  );
+  const user = userEvent.setup();
+  render(<UnderstandDashboard />);
+  await screen.findByRole("group", {
+    name: "Observed category spending · USD",
+  });
+  await user.click(screen.getByRole("button", { name: "Compare periods" }));
+  const table = await screen.findByRole("table", {
+    name: "Period changes · USD",
+  });
+  await user.click(
+    within(table).getByRole("button", {
+      name: "View previous net spending evidence",
+    }),
+  );
+  await screen.findByRole("region", {
+    name: "Previous net spending · Contribution evidence",
+  });
+  await act(async () => reject(new WorkspaceError(409)));
+  await screen.findByRole("alert");
+  expect(
+    screen.queryByRole("table", { name: "Period changes · USD" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("region", {
+      name: "Previous net spending · Contribution evidence",
+    }),
+  ).not.toBeInTheDocument();
+  let recover!: (value: UnderstandTrends) => void;
+  calls.trends.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        recover = resolve;
+      }),
+  );
+  await user.click(screen.getByRole("button", { name: "Retry comparison" }));
+  expect(
+    screen.queryByRole("table", { name: "Period changes · USD" }),
+  ).not.toBeInTheDocument();
+  await act(async () => recover(trends()));
+  await screen.findByRole("table", { name: "Period changes · USD" });
 });

@@ -273,6 +273,15 @@ export function trends(): UnderstandTrends {
     revision: PROOF,
     current_revision: SOURCE,
     previous_revision: PROOF,
+    current_source_revision: SOURCE,
+    previous_source_revision: "c".repeat(64),
+    previous_scope_key: "d".repeat(64),
+    previous_query: {
+      ...query,
+      start: "2026-11-21",
+      end_exclusive: query.start,
+      account_ids: [ACCOUNT],
+    },
     evaluated_at: INSTANT,
     rule_version: "period-trends-v1",
     report: {

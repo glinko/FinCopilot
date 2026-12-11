@@ -237,6 +237,77 @@ it("binds evidence to report source/scope/authority and exact requested contribu
     ).toThrow();
   }
 });
+it("keeps the exact pinned prior comparison query and rejects foreign or altered source frames", () => {
+  const value = trends(),
+    request = understandComparison(query, "previous_period");
+  expect(
+    validateUnderstandTrends(value, request).previous_query.account_ids,
+  ).toEqual([ACCOUNT]);
+  for (const key of [
+    "current_source_revision",
+    "previous_source_revision",
+    "previous_scope_key",
+  ] as const) {
+    const changed = trends();
+    changed[key] = "invalid";
+    expect(() => validateUnderstandTrends(changed, request)).toThrow();
+  }
+  for (const patch of [
+    { start: "2026-11-20" },
+    { workspace_ids: [ACCOUNT] },
+    { currency: "EUR" as const },
+    { basis: "economic_purpose" as const },
+  ]) {
+    const changed = trends();
+    Object.assign(changed.previous_query, patch);
+    expect(() => validateUnderstandTrends(changed, request)).toThrow();
+  }
+  const differentAccount = trends();
+  differentAccount.previous_query.account_ids = [PURCHASE];
+  expect(() =>
+    validateUnderstandTrends(
+      differentAccount,
+      understandComparison(
+        { ...query, account_ids: [ACCOUNT] },
+        "previous_period",
+      ),
+    ),
+  ).toThrow();
+});
+it("binds each prior evidence record to its own dates, canonical accounts, scope and source proof", () => {
+  const comparison = trends(),
+    value = evidence([REFUND]);
+  value.items[0].transaction.transaction_date = "2026-11-24";
+  value.scope_key = comparison.previous_scope_key;
+  value.source_revision = comparison.previous_source_revision;
+  value.evidence[0].scope_key = comparison.previous_scope_key;
+  const proof = {
+    scope_key: comparison.previous_scope_key,
+    authority_revision: comparison.authority_revision,
+    source_revision: comparison.previous_source_revision,
+  };
+  expect(
+    validateUnderstandEvidence(
+      value,
+      tenant,
+      comparison.previous_query,
+      proof,
+      [REFUND],
+    ),
+  ).toBe(value);
+  expect(() =>
+    validateUnderstandEvidence(value, tenant, query, proof, [REFUND]),
+  ).toThrow();
+  expect(() =>
+    validateUnderstandEvidence(
+      value,
+      tenant,
+      comparison.previous_query,
+      { ...proof, source_revision: comparison.current_source_revision },
+      [REFUND],
+    ),
+  ).toThrow();
+});
 it("rejects extra, duplicate, foreign or stale evidence instead of repairing source totals", () => {
   const extra = evidence();
   extra.items.push(extra.items[0]);
