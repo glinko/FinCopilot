@@ -222,6 +222,20 @@ export function ReviewCommitments({
     );
   };
   const plan = value?.plan ?? null;
+  const calendarEntries = new Map(
+    value?.calendar?.prepared.calendar.map((entry, index) => [
+      entry.occurrence.id,
+      { index, presentation: entry.presentation },
+    ]) ?? [],
+  );
+  const calendarRows =
+    value?.calendar?.items
+      .slice()
+      .sort(
+        (a, b) =>
+          (calendarEntries.get(a.id)?.index ?? 100) -
+          (calendarEntries.get(b.id)?.index ?? 100),
+      ) ?? [];
   return (
     <section
       className="panel review-commitments"
@@ -327,12 +341,19 @@ export function ReviewCommitments({
                 <p>No recorded commitments in this bounded calendar.</p>
               ) : (
                 <ul className="review-record-list">
-                  {value.calendar.items.map((o) => (
+                  {calendarRows.map((o) => (
                     <li key={o.id}>
                       <h3>
                         {o.kind.replaceAll("_", " ")} ·{" "}
                         {o.effective_state.replaceAll("_", " ")}
                       </h3>
+                      <p>
+                        Calendar:{" "}
+                        {calendarEntries
+                          .get(o.id)
+                          ?.presentation.replaceAll("_", " ") ??
+                          "Outside the current planning window; this record is not shown as upcoming."}
+                      </p>
                       <p>
                         {o.due
                           ? `${o.due.start}–${o.due.end}`

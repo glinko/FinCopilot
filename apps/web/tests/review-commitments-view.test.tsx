@@ -92,6 +92,27 @@ async function edit() {
   );
   await screen.findByLabelText("Minimum amount (USD)");
 }
+it("uses the server calendar order and overdue qualification without calling an outside-window record upcoming", async () => {
+  const value = commitmentResult();
+  const outside = structuredClone(value.calendar.items[0]);
+  outside.id = PAYMENT;
+  outside.kind = "expected_income";
+  value.calendar.items.unshift(outside);
+  value.calendar.prepared.calendar[0].presentation = "overdue_unmatched";
+  state.read.mockResolvedValue(value);
+  await open();
+  const rows = screen.getAllByRole("heading", { level: 3 });
+  expect(rows.map((row) => row.textContent)).toEqual([
+    "bill · confirmed",
+    "expected income · confirmed",
+  ]);
+  expect(screen.getByText("Calendar: overdue unmatched")).toBeVisible();
+  expect(
+    screen.getByText(
+      /Outside the current planning window; this record is not shown as upcoming/,
+    ),
+  ).toBeVisible();
+});
 it("shows exact huge amount separately from an unknown date/amount and a pending payment", async () => {
   const value = commitmentResult();
   const item = structuredClone(value.calendar.items[0]);

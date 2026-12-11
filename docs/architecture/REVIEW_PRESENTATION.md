@@ -44,8 +44,8 @@ operation. Equal amount, date or merchant is not proof. Repeating an idempotent
 proposal can return an existing protected confirmed or rejected decision and must
 not silently relabel it as a fresh candidate.
 
-Review submits the stored decision revision, current evidence digest, exact signed
-currency convention and positive matched minor-unit string with one request ID
+Review submits the stored decision revision, current evidence digest, explicit
+currency and positive matched minor-unit string with one request ID
 and explicit confirmation. The existing server validates refund capacity and
 source revisions atomically. User decisions never rewrite bank facts. Source
 correction invalidates/revalidates the interpretation, and rejected candidates
@@ -76,7 +76,10 @@ Reuse current Owner plan inventory, plan read and reporting calendar. Missing
 trusted server calendar is unavailable, not an empty list. Show raw local records
 and the server's prepared calendar qualifications, separate expected income,
 unknown amount/date, incomplete coverage, matched-pending and settled states.
-No client total, cash-reflection inference or duplicate planning engine is added.
+The displayed list follows the server's prepared calendar order and presentation
+states, including overdue/unmatched. Other stored planning records are explicitly
+outside that calendar window, not relabeled as upcoming. No client total,
+cash-reflection inference or duplicate planning engine is added.
 
 Manual or confirmed-series occurrences use explicit account, kind, positive exact
 amount range or unknown, date range or unknown, and confirmed/dismissed status.
