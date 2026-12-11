@@ -200,5 +200,46 @@
       "source_digest": "46efa10b8ace23a091cdcda4070dcb25c5f2679b58a8f2269e504d4014a6bd76"
     },
     "scope": "Actual complete API/Python/OIDC verification retained without retargeting its receipts; manual image review then found a financial-token wrapping defect. Only scoped table CSS and browser layout assertions changed. Final UI/web checks and images are fresh."
+  },
+  "documentation_validation": {
+    "source_commit": "834d74fdafe4e7d2ad428282c8c91826bd919dce",
+    "runtime_source": "4f8919f5a1d1e97af3ced2f413f4fa1bd736e81b",
+    "runtime_and_test_inputs_byte_identical": true,
+    "stages": [
+      {
+        "name": "progress",
+        "exit": 0,
+        "seconds": 10.09
+      },
+      {
+        "name": "catalogue",
+        "exit": 0,
+        "seconds": 0.77
+      },
+      {
+        "name": "hygiene",
+        "exit": 0,
+        "seconds": 2.22
+      },
+      {
+        "name": "secrets",
+        "exit": 0,
+        "seconds": 0.87
+      }
+    ],
+    "complete": true,
+    "catalogue": {
+      "current_phase": 2,
+      "checkpoint": "P2-20",
+      "states": {
+        "completed": 21,
+        "pending": 28,
+        "in_progress": 3
+      },
+      "mandatory": null,
+      "progress": null
+    },
+    "progress_tests": 29,
+    "record": "/srv/fincopilot/deployment-records/p21820-doc-status.json"
   }
 }
