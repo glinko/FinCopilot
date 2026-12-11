@@ -426,3 +426,26 @@ previous identity is retained. Local evidence/export tests pass33tests with
 109subtests. Native47 checks, full workers, clean/recovery and actual identity
 remain pending. ADR-028 is still proposed; no background financial service
 principal or autonomous producer is implemented or claimed.
+
+
+R7 atc7adfb842b29bfbb07c45863565b23076b8b9de3 (source digest
+125d5887bc8bbe0c26445271eef259a33505a0d690bf411b98063414486fe056)
+returns exit1/194.71s:2passed,1failed/13.76s, maxfail stops remaining27.
+Both46 authority tests pass; the new private-source positive comparison calls the
+current producer with a pending source while its selection excludes pending by
+default. The real application correctly denies this scope. This is a new fixture
+selection mismatch, not a successful source-parity or performance result. The
+positive test must explicitly select pending while retaining original raw,
+revision, bank digest and privilege assertions. No runtime authorization is
+weakened, no old test is removed, and no successful receipt is exported. Python
+and full worker/migration/identity stages did not run at R7.
+
+Read-only final audits confirm all prior accepted inventory identities retained
+(backend278→313, workers390→432), exact current collection30/313/432 and no missing
+fixture definitions. Membership revocation invalidates the recipient business
+scope and actual projection readers immediately recheck membership; Owner-only
+account-activity checkpoints do not grant that recipient access. No extra source
+financial epoch or new migration is necessary for that independent audience.
+The empty-workspace erasure test positively proves an existing completion is
+removed and a sibling is retained. It does not alone prove deletion of a
+pre-existing notice, because no notice is created in that empty workspace.

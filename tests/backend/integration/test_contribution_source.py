@@ -94,7 +94,7 @@ async def test_private_contribution_source_matches_legacy_frames_and_preserves_p
         ledger, "private-source-removed", -700, status="removed", expected=removed.source_revision
     )
     await decision(ledger, await proposal(ledger, purchase, refund, 3000))
-    selected = await selection(ledger)
+    selected = await selection(ledger, include_pending=True)
     ids = tuple(row.id for row in (purchase, refund, pending, removed))
     accounts = (ledger[8].id, ledger[9].id)
     saved = metadata(migration_engine, ledger)

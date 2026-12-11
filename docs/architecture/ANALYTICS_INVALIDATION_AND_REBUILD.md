@@ -11,6 +11,13 @@ It addresses an observed100-source SQL deadline without increasing that deadline
 or removing the independent legacy/reference comparison. Exact old/new guard and
 financial evidence remain required in the task report.
 
+Additive47 avoids hydrating discarded economic-snapshot fields in the private
+contribution-source helper. It locks the selected source header, uses the same
+attribution snapshot and checks its exact scope plus canonical-alias refusal.
+The public100-source reference and25-source batch functions, raw facts, financial
+formulas, privileges and SQL deadlines remain unchanged. Exact old/current raw
+frame, result revision and negative-access proof remain required.
+
 ## Authority and data boundaries
 
 An outbox notification is a work hint, never financial authorization. The
@@ -88,7 +95,11 @@ Revocation and deletion invalidate at the mutation boundary even when the
 original delivery-proof rules suppress their asynchronous event. Existing
 recipient/staff readers and financial collectors must still reject revoked
 rights immediately, before a worker runs. Invalidation is not a replacement for
-those guards.
+those guards. Membership changes invalidate the recipient business context;
+projection readers independently recheck current membership and grant versions.
+An Owner account-activity checkpoint does not authorize a recipient read and
+need not become a source-financial change merely because recipient membership
+changed.
 
 The new opaque derivatives participate in source/workspace/tenant erasure and
 do not keep a copied ledger. Protected restore runs analytics quarantine before
