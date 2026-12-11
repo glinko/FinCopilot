@@ -160,13 +160,17 @@ test("equal elapsed comparisons preserve undefined zero-baseline percentage and 
   await expect(partial).toContainText("Not comparable");
   await expect(partial).toContainText("Unknown");
   await comparison
-    .getByLabel("Comparison period", { exact: true })
+    .getByRole("combobox", { name: "Comparison", exact: true })
     .selectOption("month_to_date");
   await comparison
     .getByRole("button", { name: "Compare periods", exact: true })
     .click();
   await expect.poll(() => fixture.comparisons.length).toBeGreaterThan(1);
+  await expect
+    .poll(() => fixture.comparisons.at(-1)?.previous_start.slice(-2))
+    .toBe("01");
   const selected = fixture.comparisons.at(-1)!;
+  expect(selected.query.start.endsWith("-01")).toBe(true);
   expect(selected.mode).toBe("equal_elapsed");
   expect(
     Date.parse(selected.query.end_exclusive) - Date.parse(selected.query.start),

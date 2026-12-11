@@ -72,6 +72,7 @@ test("Future keeps primary zero and early shortfall separate from confirmed futu
   ).toBeVisible();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => scrollTo(0, 0));
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -81,6 +82,23 @@ test("Future keeps primary zero and early shortfall separate from confirmed futu
     await page.screenshot({
       path: `../../artifacts/frontend/future-${width}-viewport.png`,
     });
+    if (width <= 768) {
+      await page.evaluate(() =>
+        scrollTo(0, document.documentElement.scrollHeight),
+      );
+      const footer = page.locator(".main-footer a");
+      const footerBox = await footer.boundingBox();
+      const navigationBox = await page
+        .locator(".modern-navigation")
+        .boundingBox();
+      expect(footerBox).not.toBeNull();
+      expect(navigationBox).not.toBeNull();
+      expect(footerBox!.y + footerBox!.height).toBeLessThanOrEqual(
+        navigationBox!.y,
+      );
+      await footer.focus();
+      await expect(footer).toBeFocused();
+    }
   }
   await page.evaluate(() => {
     document.body.style.zoom = "2";
@@ -92,6 +110,14 @@ test("Future keeps primary zero and early shortfall separate from confirmed futu
   ).toBe(true);
   await page.screenshot({
     path: "../../artifacts/frontend/future-200pct-viewport.png",
+  });
+  await page.evaluate(() => {
+    document.body.style.zoom = "";
+  });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await primary(page).scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: "../../artifacts/frontend/future-estimate-390.png",
   });
 });
 

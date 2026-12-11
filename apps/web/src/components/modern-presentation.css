@@ -224,8 +224,11 @@
     justify-content: center;
   }
   .modern-utilities a {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
     min-height: 2.75rem;
-    padding: 0.25rem 0.75rem;
+    padding: 0.25rem;
     font-size: 0.8125rem;
   }
   .modern-navigation small {
