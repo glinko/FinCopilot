@@ -4,8 +4,9 @@ Current development — 2026-12-11: the maintainer accepted P2-19 at `22a4a51`.
 P2-21 is assigned and in progress with coordinated contract, authority and test
 agents. The actual manifest has22completed,26pending and4in_progress steps;
 mandatory denominator/percentage remains null. Current work adds event-driven
-invalidation and guarded Owner rebuilds. The separate limited background-service
-authority in ADR-028 awaits its real decision; independent work continues.
+invalidation, guarded Owner rebuilds and the bounded service context explicitly
+approved in ADR-028. Source-bound service verification is in progress; earlier
+metadata-only results are not final service or full-regression evidence.
 See the [P2-21 checkpoint](docs/implementation/phase-02/reports/P2-21_REPORT.md).
 Load/1M remains deferred. No push, merge, deployment or phase acceptance is implied.
 

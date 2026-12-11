@@ -17,6 +17,9 @@ from fincopilot_api.migrations.versions import (
 from fincopilot_api.migrations.versions import (
     p221_0046_owner_authority as current_authority,
 )
+from fincopilot_api.migrations.versions import (
+    p221_0049_analytics_collectors as current_collectors,
+)
 from fincopilot_api.settings import load_migration_settings
 from fincopilot_financial_domain.errors import FinancialAccessDenied
 from sqlalchemy import text
@@ -227,6 +230,8 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p221_0045",  # Additive invalidation metadata owns neither analytics function.
         "p221_0046",  # Current compatible authority definition is restored after legacy DDL.
         "p221_0047",  # Private source primitive is untouched by the Owner DDL roundtrip.
+        "p221_0048",  # Private job metadata retains the same human Owner guard.
+        "p221_0049",  # Scoped reader body/ACL is restored after sealed DDL.
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -355,7 +360,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                     Operations(MigrationContext.configure(db)),
                 )
                 analytics_migration.upgrade()
-            if head in {"p221_0046", "p221_0047"}:
+            if head in {"p221_0046", "p221_0047", "p221_0048", "p221_0049"}:
                 # Exercise the old DDL, then replay the actual compatible forward
                 # definition. Keep every all-function/ACL/data fingerprint exact.
                 with monkeypatch.context() as patch:
@@ -363,6 +368,9 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                         current_authority, "op", Operations(MigrationContext.configure(db))
                     )
                     current_authority.upgrade()
+            if head == "p221_0049":
+                db.execute(text(current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL))
+                db.execute(text(current_collectors.RESTORE_ACL_SQL))
     with migration_engine.begin() as db:
         guarded(db)
         assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == head

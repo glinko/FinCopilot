@@ -6,6 +6,7 @@ import pytest
 from financial_fixture import tenant_transaction
 from fincopilot_api import privacy
 from fincopilot_api.migrations.versions import p221_0046_owner_authority as migration
+from fincopilot_api.migrations.versions import p221_0049_analytics_collectors as current_collectors
 from fincopilot_api.settings import load_migration_settings
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -55,11 +56,17 @@ def guard(db, ledger):
     assert db.scalar(text("SELECT version_num FROM app.alembic_version")) in {
         migration.revision,
         "p221_0047",
+        "p221_0048",
+        "p221_0049",
     }
 
 
 def install(engine, ledger, definition):
-    assert definition in (migration.LEGACY_AUTHORITY_SQL, migration.AUTHORITY_SQL)
+    assert definition in (
+        migration.LEGACY_AUTHORITY_SQL,
+        migration.AUTHORITY_SQL,
+        current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL,
+    )
     with engine.begin() as db:
         guard(db, ledger)
         db.execute(text(definition))
@@ -115,19 +122,20 @@ async def test_owner_authority_matches_sealed_legacy_proofs_and_preserves_functi
         (ledger[3].id,) * 100,
     )
     try:
-        old, current = [], []
+        old, current, scoped = [], [], []
         for definition, results in (
             (migration.LEGACY_AUTHORITY_SQL, old),
             (migration.AUTHORITY_SQL, current),
+            (current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL, scoped),
         ):
             install(migration_engine, ledger, definition)
             assert fingerprint(migration_engine, ledger) == properties
             results.extend([await proof(ledger, selection) for selection in selections])
-        assert current == old
+        assert scoped == current == old
         assert current[0] == current[3] and current[1] == current[2]
         assert current[0] != current[1]
     finally:
-        install(migration_engine, ledger, migration.AUTHORITY_SQL)
+        install(migration_engine, ledger, current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL)
     assert fingerprint(migration_engine, ledger) == properties
     assert (
         await bank_digest(ledger, migration_engine, (ledger[8].id, ledger[9].id), (transaction.id,))
@@ -142,7 +150,11 @@ async def test_owner_authority_preserves_tenant_owner_consent_and_policy_denials
     initial = await proof(ledger, selected)
     properties = fingerprint(migration_engine, ledger)
     try:
-        for definition in (migration.LEGACY_AUTHORITY_SQL, migration.AUTHORITY_SQL):
+        for definition in (
+            migration.LEGACY_AUTHORITY_SQL,
+            migration.AUTHORITY_SQL,
+            current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL,
+        ):
             install(migration_engine, ledger, definition)
             assert await proof(ledger, selected) == initial
             await denied(ledger, selected, actor=ledger[2])
@@ -164,18 +176,26 @@ async def test_owner_authority_preserves_tenant_owner_consent_and_policy_denials
             assert getattr(error.value.orig, "sqlstate", None) == "23514"
             await denied(ledger, (ledger[5].id,))
         await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
-        for definition in (migration.LEGACY_AUTHORITY_SQL, migration.AUTHORITY_SQL):
+        for definition in (
+            migration.LEGACY_AUTHORITY_SQL,
+            migration.AUTHORITY_SQL,
+            current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL,
+        ):
             install(migration_engine, ledger, definition)
             await denied(ledger, selected)
         async with tenant_transaction(ledger[0], ledger[1]) as context:
             await privacy.grant(context, ledger[3].id, "financial_data", privacy.POLICY_VERSION)
         restored = []
-        for definition in (migration.LEGACY_AUTHORITY_SQL, migration.AUTHORITY_SQL):
+        for definition in (
+            migration.LEGACY_AUTHORITY_SQL,
+            migration.AUTHORITY_SQL,
+            current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL,
+        ):
             install(migration_engine, ledger, definition)
             restored.append(await proof(ledger, selected))
-        assert restored[0] == restored[1] and restored[0] != initial
+        assert restored[0] == restored[1] == restored[2] and restored[0] != initial
     finally:
-        install(migration_engine, ledger, migration.AUTHORITY_SQL)
+        install(migration_engine, ledger, current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL)
     assert fingerprint(migration_engine, ledger) == properties
 
 

@@ -13,6 +13,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from fincopilot_api import attribution, data_quality, finance, taxonomy
+from fincopilot_api.analytics_read_context import AnalyticsReadContext, reader_execute
 from fincopilot_api.contracts import ApiModel
 from fincopilot_api.finance_contracts import TransactionDetail, TransactionView
 from fincopilot_api.finance_routes import detail
@@ -89,7 +90,7 @@ class SourceHistory(ApiModel):
 
 
 async def record(
-    context: VerifiedTenantTransaction, scope: WorkspaceScope, identity: UUID
+    context: AnalyticsReadContext, scope: WorkspaceScope, identity: UUID
 ) -> FinancialRecord:
     # Check the selected scope before any private fixed-function projection.
     await finance.get_transaction(context, scope, identity)
@@ -138,7 +139,9 @@ async def record(
     if category_row is not None:
         enrichment = (
             (
-                await context.session.execute(
+                await reader_execute(
+                    context,
+                    "enrichment_metadata",
                     text(data_quality.ENRICHMENT),
                     {
                         "tenant": context.scope.tenant_id,

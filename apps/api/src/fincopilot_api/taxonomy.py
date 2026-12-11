@@ -9,6 +9,10 @@ from fincopilot_financial_domain.models import text_value
 from fincopilot_financial_domain.taxonomy import CATEGORIES, CategoryProjection, project_category
 from sqlalchemy import text
 
+from fincopilot_api.analytics_read_context import (
+    AnalyticsReadContext,
+    require_reader,
+)
 from fincopilot_api.tenancy import VerifiedTenantTransaction
 
 
@@ -53,8 +57,8 @@ async def publish_mapping(
     return UUID(str(value))
 
 
-async def snapshot(context: VerifiedTenantTransaction, transaction: UUID) -> dict[str, Any]:
-    context.require_scope(context.scope)
+async def snapshot(context: AnalyticsReadContext, transaction: UUID) -> dict[str, Any]:
+    require_reader(context, context.scope)
     value = await context.session.scalar(
         text("SELECT app.taxonomy_snapshot(:target)"), {"target": transaction}
     )

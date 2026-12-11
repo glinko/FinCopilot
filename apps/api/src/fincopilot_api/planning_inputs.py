@@ -11,6 +11,7 @@ from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialV
 from fincopilot_financial_domain.money import Money
 from pydantic import Field, StrictBool, field_validator, model_validator
 
+from fincopilot_api.analytics_read_context import AnalyticsReadContext, reader_scalar
 from fincopilot_api.analytics_scope import OwnerSelection, current_owner, scalar
 from fincopilot_api.contracts import ApiModel, UtcDatetime
 from fincopilot_api.tenancy import VerifiedTenantTransaction
@@ -218,9 +219,7 @@ def _json(value: Any) -> Any:
     return value
 
 
-async def _selected(
-    context: VerifiedTenantTransaction, selection: OwnerSelection
-) -> OwnerSelection:
+async def _selected(context: AnalyticsReadContext, selection: OwnerSelection) -> OwnerSelection:
     selection = await current_owner(context, selection)
     if len(selection.query.workspace_ids) != 1:
         raise FinancialValidation("Select one planning context")
@@ -254,10 +253,10 @@ async def scope_revision(
 
 
 async def get_plan(
-    context: VerifiedTenantTransaction, selection: OwnerSelection, identity: UUID
+    context: AnalyticsReadContext, selection: OwnerSelection, identity: UUID
 ) -> PlanView:
     selection = await _selected(context, selection)
-    raw = await scalar(
+    raw = await reader_scalar(
         context,
         "SELECT app.planning_plan_read(:workspace,:id)",
         {"workspace": selection.query.workspace_ids[0], "id": identity},
@@ -368,7 +367,7 @@ async def settle(
 
 
 async def calendar(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     plan_id: UUID,
     evaluated_on: date,
@@ -377,7 +376,7 @@ async def calendar(
     values: list[OccurrenceView] = []
     cursor = None
     for _ in range(4):
-        raw = await scalar(
+        raw = await reader_scalar(
             context,
             "SELECT app.planning_list(:workspace,:plan,:limit,:cursor)",
             {"workspace": plan.workspace_id, "plan": plan_id, "limit": 25, "cursor": cursor},

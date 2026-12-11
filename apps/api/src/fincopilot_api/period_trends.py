@@ -16,6 +16,7 @@ from fincopilot_financial_domain.quality import aware
 from fincopilot_financial_domain.spending_analytics import SpendingReport
 
 from fincopilot_api import analytics_history, income_cashflow
+from fincopilot_api.analytics_read_context import AnalyticsReadContext, require_reader
 from fincopilot_api.analytics_scope import (
     AnalyticsQuery,
     OwnerSelection,
@@ -23,7 +24,6 @@ from fincopilot_api.analytics_scope import (
     digest,
     select_owner,
 )
-from fincopilot_api.tenancy import VerifiedTenantTransaction
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,7 +43,7 @@ class OwnerTrends:
 
 
 async def _snapshot(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selected: OwnerSelection,
     result: income_cashflow.OwnerCashflow,
 ) -> PeriodSnapshot:
@@ -68,7 +68,7 @@ async def _snapshot(
 
 
 async def owner(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     periods: PeriodPair,
     evaluated_at: datetime,
@@ -125,7 +125,7 @@ async def owner(
         periods,
     )
     await current_owner(context, selection)
-    context.require_scope(selection.tenant)
+    require_reader(context, selection.tenant)
     return OwnerTrends(
         report,
         selection.scope_key,

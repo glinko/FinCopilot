@@ -10,7 +10,7 @@ import pytest
 from fincopilot_api import economic_contributions as api
 from fincopilot_api.analytics_scope import AnalyticsQuery, OwnerSelection, digest
 from fincopilot_api.finance_contracts import MoneyValue
-from fincopilot_api.tenancy import TenantScope
+from fincopilot_api.tenancy import TenantScope, VerifiedTenantTransaction, _Lifetime
 from fincopilot_financial_domain.errors import (
     FinancialAccessDenied,
     FinancialConflict,
@@ -117,11 +117,10 @@ def arrange(monkeypatch, count, *, linked=False):
         "c" * 64,
     )
     session = SimpleNamespace(
-        execute=AsyncMock(return_value=SimpleNamespace(all=lambda: [(WORKSPACE, "personal")]))
+        execute=AsyncMock(return_value=SimpleNamespace(all=lambda: [(WORKSPACE, "personal")])),
+        in_transaction=lambda: True,
     )
-    context = SimpleNamespace(
-        scope=tenant, session=session, require_scope=lambda scope: scope == tenant
-    )
+    context = VerifiedTenantTransaction(session, tenant, _Lifetime())
     current = AsyncMock(return_value=selected)
     monkeypatch.setattr(api, "current_owner", current)
 
@@ -134,7 +133,7 @@ def arrange(monkeypatch, count, *, linked=False):
         return [raw[identity] for identity in values["transactions"]]
 
     collect = AsyncMock(side_effect=sql)
-    monkeypatch.setattr(api, "scalar", collect)
+    monkeypatch.setattr(api, "reader_scalar", collect)
 
     async def hydrate(actual, scope, identity):
         assert actual is context and scope.tenant == tenant

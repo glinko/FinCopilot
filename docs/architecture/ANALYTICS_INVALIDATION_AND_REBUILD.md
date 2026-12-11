@@ -31,11 +31,12 @@ period and currency. Current consent, source and financial access guards remain
 in the existing collectors and protected writers. No recipient/staff scope is
 promoted to Owner authority, and no cached receipt authorizes a read.
 
-Autonomous background financial processing needs the separate decision proposed
-in [ADR-028](../decisions/ADR-028-sandbox-analytics-job-authority.md). Its status
-is pending. Metadata delivery and an Owner-triggered rebuild are not evidence
-that an autonomous financial worker exists. There is no new service role,
-automatic enrollment, scheduler or externally enabled processing in this slice.
+The maintainer has accepted the limited Sandbox service contract in
+[ADR-028](../decisions/ADR-028-sandbox-analytics-job-authority.md). Its separate
+[service-job implementation](ANALYTICS_SERVICE_JOBS.md) uses a distinct context,
+closed readers and executor provenance. The pre-service metadata checkpoint is
+not service evidence. The registry and enrollment remain opt-in; no shared
+service, scheduler or external processing is activated by these source changes.
 
 ## Atomic generations
 

@@ -3,8 +3,10 @@
 ## Status, scope and ownership
 
 Status: in_progress. Explicit maintainer assignment after accepting P2-19.
-Current implementation/tested revision:3dff2045f3a9c5f73e606da7ed4217b31876c073
-(schema47; R8). Strict30 PG diagnostics and1682Python units pass with0skips.
+Last native tested revision:3dff2045f3a9c5f73e606da7ed4217b31876c073
+(schema47; R8). Current schema48/49 service changes are local and await native
+verification; the R8 results below do not verify that later code.
+Strict30 PG diagnostics and1682Python units pass with0skips at R8.
 Full worker regression returns431passed/1failed: supported legacy100 source
 query still exceeds its1500ms SQL deadline. Independent clean/recovery and actual OIDC pass at that frozen baseline; they
 do not convert the failed full profile into a pass. The maintainer subsequently
@@ -493,9 +495,9 @@ must remain. No retry-until-green, speculative index or next guard replacement
 is made. All431 other actual cases pass, including the new source/Owner tests and
 observed FK/23503 repair, but full functional/deadline evidence remains incomplete.
 
-## Remaining decisions and bounded handoff
+## R8 remaining decisions and bounded handoff (historical)
 
-1. Maintainer answer for proposed ADR-028 is still pending. Existing transport
+1. At this R8 checkpoint, maintainer answer for proposed ADR-028 was pending. Existing transport
    role cannot read financial data; metadata/Owner implementation does not grant
    or simulate autonomous service authority. Resolve the actual service access
    contract before the affected implementation. AGENTS.md section12 applies.
@@ -586,3 +588,53 @@ human actor getter remains null; authorizer/actual executor/job are explicit.
 Ordinary source changes invalidate attempts; Owner/consent/source-right/principal/
 restore changes irreversibly quarantine enrollment. No new service is activated
 on the shared review deployment. Load remains deferred.
+
+## Current service implementation checks and independent review
+
+Current local Linux-target MyPy checks all205 API/domain source files with exit0;
+Ruff also exits0. This is static evidence, not native service execution.
+The new authority/context unit suite passes52 cases. A Windows full unit run
+initially had eight failures and21 fixture errors: service-reader integration
+exposed outdated fake-context/scalar monkeypatch seams, while two failures use
+POSIX-only APIs. Compatible test seam repairs preserve production guards and
+negative assertions; the affected contribution/recipient/window/job selection
+then passes78 cases. Native Linux full unit verification remains required.
+
+Independent review finds and fixes a service INSERT defect: explicitly allowed
+support plans are evidence-only, so a new plan insight must match the actual
+evaluated plan before hydration or persistence. Existing-row and finish checks
+remain. A separate review finds bounded discovery starvation behind an unknown
+policy or failing grant; fair metadata discovery and terminal generation handling
+are being implemented and require actual limit-one recovery evidence.
+
+The opt-in legacy timing diagnostic reuses the unchanged100-source/six-link graph.
+Its first setup fails before tests because a copied test file is unreadable by the
+container's non-root user; the original failure is retained. After correcting only
+that test-file mode, a separate run exits0: one case26.78s, full stage77.39s.
+The original100-source public SQL calls take704ms and749ms; six individual public
+link reads take10–14ms each, and25-source batches133–319ms. SQLSTATE is00000.
+This diagnostic does not generate a functional-profile receipt or change the
+failed full regression. The stack alone does not prove a particular guard/index
+cause. The unchanged full100-source assertion now records failure-only elapsed
+time and fixed-table row/dead-row/analyze metadata, without values, SQL parameters
+or identifiers, so a repeated failure can distinguish accumulated test state.
+No additional SQL timeout, success warming or retry-until-green is introduced.
+
+## Frozen full-service candidate for native verification
+
+Schemas48/49, service readers, canonical runner and durable transport are frozen
+after independent cross-review. New planning INSERTs reject support-only plans;
+generation-terminal checks cover already-issued sibling claims, including the
+Repeatable Read snapshot-before-lock-wait race. An unchanged-value grant row
+update provides the atomic MVCC fence without changing authority/input epochs.
+Fair cursors and closed terminal failure markers prevent poison-prefix starvation.
+Root also continues the remaining discovered page after scoped scheduling errors;
+infrastructure/publication errors still reach the caller.
+
+Actual local checks at this candidate: new job unit59passed/3.04s; repository
+evidence guards33passed/109subtests; MyPy Linux target205sources exit0; Ruff exit0;
+OpenAPI actual-schema check exit0; hygiene1166text/6binary exit0. These are not
+native service/SQL results. Collection verifies31 DB service cases and one actual
+broker/process case, with no missing fixture closure. Strict current inventories
+are345 backend-task,464 worker-task and61 rebuild diagnostics; all prior required
+identities and zero-skip enforcement remain. Native execution is the next check.

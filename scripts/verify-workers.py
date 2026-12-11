@@ -40,7 +40,12 @@ def main(evidence_dir=None, task_checks=False):
     }
     STACK.validate_values(values)
     values["FINCOPILOT_WORKER_PASSWORD"] = secrets.token_hex(32)
-    STACK.PASSWORDS = (*STACK.PASSWORDS, "FINCOPILOT_WORKER_PASSWORD")
+    values["FINCOPILOT_ANALYTICS_PASSWORD"] = secrets.token_hex(32)
+    STACK.PASSWORDS = (
+        *STACK.PASSWORDS,
+        "FINCOPILOT_WORKER_PASSWORD",
+        "FINCOPILOT_ANALYTICS_PASSWORD",
+    )
     print("Building test-only image; shared application images untouched.", flush=True)
     STACK.docker(
         "build",
@@ -157,6 +162,14 @@ def main(evidence_dir=None, task_checks=False):
                 + "';\n"
             )
             sql += "GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_worker; GRANT USAGE ON SCHEMA infra TO fincopilot_worker; GRANT SELECT ON infra.environment_guard TO fincopilot_worker;\n"
+            sql += (
+                "CREATE ROLE fincopilot_analytics LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                "NOREPLICATION NOBYPASSRLS NOINHERIT CONNECTION LIMIT 4 PASSWORD '"
+                + values["FINCOPILOT_ANALYTICS_PASSWORD"]
+                + "'; GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_analytics; "
+                "GRANT USAGE ON SCHEMA infra TO fincopilot_analytics; "
+                "GRANT SELECT ON infra.environment_guard TO fincopilot_analytics;\n"
+            )
             compose(
                 "exec",
                 "-T",
@@ -191,6 +204,12 @@ def main(evidence_dir=None, task_checks=False):
                 "domain_events",
                 "analytics_invalidation",
                 "analytics_rebuild",
+                "analytics_job_authority",
+                "analytics_job_runner",
+                "analytics_read_context",
+                "tenancy",
+                "migrations.versions.p221_0048_analytics_job_authority",
+                "migrations.versions.p221_0049_analytics_collectors",
                 "data_quality",
                 "analytics_scope",
                 "economic_relationships",
@@ -330,6 +349,8 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_relationship_http.py",
                     "tests/backend/integration/test_contribution_batches.py",
                     "tests/backend/integration/test_analytics_rebuild.py",
+                    "tests/backend/integration/test_analytics_jobs.py",
+                    "tests/backend/integration/test_analytics_jobs_workers.py",
                     "tests/backend/integration/test_analytics_authority.py",
                     "tests/backend/integration/test_contribution_source.py",
                     "tests/backend/integration/test_analytics_lifecycle_http.py",

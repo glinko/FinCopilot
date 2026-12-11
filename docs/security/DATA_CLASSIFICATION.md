@@ -261,3 +261,14 @@ financial authorization. Protected export exposes only the requester's request
 ID, completion time and selected workspace with a record type. Private hashes,
 other workspace inventories, worker/principal and restore state stay internal.
 See [invalidation lifecycle](../architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md).
+
+
+## P2-21 bounded service metadata
+
+Owner authorizations, selected canonical/source references, explicit UTC support
+bounds, policy identities, claims, job clocks and transaction descriptors are
+private financial-access metadata. They are not a copied ledger and do not belong
+in telemetry or broker bodies. Automatic history preserves the existing financial
+derivative classification and records null human actor plus actual job/principal/
+claim. Minimum-column readers never expose a raw provider or proof blob. See the
+[service contract](../architecture/ANALYTICS_SERVICE_JOBS.md).

@@ -10,7 +10,7 @@ import pytest
 from fincopilot_api import analytics_scope as analytics
 from fincopilot_api import economic_contributions
 from fincopilot_api.finance_contracts import MoneyValue
-from fincopilot_api.tenancy import TenantScope
+from fincopilot_api.tenancy import TenantScope, VerifiedTenantTransaction, _Lifetime
 from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
 from test_financial_history import record
 
@@ -67,7 +67,7 @@ def financial(row):
 @pytest.fixture
 def arrange(monkeypatch):
     def setup(rows, **query_patch):
-        scope = TenantScope(UUID(int=300), TENANT, 1, 1, "Owner")
+        scope = TenantScope(UUID(int=300), TENANT, 1, 1, "tenant_user")
         query = analytics.AnalyticsQuery(
             view="unified",
             workspace_ids=(WORKSPACE,),
@@ -84,8 +84,10 @@ def arrange(monkeypatch):
             ]
             return SimpleNamespace(mappings=lambda: SimpleNamespace(all=lambda: selected))
 
-        session = SimpleNamespace(execute=AsyncMock(side_effect=execute))
-        context = SimpleNamespace(scope=scope, session=session, require_scope=lambda _: None)
+        session = SimpleNamespace(
+            execute=AsyncMock(side_effect=execute), in_transaction=lambda: True
+        )
+        context = VerifiedTenantTransaction(session, scope, _Lifetime())
         current = AsyncMock(return_value=selection)
         monkeypatch.setattr(analytics, "current_owner", current)
         monkeypatch.setattr(economic_contributions, "current_owner", current)

@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import asdict, dataclass
 from datetime import date
-from typing import Any, Literal
+from typing import Any, Literal, cast
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -21,9 +21,16 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from fincopilot_api import finance, financial_history
+from fincopilot_api.analytics_read_context import (
+    AnalyticsReadContext,
+    reader_execute,
+    reader_scalar,
+    require_reader,
+    service_reader,
+)
 from fincopilot_api.contracts import ApiModel
 from fincopilot_api.tenancy import TenantAccessDenied, TenantScope, VerifiedTenantTransaction
-from fincopilot_api.workspace_authorization import WorkspaceScope, resolve_scope
+from fincopilot_api.workspace_authorization import WorkspaceScope, resolve_read_scope
 
 
 class Frozen(ApiModel):
@@ -150,14 +157,20 @@ async def scalar(context: VerifiedTenantTransaction, query: str, values: dict[st
         raise
 
 
-async def select_owner(context: VerifiedTenantTransaction, query: AnalyticsQuery) -> OwnerSelection:
-    require(context)
+async def select_owner(context: AnalyticsReadContext, query: AnalyticsQuery) -> OwnerSelection:
+    require_reader(context)
     query = AnalyticsQuery.model_validate(query.model_dump())
+    if service_reader(context):
+        await reader_scalar(
+            context,
+            "SELECT worker.analytics_job_validate_query(CAST(:query AS jsonb))",
+            {"query": query.model_dump_json()},
+        )
     try:
-        scope = await resolve_scope(context, "unified", list(query.workspace_ids))
+        scope = await resolve_read_scope(context, "unified", list(query.workspace_ids))
     except HTTPException:
         raise FinancialAccessDenied("Analytics access denied") from None
-    proof = await scalar(
+    proof = await reader_scalar(
         context,
         "SELECT app.analytics_owner_authority(CAST(:ids AS uuid[]))",
         {"ids": list(scope.workspace_ids)},
@@ -165,14 +178,19 @@ async def select_owner(context: VerifiedTenantTransaction, query: AnalyticsQuery
     if not isinstance(proof, str) or not re.fullmatch(r"[a-f0-9]{64}", proof):
         raise FinancialValidation("Invalid authority proof")
     kinds: dict[UUID, str] = dict(
-        (
-            await context.session.execute(
-                text(
-                    "SELECT id,type::text FROM app.workspaces WHERE tenant_id=:tenant AND id=ANY(CAST(:ids AS uuid[]))"
-                ),
-                {"tenant": context.scope.tenant_id, "ids": list(scope.workspace_ids)},
-            )
-        ).all()
+        cast(
+            list[tuple[UUID, str]],
+            (
+                await reader_execute(
+                    context,
+                    "workspace_kinds",
+                    text(
+                        "SELECT id,type::text FROM app.workspaces WHERE tenant_id=:tenant AND id=ANY(CAST(:ids AS uuid[]))"
+                    ),
+                    {"tenant": context.scope.tenant_id, "ids": list(scope.workspace_ids)},
+                )
+            ).all(),
+        )
     )
     if query.view != "unified" and any(
         kinds.get(identity) != query.view for identity in scope.workspace_ids
@@ -182,7 +200,7 @@ async def select_owner(context: VerifiedTenantTransaction, query: AnalyticsQuery
         accounts = []
         for identity in query.account_ids:
             account = await finance.get_account(context, scope, identity)
-            current = await scalar(
+            current = await reader_scalar(
                 context,
                 "SELECT app.reconciliation_current(:tenant,:id,'account')",
                 {"tenant": context.scope.tenant_id, "id": identity},
@@ -193,7 +211,9 @@ async def select_owner(context: VerifiedTenantTransaction, query: AnalyticsQuery
     else:
         rows = (
             (
-                await context.session.execute(
+                await reader_execute(
+                    context,
+                    "accounts",
                     text(
                         "SELECT * FROM app.accounts WHERE tenant_id=:tenant AND source_workspace_id=ANY(CAST(:ids AS uuid[])) "
                         "AND id NOT IN (SELECT app.reconciliation_excluded(:tenant,CAST(:ids AS uuid[]),'account')) "
@@ -219,10 +239,8 @@ async def select_owner(context: VerifiedTenantTransaction, query: AnalyticsQuery
     return OwnerSelection(query, context.scope, identities, key, proof)
 
 
-async def current_owner(
-    context: VerifiedTenantTransaction, selection: OwnerSelection
-) -> OwnerSelection:
-    require(context, selection.tenant)
+async def current_owner(context: AnalyticsReadContext, selection: OwnerSelection) -> OwnerSelection:
+    require_reader(context, selection.tenant)
     current = await select_owner(context, selection.query)
     if (
         not hmac.compare_digest(current.scope_key, selection.scope_key)
@@ -244,7 +262,7 @@ def eligible(value: financial_history.FinancialRecord, selection: OwnerSelection
 
 
 async def owner_records(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     cursor: UUID | None = None,
     limit: int = 25,
@@ -257,7 +275,9 @@ async def owner_records(
     following = "" if cursor is None else "AND t.id>CAST(:cursor AS uuid)"
     headers = (
         (
-            await context.session.execute(
+            await reader_execute(
+                context,
+                "owner_headers",
                 text(f"""WITH headers AS MATERIALIZED (
       SELECT t.id,t.tenant_id,t.account_id,t.source_workspace_id,t.source_revision,
        t.classification_revision,t.allocation_revision,t.allocation_state

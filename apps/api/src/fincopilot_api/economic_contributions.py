@@ -4,7 +4,7 @@ import hmac
 import re
 from dataclasses import asdict, dataclass, replace
 from datetime import date
-from typing import Any, Literal
+from typing import Any, Literal, cast
 from uuid import UUID
 
 from fincopilot_financial_domain.attribution import assess
@@ -28,6 +28,12 @@ from sqlalchemy import text
 
 from fincopilot_api import economic_relationships as economic
 from fincopilot_api import financial_history
+from fincopilot_api.analytics_read_context import (
+    AnalyticsReadContext,
+    reader_execute,
+    reader_scalar,
+    require_reader,
+)
 from fincopilot_api.analytics_scope import (
     OwnerSelection,
     current_owner,
@@ -137,7 +143,7 @@ def _relationship(raw: Any, selection: OwnerSelection) -> RelationshipEvidence:
 
 
 async def contributions(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     ids: tuple[UUID, ...] | None = None,
 ) -> ContributionWindow:
@@ -178,7 +184,7 @@ async def contributions(
     raw: list[Any] = []
     for offset in range(0, len(ids), 25):
         batch = ids[offset : offset + 25]
-        values = await scalar(
+        values = await reader_scalar(
             context,
             "SELECT app.contribution_batch_inputs("
             + PARAMETERS
@@ -193,14 +199,19 @@ async def contributions(
     # Type is context metadata of the already selected current Owner workspaces,
     # not an extra grant. Never fetch hidden/unselected allocation target metadata.
     target_kinds: dict[UUID, str] = dict(
-        (
-            await context.session.execute(
-                text(
-                    "SELECT id,type::text FROM app.workspaces WHERE tenant_id=:tenant AND id=ANY(CAST(:ids AS uuid[]))"
-                ),
-                {"tenant": context.scope.tenant_id, "ids": list(selection.query.workspace_ids)},
-            )
-        ).all()
+        cast(
+            list[tuple[UUID, str]],
+            (
+                await reader_execute(
+                    context,
+                    "workspace_kinds",
+                    text(
+                        "SELECT id,type::text FROM app.workspaces WHERE tenant_id=:tenant AND id=ANY(CAST(:ids AS uuid[]))"
+                    ),
+                    {"tenant": context.scope.tenant_id, "ids": list(selection.query.workspace_ids)},
+                )
+            ).all(),
+        )
     )
     results = []
     for identity, row in zip(ids, raw, strict=True):
@@ -273,7 +284,7 @@ async def contributions(
                 selected_ids=frozenset(ids),
             )
         )
-    context.require_scope(selection.tenant)
+    require_reader(context, selection.tenant)
     return ContributionWindow(
         tuple(results),
         selection.scope_key,

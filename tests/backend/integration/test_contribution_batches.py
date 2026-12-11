@@ -1,6 +1,8 @@
 """Actual restricted SQL parity and fences for bounded economic hydration."""
 
+import json
 import re
+import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict, replace
 from datetime import date
@@ -176,14 +178,70 @@ def params(selected, ids, output=None):
     }
 
 
-async def compare(ledger, selected, ids, monkeypatch):
+def reference_failure_state(engine, ledger):
+    """Fixed metadata only; never mask the original failed reference."""
+    tables = (
+        "transactions",
+        "transaction_versions",
+        "economic_relationships",
+        "tenants",
+        "tenant_memberships",
+        "workspaces",
+        "memberships",
+        "consents",
+        "tenant_settings",
+    )
+    try:
+        # Local import avoids the authority test's bank_digest import cycle.
+        from test_analytics_authority import guard
+
+        with engine.begin() as db:
+            db.execute(text("SET TRANSACTION READ ONLY"))
+            db.execute(text("SET LOCAL statement_timeout='1500ms'"))
+            guard(db, ledger)
+            rows = (
+                db.execute(
+                    text(
+                        "SELECT relname,n_live_tup,n_dead_tup,n_mod_since_analyze,pg_relation_size(relid) AS relation_bytes FROM pg_stat_user_tables WHERE schemaname='app' AND relname=ANY(CAST(:tables AS text[])) ORDER BY relname"
+                    ),
+                    {"tables": list(tables)},
+                )
+                .mappings()
+                .all()
+            )
+            assert {row["relname"] for row in rows} == set(tables)
+            result = []
+            for row in rows:
+                counts = {
+                    name: row[name]
+                    for name in (
+                        "n_live_tup",
+                        "n_dead_tup",
+                        "n_mod_since_analyze",
+                        "relation_bytes",
+                    )
+                }
+                assert all(type(value) is int and value >= 0 for value in counts.values())
+                result.append({"table": row["relname"], **counts})
+        print(
+            "P221_REFERENCE_FAILURE_STATE "
+            + json.dumps({"status": "available", "tables": result}, sort_keys=True),
+            flush=True,
+        )
+    except Exception:
+        print('P221_REFERENCE_FAILURE_STATE {"status":"unavailable"}', flush=True)
+
+
+async def compare(ledger, selected, ids, monkeypatch, *, audit_engine=None):
     """Compare actual legacy whole-window JSON, bounded JSON and original digest."""
-    original = api.scalar
+    original = api.reader_scalar
     batches = []
     async with tenant_transaction(ledger[0], ledger[1]) as context:
+        reference_started = time.perf_counter()
         try:
             old = await original(context, LEGACY, params(selected, ids))
         except FinancialConflict as error:
+            reference_elapsed_ms = int((time.perf_counter() - reference_started) * 1000)
             # The application deliberately hides database diagnostics. Preserve
             # that boundary while identifying this unchanged reference call's
             # failure: no SQL, financial values, identifiers or raw messages.
@@ -205,6 +263,11 @@ async def compare(ledger, selected, ids, monkeypatch):
                 if cause is None:
                     break
                 cause = cause.__context__
+            if audit_engine is not None:
+                try:
+                    reference_failure_state(audit_engine, ledger)
+                except Exception:
+                    pass  # A diagnostic failure cannot replace the reference failure.
             raise AssertionError(
                 "Legacy reference SQLSTATE="
                 + state
@@ -212,6 +275,8 @@ async def compare(ledger, selected, ids, monkeypatch):
                 + ",".join(functions)
                 + " selected_count="
                 + str(len(ids))
+                + " reference_elapsed_ms="
+                + str(reference_elapsed_ms)
             ) from None
 
         async def capture(actual, statement, values):
@@ -222,7 +287,7 @@ async def compare(ledger, selected, ids, monkeypatch):
             return result
 
         with monkeypatch.context() as patch:
-            patch.setattr(api, "scalar", capture)
+            patch.setattr(api, "reader_scalar", capture)
             window = await api.contributions(context, selected, ids)
         assert batches == old
         assert tuple(item.record.posting.id for item in window.items) == ids
@@ -277,7 +342,7 @@ async def test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_
     ids = tuple(row.id for row in rows)
     fingerprint_accounts = (cash.id, card.id, peer.id)
     before = await bank_digest(ledger, migration_engine, fingerprint_accounts, ids)
-    window, raw = await compare(ledger, selected, ids, monkeypatch)
+    window, raw = await compare(ledger, selected, ids, monkeypatch, audit_engine=migration_engine)
     assert (
         len(window.items) == 100 and len({item.record.posting.id for item in window.items}) == 100
     )
@@ -298,7 +363,9 @@ async def test_actual_full_window_batch_equivalence_preserves_cross_batch_graph_
     assert await bank_digest(ledger, migration_engine, fingerprint_accounts, ids) == before
     corrected = await write(ledger, "batch-parity-4", -12000, expected=1)
     assert corrected.id == rows[4].id and corrected.source_revision == 2
-    revised, revised_raw = await compare(ledger, selected, ids, monkeypatch)
+    revised, revised_raw = await compare(
+        ledger, selected, ids, monkeypatch, audit_engine=migration_engine
+    )
     assert revised.revision != window.revision
     assert revised.items[4].record.posting.amount.amount_minor == -12000
     assert all(item["link"]["state"] == "invalidated" for item in revised_raw[4]["relationships"])
@@ -458,7 +525,7 @@ async def test_actual_late_batch_failure_never_returns_partial_contributions(
     rows = [await write(ledger, "batch-atomic-" + str(n), -1000) for n in range(26)]
     selected = await selection(ledger)
     ids = tuple(row.id for row in rows)
-    original = api.scalar
+    original = api.reader_scalar
     calls = 0
 
     async def corrupted_output(context, statement, values):
@@ -469,7 +536,7 @@ async def test_actual_late_batch_failure_never_returns_partial_contributions(
         return await original(context, statement, values)
 
     before = await bank_digest(ledger, migration_engine, (ledger[8].id,), ids)
-    monkeypatch.setattr(api, "scalar", corrupted_output)
+    monkeypatch.setattr(api, "reader_scalar", corrupted_output)
     delivered = None
     with pytest.raises(FinancialValidation):
         async with tenant_transaction(ledger[0], ledger[1]) as context:

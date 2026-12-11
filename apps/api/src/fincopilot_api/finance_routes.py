@@ -15,6 +15,7 @@ from fincopilot_financial_domain.models import Allocation
 from sqlalchemy import text
 
 from fincopilot_api import finance
+from fincopilot_api.analytics_read_context import AnalyticsReadContext
 from fincopilot_api.browser_tenants import browser_tenant_transaction
 from fincopilot_api.contracts import ErrorEnvelope
 from fincopilot_api.finance_contracts import (
@@ -77,7 +78,7 @@ async def operation(
 
 
 async def detail(
-    context: VerifiedTenantTransaction, scope: WorkspaceScope, transaction_id: UUID
+    context: AnalyticsReadContext, scope: WorkspaceScope, transaction_id: UUID
 ) -> TransactionDetail:
     # One PostgreSQL statement snapshot: concurrent corrections cannot mix old
     # source money with a new classification/allocation pointer in the response.

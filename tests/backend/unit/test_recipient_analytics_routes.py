@@ -112,7 +112,7 @@ def recipient_http(settings, monkeypatch):
     monkeypatch.setattr(analytics_scope, "select_recipient", select)
     monkeypatch.setattr(analytics_scope, "recipient_summary", summary)
     monkeypatch.setattr(analytics_scope, "select_owner", no_owner)
-    monkeypatch.setattr(analytics_scope, "resolve_scope", no_owner)
+    monkeypatch.setattr(analytics_scope, "resolve_read_scope", no_owner)
     app = create_app(settings)
     app.include_router(routes.router)
     app.dependency_overrides[require_principal] = lambda: principal

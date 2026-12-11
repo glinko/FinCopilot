@@ -21,6 +21,7 @@ from fincopilot_api import (
     planning_inputs,
     recurring_series,
 )
+from fincopilot_api.analytics_read_context import AnalyticsReadContext, reader_scalar
 from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest, scalar
 from fincopilot_api.balance_analytics import ReportingCalendar
 from fincopilot_api.contracts import ApiModel, UtcDatetime
@@ -106,9 +107,7 @@ def _identity_scope(selection: OwnerSelection) -> str:
     )
 
 
-async def _selected(
-    context: VerifiedTenantTransaction, selection: OwnerSelection
-) -> OwnerSelection:
+async def _selected(context: AnalyticsReadContext, selection: OwnerSelection) -> OwnerSelection:
     selected = await current_owner(context, selection)
     if selected.query.basis != "account_activity" or not 1 <= len(selected.account_ids) <= 25:
         raise FinancialValidation("Select bounded account activity for insight evidence")
@@ -127,12 +126,12 @@ def _visible(selection: OwnerSelection, raw: object) -> InsightView:
 
 
 async def _scope(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     start: date,
     end_exclusive: date,
 ) -> dict[str, Any]:
-    raw = await scalar(
+    raw = await reader_scalar(
         context,
         "SELECT app.insight_scope(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:start,:end)",
         {**_params(selection), "start": start, "end": end_exclusive},
@@ -143,7 +142,7 @@ async def _scope(
 
 
 async def refresh(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     evaluated_at: datetime,
     *,
@@ -280,7 +279,7 @@ async def refresh(
             "policy_revision": batch.policy_revision,
             "evaluated_at": evaluated_at.isoformat(),
         }
-        raw = await scalar(
+        raw = await reader_scalar(
             context,
             "SELECT app.insight_put(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:start,:end,:scope,CAST(:content AS jsonb),:evidence)",
             {
@@ -293,7 +292,7 @@ async def refresh(
             },
         )
         items.append(_visible(selection, raw))
-    await scalar(
+    await reader_scalar(
         context,
         "SELECT app.insight_finish(CAST(:workspaces AS uuid[]),CAST(:accounts AS uuid[]),:scope,CAST(:keys AS text[]),:start,:end,:evidence)",
         {

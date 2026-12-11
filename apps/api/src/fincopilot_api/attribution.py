@@ -16,11 +16,15 @@ from fincopilot_financial_domain.models import Allocation
 from sqlalchemy import text
 
 from fincopilot_api import finance, taxonomy
+from fincopilot_api.analytics_read_context import (
+    AnalyticsReadContext,
+    require_reader,
+)
 from fincopilot_api.tenancy import VerifiedTenantTransaction
 
 
-async def snapshot(context: VerifiedTenantTransaction, target: UUID) -> dict[str, Any]:
-    context.require_scope(context.scope)
+async def snapshot(context: AnalyticsReadContext, target: UUID) -> dict[str, Any]:
+    require_reader(context, context.scope)
     value = await context.session.scalar(
         text("SELECT app.attribution_snapshot(:id)"), {"id": target}
     )

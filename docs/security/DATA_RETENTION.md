@@ -328,3 +328,14 @@ Exports minimize requester-owned completion records and disclose no private
 engine hashes or other scope inventory. External and backup obligations retain
 their existing separate proof requirements. See the
 [current contract](../architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md).
+
+
+## P2-21 service grant and job lifecycle
+
+Service withdrawal prevents further authorized execution and completion reuse;
+it does not delete the Owner's independent financial records. New grant/job/
+context metadata participates in dataset/workspace erasure, minimized own export
+and protected restore quarantine. Claims and old results cannot restore withdrawn
+service authority. No new production retention duration or backup-deletion promise
+is established. Automatic history follows its existing derivative lifecycle with
+explicit executor provenance. See the [contract](../architecture/ANALYTICS_SERVICE_JOBS.md).

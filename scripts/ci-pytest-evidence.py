@@ -13,6 +13,9 @@ from pathlib import Path
 
 WORKER_REASON = "Requires the dedicated isolated verify-workers.py harness"
 WORKER_CASES = {
+    "test_analytics_jobs_workers": {
+        "test_actual_analytics_worker_process_persistent_restart_duplicate_and_dirty_recovery[trusted_history_source0]"
+    },
     "test_privacy_lifecycle_workers": {
         "test_actual_privacy_export_runtime_persistent_restart_and_duplicate_delivery",
         "test_actual_privacy_delete_budget_independence_with_queued_history_and_revocation",
@@ -31,7 +34,6 @@ WORKER_CASES = {
         "test_confirmed_category_on_shadow_prevents_implicit_reconciliation_loss",
         "test_confirmed_purpose_on_shadow_prevents_implicit_reconciliation_loss",
         "test_confirmed_alias_enrichment_keeps_both_sources_and_current_bank_revision",
-        "test_scoped_reference_constraints_and_concurrent_parent_deletion",
         "test_reconnection_reference_maps_without_recreating_canonical_account_or_transaction",
         "test_partial_and_multiple_captures_are_not_automatically_paired",
         "test_page_failure_rolls_back_bank_observations_facts_and_checkpoint",
@@ -1836,8 +1838,62 @@ SOURCE_PARITY_IDENTITIES = frozenset(
         "test_private_contribution_source_retains_scope_consent_and_historical_alias_denials",
     )
 )
+REFERENCE_DB_IDENTITIES = frozenset(
+    {
+        (
+            "tests.backend.integration.test_reconciliation",
+            "test_scoped_reference_constraints_and_concurrent_parent_deletion",
+        )
+    }
+)
+
+ANALYTICS_JOB_DB_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_analytics_jobs", name)
+    for name in (
+        "test_analytics_login_has_no_unenrolled_source_access_or_human_impersonation",
+        "test_actual_service_context_is_distinct_scoped_and_expires_after_its_transaction",
+        "test_actual_service_context_rejects_forged_job_coordinates[principal_id]",
+        "test_actual_service_context_rejects_forged_job_coordinates[grant_id]",
+        "test_actual_service_context_rejects_forged_job_coordinates[job_id]",
+        "test_actual_service_context_rejects_forged_job_coordinates[claim_id]",
+        "test_expired_claim_is_replaced_without_reviving_the_old_service_lifetime",
+        "test_enrollment_revocation_and_reenrollment_never_resurrect_old_jobs",
+        "test_completed_metadata_is_idempotent_without_reopening_financial_reads",
+        "test_source_changes_supersede_only_the_attempt_and_allow_current_recomputation",
+        "test_current_authority_revocation_denies_queued_service_reads_and_publication[consent]",
+        "test_current_authority_revocation_denies_queued_service_reads_and_publication[principal]",
+        "test_current_authority_revocation_denies_queued_service_reads_and_publication[namespace]",
+        "test_current_authority_revocation_denies_queued_service_reads_and_publication[restore]",
+        "test_actual_background_job_persists_ready_canonical_insights_with_service_provenance[trusted_history_source0]",
+        "test_planless_job_preserves_preexisting_sibling_period_and_plan_insight_history",
+        "test_service_reads_enforce_explicit_supporting_history_without_silent_expansion",
+        "test_actual_job_publication_serializes_before_revocation_and_never_replays_after_it[trusted_history_source0]",
+        "test_late_job_checkpoint_failure_rolls_back_real_derivations_and_retry_keeps_clock[trusted_history_source0]",
+        "test_actual_service_sql_cannot_commit_derivations_without_the_same_job_checkpoint[trusted_history_source0]",
+        "test_dirty_source_discovery_rebuilds_without_owner_request_and_old_delivery_cannot_publish[trusted_history_source0-corrected]",
+        "test_dirty_source_discovery_rebuilds_without_owner_request_and_old_delivery_cannot_publish[trusted_history_source0-removed]",
+        "test_dirty_source_discovery_rebuilds_without_owner_request_and_old_delivery_cannot_publish[trusted_history_source0-partial_history]",
+        "test_service_refresh_preserves_confirmed_category_series_override_and_dismissal_history[trusted_history_source0]",
+        "test_privacy_export_minimizes_own_enrollment_and_attempt_without_other_scope_or_claims",
+        "test_actual_privacy_erase_removes_service_jobs_grants_and_old_claim_authority",
+        "test_new_plan_specific_insight_cannot_be_inserted_for_an_allowed_support_plan[other_plan]",
+        "test_new_plan_specific_insight_cannot_be_inserted_for_an_allowed_support_plan[none]",
+        "test_limit_one_discovery_advances_past_unknown_policy_to_registered_grant",
+        "test_pending_limit_filters_revoked_lowest_job_before_returning_valid_work",
+        "test_terminal_generation_requires_exact_claim_and_new_data_becomes_eligible",
+    )
+)
+
+ANALYTICS_JOB_BROKER_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_analytics_jobs_workers", name)
+    for name in (
+        "test_actual_analytics_worker_process_persistent_restart_duplicate_and_dirty_recovery[trusted_history_source0]",
+    )
+)
+
 REBUILD_DIAGNOSTIC_IDENTITIES = (
-    REBUILD_IDENTITIES
+    ANALYTICS_JOB_DB_IDENTITIES
+    | REBUILD_IDENTITIES
     | AUTHORITY_PARITY_IDENTITIES
     | SOURCE_PARITY_IDENTITIES
     | CONTRIBUTION_BATCH_IDENTITIES
@@ -1850,7 +1906,9 @@ REBUILD_DIAGNOSTIC_IDENTITIES = (
 )
 
 TASK_CHECK_IDENTITIES = (
-    TASK_CHECK_IDENTITIES
+    ANALYTICS_JOB_DB_IDENTITIES
+    | REFERENCE_DB_IDENTITIES
+    | TASK_CHECK_IDENTITIES
     | DOMAIN_EVENT_DB_IDENTITIES
     | REBUILD_IDENTITIES
     | AUTHORITY_PARITY_IDENTITIES
@@ -1862,7 +1920,10 @@ TASK_CHECK_IDENTITIES = (
     | CONTRIBUTION_BATCH_IDENTITIES
 )
 WORKER_TASK_CHECK_IDENTITIES = (
-    TASK_CHECK_IDENTITIES | WORKER_ANALYTICS_REGRESSIONS | DOMAIN_EVENT_BROKER_IDENTITIES
+    TASK_CHECK_IDENTITIES
+    | WORKER_ANALYTICS_REGRESSIONS
+    | DOMAIN_EVENT_BROKER_IDENTITIES
+    | ANALYTICS_JOB_BROKER_IDENTITIES
 )
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
@@ -1898,6 +1959,9 @@ REQUIRED_INTEGRATION = (
     | REBUILD_IDENTITIES
     | AUTHORITY_PARITY_IDENTITIES
     | SOURCE_PARITY_IDENTITIES
+    | ANALYTICS_JOB_DB_IDENTITIES
+    | ANALYTICS_JOB_BROKER_IDENTITIES
+    | REFERENCE_DB_IDENTITIES
 )
 MINIMUM_CASES = {
     "unit": 296,

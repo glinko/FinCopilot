@@ -30,8 +30,13 @@ from fincopilot_financial_domain.quality import AccountEvidence
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest, scalar
-from fincopilot_api.tenancy import VerifiedTenantTransaction
+from fincopilot_api.analytics_read_context import (
+    AnalyticsReadContext,
+    reader_execute,
+    reader_scalar,
+    require_reader,
+)
+from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,11 +85,20 @@ class OwnerBalances:
 
 
 async def _rows(
-    context: VerifiedTenantTransaction, query: str, params: dict[str, object]
+    context: AnalyticsReadContext,
+    query: str,
+    params: dict[str, object],
+    *,
+    operation: str,
+    mode: str | None = None,
 ) -> list[Any]:
     try:
         async with context.session.begin_nested():
-            return list((await context.session.execute(text(query), params)).mappings().all())
+            return list(
+                (await reader_execute(context, operation, text(query), {**params, "mode": mode}))
+                .mappings()
+                .all()
+            )
     except DBAPIError as error:
         state = getattr(error.orig, "sqlstate", None)
         if state == "42501":
@@ -155,7 +169,7 @@ def _observation(row: Any, account: Any) -> BalanceObservation:
 
 
 async def owner(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     evaluated_at: datetime,
     *,
@@ -182,11 +196,12 @@ async def owner(
       AND a.id=ANY(CAST(:ids AS uuid[])) AND a.source_workspace_id=ANY(CAST(:workspaces AS uuid[]))
       AND (CAST(:currency AS text) IS NULL OR a.currency=CAST(:currency AS text)) ORDER BY a.id LIMIT 26""",
         params,
+        operation="accounts",
     )
     truncated = len(accounts) > 25
     accounts = accounts[:25]
     if accounts:
-        await scalar(
+        await reader_scalar(
             context,
             "SELECT app.quality_lock(CAST(:accounts AS uuid[]))",
             {"accounts": [a["id"] for a in accounts]},
@@ -196,7 +211,13 @@ async def owner(
     grouped: dict[tuple[str, int], list[MetricAccount]] = {}
     for account in accounts:
         base_params = {"tenant": context.scope.tenant_id, "account": account["id"]}
-        rows = await _rows(context, BASE + ORDER + " LIMIT 1", base_params)
+        rows = await _rows(
+            context,
+            BASE + ORDER + " LIMIT 1",
+            base_params,
+            operation="balance_observations",
+            mode="latest",
+        )
         history_truncated = False
         if rows:
             latest = rows[0]
@@ -216,6 +237,8 @@ async def owner(
                     + ORDER
                     + " LIMIT 101",
                     family_params,
+                    operation="balance_observations",
+                    mode="range",
                 )
                 history_truncated = len(history) > 100
                 rows.extend(history[:100])
@@ -224,6 +247,8 @@ async def owner(
                         context,
                         BASE + FAMILY + " AND b.observed_at<=:start" + ORDER + " LIMIT 1",
                         family_params,
+                        operation="balance_observations",
+                        mode="at_start",
                     )
                 )
                 rows.extend(
@@ -231,6 +256,8 @@ async def owner(
                         context,
                         BASE + FAMILY + " AND b.observed_at<=:end" + ORDER + " LIMIT 1",
                         family_params,
+                        operation="balance_observations",
+                        mode="at_end",
                     )
                 )
         # Selection decisions and current source control participate in revision
@@ -240,12 +267,14 @@ async def owner(
             "SELECT id,revision,source_account_id,binding_id FROM app.balance_source_choices "
             "WHERE tenant_id=:tenant AND account_id=:account ORDER BY revision DESC LIMIT 1",
             base_params,
+            operation="balance_choice",
         )
         route = await _rows(
             context,
             "SELECT revision,balances_binding_id FROM app.provider_route_revisions "
             "WHERE tenant_id=:tenant AND account_id=:account ORDER BY revision DESC LIMIT 1",
             base_params,
+            operation="balance_route",
         )
         source_control = []
         if rows:
@@ -257,6 +286,7 @@ async def owner(
                 LEFT JOIN app.connection_lifecycle l ON l.tenant_id=source.tenant_id AND l.connection_id=source.connection_id
                 WHERE source.tenant_id=:tenant AND source.id=:source""",
                 {"tenant": context.scope.tenant_id, "source": rows[0]["account_id"]},
+                operation="balance_source_control",
             )
         state = source_control[0] if source_control else {}
         connection_state = (
@@ -329,7 +359,7 @@ async def owner(
         )
     )
     report = aggregate(tuple(values), request, readiness)
-    context.require_scope(selection.tenant)
+    require_reader(context, selection.tenant)
     result = OwnerBalances(
         report,
         selection.scope_key,
@@ -366,7 +396,7 @@ async def owner(
 
 
 async def _reconcile(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     result: OwnerBalances,
     profile: MetricProfile | None,

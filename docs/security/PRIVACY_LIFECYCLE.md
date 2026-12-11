@@ -250,3 +250,14 @@ adds requester-only minimized completion metadata to its existing stable cursor
 page. These changes grant no new financial service access and promise no external
 or backup deletion. See
 [invalidation/rebuild](../architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md).
+
+
+## P2-21 service authority
+
+The limited grant from ADR-028 is separate from source financial-data consent and
+from a human session. Current rights are checked at service start, reads and
+publication. Removing or restoring data quarantines service capabilities before
+worker resumption, including an unchanged suppression head. Erasure includes
+job/claim/context metadata; own export remains minimized to the selected scope.
+Background-grant withdrawal does not remove independent current Owner access.
+Actual lifecycle proof is in the [task report](../implementation/phase-02/reports/P2-21_REPORT.md).

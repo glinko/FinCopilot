@@ -29,3 +29,4 @@ services:
     environment:
       FINCOPILOT_WORKER_DATABASE_URL: postgresql+psycopg://fincopilot_worker:${FINCOPILOT_WORKER_PASSWORD:?}@postgres:5432/fincopilot_demo
       FINCOPILOT_WORKER_BROKER_URL: amqp://fincopilot:${RABBITMQ_PASSWORD:?}@rabbitmq:5672/fincopilot_demo
+      FINCOPILOT_ANALYTICS_DATABASE_URL: postgresql+psycopg://fincopilot_analytics:${FINCOPILOT_ANALYTICS_PASSWORD:?}@postgres:5432/fincopilot_demo

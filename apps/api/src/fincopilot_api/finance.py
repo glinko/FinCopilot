@@ -28,8 +28,17 @@ from fincopilot_financial_domain.money import Money
 from sqlalchemy import RowMapping, text
 from sqlalchemy.exc import DBAPIError
 
+from fincopilot_api.analytics_read_context import (
+    AnalyticsReadContext,
+    reader_execute,
+    require_reader,
+)
 from fincopilot_api.tenancy import TenantAccessDenied, VerifiedTenantTransaction
-from fincopilot_api.workspace_authorization import WorkspaceScope, authorize_source
+from fincopilot_api.workspace_authorization import (
+    WorkspaceScope,
+    authorize_read_source,
+    authorize_source,
+)
 
 
 def check_scope(context: VerifiedTenantTransaction, scope: WorkspaceScope) -> None:
@@ -37,6 +46,10 @@ def check_scope(context: VerifiedTenantTransaction, scope: WorkspaceScope) -> No
         context.require_scope(scope.tenant)
     except TenantAccessDenied:
         raise FinancialAccessDenied("Source access denied") from None
+
+
+def check_read_scope(context: AnalyticsReadContext, scope: WorkspaceScope) -> None:
+    require_reader(context, scope.tenant)
 
 
 def money(row: RowMapping, field: str) -> Money | None:
@@ -106,12 +119,14 @@ async def call(
 
 
 async def get_account(
-    context: VerifiedTenantTransaction, scope: WorkspaceScope, account_id: UUID
+    context: AnalyticsReadContext, scope: WorkspaceScope, account_id: UUID
 ) -> Account:
-    check_scope(context, scope)
+    check_read_scope(context, scope)
     row = (
         (
-            await context.session.execute(
+            await reader_execute(
+                context,
+                "accounts",
                 text(
                     "SELECT * FROM app.accounts WHERE tenant_id=:tenant AND id=:id AND source_workspace_id=ANY(CAST(:ids AS uuid[]))"
                 ),
@@ -127,7 +142,7 @@ async def get_account(
     )
     if row is None:
         raise FinancialAccessDenied("Source access denied")
-    authorize_source(context, scope, row["source_workspace_id"])
+    authorize_read_source(context, scope, row["source_workspace_id"])
     return account_entity(row)
 
 
@@ -210,12 +225,14 @@ WHERE t.tenant_id=:tenant AND t.id=:id AND t.source_workspace_id=ANY(CAST(:ids A
 
 
 async def detail_row(
-    context: VerifiedTenantTransaction, scope: WorkspaceScope, transaction_id: UUID
+    context: AnalyticsReadContext, scope: WorkspaceScope, transaction_id: UUID
 ) -> RowMapping:
-    check_scope(context, scope)
+    check_read_scope(context, scope)
     row = (
         (
-            await context.session.execute(
+            await reader_execute(
+                context,
+                "transaction_detail",
                 text(DETAIL_SELECT),
                 {
                     "tenant": context.scope.tenant_id,
@@ -229,17 +246,19 @@ async def detail_row(
     )
     if row is None:
         raise FinancialAccessDenied("Source access denied")
-    authorize_source(context, scope, row["source_workspace_id"])
+    authorize_read_source(context, scope, row["source_workspace_id"])
     return row
 
 
 async def get_transaction(
-    context: VerifiedTenantTransaction, scope: WorkspaceScope, transaction_id: UUID
+    context: AnalyticsReadContext, scope: WorkspaceScope, transaction_id: UUID
 ) -> Transaction:
-    check_scope(context, scope)
+    check_read_scope(context, scope)
     row = (
         (
-            await context.session.execute(
+            await reader_execute(
+                context,
+                "transaction_detail",
                 text(
                     TRANSACTION_SELECT
                     + "WHERE t.tenant_id=:tenant AND t.id=:id AND t.source_workspace_id=ANY(CAST(:ids AS uuid[]))"
@@ -256,7 +275,7 @@ async def get_transaction(
     )
     if row is None:
         raise FinancialAccessDenied("Source access denied")
-    authorize_source(context, scope, row["source_workspace_id"])
+    authorize_read_source(context, scope, row["source_workspace_id"])
     return transaction_entity(row)
 
 

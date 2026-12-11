@@ -15,9 +15,9 @@ from fincopilot_financial_domain.metric_readiness import (
 from fincopilot_financial_domain.quality import aware
 
 from fincopilot_api import balance_analytics, planning_inputs
+from fincopilot_api.analytics_read_context import AnalyticsReadContext
 from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest, select_owner
 from fincopilot_api.balance_analytics import ReportingCalendar, _rows
-from fincopilot_api.tenancy import VerifiedTenantTransaction
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,7 +36,7 @@ class OwnerLiquidity:
 
 
 async def owner(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     plan_id: UUID,
     evaluated_at: datetime,
@@ -73,6 +73,7 @@ async def owner(
         JOIN app.provider_namespaces n ON(n.tenant_id,n.id)=(c.tenant_id,c.provider_namespace_id)
         WHERE a.tenant_id=:tenant AND a.id=ANY(CAST(:accounts AS uuid[])) ORDER BY a.id LIMIT 26""",
         {"tenant": context.scope.tenant_id, "accounts": list(inputs.account_ids)},
+        operation="liquidity_accounts",
     )
     if len(rows) != len(inputs.account_ids):
         raise FinancialValidation("Current complete planning account scope required")
@@ -122,6 +123,7 @@ async def owner(
                 JOIN app.provider_namespaces n ON(n.tenant_id,n.id)=(c.tenant_id,c.provider_namespace_id)
                 WHERE b.tenant_id=:tenant AND b.id=:id AND b.display_account_id=:account AND b.source_current LIMIT 1""",
                 {"tenant": context.scope.tenant_id, "id": latest.id, "account": row["id"]},
+                operation="liquidity_observation_source",
             )
             if len(sources) != 1 or (sources[0]["provider"], sources[0]["environment"]) != (
                 "mock",

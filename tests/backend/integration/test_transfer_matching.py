@@ -15,6 +15,9 @@ from fincopilot_api.migrate import migration_head
 from fincopilot_api.migrations.versions import (
     p205_0036_transfer_matching as matching_migration,
 )
+from fincopilot_api.migrations.versions import (
+    p221_0049_analytics_collectors as current_collectors,
+)
 from fincopilot_api.settings import load_migration_settings
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
@@ -594,6 +597,8 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         "p221_0045",  # Additive invalidation metadata retains exact matching DDL/ACL.
         "p221_0046",  # Owner guard consolidation owns no matching function/index.
         "p221_0047",  # Private contribution source owns no matching function/index.
+        "p221_0048",  # Job metadata does not replace the matching guard.
+        "p221_0049",  # Scoped guard/ACL is forward restored after sealed DDL.
     }, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)
@@ -778,6 +783,9 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
                         Operations(MigrationContext.configure(db)),
                     )
                     matching_migration.upgrade()
+                if migration_head() == "p221_0049":
+                    db.execute(text(current_collectors.RESTORE_TRANSFER_SQL))
+                    db.execute(text(current_collectors.RESTORE_ACL_SQL))
     with migration_engine.begin() as db:
         guard(db)
         assert functions(db) == before_functions and preserved(db) == before_data

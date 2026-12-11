@@ -177,8 +177,8 @@ or deployed process is enabled automatically.
 
 Actual Owner-context rebuilds reuse canonical recurring/insight producers under
 current source/consent checks and an atomic generation checkpoint. Autonomous
-background financial access remains the proposed ADR-028 decision, not a feature
-of this metadata wrapper. See the
+background financial access is separately authorized by accepted ADR-028 and
+implemented by the separate analytics job factory, never by this metadata wrapper. See the
 [current contract](../architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md) and
 [source-bound task evidence](../implementation/phase-02/reports/P2-21_REPORT.md).
 
@@ -188,3 +188,41 @@ not enroll an event subscription or enable this consumer. A separately authorize
 event setup must verify the current schema, explicitly grant the fixed wrapper
 to its restricted role when needed, and enroll its current principal/subscription.
 No generic configurator, migration or application startup enables it by default.
+
+
+## Limited Sandbox analytics execution
+
+See the [service job contract](../architecture/ANALYTICS_SERVICE_JOBS.md). The
+separate `fincopilot_api.worker.analytics` factory requires an explicitly supplied
+`AnalyticsWorkerConfig` and trusted `AnalyticsJobPolicy` registry. Its database
+login is `fincopilot_analytics`, not the receipt worker or application/migrator.
+No import, application startup or migration enrolls accounts or starts a worker.
+Hosted activation remains a separate authorized operation.
+
+An authenticated Owner application adapter calls `analytics_job_authority.authorize`
+with explicit accounts, report/support dates, policy key and
+`policy.enrollment_bounds(query, supporting_plan_ids=...)`. The adapter must obtain
+actual current Owner authorization; it must not manufacture a Principal or set
+Owner identity from a queued message. Required supporting plans are explicit.
+
+Trusted server startup supplies `{policy.key: policy}` to
+`create_analytics_worker(config, policies)`. `AnalyticsPublisher` publishes only
+four UUID references. `reconcile_and_publish` performs a bounded metadata pass;
+repeated passes converge through stable generation-bound attempts and persisted
+claims. It does not scan a second ledger. A trusted runtime may invoke the pass
+periodically; this change does not add or activate a scheduler.
+
+Private rotating cursors keep unknown-policy grants from starving later grants.
+Scope denial and exhausted retries retire only the exact claim/current generation
+with a closed failure reason; they do not create a successful result. Inspect the
+sanitized failure disposition before changing the trusted registry or renewing
+explicit Owner enrollment. Corrected inputs create a new eligible generation.
+Do not bypass the bounded retry policy by continuously publishing a failed claim.
+
+The isolated harness provides `FINCOPILOT_SCENARIO_ANALYTICS_DATABASE_URL` for
+DB-only tests and `FINCOPILOT_ANALYTICS_DATABASE_URL` for broker tests. Fresh
+credentials stay in private temporary configuration. The clean-migration profile
+also verifies installation without the optional analytics login. Worker tests
+require real persistent delivery, child loss after commit/before acknowledgement,
+replacement processing and zero permitted skips. SQL/task/retry deadlines retain
+their existing limits. Load/1M remains deferred, not a passing result.

@@ -81,7 +81,12 @@ def main(
     # A separate alias enables restricted DB-only source scenarios without
     # waking the broker-only tests guarded by FINCOPILOT_WORKER_DATABASE_URL.
     values["FINCOPILOT_SCENARIO_WORKER_PASSWORD"] = secrets.token_hex(32)
-    STACK.PASSWORDS = (*STACK.PASSWORDS, "FINCOPILOT_SCENARIO_WORKER_PASSWORD")
+    values["FINCOPILOT_SCENARIO_ANALYTICS_PASSWORD"] = secrets.token_hex(32)
+    STACK.PASSWORDS = (
+        *STACK.PASSWORDS,
+        "FINCOPILOT_SCENARIO_WORKER_PASSWORD",
+        "FINCOPILOT_SCENARIO_ANALYTICS_PASSWORD",
+    )
     compose_file = STACK.ROOT / "infrastructure/compose/backend-test.yaml"
     # The test image carries the same source/locks plus test-only dependencies.
     print("Building the local backend test image from the current source.", flush=True)
@@ -170,6 +175,8 @@ def main(
                     "tests/backend/integration/test_relationship_http.py",
                     "tests/backend/integration/test_contribution_batches.py",
                     "tests/backend/integration/test_analytics_rebuild.py",
+                    "tests/backend/integration/test_analytics_jobs.py",
+                    "tests/backend/integration/test_reconciliation.py::test_scoped_reference_constraints_and_concurrent_parent_deletion",
                     "tests/backend/integration/test_analytics_authority.py",
                     "tests/backend/integration/test_contribution_source.py",
                     "tests/backend/integration/test_analytics_lifecycle_http.py",
@@ -191,6 +198,7 @@ def main(
                     "tests/backend/integration/test_analytics_authority.py",
                     "tests/backend/integration/test_contribution_source.py",
                     "tests/backend/integration/test_analytics_rebuild.py",
+                    "tests/backend/integration/test_analytics_jobs.py",
                     "tests/backend/integration/test_contribution_batches.py",
                     "tests/backend/integration/test_reconciliation.py::test_scoped_reference_constraints_and_concurrent_parent_deletion",
                 ],
@@ -237,7 +245,10 @@ def main(
                             "environment": {
                                 "FINCOPILOT_SCENARIO_WORKER_DATABASE_URL": "postgresql+psycopg://fincopilot_worker:"
                                 + values["FINCOPILOT_SCENARIO_WORKER_PASSWORD"]
-                                + "@postgres:5432/fincopilot_demo"
+                                + "@postgres:5432/fincopilot_demo",
+                                "FINCOPILOT_SCENARIO_ANALYTICS_DATABASE_URL": "postgresql+psycopg://fincopilot_analytics:"
+                                + values["FINCOPILOT_SCENARIO_ANALYTICS_PASSWORD"]
+                                + "@postgres:5432/fincopilot_demo",
                             }
                         }
                     }
@@ -266,10 +277,32 @@ def main(
                 timeout=timeout,
             )
 
-        def start_runner(*, worker=True):
+        def start_runner(*, worker=True, analytics=True):
             # Same least-privilege test login as verify-workers.py, on this
             # nonce-owned fresh tmpfs DB only. No production role is modified.
             ownership()
+            if analytics:
+                compose(
+                    "exec",
+                    "-T",
+                    "postgres",
+                    "psql",
+                    "-U",
+                    "fincopilot_admin",
+                    "-d",
+                    "fincopilot_demo",
+                    "-Xq",
+                    "-v",
+                    "ON_ERROR_STOP=1",
+                    stdin=(
+                        "CREATE ROLE fincopilot_analytics LOGIN NOSUPERUSER NOCREATEDB "
+                        "NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT CONNECTION LIMIT 4 PASSWORD '"
+                        + values["FINCOPILOT_SCENARIO_ANALYTICS_PASSWORD"]
+                        + "'; GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_analytics; "
+                        "GRANT USAGE ON SCHEMA infra TO fincopilot_analytics; "
+                        "GRANT SELECT ON infra.environment_guard TO fincopilot_analytics;\n"
+                    ),
+                )
             if worker:
                 compose(
                     "exec",
@@ -357,7 +390,8 @@ def main(
                     "task-checks",
                     "contributions",
                     "rebuilds",
-                }
+                },
+                analytics=profiles[0][0] != "clean",
             )
             ownership()
             hashes = {
@@ -373,9 +407,23 @@ def main(
             )
             presentation_hashes = {
                 "fincopilot_api." + name: hashlib.sha256(
-                    (STACK.ROOT / "apps/api/src/fincopilot_api" / (name + ".py")).read_bytes()
+                    (
+                        STACK.ROOT
+                        / "apps/api/src/fincopilot_api"
+                        / (name.replace(".", "/") + ".py")
+                    ).read_bytes()
                 ).hexdigest()
-                for name in ("presentation", "presentation_routes")
+                for name in (
+                    "presentation",
+                    "presentation_routes",
+                    "analytics_job_authority",
+                    "analytics_job_runner",
+                    "analytics_read_context",
+                    "worker.analytics",
+                    "tenancy",
+                    "migrations.versions.p221_0048_analytics_job_authority",
+                    "migrations.versions.p221_0049_analytics_collectors",
+                )
             }
             audit += (
                 "; import importlib.util; installed=json.loads("
@@ -600,7 +648,7 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                         "-v",
                         "ON_ERROR_STOP=1",
                         "-c",
-                        "REVOKE ALL ON DATABASE fincopilot_demo FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_app,fincopilot_worker;",
+                        "REVOKE ALL ON DATABASE fincopilot_demo FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_app,fincopilot_worker,fincopilot_analytics;",
                         timeout=30,
                     )
                     output = compose(

@@ -10,7 +10,10 @@ from fincopilot_financial_domain.history_coverage import MOCK_ORIGIN
 from fincopilot_financial_domain.quality import AccountEvidence, aware
 from sqlalchemy import text
 
-from fincopilot_api.tenancy import VerifiedTenantTransaction
+from fincopilot_api.analytics_read_context import (
+    AnalyticsReadContext,
+    require_reader,
+)
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -108,10 +111,10 @@ class HistoryEvidence:
         )
 
 
-async def current(context: VerifiedTenantTransaction, account_id: UUID) -> HistoryEvidence:
-    context.require_scope(context.scope)
+async def current(context: AnalyticsReadContext, account_id: UUID) -> HistoryEvidence:
+    require_reader(context, context.scope)
     value = await context.session.scalar(
         text("SELECT app.analytics_history_evidence(:account)"), {"account": account_id}
     )
-    context.require_scope(context.scope)
+    require_reader(context, context.scope)
     return HistoryEvidence.from_database(value)

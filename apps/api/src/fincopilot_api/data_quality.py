@@ -23,9 +23,15 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from fincopilot_api import attribution, finance, taxonomy
+from fincopilot_api.analytics_read_context import (
+    AnalyticsReadContext,
+    reader_execute,
+    reader_scalar,
+    require_reader,
+)
 from fincopilot_api.telemetry.events import measured
 from fincopilot_api.tenancy import VerifiedTenantTransaction
-from fincopilot_api.workspace_authorization import WorkspaceScope, resolve_scope
+from fincopilot_api.workspace_authorization import WorkspaceScope, resolve_read_scope
 
 MAX_ACCOUNTS = 25
 MAX_RECORDS = 100
@@ -119,7 +125,7 @@ class CollectedQuality:
 
 
 async def _collect(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     scope: WorkspaceScope,
     request: Request,
     *,
@@ -140,8 +146,8 @@ async def _collect(
         raise ValueError("Invalid internal account selection")
     if currency is not None and currency not in {"USD", "EUR"}:
         raise ValueError("Invalid internal currency selection")
-    finance.check_scope(context, scope)
-    fresh = await resolve_scope(
+    finance.check_read_scope(context, scope)
+    fresh = await resolve_read_scope(
         context, scope.mode, list(scope.workspace_ids) if scope.workspace_ids else None
     )
     if fresh.workspace_ids != scope.workspace_ids:
@@ -163,17 +169,27 @@ async def _collect(
         )
         params["selected_currency"] = currency
     try:
-        rows = (await context.session.execute(text(accounts_sql), params)).mappings().all()
+        rows = (
+            (await reader_execute(context, "quality_accounts", text(accounts_sql), params))
+            .mappings()
+            .all()
+        )
         account_overflow = len(rows) > MAX_ACCOUNTS
         selected = rows[:MAX_ACCOUNTS]
         ids = [r["id"] for r in selected]
         if ids:
-            await context.session.execute(
-                text("SELECT app.quality_lock(CAST(:accounts AS uuid[]))"), {"accounts": ids}
+            await reader_scalar(
+                context,
+                text("SELECT app.quality_lock(CAST(:accounts AS uuid[]))"),
+                {"accounts": ids},
             )
             # Re-read under the locked authorization/identity roots. Never use
             # pre-lock timestamps/metadata after a concurrent source change.
-            rows = (await context.session.execute(text(accounts_sql), params)).mappings().all()
+            rows = (
+                (await reader_execute(context, "quality_accounts", text(accounts_sql), params))
+                .mappings()
+                .all()
+            )
             if [r["id"] for r in rows[:MAX_ACCOUNTS]] != ids or (
                 len(rows) > MAX_ACCOUNTS
             ) != account_overflow:
@@ -181,7 +197,9 @@ async def _collect(
             selected = rows[:MAX_ACCOUNTS]
             records = (
                 (
-                    await context.session.execute(
+                    await reader_execute(
+                        context,
+                        "quality_records",
                         text(RECORDS),
                         {**params, "accounts": ids, "start": request.start, "end": request.end},
                     )
@@ -222,7 +240,9 @@ async def _collect(
             if category_raw is not None:
                 enrichment = (
                     (
-                        await context.session.execute(
+                        await reader_execute(
+                            context,
+                            "enrichment_metadata",
                             text(ENRICHMENT),
                             {
                                 "tenant": context.scope.tenant_id,
@@ -370,7 +390,7 @@ async def _collect(
             )
             for unit, (a, t) in sorted(grouped.items())
         )
-        context.require_scope(scope.tenant)
+        require_reader(context, scope.tenant)
         revision = hashlib.sha256(
             json.dumps(
                 [

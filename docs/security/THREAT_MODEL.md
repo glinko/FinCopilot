@@ -320,6 +320,19 @@ with a failed final checkpoint. Input hooks exclude automatic output upserts to
 prevent endless refresh loops. Separate workspace epochs avoid a tenant-wide
 financial-change counter across unrelated owners. Restore quarantine and its
 old-event cutoff prevent restored metadata from reviving stale authority.
-Autonomous financial service delegation remains proposed ADR-028; metadata-only
-delivery is not proof of a safe background financial executor. Actual restricted
+The maintainer accepted bounded Sandbox service delegation in ADR-028;
+metadata-only delivery is not proof of its actual implementation. Actual restricted
 role, race and recovery evidence belongs in the P2-21 report.
+
+
+The separate service has no canonical table SELECT/DML. Actual-login registry,
+Owner grant, claim/lease and transaction-bound SQL descriptors gate closed reads.
+Normal human getters return null even when the service sets forged identity
+settings. The Python capability additionally seals its issued session, namespace,
+policy and clock so copied contexts cannot alter financial evidence identities.
+Repeatable Read plus locked rights roots and final epoch CAS prevent preflight/
+projection races. Deferred automatic-history constraints prevent partial effects
+from committing without the matching completed job/principal/claim. Scope guards
+apply before data reads; missing support history or plans is denied rather than
+silently widening the grant or manufacturing complete evidence. These controls
+require actual restricted-role, concurrency and restore proof in the task report.

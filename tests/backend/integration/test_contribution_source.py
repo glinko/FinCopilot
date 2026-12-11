@@ -7,6 +7,7 @@ import pytest
 from financial_fixture import tenant_transaction
 from fincopilot_api import economic_contributions, finance
 from fincopilot_api.migrations.versions import p221_0047_contribution_source as migration
+from fincopilot_api.migrations.versions import p221_0049_analytics_collectors as current_collectors
 from fincopilot_api.workspace_authorization import resolve_scope
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -30,11 +31,18 @@ PRIVATE = "SELECT app.contribution_source(CAST(:workspaces AS uuid[]),CAST(:acco
 
 def guard(db, ledger):
     database_guard(db, ledger)
-    assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == migration.revision
+    assert (
+        db.scalar(text("SELECT version_num FROM app.alembic_version"))
+        == current_collectors.revision
+    )
 
 
 def install(engine, ledger, definition):
-    assert definition in (migration.LEGACY_SOURCE_SQL, migration.SOURCE_SQL)
+    assert definition in (
+        migration.LEGACY_SOURCE_SQL,
+        migration.SOURCE_SQL,
+        current_collectors.RESTORE_CONTRIBUTION_SOURCE_SQL,
+    )
     with engine.begin() as db:
         guard(db, ledger)
         db.execute(text(definition))
@@ -110,11 +118,15 @@ async def test_private_contribution_source_matches_legacy_frames_and_preserves_p
                 )
             before = await bank_digest(ledger, migration_engine, accounts, ids)
             results = []
-            for definition in (migration.LEGACY_SOURCE_SQL, migration.SOURCE_SQL):
+            for definition in (
+                migration.LEGACY_SOURCE_SQL,
+                migration.SOURCE_SQL,
+                current_collectors.RESTORE_CONTRIBUTION_SOURCE_SQL,
+            ):
                 install(migration_engine, ledger, definition)
                 assert metadata(migration_engine, ledger) == saved
                 results.append(await frames(ledger, selected, ids))
-            assert results[0] == results[1]
+            assert results[0] == results[1] == results[2]
             raw = results[1][0]
             assert [row["posting"]["id"] for row in raw] == [str(identity) for identity in ids]
             assert raw[0]["posting"]["amount_minor"] == ("-12000" if corrected else "-10000")
@@ -126,7 +138,7 @@ async def test_private_contribution_source_matches_legacy_frames_and_preserves_p
             )
             assert await bank_digest(ledger, migration_engine, accounts, ids) == before
     finally:
-        install(migration_engine, ledger, migration.SOURCE_SQL)
+        install(migration_engine, ledger, current_collectors.RESTORE_CONTRIBUTION_SOURCE_SQL)
     assert metadata(migration_engine, ledger) == saved
 
 
@@ -150,7 +162,11 @@ async def test_private_contribution_source_retains_scope_consent_and_historical_
     base = params(selected, (canonical_id,))
     saved = metadata(migration_engine, ledger)
     try:
-        for definition in (migration.LEGACY_SOURCE_SQL, migration.SOURCE_SQL):
+        for definition in (
+            migration.LEGACY_SOURCE_SQL,
+            migration.SOURCE_SQL,
+            current_collectors.RESTORE_CONTRIBUTION_SOURCE_SQL,
+        ):
             install(migration_engine, ledger, definition)
             async with tenant_transaction(ledger[0], ledger[1]) as context:
                 raw = await context.session.scalar(text(LEGACY), base)
@@ -166,9 +182,13 @@ async def test_private_contribution_source_retains_scope_consent_and_historical_
             await denied(ledger, {**base, "transaction": canonical_id}, statement=PRIVATE)
             assert metadata(migration_engine, ledger) == saved
         await clear_financial_consent(ledger[0], ledger[1], ledger[3].id)
-        for definition in (migration.LEGACY_SOURCE_SQL, migration.SOURCE_SQL):
+        for definition in (
+            migration.LEGACY_SOURCE_SQL,
+            migration.SOURCE_SQL,
+            current_collectors.RESTORE_CONTRIBUTION_SOURCE_SQL,
+        ):
             install(migration_engine, ledger, definition)
             await denied(ledger, base)
     finally:
-        install(migration_engine, ledger, migration.SOURCE_SQL)
+        install(migration_engine, ledger, current_collectors.RESTORE_CONTRIBUTION_SOURCE_SQL)
     assert metadata(migration_engine, ledger) == saved

@@ -20,6 +20,7 @@ from fincopilot_financial_domain.recurring_series import (
 from pydantic import Field, StrictBool, model_validator
 
 from fincopilot_api import economic_contributions, income_cashflow
+from fincopilot_api.analytics_read_context import AnalyticsReadContext, reader_scalar
 from fincopilot_api.analytics_scope import (
     OwnerSelection,
     current_owner,
@@ -115,9 +116,7 @@ def _params(selection: OwnerSelection) -> dict[str, object]:
     return {"workspaces": list(selection.query.workspace_ids)}
 
 
-async def _selected(
-    context: VerifiedTenantTransaction, selection: OwnerSelection
-) -> OwnerSelection:
+async def _selected(context: AnalyticsReadContext, selection: OwnerSelection) -> OwnerSelection:
     selection = await current_owner(context, selection)
     if not 1 <= len(selection.account_ids) <= 25 or selection.query.basis != "account_activity":
         raise FinancialValidation("Select a bounded account-activity recurrence scope")
@@ -134,7 +133,7 @@ def _visible(selection: OwnerSelection, value: SeriesView) -> SeriesView:
 
 
 async def snapshot(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     account: UUID,
     transactions: tuple[UUID, ...],
@@ -142,7 +141,7 @@ async def snapshot(
     selection = await _selected(context, selection)
     if account not in selection.account_ids:
         raise FinancialAccessDenied("Recurring source outside selected accounts")
-    value = await scalar(
+    value = await reader_scalar(
         context,
         "SELECT app.recurring_snapshot(CAST(:workspaces AS uuid[]),:account,CAST(:transactions AS uuid[]))",
         {**_params(selection), "account": account, "transactions": list(transactions)},
@@ -162,7 +161,7 @@ def _candidate(value: Candidate, request: DetectionRequest) -> dict[str, Any]:
 
 
 async def refresh(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     evaluated_at: datetime,
     *,
@@ -221,7 +220,7 @@ async def refresh(
     )
     hints = []
     for value in window.items:
-        raw_hint = await scalar(
+        raw_hint = await reader_scalar(
             context, "SELECT app.recurring_hint(:target)", {"target": value.record.posting.id}
         )
         if raw_hint is not None:
@@ -257,7 +256,7 @@ async def refresh(
         source_proof = await snapshot(
             context, selection, candidate.account_id, candidate.transaction_ids
         )
-        raw = await scalar(
+        raw = await reader_scalar(
             context,
             "SELECT app.recurring_put(CAST(:workspaces AS uuid[]),:account,CAST(:transactions AS uuid[]),CAST(:candidate AS jsonb),:evidence)",
             {

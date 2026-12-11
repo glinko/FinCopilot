@@ -25,10 +25,15 @@ from fincopilot_financial_domain.quality import Request, aware
 from sqlalchemy import text
 
 from fincopilot_api import data_quality, economic_contributions
-from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest, scalar
-from fincopilot_api.tenancy import VerifiedTenantTransaction
+from fincopilot_api.analytics_read_context import (
+    AnalyticsReadContext,
+    reader_execute,
+    reader_scalar,
+    require_reader,
+)
+from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest
 from fincopilot_api.transfer_matching import PARAMETERS, PERIOD, parameters
-from fincopilot_api.workspace_authorization import resolve_scope
+from fincopilot_api.workspace_authorization import resolve_read_scope
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,13 +49,13 @@ class OwnerCashflow:
 
 
 async def _proofs(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     ids: tuple[UUID, ...],
 ) -> tuple[RelationshipEvidence, ...]:
     if not ids:
         return ()
-    raw = await scalar(
+    raw = await reader_scalar(
         context,
         "SELECT app.contribution_inputs("
         + PARAMETERS
@@ -86,7 +91,7 @@ async def _proofs(
 
 
 async def _readiness(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     evaluated_at: datetime,
     profile: MetricProfile | None,
@@ -99,7 +104,7 @@ async def _readiness(
     q = selection.query
     inputs = await data_quality._collect(
         context,
-        await resolve_scope(context, "unified", list(q.workspace_ids)),
+        await resolve_read_scope(context, "unified", list(q.workspace_ids)),
         Request(q.start, q.end_exclusive - timedelta(days=1), evaluated_at, "account_overview"),
         trusted_history=True,
         selected_accounts=selection.account_ids if cash_accounts is None else cash_accounts,
@@ -147,7 +152,7 @@ async def _readiness(
 
 
 async def owner(
-    context: VerifiedTenantTransaction,
+    context: AnalyticsReadContext,
     selection: OwnerSelection,
     evaluated_at: datetime,
     *,
@@ -209,7 +214,9 @@ async def owner(
     # Read actual canonical metadata under the same current Owner/source locks.
     cash_accounts = tuple(
         (
-            await context.session.execute(
+            await reader_execute(
+                context,
+                "cash_accounts",
                 text("""SELECT id FROM app.accounts
       WHERE tenant_id=:tenant AND id=ANY(CAST(:ids AS uuid[])) AND account_type IN('checking','savings') ORDER BY id"""),
                 {"tenant": context.scope.tenant_id, "ids": list(selection.account_ids)},
@@ -245,7 +252,7 @@ async def owner(
         cash_proof,
         relationships=relationships,
     )
-    context.require_scope(selection.tenant)
+    require_reader(context, selection.tenant)
     return OwnerCashflow(
         income,
         cash,
