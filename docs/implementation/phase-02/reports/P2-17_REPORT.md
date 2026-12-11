@@ -117,3 +117,40 @@ USR-15-AC1/2/3 (one engine, source/uncertainty provenance and consistent tables;
 no automatic external AI). These remain integration
 checks of the assigned consumer; other assigned delivery owners are not closed.
 Native/UI/actual identity criterion results will be appended after execution.
+
+## Native follow-up before final closure
+
+The first native browser carriers exposed locator defects and an actual React
+commit/proof race; the latter now waits for parent/child layout commit rather than
+a frame callback. Frozen failed carriers remain available under private
+`p21727-r1` through `p21727-r10` native records; none is rewritten as a pass.
+
+R8 proved a real three-report latency defect on the fresh synthetic Unified
+Owner: spending returned HTTP200 after5657ms, then cashflow was cancelled at the
+existing total12second bound. No statement/lock-timeout category was found.
+The final consumer uses two existing Owner DTOs, balances and cashflow, and renders
+canonical nested spending directly. Bounded current-version headers now avoid
+irrelevant detail hydration without changing source pagination, financial rules,
+RLS, migration bodies or SQL/client deadlines. Header-window digest v2 invalidates
+old cache records; missing current-version metadata fails closed.
+
+R9 at afc5a2c86663326dd4800a1fffa4f3a4068bc9a2 passed1598 Python units and258 actual
+PostgreSQL task cases, including the two new regressions. Its exact profile guard
+correctly rejected the unregistered new test names, so this is not a successful
+exported PostgreSQL profile. The registry now retains every old identity and adds
+exactly those two: backend256→258 and worker368→370. The latter is an inventory,
+not a fresh worker run. Twelve exporter control tests passed locally.
+
+R10 at720c4080da8ae606728a136d292a3b17bca5f340 rendered actual Unified and retained
+the same DOM/context through focus and16seconds including a session poll. It then
+failed at an extra direct helper GET/session, which bypassed the application's
+request queue and returned503 during a report refresh. The fixture now checks
+the real successful UI session response and selected organization instead of
+injecting a parallel probe. Background report refresh retains editable filter
+drafts but serializes Apply; first/error queries can still be narrowed. All six
+view regressions and TypeScript checks passed locally after this correction.
+
+Final full current-source native checks, validated258-case PostgreSQL export,
+actual OIDC/focus/poll/EUR flow, frontend build and38-browser run remain pending
+at this checkpoint. No step closure, new hosted activation, merge or deployment
+is implied by these partial results. Load testing remains deferred.
