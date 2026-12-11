@@ -1,9 +1,10 @@
 # ADR-028 — Limited Sandbox authority for background analytics jobs
 
-Status: **Proposed; maintainer decision pending.** Date: 2026-12-11.
+Status: **Accepted by maintainer, limited Sandbox scope.** Date: 2026-12-11.
 Task: P2-21. Audited base:22a4a51; current schema p219_0044.
-This proposal grants no implementation of the affected delegation until accepted,
-and no production, deployment, provider or phase acceptance.
+The maintainer authorizes implementation of the bounded delegation below.
+Implementation and passing evidence remain separate from this decision; no
+production, deployment, provider activation or phase acceptance is granted.
 
 ## Actual gap and alternatives
 
@@ -19,7 +20,7 @@ deliver autonomous background discovery. Duplicating financial/proof engines,
 passing an app/migrator connection to a worker, creating a fake human transaction
 or putting financial snapshots/credentials in broker messages are rejected.
 
-## Proposed bounded decision
+## Accepted bounded decision
 
 For explicitly enrolled **synthetic Sandbox only** jobs:
 
@@ -88,10 +89,13 @@ They must integrate with these current generation hooks when actually delivered.
 
 ## Decision record
 
-Pending maintainer answer. No acceptance is inferred from elapsed time or from
-the general continuation request. If accepted, record the actual scope/answer
-here and implement only this bounded Sandbox service contract; normal verified
-step completion then applies without a redundant second step approval.
+On 2026-12-11 the maintainer answered the specific linked ADR question:
+“Да, ограниченный Sandbox-контекст по ADR-028”. This explicitly authorizes the
+limited service contract in this document. The metadata/Owner implementation at
+3dff204 predates the service implementation; its passing subsets are not service
+evidence. Continue full P2-21 with actual restricted-role, canonical-effects and
+lifecycle tests. Normal verified step completion applies after the approved
+contract and required checks are satisfied, without a redundant step approval.
 
 ## Read-only implementation audit for the proposed bridge
 
@@ -115,4 +119,5 @@ Human-only mutation interfaces stay human-only. Existing automatic
 execution requires separate job/principal provenance and a null human actor;
 manual confirmation history must remain unchanged. Direct canonical SELECT-star
 and balance proof-blob paths require explicit safe projections before claiming
-minimum-column service access. No code or role in this bridge is approved yet.
+minimum-column service access. The maintainer approval above now covers this bounded bridge; source changes and
+actual restricted-role evidence must still establish its implementation.

@@ -3,11 +3,13 @@
 ## Status, scope and ownership
 
 Status: in_progress. Explicit maintainer assignment after accepting P2-19.
-Current verified checkpoint:28 strict PG diagnostics and1682Python units at
-11a5c9c (schema46); full worker regression then returned429passed/1failed.
-The confirmed legacy100 SQL deadline requires the compatible private-source47
-repair below; clean/recovery and actual OIDC stages have not run at this source. ADR-028 is proposed/pending, not implemented; the complete
-autonomous-job requirement and P2-21 closure are not claimed.
+Current implementation/tested revision:3dff2045f3a9c5f73e606da7ed4217b31876c073
+(schema47; R8). Strict30 PG diagnostics and1682Python units pass with0skips.
+Full worker regression returns431passed/1failed: supported legacy100 source
+query still exceeds its1500ms SQL deadline. Independent clean/recovery and actual OIDC pass at that frozen baseline; they
+do not convert the failed full profile into a pass. The maintainer subsequently
+approved ADR-028 explicitly; bounded service implementation now continues under
+that decision. Complete P2-21 closure is not claimed.
 Branch:codex/p2-21-event-rebuild; worktree:
 C:/Users/admin/.codex/worktrees/p221-events/FinCopilot. Base22a4a51a36e7eb0e54b033233166198ce0165bc3; clean initial status. Parent P2-19 source/history,
 main and original dirty checkout are preserved. No push/merge/deployment/phase
@@ -109,7 +111,7 @@ USR-07/09/12 and OPD-25 lifecycle criteria. No requirement is marked passed by a
 agent summary or by comparing two no-op fresh reads. Current state: audit/baseline
 and concrete bounded delegation proposal; implementation/native proof pending.
 
-## Current independent implementation checkpoint
+## Initial independent implementation checkpoint (historical)
 
 Migration45 and current-Owner wrappers/coordinator are implemented, pending native
 verification. Private FORCE-RLS workspace/configuration generations invalidate
@@ -189,7 +191,7 @@ agent independently reviewed the remaining plumbing without finding another
 defect. Original failed source/log/status remain private; no passing receipt was
 exported. SQL deadlines, assertions and evidence inventories were not weakened.
 
-## Current native evidence — independent authorized slice
+## First native evidence — independent authorized slice (historical)
 
 Frozen Linux source:b78bfd8d1fffe20db1818c188473b04f92555edf.
 Source digest:10d6268f8f373e0ad758eaffddd20d9d8efffd8230a4de0cd5813498ba979b46.
@@ -449,3 +451,138 @@ financial epoch or new migration is necessary for that independent audience.
 The empty-workspace erasure test positively proves an existing completion is
 removed and a sibling is retained. It does not alone prove deletion of a
 pre-existing notice, because no notice is created in that empty workspace.
+
+
+## R8 current source-bound results and remaining supported-path defect
+
+Frozen source:3dff2045f3a9c5f73e606da7ed4217b31876c073; source tree digest:
+902e4ed1da84cfd3499b99e68ec6a9ee37c8f6eb645fb8b74810ebfb6f2632c7.
+Existing isolated Linux dev test environment, current API/domain source path;
+review deployment is untouched. No load/1M, GitHub Actions, push, merge or deploy.
+
+- `python scripts/verify-backend.py --isolated-only --rebuild-checks --evidence-dir <private-dir>`:
+  exit0,30passed/180.35s,0skips,248.24s complete stage; strict source-bound receipt
+  verified. This includes unchanged legacy100 equivalence in this diagnostic
+  context, old/current guard/source parity, protected manual decisions, current
+  configuration, lifecycle and actual concurrent FK blocking.
+- `python scripts/ci-check.py python`: exit0/174.27s. Actual1682units/113.11s,
+  0skips; MyPy199source files, Ruff,304format-checked files with93unchanged
+  approved legacy-debt files and applied migration immutability; repository172,
+  proxmox22 and infrastructure26 unittest cases pass.
+- `python scripts/verify-workers.py --task-checks --evidence-dir <private-dir>`:
+  exit1/1348.49s complete stage;431passed/1failed in1273.69s. Every previous case
+  remains selected; no successful full worker receipt is exported. The sole
+  failure is the same unchanged100-source legacy comparison, SQLSTATE57014.
+  Current diagnostic subset is not a substitute for this failed full profile.
+
+The sanitized R8 context chain is finance_lock_transaction_pre_reconciliation,
+finance_lock_transaction, attribution_lock, economic_snapshot, economic_value,
+contribution_inputs, selection count100. This locates cumulative statement-budget
+exhaustion in a relationship-value path, not proof that its innermost indexed
+lookup is slow. Source47 avoids discarded fields for contribution_source; the
+unchanged economic_value still builds current relationship proof snapshots.
+The fixture defines six links encountered at both endpoints. Individual costs,
+lock waits, planner behavior and accumulated-fixture effects are not yet measured.
+Existing exact tenant/id, version, membership/consent and source/target indexes
+were inspected; no missing-index cause is established.
+
+Independent reviewers confirm this reference is not obsolete/test-only: current
+income proofs and recurring snapshots can reach100 sources. Its exact graph,
+raw JSON, digest, Money, negative cases and1500ms/1000ms statement/lock limits
+must remain. No retry-until-green, speculative index or next guard replacement
+is made. All431 other actual cases pass, including the new source/Owner tests and
+observed FK/23503 repair, but full functional/deadline evidence remains incomplete.
+
+## Remaining decisions and bounded handoff
+
+1. Maintainer answer for proposed ADR-028 is still pending. Existing transport
+   role cannot read financial data; metadata/Owner implementation does not grant
+   or simulate autonomous service authority. Resolve the actual service access
+   contract before the affected implementation. AGENTS.md section12 applies.
+2. Before a further SQL repair, obtain one bounded timing/wait/plan diagnosis on
+   the same100-source/six-link graph, comparing fresh and representative existing
+   test state. Observe only fixed function names, counts, elapsed times, SQLSTATE
+   and wait types; no query text, financial values or source identifiers in public
+   evidence. Measure current public relationship reads and normal25 batches,
+   retain the original100 query and original deadlines. A failed test must remain
+   failed even when extra diagnostics succeed. Do not start another full20-minute
+   run without a measured compatible candidate.
+3. Independent clean/upgrade/protected-restore and actual OIDC checks run on the
+   same frozen R8 source. Record their separate actual outcomes below. They do
+   not close either the failed full regression or the absent autonomous producer.
+
+Status remains in_progress, not implementer_verified/completed/review-ready.
+P2-49 future publishers and load/1M remain documented follow-ups, not invented
+mandatory sequencing barriers. No next task or phase is dispatched by this run.
+
+
+## Independent R8 migration/recovery and identity environment evidence
+
+`python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir <private-dir>`
+passes exit0/224.11s at the same frozen3dff204 source. Strict backend-clean,
+backend-recovery and backend-privacy-restore receipts each contain one actual
+passing case,0skips (pytest3.39s/1.90s/22.91s). The full harness also completes its
+owned dump/restore, presentation/privacy suppression replay and cleanup flows;
+this successful stage is independent of the failed worker profile.
+
+The first actual identity invocation exits1/0.22s before resources/browser:
+existing2GiB minimum free-disk guard refuses startup. Own obsolete source copies
+are removed only after exact clean Git/ancestor/retained-bundle checks; original
+source commits, all bundles and private failure logs remain reproducible. Two
+unused disposable P2-21 test images are removed by exact image ID only after
+no-container-reference and installed current47 source hash verification. No
+shared deployment image/container/volume or global Docker prune is touched.
+Free disk becomes2281111552bytes, above unchanged2147483648byte guard.
+
+The subsequent isolated identity attempt exits1/265.48s with browser failure;
+the backend-only checkout has no installed Playwright dependency, confirmed by
+ERR_MODULE_NOT_FOUND on a captured import (no raw failure payload printed).
+The existing P2-19 dependency installation has identical pnpm-lock.yaml and both
+root/web manifests. Its verified web node_modules is linked as a locally ignored
+test dependency; no package, browser, product source, lock or assertion changes.
+The exact dependency link is the only local ignore addition; source binding
+again requires a clean checkout. The browser import now exits0. A separate
+identity-after-dependency run records its own result, preserving both earlier
+failed invocation logs/statuses. No OIDC pass is inferred from environment repair.
+
+Local current `python scripts/export-openapi.py --check` exits0: exported schema
+matches actual backend. Repository syntax/hygiene exits0/no errors (1154text and
+6binary/large files at that checkpoint). No HTTP surface/client regeneration is
+needed for these internal functions. Documentation now explicitly distinguishes
+metadata45 forward repair from46/47 exact function-body rollback.
+
+
+## Maintainer approval and full bounded service implementation
+
+On2026-12-11 the maintainer answers the exact pending ADR-028 question:
+“Да, ограниченный Sandbox-контекст по ADR-028”. ADR status is now accepted within
+its existing synthetic-only bounds. Earlier pending statements describe their
+historical checkpoints; no production/deployment/provider or phase acceptance
+is inferred. Full P2-21 continues with three agents and root coordination.
+
+The pre-service R8 identity-after-dependency run passes exit0/479.24s. Actual
+Keycloak OIDC/PKCE, registration/no enrollment, A/B selection/stale-proof/CSRF,
+Owner/recipient/admin isolation, personal/household/two-business/Unified scopes,
+settings/drafts/scroll, all-phase progress/feedback, Modern persistence/parity/
+protected fallback, logout/Redis TTL and fresh privacy reauthentication/export
+flows complete. Source binding remains clean and unchanged3dff204. The retained
+[metadata baseline evidence](P2-21_METADATA_BASELINE_EVIDENCE.json) separates these
+actual successes and all earlier failures; it explicitly records failedfull432.
+This is a pre-service baseline, never final service or task completion evidence.
+
+New ownership: authority agent owns additive48 registry/enrollment/job/claim/
+verified-service context; contracts agent owns additive49 closed minimal readers,
+scoped canonical body adapters and automatic executor provenance plus necessary
+shared Python readers; tests agent owns new service unit/integration tests and
+one bounded legacy timing diagnostic. Root owns human context's compatible read
+alias, separate worker/config/policy runner, isolated harness bootstrap, shared
+head/inventory integration, documentation and final source-bound checks. Applied
+45/46/47 and predecessor history remain unchanged. No concurrent migration edits.
+
+The genuine service context is not a VerifiedTenantTransaction or human Principal;
+human require_scope always denies it. Service has no canonical table SELECT/DML,
+only fixed minimum-column read operations and protected automatic writers. Normal
+human actor getter remains null; authorizer/actual executor/job are explicit.
+Ordinary source changes invalidate attempts; Owner/consent/source-right/principal/
+restore changes irreversibly quarantine enrollment. No new service is activated
+on the shared review deployment. Load remains deferred.

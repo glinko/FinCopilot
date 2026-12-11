@@ -1,0 +1,303 @@
+{
+  "source_binding": {
+    "source_commit": "3dff2045f3a9c5f73e606da7ed4217b31876c073",
+    "source_digest": "902e4ed1da84cfd3499b99e68ec6a9ee37c8f6eb645fb8b74810ebfb6f2632c7"
+  },
+  "native_checkout": "/srv/fincopilot/p221-api-r8-verification",
+  "task_state": "in_progress",
+  "verified_scope": "metadata invalidation and current Owner canonical rebuild; autonomous service authority not implemented",
+  "pending_decision": null,
+  "load_tests": "maintainer_deferred",
+  "full_regression_passed": false,
+  "remaining_runtime_defect": "Legacy100 supported contribution reference SQLSTATE57014; 431 passed and1 failed; no successful full worker receipt",
+  "stages": [
+    {
+      "name": "rebuilds",
+      "exit": 0,
+      "seconds": 248.24,
+      "mode": "fresh"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 174.27,
+      "mode": "fresh"
+    },
+    {
+      "name": "workers",
+      "exit": 1,
+      "seconds": 1348.49,
+      "mode": "fresh"
+    },
+    {
+      "name": "migrations",
+      "exit": 0,
+      "seconds": 224.11,
+      "mode": "fresh"
+    },
+    {
+      "name": "identity",
+      "exit": 1,
+      "seconds": 0.22,
+      "mode": "fresh"
+    },
+    {
+      "name": "identity-after-cleanup",
+      "exit": 1,
+      "seconds": 265.48,
+      "mode": "fresh"
+    },
+    {
+      "name": "identity-after-dependency",
+      "exit": 0,
+      "seconds": 479.24,
+      "mode": "fresh"
+    }
+  ],
+  "receipts": [
+    {
+      "cases": 30,
+      "diagnostics_retained": false,
+      "identities_sha256": "a819d5575e70ceb8bd8c2e0b87debe2476e0b75d6f3cd80ac3a46d1e1e523a39",
+      "profile": "backend-rebuilds",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "3dff2045f3a9c5f73e606da7ed4217b31876c073",
+      "source_digest": "902e4ed1da84cfd3499b99e68ec6a9ee37c8f6eb645fb8b74810ebfb6f2632c7",
+      "strict_profile_validated": true,
+      "validator_sha256": "6772451dc1a59113f4c4f7be4f54e7f277548436cc64319aa4aaa138d37c6417",
+      "xml_sha256": "e75f3eee47b2b0cf999739383d8c294b358af01b1e7229503d2716ecf94da0f3"
+    },
+    {
+      "cases": 1,
+      "diagnostics_retained": false,
+      "identities_sha256": "6d4856e8dfcbd2e1dccc05fe5a34bdd5c4e50906497a38cb041b0ee4d4626f76",
+      "profile": "backend-clean",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "3dff2045f3a9c5f73e606da7ed4217b31876c073",
+      "source_digest": "902e4ed1da84cfd3499b99e68ec6a9ee37c8f6eb645fb8b74810ebfb6f2632c7",
+      "strict_profile_validated": true,
+      "validator_sha256": "6772451dc1a59113f4c4f7be4f54e7f277548436cc64319aa4aaa138d37c6417",
+      "xml_sha256": "a487828bc5df0e67197adf9bc7914486749a2f2dc886ce03dcfab55cc3554147"
+    },
+    {
+      "cases": 1,
+      "diagnostics_retained": false,
+      "identities_sha256": "5218f7a2e35ab084e6d88282dd129a2a3821ab59d31f0b8c10f3139375aaf0f6",
+      "profile": "backend-recovery",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "3dff2045f3a9c5f73e606da7ed4217b31876c073",
+      "source_digest": "902e4ed1da84cfd3499b99e68ec6a9ee37c8f6eb645fb8b74810ebfb6f2632c7",
+      "strict_profile_validated": true,
+      "validator_sha256": "6772451dc1a59113f4c4f7be4f54e7f277548436cc64319aa4aaa138d37c6417",
+      "xml_sha256": "34348932dc55e88d1dafc54552e8b8b8945b0efaff2d42384ec2f2f3fef5d17c"
+    },
+    {
+      "cases": 1,
+      "diagnostics_retained": false,
+      "identities_sha256": "a2ac16dac0dd2cb56a34316645a9600892e62b234ab18b787f5226ca9fa085f9",
+      "profile": "backend-privacy-restore",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "3dff2045f3a9c5f73e606da7ed4217b31876c073",
+      "source_digest": "902e4ed1da84cfd3499b99e68ec6a9ee37c8f6eb645fb8b74810ebfb6f2632c7",
+      "strict_profile_validated": true,
+      "validator_sha256": "6772451dc1a59113f4c4f7be4f54e7f277548436cc64319aa4aaa138d37c6417",
+      "xml_sha256": "947305f81ce095424d73e3c0929f019b1bd08443c3b0e0526ad6ef6b4c70c4d5"
+    }
+  ],
+  "log_hashes": [
+    {
+      "carrier": "p221-api-r8",
+      "stage": "rebuilds",
+      "sha256": "9a7ee0d82d9f8ce1addb979a6a39f9f0291a3e4347f3aa2ff09ba0a2e20d3408"
+    },
+    {
+      "carrier": "p221-api-r8",
+      "stage": "python",
+      "sha256": "0ec63c964b854c03df2389eb944c5a261ac3d0c65e94ae37ab8944eb0a602534"
+    },
+    {
+      "carrier": "p221-api-r8",
+      "stage": "workers",
+      "sha256": "e4332b82e6111a58979bfb8550aa0acba1a6e66245966e1e130e852e571dbcb5"
+    },
+    {
+      "carrier": "p221-api-r8",
+      "stage": "migrations",
+      "sha256": "0ff4e548e64c991407d1cbff17c4101a99573729aceb04260741c56b6e2f6214"
+    },
+    {
+      "carrier": "p221-api-r8",
+      "stage": "identity",
+      "sha256": "46fda270744e555064034a12891c41b27f099e34e24fbe1bbde9d2ef5ad37226"
+    },
+    {
+      "carrier": "p221-api-r8",
+      "stage": "identity-after-cleanup",
+      "sha256": "d186c385604bebb4a7be6a4142800c8caa7834e0708f933a2c8234327bb3e94d"
+    },
+    {
+      "carrier": "p221-api-r8",
+      "stage": "identity-after-dependency",
+      "sha256": "e6efcb04d7f9406ca8a9b628995a6edfb210a86d854922cce47e821eb7922a74"
+    }
+  ],
+  "historical_attempts": [
+    {
+      "carrier": "p221-api-r1",
+      "kind": "status",
+      "source_binding": {
+        "source_commit": "13b95c136832c9a5dcff41463a9bd33f79796f60",
+        "source_digest": "e5af4552c28a60ff1031b1334e61e7ca35ad0843697f46d7d9f8fd58dbfc0820"
+      },
+      "stages": [
+        {
+          "name": "rebuilds",
+          "exit": 1,
+          "seconds": 268.79,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "carrier": "p221-api-r2",
+      "kind": "status",
+      "source_binding": {
+        "source_commit": "b78bfd8d1fffe20db1818c188473b04f92555edf",
+        "source_digest": "10d6268f8f373e0ad758eaffddd20d9d8efffd8230a4de0cd5813498ba979b46"
+      },
+      "stages": [
+        {
+          "name": "rebuilds",
+          "exit": 0,
+          "seconds": 192.87,
+          "mode": "fresh"
+        },
+        {
+          "name": "python",
+          "exit": 0,
+          "seconds": 144.89,
+          "mode": "fresh"
+        }
+      ],
+      "complete": true
+    },
+    {
+      "carrier": "p221-api-r2",
+      "kind": "regression-status",
+      "source_binding": {
+        "source_commit": "b78bfd8d1fffe20db1818c188473b04f92555edf",
+        "source_digest": "10d6268f8f373e0ad758eaffddd20d9d8efffd8230a4de0cd5813498ba979b46"
+      },
+      "stages": [
+        {
+          "name": "workers",
+          "exit": 1,
+          "seconds": 1294.51,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "carrier": "p221-api-r4",
+      "kind": "status",
+      "source_binding": {
+        "source_commit": "82780c0e7fc00fb5e9ac5303a61ffea6871c9d65",
+        "source_digest": "7aef957c14084017536689d9f901cae483e7f00d6542b17736b54784cb42db99"
+      },
+      "stages": [
+        {
+          "name": "rebuilds",
+          "exit": 1,
+          "seconds": 214.25,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "carrier": "p221-api-r5",
+      "kind": "status",
+      "source_binding": {
+        "source_commit": "76b448a4743f4235712d4a2665378e079a57049a",
+        "source_digest": "104d9ef7b19d0e6c246bac556fdb4e32bb23346e389df65064bad89306bb0c15"
+      },
+      "stages": [
+        {
+          "name": "rebuilds",
+          "exit": 1,
+          "seconds": 189.38,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "carrier": "p221-api-r6",
+      "kind": "status",
+      "source_binding": {
+        "source_commit": "11a5c9cde2e1451535babb38946c225ee57bc262",
+        "source_digest": "c94cf001a9297d9542e3e679bb5a7d1a9b93187890e04dc65e6099b93c3ca3d0"
+      },
+      "stages": [
+        {
+          "name": "rebuilds",
+          "exit": 0,
+          "seconds": 443.83,
+          "mode": "fresh"
+        },
+        {
+          "name": "python",
+          "exit": 0,
+          "seconds": 155.22,
+          "mode": "fresh"
+        }
+      ],
+      "complete": true
+    },
+    {
+      "carrier": "p221-api-r6",
+      "kind": "regression-status",
+      "source_binding": {
+        "source_commit": "11a5c9cde2e1451535babb38946c225ee57bc262",
+        "source_digest": "c94cf001a9297d9542e3e679bb5a7d1a9b93187890e04dc65e6099b93c3ca3d0"
+      },
+      "stages": [
+        {
+          "name": "workers",
+          "exit": 1,
+          "seconds": 1286.76,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "carrier": "p221-api-r7",
+      "kind": "status",
+      "source_binding": {
+        "source_commit": "c7adfb842b29bfbb07c45863565b23076b8b9de3",
+        "source_digest": "125d5887bc8bbe0c26445271eef259a33505a0d690bf411b98063414486fe056"
+      },
+      "stages": [
+        {
+          "name": "rebuilds",
+          "exit": 1,
+          "seconds": 194.71,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    }
+  ],
+  "decision_status": "ADR-028 maintainer-approved after this pre-service baseline; implementation continues"
+}

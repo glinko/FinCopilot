@@ -108,9 +108,11 @@ matches. It rotates the restore generation and clears old completions/notices;
 pre-restore events cannot be repinned as current notices. Existing suppression
 replay and staff quarantine remain in force.
 
-Forward repair or the protected restore procedure is required; this additive
-migration deliberately does not offer a destructive downgrade. Synthetic clean,
-upgrade/recovery, erasure and restore evidence must be current before closure.
+Metadata migration45 requires forward repair or the protected restore procedure;
+it deliberately offers no destructive downgrade. Migrations46/47 support exact
+function-body rollback to the sealed predecessor definitions, preserving private
+OID/ACL and source data. Synthetic clean, upgrade/recovery, erasure and restore
+evidence must be current before closure.
 
 ## Verification and limits
 
