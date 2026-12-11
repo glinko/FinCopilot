@@ -226,6 +226,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p219_0044",  # Bounded contribution read helper; all prior DDL/ACL fingerprints stay exact.
         "p221_0045",  # Additive invalidation metadata owns neither analytics function.
         "p221_0046",  # Current compatible authority definition is restored after legacy DDL.
+        "p221_0047",  # Private source primitive is untouched by the Owner DDL roundtrip.
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -354,7 +355,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                     Operations(MigrationContext.configure(db)),
                 )
                 analytics_migration.upgrade()
-            if head == "p221_0046":
+            if head in {"p221_0046", "p221_0047"}:
                 # Exercise the old DDL, then replay the actual compatible forward
                 # definition. Keep every all-function/ACL/data fingerprint exact.
                 with monkeypatch.context() as patch:

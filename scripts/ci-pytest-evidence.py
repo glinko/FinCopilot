@@ -1829,9 +1829,17 @@ AUTHORITY_PARITY_IDENTITIES = frozenset(
         "test_owner_authority_preserves_tenant_owner_consent_and_policy_denials",
     )
 )
+SOURCE_PARITY_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_contribution_source", name)
+    for name in (
+        "test_private_contribution_source_matches_legacy_frames_and_preserves_privileges",
+        "test_private_contribution_source_retains_scope_consent_and_historical_alias_denials",
+    )
+)
 REBUILD_DIAGNOSTIC_IDENTITIES = (
     REBUILD_IDENTITIES
     | AUTHORITY_PARITY_IDENTITIES
+    | SOURCE_PARITY_IDENTITIES
     | CONTRIBUTION_BATCH_IDENTITIES
     | {
         (
@@ -1846,6 +1854,7 @@ TASK_CHECK_IDENTITIES = (
     | DOMAIN_EVENT_DB_IDENTITIES
     | REBUILD_IDENTITIES
     | AUTHORITY_PARITY_IDENTITIES
+    | SOURCE_PARITY_IDENTITIES
     | PRESENTATION_IDENTITIES
     | TODAY_IDENTITIES
     | METRIC_EVIDENCE_IDENTITIES
@@ -1888,6 +1897,7 @@ REQUIRED_INTEGRATION = (
     | DOMAIN_EVENT_BROKER_IDENTITIES
     | REBUILD_IDENTITIES
     | AUTHORITY_PARITY_IDENTITIES
+    | SOURCE_PARITY_IDENTITIES
 )
 MINIMUM_CASES = {
     "unit": 296,

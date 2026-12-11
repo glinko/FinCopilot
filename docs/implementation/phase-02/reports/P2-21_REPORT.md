@@ -3,6 +3,11 @@
 ## Status, scope and ownership
 
 Status: in_progress. Explicit maintainer assignment after accepting P2-19.
+Current verified checkpoint:28 strict PG diagnostics and1682Python units at
+11a5c9c (schema46); full worker regression then returned429passed/1failed.
+The confirmed legacy100 SQL deadline requires the compatible private-source47
+repair below; clean/recovery and actual OIDC stages have not run at this source. ADR-028 is proposed/pending, not implemented; the complete
+autonomous-job requirement and P2-21 closure are not claimed.
 Branch:codex/p2-21-event-rebuild; worktree:
 C:/Users/admin/.codex/worktrees/p221-events/FinCopilot. Base22a4a51a36e7eb0e54b033233166198ce0165bc3; clean initial status. Parent P2-19 source/history,
 main and original dirty checkout are preserved. No push/merge/deployment/phase
@@ -72,22 +77,24 @@ No financial formula, source fact, automatic confirmation, external provider or
 numeric freshness default changes. New metadata/authority must join existing
 export/erase/reset/restore lifecycle. Restore quarantine runs even if external
 journal head matches. Full rollback/forward-fix depends on final additive objects;
-never reset a non-demo database or rewrite applied history. No schema is claimed
-implemented or verified yet.
+never reset a non-demo database or rewrite applied history. At dispatch no new
+schema had been implemented or verified; the additive45/46 evidence below records
+subsequent actual work and the remaining clean/recovery checks.
 
 ## Documentation impact assessment
 
 | Trigger | Action / paths | State |
 |---|---|---|
 | Explicit preceding acceptance | P2-19 report/public source metadata | Recorded actual maintainer acceptance at base22a4a51 |
-| Durable event/rebuild contract | DOMAIN_EVENTS, ANALYTICS_SCOPE_AND_EVIDENCE, new focused rebuild contract | Required in this task |
-| Service authority | ADR-028, access/consent/threat/privacy and worker docs | Proposed decision; no affected implementation yet |
-| Metadata stores/recovery | Schema/lifecycle/restore docs and actual migration evidence | Required with implementation |
+| Durable event/rebuild contract | DOMAIN_EVENTS, ANALYTICS_SCOPE_AND_EVIDENCE, ANALYTICS_INVALIDATION_AND_REBUILD | Implemented current slice; autonomous-job decision visible |
+| Service authority | ADR-028, access/consent/threat/privacy and worker docs | Proposed decision; no service-role implementation; current metadata boundaries documented |
+| Metadata stores/recovery | Classification/retention/privacy/worker/threat docs and45/46 evidence | Documented; final full migration/restore evidence pending |
 | Closure and developer commands | This report/evidence, manifest, README/ROADMAP/phase README/progress | Pending current verification |
 
 ## Rolling-wave planning assessment
 
-Current approved Phase2 has22closed/27pending/3partial out of52 listed steps.
+Dispatch baseline had22closed/27pending/3partial out of52 listed steps; the
+current P2-21 claim yields22completed/26pending/4in_progress.
 Projected after this one completed step:23closed/26pending/3partial; not current
 completion. Mandatory denominator/percentage remains unapproved/null. No mandatory
 50/75% milestone is inferred from listed counts. Broad Phase3 authoring and load/1M
@@ -367,3 +374,55 @@ and worker task430 keep every prior required identity and add the two new cases.
 Collection28 passes and the strict evidence/export negative tests pass33tests/
 109subtests. Native functional/migration/identity proof must be refreshed at46.
 ADR-028 remains pending and no autonomous financial service authority exists.
+
+R6 at11a5c9cde2e1451535babb38946c225ee57bc262 (digest
+c94cf001a9297d9542e3e679bb5a7d1a9b93187890e04dc65e6099b93c3ca3d0):
+strict28-case diagnostic passes0skips/167.33s test,443.83s full stage. This includes
+old/current exact authority proofs/privileges/denials, current settings and
+principal preferences, unchanged legacy100 raw parity, bounded25 producer, real
+scoped FK blocking/23503, lifecycle/restore/export and all19rebuild cases. The
+strict receipt is source-validated; XML SHA256
+7df5008367d5cbaec16a51f42650e341a8c3a23cb6175ca8e2e4f89ef5036029,
+inventory SHA256 ec4c99576b28571d7554c698deb8028c88120e8f02278a0065c508429d02456c.
+Current Python stage passes0/155.22s:1682units/113.65s with0skips; MyPy198source
+files, Ruff,302format-checked files/93unchanged debt,46sealed bodies unchanged,
+repository172/proxmox22/infrastructure26 unittest cases. Full430-worker returns
+429passed/1failed in1226.95s test/1286.76s stage: the unchanged legacy100 comparison
+still raises SQLSTATE57014 in contribution_inputs. The observed FK case and all
+other429 cases pass, but no successful full receipt is exported. Sequential
+clean/upgrade/protected restore/actual OIDC stages were not started. Neither a
+full-regression pass nor a full P2-21 completion is inferred from focused results.
+
+
+## Private source hydration repair after full R6 regression
+
+Migration47 replaces only private contribution_source with its original
+attribution_snapshot result, avoiding economic_snapshot fields discarded by that
+caller. Existing reconciliation mutex/current tenant and complete Owner/consent
+roots remain; an authorized selected source header is locked FOR UPDATE before
+unchanged attribution_snapshot hydration. Returned id/workspace/account/currency
+are checked against that locked header, and historical aliases still fail40001.
+No general immutable-header assumption is made. The existing attribution chain
+and current source authority remain; no new route/profile lock is claimed.
+
+The public legacy100 and bounded25 parent bodies, formulas, direct-call denial,
+OID/ACL/search_path and all SQL/lock deadlines remain unchanged. Upgrade and exact
+legacy-body downgrade require the existing private function before replacement;
+no new objects, roles, grants, cache, GUC, source facts or retry are introduced.
+The contracts agent independently reviewed SQL and actual lock/attribution chain.
+
+Two real app-context parity tests compare original37 and current47 raw frames and
+current exact window revisions for confirmed refund, pending/removed and corrected
+source facts, preserving bank digests. Negative cases cover actual historical
+alias, other Owner/tenant, unselected scope/account/currency and current consent;
+private direct invocation remains denied. Guarded temporary function swaps always
+restore47 and assert private metadata plus unchanged public100/25 definitions.
+Existing sealed37/36 roundtrip tests reapply47 before their original full schema/
+ACL/data comparison; every original assertion remains. Current explicit head47
+allowlists retain only actual supported prior revisions.
+
+Closed diagnostic inventory is30, backend task313 and full worker432; every
+previous identity is retained. Local evidence/export tests pass33tests with
+109subtests. Native47 checks, full workers, clean/recovery and actual identity
+remain pending. ADR-028 is still proposed; no background financial service
+principal or autonomous producer is implemented or claimed.

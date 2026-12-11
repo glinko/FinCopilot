@@ -181,3 +181,10 @@ background financial access remains the proposed ADR-028 decision, not a feature
 of this metadata wrapper. See the
 [current contract](../architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md) and
 [source-bound task evidence](../implementation/phase-02/reports/P2-21_REPORT.md).
+
+The original demo-only `configure-worker.py` intentionally grants only its fixed
+demo functions. Creating that optional role after later schema migrations does
+not enroll an event subscription or enable this consumer. A separately authorized
+event setup must verify the current schema, explicitly grant the fixed wrapper
+to its restricted role when needed, and enroll its current principal/subscription.
+No generic configurator, migration or application startup enables it by default.

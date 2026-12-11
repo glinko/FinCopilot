@@ -50,7 +50,12 @@ def guard(db, ledger):
         )
         == ledger[1].id
     )
-    assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == migration.revision
+    # 0047 changes only the separate private source primitive; Owner proof/OID/ACL
+    # and this exact old/current comparison remain unchanged.
+    assert db.scalar(text("SELECT version_num FROM app.alembic_version")) in {
+        migration.revision,
+        "p221_0047",
+    }
 
 
 def install(engine, ledger, definition):

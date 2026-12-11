@@ -593,6 +593,7 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         "p219_0044",  # Bounded contribution read helper owns neither matching function.
         "p221_0045",  # Additive invalidation metadata retains exact matching DDL/ACL.
         "p221_0046",  # Owner guard consolidation owns no matching function/index.
+        "p221_0047",  # Private contribution source owns no matching function/index.
     }, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)

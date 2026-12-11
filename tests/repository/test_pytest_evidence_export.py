@@ -99,7 +99,7 @@ class PytestEvidenceExport(unittest.TestCase):
         payload = EXPORT.sanitize_report(self.report, "workers-task-checks", VALIDATOR)
         raw = base64.b64decode(payload["xml"])
         self.assertNotIn(SECRET.encode(), raw)
-        self.assertEqual(payload["cases"], 430)
+        self.assertEqual(payload["cases"], 432)
         self.assertEqual(payload["skipped"], 0)
         self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
         report, receipt = EXPORT.paths(self.directory, "workers-task-checks")
@@ -130,7 +130,7 @@ class PytestEvidenceExport(unittest.TestCase):
         payload = EXPORT.sanitize_report(self.report, "backend-rebuilds", VALIDATOR)
         raw = base64.b64decode(payload["xml"])
         self.assertNotIn(SECRET.encode(), raw)
-        self.assertEqual((payload["cases"], payload["skipped"]), (28, 0))
+        self.assertEqual((payload["cases"], payload["skipped"]), (30, 0))
         self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
         with self.assertRaises(ValueError):
             EXPORT.sanitize_report(self.report, "workers-task-checks", VALIDATOR)

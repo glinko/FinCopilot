@@ -331,6 +331,7 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_contribution_batches.py",
                     "tests/backend/integration/test_analytics_rebuild.py",
                     "tests/backend/integration/test_analytics_authority.py",
+                    "tests/backend/integration/test_contribution_source.py",
                     "tests/backend/integration/test_analytics_lifecycle_http.py",
                     "tests/backend/integration/test_analytics_lifecycle_decisions_http.py",
                     "tests/backend/integration/test_staff_analysis.py",
