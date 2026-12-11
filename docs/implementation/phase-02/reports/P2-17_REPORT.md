@@ -176,3 +176,14 @@ preference verification can finish instead of cancelling its own proof.
 Local preflight before the final readonly-preference integration passed all304
 frontend tests in36files; focused admission/tenant/Workspace/Guard regressions
 also passed. The final full native carrier remains pending at this checkpoint.
+
+### R12 actual identity evidence and final lint correction
+
+R12 source290ab581b13f54c5bc7c145b966d663e737e6f05 passed the full actual isolated
+OIDC scenario: registration/no implicit enrollment, A/B and tenant/source denials,
+recipient summary/revocation, Salaried retention, Unified same-DOM focus/poll/EUR,
+Modern persistence/default/fallback, privacy reauthentication/export, logout and
+actual Redis expiry. No unexpected5xx occurred. The next web stage stopped only
+at prefer-const on the admission timer. That declaration is corrected; complete
+local ESLint passes with the pre-existing review-profile warning unchanged.
+The final current-source native carrier must still complete all remaining gates.

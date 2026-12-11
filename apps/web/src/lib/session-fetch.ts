@@ -33,7 +33,6 @@ export function beginVerification(signal: AbortSignal) {
   let admitted = false,
     released = false;
   let resolveReady!: () => void, rejectReady!: (error: unknown) => void;
-  let admissionTimer: ReturnType<typeof setTimeout> | undefined;
   const ready = new Promise<void>((resolve, reject) => {
     resolveReady = resolve;
     rejectReady = reject;
@@ -70,14 +69,14 @@ export function beginVerification(signal: AbortSignal) {
     );
     release();
   };
-  admissions.add(admit);
-  signal.addEventListener("abort", abort, { once: true });
-  admissionTimer = setTimeout(() => {
+  const admissionTimer = setTimeout(() => {
     if (!admitted && !released)
       rejectReady(
         new DOMException("Verification admission unavailable", "TimeoutError"),
       );
   }, 15000);
+  admissions.add(admit);
+  signal.addEventListener("abort", abort, { once: true });
   admit();
   if (signal.aborted) abort();
   return { ready, release };
