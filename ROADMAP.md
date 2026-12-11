@@ -1,6 +1,15 @@
 # Financial Copilot — Development Roadmap
 
-Current development — 2026-12-11: P2-19 Review is completed implementer_verified
+Current development — 2026-12-11: the maintainer accepted P2-19 at `22a4a51`.
+P2-21 is assigned and in progress with coordinated contract, authority and test
+agents. The actual manifest has22completed,26pending and4in_progress steps;
+mandatory denominator/percentage remains null. Current work adds event-driven
+invalidation and guarded Owner rebuilds. The separate limited background-service
+authority in ADR-028 awaits its real decision; independent work continues.
+See the [P2-21 checkpoint](docs/implementation/phase-02/reports/P2-21_REPORT.md).
+Load/1M remains deferred. No push, merge, deployment or phase acceptance is implied.
+
+Previous verified checkpoint — 2026-12-11: P2-19 Review is completed implementer_verified
 at `4aaf45a`; P2-18/P2-20 maintainer acceptance is recorded.22 of52 listed Phase2
 steps closed,27pending and3partial; mandatory denominator/percentage remains null.
 Current source:1647 Python units,494 frontend,390 actual PostgreSQL/RabbitMQ task

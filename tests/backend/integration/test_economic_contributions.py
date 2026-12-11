@@ -448,7 +448,9 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     # 0043 adds only a plan read function; the exact fingerprint includes it too.
     # 0044 adds a separate bounded read helper; the four original functions/index
     # round-trip unchanged and its own definition/ACL remains in the full fingerprint.
-    assert migration_head() == "p219_0044", "Review owned DDL scope at a later head"
+    # 0045 adds metadata triggers and closed helpers, not the owned contribution
+    # functions/index. Retain every new function and ACL in the exact fingerprint.
+    assert migration_head() == "p221_0045", "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
     selected = await selection(ledger)
@@ -540,7 +542,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
         )
         assert before_state[0] == migration_head() and owned <= set(before_functions)
         before_functions, before_state, before_index = functions(db), state(db), index(db)
-        assert before_state[0] == "p219_0044" and owned <= set(before_functions)
+        assert before_state[0] == "p221_0045" and owned <= set(before_functions)
         assert (
             "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"
             in before_index

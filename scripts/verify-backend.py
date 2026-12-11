@@ -28,6 +28,7 @@ def main(
     evidence_dir=None,
     migration_checks=False,
     contribution_checks=False,
+    rebuild_checks=False,
 ):
     selected_exports = (
         ("backend-task-checks",)
@@ -48,6 +49,8 @@ def main(
         )
     if contribution_checks:
         selected_exports = ("backend-contributions",)
+    if rebuild_checks:
+        selected_exports = ("backend-rebuilds",)
     exporter = (
         EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, selected_exports)
         if evidence_dir is not None
@@ -130,6 +133,13 @@ def main(
                 "task-checks",
                 [
                     "tests/backend/integration/test_manual_import.py",
+                    "tests/backend/integration/test_domain_events.py::test_atomic_rollback_idempotent_source_retry_and_strict_envelope",
+                    "tests/backend/integration/test_domain_events.py::test_existing_financial_writers_emit_classification_allocation_balance_and_posting",
+                    "tests/backend/integration/test_domain_events.py::test_dispatch_crash_windows_reclaim_fences_and_bounded_poison",
+                    "tests/backend/integration/test_domain_events.py::test_competing_dispatchers_claim_once_and_reordering_suppresses_old_revision",
+                    "tests/backend/integration/test_domain_events.py::test_revoke_restore_never_revives_pending_delivery",
+                    "tests/backend/integration/test_domain_events.py::test_runtime_cannot_read_publish_enroll_or_cross_route",
+                    "tests/backend/integration/test_domain_events.py::test_bulk_physical_deletion_keeps_atomic_tombstones_and_no_replay",
                     "tests/backend/integration/test_analytics_scope.py",
                     "tests/backend/integration/test_analytics_races.py",
                     "tests/backend/integration/test_economic_relationship_invariants.py",
@@ -159,6 +169,7 @@ def main(
                     "tests/backend/integration/test_metric_evidence_http.py",
                     "tests/backend/integration/test_relationship_http.py",
                     "tests/backend/integration/test_contribution_batches.py",
+                    "tests/backend/integration/test_analytics_rebuild.py",
                     "tests/backend/integration/test_analytics_lifecycle_http.py",
                     "tests/backend/integration/test_analytics_lifecycle_decisions_http.py",
                     "tests/backend/integration/test_staff_analysis.py",
@@ -169,6 +180,9 @@ def main(
     if contribution_checks:
         # A strict diagnostic subset, never evidence for the complete task graph.
         profiles = [("contributions", ["tests/backend/integration/test_contribution_batches.py"])]
+    if rebuild_checks:
+        # Strict new-state diagnostics only; never replaces the complete task suite.
+        profiles = [("rebuilds", ["tests/backend/integration/test_analytics_rebuild.py"])]
     if migration_checks:
         profiles = profiles[2:]
     directory = STACK.ROOT.parent / "deployment-records"
@@ -323,7 +337,14 @@ def main(
             )
             start_runner(
                 worker=profiles[0][0]
-                in {"current", "golden", "privacy-restore", "task-checks", "contributions"}
+                in {
+                    "current",
+                    "golden",
+                    "privacy-restore",
+                    "task-checks",
+                    "contributions",
+                    "rebuilds",
+                }
             )
             ownership()
             hashes = {
@@ -692,6 +713,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Existing clean, upgrade/recovery and privacy-restore profiles only; requires --isolated-only.",
     )
+    selection.add_argument(
+        "--rebuild-checks",
+        action="store_true",
+        help="Exact event/rebuild diagnostics only; requires --isolated-only; not full task evidence.",
+    )
     parser.add_argument(
         "--evidence-dir",
         type=Path,
@@ -704,6 +730,8 @@ if __name__ == "__main__":
         parser.error("--migration-checks requires --isolated-only")
     if arguments.contribution_checks and not arguments.isolated_only:
         parser.error("--contribution-checks requires --isolated-only")
+    if arguments.rebuild_checks and not arguments.isolated_only:
+        parser.error("--rebuild-checks requires --isolated-only")
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
         with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
@@ -719,6 +747,7 @@ if __name__ == "__main__":
                 evidence_dir=arguments.evidence_dir,
                 migration_checks=arguments.migration_checks,
                 contribution_checks=arguments.contribution_checks,
+                rebuild_checks=arguments.rebuild_checks,
             )
     except STACK.StackError as error:
         raise SystemExit(str(error))

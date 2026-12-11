@@ -131,3 +131,16 @@ Rollback of any batch/finalization restores source records, outbox and streams.
 A deferred private completion constraint also rejects direct partial batch COMMIT.
 See the [synthetic reset contract](../development/SYNTHETIC_DATA.md) and
 [repair evidence](../implementation/phase-01/reports/P1-18_DEMO_RESET_REPAIR.md).
+
+## P2-21 invalidation integration
+
+The additive [analytics invalidation/rebuild contract](ANALYTICS_INVALIDATION_AND_REBUILD.md)
+adds private generation metadata and a fixed consumer wrapper after the original
+delivery checks. The original receipt function, source proofs and four-reference
+broker envelope remain unchanged. The wrapper records opaque current notices;
+it does not grant the receipt worker financial access. Atomic source/control
+hooks invalidate even when a revocation event cannot pass its old source proof.
+Current Owner rebuilds reuse canonical recurring/insight producers and publish
+generation-bound metadata only after committed effects. Autonomous financial
+service authority remains the separate proposed ADR-028 decision. See P2-21's
+report for actual current evidence and unfinished scope.

@@ -1779,15 +1779,63 @@ CONTRIBUTION_BATCH_IDENTITIES = frozenset(
     )
 )
 
+DOMAIN_EVENT_DB_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_domain_events", name)
+    for name in (
+        "test_atomic_rollback_idempotent_source_retry_and_strict_envelope",
+        "test_existing_financial_writers_emit_classification_allocation_balance_and_posting",
+        "test_dispatch_crash_windows_reclaim_fences_and_bounded_poison",
+        "test_competing_dispatchers_claim_once_and_reordering_suppresses_old_revision",
+        "test_runtime_cannot_read_publish_enroll_or_cross_route",
+        "test_bulk_physical_deletion_keeps_atomic_tombstones_and_no_replay",
+        *(
+            "test_revoke_restore_never_revives_pending_delivery[" + root + "]"
+            for root in ("consent", "membership", "namespace", "owner", "subscription", "principal")
+        ),
+    )
+)
+DOMAIN_EVENT_BROKER_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_domain_events", name)
+    for name in WORKER_CASES["test_domain_events"]
+)
+REBUILD_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_analytics_rebuild", name)
+    for name in (
+        "test_actual_rebuild_persists_ready_insights_then_duplicate_is_metadata_only[trusted_history_source0]",
+        "test_actual_source_change_denies_old_rebuild_and_resolves_stale_insight[trusted_history_source0-corrected]",
+        "test_actual_source_change_denies_old_rebuild_and_resolves_stale_insight[trusted_history_source0-removed]",
+        "test_date_correction_invalidates_both_previously_completed_periods",
+        "test_rebuild_preserves_manual_category_series_override_and_dismissal[trusted_history_source0]",
+        "test_late_checkpoint_failure_rolls_back_all_actual_derived_writes[trusted_history_source0]",
+        "test_revocation_denies_completed_metadata_and_late_owner_work_immediately[trusted_history_source0]",
+        "test_current_rebuild_serializes_before_revocation_then_cannot_be_replayed[trusted_history_source0]",
+        "test_metadata_tables_are_private_and_snapshot_cannot_cross_owner_scope",
+        "test_partial_backfill_invalidates_ready_rebuild_without_rewriting_existing_bank_facts[trusted_history_source0]",
+        "test_clock_policy_rebinding_conflicts_and_stale_history_never_reuses_a_ready_result[trusted_history_source0]",
+        "test_planning_settlement_generation_rebuild_preserves_one_canonical_occurrence",
+        "test_recipient_overlap_and_revoke_invalidate_old_owner_checkpoint_and_recipient_reads",
+        "test_staff_source_right_withdrawal_invalidates_checkpoint_without_granting_financial_access",
+        "test_actual_restricted_event_consumer_writes_one_opaque_notice_for_repeated_delivery",
+        "test_restore_cutoff_quarantines_old_event_notice_even_when_privacy_head_is_equal",
+        "test_equal_head_restore_rotates_epoch_and_rejects_an_old_completed_rebuild[trusted_history_source0]",
+        "test_empty_workspace_erasure_purges_completed_analytics_metadata",
+        "test_export_contains_only_current_owners_minimized_completion_metadata",
+    )
+)
+
 TASK_CHECK_IDENTITIES = (
     TASK_CHECK_IDENTITIES
+    | DOMAIN_EVENT_DB_IDENTITIES
+    | REBUILD_IDENTITIES
     | PRESENTATION_IDENTITIES
     | TODAY_IDENTITIES
     | METRIC_EVIDENCE_IDENTITIES
     | RELATIONSHIP_HTTP_IDENTITIES
     | CONTRIBUTION_BATCH_IDENTITIES
 )
-WORKER_TASK_CHECK_IDENTITIES = TASK_CHECK_IDENTITIES | WORKER_ANALYTICS_REGRESSIONS
+WORKER_TASK_CHECK_IDENTITIES = (
+    TASK_CHECK_IDENTITIES | WORKER_ANALYTICS_REGRESSIONS | DOMAIN_EVENT_BROKER_IDENTITIES
+)
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
     | MANUAL_IDENTITIES
@@ -1817,12 +1865,16 @@ REQUIRED_INTEGRATION = (
     | METRIC_EVIDENCE_IDENTITIES
     | RELATIONSHIP_HTTP_IDENTITIES
     | CONTRIBUTION_BATCH_IDENTITIES
+    | DOMAIN_EVENT_DB_IDENTITIES
+    | DOMAIN_EVENT_BROKER_IDENTITIES
+    | REBUILD_IDENTITIES
 )
 MINIMUM_CASES = {
     "unit": 296,
     "backend-current": 128,
     "backend-task-checks": len(TASK_CHECK_IDENTITIES),
     "backend-contributions": len(CONTRIBUTION_BATCH_IDENTITIES),
+    "backend-rebuilds": len(REBUILD_IDENTITIES),
     "workers-task-checks": len(WORKER_TASK_CHECK_IDENTITIES),
     "workers": 128,
     "backend-clean": 1,
@@ -1894,6 +1946,7 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
         raise ValueError("Required invariant evidence missing")
     exact_tasks = {
         "backend-contributions": CONTRIBUTION_BATCH_IDENTITIES,
+        "backend-rebuilds": REBUILD_IDENTITIES,
         "backend-task-checks": TASK_CHECK_IDENTITIES,
         "workers-task-checks": WORKER_TASK_CHECK_IDENTITIES,
     }

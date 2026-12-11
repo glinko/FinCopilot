@@ -1,4 +1,4 @@
-"""Opt-in domain-event transport; opaque, authorization-bound receipts only."""
+"""Opt-in event transport; scoped receipts and opaque invalidation notices."""
 
 import asyncio
 import os
@@ -33,7 +33,9 @@ def execute_hint(config: WorkerConfig, hint: Hint) -> str:
             if tuple(guard) != ("development", "synthetic", "fincopilot-dev", config.instance_id):
                 raise TerminalFailure("target_denied")
             value = db.execute(
-                text("SELECT worker.event_consume(:principal,:tenant,:subscription,:event,:claim)"),
+                text(
+                    "SELECT worker.analytics_invalidation_consume(:principal,:tenant,:subscription,:event,:claim)"
+                ),
                 {
                     "principal": config.principal_id,
                     "tenant": hint.tenant_id,

@@ -348,6 +348,10 @@ synthetic scope/regression profile on the established isolated test environment.
 `--contribution-checks` selects only the exact six contribution-batch diagnostics
 on isolated PostgreSQL. Its separate `backend-contributions` receipt cannot
 substitute for the full task or worker regression profiles.
+`--rebuild-checks` selects only the exact event/rebuild diagnostics on isolated
+PostgreSQL. Its `backend-rebuilds` receipt likewise does not replace a full scoped
+regression. See the [invalidation/rebuild contract](docs/architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md)
+for current Owner reconciliation and the separate proposed service authority.
 These profiles preserve the existing SQL deadlines and do not run deferred load profiles.
 
 The internal [economic relationship model](docs/architecture/ECONOMIC_RELATIONSHIPS.md)

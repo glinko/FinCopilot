@@ -42,6 +42,8 @@ class PytestEvidenceExport(unittest.TestCase):
             names = set(GUARD["WORKER_TASK_CHECK_IDENTITIES"])
         elif profile == "backend-contributions":
             names = set(GUARD["CONTRIBUTION_BATCH_IDENTITIES"])
+        elif profile == "backend-rebuilds":
+            names = set(GUARD["REBUILD_IDENTITIES"])
         else:
             names = set(GUARD["REQUIRED_INTEGRATION"])
             if omitted:
@@ -97,7 +99,7 @@ class PytestEvidenceExport(unittest.TestCase):
         payload = EXPORT.sanitize_report(self.report, "workers-task-checks", VALIDATOR)
         raw = base64.b64decode(payload["xml"])
         self.assertNotIn(SECRET.encode(), raw)
-        self.assertEqual(payload["cases"], 390)
+        self.assertEqual(payload["cases"], 428)
         self.assertEqual(payload["skipped"], 0)
         self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
         report, receipt = EXPORT.paths(self.directory, "workers-task-checks")
@@ -122,6 +124,16 @@ class PytestEvidenceExport(unittest.TestCase):
         self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
         with self.assertRaises(ValueError):
             EXPORT.sanitize_report(self.report, "backend-task-checks", VALIDATOR)
+
+    def test_rebuild_export_strips_diagnostics_and_retains_all_lifecycle_identities(self):
+        original = self.fixture(profile="backend-rebuilds")
+        payload = EXPORT.sanitize_report(self.report, "backend-rebuilds", VALIDATOR)
+        raw = base64.b64decode(payload["xml"])
+        self.assertNotIn(SECRET.encode(), raw)
+        self.assertEqual((payload["cases"], payload["skipped"]), (19, 0))
+        self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
+        with self.assertRaises(ValueError):
+            EXPORT.sanitize_report(self.report, "workers-task-checks", VALIDATOR)
 
     def test_failure_xfail_wrong_counts_and_wrong_identity_never_export(self):
         for mode in ("failure", "xfail", "count", "identity"):

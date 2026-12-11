@@ -44,6 +44,8 @@ class PytestEvidence(unittest.TestCase):
             required = GUARD.WORKER_TASK_CHECK_IDENTITIES
         if profile == "backend-contributions":
             required = GUARD.CONTRIBUTION_BATCH_IDENTITIES
+        if profile == "backend-rebuilds":
+            required = GUARD.REBUILD_IDENTITIES
         prefix = (
             "tests.backend.unit.test_fixture"
             if profile == "unit"
@@ -72,7 +74,7 @@ class PytestEvidence(unittest.TestCase):
     def test_task_checks_require_exact_current_manual_and_recovery_cases(self):
         profile = "backend-task-checks"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (278, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (309, 0))
         for kind in ("missing", "extra", "substituted", "skipped"):
             with self.subTest(kind=kind):
                 suite = self.fixture(profile)
@@ -132,7 +134,7 @@ class PytestEvidence(unittest.TestCase):
     def test_worker_task_checks_require_exact_broker_regression_cases(self):
         profile = "workers-task-checks"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (390, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (428, 0))
         for kind in ("missing", "extra", "substituted", "skipped"):
             with self.subTest(kind=kind):
                 suite = self.fixture(profile)
@@ -152,6 +154,36 @@ class PytestEvidence(unittest.TestCase):
                         suite[0], "skipped", type="pytest.skip", message=GUARD.WORKER_REASON
                     )
                     suite.set("skipped", "1")
+                suite.set("tests", str(len(suite)))
+                self.write(suite)
+                with self.assertRaises(ValueError):
+                    GUARD.validate(self.report, profile)
+
+    def test_rebuild_diagnostics_cannot_hide_missing_restore_or_replace_full_task_evidence(self):
+        profile = "backend-rebuilds"
+        self.write(self.fixture(profile))
+        self.assertEqual(GUARD.validate(self.report, profile), (19, 0))
+        for full_profile in ("backend-task-checks", "workers-task-checks"):
+            with self.assertRaises(ValueError):
+                GUARD.validate(self.report, full_profile)
+        for mode in ("missing", "substituted", "skipped", "extra"):
+            with self.subTest(mode=mode):
+                suite = self.fixture(profile)
+                restore = next(row for row in suite if "restore" in row.get("name", ""))
+                if mode == "missing":
+                    suite.remove(restore)
+                elif mode == "substituted":
+                    restore.set("name", "test_unrelated_success")
+                elif mode == "skipped":
+                    ET.SubElement(restore, "skipped", type="pytest.skip", message="not available")
+                    suite.set("skipped", "1")
+                else:
+                    ET.SubElement(
+                        suite,
+                        "testcase",
+                        classname="tests.backend.integration.test_fixture",
+                        name="test_extra",
+                    )
                 suite.set("tests", str(len(suite)))
                 self.write(suite)
                 with self.assertRaises(ValueError):

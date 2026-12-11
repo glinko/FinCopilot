@@ -95,3 +95,14 @@ and faulted derived receipts without bank-source mutation. A migration-privilege
 test fixture may inject an invalid receipt only to verify withholding; the app role
 cannot write that table. Synthetic fixtures do not establish new household sharing,
 external provider entitlement, production activation or performance capacity.
+
+## P2-21 lifecycle integration
+
+The [invalidation/rebuild contract](ANALYTICS_INVALIDATION_AND_REBUILD.md) extends
+this seam with private input/configuration/restore generations and actual
+current-Owner recurring/insight reconciliation. Stored checkpoints contain no
+financial response and cannot authorize delivery. Existing recipient/staff
+readers still recheck their own rights immediately; no event or rebuild converts
+their grants into Owner access. There is still no active financial response
+cache. A separate background financial service context is proposed, not enabled,
+under ADR-028. Current evidence and scope disposition remain in the P2-21 report.

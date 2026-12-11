@@ -79,7 +79,7 @@ implemented or verified yet.
 
 | Trigger | Action / paths | State |
 |---|---|---|
-| Explicit preceding acceptance | P2-19 report/public source metadata | Pending factual annotation |
+| Explicit preceding acceptance | P2-19 report/public source metadata | Recorded actual maintainer acceptance at base22a4a51 |
 | Durable event/rebuild contract | DOMAIN_EVENTS, ANALYTICS_SCOPE_AND_EVIDENCE, new focused rebuild contract | Required in this task |
 | Service authority | ADR-028, access/consent/threat/privacy and worker docs | Proposed decision; no affected implementation yet |
 | Metadata stores/recovery | Schema/lifecycle/restore docs and actual migration evidence | Required with implementation |
@@ -101,3 +101,74 @@ F2-018/019/021/035/044/045/046/053, HIST-02, RECIP-02, OCC-01 and scoped TA-18 L
 USR-07/09/12 and OPD-25 lifecycle criteria. No requirement is marked passed by an
 agent summary or by comparing two no-op fresh reads. Current state: audit/baseline
 and concrete bounded delegation proposal; implementation/native proof pending.
+
+## Current independent implementation checkpoint
+
+Migration45 and current-Owner wrappers/coordinator are implemented, pending native
+verification. Private FORCE-RLS workspace/configuration generations invalidate
+actual input mutations atomically; old/new scope union, binding-only readiness,
+run/connection scope resolution and explicit manual command receipts participate.
+Automatic recurring/insight outputs do not dirty their own input generation.
+The original fixed event consumer remains unchanged; a closed wrapper records
+opaque current notices after its delivery checks. The transport role gets no
+financial table access. All46 previously sealed migration bodies are unchanged.
+
+Owner rebuilds use the existing insight/recurring producers under one savepoint.
+Exact query/policy/clock-bound checkpoints are current-authorized, generation-CAS
+fenced and metadata-only; duplicates do not deliver a captured financial response.
+The final fresh completion locks selected metadata epochs, rechecks the digest
+and publishes only after current derived effects. Root reviewed the coordinator;
+its author does not supply independent-review evidence for their own code.
+
+Restore rotates the private epoch and clears completions/notices even with an
+unchanged external suppression head. A restored timestamp cutoff refuses old
+event notice repinning. Existing suppression replay and staff quarantine remain.
+Bounded erase removes scoped completions/notices even for a workspace with no
+transactions; export includes only the requester's completion ID/time and selected
+workspace, not private hashes, other workspaces or worker metadata. Real lifecycle
+evidence is still pending; source inspection alone does not mark these checks passed.
+
+Three agents coordinated disjoint authority, coordinator and test files. The
+contracts agent independently reviewed migration45/invalidation/restore code and
+reported no blocking defect after scope/CAS fixes; their coordinator read-through
+is explicitly self-review. Root additionally found the empty-workspace privacy
+erasure gap and required the bounded wrapper before native verification.
+
+Actual local current checks (Windows Python3.12, explicit current API/domain path):
+
+- `python -m pytest -q tests/backend/unit/test_analytics_rebuild.py`: exit0,
+  35passed/2.68s.
+- `python -m pytest --collect-only -q tests/backend/integration/test_analytics_rebuild.py`:
+  exit0,17collected/1.53s at that checkpoint; this is collection, not PG execution.
+- `python -m pytest -q tests/repository/test_ci_pytest_evidence.py tests/repository/test_pytest_evidence_export.py`:
+  exit0,31passed/105subtests/2.68s before the new rebuild diagnostic profile.
+- Authority-owned Python files: source-resolved MyPy and Ruff/check/format passed;
+  root-owned harness Ruff passed; one formatting finding was corrected. These
+  checks are not the final integrated Python/native evidence.
+
+The strict scoped harness now retains the formerly omitted12 DB/7 broker domain
+event cases. New rebuild cases and their exact inventory are being added; a
+`backend-rebuilds` diagnostic receipt cannot replace the complete task profile.
+
+ADR-028 remains proposed and the actual asynchronous maintainer question remains
+pending. Read-only bridge audit identified why this is a real new authority:
+canonical definer collectors need job-bound argument guards in addition to RLS;
+raw subject resolution must never trust Owner/tenant hint fields; automatic
+history needs separate executor provenance. None of that service role/context
+is implemented or implicitly approved. No autonomous background discovery or full
+P2-21 completion is claimed by this independent metadata/Owner checkpoint.
+
+Integrated local pre-native checkpoint: exact rebuild collection is19, backend
+scoped inventory309 and worker scoped inventory428; the19 actual collected names
+equal the closed evidence inventory. All46 sealed predecessor bodies retain
+their normalized SHA256. Current harness/export negative checks pass33tests and
+109subtests/3.90s; new lifecycle diagnostics cannot substitute for full task proof.
+Current coordinator/invalidation MyPy passes2source files; relevant changed files
+pass Ruff and formatting. Repository syntax/hygiene scan exits0 with no errors.
+
+`python -m pytest -q tests/backend/unit` on Windows exits1:1669passed,
+11skipped,2failed/173.28s. The two actual failures require Linux `os.O_NOFOLLOW`
+and `fcntl` (`test_portal_content`/`test_progress_snapshot`), outside this step's
+implementation. No assertion/platform guard was weakened; run the complete
+current suite on the established Linux test host. These results are not a green
+full unit receipt and the platform skips are not passing evidence.

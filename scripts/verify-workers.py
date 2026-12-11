@@ -189,6 +189,8 @@ def main(evidence_dir=None, task_checks=False):
                 "taxonomy",
                 "attribution",
                 "domain_events",
+                "analytics_invalidation",
+                "analytics_rebuild",
                 "data_quality",
                 "analytics_scope",
                 "economic_relationships",
@@ -297,6 +299,7 @@ def main(evidence_dir=None, task_checks=False):
             if task_checks:
                 command = command[: command.index("tests/backend/integration")] + [
                     "tests/backend/integration/test_manual_import.py",
+                    "tests/backend/integration/test_domain_events.py",
                     "tests/backend/integration/test_analytics_scope.py",
                     "tests/backend/integration/test_analytics_races.py",
                     "tests/backend/integration/test_economic_relationship_invariants.py",
@@ -326,6 +329,7 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_metric_evidence_http.py",
                     "tests/backend/integration/test_relationship_http.py",
                     "tests/backend/integration/test_contribution_batches.py",
+                    "tests/backend/integration/test_analytics_rebuild.py",
                     "tests/backend/integration/test_analytics_lifecycle_http.py",
                     "tests/backend/integration/test_analytics_lifecycle_decisions_http.py",
                     "tests/backend/integration/test_staff_analysis.py",
