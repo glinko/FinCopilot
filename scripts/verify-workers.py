@@ -389,10 +389,11 @@ sys.exit(code)
             # consent races and real worker failures; per-SQL/task limits stay fixed.
             print(
                 STACK.redact(
-                    # All524 cases run against the real broker. The old900s
-                    # aggregate budget expired before final XML. Individual SQL,
-                    # task and retry deadlines stay fixed; suite budget is25min.
-                    compose("exec", "-T", "runner", "python", "-c", runner, timeout=1500),
+                    # The scoped profile now adds31 actual SQL cases and one
+                    # worker-process case. R8's432 cases took1273.69s; the new
+                    # diagnostic grew from180.35s to342.31s. Bound the aggregate
+                    # suite at30min; individual SQL/task/retry limits stay fixed.
+                    compose("exec", "-T", "runner", "python", "-c", runner, timeout=1800),
                     values,
                 ),
                 end="",
@@ -420,6 +421,44 @@ sys.exit(code)
             if exporter is not None:
                 exporter.from_runner(compose, profile)
         except STACK.StackError:
+            # Retain closed failure evidence before removing the owned runner.
+            # No raw XML, exception messages, financial values or SQL parameters.
+            summary = r"""import json,re,xml.etree.ElementTree as E
+rows=[]
+tables={'transactions','transaction_versions','economic_relationships','tenants','tenant_memberships','workspaces','memberships','consents','tenant_settings'}
+for case in E.parse('/tmp/ci-pytest.xml').getroot().iter('testcase'):
+ failure=case.find('failure')
+ if failure is None: failure=case.find('error')
+ if failure is None: continue
+ detail=''.join(failure.itertext());name=case.get('name','');state=[]
+ for raw in re.findall(r'P221_REFERENCE_FAILURE_STATE (\{[^\n]{0,5000}\})',detail)[-1:]:
+  try:
+   value=json.loads(raw)
+   if value=={'status':'unavailable'}: state.append(value);continue
+   assert set(value)=={'status','tables'} and value['status']=='available' and len(value['tables'])==9
+   assert {item['table'] for item in value['tables']}==tables
+   assert all(set(item)=={'table','n_live_tup','n_dead_tup','n_mod_since_analyze','relation_bytes'} and all(type(item[key]) is int and 0<=item[key]<2**64 for key in item if key!='table') for item in value['tables'])
+   state.append(value)
+  except Exception: pass
+ rows.append({'case':name if re.fullmatch(r'[a-zA-Z0-9_\[\]-]{1,180}',name) else 'parameterized',
+ 'database_classes':sorted(set(re.findall(r'psycopg\.errors\.([A-Za-z]+)',detail))),
+ 'functions':re.findall(r'PL/pgSQL function ([A-Za-z0-9_.]+)\([^\n]*?\) line ([0-9]+)',detail),
+ 'locations':re.findall(r'(test_[a-z_0-9]+\.py):([0-9]+):',detail)[-4:],
+ 'job_exception':re.findall(r'"exception": "([A-Za-z_]{1,80})"',detail)[-1:],
+ 'job_sqlstate':re.findall(r'"sqlstate": "(unknown|[A-Z0-9]{5})"',detail)[-1:],
+ 'job_functions':re.findall(r'"functions": (\[(?:"[A-Za-z_][A-Za-z0-9_.]{0,100}"(?:, )?){0,8}\])',detail)[-1:],
+ 'reference':re.findall(r'Legacy reference SQLSTATE=([A-Z0-9]{5}) functions=([A-Za-z0-9_.,]{0,800}) selected_count=([0-9]{1,4}) reference_elapsed_ms=([0-9]{1,8})',detail)[-1:],
+ 'reference_state':state})
+print('Closed worker failure detail: '+json.dumps({'failure_count':len(rows),'cases':rows[:50]}))
+"""
+            try:
+                print(
+                    compose("exec", "-T", "runner", "python", "-c", summary, timeout=10),
+                    end="",
+                    flush=True,
+                )
+            except Exception:
+                print("Closed worker failure detail unavailable", flush=True)
             try:
                 diagnostics = compose("logs", "--no-color", "--tail", "60", "rabbitmq", timeout=20)
                 print(STACK.redact(diagnostics[-12000:], values), end="", flush=True)

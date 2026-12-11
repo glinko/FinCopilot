@@ -681,3 +681,26 @@ chain/function/SQLSTATE diagnostic, unchanged assertions and no retry. This
 diagnostic cannot generate a functional-profile receipt. All original full
 failures remain visible. Architecture/event/scope documents now reference the
 accepted service decision rather than incorrectly calling it proposed.
+
+R12 one-case diagnosis at0c57ff0 (digest0272725eeca773d65e1a9e30642e2a824830d811f15227b1cfb985f114a97e73)
+passes exit0, stage99.82s, with unchanged production code/assertions. The private
+patched selector/harness hashes are retained separately; it emits no functional
+receipt. An isolated pass does not establish the cause or repair the failed full
+profile. The next actual check uses the complete464-case worker profile with
+the closed diagnostic retained under representative accumulated test state.
+
+Independent collection audit verifies all464 actual unique identities, zero
+missing fixtures and exact manifest equality; the61 diagnostic identities are a
+subset. Therefore a successful complete worker profile covers those diagnostics
+without another redundant subset pass. Base22a4a51 inventories retain every
+case: backend278→345, worker390→464, required480→543, lost0. Broker exception
+catalog remains81; the scoped FK case is mandatory DB evidence.
+
+The aggregate worker process budget becomes1800s with a2100s owned-runner
+lifetime. This accommodates the measured growth from432cases/1273.69s and
+30diagnostic cases/180.35s to61/342.31s plus the real worker-process scenario.
+SQL1500ms, lock1000ms, Celery15/20s, retries, assertions and resource quotas are
+unchanged. Closed failure summaries retain original reference timing/table
+counts and job exception/SQLSTATE/function metadata before cleanup. Independent
+clean/recovery and identity checks still run if the worker stage fails; they
+cannot turn that failure into complete-task evidence. No load check is added.
