@@ -17,6 +17,17 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
+Verified2026-12-11: the deployed reader accepts source
+`679ec099721a07795ef7da4d86f5e7f5af5d55e1`, Phase2/checkpointP2-16,17 closed of52
+listed steps, stale=false. Phase1 remains26 listed/26 closed with mandatory/progress
+null; Phase2 mandatory/progress also remain null. Task visibility remains[0,1,2],
+counting inventory[0], closure P2-52. The healthy runtime source is the same679ec09;
+see the [actual release receipt](../implementation/review-environment/DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
+Observer is published. The original expansion and P2-01 transition checkpoints
+below are historical; they do not reset current progress to pending or Phase1.
+The current valid snapshot was retained; this audit publishes no new metadata and
+does not alter applications, infrastructure, timers, credentials or task states.
+
 `docs/product/progress-public.json` records `development.current_phase` and
 `development.checkpoint` separately from `public_pack_phases`. The exporter checks
 the started implementation manifest and completed checkpoint/report/acceptance.

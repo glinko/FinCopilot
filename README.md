@@ -18,6 +18,11 @@ repository implementation is separate from the published review revision.
 
 [Platform Observer](docs/operations/PLATFORM_OBSERVER.md) documents the interactive
 architecture/roadmap map at `/observer`; actual publication is tracked in its report.
+Observer was published in the agreed P2-10 release. Current healthy review runtime
+is `review-demo-recovery-679ec09`, exact source679ec09, schema `p216_0043`;
+see the [actual publication receipt](docs/implementation/review-environment/DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
+The2026-12-11 metadata check confirms Phase2/P2-16,17 closed of52 listed steps,
+with mandatory denominator/percentage still null. No new rollout is implied.
 
 Historical P2-15 checkpoint: implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
 15 of 52 listed steps closed, 34 pending, 3 partial steps in_progress.

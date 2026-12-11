@@ -5,6 +5,13 @@ architecture and authorized roadmap evidence. It is a project documentation
 surface, not system monitoring, a tenant directory or a financial console.
 All content is English.
 
+Publication status: the accepted Observer was published on2026-12-09 as part of
+the [P2-10 integrated release](../implementation/review-environment/P2-10_PUBLICATION.md).
+The [handoff and current verification](../implementation/review-environment/OBSERVER_PUBLICATION_HANDOFF.md)
+now distinguish that actual publication from the original preparation state.
+On2026-12-11 the route returns200 on the current healthy review/synthetic release;
+access to project evidence still requires the existing authenticated authorization.
+
 ## Navigation and evidence
 
 Select a component to trace its direct relationships and inspect its functions,

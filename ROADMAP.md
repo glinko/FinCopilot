@@ -11,7 +11,7 @@ Operational policy/calendar configuration, MODERN, deployment and independent
 Phase2 acceptance remain separate. The following checkpoint counts are historical.
 
 
-P2-26 dashboard foundation is implementer_verified atdde832c on its separate
+Historical separate-branch checkpoint: P2-26 dashboard foundation is implementer_verified atdde832c on its separate
 branch alongside P2-12/14:1390units,299realPG/broker,147web cases, migration/restore,
 actual Keycloak and13browser scenarios pass. [Task evidence](docs/implementation/phase-02/reports/P2-26_REPORT.md)
 distinguishes shared presentation metadata from P2-27 MODERN delivery and release.
@@ -20,7 +20,13 @@ remain unapproved. No application publication or MODERN activation.
 
 Interactive architecture and task evidence: [Platform Observer](docs/operations/PLATFORM_OBSERVER.md).
 Route `/observer` is a separate application feature; see its report for actual
-validation/publication state. This link does not assert that it is already deployed.
+validation/publication state. It was published in the agreed P2-10 release;
+the [handoff](docs/implementation/review-environment/OBSERVER_PUBLICATION_HANDOFF.md)
+links the actual hosted evidence. Current healthy review runtime is
+`review-demo-recovery-679ec09`, source679ec09/schema `p216_0043`, as recorded in
+the [latest publication receipt](docs/implementation/review-environment/DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
+The2026-12-11 daily check confirms the current17/52 checklist and leaves the
+valid published projection unchanged; no phase or percentage approval is implied.
 
 
 Historical P2-15 checkpoint: implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.

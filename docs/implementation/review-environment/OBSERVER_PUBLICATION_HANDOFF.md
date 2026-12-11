@@ -1,6 +1,20 @@
 # Observer — accepted feature and next-release handoff
 
-Date:2026-12-09. Status: **feature accepted for the next agreed release; not deployed**.
+Decision date:2026-12-09. Status: **published in the agreed integrated release**.
+
+First actual publication was2026-12-09T17:49:39.210764Z, release
+`review-20261209-p210-eed686b`, source
+`eed686b8e7587f980d89b449bfd72236c8c7f785`. The [P2-10 receipt](P2-10_PUBLICATION.md)
+records actual private/public hosted OIDC and Observer checks. This supersedes
+the original accepted-but-not-deployed handoff; it does not rewrite that decision.
+
+On2026-12-11, normal-certificate HTTPS `/observer` and `/roadmap/` both return200.
+The current healthy release is `review-demo-recovery-679ec09`, exact source
+`679ec099721a07795ef7da4d86f5e7f5af5d55e1`; see the
+[recovery publication receipt](DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
+The daily check is a read-only verification, not a new application deployment or
+fresh authenticated browser test. [Audit evidence](reports/ROADMAP_AUDIT_2026-12-11.md)
+also reconciles the current17/52 Phase2 task closures without approving a percentage.
 
 ## Maintainer decision
 
@@ -26,7 +40,7 @@ transport is synthetic; no actual hosted OIDC/publication result is claimed.
 The initial implementation commit is the accepted feature source; this handoff and
 the report update add only decision documentation.
 
-## Next release owner checklist
+## Historical pre-publication checklist and retained release constraints
 
 1. Include the accepted Observer change through main in the next agreed runtime
    source. Preserve concurrent development and actual source-bound task evidence;
