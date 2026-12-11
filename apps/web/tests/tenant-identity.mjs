@@ -194,7 +194,8 @@ function observeFreshUnified(page, dataset) {
   const save = () => {
     if (!active) return;
     const aborted_requests = [...requests.values()].filter(value => value.record.aborted).map(value => ({ operation: value.operation, elapsed_ms: value.record.elapsed_ms }));
-    const value = JSON.stringify({ query, responses, aborted_requests, error_class: errorClass });
+    const request_history = [...requests.values()].map(value => ({ operation: value.operation, status: value.record.status, elapsed_ms: value.record.elapsed_ms, aborted: value.record.aborted }));
+    const value = JSON.stringify({ query, responses, request_history, aborted_requests, error_class: errorClass });
     ftruncateSync(fd, 0);
     writeSync(fd, value, 0, "utf8");
   };

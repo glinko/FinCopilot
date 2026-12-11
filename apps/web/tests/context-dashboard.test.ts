@@ -167,6 +167,198 @@ function ownerData(q = query): OwnerDashboardData {
     },
   };
 }
+function mixedOwnerData(): OwnerDashboardData {
+  const selection: Query = { ...query, view: "unified", workspace_ids: [A, B] };
+  const value = ownerData(selection);
+  value.balances.report.groups = [];
+  value.balances.report.workspace_groups = [];
+  const accountTemplate = value.balances.report.accounts[0];
+  value.balances.report.accounts = [];
+  for (const [currency, workspaceId, accountId, incomeId, expenseId] of [
+    ["USD", A, ACCOUNT, R1, R2],
+    ["EUR", B, OTHER, R3, "12345678-1234-4234-8234-123456789abf"],
+  ] as const) {
+    const amount = (amount_minor: string) => ({
+      amount_minor,
+      currency,
+      currency_exponent: 2 as const,
+    });
+    const balanceMetric = {
+      ...ownerData().balances.report.groups[0].cash_current,
+      observed: amount(currency === "USD" ? "120000" : "45000"),
+    };
+    const balanceGroup = {
+      ...ownerData().balances.report.groups[0],
+      currency,
+      workspace_id: workspaceId,
+      account_ids: [accountId],
+      cash_current: balanceMetric,
+      cash_available: { ...balanceMetric, observed: null },
+      liabilities: { ...balanceMetric, observed: null },
+      net_position: { ...balanceMetric, observed: null },
+    };
+    value.balances.report.groups.push({ ...balanceGroup, workspace_id: null });
+    value.balances.report.workspace_groups.push(balanceGroup);
+    value.balances.report.accounts.push({
+      ...accountTemplate,
+      account_id: accountId,
+      workspace_id: workspaceId,
+      currency,
+    });
+    const spendingAmounts = {
+      gross: amount("7000"),
+      refunds: amount("0"),
+      net: amount("7000"),
+      transaction_count: 1,
+      allocation_count: 0,
+      purchase_count: 1,
+      refund_count: 0,
+      typical_gross: {
+        numerator_minor: "7000",
+        denominator: "1" as const,
+        currency,
+        currency_exponent: 2 as const,
+      },
+      transaction_ids: [expenseId],
+    };
+    const spending = {
+      currency,
+      currency_exponent: 2 as const,
+      status: "not_ready" as const,
+      observed: spendingAmounts,
+      complete: null,
+      buckets: [
+        {
+          dimension: "source_workspace" as const,
+          key: workspaceId,
+          workspace_id: workspaceId,
+          purpose: null,
+          start: null,
+          end_exclusive: null,
+          unresolved: null,
+          amounts: spendingAmounts,
+        },
+      ],
+      unresolved: null,
+      pending: null,
+      warnings: [],
+      missing_requirements: ["metric_policy_required"],
+      comparison_eligible: false,
+      coverage: "observed_subset" as const,
+    };
+    value.spending.report.groups.push(spending);
+    const metric = (
+      metric_id: string,
+      observed: string | null,
+      transaction_ids: string[] = [incomeId],
+    ) => ({
+      metric_id,
+      basis: "account_activity",
+      observed: observed === null ? null : amount(observed),
+      complete: null,
+      status: "not_ready" as const,
+      missing_requirements: ["metric_policy_required"],
+      warnings: [],
+      transaction_ids,
+      comparison_eligible: false,
+    });
+    value.cashflow.income.groups.push({
+      currency,
+      currency_exponent: 2,
+      income: metric("economic_income", "10000"),
+      economic_surplus: metric("economic_surplus", null),
+      spending,
+      sources: [
+        {
+          key: `${workspaceId}:${accountId}:salary`,
+          workspace_id: workspaceId,
+          account_id: accountId,
+          merchant: "Synthetic employer",
+          kind: "salary",
+          category_code: "income.salary",
+          amount: amount("10000"),
+          transaction_count: 1,
+          allocation_count: 0,
+          observed_dates: ["2026-12-09"],
+          interval_days: [],
+          minimum: amount("10000"),
+          maximum: amount("10000"),
+          mean: {
+            numerator: "10000",
+            denominator: "1",
+            unit: "minor",
+            currency,
+            currency_exponent: 2,
+          },
+          variance: {
+            numerator: "0",
+            denominator: "1",
+            unit: "minor_squared",
+            currency,
+            currency_exponent: 2,
+          },
+          amount_varies: false,
+          interval_varies: false,
+          transaction_ids: [incomeId],
+        },
+      ],
+      unresolved: null,
+      pending: null,
+      warnings: [],
+      missing_requirements: ["metric_policy_required"],
+    });
+    const cashBucket = {
+      key: "all",
+      account_id: null,
+      workspace_id: null,
+      start: null,
+      end_exclusive: null,
+      inflows: amount("10000"),
+      outflows: amount("7000"),
+      net: amount("3000"),
+      financing_inflows: amount("0"),
+      financing_outflows: amount("0"),
+      transaction_count: 2,
+      transaction_ids: [incomeId, expenseId],
+    };
+    value.cashflow.cash.groups.push({
+      currency,
+      currency_exponent: 2,
+      inflows: metric("cash_inflows", "10000"),
+      outflows: metric("cash_outflows", "7000", [expenseId]),
+      net: metric("net_cash_movement", "3000", [incomeId, expenseId]),
+      financing_inflows: metric("financing_inflows", "0", []),
+      financing_outflows: metric("financing_outflows", "0", []),
+      cross_context_transfers: metric("cross_context_transfers", "0", []),
+      transfer_activity: null,
+      unresolved: null,
+      pending: null,
+      accounts: [
+        {
+          ...cashBucket,
+          key: accountId,
+          account_id: accountId,
+          workspace_id: workspaceId,
+        },
+      ],
+      workspaces: [
+        { ...cashBucket, key: workspaceId, workspace_id: workspaceId },
+      ],
+      periods: [
+        {
+          ...cashBucket,
+          key: "2026-12",
+          start: selection.start,
+          end_exclusive: selection.end_exclusive,
+        },
+      ],
+      cross_context_legs: [],
+      warnings: [],
+      missing_requirements: ["metric_policy_required"],
+    });
+  }
+  return value;
+}
 function recipientData(): RecipientDashboardData {
   const items = [
     {
@@ -336,6 +528,58 @@ it("reads exactly three current Owner metric DTOs without dummy insight/plan req
     { query, period: "month" },
     { query, period: "month" },
   ]);
+});
+it("preserves actual-shaped mixed-currency Unified source and nested metric DTOs", async () => {
+  const selected: Query = { ...query, view: "unified", workspace_ids: [A, B] };
+  const wire = mixedOwnerData();
+  transport(wire);
+  const result = await readOwnerDashboard(
+    tenant,
+    selected,
+    new AbortController().signal,
+  );
+  expect(result).toEqual(wire);
+  expect(
+    result.balances.report.workspace_groups.map((row) => [
+      row.workspace_id,
+      row.currency,
+      row.cash_current.observed?.amount_minor,
+    ]),
+  ).toEqual([
+    [A, "USD", "120000"],
+    [B, "EUR", "45000"],
+  ]);
+  expect(
+    result.cashflow.income.groups.map((row) => row.sources[0].mean),
+  ).toEqual([
+    {
+      numerator: "10000",
+      denominator: "1",
+      unit: "minor",
+      currency: "USD",
+      currency_exponent: 2,
+    },
+    {
+      numerator: "10000",
+      denominator: "1",
+      unit: "minor",
+      currency: "EUR",
+      currency_exponent: 2,
+    },
+  ]);
+  expect(result.cashflow.cash.groups.map((row) => row.net.complete)).toEqual([
+    null,
+    null,
+  ]);
+});
+it("rejects a cross-currency Money nested inside an otherwise lawful mixed Unified report", async () => {
+  const selected: Query = { ...query, view: "unified", workspace_ids: [A, B] };
+  const wire = mixedOwnerData();
+  wire.cashflow.income.groups[1].sources[0].variance.currency = "USD";
+  transport(wire);
+  await expect(
+    readOwnerDashboard(tenant, selected, new AbortController().signal),
+  ).rejects.toMatchObject({ status: 409 });
 });
 it.each([403, 409, 503])(
   "stops after an Owner status%s without retrying a read POST or sending later metrics",
