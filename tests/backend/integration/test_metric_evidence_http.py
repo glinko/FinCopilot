@@ -1,5 +1,7 @@
 """P2-18 metric drill-down replay through real cookie-BFF and restricted SQL."""
 
+from dataclasses import replace
+from datetime import date
 from uuid import uuid4
 
 import pytest
@@ -16,6 +18,107 @@ from test_privacy import privacy_http as privacy_http
 
 pytestmark = pytest.mark.integration
 BASE = "/api/v1/analytics/owner"
+
+
+async def test_comparison_evidence_replays_both_exact_producer_queries_and_rejects_stale_previous(
+    privacy_http, ledger
+):
+    current = await imported(ledger, amount=-10000)
+    client, login, actor, *_ = privacy_http
+    async with tenant_transaction(ledger[0], actor) as context:
+        scope = await resolve_scope(context, "unified", None)
+        previous = await finance.import_transaction(
+            context,
+            scope,
+            ledger[8].id,
+            "metric-prior",
+            replace(facts(-6000), transaction_date=date(2026, 10, 25)),
+        )
+        for row in (current, previous):
+            await finance.classify(
+                context,
+                scope,
+                row.id,
+                1,
+                0,
+                ClassificationInput(purpose="personal", economic_type="expense"),
+            )
+    headers = await login(actor)
+    selected = query(ledger)
+    comparison = await client.post(
+        BASE + "/trends",
+        headers=headers,
+        json={
+            "query": selected,
+            "previous_start": "2026-10-01",
+            "previous_end_exclusive": "2026-11-01",
+        },
+    )
+    assert comparison.status_code == 200, comparison.text
+    value = comparison.json()
+    prior_query = value["previous_query"]
+    assert prior_query["start"] == "2026-10-01" and prior_query["end_exclusive"] == "2026-11-01"
+    assert set(prior_query["account_ids"]) == {str(ledger[8].id), str(ledger[9].id)}
+    assert value["scope_key"] != value["previous_scope_key"]
+    metric = next(
+        item
+        for item in value["report"]["groups"][0]["metrics"]
+        if item["metric_id"] == "net_spending"
+    )
+    assert metric["current_ids"] == [str(current.id)]
+    assert metric["previous_ids"] == [str(previous.id)]
+    assert metric["current_observed"]["amount_minor"] == "10000"
+    assert metric["previous_observed"]["amount_minor"] == "6000"
+    for selector, revision, scope_key, identity, amount in (
+        (selected, value["current_source_revision"], value["scope_key"], current.id, "-10000"),
+        (
+            prior_query,
+            value["previous_source_revision"],
+            value["previous_scope_key"],
+            previous.id,
+            "-6000",
+        ),
+    ):
+        replayed = await client.post(
+            BASE + "/evidence/metric",
+            headers=headers,
+            json=body(selector, {"source_revision": revision}, identity),
+        )
+        assert replayed.status_code == 200, replayed.text
+        replay = replayed.json()
+        assert replay["scope_key"] == scope_key
+        assert replay["authority_revision"] == value["authority_revision"]
+        assert replay["source_revision"] == revision
+        assert replay["items"][0]["transaction"]["id"] == str(identity)
+        assert replay["items"][0]["transaction"]["amount"]["amount_minor"] == amount
+    # The producer pins the actual account inventory. Merely changing dates in
+    # the original null-account query must not manufacture the same proof.
+    naive = {
+        **selected,
+        "start": prior_query["start"],
+        "end_exclusive": prior_query["end_exclusive"],
+    }
+    mismatched = await client.post(
+        BASE + "/evidence/metric",
+        headers=headers,
+        json=body(naive, {"source_revision": value["previous_source_revision"]}, previous.id),
+    )
+    assert mismatched.status_code == 409 and "items" not in mismatched.json()
+    async with tenant_transaction(ledger[0], actor) as context:
+        await finance.import_transaction(
+            context,
+            await resolve_scope(context, "unified", None),
+            ledger[8].id,
+            "metric-prior",
+            replace(facts(-6500), transaction_date=date(2026, 10, 25)),
+            1,
+        )
+    stale = await client.post(
+        BASE + "/evidence/metric",
+        headers=headers,
+        json=body(prior_query, {"source_revision": value["previous_source_revision"]}, previous.id),
+    )
+    assert stale.status_code == 409 and "amount_minor" not in stale.text
 
 
 async def source(client, headers, selected):

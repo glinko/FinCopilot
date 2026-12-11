@@ -35,6 +35,10 @@ class OwnerTrends:
     current_revision: str
     previous_revision: str
     evaluated_at: datetime
+    current_source_revision: str
+    previous_source_revision: str
+    previous_scope_key: str
+    previous_query: AnalyticsQuery
     rule_version: str = "period-trends-v1"
 
 
@@ -139,4 +143,8 @@ async def owner(
         current_result.revision,
         previous_result.revision,
         evaluated_at,
+        current_result.source_revision,
+        previous_result.source_revision,
+        previous_selection.scope_key,
+        previous_selection.query,
     )

@@ -300,6 +300,15 @@ async def test_owner_producers_receive_current_selection_and_absent_policy_is_no
                 "d" * 64,
                 "e" * 64,
                 evaluated_at,
+                "f" * 64,
+                "1" * 64,
+                "2" * 64,
+                selection.query.model_copy(
+                    update={
+                        "start": periods.previous.start,
+                        "end_exclusive": periods.previous.end_exclusive,
+                    }
+                ),
             )
         metric_id, evaluated_at = arguments
         assert metric_id == "gross_spending"

@@ -19,6 +19,7 @@ from pydantic import Field, model_validator
 
 from fincopilot_api.analytics_readiness import OwnerReadiness
 from fincopilot_api.analytics_scope import (
+    AnalyticsQuery,
     EvidenceRef,
     OwnerWindow,
     RecipientSummary,
@@ -424,6 +425,10 @@ class TrendsResponse(AnalyticsEnvelope):
     report: TrendReportView
     current_revision: Revision
     previous_revision: Revision
+    current_source_revision: Revision
+    previous_source_revision: Revision
+    previous_scope_key: Revision
+    previous_query: AnalyticsQuery
 
     @classmethod
     def from_domain(cls, value: OwnerTrends) -> Self:

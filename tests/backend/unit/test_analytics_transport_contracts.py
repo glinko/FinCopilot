@@ -16,7 +16,7 @@ from fincopilot_api.analytics_contracts import (
     TrendsResponse,
 )
 from fincopilot_api.analytics_readiness import OwnerReadiness
-from fincopilot_api.analytics_scope import EvidenceRef, RecipientSummary
+from fincopilot_api.analytics_scope import AnalyticsQuery, EvidenceRef, RecipientSummary
 from fincopilot_api.balance_analytics import OwnerBalances
 from fincopilot_api.income_cashflow import OwnerCashflow
 from fincopilot_api.period_trends import OwnerTrends
@@ -191,8 +191,25 @@ def test_signed_relative_ratio_components_are_exact_strings():
         REV,
         REV,
         NOW,
+        "c" * 64,
+        "d" * 64,
+        "e" * 64,
+        AnalyticsQuery(
+            view="personal",
+            workspace_ids=(UUID(int=9),),
+            account_ids=(UUID(int=10),),
+            start=pair.previous.start,
+            end_exclusive=pair.previous.end_exclusive,
+        ),
     )
     result = TrendsResponse.from_domain(value).model_dump(mode="json")
+    assert result["current_source_revision"] == "c" * 64
+    assert result["previous_source_revision"] == "d" * 64
+    assert result["previous_scope_key"] == "e" * 64
+    assert result["current_revision"] == result["previous_revision"] == REV
+    assert result["previous_query"]["account_ids"] == [str(UUID(int=10))]
+    assert result["previous_query"]["start"] == "2026-10-02"
+    assert result["previous_query"]["end_exclusive"] == "2026-11-01"
     assert result["report"]["groups"][0]["metrics"][0]["relative_change"] == {
         "numerator": "-9007199254740993",
         "denominator": "9007199254740995",
