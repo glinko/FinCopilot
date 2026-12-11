@@ -207,7 +207,7 @@ tasks:
   report: reports/P2-17_REPORT.md
 - id: P2-18
   name: Understand charts and evidence drill-down
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -230,7 +230,7 @@ tasks:
   report: reports/P2-19_REPORT.md
 - id: P2-20
   name: Future preview and planning explanations
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

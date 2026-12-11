@@ -1,6 +1,16 @@
 # Financial Copilot
 
-Current development: Phase 2; P2-16 completed `implementer_verified` at
+Current development — 2026-12-10: P2-18 Understand and P2-20 Future are completed
+implementer_verified on `4f8919f` after the authorized parallel batch.
+21 of52 listed Phase2 steps closed;28pending and3partial; mandatory percentage
+remains null. P2-17/P2-27 maintainer acceptance is recorded. Current-source tests:
+1615 Python units, 389 frontend, 265 actual PostgreSQL and 50 Chromium scenarios,
+plus actual OIDC and source/secret/contract checks. See [P2-18](docs/implementation/phase-02/reports/P2-18_REPORT.md)
+and [P2-20](docs/implementation/phase-02/reports/P2-20_REPORT.md). No push, main merge, hosted activation,
+deployment, load test or phase acceptance. P2-19 is the next ordinary UI candidate.
+Earlier checkpoints below retain their historical source/result scopes.
+
+Previous verified checkpoint: Phase 2; P2-16 completed `implementer_verified` at
 `1516fb54fb31893b7da23a4500af6ae1df1ea6b3` under STEP_ACCEPTANCE_POLICY.
 17 of 52 listed steps closed,32pending and3partial in_progress. Mandatory progress
 remains unapproved/null. CLASSIC Personal/Household Today consumes actual P2-15

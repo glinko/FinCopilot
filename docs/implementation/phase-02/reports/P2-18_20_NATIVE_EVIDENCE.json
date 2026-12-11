@@ -1,0 +1,204 @@
+{
+  "source_binding": {
+    "source_commit": "4f8919f5a1d1e97af3ced2f413f4fa1bd736e81b",
+    "source_digest": "70d25fe050e21fb334fe816bbc6b1c79987ebbc02d5d44a9843653bf606392bc"
+  },
+  "stages": [
+    {
+      "name": "backend",
+      "exit": 0,
+      "seconds": 918.83,
+      "mode": "retained_unchanged_code_and_scenario_inputs",
+      "carrier": "p21820-r5",
+      "source_binding": {
+        "source_commit": "0ac2897001f9efd0df9ab4b17462eb2eeb11d790",
+        "source_digest": "46efa10b8ace23a091cdcda4070dcb25c5f2679b58a8f2269e504d4014a6bd76"
+      }
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 150.77,
+      "mode": "retained_unchanged_code_and_scenario_inputs",
+      "carrier": "p21820-r5",
+      "source_binding": {
+        "source_commit": "0ac2897001f9efd0df9ab4b17462eb2eeb11d790",
+        "source_digest": "46efa10b8ace23a091cdcda4070dcb25c5f2679b58a8f2269e504d4014a6bd76"
+      }
+    },
+    {
+      "name": "identity",
+      "exit": 0,
+      "seconds": 463.09,
+      "mode": "retained_unchanged_code_and_scenario_inputs",
+      "carrier": "p21820-r5",
+      "source_binding": {
+        "source_commit": "0ac2897001f9efd0df9ab4b17462eb2eeb11d790",
+        "source_digest": "46efa10b8ace23a091cdcda4070dcb25c5f2679b58a8f2269e504d4014a6bd76"
+      }
+    },
+    {
+      "name": "browser",
+      "exit": 0,
+      "seconds": 335.15,
+      "mode": "fresh"
+    },
+    {
+      "name": "web",
+      "exit": 0,
+      "seconds": 285.95,
+      "mode": "fresh"
+    },
+    {
+      "name": "scanner-controls",
+      "exit": 0,
+      "seconds": 1.68,
+      "mode": "fresh"
+    },
+    {
+      "name": "secrets",
+      "exit": 0,
+      "seconds": 0.92,
+      "mode": "fresh"
+    },
+    {
+      "name": "hygiene",
+      "exit": 0,
+      "seconds": 2.87,
+      "mode": "fresh"
+    }
+  ],
+  "retained_source_binding": {
+    "source_commit": "0ac2897001f9efd0df9ab4b17462eb2eeb11d790",
+    "source_digest": "46efa10b8ace23a091cdcda4070dcb25c5f2679b58a8f2269e504d4014a6bd76"
+  },
+  "source_difference": [
+    "apps/web/src/components/understand-dashboard.css",
+    "apps/web/tests/tenant-preview/understand.spec.ts"
+  ],
+  "retained_log_sha256": {
+    "backend": "868baeb49ecd11bb7313e7983beb8578ef4524fc20fc961786871f550c398f86",
+    "python": "0c288e548a6f1428898225ef5b259c557dd4e1aef55a1a97ce6a3962bc71813a",
+    "identity": "38c1096e85d1751da70fce20bf24bff16141bffbb6eadeaf0fde5ca7cd2bebb8"
+  },
+  "retained_backend_xml_sha256": "fb9df3125649322464eae7ef48fe7ee36301b7c0eadd178241f67741d5359503",
+  "retained_scope": "API, domain, workers, Python code/tests/config, identity implementation and scenarios unchanged; only scoped Understand table CSS and browser layout assertions differ. Current UI/contract-preview and web quality are rerun below. No original receipt/source is retargeted.",
+  "complete": true,
+  "test_counts": {
+    "unit": 1615,
+    "web": 389,
+    "browser": 50,
+    "postgresql": 265,
+    "retained_component_source": "0ac2897001f9efd0df9ab4b17462eb2eeb11d790",
+    "fresh_ui_source": "4f8919f5a1d1e97af3ced2f413f4fa1bd736e81b"
+  },
+  "native_checkout": "/srv/fincopilot/p21820-r6-verification",
+  "record_prefix": "/srv/fincopilot/deployment-records/p21820-r6",
+  "boundary": "isolated synthetic checks; no main merge, push, hosted activation, deployment or phase acceptance",
+  "deferred": [
+    "load/1M testing",
+    "broader Phase3 authoring"
+  ],
+  "historical_failed_runs": [
+    {
+      "name": "p21820-r1",
+      "source": "e48ef1014696277245e847ce6a7c15dcdb5007e9",
+      "reason": "repository export fixture expected370 rather than the expanded376 identities; no backend unit result claimed"
+    },
+    {
+      "name": "p21820-r2",
+      "source": "fb6d6f1bc06852d56c9d3ebac6278996f78270f4",
+      "reason": "1614 units passed and1 global OpenAPI route allowlist failed; new endpoint was added explicitly, no assertion removed"
+    },
+    {
+      "name": "p21820-r3",
+      "source": "d6e31680917a4bb456162ffa73627b0c8711b266",
+      "reason": "Python1615/web389 passed; browser45pass/5fail: Modern200percent overflow in two views, obsolete Future expectation, stale comparison label, unsupported fixture PATCH that never revoked access. Actual OIDC/PG did not execute in that run."
+    },
+    {
+      "name": "p21820-r4",
+      "source": "88195aa9412b830263465b2532d0d713387b4b17",
+      "reason": "Python1615/web389 passed; browser49pass/1fail: test confused presentation draft label with the actual accessible Comparison combobox name. Fixed by role/name from the actual rendered accessibility snapshot, preserving MTD assertions. Actual OIDC/PG did not execute in that run."
+    }
+  ],
+  "rendered_interface_review": {
+    "source_commit": "4f8919f5a1d1e97af3ced2f413f4fa1bd736e81b",
+    "reviewed_images": [
+      {
+        "name": "future-1440-viewport.png",
+        "sha256": "89ffccb2e53ebd4e454e0c3be4d1225cca3bd721a3d975c1dcabd197b76157ae",
+        "bytes": 111048
+      },
+      {
+        "name": "future-200pct-viewport.png",
+        "sha256": "b244817c51c3e11947bd75ad4f62c2ea700f6d4aea3f8ab682f83de9407a5867",
+        "bytes": 99717
+      },
+      {
+        "name": "future-320-viewport.png",
+        "sha256": "df2569849d90d642e50aa0b91a1e992c1b059f9124e88bb3ca7d4705b068a373",
+        "bytes": 61594
+      },
+      {
+        "name": "future-390-viewport.png",
+        "sha256": "0f0ba7ebc8672e5b1605f7a45271d6897f2e8e6ddc1c50a5727de14d1fa7f524",
+        "bytes": 67722
+      },
+      {
+        "name": "future-768-viewport.png",
+        "sha256": "af08921a39ca7d65619c5daf1676f2c752ed5e3ae4fefc243d3fbe801215fe6f",
+        "bytes": 94518
+      },
+      {
+        "name": "future-estimate-390.png",
+        "sha256": "0e8f7b8a4d41f202c75d64b678cb314c131fd7f56ab80d776885610a321d3899",
+        "bytes": 70019
+      },
+      {
+        "name": "understand-1440.png",
+        "sha256": "a6f99fa77de25e1a8fae30235d7b96baa2f715e369c947b436a040c1b69e4593",
+        "bytes": 287880
+      },
+      {
+        "name": "understand-200pct.png",
+        "sha256": "8fa9d1eb1033bd33ae407a8ed37302836df435d6fb5b5b28d2b6e9c3082064d9",
+        "bytes": 749507
+      },
+      {
+        "name": "understand-320.png",
+        "sha256": "173c1590aab9ebf938c29240259f8f58dfb79e86b79e09b1334a943907b0aa80",
+        "bytes": 273996
+      },
+      {
+        "name": "understand-390.png",
+        "sha256": "c75dc3a9789bdaa8b118ba76939139af3275714ca255ff5e407371b124cba32d",
+        "bytes": 273658
+      },
+      {
+        "name": "understand-768.png",
+        "sha256": "858156980f5328136c5fa6a3735346924611fcf60a7be8b62f1730c1dfbc4f8a",
+        "bytes": 294220
+      }
+    ],
+    "reviewers": [
+      "root: primary390 and Understand390 before/after",
+      "p218_understand: all5 fresh Understand captures, hashes verified",
+      "p220_future: all6 fresh Future captures, hashes verified"
+    ],
+    "blocking_findings": [],
+    "nonblocking_findings": [
+      "Existing dense mobile header; CSS200 brand/Signout wrapping.",
+      "Full-page screenshots retain keyboard-test vertical/local scroll: fixed chrome and partial table edges are capture state; browser body bounds and keyboard local scrolling passed."
+    ],
+    "scope": "Chromium320/390/768/1440 and CSS200; no physical Safari/native browser zoom certification. Current-source PNGs retained in protected deployment-records/p21820-r6-rendered.",
+    "manual_detector": "Explicit final UI file scan exit0/findings[]; no hook repair performed."
+  },
+  "successful_predecessor": {
+    "name": "p21820-r5",
+    "source_binding": {
+      "source_commit": "0ac2897001f9efd0df9ab4b17462eb2eeb11d790",
+      "source_digest": "46efa10b8ace23a091cdcda4070dcb25c5f2679b58a8f2269e504d4014a6bd76"
+    },
+    "scope": "Actual complete API/Python/OIDC verification retained without retargeting its receipts; manual image review then found a financial-token wrapping defect. Only scoped table CSS and browser layout assertions changed. Final UI/web checks and images are fresh."
+  }
+}
