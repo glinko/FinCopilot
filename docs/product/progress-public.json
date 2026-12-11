@@ -461,8 +461,8 @@
     },
     "P2-19": {
       "accepted": true,
-      "evidence": "implementer-verified-owner-review-recurring-and-commitment-consumers",
-      "revision": "4aaf45ab57fabaa466ede84ca5cb2f0e17d94ecd"
+      "evidence": "maintainer-accepted-existing-verified-p2-19-scope",
+      "revision": "22a4a51a36e7eb0e54b033233166198ce0165bc3"
     }
   },
   "report_summaries": {
@@ -518,7 +518,7 @@
     "P2-18": "Verified shared Understand category/merchant/period charts and exact tables, income/cash flow, qualified comparisons and both current/previous contributor evidence. Current source/scope/revision replay fails closed; protected server history/search and minimized recipient summaries are reused.",
     "P2-19": "Verified shared Owner Review: protected transaction categories/allocations, explicit relationship candidates, recurring evidence and commitments/payment links. Current source/consent/revision fences preserve drafts and bank facts; no payment or provider activation.",
     "P2-20": "Verified shared Future primary without future income, separate dated conditional result, reserve/shortfall/calendar explanations and explicit current-proof plan editing. Unified narrows to one workspace; null is not zero. Denied and superseded snapshots cannot return during recovery or after saving.",
-    "P2-21": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-21": "Explicitly assigned current task: durable event/invalidation and rebuild audit in progress. Restricted Sandbox job authority is proposed in ADR-028; independent metadata/current-Owner work continues. No current completion evidence claimed.",
     "P2-22": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-23": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -925,7 +925,9 @@
       "Load tests and independent phase acceptance remain separate; current source is not a deployment."
     ],
     "P2-21": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Load/1M remains deferred. Phase acceptance, publication, deployment and live-provider use remain separate.",
+      "Receipt events grant no financial access. Proposed scoped service delegation awaits the actual ADR-028 decision; current role/access invariants remain.",
+      "P2-49 full publication interfaces are not implemented; current tenant/settings/member/rollout generations are available for real invalidation tests."
     ],
     "P2-22": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -1035,6 +1037,7 @@
     }
   ],
   "changelog": [
+    "2026-12-11: Maintainer accepted P2-19 at22a4a51 and explicitly assigned P2-21 with subagents.22 steps remain closed; current P2-21 audit/implementation is in progress. Load/1M remains deferred; no phase or publication approval.",
     "2026-12-11: P2-19 closed implementer_verified at4aaf45a: protected shared Review/recurrence/commitments, exact bounded economic hydration and actual Unified recovery verified.22of52 listed closed,27pending,3partial; load/1M and independent phase acceptance remain separate. No application publication.",
     "2026-12-11: Maintainer accepted P2-18/P2-20 at913d12a. P2-19 is the selected continuation; prior source-bound evidence and load deferral remain.",
     "2026-12-10: P2-17/P2-27 maintainer acceptance recorded; P2-18/P2-20 verified at4f8919f after parallel implementation and source-bound checks.21of52 listed steps closed,28pending,3partial. No publication, hosted activation or phase acceptance; load deferral retained.",

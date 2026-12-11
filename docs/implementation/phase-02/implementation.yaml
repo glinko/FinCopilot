@@ -242,7 +242,7 @@ tasks:
   report: reports/P2-20_REPORT.md
 - id: P2-21
   name: Event consumers, invalidation and rebuild
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

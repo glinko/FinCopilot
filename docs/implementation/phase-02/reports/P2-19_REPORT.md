@@ -384,3 +384,12 @@ published. This last annotation changes only report/evidence; its final source
 receives fresh catalogue/hygiene/secret validation under the protected
 `deployment-records/p219-docs-r3-status.json` receipt, without relabeling the
 original1005d2e proof.
+
+
+## Maintainer acceptance — 2026-12-11
+
+The maintainer explicitly accepted P2-19 carried by 22a4a51a36e7eb0e54b033233166198ce0165bc3 and assigned
+P2-21 under the current plan, with subagents and load tests still deferred.
+This accepts the existing verified P2-19 scope and preserves its original
+4aaf45a runtime and documentation receipts. No phase acceptance, publication,
+deployment or new load result is inferred.
