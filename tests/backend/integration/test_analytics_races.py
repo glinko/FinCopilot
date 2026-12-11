@@ -14,6 +14,9 @@ from fincopilot_api.migrate import migration_head
 from fincopilot_api.migrations.versions import (
     p202_0033_analytics as analytics_migration,
 )
+from fincopilot_api.migrations.versions import (
+    p221_0046_owner_authority as current_authority,
+)
 from fincopilot_api.settings import load_migration_settings
 from fincopilot_financial_domain.errors import FinancialAccessDenied
 from sqlalchemy import text
@@ -222,6 +225,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p216_0043",  # Plan picker owns neither analytics function; preserve its ACL too.
         "p219_0044",  # Bounded contribution read helper; all prior DDL/ACL fingerprints stay exact.
         "p221_0045",  # Additive invalidation metadata owns neither analytics function.
+        "p221_0046",  # Current compatible authority definition is restored after legacy DDL.
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -340,7 +344,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
             assert preserved_data(db) == before_data
     finally:
         # A committed function removal or an assertion failure must not strand
-        # the disposable fixture without the exact sealed0033 definitions.
+        # the disposable fixture without the exact definitions at its current head.
         with migration_engine.begin() as db:
             guarded(db)
             with monkeypatch.context() as patch:
@@ -350,6 +354,14 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                     Operations(MigrationContext.configure(db)),
                 )
                 analytics_migration.upgrade()
+            if head == "p221_0046":
+                # Exercise the old DDL, then replay the actual compatible forward
+                # definition. Keep every all-function/ACL/data fingerprint exact.
+                with monkeypatch.context() as patch:
+                    patch.setattr(
+                        current_authority, "op", Operations(MigrationContext.configure(db))
+                    )
+                    current_authority.upgrade()
     with migration_engine.begin() as db:
         guarded(db)
         assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == head

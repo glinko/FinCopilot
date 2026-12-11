@@ -322,3 +322,48 @@ proofs and recurring snapshots; it is not declared deprecated/test-only. No
 speculative calculator/refactor, function replacement, retry or timeout increase
 is made without the actual failure diagnosis. Full scoped regression remains
 required after the focused source/fixture repair.
+
+## Confirmed legacy read deadline and compatible guard consolidation
+
+R5 at76b448a exits1/189.38s:19passed,1failed/148.57s, then maxfail stops the
+remaining diagnostic cases. Safe diagnostics now establish SQLSTATE57014 for
+the100-source reference, with verify_tenant/economic_snapshot/contribution_source/
+contribution_inputs in the fixed function chain. The newly isolated FK case was
+not reached in this attempt; its successful execution is not claimed.
+
+Source audit finds at least six repeated tenant/root checks per single-workspace
+source before repeated related endpoints. Existing tenant indexes already match
+the exact predicates. Migration45 adds no read trigger or per-source work to the
+legacy query. Timeout placement in verify_tenant is a cumulative statement limit,
+not proof that a missing tenant index or that one function alone caused it.
+
+Smallest compatible repair: additive46 replaces only analytics_owner_authority.
+It retains the initial reconciliation mutex/current tenant verification, exact
+input validation, sorted workspace iteration, explicit workspace Owner and Owner
+membership row locks, consent lock, all proof fields and SHA calculation. The
+two nested helpers repeat those same checks/locks; their duplicate execution is
+removed, and the explicit consent predicate includes their exact existing
+phase0-synthetic-v1 policy requirement. No principal, role/grant, bank field,
+formula, cache/GUC, consent purpose, duration or SQL deadline changes. No broader
+collector/attribution optimization is included. Missing predecessor function
+fails migration before CREATE OR REPLACE could create a default-PUBLIC function.
+
+The contracts agent independently compared SQL literals: the only predicate
+delta is the existing policy condition, alongside removal of redundant calls;
+all root locks and proof bytes remain. New actual PG parity tests compare the
+sealed0033 and current46 bodies under the real Owner context: valid single/multi/
+reordered/duplicate/100-entry scopes, exact digest, OID/ACL/security/search_path,
+cross-tenant/other Owner/no consent/unsupported policy, revoke and regrant.
+Privileged temporary function swaps are guarded to the owned nonce database and
+always restore current46; they grant no additional role. Actual test results
+are pending, not inferred from source review or collection.
+
+The sealed0033 DDL roundtrip now reapplies the actual46 forward definition before
+asserting every original all-function/ACL/data fingerprint exactly. Legacy37/36
+roundtrips preserve that unrelated current guard unchanged; head allowlists are
+explicitly46. All46 previously sealed migration bodies remain immutable.
+Current closed diagnostics28 =2authority +19rebuild +6parity +1FK; backend task311
+and worker task430 keep every prior required identity and add the two new cases.
+Collection28 passes and the strict evidence/export negative tests pass33tests/
+109subtests. Native functional/migration/identity proof must be refreshed at46.
+ADR-028 remains pending and no autonomous financial service authority exists.

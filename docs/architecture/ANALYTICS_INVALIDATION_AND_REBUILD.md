@@ -4,6 +4,13 @@ P2-21 implementation contract. Verification remains in its
 [task report](../implementation/phase-02/reports/P2-21_REPORT.md). This document
 does not establish a completed task, deployed service or approved service grant.
 
+Additive46 consolidates repeated Owner/consent checks inside the same existing
+authority function. Its explicit current predicates, row locks, proof fields,
+digest, role and ACL remain; no cached or caller-supplied authorization is added.
+It addresses an observed100-source SQL deadline without increasing that deadline
+or removing the independent legacy/reference comparison. Exact old/new guard and
+financial evidence remain required in the task report.
+
 ## Authority and data boundaries
 
 An outbox notification is a work hint, never financial authorization. The

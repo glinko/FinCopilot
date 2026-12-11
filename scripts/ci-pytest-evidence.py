@@ -1822,8 +1822,16 @@ REBUILD_IDENTITIES = frozenset(
         "test_export_contains_only_current_owners_minimized_completion_metadata",
     )
 )
+AUTHORITY_PARITY_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_analytics_authority", name)
+    for name in (
+        "test_owner_authority_matches_sealed_legacy_proofs_and_preserves_function_privileges",
+        "test_owner_authority_preserves_tenant_owner_consent_and_policy_denials",
+    )
+)
 REBUILD_DIAGNOSTIC_IDENTITIES = (
     REBUILD_IDENTITIES
+    | AUTHORITY_PARITY_IDENTITIES
     | CONTRIBUTION_BATCH_IDENTITIES
     | {
         (
@@ -1837,6 +1845,7 @@ TASK_CHECK_IDENTITIES = (
     TASK_CHECK_IDENTITIES
     | DOMAIN_EVENT_DB_IDENTITIES
     | REBUILD_IDENTITIES
+    | AUTHORITY_PARITY_IDENTITIES
     | PRESENTATION_IDENTITIES
     | TODAY_IDENTITIES
     | METRIC_EVIDENCE_IDENTITIES
@@ -1878,6 +1887,7 @@ REQUIRED_INTEGRATION = (
     | DOMAIN_EVENT_DB_IDENTITIES
     | DOMAIN_EVENT_BROKER_IDENTITIES
     | REBUILD_IDENTITIES
+    | AUTHORITY_PARITY_IDENTITIES
 )
 MINIMUM_CASES = {
     "unit": 296,

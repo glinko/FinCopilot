@@ -170,6 +170,7 @@ def main(
                     "tests/backend/integration/test_relationship_http.py",
                     "tests/backend/integration/test_contribution_batches.py",
                     "tests/backend/integration/test_analytics_rebuild.py",
+                    "tests/backend/integration/test_analytics_authority.py",
                     "tests/backend/integration/test_analytics_lifecycle_http.py",
                     "tests/backend/integration/test_analytics_lifecycle_decisions_http.py",
                     "tests/backend/integration/test_staff_analysis.py",
@@ -186,6 +187,7 @@ def main(
             (
                 "rebuilds",
                 [
+                    "tests/backend/integration/test_analytics_authority.py",
                     "tests/backend/integration/test_analytics_rebuild.py",
                     "tests/backend/integration/test_contribution_batches.py",
                     "tests/backend/integration/test_reconciliation.py::test_scoped_reference_constraints_and_concurrent_parent_deletion",
