@@ -249,3 +249,15 @@ provider payload, notes, credentials, external destination or financial event
 payload is collected. Current Owner and consent checks apply to both endpoints;
 eight-field recipient projections stay unchanged. See the
 [internal lifecycle contract](../architecture/ECONOMIC_RELATIONSHIPS.md).
+
+## P2-21 invalidation metadata
+
+Scoped workspace/configuration generations, opaque query/evidence digests,
+request/completion identities and delivery notices are private internal metadata.
+They contain no source snapshot or cached Money, but their identity links are
+not public telemetry. New tables use FORCE RLS with no direct app/worker grant.
+Only current Owner helpers return permitted scoped metadata; a receipt is never
+financial authorization. Protected export exposes only the requester's request
+ID, completion time and selected workspace with a record type. Private hashes,
+other workspace inventories, worker/principal and restore state stay internal.
+See [invalidation lifecycle](../architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md).

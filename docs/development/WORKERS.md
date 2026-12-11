@@ -164,3 +164,20 @@ single enumerated broker-only omission, while workers permits no omissions.
 The274-case full isolated worker profile has a900-second aggregate execution
 budget after a600-second run timed out. Per-SQL/task/retry limits and strict
 zero-skip worker evidence remain unchanged; this does not relax application SLOs.
+
+## P2-21 opaque analytics invalidation
+
+The event entry point now calls the fixed
+`worker.analytics_invalidation_consume` wrapper. It delegates original delivery
+validation to the unchanged `worker.event_consume`, then records one private
+current-generation notice. Four-reference messages, principal/claim checks,
+queues, retries and existing transport limits remain. This gives the receipt
+worker no financial SELECT/DML or Owner impersonation. No subscription, scheduler
+or deployed process is enabled automatically.
+
+Actual Owner-context rebuilds reuse canonical recurring/insight producers under
+current source/consent checks and an atomic generation checkpoint. Autonomous
+background financial access remains the proposed ADR-028 decision, not a feature
+of this metadata wrapper. See the
+[current contract](../architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md) and
+[source-bound task evidence](../implementation/phase-02/reports/P2-21_REPORT.md).

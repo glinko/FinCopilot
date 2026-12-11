@@ -309,3 +309,17 @@ all intents/receipts preserved. Unsupported/shared provider deletion and backups
 remain visibly manual; local success never becomes false remote/backup erasure.
 Finer purposes/account rights, legal retention and production safeguards remain
 separate decisions, rather than implicit permissions from this implementation.
+
+## P2-21 stale work and completion threats
+
+An event, dirty generation or completion receipt must never become a financial
+grant. The fixed receipt wrapper returns status/opaque metadata only; no direct
+financial table permission is added. Owner rebuilds recheck current rights and
+source generations, preserve manual decisions, and roll back derived effects
+with a failed final checkpoint. Input hooks exclude automatic output upserts to
+prevent endless refresh loops. Separate workspace epochs avoid a tenant-wide
+financial-change counter across unrelated owners. Restore quarantine and its
+old-event cutoff prevent restored metadata from reviving stale authority.
+Autonomous financial service delegation remains proposed ADR-028; metadata-only
+delivery is not proof of a safe background financial executor. Actual restricted
+role, race and recovery evidence belongs in the P2-21 report.

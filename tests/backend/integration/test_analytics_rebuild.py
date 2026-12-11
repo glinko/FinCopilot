@@ -18,6 +18,7 @@ from fincopilot_api import (
     privacy,
     recurring_series,
 )
+from fincopilot_api.presentation import PresentationChange, preference
 from fincopilot_api.settings import load_migration_settings, load_settings
 from fincopilot_api.worker.contracts import WorkerConfig
 from fincopilot_api.worker.events import execute_hint
@@ -405,7 +406,9 @@ async def test_current_rebuild_serializes_before_revocation_then_cannot_be_repla
         await execute(ledger, request)
 
 
-async def test_metadata_tables_are_private_and_snapshot_cannot_cross_owner_scope(insight_ledger):
+async def test_metadata_tables_are_private_and_snapshot_cannot_cross_owner_scope(
+    insight_ledger, migration_engine
+):
     ledger = insight_ledger
     value = await snapshot(ledger)
     assert value.tenant_id == ledger[3].tenant_id and value.actor_id == ledger[1].id
@@ -418,6 +421,106 @@ async def test_metadata_tables_are_private_and_snapshot_cannot_cross_owner_scope
         assert getattr(denied.value.orig, "sqlstate", None) == "42501"
     with pytest.raises(FinancialAccessDenied):
         await snapshot(ledger, actor=ledger[2])
+
+    # Current operator configuration hooks, independently of any future
+    # statistics publisher: a completed request cannot cross a real change.
+    selected = await selection(ledger)
+    request = await prepare(ledger, selected.query)
+    assert (await execute(ledger, request)).status == "completed"
+    with migration_engine.begin() as db:
+        verify_target(db, ledger)
+        saved_rollout = dict(
+            db.execute(text("SELECT * FROM app.presentation_rollout WHERE singleton"))
+            .mappings()
+            .one()
+        )
+    try:
+        before = await snapshot(ledger)
+        with migration_engine.begin() as db:
+            verify_target(db, ledger)
+            db.execute(
+                text(
+                    "INSERT INTO app.tenant_settings(tenant_id,display_name) VALUES(:tenant,'Synthetic configured tenant')"
+                ),
+                {"tenant": ledger[3].tenant_id},
+            )
+        configured = await snapshot(ledger)
+        assert configured.configuration_revision == before.configuration_revision + 1
+        assert configured.revision != request.expected_generation
+        with pytest.raises(FinancialConflict):
+            await execute(ledger, request)
+        request = await prepare(ledger, selected.query)
+        assert (await execute(ledger, request)).status == "completed"
+        with migration_engine.begin() as db:
+            verify_target(db, ledger)
+            db.execute(
+                text(
+                    "UPDATE app.tenant_settings SET display_name='Synthetic revised tenant',version=version+1 WHERE tenant_id=:tenant"
+                ),
+                {"tenant": ledger[3].tenant_id},
+            )
+        revised = await snapshot(ledger)
+        assert revised.configuration_revision == configured.configuration_revision + 1
+        with pytest.raises(FinancialConflict):
+            await execute(ledger, request)
+
+        with migration_engine.begin() as db:
+            verify_target(db, ledger)
+            db.execute(text("SELECT app.presentation_set_availability(true)"))
+        classic = await preference(
+            ledger[0], ledger[1], PresentationChange(choice="CLASSIC", expected_revision=0)
+        )
+        modern = await preference(
+            ledger[0], ledger[2], PresentationChange(choice="MODERN", expected_revision=0)
+        )
+        assert classic.effective_mode == "CLASSIC" and modern.effective_mode == "MODERN"
+        request = await prepare(ledger, selected.query)
+        assert (await execute(ledger, request)).status == "completed"
+        before = await snapshot(ledger)
+        with migration_engine.begin() as db:
+            verify_target(db, ledger)
+            db.execute(text("SELECT app.presentation_set_availability(false)"))
+        disabled = await snapshot(ledger)
+        assert disabled.configuration_revision == before.configuration_revision + 1
+        assert disabled.revision != request.expected_generation
+        with pytest.raises(FinancialConflict):
+            await execute(ledger, request)
+        current_classic = await preference(ledger[0], ledger[1])
+        current_modern = await preference(ledger[0], ledger[2])
+        assert current_classic.choice == "CLASSIC" and current_classic.effective_mode == "CLASSIC"
+        assert current_modern.choice == "MODERN" and current_modern.effective_mode == "CLASSIC"
+        assert (current_classic.revision, current_classic.updated_at) == (
+            classic.revision,
+            classic.updated_at,
+        )
+        assert (current_modern.revision, current_modern.updated_at) == (
+            modern.revision,
+            modern.updated_at,
+        )
+        request = await prepare(ledger, selected.query)
+        with migration_engine.begin() as db:
+            verify_target(db, ledger)
+            db.execute(text("SELECT app.presentation_set_availability(true)"))
+        enabled = await snapshot(ledger)
+        assert enabled.configuration_revision == disabled.configuration_revision + 1
+        with pytest.raises(FinancialConflict):
+            await execute(ledger, request)
+        restored = await preference(ledger[0], ledger[2])
+        assert restored.choice == restored.effective_mode == "MODERN"
+        assert (restored.revision, restored.updated_at) == (modern.revision, modern.updated_at)
+    finally:
+        with migration_engine.begin() as db:
+            verify_target(db, ledger)
+            db.execute(
+                text("DELETE FROM app.tenant_settings WHERE tenant_id=:tenant"),
+                {"tenant": ledger[3].tenant_id},
+            )
+            db.execute(
+                text(
+                    "UPDATE app.presentation_rollout SET modern_available=:modern_available,first_available_at=:first_available_at,revision=:revision WHERE singleton"
+                ),
+                saved_rollout,
+            )
 
 
 @pytest.mark.parametrize("trusted_history_source", [PRICE_SOURCE], indirect=True)

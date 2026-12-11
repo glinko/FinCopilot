@@ -234,3 +234,19 @@ the pre-checkout lease after owned connection cleanup. close/invalidate/reset
 finally paths also release it when cleanup raises or is cancelled, while any
 still-live Engine lease remains protective. No pool size, SQL/lock/session/token
 timeout, tenant/actor rule or endpoint authorization is relaxed by this ordering.
+
+## P2-21 metadata quarantine and erasure
+
+Restore replay additionally calls the private analytics quarantine before any
+serving/worker resumption, even when the external journal head is unchanged.
+It rotates current coherence state and deletes old completion/notices; a private
+cutoff prevents an old event from being repinned after restore. Existing staff
+quarantine, suppression replay and journal custody remain required.
+
+The guarded privacy erase chain drains workspace-overlapping completions and
+notices in bounded batches before delegating to the existing staff/core chain.
+This also covers a workspace with no financial source rows. The export chain
+adds requester-only minimized completion metadata to its existing stable cursor
+page. These changes grant no new financial service access and promise no external
+or backup deletion. See
+[invalidation/rebuild](../architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md).

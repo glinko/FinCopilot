@@ -92,3 +92,27 @@ Pending maintainer answer. No acceptance is inferred from elapsed time or from
 the general continuation request. If accepted, record the actual scope/answer
 here and implement only this bounded Sandbox service contract; normal verified
 step completion then applies without a redundant second step approval.
+
+## Read-only implementation audit for the proposed bridge
+
+The current canonical collectors cannot safely acquire this capability from a
+receipt hint. Their definer functions run under the existing migration policies,
+so adding service SELECT policies or changing subject getters alone is insufficient.
+A future accepted implementation must also bound service arguments at actual
+quality/contribution, recurring/insight, history and applicable planning/snapshot
+boundaries. Supporting evidence may include related records within the enrolled
+accounts outside the selected reporting dates; it must not expand the account
+grant or pretend that a simplistic date filter reproduces the canonical engine.
+Any required supporting-history interval must itself be explicit and bounded in
+the Owner's enrollment; a reporting period never implies unbounded history access.
+
+The raw job/claim subject guard must verify the configured service login and
+current immutable enrollment before calling any normal subject getter, avoiding
+recursive authorization. A distinct verified service lifetime and a narrow shared
+reader interface can reuse the engines without fabricating a human Principal.
+Human-only mutation interfaces stay human-only. Existing automatic
+`recurring_record` and `insight_record` use the human actor getter, so service
+execution requires separate job/principal provenance and a null human actor;
+manual confirmation history must remain unchanged. Direct canonical SELECT-star
+and balance proof-blob paths require explicit safe projections before claiming
+minimum-column service access. No code or role in this bridge is approved yet.

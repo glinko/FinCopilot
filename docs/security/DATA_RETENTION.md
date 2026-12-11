@@ -314,3 +314,17 @@ history with authority binding every referenced endpoint; recipient exports do
 not gain fields. Restored old relationships cannot restore revoked source
 authority. See [ECONOMIC_RELATIONSHIPS](../architecture/ECONOMIC_RELATIONSHIPS.md)
 and the source-bound [P2-04 evidence](../implementation/phase-02/reports/P2-04_REPORT.md).
+
+## P2-21 invalidation and completion metadata
+
+No new retention duration is selected. Scoped completions and worker notices
+participate in protected workspace erasure through bounded128-row drains even
+without bank transactions; source/workspace/tenant cascades remove their linked
+derivatives. Workspace/configuration epoch anchors retain only opaque coherence
+state while their parent exists, preventing old checkpoints from becoming valid
+again. They are not a retained bank history. Protected restore rotates the epoch
+and clears completions/notices before serving, including an equal journal head.
+Exports minimize requester-owned completion records and disclose no private
+engine hashes or other scope inventory. External and backup obligations retain
+their existing separate proof requirements. See the
+[current contract](../architecture/ANALYTICS_INVALIDATION_AND_REBUILD.md).

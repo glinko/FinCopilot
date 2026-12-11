@@ -181,3 +181,49 @@ evidence. Both optional restricted-role startup branches include it. The contrac
 agent independently reviewed the remaining plumbing without finding another
 defect. Original failed source/log/status remain private; no passing receipt was
 exported. SQL deadlines, assertions and evidence inventories were not weakened.
+
+## Current native evidence — independent authorized slice
+
+Frozen Linux source:b78bfd8d1fffe20db1818c188473b04f92555edf.
+Source digest:10d6268f8f373e0ad758eaffddd20d9d8efffd8230a4de0cd5813498ba979b46.
+Existing dev host only; fresh nonce-owned synthetic PostgreSQL/Redis resources,
+restricted app/worker logins, pinned Docker/Python3.12 source and locks. No live
+environment file, hosted bank data, deployment or infrastructure resize. Tests
+stay serialized by the established backend verification lock.
+
+| Actual command | Exit / observed result |
+|---|---|
+| `python scripts/verify-backend.py --isolated-only --rebuild-checks --evidence-dir <private-dir>` | 0; exact19cases,0skips,142.54s pytest /192.87s harness; fresh strict source-bound receipt verified |
+| `python scripts/ci-check.py python` | 0/144.89s;1682units passed/107.23s,0skips; MyPy197files; Ruff;300formatted files checked with93 unchanged debt files;46 sealed bodies unchanged; repository172/proxmox22/infrastructure26 unittest cases passed |
+
+The Linux run resolves the actual Windows-only O_NOFOLLOW/fcntl failures without
+changing assertions or treating skips as success. Private r2 status and strict
+`backend-rebuilds` XML/receipt retain the actual source binding and counters;
+private raw diagnostics are not copied into the repository. Strict receipt XML
+SHA256:b613baa5f8b7a32ffbf39c0998816bcd942dc8a7ed83e0cee2795317f730d5bd.
+Inventory SHA256:73fc0c8f73e5072c2c5167ba4173c84817f410159ee0e3705c24f45db2f3a00d.
+
+The19 actual scenarios verify persisted ready recurring-price insights against
+independent6000/7500/1500USD minor-unit expectations and canonical recomputation;
+correction/removal and both affected date windows; protected category/series
+override/dismissal; actual late-write rollback and observed database revocation
+blocking; partial/stale history and clock-policy conflict; one pending-to-posted
+settlement; recipient15000-minor deduplication/eight-field minimization/revoke;
+staff source-right withdrawal; restricted-role duplicate notices; equal-head
+restore/cutoff; actual empty-workspace erase and minimized encrypted export.
+
+Full scoped worker/regression, clean/upgrade/protected restore and actual OIDC
+are now running on this same frozen source; they are not yet marked passed.
+ADR-028 remains pending, so even passing these independent checks does not prove
+an autonomous financial worker or establish complete P2-21/phase acceptance.
+
+R3 test-only extension: review found that the19-case proof did not directly toggle
+current tenant settings/operator availability and assert the new hook linkage.
+The existing metadata case now exercises actual guarded tenant_settings
+INSERT/UPDATE and the existing presentation availability writer, rejects prior
+completed requests and preserves separate principal CLASSIC/MODERN choices and
+their revisions/timestamps across disable/reenable. It restores the test's
+global rollout state in finally. The closed19identities are unchanged. No runtime,
+migration, financial engine, schema or test-harness code changed from b78bfd8;
+new assertions require a fresh r3 diagnostic rather than being attributed to r2.
+This verifies current controls only, not future P2-49 publication producers.
