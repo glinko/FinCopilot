@@ -160,7 +160,7 @@ test("equal elapsed comparisons preserve undefined zero-baseline percentage and 
   await expect(partial).toContainText("Not comparable");
   await expect(partial).toContainText("Unknown");
   await comparison
-    .getByLabel("Comparison", { exact: true })
+    .getByLabel("Comparison period", { exact: true })
     .selectOption("month_to_date");
   await comparison
     .getByRole("button", { name: "Compare periods", exact: true })
@@ -473,10 +473,21 @@ test("recipient chart evidence remains within deduplicated permitted portions an
       name: /category|source account|original amount|balance/i,
     }),
   ).toHaveCount(0);
-  await request.patch("/api/v1/_fixture", {
-    data: { recipientMode: "revoked" },
-  });
+  // The fixture's PATCH control supports delay only. Model the actual revoked
+  // read results without resetting the selected session/tenant fixture.
+  await page.route("**/api/v1/business-projections?*", (route) =>
+    route.fulfill({ json: { items: [], next_offset: null } }),
+  );
+  await page.route("**/api/v1/analytics/recipient/**", (route) =>
+    route.fulfill({ status: 404, json: {} }),
+  );
+  const refreshed = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/v1/business-projections" &&
+      response.status() === 200,
+  );
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await refreshed;
   await expect(activity.getByText("150.00 USD", { exact: true })).toHaveCount(
     0,
   );
