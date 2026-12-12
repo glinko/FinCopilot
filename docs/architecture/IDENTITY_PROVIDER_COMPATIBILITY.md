@@ -178,3 +178,25 @@ and Apple implementation choices remain visible technical handoffs; this documen
 does not choose a new verifier, third-party package, paid service or assurance
 policy. Existing identity, tenant, workspace, financial source and consent
 boundaries remain separate throughout.
+
+## Actual current owned L1 catalog result — 2026-12-12
+
+The source-bound run at `ae840d68a80ef8ebdaf1a1d63db5643ac3cc9fa3` executes the read-only catalog probe against the nonce-owned pinned issuer and separately completes actual legacy username/OIDC and management browser checks. This is installed-catalog/configuration evidence, not actual email/SMS/hosted social verification. Shared issuer/configuration remains untouched. Exact closed result and external-method boundaries are retained in [P2-38 evidence](../implementation/phase-02/reports/P2-38_EVIDENCE.json).
+
+```json
+{
+  "actual_external_delivery_or_provider_login_verified": false,
+  "apple_factory_present": false,
+  "configured_external_identity_providers": 0,
+  "facebook_factory_present": true,
+  "google_factory_present": true,
+  "legacy_username_configuration_compatible": true,
+  "normal_email_action_handler": true,
+  "normal_password_reset_handler": true,
+  "phone_or_sms_verifier_catalogue_present": false,
+  "reset_password_enabled": false,
+  "scope": "owned-L1-installed-catalog-only",
+  "smtp_configured": false,
+  "version": "26.8.2"
+}
+```

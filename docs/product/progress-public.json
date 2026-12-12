@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "25 of 52 listed Phase 2 steps are verified; 25 pending and 2 partial remain. Current-tenant participant roles and deactivation/reactivation are protected by current administrator, revision and last-administrator checks. Runtime activation, load, mandatory percentage and independent phase acceptance remain separate."
+      "26 of 52 listed Phase 2 steps are verified; 25 pending and 1 partial remain. Identity/enrollment contracts and separately enrolled platform-management context are verified at L0/L1. Actual delivery, phone/social methods, shared activation, load, mandatory percentage and phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -478,6 +478,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-existing-verified-p2-31-scope",
       "revision": "9769670e3a0e326191f48b8534a7353978e38c40"
+    },
+    "P2-38": {
+      "accepted": true,
+      "evidence": "implementer-verified-identity-enrollment-and-separate-management-contracts",
+      "revision": "ae840d68a80ef8ebdaf1a1d63db5643ac3cc9fa3"
     }
   },
   "report_summaries": {
@@ -551,7 +556,7 @@
     "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-25": "Planned integration; no credential-validity, hosted connectivity or data-manipulation result is claimed.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-38": "Sandbox authority/document/source rights contracts verified only as the maintainer-authorized minimum P2-15 prerequisite; full task remains in progress.",
+    "P2-38": "Verified L0/L1 identity/enrollment/delivery boundaries and actual separately manually scoped management authority. Current browser, canonical subject/instance, exact scope/capability, transaction revocation and full restored-grant quarantine are verified. No public management writer or actual external delivery/provider activation.",
     "P2-39": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-40": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-41": "Customer-owned agreement decisions and current revisions verified only as the maintainer-authorized minimum P2-15 prerequisite; full task remains in progress.",
@@ -710,7 +715,8 @@
       "Actual last-admin races, current role/CSRF/replay/RLS negatives, retained ownership/facts, stale staff/job denial and clean/nonempty upgrade/protected manual restore pass."
     ],
     "P2-38": [
-      "Minimum slice verified within current P2-15 native API/authority/restore regression; this is not full-task acceptance."
+      "Current 1,818 Python, 531 frontend and 485 real PG/RabbitMQ scenarios pass with zero skips; types/style/API and actual owned issuer/catalog/OIDC/management browser pass.",
+      "Actual clean/nonempty upgrade/recovery/full SQL restore demonstrates old active management authority, then mandatory quarantine/current denial; financial facts and identity remain separate."
     ],
     "P2-41": [
       "Minimum slice verified within current P2-15 native API/authority/restore regression; this is not full-task acceptance."
@@ -1015,7 +1021,9 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-38": [
-      "Only the approved P2-15 prerequisite slice is implemented. Remaining full task, UI/enrollment/management and phase acceptance are not claimed."
+      "Assigned scope is L0/L1; real email/SMS/provider applications and controlled release remain L2/L3 obligations.",
+      "Phone verifier and Apple compatibility gaps remain explicit future tasks; factories/catalog descriptors do not establish working login methods. SMTP/capture/enrollment/registry/bootstrap/publication UI retain their own steps.",
+      "Load remains deferred. P2-38 code is not activated on the shared review runtime; independent phase acceptance remains separate."
     ],
     "P2-39": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
@@ -1066,6 +1074,7 @@
     }
   ],
   "changelog": [
+    "2026-12-12: P2-38 closed implementer_verified at ae840d6: identity/enrollment contracts, separate manual management context and protected full restore verified. 1818 Python / 531 frontend / 485 PG-broker plus actual issuer/browser pass; 26 of 52 listed closed, 25 pending, 1 partial. Load/external methods/phase acceptance remain separate.",
     "2026-12-12: Maintainer accepted P2-31 at9769670; review-p231-9769670 published review/synthetic through0052 with six healthy services, actual private/public browser and retained original data/security. Phase2/P2-31 shows25 of52 listed closed; load, provider activation and phase acceptance remain separate.",
     "2026-12-12: P2-31 closed implementer_verified at 9e2e8f5: bounded current-tenant member management, last-admin protection and source-preserving lifecycle verified. 1,770 Python/531 frontend/476 PG-broker, real browser and protected restore pass. 25 of 52 listed closed, 25 pending, 2 partial; load and phase acceptance remain separate.",
     "2026-12-12: Maintainer accepted P2-22 at606405a; resumed first eligible partial P2-31 with contract, interface and test agents. Current24closed/25pending/3partial. Load remains deferred; no runtime publication or phase acceptance.",
@@ -1131,6 +1140,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-31"
+    "checkpoint": "P2-38"
   }
 }

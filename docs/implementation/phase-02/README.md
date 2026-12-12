@@ -1,6 +1,8 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Current verified checkpoint — 2026-12-12: P2-31 completed implementer_verified
+Current verified checkpoint — 2026-12-12: P2-38 completed implementer_verified on `ae840d6`. Identity/enrollment contracts and separate manual management authority pass current 1818 Python / 531 frontend / 485 PG-broker, actual issuer/browser and protected full restore. 26 of 52 listed steps closed, 25 pending, 1 partial; mandatory percentage remains null. [Evidence](reports/P2-38_REPORT.md). Current shared runtime remains the separately accepted P2-31 publication; load and external delivery/provider readiness remain separate.
+
+Previous verified checkpoint — 2026-12-12: P2-31 completed implementer_verified
 on `9e2e8f5`. Selected-tenant participant management has confirmed role/status
 changes, current administrator/session/version checks and atomic last-admin
 protection. Actual 1,770 Python/531 frontend/476 PG-RabbitMQ scenarios, real
@@ -97,9 +99,10 @@ Historical P2-15 checkpoint: implementer_verified at `0c3dbc0525680d873a1645d092
 Owner/recipient/lifecycle API, exact typed client and separate Sandbox staff reads
 are verified: 1,566 units, 361 restricted PG/RabbitMQ cases, clean/0006upgrade/
 protected restore, types/style/OpenAPI/scanner controls. See [P2-15](reports/P2-15_REPORT.md).
-The approved minimum P2-31/P2-38/P2-41 slices remain partial; those whole steps
-are not closed. The next continuation may select P2-16. No new runtime rollout
-is asserted; load/1M deferrals and independent phase acceptance remain separate.
+At this historical checkpoint, the approved minimum P2-31/P2-38/P2-41 slices
+were partial and P2-16 was eligible next. Current full P2-31/P2-38 closure is
+recorded above; P2-41 remains partial. This historical checkpoint asserts no
+rollout; load/1M deferrals and independent phase acceptance remain separate.
 The following P2-12/P2-14 checkpoint retains its actual verified source and results.
 P2-12 baseline liquidity and all ten P2-14 insight families are implementer_verified
 at `28d4aa2bee910cdac6ed80ffc4d79d10da3e054d`. Actual 1,410 unit cases, 315 PostgreSQL/broker cases and 24 focused cases, clean/real0006upgrade/

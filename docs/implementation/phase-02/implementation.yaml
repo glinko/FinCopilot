@@ -452,7 +452,7 @@ tasks:
   report: reports/P2-37_REPORT.md
 - id: P2-38
   name: Identity, enrollment and platform management contracts
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:

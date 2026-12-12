@@ -1,10 +1,23 @@
 # P2-38 — Identity, enrollment and platform management contracts
 
-Status: in_progress. Full approved L0/L1 continuation after accepted P2-31 and
-its completed review/synthetic publication. Base:
-`c268f7acf83c3fc512a9b2ea3d49b0d6b9ec3270`; branch
-`codex/p2-38-identity-contracts`; initially clean worktree
-`C:/Users/admin/.codex/worktrees/p238-contracts/FinCopilot`.
+Status: completed. Closure mode: implementer_verified under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md), within the approved
+P2-38/ADR-025/026/027 L0/L1 scope. No unresolved current-task decision.
+Fully tested implementation: `ae840d68a80ef8ebdaf1a1d63db5643ac3cc9fa3` (schema p238_0053).
+Current 1,818 Python units, 531 frontend tests, 485 restricted PostgreSQL/RabbitMQ
+scenarios, actual issuer/catalog/OIDC/management browser, 57 frontend browser and
+clean/nonempty upgrade/recovery/protected full restore pass. Exact source and
+strict zero-skip receipts: [P2-38_EVIDENCE.json](P2-38_EVIDENCE.json).
+
+Base: c268f7acf83c3fc512a9b2ea3d49b0d6b9ec3270; branch
+codex/p2-38-identity-contracts; worktree
+C:/Users/admin/.codex/worktrees/p238-contracts/FinCopilot.
+Final report/progress/manifest/seal changes are metadata only; runtime and tests
+remain unchanged from the tested source. Accepted P2-31 was separately pushed
+and deployed earlier in this continuation; this P2-38 code remains unactivated
+in the shared review runtime. Load and independent phase acceptance stay separate.
+Intermediate pending/running/partial descriptions below are historical snapshots,
+superseded for current status by this header and final closure section.
 
 ## Selection and pre-implementation reconciliation — 2026-12-12
 
@@ -214,3 +227,123 @@ boundaries and final authority loss; expected full Linux unit inventory is 1,818
 which still requires actual current-source evidence. Contract peer finds no
 financial/access semantic change; real Unified, restore and full PG checks are
 still required. No shared infrastructure settings or timer changes were made.
+
+## Final current-source L0/L1 verification and closure — 2026-12-12
+
+The final frozen source also completes the actual Unified browser flow that failed on R3. Its compatible caller repair narrows each SQL output batch to 10 while preserving the complete selected set, graph, order, exact amounts, transaction, digest and authority fences. SQL and request deadlines remain unchanged. The original R3 cashflow conflict and separate startup-only retry failure above remain historical failed attempts; neither is relabeled as passing. The current result is functional regression evidence on this host, not load-capacity evidence.
+
+Identity UUID/issuer+subject, tenant membership, management capability and financial/source/consent authority remain separate. New 0053 adds no default grant or new global role. Protected migrator-only enrollment/revoke and exact current grant scopes back a minimal browser-bound own-context read. Private forced RLS, immutable captured identity/instance/target, versions, transaction locks/lifetime and fresh completion checks protect the path. The actual tested recovery path quarantines restored grants before admission; the compatible postgres recovery allowance is preserved by source inspection without a separate postgres-login claim. No writer, registry, bootstrap, publication or contact-directory UI is added early.
+
+Commands execute from `/srv/fincopilot/p238-api-r4-verification` with the verified existing dependency environment and current source-bound Python package paths.
+
+| Actual command on existing isolated synthetic Linux host | Exit / seconds |
+|---|---|
+| `node --test tests/browser-contracts/tenant-progress.test.mjs` | 0 / 0.27s |
+| `pnpm --filter @fincopilot/web run lint` | 0 / 42.02s |
+| `pnpm --filter @fincopilot/api-client run typecheck` | 0 / 8.35s |
+| `pnpm --filter @fincopilot/web run typecheck` | 0 / 100.31s |
+| `pnpm --filter @fincopilot/web run test` | 0 / 189.21s |
+| `/srv/fincopilot/p238-api-r4-verification/.venv/bin/python scripts/export-openapi.py --check` | 0 / 7.91s |
+| `pnpm --filter @fincopilot/api-client run check:generated` | 0 / 5.25s |
+| `/srv/fincopilot/p238-api-r4-verification/.venv/bin/python scripts/ci-check.py python` | 0 / 182.88s |
+| `python3 /srv/fincopilot/p238-bounded-test-image-release.py p238-api-r4` | 0 / 0.16s |
+| `/srv/fincopilot/p238-api-r4-verification/.venv/bin/python scripts/verify-tenant-identity.py` | 0 / 726.63s |
+| `/srv/fincopilot/p238-api-r4-verification/.venv/bin/python scripts/verify-tenant-frontend.py` | 0 / 213.77s |
+| `/srv/fincopilot/p238-api-r4-verification/.venv/bin/python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir /srv/fincopilot/deployment-records/p238-api-r4-migrations` | 0 / 572.29s |
+| `/srv/fincopilot/p238-api-r4-verification/.venv/bin/python scripts/verify-workers.py --task-checks --evidence-dir /srv/fincopilot/deployment-records/p238-api-r4-workers` | 0 / 1821.48s |
+
+Current configured Linux MyPy covers 214 sources; Ruff/format, repository/bootstrap/
+infrastructure, generated client/OpenAPI, actual production Docker builds and all
+mandatory profiles pass. Frontend 47 files / 531 tests; unit 1818; worker 485; exact
+inventories backend 366 / worker 485 / required 564. Four source-bound PG receipts cover
+workers plus clean, nonempty recovery and privacy restore. Zero skips in required
+evidence; no old identity or broker exception is removed. Source images/dependencies
+are pinned; native dependencies are reused with current workspace links and no
+shared installer. SQL 1500 ms / lock 1000 ms, queue/task/worker deadlines, assertions and
+scanner thresholds remain unchanged. Heavy checks serialize under the existing
+resource lock; all new resources are nonce-owned synthetic disposable fixtures.
+
+| P2-38 criterion | Current actual evidence and scope |
+|---|---|
+| R2-AUTH-01 | Pinned issuer 26.8.2 actual installed catalog, legacy username configuration and actual login; canonical identity, exact management capability/scope and purpose-limited versioned descriptors. Catalog/configuration is distinct from functional email/phone/social activation |
+| TR-19 | Actual clean/nonempty supported upgrade/recovery preserve UUIDs, issuer/subject, memberships, financial facts and exact currencies. Actual legacy username OIDC and fresh registration keep immutable identity and zero automatic tenant admission |
+| TR-23 | Management/contact/identity descriptors create no bank consent, KYC, financial MFA, Owner/source/export/worker authority. Actual no-membership manager and financial/direct-RLS negatives retain original source facts |
+| TA-01 | Actual app/BFF/issuer positives require explicit protected manual current grants; ordinary signup, tenant/portal admin, claimed operator/forged role, wrong capability/tenant/instance/subject and revoked/stale proof fail. Manual CAS/ACL and actual blocking revoke/read race pass |
+| TA-04 | Minimal context omits private identity/contacts/counts/financial payload. Management lifetime is separate from TenantScope; actual underlying financial authorization/RLS still deny access, with unrelated Owner facts preserved |
+| R2-LEVEL-01 | Current source proves only assigned L0/L1. TR-04/05/06/07/21 actual external L2 and TR-24 release L3 remain named future obligations. No whole registration proposal, delivery or hosted social success is inferred |
+
+Actual full-dump management sequence: prepare active grant/app positive → SQL dump
+→ real manual revoke/current denial → restore old SQL → demonstrate old active grant
+inside the still-isolated closed-admission runner → ordinary privacy replay →
+quarantined higher revision/app denial. All four helper phases pass. No automatic
+reenrollment occurs; canonical identity and absence of tenant/workspace grants
+remain. Existing staff/job quarantine and independently reconciled membership
+restrictions compose this barrier; historical receipts never restore authority.
+
+Accepted USR-03-AC1..3 and USR-19-AC1..3 reuse actual ADR-027/P2-15/P2-22
+versioned identified-human-review disclosure, customer-only affirmative action,
+refusal/withdrawal and independent bank/source/marketing purposes. P2-38 pins that
+contract, not the pending branded enrollment screens in P2-41. Draft TAD-14/15/16
+and TAN-06 criterion groups retain their recorded discussion_draft status; current
+role/resource/field/period/purpose, minimized metadata and no privilege/consent
+escalation are reused from accepted ADR-027, with remaining dashboards/catalogue/
+enrollment consumers explicit. No draft story is silently promoted or declared
+wholly delivered by this contract step.
+
+The actual owned catalog confirms the current source pin and normal issuer-side
+email/password-reset handler seam. SMTP and reset enablement remain absent;
+captured email verification/recovery is future P2-39/42 integration. Generic OTP
+is not a phone verifier, and a provider factory is not a configured or functional
+provider login. Actual observed closed catalog follows:
+
+```json
+{
+  "actual_external_delivery_or_provider_login_verified": false,
+  "apple_factory_present": false,
+  "configured_external_identity_providers": 0,
+  "facebook_factory_present": true,
+  "google_factory_present": true,
+  "legacy_username_configuration_compatible": true,
+  "normal_email_action_handler": true,
+  "normal_password_reset_handler": true,
+  "phone_or_sms_verifier_catalogue_present": false,
+  "reset_password_enabled": false,
+  "scope": "owned-L1-installed-catalog-only",
+  "smtp_configured": false,
+  "version": "26.8.2"
+}
+```
+
+Stored Principal.email may be historical; later enrollment requires fresh trusted
+issuer/subject/purpose evidence, explicit join and current published policy.
+Ten-minute auth/delivery descriptor ceilings do not change genuine issuer action
+TTL, BFF sessions or production retention. Capture changes transport only; actual
+selected real-adapter failure never falls back silently. No public inbox, shared
+issuer mutation, third-party extension, real SMTP/SMS/social send, contact merge,
+bank/AI processing, new infrastructure or P2-38 deployment occurs.
+
+Documentation impact is complete: actual API/client, identity/management and
+compatibility contracts, access/classification/retention/privacy/threat inventory,
+task report/manifest and factual progress/README/ROADMAP. Existing agreement/source
+rights and privacy policies remain authoritative; no new retention duration or
+identity-deletion promise is adopted. Contract/test peers reviewed the final source
+without a concrete remaining defect; these are scoped implementation checks,
+not independent phase acceptance.
+
+Closure: 26 completed / 25 pending / 1 partial out of 52 listed Phase2 steps. Mandatory
+denominator/percentage stays null; no 50/75% mandatory milestone is inferred.
+Phase3 broad authoring and load/25k/1M remain maintainer-deferred; targeted future
+access/operations handoff and Phase4 PLAN-04-001 are retained. P2-39 owns capture,
+P2-40/41 public auth/enrollment, P2-42/43 genuine contact verification, P2-44..47
+provider/linking, P2-48..50 management/publication/presets and P2-51 integration.
+No next-phase implementation or phase acceptance is authorized by this closure.
+Stop after this one verified step.
+
+Metadata-only closure verification: the task-local manifest/DAG/path/state and
+migration-seal check exits 0, preserves all 54 predecessor seals and verifies
+0053 as the 55th seal. Runtime, tests, configuration, dependency locks and runner
+scripts are byte-identical to tested `ae840d6`. Offline `review-sync.generate`
+and `validate_consistency` exit 0: Phase 2, checkpoint P2-38, 26 accepted listed
+steps, mandatory denominator and percentage both null. Repository syntax/hygiene
+and `git diff --check` pass. All six shared review services remain healthy after
+owned-resource cleanup; the live release remains P2-31, not this local step.
