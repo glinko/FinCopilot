@@ -1,0 +1,465 @@
+{
+  "verification_assembly": {
+    "mode": "source_identical_stage_recovery",
+    "original_full_attempt": {
+      "source_binding": {
+        "source_commit": "b563599b2429b54004f91a53c005213e16e460a8",
+        "source_digest": "b301c27d67059655999346006a444be2b4c48e245e8fcf65723fc5fd577c702c"
+      },
+      "stages": [
+        {
+          "name": "browser-contracts",
+          "exit": 0,
+          "seconds": 0.27
+        },
+        {
+          "name": "web-lint",
+          "exit": 0,
+          "seconds": 26.11
+        },
+        {
+          "name": "client-types",
+          "exit": 0,
+          "seconds": 5.29
+        },
+        {
+          "name": "web-types",
+          "exit": 0,
+          "seconds": 36.97
+        },
+        {
+          "name": "web-tests",
+          "exit": 0,
+          "seconds": 107.97
+        },
+        {
+          "name": "openapi",
+          "exit": 0,
+          "seconds": 5.99
+        },
+        {
+          "name": "client-generated",
+          "exit": 0,
+          "seconds": 3.08
+        },
+        {
+          "name": "python",
+          "exit": 0,
+          "seconds": 167.21
+        },
+        {
+          "name": "test-image-release",
+          "exit": 0,
+          "seconds": 2.78
+        },
+        {
+          "name": "identity",
+          "exit": 1,
+          "seconds": 0.17
+        }
+      ],
+      "complete": false,
+      "verification_finished": false,
+      "dependency_mode": "verified existing identical pinned manifests and package sources; no shared dependency mutation or installer"
+    },
+    "resumed_current_source": {
+      "source_binding": {
+        "source_commit": "b563599b2429b54004f91a53c005213e16e460a8",
+        "source_digest": "b301c27d67059655999346006a444be2b4c48e245e8fcf65723fc5fd577c702c"
+      },
+      "stages": [
+        {
+          "name": "identity-after-reclaim",
+          "exit": 0,
+          "seconds": 438.42
+        },
+        {
+          "name": "frontend-browser",
+          "exit": 0,
+          "seconds": 187.02
+        },
+        {
+          "name": "workers",
+          "exit": 0,
+          "seconds": 1586.42
+        },
+        {
+          "name": "migrations",
+          "exit": 0,
+          "seconds": 218.21
+        }
+      ],
+      "complete": true,
+      "verification_finished": true,
+      "original_failed_attempt_preserved": true,
+      "scope": "resume identical source after verified owned-storage reclamation; no assertion or resource-limit change"
+    },
+    "original_identity_log_sha256": "46fda270744e555064034a12891c41b27f099e34e24fbe1bbde9d2ef5ad37226"
+  },
+  "source_binding": {
+    "source_commit": "b563599b2429b54004f91a53c005213e16e460a8",
+    "source_digest": "b301c27d67059655999346006a444be2b4c48e245e8fcf65723fc5fd577c702c"
+  },
+  "native_checkout": "/srv/fincopilot/p222-api-r5-verification",
+  "scope": "P2-22 approved synthetic customer privacy/access transparency and current derived lifecycle",
+  "full_regression_passed": true,
+  "load_tests": "maintainer_deferred",
+  "dependency_mode": "verified existing identical pinned manifests and package sources; no shared dependency mutation or installer",
+  "production_web_build": "actual frozen-source Docker production build exercised by isolated identity/frontend runtimes; no redundant host build or shared dependency installer",
+  "stages": [
+    {
+      "name": "browser-contracts",
+      "exit": 0,
+      "seconds": 0.27
+    },
+    {
+      "name": "web-lint",
+      "exit": 0,
+      "seconds": 26.11
+    },
+    {
+      "name": "client-types",
+      "exit": 0,
+      "seconds": 5.29
+    },
+    {
+      "name": "web-types",
+      "exit": 0,
+      "seconds": 36.97
+    },
+    {
+      "name": "web-tests",
+      "exit": 0,
+      "seconds": 107.97
+    },
+    {
+      "name": "openapi",
+      "exit": 0,
+      "seconds": 5.99
+    },
+    {
+      "name": "client-generated",
+      "exit": 0,
+      "seconds": 3.08
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 167.21
+    },
+    {
+      "name": "test-image-release",
+      "exit": 0,
+      "seconds": 2.78
+    },
+    {
+      "name": "identity-after-reclaim",
+      "exit": 0,
+      "seconds": 438.42
+    },
+    {
+      "name": "frontend-browser",
+      "exit": 0,
+      "seconds": 187.02
+    },
+    {
+      "name": "workers",
+      "exit": 0,
+      "seconds": 1586.42
+    },
+    {
+      "name": "migrations",
+      "exit": 0,
+      "seconds": 218.21
+    }
+  ],
+  "receipts": [
+    {
+      "cases": 467,
+      "diagnostics_retained": false,
+      "identities_sha256": "c459892f6c47a97ca0d786fa9578014a6f9632bc43ec863dd65ccc7a1ff7f48d",
+      "profile": "workers-task-checks",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "b563599b2429b54004f91a53c005213e16e460a8",
+      "source_digest": "b301c27d67059655999346006a444be2b4c48e245e8fcf65723fc5fd577c702c",
+      "strict_profile_validated": true,
+      "validator_sha256": "9dcf72168cc349c9fa8ed7cad1e7a58e8ff42e91cecb9391f9b5c12e4564a258",
+      "xml_sha256": "7cffc8548fe52cf5d6c3470d4b59a0cf00160bfb2494949a7466cfd6ef88ca74"
+    },
+    {
+      "cases": 1,
+      "diagnostics_retained": false,
+      "identities_sha256": "6d4856e8dfcbd2e1dccc05fe5a34bdd5c4e50906497a38cb041b0ee4d4626f76",
+      "profile": "backend-clean",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "b563599b2429b54004f91a53c005213e16e460a8",
+      "source_digest": "b301c27d67059655999346006a444be2b4c48e245e8fcf65723fc5fd577c702c",
+      "strict_profile_validated": true,
+      "validator_sha256": "9dcf72168cc349c9fa8ed7cad1e7a58e8ff42e91cecb9391f9b5c12e4564a258",
+      "xml_sha256": "210150fc444464a72e4d8a4e1ec3764f94a6add3ef81dfba156708d6a291bd33"
+    },
+    {
+      "cases": 1,
+      "diagnostics_retained": false,
+      "identities_sha256": "5218f7a2e35ab084e6d88282dd129a2a3821ab59d31f0b8c10f3139375aaf0f6",
+      "profile": "backend-recovery",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "b563599b2429b54004f91a53c005213e16e460a8",
+      "source_digest": "b301c27d67059655999346006a444be2b4c48e245e8fcf65723fc5fd577c702c",
+      "strict_profile_validated": true,
+      "validator_sha256": "9dcf72168cc349c9fa8ed7cad1e7a58e8ff42e91cecb9391f9b5c12e4564a258",
+      "xml_sha256": "449e5002bd531bd5879484cee51fb499ba2fbe73ef255138f5fe954a93e29a6c"
+    },
+    {
+      "cases": 1,
+      "diagnostics_retained": false,
+      "identities_sha256": "a2ac16dac0dd2cb56a34316645a9600892e62b234ab18b787f5226ca9fa085f9",
+      "profile": "backend-privacy-restore",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "b563599b2429b54004f91a53c005213e16e460a8",
+      "source_digest": "b301c27d67059655999346006a444be2b4c48e245e8fcf65723fc5fd577c702c",
+      "strict_profile_validated": true,
+      "validator_sha256": "9dcf72168cc349c9fa8ed7cad1e7a58e8ff42e91cecb9391f9b5c12e4564a258",
+      "xml_sha256": "829dc589d9d2fe2d3a20e2f88b8fc44910a3bbe369cc4a0f9a0bf8c5b0ead5a8"
+    }
+  ],
+  "unit": {
+    "cases": 1741,
+    "skipped": 0,
+    "xml_sha256": "2f48680dee7fec4c5470a8189314eb65119ba6c75e181b01a6ac492e7d31bf78"
+  },
+  "frontend": {
+    "files": 45,
+    "cases": 509,
+    "skipped": 0
+  },
+  "current_mixed_privacy_cases": 3,
+  "predecessor_seals_verified": 51,
+  "new_migrations": [
+    {
+      "revision": "p222_0050",
+      "filename": "p222_0050_staff_withdrawal.py",
+      "sha256": "2129038b5ed6854ba6adcb9d3833305a966cdbdc7964dc135aa99c2875dd9584"
+    },
+    {
+      "revision": "p222_0051",
+      "filename": "p222_0051_staff_proof_erasure.py",
+      "sha256": "89006d743883907067375d6803679a28b8c91548295ae44a82543a9628e50cdf"
+    }
+  ],
+  "log_hashes": [
+    {
+      "stage": "browser-contracts",
+      "sha256": "f3f1a1a512a2721cad2ad3d91e17a0e748e69a50bba1d2485869133a93a4dcb1"
+    },
+    {
+      "stage": "web-lint",
+      "sha256": "fb611af92be639d144d02c4135c3310dc4985fef910e51b4909461cd13c55bf3"
+    },
+    {
+      "stage": "client-types",
+      "sha256": "d2991277eac6d0323bd5a0c583630dd7255d07b0d7434ef856ff8be8417390f7"
+    },
+    {
+      "stage": "web-types",
+      "sha256": "abe9958bc1a21fd24f5dfeb0782cea0b9e5809b1fe3a608b2bd8ca57b6de7204"
+    },
+    {
+      "stage": "web-tests",
+      "sha256": "c632d210e0e7815775931429fdd15a1979f73a46585f3a874fe104137481f5a9"
+    },
+    {
+      "stage": "openapi",
+      "sha256": "d07ba1426bb67244afd5aba859bd68e5f53e0861d5974b314ca83318b07abbf3"
+    },
+    {
+      "stage": "client-generated",
+      "sha256": "e725b18dbcc1276338dccb5ca9165898107cb49e8f6d0d9c7441b6cd6878665a"
+    },
+    {
+      "stage": "python",
+      "sha256": "406143b57b6eae0afbcc2a56b356a367ccbe624a24e17b9ce0574eea5e671f36"
+    },
+    {
+      "stage": "test-image-release",
+      "sha256": "e9deca5c4d8f671631490ed8dd933f8b3e85deb89394098383363c773d2c1e39"
+    },
+    {
+      "stage": "identity-after-reclaim",
+      "sha256": "de1f2bb49d76b07e1fe47ae8a95f358cac85b260e72c9d1061e877ae71cdac23"
+    },
+    {
+      "stage": "frontend-browser",
+      "sha256": "6d11a848fe34a2082249ad5ef2f8ce3dda827a324e7df12481c6fe4ae64ef9e3"
+    },
+    {
+      "stage": "workers",
+      "sha256": "7171ad8dceb2161810d0fb2f046fdf18201f2939c89765b131af461493f62c26"
+    },
+    {
+      "stage": "migrations",
+      "sha256": "3f2a1e3d69867ba0ab50f344940fa5499cfe284dbac5bef00ca0659b5f4436da"
+    }
+  ],
+  "prior_attempts": [
+    {
+      "carrier": "p222-api-r1",
+      "kind": "full-status",
+      "source_binding": {
+        "source_commit": "49abfb05db770f727302e1936a4ad3327404095a",
+        "source_digest": "2c7ffb5ea137605d08e3ddd430cbacc353a1d631bf2584f1d0232ea3ed3153d8"
+      },
+      "stages": [
+        {
+          "name": "browser-contracts",
+          "exit": 0,
+          "seconds": 0.27
+        },
+        {
+          "name": "web-lint",
+          "exit": 1,
+          "seconds": 24.66
+        }
+      ],
+      "complete": false,
+      "verification_finished": false,
+      "dependency_mode": "verified existing identical pinned manifests and package sources; no shared dependency mutation or installer"
+    },
+    {
+      "carrier": "p222-api-r1",
+      "kind": "preflight-status",
+      "source_binding": {
+        "source_commit": "49abfb05db770f727302e1936a4ad3327404095a",
+        "source_digest": "2c7ffb5ea137605d08e3ddd430cbacc353a1d631bf2584f1d0232ea3ed3153d8"
+      },
+      "stages": [
+        {
+          "name": "web-targeted",
+          "exit": 0,
+          "seconds": 11.52
+        },
+        {
+          "name": "privacy-diagnostic",
+          "exit": 0,
+          "seconds": 258.66
+        }
+      ],
+      "complete": true,
+      "scope": "targeted diagnostic only; not full step verification"
+    },
+    {
+      "carrier": "p222-api-r1",
+      "kind": "privacy-diagnostic-status",
+      "source_binding": {
+        "source_commit": "49abfb05db770f727302e1936a4ad3327404095a",
+        "source_digest": "2c7ffb5ea137605d08e3ddd430cbacc353a1d631bf2584f1d0232ea3ed3153d8"
+      },
+      "original_harness_sha256": "a8164bbb72877ec32fd7f8c443c9f6ed41c3a02daaaf7e45505034f11b1256b0",
+      "diagnostic_harness_sha256": "977be7224666d889f6624cc2e12a9af2ed056d35eb2cdaf8fd044e635c7779cc",
+      "scope": "3 supplemental actual privacy lifecycle cases; not a full-profile receipt",
+      "complete": true,
+      "exit": 0,
+      "seconds": 258.52
+    },
+    {
+      "carrier": "p222-api-r2",
+      "kind": "full-status",
+      "source_binding": {
+        "source_commit": "582ea08096738c135946f2af4a2dc760625ec693",
+        "source_digest": "47b99d5783dd9fe81a4d0d9961a98679e2ff393fdd3c300041cafe6dab9c9bfc"
+      },
+      "stages": [
+        {
+          "name": "browser-contracts",
+          "exit": 0,
+          "seconds": 0.32
+        },
+        {
+          "name": "web-lint",
+          "exit": 0,
+          "seconds": 25.64
+        },
+        {
+          "name": "client-types",
+          "exit": 0,
+          "seconds": 5.65
+        },
+        {
+          "name": "web-types",
+          "exit": 0,
+          "seconds": 32.35
+        },
+        {
+          "name": "web-tests",
+          "exit": 0,
+          "seconds": 106.0
+        },
+        {
+          "name": "openapi",
+          "exit": 0,
+          "seconds": 5.79
+        },
+        {
+          "name": "client-generated",
+          "exit": 0,
+          "seconds": 2.68
+        },
+        {
+          "name": "python",
+          "exit": 0,
+          "seconds": 148.18
+        },
+        {
+          "name": "workers",
+          "exit": 1,
+          "seconds": 1550.22
+        },
+        {
+          "name": "migrations",
+          "exit": 0,
+          "seconds": 239.4
+        },
+        {
+          "name": "test-image-release",
+          "exit": 0,
+          "seconds": 7.19
+        },
+        {
+          "name": "identity",
+          "exit": 1,
+          "seconds": 0.22
+        },
+        {
+          "name": "frontend-browser",
+          "exit": 1,
+          "seconds": 360.86
+        }
+      ],
+      "complete": false,
+      "verification_finished": true,
+      "dependency_mode": "verified existing identical pinned manifests and package sources; no shared dependency mutation or installer"
+    },
+    {
+      "carrier": "p222-api-r3",
+      "kind": "privacy-guard-diagnostic-status",
+      "source_binding": {
+        "source_commit": "d9a8a458b9921ba000a18ee49d7a12081f268309",
+        "source_digest": "aafa4aba2ec3325a55e2745d1b519390583cb95326ecdd4f9117caf916736943"
+      },
+      "original_harness_sha256": "ccc280ac46edaac2a69f66ddc10b1733f851d638a21feafd728b695771d9d2a1",
+      "diagnostic_harness_sha256": "706704bdcccbdf7a77538171a6410012c1931118377d3f823e4ff3ba49c43fd6",
+      "scope": "10 actual mixed privacy and reviewed DDL cases; not a full-profile receipt",
+      "complete": false,
+      "exit": 1,
+      "seconds": 330.03
+    }
+  ]
+}

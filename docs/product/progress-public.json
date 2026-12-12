@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "23 of52 listed Phase2 steps are verified;25pending and4in_progress remain. Customer privacy and access-transparency work is underway. Hosted activation, load testing, mandatory percentage and independent phase acceptance remain separate."
+      "24 of 52 listed Phase 2 steps are verified; 25 pending and 3 partial remain. Customer access transparency, bounded human-review withdrawal and current derived-data privacy are verified. Hosted activation, load testing, mandatory percentage and independent phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -468,6 +468,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-existing-verified-p2-21-scope",
       "revision": "143c7c805185eaa1e0635d20f30cb30a043338a1"
+    },
+    "P2-22": {
+      "accepted": true,
+      "evidence": "implementer-verified-current-derived-privacy-and-customer-access",
+      "revision": "b563599b2429b54004f91a53c005213e16e460a8"
     }
   },
   "report_summaries": {
@@ -524,7 +529,7 @@
     "P2-19": "Verified shared Owner Review: protected transaction categories/allocations, explicit relationship candidates, recurring evidence and commitments/payment links. Current source/consent/revision fences preserve drafts and bank facts; no payment or provider activation.",
     "P2-20": "Verified shared Future primary without future income, separate dated conditional result, reserve/shortfall/calendar explanations and explicit current-proof plan editing. Unified narrows to one workspace; null is not zero. Denied and superseded snapshots cannot return during recovery or after saving.",
     "P2-21": "Verified event invalidation, canonical Owner rebuild and bounded separately authorized synthetic Sandbox service jobs. Current-source1741 Python/464 PostgreSQL-RabbitMQ cases, migrations/protected restore and actual OIDC pass. Source facts, manual confirmations and current revocation/consent checks are preserved; no shared activation or production access.",
-    "P2-22": "Current assigned task: customer access transparency and exact revision-checked withdrawal, mixed derived privacy lifecycle verification and current threat/inventory updates. P2-21 is maintainer-accepted; load tests remain deferred. Current implementation evidence is pending.",
+    "P2-22": "Verified customer access terms, own authority/activity and confirmed human-review withdrawal using current tenant, exact scope and revision checks. Mixed export/erasure preserves other source facts and global preference; old job authority cannot return. Current full synthetic checks pass. Future producer/capture/statistical collector proof remains explicit; no runtime activation.",
     "P2-23": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-26": "Verified account-wide presentation metadata and shared contracts, now reused by the first P2-27 consumer. Hosted Modern remains unavailable until separate protected activation; tenant presets and whole-phase parity retain their own tasks.",
@@ -736,6 +741,10 @@
       "Current43f2199:1741 Python units and464 real PostgreSQL/RabbitMQ scenarios pass with zero skips; current strict inventories and receipts verified.",
       "Clean/upgrade/recovery/protected restore, exact financial effects, revoked authority, manual protections and actual broker restart/duplicate recovery pass.",
       "Actual isolated OIDC/browser checks pass after one source-identical retry of a failed disposable identity-service startup. Original failed attempt remains recorded; no timeout or assertion was relaxed."
+    ],
+    "P2-22": [
+      "Current 1,741 Python units, 509 frontend tests and 467 real PostgreSQL/RabbitMQ scenarios pass with zero skips; types/style/OpenAPI/client checks pass.",
+      "Actual 101-account withdrawal, paged mixed export, scoped derivative/job erasure, protected migration/restore and actual customer withdrawal/Owner access browser checks pass."
     ]
   },
   "limitations": {
@@ -940,7 +949,9 @@
       "P2-49 full publication interfaces are not implemented; current tenant/settings/member/rollout generations are available for real invalidation tests."
     ],
     "P2-22": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Load/1M remains deferred; no production, external deletion or whole-backup completion claim.",
+      "Existing current entities are covered. Future contacts/capture/enrollment/invitation/brand/preset and protected statistical collector producers must supply their own first-consumer lifecycle and integration evidence; absent producer tests are not claimed passed.",
+      "Permanent member removal, ownership transfer and global identity deletion remain unavailable. Financial processing, staff review, provider disconnection and scoped financial erasure are separate."
     ],
     "P2-23": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -1047,6 +1058,7 @@
     }
   ],
   "changelog": [
+    "2026-12-11: P2-22 closed implementer_verified at b563599: current customer access/withdrawal and mixed privacy lifecycle verified; 1,741 Python/509 frontend/467 DB-broker, migration/protected restore and actual browser checks pass. 24 of 52 listed closed, 25 pending, 3 partial. Load/future producer proofs and phase acceptance remain separate; no deployment.",
     "2026-12-11: Maintainer accepted P2-21 at143c7c8 and assigned P2-22 with subagents.23closed/25pending/4in_progress; customer privacy/access and current derived lifecycle checks underway. Load remains deferred; no publication or phase acceptance.",
     "2026-12-11: P2-21 closed implementer_verified at43f2199 after accepted ADR-028 and current full synthetic regressions:1741Python/464DB-broker/0skips, protected migration/restore and actual OIDC.23of52 listed closed,26pending,3partial. Load/1M, future P2-49 publishers and phase acceptance remain separate; no publication or deployment.",
     "2026-12-11: Maintainer accepted P2-19 at22a4a51 and explicitly assigned P2-21 with subagents.22 steps remain closed; current P2-21 audit/implementation is in progress. Load/1M remains deferred; no phase or publication approval.",
@@ -1108,6 +1120,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-21"
+    "checkpoint": "P2-22"
   }
 }

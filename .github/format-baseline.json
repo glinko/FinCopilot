@@ -189,6 +189,8 @@
     "apps/api/src/fincopilot_api/migrations/versions/p221_0046_owner_authority.py": "71abe88d97a19eeca1acd2e5f68b12986e43a81cfedbc10191685b28968a61e7",
     "apps/api/src/fincopilot_api/migrations/versions/p221_0047_contribution_source.py": "8bac7b1fd86ed3ce9c3dc5ef1814b31f2ab1f3e1559f52d1912218c0a8879786",
     "apps/api/src/fincopilot_api/migrations/versions/p221_0048_analytics_job_authority.py": "4050d082a0b7cbe5f9927387190fdb909bc46aadbab31166d8bd97a421f17ab6",
-    "apps/api/src/fincopilot_api/migrations/versions/p221_0049_analytics_collectors.py": "0bec3a4c5a43b2b1dffb24d26853e718fe5592c76a885dce49cb0031e33c322d"
+    "apps/api/src/fincopilot_api/migrations/versions/p221_0049_analytics_collectors.py": "0bec3a4c5a43b2b1dffb24d26853e718fe5592c76a885dce49cb0031e33c322d",
+    "apps/api/src/fincopilot_api/migrations/versions/p222_0050_staff_withdrawal.py": "2129038b5ed6854ba6adcb9d3833305a966cdbdc7964dc135aa99c2875dd9584",
+    "apps/api/src/fincopilot_api/migrations/versions/p222_0051_staff_proof_erasure.py": "89006d743883907067375d6803679a28b8c91548295ae44a82543a9628e50cdf"
   }
 }

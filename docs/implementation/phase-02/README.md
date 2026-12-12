@@ -1,13 +1,16 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Current development — 2026-12-11: maintainer accepted P2-21 at `143c7c8` and
-assigned P2-22 with interface, contract and integration-test agents. Actual
-manifest23completed/25pending/4in_progress of52; mandatory percentage stays null.
-Reuse actual privacy/staff/job controls, add customer access transparency and
-verify mixed derived lifecycle. See [P2-22](reports/P2-22_REPORT.md).
-Load/1M remains deferred. No push, merge, deployment or phase acceptance implied.
+Current verified checkpoint — 2026-12-11: P2-22 is completed
+implementer_verified on `b563599`. Customer Data and access reuses actual
+staff authority/document/audit and confirmed withdrawal; mixed derivative export,
+scoped erasure and grown-inventory withdrawal are verified. Current 1,741 Python,
+509 frontend/467 restricted PostgreSQL-RabbitMQ cases, types/style/contracts,
+migrations/protected restore and actual OIDC/frontend browser checks pass.
+24 of 52 listed steps completed, 25 pending/3 partial; mandatory percentage stays null.
+See [P2-22](reports/P2-22_REPORT.md) for source-bound evidence and future producer obligations.
+Load/1M remains deferred. No push, merge, Actions, deployment or phase acceptance.
 
-Current verified checkpoint — 2026-12-11: P2-21 is completed
+Previous verified checkpoint — 2026-12-11: P2-21 is completed
 implementer_verified on `43f2199` under accepted ADR-028, with coordinated
 contract, authority and test agents. Actual current-source verification passes:
 1741Python units,464real PostgreSQL/RabbitMQ cases, static/repository checks,

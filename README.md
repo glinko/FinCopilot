@@ -1,6 +1,19 @@
 # Financial Copilot
 
-Current development — 2026-12-11: P2-19 Review is completed implementer_verified
+Current development — 2026-12-11: P2-22 is completed implementer_verified on
+`b563599`. The customer can inspect current staff-analysis terms, their own
+agreement and activity, and explicitly withdraw human-review access. Mixed
+export/erasure and recovery preserve unrelated sources and global preferences;
+withdrawal also works after the original account inventory grows.
+Current checks pass: 1,741 Python units, 509 frontend tests, 467 actual
+PostgreSQL/RabbitMQ scenarios, 57 frontend browser scenarios, actual OIDC,
+migrations/protected restore and static/API contracts.
+24 of 52 listed Phase 2 steps are closed, 25 pending and 3 partial; the mandatory
+denominator/percentage remains null. See [P2-22 evidence](docs/implementation/phase-02/reports/P2-22_REPORT.md).
+Load/1M remains deferred. Runtime publication and phase acceptance remain separate.
+Older checkpoints below preserve their original source/result scopes.
+
+Previous verified checkpoint — 2026-12-11: P2-19 Review is completed implementer_verified
 at `4aaf45a`; P2-18/P2-20 maintainer acceptance is recorded.22 of52 listed Phase2
 steps closed,27pending and3partial; mandatory denominator/percentage remains null.
 Current source:1647 Python units,494 frontend,390 actual PostgreSQL/RabbitMQ task

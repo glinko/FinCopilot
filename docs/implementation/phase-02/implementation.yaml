@@ -257,7 +257,7 @@ tasks:
   report: reports/P2-21_REPORT.md
 - id: P2-22
   name: Privacy lifecycle and derived-data security
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
