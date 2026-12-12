@@ -191,7 +191,7 @@ END $$;
 CREATE FUNCTION app.platform_management_restore_quarantine() RETURNS void
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
- IF session_user NOT IN('fincopilot_migrator','fincopilot_admin')
+ IF session_user NOT IN('fincopilot_migrator','fincopilot_admin','postgres')
  THEN RAISE EXCEPTION 'Protected management recovery required' USING ERRCODE='42501';END IF;
  PERFORM app.platform_management_environment();
  -- Historical records remain, but none can restore current management authority.

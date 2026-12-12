@@ -117,7 +117,7 @@ entry points are exposed to their designated database roles:
 |---|---|---|
 | `app.platform_management_enroll(jsonb)` | `fincopilot_migrator` protected operator | `{user_id,capability,scope_kind,tenant_id,expected_revision}`; returns `{grant_id,revision,status}` |
 | `app.platform_management_revoke(jsonb)` | `fincopilot_migrator` protected operator | `{grant_id,expected_revision}`; returns `{grant_id,revision,status}` |
-| `app.platform_management_restore_quarantine()` | Migration/recovery operator | Invalidates active grants, preserving historical target/identity metadata |
+| `app.platform_management_restore_quarantine()` | Existing protected `fincopilot_migrator` / `fincopilot_admin` / `postgres` recovery authority | Invalidates active grants, preserving historical target/identity metadata |
 | `app.platform_management_context(jsonb)` | `fincopilot_app` through verified backend actor | Exact `{capability,scope_kind,tenant_id}`; returns only `{grant_id,capability,scope_kind,tenant_id,revision}` |
 
 Enrollment requires an already existing canonical user on the current trusted

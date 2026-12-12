@@ -151,3 +151,11 @@ Corrected both issuer probe preflight issues before any native attempt: the exac
 ## R1 actual PG diagnostic and R2 syntax correction
 
 Frozen R1 `a38e0da` builds the isolated test image and reaches actual PostgreSQL. The28-case diagnostic exits1: all28cases error in common migration setup (`psycopg.errors.SyntaxError`),26.86s pytest time. No test body or full-profile pass is claimed. The new environment predicate used an unparenthesized CASE inside a PL/pgSQL IF; wrapping that CASE matches accepted0011/0024 syntax. Only the unsealed0053 expression is changed; all54 predecessor seals remain unchanged. The next source repeats the actual diagnostic and still requires full mandatory native evidence.
+
+## R2 actual diagnostic/static results and R3 recovery compatibility
+
+Frozen R2 `faa460e658607a3a5e9b2c911b6a8021a2e7002b` passes the exact28-case actual management/member/privacy/DDL diagnostic with no skips. All current Linux static stages pass:531frontend,1815Python units,214MyPy sources, types/style/OpenAPI/client and repository checks. The carrier is deliberately stopped at the before-identity boundary with exit78; no complete/full-profile pass is claimed for R2.
+
+A source comparison found a real compatibility gap: accepted `replay_authority` and prior staff/analytics quarantine allow the protected postgres recovery operator, while the new management hook initially omitted it. R3 adds only that existing recovery role to the unsealed new function; manual enrollment/revoke remain migrator-only and no EXECUTE privilege is added. Current owned bootstrap uses fincopilot_admin/migrator; no separate actual postgres-login result is claimed. The full final frozen source must repeat current mandatory checks.
+
+Fourteen completed reproducible API compiler-cache records were reclaimed under the existing resource/operation locks, with immutable images, volumes and steady containers unchanged; free space increased2779832320→4124123136 bytes. Source and dependency checkouts are retained. Current SQL/worker/scanner/time/resource gates remain unchanged. Any release of the obsolete unused R2 test image records its actual prior source binding rather than pretending it contains R3.
