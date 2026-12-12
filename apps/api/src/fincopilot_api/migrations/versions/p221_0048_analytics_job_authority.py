@@ -419,7 +419,7 @@ END $$;
 CREATE FUNCTION worker.analytics_job_guard(p_operation text,p_arguments jsonb) RETURNS jsonb
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE c jsonb;arguments jsonb;name text;key text;ids uuid[];identity uuid;source uuid;account uuid;workspace uuid;
- q jsonb;first date;last date;allowed jsonb;keys text[];r record;series record;insight record;
+ q jsonb;first date;last date;allowed jsonb;keys text[];r record;series record;insight record;requested_workspaces uuid[];
 BEGIN
  c=worker.analytics_job_current();
  IF p_operation IS NULL OR jsonb_typeof(p_arguments) IS DISTINCT FROM 'object' OR octet_length(p_arguments::text)>65536
@@ -428,16 +428,34 @@ BEGIN
   IF(p_arguments-ARRAY['query'])<>'{}'::jsonb THEN RAISE EXCEPTION 'Invalid analytics selection' USING ERRCODE='23514';END IF;
   q=p_arguments->'query';
   IF jsonb_typeof(q) IS DISTINCT FROM 'object' OR(q-ARRAY['view','workspace_ids','account_ids','start','end_exclusive','basis','currency','include_pending'])<>'{}'::jsonb
-   OR q->>'view' IS DISTINCT FROM c->'query'->>'view' OR q->>'currency' IS DISTINCT FROM c->>'currency'
+   OR q->>'view' IS NULL OR q->>'view' NOT IN('personal','household','business','unified')
+   OR(c->>'currency' IS NOT NULL AND q->>'currency' IS DISTINCT FROM c->>'currency')
+   OR(q->>'currency' IS NOT NULL AND q->>'currency' NOT IN('USD','EUR'))
    OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements_text(c->'policy_bounds'->'bases') x WHERE x=q->>'basis')
    OR coalesce((q->>'include_pending')::boolean,false) AND NOT coalesce((c->'query'->>'include_pending')::boolean,false)
   THEN RAISE EXCEPTION 'Analytics query denied' USING ERRCODE='42501';END IF;
   ids=worker.analytics_job_ids(q->'workspace_ids');
   IF ids IS NULL OR cardinality(ids)=0 THEN RAISE EXCEPTION 'Analytics workspace denied' USING ERRCODE='42501';END IF;
   PERFORM worker.analytics_job_check_workspaces(c,ids);
+  requested_workspaces=ids;
+  -- A unified enrollment may use the canonical one-workspace kind projection;
+  -- changing kind or widening a specific-kind enrollment is never permitted.
+  IF(q->>'view' IS DISTINCT FROM c->'query'->>'view' AND c->'query'->>'view'<>'unified')
+   OR(q->>'view'<>'unified' AND(cardinality(requested_workspaces)<>1 OR NOT EXISTS(
+    SELECT 1 FROM app.workspaces selected_workspace WHERE selected_workspace.tenant_id=(c->>'tenant_id')::uuid
+     AND selected_workspace.id=requested_workspaces[1] AND selected_workspace.type::text=q->>'view')))
+  THEN RAISE EXCEPTION 'Analytics workspace kind denied' USING ERRCODE='42501';END IF;
   ids=worker.analytics_job_ids(q->'account_ids');
-  IF ids IS NULL OR cardinality(ids)=0 THEN RAISE EXCEPTION 'Explicit analytics accounts required' USING ERRCODE='42501';END IF;
+  IF ids IS NULL OR cardinality(ids)=0 OR cardinality(ids)<>(SELECT count(DISTINCT selected_id) FROM unnest(ids) selected_id)
+  THEN RAISE EXCEPTION 'Explicit analytics accounts required' USING ERRCODE='42501';END IF;
   PERFORM worker.analytics_job_check_accounts(c,ids);
+  -- Validate every explicit account, rather than filtering mixed currencies or
+  -- accounts from other selected workspaces out of the resulting projection.
+  IF EXISTS(SELECT 1 FROM unnest(ids) requested(id) LEFT JOIN app.accounts selected_account
+   ON selected_account.tenant_id=(c->>'tenant_id')::uuid AND selected_account.id=requested.id
+   WHERE selected_account.id IS NULL OR NOT selected_account.source_workspace_id=ANY(requested_workspaces)
+    OR(q->>'currency' IS NOT NULL AND selected_account.currency::text IS DISTINCT FROM q->>'currency'))
+  THEN RAISE EXCEPTION 'Analytics account projection denied' USING ERRCODE='42501';END IF;
   IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(c->'policy_bounds'->'periods') x WHERE x->>'start'=q->>'start' AND x->>'end_exclusive'=q->>'end_exclusive') THEN RAISE EXCEPTION 'Analytics reporting period denied' USING ERRCODE='42501';END IF;
   RETURN c;
  END IF;

@@ -1026,7 +1026,6 @@ async def test_new_plan_specific_insight_cannot_be_inserted_for_an_allowed_suppo
             request_id=uuid4(),
             policy_bounds=explicit,
         )
-    job, claimed = await attempt(service, enrollment, reporting_date=policy.reporting_date)
 
     def counts():
         with migration_engine.begin() as db:
@@ -1053,6 +1052,51 @@ async def test_new_plan_specific_insight_cannot_be_inserted_for_an_allowed_suppo
             )
 
     before = counts()
+    if evaluated == "other_plan":
+        nullable = chosen.query.model_copy(update={"currency": None})
+        async with tenant_transaction(ledger[0], ledger[1]) as owner:
+            nullable_enrollment = await authority.authorize(
+                owner,
+                principal_id=service.principal_id,
+                query=nullable,
+                history_start=nullable.start,
+                history_end=nullable.end_exclusive,
+                policy_key=policy.key,
+                request_id=uuid4(),
+                policy_bounds=policy.enrollment_bounds(
+                    nullable, supporting_plan_ids=(plan_a.id, plan_b.id)
+                ),
+            )
+        nullable_job, nullable_claim = await attempt(
+            service, nullable_enrollment, reporting_date=policy.reporting_date
+        )
+        async with authority.analytics_job_transaction(
+            service.factory,
+            service.principal_id,
+            nullable_enrollment.grant_id,
+            nullable_job.job_id,
+            nullable_claim.claim_id,
+        ) as context:
+            narrowed = await select_owner(
+                context, nullable.model_copy(update={"view": "personal", "currency": "USD"})
+            )
+            assert narrowed.account_ids == chosen.account_ids
+            assert narrowed.query.currency == "USD" and narrowed.query.view == "personal"
+            with pytest.raises(DBAPIError) as wrong_currency:
+                async with context.session.begin_nested():
+                    await context.session.scalar(
+                        text("SELECT worker.analytics_job_validate_query(CAST(:query AS jsonb))"),
+                        {
+                            "query": narrowed.query.model_copy(
+                                update={"currency": "EUR"}
+                            ).model_dump_json()
+                        },
+                    )
+            assert getattr(wrong_currency.value.orig, "sqlstate", None) == "42501"
+        assert counts() == before
+    # The read-only nullable-currency phase cannot consume the original claim's
+    # lease or change its fixed-USD financial identity and producer proof.
+    job, claimed = await attempt(service, enrollment, reporting_date=policy.reporting_date)
     async with authority.analytics_job_transaction(
         service.factory, service.principal_id, enrollment.grant_id, job.job_id, claimed.claim_id
     ) as context:
@@ -1086,6 +1130,18 @@ async def test_new_plan_specific_insight_cannot_be_inserted_for_an_allowed_suppo
         async with authority.analytics_job_transaction(
             service.factory, service.principal_id, enrollment.grant_id, job.job_id, claimed.claim_id
         ) as context:
+            for changes in ({"view": "business"}, {"currency": "EUR"}):
+                invalid_query = chosen.query.model_copy(update=changes)
+                with pytest.raises(DBAPIError) as invalid_scope:
+                    async with context.session.begin_nested():
+                        await context.session.scalar(
+                            text(
+                                "SELECT worker.analytics_job_validate_query(CAST(:query AS jsonb))"
+                            ),
+                            {"query": invalid_query.model_dump_json()},
+                        )
+                assert getattr(invalid_scope.value.orig, "sqlstate", None) == "42501"
+            assert counts() == before
             receipt = await run_job(context, policy)
         assert receipt.status == "completed" and receipt.generation == job.expected_generation
         async with tenant_transaction(ledger[0], ledger[1]) as owner:

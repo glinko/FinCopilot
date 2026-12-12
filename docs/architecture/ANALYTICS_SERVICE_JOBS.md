@@ -39,6 +39,13 @@ from plans needed only to verify the canonical evidence. No plan is silently
 discovered and added to consent. Required data outside the grant fails closed;
 the service must not manufacture a partial proof as complete.
 
+Canonical liquidity preparation may narrow a unified selection to one enrolled
+workspace's actual kind and a subset of enrolled accounts. An unspecified
+currency may narrow to an explicit currency only when every requested account
+matches it. A fixed currency stays fixed. Tenant, source rights, periods, allowed
+bases and pending-data permissions remain bounded by enrollment; mismatched
+workspace kinds, extra accounts or silently omitted currencies are rejected.
+
 Verified canonical balance aliases retain their existing reconciliation and
 source-right checks. An arbitrary other account is not a supporting balance
 source. Additional source coordinates never authorize its unrelated transactions.

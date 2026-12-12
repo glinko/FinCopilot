@@ -796,3 +796,35 @@ identity, production source, migration, configuration, dependency or timing
 changes accompany this supplement. Actual native results are pending. This
 test-only change will be verified with its two existing parameter identities;
 the full R15 implementation remains pinned to b43805f and unchanged.
+
+R15 actual identity subsequently passes exit0/510.12s: all eight printed OIDC/
+PKCE/registration/A-B/access/Modern/privacy/logout categories complete on the same
+frozen implementation. The [R15 baseline evidence](P2-21_SERVICE_R15_BASELINE_EVIDENCE.json)
+retains its successful464/1741/migration/identity receipts and all prior failures.
+
+R16 supplementary allowed-plan case at68a6c3a fails42501 in16.93s, before any
+planning result is published. This is an actual missing allowed path: canonical
+liquidity selects the plan's one actual workspace kind from an enrolled unified
+query. The old exact-view predicate rejects that safe narrowing. The original
+fixture currency is fixedUSD; nullable-currency narrowing is also a valid version
+of this same canonical path. The none variant is not reached by that first-fail
+diagnostic, so no two-case pass is claimed.
+
+R17 changes only48 selection validation. Unified may narrow to one actually
+selected workspace's real kind; a specific-kind grant cannot change kind or
+widen. Fixed currency remains exact; an unspecified currency can narrow only
+when all explicit distinct requested accounts exist in the current tenant,
+requested enrolled workspaces and matching currency. No silent mixed-account
+omission is allowed. Current rights/grant/claim/lease/generation, account/workspace
+subsets, approved periods/bases/pending limits and all closed financial guards
+remain. Independent contracts review confirms49 readers match these constraints;
+no49/Python/ACL change is needed. This refines a subset of already authorized
+facts and does not add a data grant or change a financial formula.
+
+The existing other_plan case retains B42501/zero writes and adds wrong-kind/
+wrong-currency42501 checks. A separate explicit nullable-currency grant performs
+one actual personal/USD read-only selection and rejects EUR without writes;
+the original fixedUSD grant then performs the required full A calculation.
+All inputs precede claims; source banks, B and manual/provenance invariants remain.
+Test identities/counts and SQL/worker deadlines are unchanged. Ruff/format/MyPy
+and fixture collection pass; actual current two-case and full evidence follows.
