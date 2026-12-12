@@ -1905,8 +1905,18 @@ REBUILD_DIAGNOSTIC_IDENTITIES = (
     }
 )
 
+PHASE2_PRIVACY_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_phase2_privacy_lifecycle", name)
+    for name in (
+        "test_withdrawal_after_later_source_growth_preserves_recorded_scope_and_owner_facts",
+        "test_mixed_export_walks_all_staff_job_and_completion_pages_without_scope_expansion",
+        "test_scoped_erase_drains_mixed_derivatives_and_jobs_preserves_other_scope_and_preferences",
+    )
+)
+
 TASK_CHECK_IDENTITIES = (
-    ANALYTICS_JOB_DB_IDENTITIES
+    PHASE2_PRIVACY_IDENTITIES
+    | ANALYTICS_JOB_DB_IDENTITIES
     | REFERENCE_DB_IDENTITIES
     | TASK_CHECK_IDENTITIES
     | DOMAIN_EVENT_DB_IDENTITIES
@@ -1927,6 +1937,7 @@ WORKER_TASK_CHECK_IDENTITIES = (
 )
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
+    | PHASE2_PRIVACY_IDENTITIES
     | MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES
     | ANALYTICS_RACE_IDENTITIES

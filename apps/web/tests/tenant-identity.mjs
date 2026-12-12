@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { createServer, request as httpRequest } from "node:http";
 import { phaseForTask, progressPresentation } from "./tenant-progress-contract.mjs";
 import { verifyPrivacyLifecycle } from "./privacy-lifecycle.mjs";
+import { verifyDataAndAccess } from "./data-and-access.mjs";
 const input = JSON.parse(readFileSync(0, "utf8"));
 const origin = "http://localhost:13000",
   issuer = "http://localhost:18080";
@@ -1022,6 +1023,7 @@ try {
   for (const path of ["/accounts/" + accountRows.data[0].id, "/financial/transactions/" + financialId, "/financial/transactions/" + financialId + "/history"]) {
     require((await api(recipientPage, "/api/v1" + path + "?mode=unified", { headers: proofs(recipientSession, a) })).status === 404);
   }
+  await verifyDataAndAccess({ page, origin, api, session, proofs, tenant: a, workspace: spaces[0].id, require, stage: value => { stage = value; } });
   stage = "P1-20 actual privacy withdrawal denies retained source reads";
   await page.goto(origin + "/settings/privacy");
   const withdrawn = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/consents/" + explicitConsent.data.id + "/revoke"));
@@ -1565,7 +1567,7 @@ try {
   await again.close();
   stage = "no hidden browser API server failures count " + serverFailures.length + " HTTP " + serverFailures.slice(0, 8).join(" ");
   require(serverFailures.length === 0);
-  process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true, context_dashboards: true, modern_presentation: true }));
+  process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true, context_dashboards: true, modern_presentation: true, data_access_privacy: true }));
 } catch (error) {
   if (stage.startsWith("P2-17") || stage.startsWith("P2-27")) {
     stage += " server failures " + serverFailures.length + " client " + (clientErrors[0] ?? "none");

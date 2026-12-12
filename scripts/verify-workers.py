@@ -375,6 +375,7 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_incremental_sync.py",
                     "tests/backend/integration/test_reconciliation.py",
                     "tests/backend/integration/test_privacy_lifecycle.py",
+                    "tests/backend/integration/test_phase2_privacy_lifecycle.py",
                     # This deliberate authority-rollback fault must run last.
                     "tests/backend/integration/p125_privacy_cases.py",
                 ]

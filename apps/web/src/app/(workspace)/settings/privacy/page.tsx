@@ -5,6 +5,7 @@ import { useWorkspaces } from "@/components/workspace-provider";
 import { listConsents, revokeConsent, type Consent } from "@/lib/privacy";
 import { tenantQueryKey } from "@/lib/tenant-controller";
 import { PrivacyLifecycle } from "@/components/privacy-lifecycle";
+import { DataAndAccess } from "@/components/data-and-access";
 
 export default function PrivacySettings() {
   const { tenantScope } = useWorkspaces();
@@ -96,6 +97,7 @@ function ScopedPermissions() {
           <p>Review your explicit synthetic processing permissions.</p>
         </div>
       </div>
+      <DataAndAccess />
       <section className="panel settings-form">
         <h2>Scoped permissions</h2>
         <p>

@@ -1,5 +1,52 @@
 # Data lifecycle and retention — P0-11
 
+## P2-22 current derivative lifecycle and pending producers
+
+The [current lifecycle inventory](PRIVACY_LIFECYCLE.md) records existing Phase2
+stores and their bounded export/erasure/restore treatment. Relationships,
+recurrence, planning and insight history reuse the source financial lifecycle;
+their current proof is rechecked before disclosure. A single-workspace insight
+export withholds multi-workspace content. Recipient-derived totals and evidence
+use current verified eight-field contributions without broadening recipient
+exports or introducing a second retained financial store.
+
+Customer staff-analysis agreement/source-rights evidence, scoped delegations,
+request receipts and minimized audit are private authorization metadata. Current
+customers can inspect their own authority and applicable audit; staff read
+permission never grants export or erasure. Workspace erasure removes or shrinks
+overlapping authorization metadata and preserves independently authorized scopes.
+Protected restore quarantines staff agreements/rights/delegations before access,
+including an unchanged independent journal head. Refusal/withdrawal prevents
+identified staff review while current independent Owner access remains; it does
+not claim physical deletion of already released information or backups.
+Withdrawing an existing record preserves its captured scope, document and proof
+metadata rather than recapturing current bank inventory; growth beyond the
+enrollment inventory limit or lost processing consent cannot block withdrawal.
+Current Owner, current document, exact recorded scope and CAS/replay checks remain.
+
+Analytics service-grant withdrawal denies old jobs and result reuse; it does not
+erase independent bank facts or protected manual decisions. Claims, contexts,
+grants/jobs and invalidation metadata participate in scoped erasure and protected
+restore quarantine. Export includes minimized own enrollment/attempt/completion
+metadata, not internal engine hashes, scope inventories or usable claims. Existing
+receipt retention is not a new indefinite-retention right.
+
+The principal preference retains its separate identity lifecycle below. Membership
+deactivation, analysis withdrawal, financial consent revocation, provider
+disconnect, source financial erasure and global identity deletion remain distinct.
+No permanent membership removal/global identity-deletion operation, production
+duration, provider destruction or complete-backup deletion is approved by P2-22.
+
+Complete contact/challenge/capture, enrollment/invitation, administrative history,
+public/private brand and preset producers remain assigned to P2-38/39, P2-31/33,
+P2-40–49 and P2-50. Before their actual collection/activation, those tasks must
+specify minimal scoped export/erase/restore and applicable protected capture
+TTL/size/run isolation, without storing secrets in ordinary logs or exports.
+Current partial staff-agreement records do not establish those interfaces.
+P2-35's protected statistics collector requires its own purpose/source/disclosure
+and lifecycle proof. Missing producer evidence stays visible in task/integration
+handoffs; no future capability or retention term is inferred from this section.
+
 ## P2-26 principal presentation lifecycle
 
 One global UI choice/revision/time is identity metadata, outside workspace-derived

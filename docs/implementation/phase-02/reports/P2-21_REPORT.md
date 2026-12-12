@@ -1,5 +1,10 @@
 # P2-21 — Event consumers, invalidation and rebuild
 
+Maintainer acceptance — 2026-12-11: explicitly accepted P2-21 and assigned P2-22.
+Accepted delivery143c7c805185eaa1e0635d20f30cb30a043338a1; fully tested
+implementation43f21993bca6bac126de1417b59346f1a509c86a and its receipts below
+remain unchanged. Load remains deferred. No phase acceptance or deployment.
+
 ## Status, scope and ownership
 
 Status: completed. Closure mode: implementer_verified under

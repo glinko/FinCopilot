@@ -1,5 +1,43 @@
 # Data inventory and classification — P0-11
 
+## P2-22 lifecycle and customer transparency
+
+Staff agreement document/version/digest, the customer's own accept/refuse/withdraw
+decision, selected resource/field/purpose/period, source-rights evidence,
+delegation generations and minimized access audit are confidential authorization
+metadata. They are neither bank consent nor public tenant settings. Customer
+Data and access reads expose only the current principal's selected-tenant
+document/state/audit through existing staff APIs. Staff actor references in an
+authorized audit remain sensitive, linkable metadata; no contact directory or
+financial payload is added. The synthetic Mock agreement confers no hosted
+provider or production legal right.
+
+Analytics grants/jobs, claim leases, executor provenance, invalidation notices,
+epochs, completion and private proof hashes are sensitive execution metadata.
+Hints carry opaque references only; permitted enrollment/attempt exports omit
+usable claims and private proof material. Dedicated service authority is separate
+from the human authorizer, receipt worker and Owner. Restore quarantine cannot be
+treated as new customer consent. Relationship/planning/recurrence/insight history
+and evidence retain the private financial classification described below.
+
+Recipient totals/evidence retain the exact current eight-field projection
+boundary: id, business_id, amount_minor, currency, currency_exponent, date,
+merchant and purpose. Derived totals may not introduce category, source account,
+original amount, remainder, balance, private proof or other financial fields.
+They do not establish a new canonical financial store or broader staff grant.
+Principal UI preference remains private identity metadata, outside workspace
+financial erasure and outside tenant presentation overrides.
+
+No complete Phase2 contacts/challenges/capture, enrollment/invitations,
+administrative history, versioned public/private brand or preset producer is
+invented by this inventory. Their assigned tasks must classify actual fields and
+destinations before collection. Codes, tokens, invitation URLs and contact PII
+must stay out of unapproved logs/analytics/screenshots and financial export
+artifacts; delivery vendors receive no financial payload. Future public brand
+allowlists must remain separate from private revisions/settings. P2-39 capture
+and P2-35 statistics evidence remains a producer/integration obligation, not a
+completed current data flow. See [lifecycle boundaries](PRIVACY_LIFECYCLE.md).
+
 ## P2-26 presentation metadata
 
 Principal presentation choice, monotonic CAS revision and modification timestamp

@@ -1,5 +1,12 @@
 # Financial Copilot — Development Roadmap
 
+Current development — 2026-12-11: maintainer accepted P2-21 at `143c7c8` and
+assigned P2-22 with interface, contract and integration-test agents. Actual
+manifest23completed/25pending/4in_progress of52; mandatory percentage stays null.
+Reuse actual privacy/staff/job controls, add customer access transparency and
+verify mixed derived lifecycle. See [P2-22](docs/implementation/phase-02/reports/P2-22_REPORT.md).
+Load/1M remains deferred. No push, merge, deployment or phase acceptance implied.
+
 Current verified checkpoint — 2026-12-11: P2-21 is completed
 implementer_verified on `43f2199` under accepted ADR-028, with coordinated
 contract, authority and test agents. Actual current-source verification passes:

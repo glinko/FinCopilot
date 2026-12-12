@@ -1,5 +1,53 @@
 # Threat model — P0-11
 
+## P2-22 derivative lifecycle and customer access transparency
+
+Threats include misleading customers about human access, treating membership or
+banking OAuth as staff-analysis agreement, replaying a saved evidence/download
+reference after revocation, cross-workspace export expansion, and restored jobs
+or grants reviving old authority. A separate threat is overbroad cleanup: deleting
+another Owner's facts, another tenant's records or a global presentation choice
+when one source workspace is erased.
+
+Controls reuse current server-side Owner/source/consent, recipient and explicit
+staff/service boundaries. Customer Data and access consumes current self-only
+staff document/state/audit APIs and reviewed withdrawal actions. It identifies
+human administrator/specialist review, document/version/purpose and effects on
+service; no UI assertion supplies permission. Staff reads do not grant export,
+financial mutation, erasure or source management. The synthetic agreement neither
+backfills legacy acceptance nor authorizes hosted-provider human review.
+Existing-record withdrawal retains its recorded scope/proofs and bypasses bank
+inventory recapture, so newly added accounts or revoked processing consent cannot
+trap a customer in old review authority. Current Owner/document, exact scope and
+CAS/replay validation still prevent another actor or altered grant from using it.
+
+Current authority is rechecked for financial reads, evidence, queued execution,
+publication and private download. Recipient projections remain exactly eight
+fields; unresolved overlap withholds affected totals. No-store responses and
+browser request/tenant/session invalidation prevent late responses from being
+presented as current data. Source scope never follows from tenant navigation,
+presentation mode, an audit reference, a dirty generation or a receipt.
+
+Ordered scoped erasure covers relationship, recurrence, planning and insight
+history plus staff authorization/audit and analytics job/invalidation descendants.
+Cross-source bank facts remain independent; multi-workspace insight content is
+withheld from a single-workspace export. Private journal verification/replay
+precedes restored service; staff and analytics quarantine runs even for an equal
+journal head. Service withdrawal or quarantine cannot erase manual decisions or
+become a fresh Owner grant. Global preference read/reset retains its independent
+identity boundary. Physical local cleanup never manufactures provider/backup
+confirmation, a production retention term or global identity deletion.
+
+Absent contacts/challenges/capture, invitations/enrollment, administrative
+history, versioned brand and preset producers remain explicit integration attack
+surfaces for their assigned tasks. They must prove secret/contact minimization,
+protected capture TTL/size and nonce-owned cleanup, scoped lifecycle and current
+generation fences before use. Unavailable protected statistics also grants no
+identified or aggregate access; its actual collector needs separate disclosure,
+purpose/source and lifecycle evidence. Current negative checks are not future
+MR-16/TR-20/STAT-04 implementation proof. Source-bound P2-22 results and remaining
+producer obligations are recorded in its report and P2-24/51 integration handoff.
+
 ## P2-26 presentation boundary
 
 Threats: cross-account late writes, stale multi-device overwrite, user-controlled

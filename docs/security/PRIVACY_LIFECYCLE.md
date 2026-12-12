@@ -1,11 +1,76 @@
-# Scoped privacy lifecycle — P1-21 implementation inventory
+# Scoped privacy lifecycle — current source and derivative inventory
 
-Status: implementation in progress, synthetic-only. This inventory records actual
-source descendants and boundaries; it is not a deletion receipt or new retention
+Status: synthetic-only implementation contract. This inventory records actual
+source descendants and boundaries; source-bound verification belongs in the
+applicable task reports. It is not a deletion receipt or new retention
 policy. Existing accepted consent, Owner and ADR-021/022 grant contracts remain.
 The maintainer approved the bounded [ADR-023 Sandbox policy](../decisions/ADR-023-sandbox-privacy-lifecycle.md).
 Runtime activation remains explicit; absent private control configuration, no
 privacy lifecycle or restore-safety guarantee is advertised.
+
+## P2-22 scope and lifecycle boundaries
+
+The current Phase2 lifecycle extends the accepted Owner operation, rather than
+creating tenant-wide or identity-wide erasure. Membership deactivation, source
+financial-data withdrawal, staff analysis withdrawal, analytics service-grant
+withdrawal, provider disconnect and financial erasure are separate operations.
+None implies deletion of another tenant, another Owner, a global identity or an
+external provider Profile. Permanent member removal and global identity deletion
+remain outside the accepted ADR-025 scope. Local, external and backup receipts
+retain their separate meanings.
+
+| Current Phase2 records | Export / retention / erasure / restore boundary |
+|---|---|
+| Economic relationship intent, history and receipts | Source-bound export rechecks every referenced endpoint; scoped erasure removes touching derivatives while preserving the other endpoint's bank facts. Existing suppression authority applies before restored access. |
+| Recurring candidates, overrides, review history and requests | Workspace export includes authorized revisions in section7; bounded child-first erasure includes requests/history/headers. Restored history does not recreate source authority or turn an inference into a confirmation. |
+| Planning plans, occurrences, settlements, revisions and requests | Authorized history is merged into export section8; bounded child-first erasure precedes source cleanup. Cross-source settlements do not authorize another source's disclosure or deletion. |
+| Insights, typed evidence, dismissal/usefulness/review history and requests | Section9 exports authorized revisions; multi-workspace content is withheld from a single-workspace export. Erasure removes overlapping derivatives before source parents; restored decisions cannot bypass current source/consent checks. |
+| Customer staff-analysis agreement, source-rights evidence, delegations, requests and minimized read audit | Self-only authority/audit reads and authorized workspace export are distinct from staff financial reads. Workspace erasure removes or shrinks overlapping metadata without widening remaining scope; protected restore quarantines agreements, rights and delegations before service resumes. |
+| Analytics invalidation epochs, notices and completions | Export includes only minimized requester-owned completion metadata. Bounded workspace erasure drains notices/completions, including empty source workspaces; restore rotates epochs and clears old completions/notices even at an unchanged journal head. |
+| Sandbox analytics service grants, jobs, claims and execution contexts | Export minimizes own enrollment/attempt metadata and omits internal claim/proof material. Erasure clears overlapping job authority and descendants. Withdrawal immediately denies old execution/results while preserving independent Owner records; restore revokes grants and quarantines pending work/contexts. |
+| Principal presentation preference | Current-principal GET is its export; reset clears the explicit choice while retaining CAS revision/time. Workspace erasure/reset preserves this global identity metadata. Protected full-database restore includes preference/cutover; no global identity erasure operation is added. |
+| Recipient-derived totals and evidence | Reads recompute/revalidate current verified contributions; no new persistent recipient financial store or source permission is introduced. Exact eight-field projection exports remain unchanged. Revocation denies totals, references and download before asynchronous cleanup. |
+
+No new retention duration, legal basis, collection field, production storage
+protection or complete-backup deletion claim follows from this inventory. Current
+financial responses use no-store and current authority; browser state must reject
+late responses after tenant/session/scope changes. A cached reference, role,
+agreement, event or completion is not a current data grant.
+
+The customer Data and access interface reuses the current staff document,
+self-authority, audit and withdrawal APIs alongside the existing Owner privacy
+lifecycle. It explains identified human administrator/specialist review, current
+agreement document/version/purpose, and the consequences of withdrawal. Staff
+read permission grants no export, source management, financial mutation or
+erasure. The agreement is the bounded synthetic Mock policy, not a production
+legal or hosted-provider license. UI/identity/browser evidence belongs in
+[P2-22's report](../implementation/phase-02/reports/P2-22_REPORT.md).
+
+Withdrawal of an existing recorded agreement keeps its captured resource, field,
+period, document and source-proof metadata unchanged. Current Owner authority,
+current document validation, exact recorded scope and revision/replay checks
+remain mandatory; growing bank inventory or revoked processing consent cannot
+prevent this withdrawal. The action changes only withdrawal state, revision/time
+and its minimized receipt/audit. It never recaptures a wider source grant.
+
+## Pending producer integration
+
+Contacts/challenges, protected delivery capture, enrollment, invitations,
+administrative management history, public/private brand revisions and presets do
+not yet have their complete Phase2 producer interfaces in this source. P2-38/39,
+P2-31/33/40–49 and P2-50 must add explicit minimal lifecycle handling when their
+actual stores are introduced, and integrate current generation/quarantine hooks.
+P2-39 owns actual protected capture TTL/size, run/actor/tenant isolation and
+nonce-owned cleanup proof. No code/token/contact may enter ordinary telemetry,
+export artifacts or screenshots. No speculative capture store, retention duration
+or implicit global deletion is authorized here. Existing partial staff agreement
+contracts are covered above; that does not complete enrollment or management.
+
+P2-35's protected statistical collector also remains a separate producer with
+purpose/source/disclosure and lifecycle obligations. Denying an unavailable
+collector does not prove its future implementation. P2-24/51/52 must revalidate
+actual integrated producers; absent-interface MR-16/TR-20/STAT-04 portions remain
+named follow-ups, never passing transport, capture or collector evidence.
 
 ## Authority and inventory
 

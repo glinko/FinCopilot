@@ -10,6 +10,9 @@ import PrivacySettings from "@/app/(workspace)/settings/privacy/page";
 vi.mock("@/components/privacy-lifecycle", () => ({
   PrivacyLifecycle: () => null,
 }));
+vi.mock("@/components/data-and-access", () => ({
+  DataAndAccess: () => null,
+}));
 
 const { state } = vi.hoisted(() => ({
   state: {

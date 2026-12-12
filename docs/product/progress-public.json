@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "23 of52 listed Phase2 steps are verified;26pending and3partial remain. Event invalidation and explicitly enrolled synthetic Sandbox background analytics reuse canonical calculations with current rights and revocation fences. Hosted activation, load testing, mandatory percentage and independent phase acceptance remain separate."
+      "23 of52 listed Phase2 steps are verified;25pending and4in_progress remain. Customer privacy and access-transparency work is underway. Hosted activation, load testing, mandatory percentage and independent phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -466,8 +466,8 @@
     },
     "P2-21": {
       "accepted": true,
-      "evidence": "implementer-verified-adr028-synthetic-event-rebuild-current-full-regression",
-      "revision": "43f21993bca6bac126de1417b59346f1a509c86a"
+      "evidence": "maintainer-accepted-existing-verified-p2-21-scope",
+      "revision": "143c7c805185eaa1e0635d20f30cb30a043338a1"
     }
   },
   "report_summaries": {
@@ -524,7 +524,7 @@
     "P2-19": "Verified shared Owner Review: protected transaction categories/allocations, explicit relationship candidates, recurring evidence and commitments/payment links. Current source/consent/revision fences preserve drafts and bank facts; no payment or provider activation.",
     "P2-20": "Verified shared Future primary without future income, separate dated conditional result, reserve/shortfall/calendar explanations and explicit current-proof plan editing. Unified narrows to one workspace; null is not zero. Denied and superseded snapshots cannot return during recovery or after saving.",
     "P2-21": "Verified event invalidation, canonical Owner rebuild and bounded separately authorized synthetic Sandbox service jobs. Current-source1741 Python/464 PostgreSQL-RabbitMQ cases, migrations/protected restore and actual OIDC pass. Source facts, manual confirmations and current revocation/consent checks are preserved; no shared activation or production access.",
-    "P2-22": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-22": "Current assigned task: customer access transparency and exact revision-checked withdrawal, mixed derived privacy lifecycle verification and current threat/inventory updates. P2-21 is maintainer-accepted; load tests remain deferred. Current implementation evidence is pending.",
     "P2-23": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-26": "Verified account-wide presentation metadata and shared contracts, now reused by the first P2-27 consumer. Hosted Modern remains unavailable until separate protected activation; tenant presets and whole-phase parity retain their own tasks.",
@@ -1047,6 +1047,7 @@
     }
   ],
   "changelog": [
+    "2026-12-11: Maintainer accepted P2-21 at143c7c8 and assigned P2-22 with subagents.23closed/25pending/4in_progress; customer privacy/access and current derived lifecycle checks underway. Load remains deferred; no publication or phase acceptance.",
     "2026-12-11: P2-21 closed implementer_verified at43f2199 after accepted ADR-028 and current full synthetic regressions:1741Python/464DB-broker/0skips, protected migration/restore and actual OIDC.23of52 listed closed,26pending,3partial. Load/1M, future P2-49 publishers and phase acceptance remain separate; no publication or deployment.",
     "2026-12-11: Maintainer accepted P2-19 at22a4a51 and explicitly assigned P2-21 with subagents.22 steps remain closed; current P2-21 audit/implementation is in progress. Load/1M remains deferred; no phase or publication approval.",
     "2026-12-11: P2-19 closed implementer_verified at4aaf45a: protected shared Review/recurrence/commitments, exact bounded economic hydration and actual Unified recovery verified.22of52 listed closed,27pending,3partial; load/1M and independent phase acceptance remain separate. No application publication.",

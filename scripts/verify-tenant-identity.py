@@ -720,6 +720,14 @@ print('ok')
                 "PASS actual Keycloak forced reauthentication, signed fresh action proof, one-use queued export and mobile privacy controls.",
                 flush=True,
             )
+            if summary.get("data_access_privacy") is not True:
+                raise S.StackError(
+                    "Missing actual customer access transparency/withdrawal evidence."
+                )
+            print(
+                "PASS actual customer review transparency, confirmed withdrawal, retained Owner access and mobile privacy layout.",
+                flush=True,
+            )
         finally:
             ownership()
             compose("down", "--timeout", "15", timeout=60)
