@@ -1,5 +1,7 @@
 # Financial Copilot
 
+Published review/synthetic — 2026-12-12: `review-p231-9769670`, source `9769670`, schema `p231_0052`. Six steady services and private/public browser checks pass; original data/security and human credentials remain. Roadmap: Phase2/P2-31,25 of52 listed closed; load and processing activation remain separate. See [publication evidence](docs/implementation/review-environment/P2-31_PUBLICATION.md). Earlier release/checkpoint paragraphs retain their historical scopes.
+
 Current verified checkpoint — 2026-12-12: P2-31 completed implementer_verified
 on `9e2e8f5`. Selected-tenant participant management has confirmed role/status
 changes, current administrator/session/version checks and atomic last-admin

@@ -476,8 +476,8 @@
     },
     "P2-31": {
       "accepted": true,
-      "evidence": "implementer-verified-current-tenant-member-management",
-      "revision": "9e2e8f563b6a0a00155d131319a5195c907d5bd1"
+      "evidence": "maintainer-accepted-existing-verified-p2-31-scope",
+      "revision": "9769670e3a0e326191f48b8534a7353978e38c40"
     }
   },
   "report_summaries": {
@@ -1066,6 +1066,7 @@
     }
   ],
   "changelog": [
+    "2026-12-12: Maintainer accepted P2-31 at9769670; review-p231-9769670 published review/synthetic through0052 with six healthy services, actual private/public browser and retained original data/security. Phase2/P2-31 shows25 of52 listed closed; load, provider activation and phase acceptance remain separate.",
     "2026-12-12: P2-31 closed implementer_verified at 9e2e8f5: bounded current-tenant member management, last-admin protection and source-preserving lifecycle verified. 1,770 Python/531 frontend/476 PG-broker, real browser and protected restore pass. 25 of 52 listed closed, 25 pending, 2 partial; load and phase acceptance remain separate.",
     "2026-12-12: Maintainer accepted P2-22 at606405a; resumed first eligible partial P2-31 with contract, interface and test agents. Current24closed/25pending/3partial. Load remains deferred; no runtime publication or phase acceptance.",
     "2026-12-11: P2-22 closed implementer_verified at b563599: current customer access/withdrawal and mixed privacy lifecycle verified; 1,741 Python/509 frontend/467 DB-broker, migration/protected restore and actual browser checks pass. 24 of 52 listed closed, 25 pending, 3 partial. Load/future producer proofs and phase acceptance remain separate; no deployment.",
