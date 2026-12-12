@@ -92,6 +92,12 @@ execute right; the app role can call only the protected entry point, without
 private-table access. Statement and lock deadlines are unchanged. This bounds
 individual work, not a promise of full-history coverage or load capacity.
 
+The P2-38 regression repair narrows the current Python output batches to at most
+10 IDs after an actual Unified cashflow statement timeout on the compact host.
+The SQL interface still accepts up to 25; the complete selected window, original
+ordering, relationship eligibility, digest, transaction and deadlines are
+unchanged. This is a compatible caller bound, not load-capacity evidence.
+
 There are no new tables, backfills, financial rights, formulas or retention rules.
 Roll back the Python caller with its consumer before downgrading only0044's read
 helper to p216_0043. See [P2-19 evidence](../implementation/phase-02/reports/P2-19_REPORT.md)

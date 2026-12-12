@@ -423,6 +423,7 @@ def main(
                     "analytics_job_authority",
                     "analytics_job_runner",
                     "analytics_read_context",
+                    "economic_contributions",
                     "worker.analytics",
                     "tenancy",
                     "migrations.versions.p221_0048_analytics_job_authority",

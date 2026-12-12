@@ -127,6 +127,9 @@ No new tables, roles, financial rights, retention or stored source data. The45
 pre-existing sealed migration bodies remain unchanged. Additive p219_0044 adds
 only `app.contribution_batch_inputs`: up to25 output IDs per statement with the
 same complete selected window of up to100 IDs for relationship eligibility.
+The current P2-38 caller uses at most 10 output IDs per statement following an
+observed cashflow deadline failure; the SQL maximum and full-window contract
+remain unchanged. No timeout or rendering assertion is relaxed.
 The original source/proof functions, exact evaluation and common transaction
 remain authoritative; partial results never escape a failed later batch. Owner,
 consent, tenant, account, period, currency and canonical-source guards apply to

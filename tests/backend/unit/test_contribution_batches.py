@@ -78,12 +78,14 @@ def arrange(monkeypatch, count, *, linked=False):
     heads = {identity: posting(identity) for identity in identities}
     relations = []
     if linked:
-        a, b = identities[0], identities[25]
+        # The transfer straddles the new tenth-output boundary. The purchase
+        # and its two refunds span all three initial statement batches.
+        a, b = identities[9], identities[10]
         heads[a] = posting(a, -12000)
         heads[b] = posting(b, 12000, account=PEER)
         relations.append(relationship(9001, heads[a], heads[b], "internal_transfer", 12000))
-        if count >= 28:
-            a, b, c = identities[1], identities[26], identities[27]
+        if count >= 21:
+            a, b, c = identities[8], identities[19], identities[20]
             heads[a], heads[b], heads[c] = posting(a, -10000), posting(b, 3000), posting(c, 2000)
             relations.extend(
                 (
@@ -129,7 +131,7 @@ def arrange(monkeypatch, count, *, linked=False):
         assert values["workspaces"] == [WORKSPACE] and values["accounts"] == [ACCOUNT, PEER]
         assert values["start"] == date(2026, 11, 1) and values["end"] == date(2026, 12, 1)
         assert values["currency"] == "USD"
-        assert 1 <= len(values["transactions"]) <= 25
+        assert 1 <= len(values["transactions"]) <= 10
         return [raw[identity] for identity in values["transactions"]]
 
     collect = AsyncMock(side_effect=sql)
@@ -161,7 +163,7 @@ def arrange(monkeypatch, count, *, linked=False):
     return context, selected, identities, raw, collect, hydration, current
 
 
-@pytest.mark.parametrize("count", [26, 100])
+@pytest.mark.parametrize("count", [10, 11, 26, 100])
 async def test_complete_window_keeps_original_order_exact_money_and_prebatch_revision(
     monkeypatch, count
 ):
@@ -170,7 +172,7 @@ async def test_complete_window_keeps_original_order_exact_money_and_prebatch_rev
     result = await api.contributions(context, selection, ids)
     calls = collect.await_args_list
     assert [call.args[2]["transactions"] for call in calls] == [
-        list(ids[offset : offset + 25]) for offset in range(0, count, 25)
+        list(ids[offset : offset + 10]) for offset in range(0, count, 10)
     ]
     assert all(call.args[0] is context and call.args[2]["selected"] == list(ids) for call in calls)
     assert tuple(item.record.posting.id for item in result.items) == ids
@@ -204,11 +206,11 @@ async def test_cross_batch_transfer_and_multiple_refunds_use_the_full_selected_s
         item.record.posting.id: {part.kind: part.amount.amount_minor for part in item.parts}
         for item in result.items
     }
-    assert kinds[ids[0]] == {"transfer": -12000} and kinds[ids[25]] == {"transfer": 12000}
-    assert kinds[ids[1]] == {"expense": -5000, "unresolved": -5000}
-    assert kinds[ids[26]] == {"refund": 3000} and kinds[ids[27]] == {"refund": 2000}
+    assert kinds[ids[9]] == {"transfer": -12000} and kinds[ids[10]] == {"transfer": 12000}
+    assert kinds[ids[8]] == {"expense": -5000, "unresolved": -5000}
+    assert kinds[ids[19]] == {"refund": 3000} and kinds[ids[20]] == {"refund": 2000}
     assert len(evaluation) == 100 and all(value == frozenset(ids) for value in evaluation)
-    assert collect.await_count == 4
+    assert collect.await_count == 10
     assert result.revision == digest(
         "economic-window-v1",
         selection.scope_key,
@@ -229,13 +231,13 @@ async def test_final_batch_failure_never_evaluates_or_delivers_a_partial_window(
 ):
     context, selection, ids, raw, collect, hydration, _ = arrange(monkeypatch, 100)
     collect.side_effect = [
-        [raw[identity] for identity in ids[offset : offset + 25]] for offset in (0, 25, 50)
+        [raw[identity] for identity in ids[offset : offset + 10]] for offset in range(0, 90, 10)
     ] + [failure]
     evaluator = AsyncMock()
     monkeypatch.setattr(api, "evaluate", evaluator)
     with pytest.raises(type(failure)):
         await api.contributions(context, selection, ids)
-    assert collect.await_count == 4
+    assert collect.await_count == 10
     hydration.assert_not_awaited()
     evaluator.assert_not_called()
     context.session.execute.assert_not_awaited()
@@ -243,14 +245,37 @@ async def test_final_batch_failure_never_evaluates_or_delivers_a_partial_window(
 
 async def test_malformed_final_batch_and_duplicate_selection_fail_closed(monkeypatch):
     context, selection, ids, raw, collect, hydration, _ = arrange(monkeypatch, 26)
-    collect.side_effect = [[raw[identity] for identity in ids[:25]], []]
+    collect.side_effect = [
+        [raw[identity] for identity in ids[:10]],
+        [raw[identity] for identity in ids[10:20]],
+        [],
+    ]
     with pytest.raises(FinancialValidation):
         await api.contributions(context, selection, ids)
+    assert collect.await_count == 3
     hydration.assert_not_awaited()
     collect.reset_mock()
     with pytest.raises(FinancialValidation):
         await api.contributions(context, selection, (ids[0], ids[0]))
     collect.assert_not_awaited()
+
+
+async def test_final_authority_loss_after_last_hydration_withholds_the_complete_window(monkeypatch):
+    context, selection, ids, _, collect, hydration, current = arrange(monkeypatch, 21)
+    original = hydration.side_effect
+
+    async def revoked_on_last_record(actual, scope, identity):
+        value = await original(actual, scope, identity)
+        if identity == ids[-1]:
+            context._lifetime.active = False
+        return value
+
+    hydration.side_effect = revoked_on_last_record
+    with pytest.raises(FinancialAccessDenied):
+        await api.contributions(context, selection, ids)
+    current.assert_awaited_once_with(context, selection)
+    assert collect.await_count == 3 and hydration.await_count == 21
+    assert all(call.args[2]["selected"] == list(ids) for call in collect.await_args_list)
 
 
 async def test_current_owner_guard_runs_before_any_batch_or_financial_hydration(monkeypatch):

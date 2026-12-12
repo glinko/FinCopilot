@@ -182,8 +182,8 @@ async def contributions(
     # the complete window for cross-batch relationships and the final digest.
     # Every call uses this same verified transaction; no partial window escapes.
     raw: list[Any] = []
-    for offset in range(0, len(ids), 25):
-        batch = ids[offset : offset + 25]
+    for offset in range(0, len(ids), 10):
+        batch = ids[offset : offset + 10]
         values = await reader_scalar(
             context,
             "SELECT app.contribution_batch_inputs("

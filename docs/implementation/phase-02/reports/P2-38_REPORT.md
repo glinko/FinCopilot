@@ -159,3 +159,58 @@ Frozen R2 `faa460e658607a3a5e9b2c911b6a8021a2e7002b` passes the exact28-case act
 A source comparison found a real compatibility gap: accepted `replay_authority` and prior staff/analytics quarantine allow the protected postgres recovery operator, while the new management hook initially omitted it. R3 adds only that existing recovery role to the unsealed new function; manual enrollment/revoke remain migrator-only and no EXECUTE privilege is added. Current owned bootstrap uses fincopilot_admin/migrator; no separate actual postgres-login result is claimed. The full final frozen source must repeat current mandatory checks.
 
 Fourteen completed reproducible API compiler-cache records were reclaimed under the existing resource/operation locks, with immutable images, volumes and steady containers unchanged; free space increased2779832320→4124123136 bytes. Source and dependency checkouts are retained. Current SQL/worker/scanner/time/resource gates remain unchanged. Any release of the obsolete unused R2 test image records its actual prior source binding rather than pretending it contains R3.
+
+## R3 original identity failure and bounded unchanged-source retry
+
+Frozen R3 `03f59cfcdd76249374f99108f8d37bc8fc11ec9c` passes the current
+static stages: 1,815 Python units, 531 frontend tests, MyPy 214 sources,
+types/style/OpenAPI/client and repository checks. The actual owned Keycloak
+26.8.2 catalog probe succeeds. The first complete carrier then exits 1 at the
+existing P2-17 Unified browser scenario, before the new management flow:
+balances returns 200, but cashflow repeatedly returns 409; no request abort or
+server 5xx is recorded. Its restricted PostgreSQL diagnostic includes statement
+timeout and `app.contribution_batch_inputs`. The rendered conflict hides the
+report correctly; the later heading wait ends with TimeoutError. The absent
+spending request is expected because this consumer reads balances and cashflow.
+No complete identity, management-browser or full regression pass is claimed for
+this attempt. Its original status and log remain immutable private evidence.
+
+One bounded retry runs the same frozen source after checking current host
+resources, reusing source-matching production images. There is no source/input,
+SQL limit, browser assertion, application-memory or shared-runtime change.
+The retry must itself pass all identity checks before frontend browser,
+migration/restore and the complete PG/RabbitMQ profile can produce final evidence.
+If the same failure recurs, it remains a concrete unresolved defect rather than
+being waived or retried indefinitely.
+
+## R3 retry outcome and compatible caller repair
+
+The one same-source retry exits 1 at 287.71 s during disposable issuer startup:
+PostgreSQL/Redis/web are healthy, Keycloak remains unhealthy and API is still
+starting; no OOM is recorded. No browser or new management pass is attributed
+to it. All six shared review services remain healthy. The original carrier and
+this distinct failure remain private evidence; neither is discarded.
+
+For the concrete original Unified cashflow deadline defect, the current caller
+now requests at most 10 output IDs per SQL statement instead of 25. It retains
+the entire selected ID set, relationship graph, source order, exact amounts,
+common verified transaction and final digest/fences. The SQL helper and its
+25-ID limit are unchanged; SQL1500 ms/lock1000 ms and browser assertions stay
+fixed. Existing whole-window/cross-batch/failure tests are adapted to the new
+caller boundary without weakening SQL-limit negatives. This small prerequisite
+repair is required to verify the existing flow that precedes P2-38; it is not a
+new analytics task or a capacity claim. Current architecture notes and installed
+backend source audit include the caller bound. A new frozen revision must repeat
+all mandatory checks; independent stages will retain their results even if an
+identity stage fails, without converting an incomplete carrier into a pass.
+
+Current local compatible-repair checks: `python -X utf8 -m pytest -q
+tests/backend/unit/test_contribution_batches.py
+tests/backend/unit/test_identity_enrollment_contracts.py
+tests/backend/unit/test_platform_management_routes.py
+tests/backend/unit/test_privacy_admission.py` exits 0, 81 passed in 10.62 s.
+Ruff check and format checks exit 0. Three added unit cases cover new 10/11
+boundaries and final authority loss; expected full Linux unit inventory is 1,818,
+which still requires actual current-source evidence. Contract peer finds no
+financial/access semantic change; real Unified, restore and full PG checks are
+still required. No shared infrastructure settings or timer changes were made.
