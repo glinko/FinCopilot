@@ -1,0 +1,141 @@
+# P2-39 — Mock delivery and protected capture
+
+Status: in_progress. Explicit maintainer assignment on 2026-12-12, after accepted
+P2-38. Base main `e485daa2e1bc33568ae90c90ff3f20c27eba6550`; branch
+`codex/p2-39-mock-delivery`; worktree
+`C:/Users/admin/.codex/worktrees/p239-delivery/FinCopilot`.
+No completion, external delivery, issuer verification or shared activation is claimed.
+
+## Pre-implementation audit and scope
+
+Reuse accepted P2-38 typed DeliveryRequest/Result/Port, canonical issuer+subject,
+private manually scoped management authority, existing BFF/tenant/financial and
+ADR-025/026/027 boundaries. P2-38 actual source ae840d6 passed 1818 Python,
+531 frontend, 485 real PG/RabbitMQ, actual OIDC/management, 57 browser and full
+restore; its accepted snapshot5546e8b and main metadata merge do not change that
+runtime/test source. The requested review/synthetic publication is separate and
+in progress; P2-39 must never modify its shared realm/configuration.
+
+Read actual root instructions, execution/step/planning/documentation/infra policies,
+vision, current phase/pack/spec, registration/mock plans, P2-38 report/evidence and
+identity/compatibility contracts. CR-0001 remains accepted closed. Exactly one new
+implementation task is P2-39. Root owns integration/config/scripts/report/manifest;
+subagents own identity_capture.py, independent unit tests and resource proposal/
+contract review respectively. Coordinate files explicitly; no parallel migration,
+lockfile, generated API or manifest edits. No new public UI or API is planned.
+
+Smallest scope: purpose-limited transport/capture only, private exact run/actor/
+tenant/recipient/purpose/attempt/browser-generation bindings, random harness
+capability, bounded memory/expiry/idempotency/concurrency and trusted deterministic
+failure simulation. Capture supplies no identity verification, admission, bank
+consent, membership or financial rights. No second password/OTP verifier, schema
+migration or external sender is authorized. SMS remains delivery simulation; a
+genuine phone verifier belongs to P2-43.
+
+## Actual decisions and compatibility
+
+The assigned spec/mock plan explicitly require scoped approval before starting a
+private protocol sink or enabling issuer actions in an isolated fixture. Prepare
+reviewable code/L0 checks and [resource proposal](../P2-39_RESOURCE_PROPOSAL.md)
+before requesting that narrow launch approval. No launch or SMTP exchange is yet
+performed. Existing component resource limits and all SQL/worker/scanner gates
+remain unchanged; load tests stay deferred.
+
+Pinned Keycloak email resend and alternate-browser behavior need an actual owned
+probe. Source inspection indicates normal email action tokens may remain usable
+across resend and explicit alternate-browser confirmation. Hiding/deleting old
+capture is not issuer token revocation. MR-04/MR-05 therefore retain an explicit
+verifier compatibility question; no requirement is silently weakened and no
+administrative emailVerified shortcut is allowed. Capture access restrictions and
+issuer authentication guarantees are reported separately.
+
+## Plan, baseline and acceptance evidence
+
+Baseline focused P2-38 contracts and current source hygiene: pending actual local
+execution for this new task. New code/tests are being prepared; planned checks are
+not passing evidence. Required cases: MR-03/04/05/06/09/11/14/15/16/17/18 and
+R2-GUARD-01. L0 adapters/selection share one contract; L1 must use actual owned
+issuer/BFF/PG/Redis/private capture where required. L2 actual sender/provider and
+L3 controlled release remain separate. Preserve failed attempts and source-bound
+receipts; do not close on mocks alone or reinterpret capture as contact ownership.
+
+## Documentation and planning impact
+
+Required: capture/identity architecture, access/classification/retention/threat
+boundaries, private fixture resource/run/cleanup instructions, report/manifest and
+factual progress. No new retention SLA or identity-deletion promise. Update API/
+client only if an actual public contract changes; none is currently planned.
+Traceability USR-02 and OPD-10(draft) stays scoped; full enrollment/email/recovery/
+phone consumers remain P2-41/42/43 and P2-51.
+
+Current listed Phase2 states at base:26 completed,25 pending,1 partial out of52.
+Starting P2-39 adds one in-progress task, not a completed step. Mandatory denominator
+and percentage remain unapproved/null, so no50/75% milestone is inferred. Phase3
+broad planning/load deferrals and targeted future access/operations handoffs plus
+Phase4 PLAN-04-001 remain. No next-phase implementation or phase acceptance.
+
+## Rollback and handoff
+
+No data/schema migration. Revert unused transport modules and remove only verified
+nonce-owned temporary capture/fixture resources after revoking harness authority.
+Never reset shared databases/realms or restore message bodies from backup. Stop
+this invocation after verified P2-39 completion or a real unresolved decision.
+
+## P2-38 publication handoff and P2-39 baseline
+
+P2-38 is now published as review-p238-e485daa at schema0053 with six healthy services, actual public/private browser and preserved original records/security. Publication documentation is main 86eb5de91b92919e3a604ae1073d2b6b4f277aee; the current P2-39 branch fast-forwards to this metadata-only handoff, preserving its separate uncommitted task files. Native release preparation and the actual migration/probes are source-bound to e485daa, not retroactively to this later metadata commit. The P2-39 resource remains unlaunched.
+
+Actual local baseline: focused existing identity/enrollment/management-route checks pass43 tests in11.46s, exit0. Capture transport peer tests pass68 newcases plus28 oldcontracts (96combined); these are L0 and not current actualissuer/SMTP/PG evidence. Protocol code/tests are still being prepared before the required resource-approval request.
+
+
+## Current documentation checkpoint
+
+Added the capture architecture and access/classification/retention/threat/privacy boundaries. They explicitly distinguish prepared code/L0 from unlaunched L1, capture currentness from issuer token revocation, no production retention SLA and no shared activation. Pure core capture tests are implemented; protocol idle-expiry cleanup and its test remain required before approving the proposed component. No public API/client/schema change is needed.
+
+## Prepared L0 implementation and review — 2026-12-12
+
+Implemented two unused private modules: identity_capture.py and
+identity_capture_protocol.py. The protocol has authenticated fixed internal SMTP,
+registered immutable aliases, private Unix control and actual environment/nonce
+checks before filesystem/listener creation. Source is prepared, not launched.
+
+Root review found and fixed idle retention/shutdown gaps: periodic purge/run
+closure is explicit; shutdown closes, cancels and joins accepted handlers and
+clears raw alias/request maps and inbox records, even while the protocol object
+remains referenced. Capture logical expiry is immediate; storage cleanup has at
+most one <=1-second tick of scheduling grace under an operating event loop, with
+no physical zeroization or production retention promise. Private close ACK order
+is preserved. Core status metadata now repeats the current inbox authority fence.
+
+Actual final Windows command (existing .venv Python3.12, current task PYTHONPATH):
+`python -X utf8 -m pytest -q tests/backend/unit/test_identity_capture.py tests/backend/unit/test_identity_capture_protocol.py tests/backend/unit/test_identity_enrollment_contracts.py tests/backend/unit/test_platform_management_routes.py tests/backend/unit/test_privacy_admission.py`
+— exit0,186passed/9.48s. Newcases:68capture +47protocol; expected full Linux
+unit count1933 is not yet claimed as passed. Peer143combined includes28 existing
+contracts, not143newtests. Ruff check/format on four new files and strict MyPy
+`--platform linux` on both modules exit0. Repository syntax/hygiene and diffcheck
+pass. These are L0 fake streams and negative startup checks; no real SMTP listener,
+Unix listener, Keycloak action or new fixture resource has started.
+
+An initial protocol test run had25passed and5Windows harness errors because
+asyncio.start_unix_server is absent on Windows. Installing the forbidden-bind spy
+with raising=False preserves the same negative assertion without a skip. The next
+30-case run and later47-case final run pass. This was test-harness correction, not
+a completed native SMTP experiment. Both retention defects and their corrective
+oracles are preserved here; old/genuine issuer token revocation is not claimed.
+
+| Required case | Current preparation evidence | Remaining actual evidence |
+|---|---|---|
+| MR-03 | Transport models expose no verification/admission authority | Owned issuer capture alone leaves verification/membership absent |
+| MR-04/05 | Exact capture binding/expiry/consume/supersession and retained budgets in L0 | Observe genuine issuer wrong/replayed/expired/resend/browser behavior; resolve actual semantic conflict if found |
+| MR-06/11 | Trusted bounded failure/guess/pumping/concurrency simulations | Owned protocol and issuer integration, without real sends |
+| MR-09 | Exact run/actor/tenant/recipient/purpose/browser/capability negatives through fake private control | Actual isolated component/control/DB/browser negatives |
+| MR-14 | No resolver/connect in transport; fixed internal numeric bind code | Actual approved internal network/no published ports/no external send |
+| MR-15 / R2-GUARD-01 | Config and actual CLI reject wrong production/real/nonce before bind/FS | Repeat source-bound Linux and owned fixture guards; no production release claim |
+| MR-16 | TTL/capacity/idempotency/idle purge/close/handler cancellation and secret-safe errors in L0 | Actual component run/cleanup/egress/artifact checks |
+| MR-17/18 | Same L0 port contract for capture/future-real fixture; explicit selection/no fallback | Named later L2 actual sender/transition proof remains separate |
+
+Contract and test peers reviewed current source with no remaining concrete defect.
+The remaining real gate is the spec-required scoped launch decision in
+[P2-39_RESOURCE_PROPOSAL](../P2-39_RESOURCE_PROPOSAL.md). Pending native L0 and all
+actual L1 checks remain unpassed; P2-39 stays in_progress. No task/phase acceptance,
+P2-39 push/main publication, shared SMTP or external delivery is claimed.

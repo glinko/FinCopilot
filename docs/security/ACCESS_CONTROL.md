@@ -469,3 +469,9 @@ The [identity/enrollment/management contract](../architecture/IDENTITY_ENROLLMEN
 `GET /api/v1/platform-management/context` requires actual BFF identity/cookie and current session generation; financial tenant selection supplies no authority and is not required. Only grant ID, capability, scope kind, optional target tenant and current revision are returned. Captured canonical issuer/subject, instance and status are checked server-side; proofs are transaction-bound, held by database locks and rechecked before completion. They are not bearer credentials or a financial TenantScope. Source/Owner/staff agreement, consent, export and worker guards remain independent. No registry, lifecycle, enrollment, bootstrap or publication writer is supplied by this step.
 
 Restored management grants are quarantined before admission even at an equal privacy head; fresh protected manual enrollment is required. No public grant-management UI or automatic role mapping is introduced.
+
+## P2-39 private synthetic capture boundary
+
+Private capture uses a random run capability and exact current actor/tenant/recipient/purpose/attempt/browser-generation binding. SMTP credentials and immutable registered aliases are separate; tenant/platform/operations roles and loopback access grant no inbox read. Every read, delayed completion and revocation rechecks scope/currentness. Capture authority never grants identity verification, membership, source consent or financial access.
+
+Implementation preparation and current evidence: [capture contract](../architecture/IDENTITY_DELIVERY_CAPTURE.md) and [P2-39 report](../implementation/phase-02/reports/P2-39_REPORT.md). Actual protocol launch requires the scoped resource decision; code or L0 checks alone are not L1/provider/release proof.

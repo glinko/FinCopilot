@@ -341,3 +341,9 @@ membership references/state/versions and remain private and purpose-limited.
 `app.platform_management_grants` is private administrative authority metadata: opaque user/grant/tenant references, captured canonical issuer/subject, synthetic environment/instance, one capability and exact target scope, status/revision and timestamps. It contains no contact address, credential, provider token, bank fact or financial count. Captured identity stays private; the own-context API exposes only the closed grant/scope/revision projection. The table is forced-RLS with protected maintenance and fixed-function application access.
 
 Identity-method readiness and enrollment/delivery descriptors are evidence and correlation metadata, not verification/admission or financial consent. Stored `Principal.email` can be historical and cannot prove fresh contact ownership. Delivery addresses and action secrets remain separate SecretStr arguments to the future private port, never ordinary request/result DTO fields or telemetry. No capture store or real sender is added here. See the [compatibility matrix](../architecture/IDENTITY_PROVIDER_COMPATIBILITY.md).
+
+## P2-39 private synthetic capture boundary
+
+Synthetic message bodies, action links/codes, recipient aliases and capture/SMTP capabilities remain secret. Delivery metadata is minimized. Bodies live only in bounded harness process memory and authorized private pipes, with no public API, ordinary log, screenshot, table, export or backup destination. No real contact or financial payload is introduced.
+
+Implementation preparation and current evidence: [capture contract](../architecture/IDENTITY_DELIVERY_CAPTURE.md) and [P2-39 report](../implementation/phase-02/reports/P2-39_REPORT.md). Actual protocol launch requires the scoped resource decision; code or L0 checks alone are not L1/provider/release proof.

@@ -378,3 +378,9 @@ After the existing role/instance/synthetic guard and verified external head chec
 Management grants are independent administrative identity metadata. Workspace financial erasure/export does not widen into another principal's capability inventory or delete global identities. No new journal entry type or production retention term is adopted. Current-source actual old-dump/revoke/restore/replay/denial evidence belongs to P2-38's report, not to this policy text.
 
 Future enrollment must require fresh trusted issuer verification bound to the current subject, tenant, purpose and policy. A cached profile email, delivered/captured message, management grant, bank OAuth or generic signup is insufficient. Refusal/withdrawal of human financial review retains the existing ADR-027 agreement/source-rights lifecycle; no acceptance is backfilled.
+
+## P2-39 private synthetic capture boundary
+
+Captured synthetic delivery is harness-only process state. Financial export/erasure/reset creates no inbox entitlement. Revocation/expiry/close and verified nonce-owned fixture cleanup discard usable content without changing identity, membership, bank facts or consent. No captures enter application backups or get restored; genuine issuer sessions/tokens keep their own lifecycle. No shared issuer or public review activation is authorized by preparing this code.
+
+Implementation preparation and current evidence: [capture contract](../architecture/IDENTITY_DELIVERY_CAPTURE.md) and [P2-39 report](../implementation/phase-02/reports/P2-39_REPORT.md). Actual protocol launch requires the scoped resource decision; code or L0 checks alone are not L1/provider/release proof.
