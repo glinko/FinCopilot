@@ -3,17 +3,16 @@
 ## Status, scope and ownership
 
 Status: in_progress. Explicit maintainer assignment after accepting P2-19.
-Current full-service candidate:9cf429ecef2172f2bb1fc1b95bdbe60eb394b9c1
-(schema49; R13). Actual native Python verification passes1741tests/0skips,
+Current full-service candidate:b43805ff75149862ae8d79587eda4e0534b0ae4c
+(schema49; R15). Actual native Python verification passes1741tests/0skips,
 MyPy205sources, Ruff/format,172repository,22bootstrap and26infrastructure checks.
-The complete464-case PostgreSQL/RabbitMQ profile returns460passed/4failed;
-Legacy100 passes at this candidate. Three new service computations raise a
-sanitized conflict, and the analytics child fails startup. Clean/recovery cases
-pass but restored database ACL equality fails; identity stops at its unchanged
-disk-headroom guard. R14 fixes the proven test child import path and recovery
-bootstrap ACL, adding closed all-engine SQL diagnostics before another full pass.
-No unproven production cause/fix is claimed. ADR-028 is accepted explicitly.
-Task closure is not claimed while mandatory current evidence is incomplete.
+The complete464-case PostgreSQL/RabbitMQ profile now passes with0skips,
+including Legacy100 and all61 diagnostic identities. All clean/upgrade/recovery/
+protected-restore checks pass. Actual identity/browser verification is running.
+One additional positive evaluated-plan assertion is prepared in the existing
+test identity, with no implementation changes; it will run separately after this
+frozen-source verification. Earlier failures and their measured fixes remain
+below. ADR-028 is accepted explicitly. Task closure is not yet claimed.
 Branch:codex/p2-21-event-rebuild; worktree:
 C:/Users/admin/.codex/worktrees/p221-events/FinCopilot. Base22a4a51a36e7eb0e54b033233166198ce0165bc3; clean initial status. Parent P2-19 source/history,
 main and original dirty checkout are preserved. No push/merge/deployment/phase
@@ -769,3 +768,31 @@ checks from nested identity resolution, preserving signature/STABLE/OID/ACL and
 normal human getters' null result for the service. The actual negative loop also
 requires42501 for direct private-getter calls. Ruff/format/MyPy pass; speed and
 remaining functional behavior are not yet claimed before the same32 native cases.
+
+R15 atb43805f, digestba612f0d326a48cfa1c1ebe2f97c4e6b02d1d7a8386dfb0da1dc9a5df4552e37,
+passes all32 real DB/broker diagnostic cases in215.06s (stage455.97s, exit0).
+The earlier R14 run returns30passed/2SQL-timeout failures in255.75s; this is a
+functional comparison, not a stable capacity benchmark. Both direct private
+getter calls still deny42501; committed canonical effects, manual protections,
+revocation races, duplicate/dirty/restart recovery and bank digests pass.
+No SQL deadline, worker retry or assertion is relaxed. The full464, native Python,
+migration/recovery and actual identity checks now run on the same frozen R15
+source. Any successful subset remains diagnostic-only until full evidence exists.
+
+R15 complete worker profile passes464cases/0skips in1423.62s. Native Python
+passes1741cases/0skips in113.96s (stage154.08s); all static/repository checks
+remain green. Clean/upgrade/recovery/protected restore also pass. The bounded
+test-image release verifies installed48/49 hashes, exact test-only tags and zero
+container references before removal; disk rises2022993920→2229530624bytes,
+above the unchanged identity admission guard. Actual OIDC is running on this same
+frozen source. No earlier failed run is relabeled.
+
+The existing other_plan permission case receives an additional positive branch:
+confirmed plan-A occurrence2700USD is created before enrollment, all existing B
+denial/zero-write assertions remain, then the genuine service executes evaluated
+A and proves committed evidence/provenance, no new B and unchanged bank facts.
+The none variant remains negative, with an added bank fingerprint. No testcase
+identity, production source, migration, configuration, dependency or timing
+changes accompany this supplement. Actual native results are pending. This
+test-only change will be verified with its two existing parameter identities;
+the full R15 implementation remains pinned to b43805f and unchanged.

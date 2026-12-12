@@ -973,6 +973,12 @@ async def test_new_plan_specific_insight_cannot_be_inserted_for_an_allowed_suppo
     assert ledger is planning_ledger
     chosen, plan_a, _ = await make_plan(ledger)
     _, plan_b, _ = await make_plan(ledger, choice=chosen)
+    occurrence_a = None
+    if evaluated == "other_plan":
+        occurrence_a, _ = await put_occurrence(
+            ledger, chosen, plan_a, data=occurrence_data(ledger, due=date(2026, 11, 3), minor=2700)
+        )
+        assert occurrence_a.plan_id == plan_a.id and occurrence_a.state == "confirmed"
     occurrence, _ = await put_occurrence(
         ledger, chosen, plan_b, data=occurrence_data(ledger, due=date(2026, 11, 4))
     )
@@ -997,6 +1003,14 @@ async def test_new_plan_specific_insight_cannot_be_inserted_for_an_allowed_suppo
             )
         finally:
             await savepoint.rollback()
+    async with tenant_transaction(ledger[0], ledger[1]) as owner:
+        selected_scope = await resolve_scope(owner, "workspace", [ledger[3].id])
+        bank_ids = tuple(
+            row.id
+            for row in await finance.list_transactions(owner, selected_scope, limit=100)
+            if row.account_id in chosen.account_ids
+        )
+    bank = await bank_digest(ledger, migration_engine, chosen.account_ids, bank_ids)
     policy = AnalyticsJobPolicy(
         plan_id=plan_a.id if evaluated == "other_plan" else None, reporting_date=date(2026, 11, 1)
     )
@@ -1065,6 +1079,50 @@ async def test_new_plan_specific_insight_cannot_be_inserted_for_an_allowed_suppo
             == "Automatic evaluated plan denied"
         )
     assert counts() == before
+    if evaluated == "other_plan":
+        # All input changes precede enrollment and claim. Reopen the same live
+        # attempt after its denied savepoint; it may evaluate only plan A even
+        # though B is explicitly readable as supporting proof metadata.
+        async with authority.analytics_job_transaction(
+            service.factory, service.principal_id, enrollment.grant_id, job.job_id, claimed.claim_id
+        ) as context:
+            receipt = await run_job(context, policy)
+        assert receipt.status == "completed" and receipt.generation == job.expected_generation
+        async with tenant_transaction(ledger[0], ledger[1]) as owner:
+            captured = await insight_rules.list_insights(
+                owner, chosen, evaluated_at=job.evaluated_at
+            )
+            committed = await committed_insight(
+                owner, chosen, of_rule(captured, "upcoming_confirmed_commitment")
+            )
+        assert occurrence_a is not None
+        assert committed.content["evidence_refs"] == [str(occurrence_a.id)]
+        assert committed.content["facts"]["occurrence_id"] == str(occurrence_a.id)
+        assert committed.content["facts"]["minimum_minor"] == "2700"
+        assert committed.content["facts"]["maximum_minor"] == "2700"
+        assert committed.content["facts"]["currency"] == "USD"
+        assert committed.content["facts"]["due_start"] == "2026-11-03"
+        after = counts()  # Retains the explicit absence assertion for B's NEW key.
+        assert after[0] > before[0] and after[1] > before[1]
+        with migration_engine.begin() as db:
+            db.execute(text("SET TRANSACTION READ ONLY"))
+            verify_target(db, ledger)
+            provenance = db.execute(
+                text(
+                    "SELECT h.executor_job_id,h.executor_principal_id,h.executor_claim_id,h.actor_id,o.plan_id "
+                    "FROM app.insight_history h JOIN app.insights i "
+                    "ON(i.tenant_id,i.id)=(h.tenant_id,h.insight_id) "
+                    "JOIN app.planning_occurrences o ON o.tenant_id=i.tenant_id "
+                    "AND o.id=CAST(i.content->'facts'->>'occurrence_id' AS uuid) "
+                    "WHERE h.tenant_id=:tenant AND h.insight_id=:insight ORDER BY h.revision"
+                ),
+                {"tenant": ledger[3].tenant_id, "insight": committed.id},
+            ).all()
+        assert provenance and all(
+            tuple(row) == (job.job_id, service.principal_id, claimed.claim_id, None, plan_a.id)
+            for row in provenance
+        )
+    assert await bank_digest(ledger, migration_engine, chosen.account_ids, bank_ids) == bank
 
 
 async def test_service_reads_enforce_explicit_supporting_history_without_silent_expansion(
