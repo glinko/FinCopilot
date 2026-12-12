@@ -23,6 +23,10 @@ Withdrawing an existing record preserves its captured scope, document and proof
 metadata rather than recapturing current bank inventory; growth beyond the
 enrollment inventory limit or lost processing consent cannot block withdrawal.
 Current Owner, current document, exact recorded scope and CAS/replay checks remain.
+Scoped erasure also removes obsolete connection proof keys from surviving
+multi-workspace agreements. Retained source proofs and shared namespace generation
+fences remain necessary authorization metadata; they are not erased by a subset
+request. No blanket retention right for obsolete private proofs is introduced.
 
 Analytics service-grant withdrawal denies old jobs and result reuse; it does not
 erase independent bank facts or protected manual decisions. Claims, contexts,

@@ -362,6 +362,36 @@ async def test_scoped_erase_drains_mixed_derivatives_and_jobs_preserves_other_sc
         },
     )
     assert delegated.status_code == 200
+    personal_banks = private_rows(
+        migration_engine,
+        ledger,
+        "SELECT id FROM app.transactions WHERE tenant_id=:tenant AND account_id=:account",
+        {"account": ledger[8].id},
+    )
+    assert len(personal_banks) == 1
+    personal_bank_id = personal_banks[0].id
+    for identity in (personal_bank_id, retained_bank.id):
+        assert (await read(fixture, administrator, object_id=str(identity))).status_code == 200
+    authority_sql = (
+        "SELECT g.authority AS agreement,r.authority AS rights "
+        "FROM app.staff_analysis_agreements g JOIN app.staff_analysis_source_rights r "
+        "ON (r.tenant_id,r.customer_id)=(g.tenant_id,g.customer_id) "
+        "WHERE g.tenant_id=:tenant AND g.customer_id=:customer"
+    )
+    captured_roots = private_rows(
+        migration_engine, ledger, authority_sql, {"customer": ledger[1].id}
+    )
+    assert len(captured_roots) == 1
+    original_agreement, original_rights = captured_roots[0]
+    removed_connection_key = f"connection:{ledger[7].id}"
+    retained_connection_key = f"connection:{retained_account.connection_id}"
+    retained_account_key = f"account:{retained_account.id}"
+    namespace_key = f"namespace:{ledger[0].kw['info']['namespace_id']}"
+    assert removed_connection_key in original_agreement
+    assert original_agreement[f"account:{ledger[8].id}"][0] == str(ledger[7].id)
+    assert original_agreement[f"account:{ledger[9].id}"][0] == str(ledger[7].id)
+    assert original_agreement[retained_account_key][0] == str(retained_account.connection_id)
+    assert original_rights[namespace_key] == original_agreement[retained_connection_key][1]
     enrollment = await enroll(ledger, analytics_service)
     retained_enrollment = await enroll(
         ledger,
@@ -450,6 +480,32 @@ async def test_scoped_erase_drains_mixed_derivatives_and_jobs_preserves_other_sc
     assert current.status_code == 200
     assert current.json()["agreement"]["workspace_ids"] == [str(ledger[4].id)]
     assert current.json()["source_rights"]["workspace_ids"] == [str(ledger[4].id)]
+    remaining_roots = private_rows(
+        migration_engine, ledger, authority_sql, {"customer": ledger[1].id}
+    )
+    assert len(remaining_roots) == 1
+    remaining_agreement, remaining_rights = remaining_roots[0]
+    removed_keys = {
+        str(ledger[3].id),
+        removed_connection_key,
+        f"account:{ledger[8].id}",
+        f"account:{ledger[9].id}",
+    }
+    assert remaining_agreement == {
+        key: value for key, value in original_agreement.items() if key not in removed_keys
+    }
+    assert str(ledger[7].id) not in json.dumps(remaining_agreement)
+    assert remaining_rights == {
+        key: value for key, value in original_rights.items() if key != str(ledger[3].id)
+    }
+    for key in (str(ledger[4].id), retained_connection_key, retained_account_key):
+        assert remaining_agreement[key] == original_agreement[key]
+    assert remaining_rights[namespace_key] == original_rights[namespace_key]
+    surviving_read = await read(fixture, administrator, object_id=str(retained_bank.id))
+    assert surviving_read.status_code == 200
+    assert surviving_read.json()["items"][0]["id"] == str(retained_bank.id)
+    erased_read = await read(fixture, administrator, object_id=str(personal_bank_id))
+    assert erased_read.status_code == 404 and "amount_minor" not in erased_read.text
     delegation = private_rows(
         migration_engine,
         ledger,

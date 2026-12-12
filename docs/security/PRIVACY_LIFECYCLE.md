@@ -25,7 +25,7 @@ retain their separate meanings.
 | Recurring candidates, overrides, review history and requests | Workspace export includes authorized revisions in section7; bounded child-first erasure includes requests/history/headers. Restored history does not recreate source authority or turn an inference into a confirmation. |
 | Planning plans, occurrences, settlements, revisions and requests | Authorized history is merged into export section8; bounded child-first erasure precedes source cleanup. Cross-source settlements do not authorize another source's disclosure or deletion. |
 | Insights, typed evidence, dismissal/usefulness/review history and requests | Section9 exports authorized revisions; multi-workspace content is withheld from a single-workspace export. Erasure removes overlapping derivatives before source parents; restored decisions cannot bypass current source/consent checks. |
-| Customer staff-analysis agreement, source-rights evidence, delegations, requests and minimized read audit | Self-only authority/audit reads and authorized workspace export are distinct from staff financial reads. Workspace erasure removes or shrinks overlapping metadata without widening remaining scope; protected restore quarantines agreements, rights and delegations before service resumes. |
+| Customer staff-analysis agreement, source-rights evidence, delegations, requests and minimized read audit | Self-authority, existing actor/customer-scoped audit reads and authorized workspace export are distinct from staff financial reads. The customer view displays only activity concerning that principal. Workspace erasure removes or shrinks overlapping metadata without widening remaining scope; protected restore quarantines agreements, rights and delegations before service resumes. |
 | Analytics invalidation epochs, notices and completions | Export includes only minimized requester-owned completion metadata. Bounded workspace erasure drains notices/completions, including empty source workspaces; restore rotates epochs and clears old completions/notices even at an unchanged journal head. |
 | Sandbox analytics service grants, jobs, claims and execution contexts | Export minimizes own enrollment/attempt metadata and omits internal claim/proof material. Erasure clears overlapping job authority and descendants. Withdrawal immediately denies old execution/results while preserving independent Owner records; restore revokes grants and quarantines pending work/contexts. |
 | Principal presentation preference | Current-principal GET is its export; reset clears the explicit choice while retaining CAS revision/time. Workspace erasure/reset preserves this global identity metadata. Protected full-database restore includes preference/cutover; no global identity erasure operation is added. |
@@ -52,6 +52,13 @@ current document validation, exact recorded scope and revision/replay checks
 remain mandatory; growing bank inventory or revoked processing consent cannot
 prevent this withdrawal. The action changes only withdrawal state, revision/time
 and its minimized receipt/audit. It never recaptures a wider source grant.
+
+When a multi-workspace staff agreement survives scoped erasure, cleanup removes
+the erased workspace/account roots and obsolete source-connection proof keys.
+Retained workspace/account/connection proofs and shared namespace generation
+fences remain. Explicit captured-account cleanup also resolves original
+connection coordinates from the captured account proofs after demo parent
+cleanup; it does not sweep other sources or prune namespace-wide authority.
 
 ## Pending producer integration
 

@@ -424,6 +424,8 @@ def main(
                     "tenancy",
                     "migrations.versions.p221_0048_analytics_job_authority",
                     "migrations.versions.p221_0049_analytics_collectors",
+                    "migrations.versions.p222_0050_staff_withdrawal",
+                    "migrations.versions.p222_0051_staff_proof_erasure",
                 )
             }
             audit += (

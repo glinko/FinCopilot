@@ -459,7 +459,9 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     # 0046 changes only the Owner authority function, preserved by this roundtrip.
     # 0047 replaces only the owned private source primitive; restore its current
     # forward definition after exercising the sealed0037 DDL below.
-    assert migration_head() == "p221_0049", "Review owned DDL scope at a later head"
+    # 0050/0051 replace staff agreement/erasure functions only; the exact
+    # unrelated-function/ACL fingerprints below include those new definitions.
+    assert migration_head() == "p222_0051", "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
     selected = await selection(ledger)
@@ -551,7 +553,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
         )
         assert before_state[0] == migration_head() and owned <= set(before_functions)
         before_functions, before_state, before_index = functions(db), state(db), index(db)
-        assert before_state[0] == "p221_0049" and owned <= set(before_functions)
+        assert before_state[0] == "p222_0051" and owned <= set(before_functions)
         assert (
             "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"
             in before_index

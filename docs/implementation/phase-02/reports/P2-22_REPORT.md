@@ -116,3 +116,56 @@ ref. Use the existing privacy-component owned initial timer and stable ref
 cleanup pattern, with cancellation/current-request guards preserved. No lint
 disable, assertion relaxation or unrelated existing warning fix is introduced.
 No current full Python/467-worker/migration/OIDC/frontend result is claimed yet.
+
+## R2 frozen integrated verification
+
+Current source582ea08096738c135946f2af4a2dc760625ec693 changes only the initial
+UI load/cleanup plus historical report notes relative to R1. Native carrier
+`p222-api-r2` runs against its clean detached checkout on the existing dev host;
+private status is `deployment-records/p222-api-r2-full-status.json`. Keep one
+serialized verification run; do not duplicate a running carrier.
+
+Actual current static outcomes: browser-contracts0/0.32s, web lint0/25.64s,
+client types0/5.65s, web types0/32.35s, full frontend0/106.00s (45files,
+509tests/0skips, Vitest104.61s), actual OpenAPI0/5.79s and generated-client
+check0/2.68s. Python stage0/148.18s:1741units/0skips in109.48s, MyPy206sources,
+Ruff/format,172repository/22bootstrap/26infrastructure tests pass. Prior R1 lint
+failure remains recorded; no rule or assertion is disabled.
+
+Full467-case restricted PostgreSQL/RabbitMQ, migration/recovery/protected restore,
+actual Keycloak/customer-withdrawal browser and full frontend-browser checks are
+running, not yet passing evidence. The production web build is performed by the
+actual isolated Docker runtimes from frozen source. Identical pinned existing
+dependency manifests/package sources are verified before linking installed
+dependencies; do not run a shared installer or duplicate a large host .next build.
+No SQL/lock/task deadline or scanner threshold is relaxed. Load remains deferred.
+
+## R2 full outcome and further in-scope corrections
+
+Workers at582ea08 exit1/1550.22s:460passed/7failed in1485.95s. No successful
+full467receipt is exported. All three new mixed tests pass. Seven failures stop
+at intentional old-head guards in analytics_races, transfer_matching,
+economic_contributions and analytics_authority (the latter also guards the
+contribution-source parity cases). They still enumerate through0049 and reject
+new0050. Review the owned0033/0036/0037 DDL and exact forward-restoration branches
+before explicitly adding0050/0051; retain exact OID/ACL/data fingerprints and
+never permit arbitrary future heads or skip a comparison. Root missed these
+pins during first integration. Independent migration/browser stages continue,
+but cannot turn this failed worker profile into passing task evidence.
+
+Separate narrow read-only review found a concrete minimization gap: retained
+multi-workspace staff agreements keep obsolete `connection:<erased UUID>` proof
+keys after scoped erasure. Current readers require surviving workspace/account/
+connection authority, state/export omit private proofs, and restore quarantines;
+there is no demonstrated financial-access bypass. Those erased-source proof
+coordinates are nevertheless unnecessary and lack an explicit retention purpose.
+
+Append-only0051 removes only obsolete erased-source connection proof keys,
+including captured-account fallback for existing post-parent demo cleanup.
+Retained connection/account/workspace proofs and shared namespace generation
+fences must remain unchanged; the actual mixed fixture shares a namespace across
+erased and retained sources. The existing erasure testcase now inspects complete
+private proof maps and both actual staff reads after erasure. No new namespace
+policy, role, broader erase or speculative future producer is introduced.
+0050 and all earlier applied bodies remain unchanged. New current verification
+must cover this correction; earlier R1/R2 results remain their actual baselines.

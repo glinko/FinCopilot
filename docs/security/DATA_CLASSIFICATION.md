@@ -86,6 +86,11 @@ fields as sensitive by design; synthetic-only does not make secrets or authentic
 metadata safe to disclose. Never collect bank passwords, full account/card numbers,
 CVV, SSN, unnecessary EIN or customer financial records for development.
 
+Staff agreement proof keys and their source/namespace/generation tuples remain
+sensitive internal metadata even when omitted from public responses and exports.
+Scoped cleanup removes obsolete erased-source connection proofs; independently
+needed retained-source proofs and shared namespace fences keep that classification.
+
 | Class / examples | Current locations | Permitted handling |
 |---|---|---|
 | Authentication secrets: OIDC tokens, CSRF/session proofs, provider/service/encryption/SSH keys | Protected process/local configuration; encrypted server sessions in authenticated Redis | No source/examples/chat/log/audit/metrics or browser token store |

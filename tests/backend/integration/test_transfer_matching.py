@@ -599,6 +599,8 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         "p221_0047",  # Private contribution source owns no matching function/index.
         "p221_0048",  # Job metadata does not replace the matching guard.
         "p221_0049",  # Scoped guard/ACL is forward restored after sealed DDL.
+        "p222_0050",  # Staff withdrawal owns no matching function/index.
+        "p222_0051",  # Staff proof erasure owns no matching function/index.
     }, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)
@@ -783,7 +785,7 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
                         Operations(MigrationContext.configure(db)),
                     )
                     matching_migration.upgrade()
-                if migration_head() == "p221_0049":
+                if head in {"p221_0049", "p222_0050", "p222_0051"}:
                     db.execute(text(current_collectors.RESTORE_TRANSFER_SQL))
                     db.execute(text(current_collectors.RESTORE_ACL_SQL))
     with migration_engine.begin() as db:

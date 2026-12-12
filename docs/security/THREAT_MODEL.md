@@ -10,8 +10,9 @@ another Owner's facts, another tenant's records or a global presentation choice
 when one source workspace is erased.
 
 Controls reuse current server-side Owner/source/consent, recipient and explicit
-staff/service boundaries. Customer Data and access consumes current self-only
-staff document/state/audit APIs and reviewed withdrawal actions. It identifies
+staff/service boundaries. Customer Data and access consumes current self-authority
+and document APIs, customer-filtered activity from the existing actor/customer
+audit endpoint, and reviewed withdrawal actions. It identifies
 human administrator/specialist review, document/version/purpose and effects on
 service; no UI assertion supplies permission. Staff reads do not grant export,
 financial mutation, erasure or source management. The synthetic agreement neither
@@ -20,6 +21,10 @@ Existing-record withdrawal retains its recorded scope/proofs and bypasses bank
 inventory recapture, so newly added accounts or revoked processing consent cannot
 trap a customer in old review authority. Current Owner/document, exact scope and
 CAS/replay validation still prevent another actor or altered grant from using it.
+Surviving multi-workspace agreements must not retain obsolete erased-source
+connection proof keys. Scoped cleanup removes those private coordinates while
+preserving retained source proofs and shared namespace generation fences; a
+blanket namespace purge could destroy independently valid remaining authority.
 
 Current authority is rechecked for financial reads, evidence, queued execution,
 publication and private download. Recipient projections remain exactly eight

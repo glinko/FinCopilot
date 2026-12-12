@@ -210,6 +210,8 @@ def main(evidence_dir=None, task_checks=False):
                 "tenancy",
                 "migrations.versions.p221_0048_analytics_job_authority",
                 "migrations.versions.p221_0049_analytics_collectors",
+                "migrations.versions.p222_0050_staff_withdrawal",
+                "migrations.versions.p222_0051_staff_proof_erasure",
                 "data_quality",
                 "analytics_scope",
                 "economic_relationships",
@@ -300,6 +302,7 @@ def main(evidence_dir=None, task_checks=False):
                 for name in (
                     "tests/backend/integration/test_analytics_jobs.py",
                     "tests/backend/integration/test_analytics_jobs_workers.py",
+                    "tests/backend/integration/test_phase2_privacy_lifecycle.py",
                     "tests/backend/integration/financial_fixture.py",
                 )
             }
