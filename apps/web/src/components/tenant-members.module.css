@@ -58,9 +58,11 @@
   gap: 16px;
   margin-block: 20px;
 }
-.directory .fields label {
+.field {
   display: grid;
   gap: 8px;
+}
+.directory .field label {
   margin: 0;
   font-size: 0.875rem;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@fincopilot/ui";
 import { useTenant } from "./tenant-provider";
 import {
@@ -63,6 +63,8 @@ function MemberDirectory({
   scope: TenantScope;
   controller: TenantController;
 }) {
+  const roleId = useId(),
+    statusId = useId();
   const [members, setMembers] = useState<TenantMember[]>([]);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -293,9 +295,10 @@ function MemberDirectory({
             </p>
           )}
           <div className={styles.fields}>
-            <label>
-              Role
+            <div className={styles.field}>
+              <label htmlFor={roleId}>Role</label>
               <select
+                id={roleId}
                 value={draft.role}
                 onChange={(event) => {
                   setDraft({
@@ -308,10 +311,11 @@ function MemberDirectory({
                 <option value="tenant_user">Member</option>
                 <option value="tenant_admin">Administrator</option>
               </select>
-            </label>
-            <label>
-              Status
+            </div>
+            <div className={styles.field}>
+              <label htmlFor={statusId}>Status</label>
               <select
+                id={statusId}
                 value={draft.active ? "active" : "inactive"}
                 onChange={(event) => {
                   setDraft({
@@ -324,7 +328,7 @@ function MemberDirectory({
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
               </select>
-            </label>
+            </div>
           </div>
           <p>
             Proposed change: {roleLabel(draft.role)},{" "}

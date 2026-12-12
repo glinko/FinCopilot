@@ -248,3 +248,34 @@ combined membership checks20pass (17main+3real-provider composition), with
 TypeScript and ESLint passing. The real browser probe now requires visible422
 feedback and explicit verified directory refresh, and records closed granular
 edit-stage names for diagnosis. Final full-source revalidation remains pending.
+
+## R6 frozen integrated verification checkpoint
+
+Current sourceba2afb2284a85ca901fcc76f3e80d48b0bdc2459, digest
+3cb7ab265c1faacc4b741e362eeb2aa18ec9692ab53057d5d0c4fd1ae53ef8fa.
+Native checkout /srv/fincopilot/p231-api-r6-verification; current external carrier
+`deployment-records/p231-api-r6-full-status.json`. Source is frozen. Do not start
+a duplicate carrier or modify its runtime/tests while it is running. Current
+actual static results pass:531frontend/1770Python tests, types/style/API contracts
+and repository checks; bounded exact-source image/cache release passes. Actual
+OIDC/member browser flow is running; remaining frontend browser, migration/
+protected restore and full476PG-broker outcomes are still pending. No passing
+full-profile receipt or completed P2-31 claim is made at this checkpoint.
+
+## R6 actual browser diagnosis and accessible label repair
+
+CurrentR6 static checks pass:1770Python/531frontend, configured MyPy210, actual
+OpenAPI/client and repository checks. Actual identity exits1/579.06s at the new
+closed marker `P2-31 last administrator open editor`, last helper HTTP200. No
+remaining full profiles are claimed for that failed carrier.
+
+A minimal real Chromium reproduction of the exact nested label/select markup
+isolates the cause: fieldset group count1, exact Role label count0, partial Role
+count1, exact Status count0. Browser label text includes option text
+RoleMemberAdministrator/StatusActiveInactive, unlike the testing-library helper.
+Use explicit separate label htmlFor/select id associations with unique React
+useId values; preserve scoped field grid/spacing. No browser selector/assertion
+is relaxed. Corrected real Chromium reproduction returns both exact label counts1.
+Current20focused interface cases, TypeScript, ESLint and formatting pass.
+The next frozen source repeats the complete required checks, including the
+actual editor, visible rejection, scoped changes and stale-proof denial.
