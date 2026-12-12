@@ -31,6 +31,7 @@ export async function verifyTenantMembers({
   }
   await page.setViewportSize({ width: 1440, height: 950 });
   stage("P2-31 last administrator rejection and explicit current participant edits");
+  let editorLayoutChecked = false;
   async function edit(userId, role, active, expected) {
     await panel.getByRole("button", { name: "Edit participant " + userId, exact: true }).click();
     const editor = panel.getByRole("group", { name: "Edit participant", exact: true });
@@ -38,6 +39,26 @@ export async function verifyTenantMembers({
     await editor.getByLabel("Status", { exact: true }).selectOption(active ? "active" : "inactive");
     const save = editor.getByRole("button", { name: "Save membership change", exact: true });
     require(await save.isDisabled());
+    if (!editorLayoutChecked) {
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 950 });
+        require(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      }
+      const confirmation = editor.getByRole("checkbox");
+      await confirmation.focus();
+      await confirmation.press("Space");
+      require(await confirmation.isChecked() && await save.isEnabled());
+      await confirmation.press("Space");
+      require(!await confirmation.isChecked() && await save.isDisabled());
+      // Explicit CSS 200% reflow check, distinct from physical-device/browser zoom.
+      await page.evaluate(() => { document.documentElement.style.zoom = "2"; });
+      try {
+        require(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      } finally {
+        await page.evaluate(() => { document.documentElement.style.zoom = ""; });
+      }
+      editorLayoutChecked = true;
+    }
     await editor.getByRole("checkbox").check();
     const response = page.waitForResponse(r => r.url() === origin + endpoint + "/" + userId && r.request().method() === "POST");
     await save.click();

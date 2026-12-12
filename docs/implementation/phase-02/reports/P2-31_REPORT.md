@@ -183,3 +183,24 @@ records p231-owned-prior-source-reclaim.json and its -2 continuation preserve
 actual paths/hashes/free-space evidence. No live checkout, accepted external
 receipt, current dependency target, VM size, SQL/worker deadline or scanner gate
 is changed. Diagnostic runs export no full-profile passing receipt.
+
+## R3 current backend diagnostic and interface regression
+
+Frozen83ef02677bc35cab8f084318cd97341403ed83bf,
+digest4166c8bff8d07cd35104de46886ab87e1a2c54e2e43fa6ccb84c0def722b72f8.
+All19 actual member/privacy/owned-DDL cases pass with zero skips in63.68s
+(stage131.27s), including all9new member scenarios. The diagnostic collects all
+cases rather than stopping after one failure, but does not change required
+profile assertions or export a full-profile receipt. Stopped-database fault
+still verifies readiness503 and liveness200. Earlier failures remain historical.
+Full local frontend:46files/526tests, exit0/254.11s. This runtime-code result
+includes the corrected Promise fixtures, post-commit Cancel focus and explicit
+fresh session recheck; it is not hosted browser or provider evidence.
+
+Preflight read-only review found the new end-of-flow browser fixture selected a
+tenant that an earlier scenario intentionally suspended. Restore only that exact
+nonce-owned test tenant to active in guarded seed_member before the separate
+member scenario; preserve the earlier suspension assertions. The browser probe
+also checks editor reflow at320/390/768/1440, real checkbox keyboard interaction
+and explicit CSS200% reflow, distinct from physical-device/browser zoom.
+The final integrated source will repeat all required current checks.

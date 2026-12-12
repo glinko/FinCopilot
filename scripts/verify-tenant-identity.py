@@ -551,7 +551,9 @@ elif cmd['op'] in ('enroll','enroll_context_member','seed_member','revoke','susp
  elif cmd['op']=='seed_member':
   member=cmd['member']
   assert member=='23100000-0000-4000-8000-000000000001'
-  sql="INSERT INTO app.users(id,oidc_issuer,oidc_subject) VALUES ('"+member+"','http://localhost:18080/realms/fincopilot-dev','p231-owned-participant'); INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES ('"+PARTNER+"','"+member+"','tenant_user');"
+  # Earlier suspension evidence is complete. Restore only this nonce-owned
+  # fixture tenant before its separate membership scenario; no runtime bypass.
+  sql="UPDATE app.tenants SET status='active' WHERE id='"+PARTNER+"'; INSERT INTO app.users(id,oidc_issuer,oidc_subject) VALUES ('"+member+"','http://localhost:18080/realms/fincopilot-dev','p231-owned-participant'); INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES ('"+PARTNER+"','"+member+"','tenant_user');"
  elif cmd['op']=='seed_portal':
   sql="INSERT INTO app.projects(id,tenant_id,name) VALUES ('HOSTED_PROJECT','"+tenant+"','Financial Copilot review'); INSERT INTO app.project_memberships(tenant_id,project_id,user_id,role) SELECT '"+tenant+"','HOSTED_PROJECT',id,'owner' FROM app.users WHERE oidc_subject='"+SUBJECT+"'; INSERT INTO app.feedback_notes(tenant_id,project_id,author_id,target,kind,title,body,visibility) SELECT '"+tenant+"','HOSTED_PROJECT',id,'project','implementation_note','Internal hosted sentinel','Synthetic internal implementation note.','internal' FROM app.users WHERE oidc_subject='"+SUBJECT+"';"
  elif cmd['op']=='portal_reviewer':
