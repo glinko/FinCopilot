@@ -51,6 +51,17 @@ and [P2-20](docs/implementation/phase-02/reports/P2-20_REPORT.md). No push, main
 deployment, load test or phase acceptance. P2-19 is the next ordinary UI candidate.
 Earlier checkpoints below retain their historical source/result scopes.
 
+
+Historical main audit snapshot (superseded by the current checkpoint above):
+
+Historical metadata-only roadmap evidence,2026-12-12: Phase2/P2-22,24 of52 listed steps
+closed,25pending/3partial in_progress, mandatory denominator/percentage null.
+Source `606405a4d831f27cddfed68a9a216bc23c7ac59e` is the verified local
+`codex/p2-22-privacy-lifecycle` branch; its implementation is not merged into main
+or deployed by this metadata update. See the [source-bound publication audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-12.md).
+Runtime remains `review-demo-recovery-679ec09`; source679ec09/schema `p216_0043`.
+
+
 Previous verified checkpoint: Phase 2; P2-16 completed `implementer_verified` at
 `1516fb54fb31893b7da23a4500af6ae1df1ea6b3` under STEP_ACCEPTANCE_POLICY.
 17 of 52 listed steps closed,32pending and3partial in_progress. Mandatory progress
@@ -69,6 +80,11 @@ repository implementation is separate from the published review revision.
 
 [Platform Observer](docs/operations/PLATFORM_OBSERVER.md) documents the interactive
 architecture/roadmap map at `/observer`; actual publication is tracked in its report.
+Observer was published in the agreed P2-10 release. Current healthy review runtime
+is `review-demo-recovery-679ec09`, exact source679ec09, schema `p216_0043`;
+see the [actual publication receipt](docs/implementation/review-environment/DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
+The2026-12-11 metadata check confirms Phase2/P2-16,17 closed of52 listed steps,
+with mandatory denominator/percentage still null. No new rollout is implied.
 
 Historical P2-15 checkpoint: implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
 15 of 52 listed steps closed, 34 pending, 3 partial steps in_progress.

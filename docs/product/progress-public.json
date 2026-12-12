@@ -692,7 +692,7 @@
     ],
     "P2-14": [
       "Verified exact source 28d4aa2 on Linux: 1,410 units and 315 restricted PG/RabbitMQ cases, no backend omissions.",
-      "24 focused actual PG cases, clean install, protected0006 upgradeâ†’0041 and extended privacyrestore/suppression; own metric clocks, source/rights and exact Money verified. Types/style/OpenAPI/redacted scanner controls pass."
+      "24 focused actual PG cases, clean install, protected0006 upgrade\u00e2\u2020\u20190041 and extended privacyrestore/suppression; own metric clocks, source/rights and exact Money verified. Types/style/OpenAPI/redacted scanner controls pass."
     ],
     "P2-26": [
       "1390 backend unit tests and 299 real PostgreSQL/worker scenarios passed without skips.",
@@ -703,7 +703,7 @@
     ],
     "P2-12": [
       "Verified exact source 28d4aa2 on Linux: 1,410 units and 315 restricted PG/RabbitMQ cases, no backend omissions.",
-      "24 focused actual PG cases, clean install, protected0006 upgradeâ†’0041 and extended privacyrestore/suppression; own metric clocks, source/rights and exact Money verified. Types/style/OpenAPI/redacted scanner controls pass."
+      "24 focused actual PG cases, clean install, protected0006 upgrade\u00e2\u2020\u20190041 and extended privacyrestore/suppression; own metric clocks, source/rights and exact Money verified. Types/style/OpenAPI/redacted scanner controls pass."
     ],
     "P2-15": [
       "Exact source0c3dbc0:1566 Linux units and361 real restricted PostgreSQL/RabbitMQ cases, no backend omissions.",
@@ -1098,7 +1098,7 @@
     "2026-12-09: P2-05 verified: indexed transfer/card review candidates and qualified cash/settlement primitives.1029 units,202 real PostgreSQL/RabbitMQ cases and clean/legacy/privacy restore pass. Six of52 listed steps closed; app rollout remains separate, load testing deferred.",
     "2026-12-08: P2-04/P2-13 verified in a bounded parallel batch: economic relationship lifecycle and explicit metric readiness/trusted Mock history.978 units,187 real PostgreSQL/RabbitMQ cases and migration/recovery pass. Five of52 listed steps closed; app rollout remains separate and load testing deferred.",
     "2026-12-08: P2-02/03 verified in a bounded parallel batch: current-authority analytics scope/evidence and21 metric definitions/golden fixtures. Three of52 listed steps closed; load remains deferred and app rollout is separate.",
-    "2026-12-08: maintainer keeps Phase01 unchanged; added P2-38â€“51 registration/platform tenant management and moved closure to P2-52. English plans, scoped TR/TA/MR/R2 tests and actual-provider/release handoff recorded. All52 steps remain pending.",
+    "2026-12-08: maintainer keeps Phase01 unchanged; added P2-38\u00e2\u20ac\u201c51 registration/platform tenant management and moved closure to P2-52. English plans, scoped TR/TA/MR/R2 tests and actual-provider/release handoff recorded. All52 steps remain pending.",
     "2026-12-08: recorded all ten Phase02 review choices, mapped concrete tests to all38 pending steps and scheduled targeted access/mail/operations/AI/advanced-preference follow-ups; no execution or phase acceptance.",
     "2026-12-08: maintainer moved Phase02 completion review to P2-38 and assigned P2-25 to Plaid Sandbox integration, including direct/Quiltt key compatibility and MX/Finicity-equivalent verification; all38 steps remain pending.",
     "Phase 02 checklist added on maintainer request: MODERN and Quiltt MX/Finicity are planned alongside analytics and separate admin dashboards. All Phase 02 steps remain pending; Phase 03 documentation is deferred until Phase 02 development.",
@@ -1114,7 +1114,7 @@
     "2026-12-07: P1-18 transactional domain events and recoverable authorization-bound receipt delivery verified under delegated step completion. P1-17 maintainer acceptance confirmed. Financial application deployment and independent phase acceptance remain separate.",
     "2026-12-07: P1-17 independent purpose review, uncertain transfers and explicit limited Sandbox business disclosures verified under delegated step completion and accepted ADR-021. Existing source RLS/ownership preserved; application publication and real-data use remain separate.",
     "2026-12-07: P1-16 stable taxonomy and protected category-only decisions verified under delegated step completion. All373 actual PostgreSQL/broker scenarios pass without omissions; runtime publication remains separate.",
-    "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01Ã¢â‚¬â€œ07 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
+    "2026-12-07: PLAN-P1-HISTORY-001 incorporated into the roadmap and existing development plans as proposed HIST-01\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u015307 follow-ups. Verified P1-15 source closure is retained; task count/denominator and policy/implementation/provider authority are unchanged. Daily upkeep is additional to direct-request updates.",
     "2026-12-07: P1-15 embedded FinGoal observations verified under delegated step completion, with immutable provenance, explicit local routes and preserved confirmed choices. Accepted P1-14 history is on main and published review/synthetic; P1-15 remains source work.",
     "2026-12-07: Phase1 task checklist prepared separately from numerical progress approval. Verified step completions retain evidence; the phase denominator and percentage remain unknown. Runtime publication is tracked separately.",
     "2026-12-07: P1-14 balance observations and independent confirmed balance-source selection verified under delegated step completion; provider record time and original unknowns retained. Application/source activation remains separate.",

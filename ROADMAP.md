@@ -66,6 +66,18 @@ remains null. Main/hosted accepted recovery is unchanged until separate publicat
 No load test or Phase 2 acceptance is implied. Older checkpoints below retain their
 source-bound historical evidence.
 
+
+Historical main audit snapshot (superseded by the current checkpoint above):
+
+Historical metadata-only roadmap evidence,2026-12-12: Phase2/P2-22,24 of52 listed steps
+closed,25pending/3partial in_progress, mandatory denominator/percentage null.
+Source `606405a4d831f27cddfed68a9a216bc23c7ac59e` is the verified local
+`codex/p2-22-privacy-lifecycle` branch. Those later implementations remain outside
+main and the deployed runtime; this audit publishes metadata only. See the
+[publication/evidence record](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-12.md).
+Runtime remains `review-demo-recovery-679ec09`; source679ec09/schema `p216_0043`.
+
+
 Earlier checkpoint: Phase 2; P2-16 completed `implementer_verified` at
 `1516fb54fb31893b7da23a4500af6ae1df1ea6b3` under STEP_ACCEPTANCE_POLICY.
 17 of 52 listed steps closed,32pending and3partial in_progress. Mandatory progress
@@ -77,7 +89,7 @@ Operational policy/calendar configuration, MODERN, deployment and independent
 Phase2 acceptance remain separate. The following checkpoint counts are historical.
 
 
-P2-26 dashboard foundation is implementer_verified atdde832c on its separate
+Historical separate-branch checkpoint: P2-26 dashboard foundation is implementer_verified atdde832c on its separate
 branch alongside P2-12/14:1390units,299realPG/broker,147web cases, migration/restore,
 actual Keycloak and13browser scenarios pass. [Task evidence](docs/implementation/phase-02/reports/P2-26_REPORT.md)
 distinguishes shared presentation metadata from P2-27 MODERN delivery and release.
@@ -86,7 +98,13 @@ remain unapproved. No application publication or MODERN activation.
 
 Interactive architecture and task evidence: [Platform Observer](docs/operations/PLATFORM_OBSERVER.md).
 Route `/observer` is a separate application feature; see its report for actual
-validation/publication state. This link does not assert that it is already deployed.
+validation/publication state. It was published in the agreed P2-10 release;
+the [handoff](docs/implementation/review-environment/OBSERVER_PUBLICATION_HANDOFF.md)
+links the actual hosted evidence. Current healthy review runtime is
+`review-demo-recovery-679ec09`, source679ec09/schema `p216_0043`, as recorded in
+the [latest publication receipt](docs/implementation/review-environment/DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
+The2026-12-11 daily check confirms the current17/52 checklist and leaves the
+valid published projection unchanged; no phase or percentage approval is implied.
 
 
 Historical P2-15 checkpoint: implementer_verified at `0c3dbc0525680d873a1645d0922c45b90f703cd2`.
