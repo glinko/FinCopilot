@@ -169,3 +169,26 @@ private proof maps and both actual staff reads after erasure. No new namespace
 policy, role, broader erase or speculative future producer is introduced.
 0050 and all earlier applied bodies remain unchanged. New current verification
 must cover this correction; earlier R1/R2 results remain their actual baselines.
+
+R2 independent migration/recovery/protected-restore stage passes0/239.40s.
+Identity exits1/0.22s at the unchanged2GiB disk-admission guard, before browser
+resources/assertions. Full frontend preview exits1 with55passed/2failed (2.9m):
+the explicit unexpected-request guard sees newly required existing staff document/
+authority reads missing from its synthetic contract fixture. Add exact read-only
+document/null-authority/empty-audit stubs with active tenant/generation checks;
+retain the unexpected-request guard and assert the genuine no-agreement UI state.
+Actual identity approval/withdrawal remains a separate real Keycloak check.
+
+Only own superseded native R8/R13/R14/R16 source checkouts are reclaimed after
+clean Git, exact resolved paths, ancestor and retained full-bundle HEAD proof.
+Their small local artifacts are archived privately before removal; all bundles,
+external logs/receipts and R15/R17 accepted baseline checkouts remain. Native
+free space increases2265903104→2450706432bytes. No global image/volume prune,
+shared source, runtime, realm, credentials or infrastructure size is changed.
+Private cleanup record:p222-r3-old-owned-source-reclaim.json.
+
+Frozen R3d9a8a458b9921ba000a18ee49d7a12081f268309 includes0051, strengthened
+private-proof assertions, reviewed exact head/restore guards and installed-module
+source audits. Ten targeted actual privacy/owned-DDL checks are running; this is
+a diagnostic-only subset with no full-profile receipt. The frontend fixture fix
+will be included in the next frozen full source, tested without disabling rules.

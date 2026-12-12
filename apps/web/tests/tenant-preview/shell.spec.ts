@@ -147,6 +147,17 @@ test("current routes and unavailable features retain the shell", async ({
       await expect(
         page.getByRole("heading", { name: "No workspace yet" }),
       ).toBeVisible();
+    if (path === "/settings/privacy") {
+      await expect(
+        page.getByText(
+          "No human review agreement is recorded for you in this organization. Membership does not create one.",
+          { exact: true },
+        ),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Withdraw human review permission" }),
+      ).toHaveCount(0);
+    }
   }
   await page.goto("/future");
   await choose(page);
@@ -219,6 +230,23 @@ test("two themes, responsive navigation and keyboard access", async ({
     page.getByRole("button", { name: "Revoke permission" }),
   ).toHaveCount(0);
   await expect(page.getByLabel("Financial data for AI")).toBeDisabled();
+  await expect(
+    page.getByRole("region", { name: "Data and access", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "No human review agreement is recorded for you in this organization. Membership does not create one.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("No synthetic source review rights are recorded.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Withdraw human review permission" }),
+  ).toHaveCount(0);
 });
 test("synthetic catalog and empty financial states stay tenant scoped", async ({
   page,

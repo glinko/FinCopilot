@@ -1,8 +1,11 @@
 // Synthetic contract fixture. Never use this server as an application backend.
 import http from "node:http";
+import { createHash } from "node:crypto";
 if (process.env.FINCOPILOT_PREVIEW_SYNTHETIC !== "1")
   throw new Error("Synthetic guard required");
 const actor = "11111111-1111-4111-8111-111111111111";
+const reviewDocumentContent =
+  "Synthetic preview terms for identified human review by tenant administrators and authorized specialists. This fixture records no customer agreement or source review rights and grants no staff access.";
 const tenants = [
   {
     id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
@@ -681,6 +684,43 @@ http
         ];
       }
       send(200, attempt);
+      return;
+    }
+    // P2-22 empty customer transparency DTOs. The active session principal has
+    // no recorded agreement, source rights or own audit activity here. These
+    // read-only fixtures neither activate staff access nor simulate withdrawal.
+    if (
+      req.method === "GET" &&
+      [
+        "/api/v1/staff-analysis/document",
+        "/api/v1/staff-analysis/authority",
+        "/api/v1/staff-analysis/audit",
+      ].includes(url.pathname)
+    ) {
+      if (
+        !active ||
+        req.headers["x-tenant-id"] !== active.tenant_id ||
+        req.headers["x-session-generation"] !== proof()
+      ) {
+        send(404, {});
+        return;
+      }
+      if (url.pathname === "/api/v1/staff-analysis/document") {
+        send(200, {
+          tenant_id: active.tenant_id,
+          document_id: "synthetic-preview-human-review-v1",
+          document_version: 1,
+          document_digest: createHash("sha256")
+            .update(reviewDocumentContent)
+            .digest("hex"),
+          purpose: "customer_financial_analysis",
+          content: reviewDocumentContent,
+        });
+      } else if (url.pathname === "/api/v1/staff-analysis/authority") {
+        send(200, { agreement: null, source_rights: null });
+      } else {
+        send(200, { items: [], next_offset: null });
+      }
       return;
     }
     // Empty read-only P1-21 presentation. Real OIDC, job creation and workers
