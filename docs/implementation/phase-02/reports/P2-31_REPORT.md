@@ -122,7 +122,7 @@ digest07acdc4ffbcfd8ee384fc21e94b7e107814d4e779ba9e035ef7b634b6fde9a13.
 The isolated 19-case diagnostic stopped at the first directory HTTP500
 (1failed/17.72s); no passing profile receipt is claimed. New0052 PL/pgSQL row
 variables collided with SQL aliases in directory and write-lock queries. Rename
-the variables/aliases inside this unapplied new migration, retaining signatures,
+the variables/aliases inside this new migration (not applied to shared runtime), retaining signatures,
 ACL and sealed predecessors. Add a direct real-service positive before HTTP so
 SQL failures cannot hide behind the generic transport error. R1 remains failed.
 
@@ -218,3 +218,33 @@ paths, preserving set equality and all earlier paths/response assertions.
 No application permission or scanner/test threshold changes. Native identity,
 browser, migration and full worker stages did not run in this failed carrier.
 The next frozen candidate repeats the current integrated checks; R4 stays failed.
+
+## R5 browser checkpoint and definitive-rejection feedback repair
+
+Frozen8819297 (the native evidence preserves the full hash/digest). All current
+Linux static checks pass, including1770Python/526frontend tests, MyPy210 and
+repository/bootstrap/infrastructure checks. Actual identity stage exits1/666.22s:
+the new member browser scenario times out at its broad participant-edit marker,
+last observed helper HTTP200. It reaches and captures the real synthetic mobile
+directory, but does not establish completed identity/member-flow evidence.
+No later frontend-browser/migration/worker profile is claimed for R5. Its failure
+and the coordinated next-stage stop record remain unchanged; the boundary stop
+helper did not cause or waive the identity failure.
+
+Separate real composition review found that the global post-write reset destroys
+the last-admin422 notice. An explicit server HTTP422 is a rejected transaction
+with no committed membership/audit/receipt effect. Only this definitive response
+now preserves the generic rejection while immediately clearing the directory and
+draft and reloading actual current tenant authority. Healthy unchanged authority
+keeps the message; role/generation loss still unmounts it and fails closed.
+Success, malformed/substituted local result, denied/stale/network/other uncertain
+outcomes retain full invalidation and real bounded session recheck. No new
+notification store, client persistence or fabricated verified event is added.
+
+Actual composed frontend checks now cover a rejected command with unchanged
+versus revoked authority, and a successful other-member command whose directory
+can return only after fresh server verification. Three integration cases pass;
+combined membership checks20pass (17main+3real-provider composition), with
+TypeScript and ESLint passing. The real browser probe now requires visible422
+feedback and explicit verified directory refresh, and records closed granular
+edit-stage names for diagnosis. Final full-source revalidation remains pending.

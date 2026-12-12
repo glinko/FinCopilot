@@ -217,6 +217,8 @@ it("clears confirmation when the proposed role or status changes", async () => {
 });
 
 it.each([
+  [403, "The change could not be confirmed."],
+  [404, "The change could not be confirmed."],
   [409, "This participant or your access changed."],
   [422, "The organization must keep an active administrator."],
   [503, "The change could not be confirmed."],
@@ -224,6 +226,7 @@ it.each([
   "discards an uncertain or rejected write (%s) without replaying or rendering its private body",
   async (status, message) => {
     const posts = vi.fn();
+    const dispatched = vi.spyOn(window, "dispatchEvent");
     vi.stubGlobal("fetch", async (request: Request) => {
       if (request.method === "POST") {
         posts();
@@ -247,6 +250,11 @@ it.each([
     );
     expect(posts).toHaveBeenCalledTimes(1);
     expect(controller.reload).toHaveBeenCalledTimes(1);
+    expect(
+      dispatched.mock.calls
+        .map(([event]) => event.type)
+        .filter((type) => type === SESSION_INVALID || type === SESSION_RECHECK),
+    ).toEqual(status === 422 ? [] : [SESSION_INVALID, SESSION_RECHECK]);
     expect(screen.queryByText(other)).not.toBeInTheDocument();
     expect(
       screen.queryByRole("group", { name: "Edit participant" }),

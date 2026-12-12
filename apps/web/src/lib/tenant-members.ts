@@ -86,6 +86,7 @@ export async function updateTenantMember(
   role: TenantMember["role"],
   active: boolean,
 ) {
+  let rejectedWithoutEffect = false;
   try {
     verifiedMember(scope, member);
     const { data, response } = await workspaceApi(scope).POST(
@@ -102,7 +103,10 @@ export async function updateTenantMember(
         },
       },
     );
-    if (!data) checkResponse(response.status);
+    if (!data) {
+      rejectedWithoutEffect = response.status === 422;
+      checkResponse(response.status);
+    }
     const updated = verifiedMember(scope, data!);
     if (
       updated.user_id !== member.user_id ||
@@ -113,9 +117,11 @@ export async function updateTenantMember(
       throw new WorkspaceError(409);
     return updated;
   } finally {
-    // A lost response can follow a committed membership change. Invalidate on
-    // either outcome; only a fresh session and directory establish access.
-    if (typeof window !== "undefined") {
+    // Only an explicit server validation rejection guarantees no write effect.
+    // Its caller already clears the directory and rechecks current tenant access,
+    // preserving the rejection message in an unchanged authorized context.
+    // Success and every uncertain outcome invalidate all protected views.
+    if (!rejectedWithoutEffect && typeof window !== "undefined") {
       window.dispatchEvent(new Event(SESSION_INVALID));
       signalTenantReset();
       window.dispatchEvent(new Event(SESSION_RECHECK));
