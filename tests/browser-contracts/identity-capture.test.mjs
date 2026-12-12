@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { actionPageCategory, captureObservationEvidence, extractVerificationUrl, tamperVerificationUrl, validateOwnedLoginContinuation, validateVerificationUrl } from "../../apps/web/tests/identity-capture.mjs";
+import { actionPageCategory, captureObservationEvidence, extractVerificationUrl, followResendVerification, tamperVerificationUrl, validateOwnedLoginContinuation, validateVerificationUrl } from "../../apps/web/tests/identity-capture.mjs";
 
 const origin = "http://localhost:18080";
 const path = "/realms/fincopilot-dev/login-actions/action-token";
@@ -105,6 +105,34 @@ test("primary diagnostics contain coarse categories instead of private URLs or b
   assert.equal(snapshot.observations.primary_action_email_verified, true);
   assert.equal(snapshot.observations.primary_action_local_admission, false);
   assert.equal(JSON.stringify(snapshot).includes("private"), false);
+});
+
+test("resend follows bounded genuine confirmation and never labels pending info as invalidation", async () => {
+  const scenario = ({ completeAfter = Infinity, confirmation = false, verified = false, error = false, messages = [], pageUrl = link } = {}) => {
+    let actual = verified, clicks = 0;
+    const visited = [];
+    return {
+      arguments: {
+        link, issuer: origin,
+        page: { goto: async value => { visited.push(value); }, url: () => pageUrl, locator: () => ({ count: async () => error ? 1 : 0, allTextContents: async () => messages }) },
+        readState: () => ({ email_verified: actual }),
+        findConfirmation: async () => !actual && confirmation ? { click: async () => { if (++clicks >= completeAfter) actual = true; } } : null,
+      },
+      clicks: () => clicks, visited,
+    };
+  };
+  const confirmed = scenario({ confirmation: true, completeAfter: 1 });
+  assert.equal((await followResendVerification(confirmed.arguments)).email_verified, true);
+  assert.equal(confirmed.clicks(), 1);
+  assert.deepEqual(confirmed.visited, [link]);
+  const pending = scenario({ confirmation: true });
+  await assert.rejects(() => followResendVerification(pending.arguments), { message: "Private identity capture check failed" });
+  assert.equal(pending.clicks(), 2);
+  await assert.rejects(() => followResendVerification(scenario().arguments), { message: "Private identity capture check failed" });
+  assert.equal((await followResendVerification(scenario({ error: true }).arguments)).email_verified, false);
+  assert.equal((await followResendVerification(scenario({ messages: ["Action expired. Please start again."] }).arguments)).email_verified, false);
+  assert.equal((await followResendVerification(scenario({ verified: true }).arguments)).email_verified, true);
+  await assert.rejects(() => followResendVerification(scenario({ error: true, pageUrl: "http://localhost:13000/login" }).arguments), { message: "Private identity capture check failed" });
 });
 
 test("parser and minimized evidence reject secret payloads without echoing them", () => {

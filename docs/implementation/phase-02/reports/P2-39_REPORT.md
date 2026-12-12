@@ -292,3 +292,28 @@ lacked the four newly mandatory primary observations and was correctly refused
 the19-case pass. Python peers independently pass267 tests and collect2057 full
 unit cases; collection alone is not native full-suite evidence. Native R2 remains
 pending at this source checkpoint; R1's failure is retained unchanged.
+
+### Frozen R2 static/unit results
+
+Source `26e0d592fd417ebee5191db91e2d9a2e88aa5f3b`, native checkout
+`/srv/fincopilot/p239-l1-r2-verification`, actually passes full Python CI with2057
+unit cases and zero skips (exit0/198.31s),19 Node browser contracts (exit0/0.27s)
+and OpenAPI check (exit0/4.48s). Actual identity/capture is still executing at this
+checkpoint; no success or MR-04/MR-05 resolution is inferred from these checks.
+
+### Resend observation consistency
+
+Read-only review found the same genuine confirmation screen also needed handling
+on the old/new resend links. A new shared browser helper follows at most two
+approved confirmation actions and rereads actual verification state. Unverified
+counts only after genuine issuer error/expiry evidence; pending/unresolved info
+throws before recording `not_verified`. Thus an unclicked confirmation can never
+be mistaken for token invalidation. Primary behavior and the observation schema
+are unchanged. Only the capture browser module, its contract test and report
+changed from frozen R2; every Python runtime/test/CI input is byte-identical.
+
+Twenty current Node contracts pass355.44ms, including actual-confirmed versus
+pending/unresolved/rejected/expired classification oracles. Current native L1 of
+this helper is pending. If no further Python input changes are needed, reuse the
+explicit source-bound R2 full2057-case evidence by checked unchanged-input
+transfer; do not claim those cases were rerun on the later JS-only revision.

@@ -228,6 +228,28 @@ export function tamperVerificationUrl(value) {
   return validateVerificationUrl(url.href);
 }
 
+export async function followResendVerification({ page, link, readState, findConfirmation, issuer }) {
+  await page.goto(validateVerificationUrl(link, issuer));
+  let state = readState();
+  for (let step = 0; !state.email_verified && step < 2; step++) {
+    const confirmation = await findConfirmation(page);
+    if (!confirmation) break;
+    await confirmation.click();
+    state = readState();
+  }
+  check(typeof state.email_verified === "boolean");
+  if (!state.email_verified) {
+    // An unconsumed genuine confirmation is not rejection or invalidation.
+    check(await findConfirmation(page) === null);
+    const location = new URL(page.url());
+    check(location.origin === issuer && location.pathname.startsWith("/realms/fincopilot-dev/login-actions/"));
+    const error = await page.locator("#kc-error-message").count() > 0;
+    const messages = await page.locator("#kc-page-title, #kc-info-message, #kc-error-message").allTextContents();
+    check(error || /expired|stale|no longer valid/i.test(messages.join(" ")));
+  }
+  return state;
+}
+
 export async function verifyIdentityCapture({ context, api, origin, issuer, input, stage }) {
   check(origin === "http://localhost:13000" && issuer === "http://localhost:18080");
   check(typeof input.capture_control === "string" && typeof input.registration_password === "string");
@@ -474,12 +496,14 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     check(newLink !== oldLink);
     await assertNoAdmission(actors.resend, resend.appPage);
     advance("resend_old", "identity capture old issuer token after resend observation");
-    await resend.page.goto(oldLink);
-    let resendState = actorState(actors.resend);
+    const followResend = link => followResendVerification({
+      page: resend.page, link, issuer,
+      readState: () => actorState(actors.resend), findConfirmation: confirmationLink,
+    });
+    let resendState = await followResend(oldLink);
     observe("old_action_after_resend", resendState.email_verified ? "verified" : "not_verified");
     if (!resendState.email_verified) {
-      await resend.page.goto(newLink);
-      resendState = actorState(actors.resend);
+      resendState = await followResend(newLink);
       check(resendState.email_verified === true);
     }
     check(resendState.subject === resend.subject);
