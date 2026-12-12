@@ -96,7 +96,7 @@ BEGIN
  -- identity is maintained by the protected environment/bootstrap procedure.
  SELECT * INTO guard_row FROM infra.environment_guard WHERE singleton;
  IF NOT FOUND OR guard_row.data_mode<>'synthetic' OR guard_row.environment NOT IN('development','review')
-  OR guard_row.project IS DISTINCT FROM CASE guard_row.environment WHEN 'development' THEN 'fincopilot-dev' ELSE 'fincopilot-review' END
+  OR guard_row.project IS DISTINCT FROM (CASE guard_row.environment WHEN 'development' THEN 'fincopilot-dev' ELSE 'fincopilot-review' END)
   OR guard_row.instance_id!~'^[a-f0-9]{32}$'
  THEN RAISE EXCEPTION 'Management environment denied' USING ERRCODE='42501';END IF;
  RETURN guard_row;
