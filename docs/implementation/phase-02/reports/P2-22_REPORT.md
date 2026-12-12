@@ -192,3 +192,15 @@ private-proof assertions, reviewed exact head/restore guards and installed-modul
 source audits. Ten targeted actual privacy/owned-DDL checks are running; this is
 a diagnostic-only subset with no full-profile receipt. The frontend fixture fix
 will be included in the next frozen full source, tested without disabling rules.
+
+R3 diagnostic exits1/330.03s:8passed/1failed in51.43s; first-fail stops before
+the tenth case. New private proof-map erasure and the first reviewed DDL/parity
+cases pass. A fifth local head pin inside contribution_source.guard still requires
+the0049 collector module's revision after its shared target guard was fixed.
+Explicitly pin this independent source-primitive guard to reviewed0051 as well;
+its current0049 function body, exact nonempty data/proof/OID/ACL comparisons and
+rollback remain unchanged. Remaining0049 references identify legitimate current
+collector module imports/restoration bodies or explicit reviewed head sets.
+No passing10-case or full-profile claim is made for R3. R4 was prepared with
+the browser fixture correction but not executed; the next candidate includes
+the fifth guard repair.
