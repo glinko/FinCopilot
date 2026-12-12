@@ -1,0 +1,81 @@
+{
+  "source_commit": "e485daa2e1bc33568ae90c90ff3f20c27eba6550",
+  "release_id": "review-p238-e485daa",
+  "released_at": "2026-12-12T21:08:31.343657+00:00",
+  "implementation_revision": "ae840d68a80ef8ebdaf1a1d63db5643ac3cc9fa3",
+  "profile": "review/synthetic",
+  "normal_https_browser": true,
+  "phase2_listed_steps": 52,
+  "phase2_completed_steps": 26,
+  "platform_observer": true,
+  "phase1_listed_steps": 26,
+  "phase1_completed_steps": 26,
+  "phase1_percentage": null,
+  "browser_route": "LAN/hairpin public hostname, not off-LAN authenticated proof",
+  "steady_services_healthy": 6,
+  "schema": "p238_0053",
+  "existing_financial_rows_preserved": true,
+  "private_metrics_verified": true,
+  "worker_authority_empty": true,
+  "privacy_lifecycle_enabled": false,
+  "provider_processing_enabled": false,
+  "public_statuses": {
+    "/": 200,
+    "/roadmap/": 200,
+    "/api/v1/portal/projects": 401,
+    "/identity/admin/": 404,
+    "/identity/metrics": 404,
+    "/metrics": {
+      "status": 200,
+      "final_path": "/login",
+      "metrics_exposed": false
+    }
+  },
+  "temporary_probe_disabled": true,
+  "human_credentials_changed": false,
+  "timers_restored": [
+    "fincopilot-review-scan-queue.timer",
+    "fincopilot-review-backup.timer",
+    "fincopilot-review-signatures.timer"
+  ],
+  "other_hosts_policies_unchanged": true,
+  "images": {
+    "api_image": "sha256:bec348d19676fc73720b863f998ccb6f98744c121780def48597957f7a22aa2d",
+    "web_image": "sha256:8171ad81e5e553dcbf378c03131a5986e2d6dd5b8242fc3d53a6fa9a77f63960"
+  },
+  "fingerprints": {
+    "api": "76201b72174fb02afbeec05dcd7bc466dfc324085d23e73a879dca9e80417ea4",
+    "web": "30b99ed9dc673a7ccfc752f4aee634ff5d95df4eb5998f7c0e3d1b44ea462dcb"
+  },
+  "reused_production_images_from_tested_source": "ae840d68a80ef8ebdaf1a1d63db5643ac3cc9fa3",
+  "preparation_stages": [
+    {
+      "name": "scanner-controls",
+      "exit": 0
+    },
+    {
+      "name": "history-secrets",
+      "exit": 0
+    },
+    {
+      "name": "hygiene",
+      "exit": 0
+    },
+    {
+      "name": "progress-tests",
+      "exit": 0
+    },
+    {
+      "name": "reuse-runtime-api",
+      "exit": 0
+    },
+    {
+      "name": "reuse-runtime-web",
+      "exit": 0
+    },
+    {
+      "name": "projection",
+      "exit": 0
+    }
+  ]
+}

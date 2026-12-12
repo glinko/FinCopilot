@@ -14,8 +14,8 @@ codex/p2-38-identity-contracts; worktree
 C:/Users/admin/.codex/worktrees/p238-contracts/FinCopilot.
 Final report/progress/manifest/seal changes are metadata only; runtime and tests
 remain unchanged from the tested source. Accepted P2-31 was separately pushed
-and deployed earlier in this continuation; this P2-38 code remains unactivated
-in the shared review runtime. Load and independent phase acceptance stay separate.
+and deployed earlier in that continuation. P2-38 was then unactivated; its current
+accepted main publication is recorded below. Load and independent phase acceptance stay separate.
 Intermediate pending/running/partial descriptions below are historical snapshots,
 superseded for current status by this header and final closure section.
 
@@ -351,3 +351,7 @@ owned-resource cleanup; the live release remains P2-31, not this local step.
 ## Maintainer acceptance and publication authorization — 2026-12-12
 
 The maintainer explicitly accepted P2-38 at `5546e8b0fbdd34ee6eecf33c4eadd0be064cee4b` and requested GitHub push, integration into main, publication on the existing review/synthetic host, and then P2-39 with subagents. Closure mode is now maintainer_accepted; the original implementer verification at `ae840d6` and all failed/successful evidence remain unchanged. Load remains deferred and Phase 2 acceptance is separate. This record authorizes the requested release; it does not claim publication before actual rollout evidence.
+
+## Actual accepted main publication — 2026-12-12
+
+Main source `e485daa` is published as `review-p238-e485daa` at schema `p238_0053`. Six services, actual private/public OIDC/browser, original-data/security comparison, empty management grants, protected recovery and existing timer restoration pass. Runtime/tests remain the tested ae840d6 source. Exact observed scope, source-bound images, cache reclamation, preserved main audit history and cleanup are in [P2-38 publication](../../review-environment/P2-38_PUBLICATION.md). This is not Phase 2 acceptance or P2-39 shared activation.

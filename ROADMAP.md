@@ -1,6 +1,8 @@
 # Financial Copilot — Development Roadmap
 
-Current verified checkpoint — 2026-12-12: P2-38 completed implementer_verified on `ae840d6`. Identity/enrollment contracts and separate manual management authority pass current 1818 Python / 531 frontend / 485 PG-broker, actual issuer/browser and protected full restore. 26 of 52 listed steps closed, 25 pending, 1 partial; mandatory percentage remains null. [Evidence](docs/implementation/phase-02/reports/P2-38_REPORT.md). Current shared runtime remains the separately accepted P2-31 publication; load and external delivery/provider readiness remain separate.
+Published review/synthetic — 2026-12-12: `review-p238-e485daa`, main source `e485daa`, schema `p238_0053`. Six services, actual private/public browser, preserved data/security and Phase2/P2-38 26 of52 pass. [Publication evidence](docs/implementation/review-environment/P2-38_PUBLICATION.md). P2-39 capture is not activated; load remains deferred.
+
+Current verified checkpoint — 2026-12-12: P2-38 completed implementer_verified on `ae840d6`. Identity/enrollment contracts and separate manual management authority pass current 1818 Python / 531 frontend / 485 PG-broker, actual issuer/browser and protected full restore. 26 of 52 listed steps closed, 25 pending, 1 partial; mandatory percentage remains null. [Evidence](docs/implementation/phase-02/reports/P2-38_REPORT.md). Current shared runtime is the accepted P2-38 publication; load and external delivery/provider readiness remain separate.
 
 Previous verified checkpoint — 2026-12-12: P2-31 completed implementer_verified
 on `9e2e8f5`. Selected-tenant participant management has confirmed role/status

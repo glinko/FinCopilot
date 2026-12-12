@@ -1023,7 +1023,7 @@
     "P2-38": [
       "Assigned scope is L0/L1; real email/SMS/provider applications and controlled release remain L2/L3 obligations.",
       "Phone verifier and Apple compatibility gaps remain explicit future tasks; factories/catalog descriptors do not establish working login methods. SMTP/capture/enrollment/registry/bootstrap/publication UI retain their own steps.",
-      "Load remains deferred. P2-38 code is not activated on the shared review runtime; independent phase acceptance remains separate."
+      "Load remains deferred. Accepted P2-38 is published as review-p238-e485daa in review/synthetic only; independent phase acceptance and P2-39 capture activation remain separate."
     ],
     "P2-39": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
@@ -1074,6 +1074,7 @@
     }
   ],
   "changelog": [
+    "2026-12-12: Accepted P2-38 integrated into main and published as review-p238-e485daa/schema0053. Six healthy services, actual private/public browser, original rows/security and protected recovery verified; Phase2/P2-38 shows26 of52 listed closed. No provider/privacy/worker or P2-39 capture activation; load remains deferred.",
     "2026-12-12: Maintainer accepted P2-38 at 5546e8b and authorized GitHub push, main integration, review/synthetic deployment and then P2-39. Publication is not yet claimed; load and independent phase acceptance remain separate.",
     "2026-12-12: P2-38 closed implementer_verified at ae840d6: identity/enrollment contracts, separate manual management context and protected full restore verified. 1818 Python / 531 frontend / 485 PG-broker plus actual issuer/browser pass; 26 of 52 listed closed, 25 pending, 1 partial. Load/external methods/phase acceptance remain separate.",
     "2026-12-12: Maintainer accepted P2-31 at9769670; review-p231-9769670 published review/synthetic through0052 with six healthy services, actual private/public browser and retained original data/security. Phase2/P2-31 shows25 of52 listed closed; load, provider activation and phase acceptance remain separate.",
