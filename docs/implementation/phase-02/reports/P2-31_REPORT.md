@@ -204,3 +204,17 @@ member scenario; preserve the earlier suspension assertions. The browser probe
 also checks editor reflow at320/390/768/1440, real checkbox keyboard interaction
 and explicit CSS200% reflow, distinct from physical-device/browser zoom.
 The final integrated source will repeat all required current checks.
+
+## R4 integrated static checkpoint (historical)
+
+Frozenbf5e6bd3355d84f0258d19a40368ad4df2909031,
+digestadc7fc21e5a2abed69b83e07b39db38cdaec60239d3a7366e7ab495a6ac33ad7.
+Actual Linux browser-contract/lint/client-types/web-types/526frontend tests and
+OpenAPI/generated-client checks pass. Python stage exits1/213.20s: Ruff/format,
+configured MyPy210sources and172repository/22bootstrap/26infrastructure checks
+pass; Python units1769passed/1failed in126.11s. The exact API-surface allowlist
+omits the three newly approved member path templates. Add those exact three
+paths, preserving set equality and all earlier paths/response assertions.
+No application permission or scanner/test threshold changes. Native identity,
+browser, migration and full worker stages did not run in this failed carrier.
+The next frozen candidate repeats the current integrated checks; R4 stays failed.
