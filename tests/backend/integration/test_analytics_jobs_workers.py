@@ -1,9 +1,12 @@
 """Real private broker/runtime evidence for the separate analytics service role."""
 
+import json
 import os
+import re
 import signal
 import subprocess
 import sys
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -33,6 +36,7 @@ from test_analytics_jobs import economic_ledger as economic_ledger
 from test_analytics_jobs import insight_ledger as insight_ledger
 from test_analytics_jobs import ledger as ledger
 from test_analytics_jobs import recurring_ledger as recurring_ledger
+from test_analytics_jobs import service_sql_diagnostic as service_sql_diagnostic
 from test_analytics_jobs import trusted_history_source as trusted_history_source
 from test_contribution_batches import bank_digest
 from test_insight_rules import of_rule
@@ -48,7 +52,10 @@ from pathlib import Path
 from uuid import UUID
 import fincopilot_api.worker.analytics as runtime
 from fincopilot_api.settings import load_settings
-from test_analytics_jobs import job_policy
+from test_analytics_jobs import job_policy,service_sql_error
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+event.listen(Engine,'handle_error',service_sql_error)
 policy=job_policy()
 config=runtime.AnalyticsWorkerConfig(os.environ['FINCOPILOT_WORKER_BROKER_URL'],os.environ['FINCOPILOT_ANALYTICS_DATABASE_URL'],UUID(os.environ['FINCOPILOT_ANALYTICS_PRINCIPAL_ID']),load_settings().instance_id)
 if os.environ['P221_CRASH_AFTER_COMMIT']=='1':
@@ -65,6 +72,17 @@ if os.environ['P221_CRASH_AFTER_COMMIT']=='1':
 app=runtime.create_analytics_worker(config,{policy.key:policy})
 app.worker_main(['worker','--queues',runtime.QUEUE,'--loglevel=WARNING','--pool=prefork','--concurrency=1','--without-gossip','--without-mingle','--without-heartbeat'])
 """
+
+
+def child_sql_diagnostics(raw):
+    for line in raw.splitlines():
+        if line.startswith("P221_SERVICE_SQL_ERROR "):
+            try:
+                value = json.loads(line.removeprefix("P221_SERVICE_SQL_ERROR "))
+                if set(value) == {"exception", "chain", "sqlstate", "functions", "operations"}:
+                    print("P221_SERVICE_SQL_ERROR " + json.dumps(value), flush=True)
+            except (ValueError, TypeError):
+                pass  # A partial child diagnostic cannot hide its actual failure.
 
 
 @pytest.mark.parametrize("trusted_history_source", [JOB_SOURCE], indirect=True)
@@ -103,6 +121,12 @@ async def test_actual_analytics_worker_process_persistent_restart_duplicate_and_
                 [sys.executable, "-c", PROBE],
                 env={
                     **os.environ,
+                    "PYTHONPATH": os.pathsep.join(
+                        filter(
+                            None,
+                            (str(Path(__file__).resolve().parent), os.environ.get("PYTHONPATH")),
+                        )
+                    ),
                     "FINCOPILOT_WORKER_BROKER_URL": config.broker_url,
                     "FINCOPILOT_ANALYTICS_DATABASE_URL": config.database_url,
                     "FINCOPILOT_ANALYTICS_PRINCIPAL_ID": str(service.principal_id),
@@ -115,7 +139,35 @@ async def test_actual_analytics_worker_process_persistent_restart_duplicate_and_
             )
         logs.append(log)
         processes.append(process)
-        until(lambda: process.poll() is None and queue().consumer_count == 1)
+        try:
+            until(lambda: process.poll() is None and queue().consumer_count == 1)
+        except AssertionError:
+            raw = log.read_text(encoding="utf-8", errors="replace")
+            allowed = {
+                "ModuleNotFoundError",
+                "ImportError",
+                "ValueError",
+                "TypeError",
+                "RuntimeError",
+                "AttributeError",
+                "OperationalError",
+                "ProgrammingError",
+                "TerminalFailure",
+                "TransientFailure",
+                "ValidationError",
+                "ConnectionError",
+                "PermissionError",
+            }
+            names = re.findall(r"^([A-Za-z_][A-Za-z0-9_]*):", raw, flags=re.MULTILINE)
+            print(
+                "P221_ANALYTICS_STARTUP "
+                + json.dumps(
+                    {"returncode": process.poll(), "exceptions": sorted(set(names) & allowed)}
+                ),
+                flush=True,
+            )
+            child_sql_diagnostics(raw)
+            raise
         return process
 
     def stop(process):
@@ -219,6 +271,8 @@ async def test_actual_analytics_worker_process_persistent_restart_duplicate_and_
     finally:
         for process in processes:
             stop(process)
+        for log in logs:
+            child_sql_diagnostics(log.read_text(encoding="utf-8", errors="replace"))
         with app.connection_for_write() as connection:
             for item in app.conf.task_queues:
                 item.bind(connection.channel()).purge()

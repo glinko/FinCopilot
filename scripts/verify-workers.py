@@ -295,6 +295,19 @@ def main(evidence_dir=None, task_checks=False):
                 + repr(json.dumps(hashes))
                 + "); assert all(hashlib.sha256(Path(importlib.util.find_spec(name).origin).read_bytes()).hexdigest()==digest for name,digest in expected.items()); print('PASS installed worker and telemetry source matches validation checkout')"
             )
+            test_hashes = {
+                name: hashlib.sha256((STACK.ROOT / name).read_bytes()).hexdigest()
+                for name in (
+                    "tests/backend/integration/test_analytics_jobs.py",
+                    "tests/backend/integration/test_analytics_jobs_workers.py",
+                    "tests/backend/integration/financial_fixture.py",
+                )
+            }
+            audit += (
+                "; test_expected=json.loads("
+                + repr(json.dumps(test_hashes))
+                + "); assert all(hashlib.sha256(Path('/app',name).read_bytes()).hexdigest()==digest for name,digest in test_expected.items()); print('PASS analytics job test source matches validation checkout')"
+            )
             print(
                 compose("exec", "-T", "runner", "python", "-c", audit),
                 end="",
@@ -447,6 +460,7 @@ for case in E.parse('/tmp/ci-pytest.xml').getroot().iter('testcase'):
  'job_exception':re.findall(r'"exception": "([A-Za-z_]{1,80})"',detail)[-1:],
  'job_sqlstate':re.findall(r'"sqlstate": "(unknown|[A-Z0-9]{5})"',detail)[-1:],
  'job_functions':re.findall(r'"functions": (\[(?:"[A-Za-z_][A-Za-z0-9_.]{0,100}"(?:, )?){0,8}\])',detail)[-1:],
+ 'job_operations':re.findall(r'"operations": (\[(?:"[a-z_]{1,100}"(?:, )?){0,8}\])',detail)[-1:],
  'reference':re.findall(r'Legacy reference SQLSTATE=([A-Z0-9]{5}) functions=([A-Za-z0-9_.,]{0,800}) selected_count=([0-9]{1,4}) reference_elapsed_ms=([0-9]{1,8})',detail)[-1:],
  'reference_state':state})
 print('Closed worker failure detail: '+json.dumps({'failure_count':len(rows),'cases':rows[:50]}))

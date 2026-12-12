@@ -553,6 +553,7 @@ for case in E.parse('/tmp/ci-pytest.xml').getroot().iter('testcase'):
  'job_exception':re.findall(r'"exception": "([A-Za-z_]{1,80})"',detail)[-1:],
  'job_sqlstate':re.findall(r'"sqlstate": "(unknown|[A-Z0-9]{5})"',detail)[-1:],
  'job_functions':re.findall(r'"functions": (\[(?:"[A-Za-z_][A-Za-z0-9_.]{0,100}"(?:, )?){0,8}\])',detail)[-1:],
+ 'job_operations':re.findall(r'"operations": (\[(?:"[a-z_]{1,100}"(?:, )?){0,8}\])',detail)[-1:],
  'captured_proof':re.findall(r'"reason": "committed_capture_proof", "active": (true|false), "evidence_equal": (true|false)',detail)[-1:],
  'locations':re.findall(r'(test_[a-z_0-9]+\.py):([0-9]+):',detail)[-4:],
  'http':re.findall(r'<Response \[([1-5][0-9]{2})\b',detail)[:8],
@@ -719,7 +720,9 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                         "-v",
                         "ON_ERROR_STOP=1",
                         "-c",
-                        "REVOKE ALL ON DATABASE fincopilot_restore FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_restore TO fincopilot_app;",
+                        "REVOKE ALL ON DATABASE fincopilot_restore FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_restore TO fincopilot_app; "
+                        "DO $$BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='fincopilot_analytics') THEN "
+                        "GRANT CONNECT ON DATABASE fincopilot_restore TO fincopilot_analytics; END IF;END $$;",
                     )
                     output = compose(
                         "exec",

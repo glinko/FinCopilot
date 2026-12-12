@@ -226,3 +226,10 @@ also verifies installation without the optional analytics login. Worker tests
 require real persistent delivery, child loss after commit/before acknowledgement,
 replacement processing and zero permitted skips. SQL/task/retry deadlines retain
 their existing limits. Load/1M remains deferred, not a passing result.
+
+The expanded scoped regression contains464 real DB/broker scenarios, including
+all61 rebuild diagnostics. Its aggregate test-command budget is1800s and the
+owned disposable runner lives at most2100s for startup/cleanup. These process
+budgets do not change statement1500ms, lock1000ms, individual job15/20s or bounded
+retry limits. Closed failure summaries retain exception classes, SQLSTATE,
+function names and fixed-table count metadata without financial payloads.

@@ -3,15 +3,17 @@
 ## Status, scope and ownership
 
 Status: in_progress. Explicit maintainer assignment after accepting P2-19.
-Last native tested revision:3dff2045f3a9c5f73e606da7ed4217b31876c073
-(schema47; R8). Current schema48/49 service changes are local and await native
-verification; the R8 results below do not verify that later code.
-Strict30 PG diagnostics and1682Python units pass with0skips at R8.
-Full worker regression returns431passed/1failed: supported legacy100 source
-query still exceeds its1500ms SQL deadline. Independent clean/recovery and actual OIDC pass at that frozen baseline; they
-do not convert the failed full profile into a pass. The maintainer subsequently
-approved ADR-028 explicitly; bounded service implementation now continues under
-that decision. Complete P2-21 closure is not claimed.
+Current full-service candidate:9cf429ecef2172f2bb1fc1b95bdbe60eb394b9c1
+(schema49; R13). Actual native Python verification passes1741tests/0skips,
+MyPy205sources, Ruff/format,172repository,22bootstrap and26infrastructure checks.
+The complete464-case PostgreSQL/RabbitMQ profile returns460passed/4failed;
+Legacy100 passes at this candidate. Three new service computations raise a
+sanitized conflict, and the analytics child fails startup. Clean/recovery cases
+pass but restored database ACL equality fails; identity stops at its unchanged
+disk-headroom guard. R14 fixes the proven test child import path and recovery
+bootstrap ACL, adding closed all-engine SQL diagnostics before another full pass.
+No unproven production cause/fix is claimed. ADR-028 is accepted explicitly.
+Task closure is not claimed while mandatory current evidence is incomplete.
 Branch:codex/p2-21-event-rebuild; worktree:
 C:/Users/admin/.codex/worktrees/p221-events/FinCopilot. Base22a4a51a36e7eb0e54b033233166198ce0165bc3; clean initial status. Parent P2-19 source/history,
 main and original dirty checkout are preserved. No push/merge/deployment/phase
@@ -704,3 +706,46 @@ unchanged. Closed failure summaries retain original reference timing/table
 counts and job exception/SQLSTATE/function metadata before cleanup. Independent
 clean/recovery and identity checks still run if the worker stage fails; they
 cannot turn that failure into complete-task evidence. No load check is added.
+
+## R13 full native outcomes and bounded R14 corrections
+
+Frozen9cf429e has digest2a6ec6c4acf02d53903dbdce3044616cf3ebf6f26c7f293d374974971f30f843.
+Python exits0/181.40s with1741passed/0skips and all static/repository checks above.
+Workers exit1/1482.03s:460passed/4failed in1414.33s. The unchanged supported
+Legacy100 reference passes; no legacy SQL repair is inferred or attempted.
+Failures are the positive service job, initial corrected/partial-history jobs,
+and actual broker child startup. Earlier targeted protected/manual/revocation
+cases now pass. Current full output retains all failures; no successful full
+worker receipt exists.
+
+The child `-c` probe imports the trusted test policy from the integration test
+module. A separate fresh-process import check proves pytest adds that directory
+only to its own sys.path, while the child environment lacks it. R14 explicitly
+prepends the resolved test-fixture directory to child PYTHONPATH, preserving
+runtime paths. Actual child imports/listener installation then pass. Failure-only
+startup diagnostics expose return code/closed exception names, never raw logs.
+The private service SQL listener observes every analytics-login engine, including
+the child, without changing queries/errors; it emits only SQLSTATE and allowlisted
+operation/function/class names. Sentinel-value smoke confirms no SQL/parameters/
+exception messages are emitted. Assertions and individual timeouts remain.
+
+Independent migration stage exits1/88.78s: clean1passed/3.61s, recovery1passed/
+2.99s; subsequent verify_restore database ACL equality fails before privacy
+restore. Concrete bootstrap cause: analytics gets CONNECT on the source but
+the recovery restore branch grants only app CONNECT. R14 conditionally mirrors
+CONNECT for the already-existing analytics role, preserving exact ACL comparison,
+PUBLIC revoke and absence of an unneeded receipt-worker grant. No48/49 source
+or verify_restore assertion changes are made for this environment defect.
+
+Identity exits1/0.37s before browser/resources: free disk1975111680bytes is below
+the unchanged2147483648byte minimum. Five own obsolete source checkouts (R6,
+R9–R12) are removed only after clean Git, exact resolved path, ancestor and retained
+bundle-head verification. All bundles and external private evidence remain.
+Two unused test images are removed by exact ID/tags after zero-container-reference
+checks and installed49 module SHA verification. No shared application image,
+container or volume/global prune is touched. Free space becomes2353172480bytes.
+Private cleanup records retain targets, source/image hashes and before/after size.
+
+R14 first runs exactly31 DB plus one real broker job case using a private,
+source-hashed diagnostic selector and unchanged services/guards. It cannot emit
+a464-case functional receipt; full verification follows an actual measured fix.

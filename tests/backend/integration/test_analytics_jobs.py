@@ -15,6 +15,8 @@ from fincopilot_api import analytics_read_context as readers
 from fincopilot_api import finance, financial_history, insight_rules, privacy, recurring_series
 from fincopilot_api.analytics_job_runner import AnalyticsJobPolicy, run_job
 from fincopilot_api.analytics_scope import AnalyticsQuery, select_owner
+from fincopilot_api.migrations.versions import p221_0048_analytics_job_authority as job_sql
+from fincopilot_api.migrations.versions import p221_0049_analytics_collectors as collector_sql
 from fincopilot_api.providers.contracts import ProviderTransaction
 from fincopilot_api.providers.mock import MockDataset
 from fincopilot_api.settings import load_settings
@@ -29,8 +31,8 @@ from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
 from fincopilot_financial_domain.models import BalanceInput, SourceFacts
 from fincopilot_financial_domain.money import Money
-from sqlalchemy import text
-from sqlalchemy.engine import make_url
+from sqlalchemy import event, text
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from test_analytics_history_proof import trusted_history_source as trusted_history_source
@@ -300,6 +302,49 @@ def processing_failure(error):
             break
         cause = cause.__context__
     return json.dumps(diagnostic)
+
+
+_DIAGNOSTIC_FUNCTIONS = frozenset(
+    signature.split("(", 1)[0].rsplit(".", 1)[-1]
+    for signature in (
+        *job_sql.SERVICE_FUNCTIONS,
+        *job_sql.PRIVATE_FUNCTIONS,
+        *collector_sql.CANONICAL_SIGNATURES,
+        *collector_sql.COLLECTOR_SIGNATURES,
+        "analytics_job_reconciliation_current",
+        "analytics_job_contribution_inputs",
+    )
+)
+
+
+def service_sql_error(error_context):
+    """Observe every service-engine error without changing SQL or exceptions."""
+    try:
+        if error_context.engine.url.username != "fincopilot_analytics":
+            return
+        error = error_context.sqlalchemy_exception or error_context.original_exception
+        diagnostic = json.loads(processing_failure(error))
+        diagnostic["functions"] = [
+            name.rsplit(".", 1)[-1]
+            for name in diagnostic["functions"]
+            if name.rsplit(".", 1)[-1] in _DIAGNOSTIC_FUNCTIONS
+        ]
+        # A statement is inspected only to classify fixed function names. Neither
+        # it nor its parameters, identifiers, message or connection URL is emitted.
+        names = re.findall(r"(?:app|worker)\.([a-z_]+)\s*\(", error_context.statement or "")
+        diagnostic["operations"] = sorted(set(names) & _DIAGNOSTIC_FUNCTIONS) or ["unclassified"]
+        print("P221_SERVICE_SQL_ERROR " + json.dumps(diagnostic), flush=True)
+    except Exception:
+        pass  # A diagnostic must never replace the original database failure.
+
+
+@pytest.fixture(autouse=True)
+def service_sql_diagnostic():
+    event.listen(Engine, "handle_error", service_sql_error)
+    try:
+        yield
+    finally:
+        event.remove(Engine, "handle_error", service_sql_error)
 
 
 async def committed_insight(context, selected, captured):
