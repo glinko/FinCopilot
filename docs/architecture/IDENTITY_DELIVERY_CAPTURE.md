@@ -88,3 +88,12 @@ component/configuration after revoking authority. No shared realm/data reset.
 ## Current prepared-source checkpoint
 
 Source c4809e4 passes actual native L0 Python/repository checks:1933units, zero skips and MyPy216sources. [Minimized L0 evidence](../implementation/phase-02/reports/P2-39_L0_EVIDENCE.json) is explicitly not actual SMTP/issuer/L1 evidence. The private component has not started; the separate resource question remains pending. Runtime/tests in the local task remain frozen while only this checkpoint metadata is updated.
+
+The maintainer subsequently authorized the single temporary component on
+2026-12-12. The historical launch checkpoint above is superseded by the explicit
+decision in the resource proposal. The owned identity verifier selects it only
+with `--capture-delivery`, after the unchanged default catalog/browser regression.
+Normal verification is still performed by Keycloak; configuration is restored
+and the component removed on success or failure. Source-bound actual observations
+belong in the task report and must distinguish a passing carrier from compliance
+with every issuer-semantic acceptance criterion.

@@ -6,7 +6,7 @@ import { basename, dirname, isAbsolute, join } from "node:path";
 const ACTION_PATH = "/realms/fincopilot-dev/login-actions/action-token";
 const QUERY_FIELDS = new Set(["key", "client_id", "tab_id", "client_data", "execution", "auth_session_id"]);
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const PROBE_STAGES = new Set(["begin", "capture_only", "tampered", "verified", "repeat_login", "reused", "resend", "resend_old", "another_browser", "expiry", "transport", "cleanup", "complete"]);
+const PROBE_STAGES = new Set(["begin", "capture_only", "tampered", "verified", "repeat_login", "reused", "resend", "resend_old", "another_browser", "expiry", "transport", "remaining", "cleanup", "complete"]);
 const OBSERVATIONS = {
   capture_alone: ["unverified_and_unenrolled"], wrong_capture_scope: ["denied"],
   tampered_action: ["rejected_without_verification"], normal_verification: ["verified_without_membership"],
@@ -14,14 +14,18 @@ const OBSERVATIONS = {
   resend_cooldown: ["new_message_denied"], old_action_after_resend: ["verified", "not_verified"],
   another_browser: ["confirmation_then_verified", "confirmation_without_verification", "verified_without_confirmation", "not_verified"],
   expired_action: ["rejected_without_verification"],
+  primary_action_email_verified: [true, false], primary_action_local_admission: [true, false],
+  primary_action_page: ["application_today", "application_login", "application_callback", "application_other", "issuer_confirmation", "issuer_info", "issuer_login", "issuer_restart", "issuer_error", "issuer_other", "unexpected_origin"],
+  primary_completion_flow: ["direct_callback", "confirmation_then_callback", "continue_then_callback", "authenticated_navigation", "explicit_signin"],
 };
 const TRANSPORT = ["wrong_authority_denied", "smtp_wrong_password_denied", "unknown_alias_denied", "oversized_message_denied", "smtp_capture_sent", "wrong_scope_denied", "smtp_capture_roundtrip", "expired_capture_denied", "internal_only", "no_host_ports"];
+const REMAINING = ["delay_bounded", "drop_unknown_no_capture", "failure_unavailable_no_capture", "rate_limit_bounded", "unknown_bounded_no_capture", "aggregate_attempt_budget_enforced", "concurrent_issue_bounded", "guess_budget_across_connections", "production_config_rejected_before_bind", "real_mode_unavailable_without_fallback"];
 const failure = () => new Error("Private identity capture check failed");
 function check(value) { if (!value) throw failure(); }
 
-export function captureObservationEvidence(probeStage, complete, observations, transportChecks) {
+export function captureObservationEvidence(probeStage, complete, observations, transportChecks, remainingChecks = {}) {
   check(PROBE_STAGES.has(probeStage) && typeof complete === "boolean");
-  const safeObservations = {}, safeTransport = {};
+  const safeObservations = {}, safeTransport = {}, safeRemaining = {};
   for (const [name, value] of Object.entries(observations)) {
     check(Object.hasOwn(OBSERVATIONS, name) && OBSERVATIONS[name].includes(value));
     safeObservations[name] = value;
@@ -30,11 +34,17 @@ export function captureObservationEvidence(probeStage, complete, observations, t
     check(TRANSPORT.includes(name) && typeof value === "boolean");
     safeTransport[name] = value;
   }
+  for (const [name, value] of Object.entries(remainingChecks)) {
+    check(REMAINING.includes(name) && typeof value === "boolean");
+    safeRemaining[name] = value;
+  }
   if (complete) {
     check(probeStage === "complete" && Object.keys(safeObservations).length === Object.keys(OBSERVATIONS).length);
+    check(safeObservations.primary_action_email_verified === true && safeObservations.primary_action_local_admission === true && safeObservations.primary_action_page === "application_today");
     check(TRANSPORT.every(name => safeTransport[name] === true));
+    check(REMAINING.every(name => safeRemaining[name] === true));
   }
-  return { probe_stage: probeStage, complete, observations: safeObservations, transport_checks: safeTransport };
+  return { probe_stage: probeStage, complete, observations: safeObservations, transport_checks: safeTransport, remaining_checks: safeRemaining };
 }
 
 function observationJournal(diagnosticPath) {
@@ -55,7 +65,7 @@ function observationJournal(diagnosticPath) {
         check(currentParent.isDirectory() && !currentParent.isSymbolicLink() && currentParent.uid === process.getuid() && (currentParent.mode & 0o777) === 0o700 && currentParent.ino === parent.ino && currentParent.dev === parent.dev);
         check(current.isFile() && !current.isSymbolicLink() && current.uid === process.getuid() && (current.mode & 0o777) === 0o600);
         check(current.ino === initial.ino && current.dev === initial.dev && held.ino === initial.ino && held.dev === initial.dev);
-        const safe = captureObservationEvidence(value.probe_stage, value.complete, value.observations, value.transport_checks);
+        const safe = captureObservationEvidence(value.probe_stage, value.complete, value.observations, value.transport_checks, value.remaining_checks);
         ftruncateSync(fd, 0);
         writeSync(fd, JSON.stringify(safe), 0, "utf8");
         fsyncSync(fd);
@@ -84,6 +94,51 @@ export function validateVerificationUrl(value, issuer = "http://localhost:18080"
     check(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(url.searchParams.get("key") ?? ""));
     return url.href;
   } catch { throw failure(); }
+}
+
+export function validateOwnedLoginContinuation(value) {
+  try {
+    check(typeof value === "string" && value.length <= 16384 && !/[\u0000-\u0020\u007f]/.test(value));
+    const url = new URL(value, "http://localhost:18080");
+    check(!url.username && !url.password && !url.hash);
+    const allowed = new Set();
+    if (url.origin === "http://localhost:13000") {
+      check(["/api/auth/login", "/login", "/today"].includes(url.pathname));
+      if (url.pathname === "/api/auth/login") {
+        allowed.add("mode"); allowed.add("return_to");
+      }
+    } else {
+      check(url.origin === "http://localhost:18080");
+      check(["authenticate", "required-action", "restart"].some(path => url.pathname === "/realms/fincopilot-dev/login-actions/" + path));
+      for (const name of ["session_code", "execution", "client_id", "tab_id", "client_data", "skip_logout", "auth_session_id"]) allowed.add(name);
+      check(url.searchParams.get("client_id") === "fincopilot-bff");
+    }
+    const seen = new Set();
+    for (const [name, content] of url.searchParams) {
+      check(allowed.has(name) && !seen.has(name) && content.length > 0 && content.length <= 8192 && !/[\u0000-\u0020\u007f]/.test(content));
+      seen.add(name);
+    }
+    if (url.origin === "http://localhost:13000") {
+      check(!url.searchParams.has("mode") || url.searchParams.get("mode") === "login");
+      check(!url.searchParams.has("return_to") || url.searchParams.get("return_to") === "/today");
+    }
+    return url.href;
+  } catch { throw failure(); }
+}
+
+export function actionPageCategory(value, features = {}) {
+  try {
+    const url = new URL(value);
+    if (url.origin === "http://localhost:13000") {
+      return url.pathname === "/today" ? "application_today" : url.pathname === "/login" ? "application_login" : url.pathname === "/api/auth/callback" ? "application_callback" : "application_other";
+    }
+    if (url.origin !== "http://localhost:18080") return "unexpected_origin";
+    if (features.error) return "issuer_error";
+    if (features.confirmation) return "issuer_confirmation";
+    if (features.login) return "issuer_login";
+    if (features.restart) return "issuer_restart";
+    return features.info ? "issuer_info" : "issuer_other";
+  } catch { return "unexpected_origin"; }
 }
 
 function unescapeHtml(value) {
@@ -179,7 +234,7 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
   const contexts = [];
   const rpc = (op, extra = {}, denied = false) => {
     const result = spawnSync("python3", [input.capture_control], {
-      input: JSON.stringify({ op, ...extra }), encoding: "utf8", timeout: op === "transport_checks" ? 90000 : 60000, maxBuffer: 262144,
+      input: JSON.stringify({ op, ...extra }), encoding: "utf8", timeout: ["transport_checks", "remaining_checks"].includes(op) ? 90000 : 60000, maxBuffer: 262144,
     });
     check(result.status === 0 && result.stdout.length <= 262144);
     let value;
@@ -265,11 +320,101 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
   };
   const observations = {};
   const transportChecks = {};
+  const remainingChecks = {};
   let originalError = null, started = false, probeStage = "begin";
   const journal = observationJournal(input.diagnostic_path);
-  const save = (complete = false) => journal.save(captureObservationEvidence(probeStage, complete, observations, transportChecks));
+  const save = (complete = false) => journal.save(captureObservationEvidence(probeStage, complete, observations, transportChecks, remainingChecks));
   const advance = (value, label) => { probeStage = value; stage(label); save(); };
   const observe = (name, value) => { observations[name] = value; save(); };
+  const confirmationLink = async page => {
+    const candidates = page.locator("#kc-info-message a");
+    const selected = [];
+    for (let i = 0; i < await candidates.count(); i++) {
+      try {
+        validateVerificationUrl(new URL(await candidates.nth(i).getAttribute("href"), issuer).href, issuer);
+        selected.push(candidates.nth(i));
+      } catch { /* Never follow an unapproved informational link. */ }
+    }
+    check(selected.length <= 1);
+    return selected[0] ?? null;
+  };
+  const primarySnapshot = async (actor, view) => {
+    const state = actorState(actor);
+    const admission = await api(view.appPage, "/api/auth/session");
+    check([200, 401].includes(admission.status));
+    const confirmation = await confirmationLink(view.page);
+    const category = actionPageCategory(view.page.url(), {
+      confirmation: confirmation !== null,
+      error: await view.page.locator("#kc-error-message").count() > 0,
+      info: await view.page.locator("#kc-info-message").count() > 0,
+      login: await view.page.locator("#kc-form-login").count() > 0,
+      restart: await view.page.locator("#loginContinueLink, #loginRestartLink").count() > 0,
+    });
+    observe("primary_action_email_verified", state.email_verified === true);
+    observe("primary_action_local_admission", admission.status === 200);
+    observe("primary_action_page", category);
+    if (admission.status === 200) check(state.local_user_id === admission.data.user.id && state.subject === view.subject && admission.data.active_tenant === null);
+    return { state, admitted: admission.status === 200, category, confirmation };
+  };
+  const fillNormalLogin = async (page, actor) => {
+    if (await page.locator("#username").count()) {
+      validateOwnedLoginContinuation(await page.locator("#kc-form-login").getAttribute("action"));
+      await page.locator("#username").fill(actor.username);
+      await page.locator("#password").fill(input.registration_password);
+      await page.locator("#kc-login").click();
+    }
+  };
+  const finishPrimaryAction = async (actor, view, link) => {
+    let flow = "direct_callback";
+    await view.page.goto(link);
+    let current = await primarySnapshot(actor, view);
+    try {
+      // The genuine issuer may require confirmation even in this context.
+      for (let i = 0; !current.state.email_verified && current.confirmation && i < 2; i++) {
+        await current.confirmation.click();
+        flow = "confirmation_then_callback";
+        current = await primarySnapshot(actor, view);
+      }
+      check(current.state.email_verified === true);
+      if (!current.admitted && current.category !== "application_callback") {
+        let followed = false;
+        for (const selector of ["#loginContinueLink", "#loginRestartLink", "#kc-info-message a"]) {
+          const links = view.page.locator(selector);
+          for (let i = 0; i < await links.count(); i++) {
+            try { validateOwnedLoginContinuation(await links.nth(i).getAttribute("href")); }
+            catch { continue; }
+            await links.nth(i).click();
+            await fillNormalLogin(view.page, actor);
+            flow = "continue_then_callback";
+            followed = true;
+            break;
+          }
+          if (followed) break;
+        }
+        current = await primarySnapshot(actor, view);
+        if (!current.admitted && current.category !== "application_callback") {
+          // A verified contact is not itself an OIDC callback. Start an ordinary
+          // user login instead of fabricating a callback or issuer claims.
+          await view.page.goto(origin + "/api/auth/login");
+          await fillNormalLogin(view.page, actor);
+          flow = "explicit_signin";
+          current = await primarySnapshot(actor, view);
+        }
+      }
+      if (current.admitted && current.category !== "application_today") {
+        await view.page.goto(origin + "/today");
+        flow = "authenticated_navigation";
+        await primarySnapshot(actor, view);
+      }
+      const principal = await verifiedSession(actor, view.page, view.subject);
+      await primarySnapshot(actor, view);
+      observe("primary_completion_flow", flow);
+      return principal;
+    } catch (error) {
+      await primarySnapshot(actor, view).catch(() => {});
+      throw error;
+    }
+  };
   try {
     advance("begin", "identity capture private component begin");
     started = true;
@@ -296,8 +441,7 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     observe("tampered_action", "rejected_without_verification");
 
     advance("verified", "identity capture normal verifier and real OIDC completion");
-    await primary.page.goto(primaryLink);
-    const principal = await verifiedSession(actors.primary, primary.page, primary.subject);
+    const principal = await finishPrimaryAction(actors.primary, primary, primaryLink);
     observe("normal_verification", "verified_without_membership");
 
     advance("repeat_login", "identity capture repeated login keeps canonical identity");
@@ -371,6 +515,11 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     const transport = rpc("transport_checks");
     check(Object.keys(transport).sort().join(",") === ["ok", ...TRANSPORT].sort().join(","));
     for (const name of TRANSPORT) { check(transport[name] === true); transportChecks[name] = true; save(); }
+
+    advance("remaining", "identity capture actual failure abuse and configuration guards");
+    const remaining = rpc("remaining_checks");
+    check(Object.keys(remaining).sort().join(",") === ["ok", ...REMAINING].sort().join(","));
+    for (const name of REMAINING) { check(remaining[name] === true); remainingChecks[name] = true; save(); }
   } catch (error) { originalError = error; }
   finally {
     for (const value of contexts.reverse()) await value.close().catch(() => {});
@@ -385,5 +534,5 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     finally { journal.close(); }
   }
   if (originalError) throw originalError;
-  return { passed: true, observations, transport_checks: transportChecks };
+  return { passed: true, observations, transport_checks: transportChecks, remaining_checks: remainingChecks };
 }

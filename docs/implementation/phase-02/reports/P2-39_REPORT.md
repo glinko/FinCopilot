@@ -220,3 +220,75 @@ all five changed Python runtime/harness/test files. Three new real-protocol case
 cover lowercase/mixed-case MAIL/FROM/SIZE and deny a changed sender. Full unit
 inventory is2012 collected cases (collection is not a full-suite pass). The next
 native carrier runs that complete inventory and preserves original failed stages.
+
+### First approved native carrier
+
+Frozen source `36fa4d37df532d451cae51b217dbece04ae74827` is prepared in
+`/srv/fincopilot/p239-l1-r1-verification`. Actual full Python CI passes2012 unit
+cases with zero skips, exit0/170.02s; browser contracts pass17 cases, exit0/0.27s;
+OpenAPI `--check` passes, exit0/4.53s. Dependencies are reused only after byte checks
+of pinned manifests/workspace package inputs; no dependency installer, schema or
+shared runtime mutation. Actual identity/capture integration is still running at
+this checkpoint and is not yet counted as passing.
+
+Criterion-level peer review identified remaining assigned L1 coverage for trusted
+delivery failures, bounded aggregate abuse and negative release startup. A second
+local candidate adds fixed authenticated simulation/counter controls in the SAME
+temporary component, without resetting its inbox/lease/attempt/failure budgets.
+Only metadata counters are observable, under current authority and the existing
+lock. Remaining probes run after genuine verification and before final cleanup;
+exhaustion is last and authenticated close remains available. Production/real
+negative entrypoint checks execute inside an existing owned container, never as
+a deployed production profile. This is completion of MR-06/11/15, not another
+task, an additional component or a load test. The first native source stays frozen.
+
+The second candidate passes254 focused Python tests in2.23s, Ruff/format on all
+five changed Python files and17 Node contracts in340.93ms. Its complete inventory
+is2044 collected Python tests; native execution is still pending. The actual idle
+cleanup oracle reads non-purging metadata counters before the existing30-second
+wait and again BEFORE any expired read, requiring disposal independently from
+read-triggered cleanup. Actual faults use one fixed component exec, at most four
+concurrent connections and the same32-entry lifetime budget. These functional
+boundary checks do not measure throughput, capacity or a production SLA.
+
+### First actual L1 failure retained
+
+R1 identity/capture carrier exits1 after612.06s. Its original sanitized failure is
+`identity capture normal verifier and real OIDC completion ... TimeoutError`.
+The private closed journal is `probe_stage=verified, complete=false`: real SMTP
+capture, no verification/admission from capture alone, cross-scope denial and
+tampered-token rejection passed before the normal-link callback wait failed.
+Normal verification/canonical UUID, resend, expiry and later transport checks are
+NOT passing evidence from this run. A trailing issuer `invalid token` event also
+occurred during the intentional tamper case and is not proof of the normal-link
+failure's cause. Inspect the genuine confirmation/continue flow rather than
+change verifier settings or increase request/SQL timeouts.
+
+The nonce-owned temporary component and six fixture services were removed;
+the six original shared review services remain healthy. Keep the original failed
+source/status/log and minimized observations. The next candidate also records
+closed lifecycle/log-check status on failure so a preceding browser exception
+cannot conceal an independent cleanup or secret-log check failure.
+
+The checked source binding, XML/log hashes, original stage exits and partial
+closed observations are preserved in [R1 evidence](P2-39_L1_R1_EVIDENCE.json).
+
+### Follow-up candidate for actual confirmation
+
+Pinned issuer source permits a confirmation/info/continue screen instead of an
+immediate OIDC callback. The browser now handles only fixed trusted issuer action
+links, observes actual verification/admission/coarse page category before waits,
+and performs an ordinary explicit login when a verified contact has no application
+session. It never constructs a callback, supplies claims or sets emailVerified.
+Only real OIDC completion with the same subject/canonical UUID, no active tenant
+and zero memberships can count as success. The private journal retains closed
+observations on error; these are not silently promoted into a passing summary.
+
+Final local candidate:267 focused Python tests pass1.92s; all five changed Python
+files pass Ruff/format;19 Node contracts pass281.50ms, including strict continuation
+targets and secret-free coarse diagnostics. One interim old Node proof fixture
+lacked the four newly mandatory primary observations and was correctly refused
+(16/17); its valid fixture and partial/false-result negatives were updated before
+the19-case pass. Python peers independently pass267 tests and collect2057 full
+unit cases; collection alone is not native full-suite evidence. Native R2 remains
+pending at this source checkpoint; R1's failure is retained unchanged.

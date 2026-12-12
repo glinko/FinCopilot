@@ -62,7 +62,7 @@ class Writer:
         return ("127.0.0.1", 0) if name == "peername" else default
 
 
-def setup(**capture_options):
+def setup(*, sleep=None, **capture_options):
     capture = config(**capture_options)
     configured = ProtocolConfig(
         capture=capture,
@@ -71,7 +71,8 @@ def setup(**capture_options):
         smtp_password=new_capture_authority(),
     )
     clock = Clock()
-    return CaptureProtocol(configured, clock=clock), configured, binding(capture), clock
+    extra = {"sleep": sleep} if sleep is not None else {}
+    return CaptureProtocol(configured, clock=clock, **extra), configured, binding(capture), clock
 
 
 async def command(protocol, configured, op, **arguments):
@@ -735,3 +736,184 @@ async def test_smtp_keyword_case_compatibility_does_not_casefold_the_fixed_sende
     writer = await smtp(protocol, data)
     assert any(code >= 400 for code in codes(writer))
     assert await ids(protocol, configured, bound) == []
+
+
+async def simulation(protocol, configured, kind):
+    reply = await command(protocol, configured, "simulate", kind=kind)
+    assert reply.get("ok") is True and set(reply) <= {"ok", "kind"}
+    if "kind" in reply:
+        assert reply["kind"] == kind
+
+
+async def private_stats(protocol, configured):
+    reply = await command(protocol, configured, "stats")
+    assert set(reply) == {
+        "ok",
+        "used_attempts",
+        "remaining_attempts",
+        "limit",
+        "current_capture_count",
+        "outcome_counts",
+    }
+    assert reply["ok"] is True
+    assert all(type(reply[name]) is int for name in reply if name not in {"ok", "outcome_counts"})
+    assert set(reply["outcome_counts"]) == {"captured", "unknown", "unavailable", "rate_limited"}
+    assert all(type(value) is int and value >= 0 for value in reply["outcome_counts"].values())
+    assert sum(reply["outcome_counts"].values()) == reply["used_attempts"]
+    assert reply["used_attempts"] + reply["remaining_attempts"] == reply["limit"]
+    return reply
+
+
+async def test_statistics_do_not_hide_expired_retained_content_from_idle_cleanup_oracle():
+    protocol, configured, bound, clock, alias = await registered()
+    await smtp(protocol, envelope(configured, alias))
+    request_id = (await ids(protocol, configured, bound))[0]
+    assert (await private_stats(protocol, configured))["current_capture_count"] == 1
+    clock.advance(121)
+    # Observe physical retention before any read/status operation can purge it.
+    expired = await private_stats(protocol, configured)
+    assert expired["current_capture_count"] == 1 and expired["used_attempts"] == 1
+    assert await protocol.cleanup_tick() is True
+    cleaned = await private_stats(protocol, configured)
+    assert cleaned["current_capture_count"] == 0 and cleaned["used_attempts"] == 1
+    assert_denied(
+        await command(
+            protocol,
+            configured,
+            "read",
+            binding=bound.model_dump(mode="json"),
+            request_id=request_id,
+        )
+    )
+
+
+@pytest.mark.parametrize("kind", ["capture", "delay", "drop", "failure", "rate_limit", "unknown"])
+async def test_trusted_fixed_simulations_keep_one_inbox_and_truthful_smtp_results(kind):
+    sleeps = []
+
+    async def sleep(seconds):
+        sleeps.append(seconds)
+
+    protocol, configured, bound, _, alias = await registered(sleep=sleep)
+    initial = await private_stats(protocol, configured)
+    assert initial["used_attempts"] == initial["current_capture_count"] == 0
+    await simulation(protocol, configured, kind)
+    writer = await smtp(protocol, envelope(configured, alias))
+    after = await private_stats(protocol, configured)
+    assert after["used_attempts"] == 1 and after["remaining_attempts"] == after["limit"] - 1
+    outcome = {
+        "capture": "captured",
+        "delay": "captured",
+        "drop": "unknown",
+        "failure": "unavailable",
+        "rate_limit": "rate_limited",
+        "unknown": "unknown",
+    }[kind]
+    assert after["outcome_counts"][outcome] == 1
+    if kind in {"capture", "delay"}:
+        assert codes(writer)[-2] == 250 and after["current_capture_count"] == 1
+        assert len(await ids(protocol, configured, bound)) == 1
+    else:
+        assert 451 in codes(writer) and after["current_capture_count"] == 0
+        assert await ids(protocol, configured, bound) == []
+    assert sleeps == ([1] if kind == "delay" else [])
+    await simulation(protocol, configured, "capture")
+    final = await private_stats(protocol, configured)
+    assert (
+        final["used_attempts"] == 1 and final["remaining_attempts"] == after["remaining_attempts"]
+    )
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"kind": "real"},
+        {"kind": "production"},
+        {"kind": []},
+        {"kind": None},
+        {"kind": "delay", "delay_seconds": 3600},
+        {"kind": "rate_limit", "retry_after_seconds": 3600},
+        {"kind": "capture", "binding": {}},
+    ],
+)
+async def test_simulation_control_never_accepts_live_mode_unbounded_policy_or_scope_overrides(
+    extra,
+):
+    protocol, configured, _, _ = setup()
+    assert_denied(await command(protocol, configured, "simulate", **extra))
+    state = await private_stats(protocol, configured)
+    assert state["used_attempts"] == 0
+
+
+async def test_simulation_and_statistics_require_private_authority_and_exact_fields():
+    protocol, configured, _, _ = setup()
+    for operation, extra in (("simulate", {"kind": "capture"}), ("stats", {})):
+        assert_denied(
+            await protocol.control_command(
+                {"op": operation, "authority": new_capture_authority().get_secret_value(), **extra}
+            )
+        )
+    assert_denied(await command(protocol, configured, "stats", actor_id=str(uuid4())))
+    assert (await private_stats(protocol, configured))["used_attempts"] == 0
+
+
+async def test_attempt_budget_survives_mode_changes_and_reissue_and_cleanup_still_works():
+    protocol, configured, bound, _, alias = await registered(max_records=2)
+    await simulation(protocol, configured, "failure")
+    assert 451 in codes(await smtp(protocol, envelope(configured, alias)))
+    await simulation(protocol, configured, "capture")
+    assert codes(await smtp(protocol, envelope(configured, alias)))[-2] == 250
+    exhausted = await private_stats(protocol, configured)
+    assert exhausted["used_attempts"] == exhausted["limit"] == 2
+    assert exhausted["remaining_attempts"] == 0
+    new_binding = bound.model_copy(update={"attempt_id": uuid4(), "generation": uuid4()})
+    new_alias = "owned-" + uuid4().hex + "@example.invalid"
+    assert await command(
+        protocol,
+        configured,
+        "register",
+        binding=new_binding.model_dump(mode="json"),
+        recipient=new_alias,
+    ) == {"ok": True}
+    await simulation(protocol, configured, "drop")
+    assert 451 in codes(await smtp(protocol, envelope(configured, new_alias)))
+    after = await private_stats(protocol, configured)
+    assert after["used_attempts"] == 2 and after["remaining_attempts"] == 0
+    assert await command(protocol, configured, "close") == {"ok": True}
+    assert_denied(await command(protocol, configured, "stats"))
+
+
+async def test_changing_simulation_during_delay_keeps_each_attempts_original_outcome_and_budget():
+    entered, resume = asyncio.Event(), asyncio.Event()
+
+    async def sleep(seconds):
+        assert seconds == 1
+        entered.set()
+        await resume.wait()
+
+    protocol, configured, _, _, alias = await registered(sleep=sleep)
+    await simulation(protocol, configured, "delay")
+    pending = asyncio.create_task(smtp(protocol, envelope(configured, alias)))
+    await entered.wait()
+    await simulation(protocol, configured, "failure")
+    resume.set()
+    first = await pending
+    assert codes(first)[-2] == 250
+    second = await smtp(protocol, envelope(configured, alias))
+    assert 451 in codes(second)
+    state = await private_stats(protocol, configured)
+    assert state["used_attempts"] == 2 and state["current_capture_count"] == 1
+
+
+async def test_simulation_changes_cannot_reset_the_private_control_guess_budget():
+    protocol, configured, _, _ = setup()
+    await simulation(protocol, configured, "unknown")
+    for _ in range(32):
+        assert_denied(
+            await protocol.control_command(
+                {"op": "stats", "authority": new_capture_authority().get_secret_value()}
+            )
+        )
+    assert_denied(await command(protocol, configured, "simulate", kind="capture"))
+    assert_denied(await command(protocol, configured, "stats"))
+    assert await command(protocol, configured, "close") == {"ok": True}

@@ -1,0 +1,50 @@
+{
+  "source_binding": {
+    "source_commit": "36fa4d37df532d451cae51b217dbece04ae74827",
+    "source_digest": "054a8b0fafc182c1202e21327735ba4f1adc89e5b1d886112e0b9eac5eaef548"
+  },
+  "complete": false,
+  "finished": true,
+  "stages": [
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 170.02
+    },
+    {
+      "name": "browser-contracts",
+      "exit": 0,
+      "seconds": 0.27
+    },
+    {
+      "name": "openapi",
+      "exit": 0,
+      "seconds": 4.53
+    },
+    {
+      "name": "identity-capture",
+      "exit": 1,
+      "seconds": 612.06
+    }
+  ],
+  "scope": "P2-39 owned L0/L1; one approved temporary internal capture; no public deployment or external delivery",
+  "unit_cases": 2012,
+  "skipped": 0,
+  "unit_xml_sha256": "2427ecfdb2341d08db83be4b6558508882e928e55f7a0abdaf1d39dfd78b2770",
+  "identity_log_sha256": "217bc82fd373aa8217a17bc83a7c0e6ccc109731eb84f1a76e762e68eee5b08d",
+  "minimized_observations": {
+    "probe_stage": "verified",
+    "complete": false,
+    "observations": {
+      "capture_alone": "unverified_and_unenrolled",
+      "wrong_capture_scope": "denied",
+      "tampered_action": "rejected_without_verification"
+    },
+    "transport_checks": {}
+  },
+  "owned_fixture_cleanup_verified": true,
+  "issuer_normal_verification_result": "not_established_callback_wait_failed",
+  "all_required_L1_cases_passed": false,
+  "external_delivery": false,
+  "load_tests": "deferred"
+}

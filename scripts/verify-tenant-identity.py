@@ -17,6 +17,7 @@ import secrets
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from uuid import uuid4
@@ -184,7 +185,28 @@ def validated_capture_summary(value):
             "not_verified",
         },
         "expired_action": {"rejected_without_verification"},
+        "primary_action_page": {
+            "application_today",
+            "application_login",
+            "application_callback",
+            "application_other",
+            "issuer_confirmation",
+            "issuer_info",
+            "issuer_login",
+            "issuer_restart",
+            "issuer_error",
+            "issuer_other",
+            "unexpected_origin",
+        },
+        "primary_completion_flow": {
+            "direct_callback",
+            "confirmation_then_callback",
+            "continue_then_callback",
+            "authenticated_navigation",
+            "explicit_signin",
+        },
     }
+    boolean_observations = {"primary_action_email_verified", "primary_action_local_admission"}
     transport = {
         "wrong_authority_denied",
         "smtp_wrong_password_denied",
@@ -197,16 +219,34 @@ def validated_capture_summary(value):
         "internal_only",
         "no_host_ports",
     }
+    remaining = {
+        "delay_bounded",
+        "drop_unknown_no_capture",
+        "failure_unavailable_no_capture",
+        "rate_limit_bounded",
+        "unknown_bounded_no_capture",
+        "aggregate_attempt_budget_enforced",
+        "concurrent_issue_bounded",
+        "guess_budget_across_connections",
+        "production_config_rejected_before_bind",
+        "real_mode_unavailable_without_fallback",
+    }
     try:
         assert isinstance(value, dict) and set(value) == {
             "passed",
             "observations",
             "transport_checks",
+            "remaining_checks",
         }
-        assert value["passed"] is True and set(value["observations"]) == set(allowed)
+        assert value["passed"] is True
+        assert set(value["observations"]) == set(allowed) | boolean_observations
         assert all(value["observations"][key] in choices for key, choices in allowed.items())
+        assert all(value["observations"][key] is True for key in boolean_observations)
+        assert value["observations"]["primary_action_page"] == "application_today"
         assert set(value["transport_checks"]) == transport
         assert all(value["transport_checks"][key] is True for key in transport)
+        assert set(value["remaining_checks"]) == remaining
+        assert all(value["remaining_checks"][key] is True for key in remaining)
     except Exception:
         raise S.StackError("Missing or unsafe owned identity capture evidence") from None
     return value
@@ -877,12 +917,18 @@ print('ok')
                 flush=True,
             )
         finally:
+            original_failure = sys.exc_info()[0] is not None
             capture_cleanup_failed = False
             if capture is not None:
                 try:
                     capture.close()
                 except Exception:
                     capture_cleanup_failed = True
+                print(
+                    "IDENTITY_CAPTURE_LIFECYCLE "
+                    + json.dumps(capture.lifecycle_proof(), sort_keys=True),
+                    flush=True,
+                )
             ownership()
             compose("down", "--timeout", "15", timeout=60)
             if S.docker(
@@ -893,7 +939,7 @@ print('ok')
                 "Removed only disposable identity resources; shared realm/users/DB/runtime untouched.",
                 flush=True,
             )
-            if capture_cleanup_failed:
+            if capture_cleanup_failed and not original_failure:
                 raise S.StackError("Owned identity capture cleanup could not be verified")
 
 

@@ -133,6 +133,7 @@ class CaptureProtocol:
         self._handler_writers: dict[asyncio.Task[Any], _Writer] = {}
         self._auth_failures = 0
         self._control_failures = 0
+        self._simulation = config.simulation
         self._closing = False
         self.closed = asyncio.Event()
         self.inbox = CaptureInbox(
@@ -180,6 +181,8 @@ class CaptureProtocol:
                 "consume": {"op", "authority", "binding", "request_id"},
                 "revoke": {"op", "authority", "binding"},
                 "close": {"op", "authority"},
+                "simulate": {"op", "authority", "kind"},
+                "stats": {"op", "authority"},
             }
             if not isinstance(operation, str) or operation not in fields:
                 raise CaptureDenied("Capture access is unavailable")
@@ -198,6 +201,43 @@ class CaptureProtocol:
                 return {"ok": True}
             if self._closing:
                 raise CaptureDenied("Capture access is unavailable")
+            if operation == "simulate":
+                simulation = CaptureSimulation(
+                    kind=payload["kind"],
+                    delay_seconds=1 if payload["kind"] == "delay" else 0,
+                    retry_after_seconds=1,
+                )
+                # The trusted fixture may change transport only. The same inbox,
+                # leases, attempt tombstones and aggregate budgets are retained.
+                async with self.inbox._lock:
+                    self.inbox._active(authority)
+                    self._simulation = simulation
+                return {"ok": True, "kind": simulation.kind}
+            if operation == "stats":
+                async with self.inbox._lock:
+                    # Observe disposal without making the observation itself
+                    # purge expired content. The owned timer remains responsible.
+                    self.inbox._authenticate(authority)
+                    now = self.inbox._now()
+                    if self.inbox._closed or now >= self.inbox._deadline:
+                        raise CaptureDenied("Capture access is unavailable")
+                    used = len(self.inbox._entries)
+                    return {
+                        "ok": True,
+                        "used_attempts": used,
+                        "remaining_attempts": self.config.capture.max_records - used,
+                        "limit": self.config.capture.max_records,
+                        "current_capture_count": sum(
+                            entry.content is not None for entry in self.inbox._entries.values()
+                        ),
+                        "outcome_counts": {
+                            outcome: sum(
+                                entry.result.outcome == outcome
+                                for entry in self.inbox._entries.values()
+                            )
+                            for outcome in ("captured", "unknown", "unavailable", "rate_limited")
+                        },
+                    }
             if operation == "register":
                 binding = CaptureBinding.model_validate(payload["binding"])
                 alias = payload["recipient"]
@@ -400,7 +440,7 @@ class CaptureProtocol:
             expires_at=min(binding.expires_at, self._deadline),
         )
         port = self.inbox.delivery_port(
-            binding, authority=self.config.authority, simulation=self.config.simulation
+            binding, authority=self.config.authority, simulation=self._simulation
         )
         result = await port.send(
             request, recipient=SecretStr(alias), content=SecretStr(data.decode("utf-8"))

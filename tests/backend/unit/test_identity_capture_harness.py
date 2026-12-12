@@ -191,7 +191,7 @@ def test_capture_inspection_refuses_shared_real_missing_or_foreign_instance_envi
         validate(item)
 
 
-@pytest.mark.parametrize("operation", ["begin", "transport_checks", "finish"])
+@pytest.mark.parametrize("operation", ["begin", "transport_checks", "remaining_checks", "finish"])
 def test_only_closed_parameterless_lifecycle_operations_are_accepted(operation):
     value = {"op": operation}
     assert HARNESS.validate_command(value) == value
@@ -212,6 +212,10 @@ def test_issuer_profile_selection_is_a_fixed_case_not_arbitrary_configuration(mo
         {"op": "set_email_verified", "value": True},
         {"op": "profile", "mode": "production"},
         {"op": "profile", "mode": "normal", "ttl": 3600},
+        {"op": "remaining_checks", "kind": "capture"},
+        {"op": "remaining_checks", "attempt_budget": 1000},
+        {"op": "simulate", "kind": "drop"},
+        {"op": "stats"},
         {"op": "begin", "host": "https://other.example.invalid"},
         {"op": "finish", "argv": ["--all"]},
         {"op": "register", "actor_handle": "../../other", "purpose": "email_verification"},
@@ -416,6 +420,10 @@ def summary():
             "wrong_capture_scope": "denied",
             "tampered_action": "rejected_without_verification",
             "normal_verification": "verified_without_membership",
+            "primary_action_email_verified": True,
+            "primary_action_local_admission": True,
+            "primary_action_page": "application_today",
+            "primary_completion_flow": "confirmation_then_callback",
             "repeat_login": "same_uuid_without_membership",
             "reused_action": "already_verified_without_new_membership",
             "resend_cooldown": "new_message_denied",
@@ -436,6 +444,21 @@ def summary():
                 "expired_capture_denied",
                 "internal_only",
                 "no_host_ports",
+            )
+        },
+        "remaining_checks": {
+            key: True
+            for key in (
+                "delay_bounded",
+                "drop_unknown_no_capture",
+                "failure_unavailable_no_capture",
+                "rate_limit_bounded",
+                "unknown_bounded_no_capture",
+                "aggregate_attempt_budget_enforced",
+                "concurrent_issue_bounded",
+                "guess_budget_across_connections",
+                "production_config_rejected_before_bind",
+                "real_mode_unavailable_without_fallback",
             )
         },
     }
@@ -461,6 +484,17 @@ def test_default_identity_carrier_is_opt_in_and_minimized_observations_preserve_
         "missing",
         "truthy_int",
         "transport_int",
+        "remaining_private",
+        "remaining_missing",
+        "remaining_false",
+        "remaining_int",
+        "primary_bool_int",
+        "primary_bool_string",
+        "primary_page",
+        "primary_flow",
+        "primary_missing",
+        "primary_unverified",
+        "primary_incomplete_page",
     ],
 )
 def test_only_complete_closed_primitive_capture_evidence_can_leave_private_pipes(mutation):
@@ -478,12 +512,111 @@ def test_only_complete_closed_primitive_capture_evidence_can_leave_private_pipes
         del value["observations"]["expired_action"]
     elif mutation == "truthy_int":
         value["passed"] = 1
-    else:
+    elif mutation == "transport_int":
         value["transport_checks"]["no_host_ports"] = 1
+    elif mutation == "remaining_private":
+        value["remaining_checks"]["smtp_password"] = marker
+    elif mutation == "remaining_missing":
+        del value["remaining_checks"]["concurrent_issue_bounded"]
+    elif mutation == "remaining_false":
+        value["remaining_checks"]["concurrent_issue_bounded"] = False
+    elif mutation == "remaining_int":
+        value["remaining_checks"]["concurrent_issue_bounded"] = 1
+    elif mutation == "primary_bool_int":
+        value["observations"]["primary_action_email_verified"] = 1
+    elif mutation == "primary_bool_string":
+        value["observations"]["primary_action_local_admission"] = "false"
+    elif mutation == "primary_page":
+        value["observations"]["primary_action_page"] = marker
+    elif mutation == "primary_flow":
+        value["observations"]["primary_completion_flow"] = marker
+    elif mutation == "primary_missing":
+        del value["observations"]["primary_completion_flow"]
+    elif mutation == "primary_unverified":
+        value["observations"]["primary_action_email_verified"] = False
+    else:
+        value["observations"]["primary_action_page"] = "issuer_confirmation"
     with pytest.raises(IDENTITY.S.StackError) as error:
         IDENTITY.validated_capture_summary(value)
     reflected = marker in str(error.value)
     assert not reflected, "Minimized evidence failure reflected private content"
+
+
+@pytest.mark.parametrize("malformed", [None, "private", "missing", "false", "integer"])
+def test_remaining_native_probe_uses_fixed_owned_targets_private_stdin_and_closed_results(
+    tmp_path, monkeypatch, malformed
+):
+    current = instance(tmp_path)
+    current._actors = {str(uuid4()): {"binding": {"tenant_id": str(uuid4())}}}
+    checks = summary()["remaining_checks"]
+    release_names = {
+        "production_config_rejected_before_bind",
+        "real_mode_unavailable_without_fallback",
+    }
+    release = {name: checks[name] for name in release_names}
+    outcomes = {name: value for name, value in checks.items() if name not in release_names}
+    if malformed == "private":
+        outcomes["content"] = "private-unit-action-content"
+    elif malformed == "missing":
+        del outcomes["concurrent_issue_bounded"]
+    elif malformed == "false":
+        outcomes["concurrent_issue_bounded"] = False
+    elif malformed == "integer":
+        outcomes["concurrent_issue_bounded"] = 1
+    calls, inspections = [], []
+
+    def capture_id():
+        inspections.append(True)
+        return "owned-unit-capture"
+
+    def compose(*args, **kwargs):
+        assert args == ("exec", "-T", "api", "python", "-c", HARNESS.CONFIG_GUARD_CLIENT)
+        assert kwargs["timeout"] == 12
+        private = json.loads(kwargs["stdin"])
+        assert set(private) == {"instance_id", "config"}
+        assert private["instance_id"] == NONCE
+        calls.append("guard")
+        return json.dumps(release)
+
+    def docker(*args, **kwargs):
+        assert args == (
+            "exec",
+            "-i",
+            "owned-unit-capture",
+            "python",
+            "-c",
+            HARNESS.REMAINING_CLIENT,
+        )
+        assert kwargs["timeout"] == 25
+        private = json.loads(kwargs["stdin"])
+        assert private["instance_id"] == NONCE
+        assert set(private) == {
+            "instance_id",
+            "authority",
+            "user",
+            "password",
+            "binding",
+            "alias",
+            "next_binding",
+            "next_alias",
+        }
+        assert private["next_binding"]["attempt_id"] != private["binding"]["attempt_id"]
+        assert private["next_binding"]["actor_id"] == private["binding"]["actor_id"]
+        calls.append("probe")
+        return json.dumps(outcomes)
+
+    monkeypatch.setattr(current, "_compose", compose)
+    monkeypatch.setattr(current, "_docker", docker)
+    monkeypatch.setattr(current, "_capture_id", capture_id)
+    if malformed is None:
+        assert current._remaining_checks() == {"ok": True, **checks}
+        assert len(inspections) == 2
+    else:
+        with pytest.raises(HARNESS.CaptureHarnessError) as error:
+            current._remaining_checks()
+        assert "private-unit-action-content" not in str(error.value)
+    assert calls == ["guard", "probe"]
+    assert set(tmp_path.iterdir()) == set()
 
 
 def private_client_paths(monkeypatch, key):
@@ -658,3 +791,116 @@ def test_secret_log_failure_still_restores_issuer_and_cleans_the_owned_process(
     assert events == ["restore", "close", "process_wait"]
     assert current._finished is True and current.cleanup_verified is True
     assert current.logs_verified is False
+
+
+def lifecycle(current):
+    value = current.lifecycle_proof()
+    assert set(value) == {
+        "capture_started",
+        "cleanup_verified",
+        "logs_verified",
+        "log_failure_category",
+    }
+    assert all(type(value[key]) is bool for key in value if key != "log_failure_category")
+    assert value["log_failure_category"] in {"none", "secret_material", "scan_unavailable"}
+    serialized = json.dumps(value)
+    leaked = any(
+        secret in serialized
+        for secret in (current._authority, current._smtp_password, current._key)
+    )
+    assert not leaked, "Lifecycle proof exposed private capability material"
+    return value
+
+
+@pytest.mark.parametrize("scan", ["safe", "secret", "oversized", "unavailable"])
+def test_lifecycle_evidence_preserves_log_failure_across_successful_repeated_cleanup(
+    tmp_path, monkeypatch, capsys, scan
+):
+    current = instance(tmp_path)
+    assert lifecycle(current) == {
+        "capture_started": False,
+        "cleanup_verified": False,
+        "logs_verified": False,
+        "log_failure_category": "none",
+    }
+    current._started = True
+    current._capture_started_at = "2026-12-12T12:00:00+00:00"
+    current._original = {"verify_email": False, "ttl_seconds": 900}
+    assert lifecycle(current)["log_failure_category"] == "scan_unavailable"
+
+    def logs(*args, **kwargs):
+        if scan == "unavailable":
+            raise RuntimeError("private-unit-action-content")
+        return {
+            "safe": "bounded synthetic readiness event",
+            "secret": current._authority,
+            "oversized": "x" * 1000001,
+        }[scan]
+
+    events = []
+    monkeypatch.setattr(current, "_guard", lambda: None)
+    monkeypatch.setattr(current, "_compose", logs)
+    monkeypatch.setattr(current, "_admin", lambda op, **fields: events.append(op))
+    monkeypatch.setattr(current, "_control", lambda cmd: events.append(cmd["op"]))
+    current.process = SimpleNamespace(wait=lambda timeout: events.append("process_wait"))
+    if scan == "safe":
+        current.finish()
+    else:
+        with pytest.raises(HARNESS.CaptureHarnessError) as error:
+            current.finish()
+        assert "private-unit-action-content" not in str(error.value)
+    assert events == ["restore", "close", "process_wait"]
+    assert lifecycle(current)["cleanup_verified"] is False
+    current.close()
+    expected = {
+        "capture_started": True,
+        "cleanup_verified": True,
+        "logs_verified": scan == "safe",
+        "log_failure_category": (
+            "none"
+            if scan == "safe"
+            else "secret_material"
+            if scan == "secret"
+            else "scan_unavailable"
+        ),
+    }
+    assert lifecycle(current) == expected
+    current.close()
+    assert lifecycle(current) == expected
+    assert not list(tmp_path.iterdir())
+    output = capsys.readouterr()
+    assert output.out == output.err == ""
+
+
+def test_finished_component_cannot_claim_lifecycle_cleanup_while_controller_thread_survives(
+    tmp_path, monkeypatch
+):
+    current = instance(tmp_path)
+    current._started = current._finished = current.cleanup_verified = current.logs_verified = True
+    current.server = SimpleNamespace(shutdown=lambda: None, server_close=lambda: None)
+    current.thread = SimpleNamespace(join=lambda timeout: None, is_alive=lambda: True)
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        current.close()
+    assert lifecycle(current) == {
+        "capture_started": True,
+        "cleanup_verified": False,
+        "logs_verified": True,
+        "log_failure_category": "none",
+    }
+
+
+def test_repeated_close_failure_cannot_reuse_a_previous_controller_cleanup_success(tmp_path):
+    current = instance(tmp_path)
+    current._started = current._finished = current.cleanup_verified = current.logs_verified = True
+    current.close()
+    assert lifecycle(current)["cleanup_verified"] is True
+
+    def unavailable():
+        raise RuntimeError("private-unit-controller-close-content")
+
+    current.server = SimpleNamespace(shutdown=unavailable)
+    with pytest.raises(Exception):
+        current.close()
+    proof = lifecycle(current)
+    assert proof["cleanup_verified"] is False
+    assert "private-unit-controller-close-content" not in json.dumps(proof)

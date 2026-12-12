@@ -1,9 +1,10 @@
 # P2-39 — Proposed private capture resource
 
-Status: **maintainer-approved temporary fixture scope; execution pending**. Date: 2026-12-12.
+Status: **maintainer-approved temporary fixture scope; owned L1 verification in progress**. Date: 2026-12-12.
 Prepared against main `e485daa2e1bc33568ae90c90ff3f20c27eba6550`.
-This document is a concrete, reviewable resource proposal. It records no launch,
-configuration change, actual SMTP exchange, verifier result or task completion.
+This document preserves the concrete launch proposal and its approval. Actual
+source-bound runs, failures and cleanup are recorded in the task report; approval
+alone is not a verifier result or task completion.
 
 ## Authority and exact scope
 
@@ -177,3 +178,10 @@ Runtime and tests are frozen at `c4809e41bd86bdb7c19f8f75331256da41301308`. Actu
 ## Explicit launch authorization — 2026-12-12
 
 The maintainer replied: «принято. разрешаю временный перехват». This approves exactly the single temporary64MiB/0.25CPU internal capture component, bounded lifetime/store, private control, no host/public ports or external sends and nonce-owned cleanup described above. It supersedes historical pending-approval text in this document/report. It does not accept P2-39, change genuine issuer token semantics, authorize shared review SMTP, real delivery, resource resizing or load testing. Implementation resumes without another confirmation of this same scope. Actual source/image/environment/resource checks still precede launch, and successful integration/cleanup must be observed rather than inferred.
+
+The first owned run actually launched this component and received normal issuer
+SMTP. Its normal verification callback wait failed; partial results and verified
+fixture removal are retained in the task report/R1 evidence. A local follow-up
+candidate handles genuine confirmation/continue screens and completes remaining
+assigned transport checks within the same approved resource bounds. No shared
+release or infrastructure allocation has changed.

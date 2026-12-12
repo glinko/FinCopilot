@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { captureObservationEvidence, extractVerificationUrl, tamperVerificationUrl, validateVerificationUrl } from "../../apps/web/tests/identity-capture.mjs";
+import { actionPageCategory, captureObservationEvidence, extractVerificationUrl, tamperVerificationUrl, validateOwnedLoginContinuation, validateVerificationUrl } from "../../apps/web/tests/identity-capture.mjs";
 
 const origin = "http://localhost:18080";
 const path = "/realms/fincopilot-dev/login-actions/action-token";
@@ -70,18 +70,74 @@ test("tampering changes actual signature bytes while retaining the allowed targe
   assert.equal(validateVerificationUrl(altered), altered);
 });
 
+test("genuine continuation is restricted to fixed issuer actions and ordinary app login", () => {
+  for (const value of [
+    "/realms/fincopilot-dev/login-actions/authenticate?client_id=fincopilot-bff&session_code=opaque&execution=password",
+    "/realms/fincopilot-dev/login-actions/restart?client_id=fincopilot-bff&tab_id=owned&client_data=opaque",
+    "http://localhost:13000/api/auth/login", "http://localhost:13000/api/auth/login?mode=login&return_to=%2Ftoday",
+    "http://localhost:13000/login", "http://localhost:13000/today",
+  ]) assert.equal(new URL(validateOwnedLoginContinuation(value)).username, "");
+  for (const value of [
+    "http://localhost:13000/api/auth/callback?code=not-fabricated&state=not-fabricated",
+    "http://localhost:13000/api/auth/login?mode=register", "http://localhost:13000/api/auth/login?return_to=https://other.invalid",
+    "http://localhost:13000/api/auth/login?return_to=%2Ftoday&return_to=%2Ftoday",
+    "http://other.invalid/realms/fincopilot-dev/login-actions/restart?client_id=fincopilot-bff",
+    "http://private:secret@localhost:18080/realms/fincopilot-dev/login-actions/restart?client_id=fincopilot-bff",
+    "/realms/other/login-actions/restart?client_id=fincopilot-bff",
+    "/realms/fincopilot-dev/login-actions/restart?client_id=other",
+    "/realms/fincopilot-dev/login-actions/authenticate?client_id=fincopilot-bff&redirect_uri=http://other.invalid",
+    "/realms/fincopilot-dev/login-actions/authenticate?client_id=fincopilot-bff&client_id=fincopilot-bff",
+  ]) assert.throws(() => validateOwnedLoginContinuation(value), { message: "Private identity capture check failed" });
+});
+
+test("primary diagnostics contain coarse categories instead of private URLs or bodies", () => {
+  assert.equal(actionPageCategory(link, { confirmation: true }), "issuer_confirmation");
+  assert.equal(actionPageCategory(link, { info: true }), "issuer_info");
+  assert.equal(actionPageCategory(link, { login: true }), "issuer_login");
+  assert.equal(actionPageCategory(link, { error: true }), "issuer_error");
+  assert.equal(actionPageCategory("http://localhost:13000/today"), "application_today");
+  assert.equal(actionPageCategory("http://localhost:13000/api/auth/callback?code=private"), "application_callback");
+  assert.equal(actionPageCategory("http://other.invalid/private"), "unexpected_origin");
+  const snapshot = captureObservationEvidence("verified", false, {
+    primary_action_email_verified: true, primary_action_local_admission: false, primary_action_page: "issuer_info",
+  }, {});
+  assert.equal(snapshot.complete, false);
+  assert.equal(snapshot.observations.primary_action_email_verified, true);
+  assert.equal(snapshot.observations.primary_action_local_admission, false);
+  assert.equal(JSON.stringify(snapshot).includes("private"), false);
+});
+
 test("parser and minimized evidence reject secret payloads without echoing them", () => {
   const privateText = "private-fixture-action-value";
   try { extractVerificationUrl(mime(privateText)); assert.fail("Expected refusal"); }
   catch (error) { assert.equal(error.message, "Private identity capture check failed"); assert.equal(error.message.includes(privateText), false); }
   assert.deepEqual(captureObservationEvidence("resend_old", false, { old_action_after_resend: "verified" }, {}), {
-    probe_stage: "resend_old", complete: false, observations: { old_action_after_resend: "verified" }, transport_checks: {},
+    probe_stage: "resend_old", complete: false, observations: { old_action_after_resend: "verified" }, transport_checks: {}, remaining_checks: {},
   });
   for (const unsafe of [
     () => captureObservationEvidence(privateText, false, {}, {}),
     () => captureObservationEvidence("cleanup", false, { action_url: privateText }, {}),
     () => captureObservationEvidence("cleanup", false, { old_action_after_resend: privateText }, {}),
     () => captureObservationEvidence("cleanup", false, {}, { raw_error: privateText }),
+    () => captureObservationEvidence("remaining", false, {}, {}, { action_url: privateText }),
+    () => captureObservationEvidence("remaining", false, {}, {}, { delay_bounded: privateText }),
+    () => captureObservationEvidence("verified", false, { primary_action_email_verified: 1 }, {}),
     () => captureObservationEvidence("complete", true, {}, {}),
   ]) assert.throws(unsafe, { message: "Private identity capture check failed" });
+  const observations = {
+    capture_alone: "unverified_and_unenrolled", wrong_capture_scope: "denied", tampered_action: "rejected_without_verification",
+    normal_verification: "verified_without_membership", repeat_login: "same_uuid_without_membership",
+    reused_action: "already_verified_without_new_membership", resend_cooldown: "new_message_denied",
+    old_action_after_resend: "verified", another_browser: "confirmation_then_verified", expired_action: "rejected_without_verification",
+    primary_action_email_verified: true, primary_action_local_admission: true, primary_action_page: "application_today", primary_completion_flow: "explicit_signin",
+  };
+  const transport = Object.fromEntries(["wrong_authority_denied", "smtp_wrong_password_denied", "unknown_alias_denied", "oversized_message_denied", "smtp_capture_sent", "wrong_scope_denied", "smtp_capture_roundtrip", "expired_capture_denied", "internal_only", "no_host_ports"].map(name => [name, true]));
+  const remaining = Object.fromEntries(["delay_bounded", "drop_unknown_no_capture", "failure_unavailable_no_capture", "rate_limit_bounded", "unknown_bounded_no_capture", "aggregate_attempt_budget_enforced", "concurrent_issue_bounded", "guess_budget_across_connections", "production_config_rejected_before_bind", "real_mode_unavailable_without_fallback"].map(name => [name, true]));
+  assert.throws(() => captureObservationEvidence("complete", true, observations, transport), { message: "Private identity capture check failed" });
+  assert.throws(() => captureObservationEvidence("complete", true, observations, transport, { ...remaining, concurrent_issue_bounded: false }), { message: "Private identity capture check failed" });
+  assert.throws(() => captureObservationEvidence("complete", true, { ...observations, primary_action_local_admission: false }, transport, remaining), { message: "Private identity capture check failed" });
+  assert.equal(captureObservationEvidence("complete", true, observations, transport, remaining).complete, true);
+  const partial = captureObservationEvidence("remaining", false, observations, transport, { delay_bounded: true });
+  assert.equal(partial.complete, false);
+  assert.equal(partial.observations.old_action_after_resend, "verified");
 });

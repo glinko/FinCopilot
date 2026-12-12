@@ -115,6 +115,7 @@ def validate_command(value):
         "issuer_state": {"actor_handle"},
         "profile": {"mode"},
         "transport_checks": set(),
+        "remaining_checks": set(),
         "finish": set(),
     }
     if (
@@ -269,6 +270,115 @@ except Exception:
 """
 
 
+REMAINING_CLIENT = r"""
+import concurrent.futures,json,os,secrets,smtplib,socket,sys,time
+try:
+ p=json.loads(sys.stdin.read(16385))
+ assert os.environ.get('FINCOPILOT_APP_ENV')=='development' and os.environ.get('FINCOPILOT_DATA_MODE')=='synthetic'
+ assert os.environ.get('FINCOPILOT_INSTANCE_ID')==p['instance_id']
+ authority=p['authority'];binding=p['binding'];alias=p['alias']
+ def control(op,**fields):
+  command={'op':op,'authority':authority,**fields}
+  with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as s:
+   s.settimeout(3);s.connect('/tmp/identity-capture/control.sock');s.sendall(json.dumps(command).encode()+b'\n')
+   data=bytearray()
+   while not data.endswith(b'\n') and len(data)<=262144:
+    part=s.recv(min(8192,262145-len(data)));assert part;data.extend(part)
+  assert len(data)<=262144
+  result=json.loads(data);assert isinstance(result,dict);return result
+ def issue(recipient):
+  started=time.monotonic()
+  try:
+   with smtplib.SMTP('127.0.0.1',2525,timeout=3) as s:
+    s.ehlo();s.login(p['user'],p['password'])
+    s.sendmail('noreply@example.invalid',[recipient],'Subject: synthetic bounded probe\r\n\r\n'+secrets.token_urlsafe(16))
+   code=250
+  except smtplib.SMTPResponseException as error:code=error.smtp_code
+  return code,time.monotonic()-started
+ def stats():
+  value=control('stats');assert value.get('ok') is True;return value
+ assert control('register',binding=binding,recipient=alias).get('ok') is True
+ checks={}
+ modes=[('delay','captured','delay_bounded'),('drop','unknown','drop_unknown_no_capture'),('failure','unavailable','failure_unavailable_no_capture'),('rate_limit','rate_limited','rate_limit_bounded'),('unknown','unknown','unknown_bounded_no_capture')]
+ for mode,outcome,label in modes:
+  before=stats();old_ids=control('status',binding=binding)['request_ids']
+  assert control('simulate',kind=mode).get('ok') is True
+  assert stats()['used_attempts']==before['used_attempts']
+  code,elapsed=issue(alias);after=stats();ids=control('status',binding=binding)['request_ids']
+  assert after['used_attempts']==before['used_attempts']+1
+  assert after['outcome_counts'][outcome]==before['outcome_counts'][outcome]+1
+  if mode=='delay':assert code==250 and .8<=elapsed<5 and len(ids)==len(old_ids)+1
+  else:assert code==451 and elapsed<5 and ids==old_ids and after['current_capture_count']==before['current_capture_count']
+  checks[label]=True
+ assert control('simulate',kind='capture').get('ok') is True
+ before=stats();remaining=before['remaining_attempts'];assert 1<=remaining<=32
+ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+  results=list(pool.map(issue,[alias]*(remaining+2)))
+ accepted=sum(code==250 for code,elapsed in results);after=stats()
+ assert accepted<=remaining and all(code in (250,451,421) for code,elapsed in results)
+ assert after['used_attempts']==before['used_attempts']+accepted and after['used_attempts']<=after['limit']
+ checks['concurrent_issue_bounded']=True
+ for unused in range(32):
+  if stats()['remaining_attempts']==0:break
+  code,elapsed=issue(alias);assert code in (250,421)
+ full=stats();assert full['used_attempts']==full['limit']==32 and full['remaining_attempts']==0
+ for request in control('status',binding=binding)['request_ids']:
+  assert control('read',binding=binding,request_id=request).get('ok') is True
+ assert control('simulate',kind='drop').get('ok') is True
+ assert control('simulate',kind='capture').get('ok') is True
+ assert control('register',binding=p['next_binding'],recipient=p['next_alias']).get('ok') is True
+ code,elapsed=issue(p['next_alias']);assert code==451
+ assert stats()['used_attempts']==32 and stats()['remaining_attempts']==0
+ checks['aggregate_attempt_budget_enforced']=True
+ # Guessing is last: no later proof depends on non-close private controls.
+ for unused in range(32):
+  assert control('stats',authority=secrets.token_urlsafe(32)).get('ok') is False
+ assert control('stats').get('ok') is False
+ checks['guess_budget_across_connections']=True
+ print(json.dumps(checks))
+except Exception:
+ raise SystemExit('Owned capture additional probe unavailable') from None
+"""
+
+
+CONFIG_GUARD_CLIENT = r"""
+import copy,json,os,subprocess,sys
+try:
+ p=json.loads(sys.stdin.read(16385))
+ assert os.environ.get('FINCOPILOT_APP_ENV')=='development' and os.environ.get('FINCOPILOT_DATA_MODE')=='synthetic' and os.environ.get('FINCOPILOT_INSTANCE_ID')==p['instance_id']
+ script='''import json,os,runpy,sys
+counts={'bind':0,'capture_fs_write':0}
+def audit(event,args):
+ if event=='socket.bind':
+  counts['bind']+=1;raise RuntimeError('Fixture listener forbidden')
+ if event in {'os.mkdir','os.remove','os.rmdir','os.chmod','os.rename'} and args and str(args[0]).startswith('/tmp/identity-capture'):
+  counts['capture_fs_write']+=1;raise RuntimeError('Fixture mutation forbidden')
+ if event=='open' and args and str(args[0]).startswith('/tmp/identity-capture') and len(args)>2 and isinstance(args[2],int) and args[2]&(os.O_WRONLY|os.O_RDWR|os.O_CREAT):
+  counts['capture_fs_write']+=1;raise RuntimeError('Fixture mutation forbidden')
+sys.addaudithook(audit)
+code=-1
+try:runpy.run_module('fincopilot_api.identity_capture_protocol',run_name='__main__')
+except SystemExit as error:code=error.code
+except Exception:pass
+print(json.dumps({'exit':code,**counts}))
+'''
+ before=[os.path.lexists(x) for x in ('/tmp/identity-capture','/tmp/identity-capture/control.sock')]
+ results={}
+ for mode in ('production','real'):
+  config=copy.deepcopy(p['config']);environment={k:os.environ[k] for k in ('PATH','PYTHONDONTWRITEBYTECODE') if k in os.environ}
+  environment.update(FINCOPILOT_APP_ENV='production' if mode=='production' else 'development',FINCOPILOT_DATA_MODE='synthetic',FINCOPILOT_INSTANCE_ID=p['instance_id'])
+  if mode=='real':config['capture']['mode']='real'
+  result=subprocess.run([sys.executable,'-c',script],input=json.dumps(config),text=True,capture_output=True,env=environment,timeout=5)
+  assert result.returncode==0 and result.stderr=='Synthetic identity capture refused.\n'
+  proof=json.loads(result.stdout);assert proof=={'exit':1,'bind':0,'capture_fs_write':0}
+  assert [os.path.lexists(x) for x in ('/tmp/identity-capture','/tmp/identity-capture/control.sock')]==before
+  results['production_config_rejected_before_bind' if mode=='production' else 'real_mode_unavailable_without_fallback']=True
+ print(json.dumps(results))
+except Exception:
+ raise SystemExit('Owned capture release guard unavailable') from None
+"""
+
+
 class CaptureHarness:
     def __init__(
         self,
@@ -304,10 +414,12 @@ class CaptureHarness:
         self._started = False
         self._finished = False
         self.cleanup_verified = False
+        self._controller_cleanup_verified = False
         self._private_inodes = {}
         self._capture_started_at = None
         self._capture_aliases = set()
         self.logs_verified = False
+        self.log_failure_category = "none"
 
     def _docker(self, *args, stdin=None, timeout=20):
         try:
@@ -553,6 +665,8 @@ class CaptureHarness:
                 return self._admin("profile", mode=command["mode"])
             if op == "transport_checks":
                 return self._transport_checks()
+            if op == "remaining_checks":
+                return self._remaining_checks()
             row = self._actors.get(command["actor_handle"])
             if row is None:
                 deny()
@@ -695,6 +809,9 @@ class CaptureHarness:
             "content", ""
         )
         del content
+        before_disposal = self._control({"op": "stats", "authority": self._authority})
+        if before_disposal.get("ok") is not True or before_disposal["current_capture_count"] < 1:
+            deny()
         wait = max(
             0,
             (
@@ -702,6 +819,13 @@ class CaptureHarness:
             ).total_seconds(),
         )
         time.sleep(wait + 1.2)
+        after_disposal = self._control({"op": "stats", "authority": self._authority})
+        if (
+            after_disposal.get("ok") is not True
+            or after_disposal["current_capture_count"]
+            != before_disposal["current_capture_count"] - 1
+        ):
+            deny()
         checks["expired_capture_denied"] = (
             self._control(
                 {
@@ -728,7 +852,96 @@ class CaptureHarness:
             deny()
         return {"ok": True, **checks}
 
+    def _remaining_checks(self):
+        config = {
+            "capture": {
+                "app_env": "development",
+                "data_mode": "synthetic",
+                "mode": "capture",
+                "run_id": self._run,
+                "instance_nonce": self.nonce,
+                "fixture_authorized": True,
+            },
+            "authority": self._authority,
+            "smtp_username": self._smtp_user,
+            "smtp_password": self._smtp_password,
+        }
+        release = json.loads(
+            self._compose(
+                "exec",
+                "-T",
+                "api",
+                "python",
+                "-c",
+                CONFIG_GUARD_CLIENT,
+                stdin=json.dumps({"instance_id": self.nonce, "config": config}),
+                timeout=12,
+            )
+        )
+        if set(release) != {
+            "production_config_rejected_before_bind",
+            "real_mode_unavailable_without_fallback",
+        }:
+            deny()
+        now = datetime.now(timezone.utc)
+        template = next(iter(self._actors.values()))["binding"]
+        binding = {
+            **template,
+            "actor_id": str(uuid4()),
+            "attempt_id": str(uuid4()),
+            "recipient_ref": str(uuid4()),
+            "generation": str(uuid4()),
+            "issued_at": now.isoformat(),
+            "expires_at": (now + timedelta(seconds=120)).isoformat(),
+        }
+        next_binding = {**binding, "attempt_id": str(uuid4()), "generation": str(uuid4())}
+        alias = "remaining-" + uuid4().hex + "@example.invalid"
+        next_alias = "remaining-" + uuid4().hex + "@example.invalid"
+        self._capture_aliases.update({alias, next_alias})
+        identifier = self._capture_id()
+        result = json.loads(
+            self._docker(
+                "exec",
+                "-i",
+                identifier,
+                "python",
+                "-c",
+                REMAINING_CLIENT,
+                stdin=json.dumps(
+                    {
+                        "instance_id": self.nonce,
+                        "authority": self._authority,
+                        "user": self._smtp_user,
+                        "password": self._smtp_password,
+                        "binding": binding,
+                        "alias": alias,
+                        "next_binding": next_binding,
+                        "next_alias": next_alias,
+                    }
+                ),
+                timeout=25,
+            )
+        )
+        required = {
+            "delay_bounded",
+            "drop_unknown_no_capture",
+            "failure_unavailable_no_capture",
+            "rate_limit_bounded",
+            "unknown_bounded_no_capture",
+            "aggregate_attempt_budget_enforced",
+            "concurrent_issue_bounded",
+            "guess_budget_across_connections",
+        }
+        if set(result) != required or not all(
+            value is True for value in (*result.values(), *release.values())
+        ):
+            deny()
+        self._capture_id()
+        return {"ok": True, **result, **release}
+
     def _check_secret_logs(self):
+        self.logs_verified = False
+        self.log_failure_category = "scan_unavailable"
         if self._capture_started_at is None:
             deny()
         logs = self._compose(
@@ -750,14 +963,33 @@ class CaptureHarness:
             self._smtp_password,
             *self._capture_aliases,
         ]
-        if len(logs.encode("utf-8")) > 1_000_000 or any(needle in logs for needle in needles):
+        if len(logs.encode("utf-8")) > 1_000_000:
             deny()
-        if re.search(
+        if any(needle in logs for needle in needles) or re.search(
             r"\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{8,}\b|/login-actions/action-token",
             logs,
         ):
+            self.log_failure_category = "secret_material"
             deny()
         self.logs_verified = True
+        self.log_failure_category = "none"
+
+    def lifecycle_proof(self):
+        """Closed evidence survives failed browser execution and repeated cleanup."""
+        category = self.log_failure_category
+        if category not in {"none", "secret_material", "scan_unavailable"}:
+            category = "scan_unavailable"
+        logs_verified = self.logs_verified is True and category == "none"
+        if self._started and not logs_verified and category == "none":
+            category = "scan_unavailable"
+        return {
+            "capture_started": self._started is True,
+            "cleanup_verified": (
+                self.cleanup_verified is True and self._controller_cleanup_verified is True
+            ),
+            "logs_verified": logs_verified,
+            "log_failure_category": category,
+        }
 
     def finish(self):
         if self._finished:
@@ -857,7 +1089,9 @@ class CaptureHarness:
         return wrapper
 
     def close(self):
+        self._controller_cleanup_verified = False
         error = False
+        controller_error = False
         result = None
         try:
             result = self.finish()
@@ -879,16 +1113,19 @@ class CaptureHarness:
                 self.thread.join(timeout=5)
                 if self.thread.is_alive():
                     error = True
+                    controller_error = True
             for path, inode in self._private_inodes.items():
                 if path.exists():
                     info = _private(path, 0o600)
                     if info.st_ino != inode:
                         error = True
+                        controller_error = True
                     else:
                         path.unlink()
             self._actors.clear()
             self._capture_aliases.clear()
             self._original = None
+            self._controller_cleanup_verified = not controller_error
         if error or result is None or not result.get("cleanup_verified"):
             deny()
         return result
