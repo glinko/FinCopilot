@@ -87,6 +87,12 @@ Confirmed publication, late acknowledgement and bounded retries use the existing
 Celery/RabbitMQ mechanisms. Repeated delivery checks current rights before
 returning metadata-only completion. Completed jobs cannot reopen financial reads.
 
+Private identity helpers project only the subject/tenant UUID from the genuine
+backend/transaction-bound database context, under the real analytics login and
+Repeatable Read. They authorize no financial read and remain unavailable for
+direct service execution. Every closed reader/writer retains its full operation
+guard, argument scope checks and current job/claim/lease/generation checks.
+
 Bounded reconciliation discovers dirty generations from the atomic invalidation
 metadata. A stable attempt identity permits safe recovery after publication or
 acknowledgement failure. Ordinary source changes require a fresh attempt under

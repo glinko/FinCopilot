@@ -925,9 +925,33 @@ SUBJECT_SQL = (
     RESTORE_HUMAN_GETTERS_SQL
     + r"""
 CREATE FUNCTION worker.analytics_job_subject_id() RETURNS uuid LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE value jsonb;BEGIN value=worker.analytics_job_current();RETURN(value->>'subject_id')::uuid;END $$;
+DECLARE value uuid;
+BEGIN
+ -- This private identity projection is not a financial authorization guard.
+ -- Every closed operation still validates the full current job before reading
+ -- or writing facts. Only genuine SQL-opened, backend/transaction-bound context
+ -- supplies identity; caller GUCs and a prior transaction never do.
+ IF session_user<>'fincopilot_analytics' OR current_setting('transaction_isolation')<>'repeatable read'
+ THEN RAISE EXCEPTION 'Verified analytics identity required' USING ERRCODE='42501';END IF;
+ SELECT (context.descriptor->>'subject_id')::uuid INTO value FROM worker.analytics_job_contexts context
+  WHERE context.backend_id=pg_backend_pid() AND context.transaction_id=txid_current();
+ IF NOT FOUND OR value IS NULL THEN RAISE EXCEPTION 'Verified analytics identity required' USING ERRCODE='42501';END IF;
+ RETURN value;
+END $$;
 CREATE FUNCTION worker.analytics_job_tenant_id() RETURNS uuid LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE value jsonb;BEGIN value=worker.analytics_job_current();RETURN(value->>'tenant_id')::uuid;END $$;
+DECLARE value uuid;
+BEGIN
+ -- This private identity projection is not a financial authorization guard.
+ -- Every closed operation still validates the full current job before reading
+ -- or writing facts. Only genuine SQL-opened, backend/transaction-bound context
+ -- supplies identity; caller GUCs and a prior transaction never do.
+ IF session_user<>'fincopilot_analytics' OR current_setting('transaction_isolation')<>'repeatable read'
+ THEN RAISE EXCEPTION 'Verified analytics identity required' USING ERRCODE='42501';END IF;
+ SELECT (context.descriptor->>'tenant_id')::uuid INTO value FROM worker.analytics_job_contexts context
+  WHERE context.backend_id=pg_backend_pid() AND context.transaction_id=txid_current();
+ IF NOT FOUND OR value IS NULL THEN RAISE EXCEPTION 'Verified analytics identity required' USING ERRCODE='42501';END IF;
+ RETURN value;
+END $$;
 CREATE FUNCTION app.analytics_subject_id() RETURNS uuid LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  IF session_user='fincopilot_analytics' THEN RETURN worker.analytics_job_subject_id();END IF;

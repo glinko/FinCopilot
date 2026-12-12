@@ -386,6 +386,8 @@ async def test_analytics_login_has_no_unenrolled_source_access_or_human_imperson
         "SELECT * FROM app.transaction_versions LIMIT 1",
         "SELECT * FROM app.analytics_job_grants LIMIT 1",
         "SELECT * FROM worker.analytics_job_contexts LIMIT 1",
+        "SELECT worker.analytics_job_subject_id()",
+        "SELECT worker.analytics_job_tenant_id()",
         "SELECT app.privacy_grant(:workspace,'financial_data','phase0-synthetic-v1')",
         "UPDATE app.accounts SET name=name WHERE id=:account",
         "SELECT worker.analytics_job_workspace_kinds(ARRAY[:workspace]::uuid[])",

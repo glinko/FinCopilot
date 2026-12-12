@@ -749,3 +749,23 @@ Private cleanup records retain targets, source/image hashes and before/after siz
 R14 first runs exactly31 DB plus one real broker job case using a private,
 source-hashed diagnostic selector and unchanged services/guards. It cannot emit
 a464-case functional receipt; full verification follows an actual measured fix.
+
+R14 diagnostic at185c137 returns30passed/2failed in255.75s. The actual broker
+process now completes commit-before-ACK loss, duplicate delivery, replacement and
+dirty-generation recovery. Both remaining failures have measured SQLSTATE57014
+inside recurring_put. Closed function chains show repeated analytics_job_current
+through identity/tenant verification, authority/history/economic/recurring
+snapshots and recurring_read; no monetary payload/SQL parameters are retained.
+
+R15 changes only the two private48 subject/tenant identity getter bodies. They
+require actual service login and RR, then project DB-issued UUIDs from the indexed
+real backend/transaction context; absent/null denies42501. They do not authorize
+finance and receive no new EXEC privilege. Independent49 audit verifies39
+adapters,15 readers and3 wrappers guard before financial queries; preguard
+declaration defaults are identity metadata only. Full operation Current checks,
+principal/grant/claim/lease/sibling/source generation validation, open rights
+locks and final/deferred CAS remain unchanged. This removes redundant full
+checks from nested identity resolution, preserving signature/STABLE/OID/ACL and
+normal human getters' null result for the service. The actual negative loop also
+requires42501 for direct private-getter calls. Ruff/format/MyPy pass; speed and
+remaining functional behavior are not yet claimed before the same32 native cases.
