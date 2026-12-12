@@ -709,3 +709,29 @@ async def test_closure_discards_alias_request_and_message_references_while_proto
     assert_denied(
         await command(protocol, configured, "status", binding=bound.model_dump(mode="json"))
     )
+
+
+@pytest.mark.parametrize(
+    "mail",
+    [
+        b"mail from:<noreply@example.invalid> size=100\r\n",
+        b"mAiL FrOm:<noreply@example.invalid> SiZe=100\r\n",
+    ],
+)
+async def test_standard_smtp_keyword_case_accepts_size_without_changing_sender_authority(mail):
+    protocol, configured, bound, _, alias = await registered()
+    data = envelope(configured, alias).replace(b"MAIL FROM:<noreply@example.invalid>\r\n", mail)
+    writer = await smtp(protocol, data)
+    assert 235 in codes(writer) and 354 in codes(writer) and codes(writer)[-2] == 250
+    assert len(await ids(protocol, configured, bound)) == 1
+
+
+async def test_smtp_keyword_case_compatibility_does_not_casefold_the_fixed_sender_local_part():
+    protocol, configured, bound, _, alias = await registered()
+    data = envelope(configured, alias).replace(
+        b"MAIL FROM:<noreply@example.invalid>\r\n",
+        b"mail from:<NOREPLY@example.invalid> size=100\r\n",
+    )
+    writer = await smtp(protocol, data)
+    assert any(code >= 400 for code in codes(writer))
+    assert await ids(protocol, configured, bound) == []

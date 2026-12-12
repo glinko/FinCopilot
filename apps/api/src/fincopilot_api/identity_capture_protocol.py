@@ -472,9 +472,16 @@ class CaptureProtocol:
                 elif command == b"MAIL":
                     sender, recipient = False, None
                     match = re.fullmatch(
-                        rb"FROM:<noreply@example\.invalid>(?: SIZE=([0-9]{1,6}))?", argument
+                        rb"FROM:<([^<>\s]+)>(?: SIZE=([0-9]{1,6}))?",
+                        argument,
+                        flags=re.IGNORECASE,
                     )
-                    if match is None or match[1] and int(match[1]) > 65536:
+                    if (
+                        match is None
+                        or match[1] != SMTP_SENDER.encode("ascii")
+                        or match[2]
+                        and int(match[2]) > 65536
+                    ):
                         await self._write(writer, b"550 Sender unavailable\r\n")
                         continue
                     sender = True

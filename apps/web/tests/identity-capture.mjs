@@ -1,0 +1,389 @@
+// Private owned-fixture browser checks. Never print captured content or action URLs.
+import { spawnSync } from "node:child_process";
+import { closeSync, constants, fstatSync, fsyncSync, ftruncateSync, lstatSync, openSync, writeSync } from "node:fs";
+import { basename, dirname, isAbsolute, join } from "node:path";
+
+const ACTION_PATH = "/realms/fincopilot-dev/login-actions/action-token";
+const QUERY_FIELDS = new Set(["key", "client_id", "tab_id", "client_data", "execution", "auth_session_id"]);
+const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const PROBE_STAGES = new Set(["begin", "capture_only", "tampered", "verified", "repeat_login", "reused", "resend", "resend_old", "another_browser", "expiry", "transport", "cleanup", "complete"]);
+const OBSERVATIONS = {
+  capture_alone: ["unverified_and_unenrolled"], wrong_capture_scope: ["denied"],
+  tampered_action: ["rejected_without_verification"], normal_verification: ["verified_without_membership"],
+  repeat_login: ["same_uuid_without_membership"], reused_action: ["rejected", "already_verified_without_new_membership"],
+  resend_cooldown: ["new_message_denied"], old_action_after_resend: ["verified", "not_verified"],
+  another_browser: ["confirmation_then_verified", "confirmation_without_verification", "verified_without_confirmation", "not_verified"],
+  expired_action: ["rejected_without_verification"],
+};
+const TRANSPORT = ["wrong_authority_denied", "smtp_wrong_password_denied", "unknown_alias_denied", "oversized_message_denied", "smtp_capture_sent", "wrong_scope_denied", "smtp_capture_roundtrip", "expired_capture_denied", "internal_only", "no_host_ports"];
+const failure = () => new Error("Private identity capture check failed");
+function check(value) { if (!value) throw failure(); }
+
+export function captureObservationEvidence(probeStage, complete, observations, transportChecks) {
+  check(PROBE_STAGES.has(probeStage) && typeof complete === "boolean");
+  const safeObservations = {}, safeTransport = {};
+  for (const [name, value] of Object.entries(observations)) {
+    check(Object.hasOwn(OBSERVATIONS, name) && OBSERVATIONS[name].includes(value));
+    safeObservations[name] = value;
+  }
+  for (const [name, value] of Object.entries(transportChecks)) {
+    check(TRANSPORT.includes(name) && typeof value === "boolean");
+    safeTransport[name] = value;
+  }
+  if (complete) {
+    check(probeStage === "complete" && Object.keys(safeObservations).length === Object.keys(OBSERVATIONS).length);
+    check(TRANSPORT.every(name => safeTransport[name] === true));
+  }
+  return { probe_stage: probeStage, complete, observations: safeObservations, transport_checks: safeTransport };
+}
+
+function observationJournal(diagnosticPath) {
+  let fd;
+  try {
+    check(typeof diagnosticPath === "string" && isAbsolute(diagnosticPath) && basename(diagnosticPath) === "unified.json");
+    check(typeof process.getuid === "function");
+    const parentPath = dirname(diagnosticPath), parent = lstatSync(parentPath);
+    check(parent.isDirectory() && !parent.isSymbolicLink() && parent.uid === process.getuid() && (parent.mode & 0o777) === 0o700);
+    const path = join(parentPath, "identity-capture-observations.json");
+    check(typeof constants.O_NOFOLLOW === "number");
+    fd = openSync(path, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+    const initial = fstatSync(fd);
+    check(initial.isFile() && initial.uid === process.getuid() && (initial.mode & 0o777) === 0o600);
+    return {
+      save(value) {
+        const currentParent = lstatSync(parentPath), current = lstatSync(path), held = fstatSync(fd);
+        check(currentParent.isDirectory() && !currentParent.isSymbolicLink() && currentParent.uid === process.getuid() && (currentParent.mode & 0o777) === 0o700 && currentParent.ino === parent.ino && currentParent.dev === parent.dev);
+        check(current.isFile() && !current.isSymbolicLink() && current.uid === process.getuid() && (current.mode & 0o777) === 0o600);
+        check(current.ino === initial.ino && current.dev === initial.dev && held.ino === initial.ino && held.dev === initial.dev);
+        const safe = captureObservationEvidence(value.probe_stage, value.complete, value.observations, value.transport_checks);
+        ftruncateSync(fd, 0);
+        writeSync(fd, JSON.stringify(safe), 0, "utf8");
+        fsyncSync(fd);
+      },
+      close() { if (fd !== undefined) { closeSync(fd); fd = undefined; } },
+    };
+  } catch {
+    if (fd !== undefined) closeSync(fd);
+    throw failure();
+  }
+}
+
+export function validateVerificationUrl(value, issuer = "http://localhost:18080") {
+  try {
+    check(issuer === "http://localhost:18080" && typeof value === "string" && value.length <= 16384);
+    check(!/[\u0000-\u0020\u007f]/.test(value));
+    const url = new URL(value);
+    check(url.origin === issuer && !url.username && !url.password && !url.hash && url.pathname === ACTION_PATH);
+    const seen = new Set();
+    for (const [key, content] of url.searchParams) {
+      check(QUERY_FIELDS.has(key) && !seen.has(key) && content.length >= 1 && content.length <= 8192);
+      check(!/[\u0000-\u0020\u007f]/.test(content));
+      seen.add(key);
+    }
+    check(url.searchParams.get("client_id") === "fincopilot-bff");
+    check(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(url.searchParams.get("key") ?? ""));
+    return url.href;
+  } catch { throw failure(); }
+}
+
+function unescapeHtml(value) {
+  return value.replace(/&(?:amp|quot|apos|lt|gt|#\d{1,7}|#x[a-f0-9]{1,6});/gi, entity => {
+    const named = { "&amp;": "&", "&quot;": '"', "&apos;": "'", "&lt;": "<", "&gt;": ">" };
+    if (named[entity.toLowerCase()]) return named[entity.toLowerCase()];
+    const code = entity.toLowerCase().startsWith("&#x") ? parseInt(entity.slice(3, -1), 16) : parseInt(entity.slice(2, -1), 10);
+    check(code > 0 && code <= 0x10ffff);
+    return String.fromCodePoint(code);
+  });
+}
+
+export function extractVerificationUrl(message, issuer = "http://localhost:18080") {
+  try {
+    check(typeof message === "string" && Buffer.byteLength(message, "utf8") <= 65536);
+    const parts = [];
+    let count = 0;
+    const walk = (raw, depth) => {
+      check(depth <= 4 && ++count <= 16);
+      const split = /\r?\n\r?\n/.exec(raw);
+      check(split && split.index <= 16384);
+      const header = raw.slice(0, split.index).replace(/\r?\n[ \t]+/g, " ");
+      const body = raw.slice(split.index + split[0].length);
+      const headers = new Map();
+      for (const line of header.split(/\r?\n/)) {
+        const colon = line.indexOf(":");
+        check(colon > 0 && line.length <= 8192);
+        const key = line.slice(0, colon).toLowerCase();
+        if (["content-type", "content-transfer-encoding"].includes(key)) {
+          check(!headers.has(key));
+          headers.set(key, line.slice(colon + 1).trim());
+        }
+      }
+      const type = headers.get("content-type") ?? "text/plain";
+      if (/^multipart\//i.test(type)) {
+        const match = /(?:^|;)\s*boundary=(?:"([^"\r\n]{1,70})"|([^;\s]{1,70}))/i.exec(type);
+        check(match);
+        const boundary = match[1] ?? match[2];
+        const chunks = body.split("--" + boundary);
+        check(chunks.length >= 3 && chunks.at(-1).startsWith("--"));
+        for (const chunk of chunks.slice(1, -1)) walk(chunk.replace(/^\r?\n/, "").replace(/\r?\n$/, ""), depth + 1);
+        return;
+      }
+      if (!/^text\/(?:plain|html)(?:;|$)/i.test(type)) return;
+      const charset = /(?:^|;)\s*charset="?([^;"\s]+)/i.exec(type)?.[1]?.toLowerCase();
+      check(!charset || ["utf-8", "us-ascii", "ascii"].includes(charset));
+      const encoding = (headers.get("content-transfer-encoding") ?? "7bit").toLowerCase();
+      let bytes;
+      if (encoding === "base64") {
+        const compact = body.replace(/[\r\n\t ]/g, "");
+        check(compact.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(compact));
+        bytes = Buffer.from(compact, "base64");
+      } else if (encoding === "quoted-printable") {
+        const unfolded = body.replace(/=\r?\n/g, "");
+        check(!/=(?![a-f0-9]{2})/i.test(unfolded));
+        const values = [];
+        for (let i = 0; i < unfolded.length; i++) {
+          if (unfolded[i] === "=") { values.push(parseInt(unfolded.slice(i + 1, i + 3), 16)); i += 2; }
+          else { check(unfolded.charCodeAt(i) < 128); values.push(unfolded.charCodeAt(i)); }
+        }
+        bytes = Buffer.from(values);
+      } else {
+        check(["7bit", "8bit", "binary"].includes(encoding));
+        bytes = Buffer.from(body, "utf8");
+      }
+      check(bytes.length <= 65536);
+      parts.push(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    };
+    walk(message, 0);
+    const selected = new Set();
+    for (const part of parts) {
+      const text = unescapeHtml(part);
+      for (const match of text.matchAll(/https?:\/\/[^\s<>"']+/g)) {
+        try { selected.add(validateVerificationUrl(match[0], issuer)); } catch { /* Ignore unrelated template links; never follow them. */ }
+      }
+    }
+    check(selected.size === 1);
+    return [...selected][0];
+  } catch { throw failure(); }
+}
+
+export function tamperVerificationUrl(value) {
+  const url = new URL(validateVerificationUrl(value));
+  const pieces = url.searchParams.get("key").split(".");
+  pieces[2] = (pieces[2][0] === "A" ? "B" : "A") + pieces[2].slice(1);
+  url.searchParams.set("key", pieces.join("."));
+  return validateVerificationUrl(url.href);
+}
+
+export async function verifyIdentityCapture({ context, api, origin, issuer, input, stage }) {
+  check(origin === "http://localhost:13000" && issuer === "http://localhost:18080");
+  check(typeof input.capture_control === "string" && typeof input.registration_password === "string");
+  const contexts = [];
+  const rpc = (op, extra = {}, denied = false) => {
+    const result = spawnSync("python3", [input.capture_control], {
+      input: JSON.stringify({ op, ...extra }), encoding: "utf8", timeout: op === "transport_checks" ? 90000 : 60000, maxBuffer: 262144,
+    });
+    check(result.status === 0 && result.stdout.length <= 262144);
+    let value;
+    try { value = JSON.parse(result.stdout); } catch { throw failure(); }
+    check(value && typeof value === "object" && value.ok === !denied);
+    return value;
+  };
+  const makeContext = async () => { const value = await context(); contexts.push(value); return value; };
+  const actorState = actor => {
+    const value = rpc("issuer_state", { actor_handle: actor.actor_handle });
+    check([true, false, null].includes(value.email_verified));
+    check(value.subject === null || UUID.test(value.subject));
+    check(value.local_user_id === null || UUID.test(value.local_user_id));
+    check(Number.isInteger(value.memberships) && value.memberships === 0);
+    return value;
+  };
+  const captureIds = actor => {
+    const value = rpc("captures", { actor_handle: actor.actor_handle });
+    check(Array.isArray(value.request_ids) && value.request_ids.length <= 32 && value.request_ids.every(x => typeof x === "string" && UUID.test(x)));
+    check(new Set(value.request_ids).size === value.request_ids.length);
+    return value.request_ids;
+  };
+  const waitCapture = async (actor, page, count = 1) => {
+    const deadline = performance.now() + 20000;
+    while (performance.now() < deadline) {
+      const values = captureIds(actor);
+      if (values.length >= count) { check(values.length === count); return values; }
+      await page.waitForTimeout(250);
+    }
+    throw failure();
+  };
+  const readLink = (actor, requestId) => {
+    const value = rpc("read", { actor_handle: actor.actor_handle, request_id: requestId, consume: true });
+    return extractVerificationUrl(value.content, issuer);
+  };
+  const register = async actor => {
+    check(actor && typeof actor.actor_handle === "string" && /^[a-z0-9._+-]{1,100}$/.test(actor.username));
+    check(/^[a-z0-9][a-z0-9._+-]{0,63}@example\.invalid$/.test(actor.recipient));
+    rpc("register", { actor_handle: actor.actor_handle, purpose: "email_verification" });
+    const c = await makeContext(), page = await c.newPage();
+    await page.goto(origin + "/api/auth/login?mode=register");
+    for (const [id, value] of [["username", actor.username], ["email", actor.recipient], ["firstName", "Synthetic"], ["lastName", "Capture"], ["password", input.registration_password], ["password-confirm", input.registration_password]]) {
+      if (await page.locator("#" + id).count()) await page.locator("#" + id).fill(value);
+    }
+    await page.locator('input[type="submit"]').click();
+    const ids = await waitCapture(actor, page);
+    const appPage = await c.newPage();
+    await appPage.goto(origin + "/login");
+    check((await api(appPage, "/api/auth/session")).status === 401);
+    check((await api(appPage, "/api/v1/tenants")).status === 401);
+    const before = actorState(actor);
+    check(before.email_verified === false && before.subject !== null && before.local_user_id === null);
+    return { c, page, appPage, ids, subject: before.subject };
+  };
+  const assertNoAdmission = async (actor, appPage) => {
+    const state = actorState(actor);
+    check(state.email_verified === false && state.local_user_id === null);
+    check((await api(appPage, "/api/auth/session")).status === 401);
+    check((await api(appPage, "/api/v1/tenants")).status === 401);
+  };
+  const verifiedSession = async (actor, page, subject) => {
+    await page.waitForURL(origin + "/today", { timeout: 15000 });
+    const active = await api(page, "/api/auth/session");
+    check(active.status === 200 && UUID.test(active.data.user.id) && active.data.active_tenant === null);
+    const tenants = await api(page, "/api/v1/tenants");
+    check(tenants.status === 200 && tenants.data.items.length === 0);
+    const current = actorState(actor);
+    check(current.email_verified === true && current.subject === subject && current.local_user_id === active.data.user.id);
+    return active.data.user.id;
+  };
+  const clickResend = async page => {
+    const link = page.getByRole("link", { name: "Click here", exact: true });
+    if (await link.count()) {
+      const target = new URL(await link.getAttribute("href"), issuer);
+      check(target.origin === issuer && target.pathname === "/realms/fincopilot-dev/login-actions/required-action");
+      await link.click();
+    } else {
+      const form = page.locator("#kc-verify-email-form");
+      const target = new URL(await form.getAttribute("action"), issuer);
+      check(target.origin === issuer && target.pathname === "/realms/fincopilot-dev/login-actions/required-action");
+      await form.locator('input[type="submit"]').click();
+    }
+  };
+  const observations = {};
+  const transportChecks = {};
+  let originalError = null, started = false, probeStage = "begin";
+  const journal = observationJournal(input.diagnostic_path);
+  const save = (complete = false) => journal.save(captureObservationEvidence(probeStage, complete, observations, transportChecks));
+  const advance = (value, label) => { probeStage = value; stage(label); save(); };
+  const observe = (name, value) => { observations[name] = value; save(); };
+  try {
+    advance("begin", "identity capture private component begin");
+    started = true;
+    const begin = rpc("begin");
+    const actors = begin.actors;
+    check(actors && Object.keys(actors).sort().join(",") === "cross_browser,expiry,primary,resend");
+    check(Number.isInteger(begin.cooldown_seconds) && begin.cooldown_seconds >= 1 && begin.cooldown_seconds <= 60);
+    rpc("profile", { mode: "normal" });
+    rpc("register", { actor_handle: actors.primary.actor_handle, purpose: "password_recovery" }, true);
+
+    advance("capture_only", "identity capture alone never verifies or enrolls");
+    const primary = await register(actors.primary);
+    rpc("read", { actor_handle: actors.resend.actor_handle, request_id: primary.ids[0], consume: false }, true);
+    const primaryLink = readLink(actors.primary, primary.ids[0]);
+    await assertNoAdmission(actors.primary, primary.appPage);
+    observe("capture_alone", "unverified_and_unenrolled");
+    observe("wrong_capture_scope", "denied");
+
+    advance("tampered", "identity capture tampered genuine issuer action");
+    const tamperedContext = await makeContext(), tampered = await tamperedContext.newPage();
+    await tampered.goto(tamperVerificationUrl(primaryLink));
+    await assertNoAdmission(actors.primary, primary.appPage);
+    check(await tampered.locator("#kc-error-message, #kc-info-message").count() > 0);
+    observe("tampered_action", "rejected_without_verification");
+
+    advance("verified", "identity capture normal verifier and real OIDC completion");
+    await primary.page.goto(primaryLink);
+    const principal = await verifiedSession(actors.primary, primary.page, primary.subject);
+    observe("normal_verification", "verified_without_membership");
+
+    advance("repeat_login", "identity capture repeated login keeps canonical identity");
+    const repeatContext = await makeContext(), repeat = await repeatContext.newPage();
+    await repeat.goto(origin + "/api/auth/login");
+    await repeat.locator("#username").fill(actors.primary.username);
+    await repeat.locator("#password").fill(input.registration_password);
+    await repeat.locator("#kc-login").click();
+    check(await verifiedSession(actors.primary, repeat, primary.subject) === principal);
+    observe("repeat_login", "same_uuid_without_membership");
+
+    advance("reused", "identity capture already used issuer action observation");
+    const reusedContext = await makeContext(), reused = await reusedContext.newPage();
+    await reused.goto(primaryLink);
+    const reusedState = actorState(actors.primary);
+    check(reusedState.email_verified === true && reusedState.local_user_id === principal);
+    check(await reused.locator("#kc-error-message, #kc-info-message").count() > 0);
+    observe("reused_action", await reused.locator("#kc-error-message").count() ? "rejected" : "already_verified_without_new_membership");
+
+    advance("resend", "identity capture native resend cooldown");
+    const resend = await register(actors.resend);
+    const oldLink = readLink(actors.resend, resend.ids[0]);
+    await clickResend(resend.page);
+    check(captureIds(actors.resend).length === 1);
+    observe("resend_cooldown", "new_message_denied");
+    await resend.page.waitForTimeout((begin.cooldown_seconds + 1) * 1000);
+    await clickResend(resend.page);
+    const resentIds = await waitCapture(actors.resend, resend.page, 2);
+    const newLink = readLink(actors.resend, resentIds[1]);
+    check(newLink !== oldLink);
+    await assertNoAdmission(actors.resend, resend.appPage);
+    advance("resend_old", "identity capture old issuer token after resend observation");
+    await resend.page.goto(oldLink);
+    let resendState = actorState(actors.resend);
+    observe("old_action_after_resend", resendState.email_verified ? "verified" : "not_verified");
+    if (!resendState.email_verified) {
+      await resend.page.goto(newLink);
+      resendState = actorState(actors.resend);
+      check(resendState.email_verified === true);
+    }
+    check(resendState.subject === resend.subject);
+
+    advance("another_browser", "identity capture another browser confirmation observation");
+    const cross = await register(actors.cross_browser);
+    const crossLink = readLink(actors.cross_browser, cross.ids[0]);
+    const otherContext = await makeContext(), other = await otherContext.newPage();
+    await other.goto(crossLink);
+    let crossState = actorState(actors.cross_browser);
+    const proceed = other.locator("#kc-info-message a");
+    if (!crossState.email_verified && await proceed.count() === 1) {
+      const confirmation = validateVerificationUrl(new URL(await proceed.getAttribute("href"), issuer).href, issuer);
+      check(confirmation !== crossLink);
+      await proceed.click();
+      crossState = actorState(actors.cross_browser);
+      observe("another_browser", crossState.email_verified ? "confirmation_then_verified" : "confirmation_without_verification");
+    } else observe("another_browser", crossState.email_verified ? "verified_without_confirmation" : "not_verified");
+    check(crossState.subject === cross.subject);
+
+    advance("expiry", "identity capture actual expired issuer action");
+    rpc("profile", { mode: "expiry" });
+    const expiry = await register(actors.expiry);
+    const expiredLink = readLink(actors.expiry, expiry.ids[0]);
+    rpc("profile", { mode: "normal" });
+    await expiry.page.waitForTimeout(12000);
+    await expiry.page.goto(expiredLink);
+    await assertNoAdmission(actors.expiry, expiry.appPage);
+    check(/expired|stale|no longer valid/i.test(await expiry.page.locator("body").innerText()));
+    observe("expired_action", "rejected_without_verification");
+
+    advance("transport", "identity capture actual private transport isolation");
+    const transport = rpc("transport_checks");
+    check(Object.keys(transport).sort().join(",") === ["ok", ...TRANSPORT].sort().join(","));
+    for (const name of TRANSPORT) { check(transport[name] === true); transportChecks[name] = true; save(); }
+  } catch (error) { originalError = error; }
+  finally {
+    for (const value of contexts.reverse()) await value.close().catch(() => {});
+    if (started) {
+      try { rpc("finish"); }
+      catch { if (!originalError) { probeStage = "cleanup"; stage("identity capture owned cleanup"); originalError = failure(); } }
+    }
+    try {
+      if (!originalError) probeStage = "complete";
+      save(originalError === null);
+    } catch { if (!originalError) { stage("identity capture private observation custody"); originalError = failure(); } }
+    finally { journal.close(); }
+  }
+  if (originalError) throw originalError;
+  return { passed: true, observations, transport_checks: transportChecks };
+}

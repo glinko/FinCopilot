@@ -7,6 +7,7 @@ fixed. Synthetic secrets stay in restricted temporary config/process pipes,
 never logs or recordings.
 """
 
+import argparse
 import copy
 import importlib.util
 import json
@@ -165,7 +166,53 @@ def build_review_image(kind, values):
     )
 
 
-def main():
+def validated_capture_summary(value):
+    """Only closed outcome fields may leave the private browser/capture pipes."""
+    allowed = {
+        "capture_alone": {"unverified_and_unenrolled"},
+        "wrong_capture_scope": {"denied"},
+        "tampered_action": {"rejected_without_verification"},
+        "normal_verification": {"verified_without_membership"},
+        "repeat_login": {"same_uuid_without_membership"},
+        "reused_action": {"rejected", "already_verified_without_new_membership"},
+        "resend_cooldown": {"new_message_denied"},
+        "old_action_after_resend": {"verified", "not_verified"},
+        "another_browser": {
+            "confirmation_then_verified",
+            "confirmation_without_verification",
+            "verified_without_confirmation",
+            "not_verified",
+        },
+        "expired_action": {"rejected_without_verification"},
+    }
+    transport = {
+        "wrong_authority_denied",
+        "smtp_wrong_password_denied",
+        "unknown_alias_denied",
+        "oversized_message_denied",
+        "smtp_capture_sent",
+        "wrong_scope_denied",
+        "smtp_capture_roundtrip",
+        "expired_capture_denied",
+        "internal_only",
+        "no_host_ports",
+    }
+    try:
+        assert isinstance(value, dict) and set(value) == {
+            "passed",
+            "observations",
+            "transport_checks",
+        }
+        assert value["passed"] is True and set(value["observations"]) == set(allowed)
+        assert all(value["observations"][key] in choices for key, choices in allowed.items())
+        assert set(value["transport_checks"]) == transport
+        assert all(value["transport_checks"][key] is True for key in transport)
+    except Exception:
+        raise S.StackError("Missing or unsafe owned identity capture evidence") from None
+    return value
+
+
+def main(capture_delivery=False):
     syntax = subprocess.run(
         ["node", "--check", "apps/web/tests/tenant-identity.mjs"],
         cwd=S.ROOT,
@@ -469,7 +516,41 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         )
         build_review_image("api", values)
         build_review_image("web", values)
+        capture = None
         try:
+            if capture_delivery:
+                spec = importlib.util.spec_from_file_location(
+                    "capture_harness", S.ROOT / "scripts/identity-capture-harness.py"
+                )
+                capture_module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(capture_module)
+                source_spec = importlib.util.spec_from_file_location(
+                    "capture_source", S.ROOT / "scripts/review-source.py"
+                )
+                source = importlib.util.module_from_spec(source_spec)
+                source_spec.loader.exec_module(source)
+                image = json.loads(S.docker("image", "inspect", "fincopilot-api-tenant-test:dev"))[
+                    0
+                ]
+                fingerprint = source.image_fingerprint(S.ROOT, "api")
+                if image["Config"]["Labels"].get("cv.fincopilot.review-source") != fingerprint:
+                    raise S.StackError("Owned capture API image source mismatch")
+                config["services"]["capture"] = capture_module.capture_service(image["Id"], nonce)
+                compose_file.write_text(json.dumps(config))
+                compose_file.chmod(0o600)
+                capture = capture_module.CaptureHarness(
+                    root=S.ROOT,
+                    private=private,
+                    project=project,
+                    nonce=nonce,
+                    image_id=image["Id"],
+                    fingerprint=fingerprint,
+                    values=values,
+                    compose_file=compose_file,
+                    env_file=env_file,
+                    docker=S.docker,
+                    ownership=ownership,
+                )
             print(
                 "Starting disposable PG/Redis/Keycloak with synthetic credentials.",
                 flush=True,
@@ -651,6 +732,8 @@ print('ok')
                 "username": "tenant-review-" + secrets.token_hex(8),
                 "diagnostic_path": str(diagnostic_dir / "unified.json"),
             }
+            if capture is not None:
+                payload["capture_control"] = str(capture.start_supervisor())
             result = subprocess.run(
                 ["node", "apps/web/tests/tenant-identity.mjs"],
                 cwd=S.ROOT,
@@ -659,7 +742,7 @@ print('ok')
                 capture_output=True,
                 # Additional real Business/Unified activation and presentation
                 # cutover/parity flows; SQL and per-request deadlines stay fixed.
-                timeout=360,
+                timeout=600 if capture_delivery else 360,
             )
             if result.returncode:
                 # Closed diagnostic categories and static SQL function names;
@@ -723,6 +806,17 @@ print('ok')
             summary = json.loads(result.stdout)
             if not summary.get("passed"):
                 raise S.StackError("Incomplete hosted identity evidence.")
+            if capture_delivery:
+                if not capture.cleanup_verified or not capture.logs_verified:
+                    raise S.StackError("Missing owned capture cleanup/secret-log verification")
+                evidence = {
+                    **validated_capture_summary(summary.get("identity_capture")),
+                    "secret_log_leak_detected": False,
+                }
+                proof = diagnostic_dir / "identity-capture.json"
+                proof.write_text(json.dumps(evidence, sort_keys=True))
+                proof.chmod(0o600)
+                print("IDENTITY_CAPTURE " + json.dumps(evidence, sort_keys=True), flush=True)
             print(
                 "PASS actual isolated Keycloak OIDC/PKCE, registration, immutable principal and no automatic enrollment.",
                 flush=True,
@@ -783,6 +877,12 @@ print('ok')
                 flush=True,
             )
         finally:
+            capture_cleanup_failed = False
+            if capture is not None:
+                try:
+                    capture.close()
+                except Exception:
+                    capture_cleanup_failed = True
             ownership()
             compose("down", "--timeout", "15", timeout=60)
             if S.docker(
@@ -793,9 +893,18 @@ print('ok')
                 "Removed only disposable identity resources; shared realm/users/DB/runtime untouched.",
                 flush=True,
             )
+            if capture_cleanup_failed:
+                raise S.StackError("Owned identity capture cleanup could not be verified")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--capture-delivery",
+        action="store_true",
+        help="Approved private capture fixture; no external delivery",
+    )
+    arguments = parser.parse_args()
     try:
         import fcntl
 
@@ -806,7 +915,7 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            main()
+            main(capture_delivery=arguments.capture_delivery)
     except S.StackError as error:
         raise SystemExit(str(error)) from None
     except Exception:

@@ -557,7 +557,7 @@
     "P2-25": "Planned integration; no credential-validity, hosted connectivity or data-manipulation result is claimed.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-38": "Verified L0/L1 identity/enrollment/delivery boundaries and actual separately manually scoped management authority. Current browser, canonical subject/instance, exact scope/capability, transaction revocation and full restored-grant quarantine are verified. No public management writer or actual external delivery/provider activation.",
-    "P2-39": "Implementation in progress: typed private synthetic capture transport and bounded protocol preparation. L0 unit checks are separate from actual SMTP/issuer L1 evidence; the isolated resource has not been launched.",
+    "P2-39": "Implementation in progress: private synthetic transport/protocol passes source-bound L0 checks. The maintainer approved one temporary internal capture component; actual owned issuer/SMTP L1 integration is being prepared and is not yet claimed passed.",
     "P2-40": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-41": "Customer-owned agreement decisions and current revisions verified only as the maintainer-authorized minimum P2-15 prerequisite; full task remains in progress.",
     "P2-42": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
@@ -1029,7 +1029,7 @@
       "Load remains deferred. Accepted P2-38 is published as review-p238-e485daa in review/synthetic only; independent phase acceptance and P2-39 capture activation remain separate."
     ],
     "P2-39": [
-      "The spec-required separate temporary-resource launch approval is pending; shared review issuer/runtime remain unchanged.",
+      "One temporary internal capture component is explicitly approved within the resource proposal. Shared review issuer/runtime remain unchanged; actual L1 and cleanup evidence are still required.",
       "Genuine issuer resend/browser semantics must be observed; capture access expiry or deletion does not revoke an issuer action token.",
       "Load remains deferred. This task has no public inbox, production sender, financial permission or real phone-verifier activation."
     ],

@@ -1,6 +1,6 @@
 # P2-39 — Proposed private capture resource
 
-Status: **proposed; launch approval pending**. Date: 2026-12-12.
+Status: **maintainer-approved temporary fixture scope; execution pending**. Date: 2026-12-12.
 Prepared against main `e485daa2e1bc33568ae90c90ff3f20c27eba6550`.
 This document is a concrete, reviewable resource proposal. It records no launch,
 configuration change, actual SMTP exchange, verifier result or task completion.
@@ -173,3 +173,7 @@ release is proposed. Launch remains pending the explicit scoped approval.
 ## Reviewable source prepared before the launch question
 
 Runtime and tests are frozen at `c4809e41bd86bdb7c19f8f75331256da41301308`. Actual native L0 checks pass1933Python units with zero skips, MyPy216sources and repository/style checks. The code/proposal received contract/test review; no remaining concrete implementation defect is currently reported. This evidence does not authorize or prove a listener/resource launch. The maintainer question requests only the scope above; no affirmative answer is recorded yet.
+
+## Explicit launch authorization — 2026-12-12
+
+The maintainer replied: «принято. разрешаю временный перехват». This approves exactly the single temporary64MiB/0.25CPU internal capture component, bounded lifetime/store, private control, no host/public ports or external sends and nonce-owned cleanup described above. It supersedes historical pending-approval text in this document/report. It does not accept P2-39, change genuine issuer token semantics, authorize shared review SMTP, real delivery, resource resizing or load testing. Implementation resumes without another confirmation of this same scope. Actual source/image/environment/resource checks still precede launch, and successful integration/cleanup must be observed rather than inferred.

@@ -180,3 +180,43 @@ required external action is the pending scoped resource authorization. P2-39 sta
 in_progress with mandatory L1 evidence open; no independent phase approval or
 future-step implementation is claimed. Later metadata changes must preserve
 runtime/tests byte-identical to the tested c4809e4 until a new candidate is frozen.
+
+## Approved temporary-resource continuation — 2026-12-12
+
+The maintainer explicitly authorized the proposed temporary capture. Historical pending-approval descriptions above remain prior checkpoints, superseded by this decision. P2-39 remains in_progress, not accepted/completed. Resume from local036ab38 with frozen L0 runtimec4809e4; prepare one opt-in owned identity harness and fixed browser case, then freeze a new source for actual L1 verification. Three peer streams own Python harness, browser case and independent harness tests/review; root owns integration/native execution/documentation. No shared release change, actual sender, financial data, extra phase or load test is authorized.
+
+### Owned L1 carrier prepared
+
+The identity verifier now has explicit `--capture-delivery` selection; the default
+six-service catalog and all existing browser checks remain intact. Only after
+those cases does the approved seventh component start, with immutable image,
+nonce, resource, environment and network checks. Configuration/challenges travel
+through private pipes; the temporary component has logging disabled. Bounded
+in-memory checks inspect capture-era service logs without exporting matches.
+Issuer configuration is journaled before mutation and restored during cleanup;
+parent cleanup also runs after a partial begin or browser failure.
+
+The browser uses genuine issuer email actions and checks unverified/no-admission,
+normal verification/OIDC, stable canonical UUID, tampering, reuse, resend,
+alternate-browser confirmation and expiry. A private 0600 observation journal
+retains only closed enums/booleans even if a later check fails. Observing a
+successful old token after resend is not reported as MR-05 compliance.
+
+Preflight found the protocol accepted only uppercase optional `SIZE=`, while
+standard SMTP clients emit lowercase `size=`. The minimal compatible correction
+accepts case-insensitive SMTP keywords while preserving the exact fixed sender;
+the prior L0 source evidence is historical and a new frozen source is required.
+No dependency, schema, financial API, shared issuer or public release change.
+
+Root Windows checks before that final correction: 219 focused Python cases pass
+in2.57s using the existing project virtual environment;17 browser contract cases
+pass304.91ms, both JavaScript syntax checks and repository hygiene pass. Initial
+root attempts used dependency-free system Python and then a nonexistent old
+test filename; neither executed tests, and neither is counted as passing evidence.
+Native full Python and actual owned L1 execution remain pending at this checkpoint.
+
+Final local candidate:222 focused cases pass in1.71s; Ruff and formatting pass for
+all five changed Python runtime/harness/test files. Three new real-protocol cases
+cover lowercase/mixed-case MAIL/FROM/SIZE and deny a changed sender. Full unit
+inventory is2012 collected cases (collection is not a full-suite pass). The next
+native carrier runs that complete inventory and preserves original failed stages.
