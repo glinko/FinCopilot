@@ -1914,8 +1914,24 @@ PHASE2_PRIVACY_IDENTITIES = frozenset(
     )
 )
 
+TENANT_MEMBER_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_tenant_member_management", name)
+    for name in (
+        "test_member_directory_is_bounded_minimal_and_denies_foreign_or_nonadmin",
+        "test_member_changes_use_current_versions_idempotency_and_preserve_owner_facts",
+        "test_last_active_administrator_cannot_demote_or_deactivate_itself",
+        "test_noop_receipt_is_stable_but_lost_admin_authority_precedes_replay",
+        "test_two_administrators_cannot_concurrently_remove_the_last_role[demote]",
+        "test_two_administrators_cannot_concurrently_remove_the_last_role[deactivate]",
+        "test_member_deactivation_serializes_with_real_owner_read_and_preserves_source",
+        "test_member_sql_writers_and_audit_refuse_unbound_stale_or_direct_access",
+        "test_reactivation_does_not_restore_old_staff_or_claimed_job_authority",
+    )
+)
+
 TASK_CHECK_IDENTITIES = (
-    PHASE2_PRIVACY_IDENTITIES
+    TENANT_MEMBER_IDENTITIES
+    | PHASE2_PRIVACY_IDENTITIES
     | ANALYTICS_JOB_DB_IDENTITIES
     | REFERENCE_DB_IDENTITIES
     | TASK_CHECK_IDENTITIES
@@ -1937,6 +1953,7 @@ WORKER_TASK_CHECK_IDENTITIES = (
 )
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
+    | TENANT_MEMBER_IDENTITIES
     | PHASE2_PRIVACY_IDENTITIES
     | MANUAL_IDENTITIES
     | ANALYTICS_IDENTITIES

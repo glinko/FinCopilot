@@ -48,6 +48,7 @@ from fincopilot_api.staff_routes import router as staff_router
 from fincopilot_api.synthetic_routes import router as synthetic_router
 from fincopilot_api.telemetry.metrics import Telemetry
 from fincopilot_api.telemetry.server import MetricsConfig, MetricsServer
+from fincopilot_api.tenant_member_routes import router as tenant_member_router
 from fincopilot_api.tenant_routes import router as tenant_router
 from fincopilot_api.webhook_routes import router as webhook_router
 from fincopilot_api.workspace_routes import router as workspace_router
@@ -74,6 +75,7 @@ def base_app() -> FastAPI:
     app.include_router(staff_router)
     app.include_router(business_projection_router)
     app.include_router(tenant_router)
+    app.include_router(tenant_member_router)
     app.include_router(portal_router)
     app.include_router(presentation_router)
     app.include_router(synthetic_router)

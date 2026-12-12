@@ -372,3 +372,10 @@ After metadata updates, actual local checks passed:
 - Compared runtime code, tests, scripts, packages and pinned dependencies against
   the tested revision: byte-identical. Final changes are documentation, manifest,
   progress metadata, migration seals and the source-bound evidence document only.
+
+## Maintainer acceptance — 2026-12-12
+
+The maintainer explicitly accepted P2-22 at606405a and requested the next
+available Phase2 task with subagents, retaining deferred load tests. This records
+acceptance of the verified source/evidence above; no new deployment or phase
+acceptance is inferred.

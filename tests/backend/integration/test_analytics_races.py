@@ -234,6 +234,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p221_0049",  # Scoped reader body/ACL is restored after sealed DDL.
         "p222_0050",  # Staff agreement withdrawal owns neither analytics function.
         "p222_0051",  # Staff proof erasure owns neither analytics function.
+        "p231_0052",  # Membership-only functions preserve the owned analytics DDL.
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -369,6 +370,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                 "p221_0049",
                 "p222_0050",
                 "p222_0051",
+                "p231_0052",  # Membership-only functions preserve the owned analytics DDL.
             }:
                 # Exercise the old DDL, then replay the actual compatible forward
                 # definition. Keep every all-function/ACL/data fingerprint exact.
@@ -377,7 +379,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                         current_authority, "op", Operations(MigrationContext.configure(db))
                     )
                     current_authority.upgrade()
-            if head in {"p221_0049", "p222_0050", "p222_0051"}:
+            if head in {"p221_0049", "p222_0050", "p222_0051", "p231_0052"}:
                 db.execute(text(current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL))
                 db.execute(text(current_collectors.RESTORE_ACL_SQL))
     with migration_engine.begin() as db:

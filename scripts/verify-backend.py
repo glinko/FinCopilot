@@ -183,6 +183,7 @@ def main(
                     "tests/backend/integration/test_analytics_lifecycle_decisions_http.py",
                     "tests/backend/integration/test_staff_analysis.py",
                     "tests/backend/integration/test_phase2_privacy_lifecycle.py",
+                    "tests/backend/integration/test_tenant_member_management.py",
                     "tests/backend/integration/p125_privacy_cases.py",
                 ],
             )
@@ -426,6 +427,9 @@ def main(
                     "migrations.versions.p221_0049_analytics_collectors",
                     "migrations.versions.p222_0050_staff_withdrawal",
                     "migrations.versions.p222_0051_staff_proof_erasure",
+                    "migrations.versions.p231_0052_tenant_members",
+                    "tenant_members",
+                    "tenant_member_routes",
                 )
             }
             audit += (

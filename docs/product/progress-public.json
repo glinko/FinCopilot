@@ -471,8 +471,8 @@
     },
     "P2-22": {
       "accepted": true,
-      "evidence": "implementer-verified-current-derived-privacy-and-customer-access",
-      "revision": "b563599b2429b54004f91a53c005213e16e460a8"
+      "evidence": "maintainer-accepted-existing-verified-p2-22-scope",
+      "revision": "606405a4d831f27cddfed68a9a216bc23c7ac59e"
     }
   },
   "report_summaries": {
@@ -1058,6 +1058,7 @@
     }
   ],
   "changelog": [
+    "2026-12-12: Maintainer accepted P2-22 at606405a; resumed first eligible partial P2-31 with contract, interface and test agents. Current24closed/25pending/3partial. Load remains deferred; no runtime publication or phase acceptance.",
     "2026-12-11: P2-22 closed implementer_verified at b563599: current customer access/withdrawal and mixed privacy lifecycle verified; 1,741 Python/509 frontend/467 DB-broker, migration/protected restore and actual browser checks pass. 24 of 52 listed closed, 25 pending, 3 partial. Load/future producer proofs and phase acceptance remain separate; no deployment.",
     "2026-12-11: Maintainer accepted P2-21 at143c7c8 and assigned P2-22 with subagents.23closed/25pending/4in_progress; customer privacy/access and current derived lifecycle checks underway. Load remains deferred; no publication or phase acceptance.",
     "2026-12-11: P2-21 closed implementer_verified at43f2199 after accepted ADR-028 and current full synthetic regressions:1741Python/464DB-broker/0skips, protected migration/restore and actual OIDC.23of52 listed closed,26pending,3partial. Load/1M, future P2-49 publishers and phase acceptance remain separate; no publication or deployment.",

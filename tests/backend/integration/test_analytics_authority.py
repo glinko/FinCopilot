@@ -60,6 +60,7 @@ def guard(db, ledger):
         "p221_0049",
         "p222_0050",  # Staff agreement withdrawal does not alter Owner proof DDL.
         "p222_0051",  # Staff proof erasure does not alter Owner proof DDL.
+        "p231_0052",  # Membership-only functions preserve the owned analytics DDL.
     }
 
 
