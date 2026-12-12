@@ -1396,6 +1396,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform-management/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Context */
+        get: operations["get_management_context"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/portal/projects": {
         parameters: {
             query?: never;
@@ -4381,6 +4398,31 @@ export interface components {
         LogoutResponse: {
             /** Logout Url */
             logout_url: string;
+        };
+        /**
+         * ManagementProof
+         * @description Current metadata, not a bearer credential or financial TenantScope.
+         */
+        ManagementProof: {
+            /**
+             * Capability
+             * @enum {string}
+             */
+            capability: "registry_read" | "tenant_lifecycle" | "first_admin_bootstrap" | "configuration_publish";
+            /**
+             * Grant Id
+             * Format: uuid
+             */
+            grant_id: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Scope Kind
+             * @enum {string}
+             */
+            scope_kind: "platform" | "tenant";
+            /** Tenant Id */
+            tenant_id?: string | null;
         };
         /** ManualAccountCreate */
         ManualAccountCreate: {
@@ -14574,6 +14616,84 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_management_context: {
+        parameters: {
+            query: {
+                capability: "registry_read" | "tenant_lifecycle" | "first_admin_bootstrap" | "configuration_publish";
+                scope_kind: "platform" | "tenant";
+                tenant_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagementProof"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

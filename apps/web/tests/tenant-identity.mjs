@@ -1,3 +1,4 @@
+import { verifyPlatformManagement } from "./platform-management.mjs";
 import { verifyTenantMembers } from "./tenant-members.mjs";
 // Actual isolated Keycloak browser flow. Never print raw failures/URLs/credentials.
 import { chromium } from "@playwright/test";
@@ -1573,10 +1574,14 @@ try {
     stage: value => { stage = value; },
     screenshot: typeof input.diagnostic_path === "string" ? join(dirname(input.diagnostic_path), "members-390.png") : undefined,
   });
+  await verifyPlatformManagement({
+    page: memberLogin.page, api, session, control, require,
+    stage: value => { stage = value; },
+  });
   await memberContext.close();
   stage = "no hidden browser API server failures count " + serverFailures.length + " HTTP " + serverFailures.slice(0, 8).join(" ");
   require(serverFailures.length === 0);
-  process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true, context_dashboards: true, modern_presentation: true, data_access_privacy: true, tenant_member_management: true }));
+  process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true, context_dashboards: true, modern_presentation: true, data_access_privacy: true, tenant_member_management: true, platform_management: true }));
 } catch (error) {
   if (stage.startsWith("P2-17") || stage.startsWith("P2-27")) {
     stage += " server failures " + serverFailures.length + " client " + (clientErrors[0] ?? "none");

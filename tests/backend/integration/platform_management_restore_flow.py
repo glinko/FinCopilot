@@ -1,0 +1,232 @@
+"""Actual full-dump management quarantine, only in the nonce-owned test runner.
+
+prepare -> dump -> revoke -> SQL restore -> restored -> ordinary privacy replay
+-> verify. Private observations stay outside the SQL dump; none authorize grant
+reactivation. No public/runtime management enrollment or exposure is performed.
+"""
+
+import asyncio
+import json
+import os
+import re
+import stat
+import sys
+from pathlib import Path
+from uuid import UUID
+
+from fincopilot_api import platform_management
+from fincopilot_api.database import create_database, session_scope
+from fincopilot_api.identity import Principal
+from fincopilot_api.identity_enrollment import ManagementScope
+from fincopilot_api.settings import load_migration_settings, load_settings
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import async_sessionmaker
+
+ROOT = Path("/tmp/p238-management-restore")
+USER = UUID("23800000-0000-4000-8000-000000000001")
+SCOPE = {"capability": "registry_read", "scope_kind": "platform", "tenant_id": None}
+STAGES = {"prepare", "revoke", "restored", "verify"}
+
+
+def private_directory():
+    info = ROOT.lstat()
+    assert stat.S_ISDIR(info.st_mode) and not ROOT.is_symlink()
+    assert stat.S_IMODE(info.st_mode) == 0o700 and info.st_uid == os.getuid()
+
+
+def write_record(name, value):
+    assert name in {"before", "latest", "restored"}
+    private_directory()
+    descriptor = os.open(
+        ROOT / (name + ".json"), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
+    )
+    with os.fdopen(descriptor, "w", encoding="utf-8") as output:
+        json.dump(value, output)
+        output.flush()
+        os.fsync(output.fileno())
+
+
+def read_record(name):
+    assert name in {"before", "latest", "restored"}
+    private_directory()
+    path = ROOT / (name + ".json")
+    info = path.lstat()
+    assert stat.S_ISREG(info.st_mode) and not path.is_symlink()
+    assert stat.S_IMODE(info.st_mode) == 0o600 and info.st_uid == os.getuid()
+    assert info.st_size <= 4096
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+async def current(factory):
+    async with session_scope(factory) as session, session.begin():
+        async with platform_management.management_context(
+            session, Principal(id=USER, email=None), ManagementScope.model_validate(SCOPE)
+        ) as context:
+            return platform_management.read_context(context).model_dump(mode="json")
+
+
+def observed(owner, identifier):
+    with owner.connect() as db:
+        row = db.execute(
+            text(
+                "SELECT id,user_id,revision,status FROM app.platform_management_grants WHERE id=CAST(:id AS uuid)"
+            ),
+            {"id": identifier},
+        ).one()
+    assert row[1] == USER
+    return {"grant_id": str(row[0]), "revision": row[2], "status": row[3]}
+
+
+async def main(stage):
+    assert stage in STAGES
+    settings, migration = load_settings(), load_migration_settings()
+    app_url = make_url(settings.database_url.get_secret_value())
+    owner_url = make_url(migration.migration_database_url.get_secret_value())
+    assert app_url.host == owner_url.host == "postgres"
+    assert app_url.database == owner_url.database == "fincopilot_demo"
+    assert app_url.username == "fincopilot_app" and owner_url.username == "fincopilot_migrator"
+    owner = create_engine(owner_url, hide_parameters=True)
+    engine = create_database(settings)
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    try:
+        with owner.connect() as db:
+            assert tuple(
+                db.execute(
+                    text(
+                        "SELECT environment,data_mode,project,instance_id FROM infra.environment_guard"
+                    )
+                ).one()
+            ) == ("development", "synthetic", "fincopilot-dev", settings.instance_id)
+            assert tuple(
+                db.execute(
+                    text(
+                        "SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname=current_user"
+                    )
+                ).one()
+            ) == ("fincopilot_migrator", False, False, False, False, False)
+        if stage == "prepare":
+            ROOT.mkdir(mode=0o700)
+            with owner.begin() as db:
+                db.execute(
+                    text(
+                        "INSERT INTO app.users(id,oidc_issuer,oidc_subject) VALUES(:id,:issuer,'p238-protected-restore')"
+                    ),
+                    {"id": USER, "issuer": settings.oidc_issuer},
+                )
+                grant = db.scalar(
+                    text("SELECT app.platform_management_enroll(CAST(:value AS jsonb))"),
+                    {"value": json.dumps({"user_id": str(USER), **SCOPE, "expected_revision": 0})},
+                )
+            assert grant["revision"] == 1 and grant["status"] == "active"
+            assert await current(factory) == {"grant_id": grant["grant_id"], **SCOPE, "revision": 1}
+            write_record("before", {"instance_id": settings.instance_id, **grant})
+        elif stage == "revoke":
+            before = read_record("before")
+            assert before["instance_id"] == settings.instance_id
+            with owner.begin() as db:
+                grant = db.scalar(
+                    text("SELECT app.platform_management_revoke(CAST(:value AS jsonb))"),
+                    {
+                        "value": json.dumps(
+                            {
+                                "grant_id": before["grant_id"],
+                                "expected_revision": before["revision"],
+                            }
+                        )
+                    },
+                )
+            assert grant == {"grant_id": before["grant_id"], "revision": 2, "status": "revoked"}
+            assert observed(owner, before["grant_id"]) == grant
+            try:
+                await current(factory)
+                raise AssertionError("Revoked management grant remained active before restore")
+            except platform_management.ManagementDenied:
+                pass
+            write_record("latest", {"instance_id": settings.instance_id, **grant})
+        elif stage == "restored":
+            before, latest = read_record("before"), read_record("latest")
+            assert before["instance_id"] == latest["instance_id"] == settings.instance_id
+            # Demonstrate the actual old SQL dump contains former active grant
+            # state. Admission remains closed; this isolated metadata read does
+            # not replace the subsequent mandatory restore quarantine.
+            assert observed(owner, before["grant_id"]) == {
+                key: before[key] for key in ("grant_id", "revision", "status")
+            }
+            proof = await current(factory)
+            assert proof == {"grant_id": before["grant_id"], **SCOPE, "revision": 1}
+            write_record("restored", {"instance_id": settings.instance_id, **proof})
+        else:
+            before, latest, restored = (
+                read_record(name) for name in ("before", "latest", "restored")
+            )
+            assert (
+                before["instance_id"]
+                == latest["instance_id"]
+                == restored["instance_id"]
+                == settings.instance_id
+            )
+            assert observed(owner, before["grant_id"]) == {
+                "grant_id": before["grant_id"],
+                "revision": 2,
+                "status": "quarantined",
+            }
+            try:
+                await current(factory)
+                raise AssertionError(
+                    "Old SQL restore revived management authority after privacy replay"
+                )
+            except platform_management.ManagementDenied:
+                pass
+            with owner.connect() as db:
+                assert (
+                    db.scalar(
+                        text("SELECT count(*) FROM app.tenant_memberships WHERE user_id=:id"),
+                        {"id": USER},
+                    )
+                    == 0
+                )
+                assert (
+                    db.scalar(
+                        text("SELECT count(*) FROM app.workspaces WHERE owner_user_id=:id"),
+                        {"id": USER},
+                    )
+                    == 0
+                )
+                assert db.execute(
+                    text("SELECT oidc_issuer,oidc_subject FROM app.users WHERE id=:id"),
+                    {"id": USER},
+                ).one() == (settings.oidc_issuer, "p238-protected-restore")
+    finally:
+        await engine.dispose()
+        owner.dispose()
+
+
+if __name__ == "__main__":
+    selected = sys.argv[1] if len(sys.argv) == 2 else "invalid"
+    try:
+        asyncio.run(main(selected))
+        print("PASS isolated management full SQL restore phase=" + selected)
+    except Exception as error:
+        trace = error.__traceback__
+        while trace is not None and trace.tb_next is not None:
+            trace = trace.tb_next
+        sqlstate = getattr(getattr(error, "orig", None), "sqlstate", None)
+        print(
+            json.dumps(
+                {
+                    "event": "management_restore_check_failed",
+                    "stage": selected if selected in STAGES else "invalid",
+                    "class": type(error).__name__,
+                    "sqlstate": sqlstate
+                    if isinstance(sqlstate, str) and re.fullmatch(r"[A-Z0-9]{5}", sqlstate)
+                    else None,
+                    "function": trace.tb_frame.f_code.co_name if trace else None,
+                    "line": trace.tb_lineno if trace else None,
+                }
+            ),
+            file=sys.stderr,
+        )
+        raise SystemExit(
+            "Management restore verification failed; private diagnostics suppressed"
+        ) from None

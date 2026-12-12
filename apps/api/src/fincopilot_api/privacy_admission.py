@@ -20,6 +20,7 @@ METADATA = frozenset(
         "/api/v1/users/me/presentation",
         "/api/v1/openapi.json",
         "/api/v1/tenants",
+        "/api/v1/platform-management/context",
         "/api/v1/workspaces",
         "/api/v1/workspaces/scope",
         "/api/v1/workspaces/pair",

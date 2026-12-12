@@ -334,6 +334,9 @@ def replay_authority(engine: Engine, control: PrivacyControl) -> int:
             # Fresh customer decisions/source rights/delegations are required.
             database.execute(text("SELECT app.staff_restore_quarantine()"))
             database.execute(text("SELECT app.analytics_restore_quarantine()"))
+            # Administrative capabilities are not restored as current authority.
+            # Explicit protected manual re-enrollment is required after recovery.
+            database.execute(text("SELECT app.platform_management_restore_quarantine()"))
             for entry in rows:
                 if entry.seq <= current.seq:
                     continue

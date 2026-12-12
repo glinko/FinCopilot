@@ -1,3 +1,92 @@
+# P2-38 — Identity, enrollment and platform management contracts
+
+Status: in_progress. Full approved L0/L1 continuation after accepted P2-31 and
+its completed review/synthetic publication. Base:
+`c268f7acf83c3fc512a9b2ea3d49b0d6b9ec3270`; branch
+`codex/p2-38-identity-contracts`; initially clean worktree
+`C:/Users/admin/.codex/worktrees/p238-contracts/FinCopilot`.
+
+## Selection and pre-implementation reconciliation — 2026-12-12
+
+The first eligible resumable partial contract is P2-38. Its earlier P2-15 slice
+is retained below and is not full completion. P2-01/02, current issuer+subject,
+OIDC/BFF session, selected-tenant/P2-31 member versions and P2-15/22 customer
+analysis/source rights are actual implemented dependencies. P2-41 still needs the
+published-policy/enrollment primitives this contract defines. Pending P2-23 full
+integration includes future management/provider producers and deferred load;
+P2-32 recipient/capture depends on the current identity/enrollment contract.
+Only P2-38 is selected; no future feature implementation is included.
+
+Reuse identity UUID/issuer+subject, pinned issuer, state/nonce/PKCE, BFF cookie/
+generation/CSRF, existing tenant/source/staff predicates and protected recovery.
+Portal project roles, tenant administration and technical operations are not
+platform management authority. The missing management seam is implemented as a
+minimal explicit manual capability grant, not a new global JWT role.
+
+## Plan and coordinated ownership
+
+- Contract agent owns append-only `p238_0053_platform_management.py` after0052
+  and the focused identity/enrollment/management architecture contract. Preserve
+  all54 sealed predecessor migrations. No shared migration edit or current seal.
+- Test agent owns new restricted PG management scenarios and typed contract units;
+  current source/financial/consent and genuine identity tests remain mandatory.
+- Identity compatibility agent audits pinned actual issuer/broker/email capture/
+  phone/Apple support and L0/L1 versus future L2/L3 evidence without activation.
+- Root owns typed contracts, minimal management API/service, OpenAPI/client,
+  restoration hook, shared strict harness, documentation/status and integration.
+
+A grant is manually enrolled only by protected maintenance authority, against an
+existing canonical user, current synthetic environment/instance and exact platform
+or tenant scope. Capabilities are separately named registry_read,
+tenant_lifecycle, first_admin_bootstrap and configuration_publish. The current
+step implements only an own-context verifier/read, with current browser identity,
+source-bound grant revision and transaction locks. No registry, lifecycle,
+bootstrap, publication or enrollment writer/UI is introduced early. Those are
+P2-40/41/48/49 consumers. Ordinary signup/admin/portal/operator role gives none.
+
+Enrollment policy, bound public-auth intent, purpose-limited delivery ports and
+truthful method-readiness contracts have explicit validation/expiry/unknown
+states, without dispatching messages or replacing the identity password/verifier.
+Select the actual existing identity-side email action capture point; do not claim
+phone/Apple compatibility or external delivery from a mock form. Missing future
+provider configuration is recorded at its actual evidence level.
+
+## Validation, migration and recovery plan
+
+Baseline: run current focused identity/staff/tenant units using the existing
+Python3.12 environment, then new typed/unit and actual restricted PG positives,
+role/scope/instance/revocation/direct-RLS/financial-denial and serialization races.
+Clean and nonempty upgrade preserve users/subjects/membership and exact financial
+records; actual old username OIDC/browser remains compatible with no automatic
+admission. Restore quarantines management authority before admission and requires
+fresh protected manual enrollment. Forward repair or protected recovery only;
+revoking a management grant never deletes finances, ownership or identity.
+
+No current task tests are claimed by this plan. Root serializes heavy real
+issuer/database/browser profiles on existing nonce-owned synthetic resources.
+SQL/worker/scanner deadlines and strict inventories are retained. Load/25k/1M
+stays maintainer-deferred. No shared issuer/SMTP/SMS/social application, production
+activation, new infrastructure or deployment of P2-38 is authorized.
+
+## Documentation and rolling-wave planning assessment
+
+Read actual instructions, execution/documentation/step/planning policies, vision,
+phase/pack/spec, ADR014/025/026/027 and registration/management/mock plans. Update
+architecture, identity/access/data-classification/retention/privacy/threat docs,
+API/client/report/manifest and progress within this approved scope. The grant is
+protected administrative metadata, independently revoked/quarantined; no new
+production retention term, contact directory or workspace-erasure entitlement.
+
+Current listed states:25 completed,25 pending,2 partial out of52. Projected full
+P2-38 closure:26 completed,25 pending,1 partial. The mandatory denominator and
+percentage are unapproved/null, so no50/75% milestone is inferred. Phase3 broad
+authoring/load remain deferred; retained targeted access/operations plans and
+Phase4 PLAN-04-001 are unchanged. Define handoff only, no future-phase coding or
+acceptance. Actual material compatibility/authority conflict would be escalated;
+already approved separate manual management authority needs no duplicate consent.
+
+## Historical bounded P2-15 prerequisite slice
+
 # P2-38 — Authority and agreement contracts: bounded P2-15 prerequisite slice
 
 Status: **in_progress — partial only**. The maintainer explicitly authorized the
@@ -44,3 +133,17 @@ same-head restore quarantine. Full source-bound receipt custody and failed
 attempts are in [P2-15](P2-15_REPORT.md). Those receipts prove only the listed
 minimum slice here. **P2-38 remains partial in_progress**; no full-step acceptance,
 UI/enrollment/management completion or phase approval is asserted.
+
+## Current local implementation checkpoint
+
+Actual baseline: `python -X utf8 -m pytest -q tests/backend/unit/test_identity.py tests/backend/unit/test_staff_routes.py` — exit0,58passed/20.04s. New contract/route units43passed/7.46s. Full Windows unit run exits1:1800passed,2failed,11skipped/223.07s; failures are existing POSIX `os.O_NOFOLLOW` and `fcntl` dependencies, not reported as a Linux pass. Mandatory source-bound Linux checks remain pending. Initial strict-evidence unit run19cases had2failed exact counts after adding9management IDs; only expected counts were advanced357→366 and476→485. Rerun19/19 and exporter14/14 pass, including replacement/skip/substitution negatives. Required inventory becomes564; no old identity/broker exception is removed.
+
+The default host pnpm shim unexpectedly entered dependency restoration rather than generation. Both local commands were interrupted; no type/generation pass is attributed to them. Lockfiles and dependency manifests remain unchanged. Direct pinned-library offline generation succeeds with the existing host Node22; final runtime/type/build verification uses the actual pinned Linux Node24.22.3/pnpm10.34.9. Existing shared native dependencies are reused without a new installer.
+
+Source preflight found/fixed an early diagnostic-path reference and the exact pinned issuer reset-email handler ID (`reset-credential-email`). These are preserved as preflight corrections, not passing actual issuer evidence. The new full SQL-dump management restore helper is wired prepare→dump→revoke→restore→restored→ordinary privacy replay→verify. All real PG/identity/browser/restore outcomes are still pending. No P2-38 completion or shared activation is claimed.
+
+## R1 frozen diagnostic preparation
+
+Configured Linux-target MyPy passes214sources. Offline generated client matches OpenAPI, and direct TypeScript client checking exits0. Current focused contracts/routes/privacy-admission/API checks77passed/17.81s. Ruff/check/format and diffcheck pass on25 changed unsealed Python files; no sealed migration is reformatted. The exact new management context metadata route is exempt from financial quarantine, while its unknown children remain quarantined; no management prefix or financial exemption is added.
+
+Corrected both issuer probe preflight issues before any native attempt: the exact reset-credential-email ID and explicit NoRedirect. Renamed the catalog-only username field to configuration_compatible; actual login/UUID preservation is separate real browser/DB evidence. All dependency manifests/locks remain byte-identical to the base. This frozen candidate starts an actual28-case management/member/privacy/DDL diagnostic, not a full-profile receipt. Full native static, real identity/catalog/browser, migration/management restore and485PG-broker validation remain pending.

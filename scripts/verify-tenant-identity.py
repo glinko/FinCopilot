@@ -364,6 +364,8 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 "KC_HOSTNAME": "http://localhost:18080",
                 "KC_HTTP_ENABLED": "true",
                 "KC_HEALTH_ENABLED": "true",
+                "KC_BOOTSTRAP_ADMIN_USERNAME": "p238-owned-operator",
+                "KC_BOOTSTRAP_ADMIN_PASSWORD": values["KEYCLOAK_ADMIN_PASSWORD"],
                 "JAVA_OPTS_KC_HEAP": "-Xms96m -Xmx256m",
                 "FINCOPILOT_DEMO_PASSWORD": values["FINCOPILOT_DEMO_PASSWORD"],
                 "OIDC_CLIENT_SECRET": values["OIDC_CLIENT_SECRET"],
@@ -425,7 +427,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         compose_file.write_text(json.dumps(config))
         compose_file.chmod(0o600)
 
-        def compose(*args, timeout=60):
+        def compose(*args, timeout=60, stdin=None):
             return S.docker(
                 "compose",
                 "--project-name",
@@ -437,6 +439,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 *args,
                 values=values,
                 timeout=timeout,
+                stdin=stdin,
             )
 
         def ownership():
@@ -499,6 +502,27 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 print_startup_diagnostics(project, nonce)
                 raise
             ownership()
+            probe_source = (S.ROOT / "scripts/probe-identity-provider.py").read_text()
+            catalog = json.loads(
+                compose(
+                    "exec",
+                    "-T",
+                    "api",
+                    "python",
+                    "-c",
+                    probe_source,
+                    stdin=json.dumps(
+                        {"instance_id": nonce, "password": values["KEYCLOAK_ADMIN_PASSWORD"]}
+                    ),
+                    timeout=40,
+                )
+            )
+            if (
+                catalog.get("scope") != "owned-L1-installed-catalog-only"
+                or catalog.get("version") != "26.8.2"
+            ):
+                raise S.StackError("Missing source-pinned internal identity catalog evidence")
+            print("IDENTITY_CATALOG " + json.dumps(catalog, sort_keys=True), flush=True)
             ports = [compose("port", "gateway", str(p)).strip() for p in (8082, 8080)]
             if any(
                 not re.fullmatch(r"127\.0\.0\.1:[0-9]+", p)
@@ -534,6 +558,14 @@ if cmd['op']=='presentation_available':
  assert type(cmd.get('enabled')) is bool
  enabled='true' if cmd['enabled'] else 'false'
  compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin='SELECT app.presentation_set_availability('+enabled+');')
+elif cmd['op'] in ('management_enroll','management_revoke'):
+ # Protected operator fixture only, bound to this run's actual OIDC principal.
+ actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
+ if cmd['op']=='management_enroll':
+  sql="SELECT app.platform_management_enroll(jsonb_build_object('user_id',"+actor+",'capability','registry_read','scope_kind','platform','tenant_id',NULL,'expected_revision',0));"
+ else:
+  sql="SELECT app.platform_management_revoke(jsonb_build_object('grant_id',(SELECT id FROM app.platform_management_grants WHERE user_id="+actor+" AND capability='registry_read' AND scope_kind='platform' AND status='active'),'expected_revision',1));"
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
 elif cmd['op'] in ('enroll','enroll_context_member','seed_member','revoke','suspend','seed_finance','share_business','seed_portal','portal_reviewer'):
  sql="SELECT id FROM app.tenants WHERE slug='fincopilot';"
  tenant=compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-XAtqc',sql).strip()
@@ -606,6 +638,10 @@ print('ok')
                 tempfile.mkdtemp(prefix="p21727-synthetic-ui-", dir=private.parent)
             )
             diagnostic_dir.chmod(0o700)
+            (diagnostic_dir / "identity-provider.json").write_text(
+                json.dumps(catalog), encoding="utf-8"
+            )
+            (diagnostic_dir / "identity-provider.json").chmod(0o600)
             payload = {
                 "web": "http://" + ports[0],
                 "idp": "http://" + ports[1],
@@ -724,6 +760,12 @@ print('ok')
             )
             print(
                 "PASS actual Keycloak forced reauthentication, signed fresh action proof, one-use queued export and mobile privacy controls.",
+                flush=True,
+            )
+            if summary.get("platform_management") is not True:
+                raise S.StackError("Missing actual separate manual management authority evidence")
+            print(
+                "PASS actual current management grant without financial selection, no role inference, exact capability and revocation denial.",
                 flush=True,
             )
             if summary.get("tenant_member_management") is not True:

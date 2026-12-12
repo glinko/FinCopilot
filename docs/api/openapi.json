@@ -5849,6 +5849,61 @@
         "title": "LogoutResponse",
         "type": "object"
       },
+      "ManagementProof": {
+        "additionalProperties": false,
+        "description": "Current metadata, not a bearer credential or financial TenantScope.",
+        "properties": {
+          "capability": {
+            "enum": [
+              "registry_read",
+              "tenant_lifecycle",
+              "first_admin_bootstrap",
+              "configuration_publish"
+            ],
+            "title": "Capability",
+            "type": "string"
+          },
+          "grant_id": {
+            "format": "uuid",
+            "title": "Grant Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "scope_kind": {
+            "enum": [
+              "platform",
+              "tenant"
+            ],
+            "title": "Scope Kind",
+            "type": "string"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          }
+        },
+        "required": [
+          "capability",
+          "scope_kind",
+          "grant_id",
+          "revision"
+        ],
+        "title": "ManagementProof",
+        "type": "object"
+      },
       "ManualAccountCreate": {
         "additionalProperties": false,
         "properties": {
@@ -24956,6 +25011,134 @@
         "summary": "Metadata",
         "tags": [
           "foundation"
+        ]
+      }
+    },
+    "/api/v1/platform-management/context": {
+      "get": {
+        "operationId": "get_management_context",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "capability",
+            "required": true,
+            "schema": {
+              "enum": [
+                "registry_read",
+                "tenant_lifecycle",
+                "first_admin_bootstrap",
+                "configuration_publish"
+              ],
+              "title": "Capability",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope_kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "platform",
+                "tenant"
+              ],
+              "title": "Scope Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagementProof"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Context",
+        "tags": [
+          "platform-management"
         ]
       }
     },

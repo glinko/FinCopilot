@@ -415,3 +415,9 @@ authority keeps admission closed; a successful schema restore alone is not
 revocation evidence. See the [contract](../architecture/TENANT_MEMBER_MANAGEMENT.md)
 and [privacy runbook](PRIVACY_LIFECYCLE.md). The task report owns actual synthetic
 restore proof; this policy does not assert automatic recovery or production readiness.
+
+## P2-38 manual management authority lifecycle
+
+Management grant records retain the minimum identity/scope/version/status metadata needed to distinguish current enrollment from revoked or restored authority. There is no new production retention duration, global identity-deletion policy, directory, audit purge or backup-erasure promise. Financial workspace export/erasure/demo reset neither exports unrelated platform capability records nor treats source deletion as management revocation. Membership, identity and management remain separate lifecycles.
+
+Protected recovery quarantines every restored active management grant before admission and advances its revision. Historical or captured proofs cannot reenroll a principal; a current protected operator decision is required. This composes existing staff/job quarantine and independently reconciled member restrictions, not a new revocation-journal kind. The ten-minute bound on new auth/delivery descriptors is a contract/capture-reference ceiling; it does not change actual issuer token, BFF session or production retention periods. No runtime capture or sender storage is implemented by P2-38.

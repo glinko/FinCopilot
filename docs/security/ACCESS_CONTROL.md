@@ -461,3 +461,11 @@ responses, depending on the guarded call path. Neither outcome proves a mutation
 committed. Clients must revalidate current authority and target revision before
 retrying; logs and error envelopes must not expose SQL or submitted payloads.
 Current-source tests are recorded in P2-31's report, separately from hosted rollout.
+
+## P2-38 separately enrolled platform management
+
+The [identity/enrollment/management contract](../architecture/IDENTITY_ENROLLMENT_MANAGEMENT.md) separates canonical identity, tenant membership, platform management and financial authority. Protected maintenance explicitly grants one capability against the current synthetic instance and exact platform or tenant target. Tenant/portal administrators, ordinary signup and technical operations receive no implicit management grant. The application can execute the minimized current-context verifier, never read or write the private forced-RLS grant table or invoke manual enrollment/revocation.
+
+`GET /api/v1/platform-management/context` requires actual BFF identity/cookie and current session generation; financial tenant selection supplies no authority and is not required. Only grant ID, capability, scope kind, optional target tenant and current revision are returned. Captured canonical issuer/subject, instance and status are checked server-side; proofs are transaction-bound, held by database locks and rechecked before completion. They are not bearer credentials or a financial TenantScope. Source/Owner/staff agreement, consent, export and worker guards remain independent. No registry, lifecycle, enrollment, bootstrap or publication writer is supplied by this step.
+
+Restored management grants are quarantined before admission even at an equal privacy head; fresh protected manual enrollment is required. No public grant-management UI or automatic role mapping is introduced.

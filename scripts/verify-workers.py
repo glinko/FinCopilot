@@ -213,7 +213,11 @@ def main(evidence_dir=None, task_checks=False):
                 "migrations.versions.p222_0050_staff_withdrawal",
                 "migrations.versions.p222_0051_staff_proof_erasure",
                 "migrations.versions.p231_0052_tenant_members",
+                "migrations.versions.p238_0053_platform_management",
                 "tenant_members",
+                "identity_enrollment",
+                "platform_management",
+                "management_routes",
                 "tenant_member_routes",
                 "data_quality",
                 "analytics_scope",
@@ -307,6 +311,7 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_analytics_jobs_workers.py",
                     "tests/backend/integration/test_phase2_privacy_lifecycle.py",
                     "tests/backend/integration/test_tenant_member_management.py",
+                    "tests/backend/integration/test_platform_management.py",
                     "tests/backend/integration/financial_fixture.py",
                 )
             }
@@ -384,6 +389,7 @@ def main(evidence_dir=None, task_checks=False):
                     "tests/backend/integration/test_privacy_lifecycle.py",
                     "tests/backend/integration/test_phase2_privacy_lifecycle.py",
                     "tests/backend/integration/test_tenant_member_management.py",
+                    "tests/backend/integration/test_platform_management.py",
                     # This deliberate authority-rollback fault must run last.
                     "tests/backend/integration/p125_privacy_cases.py",
                 ]

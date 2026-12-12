@@ -113,6 +113,7 @@ def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
     document = openapi_document()
     assert document == openapi_document()
     assert set(document["paths"]) == {
+        "/api/v1/platform-management/context",
         "/api/v1/tenants/{tenant_id}/members",
         "/api/v1/tenants/{tenant_id}/members/audit",
         "/api/v1/tenants/{tenant_id}/members/{user_id}",

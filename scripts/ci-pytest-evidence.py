@@ -1929,8 +1929,24 @@ TENANT_MEMBER_IDENTITIES = frozenset(
     )
 )
 
+PLATFORM_MANAGEMENT_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_platform_management", name)
+    for name in (
+        "test_explicit_management_grant_has_real_app_and_browser_positive_without_enrollment",
+        "test_signup_tenant_portal_and_claimed_operator_roles_do_not_create_management_grants",
+        "test_management_grants_match_exact_capability_and_scope_without_wildcards",
+        "test_manual_management_receipts_are_versioned_and_application_cannot_self_grant",
+        "test_actual_management_read_holds_revoke_fence_until_transaction_finishes",
+        "test_revocation_and_restore_quarantine_require_new_manual_current_decision",
+        "test_management_capability_never_grants_financial_tenant_or_source_access",
+        "test_manual_management_inputs_cannot_override_identity_environment_or_scope",
+        "test_restored_wrong_instance_or_canonical_subject_never_matches_current_management_actor",
+    )
+)
+
 TASK_CHECK_IDENTITIES = (
-    TENANT_MEMBER_IDENTITIES
+    PLATFORM_MANAGEMENT_IDENTITIES
+    | TENANT_MEMBER_IDENTITIES
     | PHASE2_PRIVACY_IDENTITIES
     | ANALYTICS_JOB_DB_IDENTITIES
     | REFERENCE_DB_IDENTITIES
@@ -1953,6 +1969,7 @@ WORKER_TASK_CHECK_IDENTITIES = (
 )
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
+    | PLATFORM_MANAGEMENT_IDENTITIES
     | TENANT_MEMBER_IDENTITIES
     | PHASE2_PRIVACY_IDENTITIES
     | MANUAL_IDENTITIES

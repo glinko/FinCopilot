@@ -335,3 +335,9 @@ Source-scoped financial erasure preserves this identity metadata under its
 separate existing lifecycle; no new global identity erase or retention period is
 implied. Independently retained operator recovery records contain only minimum
 membership references/state/versions and remain private and purpose-limited.
+
+## P2-38 management and identity contract inventory
+
+`app.platform_management_grants` is private administrative authority metadata: opaque user/grant/tenant references, captured canonical issuer/subject, synthetic environment/instance, one capability and exact target scope, status/revision and timestamps. It contains no contact address, credential, provider token, bank fact or financial count. Captured identity stays private; the own-context API exposes only the closed grant/scope/revision projection. The table is forced-RLS with protected maintenance and fixed-function application access.
+
+Identity-method readiness and enrollment/delivery descriptors are evidence and correlation metadata, not verification/admission or financial consent. Stored `Principal.email` can be historical and cannot prove fresh contact ownership. Delivery addresses and action secrets remain separate SecretStr arguments to the future private port, never ordinary request/result DTO fields or telemetry. No capture store or real sender is added here. See the [compatibility matrix](../architecture/IDENTITY_PROVIDER_COMPATIBILITY.md).

@@ -29,6 +29,7 @@ from fincopilot_api.errors import (
 )
 from fincopilot_api.finance_routes import router as finance_router
 from fincopilot_api.financial_history_routes import router as financial_history_router
+from fincopilot_api.management_routes import router as management_router
 from fincopilot_api.manual_import_routes import router as manual_import_router
 from fincopilot_api.oidc import OIDC
 from fincopilot_api.portal_routes import router as portal_router
@@ -76,6 +77,7 @@ def base_app() -> FastAPI:
     app.include_router(business_projection_router)
     app.include_router(tenant_router)
     app.include_router(tenant_member_router)
+    app.include_router(management_router)
     app.include_router(portal_router)
     app.include_router(presentation_router)
     app.include_router(synthetic_router)

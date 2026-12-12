@@ -461,7 +461,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     # forward definition after exercising the sealed0037 DDL below.
     # 0050/0051 replace staff agreement/erasure functions only; the exact
     # unrelated-function/ACL fingerprints below include those new definitions.
-    assert migration_head() == "p231_0052", "Review owned DDL scope at a later head"
+    assert migration_head() == "p238_0053", "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
     selected = await selection(ledger)
@@ -553,7 +553,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
         )
         assert before_state[0] == migration_head() and owned <= set(before_functions)
         before_functions, before_state, before_index = functions(db), state(db), index(db)
-        assert before_state[0] == "p231_0052" and owned <= set(before_functions)
+        assert before_state[0] == "p238_0053" and owned <= set(before_functions)
         assert (
             "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"
             in before_index

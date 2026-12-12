@@ -74,7 +74,7 @@ class PytestEvidence(unittest.TestCase):
     def test_task_checks_require_exact_current_manual_and_recovery_cases(self):
         profile = "backend-task-checks"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (357, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (366, 0))
         for kind in ("missing", "extra", "substituted", "skipped"):
             with self.subTest(kind=kind):
                 suite = self.fixture(profile)
@@ -134,7 +134,7 @@ class PytestEvidence(unittest.TestCase):
     def test_worker_task_checks_require_exact_broker_regression_cases(self):
         profile = "workers-task-checks"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (476, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (485, 0))
         for kind in ("missing", "extra", "substituted", "skipped"):
             with self.subTest(kind=kind):
                 suite = self.fixture(profile)
@@ -308,6 +308,7 @@ class PytestEvidence(unittest.TestCase):
             GUARD.BATCH_INVARIANTS
             | GUARD.PHASE2_PRIVACY_IDENTITIES
             | GUARD.TENANT_MEMBER_IDENTITIES
+            | GUARD.PLATFORM_MANAGEMENT_IDENTITIES
         ):
             with self.subTest(identity=identity):
                 suite = self.fixture("workers")

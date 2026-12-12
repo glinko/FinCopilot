@@ -33,7 +33,7 @@ def guard(db, ledger):
     database_guard(db, ledger)
     assert (
         db.scalar(text("SELECT version_num FROM app.alembic_version"))
-        == "p231_0052"  # Membership-only forward changes preserve the0049 source primitive.
+        == "p238_0053"  # Management-only forward changes preserve the0049 source primitive.
     )
 
 

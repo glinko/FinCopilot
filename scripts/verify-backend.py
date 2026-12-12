@@ -184,6 +184,8 @@ def main(
                     "tests/backend/integration/test_staff_analysis.py",
                     "tests/backend/integration/test_phase2_privacy_lifecycle.py",
                     "tests/backend/integration/test_tenant_member_management.py",
+                    "tests/backend/integration/test_platform_management.py",
+                    "tests/backend/integration/platform_management_restore_flow.py",
                     "tests/backend/integration/p125_privacy_cases.py",
                 ],
             )
@@ -428,7 +430,11 @@ def main(
                     "migrations.versions.p222_0050_staff_withdrawal",
                     "migrations.versions.p222_0051_staff_proof_erasure",
                     "migrations.versions.p231_0052_tenant_members",
+                    "migrations.versions.p238_0053_platform_management",
                     "tenant_members",
+                    "identity_enrollment",
+                    "platform_management",
+                    "management_routes",
                     "tenant_member_routes",
                 )
             }
@@ -622,6 +628,22 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                             flush=True,
                         )
 
+                    def management_restore(stage):
+                        print(
+                            compose(
+                                "exec",
+                                "-T",
+                                "runner",
+                                "python",
+                                "tests/backend/integration/platform_management_restore_flow.py",
+                                stage,
+                                timeout=30,
+                            ),
+                            end="",
+                            flush=True,
+                        )
+
+                    management_restore("prepare")
                     member_restore("prepare")
                     print(
                         compose(
@@ -648,6 +670,7 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                         timeout=60,
                     )
                     member_restore("revoke")
+                    management_restore("revoke")
                     output = compose(
                         "exec",
                         "-T",
@@ -685,6 +708,7 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                     )
                     # Explicit operator reconciliation precedes admission/replay.
                     member_restore("reconcile")
+                    management_restore("restored")
                     output = compose(
                         "exec",
                         "-T",
@@ -709,6 +733,7 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                         flush=True,
                     )
                     member_restore("verify")
+                    management_restore("verify")
                 if profile == "recovery":
                     ownership()
                     checkpoint = compose(

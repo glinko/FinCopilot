@@ -422,3 +422,9 @@ closed. This is an explicit manual recovery boundary, not unattended authority
 replay or a claim that shared production deployment has been secured. Actual
 restricted PostgreSQL, concurrent mutation and synthetic recovery outcomes belong
 to the P2-31 report.
+
+## P2-38 management confusion and identity readiness
+
+New risks are role-to-platform privilege inference, exact-scope substitution, stale/rebound canonical identities, replay of restored management grants, and presenting descriptive or historical identity metadata as current verification. Controls are separate protected manual capability enrollment, forced-RLS private records, immutable identity/scope/instance capture, exact current predicates, transaction locks/revalidation, generation-bound BFF reads and unconditional pre-admission recovery quarantine. No management context bypasses financial/source/consent/RLS checks.
+
+Readiness records explicitly preserve L0/L1 versus future external L2/release L3. Unconfigured phone/social delivery remains unavailable; generic OTP/catalog fixtures do not prove a phone verifier or hosted provider login. The isolated catalog probe uses only the existing nonce-owned issuer, a fresh synthetic bootstrap operator, fixed internal endpoints, disabled proxy/redirect following, in-memory secrets and a closed version/capability projection. It performs no external send, shared realm change, financial read or installation. A missing selected real delivery adapter never falls back silently to capture. Future capture, social and enrollment consumers retain their own actual integration obligations.

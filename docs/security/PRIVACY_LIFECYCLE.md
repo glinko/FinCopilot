@@ -370,3 +370,11 @@ old snapshot, pre-admission reconciliation and resulting current-proof denials;
 ordinary clean/upgrade success is insufficient. This manual gate adds no new
 automatic journal kind or production recovery guarantee. Source-bound results
 and limitations belong in the [P2-31 report](../implementation/phase-02/reports/P2-31_REPORT.md).
+
+## P2-38 management recovery and descriptor boundaries
+
+After the existing role/instance/synthetic guard and verified external head check, `replay_authority` unconditionally invokes management quarantine alongside existing staff and analytics quarantine, including an equal journal head. An old full SQL backup may contain an apparently active management grant; the restored row is historical, and admission remains closed until its current authority is invalidated. Fresh manual enrollment, never receipt replay or ordinary login, is required to regain that capability. Application routes and workers cannot invoke management quarantine/enrollment/revocation directly.
+
+Management grants are independent administrative identity metadata. Workspace financial erasure/export does not widen into another principal's capability inventory or delete global identities. No new journal entry type or production retention term is adopted. Current-source actual old-dump/revoke/restore/replay/denial evidence belongs to P2-38's report, not to this policy text.
+
+Future enrollment must require fresh trusted issuer verification bound to the current subject, tenant, purpose and policy. A cached profile email, delivered/captured message, management grant, bank OAuth or generic signup is insufficient. Refusal/withdrawal of human financial review retains the existing ADR-027 agreement/source-rights lifecycle; no acceptance is backfilled.
