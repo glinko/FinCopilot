@@ -98,15 +98,19 @@ function AccessDetails() {
   );
   useEffect(() => {
     alive.current = true;
-    void load();
+    const requestSequence = sequence;
+    const timer = window.setTimeout(() => {
+      void load();
+    }, 0);
     const refresh = () => {
       void load();
     };
     window.addEventListener("focus", refresh);
     return () => {
       alive.current = false;
-      ++sequence.current;
+      ++requestSequence.current;
       pending.current?.abort();
+      window.clearTimeout(timer);
       window.removeEventListener("focus", refresh);
     };
   }, [load]);

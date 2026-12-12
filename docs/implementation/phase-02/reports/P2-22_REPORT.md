@@ -93,3 +93,26 @@ using unchanged captured inventory/authority. Accept/refuse remain unchanged.
 Backend agent adds actual small-to-101-account growth and denied/stale replay
 checks. Preserve all51 predecessor seals. Forward repair/protected restore only;
 no destructive downgrade or new production data operation is introduced.
+
+## R1 native checkpoint and UI correction
+
+Frozen49abfb05db770f727302e1936a4ad3327404095a, source digest
+2c7ffb5ea137605d08e3ddd430cbacc353a1d631bf2584f1d0232ea3ed3153d8.
+Existing Linux dev host only; verified unchanged pinned dependency manifests and
+workspace package sources reuse existing installed dependencies without a shared
+install. No application runtime or real data is accessed.
+
+Targeted frontend privacy/client tests: exit0, three files passed (stage11.52s).
+Actual new restricted PG diagnostic:3passed/0skips in39.41s, stage258.52s.
+All three exact names match collection; private original/patched harness hashes,
+log and status are retained. This subset exports no full-profile receipt.
+It proves actual101-account withdrawal, paged mixed export and bounded scoped
+erase with other facts/preference retained; it does not replace full regression.
+
+Full R1 checks stop at frontend lint: browser-contracts exit0/0.27s, web lint
+exit1/24.66s. The new component synchronously calls state-updating load from an
+effect, violating the accepted React lint rule; cleanup also reads a changing
+ref. Use the existing privacy-component owned initial timer and stable ref
+cleanup pattern, with cancellation/current-request guards preserved. No lint
+disable, assertion relaxation or unrelated existing warning fix is introduced.
+No current full Python/467-worker/migration/OIDC/frontend result is claimed yet.
