@@ -347,3 +347,7 @@ and `validate_consistency` exit 0: Phase 2, checkpoint P2-38, 26 accepted listed
 steps, mandatory denominator and percentage both null. Repository syntax/hygiene
 and `git diff --check` pass. All six shared review services remain healthy after
 owned-resource cleanup; the live release remains P2-31, not this local step.
+
+## Maintainer acceptance and publication authorization — 2026-12-12
+
+The maintainer explicitly accepted P2-38 at `5546e8b0fbdd34ee6eecf33c4eadd0be064cee4b` and requested GitHub push, integration into main, publication on the existing review/synthetic host, and then P2-39 with subagents. Closure mode is now maintainer_accepted; the original implementer verification at `ae840d6` and all failed/successful evidence remain unchanged. Load remains deferred and Phase 2 acceptance is separate. This record authorizes the requested release; it does not claim publication before actual rollout evidence.
