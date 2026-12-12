@@ -390,3 +390,28 @@ and protected restore quarantine. Claims and old results cannot restore withdraw
 service authority. No new production retention duration or backup-deletion promise
 is established. Automatic history follows its existing derivative lifecycle with
 explicit executor provenance. See the [contract](../architecture/ANALYTICS_SERVICE_JOBS.md).
+
+## P2-31 member-change metadata
+
+`app.tenant_member_changes` is minimal tenant-administration history and a
+successful-request receipt, linked to the existing membership/identity lifecycle.
+It stores opaque actor/target/tenant references, request identity and digest,
+old/new role and active state, versions and timestamp. It stores no contact,
+credential, raw request, source inventory or financial facts. The bounded
+authorized audit read omits request identity and digest. No new retention term,
+permanent member removal or global identity-deletion policy is selected.
+
+Financial source export, erasure and demo reset do not purge this independent
+administration history or the membership shell. They remain scoped financial
+operations; another member's history is not added to a source export. Membership
+deactivation/reactivation preserves identifiers and owned bank records and does
+not claim provider disconnection or consent withdrawal.
+
+Protected restore preserves historical receipts but never treats them as grants
+or replay commands. Before readmission, the operator reconciles membership and
+generation changes against the independently retained current operator record,
+in addition to existing suppression and staff/job quarantine. Unverified current
+authority keeps admission closed; a successful schema restore alone is not
+revocation evidence. See the [contract](../architecture/TENANT_MEMBER_MANAGEMENT.md)
+and [privacy runbook](PRIVACY_LIFECYCLE.md). The task report owns actual synthetic
+restore proof; this policy does not assert automatic recovery or production readiness.

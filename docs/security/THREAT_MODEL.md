@@ -389,3 +389,36 @@ from committing without the matching completed job/principal/claim. Scope guards
 apply before data reads; missing support history or plans is denied rather than
 silently widening the grant or manufacturing complete evidence. These controls
 require actual restricted-role, concurrency and restore proof in the task report.
+
+## P2-31 member enumeration, privilege loss and recovery threats
+
+The [member-management contract](../architecture/TENANT_MEMBER_MANAGEMENT.md)
+keeps directory/object/audit/count authorization at the current selected-tenant
+administrator boundary. Membership endpoints disclose no contact/issuer search,
+financial source inventory or bank facts. Direct writes and audit-table reads
+remain unavailable to application/worker roles; forced RLS and narrow fixed
+functions do not widen Owner or recipient authority.
+
+Two administrators cannot concurrently remove the last active administrator:
+the narrow tenant-first write lock serializes decisions before normal shared
+context locks, then rechecks actor authority and target revision. Browser session
+generation and CSRF resist stale/cross-site decisions. Current authority is
+checked before receipt replay; a changed target, altered payload or lost role
+cannot reapply an earlier grant. Self-demotion clears the active browser context.
+Existing membership generation/invalidation fences prevent role return from
+reviving old staff/job proofs while preserving independent bank facts.
+
+Contention is an unavailable/conflicting operation, not successful authorization.
+Sanitized 409/503 outcomes preserve fail-closed behavior and require fresh state
+verification before retry; raw SQL, submitted JSON and private identifiers must
+not appear in ordinary error logs or telemetry.
+
+A coherent old database backup can contain obsolete active membership or admin
+state. The database receipt itself cannot detect or authorize that restoration.
+The existing protected restore gate therefore requires comparison with the
+independently retained operator record before readmission, alongside journal
+suppression and staff/job quarantine. Missing current evidence keeps admission
+closed. This is an explicit manual recovery boundary, not unattended authority
+replay or a claim that shared production deployment has been secured. Actual
+restricted PostgreSQL, concurrent mutation and synthetic recovery outcomes belong
+to the P2-31 report.

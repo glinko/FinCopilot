@@ -157,3 +157,29 @@ verifies installed migration hashes/container absence before release. An initial
 attempt also considered an older worker-test image and rejected its missing0052
 before changing any image; narrow cleanup to this run's verified API image.
 No global prune, shared runtime/port/VM change, SQL deadline or scanner relaxation.
+
+## R2 diagnostic checkpoint (historical)
+
+Frozen4fa9879ee16f73a355498ec14be105f4ca322e5d,
+digest3f4a7d3e1d38b9a5bb8c9ed61ac932a9e67dfb2e69a0a23864c014dc337540bf.
+After fixing the new SQL alias conflicts, actual directory/detail, CAS/replay,
+source preservation and single-last-admin cases pass. The diagnostic stops at
+case4:3passed/1failed in24.27s. Self-demotion correctly rotates CSRF and session
+generation, so the old POST returns403 before reaching the membership predicate;
+the test incorrectly expected404/409. Strengthen it to assert the actual rotated
+proof plus exact403, then a fresh current non-admin session must receive404 for
+the same old successful receipt. No passing full-profile result is claimed.
+
+Configured local MyPy on Windows reports26 existing POSIX-only attribute errors
+in5platform-specific modules. The actual Linux target check
+`python -m mypy --platform linux` passes all210sources; native Linux configured
+MyPy remains part of the final required check, without suppressions.
+
+To preserve compact-VM headroom, five own superseded synthetic test clones are
+reclaimed only after clean Git/ancestor/full-bundle proof, all container bind-
+mount and protected dependency-link checks. Private artifacts are archived with
+hashes; complete source history remains in the retained current bundle. Native
+records p231-owned-prior-source-reclaim.json and its -2 continuation preserve
+actual paths/hashes/free-space evidence. No live checkout, accepted external
+receipt, current dependency target, VM size, SQL/worker deadline or scanner gate
+is changed. Diagnostic runs export no full-profile passing receipt.

@@ -315,3 +315,23 @@ in telemetry or broker bodies. Automatic history preserves the existing financia
 derivative classification and records null human actor plus actual job/principal/
 claim. Minimum-column readers never expose a raw provider or proof blob. See the
 [service contract](../architecture/ANALYTICS_SERVICE_JOBS.md).
+
+## P2-31 membership and administration history
+
+Existing membership role/status/version and the new `tenant_member_changes`
+records are private identity/administration metadata. Opaque tenant, actor and
+target UUIDs remain linkable private identifiers, not public telemetry labels.
+Request UUIDs and digests are internal retry evidence, not bearer capabilities.
+Neither submitted JSON nor its private digest is returned by the audit reader.
+No contact details, issuer/subject, credentials, source inventories or financial
+values are collected in this table or exposed by member-management endpoints.
+
+The selected current administrator receives only the closed membership and
+old/new role/status audit projections described in the
+[contract](../architecture/TENANT_MEMBER_MANAGEMENT.md). Forced RLS and revoked
+direct runtime table privileges protect the stored audit/receipt. Do not export
+these references in logs, traces, metrics labels or public roadmap evidence.
+Source-scoped financial erasure preserves this identity metadata under its
+separate existing lifecycle; no new global identity erase or retention period is
+implied. Independently retained operator recovery records contain only minimum
+membership references/state/versions and remain private and purpose-limited.

@@ -333,3 +333,40 @@ worker resumption, including an unchanged suppression head. Erasure includes
 job/claim/context metadata; own export remains minimized to the selected scope.
 Background-grant withdrawal does not remove independent current Owner access.
 Actual lifecycle proof is in the [task report](../implementation/phase-02/reports/P2-21_REPORT.md).
+
+## P2-31 membership changes and protected restore
+
+Tenant membership deactivation/reactivation and `tenant_user`/`tenant_admin`
+changes are identity-administration operations. They do not erase financial
+facts, transfer ownership, disconnect a provider or substitute for processing
+consent. Current membership/version checks immediately fence later requests;
+existing source/consent and separate staff/job authority still apply. Reactivation
+does not make captured old delegation or worker proof current again.
+
+`app.tenant_member_changes` retains the minimal successful-decision audit and
+retry receipt: tenant/actor/target references, request UUID/digest, prior/current
+role and active state, versions and timestamp. Its forced-RLS table has no
+general runtime SELECT/DML. Current tenant administrators can read bounded
+closed audit pages; the result omits request UUID/digest, raw JSON, contacts and
+financial payload. Source financial export/erasure or demo reset preserves this
+independent membership/history metadata and does not expose another member's
+administration history. No new retention duration or global identity erasure is
+introduced. See [member management](../architecture/TENANT_MEMBER_MANAGEMENT.md).
+
+The existing restore procedure's operator-record step explicitly includes these
+product membership writes. Before restoring, retain minimum current membership
+change evidence privately outside the financial backup. Keep API/worker
+admission stopped after loading an older database. Reconcile restored role/status
+and generation against that independent operator record, preserving immutable
+identity and financial facts; then run existing privacy suppression and staff/job
+quarantine before any readmission. Database audit receipts are historical and
+must never serve as grant-restoration commands. If the independently current
+state is unavailable or inconsistent, keep admission closed and obtain the
+authorized operator recovery decision. Do not silently reactivate an old admin
+or synthesize a new one to make recovery pass.
+
+Actual P2-31 protected-restore evidence must identify the outside-backup record,
+old snapshot, pre-admission reconciliation and resulting current-proof denials;
+ordinary clean/upgrade success is insufficient. This manual gate adds no new
+automatic journal kind or production recovery guarantee. Source-bound results
+and limitations belong in the [P2-31 report](../implementation/phase-02/reports/P2-31_REPORT.md).

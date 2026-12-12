@@ -430,3 +430,34 @@ transaction end and close/invalidate/reset fallbacks release their own lease;
 metadata remains exempt from financial processing, not starved by lock waiters
 holding the shared pool. Existing pool capacity and SQL/session deadlines stay
 unchanged. See the current lifecycle runbook for exact ordering and evidence.
+
+## P2-31 selected-tenant member administration
+
+The [member management contract](../architecture/TENANT_MEMBER_MANAGEMENT.md)
+adds a current-admin-only directory, existing-member read/update and minimized
+change audit. Selected tenant, browser generation and current actor authority are
+required independently; writes additionally require the existing CSRF check.
+The role/status writer cannot create or permanently remove a member, change an
+identity or Owner, or grant a workspace/source. ADR-027 staff analysis retains its
+separate agreement/source/purpose checks.
+
+The narrow write-lock function verifies the actual administrator, locks the
+selected tenant before shared browser-context revalidation, and checks current
+tenant/actor versions again. Product writes serialize the last-active-admin
+decision and target CAS. Existing membership version and invalidation triggers
+fence stale sessions, staff grants, queued work and cached results. Self-demotion
+or deactivation clears the browser's selected tenant through the existing
+generation/CSRF rotation; restoring an active role does not revive old proofs.
+
+The application receives only fixed function EXECUTE, never direct tenant-table
+UPDATE or `tenant_member_changes` SELECT/DML. The new audit/receipt table uses
+forced RLS and private maintenance policy; current administrators see only the
+closed same-tenant metadata projection. Ordinary members and foreign/inactive
+administrators cannot enumerate lists, objects, audit pages or hidden counts.
+There is no contact/issuer search or financial data in these responses.
+
+Lock/state contention fails closed with the existing sanitized 409 or 503
+responses, depending on the guarded call path. Neither outcome proves a mutation
+committed. Clients must revalidate current authority and target revision before
+retrying; logs and error envelopes must not expose SQL or submitted payloads.
+Current-source tests are recorded in P2-31's report, separately from hosted rollout.

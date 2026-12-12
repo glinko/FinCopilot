@@ -309,7 +309,19 @@ async def test_noop_receipt_is_stable_but_lost_admin_authority_precedes_replay(m
         fixture, headers, fixture.administrator, mutation(current_admin, role="tenant_user")
     )
     assert demoted.status_code == 200, demoted.text
-    assert (await change(fixture, headers, fixture.specialist, noop)).status_code in {404, 409}
+    current_session = await fixture.client.get(
+        "/api/auth/session", headers={"Cookie": headers["Cookie"]}
+    )
+    assert current_session.status_code == 200, current_session.text
+    current_proof = current_session.json()
+    assert current_proof["active_tenant"] is None
+    assert current_proof["csrf_token"] != headers["X-CSRF-Token"]
+    assert current_proof["session_generation"] != headers["X-Session-Generation"]
+    # Self-demotion already rotated the browser CSRF/generation. This old POST
+    # is refused by the outer CSRF predicate, independently of member authority.
+    assert (await change(fixture, headers, fixture.specialist, noop)).status_code == 403
+    # A newly selected current session passes CSRF, but lost administrator
+    # authority must still be checked before the old successful noop receipt.
     fresh = await fixture.login(fixture.administrator)
     assert (await change(fixture, fresh, fixture.specialist, noop)).status_code == 404
     audit = await fixture.client.get(
