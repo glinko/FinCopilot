@@ -184,6 +184,11 @@
     "apps/api/src/fincopilot_api/migrations/versions/p215_0042_staff_analysis.py": "dc53499a85a892db2c11b8064abf3400cfac510a25147892ae56cff7808f21cd",
     "apps/api/src/fincopilot_api/migrations/versions/p216_merge1_analytics_presentation.py": "6e14d16d59d036c93fc1589d5f8113045f91d454b46b6a445bb736037bf272b1",
     "apps/api/src/fincopilot_api/migrations/versions/p216_0043_plan_picker.py": "221eda0bdf31e5c2d1df1850bf64e9373eaefdfb764fd5ceb76494c4e6b0dbd7",
-    "apps/api/src/fincopilot_api/migrations/versions/p219_0044_contribution_batches.py": "ee130198c6481553fb668f63c86c984f5fb84f472f657728efe789e543a03360"
+    "apps/api/src/fincopilot_api/migrations/versions/p219_0044_contribution_batches.py": "ee130198c6481553fb668f63c86c984f5fb84f472f657728efe789e543a03360",
+    "apps/api/src/fincopilot_api/migrations/versions/p221_0045_analytics_invalidation.py": "68ed8dde53d81d5be9ca5fe1fea2f90714c762691ec6cdb6e7f4679aa9022226",
+    "apps/api/src/fincopilot_api/migrations/versions/p221_0046_owner_authority.py": "71abe88d97a19eeca1acd2e5f68b12986e43a81cfedbc10191685b28968a61e7",
+    "apps/api/src/fincopilot_api/migrations/versions/p221_0047_contribution_source.py": "8bac7b1fd86ed3ce9c3dc5ef1814b31f2ab1f3e1559f52d1912218c0a8879786",
+    "apps/api/src/fincopilot_api/migrations/versions/p221_0048_analytics_job_authority.py": "4050d082a0b7cbe5f9927387190fdb909bc46aadbab31166d8bd97a421f17ab6",
+    "apps/api/src/fincopilot_api/migrations/versions/p221_0049_analytics_collectors.py": "0bec3a4c5a43b2b1dffb24d26853e718fe5592c76a885dce49cb0031e33c322d"
   }
 }

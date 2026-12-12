@@ -2,17 +2,20 @@
 
 ## Status, scope and ownership
 
-Status: in_progress. Explicit maintainer assignment after accepting P2-19.
-Current full-service candidate:b43805ff75149862ae8d79587eda4e0534b0ae4c
-(schema49; R15). Actual native Python verification passes1741tests/0skips,
-MyPy205sources, Ruff/format,172repository,22bootstrap and26infrastructure checks.
-The complete464-case PostgreSQL/RabbitMQ profile now passes with0skips,
-including Legacy100 and all61 diagnostic identities. All clean/upgrade/recovery/
-protected-restore checks pass. Actual identity/browser verification is running.
-One additional positive evaluated-plan assertion is prepared in the existing
-test identity, with no implementation changes; it will run separately after this
-frozen-source verification. Earlier failures and their measured fixes remain
-below. ADR-028 is accepted explicitly. Task closure is not yet claimed.
+Status: completed. Closure mode: implementer_verified under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md). Explicit maintainer
+assignment after P2-19 acceptance; the actual ADR-028 decision is accepted.
+Implemented and fully tested source: `43f21993bca6bac126de1417b59346f1a509c86a`
+(R17, schema49). Current Linux evidence:1741 Python units and464 real PostgreSQL/
+RabbitMQ scenarios, zero skips; static/repository checks, clean/upgrade/recovery/
+protected restore and actual OIDC/browser checks all pass. The evaluated-plan
+supplement also passes both actual cases. See the source-bound
+[final evidence](P2-21_SERVICE_EVIDENCE.json). Final documentation, manifest,
+public-source metadata and immutable-migration seals are a later metadata-only
+commit; they do not substitute another implementation for the tested source.
+R15 and metadata-only receipts remain explicitly historical baselines. Earlier
+failures and measured repairs remain below; none is relabeled as a passing run.
+No unresolved task decision remains. No phase acceptance or deployment is claimed.
 Branch:codex/p2-21-event-rebuild; worktree:
 C:/Users/admin/.codex/worktrees/p221-events/FinCopilot. Base22a4a51a36e7eb0e54b033233166198ce0165bc3; clean initial status. Parent P2-19 source/history,
 main and original dirty checkout are preserved. No push/merge/deployment/phase
@@ -46,9 +49,10 @@ must not endlessly dirty their own input generation.
 P2-49's full brand/policy/preset publication is absent, not an automatic sequencing
 block. Actual tenant/settings/member/presentation-rollout versions can be wired
 now; future publication emitter integration remains explicit, never fake L1 proof.
-An independently authorized service-context delegation needs the bounded decision
-in [ADR-028](../../../decisions/ADR-028-sandbox-analytics-job-authority.md), currently
-proposed. Independent metadata/human-context work remains authorized.
+At dispatch, independently authorized service-context delegation needed the
+bounded decision in [ADR-028](../../../decisions/ADR-028-sandbox-analytics-job-authority.md),
+then proposed and subsequently accepted below. Metadata/human-context work was
+already authorized at that historical checkpoint.
 
 Actual Windows baseline, current API/domain PYTHONPATH and existing Python3.12:
 `python -m pytest -q tests/backend/unit/test_domain_events.py tests/backend/unit/test_worker.py tests/backend/unit/test_analytics_scope_contracts.py tests/backend/unit/test_recurring_series_invariants.py tests/backend/unit/test_insight_rules.py`:
@@ -86,7 +90,7 @@ never reset a non-demo database or rewrite applied history. At dispatch no new
 schema had been implemented or verified; the additive45/46 evidence below records
 subsequent actual work and the remaining clean/recovery checks.
 
-## Documentation impact assessment
+## Initial documentation impact assessment (historical)
 
 | Trigger | Action / paths | State |
 |---|---|---|
@@ -96,7 +100,7 @@ subsequent actual work and the remaining clean/recovery checks.
 | Metadata stores/recovery | Classification/retention/privacy/worker/threat docs and45/46 evidence | Documented; final full migration/restore evidence pending |
 | Closure and developer commands | This report/evidence, manifest, README/ROADMAP/phase README/progress | Pending current verification |
 
-## Rolling-wave planning assessment
+## Historical rolling-wave planning at dispatch
 
 Dispatch baseline had22closed/27pending/3partial out of52 listed steps; the
 current P2-21 claim yields22completed/26pending/4in_progress.
@@ -107,11 +111,11 @@ remain deferred; existing PLAN-04-001 records the missing downstream specificati
 proposal. No next-phase execution or new task graph is authorized. Assess new
 generation/service interfaces for later P2-22/24/49/51 without implementing them.
 
-## Required evidence / current checkpoint
+## Dispatch evidence checkpoint (historical)
 
 F2-018/019/021/035/044/045/046/053, HIST-02, RECIP-02, OCC-01 and scoped TA-18 L1;
 USR-07/09/12 and OPD-25 lifecycle criteria. No requirement is marked passed by an
-agent summary or by comparing two no-op fresh reads. Current state: audit/baseline
+agent summary or by comparing two no-op fresh reads. At dispatch: audit/baseline
 and concrete bounded delegation proposal; implementation/native proof pending.
 
 ## Initial independent implementation checkpoint (historical)
@@ -240,7 +244,7 @@ migration, financial engine, schema or test-harness code changed from b78bfd8;
 new assertions require a fresh r3 diagnostic rather than being attributed to r2.
 This verifies current controls only, not future P2-49 publication producers.
 
-## Requirement traceability and explicit completion limits
+## Historical metadata-only requirement traceability and completion limits
 
 New test names below refer to `tests/backend/integration/test_analytics_rebuild.py`.
 R2 proves the original19cases; R3 adds configuration assertions to the existing
@@ -828,3 +832,136 @@ the original fixedUSD grant then performs the required full A calculation.
 All inputs precede claims; source banks, B and manual/provenance invariants remain.
 Test identities/counts and SQL/worker deadlines are unchanged. Ruff/format/MyPy
 and fixture collection pass; actual current two-case and full evidence follows.
+
+R17 actual two-case supplement passes2/0skips in18.74s, including real complete
+plan A2700USD, protected current evidence, actual job/principal/claim+null actor
+history, B absence, unchanged source-bank fingerprint, valid nullable→personal/
+USD selection and both wrong-kind/EUR denials. Source/tests/ADR final read-only
+review passes. The complete implementation is now changed relative to R15, so
+the full native Python,464-case worker, migration/restore and OIDC checks run
+again at the same frozen43f2199; no baseline/source evidence is substituted.
+
+
+## Final current-source closure — 2026-12-11
+
+Actual full native R17 source:43f21993bca6bac126de1417b59346f1a509c86a.
+The frozen source binding, strict XML inventory/receipt hashes, sanitized stage
+log hashes and original failed carriers are in
+[P2-21_SERVICE_EVIDENCE.json](P2-21_SERVICE_EVIDENCE.json). No successful subset,
+baseline or agent statement replaces current full-profile evidence.
+
+| Actual command on the existing isolated synthetic Linux test host | Exit / evidence |
+|---|---|
+| `python scripts/ci-check.py python` | 0;1741units/0skips in115.48s; MyPy205sources, Ruff/format, repository172, bootstrap22 and infrastructure26 checks pass |
+| `python scripts/verify-workers.py --task-checks --evidence-dir <private-dir>` | 0;464real DB/broker cases/0skips in1425.86s; strict source-bound inventory and receipt verified; includes all61 rebuild diagnostic identities |
+| `python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir <private-dir>` | 0; clean, recovery and privacy-restore profiles each1pass/0skips (3.86s/2.06s/20.24s); real upgrade/ACL/protected-restore verification passes |
+| `python scripts/verify-tenant-identity.py` | 0; actual isolated Keycloak/OIDC/PKCE and registration, explicit A/B, Owner/Unified/current-rights, snapshot/feedback, recipient/privacy, Modern and logout/replay/TTL checks pass |
+| Existing two-case evaluated-plan diagnostic, source-pinned R17 | 0;2passed/0skips in18.74s; complete plan-A effect, support-B denial, valid scope narrowing and wrong-kind/currency denial |
+| Windows current API/domain environment: `python scripts/export-openapi.py --check` | 0; actual schema unchanged; no generated-client update required |
+
+The first R17 identity attempt exits1/307.66s before any browser assertion:
+the disposable Keycloak is running but unhealthy; PG/Redis/web are healthy,
+API is still starting, exit0/OOMfalse. No Keycloak/healthcheck source changed
+from the accepted base; no resource, deadline or assertion is altered. One
+fresh source-identical identity-only retry passes the actual browser suite.
+The final evidence records `source_identical_stage_recovery`, the unchanged
+source binding, original failed full-attempt status/log hash, retry result/log
+hash and closed startup observations. The original full-attempt status remains
+incomplete; it is never rewritten to PASS. The exact initial startup cause is
+unproven, and no capacity/performance conclusion is inferred from a retry.
+
+All stages use current frozen source, restricted real logins, disposable nonce-
+owned databases/queues/realm, exact locks and existing resource limits. Test-only
+image release is bounded by exact tags, installed48/49 hashes and absence of
+container references. The running review application, its data and environment
+are untouched. SQL1500ms/lock1000ms and worker15/20s deadlines remain unchanged.
+The longer aggregate464-case process budget does not alter those limits.
+
+A supplementary Windows repository run recorded172tests with2errors and21skips:
+its formatting fixture needs this worktree's missing `.venv/Scripts/python.exe`.
+It is not passing evidence. The full current Linux stage runs the same172
+repository checks successfully with its real workspace environment; no fixture,
+assertion or platform guard was weakened to hide the Windows limitation.
+
+### Final task-level requirement evidence
+
+The full464 inventory supplies all existing cases below on R17, in addition to
+the new real job effects. Names use `tests/backend/integration/` modules.
+
+| Requirement | Actual composed evidence |
+|---|---|
+| F2-018/044 | `test_analytics_rebuild` actual corrected/removed source, both date windows and late-checkpoint rollback; `test_analytics_jobs` dirty-source discovery corrected/removed/partial-history variants update/withhold actual saved insights and preserve bank facts |
+| F2-019 | Current economic-relationship source-revision and transfer source-correction tests invalidate links/exclusions without rewriting allocation/source history; generation-fenced jobs cannot publish the prior selection |
+| F2-021 | Current spending later-enrichment/manual-category test plus service refresh preserving confirmed category, series override and dismissal history |
+| F2-035/OCC-01 | Actual rebuild settlement generation; current planning pending-to-posted, amount correction/manual unmatch, one-posting/two-occurrence denial and simultaneous one-CAS-winner cases preserve one canonical occurrence and no double future deduction |
+| F2-045 | Service committed SQL proof/executor provenance and independent6000/7500/1500USD minor-unit expectations precede canonical Owner recomputation; dirty discovery, old/duplicate hints and actual domain-event reorder converge |
+| F2-046 | Actual queued service read/publication denial after revocation, publication/revocation blocking, late-generation rollback and deferred-commit-without-checkpoint rollback; existing Owner/staff/recipient current-rights cases pass |
+| F2-053 | `test_analytics_jobs_workers::test_actual_analytics_worker_process_persistent_restart_duplicate_and_dirty_recovery`: real broker/prefork process, commit-before-ACK loss, duplicate delivery, replacement and dirty-generation recovery; existing event crash/lost-ACK cases compose transport evidence |
+| HIST-02 | Actual partial-history/clock-policy/support-history denial plus current acquisition, route-away-and-back, consent, interval-gap, unknown/future/stale metric-readiness cases; no new provider completeness/SLA claim |
+| RECIP-02 | Actual15000-minor once-counted/eight-field minimized recipient projection and immediate revoke; current unproven-overlap withholding and changed grant/consent/source/member cached-selection denial; no recipient service job |
+| TA-18 L1 current interfaces | Equal-head restore epoch/cutoff, old service claim/re-enrollment denial, source/configuration/rights generations and actual settings/presentation-rollout hooks. Future P2-49 publication/preset producers remain a named integration follow-up, not claimed implemented |
+
+USR-07-AC1/2/3: current readiness timestamps, incomplete-history withholding,
+duplicate/restart convergence and unchanged bank facts. USR-09-AC1/2/3: current
+tenant/Owner/source consent, exact enrolled accounts/workspaces, ownership/Unified
+composition, minimized recipient projection and revoked cached-selection denial.
+USR-12-AC1/2/3: protected manual decisions, atomic version/late-checkpoint rollback,
+and both-period correction/removal through one canonical calculator. These are
+the assigned lifecycle components; no whole-story/UI/provider acceptance is added.
+
+OPD-25-AC1/2/3/4: opaque/minimized metadata, query/policy/generation fences,
+FORCE-RLS and separate closed minimum service collectors, explicit enrollment/
+consent plus revoke/export/erase/quarantine. Operator statistics UI, cohort/
+differencing controls and statistical anonymity remain their owning tasks; they
+are not delivered by this backend lifecycle component.
+
+### Documentation, preservation and next-task handoff
+
+Architecture/event/scope/service-job contracts, accepted ADR-028, worker runbook,
+threat/data-classification/retention/privacy lifecycle and README were updated
+with the implementation. Current closure updates only P2-21 in the manifest,
+the report/evidence, roadmap/phase README and public progress source. Five new
+verified migration bodies45–49 are sealed; all46 predecessor seals are preserved.
+No existing applied migration is rewritten. Forward-fix/protected restore remains
+the recovery path; no destructive downgrade or non-demo reset is introduced.
+
+Manifest now23completed/26pending/3in_progress of52 listed steps. Mandatory
+denominator/percentage stays unapproved/null; no50/75% gate is invented. Phase3
+authoring, load/1M and capacity conclusions retain their maintainer deferrals.
+The future P2-49 publication integration, whole-phase presentation/security
+assessment and real provider/production readiness remain visible. No monetary
+cache or captured financial job result is exposed: reads remain current-query
+authorized and stale saved non-quality insight payloads remain withheld.
+
+Follow-on privacy/integration work may reuse the current hooks, but must inspect
+actual source/consent and derived/export/restore boundaries. No scheduler, shared
+worker activation, other task implementation, push, merge, Actions, deployment,
+production service or phase acceptance is authorized by this closure. Normal
+step completion applies because approved scope, accepted decision and all current
+mandatory task evidence are resolved. Stop after P2-21.
+
+### Final metadata checks
+
+After the full source-bound checks, only documentation/public-source metadata,
+the manifest/evidence and new immutable-migration hashes change; actual source,
+test, harness, infrastructure, README and lockfile paths remain byte-identical
+to tested43f2199. The final metadata validator exits0: all52 unique phase tasks,
+existing specification/completed-report paths, actual cross-phase dependency
+references and acyclic graph,23/26/3 counts, all46 unchanged predecessor seals
+and five new normalized hashes are verified. Public checkpoint is P2-21 with
+no invented mandatory percentage.
+
+Windows Python3.12, explicit UTF-8 and current API/domain paths:
+`python -X utf8 scripts/check_repository.py --syntax` exits0,1168text files
+scanned/errors[]. `git diff --check` exits0. Actual `review-sync.generate` and
+`ProgressSnapshot.validate_consistency` exit0 on the closure working tree:
+phase2/checkpointP2-21/23closed/mandatorynull. This is an offline schema/source
+projection check; it publishes nothing. After committing these metadata,
+verify generation again against the explicit committed source.
+
+The supplementary Windows roadmap-publisher unittest command exits0 but executes
+only3of17cases and skips14platform-specific cases. It is not represented as
+17passed or as Linux evidence. The current full native Python stage already
+ran the repository suite in its supported environment. The contracts agent's
+final read-only docs/evidence audit confirms source bindings, original failed
+identity attempt versus successful retry, scope, counts, seals and follow-ups.

@@ -1,0 +1,407 @@
+{
+  "verification_assembly": {
+    "mode": "source_identical_stage_recovery",
+    "original_full_attempt": {
+      "source_binding": {
+        "source_commit": "43f21993bca6bac126de1417b59346f1a509c86a",
+        "source_digest": "ac17af4d55f929b275ea538a2abf9113ef6dcd374d124bb209892fe020edfe4b"
+      },
+      "stages": [
+        {
+          "name": "python",
+          "exit": 0,
+          "seconds": 157.22,
+          "mode": "fresh"
+        },
+        {
+          "name": "workers",
+          "exit": 0,
+          "seconds": 1484.17,
+          "mode": "fresh"
+        },
+        {
+          "name": "migrations",
+          "exit": 0,
+          "seconds": 232.19,
+          "mode": "fresh"
+        },
+        {
+          "name": "test-image-release",
+          "exit": 0,
+          "seconds": 5.79,
+          "mode": "fresh"
+        },
+        {
+          "name": "identity",
+          "exit": 1,
+          "seconds": 307.66,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false,
+      "verification_finished": true,
+      "full_profile_covers_rebuild_diagnostics": true
+    },
+    "identity_retry": {
+      "source_binding": {
+        "source_commit": "43f21993bca6bac126de1417b59346f1a509c86a",
+        "source_digest": "ac17af4d55f929b275ea538a2abf9113ef6dcd374d124bb209892fe020edfe4b"
+      },
+      "stages": [
+        {
+          "name": "identity-retry",
+          "exit": 0,
+          "seconds": 400.64,
+          "mode": "fresh"
+        }
+      ],
+      "complete": true,
+      "previous_full_attempt_complete": false,
+      "previous_identity_exit": 1,
+      "closed_startup_observations": [
+        {
+          "state": "running",
+          "health": "starting",
+          "oom_killed": false,
+          "health_exit_codes": []
+        },
+        {
+          "state": "running",
+          "health": "healthy",
+          "oom_killed": false,
+          "health_exit_codes": [
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    "retry_launcher_sha256": "6147846fb1d61bf1fe9edce9c3520af083b4cec7eaf1d7a522da324e1f0ea076"
+  },
+  "source_binding": {
+    "source_commit": "43f21993bca6bac126de1417b59346f1a509c86a",
+    "source_digest": "ac17af4d55f929b275ea538a2abf9113ef6dcd374d124bb209892fe020edfe4b"
+  },
+  "native_checkout": "/srv/fincopilot/p221-api-r17-verification",
+  "verified_scope": "ADR-028 limited synthetic Sandbox service execution and existing analytics/invalidation lifecycle",
+  "full_regression_passed": true,
+  "load_tests": "maintainer_deferred",
+  "stages": [
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 157.22,
+      "mode": "fresh"
+    },
+    {
+      "name": "workers",
+      "exit": 0,
+      "seconds": 1484.17,
+      "mode": "fresh"
+    },
+    {
+      "name": "migrations",
+      "exit": 0,
+      "seconds": 232.19,
+      "mode": "fresh"
+    },
+    {
+      "name": "test-image-release",
+      "exit": 0,
+      "seconds": 5.79,
+      "mode": "fresh"
+    },
+    {
+      "name": "identity-retry",
+      "exit": 0,
+      "seconds": 400.64,
+      "mode": "fresh"
+    }
+  ],
+  "receipts": [
+    {
+      "cases": 464,
+      "diagnostics_retained": false,
+      "identities_sha256": "5c8d7732e58310b553a9d6db51b57ab1cad0627d4dcdc1b593361278f3f06e60",
+      "profile": "workers-task-checks",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "43f21993bca6bac126de1417b59346f1a509c86a",
+      "source_digest": "ac17af4d55f929b275ea538a2abf9113ef6dcd374d124bb209892fe020edfe4b",
+      "strict_profile_validated": true,
+      "validator_sha256": "3ed6bd85db2ed7dfdbe7fadbc6623a4226a433829d11bf1e5bcfae83ac9e59dd",
+      "xml_sha256": "08efee701ab8e5e4c793df9f2d8a257ab850f2c0a59bbdc4786a5b1dc2e7664f"
+    },
+    {
+      "cases": 1,
+      "diagnostics_retained": false,
+      "identities_sha256": "6d4856e8dfcbd2e1dccc05fe5a34bdd5c4e50906497a38cb041b0ee4d4626f76",
+      "profile": "backend-clean",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "43f21993bca6bac126de1417b59346f1a509c86a",
+      "source_digest": "ac17af4d55f929b275ea538a2abf9113ef6dcd374d124bb209892fe020edfe4b",
+      "strict_profile_validated": true,
+      "validator_sha256": "3ed6bd85db2ed7dfdbe7fadbc6623a4226a433829d11bf1e5bcfae83ac9e59dd",
+      "xml_sha256": "acf30d952e5c4d4850070e1fd0f29920804067bb0f347922b65d987f0eafb958"
+    },
+    {
+      "cases": 1,
+      "diagnostics_retained": false,
+      "identities_sha256": "5218f7a2e35ab084e6d88282dd129a2a3821ab59d31f0b8c10f3139375aaf0f6",
+      "profile": "backend-recovery",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "43f21993bca6bac126de1417b59346f1a509c86a",
+      "source_digest": "ac17af4d55f929b275ea538a2abf9113ef6dcd374d124bb209892fe020edfe4b",
+      "strict_profile_validated": true,
+      "validator_sha256": "3ed6bd85db2ed7dfdbe7fadbc6623a4226a433829d11bf1e5bcfae83ac9e59dd",
+      "xml_sha256": "b29077997eea762d2f93ae9c99b6a49e39b91fa74bde115809fa18336fda0033"
+    },
+    {
+      "cases": 1,
+      "diagnostics_retained": false,
+      "identities_sha256": "a2ac16dac0dd2cb56a34316645a9600892e62b234ab18b787f5226ca9fa085f9",
+      "profile": "backend-privacy-restore",
+      "provenance": "validated_native_harness",
+      "schema_version": 1,
+      "skipped": 0,
+      "source_commit": "43f21993bca6bac126de1417b59346f1a509c86a",
+      "source_digest": "ac17af4d55f929b275ea538a2abf9113ef6dcd374d124bb209892fe020edfe4b",
+      "strict_profile_validated": true,
+      "validator_sha256": "3ed6bd85db2ed7dfdbe7fadbc6623a4226a433829d11bf1e5bcfae83ac9e59dd",
+      "xml_sha256": "c096069bdee7662ee1b7af9c9846e11ce43857e12db2518aebbd7733e2152a50"
+    }
+  ],
+  "covered_rebuild_diagnostic_cases": 61,
+  "unit": {
+    "cases": 1741,
+    "skipped": 0,
+    "xml_sha256": "887b784950460919c1551b922e0b5d418e4cf641adf41e79090bfbed828286de"
+  },
+  "log_hashes": [
+    {
+      "carrier": "p221-api-r17",
+      "stage": "python",
+      "sha256": "8ce574c83da4bbca3f0aae2c3899c4817e9291fd3449fbc438f3a7b18d9926e1"
+    },
+    {
+      "carrier": "p221-api-r17",
+      "stage": "workers",
+      "sha256": "378e431d941121d4c4224239ba6c5a942933c60ba8a8a3456d9817230ec984c6"
+    },
+    {
+      "carrier": "p221-api-r17",
+      "stage": "migrations",
+      "sha256": "4f6a0a4fe71a6a654487135307befabfd62df54dc678147993d60411dde3c52b"
+    },
+    {
+      "carrier": "p221-api-r17",
+      "stage": "identity",
+      "sha256": "d23f80aa3abee4c9c1747efc7d3138f748df6bc560fcbe9d0dd9a7e170067050"
+    },
+    {
+      "carrier": "p221-api-r17",
+      "stage": "identity-retry",
+      "sha256": "e6efcb04d7f9406ca8a9b628995a6edfb210a86d854922cce47e821eb7922a74"
+    }
+  ],
+  "historical_service_attempts": [
+    {
+      "carrier": "p221-api-r9",
+      "source_binding": {
+        "source_commit": "920b02a41c810969755ae9d41d0674981241bacb",
+        "source_digest": "7ce26c8ae4dd5b42e68a00f6932d20359c793ac020ad93d5b75a9dbd214eec1a"
+      },
+      "stages": [
+        {
+          "name": "rebuilds",
+          "exit": 1,
+          "seconds": 297.18,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "carrier": "p221-api-r10",
+      "source_binding": {
+        "source_commit": "5653f37c974d1667810c0016956a574d154d790c",
+        "source_digest": "383630a15689781355f5521af1a49878885901ecc01c92008f81a6dcb4bbb35c"
+      },
+      "stages": [
+        {
+          "name": "rebuilds",
+          "exit": 1,
+          "seconds": 538.55,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "carrier": "p221-api-r11",
+      "source_binding": {
+        "source_commit": "9d2a63f3dc584a04f1a9aa639f426c0a3aae8499",
+        "source_digest": "5775caecfde344a288701d9fe007c286ed15abde3ff5d0510913404b0e7ca856"
+      },
+      "stages": [
+        {
+          "name": "rebuilds",
+          "exit": 1,
+          "seconds": 382.71,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "carrier": "p221-api-r13",
+      "source_binding": {
+        "source_commit": "9cf429ecef2172f2bb1fc1b95bdbe60eb394b9c1",
+        "source_digest": "2a6ec6c4acf02d53903dbdce3044616cf3ebf6f26c7f293d374974971f30f843"
+      },
+      "stages": [
+        {
+          "name": "python",
+          "exit": 0,
+          "seconds": 181.4,
+          "mode": "fresh"
+        },
+        {
+          "name": "workers",
+          "exit": 1,
+          "seconds": 1482.03,
+          "mode": "fresh"
+        },
+        {
+          "name": "migrations",
+          "exit": 1,
+          "seconds": 88.78,
+          "mode": "fresh"
+        },
+        {
+          "name": "identity",
+          "exit": 1,
+          "seconds": 0.37,
+          "mode": "fresh"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "carrier": "p221-api-r15",
+      "source_binding": {
+        "source_commit": "b43805ff75149862ae8d79587eda4e0534b0ae4c",
+        "source_digest": "ba612f0d326a48cfa1c1ebe2f97c4e6b02d1d7a8386dfb0da1dc9a5df4552e37"
+      },
+      "stages": [
+        {
+          "name": "python",
+          "exit": 0,
+          "seconds": 154.08,
+          "mode": "fresh"
+        },
+        {
+          "name": "workers",
+          "exit": 0,
+          "seconds": 1482.73,
+          "mode": "fresh"
+        },
+        {
+          "name": "migrations",
+          "exit": 0,
+          "seconds": 238.21,
+          "mode": "fresh"
+        },
+        {
+          "name": "test-image-release",
+          "exit": 0,
+          "seconds": 5.53,
+          "mode": "fresh"
+        },
+        {
+          "name": "identity",
+          "exit": 0,
+          "seconds": 510.12,
+          "mode": "fresh"
+        }
+      ],
+      "complete": true
+    }
+  ],
+  "single_case_diagnostics": [
+    {
+      "carrier": "p221-api-r12",
+      "source_binding": {
+        "source_commit": "0c57ff012cca66fec0a033cf3f94c43701f34845",
+        "source_digest": "0272725eeca773d65e1a9e30642e2a824830d811f15227b1cfb985f114a97e73"
+      },
+      "original_harness_sha256": "476822bc2877d19c6f198190aefe717c1b7cebc6907a02a88bcf24e2b7321416",
+      "diagnostic_harness_sha256": "3dcb50eb2b3a07bdbaee319c6fbae2c9fe59098eb91962a4a5ecc9d548974ee6",
+      "selected_case": "test_dirty_source_discovery_rebuilds_without_owner_request_and_old_delivery_cannot_publish[trusted_history_source0-partial_history]",
+      "scope": "single-case diagnosis only; not a functional-profile receipt",
+      "complete": true,
+      "exit": 0,
+      "seconds": 99.82
+    },
+    {
+      "carrier": "p221-api-r14",
+      "source_binding": {
+        "source_commit": "185c1375ce4c18e9cf4c5dda30251878fb86b514",
+        "source_digest": "1bb5fce6720a8fb49399d162e85d9fa754cce396aca33c40341adca53c581e9a"
+      },
+      "original_harness_sha256": "cc8f79b30e93838ecf19e2278cb1ac9929c9fc2f4b707e89afb35cc75119b512",
+      "diagnostic_harness_sha256": "03cd5a0b0582b2ec6ccbc433b5ae86e3c73df2941819a8ff771e7ff16bf32d3e",
+      "scope": "32 actual service DB/broker diagnostic cases; not full-profile evidence",
+      "complete": false,
+      "exit": 1,
+      "seconds": 327.28
+    },
+    {
+      "carrier": "p221-api-r15",
+      "source_binding": {
+        "source_commit": "b43805ff75149862ae8d79587eda4e0534b0ae4c",
+        "source_digest": "ba612f0d326a48cfa1c1ebe2f97c4e6b02d1d7a8386dfb0da1dc9a5df4552e37"
+      },
+      "original_harness_sha256": "cc8f79b30e93838ecf19e2278cb1ac9929c9fc2f4b707e89afb35cc75119b512",
+      "diagnostic_harness_sha256": "03cd5a0b0582b2ec6ccbc433b5ae86e3c73df2941819a8ff771e7ff16bf32d3e",
+      "scope": "32 actual service DB/broker diagnostic cases; not full-profile evidence",
+      "complete": true,
+      "exit": 0,
+      "seconds": 455.97
+    },
+    {
+      "carrier": "p221-api-r16",
+      "source_binding": {
+        "source_commit": "68a6c3ab4d9f9ef5cdbb2bcf9812b96a6af478f4",
+        "source_digest": "58fd39f6c998f93e574c8295a2e549cd73d30ef71efa709303e24f969369fe4a"
+      },
+      "original_harness_sha256": "435dc60dd1c2ef1a3a995259d83f5cee72b61dd01ef700230923d3bd14650735",
+      "diagnostic_harness_sha256": "98c9fc0c7ac530e8321a73b09455ccc241b30a05a6c0ef9fd51a935973721efe",
+      "scope": "2 supplemental actual planning permission cases; not a full-profile receipt",
+      "complete": false,
+      "exit": 1,
+      "seconds": 60.29
+    },
+    {
+      "carrier": "p221-api-r17",
+      "source_binding": {
+        "source_commit": "43f21993bca6bac126de1417b59346f1a509c86a",
+        "source_digest": "ac17af4d55f929b275ea538a2abf9113ef6dcd374d124bb209892fe020edfe4b"
+      },
+      "original_harness_sha256": "435dc60dd1c2ef1a3a995259d83f5cee72b61dd01ef700230923d3bd14650735",
+      "diagnostic_harness_sha256": "98c9fc0c7ac530e8321a73b09455ccc241b30a05a6c0ef9fd51a935973721efe",
+      "scope": "2 supplemental actual planning permission cases; not a full-profile receipt",
+      "complete": true,
+      "exit": 0,
+      "seconds": 257.68
+    }
+  ]
+}

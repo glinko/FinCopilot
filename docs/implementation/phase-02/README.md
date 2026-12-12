@@ -1,14 +1,17 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Current development — 2026-12-11: the maintainer accepted P2-19 at `22a4a51`.
-P2-21 is assigned and in progress with coordinated contract, authority and test
-agents. The actual manifest has22completed,26pending and4in_progress steps;
-mandatory denominator/percentage remains null. Current work adds event-driven
-invalidation, guarded Owner rebuilds and the bounded service context explicitly
-approved in ADR-028. Source-bound service verification is in progress; earlier
-metadata-only results are not final service or full-regression evidence.
-See the [P2-21 checkpoint](reports/P2-21_REPORT.md). Load/1M remains deferred.
-No push, merge, deployment or phase acceptance is implied.
+Current verified checkpoint — 2026-12-11: P2-21 is completed
+implementer_verified on `43f2199` under accepted ADR-028, with coordinated
+contract, authority and test agents. Actual current-source verification passes:
+1741Python units,464real PostgreSQL/RabbitMQ cases, static/repository checks,
+clean/upgrade/recovery/protected restore and actual OIDC/browser scenarios.
+Event invalidation and bounded separately authorized Sandbox service jobs reuse
+the canonical calculators, preserve source/manual facts and recheck current
+rights before publication.23of52 listed steps are completed;26pending and3partial
+remain. Mandatory denominator/percentage remains null. See the
+[P2-21 report](reports/P2-21_REPORT.md) for exact source-bound receipts and visible follow-ups.
+Load/1M remains deferred; future P2-49 publishers and phase acceptance remain
+separate. No push, merge, Actions, shared activation or deployment was performed.
 
 Previous verified checkpoint — 2026-12-11: P2-19 Review is completed implementer_verified
 at `4aaf45a`; P2-18/P2-20 maintainer acceptance is recorded.22 of52 listed Phase2
