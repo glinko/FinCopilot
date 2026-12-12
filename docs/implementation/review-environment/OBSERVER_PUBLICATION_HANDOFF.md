@@ -14,7 +14,9 @@ The current healthy release is `review-demo-recovery-679ec09`, exact source
 [recovery publication receipt](DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
 The daily check is a read-only verification, not a new application deployment or
 fresh authenticated browser test. [Audit evidence](reports/ROADMAP_AUDIT_2026-12-11.md)
-also reconciles the current17/52 Phase2 task closures without approving a percentage.
+also reconciles the then-current17/52 Phase2 task closures without approving a percentage.
+The [2026-12-12 metadata-only refresh](reports/ROADMAP_AUDIT_2026-12-12.md) advances
+visible verified source progress to P2-22/24closures without changing this runtime.
 
 ## Maintainer decision
 

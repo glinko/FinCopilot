@@ -17,7 +17,18 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
-Verified2026-12-11: the deployed reader accepts source
+Verified2026-12-12: the age-based stale flag was true on the valid679ec09 snapshot.
+Seven later closed steps were already verified on local branch
+`codex/p2-22-privacy-lifecycle`; source606405a descends from that live source.
+The [metadata-only refresh](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-12.md)
+publishes frozen source606405a at Phase2/P2-22,24 closed of52 listed,25pending and
+3partial in_progress. The actual deployed reader reports stale=false after refresh.
+Source/phase acceptance, null mandatory/progress, [0,1,2] visibility, [0] counting
+and P2-52 closure remain unchanged. Code is neither merged nor deployed by this
+refresh. Runtime/release source remains679ec09; never publish older main over606405a.
+Do not reset generated_at or success state without an actual source/evidence audit.
+
+Historical2026-12-11 verification: the deployed reader accepted source
 `679ec099721a07795ef7da4d86f5e7f5af5d55e1`, Phase2/checkpointP2-16,17 closed of52
 listed steps, stale=false. Phase1 remains26 listed/26 closed with mandatory/progress
 null; Phase2 mandatory/progress also remain null. Task visibility remains[0,1,2],

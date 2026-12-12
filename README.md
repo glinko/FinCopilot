@@ -1,6 +1,13 @@
 # Financial Copilot
 
-Current development: Phase 2; P2-16 completed `implementer_verified` at
+Current published roadmap evidence,2026-12-12: Phase2/P2-22,24 of52 listed steps
+closed,25pending/3partial in_progress, mandatory denominator/percentage null.
+Source `606405a4d831f27cddfed68a9a216bc23c7ac59e` is the verified local
+`codex/p2-22-privacy-lifecycle` branch; its implementation is not merged into main
+or deployed by this metadata update. See the [source-bound publication audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-12.md).
+Runtime remains `review-demo-recovery-679ec09`; source679ec09/schema `p216_0043`.
+
+Main integration checkpoint: Phase 2; P2-16 completed `implementer_verified` at
 `1516fb54fb31893b7da23a4500af6ae1df1ea6b3` under STEP_ACCEPTANCE_POLICY.
 17 of 52 listed steps closed,32pending and3partial in_progress. Mandatory progress
 remains unapproved/null. CLASSIC Personal/Household Today consumes actual P2-15
