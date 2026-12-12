@@ -84,3 +84,7 @@ A failed/missing L1 check remains explicit. Production/review/mixed/test-instanc
 configuration must refuse activation; negative startup checks are not production
 release proof. Return to the prior fixture by removing only journaled owned
 component/configuration after revoking authority. No shared realm/data reset.
+
+## Current prepared-source checkpoint
+
+Source c4809e4 passes actual native L0 Python/repository checks:1933units, zero skips and MyPy216sources. [Minimized L0 evidence](../implementation/phase-02/reports/P2-39_L0_EVIDENCE.json) is explicitly not actual SMTP/issuer/L1 evidence. The private component has not started; the separate resource question remains pending. Runtime/tests in the local task remain frozen while only this checkpoint metadata is updated.

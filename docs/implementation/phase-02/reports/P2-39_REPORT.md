@@ -139,3 +139,44 @@ The remaining real gate is the spec-required scoped launch decision in
 [P2-39_RESOURCE_PROPOSAL](../P2-39_RESOURCE_PROPOSAL.md). Pending native L0 and all
 actual L1 checks remain unpassed; P2-39 stays in_progress. No task/phase acceptance,
 P2-39 push/main publication, shared SMTP or external delivery is claimed.
+
+## Current native L0 evidence and launch checkpoint
+
+Frozen source `c4809e41bd86bdb7c19f8f75331256da41301308` actually passes
+`/srv/fincopilot/p239-l0-r1-verification/.venv/bin/python scripts/ci-check.py python`
+on the existing Linux host, exit0/179.36s. This includes1933Python units with zero
+skips (131.68s pytest), MyPy216sources, Ruff/format and repository/bootstrap/infra
+checks. Full source binding, XML/log hashes and the explicit L0-only boundary are
+in [P2-39_L0_EVIDENCE.json](P2-39_L0_EVIDENCE.json). No protocol listener/component,
+new issuer or database resource was launched by this carrier. It does not prove
+MR-03/04/05/09/14/16 L1 or complete P2-39. Existing dependency manifests/locks,
+OpenAPI/client and all55 predecessor migration seals remain unchanged.
+
+An asynchronous question requests exactly the temporary component described in
+[P2-39_RESOURCE_PROPOSAL](../P2-39_RESOURCE_PROPOSAL.md), after code,143peer checks
+and186root local checks were ready/reviewed. No affirmative answer has yet been
+recorded. The first suggested UI option is not approval. Do not start the sink or
+enable temporary issuer email actions until that explicit reply arrives. This is
+the spec's actual isolated-resource decision, not another independent step review.
+Load remains deferred. No external provider credentials or real recipient needed.
+
+Next safe implementation after approval: reuse the existing identity carrier with
+one fixed opt-in capture mode, preserve its entire default OIDC/catalog/browser
+regression, then lazily start the one internal capture service only for a separate
+fixed identity-capture browser case after issuer readiness. Do not duplicate the
+900-line harness or alter the old control stdout=ok/len(ids)==6 contract. Use a
+separate nonce/source/image-checked private control helper; bind alias before new
+synthetic signup. Admin GET may observe emailVerified=false but must never set it.
+Parse bounded MIME only to the exact approved issuer action-token origin/path,
+without arbitrary URLs, userinfo/fragments or duplicate query keys. Complete the
+normal issuer action, check real callback/canonical UUID and no implicit tenant
+membership. Keep old-token-after-resend and alternate-browser observations exact;
+a capture deletion cannot resolve a genuine verifier mismatch. Original SQL and
+per-request limits remain. Clean only the journaled owned component before ordinary
+fixture down; no global orphan/prune/shared realm operation.
+
+All three peer streams are finished; runtime/test files are frozen. The only next
+required external action is the pending scoped resource authorization. P2-39 stays
+in_progress with mandatory L1 evidence open; no independent phase approval or
+future-step implementation is claimed. Later metadata changes must preserve
+runtime/tests byte-identical to the tested c4809e4 until a new candidate is frozen.

@@ -169,3 +169,7 @@ Rollback is removal of this owned temporary component/configuration and return t
 the previous fixture with SMTP/capture disabled. No schema/data migration, shared
 realm rollback, public DNS/SMTP change or modification of the current review
 release is proposed. Launch remains pending the explicit scoped approval.
+
+## Reviewable source prepared before the launch question
+
+Runtime and tests are frozen at `c4809e41bd86bdb7c19f8f75331256da41301308`. Actual native L0 checks pass1933Python units with zero skips, MyPy216sources and repository/style checks. The code/proposal received contract/test review; no remaining concrete implementation defect is currently reported. This evidence does not authorize or prove a listener/resource launch. The maintainer question requests only the scope above; no affirmative answer is recorded yet.

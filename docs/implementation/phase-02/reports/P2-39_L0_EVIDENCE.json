@@ -1,0 +1,23 @@
+{
+  "scope": "P2-39 native L0-only Python and repository checks; no capture component/listeners/issuer or DB resource launch",
+  "source_binding": {
+    "source_commit": "c4809e41bd86bdb7c19f8f75331256da41301308",
+    "source_digest": "875f5328c81a1c5a3b15feef7443d909c5cf51f4229d213c0f9988fee3056aee"
+  },
+  "complete": true,
+  "stages": [
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 179.36
+    }
+  ],
+  "unit_cases": 1933,
+  "skipped": 0,
+  "evidence_level": "L0 only",
+  "L1_actual_smtp_issuer": "not_run_pending_scoped_resource_approval",
+  "new_protocol_resources_launched": false,
+  "mypy_sources": 216,
+  "unit_xml_sha256": "18e552b4f81755063a87210794970990c53cc13fed1eb94689dad74dce32b7f7",
+  "log_sha256": "8c58ce1897997b752437abdd252336b92369741c9594b0c1c4a5ffbd2ff1fbae"
+}
