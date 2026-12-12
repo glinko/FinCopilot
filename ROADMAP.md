@@ -1,6 +1,16 @@
 # Financial Copilot — Development Roadmap
 
-Current verified checkpoint — 2026-12-11: P2-22 is completed
+Current verified checkpoint — 2026-12-12: P2-31 completed implementer_verified
+on `9e2e8f5`. Selected-tenant participant management has confirmed role/status
+changes, current administrator/session/version checks and atomic last-admin
+protection. Actual 1,770 Python/531 frontend/476 PG-RabbitMQ scenarios, real
+OIDC/browser, clean/upgrade/recovery/protected restore and static/API checks pass.
+25 of 52 listed Phase 2 steps closed, 25 pending and 2 partial; mandatory progress
+remains null. See [P2-31 evidence](docs/implementation/phase-02/reports/P2-31_REPORT.md).
+Load remains deferred. No push, merge, Actions, deployment or phase acceptance.
+Earlier checkpoints below preserve their historical source/result scopes.
+
+Previous verified checkpoint — 2026-12-11: P2-22 is completed
 implementer_verified on `b563599`. Customer Data and access reuses actual
 staff authority/document/audit and confirmed withdrawal; mixed derivative export,
 scoped erasure and grown-inventory withdrawal are verified. Current 1,741 Python,
@@ -176,7 +186,7 @@ This document tracks phase intent, documentation readiness and implementation ev
 |---|---|---|---|---|---|
 | 0 | Product & Technical Foundation | None | Active foundation pack; CR-0001 gate closed | `docs/implementation/phase-00/implementation.yaml` (16 tasks) |16/16 scoped task acceptances; P0-15 maintainer confirmation recorded; P0-16 assessment/F16-01/02 and failed CI follow-ups remain; no fully passing DoD or production-readiness claim |
 | 1 | Financial Data Foundation | 0 | `reconciled`; independently accepted scoped synthetic outcome | `docs/implementation/phase-01/implementation.yaml` (26 listed tasks; numerical mandatory denominator unapproved) | All26 tasks and Phase1 accepted at26c49d2; load testing deferred and external/privacy/security limits retained. Published b055940/0032 review/synthetic; activation unchanged |
-| 2 | Core Dashboard & Financial Analytics | 1 | `reconciled` against accepted Phase1 in P2-01; existing ADR-024/025/026 applied | `docs/implementation/phase-02/implementation.yaml` (52 task IDs; denominator unapproved) | P2-01/02/03/04/05/13 completed; latest verified sourceef84ae4.46 pending steps; no phase acceptance, mandatory percentage or app deployment implied |
+| 2 | Core Dashboard & Financial Analytics | 1 | `reconciled`; current P2-31 verified scope | `docs/implementation/phase-02/implementation.yaml` (52 listed IDs; mandatory denominator unapproved) | 25 completed, 25 pending, 2 partial; current source 9e2e8f5. Load and independent phase acceptance remain separate; no new app deployment implied |
 | 3 | Business Expense Intelligence & Tax Readiness | 2 | `draft` retained with targeted early MAIL-01/HH-01/OPS-UI-01 stage under ADR-025; comprehensive authoring later during Phase02 | Not prepared | Named future delivery stages recorded; no implementation or pack/execution acceptance |
 
 | 4 | Predictive Intelligence & Financial Digital Twin | 2; 3 for business scenarios | `concept` | Not prepared | Not verified; not authorized by this file |

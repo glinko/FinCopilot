@@ -1,9 +1,25 @@
 # P2-31 — Tenant participants and tenant-role management
 
-Status: in_progress. Continuation selected after explicit maintainer acceptance
-of P2-22. Base:606405a4d831f27cddfed68a9a216bc23c7ac59e; branch
-codex/p2-31-tenant-members; initially clean worktree
-C:/Users/admin/.codex/worktrees/p231-members/FinCopilot.
+Status: completed. Closure mode: implementer_verified under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md), within the approved
+P2-31/ADR-025/027 scope and current maintainer continuation. No unresolved decision.
+Implemented and fully tested source: `9e2e8f563b6a0a00155d131319a5195c907d5bd1` (schema p231_0052).
+Actual current checks pass: 1,770 Python units, 531 frontend tests, 476 restricted
+PostgreSQL/RabbitMQ scenarios, actual OIDC/member browser flow, 57 frontend browser
+scenarios, clean/nonempty upgrade/recovery and protected restore. Exact source,
+stage results and strict receipts: [P2-31_EVIDENCE.json](P2-31_EVIDENCE.json).
+The failed/diagnostic checkpoints below retain their historical meaning.
+
+Base:606405a4d831f27cddfed68a9a216bc23c7ac59e; branch
+codex/p2-31-tenant-members; worktree
+C:/Users/admin/.codex/worktrees/p231-members/FinCopilot. Final documentation,
+manifest/progress, evidence and migration seal are later metadata-only changes;
+no runtime code or tests are changed after the source above. Load remains
+maintainer-deferred. No push, merge, Actions, deployment or phase acceptance.
+
+The original bounded P2-15 slice and intermediate pending/running statements
+below are historical checkpoints, superseded for current status by this header
+and the final current-source closure section.
 
 ## Selection, audit and plan — 2026-12-12
 
@@ -249,7 +265,7 @@ TypeScript and ESLint passing. The real browser probe now requires visible422
 feedback and explicit verified directory refresh, and records closed granular
 edit-stage names for diagnosis. Final full-source revalidation remains pending.
 
-## R6 frozen integrated verification checkpoint
+## R6 frozen integrated verification checkpoint (historical)
 
 Current sourceba2afb2284a85ca901fcc76f3e80d48b0bdc2459, digest
 3cb7ab265c1faacc4b741e362eeb2aa18ec9692ab53057d5d0c4fd1ae53ef8fa.
@@ -279,3 +295,117 @@ is relaxed. Corrected real Chromium reproduction returns both exact label counts
 Current20focused interface cases, TypeScript, ESLint and formatting pass.
 The next frozen source repeats the complete required checks, including the
 actual editor, visible rejection, scoped changes and stale-proof denial.
+
+## R7 frozen integrated verification checkpoint (historical)
+
+Current code9e2e8f563b6a0a00155d131319a5195c907d5bd1, digest
+e43c27d3f747bd64c6962d47baffa17003757c357144938638da4c7c8272e9c2.
+Native carrier `deployment-records/p231-api-r7-full-status.json` remains active;
+do not duplicate it. Current actual results pass:1770Python/531frontend,
+types/style/API/source checks, real OIDC/member browser0/619.11s, all57frontend
+browser cases0/178.67s and actual clean/nonempty upgrade/recovery/protected
+restore0/261.48s. The four membership restore phases execute before readmission
+and pass. Full476PG/RabbitMQ profile is still running (observed30% execution,
+not a passing whole-profile claim). No task closure is recorded yet.
+
+The actual current-source390px editor capture has SHA256
+024209760e8ff5fd757975d328997aa896bd8badd0739f66aac575ea695ded10.
+Implementer and interface-peer visual review found no layout defect; this is
+synthetic member metadata, not credentials or bank values. Native private
+`p231-api-r7-rendered-review.json` binds the review to this source. No physical
+Safari/browser-zoom or production/phase-acceptance claim follows.
+
+## Final current-source verification and closure — 2026-12-12
+
+Existing canonical financial engines and banking/read-only boundaries remain unchanged. The new directory/detail/change/audit APIs expose IDs, role/status/version and minimal attributed administration records only. Tenant-first write locking precedes normal shared read locks; current admin/browser/generation/CSRF, exact revision and request checks protect all mutations and replays. Self-changes rotate the browser proof. No invitation, identity deletion, permanent removal, ownership transfer or new financial authority is introduced.
+
+| Actual command on the existing isolated synthetic Linux host | Exit / stage seconds |
+|---|---|
+| `node --test tests/browser-contracts/tenant-progress.test.mjs` | 0 / 0.22s |
+| `pnpm --filter @fincopilot/web run lint` | 0 / 26.49s |
+| `pnpm --filter @fincopilot/api-client run typecheck` | 0 / 6.79s |
+| `pnpm --filter @fincopilot/web run typecheck` | 0 / 29.80s |
+| `pnpm --filter @fincopilot/web run test` | 0 / 109.97s |
+| `python scripts/export-openapi.py --check` | 0 / 5.73s |
+| `pnpm --filter @fincopilot/api-client run check:generated` | 0 / 2.33s |
+| `python scripts/ci-check.py python` | 0 / 205.92s |
+| `Bounded release of unused exact-source API-test image and completed task-local type cache` | 0 / 0.16s |
+| `python scripts/verify-tenant-identity.py` | 0 / 619.11s |
+| `python scripts/verify-tenant-frontend.py` | 0 / 178.67s |
+| `python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir <private-dir>` | 0 / 261.48s |
+| `python scripts/verify-workers.py --task-checks --evidence-dir <private-dir>` | 0 / 1505.67s |
+
+The Python stage covers 1,770 units with zero skips, configured Linux MyPy over
+210 sources, Ruff/format and the repository/bootstrap/infrastructure checks.
+Frontend covers 47 files/531 tests with zero skips. Four verified source-bound
+PG receipts cover 476 worker scenarios plus one case each for clean, recovery
+and privacy-restore profiles. Exact inventories are backend357, worker476 and
+required555; all earlier mandatory identities and broker exceptions are retained.
+Generated OpenAPI and TypeScript client match the actual backend. Existing pinned
+dependencies are reused with current workspace-package links, no shared installer
+or dependency mutation. The actual isolated browser runtimes build production
+web/API images from this source; no redundant large host .next build is needed.
+
+SQL1500ms/lock1000ms and existing per-task/worker deadlines, assertions, retry and
+scanner gates are unchanged. Heavy native checks are serialized under the existing
+resource lock with disposable nonce-owned PG/Redis/RabbitMQ/Keycloak resources.
+No real customer/bank data or private payload enters committed reports/evidence.
+No metric cardinality or public telemetry listener is added.
+
+### Acceptance and story evidence
+
+| Criterion | Actual current evidence and scope |
+|---|---|
+| TADM-TEST-01 | Real bounded same-tenant administrator directory/detail/audit and confirmed writes; missing browser proofs, ordinary/inactive/foreign/anonymous actors and forged context cannot enumerate members or counts. UI withholds unverified/non-admin and obsolete replies |
+| TADM-TEST-02 / TAA-01/02/03/05/06 | Member DTO contains exactly tenant/user IDs, role, active and version; no contact, source, consent, ownership or financial payload. Current full staff regressions retain administrator eligible account/transaction positives and customer/source/purpose/current-version negatives under ADR-027 |
+| TADM-TEST-03 | Actual single-last-admin rejection and both two-admin demotion/deactivation races; tenant-first serialization leaves exactly one active administrator, rejected mutations preserve state |
+| TADM-TEST-05 | Actual in-flight Owner read versus deactivation lock observation, old browser/role denial, current CSRF versus actual admin-loss distinction, self-demotion session rotation and real browser re-selection; old staff and claimed job authority remain denied after off/on |
+| TADM-TEST-07 | Real forced-RLS/direct SELECT-DML/EXECUTE/worker-role negatives, exact attributed minimal audit and one idempotent receipt; foreign data, raw request, idempotency digest and unrelated security/operator event inventories are absent from responses |
+| TADM-TEST-08 | New append-only0052; 53 predecessor seals unchanged. Actual clean/nonempty upgrade/recovery retain financial history/IDs/exact currency/consent/ownership. Actual old full SQL restore composes independent current member record, operator downward-only reconciliation before admission, higher version and old member/staff proof denial; the protected restore profile separately proves actual staff-grant quarantine. The full worker profile proves an enrolled/claimed analytics job is denied after the actual restore-quarantine function in `test_current_authority_revocation_denies_queued_service_reads_and_publication[restore]`; this is a separate database scenario, not an analytics-job claim for the full-dump restore carrier |
+| MEM-01 | Existing membership UUID/user/tenant and bank facts/ownership remain stable through deactivate/reactivate/role changes. New fresh Owner access may be re-established, but old captured staff/job authority does not revive. Permanent removal, identity delete and ownership transfer are unavailable |
+| Assigned tenant-management story slice | Narrow shared Settings/Organization directory and explicit role/status confirmation reuse actual typed API, current selected tenant without requiring a financial workspace. No whole P2-34 administration dashboard, enrollment/invitation or protected statistics completion is inferred |
+
+The browser flow uses actual OIDC and public APIs with disposable synthetic
+identities. It proves directory and editor reflow at320/390/768/1440 logical
+pixels, keyboard confirmation, last-admin refusal, ordinary member activation/
+deactivation/promotion, own demotion, rotated browser proof, explicit re-selection
+and fresh non-admin directory denial. CSS200% reflow is tested explicitly; this
+is Chromium evidence, not physical Safari/device or native browser-zoom evidence.
+Retained screenshots show the synthetic directory/editor only, not a capture of
+credentials, session material or bank values.
+
+Protected restore proves the accepted manual operator gate: stop admission,
+retain a private independently observed current role/status record outside the
+SQL dump, reconcile downward before existing privacy replay, then verify current
+authority and unchanged unrelated ownership. Restored audit rows are not current
+authority. No new product journal kind, automatic recovery guarantee, production
+retention duration or whole-backup deletion promise is adopted. Unknown current
+authority keeps recovery admission closed.
+
+### Documentation, local consistency and handoff
+
+Updated architecture/API/client, current access/classification/retention/privacy/
+threat docs, report/manifest, README/ROADMAP/phase README and public progress.
+The earlier bounded P2-15 delegation evidence remains preserved; full P2-31 now
+closes only its approved membership/staff contract. P2-32/33/34 retain invitation,
+organization settings and full dashboard work; P2-38/41 remain partial for their
+own broader contracts. Future consumers must revalidate role/source/consent
+rather than treating directory or navigation as authority.
+
+Manifest/progress now25completed/25pending/2in_progress out of52 listed steps.
+Mandatory denominator/percentage remains unapproved/null, no50/75% gate inferred.
+Load/25k/1M and comprehensive Phase3 authoring remain maintainer-deferred;
+PLAN-04-001 remains a planning proposal. No phase transition is authorized.
+Ordinary current-plan closure applies with actual evidence and no unresolved
+decision; this is not independent Phase2 acceptance. Stop after this one step.
+
+Final metadata-only checks on Windows, using the existing Python 3.12 venv:
+
+- `python -X utf8 scripts/check_repository.py --syntax`: exit 0; 1,194 text files scanned, no errors. This is repository hygiene, not a new security certification.
+- `git diff --check`: exit 0.
+- Task-local manifest/seal/source checker: exit 0; 52 unique task IDs, valid paths and acyclic predecessor references, 25 completed/25 pending/2 partial; all 53 predecessor seals preserved, new 0052 seal verified. Runtime code and tests remain byte-identical to the fully tested source.
+- Offline `scripts/review-sync.py` generation plus `ProgressSnapshot.validate_consistency()`: exit 0; Phase 2, checkpoint P2-31, 25 accepted listed steps, mandatory denominator and percentage null. This validates the publication input without updating the server.
+
+The contract peer rechecked current SQL/API against architecture and five security documents without finding a concrete discrepancy. Interface peer visual review found no layout defect. These are scoped implementation checks, not independent phase acceptance. The full test carrier finished all stages with exit 0 before closure metadata was prepared.
+
+The evidence peer verified source/counts, all four strict receipts, zero skips, failure history, migration seals and scope. One report attribution was corrected: full-dump protected restore proves staff/member restrictions, while the real enrolled-job restore-quarantine denial belongs to the separate full worker database scenario named above. No implementation change or new test result was implied.

@@ -1,6 +1,16 @@
 # Financial Copilot
 
-Current development — 2026-12-11: P2-22 is completed implementer_verified on
+Current verified checkpoint — 2026-12-12: P2-31 completed implementer_verified
+on `9e2e8f5`. Selected-tenant participant management has confirmed role/status
+changes, current administrator/session/version checks and atomic last-admin
+protection. Actual 1,770 Python/531 frontend/476 PG-RabbitMQ scenarios, real
+OIDC/browser, clean/upgrade/recovery/protected restore and static/API checks pass.
+25 of 52 listed Phase 2 steps closed, 25 pending and 2 partial; mandatory progress
+remains null. See [P2-31 evidence](docs/implementation/phase-02/reports/P2-31_REPORT.md).
+Load remains deferred. No push, merge, Actions, deployment or phase acceptance.
+Earlier checkpoints below preserve their historical source/result scopes.
+
+Previous verified checkpoint — 2026-12-11: P2-22 is completed implementer_verified on
 `b563599`. The customer can inspect current staff-analysis terms, their own
 agreement and activity, and explicitly withdraw human-review access. Mixed
 export/erasure and recovery preserve unrelated sources and global preferences;

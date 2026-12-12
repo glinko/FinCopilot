@@ -1,6 +1,16 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Current verified checkpoint — 2026-12-11: P2-22 is completed
+Current verified checkpoint — 2026-12-12: P2-31 completed implementer_verified
+on `9e2e8f5`. Selected-tenant participant management has confirmed role/status
+changes, current administrator/session/version checks and atomic last-admin
+protection. Actual 1,770 Python/531 frontend/476 PG-RabbitMQ scenarios, real
+OIDC/browser, clean/upgrade/recovery/protected restore and static/API checks pass.
+25 of 52 listed Phase 2 steps closed, 25 pending and 2 partial; mandatory progress
+remains null. See [P2-31 evidence](reports/P2-31_REPORT.md).
+Load remains deferred. No push, merge, Actions, deployment or phase acceptance.
+Earlier checkpoints below preserve their historical source/result scopes.
+
+Previous verified checkpoint — 2026-12-11: P2-22 is completed
 implementer_verified on `b563599`. Customer Data and access reuses actual
 staff authority/document/audit and confirmed withdrawal; mixed derivative export,
 scoped erasure and grown-inventory withdrawal are verified. Current 1,741 Python,

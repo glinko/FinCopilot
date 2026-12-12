@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "24 of 52 listed Phase 2 steps are verified; 25 pending and 3 partial remain. Customer access transparency, bounded human-review withdrawal and current derived-data privacy are verified. Hosted activation, load testing, mandatory percentage and independent phase acceptance remain separate."
+      "25 of 52 listed Phase 2 steps are verified; 25 pending and 2 partial remain. Current-tenant participant roles and deactivation/reactivation are protected by current administrator, revision and last-administrator checks. Runtime activation, load, mandatory percentage and independent phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -473,6 +473,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-existing-verified-p2-22-scope",
       "revision": "606405a4d831f27cddfed68a9a216bc23c7ac59e"
+    },
+    "P2-31": {
+      "accepted": true,
+      "evidence": "implementer-verified-current-tenant-member-management",
+      "revision": "9e2e8f563b6a0a00155d131319a5195c907d5bd1"
     }
   },
   "report_summaries": {
@@ -537,7 +542,7 @@
     "P2-28": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-29": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-30": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-31": "Scoped staff delegation/revoke verified only as the maintainer-authorized minimum P2-15 prerequisite; full task remains in progress.",
+    "P2-31": "Verified bounded selected-tenant participants and confirmed role/status changes with current browser/administrator checks, revision/idempotency and atomic last-admin protection. Self-demotion rotates browser authority; off/on does not revive old staff/job grants. Financial facts and ownership remain separate. Current full synthetic checks pass; no runtime activation.",
     "P2-32": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-33": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-34": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -701,7 +706,8 @@
       "134 frontend cases pass; current generated API client and web types pass."
     ],
     "P2-31": [
-      "Minimum slice verified within current P2-15 native API/authority/restore regression; this is not full-task acceptance."
+      "Current 1,770 Python units, 531 frontend tests and 476 real PostgreSQL/RabbitMQ scenarios pass with zero skips; types/style/OpenAPI/client and actual OIDC/browser checks pass.",
+      "Actual last-admin races, current role/CSRF/replay/RLS negatives, retained ownership/facts, stale staff/job denial and clean/nonempty upgrade/protected manual restore pass."
     ],
     "P2-38": [
       "Minimum slice verified within current P2-15 native API/authority/restore regression; this is not full-task acceptance."
@@ -980,7 +986,9 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-31": [
-      "Only the approved P2-15 prerequisite slice is implemented. Remaining full task, UI/enrollment/management and phase acceptance are not claimed."
+      "Load/25k/1M remains deferred; no production or phase acceptance.",
+      "Invitations, platform bootstrap and the full administration dashboard retain their separate tasks. Permanent membership removal, identity deletion and ownership transfer are unavailable.",
+      "Restore remains operator-controlled: independently retained current restrictions are reconciled before admission. This is not an unattended revocation journal or new production retention policy."
     ],
     "P2-32": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -1058,6 +1066,7 @@
     }
   ],
   "changelog": [
+    "2026-12-12: P2-31 closed implementer_verified at 9e2e8f5: bounded current-tenant member management, last-admin protection and source-preserving lifecycle verified. 1,770 Python/531 frontend/476 PG-broker, real browser and protected restore pass. 25 of 52 listed closed, 25 pending, 2 partial; load and phase acceptance remain separate.",
     "2026-12-12: Maintainer accepted P2-22 at606405a; resumed first eligible partial P2-31 with contract, interface and test agents. Current24closed/25pending/3partial. Load remains deferred; no runtime publication or phase acceptance.",
     "2026-12-11: P2-22 closed implementer_verified at b563599: current customer access/withdrawal and mixed privacy lifecycle verified; 1,741 Python/509 frontend/467 DB-broker, migration/protected restore and actual browser checks pass. 24 of 52 listed closed, 25 pending, 3 partial. Load/future producer proofs and phase acceptance remain separate; no deployment.",
     "2026-12-11: Maintainer accepted P2-21 at143c7c8 and assigned P2-22 with subagents.23closed/25pending/4in_progress; customer privacy/access and current derived lifecycle checks underway. Load remains deferred; no publication or phase acceptance.",
@@ -1121,6 +1130,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-22"
+    "checkpoint": "P2-31"
   }
 }
