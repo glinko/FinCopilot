@@ -534,7 +534,7 @@ if cmd['op']=='presentation_available':
  assert type(cmd.get('enabled')) is bool
  enabled='true' if cmd['enabled'] else 'false'
  compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin='SELECT app.presentation_set_availability('+enabled+');')
-elif cmd['op'] in ('enroll','enroll_context_member','revoke','suspend','seed_finance','share_business','seed_portal','portal_reviewer'):
+elif cmd['op'] in ('enroll','enroll_context_member','seed_member','revoke','suspend','seed_finance','share_business','seed_portal','portal_reviewer'):
  sql="SELECT id FROM app.tenants WHERE slug='fincopilot';"
  tenant=compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-XAtqc',sql).strip()
  assert re.fullmatch(r'[a-f0-9-]{36}',tenant)
@@ -548,6 +548,10 @@ elif cmd['op'] in ('enroll','enroll_context_member','revoke','suspend','seed_fin
   member=cmd['member']
   assert re.fullmatch(r'[a-f0-9-]{36}',member)
   sql="INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES ('"+tenant+"','"+member+"','tenant_user');"
+ elif cmd['op']=='seed_member':
+  member=cmd['member']
+  assert member=='23100000-0000-4000-8000-000000000001'
+  sql="INSERT INTO app.users(id,oidc_issuer,oidc_subject) VALUES ('"+member+"','http://localhost:18080/realms/fincopilot-dev','p231-owned-participant'); INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES ('"+PARTNER+"','"+member+"','tenant_user');"
  elif cmd['op']=='seed_portal':
   sql="INSERT INTO app.projects(id,tenant_id,name) VALUES ('HOSTED_PROJECT','"+tenant+"','Financial Copilot review'); INSERT INTO app.project_memberships(tenant_id,project_id,user_id,role) SELECT '"+tenant+"','HOSTED_PROJECT',id,'owner' FROM app.users WHERE oidc_subject='"+SUBJECT+"'; INSERT INTO app.feedback_notes(tenant_id,project_id,author_id,target,kind,title,body,visibility) SELECT '"+tenant+"','HOSTED_PROJECT',id,'project','implementation_note','Internal hosted sentinel','Synthetic internal implementation note.','internal' FROM app.users WHERE oidc_subject='"+SUBJECT+"';"
  elif cmd['op']=='portal_reviewer':
@@ -718,6 +722,12 @@ print('ok')
             )
             print(
                 "PASS actual Keycloak forced reauthentication, signed fresh action proof, one-use queued export and mobile privacy controls.",
+                flush=True,
+            )
+            if summary.get("tenant_member_management") is not True:
+                raise S.StackError("Missing actual tenant member administration evidence.")
+            print(
+                "PASS actual administrator directory, confirmed membership changes, last-admin rejection, self-demotion and stale browser denial.",
                 flush=True,
             )
             if summary.get("data_access_privacy") is not True:

@@ -9,7 +9,11 @@ import Link from "next/link";
 import { useOptionalTenant } from "@/components/tenant-provider";
 import { signalTenantReset, subscribeTenantReset } from "@/lib/tenant-events";
 import { browserIdentity } from "@/lib/tenants";
-import { SESSION_INVALID, SESSION_VERIFIED } from "@/lib/session-events";
+import {
+  SESSION_INVALID,
+  SESSION_RECHECK,
+  SESSION_VERIFIED,
+} from "@/lib/session-events";
 import { verificationFetch } from "@/lib/verification-fetch";
 import {
   beginVerification,
@@ -102,6 +106,10 @@ export function SessionGuard({
     function wake() {
       void verify();
     }
+    function recheck() {
+      invalidate();
+      void verify();
+    }
     function visibility() {
       if (document.visibilityState === "visible") wake();
     }
@@ -110,6 +118,7 @@ export function SessionGuard({
     window.addEventListener("focus", wake);
     window.addEventListener("pageshow", wake);
     window.addEventListener(SESSION_INVALID, invalidate);
+    window.addEventListener(SESSION_RECHECK, recheck);
     const unsubscribe = subscribeTenantReset(invalidate);
     document.addEventListener("visibilitychange", visibility);
     return () => {
@@ -120,6 +129,7 @@ export function SessionGuard({
       window.removeEventListener("focus", wake);
       window.removeEventListener("pageshow", wake);
       window.removeEventListener(SESSION_INVALID, invalidate);
+      window.removeEventListener(SESSION_RECHECK, recheck);
       unsubscribe();
       document.removeEventListener("visibilitychange", visibility);
     };

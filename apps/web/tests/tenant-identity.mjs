@@ -1,7 +1,8 @@
+import { verifyTenantMembers } from "./tenant-members.mjs";
 // Actual isolated Keycloak browser flow. Never print raw failures/URLs/credentials.
 import { chromium } from "@playwright/test";
 import { closeSync, fstatSync, ftruncateSync, lstatSync, openSync, readFileSync, writeSync } from "node:fs";
-import { basename, dirname, isAbsolute } from "node:path";
+import { basename, dirname, isAbsolute, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { createServer, request as httpRequest } from "node:http";
 import { phaseForTask, progressPresentation } from "./tenant-progress-contract.mjs";
@@ -1565,9 +1566,17 @@ try {
   require((await api(stalePage, "/api/v1/users/me")).status === 401);
   await stale.close();
   await again.close();
+  const memberContext = await context();
+  const memberLogin = await signIn(memberContext);
+  await verifyTenantMembers({
+    page: memberLogin.page, origin, api, session, proofs, tenant: b, control, require,
+    stage: value => { stage = value; },
+    screenshot: typeof input.diagnostic_path === "string" ? join(dirname(input.diagnostic_path), "members-390.png") : undefined,
+  });
+  await memberContext.close();
   stage = "no hidden browser API server failures count " + serverFailures.length + " HTTP " + serverFailures.slice(0, 8).join(" ");
   require(serverFailures.length === 0);
-  process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true, context_dashboards: true, modern_presentation: true, data_access_privacy: true }));
+  process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true, context_dashboards: true, modern_presentation: true, data_access_privacy: true, tenant_member_management: true }));
 } catch (error) {
   if (stage.startsWith("P2-17") || stage.startsWith("P2-27")) {
     stage += " server failures " + serverFailures.length + " client " + (clientErrors[0] ?? "none");

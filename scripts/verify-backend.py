@@ -606,6 +606,23 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                     exporter.from_runner(compose, "backend-" + profile)
                 if profile == "privacy-restore":
                     ownership()
+
+                    def member_restore(stage):
+                        print(
+                            compose(
+                                "exec",
+                                "-T",
+                                "runner",
+                                "python",
+                                "tests/backend/integration/tenant_member_restore_flow.py",
+                                stage,
+                                timeout=30,
+                            ),
+                            end="",
+                            flush=True,
+                        )
+
+                    member_restore("prepare")
                     print(
                         compose(
                             "exec",
@@ -630,6 +647,7 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                         "umask 077; pg_dump -U fincopilot_admin -Fc -f /tmp/fincopilot-privacy.dump fincopilot_demo; chmod 600 /tmp/fincopilot-privacy.dump",
                         timeout=60,
                     )
+                    member_restore("revoke")
                     output = compose(
                         "exec",
                         "-T",
@@ -665,6 +683,8 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                         "REVOKE ALL ON DATABASE fincopilot_demo FROM PUBLIC; GRANT CONNECT ON DATABASE fincopilot_demo TO fincopilot_app,fincopilot_worker,fincopilot_analytics;",
                         timeout=30,
                     )
+                    # Explicit operator reconciliation precedes admission/replay.
+                    member_restore("reconcile")
                     output = compose(
                         "exec",
                         "-T",
@@ -688,6 +708,7 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                         end="",
                         flush=True,
                     )
+                    member_restore("verify")
                 if profile == "recovery":
                     ownership()
                     checkpoint = compose(

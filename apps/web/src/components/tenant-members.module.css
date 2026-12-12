@@ -1,0 +1,104 @@
+.directory {
+  overflow-wrap: anywhere;
+}
+.members {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+.member {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 20px;
+  padding-block: 20px;
+  border-block-end: 1px solid var(--border, #d9dee7);
+}
+.identity {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.identity strong {
+  font-size: 0.875rem;
+}
+.label,
+.facts dt {
+  color: var(--muted, #536174);
+  font-size: 0.875rem;
+}
+.facts {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+}
+.facts dd {
+  margin: 6px 0 0;
+}
+.member button {
+  align-self: center;
+}
+.editor {
+  margin-block: 24px;
+  padding: 20px;
+  border: 1px solid var(--border, #d9dee7);
+  border-radius: 12px;
+  min-width: 0;
+}
+.editor legend {
+  padding-inline: 6px;
+  font-weight: 600;
+}
+.identifier {
+  overflow-wrap: anywhere;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 20px;
+}
+.directory .fields label {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.directory .fields select {
+  width: 100%;
+  font-size: 1rem;
+}
+.directory .confirm {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  font-size: 0.875rem;
+}
+.confirm input[type="checkbox"] {
+  width: auto;
+  height: auto;
+  flex: 0 0 auto;
+  margin-block-start: 4px;
+  padding: 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 20px;
+}
+@media (max-width: 640px) {
+  .member {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+  .identity {
+    grid-column: 1 / -1;
+  }
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor {
+    padding: 16px;
+  }
+}

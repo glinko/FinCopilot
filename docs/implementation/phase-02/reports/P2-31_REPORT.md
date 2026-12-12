@@ -114,3 +114,46 @@ same-head restore quarantine. Full source-bound receipt custody and failed
 attempts are in [P2-15](P2-15_REPORT.md). Those receipts prove only the listed
 minimum slice here. **P2-31 remains partial in_progress**; no full-step acceptance,
 UI/enrollment/management completion or phase approval is asserted.
+
+## R1 diagnostic and local interface results (historical)
+
+Frozen backend checkpoint f56517d2ee1c652ec8813d1a4e70c0313406a5ab,
+digest07acdc4ffbcfd8ee384fc21e94b7e107814d4e779ba9e035ef7b634b6fde9a13.
+The isolated 19-case diagnostic stopped at the first directory HTTP500
+(1failed/17.72s); no passing profile receipt is claimed. New0052 PL/pgSQL row
+variables collided with SQL aliases in directory and write-lock queries. Rename
+the variables/aliases inside this unapplied new migration, retaining signatures,
+ACL and sealed predecessors. Add a direct real-service positive before HTTP so
+SQL failures cannot hide behind the generic transport error. R1 remains failed.
+
+Actual local extended checks:
+- Root reran existing66units:66passed/27.61s. An initial two-file MyPy invocation
+  failed import-untyped because it excluded the configured domain source roots;
+  native full configured MyPy remains required, not reported passed here.
+- New API/DTO tests:29passed/20.98s. Closed evidence guards:19tests/1.848s,
+  exporter guards14tests/1.367s, all exit0; inventories357backend/476worker/555required.
+- First focused frontend four-file run:10failed/23passed/40.25s. Twelve new fetch
+  mocks returned synchronous Response instead of native Promise. Correct mocks,
+  preserving production admission guards and assertions. The next own-module
+  run revealed an actual Cancel focus race; restore focus after the React commit.
+  Current own-module result15passed/6.59s, complete frontend typecheck and focused
+  ESLint pass. New explicit session-recheck tests passed in the initial group;
+  full current-source frontend regression is still required.
+
+The new Settings/Organization component uses current selected tenant, not a
+financial workspace gate. Each write clears scoped data on all outcomes. A new
+request-only SESSION_RECHECK invokes existing bounded server verification after
+invalidation; it never fabricates SESSION_VERIFIED or changes older invalidation
+and timer behavior. Real browser proof must cover subsequent recovery.
+
+Protected restore now additionally composes four operator-only membership
+phases around the actual dump/restore: independent private current record,
+actual pre-restore revoke, explicit downward-only reconciliation before
+admission, then old-authority denial/unchanged unrelated ownership. This is the
+already-required manual operator gate, not an unattended product journal.
+
+Native resource maintenance admits only unused owned API-test image tags and
+verifies installed migration hashes/container absence before release. An initial
+attempt also considered an older worker-test image and rejected its missing0052
+before changing any image; narrow cleanup to this run's verified API image.
+No global prune, shared runtime/port/VM change, SQL deadline or scanner relaxation.

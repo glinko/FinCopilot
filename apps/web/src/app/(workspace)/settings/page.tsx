@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Building2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, ShieldCheck, Users } from "lucide-react";
 import { PresentationSettings } from "@/components/presentation-settings";
 
 export default function Settings() {
@@ -14,6 +14,14 @@ export default function Settings() {
       </div>
       <PresentationSettings />
       <div className="settings-grid">
+        <Link className="panel settings-link" href="/settings/organization">
+          <Users aria-hidden="true" />
+          <h2>Organization</h2>
+          <p>Manage participants with organization administrator access.</p>
+          <span>
+            Manage participants <ArrowRight size={17} aria-hidden="true" />
+          </span>
+        </Link>
         <Link className="panel settings-link" href="/settings/workspace">
           <Building2 aria-hidden="true" />
           <h2>Workspace</h2>
@@ -32,8 +40,8 @@ export default function Settings() {
         </Link>
       </div>
       <p className="small-note settings-note">
-        Workspace settings are available to Owners. Privacy preferences and
-        delegated sharing will be implemented separately.
+        Workspace settings require Owner access. Participant management requires
+        organization administrator access.
       </p>
     </div>
   );

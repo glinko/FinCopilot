@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 from financial_fixture import tenant_transaction
 from fincopilot_api import analytics_job_authority as job_authority
-from fincopilot_api import finance
+from fincopilot_api import finance, tenant_members
 from fincopilot_api.database import session_scope
 from fincopilot_api.workspace_authorization import resolve_scope
 from fincopilot_financial_domain.errors import FinancialAccessDenied
@@ -137,6 +137,18 @@ async def test_member_directory_is_bounded_minimal_and_denies_foreign_or_nonadmi
 ):
     fixture = member_http
     transaction = await imported(fixture.ledger, amount=-9007199254740993)
+    # Exercise the real restricted service before the HTTP error boundary. This
+    # proves its current administrator context and exact first-page contract;
+    # an unexpected SQL defect retains its closed SQLSTATE diagnostics rather
+    # than becoming only a generic HTTP 500 assertion.
+    async with tenant_transaction(fixture.ledger[0], fixture.administrator) as context:
+        actual_first_page = await tenant_members.read_members(context, limit=1, offset=0)
+        assert actual_first_page.tenant_id == fixture.tenant
+        assert len(actual_first_page.items) == 1 and actual_first_page.has_more
+        actual_first_member = await tenant_members.read_member(
+            context, actual_first_page.items[0].user_id
+        )
+        assert actual_first_member == actual_first_page.items[0]
     headers = await fixture.login(fixture.administrator)
     seen = []
     for offset in range(4):
@@ -145,6 +157,8 @@ async def test_member_directory_is_bounded_minimal_and_denies_foreign_or_nonadmi
         )
         assert response.status_code == 200, response.text
         page = response.json()
+        if offset == 0:
+            assert page == actual_first_page.model_dump(mode="json")
         assert set(page) == {"tenant_id", "items", "limit", "offset", "has_more"}
         assert page["tenant_id"] == str(fixture.tenant)
         assert page["limit"] == 1 and page["offset"] == offset

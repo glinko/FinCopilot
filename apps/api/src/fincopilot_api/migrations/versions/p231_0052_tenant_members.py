@@ -92,7 +92,7 @@ $$;
 
 CREATE FUNCTION app.tenant_members_write_lock(p jsonb) RETURNS void
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE tenant uuid;t app.tenants;actor app.tenant_memberships;
+DECLARE tenant uuid;locked_tenant app.tenants;actor app.tenant_memberships;
 BEGIN
  -- Call before browser revalidation obtains FOR SHARE. The browser already
  -- holds its opaque-session lock and validates selected tenant/generation/CSRF.
@@ -117,12 +117,12 @@ BEGIN
   WHERE t.id=tenant AND t.status='active' AND m.user_id=app.tenant_actor_id()
    AND m.status='active' AND m.role='tenant_admin')
  THEN RAISE EXCEPTION 'Tenant member access denied' USING ERRCODE='42501';END IF;
- SELECT * INTO t FROM app.tenants WHERE id=tenant AND status='active' FOR UPDATE;
+ SELECT * INTO locked_tenant FROM app.tenants WHERE id=tenant AND status='active' FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Tenant member access denied' USING ERRCODE='42501';END IF;
  SELECT * INTO actor FROM app.tenant_memberships WHERE tenant_id=tenant AND user_id=app.tenant_actor_id()
   AND status='active' AND role='tenant_admin' FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Tenant member access denied' USING ERRCODE='42501';END IF;
- IF t.version IS DISTINCT FROM (p->>'tenant_version')::integer
+ IF locked_tenant.version IS DISTINCT FROM (p->>'tenant_version')::integer
   OR actor.version IS DISTINCT FROM (p->>'membership_version')::integer
  THEN RAISE EXCEPTION 'Tenant member context changed' USING ERRCODE='40001';END IF;
 END $$;
@@ -132,16 +132,16 @@ END $$;
 READERS = r"""
 CREATE FUNCTION app.tenant_members_read(p jsonb) RETURNS jsonb
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE m app.tenant_memberships;items jsonb;page_size integer;page_offset integer;more boolean;
+DECLARE member_row app.tenant_memberships;items jsonb;page_size integer;page_offset integer;more boolean;
 BEGIN
  PERFORM app.tenant_members_context(p);
  IF p ? 'user_id' THEN
   IF p-'tenant_version'-'membership_version'-'user_id'<>'{}'::jsonb
    OR jsonb_typeof(p->'user_id') IS DISTINCT FROM 'string'
   THEN RAISE EXCEPTION 'Invalid member query' USING ERRCODE='23514';END IF;
-  SELECT * INTO m FROM app.tenant_memberships WHERE tenant_id=app.current_tenant_id() AND user_id=(p->>'user_id')::uuid;
+  SELECT * INTO member_row FROM app.tenant_memberships WHERE tenant_id=app.current_tenant_id() AND user_id=(p->>'user_id')::uuid;
   IF NOT FOUND THEN RAISE EXCEPTION 'Tenant member access denied' USING ERRCODE='42501';END IF;
-  RETURN app.tenant_members_item(m);
+  RETURN app.tenant_members_item(member_row);
  END IF;
  IF p-'tenant_version'-'membership_version'-'limit'-'offset'<>'{}'::jsonb
   OR jsonb_typeof(p->'limit') IS DISTINCT FROM 'number' OR jsonb_typeof(p->'offset') IS DISTINCT FROM 'number'
@@ -152,9 +152,9 @@ BEGIN
  THEN RAISE EXCEPTION 'Invalid member page' USING ERRCODE='23514';END IF;
  SELECT coalesce(jsonb_agg(item ORDER BY user_id) FILTER(WHERE n<=page_size),'[]'::jsonb),coalesce(bool_or(n>page_size),false)
   INTO items,more FROM(
-   SELECT app.tenant_members_item(m.member) item,(m.member).user_id,row_number() OVER(ORDER BY (m.member).user_id) n
+   SELECT app.tenant_members_item(page_member.member) item,(page_member.member).user_id,row_number() OVER(ORDER BY (page_member.member).user_id) n
     FROM(SELECT tm AS member FROM app.tenant_memberships tm WHERE tm.tenant_id=app.current_tenant_id()
-     ORDER BY tm.user_id LIMIT page_size+1 OFFSET page_offset) m
+     ORDER BY tm.user_id LIMIT page_size+1 OFFSET page_offset) page_member
   ) page_rows;
  RETURN jsonb_build_object('tenant_id',app.current_tenant_id(),'items',items,'limit',page_size,'offset',page_offset,'has_more',more);
 END $$;

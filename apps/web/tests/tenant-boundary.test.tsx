@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -12,7 +12,7 @@ import {
 import { SessionGuard } from "@/components/session-guard";
 import { TenantController } from "@/lib/tenant-controller";
 import { A, B, ACTOR, deferred, gateway } from "./tenant-fixtures";
-import { SESSION_INVALID } from "@/lib/session-events";
+import { SESSION_INVALID, SESSION_RECHECK } from "@/lib/session-events";
 
 afterEach(() => vi.useRealTimers());
 const session = (actor = ACTOR) =>
@@ -192,3 +192,64 @@ it.each(["timeout", "logout"])(
     expect(screen.queryByLabelText("Session draft")).toBeNull();
   },
 );
+
+it("recovers after an explicit recheck only when a fresh server response verifies the session", async () => {
+  const fresh = deferred<Response>();
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(session())
+    .mockReturnValueOnce(fresh.promise);
+  vi.stubGlobal("fetch", fetcher);
+  render(
+    <SessionGuard clearOnUnverified>
+      <SessionDraft />
+    </SessionGuard>,
+  );
+  const before = await screen.findByLabelText("Session draft");
+  await userEvent.type(before, "membership draft before change");
+  act(() => window.dispatchEvent(new Event(SESSION_INVALID)));
+  expect(screen.queryByLabelText("Session draft")).not.toBeInTheDocument();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+
+  act(() => window.dispatchEvent(new Event(SESSION_RECHECK)));
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+  expect(fetcher.mock.calls[1][0]).toBe("/api/auth/session");
+  expect(fetcher.mock.calls[1][1]).toMatchObject({ cache: "no-store" });
+  expect(screen.queryByLabelText("Session draft")).not.toBeInTheDocument();
+  expect(screen.getByText("Verifying your session")).toBeVisible();
+  await act(async () => fresh.resolve(session()));
+  const after = await screen.findByLabelText("Session draft");
+  expect(after).not.toBe(before);
+  expect(after).toHaveValue("");
+});
+
+it("an explicit recheck aborts prior verification and a stale response cannot unmask protected content", async () => {
+  const prior = deferred<Response>(),
+    fresh = deferred<Response>();
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(session())
+    .mockReturnValueOnce(prior.promise)
+    .mockReturnValueOnce(fresh.promise);
+  vi.stubGlobal("fetch", fetcher);
+  const { unmount } = render(
+    <SessionGuard clearOnUnverified>
+      <SessionDraft />
+    </SessionGuard>,
+  );
+  await screen.findByLabelText("Session draft");
+  act(() => window.dispatchEvent(new Event("focus")));
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+  const priorSignal = fetcher.mock.calls[1][1].signal as AbortSignal;
+  act(() => window.dispatchEvent(new Event(SESSION_RECHECK)));
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+  expect(priorSignal.aborted).toBe(true);
+  await act(async () => prior.resolve(session()));
+  expect(screen.queryByLabelText("Session draft")).not.toBeInTheDocument();
+  expect(screen.getByText("Verifying your session")).toBeVisible();
+  await act(async () => fresh.resolve(session()));
+  expect(await screen.findByLabelText("Session draft")).toHaveValue("");
+  unmount();
+  act(() => window.dispatchEvent(new Event(SESSION_RECHECK)));
+  expect(fetcher).toHaveBeenCalledTimes(3);
+});
