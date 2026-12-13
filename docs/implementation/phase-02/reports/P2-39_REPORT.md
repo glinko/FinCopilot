@@ -457,3 +457,43 @@ collection only. The next source-bound functional-first carrier must complete al
 assigned real verifier/transport cases and the unchanged baseline, then actual
 full2063 Python CI. Native MR-04/MR-05 semantics remain an unresolved observation,
 not relaxed by this scope correction. No P2-42 completion or actual delivery claim.
+
+### R7 actual issuer semantics — partial observation
+
+At frozen `31bada555d6fe01cc5506811938031dbda20e096`, normal issuer email action
+completes for the same subject with no membership/local admission. The actual
+old action AFTER cooldown/new resend is `verified`; another browser is
+`confirmation_then_verified`. These observations survive in the closed journal;
+they are not MR-04/MR-05 compliance under the current stronger wording. Expiry,
+remaining transport/baseline/CI checks are still running at this checkpoint.
+
+Prepared [ADR-029](../../../decisions/ADR-029-sandbox-email-verification-semantics.md)
+as a narrow explicit choice: ordinary owned-L1 email contact semantics versus a
+reviewed stronger genuine identity-side solution. It is proposed, not accepted;
+no requirement, password/phone/recovery assurance or shared release is changed.
+
+R7 subsequently completes all12 functional observations, ten original transport
+guards and ten remaining fault/budget/config guards. Actual idle content disposal
+is observed before expired read. The final secret-log guard fails
+`secret_material`; component/controller cleanup passes. This is NOT a passing
+carrier or MR-16. Raw matches were never exported; the removed fixture's exact
+matched service/kind was not retained, so no retrospective field-level cause is
+claimed. Full baseline/2063-unit stage after the early case did not execute.
+
+Pinned Keycloak source shows its default org.keycloak.events WARN logger writes
+email details on exactly the already-verified action path exercised here. The
+next candidate prevents this known unnecessary console output ONLY for the owned
+explicit capture fixture (`KC_LOG_LEVEL=INFO,org.keycloak.events:OFF`). Default
+mode, shared runtime, verifier and all actual secret checks remain unchanged.
+This is not a production security-audit policy or real-delivery readiness claim.
+Future actual delivery must review privacy-safe audit output separately.
+Closed findings now retain only fixed service/kind enums, never matching content.
+Bare fixed route text without query/secret is harmless; actual credentials,
+recipient aliases, JWTs and action query/path material still fail closed.
+
+The prepared owned-only logger fix and closed findings diagnostics pass289 focused
+Python cases in1.65s, plus Ruff/format. Peer inventory is2079 full Python cases
+(collection only). [R7 evidence](P2-39_L1_R7_EVIDENCE.json) retains the actual
+failed secret guard, successful functional probes and cleanup; it is not relabeled
+as a pass. ADR-029 was submitted as a single real requirements choice while
+independent privacy/regression checks continue; no affirmative reply is presumed.

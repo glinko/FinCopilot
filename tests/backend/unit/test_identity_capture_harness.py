@@ -475,6 +475,15 @@ def test_default_identity_carrier_is_opt_in_and_minimized_observations_preserve_
     assert actual["observations"]["primary_action_local_admission"] is False
 
 
+@pytest.mark.parametrize("capture_delivery", [False, True])
+def test_issuer_event_logging_override_is_fixed_and_only_present_for_explicit_capture(
+    capture_delivery,
+):
+    expected = {"KC_LOG_LEVEL": "INFO,org.keycloak.events:OFF"} if capture_delivery else {}
+    assert IDENTITY.issuer_logging_environment(capture_delivery) == expected
+    assert IDENTITY.issuer_logging_environment() == {}
+
+
 @pytest.mark.parametrize(
     "mutation",
     [
@@ -899,6 +908,116 @@ def test_log_guard_rejects_private_material_without_printing_or_saving_matches(
     assert not list(tmp_path.iterdir())
     output = capsys.readouterr()
     assert output.out == output.err == ""
+
+
+def log_findings(current):
+    value = current.log_findings()
+    assert isinstance(value, list) and len(value) <= 25
+    services = {"api", "keycloak", "web", "gateway", "unknown"}
+    kinds = {"authority", "smtp_credential", "recipient_alias", "signed_token", "action_route"}
+    assert all(set(item) == {"service", "kind"} for item in value)
+    assert all(item["service"] in services and item["kind"] in kinds for item in value)
+    assert len({(item["service"], item["kind"]) for item in value}) == len(value)
+    return value
+
+
+@pytest.mark.parametrize(
+    ("source", "expected_kind"),
+    [
+        ("authority", "authority"),
+        ("supervisor", "authority"),
+        ("username", "smtp_credential"),
+        ("password", "smtp_credential"),
+        ("recipient", "recipient_alias"),
+        ("jwt", "signed_token"),
+        ("query", "action_route"),
+        ("encoded_query", "action_route"),
+        ("path_token", "action_route"),
+    ],
+)
+def test_log_findings_classify_private_material_without_retaining_raw_matches(
+    tmp_path, monkeypatch, capsys, source, expected_kind
+):
+    current = instance(tmp_path)
+    current._capture_started_at = "2026-12-12T12:00:00+00:00"
+    alias = "owned-private-unit@example.invalid"
+    current._capture_aliases.add(alias)
+    payload = {
+        "authority": current._authority,
+        "supervisor": current._key,
+        "username": current._smtp_user,
+        "password": current._smtp_password,
+        "recipient": alias,
+        "jwt": "eyJhbGciOiJSUzI1NiJ9.eyJ0eXAiOiJ1bml0In0.c2lnbmF0dXJl",
+        "query": "/login-actions/action-token?key=private-unit-content",
+        "encoded_query": "/login-actions/action-token%3Fkey%3Dprivate-unit-content",
+        "path_token": "/login-actions/action-token/private-unit-content",
+    }[source]
+    monkeypatch.setattr(
+        current, "_compose", lambda *args, **kwargs: PROJECT + "-keycloak-1 | " + payload
+    )
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        current._check_secret_logs()
+    findings = log_findings(current)
+    assert findings == [{"service": "keycloak", "kind": expected_kind}]
+    reflected = payload in json.dumps(findings)
+    assert not reflected, "Log findings reflected private matched material"
+    assert current.logs_verified is False and current.log_failure_category == "secret_material"
+    assert not list(tmp_path.iterdir())
+    output = capsys.readouterr()
+    assert output.out == output.err == ""
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        "/login-actions/action-token",
+        "http://keycloak:8080/realms/fincopilot-dev/login-actions/action-token",
+        'route="/login-actions/action-token"',
+        "/login-actions/action-token?",
+    ],
+)
+def test_bare_action_route_without_query_or_path_token_is_not_secret_material(
+    tmp_path, monkeypatch, route
+):
+    current = instance(tmp_path)
+    current._capture_started_at = "2026-12-12T12:00:00+00:00"
+    monkeypatch.setattr(current, "_compose", lambda *args, **kwargs: "web-1 | " + route)
+    current._check_secret_logs()
+    assert current.logs_verified is True and current.log_failure_category == "none"
+    assert log_findings(current) == []
+
+
+def test_log_findings_are_deduplicated_and_bounded_to_closed_service_kind_pairs(
+    tmp_path, monkeypatch
+):
+    current = instance(tmp_path)
+    current._capture_started_at = "2026-12-12T12:00:00+00:00"
+    alias = "owned-private-unit@example.invalid"
+    current._capture_aliases.add(alias)
+    payload = " ".join(
+        [
+            current._authority,
+            current._smtp_password,
+            alias,
+            "eyJhbGciOiJSUzI1NiJ9.eyJ0eXAiOiJ1bml0In0.c2lnbmF0dXJl",
+            "/login-actions/action-token?key=private-unit-content",
+        ]
+    )
+    prefixes = [PROJECT + "-api-1", "keycloak_2", "web", "gateway-1", "unrelated-service-1"]
+    logs = "\n".join([prefix + " | " + payload for prefix in prefixes] * 3)
+    monkeypatch.setattr(current, "_compose", lambda *args, **kwargs: logs)
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        current._check_secret_logs()
+    findings = log_findings(current)
+    assert len(findings) == 25
+    assert {item["service"] for item in findings} == {
+        "api",
+        "keycloak",
+        "web",
+        "gateway",
+        "unknown",
+    }
 
 
 def test_secret_log_failure_still_restores_issuer_and_cleans_the_owned_process(

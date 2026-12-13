@@ -420,6 +420,7 @@ class CaptureHarness:
         self._capture_aliases = set()
         self.logs_verified = False
         self.log_failure_category = "none"
+        self._log_findings = set()
 
     def _docker(self, *args, stdin=None, timeout=20):
         try:
@@ -963,23 +964,44 @@ class CaptureHarness:
             "web",
             "gateway",
         )
-        needles = [
-            self._key,
-            self._authority,
-            self._smtp_user,
-            self._smtp_password,
-            *self._capture_aliases,
-        ]
         if len(logs.encode("utf-8")) > 1_000_000:
             deny()
-        if any(needle in logs for needle in needles) or re.search(
-            r"\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{8,}\b|/login-actions/action-token",
-            logs,
-        ):
+        findings = set()
+        for line in logs.splitlines():
+            prefix, separator, _ = line.partition("|")
+            matched = re.search(
+                r"(?:^|[-_])(api|keycloak|web|gateway)(?:[-_]\d+)?$", prefix.strip()
+            )
+            service = matched.group(1) if separator and matched else "unknown"
+            if any(secret in line for secret in (self._key, self._authority)):
+                findings.add((service, "authority"))
+            if any(secret in line for secret in (self._smtp_user, self._smtp_password)):
+                findings.add((service, "smtp_credential"))
+            if any(alias in line for alias in self._capture_aliases):
+                findings.add((service, "recipient_alias"))
+            if re.search(r"\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{8,}\b", line):
+                findings.add((service, "signed_token"))
+            if re.search(
+                r"/login-actions/action-token(?:\?[^\s\"'<>]+|/[^\s\"'<>]+|%3[fF][^\s\"'<>]+)",
+                line,
+            ):
+                findings.add((service, "action_route"))
+        self._log_findings.update(findings)
+        if self._log_findings:
             self.log_failure_category = "secret_material"
             deny()
         self.logs_verified = True
         self.log_failure_category = "none"
+
+    def log_findings(self):
+        """Only bounded service/kind enums may leave the in-memory log check."""
+        services = {"api", "keycloak", "web", "gateway", "unknown"}
+        kinds = {"authority", "smtp_credential", "recipient_alias", "signed_token", "action_route"}
+        return [
+            {"service": service, "kind": kind}
+            for service, kind in sorted(self._log_findings)
+            if service in services and kind in kinds
+        ]
 
     def lifecycle_proof(self):
         """Closed evidence survives failed browser execution and repeated cleanup."""

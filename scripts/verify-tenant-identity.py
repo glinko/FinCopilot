@@ -247,6 +247,13 @@ def validated_capture_summary(value):
     return value
 
 
+def issuer_logging_environment(capture_delivery=False):
+    """The private capture fixture suppresses contact-bearing issuer event details."""
+    if type(capture_delivery) is not bool:
+        raise S.StackError("Invalid owned identity logging mode")
+    return {"KC_LOG_LEVEL": "INFO,org.keycloak.events:OFF"} if capture_delivery else {}
+
+
 def main(capture_delivery=False):
     syntax = subprocess.run(
         ["node", "--check", "apps/web/tests/tenant-identity.mjs"],
@@ -439,6 +446,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             "cpus": 1.0,
             "command": ["start-dev", "--import-realm"],
             "environment": {
+                **issuer_logging_environment(capture_delivery),
                 "KC_DB": "postgres",
                 "KC_DB_URL": "jdbc:postgresql://postgres:5432/keycloak_dev",
                 "KC_DB_USERNAME": "keycloak_dev",
@@ -922,6 +930,11 @@ print('ok')
                 print(
                     "IDENTITY_CAPTURE_LIFECYCLE "
                     + json.dumps(capture.lifecycle_proof(), sort_keys=True),
+                    flush=True,
+                )
+                print(
+                    "IDENTITY_CAPTURE_LOG_FINDINGS "
+                    + json.dumps(capture.log_findings(), sort_keys=True),
                     flush=True,
                 )
             ownership()
