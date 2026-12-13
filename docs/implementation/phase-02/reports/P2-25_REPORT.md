@@ -379,3 +379,61 @@ Independent deterministic checks/guard hardening may finish while waiting; no
 more Sandbox Item is created and no other phase task is started. Load remains
 deferred. The actual wire failure and pending cleanup must be revalidated on
 resume; neither the historic capability nor native CI closes P2-25.
+
+### Final current-source deterministic verification / recovery handoff
+
+Tested source: `2a1f1508aabc4b80a159e053447f6bda622403a5`.
+[Current foundation receipt](P2-25_FOUNDATION_EVIDENCE.json) binds source/digest
+and exact stage/log/XML hashes. Native existing-dependency commands all exit0:
+
+| Command | Actual current result |
+|---|---|
+| `.venv/bin/python scripts/ci-check.py python` |178.395s;2274 backend unit cases, zero skips; locked dependencies, full Ruff/format/MyPy, repository/bootstrap/infra checks |
+| `.venv/bin/python scripts/export-openapi.py --check` |4.428s; API unchanged |
+| `node --test tests/browser-contracts/tenant-progress.test.mjs` |0.215s; unchanged contracts pass |
+| Windows current focused pytest (4new suites +existing normalization) |258cases/2.56s, zero skips |
+| Windows repository disposable-probe suite |34cases/0.412s, no real keys/network |
+
+Native repository unittest retains its existing Windows-only DPAPI skip; the
+zero-skip assertion refers to all2274 backend units, not a fabricated native
+Windows capability. The first two native source runs remain valid only for
+their frozen revisions; the latest guard changes were reverified in R3 rather
+than borrowing stale green results. All actual Items after the diagnostic hold
+remain not_created: root invoked both current CLIs once, each exits1 with
+PRIOR_CLEANUP_REQUIRED/prior_cleanup_pending=true/cleanup=not_attempted before
+credential reading or HTTP. These expected denial checks are not provider passes
+and do not resolve the prior unknown diagnostic resource.
+
+Full Build Kit acceptance was rerun for current source:13failed/incomplete items,
+0unreported. Human cleanup is pending in addition to unimplemented application/
+SQL/hosted/freshness/persona evidence; deterministic tests are separately green.
+No new source/current secret exposure is found; historical supplied-key hygiene
+remains recorded, with no Production-readiness claim.
+
+Stop this invocation at the real operational recovery action already requested
+from the maintainer. No answer/confirmation has been received at this checkpoint.
+After browser restoration: first inspect the exact2026-12-13 around12:06:59NY
+diagnostic request/owned synthetic Item outcome in Sandbox. If it exists, remove
+only that Item and obtain authoritative confirmation. If absent, prove the failed
+issuance outcome; do not infer absence from a search timeout. Record the actual
+result before explicitly clearing the fixed hold. No token/secret in chat/logs.
+Only then repeat a safely instrumented, source-bound new-client read/cleanup to
+resolve the remaining invalid_response, without monkeypatching exchange/parser
+signatures or broadening the request/product/budget gates.
+
+Next code remains within P2-25: durable source/Item association+custody+atomic
+staging/privacy/restore; real current BFF/consent/inventory admission; authorized
+API/UI; distinct owned Plaid-only Quiltt and same-key verdict. No missing private
+key is invented, no blanket independent step review is added, and no predecessor
+is reopened. P2-25 remains in_progress with27completed/23pending/2in_progress
+listed tasks; mandatory denominator/phase acceptance unchanged. Load deferred.
+No GitHub push/main merge, Actions, application deployment, new infrastructure
+or shared realm/provider activation occurred. Source/evidence are local commits.
+
+Final metadata checks exit0: safe manifest/progress generator keepsPhase2 and
+accepted P2-39 checkpoint,27completed/23pending/2in_progress. Repository syntax/
+hygiene scans1248 text files without findings, diff whitespace passes. Runtime,
+script, test and package contents still match tested2a1f150 (normalized checkout
+line endings); only documentation/evidence changed afterward. Six shared review
+services remain healthy. The ignored operational hold remains present and
+manual recovery remains unconfirmed. No background verifier is still running.

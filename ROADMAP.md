@@ -514,3 +514,17 @@ the persistent application or Quiltt-Plaid route.
 proposed ADR-030 custody and unavailable browser tooling; no missing keys are
 invented.27completed/23pending/2in_progress; mandatory percentage remains null.
 P2-39 acceptance, deferred load and separate deployment/phase gates are preserved.
+
+## P2-25 accepted custody / independent foundations — 2026-12-13
+
+The maintainer accepted ADR-030 for Sandbox and resumed P2-25 with subagents.
+The default-off transport, volatile delta batch, credential kernel and shared
+normalizer have native deterministic evidence; SQL/application/hosted integration
+remains incomplete. Actual new-client sync is still failed/unverified despite
+green unit checks. One owned diagnostic attempt has unknown Item issuance/cleanup;
+new Item creation is held pending exact Dashboard outcome/removal. Working browser
+access or manual confirmation is required; new keys are not requested.
+[Current report and preserved receipts](docs/implementation/phase-02/reports/P2-25_REPORT.md).
+27completed/23pending/2in_progress; mandatory denominator remains unapproved/null.
+No accepted predecessor is reopened, no subsequent task or phase is started.
+Load stays deferred; runtime publication/deployment remains separate.

@@ -52,7 +52,7 @@ the existing protected primitive, only in memory; it writes no plaintext file,
 environment variable or secret to output. Missing/corrupt/foreign-user custody,
 links and unsupported formats fail closed before a request. Do not transfer the
 machine-bound ciphertext as a substitute for an approved server-side handoff.
-This does not persist an Item access token or adopt the proposed ADR-030 policy.
+This legacy probe does not persist an Item access token or implement the accepted ADR-030 operational custody.
 
 The endpoint, API version, test institution and allowed paths are fixed. Proxies
 and redirects are disabled; TLS verification stays enabled. The probe checks

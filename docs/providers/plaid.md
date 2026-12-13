@@ -99,4 +99,20 @@ proof remain incomplete or unverified. Existing Quiltt key authentication also
 passes a401/404 absent-Profile check, but browser automation currently cannot
 initialize, so no current Dashboard configuration, same-key unsupported finding
 or hosted connection is claimed. See [current report](../implementation/phase-02/reports/P2-25_REPORT.md)
-and [proposed ADR-030](../decisions/ADR-030-sandbox-plaid-item-custody.md).
+and [ADR-030 (subsequently accepted on December13)](../decisions/ADR-030-sandbox-plaid-item-custody.md).
+
+## P2-25 new-client foundation evidence — 2026-12-13
+
+ADR-030 is accepted for Sandbox. The new default-off client/staging, credential
+kernel and pure normalizer have source-bound native unit/static evidence. That
+does not supersede the actual provider verdict: new-client transaction sync still
+fails/unverified, both normal verifier Items were removed, and an additional root
+diagnostic retained no Item handle and has unresolved creation/cleanup. New
+creation is held through a fixed CurrentUser marker until exact Dashboard outcome
+and removal are confirmed. No new provider experiment is run around that hold.
+Current browser tools cannot initialize. The old aa22f47 raw-probe14/48 capability
+receipt remains valid only for its own source and scope; it is not a successful
+new-client or canonical import result.
+See [current report](../implementation/phase-02/reports/P2-25_REPORT.md),
+[R1](../implementation/phase-02/reports/P2-25_FOUNDATION_R1_EVIDENCE.json) and
+[R2](../implementation/phase-02/reports/P2-25_FOUNDATION_R2_EVIDENCE.json).

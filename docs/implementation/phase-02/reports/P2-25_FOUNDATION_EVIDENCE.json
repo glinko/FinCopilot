@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "scope": "P2-25 independent server foundations and real operational hold, not a completed provider/application integration",
+  "native": {
+    "source_binding": {
+      "source_commit": "2a1f1508aabc4b80a159e053447f6bda622403a5",
+      "source_digest": "a466ce795d73bd5f25ae21bef3c8bdcc4058c4d53c1c0a44637b5baa772082fc"
+    },
+    "scope": "P2-25 server foundations; no SQL/application/hosted integration, load or deployment",
+    "complete": true,
+    "finished": true,
+    "stages": [
+      {
+        "name": "python",
+        "exit_code": 0,
+        "seconds": 178.395,
+        "log_sha256": "3c439caa806145487fa75be2442f5850e7423eadb34f597039a3d96ed1fbab2b"
+      },
+      {
+        "name": "openapi",
+        "exit_code": 0,
+        "seconds": 4.428,
+        "log_sha256": "d07ba1426bb67244afd5aba859bd68e5f53e0861d5974b314ca83318b07abbf3"
+      },
+      {
+        "name": "browser-contracts",
+        "exit_code": 0,
+        "seconds": 0.215,
+        "log_sha256": "87c27932500affbddfe3e60f1e546373d4438d52462244472ca0a5fa52e4bfeb"
+      }
+    ],
+    "unit_cases": 2274,
+    "skipped": 0,
+    "unit_xml_sha256": "1feffb5fa57ca96bc8e9adf1e1bbe50e2576651e879dd677c8c8832994c5734b"
+  },
+  "local_focused": {
+    "backend_cases": 258,
+    "backend_skipped": 0,
+    "repository_probe_cases": 34,
+    "passed": true,
+    "ruff_and_format": "passed"
+  },
+  "current_user_operational_hold": {
+    "marker_present": true,
+    "commands": [
+      "python scripts/probe-plaid-sandbox.py --synthetic-disposable --use-local",
+      "python scripts/verify-plaid-sandbox-client.py --synthetic-disposable --use-local"
+    ],
+    "expected_exit_code": 1,
+    "observed_exit_codes": [
+      1,
+      1
+    ],
+    "error_code": "PRIOR_CLEANUP_REQUIRED",
+    "cleanup": "not_attempted",
+    "credentials_read": false,
+    "network_called": false,
+    "new_item_created": false,
+    "prior_unknown_cleanup_resolved": false
+  },
+  "actual_client_verdict": "failed_unverified_at_prior_source; not rerun around cleanup hold",
+  "unresolved_receipt": "P2-25_FOUNDATION_R2_EVIDENCE.json",
+  "full_task_completed": false,
+  "hosted_quiltt": "not_run_browser_runtime_unavailable",
+  "load": "maintainer_deferred",
+  "deployment_performed": false
+}

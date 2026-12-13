@@ -2,7 +2,18 @@
 
 Published review/synthetic — 2026-12-12: `review-p238-e485daa`, main source `e485daa`, schema `p238_0053`. Six services, actual private/public browser, preserved data/security and Phase2/P2-38 26 of52 pass. [Publication evidence](../review-environment/P2-38_PUBLICATION.md). Shared capture remains disabled; separate owned fixtures are not public activation. Load remains deferred.
 
-Current implementation — P2-25, 2026-12-12: supplied Sandbox credentials work;
+Current implementation — P2-25, 2026-12-13: ADR-030 accepted for Sandbox.
+Default-off transport, volatile complete-update staging, private credential
+kernel and shared exact bank normalization are implemented and tested locally.
+Current native R3 passes2274 backend units, but actual new-client transaction parsing
+remains failed/unverified. One diagnostic attempt has unknown Item outcome/cleanup;
+new creation is held until exact Dashboard verification. Browser initialization
+is unavailable. [Current report/receipts](reports/P2-25_REPORT.md) preserve failures
+and separate deterministic checks from provider proof. SQL/import/UI and
+Quiltt-Plaid/same-key evidence remain incomplete.27closed/23pending/2in_progress;
+mandatory percentage remains null. Load remains deferred; no publication.
+
+Historical capability checkpoint — P2-25, 2026-12-12: supplied Sandbox credentials work;
 current direct disposable Item returns14 accounts/48 additions and is removed with
 ITEM_NOT_FOUND on repeat read.27 focused tests pass.
 [Report and capability receipt](reports/P2-25_REPORT.md) distinguish this from
