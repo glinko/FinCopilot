@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "scope": "P2-25 partial foundation; native CI passed but actual new client rejects legitimate empty initial sync",
+  "native": {
+    "source_binding": {
+      "source_commit": "c4adb9d1960a7a2247e0715dea4cf8dc48d03460",
+      "source_digest": "8fe10f523a5d980358bb0e13da456f010b8c79e6d4a42ba4c5deb4583156fc3f"
+    },
+    "scope": "P2-25 server foundations; no SQL/application/hosted integration, load or deployment",
+    "complete": true,
+    "finished": true,
+    "stages": [
+      {
+        "name": "python",
+        "exit_code": 0,
+        "seconds": 178.284,
+        "log_sha256": "5172afd0943c45217d82bdfddcc9ede06477566402e898ce25e7f548af12c709"
+      },
+      {
+        "name": "openapi",
+        "exit_code": 0,
+        "seconds": 4.378,
+        "log_sha256": "d07ba1426bb67244afd5aba859bd68e5f53e0861d5974b314ca83318b07abbf3"
+      },
+      {
+        "name": "browser-contracts",
+        "exit_code": 0,
+        "seconds": 0.265,
+        "log_sha256": "cba9e78bfe15880da24eb44b6e4450e00e56c187eae51b64446b5ef795715477"
+      }
+    ],
+    "unit_cases": 2257,
+    "skipped": 0,
+    "unit_xml_sha256": "78d9548500ca47f699d64a8fe53f37a36d964851a2da5dc9f94084e6c55f559b"
+  },
+  "actual_client": {
+    "schema_version": 1,
+    "source_commit": "c4adb9d1960a7a2247e0715dea4cf8dc48d03460",
+    "scope": "P2-25 actual new client, ephemeral token kernel and pure normalization; not SQL/hosted/application authorization",
+    "command": "python scripts/verify-plaid-sandbox-client.py --synthetic-disposable --use-local",
+    "exit_code": 1,
+    "seconds": 5.188,
+    "stderr_present": false,
+    "inputs_sha256": {
+      "scripts/verify-plaid-sandbox-client.py": "2e61651c4c89ce51ec13ecfbad216a920f9d75b6e1a210c260c58697b5103f9d",
+      "scripts/probe-plaid-sandbox.py": "b74dfed82bf6df381aa709ce5a433c89d01a7cc32a198e56f100acbe1a60489d",
+      "scripts/probe-quiltt-sandbox.py": "3bb7e284fa32729931e02fbc224b9488d68e7f3056af40876a27205c4e6676fc",
+      "apps/api/src/fincopilot_api/providers/plaid.py": "a5fba247271307003a3707de0c128dfe4c18480e354da56cba0f761a326af720",
+      "apps/api/src/fincopilot_api/providers/plaid_custody.py": "cf98b8eda1fcc9748d3cfc0d370df661337c1296a28edbdfa287614c30fa45d0",
+      "apps/api/src/fincopilot_api/providers/plaid_normalization.py": "3f335ce36300e0ad3bae43f479712404571b15175b7ed165dcbed39d43ae3da3"
+    },
+    "actual": {
+      "canonical_persistence": false,
+      "cleanup": "removed",
+      "cleanup_envelope_discarded": true,
+      "durable_custody": false,
+      "environment": "sandbox",
+      "error_code": "CLIENT_CHECK_FAILED",
+      "hosted_link": false,
+      "observed_at": "2026-12-13T17:00:08.110647+00:00",
+      "passed": false,
+      "removed_token_rejected": true,
+      "scope": "whole synthetic Item; client and volatile kernel only",
+      "stage": "complete_update"
+    }
+  },
+  "schema_diagnostic": {
+    "diagnostic_scope": "schema types/lengths only; no values or identifiers",
+    "sync_observations": [
+      {
+        "cursor_type": "str",
+        "cursor_length": 0,
+        "has_more_type": "bool",
+        "status_recognized": true,
+        "added_count": 0,
+        "modified_count": 0,
+        "removed_count": 0
+      }
+    ]
+  },
+  "diagnostic_item_cleanup": {
+    "removed": true,
+    "old_token_rejected": true,
+    "envelope_discarded": true
+  },
+  "full_task_completed": false,
+  "hosted_quiltt": "not_run_browser_runtime_unavailable",
+  "load": "maintainer_deferred"
+}

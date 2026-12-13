@@ -104,7 +104,16 @@ async def verify(creator, client: PlaidClient) -> dict:
             access_token=token,
         )
         result["stage"] = "complete_update"
-        update = await client.stage_update(current)
+        # A disposable fixture may not have initialized its first transaction
+        # batch yet. This small operator-only wait is not product polling or a
+        # substitute for the future application freshness/webhook contract.
+        for readiness_attempt in range(3):
+            update = await client.stage_update(current)
+            if update.transactions_update_status != "NOT_READY":
+                break
+            if readiness_attempt == 2:
+                raise PlaidFailure(ErrorCode.UNAVAILABLE, "not_ready")
+            await asyncio.sleep(2)
         normalized_count, quarantine_count = 0, 0
         # Only known current inventory can be normalized. No account/Item guessing.
         known = set(account_ids)
@@ -155,15 +164,34 @@ async def verify(creator, client: PlaidClient) -> dict:
             removed_count=len(update.removed),
             completed_pages=update.pages,
             mutation_restarts=update.restarts,
+            provider_update_status=update.transactions_update_status,
+            fixture_readiness_attempts=readiness_attempt + 1,
             normalized_count=normalized_count,
             quarantined_record_count=quarantine_count,
             private_envelope_roundtrip=True,
             quarantine_denied_read=True,
             authority_evidence="synthetic kernel inputs; not database authorization",
         )
-    except Exception:
+    except Exception as error:
         # No provider exception, validation input, response, token or identifier output.
         result["error_code"] = "CLIENT_CHECK_FAILED"
+        if isinstance(error, PlaidFailure):
+            # Never reflect an arbitrary exception string or provider message.
+            reasons = {
+                "unavailable",
+                "denied",
+                "disconnected",
+                "invalid_request",
+                "invalid_response",
+                "mutation",
+                "not_ready",
+                "rate_limit",
+                "page_limit",
+                "disabled",
+                "item_not_found",
+                "item_expired",
+            }
+            result["failure_reason"] = error.reason if error.reason in reasons else "unknown"
         result["passed"] = False
     finally:
         if credential is not None:

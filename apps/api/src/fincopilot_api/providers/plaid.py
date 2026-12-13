@@ -278,6 +278,8 @@ class TransactionPage(DataModel):
     @field_validator("next_cursor")
     @classmethod
     def cursor(cls, value: SecretStr) -> SecretStr:
+        if value.get_secret_value() == "":
+            return value  # Conditional initial NOT_READY observation, checked below.
         return _secret(value, maximum=256)
 
     @model_validator(mode="after")
@@ -291,11 +293,19 @@ class TransactionPage(DataModel):
         )
         if len(set(identifiers)) != len(identifiers):
             raise ValueError("Ambiguous transaction update")
+        if not self.next_cursor.get_secret_value() and (
+            self.has_more or identifiers or self.transactions_update_status != "NOT_READY"
+        ):
+            raise ValueError("Missing usable cursor")
         return self
 
 
 class TransactionUpdate(DataModel):
-    """Volatile terminal batch; caller must fence and atomically persist its cursor."""
+    """Volatile result, including initial NOT_READY without a usable checkpoint.
+
+    A usable cursor grants no commit authority or coverage proof. The caller must
+    recheck authorization and atomically persist a complete update and its cursor.
+    """
 
     added: Annotated[tuple[Transaction, ...], Field(max_length=MAX_ROWS)]
     modified: Annotated[tuple[Transaction, ...], Field(max_length=MAX_ROWS)]
@@ -305,6 +315,27 @@ class TransactionUpdate(DataModel):
     pages: Annotated[int, Field(strict=True, ge=1, le=20)]
     restarts: Annotated[int, Field(strict=True, ge=0, le=2)]
     transactions_update_status: UpdateStatus
+
+    @property
+    def checkpoint_available(self) -> bool:
+        """A usable provider checkpoint, never persistence or financial authority."""
+        return (
+            bool(self.next_cursor.get_secret_value())
+            and self.transactions_update_status != "NOT_READY"
+        )
+
+    @model_validator(mode="after")
+    def initial_not_ready(self) -> Self:
+        if not self.next_cursor.get_secret_value() and (
+            self.added
+            or self.modified
+            or self.removed
+            or self.initial_cursor is not None
+            or self.pages != 1
+            or self.transactions_update_status != "NOT_READY"
+        ):
+            raise ValueError("Missing usable cursor")
+        return self
 
 
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -638,7 +669,10 @@ class PlaidClient:
                     raise ValueError("Migration-only cursor unsupported")
             except ValueError:
                 raise PlaidFailure(ErrorCode.INVALID_REQUEST, "invalid_request") from None
-        return self._model(TransactionPage, await self._post("/transactions/sync", payload))
+        result = self._model(TransactionPage, await self._post("/transactions/sync", payload))
+        if cursor is not None and not result.next_cursor.get_secret_value():
+            raise PlaidFailure(ErrorCode.INVALID_RESPONSE)
+        return result
 
     async def stage_update(
         self,

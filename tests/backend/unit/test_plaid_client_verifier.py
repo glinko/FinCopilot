@@ -86,6 +86,7 @@ class Client:
             removed=(),
             pages=1,
             restarts=0,
+            transactions_update_status="INITIAL_UPDATE_COMPLETE",
         )
 
     async def remove_item(self, credential):
@@ -181,3 +182,50 @@ def test_cli_custody_failure_is_closed_and_never_reaches_provider():
     client.assert_not_called()
     assert json.loads(output.getvalue())["error_code"] == "LOCAL_CHECK_FAILED"
     assert "private" not in output.getvalue()
+
+
+@pytest.mark.asyncio
+async def test_fixture_only_readiness_wait_is_bounded_and_never_commits_a_partial_cursor():
+    client = Client()
+    original = client.stage_update
+    calls = []
+
+    async def becoming_ready(credential):
+        calls.append(True)
+        update = await original(credential)
+        if len(calls) == 1:
+            update.added = ()
+            update.transactions_update_status = "NOT_READY"
+        return update
+
+    with (
+        patch.object(client, "stage_update", side_effect=becoming_ready),
+        patch.object(V.asyncio, "sleep") as sleep,
+    ):
+        result = await V.verify(Creator(), client)
+    assert result["passed"] and result["fixture_readiness_attempts"] == 2
+    assert len(calls) == 2 and sleep.await_count == 1
+    assert result["normalized_count"] == 1 and client.remove_attempts == 1
+
+
+@pytest.mark.asyncio
+async def test_fixture_readiness_exhaustion_is_not_success_and_still_cleans_up():
+    client = Client()
+    original = client.stage_update
+    calls = []
+
+    async def not_ready(credential):
+        calls.append(True)
+        update = await original(credential)
+        update.added = ()
+        update.transactions_update_status = "NOT_READY"
+        return update
+
+    with (
+        patch.object(client, "stage_update", side_effect=not_ready),
+        patch.object(V.asyncio, "sleep") as sleep,
+    ):
+        result = await V.verify(Creator(), client)
+    assert not result["passed"] and result["failure_reason"] == "not_ready"
+    assert len(calls) == 3 and sleep.await_count == 2
+    assert result["cleanup"] == "removed" and client.remove_attempts == 1

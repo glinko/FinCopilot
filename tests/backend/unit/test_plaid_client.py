@@ -582,6 +582,94 @@ async def test_terminal_update_stages_all_deltas_and_keeps_empty_updates_valid()
     )
     assert empty.added == empty.modified == empty.removed == ()
     assert empty.transactions_update_status == "NOT_READY"  # Not evidence of historical coverage.
+    assert empty.checkpoint_available is False
+
+
+async def test_initial_empty_not_ready_cursor_is_an_explicit_noncheckpoint_without_polling():
+    calls = []
+
+    def response(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(
+            200, json=page(added=[], next_cursor="", transactions_update_status="NOT_READY")
+        )
+
+    result = await p.PlaidClient(config(), httpx.MockTransport(response)).stage_update(credential())
+    assert result.added == result.modified == result.removed == ()
+    assert result.transactions_update_status == "NOT_READY" and result.checkpoint_available is False
+    assert result.initial_cursor is None and result.next_cursor.get_secret_value() == ""
+    assert result.pages == 1 and len(calls) == 1 and "cursor" not in calls[0]
+    no_private_output(result)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"added": [transaction()]},
+        {"modified": [transaction()]},
+        {
+            "removed": [
+                {"transaction_id": "removed-fixture", "account_id": "private-fixture-account"}
+            ]
+        },
+        {"has_more": True},
+        {"transactions_update_status": "INITIAL_UPDATE_COMPLETE"},
+        {"transactions_update_status": "HISTORICAL_UPDATE_COMPLETE"},
+        {"transactions_update_status": "TRANSACTIONS_UPDATE_STATUS_UNKNOWN"},
+        {"transactions_update_status": None},
+    ],
+)
+async def test_empty_provider_cursor_never_accepts_rows_more_pages_or_nonpending_status(change):
+    body = page(added=[], next_cursor="", transactions_update_status="NOT_READY")
+    body.update(change)
+    if change.get("transactions_update_status", "present") is None:
+        del body["transactions_update_status"]
+    with pytest.raises(p.PlaidFailure) as error:
+        await client_for(body).transactions_page(credential())
+    assert error.value.code == ErrorCode.INVALID_RESPONSE
+
+
+async def test_existing_checkpoint_cannot_be_reset_to_empty_by_a_not_ready_response():
+    body = page(added=[], next_cursor="", transactions_update_status="NOT_READY")
+    with pytest.raises(p.PlaidFailure) as error:
+        await client_for(body).stage_update(credential(), SecretStr("existing-checkpoint"))
+    assert error.value.code == ErrorCode.INVALID_RESPONSE and not hasattr(
+        error.value, "next_cursor"
+    )
+
+
+@pytest.mark.parametrize("cursor", ["", "now"])
+async def test_empty_or_migration_only_initial_cursor_cannot_start_provider_work(cursor):
+    calls = []
+    client = p.PlaidClient(config(), httpx.MockTransport(lambda req: calls.append(True)))
+    with pytest.raises(p.PlaidFailure) as error:
+        await client.stage_update(credential(), SecretStr(cursor))
+    assert error.value.code == ErrorCode.INVALID_REQUEST and calls == []
+
+
+async def test_not_ready_empty_cursor_after_a_partial_page_cannot_discard_staged_facts():
+    calls = []
+
+    def response(request):
+        calls.append(True)
+        body = (
+            page(has_more=True, next_cursor="page-one")
+            if len(calls) == 1
+            else page(added=[], next_cursor="", transactions_update_status="NOT_READY")
+        )
+        return httpx.Response(200, json=body)
+
+    with pytest.raises(p.PlaidFailure) as error:
+        await p.PlaidClient(config(), httpx.MockTransport(response)).stage_update(credential())
+    assert len(calls) == 2 and error.value.code == ErrorCode.INVALID_RESPONSE
+    assert not hasattr(error.value, "added") and not hasattr(error.value, "next_cursor")
+
+
+async def test_valid_empty_ready_update_keeps_usable_cursor_without_claiming_history_interval():
+    result = await client_for(page(added=[])).stage_update(credential())
+    assert result.checkpoint_available is True and result.next_cursor.get_secret_value() == CURSOR
+    assert result.added == result.modified == result.removed == ()
+    assert not hasattr(result, "coverage_start") and not hasattr(result, "coverage_end")
 
 
 async def test_mutation_restarts_entire_update_from_original_cursor_and_discards_old_pages():

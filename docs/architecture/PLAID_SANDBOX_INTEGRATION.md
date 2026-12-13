@@ -25,7 +25,9 @@ for actual source-bound results and the remaining hosted/application work.
   committed cursor. A pagination mutation discards the entire volatile batch and
   restarts from that cursor, within fixed page/row/restart/deadline bounds.
   Conflicting/duplicate delta identities fail closed. An empty terminal update
-  is valid; it is not evidence of complete history. No partial cursor is committed.
+  is valid; it is not evidence of complete history. An initial terminal empty NOT_READY may have an empty cursor; its
+  checkpoint_available descriptor is false. Only that narrowly validated first
+  response is allowed, with no incoming checkpoint reset. No partial cursor is committed.
   This is volatile staging, not the future atomic SQL promotion or durable retry.
 - Account observations and sync currently cover a whole exclusively authorized
   Item. There is no selected-account-subset promise. A future per-account stream
@@ -58,7 +60,8 @@ for actual source-bound results and the remaining hosted/application work.
 
 `scripts/verify-plaid-sandbox-client.py --synthetic-disposable --use-local` reads
 the existing CurrentUser DPAPI fixture through the accepted diagnostic loader.
-It creates one owned synthetic Item, exchanges through the new client, reads a
+It creates one owned synthetic Item, exchanges through the new client, waits
+only within a3attempt/2second operator-fixture readiness bound on NOT_READY, reads a
 bounded whole-Item update and invokes the shared normalizer. It exercises an
 ephemeral random-key ciphertext roundtrip, quarantine denial and cleanup-only
 transition, then removes the exact Item and verifies `ITEM_NOT_FOUND`.

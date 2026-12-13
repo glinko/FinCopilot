@@ -295,3 +295,36 @@ restart claim follows from pure proofs or ephemeral ciphertext serialization.
 Validation plan at this checkpoint: freeze source, run current full Python CI on
 the existing native dependencies, actual new-client disposable verification and
 strict source-bound sanitized receipts. Results are recorded below when observed.
+
+### Foundation R1 native pass and actual wire failure — 2026-12-13
+
+Frozen `c4adb9d1960a7a2247e0715dea4cf8dc48d03460` passes full native Python CI
+(exit0/178.284s),2257 backend units/zero skips (pytest131.21s), types/style/lock/
+repository/bootstrap/infrastructure checks; OpenAPI check exits0/4.378s and
+existing browser-contract command exits0/0.265s. These do not establish hosted or
+SQL integration. [R1 evidence](P2-25_FOUNDATION_R1_EVIDENCE.json) pins the source
+digest, exact stages, log/XML hashes and the failed real-client receipt.
+
+The first actual new-client bridge at this source exits1/5.188s during
+complete_update. Its own Item is removed, old access rejected and ephemeral
+escrow discarded; stderr contains no diagnostics. A bounded second owned
+schema-only diagnostic observes a legitimate initial response: all3delta arrays
+empty, cursor string length0, boolean has_more and a recognized update status.
+No response/token/financial values were printed or persisted. That second Item
+is also removed with old-access rejection and discarded envelope.
+
+The client wrongly required every returned cursor to be nonempty, rejecting an
+initial not-ready response documented in Plaid's Transactions guidance. It is
+being corrected only for an initial terminal empty NOT_READY update; noninitial,
+ready, nonempty-delta or continuation empty cursors still fail closed. This is
+wire compatibility, not an exception to atomic checkpoint or history coverage.
+The operator verifier additionally bounds fixture readiness to3attempts with2s
+wait, only on NOT_READY. It is not an application polling driver or a substitute
+for its future freshness/webhook contract. No request, SQL, scan or deadline
+threshold is increased. Keep this R1 failure unchanged; rerun after source freeze.
+
+The precise empty-initial correction adds14 transport cases; bounded operator
+readiness adds2 cleanup-preserving cases. Current focused suite257passes, no
+skips, and Ruff/format pass. Full current collection is2273 (collection only
+until native R2 finishes). R1 stays frozen and its original failed actual wire
+result is not relabeled. Current source is being frozen for exact R2 verification.
