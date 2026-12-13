@@ -391,6 +391,39 @@ BATCH_INVARIANTS = frozenset(
     }
 )
 
+QUILTT_ORIGIN_IDENTITIES = frozenset(
+    ("tests.backend.integration.test_quiltt_origin", name + "[" + origin + "]")
+    for origin in ("MOCK", "PLAID")
+    for name in (
+        "test_origin_survives_complete_discover_parallel_replay_without_financial_import",
+        "test_display_origin_mismatch_is_rejected_before_any_profile_or_session",
+        "test_availability_exposes_only_configured_origin_and_bff_rejects_different_consent",
+        "test_protected_config_cannot_reinterpret_existing_database_configuration",
+        "test_configuration_and_bound_origin_are_immutable_even_for_maintenance",
+    )
+) | frozenset(
+    ("tests.backend.integration.test_quiltt_origin", name + "[" + option + "-" + origin + "]")
+    for origin in ("MOCK", "PLAID")
+    for name, options in (
+        (
+            "test_backend_wrong_origin_cannot_stage_or_bind_account",
+            ("connection", "account", "both"),
+        ),
+        (
+            "test_config_generation_change_invalidates_receipt_before_canonical_import",
+            ("issued", "verified"),
+        ),
+        (
+            "test_sql_finish_cannot_forge_origin_and_legacy_overload_stays_mock_only",
+            ("False", "True"),
+        ),
+        (
+            "test_origin_receipt_remains_actor_browser_nonce_and_tenant_scoped",
+            ("actor", "browser", "nonce", "tenant"),
+        ),
+    )
+    for option in options
+)
 REQUIRED_INTEGRATION = (
     BROKER_TESTS
     | BATCH_INVARIANTS
@@ -1969,6 +2002,7 @@ WORKER_TASK_CHECK_IDENTITIES = (
 )
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
+    | QUILTT_ORIGIN_IDENTITIES
     | PLATFORM_MANAGEMENT_IDENTITIES
     | TENANT_MEMBER_IDENTITIES
     | PHASE2_PRIVACY_IDENTITIES

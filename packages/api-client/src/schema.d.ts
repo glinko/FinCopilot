@@ -5946,6 +5946,11 @@ export interface components {
         SandboxAvailability: {
             /** Enabled */
             enabled: boolean;
+            /**
+             * Expected Connectivity Origin
+             * @enum {string}
+             */
+            expected_connectivity_origin: "MOCK" | "PLAID";
         };
         /** SandboxCallback */
         SandboxCallback: {
@@ -5975,6 +5980,11 @@ export interface components {
              * @constant
              */
             environment: "sandbox";
+            /**
+             * Expected Connectivity Origin
+             * @enum {string}
+             */
+            expected_connectivity_origin: "MOCK" | "PLAID";
             /**
              * Expires At
              * Format: date-time
@@ -6024,6 +6034,11 @@ export interface components {
              */
             environment: "sandbox";
             /**
+             * Expected Connectivity Origin
+             * @enum {string}
+             */
+            expected_connectivity_origin: "MOCK" | "PLAID";
+            /**
              * Expires At
              * Format: date-time
              */
@@ -6065,6 +6080,12 @@ export interface components {
              * @constant
              */
             consent_version: "sandbox-connect-v1";
+            /**
+             * Expected Connectivity Origin
+             * @default MOCK
+             * @enum {string}
+             */
+            expected_connectivity_origin: "MOCK" | "PLAID";
             /** Nonce */
             nonce: string;
             /**
@@ -6088,6 +6109,11 @@ export interface components {
              * @constant
              */
             environment: "sandbox";
+            /**
+             * Expected Connectivity Origin
+             * @enum {string}
+             */
+            expected_connectivity_origin: "MOCK" | "PLAID";
             /**
              * Expires At
              * Format: date-time

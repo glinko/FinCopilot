@@ -37,6 +37,7 @@ async def check_inventory(
         (claim.adapter, claim.environment) != ("quiltt", "sandbox")
         or claim.profile_id != session.profile_id
         or claim.configuration_ref != session.configuration_ref
+        or claim.connectivity_origin != client.config.expected_connectivity_origin.lower()
     ):
         raise TerminalFailure("reader_scope_denied")
     # Profile-wide facts require an exact single-Owner inventory before reading.

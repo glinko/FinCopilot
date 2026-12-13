@@ -432,6 +432,7 @@ def main(
                     "migrations.versions.p222_0051_staff_proof_erasure",
                     "migrations.versions.p231_0052_tenant_members",
                     "migrations.versions.p238_0053_platform_management",
+                    "migrations.versions.p225_0054_quiltt_origin",
                     "tenant_members",
                     "identity_enrollment",
                     "platform_management",

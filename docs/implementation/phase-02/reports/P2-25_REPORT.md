@@ -4,7 +4,7 @@
 
 Status: in_progress — server foundations verified; actual new-client transaction
 flow remains failed/unverified. One owned synthetic diagnostic attempt has unresolved
-Item cleanup; new Item creation is held until its exact removal is confirmed. Full
+Item cleanup; new Item creation is held until its exact removal is confirmed. The maintainer prioritizes the independent Quiltt-to-Plaid route while that direct hold remains. Full
 direct and Quiltt application integration is incomplete.
 Closure mode: none. The maintainer accepted P2-39/ADR-029 and requested continued
 Phase02 development on 2026-12-12. Load/1M remains explicitly deferred.
@@ -437,3 +437,137 @@ script, test and package contents still match tested2a1f150 (normalized checkout
 line endings); only documentation/evidence changed afterward. Six shared review
 services remain healthy. The ignored operational hold remains present and
 manual recovery remains unconfirmed. No background verifier is still running.
+
+## Restarted browser / authorized recovery continuation — 2026-12-13
+
+The maintainer restarted Codex and explicitly requested Dashboard cleanup and
+continued P2-25 with subagents; load stays deferred. Resume source5a87f91, clean
+task worktree. Browser inventory and navigation now work, superseding the earlier
+kernel-assets availability blocker. The opened Plaid Dashboard redirects to its
+normal signin page; no Dashboard/session/request/Item has yet been inspected.
+Manual sign-in is required. The fixed CurrentUser cleanup marker remains present.
+Root owns the browser and exact recovery; peers are read-only on wire diagnosis,
+durable SQL interface design and cleanup evidence/tests. No remote creation,
+financial payload read, marker clear or application/runtime change occurred.
+After authentication, first verify the exact17:06:59UTC diagnostic outcome and
+remove ONLY its owned synthetic Item if present before any new acquisition.
+
+### Maintainer steering: mediated Plaid through Quiltt first
+
+The maintainer explicitly requests «продолжай пока с plaid через quiltt».
+Continue exactly P2-25's separate Quiltt-Plaid route while the direct diagnostic
+cleanup remains unresolved; do not clear or bypass the direct CurrentUser hold.
+The direct held binding does not imply a blanket stop of independent authorized
+Quiltt work. Keep route namespaces, provider credentials, owned Profiles and
+access evidence separate. No direct operational source or production is enabled.
+
+The restored browser opens https://dashboard.quiltt.dev and reaches its normal
+login page. Current Sandbox/Connector configuration is not yet observed. Manual
+Quiltt login is required; the live tab is handed off. Peers now read only the
+Quiltt-Plaid origin/config/schema/source boundaries; no new Profile/session,
+remote Item, integration toggle, financial read or credential access has occurred.
+The earlier direct-signin request is paused for this priority change. Load remains
+deferred; no additional phase task, deployment or infrastructure is authorized.
+
+
+## Authenticated Quiltt Sandbox / mediated origin implementation — 2026-12-13
+
+The restarted desktop worktree attachment succeeded. The authenticated Dashboard
+explicitly identifies the expected Environment as Sandbox. Existing Mock,
+Finicity, MX connectivity and FinGoal are visible; MX Enrichment remains disabled.
+The existing Profile and Connectors were not modified or opened for financial reads.
+
+Plaid was initially unconfigured. Set up provisioned a disabled integration with
+**Managed by Quiltt** credentials, and Enable returned “Plaid is now being
+activated. This may take some time.” Subsequent fresh reads still show
+**Activating**, with Disable and credential replacement disabled. This is an
+activation request, not proof of an enabled provider or hosted connection.
+A blank credential-replacement dialog was inspected and closed: this owned Sandbox
+UI DOES offer Client ID and Secret fields. No values were typed or submitted.
+Consequently same-key configurability is UI-observed, actual supplied-key use is
+unverified; no verified_unsupported verdict is justified from the documentation alone.
+
+A separately named **FinCopilot Plaid-only Sandbox P2-25** Connector was created.
+Its exact identifier remains in the ignored operator configuration / live Dashboard,
+not a public financial receipt. Defaults observed: Session token only, Skip Enroll,
+required Account Balances & Transactions, no account numbers/owners/statements/
+investments/liabilities, Express off. All providers are currently unselected;
+Plaid cannot be selected while Activating. This Connector is incomplete and has
+NOT passed a Plaid-only publication or SDK test. No new Profile, Session or
+connection was created in these Dashboard steps. Existing Profiles were untouched.
+
+### Compatible implementation and documentation impact
+
+The existing Quiltt pipeline had Mock-only DTOs and hardcoded mock discovery.
+Reuse adapter=quiltt/environment=sandbox and normalize_quiltt; never apply direct
+Plaid's opposite amount sign. Protected configuration now declares a singleton
+expected_connectivity_origin (MOCK default for old clients; PLAID opt-in). Every
+connector/account/bank-page/enrichment read checks actual origin; mixed, unknown
+and wrong upstreams fail closed. Browser-displayed origin is only a consent pin,
+never source proof. API availability/attempts expose safe origin metadata before
+consent; changed origin or tenant/session invalidates the displayed launch.
+
+Additive0054 keeps existing configuration/receipt identities as mock. A distinct
+immutable Quiltt/Plaid configuration is required, with origin pinned to each
+attempt and server-verified receipt; legacy five-argument SQL finish remains
+Mock-only. Discovery preserves verified origin in immutable canonical source
+bindings, checks replay identity and retains outer lifecycle/history locks.
+Reader claims/scopes pin source origin and reject runtime mismatch before HTTP;
+source locks recheck origin before persistence. Existing encrypted cleanup,
+consent/generations, tenant RLS, privacy restoration and exact financial facts
+are reused. No migration was run on the shared review database.
+
+Required updates: this report and PLAID_SANDBOX_INTEGRATION.md (current mediated
+contract/operational limitations), generated OpenAPI/client, source-bound
+regression evidence. Phase03/04 planning readiness unchanged by this in-scope
+provider implementation; no new phase or task is dispatched. Load remains deferred.
+Direct cleanup hold remains present and independent. No push, merge, Actions,
+application deployment, new external ingress or Production is performed.
+Validation below is appended only after actual execution; existing foundations
+at2a1f150 are historical evidence and do not attest the new0054 source.
+
+
+### Actual metadata proof and observed limitations
+
+Existing protected Quiltt key successfully passed the fixed official API-key
+introspection: exact expected Environment, SANDBOX and apiVersion2026-04-01.
+Metadata-only GraphQL introspection confirms Connection/Account/Transaction.provider
+is ConnectionProvider including PLAID. Current status enum has INITIALIZING,
+SYNCING, SYNCED, repair/provider/institution/service errors and disconnect states;
+CONNECTED is not an observed enum value. Account.kind is nullable and coarse
+(DEPOSITORY, INVESTMENT, CREDIT, LOAN, INSURANCE); current unsupported subtype
+mapping stays canonical other with qualified unavailable cash/debt semantics,
+not invented checking or credit. Decimal wire parsing remains required despite
+GraphQL Float metadata. No Profile/session/list/create/financial read was used.
+The first overly narrow metadata projection rejected a CurrencyCode enum length;
+a second fixed minimized projection succeeded. This is not a provider outage.
+
+Review found that repair also needed the protected origin gate; the central SQL
+require/valid chain now preserves earlier lifecycle predicates and checks repair
+binding origin. Connect vs repair branches remain explicitly separated to avoid
+reintroducing the documented0017 large-RLS planner timeout. No SQL deadline changed.
+
+One attempted frontend package-manager exec unexpectedly began materializing
+cached ignored dependencies; it was immediately interrupted (no downloads).
+Tracked lock/package manifests remain unchanged. Subsequent frontend checks use
+direct installed Node tooling and checked dependency junctions. This operational
+side effect is not represented as a planned dependency upgrade or test evidence.
+
+
+### Local regression checkpoint (before native SQL proof)
+
+Current-worktree PYTHONPATH/MYPYPATH; existing Python3.12 and installed Node only.
+Ruff API/tests0, repository syntax/hygiene0, MyPy --platform linux0 (220 files).
+Focused provider/reader137 passed; focused new runtime18 passed; focused
+provider/runtime/connector88 passed plus1 native-Linux file-boundary skip.
+Evidence guard19 tests plus111 subtests passed. OpenAPI export and exact generated
+client check passed. Full frontend TypeScript uses temporary current-worktree
+api-client/UI source aliases rather than stale workspace links; exit0.
+
+A full Windows unit run finished exit1:2298 passed,11 skipped,2 failed/359.53s.
+The failures are unchanged Linux-only dependencies: portal_storage O_NOFOLLOW and
+review-sync fcntl. They are retained as failed Windows evidence, not fixed by
+weakening checks or removing no-follow/locking. This run started before the final
+18 new runtime cases were added; those18 passed separately. Native current-source
+unit/database/worker regression is required and recorded separately when executed.
+The complete P2-25 task remains in_progress; no hosted success is claimed.

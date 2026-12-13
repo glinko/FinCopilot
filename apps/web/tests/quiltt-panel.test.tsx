@@ -8,7 +8,9 @@ const f = vi.hoisted(() => ({
   load: vi.fn(),
   open: vi.fn(),
   clear: vi.fn(),
+  get: vi.fn(),
   enabled: true,
+  origin: "MOCK" as unknown,
   scope: {
     tenant: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     sessionGeneration: "a".repeat(64),
@@ -26,7 +28,7 @@ vi.mock("@/components/workspace-provider", () => ({
 }));
 vi.mock("@/lib/workspaces", () => ({
   workspaceApi: () => ({
-    GET: async () => ({ data: { enabled: f.enabled } }),
+    GET: f.get,
     POST: f.post,
   }),
   csrfHeaders: async () => ({ "X-CSRF-Token": "synthetic" }),
@@ -38,11 +40,12 @@ vi.mock("@/lib/quiltt-sdk", () => ({
   loadPinnedQuiltt: f.load,
   openQuiltt: f.open,
 }));
-const result = () => ({
+const result = (origin: "MOCK" | "PLAID" = "MOCK") => ({
   id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
   workspace_id: workspace,
   issuer: "quiltt",
   environment: "sandbox",
+  expected_connectivity_origin: origin,
   state: "issued",
   expires_at: new Date(Date.now() + 300000).toISOString(),
   accounts: [],
@@ -56,6 +59,10 @@ beforeEach(() => {
     sessionGeneration: "a".repeat(64),
   };
   f.enabled = true;
+  f.origin = "MOCK";
+  f.get.mockReset().mockImplementation(async () => ({
+    data: { enabled: f.enabled, expected_connectivity_origin: f.origin },
+  }));
   f.load.mockReset().mockResolvedValue({});
   f.open.mockReset().mockReturnValue(f.clear);
   f.clear.mockReset();
@@ -99,6 +106,7 @@ it("requires explicit Sandbox consent and submits only the bound callback hint",
     confirmed: true,
     consent_version: "sandbox-connect-v1",
     workspace_id: workspace,
+    expected_connectivity_origin: "MOCK",
   });
   await act(async () => {
     f.open.mock.calls[0][2]("conn_Synthetic");
@@ -142,4 +150,114 @@ it("ignores a token response from a superseded BFF generation", async () => {
   });
   expect(f.open).not.toHaveBeenCalled();
   expect(await screen.findByRole("checkbox")).not.toBeChecked();
+});
+
+it.each([
+  ["MOCK", "Mock"],
+  ["PLAID", "Plaid"],
+])(
+  "shows the server-selected %s provider before consent or token issuance",
+  async (origin, label) => {
+    f.origin = origin;
+    render(<QuilttPanel />);
+    const provider = await screen.findByText(
+      `Provider: ${label} via Quiltt. Sandbox synthetic data only.`,
+    );
+    const consent = screen.getByRole("checkbox", {
+      name: `I authorize this ${label} Sandbox attempt through Quiltt (sandbox-connect-v1).`,
+    });
+    expect(
+      provider.compareDocumentPosition(consent) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(consent).not.toBeChecked();
+    expect(
+      screen.getByRole("button", { name: "Open Quiltt Sandbox" }),
+    ).toBeDisabled();
+    expect(f.load).not.toHaveBeenCalled();
+    expect(f.post).not.toHaveBeenCalled();
+  },
+);
+
+it.each([undefined, null, "UNKNOWN", "plaid", { private: "canary" }])(
+  "cannot issue a session when the availability origin is missing or unknown (%j)",
+  async (origin) => {
+    f.origin = origin;
+    const view = render(<QuilttPanel />);
+    await act(async () => {});
+    expect(view.container).toBeEmptyDOMElement();
+    expect(f.load).not.toHaveBeenCalled();
+    expect(f.post).not.toHaveBeenCalled();
+  },
+);
+
+it("pins the displayed Plaid route in consent without exposing a token", async () => {
+  f.origin = "PLAID";
+  f.post.mockResolvedValue({
+    data: result("PLAID"),
+    response: { status: 200 },
+  });
+  render(<QuilttPanel />);
+  await start();
+  await screen.findByText(
+    "Quiltt Sandbox is open. Use synthetic Plaid data only.",
+  );
+  expect(f.post.mock.calls[0][1].body).toMatchObject({
+    expected_connectivity_origin: "PLAID",
+    consent_version: "sandbox-connect-v1",
+    workspace_id: workspace,
+  });
+  expect(
+    screen.queryByText(/synthetic-browser-canary/),
+  ).not.toBeInTheDocument();
+  expect(localStorage.length + sessionStorage.length).toBe(0);
+});
+
+it("rejects and clears a returned session for a different origin before opening the SDK", async () => {
+  f.origin = "PLAID";
+  const launch = result("MOCK");
+  f.post.mockResolvedValue({ data: launch, response: { status: 200 } });
+  render(<QuilttPanel />);
+  await start();
+  await screen.findByRole("alert");
+  expect(launch.session_token).toBe("");
+  expect(f.open).not.toHaveBeenCalled();
+  expect(screen.queryByText(/identities verified/)).not.toBeInTheDocument();
+});
+
+it("does not treat a status response for another origin as account verification", async () => {
+  f.origin = "PLAID";
+  f.post.mockImplementation(async (path: string) => ({
+    data: path.endsWith("/complete")
+      ? { ...result("MOCK"), state: "verified", accounts: [] }
+      : result("PLAID"),
+    response: { status: 200 },
+  }));
+  render(<QuilttPanel />);
+  await start();
+  await screen.findByText(/Quiltt Sandbox is open/);
+  await act(async () => {
+    f.open.mock.calls[0][2]("conn_Synthetic");
+  });
+  await screen.findByRole("alert");
+  expect(screen.queryByText(/identities verified/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Set up verified accounts" }),
+  ).not.toBeInTheDocument();
+});
+
+it("hides the previous provider and consent while a new tenant generation is checking availability", async () => {
+  const view = render(<QuilttPanel />);
+  await screen.findByText(
+    "Provider: Mock via Quiltt. Sandbox synthetic data only.",
+  );
+  f.get.mockImplementation(() => new Promise(() => {}));
+  f.scope = { ...f.scope, sessionGeneration: "c".repeat(64) };
+  view.rerender(<QuilttPanel />);
+  expect(
+    screen.queryByText(/Provider: Mock via Quiltt/),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  expect(f.load).not.toHaveBeenCalled();
+  expect(f.post).not.toHaveBeenCalled();
 });

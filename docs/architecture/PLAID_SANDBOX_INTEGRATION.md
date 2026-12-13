@@ -118,3 +118,39 @@ legacy create transport rechecks immediately before mutation. Read/removal remai
 available. This is a current operator hold, not durable application custody or
 a substitute for the future SQL generation/tombstone gate. No more Item may be
 created until exact cleanup is confirmed and the hold is explicitly cleared.
+
+
+## Quiltt-mediated Plaid origin boundary (P2-25, 2026-12-13)
+
+This independent route reuses Quiltt Profiles, hosted Connector, account discovery,
+GraphQL pagination and normalize_quiltt; provider adapter stays quiltt, environment
+sandbox, connectivity origin plaid. Direct Plaid REST cursor/sign/custody semantics
+must not be applied to the Quiltt payload. Protected QuilttConfig defaults to MOCK;
+PLAID explicitly selects one expected upstream, not a fallback list. Every returned
+connection/account/transaction origin must match, including alternate enrichment
+reads. Foreign, mixed and unknown origins are denied before returning facts.
+
+Migration0054 adds immutable expected_connectivity_origin to provider configuration
+and pins it in the server-owned attempt. Existing rows remain mock; operators must
+create a distinct plaid configuration, never relabel history. Current configuration
+and attempt generation/origin, server-verified receipt, discovery and immutable
+source binding agree. Legacy SQL finish may attest only mock. Existing lifecycle,
+history serialization and scoped ownership/consent checks remain. Worker claims,
+balance/enrichment scopes include origin; protected runtime and source locks reject
+mismatch before provider work/persistence. Schema rollback is forward repair or
+protected restore, preserving receipts. Disabling runtime stops new acquisition;
+cleanup authority and retained authorized local history remain distinct.
+
+Availability and returned attempts expose expected_connectivity_origin. Start
+requests pin what the user saw before consent; omitted field defaults MOCK for
+existing clients. A mismatching launch/status never opens the SDK. These browser
+fields do not prove origin: only server inventory validates upstream and accounts.
+No profile-wide token is issued for shared/subset profiles.
+
+Dashboard observed managed credentials and activation requested, still Activating.
+The separate Connector is not yet published with Plaid selected; no hosted success
+or canonical import is claimed. The Sandbox credential-replacement UI offers blank
+Client ID/Secret fields; actual supplied-key use remains unverified. No credential
+was entered. Further activation/configuration, whole fresh owned Profile and actual
+SDK/backend/import/cleanup evidence remain required. Direct held diagnostic cleanup
+is neither cleared nor implied by this separate route.

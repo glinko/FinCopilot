@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -57,6 +57,7 @@ async def network_browser_guard(
 
 class SandboxAvailability(ApiModel):
     enabled: bool
+    expected_connectivity_origin: Literal["MOCK", "PLAID"]
 
 
 def service(request: Request, tenant: UUID) -> SandboxConnector:
@@ -77,7 +78,10 @@ async def availability(
         return SandboxAvailability(
             enabled=isinstance(value, SandboxConnector)
             and value.config.tenant_id == tenant
-            and value.cleanup_healthy
+            and value.cleanup_healthy,
+            expected_connectivity_origin=value.config.provider.expected_connectivity_origin
+            if isinstance(value, SandboxConnector) and value.config.tenant_id == tenant
+            else "MOCK",
         )
 
 

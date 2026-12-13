@@ -146,6 +146,7 @@ class SandboxStart(ConnectorModel):
     nonce: Proof
     confirmed: StrictBool
     consent_version: Literal["sandbox-connect-v1"]
+    expected_connectivity_origin: Literal["MOCK", "PLAID"] = "MOCK"
 
 
 class SandboxCallback(ConnectorModel):
@@ -167,6 +168,7 @@ class SandboxView(ConnectorModel):
     workspace_id: UUID
     issuer: Literal["quiltt"] = "quiltt"
     environment: Literal["sandbox"] = "sandbox"
+    expected_connectivity_origin: Literal["MOCK", "PLAID"]
     state: Literal["reserved", "issuing", "issued", "verified", "cancelled"]
     expires_at: AwareDatetime
     accounts: list[SandboxAccount]
@@ -251,6 +253,11 @@ class SandboxConnector:
         ).scalar_one()
         if not isinstance(value, dict):
             raise ConnectorFailure(503)
+        if (
+            value.get("expected_connectivity_origin")
+            != self.config.provider.expected_connectivity_origin.lower()
+        ):
+            raise ConnectorFailure(409)
         self.registry.resolve(value["source"])
         if value.get("purpose") == "repair":
             repair = (
@@ -302,6 +309,7 @@ class SandboxConnector:
             workspace_id=value["workspace_id"],
             state=value["state"],
             expires_at=value["expires_at"],
+            expected_connectivity_origin=self.config.provider.expected_connectivity_origin,
             accounts=[SandboxAccount.model_validate(dict(a)) for a in accounts],
         )
 
@@ -337,6 +345,12 @@ class SandboxConnector:
     ) -> SandboxLaunch:
         if not value.confirmed:
             raise ConnectorFailure(422)
+        if (
+            isinstance(value, SandboxStart)
+            and value.expected_connectivity_origin
+            != self.config.provider.expected_connectivity_origin
+        ):
+            raise ConnectorFailure(409)
         if not self.cleanup_healthy or time.monotonic() - self.heartbeat > 25:
             raise ConnectorFailure(503)
         async with self.transaction(actor, tenant) as context:
@@ -552,6 +566,14 @@ class SandboxConnector:
             receipt: ConnectorSnapshot = await self.reader.connector_snapshot(
                 self.financial_session(upstream)
             )
+        if any(
+            row.provider != self.config.provider.expected_connectivity_origin
+            for row in receipt.connections
+        ) or any(
+            row.provider != self.config.provider.expected_connectivity_origin
+            for row in receipt.accounts
+        ):
+            raise ConnectorFailure(409)
         if repair_connection is not None:
             self.repair_inventory(data, receipt)
             status = receipt.connections[0].status
@@ -586,12 +608,13 @@ class SandboxConnector:
         async with self.transaction(actor, tenant) as context:
             await context.session.execute(
                 text(
-                    "SELECT app.sandbox_connector_finish(:id,:nonce,:browser,:connection,CAST(:accounts AS jsonb))"
+                    "SELECT app.sandbox_connector_finish(:id,:nonce,:browser,:connection,CAST(:accounts AS jsonb),:origin)"
                 ),
                 {
                     **self.proofs(identity, value.nonce, generation),
                     "connection": value.connection_id,
                     "accounts": json.dumps(rows),
+                    "origin": self.config.provider.expected_connectivity_origin.lower(),
                 },
             )
             return await self.view(

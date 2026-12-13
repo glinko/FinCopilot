@@ -445,3 +445,168 @@ async def test_nested_data_is_immutable_and_large_import_uses_paged_api():
         await client.transactions(session(), max_pages=81)
     assert error.value.code == ErrorCode.INVALID_REQUEST
     await client.aclose()
+
+
+def origin_payload(operation, provider):
+    profile = {"id": "p_syntheticA"}
+    if operation == "connector":
+        return {
+            "profile": profile,
+            "connections": [{"id": "conn_synthetic", "provider": provider, "status": "SYNCED"}],
+            "accounts": [
+                {
+                    "id": "acct_synthetic",
+                    "kind": "CHECKING",
+                    "currencyCode": "USD",
+                    "provider": provider,
+                    "connection": {"id": "conn_synthetic"},
+                }
+            ],
+        }
+    if operation == "accounts":
+        return {
+            "profile": profile,
+            "accounts": [
+                {
+                    "id": "acct_synthetic",
+                    "kind": "CHECKING",
+                    "currencyCode": "USD",
+                    "provider": provider,
+                    "balance": None,
+                }
+            ],
+        }
+    row = transaction()
+    row["provider"] = provider
+    if operation == "enrichment":
+        return {"profile": profile, "transaction": row}
+    result = page()
+    result["transactions"]["edges"] = [{"node": row}]
+    return result
+
+
+async def origin_read(client, operation):
+    if operation == "connector":
+        return await client.connector_snapshot(session())
+    if operation == "accounts":
+        return await client.accounts(session())
+    if operation == "bank":
+        return await client.bank_transaction_page(session())
+    if operation == "transactions":
+        return await client.transaction_page(session())
+    await client.verify_schema()
+    return await client.enrichment_transaction(session(), "txn_synthetic")
+
+
+def origin_client(expected, data):
+    def respond(request):
+        query = json.loads(request.content)["query"]
+        return reply(schema() if query == q.SCHEMA else data)
+
+    return q.QuilttClient(
+        q.QuilttConfig(
+            reference="fixture",
+            api_key=SecretStr("synthetic-server-secret"),
+            expected_connectivity_origin=expected,
+        ),
+        httpx.MockTransport(respond),
+    )
+
+
+def test_connectivity_origin_is_a_protected_closed_configuration_with_mock_default():
+    assert config().expected_connectivity_origin == "MOCK"
+    assert (
+        q.QuilttConfig(
+            reference="fixture",
+            api_key=SecretStr("synthetic-server-secret"),
+            expected_connectivity_origin="PLAID",
+        ).expected_connectivity_origin
+        == "PLAID"
+    )
+    for value in ("plaid", "mock", "FOREIGN", "", None, True, ["MOCK", "PLAID"]):
+        with pytest.raises(ValidationError):
+            q.QuilttConfig(
+                reference="fixture",
+                api_key=SecretStr("synthetic-server-secret"),
+                expected_connectivity_origin=value,
+            )
+    with pytest.raises(ValidationError):
+        q.QuilttClient(config().model_copy(update={"expected_connectivity_origin": "FOREIGN"}))
+
+
+@pytest.mark.parametrize("expected", ["MOCK", "PLAID"])
+@pytest.mark.parametrize(
+    "operation", ["connector", "accounts", "bank", "transactions", "enrichment"]
+)
+async def test_each_financial_reader_accepts_only_its_explicit_configured_origin(
+    expected, operation
+):
+    client = origin_client(expected, origin_payload(operation, expected))
+    try:
+        result = await origin_read(client, operation)
+        assert result is not None
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.parametrize(
+    "expected,wire",
+    [
+        ("MOCK", "PLAID"),
+        ("PLAID", "MOCK"),
+        ("PLAID", "UNKNOWN"),
+        ("MOCK", None),
+    ],
+)
+@pytest.mark.parametrize(
+    "operation", ["connector", "accounts", "bank", "transactions", "enrichment"]
+)
+async def test_foreign_or_unknown_origin_never_reaches_any_reader(expected, wire, operation):
+    client = origin_client(expected, origin_payload(operation, wire))
+    try:
+        with pytest.raises(q.QuilttFailure) as error:
+            await origin_read(client, operation)
+        assert error.value.code in {ErrorCode.DENIED, ErrorCode.INVALID_RESPONSE}
+        assert "synthetic" not in str(error.value)
+        assert "PLAID" not in str(error.value) and "MOCK" not in str(error.value)
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.parametrize(
+    "operation", ["connector_connection", "connector_account", "accounts", "bank", "transactions"]
+)
+async def test_mixed_whole_profile_results_are_rejected_before_returning_financial_data(operation):
+    method = "connector" if operation.startswith("connector") else operation
+    data = origin_payload(method, "PLAID")
+    if method == "connector":
+        collection = data["connections" if operation == "connector_connection" else "accounts"]
+        foreign = copy.deepcopy(collection[0])
+        foreign["id"] += "Other"
+    elif method == "accounts":
+        collection = data["accounts"]
+        foreign = copy.deepcopy(collection[0])
+        foreign["id"] += "Other"
+    else:
+        collection = data["transactions"]["edges"]
+        foreign = copy.deepcopy(collection[0])
+        foreign["node"]["id"] += "Other"
+    (foreign["node"] if "node" in foreign else foreign)["provider"] = "MOCK"
+    collection.append(foreign)
+    client = origin_client("PLAID", data)
+    try:
+        with pytest.raises(q.QuilttFailure):
+            await origin_read(client, method)
+    finally:
+        await client.aclose()
+
+
+async def test_raw_bank_origin_check_does_not_import_or_validate_embedded_enrichment():
+    data = origin_payload("bank", "PLAID")
+    data["transactions"]["edges"][0]["node"]["remoteData"] = {"fingoal": "malformed"}
+    client = origin_client("PLAID", data)
+    try:
+        result = await client.bank_transaction_page(session())
+        assert result.rows[0]["provider"] == "PLAID"
+    finally:
+        await client.aclose()

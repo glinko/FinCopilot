@@ -9803,10 +9803,19 @@
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
+          },
+          "expected_connectivity_origin": {
+            "enum": [
+              "MOCK",
+              "PLAID"
+            ],
+            "title": "Expected Connectivity Origin",
+            "type": "string"
           }
         },
         "required": [
-          "enabled"
+          "enabled",
+          "expected_connectivity_origin"
         ],
         "title": "SandboxAvailability",
         "type": "object"
@@ -9870,6 +9879,14 @@
             "title": "Environment",
             "type": "string"
           },
+          "expected_connectivity_origin": {
+            "enum": [
+              "MOCK",
+              "PLAID"
+            ],
+            "title": "Expected Connectivity Origin",
+            "type": "string"
+          },
           "expires_at": {
             "format": "date-time",
             "title": "Expires At",
@@ -9914,6 +9931,7 @@
         "required": [
           "id",
           "workspace_id",
+          "expected_connectivity_origin",
           "state",
           "expires_at",
           "accounts",
@@ -9947,6 +9965,14 @@
             "const": "sandbox",
             "default": "sandbox",
             "title": "Environment",
+            "type": "string"
+          },
+          "expected_connectivity_origin": {
+            "enum": [
+              "MOCK",
+              "PLAID"
+            ],
+            "title": "Expected Connectivity Origin",
             "type": "string"
           },
           "expires_at": {
@@ -9997,6 +10023,7 @@
         "required": [
           "id",
           "workspace_id",
+          "expected_connectivity_origin",
           "state",
           "expires_at",
           "accounts",
@@ -10019,6 +10046,15 @@
           "consent_version": {
             "const": "sandbox-connect-v1",
             "title": "Consent Version",
+            "type": "string"
+          },
+          "expected_connectivity_origin": {
+            "default": "MOCK",
+            "enum": [
+              "MOCK",
+              "PLAID"
+            ],
+            "title": "Expected Connectivity Origin",
             "type": "string"
           },
           "nonce": {
@@ -10063,6 +10099,14 @@
             "title": "Environment",
             "type": "string"
           },
+          "expected_connectivity_origin": {
+            "enum": [
+              "MOCK",
+              "PLAID"
+            ],
+            "title": "Expected Connectivity Origin",
+            "type": "string"
+          },
           "expires_at": {
             "format": "date-time",
             "title": "Expires At",
@@ -10099,6 +10143,7 @@
         "required": [
           "id",
           "workspace_id",
+          "expected_connectivity_origin",
           "state",
           "expires_at",
           "accounts"

@@ -10,11 +10,15 @@ import { loadPinnedQuiltt, openQuiltt } from "@/lib/quiltt-sdk";
 
 type Attempt = components["schemas"]["SandboxView"];
 type Intent = components["schemas"]["SandboxStart"];
+type Origin = "MOCK" | "PLAID";
 type Hint = { connector_id: string; profile_id: string; connection_id: string };
 
 export function QuilttPanel() {
   const { tenantScope, isCurrent } = useWorkspaces();
-  const [enabled, setEnabled] = useState(false);
+  const [availability, setAvailability] = useState<{
+    scope: typeof tenantScope;
+    origin: Origin;
+  } | null>(null);
   useEffect(() => {
     const control = new AbortController();
     void workspaceApi(tenantScope)
@@ -23,23 +27,32 @@ export function QuilttPanel() {
         signal: control.signal,
       })
       .then(({ data }) => {
-        if (!control.signal.aborted && isCurrent())
-          setEnabled(data?.enabled === true);
+        if (!control.signal.aborted && isCurrent()) {
+          const origin = data?.expected_connectivity_origin;
+          setAvailability(
+            data?.enabled === true && (origin === "MOCK" || origin === "PLAID")
+              ? { scope: tenantScope, origin }
+              : null,
+          );
+        }
       })
       .catch(() => {});
     return () => control.abort();
   }, [tenantScope, isCurrent]);
-  return enabled ? <QuilttFlow /> : null;
+  return availability?.scope === tenantScope ? (
+    <QuilttFlow origin={availability.origin} />
+  ) : null;
 }
 
-function QuilttFlow() {
+function QuilttFlow({ origin }: { origin: Origin }) {
   const { tenantScope, items, selection } = useWorkspaces();
   const workspace = items.find((i) => i.id === selection) ?? items[0];
   return workspace ? (
     <QuilttAttempt
-      key={`${tenantScope.tenant}:${tenantScope.sessionGeneration}:${workspace.id}`}
+      key={`${tenantScope.tenant}:${tenantScope.sessionGeneration}:${workspace.id}:${origin}`}
       workspace={workspace.id}
       name={workspace.name}
+      origin={origin}
     />
   ) : null;
 }
@@ -47,11 +60,14 @@ function QuilttFlow() {
 function QuilttAttempt({
   workspace,
   name,
+  origin,
 }: {
   workspace: string;
   name: string;
+  origin: Origin;
 }) {
   const { tenantScope, isCurrent } = useWorkspaces();
+  const provider = origin === "PLAID" ? "Plaid" : "Mock";
   const [confirmed, setConfirmed] = useState(false);
   const [working, setWorking] = useState(false);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
@@ -117,7 +133,8 @@ function QuilttAttempt({
     if (
       value.workspace_id !== workspace ||
       value.issuer !== "quiltt" ||
-      value.environment !== "sandbox"
+      value.environment !== "sandbox" ||
+      value.expected_connectivity_origin !== origin
     )
       throw new Error("Connector scope changed");
     known.current = value;
@@ -148,6 +165,7 @@ function QuilttAttempt({
           intent.current = {
             ...newConnectorIntent(workspace),
             consent_version: "sandbox-connect-v1",
+            expected_connectivity_origin: origin,
           };
         setRetry(true);
         const { data, response } = await api().POST(
@@ -168,11 +186,17 @@ function QuilttAttempt({
           workspace_id: data!.workspace_id,
           issuer: data!.issuer,
           environment: data!.environment,
+          expected_connectivity_origin: data!.expected_connectivity_origin,
           state: data!.state,
           expires_at: data!.expires_at,
           accounts: data!.accounts,
         };
-        apply(view);
+        try {
+          apply(view);
+        } catch (error) {
+          data!.session_token = "";
+          throw error;
+        }
         hint.current = {
           connector_id: data!.connector_id,
           profile_id: data!.profile_id,
@@ -195,7 +219,9 @@ function QuilttAttempt({
             }
           },
         );
-        setMessage("Quiltt Sandbox is open. Use synthetic Mock data only.");
+        setMessage(
+          `Quiltt Sandbox is open. Use synthetic ${provider} data only.`,
+        );
         return;
       }
       const value = known.current,
@@ -278,6 +304,7 @@ function QuilttAttempt({
     >
       <span className="badge neutral-badge">QUILTT · SANDBOX</span>
       <h2>Connect synthetic data through Quiltt</h2>
+      <p>Provider: {provider} via Quiltt. Sandbox synthetic data only.</p>
       <p>
         Workspace: {name}. Read synthetic accounts, balances and transactions
         under financial-data consent. This step verifies account identities
@@ -290,7 +317,8 @@ function QuilttAttempt({
           disabled={working || retry || !!attempt}
           onChange={(e) => setConfirmed(e.target.checked)}
         />{" "}
-        I authorize this Quiltt Sandbox attempt (sandbox-connect-v1).
+        I authorize this {provider} Sandbox attempt through Quiltt
+        (sandbox-connect-v1).
       </label>
       <div className="demo-controls">
         {!attempt && (

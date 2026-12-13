@@ -73,6 +73,7 @@ class SyncRuntime(DataModel):
             source is None
             or (scope.adapter, scope.environment) != ("quiltt", "sandbox")
             or source.provider.reference != scope.configuration_ref
+            or source.provider.expected_connectivity_origin.lower() != scope.connectivity_origin
         ):
             raise TerminalFailure("reader_configuration_denied")
         profiles = QuilttProfileClient(source.provider, source.environment_id)
@@ -103,6 +104,7 @@ class SyncRuntime(DataModel):
             source is None
             or (scope.adapter, scope.environment) != ("quiltt", "sandbox")
             or source.provider.reference != scope.configuration_ref
+            or source.provider.expected_connectivity_origin.lower() != scope.connectivity_origin
         ):
             raise TerminalFailure("reader_configuration_denied")
         profiles = QuilttProfileClient(source.provider, source.environment_id)
@@ -133,6 +135,7 @@ class SyncRuntime(DataModel):
             source is None
             or (claim.adapter, claim.environment) != ("quiltt", "sandbox")
             or source.provider.reference != claim.configuration_ref
+            or source.provider.expected_connectivity_origin.lower() != claim.connectivity_origin
         ):
             raise TerminalFailure("reader_configuration_denied")
         profiles = QuilttProfileClient(source.provider, source.environment_id)

@@ -1,0 +1,136 @@
+"""Origin is an authorization input before any runtime transport is constructed."""
+
+import httpx2 as httpx
+import pytest
+from fincopilot_api.providers import sync_runtime
+from fincopilot_api.providers.quiltt import QuilttClient, QuilttConfig, ServerProfile
+from fincopilot_api.providers.sync_pages import (
+    QuilttBalanceReader,
+    QuilttBankReader,
+    QuilttEnrichmentReader,
+)
+from fincopilot_api.worker.store import TerminalFailure
+from pydantic import SecretStr
+from test_balance_sync import scope as balance_scope
+from test_enrichment import scope as enrichment_scope
+from test_initial_sync import claim as bank_scope
+
+
+def selected(kind, origin):
+    scope = {"bank": bank_scope, "balance": balance_scope, "enrichment": enrichment_scope}[kind]()
+    return scope.model_copy(update={"connectivity_origin": origin.lower()})
+
+
+def registry(scope, origin):
+    return sync_runtime.SyncRuntime(
+        cursor_key=SecretStr("a" * 64),
+        sources=(
+            sync_runtime.SyncSource(
+                tenant_id=scope.tenant,
+                binding_id=scope.binding,
+                environment_id="env_synthetic",
+                provider=QuilttConfig(
+                    reference=scope.configuration_ref,
+                    api_key=SecretStr("synthetic-server-secret"),
+                    expected_connectivity_origin=origin,
+                ),
+            ),
+        ),
+    )
+
+
+def reader_factory(runtime, kind):
+    return getattr(
+        runtime,
+        {"bank": "reader", "balance": "balance_reader", "enrichment": "enrichment_reader"}[kind],
+    )
+
+
+@pytest.mark.parametrize("kind", ["bank", "balance", "enrichment"])
+@pytest.mark.parametrize("origin", ["MOCK", "PLAID"])
+async def test_runtime_mismatch_denies_before_any_client_or_environment_request(
+    monkeypatch, kind, origin
+):
+    scope = selected(kind, "PLAID" if origin == "MOCK" else "MOCK")
+    runtime = registry(scope, origin)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Origin mismatch constructed a transport")
+
+    monkeypatch.setattr(sync_runtime, "QuilttProfileClient", forbidden)
+    monkeypatch.setattr(sync_runtime, "QuilttClient", forbidden)
+    with pytest.raises(TerminalFailure, match="reader_configuration_denied"):
+        async with reader_factory(runtime, kind)(scope):
+            pytest.fail("Origin mismatch yielded a reader")
+
+
+@pytest.mark.parametrize("kind", ["bank", "balance", "enrichment"])
+@pytest.mark.parametrize("origin", ["MOCK", "PLAID"])
+async def test_matching_runtime_checks_environment_and_closes_both_clients(
+    monkeypatch, kind, origin
+):
+    scope = selected(kind, origin)
+    runtime = registry(scope, origin)
+    events = []
+
+    class Profiles:
+        def __init__(self, config, environment):
+            assert config.expected_connectivity_origin == origin
+            assert environment == "env_synthetic"
+
+        async def verify_environment(self):
+            events.append("environment_verified")
+
+        async def aclose(self):
+            events.append("profiles_closed")
+
+    class Client:
+        def __init__(self, config):
+            self.config = config
+
+        async def aclose(self):
+            events.append("client_closed")
+
+    monkeypatch.setattr(sync_runtime, "QuilttProfileClient", Profiles)
+    monkeypatch.setattr(sync_runtime, "QuilttClient", Client)
+    async with reader_factory(runtime, kind)(scope) as reader:
+        assert events == ["environment_verified"]
+        assert isinstance(
+            reader,
+            {
+                "bank": QuilttBankReader,
+                "balance": QuilttBalanceReader,
+                "enrichment": QuilttEnrichmentReader,
+            }[kind],
+        )
+    assert events == ["environment_verified", "client_closed", "profiles_closed"]
+
+
+@pytest.mark.parametrize("kind", ["bank", "balance", "enrichment"])
+@pytest.mark.parametrize("origin", ["MOCK", "PLAID"])
+async def test_reader_rechecks_origin_before_inventory_or_financial_http(kind, origin):
+    scope = selected(kind, "PLAID" if origin == "MOCK" else "MOCK")
+
+    def forbidden(request):
+        pytest.fail("Origin mismatch reached HTTP")
+
+    config = QuilttConfig(
+        reference=scope.configuration_ref,
+        api_key=SecretStr("synthetic-server-secret"),
+        expected_connectivity_origin=origin,
+    )
+    client = QuilttClient(config, transport=httpx.MockTransport(forbidden))
+    session = ServerProfile(configuration_ref=scope.configuration_ref, profile_id=scope.profile_id)
+    reader = {
+        "bank": QuilttBankReader,
+        "balance": QuilttBalanceReader,
+        "enrichment": QuilttEnrichmentReader,
+    }[kind](client, session)
+    try:
+        with pytest.raises(TerminalFailure, match="reader_scope_denied"):
+            if kind == "bank":
+                await reader.fetch(scope, None)
+            else:
+                await reader.fetch(scope)
+    finally:
+        await client.aclose()

@@ -461,7 +461,8 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     # forward definition after exercising the sealed0037 DDL below.
     # 0050/0051 replace staff agreement/erasure functions only; the exact
     # unrelated-function/ACL fingerprints below include those new definitions.
-    assert migration_head() == "p238_0053", "Review owned DDL scope at a later head"
+    # 0054 owns the sync origin wrapper; restore only this test's owned functions.
+    assert migration_head() == "p225_0054", "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
     selected = await selection(ledger)
@@ -553,7 +554,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
         )
         assert before_state[0] == migration_head() and owned <= set(before_functions)
         before_functions, before_state, before_index = functions(db), state(db), index(db)
-        assert before_state[0] == "p238_0053" and owned <= set(before_functions)
+        assert before_state[0] == "p225_0054" and owned <= set(before_functions)
         assert (
             "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"
             in before_index
@@ -640,7 +641,17 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
                     current_source.upgrade()
                 # Replay the current scoped bodies/ACL only, never the additive
                 # history schema. Original all-function/data assertions remain.
-                db.execute(text(current_collectors.RESTORE_ALL_FUNCTION_SQL))
+                owned_restore = tuple(
+                    definition.group(0)
+                    for definition in current_collectors.FUNCTION_PATTERN.finditer(
+                        current_collectors.CANONICAL_FUNCTION_SQL
+                    )
+                    if definition[1] in {"contribution_source", "contribution_inputs"}
+                )
+                # The other two owned functions retain the sealed0037 bodies
+                # restored above; only these two were adapted by0049.
+                assert len(owned_restore) == 2
+                db.execute(text("\n".join(owned_restore)))
                 db.execute(text(current_collectors.RESTORE_ACL_SQL))
     with migration_engine.begin() as db:
         guarded(db)

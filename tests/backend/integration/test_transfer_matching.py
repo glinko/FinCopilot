@@ -603,6 +603,7 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         "p222_0051",  # Staff proof erasure owns no matching function/index.
         "p231_0052",
         "p238_0053",  # Management-only functions preserve the owned analytics DDL.
+        "p225_0054",  # Origin wrappers own none of these analytics/transfer bodies.
     }, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)
@@ -787,7 +788,14 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
                         Operations(MigrationContext.configure(db)),
                     )
                     matching_migration.upgrade()
-                if head in {"p221_0049", "p222_0050", "p222_0051", "p231_0052", "p238_0053"}:
+                if head in {
+                    "p221_0049",
+                    "p222_0050",
+                    "p222_0051",
+                    "p231_0052",
+                    "p238_0053",
+                    "p225_0054",
+                }:
                     db.execute(text(current_collectors.RESTORE_TRANSFER_SQL))
                     db.execute(text(current_collectors.RESTORE_ACL_SQL))
     with migration_engine.begin() as db:

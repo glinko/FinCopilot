@@ -48,6 +48,9 @@ class Reader(QuilttClient):
     connected = False
     wrong_connection = False
     calls = 0
+    origin = "MOCK"
+    account_origin = None
+    currency = None
 
     async def connector_snapshot(self, session):
         self.calls += 1
@@ -55,15 +58,17 @@ class Reader(QuilttClient):
         connection = "conn_Wrong" if self.wrong_connection else "conn_Synthetic"
         return ConnectorSnapshot.model_validate(
             {
-                "connections": [{"id": "conn_Synthetic", "provider": "MOCK", "status": "SYNCING"}]
+                "connections": [
+                    {"id": "conn_Synthetic", "provider": self.origin, "status": "SYNCING"}
+                ]
                 if self.connected
                 else [],
                 "accounts": [
                     {
                         "id": "acct_Synthetic",
                         "kind": "DEPOSITORY",
-                        "currencyCode": None,
-                        "provider": "MOCK",
+                        "currencyCode": self.currency,
+                        "provider": self.account_origin or self.origin,
                         "connection": {"id": connection},
                     }
                 ]
@@ -74,15 +79,19 @@ class Reader(QuilttClient):
 
 
 @pytest.fixture
-async def sandbox(ledger, migration_engine):
+async def sandbox(ledger, migration_engine, request):
     factory, _, _, workspace, *_ = ledger
+    origin = getattr(request, "param", "MOCK")
+    assert origin in {"MOCK", "PLAID"}
     cfg = SandboxConfig(
         tenant_id=workspace.tenant_id,
         configuration_id=uuid4(),
         connector_id="syntheticfixture",
         environment_id="env_Synthetic",
         provider=QuilttConfig(
-            reference="sandbox_fixture", api_key=SecretStr("synthetic-api-key-never-for-network")
+            reference="sandbox_fixture",
+            api_key=SecretStr("synthetic-api-key-never-for-network"),
+            expected_connectivity_origin=origin,
         ),
         vault_key=SecretStr("e" * 64),
         cleanup_key=SecretStr("f" * 64),
@@ -90,10 +99,10 @@ async def sandbox(ledger, migration_engine):
     with migration_engine.begin() as db:
         db.execute(
             text(
-                "INSERT INTO app.provider_configurations(id,tenant_id,adapter,environment,configuration_ref,status) "
-                "VALUES(:id,:tenant,'quiltt','sandbox','sandbox_fixture','active')"
+                "INSERT INTO app.provider_configurations(id,tenant_id,adapter,environment,configuration_ref,status,expected_connectivity_origin) "
+                "VALUES(:id,:tenant,'quiltt','sandbox','sandbox_fixture','active',:origin)"
             ),
-            {"id": cfg.configuration_id, "tenant": cfg.tenant_id},
+            {"id": cfg.configuration_id, "tenant": cfg.tenant_id, "origin": origin.lower()},
         )
     port = Port()
     with migration_engine.begin() as db:
@@ -108,6 +117,7 @@ async def sandbox(ledger, migration_engine):
             },
         )
     reader = Reader(cfg.provider)
+    reader.origin = origin
     service = SandboxConnector(factory, cfg, port=port, reader=reader)
     await service.tick()
     try:
@@ -148,13 +158,14 @@ async def sandbox(ledger, migration_engine):
                 )
 
 
-def intent(workspace):
+def intent(workspace, *, origin="MOCK"):
     return SandboxStart(
         workspace_id=workspace.id,
         request_id=uuid4(),
         nonce=uuid4().hex * 2,
         confirmed=True,
         consent_version="sandbox-connect-v1",
+        expected_connectivity_origin=origin,
     )
 
 
@@ -561,7 +572,10 @@ async def test_bff_opt_in_default_off_and_rotation_withdraws_capability(
     client, login, actor, _, workspace, _ = privacy_http
     headers = await login(actor)
     path = "/api/v1/connectors/quiltt"
-    assert (await client.get(path, headers=headers)).json() == {"enabled": False}
+    assert (await client.get(path, headers=headers)).json() == {
+        "enabled": False,
+        "expected_connectivity_origin": "MOCK",
+    }
     client._transport.app.state.sandbox_connector = sandbox[0]
     body = intent(workspace).model_dump(mode="json")
     for changed in (

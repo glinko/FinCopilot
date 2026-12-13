@@ -31,6 +31,7 @@ from fincopilot_api.provider_usage import attempt as measured_attempt
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError, Support
 
 VERSION: Literal["2026-04-01"] = "2026-04-01"
+ConnectivityOrigin = Literal["MOCK", "PLAID"]
 MAX_BYTES = 2_097_152
 Identifier = Annotated[str, Field(strict=True, min_length=1, max_length=128)]
 SCHEMA = """query { transaction: __type(name:"TransactionRemoteDataFingoalEnrichment") {
@@ -88,6 +89,7 @@ class QuilttConfig(DataModel):
     api_key: SecretStr = Field(repr=False)
     environment: Literal["sandbox"] = "sandbox"
     api_version: Literal["2026-04-01"] = VERSION
+    expected_connectivity_origin: ConnectivityOrigin = "MOCK"
 
     @field_validator("api_key")
     @classmethod
@@ -142,7 +144,7 @@ class Account(DataModel):
     id: Identifier
     kind: Annotated[str, Field(strict=True, min_length=1, max_length=64)]
     currency_code: StrictStr | None = Field(alias="currencyCode")
-    provider: Identifier
+    provider: ConnectivityOrigin
     balance: Balance | None
 
 
@@ -152,7 +154,7 @@ class AccountRef(DataModel):
 
 class ConnectorConnection(DataModel):
     id: Annotated[str, Field(pattern=r"^conn_[A-Za-z0-9]{1,120}$")]
-    provider: Literal["MOCK"]
+    provider: ConnectivityOrigin
     status: Annotated[str, Field(pattern=r"^[A-Z_]{1,64}$")]
     at: AwareDatetime | None = None
 
@@ -165,7 +167,7 @@ class ConnectorAccount(DataModel):
     id: Annotated[str, Field(pattern=r"^acct_[A-Za-z0-9]{1,120}$")]
     kind: Annotated[str, Field(pattern=r"^[A-Z_]{1,64}$")]
     currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] | None = Field(alias="currencyCode")
-    provider: Literal["MOCK"]
+    provider: ConnectivityOrigin
     connection: ConnectorConnectionRef
 
 
@@ -201,7 +203,7 @@ class Transaction(DataModel):
     description: StrictStr | None = None
     entry_type: Literal["CREDIT", "DEBIT"] = Field(alias="entryType")
     status: Literal["PENDING", "POSTED"]
-    provider: Identifier
+    provider: ConnectivityOrigin
     account: AccountRef
     remote_data: RemoteData | None = Field(alias="remoteData")
 
@@ -300,7 +302,9 @@ class QuilttClient:
         transport: httpx.AsyncBaseTransport | None = None,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ):
-        self.config = config
+        # Revalidate copied/internal models as well as operator-loaded config;
+        # model_copy must not inject an unreviewed origin into a raw bank reader.
+        self.config = QuilttConfig.model_validate(config.model_dump())
         # Use the transport directly: AsyncClient INFO logging includes Profile UUID URLs.
         self._http = transport or httpx.AsyncHTTPTransport(trust_env=False, retries=0)
         self._sleep = sleep
@@ -545,6 +549,12 @@ class QuilttClient:
         except ValidationError:
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
 
+    def _require_origin(self, provider: object) -> None:
+        # A parseable upstream is not authorization to use another configured
+        # route. Never infer origin from callback hints, names or token contents.
+        if type(provider) is not str or provider != self.config.expected_connectivity_origin:
+            raise QuilttFailure(ErrorCode.DENIED)
+
     async def accounts(self, session: ProfileSession | ServerProfile) -> tuple[Account, ...]:
         data = await self._query(session, ACCOUNTS)
         try:
@@ -554,6 +564,8 @@ class QuilttClient:
             result = tuple(Account.model_validate(row) for row in rows)
             if len({row.id for row in result}) != len(result):
                 raise ValueError
+            for account in result:
+                self._require_origin(account.provider)
             return result
         except (KeyError, ValueError, TypeError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
@@ -568,6 +580,10 @@ class QuilttClient:
                 {a.id for a in result.accounts}
             ) != len(result.accounts):
                 raise ValueError
+            for connection in result.connections:
+                self._require_origin(connection.provider)
+            for account in result.accounts:
+                self._require_origin(account.provider)
             return result
         except (ValueError, ValidationError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
@@ -587,13 +603,17 @@ class QuilttClient:
             info = PageInfo.model_validate(page["pageInfo"])
             if info.has_next and (not edges or not info.end_cursor):
                 raise ValueError
-            return BankTransactionPage(
+            result = BankTransactionPage(
                 rows=tuple(
                     edge["node"] if type(edge) is dict and type(edge.get("node")) is dict else None
                     for edge in edges
                 ),
                 page_info=info,
             )
+            for row in result.rows:
+                if row is not None:
+                    self._require_origin(row.get("provider"))
+            return result
         except (KeyError, ValueError, TypeError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
 
@@ -607,7 +627,10 @@ class QuilttClient:
         data = await self._query(session, ENRICHMENT_TRANSACTION, {"id": external_id})
         try:
             row = data["transaction"]
-            return None if row is None else Transaction.model_validate(row)
+            result = None if row is None else Transaction.model_validate(row)
+            if result is not None:
+                self._require_origin(result.provider)
+            return result
         except (KeyError, ValueError, TypeError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
 
@@ -621,6 +644,8 @@ class QuilttClient:
             page = TransactionPage.model_validate(data["transactions"])
             if page.page_info.has_next and (not page.edges or not page.page_info.end_cursor):
                 raise ValueError
+            for edge in page.edges:
+                self._require_origin(edge.node.provider)
             return page
         except (KeyError, ValueError, TypeError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None

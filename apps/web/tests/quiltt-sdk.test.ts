@@ -20,6 +20,7 @@ function launch(): components["schemas"]["SandboxLaunch"] {
     state: "issued",
     issuer: "quiltt",
     environment: "sandbox",
+    expected_connectivity_origin: "MOCK",
     accounts: [],
     expires_at: "2099-01-01T00:00:00Z",
     connector_id: "syntheticfixture",
