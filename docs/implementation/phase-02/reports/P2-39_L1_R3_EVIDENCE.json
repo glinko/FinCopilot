@@ -1,0 +1,76 @@
+{
+  "source_binding": {
+    "source_commit": "9a629b5cc83303ff38117219e0ccad7ba346c5aa",
+    "source_digest": "93e46b4ffbfc6ac0c1fcc1b816bba8bf7f761dcac65cae7e3a1991b827cd1152"
+  },
+  "complete": false,
+  "finished": true,
+  "stages": [
+    {
+      "name": "repository",
+      "exit": 0,
+      "seconds": 3.69
+    },
+    {
+      "name": "browser-contracts",
+      "exit": 0,
+      "seconds": 0.32
+    },
+    {
+      "name": "openapi",
+      "exit": 0,
+      "seconds": 5.58
+    },
+    {
+      "name": "identity-capture",
+      "exit": 1,
+      "seconds": 531.18
+    }
+  ],
+  "unchanged_python_evidence": {
+    "source_binding": {
+      "source_commit": "26e0d592fd417ebee5191db91e2d9a2e88aa5f3b",
+      "source_digest": "a9186d91184b0e5bab50413a79fb0cb6b497d6484448d3b9201bfef303db17ba"
+    },
+    "unit_cases": 2057,
+    "skipped": 0,
+    "xml_sha256": "394b16732f8219be8ecb9f37e990016c658705bdcdec00099bbcc57f94fd634e",
+    "python_ci_log_sha256": "7bc14933af1b0776b82a52f64f9385f6cf6734463f27a1de786399d4cf696007",
+    "all_runtime_python_tests_and_ci_inputs_byte_identical": true,
+    "current_full_python_rerun": false
+  },
+  "changed_paths": [
+    "apps/web/tests/identity-capture.mjs",
+    "docs/implementation/phase-02/reports/P2-39_L1_R2_EVIDENCE.json",
+    "docs/implementation/phase-02/reports/P2-39_REPORT.md",
+    "tests/browser-contracts/identity-capture.test.mjs"
+  ],
+  "scope": "P2-39 current JS-only capture flow; one approved temporary component; no public deployment, real delivery or load test",
+  "identity_log_sha256": "fa5adeee05235fabb0acac26529e06394c050c2301acb79a1159c3685531552c",
+  "minimized_observations": {
+    "probe_stage": "verified",
+    "complete": false,
+    "observations": {
+      "capture_alone": "unverified_and_unenrolled",
+      "wrong_capture_scope": "denied",
+      "tampered_action": "rejected_without_verification",
+      "primary_action_email_verified": true,
+      "primary_action_local_admission": false,
+      "primary_action_page": "issuer_login"
+    },
+    "transport_checks": {},
+    "remaining_checks": {}
+  },
+  "capture_lifecycle": {
+    "capture_started": true,
+    "cleanup_verified": true,
+    "log_failure_category": "none",
+    "logs_verified": true
+  },
+  "owned_fixture_cleanup_verified": true,
+  "failure": "normal_email_confirmed_but_following_signin_rejected",
+  "full_default_baseline_reached_capture": true,
+  "all_required_L1_cases_passed": false,
+  "external_delivery": false,
+  "load_tests": "deferred"
+}

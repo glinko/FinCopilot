@@ -97,3 +97,9 @@ Normal verification is still performed by Keycloak; configuration is restored
 and the component removed on success or failure. Source-bound actual observations
 belong in the task report and must distinguish a passing carrier from compliance
 with every issuer-semantic acceptance criterion.
+
+The current diagnostic ordering runs the explicit capture case after initial
+catalog/canonical transport checks, then requires issuer restore and complete
+component removal before the unchanged six-service browser baseline. Default mode
+is unchanged. Both cases must pass for a successful carrier; the ordering change
+does not bypass a baseline failure or supply identity/tenant authority.

@@ -185,3 +185,9 @@ fixture removal are retained in the task report/R1 evidence. A local follow-up
 candidate handles genuine confirmation/continue screens and completes remaining
 assigned transport checks within the same approved resource bounds. No shared
 release or infrastructure allocation has changed.
+
+Current harness ordering performs the explicit capture case after original
+catalog/transport checks, restores the issuer and removes the component, then
+runs the unchanged default browser baseline. This avoids waiting for unrelated
+UI checks before diagnosing a capture failure. Both parts remain mandatory for
+a passing carrier; no resource, public scope, verifier or timeout change follows.

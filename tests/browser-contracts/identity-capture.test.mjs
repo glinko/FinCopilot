@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { actionPageCategory, captureObservationEvidence, extractVerificationUrl, followResendVerification, tamperVerificationUrl, validateOwnedLoginContinuation, validateVerificationUrl } from "../../apps/web/tests/identity-capture.mjs";
+import { actionPageCategory, captureObservationEvidence, extractVerificationUrl, fillCredentialFields, followResendVerification, tamperVerificationUrl, validateCredentialSubmission, validateOwnedLoginContinuation, validateVerificationUrl } from "../../apps/web/tests/identity-capture.mjs";
 
 const origin = "http://localhost:18080";
 const path = "/realms/fincopilot-dev/login-actions/action-token";
@@ -8,6 +8,30 @@ const key = "eyJhbGciOiJSUzI1NiJ9.eyJ0eXAiOiJ2ZXJpZnktZW1haWwifQ.c2lnbmF0dXJl";
 const link = origin + path + "?key=" + key + "&client_id=fincopilot-bff&tab_id=synthetic";
 const mime = (body, headers = "Content-Type: text/plain; charset=UTF-8") => "From: noreply@example.invalid\r\n" + headers + "\r\n\r\n" + body + "\r\n";
 const denied = value => assert.throws(() => validateVerificationUrl(value), { message: "Private identity capture check failed" });
+
+test("credential fields must exist uniquely and retain the exact private input", async () => {
+  const fields = { username: "synthetic", email: "synthetic@example.invalid", password: "private-value", "password-confirm": "private-value" };
+  const page = (count = 1, changed = false) => ({ locator: selector => {
+    let current = "";
+    return { count: async () => count, fill: async value => { current = value; }, inputValue: async () => changed ? "changed" : current };
+  } });
+  await fillCredentialFields(page(), fields);
+  // A normal remembered-user password-only form is an allowed genuine form.
+  await fillCredentialFields(page(), { password: fields.password });
+  for (const value of [page(0), page(2), page(1, true)]) {
+    await assert.rejects(() => fillCredentialFields(value, fields), { message: "Private identity capture check failed" });
+  }
+});
+
+test("only exact uniquely submitted form credentials satisfy private preflight", () => {
+  const expected = { username: "synthetic", email: "synthetic@example.invalid", password: "private+value&x", "password-confirm": "private+value&x" };
+  const encoded = new URLSearchParams(expected).toString();
+  assert.equal(validateCredentialSubmission(encoded, expected), undefined);
+  assert.equal(validateCredentialSubmission(new URLSearchParams({ password: expected.password }).toString(), { password: expected.password }), undefined);
+  for (const body of [encoded + "&password=other", encoded.replace("username=synthetic", "username=other"), new URLSearchParams({ username: expected.username }).toString(), "x".repeat(65537)]) {
+    assert.throws(() => validateCredentialSubmission(body, expected), { message: "Private identity capture check failed" });
+  }
+});
 
 test("only the exact canonical issuer and genuine action route are navigation targets", () => {
   assert.equal(validateVerificationUrl(link), link);
@@ -158,6 +182,7 @@ test("parser and minimized evidence reject secret payloads without echoing them"
     reused_action: "already_verified_without_new_membership", resend_cooldown: "new_message_denied",
     old_action_after_resend: "verified", another_browser: "confirmation_then_verified", expired_action: "rejected_without_verification",
     primary_action_email_verified: true, primary_action_local_admission: true, primary_action_page: "application_today", primary_completion_flow: "explicit_signin",
+    registration_credentials_filled: true, registration_credentials_submitted: true, password_credential_present: true, primary_signin_form: "password_only",
   };
   const transport = Object.fromEntries(["wrong_authority_denied", "smtp_wrong_password_denied", "unknown_alias_denied", "oversized_message_denied", "smtp_capture_sent", "wrong_scope_denied", "smtp_capture_roundtrip", "expired_capture_denied", "internal_only", "no_host_ports"].map(name => [name, true]));
   const remaining = Object.fromEntries(["delay_bounded", "drop_unknown_no_capture", "failure_unavailable_no_capture", "rate_limit_bounded", "unknown_bounded_no_capture", "aggregate_attempt_budget_enforced", "concurrent_issue_bounded", "guess_budget_across_connections", "production_config_rejected_before_bind", "real_mode_unavailable_without_fallback"].map(name => [name, true]));

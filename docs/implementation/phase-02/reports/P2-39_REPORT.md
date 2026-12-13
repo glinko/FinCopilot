@@ -4,7 +4,8 @@ Status: in_progress. Explicit maintainer assignment on 2026-12-12, after accepte
 P2-38. Base main `e485daa2e1bc33568ae90c90ff3f20c27eba6550`; branch
 `codex/p2-39-mock-delivery`; worktree
 `C:/Users/admin/.codex/worktrees/p239-delivery/FinCopilot`.
-No completion, external delivery, issuer verification or shared activation is claimed.
+No task completion, external delivery or shared activation is claimed. Partial
+actual verifier results and original failed runs are recorded below.
 
 ## Pre-implementation audit and scope
 
@@ -334,3 +335,49 @@ component never started. The six owned fixture services were removed. Preserve
 email verification or as a passing complete identity regression. Repeat the
 current JS-only candidate with all original baseline assertions/timeouts intact,
 while peer analysis inspects this interruption without unrelated product edits.
+
+Read-only peer analysis found five assertions share that stage label; the
+existing artifact cannot identify which failed. The source intentionally retains
+same-proof actor/tenant/workspace/report state. A verification deadline/remount
+under concurrent focus/poll is plausible but unproven; no deterministic cause or
+authorization leak was established. Do not claim a fix or change product UI on
+that hypothesis. R3 repeats the unchanged mandatory baseline and its deadlines.
+
+R3 source `9a629b5cc83303ff38117219e0ccad7ba346c5aa` actually passes repository
+checks (exit0/3.69s),20 Node contracts (exit0/0.32s) and OpenAPI (exit0/5.58s).
+The carrier mechanically verifies its complete changed-path set from R2 is only
+the two capture JS test files and report/evidence documentation. It transfers R2's
+source-bound2057-case Python evidence and XML/log hashes with an explicit
+`current_full_python_rerun=false`; all Python/runtime/CI inputs remain identical.
+Both production API/web image fingerprints match and are reused without build
+or dependency changes. Current R3 actual L1 is still executing at this checkpoint.
+
+### R3 genuine confirmation and signin failure
+
+R3 actual identity exits1/531.18s after passing the complete original baseline,
+including unchanged Unified retention. The earlier R2 failure remains a visible
+unresolved intermittent observation, not a claimed fixed defect. R3 establishes
+real email verification: `primary_action_email_verified=true`, but application
+admission remains false on the genuine issuer login screen. The following normal
+login is rejected with `invalid user credentials`. Actual capture-era log checks
+pass and both component/controller cleanup pass. [R3 evidence](P2-39_L1_R3_EVIDENCE.json)
+preserves the exact source, reused unit proof, current checks, partial observation,
+original failure and independent cleanup/log results. Resend/remaining probes are
+still unpassed. Email verification alone is not application admission.
+
+Pinned Keycloak also has a genuine password-only login form. The old helper
+silently skipped it when no username field existed. The next candidate supports
+that normal form, requires registration fields, verifies filled/submitted
+credentials only in memory and reads only an owned user's password-credential
+presence boolean. Metadata/secret data is discarded, never output or modified.
+No administrative credential setting, new password engine or claims shortcut.
+
+For faster truthful diagnosis, the explicit capture mode now runs after initial
+canonical transport/catalog checks and BEFORE the unchanged old baseline. It must
+finish by restoring issuer configuration and removing the component before any
+old six-service control runs. Default mode/order is unchanged. Empty-member capture
+actors grant no tenant/financial authority. All old baseline checks are still
+mandatory for a passing carrier; failure is retained, not suppressed. Resource,
+retention and timeout bounds are unchanged. Native functional-first verification
+runs focused checks before actual L1, then full Python CI only after identity
+passes, preserving exact source and all failed stages.

@@ -359,6 +359,11 @@ try {
     );
   }
   await verification.close();
+  // Opt-in delivery verification finishes and restores the owned issuer before
+  // the unchanged full six-service identity regression starts.
+  const captureEvidence = input.capture_control ? await verifyIdentityCapture({
+    context, api, origin, issuer, input, stage: value => { stage = value; },
+  }) : null;
   stage = "anonymous protection";
   const anonymous = await context(),
     anon = await anonymous.newPage();
@@ -1580,9 +1585,6 @@ try {
     stage: value => { stage = value; },
   });
   await memberContext.close();
-  const captureEvidence = input.capture_control ? await verifyIdentityCapture({
-    context, api, origin, issuer, input, stage: value => { stage = value; },
-  }) : null;
   stage = "no hidden browser API server failures count " + serverFailures.length + " HTTP " + serverFailures.slice(0, 8).join(" ");
   require(serverFailures.length === 0);
   process.stdout.write(JSON.stringify({ passed: true, privacy_lifecycle: true, context_dashboards: true, modern_presentation: true, data_access_privacy: true, tenant_member_management: true, platform_management: true, ...(captureEvidence ? { identity_capture: captureEvidence } : {}) }));

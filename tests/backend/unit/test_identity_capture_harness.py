@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import inspect
+import io
 import json
 import stat
 import sys
@@ -424,6 +425,10 @@ def summary():
             "primary_action_local_admission": True,
             "primary_action_page": "application_today",
             "primary_completion_flow": "confirmation_then_callback",
+            "registration_credentials_filled": True,
+            "registration_credentials_submitted": True,
+            "password_credential_present": True,
+            "primary_signin_form": "username_password",
             "repeat_login": "same_uuid_without_membership",
             "reused_action": "already_verified_without_new_membership",
             "resend_cooldown": "new_message_denied",
@@ -495,6 +500,11 @@ def test_default_identity_carrier_is_opt_in_and_minimized_observations_preserve_
         "primary_missing",
         "primary_unverified",
         "primary_incomplete_page",
+        "registration_filled_int",
+        "registration_submission_false",
+        "password_credential_string",
+        "password_credential_absent",
+        "primary_signin_form_private",
     ],
 )
 def test_only_complete_closed_primitive_capture_evidence_can_leave_private_pipes(mutation):
@@ -534,12 +544,157 @@ def test_only_complete_closed_primitive_capture_evidence_can_leave_private_pipes
         del value["observations"]["primary_completion_flow"]
     elif mutation == "primary_unverified":
         value["observations"]["primary_action_email_verified"] = False
-    else:
+    elif mutation == "primary_incomplete_page":
         value["observations"]["primary_action_page"] = "issuer_confirmation"
+    elif mutation == "registration_filled_int":
+        value["observations"]["registration_credentials_filled"] = 1
+    elif mutation == "registration_submission_false":
+        value["observations"]["registration_credentials_submitted"] = False
+    elif mutation == "password_credential_string":
+        value["observations"]["password_credential_present"] = "true"
+    elif mutation == "password_credential_absent":
+        value["observations"]["password_credential_present"] = None
+    else:
+        value["observations"]["primary_signin_form"] = marker
     with pytest.raises(IDENTITY.S.StackError) as error:
         IDENTITY.validated_capture_summary(value)
     reflected = marker in str(error.value)
     assert not reflected, "Minimized evidence failure reflected private content"
+
+
+@pytest.mark.parametrize("subject_state", ["password", "other_credential", "absent"])
+def test_embedded_issuer_observation_reads_only_credential_metadata_and_projects_one_boolean(
+    monkeypatch, capsys, subject_state
+):
+    import urllib.request
+
+    from fincopilot_api import settings
+
+    subject = str(uuid4())
+    username = "capture-" + uuid4().hex
+    marker = "private-unit-password-hash-or-credential-content"
+    observed = []
+
+    class Response:
+        def __init__(self, value):
+            self.content = json.dumps(value).encode()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, size):
+            return self.content[:size]
+
+    class Opener:
+        def open(self, request, *, timeout):
+            assert timeout == 5
+            method, url = request.get_method(), request.full_url
+            assert url.startswith("http://keycloak:8080/")
+            observed.append((method, url.split("?", 1)[0]))
+            if url.endswith("/realms/master/protocol/openid-connect/token"):
+                assert method == "POST"
+                return Response({"access_token": "private-unit-admin-access-token"})
+            assert method == "GET", "Issuer observation attempted an administrative mutation"
+            if url.endswith("/admin/realms/fincopilot-dev"):
+                return Response({"realm": "fincopilot-dev", "enabled": True})
+            if url.endswith("/authentication/required-actions/VERIFY_EMAIL"):
+                return Response({"config": {}})
+            if "/users?" in url:
+                return Response(
+                    []
+                    if subject_state == "absent"
+                    else [{"id": subject, "username": username, "emailVerified": False}]
+                )
+            assert url.endswith("/users/" + subject + "/credentials")
+            return Response(
+                [
+                    {
+                        "type": "password" if subject_state == "password" else "otp",
+                        "secretData": marker,
+                        "credentialData": marker,
+                    }
+                ]
+            )
+
+    monkeypatch.setattr(urllib.request, "build_opener", lambda *handlers: Opener())
+    monkeypatch.setattr(
+        settings,
+        "load_settings",
+        lambda: SimpleNamespace(app_env="development", data_mode="synthetic", instance_id=NONCE),
+    )
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(
+            json.dumps(
+                {
+                    "op": "observe",
+                    "instance_id": NONCE,
+                    "password": "f" * 64,
+                    "username": username,
+                }
+            )
+        ),
+    )
+    exec(compile(HARNESS.ADMIN_CLIENT, "<owned-issuer-observation>", "exec"), {})
+    output = capsys.readouterr()
+    reflected = marker in output.out or marker in output.err
+    assert not reflected, "Credential metadata escaped the private projection"
+    result = json.loads(output.out)
+    assert result == {
+        "ok": True,
+        "subject": None if subject_state == "absent" else subject,
+        "email_verified": None if subject_state == "absent" else False,
+        "password_credential_present": (
+            None if subject_state == "absent" else subject_state == "password"
+        ),
+    }
+    assert output.err == ""
+    assert len(observed) == (4 if subject_state == "absent" else 5)
+
+
+@pytest.mark.parametrize("state_kind", ["valid", "extra_secret", "integer", "null", "absent_bool"])
+def test_private_issuer_state_refuses_unprojected_or_inconsistently_typed_credential_metadata(
+    tmp_path, monkeypatch, state_kind
+):
+    current = instance(tmp_path)
+    actor, subject = str(uuid4()), str(uuid4())
+    username = "capture-" + uuid4().hex
+    current._started = True
+    current._actors = {actor: {"username": username, "binding": {}}}
+    state = {
+        "ok": True,
+        "subject": subject,
+        "email_verified": True,
+        "password_credential_present": False,
+    }
+    if state_kind == "extra_secret":
+        state["secretData"] = "private-unit-credential-content"
+    elif state_kind == "integer":
+        state["password_credential_present"] = 1
+    elif state_kind == "null":
+        state["password_credential_present"] = None
+    elif state_kind == "absent_bool":
+        state.update(subject=None, email_verified=None)
+
+    def admin(operation, **fields):
+        assert operation == "observe" and fields == {"username": username}
+        return state
+
+    monkeypatch.setattr(current, "_guard", lambda: None)
+    monkeypatch.setattr(current, "_admin", admin)
+    monkeypatch.setattr(
+        current, "_compose", lambda *args, **kwargs: '{"local_user_id":null,"memberships":0}'
+    )
+    reply = current.dispatch({"op": "issuer_state", "actor_handle": actor})
+    if state_kind == "valid":
+        assert reply == {**state, "local_user_id": None, "memberships": 0}
+    else:
+        minimized(reply)
+    assert not list(tmp_path.iterdir())
 
 
 @pytest.mark.parametrize("malformed", [None, "private", "missing", "false", "integer"])

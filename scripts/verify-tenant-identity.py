@@ -205,8 +205,15 @@ def validated_capture_summary(value):
             "authenticated_navigation",
             "explicit_signin",
         },
+        "primary_signin_form": {"username_password", "password_only", "not_present"},
     }
-    boolean_observations = {"primary_action_email_verified", "primary_action_local_admission"}
+    boolean_observations = {
+        "primary_action_email_verified",
+        "primary_action_local_admission",
+        "registration_credentials_filled",
+        "registration_credentials_submitted",
+        "password_credential_present",
+    }
     transport = {
         "wrong_authority_denied",
         "smtp_wrong_password_denied",

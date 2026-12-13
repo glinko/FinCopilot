@@ -17,6 +17,8 @@ const OBSERVATIONS = {
   primary_action_email_verified: [true, false], primary_action_local_admission: [true, false],
   primary_action_page: ["application_today", "application_login", "application_callback", "application_other", "issuer_confirmation", "issuer_info", "issuer_login", "issuer_restart", "issuer_error", "issuer_other", "unexpected_origin"],
   primary_completion_flow: ["direct_callback", "confirmation_then_callback", "continue_then_callback", "authenticated_navigation", "explicit_signin"],
+  registration_credentials_filled: [true, false], registration_credentials_submitted: [true, false],
+  password_credential_present: [true, false], primary_signin_form: ["username_password", "password_only", "not_present"],
 };
 const TRANSPORT = ["wrong_authority_denied", "smtp_wrong_password_denied", "unknown_alias_denied", "oversized_message_denied", "smtp_capture_sent", "wrong_scope_denied", "smtp_capture_roundtrip", "expired_capture_denied", "internal_only", "no_host_ports"];
 const REMAINING = ["delay_bounded", "drop_unknown_no_capture", "failure_unavailable_no_capture", "rate_limit_bounded", "unknown_bounded_no_capture", "aggregate_attempt_budget_enforced", "concurrent_issue_bounded", "guess_budget_across_connections", "production_config_rejected_before_bind", "real_mode_unavailable_without_fallback"];
@@ -41,6 +43,7 @@ export function captureObservationEvidence(probeStage, complete, observations, t
   if (complete) {
     check(probeStage === "complete" && Object.keys(safeObservations).length === Object.keys(OBSERVATIONS).length);
     check(safeObservations.primary_action_email_verified === true && safeObservations.primary_action_local_admission === true && safeObservations.primary_action_page === "application_today");
+    check(safeObservations.registration_credentials_filled === true && safeObservations.registration_credentials_submitted === true && safeObservations.password_credential_present === true);
     check(TRANSPORT.every(name => safeTransport[name] === true));
     check(REMAINING.every(name => safeRemaining[name] === true));
   }
@@ -139,6 +142,41 @@ export function actionPageCategory(value, features = {}) {
     if (features.restart) return "issuer_restart";
     return features.info ? "issuer_info" : "issuer_other";
   } catch { return "unexpected_origin"; }
+}
+
+export function validateCredentialSubmission(body, expected) {
+  check(typeof body === "string" && Buffer.byteLength(body, "utf8") <= 65536);
+  const submitted = new URLSearchParams(body);
+  for (const [name, value] of Object.entries(expected)) {
+    check(typeof value === "string" && submitted.getAll(name).length === 1 && submitted.get(name) === value);
+  }
+}
+
+export async function fillCredentialFields(page, fields) {
+  for (const [id, value] of Object.entries(fields)) {
+    const field = page.locator("#" + id);
+    check(await field.count() === 1);
+    await field.fill(value);
+    check(await field.inputValue() === value);
+  }
+}
+
+function registrationAction(value) {
+  const action = new URL(value, "http://localhost:18080");
+  check(action.pathname === "/realms/fincopilot-dev/login-actions/registration");
+  const normal = new URL(action);
+  normal.pathname = "/realms/fincopilot-dev/login-actions/authenticate";
+  validateOwnedLoginContinuation(normal.href);
+  return action.href;
+}
+
+async function submitCredentials(page, action, selector, expected) {
+  // The body exists only in memory for this fixed issuer POST and is never
+  // returned, journaled, logged or included in an exception.
+  const posted = page.waitForRequest(request => request.method() === "POST" && request.url() === action, { timeout: 10000 });
+  const [request] = await Promise.all([posted, page.locator(selector).click()]);
+  check(/^application\/x-www-form-urlencoded(?:;|$)/i.test(request.headers()["content-type"] ?? ""));
+  validateCredentialSubmission(request.postData(), expected);
 }
 
 function unescapeHtml(value) {
@@ -270,6 +308,7 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     check([true, false, null].includes(value.email_verified));
     check(value.subject === null || UUID.test(value.subject));
     check(value.local_user_id === null || UUID.test(value.local_user_id));
+    check([true, false, null].includes(value.password_credential_present));
     check(Number.isInteger(value.memberships) && value.memberships === 0);
     return value;
   };
@@ -298,16 +337,25 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     rpc("register", { actor_handle: actor.actor_handle, purpose: "email_verification" });
     const c = await makeContext(), page = await c.newPage();
     await page.goto(origin + "/api/auth/login?mode=register");
-    for (const [id, value] of [["username", actor.username], ["email", actor.recipient], ["firstName", "Synthetic"], ["lastName", "Capture"], ["password", input.registration_password], ["password-confirm", input.registration_password]]) {
-      if (await page.locator("#" + id).count()) await page.locator("#" + id).fill(value);
+    observe("registration_credentials_filled", false);
+    observe("registration_credentials_submitted", false);
+    const fields = { username: actor.username, email: actor.recipient, password: input.registration_password, "password-confirm": input.registration_password };
+    await fillCredentialFields(page, fields);
+    for (const [id, value] of [["firstName", "Synthetic"], ["lastName", "Capture"]]) {
+      if (await page.locator("#" + id).count()) await fillCredentialFields(page, { [id]: value });
     }
-    await page.locator('input[type="submit"]').click();
+    observe("registration_credentials_filled", true);
+    check(await page.locator("#kc-register-form").count() === 1);
+    const action = registrationAction(await page.locator("#kc-register-form").getAttribute("action"));
+    await submitCredentials(page, action, '#kc-register-form input[type="submit"]', fields);
+    observe("registration_credentials_submitted", true);
     const ids = await waitCapture(actor, page);
     const appPage = await c.newPage();
     await appPage.goto(origin + "/login");
     check((await api(appPage, "/api/auth/session")).status === 401);
     check((await api(appPage, "/api/v1/tenants")).status === 401);
     const before = actorState(actor);
+    observe("password_credential_present", before.password_credential_present === true);
     check(before.email_verified === false && before.subject !== null && before.local_user_id === null);
     return { c, page, appPage, ids, subject: before.subject };
   };
@@ -379,11 +427,14 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     return { state, admitted: admission.status === 200, category, confirmation };
   };
   const fillNormalLogin = async (page, actor) => {
-    if (await page.locator("#username").count()) {
-      validateOwnedLoginContinuation(await page.locator("#kc-form-login").getAttribute("action"));
-      await page.locator("#username").fill(actor.username);
-      await page.locator("#password").fill(input.registration_password);
-      await page.locator("#kc-login").click();
+    if (await page.locator("#kc-form-login").count()) {
+      check(await page.locator("#kc-form-login").count() === 1);
+      const action = validateOwnedLoginContinuation(await page.locator("#kc-form-login").getAttribute("action"));
+      const hasUsername = await page.locator("#username").count() > 0;
+      observe("primary_signin_form", hasUsername ? "username_password" : "password_only");
+      const fields = hasUsername ? { username: actor.username, password: input.registration_password } : { password: input.registration_password };
+      await fillCredentialFields(page, fields);
+      await submitCredentials(page, action, "#kc-login", fields);
     }
   };
   const finishPrimaryAction = async (actor, view, link) => {
@@ -463,6 +514,7 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     observe("tampered_action", "rejected_without_verification");
 
     advance("verified", "identity capture normal verifier and real OIDC completion");
+    observe("primary_signin_form", "not_present");
     const principal = await finishPrimaryAction(actors.primary, primary, primaryLink);
     observe("normal_verification", "verified_without_membership");
 
