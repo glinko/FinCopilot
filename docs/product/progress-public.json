@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "27 of 52 listed Phase 2 steps are closed; 24 pending and 1 preliminary partial remain. Owned synthetic delivery capture is verified and maintainer-accepted under narrow ADR-029 email-contact semantics. External delivery, phone/social methods, shared activation, load, mandatory percentage and phase acceptance remain separate."
+      "27 of 52 listed Phase 2 steps are closed; 23 pending and 2 in progress remain. P2-39 owned delivery capture is accepted. P2-25 has a verified disposable direct Plaid Sandbox capability, while application import, persistent custody and the Quiltt-Plaid route remain incomplete. Load, mandatory percentage, shared activation and phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -559,7 +559,7 @@
     "P2-35": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-36": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-25": "Planned integration; no credential-validity, hosted connectivity or data-manipulation result is claimed.",
+    "P2-25": "In progress: direct supplied-key Sandbox disposable Item read and verified removal pass at aa22f47;27 focused tests pass. Persistent application integration and Quiltt-Plaid/same-key proofs remain incomplete. Limited Item custody is proposed in ADR-030; current browser tooling is unavailable.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-38": "Verified L0/L1 identity/enrollment/delivery boundaries and actual separately manually scoped management authority. Current browser, canonical subject/instance, exact scope/capability, transaction revocation and full restored-grant quarantine are verified. No public management writer or actual external delivery/provider activation.",
     "P2-39": "Maintainer-accepted verified owned capture and narrow ADR-029 email-contact semantics. Frozen36c8077 passes2079 Python/zero skips,20 Node contracts, actual capture/issuer and unchanged full browser regression. Secret checks and cleanup pass; historical failures are preserved.",
@@ -767,6 +767,12 @@
       "Current source36c8077:2079 Python units/zero skips, MyPy216, repository/style/OpenAPI and20 Node contracts pass.",
       "Actual owned Keycloak/SMTP contact verification and20 transport/fault/budget/config guards pass; the full original OIDC/tenant/financial/privacy/browser baseline also passes.",
       "Actual secret checks/findings[] and component/controller/fixture cleanup pass; six shared services remain healthy."
+    ],
+    "P2-25": [
+      "27 focused probe/custody tests pass with zero skips; Ruff and repository hygiene pass.",
+      "Actual direct synthetic Item:14 accounts,48 additions in one complete page,18 missing balance fields preserved; owned removal verified by ITEM_NOT_FOUND.",
+      "Existing Quiltt key authenticates against a fresh absent Profile; no financial read or current Dashboard/mode/configuration proof.",
+      "Broader Windows repository suite:191 collected,170 successful and21 existing platform/tool skips; full native database/browser integration is not claimed."
     ]
   },
   "limitations": {
@@ -1025,7 +1031,10 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-25": [
-      "Sandbox only; protected credentials, approved scope and actual per-route evidence required. Quiltt-managed Sandbox success does not prove supplied-key compatibility."
+      "This is raw direct capability, not a hosted Link/canonical import/application UI or complete history test.",
+      "ADR-030 proposes backend-only Item credential lifecycle; no persistent token contract is approved by a passing probe.",
+      "Browser automation cannot initialize; Quiltt-Plaid and same supplied keys remain unverified, not verified_unsupported.",
+      "No Production, paid products, new ingress, shared activation, load test or deployment."
     ],
     "P2-52": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -1086,6 +1095,7 @@
     }
   ],
   "changelog": [
+    "2026-12-12: P2-25 started; direct disposable Sandbox capability and owned cleanup verified, full application and mediated route still incomplete. P2-39 remains accepted checkpoint; no new step acceptance.",
     "2026-12-12: Maintainer accepted P2-39 and narrow ADR-029. 27 of52 listed Phase2 steps closed; 24pending and1preliminary partial remain. Mandatory denominator, phase acceptance, load and deployment remain separate.",
     "2026-12-12: P2-39 transport and current regressions verified at36c8077:2079 Python/zero skips,20 Node, actual owned capture/issuer and full original browser baseline, clean logs and cleanup. Review awaits only the real ADR-029 MR-04/MR-05 choice;26closed/24pending/1in_progress/1review. No P2-39 publication, deployment or phase acceptance; load remains deferred.",
     "2026-12-12: Accepted P2-38 integrated into main and published as review-p238-e485daa/schema0053. Six healthy services, actual private/public browser, original rows/security and protected recovery verified; Phase2/P2-38 shows26 of52 listed closed. No provider/privacy/worker or P2-39 capture activation; load remains deferred.",

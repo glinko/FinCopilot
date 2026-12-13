@@ -1,6 +1,6 @@
 # P2-25 — Plaid Sandbox integration
 
-Status: proposed task; execution pending. Phase: 2. Criticality: critical.
+Status: in_progress — bounded direct capability work; full application/Quiltt evidence remains pending. Phase: 2. Criticality: critical.
 Source of status: [manifest](implementation.yaml). Date: 2026-12-08.
 
 ## Objective and functional requirements
@@ -174,7 +174,7 @@ processing or change to accepted source/consent/retention authority is granted.
 Deliver reviewed adapter/configuration/test changes within existing boundaries,
 three separate access verdicts, both route-specific QMF matrices, sanitized hosted
 and canonical API/UI evidence, limitations/cleanup record and relevant runbooks.
-Create `reports/P2-25_REPORT.md` only when execution starts; none exists yet.
+Current work and actual limitations are tracked in [reports/P2-25_REPORT.md](reports/P2-25_REPORT.md).
 Normal Phase1+ implementer verification follows the approved plan and
 [step policy](../STEP_ACCEPTANCE_POLICY.md). Unresolved product/provider decisions
 or mandatory evidence gaps remain visible. P2-52 retains independent phase review.

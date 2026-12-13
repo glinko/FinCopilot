@@ -82,9 +82,13 @@ collector. See the [observability runbook](../docs/development/OBSERVABILITY.md)
 `verify-workers.py` now audits installed telemetry as well as worker source and
 tests actual prefork metrics/correlation and the local view on isolated resources.
 
-`probe-plaid-sandbox.py --synthetic-disposable` is a separate opt-in P0-09
-investigation helper. It prompts without echo, uses only the fixed Sandbox host,
-creates/removes only its own synthetic Item and emits sanitized counts/status.
+`probe-plaid-sandbox.py --synthetic-disposable` is the separate opt-in P0-09/P2-25
+investigation helper. Interactive input requires a real TTY and refuses any
+echo fallback. `--synthetic-disposable --use-local` instead decrypts the existing
+current-user Windows DPAPI Sandbox fixture in memory, without a new prompt or
+plaintext file. Both modes use only the fixed Sandbox host, create/remove only
+their own synthetic Item and emit sanitized counts/status. Ambiguous creation or
+exchange keeps cleanup unknown; it is never retried blindly or called unnecessary.
 No provider adapter or deployment is enabled. See the
 [sandbox runbook](../docs/development/PLAID_SANDBOX.md).
 

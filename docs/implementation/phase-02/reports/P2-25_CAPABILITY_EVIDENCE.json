@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scope": "P2-25 disposable direct capability only, not full application integration",
+  "source_commit": "aa22f47a0d3146bab60460eded6855d7ca967dd0",
+  "inputs_sha256": {
+    "scripts/probe-plaid-sandbox.py": "b74dfed82bf6df381aa709ce5a433c89d01a7cc32a198e56f100acbe1a60489d",
+    "scripts/probe-quiltt-sandbox.py": "3bb7e284fa32729931e02fbc224b9488d68e7f3056af40876a27205c4e6676fc",
+    "tests/repository/test_plaid_sandbox_probe.py": "1649354748ac3ea33685d31a7b4bd36bc580a04fbfc2c4a3ead8c2f7a3588b11"
+  },
+  "command": "python scripts/probe-plaid-sandbox.py --synthetic-disposable --use-local",
+  "exit_code": 0,
+  "duration_seconds": 8.75,
+  "stderr_present": false,
+  "direct": {
+    "account_count": 14,
+    "added_count": 48,
+    "api_version": "2020-09-14",
+    "balance_numbers_exact": true,
+    "cleanup": "removed",
+    "completed_pages": 1,
+    "environment": "sandbox",
+    "modified_count": 0,
+    "observed_at": "2026-12-13T04:42:57.765420+00:00",
+    "passed": true,
+    "removed_count": 0,
+    "removed_error_code": "ITEM_NOT_FOUND",
+    "removed_token_rejected": true,
+    "stage": "complete",
+    "transaction_numbers_exact": true,
+    "unknown_balance_fields": 18
+  },
+  "quiltt_authentication": {
+    "invalid_credential_status": 401,
+    "sandbox_credential_status": 404,
+    "access_verified": true,
+    "mode_verified_by": "historical operator Dashboard observation and current protected Sandbox custody; current Dashboard configuration unverified",
+    "financial_data_read": false,
+    "resources_created": false,
+    "observed_at": "2026-12-13T04:37:34.162542+00:00",
+    "scope": "read-only absent-profile authentication; existing protected Sandbox custody; current Dashboard configuration unverified"
+  },
+  "quiltt_plaid_hosted": "not_run_browser_runtime_unavailable",
+  "same_key_quiltt": "unverified_not_verified_unsupported",
+  "persistent_application_integration": "not_implemented",
+  "load": "maintainer_deferred",
+  "deployment_performed": false,
+  "prior_receipt": "P2-25_CAPABILITY_R1_EVIDENCE.json",
+  "format_only_ast_equivalence_to_prior": true
+}

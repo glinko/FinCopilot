@@ -503,3 +503,14 @@ evidence at36c8077 are unchanged.27of52 listed steps are completed,24pending
 and1preliminary in_progress; mandatory denominator remains unapproved/null.
 [Report](docs/implementation/phase-02/reports/P2-39_REPORT.md). Load/1M, L2
 delivery, full password signup, phase acceptance and deployment stay separate.
+
+## P2-25 current capability checkpoint — 2026-12-12
+
+P2-25 is in_progress: actual direct Sandbox supplied-key create/exchange/read
+and owned cleanup pass at aa22f47 (14accounts/48additions);27 focused tests and
+format gate pass. Earlier R1 evidence is retained. This does not complete
+the persistent application or Quiltt-Plaid route.
+[Report/receipt](docs/implementation/phase-02/reports/P2-25_REPORT.md) records
+proposed ADR-030 custody and unavailable browser tooling; no missing keys are
+invented.27completed/23pending/2in_progress; mandatory percentage remains null.
+P2-39 acceptance, deferred load and separate deployment/phase gates are preserved.

@@ -2,6 +2,15 @@
 
 Published review/synthetic — 2026-12-12: `review-p238-e485daa`, main source `e485daa`, schema `p238_0053`. Six services, actual private/public browser, preserved data/security and Phase2/P2-38 26 of52 pass. [Publication evidence](../review-environment/P2-38_PUBLICATION.md). Shared capture remains disabled; separate owned fixtures are not public activation. Load remains deferred.
 
+Current implementation — P2-25, 2026-12-12: supplied Sandbox credentials work;
+current direct disposable Item returns14 accounts/48 additions and is removed with
+ITEM_NOT_FOUND on repeat read.27 focused tests pass.
+[Report and capability receipt](reports/P2-25_REPORT.md) distinguish this from
+unimplemented persistent/import/UI and unverified Quiltt-Plaid/same-key routes.
+ADR-030 is proposed for long-lived Item custody; hosted browser access is currently
+unavailable.27closed/23pending/2in_progress of52 listed, no new acceptance.
+Load remains deferred; no deployment/activation.
+
 Current accepted checkpoint — 2026-12-12: P2-39 and narrow
 [ADR-029](../../decisions/ADR-029-sandbox-email-verification-semantics.md) are
 maintainer-accepted. Frozen `36c8077` passes2079 Python/zero skips,20 Node

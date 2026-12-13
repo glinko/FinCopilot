@@ -80,3 +80,23 @@ validity, full application integration or a working Quiltt route. New execution
 must cover direct and Quiltt paths independently, test supplied-key compatibility
 through Quiltt rather than assume it, and apply QMF-01–18 lifecycle/data checks.
 No new API calls or credential validation occurred in this planning amendment.
+
+## Current P2-25 capability checkpoint — 2026-12-12 America/New_York
+
+Current frozen aa22f47 uses the existing CurrentUser DPAPI supplied Sandbox pair
+in memory. Its direct disposable run passes:14 synthetic accounts,48 additions, exact numeric
+parsing,18 unknown balance fields, owned removal and subsequent ITEM_NOT_FOUND.
+No token or payload is persisted; actual UTC timestamp and source-file hashes
+are in [the minimized receipt](../implementation/phase-02/reports/P2-25_CAPABILITY_EVIDENCE.json).
+The27 focused tests and changed-file format gate pass. Earlier6f7a93e/R1 observed
+16 additions and its own confirmed removal; that receipt is retained. Different
+observed counts do not establish complete history. Historical December04 observations
+remain unchanged.
+
+This verifies direct raw capability only. Canonical import, source selection,
+ongoing encrypted Item custody, application UI/lifecycle and Quiltt-Plaid/same-key
+proof remain incomplete or unverified. Existing Quiltt key authentication also
+passes a401/404 absent-Profile check, but browser automation currently cannot
+initialize, so no current Dashboard configuration, same-key unsupported finding
+or hosted connection is claimed. See [current report](../implementation/phase-02/reports/P2-25_REPORT.md)
+and [proposed ADR-030](../decisions/ADR-030-sandbox-plaid-item-custody.md).

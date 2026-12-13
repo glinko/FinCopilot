@@ -1,0 +1,249 @@
+# P2-25 — Plaid Sandbox integration
+
+## Status and review
+
+Status: in_progress — capability audit and disposable direct probe only; the
+full direct and Quiltt application integration is not complete.
+Closure mode: none. The maintainer accepted P2-39/ADR-029 and requested continued
+Phase02 development on 2026-12-12. Load/1M remains explicitly deferred.
+The concrete ongoing Item-credential decision is proposed in
+[ADR-030](../../../decisions/ADR-030-sandbox-plaid-item-custody.md); neither this
+report nor a successful probe accepts that proposal, the task or the phase.
+
+## Git, selection and environment
+
+Base: `d0a26ea0a8545ddaa5c347b56d01e209b2a3b73b` (P2-39 acceptance recorded).
+Branch: `codex/p2-25-plaid-integration`.
+Worktree: `C:/Users/admin/.codex/worktrees/p225-plaid/FinCopilot`.
+The original dirty checkout and previous worktrees are preserved. Desktop
+attachment was attempted but returned `Worker 'git' is suspended during update
+preparation`; this does not affect the Git checkout or authorize app repair.
+
+Continuation selects exactly P2-25, the first fully auditable pending candidate
+after earlier completed analytics steps. P2-23/24 need actual future integration
+producers; the preliminary P2-41 agreement slice is not a full enrollment writer.
+P2-40 still lacks actual publication/policy primitives. P2-32 is internally
+implementable now that identity/capture exists, but is later than P2-25 in the
+manifest. Existing encrypted Plaid/Quiltt custody was verified to exist before
+assuming an access blocker. P2-48 is not substituted: its full operator scope
+also needs statistics/finding interfaces. Recommended dependencies remain
+advisory; no accepted predecessor is reopened or artificially blocked.
+
+P2-01/02 are completed at their recorded revisions; accepted Phase1/P1-26 and
+current Phase02 authorization/reconciliation remain authoritative. Current
+P2-39 runtime/tests remain verified at36c8077, independently of this new work.
+Root owns documentation, source freeze and actual external execution. Contract,
+test and interface agents inspect the same source; the test agent edits only the
+probe and its dedicated repository tests. No parallel migrations, API schema,
+client generation or dependency changes are allocated.
+
+Local execution uses the existing Python3.12 environment at
+`C:/Users/admin/FinCopilot/.venv/Scripts/python.exe`, with current-worktree API and
+financial-domain PYTHONPATH where required. No dependency installation, VM,
+listener, shared provider configuration, Actions or deployment is introduced.
+
+## Pre-implementation reconciliation
+
+Read the current pack/spec/matrix, execution/step/dependency/documentation/planning
+policies, relevant phase reconciliation and accepted ADR-014/016/018/019/025,
+existing Plaid/Quiltt evidence, Profile/Connector custody and canonical sync seams.
+The Plaid Build Kit workflow was called once (`wf_17f98b0aa50afb66`); its optional
+guided interview was not answered on the maintainer's behalf. Implement/accept
+guidance for Transactions/Balance was consulted. No additional product right is
+inferred from this catalog or historical developer OAuth access.
+
+| Actual component | Reconciliation / next implementation |
+|---|---|
+| Canonical financial facts, Money, source selection/consent, RLS and protected decisions | Reuse; no second financial ledger or browser calculation |
+| Mock/Quiltt Profile/Connector registry and revocation escrow | Keep separate; Plaid Item is not a Quiltt Profile and a durable Item token is not a five-minute cleanup-only session |
+| Per-page sync commit and removed-row handling | Compatible adaptation needed: stage complete Plaid added/modified/removed update, restart from initial cursor after mutation, atomically commit final checkpoint with facts |
+| Existing Quiltt UI/discovery | Reuse current generations/CSRF/consent patterns; real Plaid-only configuration, verified upstream, explicit account selection/import and direct route remain missing |
+| Direct disposable probe | Reuse fixed Sandbox origin/version, no redirects/proxy, exact Decimal parsing and owned Item removal; harden ambiguity, input and bounded errors before a new mutation |
+| Existing encrypted key custody | CurrentUser DPAPI, ignored and machine-bound; no secret in source, arguments, logs, report or handoff |
+| Long-lived direct Item credential | Actual retention/revocation/restore departure from ADR-018 escrow; concrete limited Sandbox proposal ADR-030 before persistence/writer |
+
+Direct and mediated namespaces must remain distinct. Amount/date/name matches
+cannot prove continuity or deduplicate routes. Automatic upstream fallback is
+not proven by a direct fixed-Plaid route or mandated Plaid-only Connector;
+QMF-17 needs a truthful route-specific disposition, not another enabled origin.
+
+Official references checked on 2026-12-12:
+[Quiltt Plaid](https://www.quiltt.dev/integrations/connectivity/plaid) documents
+Sandbox enablement and separately Production bring-your-own keys, not this owned
+Sandbox's same-key verdict. [Plaid Link](https://plaid.com/docs/api/link/) defines
+server-issued Link tokens and server-side session results; actual Hosted Link or
+complete-event capability still needs verification before trusting callback data.
+Only Transactions/account observations are in scope; no Auth, Identity, payments,
+Enrich, paid refresh, production or public webhook ingress is selected.
+
+## Baseline and access checks
+
+Test agent baseline:
+`python -X utf8 -m unittest discover -s tests/repository -p test_plaid_sandbox_probe.py -v`
+exits0:8 tests/0.161s, no network. Existing assertions are preserved.
+
+Root decrypted the existing Plaid configuration in memory and authenticated a
+read-only `/institutions/get_by_id` request to `https://sandbox.plaid.com`, pinned
+version2020-09-14 and public synthetic institution ins_109508. Authentication
+passed; no Item was created and no financial record read in this first check.
+No replacement keys are required for that direct route. An initial loader used
+base64 for the hex-encoded PowerShell DPAPI payload and failed closed; correcting
+the encoding succeeded. That failed local decoding was not an invalid-key or
+provider failure and caused no network request. No secret/ciphertext/hash printed.
+
+Browser automation could not initialize: CUA getState and the independent native
+runtime both returned `failed to write kernel assets: The system cannot find the
+path specified. (os error 3)`. One documented CUA reset/reinitialization produced
+the same error. No page, existing session or Dashboard setting was accessed;
+there is no evidence of a bad Quiltt login. No hidden browser fallback, arbitrary
+app repair or new secret request is made. Full hosted/same-key verification needs
+working browser access; documentation alone cannot pass PLD-02/03/09.
+
+## Implementation plan / current scope
+
+1. Harden the existing opt-in disposable probe and test actual fail-closed paths.
+2. Read the existing encrypted local pair without echoed prompts or plaintext
+   files; preserve ordinary hidden interactive mode only with a real TTY.
+3. Freeze the intended source; run one bounded direct synthetic Item probe and
+   verify removal/rejected-token outcome, with minimized receipts only.
+4. Record separate direct/Quiltt/same-key verdicts and the actual partial matrix.
+5. Resolve ADR-030 before long-lived persistence, and restore browser access for
+   hosted proofs. Then implement the full route-specific application adapters,
+   selected account acquisition, canonical persistence, API/UI and lifecycle.
+
+## Contracts, migration and rollback
+
+Current changes affect only the operator diagnostic probe, its repository tests
+and documentation. No database migration, API endpoint, public client, runtime
+route, consent or financial fact changes. Rollback is reverting the probe changes;
+it must not reset a database or alter an unrelated Item/Profile. Each actual
+disposable Item must be independently removed; ambiguous issuance/exchange cannot
+be falsely reported as `not_needed`, blindly retried or counted as cleaned.
+
+## Acceptance matrix and limitations
+
+| Requirement | Current result |
+|---|---|
+| PLD-01 direct supplied-key capability | Actual one-Item create/exchange/read, exact numeric observations and confirmed removal/rejected access passed; negative safety cases are fixtures, not fabricated hosted errors |
+| PLD-02 Quiltt-Plaid hosted route | not_run; browser runtime unavailable, no upstream/import/UI proof |
+| PLD-03/09 same supplied keys through Quiltt | unverified, not verified_unsupported; current private configuration not observed |
+| PLD-04/05 and HIST-01/02 | Canonical route adapter, persistence, revisions, selection and generation-bound coverage not implemented by a raw probe |
+| PLD-06/07/08 and PRIV-01 | Full direct route RLS/consent/race/worker/privacy/migration/browser regressions not yet run |
+| QMF-01–18 / PROV-01 | Partial direct fixed-origin/cleanup observations only; no complete route parity/fallback or mediated capability conclusion |
+
+No green probe or earlier P2-39/P2-38 counts establish P2-25 completion.
+No production rights, real bank data, paid product, new ingress, additional
+infrastructure, load test, shared activation or deployment is claimed.
+
+## Documentation impact assessment
+
+| Trigger | Document / action | State |
+|---|---|---|
+| Real credential lifecycle departure | ADR-030 bounded direct Item custody proposal | proposed; maintainer decision before affected persistence |
+| Safer probe/input/cleanup and current access evidence | scripts README, provider Plaid notes and this report/receipt | update with actual results |
+| New selected task and incomplete status | Phase02 manifest/README, roadmap and public progress description | in_progress, no new acceptance/checkpoint |
+| Full adapter/public/API/storage behavior | gateway/source/ingestion/access/threat/retention/privacy contracts and generated client | deferred to affected implementation, no false present capability |
+
+## Rolling-wave planning assessment
+
+Roadmap, Phase02 reconciliation and current52-step manifest were inspected at
+base d0a26ea. After explicit P2-39 acceptance:27 completed,24 pending,1 preliminary
+in_progress. Starting P2-25 gives27 completed,23 pending,2 in_progress; no new step
+is accepted. The mandatory denominator/percentage remains unapproved/null, so
+neither50% nor75% is inferred. Phase03 broader authoring retains its maintainer
+deferral; current delivery-register follow-ups and provisional Phase03 design are
+preserved. Phase04 predictive planning remains its existing separate proposal;
+this task implements neither future phase. No duplicate pack or scheduler.
+
+## Handoff
+
+Continue this same task after the concrete custody decision and working hosted
+browser access. Recheck the actual current key/configuration and real provider
+capabilities rather than treating historic configuration as import evidence.
+The direct disposable capability is now verified; do not repeat acquisition
+merely to replace hosted/application evidence. Next implement the affected full
+integration only after its concrete decision, and perform the actual owned hosted
+verification when browser access works. P2-52 retains independent Phase02 review/acceptance.
+
+## R1 source-bound capability result — 2026-12-12 America/New_York
+
+Implemented/tested probe source: `6f7a93e3e41e4d9d64291f87689e9d51b157cb06`.
+[Minimized capability receipt](P2-25_CAPABILITY_EVIDENCE.json) binds the probe,
+existing shared DPAPI primitive and dedicated tests by normalized source hashes.
+UTC observation2026-12-13T04:38:33 is December12 in the client's time zone.
+
+| Command / observation | Actual result |
+|---|---|
+| Existing local Python `-X utf8 -m unittest discover -s tests/repository -p test_plaid_sandbox_probe.py -v` | exit0;27 tests/0.353s, zero skips. Independent peer repeat27/0.527s also passes |
+| Existing Ruff `check scripts/probe-plaid-sandbox.py tests/repository/test_plaid_sandbox_probe.py` | exit0 |
+| `python scripts/probe-plaid-sandbox.py --synthetic-disposable --use-local` | exit0/6.078s; actual direct Sandbox credential+synthetic Item create/exchange,14 accounts/18 unknown balance fields,16 additions/0 modifications/0 removals in1 complete page |
+| Owned `/item/remove`, then `/accounts/get` | removal confirmed and ITEM_NOT_FOUND; old token rejected, passed=true; no Item token persisted, stderr empty |
+| Existing Quiltt DPAPI loader + `check_access` on a fresh absent Profile | invalid credential401/current key404; no Profile listing/creation, financial data read or mode/configuration claim |
+| `python scripts/check_repository.py --syntax` | exit0;1235 text files, no findings at that checkpoint |
+
+The actual direct command was run once at the frozen source; it is not a hosted
+Link flow, canonical database import or complete history/freshness proof. No
+transaction payload, account/provider identifier, token, credential value or
+credential hash is retained in the receipt. Its hashes identify source files only.
+Default provider/worker activation and shared review/synthetic release are unchanged.
+
+Changes add19 meaningful tests to the previous8: ambiguous mutation disposition,
+input echo refusal, bounded error/success bodies, strict DPAPI custody metadata,
+HEX/UTF16LE-or-UTF8 parsing, duplicate/nonfinite/extra fields, missing/oversized/
+nonregular/linked/replaced files and minimized foreign-user failures. Real keys
+were accessed only by the root's authorized actual probes; tests use fake decrypt.
+
+The optional whole-application Build Kit acceptance check was reported honestly:
+12 incomplete/failed checklist items,0 unreported. Full Link, durable custody,
+repair, canonical delta persistence, webhook/freshness, hosted browser and two
+application-persona journeys are not implemented by this probe. That verdict is
+not27 failing unit tests and does not invalidate the actual disposable receipt.
+The checklist also flags historical user-supplied credentials in this conversation;
+no new credential was exposed by these changes. Prior credential-exposure hygiene
+remains a known follow-up, not a claim of Production readiness or a new local leak.
+
+The root's first broader repository run found two harness errors: the new checkout
+lacked the local `.venv` path expected by test_ci_controls. Adding PATH alone did
+not fix the checkout-relative interpreter. A junction now reuses the existing
+installed environment; no packages/configuration were installed or changed. The
+original failed runs (191 collected,2errors,21platform/tool skips) are preserved
+here rather than relabeled as probe regressions or passes. Repeat outcome below.
+
+## Final local verification and format-only R2 checkpoint — 2026-12-12
+
+Current tested source: `aa22f47a0d3146bab60460eded6855d7ca967dd0`. The changed-file
+CI formatting gate correctly rejected the two historically unformatted scripts;
+no exemption/baseline was expanded. Ruff formatted only the two allocated files.
+An explicit `ast.dump(..., include_attributes=False)` comparison to6f7a93e proves
+identical executable AST for both. Focused tests repeat27/0.310s/zero skips, Ruff
+check and `format --check --output-format concise` all exit0 at this source.
+
+Actual fixed-origin disposable probe repeated at that exact frozen source exits0
+in8.750s:14 accounts,48 additions,0 modifications/removals,1complete page,18unknown
+balance fields, confirmed Item removal and subsequent ITEM_NOT_FOUND. Stderr is
+empty. [Current receipt](P2-25_CAPABILITY_EVIDENCE.json) binds aa22f47 and source
+file hashes; [R1 receipt](P2-25_CAPABILITY_R1_EVIDENCE.json) preserves the earlier
+16-addition result unchanged. Both owned Items were individually removed; neither
+token was persisted. Different initial counts are observed readiness/fixture
+variation, not a claim of complete historical coverage or a change in money math.
+The current Quiltt auth receipt explicitly labels its Dashboard-mode proof as
+historical; this invocation did not access Dashboard or verify current config.
+
+The broader repository command was repeated with the existing dependency
+environment linked at the checkout's expected `.venv`: exit0,191collected,170run
+successfully,21existing platform/tool-conditional skips/8.803s. This is honestly
+Windows-scoped evidence, not a zero-skip native integration or Python backend/PG
+regression. Earlier missing-checkout-venv errors remain recorded above. No test
+assertion or skip rule was changed; no dependencies were installed.
+
+P2-25 remains in_progress, with the concrete ADR-030 question still pending. All
+authorized independent capability hardening and actual disposable checks at this
+checkpoint are done. Runtime/migrations/financial pipeline/API/frontend remain
+unchanged. No source push/main merge, Actions, load test or deployment occurred.
+
+Final metadata validation exits0: safe YAML and existing `review-sync.generate`
+produce Phase2/checkpoint P2-39 with27completed/23pending/2in_progress; actual
+probe-input hashes and confirmed disposal match the current receipt. Repository
+syntax/hygiene scans1236 text files with no findings; diff whitespace passes.
+Snapshot validation is local only. Subsequent metadata changes do not alter
+the tested aa22f47 probe. Pending decision remains unanswered at this checkpoint.

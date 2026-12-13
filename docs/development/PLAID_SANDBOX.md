@@ -1,6 +1,6 @@
 # Plaid sandbox investigation
 
-This is an opt-in development probe for P0-09 preliminary work. It is not a
+This is an opt-in development probe for P0-09/P2-25 capability work. It is not a
 product adapter, banking connection UI or deployment command. Current public
 review remains synthetic and unchanged. Read the
 [provider evidence](../providers/plaid.md) and
@@ -16,8 +16,10 @@ Let Codex manage its OAuth storage; never copy callback codes or tokens into a
 report. If a callback listener times out, a fresh login is required; never replay
 a consumed callback. See [Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
 
-Only the registered tools' metadata was read in this run. Build Kit workflow and
-Dashboard tools are not a transport for the real Sandbox calls below. A fresh
+At the original P0-09 checkpoint only registered tools' metadata was read. During
+P2-25 the Build Kit workflow and implementation/acceptance guidance were consulted;
+that is not proof of full integration, a completed interview or private Dashboard
+configuration. Build Kit guidance is not a transport for the real Sandbox calls below. A fresh
 client/catalog load may be needed before new tools become callable in this chat;
 do not claim a workflow or Dashboard setting was checked from a tool listing.
 Existing FinCopilot architecture/security/dependency gates still govern work;
@@ -33,8 +35,24 @@ From the existing installed Python3.12 workspace:
 
 The command prompts without echo for client ID and **Sandbox** secret. Input is
 kept in memory, not argv, environment, source or a persistent credential file.
+It refuses non-TTY input and a `getpass` echo fallback before any network request.
 Never enter a production secret. Do not paste new credentials into chat. Rotate
 any secrets previously exposed through chat using the provider's Dashboard.
+
+For the existing protected fixture on this Windows account, use:
+
+```powershell
+.venv/Scripts/python.exe scripts/probe-plaid-sandbox.py --synthetic-disposable --use-local
+```
+
+This reads only `~/FinCopilot/.env.plaid-sandbox.dpapi.private.json`. It validates
+the bounded regular file, exact version/provider/Sandbox metadata, HEX DPAPI
+CurrentUser payload and inner `PLAID_ENV=sandbox` configuration. Decryption reuses
+the existing protected primitive, only in memory; it writes no plaintext file,
+environment variable or secret to output. Missing/corrupt/foreign-user custody,
+links and unsupported formats fail closed before a request. Do not transfer the
+machine-bound ciphertext as a substitute for an approved server-side handoff.
+This does not persist an Item access token or adopt the proposed ADR-030 policy.
 
 The endpoint, API version, test institution and allowed paths are fixed. Proxies
 and redirects are disabled; TLS verification stays enabled. The probe checks
@@ -67,5 +85,8 @@ fall back to production to work around an error.
 Security tests cover foreign endpoint/query/credential-override rejection, closed
 error output, exact decimal parsing, cleanup after a read failure, failed cleanup
 and unrelated-error rejection, pagination mutation recovery and page limits.
+Additional P2-25 checks cover ambiguity before creation/exchange, input echo
+refusal, oversized success/error bodies, and the protected local-fixture reader
+with fake decryption. No test fixture is a working credential or hosted connection.
 These deterministic tests supplement actual sandbox evidence; they are not a
 successful provider experiment by themselves.
