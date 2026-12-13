@@ -1,9 +1,11 @@
 # ADR-030 — Direct Plaid Sandbox Item credential custody
 
-Status: **Proposed; maintainer decision pending.** Date: 2026-12-12.
+Status: **Accepted for Sandbox by the maintainer on 2026-12-13.** Proposed: 2026-12-12.
 Scope: P2-25 direct Plaid Sandbox, synthetic records and existing read-only
-financial-data permissions only. This proposal is not an accepted retention
-policy, activation, deployment or provider experiment result.
+financial-data permissions only. Maintainer: «Да, принимаю ADR-030 для Sandbox.
+Продолжай P2-25 с субагентами. Нагрузочные тесты пока оставляем отложенными».
+This accepts the bounded credential contract below, not activation, deployment,
+provider experiment results, task completion or a Production retention policy.
 
 ## Concrete problem and decision boundary
 
@@ -30,7 +32,7 @@ existing encryption primitive is reusable; its former purpose and retention
 authority cannot silently be broadened. A Plaid Item must not be represented as
 a Quiltt Profile or borrow a Profile-wide session contract.
 
-The concrete proposed extension is **backend-only, purpose-bound custody of a
+The accepted extension is **backend-only, purpose-bound custody of a
 direct Plaid Sandbox Item token for current authorized acquisition, followed by
 cleanup-only escrow when that authority ends**. The maintainer decision is
 required by [AGENTS.md §12](../../AGENTS.md#12-review-escalation-and-phase-closure)
@@ -39,7 +41,7 @@ criticality alone is not an additional step-review gate. Ordinary adapter,
 normalization and already-approved canonical pipeline work does not require a
 second approval merely because this proposal exists.
 
-## Proposed bounded contract
+## Accepted bounded contract
 
 ### Identity, authority and storage
 
@@ -135,7 +137,7 @@ second approval merely because this proposal exists.
 
 ## Explicit exclusions
 
-This decision would not authorize Production, real customer/bank data, paid
+This decision does not authorize Production, real customer/bank data, paid
 products, unsolicited refresh, Auth, Identity, account-number collection,
 payments, external AI/enrichment processing, a new webhook receiver/ingress,
 public callback deployment, additional infrastructure or shared runtime changes.
@@ -153,18 +155,20 @@ Quiltt Session custody and its existing repair boundary remain separate.
    one bounded run, keep its token only in memory and remove it with actual
    cleanup evidence. This can prove direct supplied-key capability; it does not
    complete persistent application integration, restart recovery or ongoing sync.
-2. **Proposed operational Sandbox custody.** Apply the contract above to support
-   authorized repeat acquisition and real application lifecycle tests. It requires
-   the maintainer's explicit decision before this new credential contract is used.
+2. **Accepted operational Sandbox custody.** Apply the contract above to support
+   authorized repeat acquisition and real application lifecycle tests. The maintainer explicitly accepted
+   this bounded option on 2026-12-13; the implementation must prove its controls.
 
-If accepted, implement the smallest additive custody/binding writers, current
+Implement the smallest additive custody/binding writers, current
 authority checks and worker integration, with exact cross-binding/generation
 ciphertext negatives; revoked queued work; uncertain mutations; rotation;
 cleanup-only operation restrictions; export/erasure and protected-restore tests.
 Retain sanitized source-bound receipts and verify owned remote cleanup. A green
-test or this proposed ADR alone is not approval, actual provider evidence,
+test or this decision alone is not actual provider evidence,
 P2-25 completion, phase acceptance or deployment authorization.
 
-Until a decision is recorded, this document changes no accepted requirement or
-runtime. Independent in-scope capability and contract work can continue without
-claiming that ongoing Item-token custody has been approved.
+The maintainer's explicit decision authorizes the bounded contract for P2-25
+implementation. All required actual acquisition/cleanup, financial, access and
+privacy checks remain mandatory; no further step approval is required solely
+because the approved implementation handles a credential. Load remains deferred.
+Recording acceptance alone changes no runtime or shared environment.

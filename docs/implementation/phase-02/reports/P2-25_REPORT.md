@@ -2,13 +2,15 @@
 
 ## Status and review
 
-Status: in_progress — capability audit and disposable direct probe only; the
-full direct and Quiltt application integration is not complete.
+Status: in_progress — direct transport, credential kernel, bank normalization and
+owned capability checks; full direct and Quiltt application integration is incomplete.
 Closure mode: none. The maintainer accepted P2-39/ADR-029 and requested continued
 Phase02 development on 2026-12-12. Load/1M remains explicitly deferred.
-The concrete ongoing Item-credential decision is proposed in
-[ADR-030](../../../decisions/ADR-030-sandbox-plaid-item-custody.md); neither this
-report nor a successful probe accepts that proposal, the task or the phase.
+The maintainer explicitly accepted [ADR-030](../../../decisions/ADR-030-sandbox-plaid-item-custody.md)
+for Sandbox on 2026-12-13 and assigned continued P2-25 with subagents. The
+credential decision is resolved. Historical pending checkpoints below retain
+their original evidence; current continuation is recorded in the final addendum.
+Task/phase completion, activation and deployment remain separate.
 
 ## Git, selection and environment
 
@@ -247,3 +249,49 @@ probe-input hashes and confirmed disposal match the current receipt. Repository
 syntax/hygiene scans1236 text files with no findings; diff whitespace passes.
 Snapshot validation is local only. Subsequent metadata changes do not alter
 the tested aa22f47 probe. Pending decision remains unanswered at this checkpoint.
+
+## Authorized ADR-030 continuation — 2026-12-13
+
+The maintainer accepted the bounded Sandbox Item-custody contract and explicitly
+requested P2-25 with subagents; load remains deferred. Resume base3df92e4, same
+clean task worktree/branch and existing dependencies. Root owns integration,
+shared contracts/API/migrations/docs and actual external runs; isolated new-file
+streams own token custody, direct transport/delta contracts and integration tests.
+No parallel shared migration or generated-client edits. Former pending-decision
+checkpoints are superseded; browser availability must be rechecked rather than
+assuming its earlier failure persists. Exactly P2-25 continues, no other step.
+
+### Implemented independent server foundations
+
+The resumed work adds default-off `providers/plaid.py`, protected
+`plaid_custody.py` and pure `plaid_normalization.py`, each with isolated unit
+tests. Root adds the actual opt-in `verify-plaid-sandbox-client.py` bridge and its
+cleanup/input tests. See the [integration contract](../../../architecture/PLAID_SANDBOX_INTEGRATION.md).
+No database/API/frontend/runtime activation is hidden in these modules.
+
+Peer review found and corrected two credential-kernel defects before activation:
+current proofs now pin state+tombstone as well as binding/revision, and counter
+exhaustion/lost key cannot prevent immediate local denial/quarantine. Transport
+review also rejects ambiguous duplicate delta/session/account identities and
+separates actual Item-not-found from Sandbox Item-expired; an expired token is
+not removal proof. Malformed successful mutation responses remain unknown.
+These are new tests/fixes, not waived security gates.
+
+Current browser retry on2026-12-13 still fails initialization with the same
+kernel-assets path error. Desktop attachment remains update-suspended. Existing
+shared review has six healthy services; native test VM has about3GB free disk
+and4.3GB available memory. Only existing dependencies/disposable verification
+resources may be reused. No resizing, new listener, shared realm/provider setting
+or load/capacity test is introduced.
+
+Actual SQL audit identifies a coordinated remaining integration: source bindings
+currently require Profile FK; generic writers and per-page sync commits cannot
+safely be widened to pretend an Item is a Profile or promote a partial cursor.
+The direct association, atomic durable batch, current-source lock, privacy erase/
+export/restore hooks and actual authorized API/UI stay explicit not_implemented.
+Migration0054 is reserved conceptually, not created. No PostgreSQL/RLS/durable
+restart claim follows from pure proofs or ephemeral ciphertext serialization.
+
+Validation plan at this checkpoint: freeze source, run current full Python CI on
+the existing native dependencies, actual new-client disposable verification and
+strict source-bound sanitized receipts. Results are recorded below when observed.

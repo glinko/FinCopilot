@@ -559,7 +559,7 @@
     "P2-35": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-36": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-25": "In progress: direct supplied-key Sandbox disposable Item read and verified removal pass at aa22f47;27 focused tests pass. Persistent application integration and Quiltt-Plaid/same-key proofs remain incomplete. Limited Item custody is proposed in ADR-030; current browser tooling is unavailable.",
+    "P2-25": "In progress: ADR-030 accepted for Sandbox; default-off direct transport, volatile complete-update staging, private token kernel and shared exact bank normalization are implemented. Durable SQL/source/import and hosted direct/Quiltt UI evidence remain incomplete. Existing disposable capability receipt remains source-bound.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-38": "Verified L0/L1 identity/enrollment/delivery boundaries and actual separately manually scoped management authority. Current browser, canonical subject/instance, exact scope/capability, transaction revocation and full restored-grant quarantine are verified. No public management writer or actual external delivery/provider activation.",
     "P2-39": "Maintainer-accepted verified owned capture and narrow ADR-029 email-contact semantics. Frozen36c8077 passes2079 Python/zero skips,20 Node contracts, actual capture/issuer and unchanged full browser regression. Secret checks and cleanup pass; historical failures are preserved.",
@@ -1032,7 +1032,7 @@
     ],
     "P2-25": [
       "This is raw direct capability, not a hosted Link/canonical import/application UI or complete history test.",
-      "ADR-030 proposes backend-only Item credential lifecycle; no persistent token contract is approved by a passing probe.",
+      "Accepted ADR-030 permits bounded backend-only Item credential lifecycle. The new kernel is not yet an operational SQL store or a verified worker/restore integration.",
       "Browser automation cannot initialize; Quiltt-Plaid and same supplied keys remain unverified, not verified_unsupported.",
       "No Production, paid products, new ingress, shared activation, load test or deployment."
     ],
