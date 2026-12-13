@@ -103,3 +103,11 @@ catalog/canonical transport checks, then requires issuer restore and complete
 component removal before the unchanged six-service browser baseline. Default mode
 is unchanged. Both cases must pass for a successful carrier; the ordering change
 does not bypass a baseline failure or supply identity/tenant authority.
+
+P2-39 normal verification means actual issuer action completion, stable issuer
+subject and no implicit tenant membership. A normal callback is checked if it
+occurs; requiring a new user's password/BFF admission/repeat login belongs to
+P2-42 and is not an extra capture gate. The owned fixture may fill only fields
+actually presented by its genuine issuer. It may never invent credentials or set
+verification administratively. Existing complete legacy OIDC/financial regression
+remains mandatory, and real MR-04/MR-05 results retain their required decision.

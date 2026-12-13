@@ -420,16 +420,10 @@ def summary():
             "capture_alone": "unverified_and_unenrolled",
             "wrong_capture_scope": "denied",
             "tampered_action": "rejected_without_verification",
-            "normal_verification": "verified_without_membership",
+            "normal_verification": "email_verified_without_membership",
             "primary_action_email_verified": True,
-            "primary_action_local_admission": True,
-            "primary_action_page": "application_today",
-            "primary_completion_flow": "confirmation_then_callback",
-            "registration_credentials_filled": True,
-            "registration_credentials_submitted": True,
-            "password_credential_present": True,
-            "primary_signin_form": "username_password",
-            "repeat_login": "same_uuid_without_membership",
+            "primary_action_local_admission": False,
+            "primary_action_page": "issuer_confirmation",
             "reused_action": "already_verified_without_new_membership",
             "resend_cooldown": "new_message_denied",
             "old_action_after_resend": "verified",
@@ -477,6 +471,8 @@ def test_default_identity_carrier_is_opt_in_and_minimized_observations_preserve_
     # rewritten into a passed issuer-invalidation guarantee.
     assert actual["observations"]["old_action_after_resend"] == "verified"
     assert actual["observations"]["another_browser"] == "confirmation_then_verified"
+    # Contact verification does not itself require fresh-principal app admission.
+    assert actual["observations"]["primary_action_local_admission"] is False
 
 
 @pytest.mark.parametrize(
@@ -496,15 +492,9 @@ def test_default_identity_carrier_is_opt_in_and_minimized_observations_preserve_
         "primary_bool_int",
         "primary_bool_string",
         "primary_page",
-        "primary_flow",
+        "future_signup_gate",
         "primary_missing",
         "primary_unverified",
-        "primary_incomplete_page",
-        "registration_filled_int",
-        "registration_submission_false",
-        "password_credential_string",
-        "password_credential_absent",
-        "primary_signin_form_private",
     ],
 )
 def test_only_complete_closed_primitive_capture_evidence_can_leave_private_pipes(mutation):
@@ -538,32 +528,20 @@ def test_only_complete_closed_primitive_capture_evidence_can_leave_private_pipes
         value["observations"]["primary_action_local_admission"] = "false"
     elif mutation == "primary_page":
         value["observations"]["primary_action_page"] = marker
-    elif mutation == "primary_flow":
-        value["observations"]["primary_completion_flow"] = marker
+    elif mutation == "future_signup_gate":
+        value["observations"]["password_credential_present"] = True
     elif mutation == "primary_missing":
-        del value["observations"]["primary_completion_flow"]
-    elif mutation == "primary_unverified":
-        value["observations"]["primary_action_email_verified"] = False
-    elif mutation == "primary_incomplete_page":
-        value["observations"]["primary_action_page"] = "issuer_confirmation"
-    elif mutation == "registration_filled_int":
-        value["observations"]["registration_credentials_filled"] = 1
-    elif mutation == "registration_submission_false":
-        value["observations"]["registration_credentials_submitted"] = False
-    elif mutation == "password_credential_string":
-        value["observations"]["password_credential_present"] = "true"
-    elif mutation == "password_credential_absent":
-        value["observations"]["password_credential_present"] = None
+        del value["observations"]["primary_action_email_verified"]
     else:
-        value["observations"]["primary_signin_form"] = marker
+        value["observations"]["primary_action_email_verified"] = False
     with pytest.raises(IDENTITY.S.StackError) as error:
         IDENTITY.validated_capture_summary(value)
     reflected = marker in str(error.value)
     assert not reflected, "Minimized evidence failure reflected private content"
 
 
-@pytest.mark.parametrize("subject_state", ["password", "other_credential", "absent"])
-def test_embedded_issuer_observation_reads_only_credential_metadata_and_projects_one_boolean(
+@pytest.mark.parametrize("subject_state", ["present", "absent"])
+def test_embedded_issuer_observation_never_reads_or_mutates_user_credentials(
     monkeypatch, capsys, subject_state
 ):
     import urllib.request
@@ -572,7 +550,7 @@ def test_embedded_issuer_observation_reads_only_credential_metadata_and_projects
 
     subject = str(uuid4())
     username = "capture-" + uuid4().hex
-    marker = "private-unit-password-hash-or-credential-content"
+    marker = "private-unit-unprojected-issuer-detail"
     observed = []
 
     class Response:
@@ -606,18 +584,16 @@ def test_embedded_issuer_observation_reads_only_credential_metadata_and_projects
                 return Response(
                     []
                     if subject_state == "absent"
-                    else [{"id": subject, "username": username, "emailVerified": False}]
+                    else [
+                        {
+                            "id": subject,
+                            "username": username,
+                            "emailVerified": False,
+                            "detail": marker,
+                        }
+                    ]
                 )
-            assert url.endswith("/users/" + subject + "/credentials")
-            return Response(
-                [
-                    {
-                        "type": "password" if subject_state == "password" else "otp",
-                        "secretData": marker,
-                        "credentialData": marker,
-                    }
-                ]
-            )
+            raise AssertionError("Issuer observation requested an unapproved path")
 
     monkeypatch.setattr(urllib.request, "build_opener", lambda *handlers: Opener())
     monkeypatch.setattr(
@@ -642,22 +618,20 @@ def test_embedded_issuer_observation_reads_only_credential_metadata_and_projects
     exec(compile(HARNESS.ADMIN_CLIENT, "<owned-issuer-observation>", "exec"), {})
     output = capsys.readouterr()
     reflected = marker in output.out or marker in output.err
-    assert not reflected, "Credential metadata escaped the private projection"
+    assert not reflected, "Unprojected issuer data escaped the private response"
     result = json.loads(output.out)
     assert result == {
         "ok": True,
         "subject": None if subject_state == "absent" else subject,
         "email_verified": None if subject_state == "absent" else False,
-        "password_credential_present": (
-            None if subject_state == "absent" else subject_state == "password"
-        ),
     }
     assert output.err == ""
-    assert len(observed) == (4 if subject_state == "absent" else 5)
+    assert len(observed) == 4
+    assert not any("/credentials" in url for method, url in observed)
 
 
 @pytest.mark.parametrize("state_kind", ["valid", "extra_secret", "integer", "null", "absent_bool"])
-def test_private_issuer_state_refuses_unprojected_or_inconsistently_typed_credential_metadata(
+def test_private_issuer_state_refuses_unprojected_or_inconsistently_typed_verification_state(
     tmp_path, monkeypatch, state_kind
 ):
     current = instance(tmp_path)
@@ -669,16 +643,15 @@ def test_private_issuer_state_refuses_unprojected_or_inconsistently_typed_creden
         "ok": True,
         "subject": subject,
         "email_verified": True,
-        "password_credential_present": False,
     }
     if state_kind == "extra_secret":
-        state["secretData"] = "private-unit-credential-content"
+        state["detail"] = "private-unit-unprojected-issuer-detail"
     elif state_kind == "integer":
-        state["password_credential_present"] = 1
+        state["email_verified"] = 1
     elif state_kind == "null":
-        state["password_credential_present"] = None
+        state["email_verified"] = None
     elif state_kind == "absent_bool":
-        state.update(subject=None, email_verified=None)
+        state["subject"] = None
 
     def admin(operation, **fields):
         assert operation == "observe" and fields == {"username": username}

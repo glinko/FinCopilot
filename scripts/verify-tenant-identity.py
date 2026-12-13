@@ -173,8 +173,7 @@ def validated_capture_summary(value):
         "capture_alone": {"unverified_and_unenrolled"},
         "wrong_capture_scope": {"denied"},
         "tampered_action": {"rejected_without_verification"},
-        "normal_verification": {"verified_without_membership"},
-        "repeat_login": {"same_uuid_without_membership"},
+        "normal_verification": {"email_verified_without_membership"},
         "reused_action": {"rejected", "already_verified_without_new_membership"},
         "resend_cooldown": {"new_message_denied"},
         "old_action_after_resend": {"verified", "not_verified"},
@@ -198,21 +197,10 @@ def validated_capture_summary(value):
             "issuer_other",
             "unexpected_origin",
         },
-        "primary_completion_flow": {
-            "direct_callback",
-            "confirmation_then_callback",
-            "continue_then_callback",
-            "authenticated_navigation",
-            "explicit_signin",
-        },
-        "primary_signin_form": {"username_password", "password_only", "not_present"},
     }
     boolean_observations = {
         "primary_action_email_verified",
         "primary_action_local_admission",
-        "registration_credentials_filled",
-        "registration_credentials_submitted",
-        "password_credential_present",
     }
     transport = {
         "wrong_authority_denied",
@@ -248,8 +236,8 @@ def validated_capture_summary(value):
         assert value["passed"] is True
         assert set(value["observations"]) == set(allowed) | boolean_observations
         assert all(value["observations"][key] in choices for key, choices in allowed.items())
-        assert all(value["observations"][key] is True for key in boolean_observations)
-        assert value["observations"]["primary_action_page"] == "application_today"
+        assert value["observations"]["primary_action_email_verified"] is True
+        assert type(value["observations"]["primary_action_local_admission"]) is bool
         assert set(value["transport_checks"]) == transport
         assert all(value["transport_checks"][key] is True for key in transport)
         assert set(value["remaining_checks"]) == remaining

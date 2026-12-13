@@ -426,3 +426,34 @@ confirmation/resend/remaining success or complete2070 suite is claimed. A minima
 JS-only follow-up reports known form/field counts and fixed failure reason through
 the already sanitized stage channel, without expanding the evidence schema or
 recording inputs. Current Node22 tests cover those fixed failure reasons.
+
+### Assigned-scope correction and P2-42 handoff
+
+R6 actually reports `registration counts 1/1/0/0 password missing`, exits1 after
+224.21s, and passes independent capture-era log/component/controller cleanup.
+Its owned form presents username/email but no password/confirmation fields.
+[Preflight evidence](P2-39_L1_PREFLIGHT_EVIDENCE.json) preserves R5/R6, source
+bindings, original failure exits and log hashes; neither is relabeled as a pass.
+
+Exact assignment audit confirms P2-39 does NOT own MR-01/R2-EMAIL-01 or full new
+email/password signup/login/repeat-login; P2-42 does. The implementer introduced
+those extra conditions into the carrier and they must not become project gates.
+This is correction to the assigned scope, not waiver of a mandatory test. Preserve
+all assigned MR-03/04/05/06/09/11/14/15/16/17/18 and R2-GUARD-01 requirements.
+
+The corrected fixture fills/checks only known fields actually presented by the
+genuine issuer, never fabricates password/verification/claims or uses admin writes
+for a user. Genuine primary action must still verify email, retain the exact
+issuer subject and zero memberships. Capture alone remains unverified,401/no
+local principal. An actual callback, if offered normally, is checked; a fresh
+password/BFF login is not required by P2-39. Unchanged default full OIDC/financial
+baseline stays mandatory. Password metadata reads and future-only signup/login
+success gates were removed. P2-42 must reconcile the observed password-free form
+before claiming its own full email/password implementation.
+
+Current scope-corrected local checks:273 focused Python cases pass1.52s,20 Node
+contracts pass262.87ms; Ruff/format pass. Peer inventory is2063 full unit cases,
+collection only. The next source-bound functional-first carrier must complete all
+assigned real verifier/transport cases and the unchanged baseline, then actual
+full2063 Python CI. Native MR-04/MR-05 semantics remain an unresolved observation,
+not relaxed by this scope correction. No P2-42 completion or actual delivery claim.

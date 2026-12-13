@@ -98,3 +98,13 @@ Traceability: USR-02, OPD-06 (draft).
 Own captured email signup/verification/recovery/contact-change and applicable USR-02 identity/linking cases; preserve immutable identity, last working method, current tenant restrictions and explicitly labeled L1 evidence. MAIL-01 real delivery remains separately tracked.
 
 Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.
+
+## P2-39 fixture handoff — 2026-12-12
+
+Owned R6 at `0b51b1320f0ee4a5e1235af8b18687a5165c86e0` observes one username and
+email field, no password/confirmation fields in the configured genuine registration
+form. Earlier actual issuer email verification succeeds; fresh password/BFF login
+is not established by capture. Reconcile this fixture-specific configuration and
+select/prove the genuine email/password flow before P2-42 implementation claims.
+Legacy username compatibility is not proof of passworded new registration.
+This does not weaken P2-42 criteria, implement it or reopen accepted predecessors.

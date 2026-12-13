@@ -6,19 +6,16 @@ import { basename, dirname, isAbsolute, join } from "node:path";
 const ACTION_PATH = "/realms/fincopilot-dev/login-actions/action-token";
 const QUERY_FIELDS = new Set(["key", "client_id", "tab_id", "client_data", "execution", "auth_session_id"]);
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const PROBE_STAGES = new Set(["begin", "capture_only", "tampered", "verified", "repeat_login", "reused", "resend", "resend_old", "another_browser", "expiry", "transport", "remaining", "cleanup", "complete"]);
+const PROBE_STAGES = new Set(["begin", "capture_only", "tampered", "verified", "reused", "resend", "resend_old", "another_browser", "expiry", "transport", "remaining", "cleanup", "complete"]);
 const OBSERVATIONS = {
   capture_alone: ["unverified_and_unenrolled"], wrong_capture_scope: ["denied"],
-  tampered_action: ["rejected_without_verification"], normal_verification: ["verified_without_membership"],
-  repeat_login: ["same_uuid_without_membership"], reused_action: ["rejected", "already_verified_without_new_membership"],
+  tampered_action: ["rejected_without_verification"], normal_verification: ["email_verified_without_membership"],
+  reused_action: ["rejected", "already_verified_without_new_membership"],
   resend_cooldown: ["new_message_denied"], old_action_after_resend: ["verified", "not_verified"],
   another_browser: ["confirmation_then_verified", "confirmation_without_verification", "verified_without_confirmation", "not_verified"],
   expired_action: ["rejected_without_verification"],
   primary_action_email_verified: [true, false], primary_action_local_admission: [true, false],
   primary_action_page: ["application_today", "application_login", "application_callback", "application_other", "issuer_confirmation", "issuer_info", "issuer_login", "issuer_restart", "issuer_error", "issuer_other", "unexpected_origin"],
-  primary_completion_flow: ["direct_callback", "confirmation_then_callback", "continue_then_callback", "authenticated_navigation", "explicit_signin"],
-  registration_credentials_filled: [true, false], registration_credentials_submitted: [true, false],
-  password_credential_present: [true, false], primary_signin_form: ["username_password", "password_only", "not_present"],
 };
 const TRANSPORT = ["wrong_authority_denied", "smtp_wrong_password_denied", "unknown_alias_denied", "oversized_message_denied", "smtp_capture_sent", "wrong_scope_denied", "smtp_capture_roundtrip", "expired_capture_denied", "internal_only", "no_host_ports"];
 const REMAINING = ["delay_bounded", "drop_unknown_no_capture", "failure_unavailable_no_capture", "rate_limit_bounded", "unknown_bounded_no_capture", "aggregate_attempt_budget_enforced", "concurrent_issue_bounded", "guess_budget_across_connections", "production_config_rejected_before_bind", "real_mode_unavailable_without_fallback"];
@@ -42,8 +39,7 @@ export function captureObservationEvidence(probeStage, complete, observations, t
   }
   if (complete) {
     check(probeStage === "complete" && Object.keys(safeObservations).length === Object.keys(OBSERVATIONS).length);
-    check(safeObservations.primary_action_email_verified === true && safeObservations.primary_action_local_admission === true && safeObservations.primary_action_page === "application_today");
-    check(safeObservations.registration_credentials_filled === true && safeObservations.registration_credentials_submitted === true && safeObservations.password_credential_present === true);
+    check(safeObservations.primary_action_email_verified === true);
     check(TRANSPORT.every(name => safeTransport[name] === true));
     check(REMAINING.every(name => safeRemaining[name] === true));
   }
@@ -99,36 +95,6 @@ export function validateVerificationUrl(value, issuer = "http://localhost:18080"
   } catch { throw failure(); }
 }
 
-export function validateOwnedLoginContinuation(value) {
-  try {
-    check(typeof value === "string" && value.length <= 16384 && !/[\u0000-\u0020\u007f]/.test(value));
-    const url = new URL(value, "http://localhost:18080");
-    check(!url.username && !url.password && !url.hash);
-    const allowed = new Set();
-    if (url.origin === "http://localhost:13000") {
-      check(["/api/auth/login", "/login", "/today"].includes(url.pathname));
-      if (url.pathname === "/api/auth/login") {
-        allowed.add("mode"); allowed.add("return_to");
-      }
-    } else {
-      check(url.origin === "http://localhost:18080");
-      check(["authenticate", "required-action", "restart"].some(path => url.pathname === "/realms/fincopilot-dev/login-actions/" + path));
-      for (const name of ["session_code", "execution", "client_id", "tab_id", "client_data", "skip_logout", "auth_session_id"]) allowed.add(name);
-      check(url.searchParams.get("client_id") === "fincopilot-bff");
-    }
-    const seen = new Set();
-    for (const [name, content] of url.searchParams) {
-      check(allowed.has(name) && !seen.has(name) && content.length > 0 && content.length <= 8192 && !/[\u0000-\u0020\u007f]/.test(content));
-      seen.add(name);
-    }
-    if (url.origin === "http://localhost:13000") {
-      check(!url.searchParams.has("mode") || url.searchParams.get("mode") === "login");
-      check(!url.searchParams.has("return_to") || url.searchParams.get("return_to") === "/today");
-    }
-    return url.href;
-  } catch { throw failure(); }
-}
-
 export function actionPageCategory(value, features = {}) {
   try {
     const url = new URL(value);
@@ -142,14 +108,6 @@ export function actionPageCategory(value, features = {}) {
     if (features.restart) return "issuer_restart";
     return features.info ? "issuer_info" : "issuer_other";
   } catch { return "unexpected_origin"; }
-}
-
-export function validateCredentialSubmission(body, expected) {
-  check(typeof body === "string" && Buffer.byteLength(body, "utf8") <= 65536);
-  const submitted = new URLSearchParams(body);
-  for (const [name, value] of Object.entries(expected)) {
-    check(typeof value === "string" && submitted.getAll(name).length === 1 && submitted.get(name) === value);
-  }
 }
 
 export async function fillCredentialFields(page, fields, diagnostic = () => {}) {
@@ -168,24 +126,6 @@ export async function fillCredentialFields(page, fields, diagnostic = () => {}) 
       throw failure();
     }
   }
-}
-
-function registrationAction(value) {
-  const action = new URL(value, "http://localhost:18080");
-  check(action.pathname === "/realms/fincopilot-dev/login-actions/registration");
-  const normal = new URL(action);
-  normal.pathname = "/realms/fincopilot-dev/login-actions/authenticate";
-  validateOwnedLoginContinuation(normal.href);
-  return action.href;
-}
-
-async function submitCredentials(page, action, selector, expected) {
-  // The body exists only in memory for this fixed issuer POST and is never
-  // returned, journaled, logged or included in an exception.
-  const posted = page.waitForRequest(request => request.method() === "POST" && request.url() === action, { timeout: 10000 });
-  const [request] = await Promise.all([posted, page.locator(selector).click()]);
-  check(/^application\/x-www-form-urlencoded(?:;|$)/i.test(request.headers()["content-type"] ?? ""));
-  validateCredentialSubmission(request.postData(), expected);
 }
 
 function unescapeHtml(value) {
@@ -275,7 +215,7 @@ export function tamperVerificationUrl(value) {
   return validateVerificationUrl(url.href);
 }
 
-export async function followResendVerification({ page, link, readState, findConfirmation, issuer }) {
+export async function followIssuerVerification({ page, link, readState, findConfirmation, issuer }) {
   await page.goto(validateVerificationUrl(link, issuer));
   let state = readState();
   for (let step = 0; !state.email_verified && step < 2; step++) {
@@ -317,7 +257,6 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     check([true, false, null].includes(value.email_verified));
     check(value.subject === null || UUID.test(value.subject));
     check(value.local_user_id === null || UUID.test(value.local_user_id));
-    check([true, false, null].includes(value.password_credential_present));
     check(Number.isInteger(value.memberships) && value.memberships === 0);
     return value;
   };
@@ -346,8 +285,6 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     rpc("register", { actor_handle: actor.actor_handle, purpose: "email_verification" });
     const c = await makeContext(), page = await c.newPage();
     await page.goto(origin + "/api/auth/login?mode=register");
-    observe("registration_credentials_filled", false);
-    observe("registration_credentials_submitted", false);
     const counts = [];
     for (const id of ["username", "email", "password", "password-confirm"]) {
       const count = await page.locator("#" + id).count();
@@ -362,22 +299,22 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     stage(formStage);
     const credentialDiagnostic = (field, reason) => stage(formStage + " " + field + " " + reason);
     const fields = { username: actor.username, email: actor.recipient, password: input.registration_password, "password-confirm": input.registration_password };
-    await fillCredentialFields(page, fields, credentialDiagnostic);
+    for (const [id, value] of Object.entries(fields)) {
+      if (await page.locator("#" + id).count()) await fillCredentialFields(page, { [id]: value }, credentialDiagnostic);
+    }
     for (const [id, value] of [["firstName", "Synthetic"], ["lastName", "Capture"]]) {
       if (await page.locator("#" + id).count()) await fillCredentialFields(page, { [id]: value }, credentialDiagnostic);
     }
-    observe("registration_credentials_filled", true);
     check(await page.locator("#kc-register-form").count() === 1);
-    const action = registrationAction(await page.locator("#kc-register-form").getAttribute("action"));
-    await submitCredentials(page, action, '#kc-register-form input[type="submit"]', fields);
-    observe("registration_credentials_submitted", true);
+    const action = new URL(await page.locator("#kc-register-form").getAttribute("action"), issuer);
+    check(action.origin === issuer && !action.username && !action.password && !action.hash && action.pathname === "/realms/fincopilot-dev/login-actions/registration");
+    await page.locator('#kc-register-form input[type="submit"]').click();
     const ids = await waitCapture(actor, page);
     const appPage = await c.newPage();
     await appPage.goto(origin + "/login");
     check((await api(appPage, "/api/auth/session")).status === 401);
     check((await api(appPage, "/api/v1/tenants")).status === 401);
     const before = actorState(actor);
-    observe("password_credential_present", before.password_credential_present === true);
     check(before.email_verified === false && before.subject !== null && before.local_user_id === null);
     return { c, page, appPage, ids, subject: before.subject };
   };
@@ -386,16 +323,6 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     check(state.email_verified === false && state.local_user_id === null);
     check((await api(appPage, "/api/auth/session")).status === 401);
     check((await api(appPage, "/api/v1/tenants")).status === 401);
-  };
-  const verifiedSession = async (actor, page, subject) => {
-    await page.waitForURL(origin + "/today", { timeout: 15000 });
-    const active = await api(page, "/api/auth/session");
-    check(active.status === 200 && UUID.test(active.data.user.id) && active.data.active_tenant === null);
-    const tenants = await api(page, "/api/v1/tenants");
-    check(tenants.status === 200 && tenants.data.items.length === 0);
-    const current = actorState(actor);
-    check(current.email_verified === true && current.subject === subject && current.local_user_id === active.data.user.id);
-    return active.data.user.id;
   };
   const clickResend = async page => {
     const link = page.getByRole("link", { name: "Click here", exact: true });
@@ -448,63 +375,21 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     if (admission.status === 200) check(state.local_user_id === admission.data.user.id && state.subject === view.subject && admission.data.active_tenant === null);
     return { state, admitted: admission.status === 200, category, confirmation };
   };
-  const fillNormalLogin = async (page, actor) => {
-    if (await page.locator("#kc-form-login").count()) {
-      check(await page.locator("#kc-form-login").count() === 1);
-      const action = validateOwnedLoginContinuation(await page.locator("#kc-form-login").getAttribute("action"));
-      const hasUsername = await page.locator("#username").count() > 0;
-      observe("primary_signin_form", hasUsername ? "username_password" : "password_only");
-      const fields = hasUsername ? { username: actor.username, password: input.registration_password } : { password: input.registration_password };
-      await fillCredentialFields(page, fields);
-      await submitCredentials(page, action, "#kc-login", fields);
-    }
-  };
   const finishPrimaryAction = async (actor, view, link) => {
-    let flow = "direct_callback";
-    await view.page.goto(link);
-    let current = await primarySnapshot(actor, view);
     try {
-      // The genuine issuer may require confirmation even in this context.
-      for (let i = 0; !current.state.email_verified && current.confirmation && i < 2; i++) {
-        await current.confirmation.click();
-        flow = "confirmation_then_callback";
-        current = await primarySnapshot(actor, view);
+      const verified = await followIssuerVerification({
+        page: view.page, link, issuer,
+        readState: () => actorState(actor), findConfirmation: confirmationLink,
+      });
+      check(verified.email_verified === true && verified.subject === view.subject && verified.memberships === 0);
+      const current = await primarySnapshot(actor, view);
+      if (current.admitted) {
+        const tenants = await api(view.appPage, "/api/v1/tenants");
+        check(tenants.status === 200 && tenants.data.items.length === 0);
       }
-      check(current.state.email_verified === true);
-      if (!current.admitted && current.category !== "application_callback") {
-        let followed = false;
-        for (const selector of ["#loginContinueLink", "#loginRestartLink", "#kc-info-message a"]) {
-          const links = view.page.locator(selector);
-          for (let i = 0; i < await links.count(); i++) {
-            try { validateOwnedLoginContinuation(await links.nth(i).getAttribute("href")); }
-            catch { continue; }
-            await links.nth(i).click();
-            await fillNormalLogin(view.page, actor);
-            flow = "continue_then_callback";
-            followed = true;
-            break;
-          }
-          if (followed) break;
-        }
-        current = await primarySnapshot(actor, view);
-        if (!current.admitted && current.category !== "application_callback") {
-          // A verified contact is not itself an OIDC callback. Start an ordinary
-          // user login instead of fabricating a callback or issuer claims.
-          await view.page.goto(origin + "/api/auth/login");
-          await fillNormalLogin(view.page, actor);
-          flow = "explicit_signin";
-          current = await primarySnapshot(actor, view);
-        }
-      }
-      if (current.admitted && current.category !== "application_today") {
-        await view.page.goto(origin + "/today");
-        flow = "authenticated_navigation";
-        await primarySnapshot(actor, view);
-      }
-      const principal = await verifiedSession(actor, view.page, view.subject);
-      await primarySnapshot(actor, view);
-      observe("primary_completion_flow", flow);
-      return principal;
+      // This step proves the normal email action only. A new password login,
+      // explicit enrollment and repeat login belong to the P2-42 email slice.
+      return current.state;
     } catch (error) {
       await primarySnapshot(actor, view).catch(() => {});
       throw error;
@@ -535,25 +420,15 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     check(await tampered.locator("#kc-error-message, #kc-info-message").count() > 0);
     observe("tampered_action", "rejected_without_verification");
 
-    advance("verified", "identity capture normal verifier and real OIDC completion");
-    observe("primary_signin_form", "not_present");
-    const principal = await finishPrimaryAction(actors.primary, primary, primaryLink);
-    observe("normal_verification", "verified_without_membership");
-
-    advance("repeat_login", "identity capture repeated login keeps canonical identity");
-    const repeatContext = await makeContext(), repeat = await repeatContext.newPage();
-    await repeat.goto(origin + "/api/auth/login");
-    await repeat.locator("#username").fill(actors.primary.username);
-    await repeat.locator("#password").fill(input.registration_password);
-    await repeat.locator("#kc-login").click();
-    check(await verifiedSession(actors.primary, repeat, primary.subject) === principal);
-    observe("repeat_login", "same_uuid_without_membership");
+    advance("verified", "identity capture normal genuine email verifier");
+    const primaryVerified = await finishPrimaryAction(actors.primary, primary, primaryLink);
+    observe("normal_verification", "email_verified_without_membership");
 
     advance("reused", "identity capture already used issuer action observation");
     const reusedContext = await makeContext(), reused = await reusedContext.newPage();
     await reused.goto(primaryLink);
     const reusedState = actorState(actors.primary);
-    check(reusedState.email_verified === true && reusedState.local_user_id === principal);
+    check(reusedState.email_verified === true && reusedState.subject === primary.subject && (primaryVerified.local_user_id === null || reusedState.local_user_id === primaryVerified.local_user_id));
     check(await reused.locator("#kc-error-message, #kc-info-message").count() > 0);
     observe("reused_action", await reused.locator("#kc-error-message").count() ? "rejected" : "already_verified_without_new_membership");
 
@@ -570,7 +445,7 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     check(newLink !== oldLink);
     await assertNoAdmission(actors.resend, resend.appPage);
     advance("resend_old", "identity capture old issuer token after resend observation");
-    const followResend = link => followResendVerification({
+    const followResend = link => followIssuerVerification({
       page: resend.page, link, issuer,
       readState: () => actorState(actors.resend), findConfirmation: confirmationLink,
     });

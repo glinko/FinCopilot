@@ -231,11 +231,8 @@ try:
   if users:
    user=users[0];assert user['username']==p['username'] and re.fullmatch('[a-f0-9-]{36}',user['id'])
    assert type(user.get('emailVerified')) is bool
-   credentials=request(realm+'/users/'+user['id']+'/credentials',token=token)
-   assert isinstance(credentials,list) and len(credentials)<=32 and all(isinstance(item,dict) and isinstance(item.get('type'),str) for item in credentials)
-   password_present=any(item['type']=='password' for item in credentials);del credentials
-   result={'ok':True,'subject':user['id'],'email_verified':user['emailVerified'],'password_credential_present':password_present}
-  else:result={'ok':True,'subject':None,'email_verified':None,'password_credential_present':None}
+   result={'ok':True,'subject':user['id'],'email_verified':user['emailVerified']}
+  else:result={'ok':True,'subject':None,'email_verified':None}
  elif op=='restore':
   old=p['original'];assert set(old)=={'verify_email','ttl_seconds'} and old['verify_email'] is False and type(old['ttl_seconds']) is int and 1<=old['ttl_seconds']<=86400
   assert not current.get('smtpServer') or current['smtpServer']['host']=='capture'
@@ -690,25 +687,13 @@ class CaptureHarness:
                 )
             if op == "issuer_state":
                 state = self._admin("observe", username=row["username"])
-                if (
-                    set(state)
-                    != {
-                        "ok",
-                        "subject",
-                        "email_verified",
-                        "password_credential_present",
-                    }
-                    or state["ok"] is not True
-                ):
+                if set(state) != {"ok", "subject", "email_verified"} or state["ok"] is not True:
                     deny()
                 subject = state["subject"]
                 local = {"local_user_id": None, "memberships": 0}
                 if subject is not None:
                     _uuid(subject)
-                    if not all(
-                        type(state[field]) is bool
-                        for field in ("email_verified", "password_credential_present")
-                    ):
+                    if type(state["email_verified"]) is not bool:
                         deny()
                     sql = (
                         "BEGIN READ ONLY; SELECT COALESCE((SELECT json_build_object('local_user_id',u.id,'memberships',(SELECT count(*) FROM app.tenant_memberships m WHERE m.user_id=u.id))::text FROM app.users u WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"
@@ -734,10 +719,7 @@ class CaptureHarness:
                     assert type(local["memberships"]) is int and local["memberships"] >= 0
                     if local["local_user_id"] is not None:
                         _uuid(local["local_user_id"])
-                elif any(
-                    state[field] is not None
-                    for field in ("email_verified", "password_credential_present")
-                ):
+                elif state["email_verified"] is not None:
                     deny()
                 return {**state, **local}
             deny()

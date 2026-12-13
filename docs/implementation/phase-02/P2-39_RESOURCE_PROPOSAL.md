@@ -191,3 +191,10 @@ catalog/transport checks, restores the issuer and removes the component, then
 runs the unchanged default browser baseline. This avoids waiting for unrelated
 UI checks before diagnosing a capture failure. Both parts remain mandatory for
 a passing carrier; no resource, public scope, verifier or timeout change follows.
+
+Assignment clarification: P2-39 must complete genuine email action verification,
+stable issuer identity and no implicit membership. Full fresh email/password
+signup/login is P2-42 scope, not a new resource-approval gate. The observed owned
+form has username/email but no password fields; record that limitation rather
+than fabricate credentials. All assigned verifier negatives, original full
+legacy OIDC regression and approved resource/cleanup bounds remain mandatory.

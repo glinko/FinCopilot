@@ -1,0 +1,109 @@
+{
+  "runs": [
+    {
+      "source_binding": {
+        "source_commit": "b0299b31f6bbe046bfcfc1208a8eda3fd4e0ae46",
+        "source_digest": "e593f0161c7252faf5997785422a99f35c6ac4be7eb05ea0d9285a6f1b2f8c87"
+      },
+      "complete": false,
+      "finished": true,
+      "stages": [
+        {
+          "name": "repository",
+          "exit": 0,
+          "seconds": 3.48
+        },
+        {
+          "name": "focused-python",
+          "exit": 0,
+          "seconds": 2.92
+        },
+        {
+          "name": "browser-contracts",
+          "exit": 0,
+          "seconds": 0.27
+        },
+        {
+          "name": "openapi",
+          "exit": 0,
+          "seconds": 5.39
+        },
+        {
+          "name": "identity-capture",
+          "exit": 1,
+          "seconds": 232.94
+        }
+      ],
+      "scope": "P2-39 functional-first current source; one approved owned capture component; default full baseline required; no external delivery, deployment or load test",
+      "identity_log_sha256": "2e246ffd0d6232158707b55b5b410afcfaa5670fe7cd1c89bb9cf37c4ff77fa5",
+      "capture_lifecycle": {
+        "capture_started": true,
+        "cleanup_verified": true,
+        "log_failure_category": "none",
+        "logs_verified": true
+      },
+      "owned_fixture_cleanup_verified": true,
+      "focused_python_cases": 280,
+      "current_full_python_suite_run": false,
+      "registration_credentials_submitted": false,
+      "failure": "extra_password_signup_carrier_preflight_not_assigned_P2_39",
+      "registration_field_counts": null
+    },
+    {
+      "source_binding": {
+        "source_commit": "0b51b1320f0ee4a5e1235af8b18687a5165c86e0",
+        "source_digest": "5976bd1f5fd36fa32bfcd784950946de875c02b77192fc30924f46070ef39772"
+      },
+      "complete": false,
+      "finished": true,
+      "stages": [
+        {
+          "name": "repository",
+          "exit": 0,
+          "seconds": 2.97
+        },
+        {
+          "name": "focused-python",
+          "exit": 0,
+          "seconds": 2.12
+        },
+        {
+          "name": "browser-contracts",
+          "exit": 0,
+          "seconds": 0.22
+        },
+        {
+          "name": "openapi",
+          "exit": 0,
+          "seconds": 4.63
+        },
+        {
+          "name": "identity-capture",
+          "exit": 1,
+          "seconds": 224.21
+        }
+      ],
+      "scope": "P2-39 functional-first current source; one approved owned capture component; default full baseline required; no external delivery, deployment or load test",
+      "identity_log_sha256": "aac60a776120a504ed91621e2e32b61701e68b78c7f38d63acbe7788de37bf1c",
+      "capture_lifecycle": {
+        "capture_started": true,
+        "cleanup_verified": true,
+        "log_failure_category": "none",
+        "logs_verified": true
+      },
+      "owned_fixture_cleanup_verified": true,
+      "focused_python_cases": 280,
+      "current_full_python_suite_run": false,
+      "registration_credentials_submitted": false,
+      "failure": "extra_password_signup_carrier_preflight_not_assigned_P2_39",
+      "registration_field_counts": {
+        "username": 1,
+        "email": 1,
+        "password": 0,
+        "password_confirm": 0
+      }
+    }
+  ],
+  "scope_correction": "Preserve actual normal issuer verification; password signup/login belongs to P2-42. These attempts remain failed carriers, not passing task evidence.",
+  "load_tests": "deferred"
+}
