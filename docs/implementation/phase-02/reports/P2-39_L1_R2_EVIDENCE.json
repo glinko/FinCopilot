@@ -1,0 +1,68 @@
+{
+  "source_binding": {
+    "source_commit": "26e0d592fd417ebee5191db91e2d9a2e88aa5f3b",
+    "source_digest": "a9186d91184b0e5bab50413a79fb0cb6b497d6484448d3b9201bfef303db17ba"
+  },
+  "complete": false,
+  "finished": true,
+  "stages": [
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 198.31
+    },
+    {
+      "name": "browser-contracts",
+      "exit": 0,
+      "seconds": 0.27
+    },
+    {
+      "name": "openapi",
+      "exit": 0,
+      "seconds": 4.48
+    },
+    {
+      "name": "identity-capture",
+      "exit": 1,
+      "seconds": 540.19
+    }
+  ],
+  "scope": "P2-39 owned L0/L1; one approved temporary internal capture; no public deployment or external delivery",
+  "unit_cases": 2057,
+  "skipped": 0,
+  "unit_xml_sha256": "394b16732f8219be8ecb9f37e990016c658705bdcdec00099bbcc57f94fd634e",
+  "identity_log_sha256": "53efbf61c15d8d7b2b45e506d3f833e026f20e80e144120649d48225c8529980",
+  "failure": "existing_unified_retention_assertion_before_capture",
+  "capture_lifecycle": {
+    "capture_started": false,
+    "cleanup_verified": true,
+    "log_failure_category": "none",
+    "logs_verified": false
+  },
+  "owned_fixture_cleanup_verified": true,
+  "unified_minimized": {
+    "response_summary": {
+      "balances": {
+        "status": 200,
+        "elapsed_ms": 691,
+        "aborted": false
+      },
+      "spending": {
+        "status": 0,
+        "elapsed_ms": 0,
+        "aborted": false
+      },
+      "cashflow": {
+        "status": 0,
+        "elapsed_ms": 0,
+        "aborted": false
+      }
+    },
+    "context_count": 3,
+    "error_class": null,
+    "aborted_request_count": 1
+  },
+  "all_required_L1_cases_passed": false,
+  "external_delivery": false,
+  "load_tests": "deferred"
+}

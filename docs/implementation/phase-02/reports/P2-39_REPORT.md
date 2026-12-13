@@ -317,3 +317,20 @@ pending/unresolved/rejected/expired classification oracles. Current native L1 of
 this helper is pending. If no further Python input changes are needed, reuse the
 explicit source-bound R2 full2057-case evidence by checked unchanged-input
 transfer; do not claim those cases were rerun on the later JS-only revision.
+
+### R2 baseline interruption retained
+
+R2 identity carrier exits1/540.19s BEFORE capture, at the existing
+`P2-17 Unified retains exact current context across session verification`
+assertion (Error; last HTTP200; zero reported server/client errors). This same
+baseline passed before capture in R1. No cause is inferred from a single failure.
+The bounded Unified observation shows balance200/691ms, no classified access
+error and one aborted request. No token/financial DTO is exported.
+
+`capture_started=false, cleanup_verified=true, logs_verified=false,
+log_failure_category=none`: no capture-era scan was needed or passed because the
+component never started. The six owned fixture services were removed. Preserve
+[R2 evidence](P2-39_L1_R2_EVIDENCE.json); do not describe this run as actual normal
+email verification or as a passing complete identity regression. Repeat the
+current JS-only candidate with all original baseline assertions/timeouts intact,
+while peer analysis inspects this interruption without unrelated product edits.
