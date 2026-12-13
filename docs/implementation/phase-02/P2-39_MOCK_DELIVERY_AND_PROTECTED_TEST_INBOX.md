@@ -1,7 +1,9 @@
 # P2-39 — Mock email and SMS delivery with protected test inbox
 
-Status: proposed Phase02 step; execution pending. Date: 2026-12-08.
-Source of status: [manifest](implementation.yaml); no completion is claimed.
+Status: review pending the actual MR-04/MR-05 decision in proposed ADR-029.
+Planning date: 2026-12-08; verified carrier checkpoint: 2026-12-12.
+Source of status: [manifest](implementation.yaml), [report/evidence](reports/P2-39_REPORT.md).
+Current carrier source `36c8077` passes its checks; no task/phase acceptance is claimed.
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 
 ## Objective and functional requirements
@@ -82,7 +84,7 @@ not silently passed, waived or counted as delivered by a fixture.
 
 Source-bound contracts/code/tests and required generated API/client/runbooks,
 scope/upgrade/recovery/privacy evidence, actual results and `reports/P2-39_REPORT.md`
-when execution begins. No execution report exists yet. A pure UI fake cannot
+in [the current report](reports/P2-39_REPORT.md). A pure UI fake cannot
 close a required real internal integration; missing capability stays blocked.
 
 Review_required: false. Normal implementer-verified step closure follows the

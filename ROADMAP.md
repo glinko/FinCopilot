@@ -480,3 +480,15 @@ reused, not retroactively assigned new acceptance. This reconciliation changes n
 manifest status, dependency, task count, runtime publication or phase acceptance.
 Read current reports for progress; the source snapshot/provenance and checks are
 in the [reconciliation report](docs/implementation/phase-02/reports/USER_STORY_RECONCILIATION_REPORT.md).
+
+## P2-39 verification / real email-semantics decision — 2026-12-12
+
+Frozen `36c8077` passes2079 Python/zero skips,20 Node contracts, actual owned
+issuer/capture and unchanged OIDC/tenant/financial/privacy browser regression.
+Secret checks/findings[] and nonce-owned cleanup pass. [Current report/evidence](docs/implementation/phase-02/reports/P2-39_REPORT.md).
+P2-39 is review, not completed: [ADR-029](docs/decisions/ADR-029-sandbox-email-verification-semantics.md)
+requests the real MR-04/MR-05 choice for native signed email-action reuse/resend
+and alternate-browser confirmation. This is not blanket independent step review.
+26closed/24pending/1in_progress/1review of52 listed; mandatory denominator stays
+unapproved/null. Phase2 acceptance remains separate. Load and L2 delivery remain
+deferred; P2-42 owns full email/password flow. No P2-39 main publication/deployment.

@@ -1,0 +1,102 @@
+{
+  "source_binding": {
+    "source_commit": "36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76",
+    "source_digest": "a8d30c8085db78673771e6627bd922777b185cb22e236aaeb41ff14b82d07389"
+  },
+  "complete": true,
+  "finished": true,
+  "stages": [
+    {
+      "name": "repository",
+      "exit": 0,
+      "seconds": 2.97
+    },
+    {
+      "name": "focused-python",
+      "exit": 0,
+      "seconds": 2.82
+    },
+    {
+      "name": "browser-contracts",
+      "exit": 0,
+      "seconds": 0.22
+    },
+    {
+      "name": "openapi",
+      "exit": 0,
+      "seconds": 5.84
+    },
+    {
+      "name": "identity-capture",
+      "exit": 0,
+      "seconds": 665.67
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 170.97
+    }
+  ],
+  "scope": "P2-39 functional-first current source; one approved owned capture component; default full baseline required; no external delivery, deployment or load test",
+  "unit_cases": 2079,
+  "skipped": 0,
+  "unit_xml_sha256": "dcf11185b3df44f82057558aed92e3a7e3c01e1adb16e9acd5264a77752c05c3",
+  "python_ci_log_sha256": "a0d3f09feedbf6f63470757c03d78c8f6bfadc34d2b5119ca0de57dde50fccd9",
+  "identity_log_sha256": "da596c5b459f5495df71daddb4bb0fb809165185f75f445c112b87dec00db21c",
+  "mypy_sources": 216,
+  "capture_probe": {
+    "observations": {
+      "another_browser": "confirmation_then_verified",
+      "capture_alone": "unverified_and_unenrolled",
+      "expired_action": "rejected_without_verification",
+      "normal_verification": "email_verified_without_membership",
+      "old_action_after_resend": "verified",
+      "primary_action_email_verified": true,
+      "primary_action_local_admission": false,
+      "primary_action_page": "issuer_other",
+      "resend_cooldown": "new_message_denied",
+      "reused_action": "already_verified_without_new_membership",
+      "tampered_action": "rejected_without_verification",
+      "wrong_capture_scope": "denied"
+    },
+    "passed": true,
+    "remaining_checks": {
+      "aggregate_attempt_budget_enforced": true,
+      "concurrent_issue_bounded": true,
+      "delay_bounded": true,
+      "drop_unknown_no_capture": true,
+      "failure_unavailable_no_capture": true,
+      "guess_budget_across_connections": true,
+      "production_config_rejected_before_bind": true,
+      "rate_limit_bounded": true,
+      "real_mode_unavailable_without_fallback": true,
+      "unknown_bounded_no_capture": true
+    },
+    "transport_checks": {
+      "expired_capture_denied": true,
+      "internal_only": true,
+      "no_host_ports": true,
+      "oversized_message_denied": true,
+      "smtp_capture_roundtrip": true,
+      "smtp_capture_sent": true,
+      "smtp_wrong_password_denied": true,
+      "unknown_alias_denied": true,
+      "wrong_authority_denied": true,
+      "wrong_scope_denied": true
+    }
+  },
+  "capture_lifecycle": {
+    "capture_started": true,
+    "cleanup_verified": true,
+    "log_failure_category": "none",
+    "logs_verified": true
+  },
+  "secret_log_findings": [],
+  "secret_log_leak_detected": false,
+  "owned_fixture_cleanup_verified": true,
+  "shared_six_services_healthy": true,
+  "closure_contract": "ADR-029 disposition recorded separately; carrier does not infer maintainer acceptance",
+  "external_delivery_verified": false,
+  "P2_42_password_signup_verified": false,
+  "load_tests": "deferred"
+}

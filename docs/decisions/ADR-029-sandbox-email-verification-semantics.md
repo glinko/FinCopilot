@@ -52,6 +52,12 @@ a compatible phone verifier. No new production numeric limits or release approva
 The300/10-second fixture action TTLs and observed provider cooldown are test
 parameters, not an adopted production policy.
 
+An originally requested normal OIDC callback may still complete under the existing
+state/PKCE/cookie/session checks. The decision adds no login shortcut: contact
+verification or a capture receipt alone cannot manufacture an application session
+or tenant/financial authorization. P2-39 observes such a callback if offered; it
+does not claim the full new-user password flow owned by P2-42.
+
 If approved, clarify MR-04/MR-05 for this specific L1 email-contact case in the
 mock plan/matrix/task documents. Keep stronger challenge semantics for the other
 methods/actions. Preserve original source-bound failures and follow-ups. All

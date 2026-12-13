@@ -1,6 +1,8 @@
 # P2-39 — Mock delivery and protected capture
 
-Status: in_progress. Explicit maintainer assignment on 2026-12-12, after accepted
+Status: review — pending the real MR-04/MR-05 decision in proposed ADR-029.
+Closure mode: review_pending_decision, not completed/implementer_verified.
+Explicit maintainer assignment on 2026-12-12, after accepted
 P2-38. Base main `e485daa2e1bc33568ae90c90ff3f20c27eba6550`; branch
 `codex/p2-39-mock-delivery`; worktree
 `C:/Users/admin/.codex/worktrees/p239-delivery/FinCopilot`.
@@ -497,3 +499,78 @@ Python cases in1.65s, plus Ruff/format. Peer inventory is2079 full Python cases
 failed secret guard, successful functional probes and cleanup; it is not relabeled
 as a pass. ADR-029 was submitted as a single real requirements choice while
 independent privacy/regression checks continue; no affirmative reply is presumed.
+
+## Final verified implementation and outstanding decision — 2026-12-12
+
+Implemented/tested revision: `36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76`;
+branch `codex/p2-39-mock-delivery`. All current source-bound carrier stages pass:
+
+| Actual command on owned Linux checkout | Exit / observed result |
+|---|---|
+| `.venv/bin/python scripts/check_repository.py --syntax` | 0 /2.97s |
+| `.venv/bin/python -m pytest -q tests/backend/unit/test_identity_capture.py tests/backend/unit/test_identity_capture_protocol.py tests/backend/unit/test_identity_capture_harness.py tests/backend/unit/test_identity_enrollment_contracts.py` | 0 /289 cases /2.82s |
+| `node --test tests/browser-contracts/identity-capture.test.mjs tests/browser-contracts/tenant-progress.test.mjs` | 0 /20 cases /0.22s |
+| `.venv/bin/python scripts/export-openapi.py --check` | 0 /5.84s; API/client unchanged |
+| `.venv/bin/python scripts/verify-tenant-identity.py --capture-delivery` | 0 /665.67s; actual issuer/capture AND unchanged full browser baseline |
+| `.venv/bin/python scripts/ci-check.py python` | 0 /170.97s;2079 unit cases, zero skips, MyPy216, style/repository/bootstrap/infra checks |
+
+Unit pytest itself takes129.12s. Native source is
+`/srv/fincopilot/p239-l1-r8-verification`; no dependency/lock installation or
+mutation. [Current strict evidence](P2-39_EVIDENCE.json) binds source commit/digest,
+XML/log hashes, exact12 observations,20 live transport/fault/config guards,
+clean secret checks/findings[], component/controller/fixture cleanup and six
+healthy original shared review services. Peers independently review the intended
+source/receipt and find no concrete defect; they do not accept ADR-029 or the phase.
+
+### Criterion disposition
+
+| Assigned criterion | Current evidence / disposition |
+|---|---|
+| MR-03 | Actual capture receipt alone leaves contact unverified,401/no local principal and zero memberships. Normal issuer action verifies the same subject; no membership appears. |
+| MR-04 | Signature tamper/expiry and private purpose/scope substitution deny; reused action is idempotent info and another browser uses explicit confirmation. These actual native semantics differ from stronger current wording; ADR-029 decision OPEN. |
+| MR-05 | Actual issuer cooldown denies another message before its bound. New message/token differs, but OLD token still verifies. Aggregate transport budgets do not reset. Old-token revocation requirement remains OPEN, not passed by deleting captures. |
+| MR-06 | Actual internal SMTP delay/drop/failure/rate-limit/unknown outcome probes plus typed L0 retry/state checks; no false captured result or real fallback. |
+| MR-09 | Live valid second binding cannot read the first actor capture; all binding axes covered in L0. Real default tenant A/B/API/membership negatives remain passing. No separate multi-run live matrix is claimed. |
+| MR-11 | Live four-connection bounded issue,32 lifetime entries across consume/reissue/mode changes and32 private guesses across connections. This is fixture transport abuse simulation, not a real phone verifier or production authentication SLA. |
+| MR-14 | Actual private-only network/no host ports and fixed internal SMTP; no external sender/DNS/MX/API/billing boundary. Internal real issuer/DB/Redis remain necessary. |
+| MR-15 / R2-GUARD-01 | Actual forbidden environment/real-mode entrypoints inside existing owned API process reject with zero bind/capture-FS effects; actual nonce/image/resource ownership guards. No production release is claimed. |
+| MR-16 | Current secret guard passes, findings[]; logical TTL/size refusal, observed idle disposal BEFORE expired read, close/cancel/inode cleanup and no shared fixture modification. R7's original failure stays preserved; current owned-only logger prevention is not production audit readiness. |
+| MR-17 / MR-18 | Current shared L0 delivery-port/selection contracts pass, without silent fallback. Actual real-adapter transition remains later L2 as assigned. |
+
+The unchanged actual browser baseline also proves existing OIDC/PKCE/session,
+canonical principals, explicit tenant A/B, revocation/suspension, exact financial
+money/source access, context/Modern/Unified, recipient/privacy, management/member
+and customer-withdrawal behavior. No new531 frontend/485 PG-broker full-suite rerun
+is claimed; those earlier figures remain attributable to P2-38 only. No migration,
+public API, financial domain, source/consent, role or production runtime change.
+
+### Review and handoff
+
+Only actual contract disposition of MR-04/MR-05 remains: [proposed ADR-029](../../../decisions/ADR-029-sandbox-email-verification-semantics.md).
+It is not approved by elapsed time, a suggested default or a green carrier.
+Manifest status is review because of that real decision, not mandatory independent
+step acceptance. Once resolved, amend affected requirement text precisely and
+close under the normal step policy if no new gap remains. Independent Phase2
+acceptance stays P2-52. Do not infer it from this carrier.
+
+P2-42 owns the observed genuine password-free registration-form reconciliation
+and full email/password signup/login/recovery. L2 delivery/provider applications,
+future privacy-safe production audit output and all deferred load/1M checks stay
+explicitly separate. Advisory dependencies do not prevent technically independent
+later work on a new maintainer invocation.
+
+No P2-39 GitHub push, main merge, Actions dispatch or application deployment was
+performed. Original P2-38 review/synthetic release remains untouched by this task.
+Rollback is removal of unused capture code or only the nonce-owned disposable
+fixture; no database/shared realm reset is needed or allowed. All authorized
+implementation and current mandatory runtime checks are concrete and reviewable;
+no credentials or operator action is missing for this bounded capture scope.
+
+Final metadata validation: safe manifest parsing and the existing customer-safe
+progress generator pass with26completed/24pending/1in_progress/1review. One initial
+status-edit indentation error was caught before commit and corrected; the repeat
+parse/projection passes. Repository syntax/hygiene and diff whitespace pass.
+These are documentation/progress/evidence-only changes after tested36c8077;
+runtime/tests remain byte-identical. The snapshot is validated locally, not
+published. The public completion checkpoint stays accepted P2-38 while this real
+decision remains pending. No affirmative ADR-029 reply has been received.

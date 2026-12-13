@@ -111,3 +111,10 @@ P2-42 and is not an extra capture gate. The owned fixture may fill only fields
 actually presented by its genuine issuer. It may never invent credentials or set
 verification administratively. Existing complete legacy OIDC/financial regression
 remains mandatory, and real MR-04/MR-05 results retain their required decision.
+
+Current source `36c8077` passes the complete owned R8 carrier and2079-unit suite;
+[evidence](../implementation/phase-02/reports/P2-39_EVIDENCE.json) proves actual
+protected transport, idle disposal, fault/abuse/config guards, normal issuer
+behavior, unchanged browser baseline, clean logs and nonce-owned removal. Shared
+runtime stays unchanged. ADR-029 is still proposed: a passing carrier is not
+approval of the native email-token semantics or independent phase acceptance.

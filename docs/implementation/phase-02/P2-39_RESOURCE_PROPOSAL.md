@@ -1,6 +1,6 @@
 # P2-39 — Proposed private capture resource
 
-Status: **maintainer-approved temporary fixture scope; owned L1 verification in progress**. Date: 2026-12-12.
+Status: **maintainer-approved scope; owned carrier verified and cleaned; task review awaits ADR-029**. Date: 2026-12-12.
 Prepared against main `e485daa2e1bc33568ae90c90ff3f20c27eba6550`.
 This document preserves the concrete launch proposal and its approval. Actual
 source-bound runs, failures and cleanup are recorded in the task report; approval
@@ -198,3 +198,11 @@ signup/login is P2-42 scope, not a new resource-approval gate. The observed owne
 form has username/email but no password fields; record that limitation rather
 than fabricate credentials. All assigned verifier negatives, original full
 legacy OIDC regression and approved resource/cleanup bounds remain mandatory.
+
+Final owned R8 source `36c8077` passes actual capture/issuer/transport and unchanged
+browser regression,2079 Python/zero skips and20 Node contracts. All component,
+controller and fixture cleanup plus six original shared service health checks
+pass. See [strict evidence](reports/P2-39_EVIDENCE.json). No persistent capture
+resource, public listener or shared SMTP configuration remains. Current task
+review is solely the actual MR-04/MR-05 choice in proposed ADR-029; this resource
+approval is already resolved and must not be requested again.

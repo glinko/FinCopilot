@@ -346,4 +346,13 @@ Identity-method readiness and enrollment/delivery descriptors are evidence and c
 
 Synthetic message bodies, action links/codes, recipient aliases and capture/SMTP capabilities remain secret. Delivery metadata is minimized. Bodies live only in bounded harness process memory and authorized private pipes, with no public API, ordinary log, screenshot, table, export or backup destination. No real contact or financial payload is introduced.
 
+Current owned R8 prevents the test issuer's contact-detail console events only in
+explicit capture mode; root service diagnostics and the secret guard remain.
+Default/shared logging is unchanged. Fresh actual verification must produce no
+secret findings; deleting logs after a failure is not a passing check. Retained
+findings are only bounded fixed service/kind enums, never matched text or derived
+identity references. This is not a production audit-policy decision: real delivery
+must separately preserve privacy-safe security monitoring and appropriate event
+redaction. Source-bound results/failures remain in the P2-39 report.
+
 Implementation preparation and current evidence: [capture contract](../architecture/IDENTITY_DELIVERY_CAPTURE.md) and [P2-39 report](../implementation/phase-02/reports/P2-39_REPORT.md). Actual protocol launch requires the scoped resource decision; code or L0 checks alone are not L1/provider/release proof.
