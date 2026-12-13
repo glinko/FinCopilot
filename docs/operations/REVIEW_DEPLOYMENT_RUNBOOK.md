@@ -1,8 +1,20 @@
 # Review deployment and recovery runbook
 
+Current verified release: `review-p238-e485daa`, exact source
+`e485daa2e1bc33568ae90c90ff3f20c27eba6550`, schema `p238_0053`, review/synthetic.
+The [actual P2-38 receipt](../implementation/review-environment/P2-38_PUBLICATION.md)
+records healthy publication2026-12-12T21:08:31.343657Z, immutable images, six services,
+actual private/public browser checks and preserved data/security/credentials.
+The2026-12-13 [metadata refresh](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-13.md)
+updates only roadmap evidence to local P2-39/27closures; it retains this runtime,
+both release markers and all container identities/images/start times. It neither
+activates shared P2-39 capture nor deploys the incomplete P2-25 integration.
+
+## Historical publication records
+
 Published review/synthetic — 2026-12-12: `review-p231-9769670`, source `9769670`, schema `p231_0052`. Six steady services and private/public browser checks pass; original data/security and human credentials remain. Roadmap: Phase2/P2-31,25 of52 listed closed; load and processing activation remain separate. See [publication evidence](../implementation/review-environment/P2-31_PUBLICATION.md). Earlier release/checkpoint paragraphs retain their historical scopes.
 
-Current verified release: `review-demo-recovery-679ec09`, source679ec09, schema
+Historical verified release: `review-demo-recovery-679ec09`, source679ec09, schema
 `p216_0043`, review/synthetic. See [actual demo workspace recovery publication](../implementation/review-environment/DEMO_WORKSPACE_RECOVERY_PUBLICATION.md).
 Immutable checkout: `/srv/fincopilot/review-source-679ec09`. API image/schema and
 original data/security/credentials are retained.223frontend/23browser and actual

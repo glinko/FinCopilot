@@ -17,7 +17,20 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
-Verified2026-12-12: the age-based stale flag was true on the valid679ec09 snapshot.
+Verified2026-12-13: current runtime `review-p238-e485daa` and its26closure projection
+are healthy. Accepted P2-39 and the assigned P2-25 work remain on local source
+`3df92e41e6814066418e201f791e4745ec2d91a1`, a verified descendant of publishede485daa.
+The [metadata-only audit/receipt](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-13.md)
+advances the visible checkpoint to P2-39,27closures/23pending/2in_progress of52.
+Only P2-39 gains a closure; P2-25 becomes in_progress with no acceptance. Its Item
+custody decision and unverified mediated route stay unresolved, never passing.
+The actual reader remains stale=false. Public task visibility[0,1,2], counting[0]
+and null Phase1/2 mandatory/progress are unchanged. Runtime source/markers/images
+remaine485daa; source3df92e4 is neither merged nor deployed by this upkeep.
+Earlier source-bound audits below are historical; never roll a newer projection
+back to older main to obtain an apparently fresh timestamp.
+
+Historical2026-12-12 verification: the age-based stale flag was true on the valid679ec09 snapshot.
 Seven later closed steps were already verified on local branch
 `codex/p2-22-privacy-lifecycle`; source606405a descends from that live source.
 The [metadata-only refresh](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-12.md)
