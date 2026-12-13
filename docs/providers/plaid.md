@@ -116,3 +116,20 @@ new-client or canonical import result.
 See [current report](../implementation/phase-02/reports/P2-25_REPORT.md),
 [R1](../implementation/phase-02/reports/P2-25_FOUNDATION_R1_EVIDENCE.json) and
 [R2](../implementation/phase-02/reports/P2-25_FOUNDATION_R2_EVIDENCE.json).
+
+
+## Current mediated route — 2026-12-13
+
+Supersedes the historical browser-unavailable statements above: authenticated
+Quiltt Sandbox is readable, existing API key passed exact Environment/SANDBOX/
+API2026-04-01 introspection, and metadata confirms PLAID origins. Dashboard Set up
+and Enable requested managed-key activation; status remains Activating. A separate
+Connector is created with session-only auth and balances/transactions only, but
+Plaid is still disabled/unselected pending activation. No new financial Profile
+or hosted/canonical import is claimed. Sandbox UI visibly offers key replacement;
+actual supplied-key use is unverified (not verified_unsupported).
+
+Current protected origin/config/receipt/source/readers/UI implementation and its
+source-bound tests are recorded in the [report](../implementation/phase-02/reports/P2-25_REPORT.md).
+The direct diagnostic cleanup marker remains present and unchanged. No new direct
+creation, Production fallback, paid product, public ingress or shared deployment.

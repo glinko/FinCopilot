@@ -156,3 +156,21 @@ extension and actual source/identity/isolation/history checks. Existing enrichme
 query selects FinGoal only. No Dashboard toggle, provider enablement or live/billable
 processing was performed; current Dashboard settings are unverified after session
 expiry. FOLLOWUP-QUILTT-MULTI-01 records the proposed bounded verification.
+
+
+## P2-25 Quiltt-to-Plaid boundary — 2026-12-13
+
+Current implementation extends protected singleton expected origin from MOCK to
+MOCK|PLAID; MX/Finicity remain unimplemented in this origin allowlist. Actual
+Connection/Account/Transaction.provider metadata contains PLAID; origin must match
+configured policy in every inventory/page, not merely parse. Adapter stays quiltt,
+environment sandbox; normalize_quiltt preserves the correct sign. Additive0054
+pins immutable configuration/attempt/receipt/binding origin and reuses consent,
+source locks and privacy boundaries. See [contract](../architecture/PLAID_SANDBOX_INTEGRATION.md#quiltt-mediated-plaid-origin-boundary-p2-25-2026-12-13).
+
+Authenticated Dashboard identifies Sandbox, managed Plaid activation requested but
+still Activating. No existing Profile/Connector changed; separate Connector is
+incomplete, Plaid unselected while unavailable. Empty BYOK fields are UI-observed,
+actual supplied-key usage remains unverified. No hosted capability is inferred
+from metadata/configuration. Current tests/evidence/cleanup limitations are in
+[P2-25 report](../implementation/phase-02/reports/P2-25_REPORT.md).

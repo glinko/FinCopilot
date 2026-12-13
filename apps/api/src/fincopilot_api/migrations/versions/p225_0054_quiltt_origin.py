@@ -238,10 +238,14 @@ CREATE FUNCTION app.provider_source_origin(p_tenant uuid,p_binding uuid) RETURNS
  SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE origin text;
 BEGIN
- SELECT b.connectivity_origin INTO origin FROM app.provider_source_bindings b
+ SELECT CASE WHEN cfg.adapter='mock' AND cfg.environment='synthetic' THEN 'mock'
+  ELSE b.connectivity_origin END INTO origin FROM app.provider_source_bindings b
  JOIN app.provider_configurations cfg ON cfg.tenant_id=b.tenant_id AND cfg.id=b.configuration_id
  WHERE b.tenant_id=p_tenant AND b.id=p_binding AND b.status='verified' AND cfg.status='active'
- AND b.connectivity_origin=cfg.expected_connectivity_origin;
+ AND ((cfg.adapter='quiltt' AND cfg.environment='sandbox'
+       AND b.connectivity_origin=cfg.expected_connectivity_origin)
+  OR (cfg.adapter='mock' AND cfg.environment='synthetic' AND cfg.expected_connectivity_origin='mock'
+      AND (b.connectivity_origin IS NULL OR b.connectivity_origin='mock')));
  IF NOT FOUND OR origin IS NULL THEN RAISE EXCEPTION 'Source origin denied' USING ERRCODE='42501'; END IF;
  RETURN origin;
 END $$;

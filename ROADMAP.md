@@ -528,3 +528,17 @@ access or manual confirmation is required; new keys are not requested.
 27completed/23pending/2in_progress; mandatory denominator remains unapproved/null.
 No accepted predecessor is reopened, no subsequent task or phase is started.
 Load stays deferred; runtime publication/deployment remains separate.
+
+
+## P2-25 mediated route continuation — 2026-12-13
+
+The maintainer prioritizes Plaid through Quiltt while the separate direct cleanup
+hold remains. Browser access and Quiltt authentication are restored. Sandbox key
+introspection and public schema verify exact Environment/API and PLAID provider
+metadata. Dashboard activation was requested with managed Quiltt keys; it still
+shows Activating. The separately owned Connector is not yet published Plaid-only;
+no new Profile/session/connection or real hosted import has been verified.
+Origin-pinned configuration/receipts/discovery/readers and UI are implemented at
+b339797; current regression and remaining actual evidence are tracked in the
+[report](docs/implementation/phase-02/reports/P2-25_REPORT.md). P2-25 stays in_progress,
+accepted tasks/counts unchanged. Load remains deferred; no runtime deployment.

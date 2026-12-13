@@ -571,3 +571,63 @@ weakening checks or removing no-follow/locking. This run started before the fina
 18 new runtime cases were added; those18 passed separately. Native current-source
 unit/database/worker regression is required and recorded separately when executed.
 The complete P2-25 task remains in_progress; no hosted success is claimed.
+
+
+### Frontend/current API verification completed
+
+Agent-owned source was frozen after exact OpenAPI generation, generated-client
+check0, full current-worktree TypeScript0, targeted ESLint/Prettier0.
+Full frontend:47 files/542 tests passed, exit0/445.89s on Windows. A final SDK/panel
+focused run after the required DTO fixture field addition passed21 tests/14.29s.
+Source aliases in a temporary removed TypeScript config pointed at this checkout's
+api-client/UI sources; no strictness, SQL deadline or scanner threshold changed.
+These are deterministic UI contracts, not a real hosted SDK/browser result.
+
+Documentation impact disposition: report, task caption, architecture contract,
+provider notes and ROADMAP updated; OpenAPI/typed client regenerated. Existing
+ACCESS_CONTROL/CONSENT_MODEL/RETENTION/DATA_CLASSIFICATION contracts remain
+applicable: no new role/grant, consent purpose/version, data destination/retention
+or credential class is introduced by mediated origin metadata. Their original
+Owner, whole Profile, current consent/generation, revocation/restore and minimization
+gates remain mandatory; no_change for those policies. Direct ADR-030 SQL custody
+work is paused, not silently repurposed as a Quiltt Profile. No phase gate changed.
+
+
+### Later Dashboard publication supersedes the earlier incomplete Connector
+
+A subsequent fresh Builder load made the Plaid checkbox selectable. Root selected
+ONLY Plaid, preserving every other provider off, required Account Balances &
+Transactions only, other products off and Express off. Publish completed with
+“Connector published / Your changes are live”; published state shows Plaid checked
+and all changes published. The separate ignored owned-Connector journal was
+updated. The integration detail page still shows Activating/managed credentials,
+so those UI surfaces disagree; neither badge nor publication alone proves an
+actual hosted connection. No Profile/session/connection was created. Do not stop
+independent verification solely on the old disabled-checkbox observation or claim
+Enabled from publication alone. The current protected configuration/journey and
+exact owned cleanup must be tested before admission.
+
+Native frozen source b339797 passed full Python CI (including Linux-only tests),
+OpenAPI and browser-contract checks. Two isolated-runner preparation failures are
+preserved: R1 nested the harness lock (no DB start), R2 omitted the required existing
+mode0700 evidence directory (no DB start). R3 corrects only ignored operator runner
+setup and reuses the identical successful source-bound Python/OpenAPI/contracts;
+no application source, harness policy or SQL deadline was changed. Its real isolated
+PostgreSQL run is currently pending; no passing SQL result is assumed.
+
+
+### Native R3 regression finding / compatible Mock repair
+
+The source-bound b339797 backend run failed honestly on the first actual Mock
+history scenario:26 passed/1 failed; provider_source_origin rejected a historical
+Mock-adapter/synthetic binding whose optional origin was NULL. This is a legacy
+Mock schema convention, not a Plaid/Quiltt origin proof. No SQL syntax error,
+expanded role, timeout or provider call was involved. Existing nullable Mock
+bindings must remain usable under their verified synthetic Mock adapter.
+
+The0054 helper now derives mock only for adapter=mock/environment=synthetic,
+expected=mock and binding origin NULL or mock. Quiltt requires explicit matching
+binding/config origin, retaining fail-closed NULL/foreign denial. Existing bank
+facts/bindings are not relabelled. R3 failed receipt is retained; updated source
+must run fresh native unit/database/worker regression. No passing SQL evidence
+is inherited across this change, and no shared schema/runtime was modified.
