@@ -1,0 +1,96 @@
+{
+  "source_binding": {
+    "source_commit": "b0299b31f6bbe046bfcfc1208a8eda3fd4e0ae46",
+    "source_digest": "e593f0161c7252faf5997785422a99f35c6ac4be7eb05ea0d9285a6f1b2f8c87"
+  },
+  "complete": false,
+  "finished": true,
+  "stages": [
+    {
+      "name": "repository",
+      "exit": 0,
+      "seconds": 2.82
+    },
+    {
+      "name": "focused-python",
+      "exit": 0,
+      "seconds": 3.07
+    },
+    {
+      "name": "browser-contracts",
+      "exit": 0,
+      "seconds": 0.27
+    },
+    {
+      "name": "openapi",
+      "exit": 0,
+      "seconds": 6.79
+    },
+    {
+      "name": "identity-capture",
+      "exit": 1,
+      "seconds": 250.49
+    }
+  ],
+  "scope": "P2-39 functional-first current source; one approved owned capture component; default full baseline required; no external delivery, deployment or load test",
+  "identity_log_sha256": "91cee2da2678e30298f80b3d973e884a362be77ce3b3678b76eb2c8f124bd3b7",
+  "startup_observation": {
+    "event": "identity_startup_failed",
+    "services": [
+      {
+        "exit_code": 0,
+        "health": "healthy",
+        "oom_killed": false,
+        "service": "postgres",
+        "state": "running"
+      },
+      {
+        "exit_code": 0,
+        "health": "healthy",
+        "oom_killed": false,
+        "service": "redis",
+        "state": "running"
+      },
+      {
+        "exit_code": 0,
+        "health": "unhealthy",
+        "oom_killed": false,
+        "service": "keycloak",
+        "state": "running"
+      },
+      {
+        "exit_code": 0,
+        "health": "starting",
+        "oom_killed": false,
+        "service": "api",
+        "state": "running"
+      },
+      {
+        "exit_code": 0,
+        "health": "healthy",
+        "oom_killed": false,
+        "service": "web",
+        "state": "running"
+      },
+      {
+        "exit_code": 0,
+        "health": "none",
+        "oom_killed": false,
+        "service": "gateway",
+        "state": "running"
+      }
+    ]
+  },
+  "capture_lifecycle": {
+    "capture_started": false,
+    "cleanup_verified": true,
+    "log_failure_category": "none",
+    "logs_verified": false
+  },
+  "owned_fixture_cleanup_verified": true,
+  "focused_python_cases": 280,
+  "current_full_python_suite_run": false,
+  "all_required_L1_cases_passed": false,
+  "bounded_same_source_retry": "p239-l1-r5",
+  "load_tests": "deferred"
+}

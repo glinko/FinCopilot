@@ -152,12 +152,21 @@ export function validateCredentialSubmission(body, expected) {
   }
 }
 
-export async function fillCredentialFields(page, fields) {
+export async function fillCredentialFields(page, fields, diagnostic = () => {}) {
   for (const [id, value] of Object.entries(fields)) {
+    check(["username", "email", "password", "password-confirm", "firstName", "lastName"].includes(id));
     const field = page.locator("#" + id);
-    check(await field.count() === 1);
-    await field.fill(value);
-    check(await field.inputValue() === value);
+    const count = await field.count();
+    if (count !== 1) {
+      diagnostic(id, count === 0 ? "missing" : "ambiguous");
+      throw failure();
+    }
+    try { await field.fill(value); }
+    catch { diagnostic(id, "fill_rejected"); throw failure(); }
+    if (await field.inputValue() !== value) {
+      diagnostic(id, "value_mismatch");
+      throw failure();
+    }
   }
 }
 
@@ -339,10 +348,23 @@ export async function verifyIdentityCapture({ context, api, origin, issuer, inpu
     await page.goto(origin + "/api/auth/login?mode=register");
     observe("registration_credentials_filled", false);
     observe("registration_credentials_submitted", false);
+    const counts = [];
+    for (const id of ["username", "email", "password", "password-confirm"]) {
+      const count = await page.locator("#" + id).count();
+      counts.push(count > 1 ? "many" : String(count));
+    }
+    const category = await page.locator("#kc-register-form").count() === 1 ? "registration"
+      : await page.locator("#kc-form-login").count() > 0 ? "login"
+        : await page.locator("#kc-verify-email-form").count() > 0 ? "verification"
+          : await page.locator("#kc-error-message").count() > 0 ? "error"
+            : await page.locator("#kc-info-message").count() > 0 ? "info" : "other";
+    const formStage = "identity capture register " + category + " counts " + counts.join("/");
+    stage(formStage);
+    const credentialDiagnostic = (field, reason) => stage(formStage + " " + field + " " + reason);
     const fields = { username: actor.username, email: actor.recipient, password: input.registration_password, "password-confirm": input.registration_password };
-    await fillCredentialFields(page, fields);
+    await fillCredentialFields(page, fields, credentialDiagnostic);
     for (const [id, value] of [["firstName", "Synthetic"], ["lastName", "Capture"]]) {
-      if (await page.locator("#" + id).count()) await fillCredentialFields(page, { [id]: value });
+      if (await page.locator("#" + id).count()) await fillCredentialFields(page, { [id]: value }, credentialDiagnostic);
     }
     observe("registration_credentials_filled", true);
     check(await page.locator("#kc-register-form").count() === 1);

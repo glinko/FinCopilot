@@ -381,3 +381,48 @@ mandatory for a passing carrier; failure is retained, not suppressed. Resource,
 retention and timeout bounds are unchanged. Native functional-first verification
 runs focused checks before actual L1, then full Python CI only after identity
 passes, preserving exact source and all failed stages.
+
+R3 interpretation correction: the parent appended the last provider error from
+the common issuer log, which may belong to an intentional earlier baseline
+negative. `invalid user credentials` was not correlated to the captured actor's
+signin and does not establish password rejection. The confirmed observations
+are email verified, no local admission and issuer login screen; source inspection
+establishes the helper could skip a genuine password-only form. Preserve R3's
+original receipt/error text, but treat its `signin_rejected` descriptive label as
+the earlier unproven interpretation. Current classification is signin incomplete;
+the strict credential-submission probe must determine the actual next result.
+
+The current candidate passes280 focused cases in1.95s and22 Node contracts
+in350.44ms, plus Ruff/format for changed helper/verifier/test files. Native current
+L1 runs first after these checks; a successful carrier must then also pass the
+complete2070-case Python CI on the same frozen source. Collection of2070 alone
+remains only inventory, not a full-suite pass.
+
+### R4 startup-only interruption and bounded identical retry
+
+Frozen source `b0299b31f6bbe046bfcfc1208a8eda3fd4e0ae46` passes current native
+repository,280 focused Python,22 Node and OpenAPI checks. Actual identity exits1
+after250.49s during original issuer startup, before browser/capture: Keycloak
+running/unhealthy, API starting, no service OOM. Original limits remain. No new
+credential preflight or full2070 Python execution is attributed to this attempt.
+Component/controller cleanup is verified; six shared review services remain
+healthy and host has3.2GiB disk/4.3GiB available RAM after cleanup. Source-bound
+[R4 evidence](P2-39_L1_R4_EVIDENCE.json) preserves the failed startup separately.
+
+One bounded R5 retry uses the exact same frozen source/images/limits. No profile,
+SQL, startup, request, scanner or browser assertion is relaxed. Initial R5 source
+preparation omitted the required same-source bundle, so neither its preparation
+nor the following missing-module invocation ran tests/resources. The fresh empty
+checkout was resumed only after checking its sole .git entry and exact known
+origin, copying the correct bundle and redoing all dependency/source guards;
+no deletion or user-file reset. Actual R5 checks/run are recorded separately.
+
+The same-source R5 retry passes issuer startup, but the newly strict browser
+preflight fails before registration submission (`capture_only`, filled=false,
+submitted=false). It establishes neither a missing credential nor a rejected
+password: a fixed-field count/value check failed before POST. Actual capture-era
+log verification and component/controller cleanup both pass. No independent
+confirmation/resend/remaining success or complete2070 suite is claimed. A minimal
+JS-only follow-up reports known form/field counts and fixed failure reason through
+the already sanitized stage channel, without expanding the evidence schema or
+recording inputs. Current Node22 tests cover those fixed failure reasons.

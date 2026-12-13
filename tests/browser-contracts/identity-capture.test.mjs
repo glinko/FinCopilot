@@ -21,6 +21,17 @@ test("credential fields must exist uniquely and retain the exact private input",
   for (const value of [page(0), page(2), page(1, true)]) {
     await assert.rejects(() => fillCredentialFields(value, fields), { message: "Private identity capture check failed" });
   }
+  for (const [value, reason] of [[page(0), "missing"], [page(2), "ambiguous"], [page(1, true), "value_mismatch"]]) {
+    const diagnostic = [];
+    await assert.rejects(() => fillCredentialFields(value, fields, (field, why) => diagnostic.push([field, why])));
+    assert.deepEqual(diagnostic, [["username", reason]]);
+    assert.equal(JSON.stringify(diagnostic).includes(fields.password), false);
+  }
+  const diagnostic = [];
+  const rejected = { locator: () => ({ count: async () => 1, fill: async () => { throw new Error("private-value"); } }) };
+  await assert.rejects(() => fillCredentialFields(rejected, { password: fields.password }, (field, reason) => diagnostic.push([field, reason])), { message: "Private identity capture check failed" });
+  assert.deepEqual(diagnostic, [["password", "fill_rejected"]]);
+  await assert.rejects(() => fillCredentialFields(page(), { "unapproved-private-field": "private-value" }, () => assert.fail("Unapproved field leaked")), { message: "Private identity capture check failed" });
 });
 
 test("only exact uniquely submitted form credentials satisfy private preflight", () => {
