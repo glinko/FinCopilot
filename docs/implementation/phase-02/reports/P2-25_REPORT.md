@@ -2,8 +2,10 @@
 
 ## Status and review
 
-Status: in_progress — direct transport, credential kernel, bank normalization and
-owned capability checks; full direct and Quiltt application integration is incomplete.
+Status: in_progress — server foundations verified; actual new-client transaction
+flow remains failed/unverified. One owned synthetic diagnostic attempt has unresolved
+Item cleanup; new Item creation is held until its exact removal is confirmed. Full
+direct and Quiltt application integration is incomplete.
 Closure mode: none. The maintainer accepted P2-39/ADR-029 and requested continued
 Phase02 development on 2026-12-12. Load/1M remains explicitly deferred.
 The maintainer explicitly accepted [ADR-030](../../../decisions/ADR-030-sandbox-plaid-item-custody.md)
@@ -328,3 +330,52 @@ readiness adds2 cleanup-preserving cases. Current focused suite257passes, no
 skips, and Ruff/format pass. Full current collection is2273 (collection only
 until native R2 finishes). R1 stays frozen and its original failed actual wire
 result is not relabeled. Current source is being frozen for exact R2 verification.
+
+### R2 native results and real operational cleanup hold — 2026-12-13
+
+Native frozen `de57cc46c4cc33a50c43c07add007f19f7dd7c6f` passes full Python CI
+and2273 backend unit cases/zero skips, OpenAPI and existing browser contracts.
+[Exact R2 evidence](P2-25_FOUNDATION_R2_EVIDENCE.json) retains stage durations,
+hashes and source binding. The actual new-client verifier still exits1/6.938s
+at complete_update with closed invalid_response; its exact Item IS removed, old
+access rejected and ephemeral envelope discarded. This remains failed, not passed
+by a green unit suite or the first narrow wire correction. No complete functional
+client/normalization or application import claim is made.
+
+Root then made an avoidable instrumentation error in an ad-hoc schema diagnostic:
+its override of the private generic `_model` omitted `outcome_unknown=...`,
+which can raise after exchange before returning an ItemCredential. The diagnostic
+ended before any sync observation with unknown_no_access_token. Actual successful
+creation/exchange was not independently retained, so it is not asserted as proven;
+one Item may exist and its cleanup is unresolved. There is no retained handle
+for exact recovery. Observation17:06:59.031075UTC /12:06:59 NewYork,
+2026-12-13, First Platypus Bank. No transaction/account payload or token was
+printed or persisted, and no financial query occurred in that diagnostic. Its
+cleanup is **unknown**, not verified removed or expired. The exact Item cannot
+be identified/recovered by the documented public API without its lost handle;
+no broad deletion, guessed token, Production diagnostics or replacement creation
+is permitted. A future diagnostic must preserve the original generic signature
+and never interfere with the exchange/cleanup path.
+
+Root informed the maintainer of the mistake and requested working browser access
+(restart Codex) or manual verification/removal of ONLY that owned synthetic Item
+through Sandbox Dashboard. Current CUA/native-browser initialization still fails.
+Available developer MCP tools expose build guidance and Dashboard configuration,
+not a Sandbox Item-list/recovery API. No undocumented endpoint is attempted.
+Documented [Item cleanup](https://plaid.com/docs/api/items/) and
+[Dashboard debugging](https://support.plaid.com/hc/en-us/articles/16124071331479-How-do-I-check-the-status-of-an-Item-using-the-Plaid-Dashboard)
+remain the recovery path; expiry is not removal proof.
+
+New external Item creation has stopped. An ignored CurrentUser operational hold
+is recorded at `C:/Users/admin/FinCopilot/artifacts/plaid-cleanup-hold.private.json`
+with closed task/time/reason metadata only, no provider identifier/secret. Both
+operator CLIs will fail before input/decryption/network, and the legacy creator
+rechecks immediately before its create request. Existing read/cleanup operations
+remain possible; no bypass/automatic clear is added. Remove the hold only after
+exact owned cleanup is actually confirmed and recorded. Existing application
+provider/worker settings and unrelated authorized sources remain unchanged.
+
+Independent deterministic checks/guard hardening may finish while waiting; no
+more Sandbox Item is created and no other phase task is started. Load remains
+deferred. The actual wire failure and pending cleanup must be revalidated on
+resume; neither the historic capability nor native CI closes P2-25.

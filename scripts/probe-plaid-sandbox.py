@@ -45,6 +45,7 @@ CODES = frozenset(
     }
 )
 LOCAL = Path.home() / "FinCopilot" / ".env.plaid-sandbox.dpapi.private.json"
+CLEANUP_HOLD_PATH = Path.home() / "FinCopilot" / "artifacts" / "plaid-cleanup-hold.private.json"
 
 
 def _json_object(raw):
@@ -152,10 +153,22 @@ class ProbeFailure(Exception):
                 "UNSAFE_REQUEST",
                 "PAGE_LIMIT",
                 "EMPTY_TRANSACTIONS",
+                "PRIOR_CLEANUP_REQUIRED",
             }
             else "PROBE_FAILED"
         )
         super().__init__(self.code)
+
+
+def ensure_no_cleanup_hold():
+    """A prior unknown Item requires operator cleanup before another acquisition."""
+    try:
+        CLEANUP_HOLD_PATH.lstat()
+    except FileNotFoundError:
+        return
+    except Exception:
+        raise ProbeFailure("PRIOR_CLEANUP_REQUIRED") from None
+    raise ProbeFailure("PRIOR_CLEANUP_REQUIRED")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -183,6 +196,8 @@ class Sandbox:
             headers={"Content-Type": "application/json", "Plaid-Version": VERSION},
         )
         try:
+            if path == "/sandbox/public_token/create":
+                ensure_no_cleanup_hold()
             with self._opener.open(request, timeout=12) as response:
                 raw = response.read(4_194_305)
             if len(raw) > 4_194_304:
@@ -310,6 +325,10 @@ def probe(client):
         )
     except ProbeFailure as error:
         result["error_code"] = error.code
+        if error.code == "PRIOR_CLEANUP_REQUIRED":
+            result.update(
+                {"passed": False, "prior_cleanup_pending": True, "cleanup": "not_attempted"}
+            )
     except Exception:
         result["error_code"] = "INVALID_RESPONSE"
     finally:
@@ -346,6 +365,7 @@ def main():
         )
         return 2
     try:
+        ensure_no_cleanup_hold()
         # Decrypted values never enter argv, environment, logs or a new file.
         if "--use-local" in arguments:
             client_id, secret = load_credentials()
@@ -357,13 +377,21 @@ def main():
                 client_id = getpass.getpass("Plaid client ID (hidden): ")
                 secret = getpass.getpass("Plaid Sandbox secret (hidden): ")
         result = probe(Sandbox(client_id, secret))
-    except Exception:
+    except Exception as error:
         result = {
             "environment": "sandbox",
             "passed": False,
             "error_code": "PROBE_FAILED",
             "cleanup": "not_needed",
         }
+        if isinstance(error, ProbeFailure) and error.code == "PRIOR_CLEANUP_REQUIRED":
+            result.update(
+                {
+                    "error_code": "PRIOR_CLEANUP_REQUIRED",
+                    "prior_cleanup_pending": True,
+                    "cleanup": "not_attempted",
+                }
+            )
     result["observed_at"] = datetime.now(timezone.utc).isoformat()
     print(json.dumps(result, sort_keys=True))
     return 0 if result["passed"] else 1

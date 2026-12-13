@@ -90,3 +90,36 @@ refusal, oversized success/error bodies, and the protected local-fixture reader
 with fake decryption. No test fixture is a working credential or hosted connection.
 These deterministic tests supplement actual sandbox evidence; they are not a
 successful provider experiment by themselves.
+
+## P2-25 new-client check and operational cleanup hold
+
+From the current task checkout, with its API and financial-domain source roots
+on PYTHONPATH, the new client/kernel bridge is:
+
+```powershell
+$env:PYTHONPATH="$PWD/apps/api/src;$PWD/packages/financial-domain/src"
+.venv/Scripts/python.exe scripts/verify-plaid-sandbox-client.py --synthetic-disposable --use-local
+```
+
+This is a whole owned synthetic Item and volatile kernel test, not a hosted Link,
+SQL store, worker or app admission. It bounds initial fixture readiness to three
+attempts with two-second waits on NOT_READY; no product polling is activated.
+No Item token, ciphertext or temporary encryption key is persisted.
+
+**Current hold (2026-12-13): do not create another Item.** One root diagnostic
+may have created an Item but retained no handle; its creation/removal outcome
+remains unconfirmed.
+See [current evidence](../implementation/phase-02/reports/P2-25_FOUNDATION_R2_EVIDENCE.json)
+and [handoff](../implementation/phase-02/reports/P2-25_REPORT.md).
+
+Both operator commands check the fixed CurrentUser marker
+`~/FinCopilot/artifacts/plaid-cleanup-hold.private.json` before input, decryption
+or network. The legacy creator rechecks before its create request; an existing
+entry, link or verification error denies creation with PRIOR_CLEANUP_REQUIRED.
+Read/cleanup operations remain available. There is no bypass or automatic clear.
+`cleanup=not_attempted` means this blocked invocation made no new Item; it never
+means the earlier Item was removed. Clear the marker only after exact owned
+Sandbox cleanup has actually been confirmed and recorded. Do not delete unrelated
+Items or treat expiry, new credentials, a unit pass or a new source revision as
+proof of that cleanup. Working Dashboard access is needed for the current lost
+handle; no secret or token should be sent in chat.

@@ -171,7 +171,10 @@ def test_cli_cannot_read_custody_without_explicit_disposable_local_flags():
 
 def test_cli_custody_failure_is_closed_and_never_reaches_provider():
     output = io.StringIO()
-    failed = SimpleNamespace(load_credentials=lambda: (_ for _ in ()).throw(ValueError("private")))
+    failed = SimpleNamespace(
+        ensure_no_cleanup_hold=lambda: None,
+        load_credentials=lambda: (_ for _ in ()).throw(ValueError("private")),
+    )
     with (
         patch.object(V.sys, "argv", ["verify", "--synthetic-disposable", "--use-local"]),
         patch.object(V, "helper", return_value=failed),
@@ -229,3 +232,26 @@ async def test_fixture_readiness_exhaustion_is_not_success_and_still_cleans_up()
     assert not result["passed"] and result["failure_reason"] == "not_ready"
     assert len(calls) == 3 and sleep.await_count == 2
     assert result["cleanup"] == "removed" and client.remove_attempts == 1
+
+
+def test_existing_cleanup_hold_denies_before_custody_or_client_creation():
+    class Hold(Exception):
+        code = "PRIOR_CLEANUP_REQUIRED"
+
+    from unittest.mock import Mock
+
+    probe = SimpleNamespace(
+        ensure_no_cleanup_hold=Mock(side_effect=Hold()), load_credentials=Mock()
+    )
+    output = io.StringIO()
+    with (
+        patch.object(V.sys, "argv", ["verify", "--synthetic-disposable", "--use-local"]),
+        patch.object(V, "helper", return_value=probe),
+        patch.object(V, "PlaidClient") as client,
+        redirect_stdout(output),
+    ):
+        assert V.main() == 1
+    assert json.loads(output.getvalue())["prior_cleanup_pending"] is True
+    assert json.loads(output.getvalue())["cleanup"] == "not_attempted"
+    probe.load_credentials.assert_not_called()
+    client.assert_not_called()

@@ -92,6 +92,14 @@ exchange keeps cleanup unknown; it is never retried blindly or called unnecessar
 No provider adapter or deployment is enabled. See the
 [sandbox runbook](../docs/development/PLAID_SANDBOX.md).
 
+P2-25's `verify-plaid-sandbox-client.py --synthetic-disposable --use-local` exercises
+the new default-off transport, ephemeral credential kernel and shared normalizer.
+It does not import into SQL or activate a product route. Both Plaid operator CLIs
+honor the fixed CurrentUser cleanup-hold marker before credentials/network; a
+known unresolved Item cleanup blocks new creation without blocking removal.
+The current hold, exact recovery handoff and bounded fixture-readiness behavior
+are documented in the same runbook. No override or automatic clear exists.
+
 `probe-quiltt-sandbox.py --verified-sandbox --save-local` verifies an existing
 Dashboard-confirmed Sandbox key with a read-only401/404 auth pair against a
 fresh random absent Profile. No listing, creation, financial-data query or cleanup.

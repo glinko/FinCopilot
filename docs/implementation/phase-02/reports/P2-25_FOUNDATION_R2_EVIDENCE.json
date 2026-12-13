@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "scope": "P2-25 partial foundation; native CI passed; actual client remains failed/unverified and one diagnostic Item has unresolved cleanup",
+  "native": {
+    "source_binding": {
+      "source_commit": "de57cc46c4cc33a50c43c07add007f19f7dd7c6f",
+      "source_digest": "32aafd8d6f927d5c34589a4d54fc5db66cde552785ad6ae62cad556b3cae429e"
+    },
+    "scope": "P2-25 server foundations; no SQL/application/hosted integration, load or deployment",
+    "complete": true,
+    "finished": true,
+    "stages": [
+      {
+        "name": "python",
+        "exit_code": 0,
+        "seconds": 171.086,
+        "log_sha256": "a19ada79b20a8392cd99ed139a2a9722f7f1c9a601b0ce674dda61bae6999317"
+      },
+      {
+        "name": "openapi",
+        "exit_code": 0,
+        "seconds": 4.634,
+        "log_sha256": "d07ba1426bb67244afd5aba859bd68e5f53e0861d5974b314ca83318b07abbf3"
+      },
+      {
+        "name": "browser-contracts",
+        "exit_code": 0,
+        "seconds": 0.266,
+        "log_sha256": "d9643edac643ac3153cb09322a1d6da8c4e65ce339a74734694a38d9be7c8a25"
+      }
+    ],
+    "unit_cases": 2273,
+    "skipped": 0,
+    "unit_xml_sha256": "753b045d783a29639db065e1237eb05e8577178868c7eb3c9c54a532145d1ec3"
+  },
+  "actual_client": {
+    "schema_version": 1,
+    "source_commit": "de57cc46c4cc33a50c43c07add007f19f7dd7c6f",
+    "scope": "P2-25 actual new client, ephemeral token kernel and pure normalization; not SQL/hosted/application authorization",
+    "command": "python scripts/verify-plaid-sandbox-client.py --synthetic-disposable --use-local",
+    "exit_code": 1,
+    "seconds": 6.938,
+    "stderr_present": false,
+    "inputs_sha256": {
+      "scripts/verify-plaid-sandbox-client.py": "6dd135316a524b40475058e7e01575cb3f5b9d11599e6c63c09f8997ba5959fd",
+      "scripts/probe-plaid-sandbox.py": "b74dfed82bf6df381aa709ce5a433c89d01a7cc32a198e56f100acbe1a60489d",
+      "scripts/probe-quiltt-sandbox.py": "3bb7e284fa32729931e02fbc224b9488d68e7f3056af40876a27205c4e6676fc",
+      "apps/api/src/fincopilot_api/providers/plaid.py": "b8f41ce60efaa031b6070594a0b53dbff74e78aacf5f0ca7ced209f175e93219",
+      "apps/api/src/fincopilot_api/providers/plaid_custody.py": "cf98b8eda1fcc9748d3cfc0d370df661337c1296a28edbdfa287614c30fa45d0",
+      "apps/api/src/fincopilot_api/providers/plaid_normalization.py": "3f335ce36300e0ad3bae43f479712404571b15175b7ed165dcbed39d43ae3da3"
+    },
+    "actual": {
+      "canonical_persistence": false,
+      "cleanup": "removed",
+      "cleanup_envelope_discarded": true,
+      "durable_custody": false,
+      "environment": "sandbox",
+      "error_code": "CLIENT_CHECK_FAILED",
+      "failure_reason": "invalid_response",
+      "hosted_link": false,
+      "observed_at": "2026-12-13T17:06:13.957459+00:00",
+      "passed": false,
+      "removed_token_rejected": true,
+      "scope": "whole synthetic Item; client and volatile kernel only",
+      "stage": "complete_update"
+    }
+  },
+  "diagnostic": {
+    "source_commit": "de57cc46c4cc33a50c43c07add007f19f7dd7c6f",
+    "scope": "known schema enum/types only; no response values or identifiers",
+    "observations": []
+  },
+  "diagnostic_cleanup": {
+    "status": "unknown_no_access_token",
+    "observed_at": "2026-12-13T17:06:59.031075+00:00",
+    "reason": "diagnostic_override_incompatible_signature; issuance/exchange outcome not durably observed",
+    "provider_creation_hold": true,
+    "financial_data_read_in_diagnostic": false,
+    "required_next_action": "check exact owned Sandbox diagnostic issuance in Dashboard; remove its Item if present and verify outcome before clearing hold",
+    "item_creation_confirmed": false
+  },
+  "full_task_completed": false,
+  "hosted_quiltt": "not_run_browser_runtime_unavailable",
+  "load": "maintainer_deferred"
+}

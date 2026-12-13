@@ -108,3 +108,13 @@ Migration slot `p225_0054` after `p238_0053` is a coordination note only; no suc
 migration or database change is delivered by this foundation checkpoint. Load
 remains deferred. Runtime/provider activation, shared configuration, external
 ingress, paid services, deployment and independent phase acceptance are separate.
+
+## Actual operational hold — 2026-12-13
+
+One root diagnostic attempt retained no owned Item handle. Its creation/exchange
+outcome and cleanup remain unknown; see the task report and R2 evidence. Both operator CLIs
+now honor a fixed CurrentUser cleanup marker before credentials/network; the
+legacy create transport rechecks immediately before mutation. Read/removal remain
+available. This is a current operator hold, not durable application custody or
+a substitute for the future SQL generation/tombstone gate. No more Item may be
+created until exact cleanup is confirmed and the hold is explicitly cleared.

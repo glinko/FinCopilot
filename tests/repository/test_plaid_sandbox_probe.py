@@ -55,7 +55,17 @@ class Client:
         return {}
 
 
-class PlaidSandboxSafety(unittest.TestCase):
+class IsolatedCleanupHold(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.hold_path = Path(directory.name) / "synthetic-cleanup-hold.private.json"
+        guard = patch.object(P, "CLEANUP_HOLD_PATH", self.hold_path)
+        guard.start()
+        self.addCleanup(guard.stop)
+
+
+class PlaidSandboxSafety(IsolatedCleanupHold):
     def test_no_external_path_or_credential_override_can_send_a_request(self):
         client = P.Sandbox("synthetic-client", "synthetic-secret")
 
@@ -307,8 +317,9 @@ class PlaidSandboxSafety(unittest.TestCase):
                 self.assertTrue(response.closed)
 
 
-class PlaidCustodySafety(unittest.TestCase):
+class PlaidCustodySafety(IsolatedCleanupHold):
     def setUp(self):
+        super().setUp()
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name) / "synthetic.private.json"
@@ -541,6 +552,121 @@ class PlaidCustodySafety(unittest.TestCase):
                 self.assertEqual(P.main(), 2)
             credentials.assert_not_called()
             sandbox.assert_not_called()
+
+
+class PlaidCleanupHoldSafety(IsolatedCleanupHold):
+    def test_absent_marker_allows_guard_but_existing_marker_is_never_read_or_changed(self):
+        P.ensure_no_cleanup_hold()
+        original = b"synthetic-private-unresolved-item-detail"
+        self.hold_path.write_bytes(original)
+        with (
+            patch.object(P.Path, "read_bytes", side_effect=AssertionError("Hold content was read")),
+            patch.object(P.Path, "read_text", side_effect=AssertionError("Hold content was read")),
+        ):
+            with self.assertRaisesRegex(P.ProbeFailure, "^PRIOR_CLEANUP_REQUIRED$"):
+                P.ensure_no_cleanup_hold()
+        self.assertEqual(self.hold_path.read_bytes(), original)
+
+    def test_link_or_unverifiable_marker_fails_closed_without_following_it(self):
+        for operation in [
+            Mock(return_value=SimpleNamespace()),
+            Mock(side_effect=PermissionError("synthetic-private-path")),
+        ]:
+            with patch.object(P, "CLEANUP_HOLD_PATH", SimpleNamespace(lstat=operation)):
+                with self.assertRaisesRegex(P.ProbeFailure, "^PRIOR_CLEANUP_REQUIRED$") as error:
+                    P.ensure_no_cleanup_hold()
+                self.assertNotIn("synthetic-private", str(error.exception))
+                operation.assert_called_once_with()
+
+    def test_existing_hold_blocks_both_cli_modes_before_credentials_or_network(self):
+        self.hold_path.write_text("synthetic-private-unresolved-item", encoding="utf-8")
+        for arguments in [["--synthetic-disposable"], ["--synthetic-disposable", "--use-local"]]:
+            output, errors = io.StringIO(), io.StringIO()
+            with (
+                patch.object(P.sys, "argv", ["probe", *arguments]),
+                patch.object(P, "load_credentials") as custody,
+                patch.object(P.getpass, "getpass") as prompt,
+                patch.object(P, "Sandbox") as sandbox,
+                redirect_stdout(output),
+                redirect_stderr(errors),
+            ):
+                self.assertEqual(P.main(), 1)
+            custody.assert_not_called()
+            prompt.assert_not_called()
+            sandbox.assert_not_called()
+            result = json.loads(output.getvalue())
+            self.assertEqual(result["error_code"], "PRIOR_CLEANUP_REQUIRED")
+            self.assertTrue(result["prior_cleanup_pending"])
+            self.assertEqual(result["cleanup"], "not_attempted")
+            self.assertFalse(result["passed"])
+            self.assertNotIn("removed_token_rejected", result)
+            self.assertNotIn("synthetic-private", output.getvalue() + errors.getvalue())
+
+    def test_create_rechecks_current_hold_before_http_even_for_an_existing_client(self):
+        client = P.Sandbox("synthetic-client", "synthetic-secret")
+        opener = Mock()
+        client._opener = opener
+        self.hold_path.write_text("unresolved", encoding="utf-8")
+        with self.assertRaisesRegex(P.ProbeFailure, "^PRIOR_CLEANUP_REQUIRED$"):
+            client.post("/sandbox/public_token/create", {"institution_id": "ins_109508"})
+        opener.open.assert_not_called()
+
+    def test_hold_appearing_after_cli_check_prevents_creation_and_preserves_pending_receipt(self):
+        paths = []
+
+        class Opener:
+            def open(inner, request, timeout):
+                paths.append(request.full_url)
+                self.hold_path.write_text("synthetic-private-unresolved-item", encoding="utf-8")
+                return io.BytesIO(b"{}")
+
+        output = io.StringIO()
+        with (
+            patch.object(P.sys, "argv", ["probe", "--synthetic-disposable", "--use-local"]),
+            patch.object(
+                P, "load_credentials", return_value=("synthetic-client", "synthetic-secret")
+            ),
+            patch.object(P.urllib.request, "build_opener", return_value=Opener()),
+            redirect_stdout(output),
+        ):
+            self.assertEqual(P.main(), 1)
+        self.assertEqual(paths, [P.BASE + "/institutions/get_by_id"])
+        result = json.loads(output.getvalue())
+        self.assertEqual(result["error_code"], "PRIOR_CLEANUP_REQUIRED")
+        self.assertTrue(result["prior_cleanup_pending"])
+        self.assertEqual(result["cleanup"], "not_attempted")
+        self.assertFalse(result["passed"])
+
+    def test_hold_does_not_block_owned_read_or_removal_and_is_never_cleared_by_them(self):
+        self.hold_path.write_text("unresolved", encoding="utf-8")
+        client = P.Sandbox("synthetic-client", "synthetic-secret")
+        paths = []
+
+        class Opener:
+            def open(inner, request, timeout):
+                paths.append(request.full_url)
+                return io.BytesIO(b"{}")
+
+        client._opener = Opener()
+        client.post("/accounts/get", {"access_token": "synthetic-opaque-access"})
+        client.post("/item/remove", {"access_token": "synthetic-opaque-access"})
+        self.assertEqual(paths, [P.BASE + "/accounts/get", P.BASE + "/item/remove"])
+        self.assertTrue(self.hold_path.exists())
+
+    def test_cleanup_hold_has_no_cli_bypass_or_delete_option(self):
+        self.hold_path.write_text("unresolved", encoding="utf-8")
+        with (
+            patch.object(
+                P.sys, "argv", ["probe", "--synthetic-disposable", "--ignore-cleanup-hold"]
+            ),
+            patch.object(P, "load_credentials") as custody,
+            patch.object(P, "Sandbox") as sandbox,
+            redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(P.main(), 2)
+        custody.assert_not_called()
+        sandbox.assert_not_called()
+        self.assertTrue(self.hold_path.exists())
 
 
 if __name__ == "__main__":

@@ -269,6 +269,7 @@ def main() -> int:
         return 2
     try:
         probe = helper()
+        probe.ensure_no_cleanup_hold()
         client_id, secret = probe.load_credentials()
         creator = probe.Sandbox(client_id, secret)
         client = PlaidClient(
@@ -280,8 +281,14 @@ def main() -> int:
             )
         )
         result = asyncio.run(verify(creator, client))
-    except Exception:
+    except Exception as error:
         result = {"environment": "sandbox", "passed": False, "error_code": "LOCAL_CHECK_FAILED"}
+        if getattr(error, "code", None) == "PRIOR_CLEANUP_REQUIRED":
+            result.update(
+                error_code="PRIOR_CLEANUP_REQUIRED",
+                prior_cleanup_pending=True,
+                cleanup="not_attempted",
+            )
     result["observed_at"] = datetime.now(timezone.utc).isoformat()
     print(json.dumps(result, sort_keys=True))
     return 0 if result["passed"] else 1
