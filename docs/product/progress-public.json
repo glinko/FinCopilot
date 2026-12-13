@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "26 of 52 listed Phase 2 steps are verified; 25 pending and 1 partial remain. Identity/enrollment contracts and separately enrolled platform-management context are verified at L0/L1. Actual delivery, phone/social methods, shared activation, load, mandatory percentage and phase acceptance remain separate."
+      "27 of 52 listed Phase 2 steps are closed; 24 pending and 1 preliminary partial remain. Owned synthetic delivery capture is verified and maintainer-accepted under narrow ADR-029 email-contact semantics. External delivery, phone/social methods, shared activation, load, mandatory percentage and phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -483,6 +483,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-verified-p2-38-l0-l1-scope",
       "revision": "5546e8b0fbdd34ee6eecf33c4eadd0be064cee4b"
+    },
+    "P2-39": {
+      "accepted": true,
+      "evidence": "maintainer-accepted-verified-p2-39-l0-l1-and-adr-029",
+      "revision": "36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76"
     }
   },
   "report_summaries": {
@@ -557,7 +562,7 @@
     "P2-25": "Planned integration; no credential-validity, hosted connectivity or data-manipulation result is claimed.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-38": "Verified L0/L1 identity/enrollment/delivery boundaries and actual separately manually scoped management authority. Current browser, canonical subject/instance, exact scope/capability, transaction revocation and full restored-grant quarantine are verified. No public management writer or actual external delivery/provider activation.",
-    "P2-39": "Review pending a real requirements decision: frozen36c8077 passes2079 Python/zero skips,20 Node contracts, actual capture/issuer and unchanged full browser regression. Secret checks and owned cleanup pass. Native email resend/browser behavior differs from MR-04/MR-05; ADR-029 remains proposed, so the step is not completed.",
+    "P2-39": "Maintainer-accepted verified owned capture and narrow ADR-029 email-contact semantics. Frozen36c8077 passes2079 Python/zero skips,20 Node contracts, actual capture/issuer and unchanged full browser regression. Secret checks and cleanup pass; historical failures are preserved.",
     "P2-40": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-41": "Customer-owned agreement decisions and current revisions verified only as the maintainer-authorized minimum P2-15 prerequisite; full task remains in progress.",
     "P2-42": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
@@ -1031,7 +1036,7 @@
       "Load remains deferred. Accepted P2-38 is published as review-p238-e485daa in review/synthetic only; independent phase acceptance and P2-39 capture activation remain separate."
     ],
     "P2-39": [
-      "MR-04/MR-05 email-action semantics need the maintainer decision proposed in ADR-029. A green carrier is not that decision or task/phase acceptance.",
+      "Accepted ADR-029 is limited to owned synthetic L1 email-contact verification: explicit confirmation in another browser, idempotent already-verified information and signed-action expiry without immediate old-token revocation. Other methods/actions retain their stronger contracts.",
       "No external email/SMS delivery, real phone verifier, production assurance or P2-42 password-signup completion is claimed. Shared review configuration is unchanged.",
       "Historical failed attempts and compatible scope correction are preserved. Load/1M and later L2 delivery remain deferred."
     ],
@@ -1081,6 +1086,7 @@
     }
   ],
   "changelog": [
+    "2026-12-12: Maintainer accepted P2-39 and narrow ADR-029. 27 of52 listed Phase2 steps closed; 24pending and1preliminary partial remain. Mandatory denominator, phase acceptance, load and deployment remain separate.",
     "2026-12-12: P2-39 transport and current regressions verified at36c8077:2079 Python/zero skips,20 Node, actual owned capture/issuer and full original browser baseline, clean logs and cleanup. Review awaits only the real ADR-029 MR-04/MR-05 choice;26closed/24pending/1in_progress/1review. No P2-39 publication, deployment or phase acceptance; load remains deferred.",
     "2026-12-12: Accepted P2-38 integrated into main and published as review-p238-e485daa/schema0053. Six healthy services, actual private/public browser, original rows/security and protected recovery verified; Phase2/P2-38 shows26 of52 listed closed. No provider/privacy/worker or P2-39 capture activation; load remains deferred.",
     "2026-12-12: Maintainer accepted P2-38 at 5546e8b and authorized GitHub push, main integration, review/synthetic deployment and then P2-39. Publication is not yet claimed; load and independent phase acceptance remain separate.",
@@ -1150,6 +1156,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-38"
+    "checkpoint": "P2-39"
   }
 }

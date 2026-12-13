@@ -103,6 +103,12 @@ display-name/domain identity merge. Verify/reset/change actions have purpose,
 audience/browser bounds, TTL, atomic consume, enumeration resistance, resend caps
 and explicit confirm semantics. Captured notices prove only synthetic behavior;
 real sender, bounce/delivery/key rotation and rootnode.cv setup are MAIL-01.
+For owned synthetic L1 email-contact verification only, accepted
+[ADR-029](../../decisions/ADR-029-sandbox-email-verification-semantics.md) permits
+explicit confirmation in another browser and idempotent already-verified
+information; resend does not promise immediate revocation of an earlier signed
+action before expiry. Other verify/reset/change/phone/sensitive-action contracts
+retain their accepted one-use, browser and revocation requirements.
 
 Phone-only signup must not invent an email or treat a mutable E.164 contact as
 canonical identity. Select a supported maintained verifier/identity extension in

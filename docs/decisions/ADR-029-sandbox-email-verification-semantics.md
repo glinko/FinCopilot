@@ -1,8 +1,9 @@
 # ADR-029 — Owned Sandbox email verification semantics
 
-Status: **Proposed; maintainer decision pending.** Date: 2026-12-12.
-Scope: P2-39 actual L1 email-verification compatibility only. This document does
-not change an accepted requirement until explicitly approved.
+Status: **Accepted by the maintainer.** Date: 2026-12-12.
+Scope: P2-39 actual L1 email-verification compatibility only. The maintainer
+explicitly accepted this decision and P2-39: «да. принимаю. продолжай».
+This decision narrowly amends the email-contact MR-04/MR-05 requirements below.
 
 ## Concrete observed difference
 
@@ -16,15 +17,17 @@ actual partial L1 observations, not a complete-carrier or task acceptance claim;
 remaining checks are recorded in the P2-39 report when finished.
 
 R7 later completes all functional verification/transport probes but fails the
-secret-log guard during cleanup. Cleanup itself passes. The owned logging fix is
-being verified separately; this proposal does not waive that failed MR-16 gate.
+secret-log guard during cleanup. Cleanup itself passes. The owned logging fix was
+verified in R8 at `36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76`: all carrier stages,
+2079 Python tests, secret checks and cleanup pass. R7 remains a failed historical
+run; acceptance does not relabel it. See the source-bound P2-39 report/evidence.
 
-MR-04 currently says changed-browser/reused challenges are denied; MR-05 requires
-old-challenge invalidation. A transport bridge cannot revoke a signed issuer
+Before this accepted amendment, MR-04 required changed-browser/reused challenges
+to be denied; MR-05 required old-challenge invalidation. A transport bridge cannot revoke a signed issuer
 token by deleting its capture. Do not fabricate stronger verification or silently
-weaken those requirements. A genuine compatibility decision is needed.
+weaken those requirements. The narrow compatibility decision is recorded below.
 
-## Proposed narrow decision
+## Accepted narrow decision
 
 For owned synthetic L1 EMAIL CONTACT VERIFICATION, use the issuer's ordinary
 purpose-specific, expiring signed actions:
@@ -58,11 +61,12 @@ verification or a capture receipt alone cannot manufacture an application sessio
 or tenant/financial authorization. P2-39 observes such a callback if offered; it
 does not claim the full new-user password flow owned by P2-42.
 
-If approved, clarify MR-04/MR-05 for this specific L1 email-contact case in the
-mock plan/matrix/task documents. Keep stronger challenge semantics for the other
-methods/actions. Preserve original source-bound failures and follow-ups. All
-remaining mandatory P2-39 transport, access, lifecycle and regression checks must
-still pass; this decision is not task/phase acceptance or permission to deploy.
+MR-04/MR-05 are amended for this specific L1 email-contact case in the mock
+plan/matrix/task documents. Stronger challenge semantics remain for other
+methods/actions. Original source-bound failures and follow-ups are preserved.
+Current mandatory P2-39 transport, access, lifecycle and regression checks pass.
+The maintainer separately accepted P2-39 in the same reply; neither that step
+acceptance nor this decision accepts Phase 2 or authorizes deployment.
 
 ## Alternative and rollback
 
@@ -72,5 +76,7 @@ identity-side solution. Do not add a financial-app password/OTP engine or hide
 old messages to simulate revocation. Other independent tasks keep advisory
 sequencing under the maintainer continuation policy.
 
-Until approval, MR-04/MR-05 remain unresolved. The proposal itself changes no
-runtime, shared realm, resource allocation, public SMTP or external service.
+The narrow MR-04/MR-05 requirements decision is resolved. Recording acceptance
+changes no runtime, shared realm, resource allocation, public SMTP or external
+service. Stronger production email assurance remains a separately reviewed future
+decision if required; no immediate old-email-token revocation is promised here.

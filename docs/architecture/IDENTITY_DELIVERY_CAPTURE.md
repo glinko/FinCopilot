@@ -116,5 +116,7 @@ Current source `36c8077` passes the complete owned R8 carrier and2079-unit suite
 [evidence](../implementation/phase-02/reports/P2-39_EVIDENCE.json) proves actual
 protected transport, idle disposal, fault/abuse/config guards, normal issuer
 behavior, unchanged browser baseline, clean logs and nonce-owned removal. Shared
-runtime stays unchanged. ADR-029 is still proposed: a passing carrier is not
-approval of the native email-token semantics or independent phase acceptance.
+runtime stays unchanged. The maintainer subsequently accepted narrow ADR-029
+and P2-39 on 2026-12-12; the documented L1 email-contact exception preserves
+other actions/methods and financial authority. Independent phase acceptance,
+external delivery and deployment remain separate.

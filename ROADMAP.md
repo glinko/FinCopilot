@@ -492,3 +492,14 @@ and alternate-browser confirmation. This is not blanket independent step review.
 26closed/24pending/1in_progress/1review of52 listed; mandatory denominator stays
 unapproved/null. Phase2 acceptance remains separate. Load and L2 delivery remain
 deferred; P2-42 owns full email/password flow. No P2-39 main publication/deployment.
+
+## P2-39 accepted — 2026-12-12
+
+The maintainer accepted the verified P2-39 scope and narrow
+[ADR-029](docs/decisions/ADR-029-sandbox-email-verification-semantics.md). This
+supersedes the pending-decision checkpoint above. Native L1 email-contact
+semantics are reconciled in the affected requirements; runtime/tests and R8
+evidence at36c8077 are unchanged.27of52 listed steps are completed,24pending
+and1preliminary in_progress; mandatory denominator remains unapproved/null.
+[Report](docs/implementation/phase-02/reports/P2-39_REPORT.md). Load/1M, L2
+delivery, full password signup, phase acceptance and deployment stay separate.

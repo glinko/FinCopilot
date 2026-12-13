@@ -2,15 +2,15 @@
 
 Published review/synthetic — 2026-12-12: `review-p238-e485daa`, main source `e485daa`, schema `p238_0053`. Six services, actual private/public browser, preserved data/security and Phase2/P2-38 26 of52 pass. [Publication evidence](../review-environment/P2-38_PUBLICATION.md). Shared capture remains disabled; separate owned fixtures are not public activation. Load remains deferred.
 
-Current P2-39 review checkpoint — 2026-12-12: frozen `36c8077` passes2079 Python
-units/zero skips,20 Node contracts, actual protected capture/normal issuer probes,
-all20 transport/fault/config guards and the unchanged full OIDC/financial/privacy
-browser baseline. Secret checks/findings[] and owned cleanup pass; shared runtime
-is unchanged. [Evidence/report](reports/P2-39_REPORT.md). Status is review ONLY
-because [ADR-029](../../decisions/ADR-029-sandbox-email-verification-semantics.md)
-needs the maintainer's actual MR-04/MR-05 email-semantics choice; no extra
-independent step approval.26closed/24pending/1in_progress/1review of52 listed;
-mandatory percentage remains null. No P2-39 push/deployment or phase acceptance.
+Current accepted checkpoint — 2026-12-12: P2-39 and narrow
+[ADR-029](../../decisions/ADR-029-sandbox-email-verification-semantics.md) are
+maintainer-accepted. Frozen `36c8077` passes2079 Python/zero skips,20 Node
+contracts, actual protected capture/issuer, all20 transport/fault/config guards
+and unchanged full OIDC/financial/privacy browser baseline. Secret checks and
+owned cleanup pass. [Report/evidence](reports/P2-39_REPORT.md) preserves failures
+and scope.27closed/24pending/1preliminary in_progress of52 listed; mandatory
+percentage remains null. Load, L2 delivery, P2-42 full password signup and
+independent Phase2 acceptance remain separate. No P2-39 push/deployment.
 
 Latest closed checkpoint before P2-39 — 2026-12-12: P2-38 completed implementer_verified on `ae840d6`. Identity/enrollment contracts and separate manual management authority pass current 1818 Python / 531 frontend / 485 PG-broker, actual issuer/browser and protected full restore. 26 of 52 listed steps closed, 25 pending, 1 partial; mandatory percentage remains null. [Evidence](reports/P2-38_REPORT.md). Current shared runtime is the accepted P2-38 publication; load and external delivery/provider readiness remain separate.
 

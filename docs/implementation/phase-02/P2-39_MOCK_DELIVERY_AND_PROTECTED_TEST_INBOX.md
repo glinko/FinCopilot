@@ -1,9 +1,9 @@
 # P2-39 — Mock email and SMS delivery with protected test inbox
 
-Status: review pending the actual MR-04/MR-05 decision in proposed ADR-029.
+Status: completed — maintainer accepted the verified scope and narrow ADR-029 on 2026-12-12.
 Planning date: 2026-12-08; verified carrier checkpoint: 2026-12-12.
 Source of status: [manifest](implementation.yaml), [report/evidence](reports/P2-39_REPORT.md).
-Current carrier source `36c8077` passes its checks; no task/phase acceptance is claimed.
+Current carrier source `36c8077` passes its checks; task acceptance is recorded, while phase acceptance and deployment remain separate.
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 
 ## Objective and functional requirements
@@ -68,8 +68,8 @@ not silently passed, waived or counted as delivered by a fixture.
 | Case | Scenario | Observable required result | Level |
 |---|---|---|---|
 | MR-03 | Verification prerequisite | Contact input or capture receipt alone does not verify ownership; enrollment denied before appropriate test verification. | L1 |
-| MR-04 | Invalid challenge | Wrong/expired/reused challenge and changed purpose/browser/tenant denied. | L0/L1 |
-| MR-05 | Resend limits | Old challenge invalidated under the approved contract; new issue does not reset cooldown/failure budgets. | L0/L1 |
+| MR-04 | Invalid challenge | Wrong/expired/purpose/tenant substitution denied. For owned L1 email-contact verification only, accepted ADR-029 permits explicit confirmation in another browser and idempotent already-verified information without new authority. Other methods/actions retain their browser/one-use bounds. | L0/L1 |
+| MR-05 | Resend limits | Cooldown/failure budgets never reset. Other methods/actions invalidate old challenges under their approved contract; owned L1 email-contact verification uses accepted ADR-029 signed-action expiry without promising immediate old-token revocation. | L0/L1 |
 | MR-06 | Delivery simulation | Delay/drop/failure/rate-limit/unknown outcomes yield bounded truthful retry without real sends or fail-open. | L0/L1 |
 | MR-09 | Inbox isolation | Tenant/actor/run isolation for inbox/capture/API/membership, including direct object guesses. | L1 |
 | MR-11 | Abuse simulation | Guessing and SMS-pumping attempts remain bounded across new challenges and concurrent requests. | L0/L1 |

@@ -1,6 +1,6 @@
 # P2-39 — Proposed private capture resource
 
-Status: **maintainer-approved scope; owned carrier verified and cleaned; task review awaits ADR-029**. Date: 2026-12-12.
+Status: **maintainer-approved scope; owned carrier verified and cleaned; task and narrow ADR-029 maintainer-accepted**. Date: 2026-12-12.
 Prepared against main `e485daa2e1bc33568ae90c90ff3f20c27eba6550`.
 This document preserves the concrete launch proposal and its approval. Actual
 source-bound runs, failures and cleanup are recorded in the task report; approval

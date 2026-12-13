@@ -1,7 +1,9 @@
 # P2-39 — Mock delivery and protected capture
 
-Status: review — pending the real MR-04/MR-05 decision in proposed ADR-029.
-Closure mode: review_pending_decision, not completed/implementer_verified.
+Status: completed — maintainer accepted P2-39 and ADR-029 on 2026-12-12.
+Closure mode: maintainer_accepted; implemented/tested source `36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76`.
+The historical checkpoints below retain their original results and pending decisions;
+the final acceptance addendum supersedes their former status without rewriting evidence.
 Explicit maintainer assignment on 2026-12-12, after accepted
 P2-38. Base main `e485daa2e1bc33568ae90c90ff3f20c27eba6550`; branch
 `codex/p2-39-mock-delivery`; worktree
@@ -574,3 +576,32 @@ These are documentation/progress/evidence-only changes after tested36c8077;
 runtime/tests remain byte-identical. The snapshot is validated locally, not
 published. The public completion checkpoint stays accepted P2-38 while this real
 decision remains pending. No affirmative ADR-029 reply has been received.
+
+## Maintainer acceptance and requirement reconciliation — 2026-12-12
+
+The maintainer answered «да. принимаю. продолжай» to the explicit ADR-029
+email-semantics decision and accepted P2-39. ADR-029 is now accepted; the mock
+plan, test matrix, task and registration contract carry its narrow L1
+email-contact exception. This supersedes the former OPEN MR-04/MR-05 disposition:
+signature/expiry/scope failures still deny; alternate-browser explicit confirmation,
+idempotent already-verified information and earlier signed-token validity until
+expiry are the accepted native behavior. Other methods/actions keep their stronger
+requirements. Capture never supplies identity, membership or financial authority.
+
+The complete R8 receipt remains pinned to tested `36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76`,
+not to a later documentation revision. Runtime/tests are unchanged since that
+verified source. Original failed runs remain unchanged. Closure is
+`maintainer_accepted` under STEP_ACCEPTANCE_POLICY; there is no unresolved task
+decision or additional independent step gate. Phase2 review/acceptance stays P2-52.
+
+27 of52 listed steps are completed,24 pending and1 preliminary in_progress; the
+mandatory denominator remains unapproved/null. Load/1M, actual external delivery,
+production audit readiness and P2-42 complete password signup remain explicit
+follow-ups. No P2-39 push/merge, Actions, deployment, shared SMTP activation or
+next-phase acceptance follows from this decision.
+
+Acceptance-only validation: existing `review-sync.generate(Path.cwd())` with
+worktree PYTHONPATH and safe YAML parsing exits0; checkpoint P2-39, Phase2 counts
+27completed/24pending/1in_progress. `scripts/check_repository.py --syntax` exits0
+(1232 text files); `git diff --check` exits0. No snapshot publication or runtime
+rerun was needed for these documentation-only decision changes.
