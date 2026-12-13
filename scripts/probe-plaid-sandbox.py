@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Opt-in disposable Plaid Sandbox probe; no product adapter or real bank flow."""
 import getpass
+import importlib.util
 import json
+import os
+import re
+import stat
 import sys
 import time
 import urllib.error
 import urllib.request
+import warnings
 from datetime import datetime, timezone
 from decimal import Decimal
+from pathlib import Path
 
 BASE = 'https://sandbox.plaid.com'
 VERSION = '2020-09-14'
@@ -17,6 +23,84 @@ CODES = frozenset({'INVALID_API_KEYS', 'INVALID_ACCESS_TOKEN', 'INVALID_PUBLIC_T
     'PRODUCT_NOT_READY', 'PRODUCTS_NOT_SUPPORTED', 'INVALID_FIELD', 'INVALID_REQUEST',
     'ITEM_LOGIN_REQUIRED', 'ITEM_NOT_FOUND', 'RATE_LIMIT_EXCEEDED', 'TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION',
     'INTERNAL_SERVER_ERROR'})
+LOCAL = Path.home() / 'FinCopilot' / '.env.plaid-sandbox.dpapi.private.json'
+
+
+def _json_object(raw):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ProbeFailure('UNSAFE_REQUEST')
+            result[key] = value
+        return result
+
+    def nonfinite(value):
+        raise ProbeFailure('UNSAFE_REQUEST')
+
+    value = json.loads(raw, object_pairs_hook=unique, parse_constant=nonfinite)
+    if not isinstance(value, dict):
+        raise ProbeFailure('UNSAFE_REQUEST')
+    return value
+
+
+def _decrypt_current_user(payload):
+    # Reuse the reviewed CurrentUser/UI-forbidden DPAPI primitive. Importing its
+    # fixed sibling does not run its CLI or read that provider's custody file.
+    spec = importlib.util.spec_from_file_location('plaid_custody_dpapi',
+        Path(__file__).with_name('probe-quiltt-sandbox.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.protect(payload, encrypt=False)
+
+
+def load_credentials(path=LOCAL, *, decrypt=None):
+    """Read only the fixed local Sandbox fixture; never reflect custody failures."""
+    try:
+        path = Path(path)
+        for candidate in (path, *path.parents):
+            if candidate.is_symlink() or getattr(candidate, 'is_junction', lambda: False)():
+                raise ProbeFailure('UNSAFE_REQUEST')
+        before = path.lstat()
+        if not stat.S_ISREG(before.st_mode) or not 0 < before.st_size <= 16384:
+            raise ProbeFailure('UNSAFE_REQUEST')
+        descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
+        with os.fdopen(descriptor, 'rb') as stream:
+            opened = os.fstat(stream.fileno())
+            current = path.lstat()
+            if (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino) \
+                    or (current.st_dev, current.st_ino) != (before.st_dev, before.st_ino) \
+                    or not stat.S_ISREG(opened.st_mode) or not stat.S_ISREG(current.st_mode):
+                raise ProbeFailure('UNSAFE_REQUEST')
+            raw = stream.read(16385)
+        if len(raw) > 16384:
+            raise ProbeFailure('UNSAFE_REQUEST')
+        envelope = _json_object(raw.decode('utf-8-sig'))
+        if set(envelope) != {'schema_version', 'provider', 'environment', 'protection', 'protected_payload'} \
+                or type(envelope['schema_version']) is not int or envelope['schema_version'] != 1 \
+                or envelope['provider'] != 'plaid' or envelope['environment'] != 'sandbox' \
+                or envelope['protection'] != 'Windows DPAPI CurrentUser':
+            raise ProbeFailure('UNSAFE_REQUEST')
+        protected = envelope['protected_payload']
+        if not isinstance(protected, str) or not re.fullmatch(r'(?:[a-fA-F0-9]{2})+', protected):
+            raise ProbeFailure('UNSAFE_REQUEST')
+        clear = (decrypt or _decrypt_current_user)(bytes.fromhex(protected))
+        if not isinstance(clear, bytes) or not 0 < len(clear) <= 16384:
+            raise ProbeFailure('UNSAFE_REQUEST')
+        # PowerShell SecureString uses UTF-16LE; JSON created by Python uses UTF-8.
+        text = clear.decode('utf-16-le') if b'\x00' in clear else clear.decode('utf-8-sig')
+        values = _json_object(text.lstrip('\ufeff'))
+        if set(values) != {'PLAID_CLIENT_ID', 'PLAID_ENV', 'PLAID_SECRET'} \
+                or values['PLAID_ENV'] != 'sandbox':
+            raise ProbeFailure('UNSAFE_REQUEST')
+        for name, limit in [('PLAID_CLIENT_ID', 128), ('PLAID_SECRET', 256)]:
+            value = values[name]
+            if not isinstance(value, str) or not 0 < len(value) <= limit \
+                    or any(ord(character) < 33 or ord(character) > 126 for character in value):
+                raise ProbeFailure('UNSAFE_REQUEST')
+        return values['PLAID_CLIENT_ID'], values['PLAID_SECRET']
+    except Exception:
+        raise ProbeFailure('UNSAFE_REQUEST') from None
 
 
 class ProbeFailure(Exception):
@@ -58,7 +142,10 @@ class Sandbox:
             return result
         except urllib.error.HTTPError as error:
             try:
-                code = json.loads(error.read(65536)).get('error_code')
+                with error:
+                    raw = error.read(65537)
+                code = ('INVALID_RESPONSE' if len(raw) > 65536
+                    else json.loads(raw).get('error_code'))
             except Exception:
                 code = None
             raise ProbeFailure(code) from None
@@ -106,9 +193,11 @@ def probe(client):
     try:
         client.post('/institutions/get_by_id', {'institution_id': 'ins_109508', 'country_codes': ['US']})
         result['stage'] = 'create_synthetic_item'
+        # A transport failure may occur after the provider created the Item.
+        # Without its access token, disposal cannot be established or retried safely.
+        result['cleanup'] = 'unknown_no_access_token'
         created = client.post('/sandbox/public_token/create', {
             'institution_id': 'ins_109508', 'initial_products': ['transactions']})
-        result['cleanup'] = 'unknown_no_access_token'
         exchanged = client.post('/item/public_token/exchange', {'public_token': created['public_token']})
         token = exchanged['access_token']
         if not isinstance(token, str) or not token:
@@ -160,13 +249,22 @@ def probe(client):
 
 
 def main():
-    if sys.argv[1:] != ['--synthetic-disposable']:
-        print('Requires --synthetic-disposable; Sandbox test Item only.', file=sys.stderr)
+    arguments = sys.argv[1:]
+    if arguments not in (['--synthetic-disposable'], ['--synthetic-disposable', '--use-local'],
+                         ['--use-local', '--synthetic-disposable']):
+        print('Requires --synthetic-disposable [--use-local]; Sandbox test Item only.', file=sys.stderr)
         return 2
     try:
-        # No secret in argv, environment, logs or a persistent configuration.
-        client_id = getpass.getpass('Plaid client ID (hidden): ')
-        secret = getpass.getpass('Plaid Sandbox secret (hidden): ')
+        # Decrypted values never enter argv, environment, logs or a new file.
+        if '--use-local' in arguments:
+            client_id, secret = load_credentials()
+        else:
+            if not sys.stdin.isatty():
+                raise ProbeFailure('UNSAFE_REQUEST')
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', getpass.GetPassWarning)
+                client_id = getpass.getpass('Plaid client ID (hidden): ')
+                secret = getpass.getpass('Plaid Sandbox secret (hidden): ')
         result = probe(Sandbox(client_id, secret))
     except Exception:
         result = {'environment': 'sandbox', 'passed': False, 'error_code': 'PROBE_FAILED',
