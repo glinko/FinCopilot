@@ -14,9 +14,19 @@ load deferral, independent phase acceptance and deployment gates are unchanged.
 
 The older implementation checkpoints below retain their historical source scope.
 
+Current published review — 2026-12-14: `review-p225-progress-6fe9385`, source
+`6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`; see the
+[actual receipt](../review-environment/P2-25_PROGRESS_PUBLICATION.md).
+The published main checkpoint includes accepted P2-39 and default-off P2-25 progress,
+not P2-25 acceptance or successful hosted provider integration. Percentage/phase
+acceptance and load remain separate.
+Its listed27closed/23pending/2in_progress counts describe that published source.
+Historical checkpoints below retain their original source/results and publication
+state. Native release validation is mixed-source; CI/image-audit follow-ups stay open.
+
 Published review/synthetic — 2026-12-12: `review-p238-e485daa`, main source `e485daa`, schema `p238_0053`. Six services, actual private/public browser, preserved data/security and Phase2/P2-38 26 of52 pass. [Publication evidence](../review-environment/P2-38_PUBLICATION.md). Shared capture remains disabled; separate owned fixtures are not public activation. Load remains deferred.
 
-Current implementation — P2-25, 2026-12-13: ADR-030 accepted for Sandbox.
+Historical implementation checkpoint — P2-25, 2026-12-13: ADR-030 accepted for Sandbox.
 Default-off transport, volatile complete-update staging, private credential
 kernel and shared exact bank normalization are implemented and tested locally.
 Current native R3 passes2274 backend units, but actual new-client transaction parsing
