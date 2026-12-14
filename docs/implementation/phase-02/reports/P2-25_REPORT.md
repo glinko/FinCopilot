@@ -1072,3 +1072,43 @@ accept0055 because it owns only the unrelated private demo-reset leaf. Unknown
 future heads still fail closed; exact function/ACL/data fingerprints, original
 restoration bodies and all access guards are unchanged. A new frozen R6 source
 will run the complete canonical checks. No user data or deployed source changed.
+
+
+## R6 pool-admission evidence and scoped test-caller correction
+
+Frozend98c1c0 passed current secret controls/history, Python CI,553 frontend tests,
+types/lint and generated API checks. Real current regression failed again at the
+historical eight-caller finance test:333 passed,9 skipped,1 failed in723.06s
+(carrier907.743s). SQLAlchemy QueuePool(size3,overflow0,checkout0.50s) refused a
+caller before verified tenant context entry. This is not a SQL statement failure
+and is not passing regression evidence. Actual0055 metadata was observed in the
+nonce-owned test database: bound32 and direct private-leaf execution denied.
+
+The idempotency test still launches eight logical callers and retains every
+original same-ID/revision1/distinct-namespace/single-version assertion. A new
+TEST-ONLY helper permits at most three exact QueuePoolTimeout admission attempts,
+with50/100ms backoff only after the failed context fully rolls back/closes and
+only before it yields. Domain/SQL/auth/consent/assertion/cancellation/subclass and
+post-entry/commit errors are never retried. TaskGroup waits for/cancels every
+sibling before ledger teardown; the old gather-first-error path left siblings
+running during cleanup. Runtime/API/SQL/pool settings are untouched. This is a
+clarified bounded caller-retry/idempotency check, not a production pool-capacity
+fix or proof of automatic HTTP mutation retry/503 behavior. Some bare later-route
+pool errors can still reach generic500; HTTP overload handling remains a visible
+separate follow-up, not a claimed repair or throughput guarantee.
+
+The22 focused helper unit cases passed on Windows (root1.03s, no skips), covering
+exact pre-entry cleanup ordering, body/exit replay denial, fixed exhaustion and
+cancellation. Independent source review found no assertion/replay relaxation.
+Changing the legacy finance test requires its existing formatting debt to be
+formatted under the unchanged content-based CI rule. AST comparison verifies all
+other test definitions and every original financial assertion are identical;
+functional changes are the one helper import, admission-only wrapper and eight
+TaskGroup writers. No formatting baseline exception/threshold was added.
+
+New frozen R7 first runs an explicitly separate nine-case real PostgreSQL fix
+selection (eight-caller idempotency, both atomic-reset guards, all six24mo personas)
+with an exact XML oracle and owned cleanup. Its receipt explicitly cannot satisfy
+any canonical full profile. Complete current/golden/migration/recovery, full real
+broker task checks and identity/browser checks remain required afterwards. Prior
+failures and deferred load/provider acceptance remain unchanged.
