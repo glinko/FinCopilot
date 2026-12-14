@@ -1,6 +1,7 @@
 # P2-25 progress — main integration and review publication
 
-Status: preparing, not yet deployed. The maintainer explicitly requested GitHub
+Status: deployed and verified as `review-p225-progress-6fe9385`, source
+`6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`. The maintainer explicitly requested GitHub
 push, main integration and deployment of the current progress to the existing
 `fincopilot.rootnode.cv` review/synthetic environment. P2-25 remains in progress;
 this is not provider, task or phase acceptance. Load testing stays deferred.
@@ -228,3 +229,45 @@ receipt. Compatibility now also proves Golden's other module control flow,
 10000 fixture size/two-replay loop and post-read fingerprint/money/event suffix
 unchanged, with all original20 asserts retained plus exactly five additions.
 Changed Golden and every remaining required profile need actual new receipts.
+
+
+## Actual publication and remaining evidence boundaries
+
+GitHub main was fast-forwarded from e85f16e to6fe9385 before deployment. The
+[public minimized receipt](P2-25_PROGRESS_PUBLICATION_EVIDENCE.json) records the
+observed final state. Existing review/synthetic settings, data/security, human
+credentials and all three schedules are preserved. Six steady services, private
+and normal public HTTPS browser flows pass; the temporary empty probe is disabled,
+its grants revoked and temporary passwords removed. Original release/deployment
+markers now agree6fe9385. Other ingress hosts were preserved. P2-25 remains
+in_progress, Phase2 unaccepted, load testing deferred and provider/privacy/worker
+activation unchanged/default-off. The expired isolated trial and its disposable
+registration were not migrated into this permanent review environment.
+
+Native functional regression is an explicitly mixed-source matrix, not a
+single-commit full rerun: Current841 has830pass/81 designated worker-harness skips;
+210 Golden verifies actual10000 import plus idempotent replay; clean/recovery/
+privacy-restore pass;210 workers485pass/zero skips. Python2368 and frontend553
+pass. The only subsequent source change is6fe's browser replay oracle, with fresh
+20 contract cases and complete hosted identity434.902s/frontend181.235s passing.
+All production inputs and all unchanged profile inputs are byte/AST verified;
+original receipts are only validated against their own frozen sources. No SQL,
+lock, pool or per-task deadline was increased; scanner thresholds are unchanged.
+
+The first rollout stopped AFTER the expected0055 migration: existing gateway
+health checks /login through the web service, which was intentionally stopped,
+and Compose observed its temporarily unhealthy state during restart. All six
+services subsequently became healthy. A source-bound forward resume verified
+actual approved images, sealed0055, the original encrypted backup/isolated restore,
+original data/security and exact private reset function identity, then resumed
+the unchanged post-deploy checks. No migration was repeated or downgraded.
+Both actual private/public browser proofs passed before healthy metadata.
+Original failure and forward-resume records remain private and retained.
+
+Automatic GitHub Actions run49256668827 is NOT green: Python/web quality succeeded,
+hosted identity passed, but the following frontend preview failed; API-image
+Grype audit failed exit2 at the unchanged high threshold. Detailed vulnerability
+payloads are not exposed; no exemption or threshold relaxation was added. This
+native functional publication does not claim a passing image audit or hosted CI.
+These are explicit follow-ups alongside the accepted conditional P0-14 posture;
+no production banking/customer-data readiness or phase completion is asserted.

@@ -1176,3 +1176,55 @@ receipt. Compatibility now also proves Golden's other module control flow,
 10000 fixture size/two-replay loop and post-read fingerprint/money/event suffix
 unchanged, with all original20 asserts retained plus exactly five additions.
 Changed Golden and every remaining required profile need actual new receipts.
+
+
+### Actual code-progress publication / R10-R13 findings
+
+Published main/runtime6fe9385, review-p225-progress-6fe9385, schema p225_0055. See
+[publication](../../review-environment/P2-25_PROGRESS_PUBLICATION.md) and its public
+minimized receipt for exact mixed-source regression and actual rollout proof.
+P2-25 remains in_progress; no provider/task/phase acceptance is inferred.
+
+R10 Golden passed667.90s (both actual10000 imports/replays); clean/recovery/privacy
+restore passed. R10 workers failed one recurring-history setup request,484pass;
+FinancialConflict did not identify its SQLSTATE, so no cause is claimed. The
+unchanged exact diagnostic passed1case65.23s, all130 reviews retained; its only
+closed23514 was the expected partial-reset rejection. One bounded unchanged-source
+canonical retry then passed485worker cases/zero skips, carrier1581.256s. Original
+R10 failed evidence remains retained; an unreproduced setup conflict is a follow-up.
+
+R11 identity refused before resources at its unchanged2GiB disk guard. Exactly15
+superseded ignored native Next build outputs were removed under existing locks,
+verified ownership/process/mount and Docker-inventory guards, preserving all
+source/Git/dependencies/data/images/containers/volumes. Free space increased from
+1379217408 to4135297024 bytes; no broad pruning, resizing or lowered floor.
+
+R12 exposed a stale browser assertion: document callback replay expected401,
+whereas the already unit-tested recovery contract is303 fixed/login?auth=retry
+ending200; fetch remains401. Browser-only6fe9385 now verifies the real303 hop,
+exact destination/no-store/no-referrer, recovery text, unchanged principal,
+generation/CSRF/session cookie, removed login cookie and genuine fetch401.
+Independent source review confirmed contract alignment; Windows syntax and20
+contract cases passed. Native R13 full identity434.902s and frontend181.235s pass.
+No runtime contract changed in this oracle repair. Whole-module exact replacement
+and three-root image-input equivalence preserve Current841 and DB/worker210 receipts
+at their original sources; they were never rebound to6fe. All16 native matrix
+stages pass, including new full-history secret scan; earlier failed matrices stay
+failed. This is not a one-source full-rerun claim.
+
+Actual encrypted consistent backup/isolated restore preceded0053->0055. An initial
+rollout gateway health failure was forward-resumed only after all six approved
+services, expected sealed head, original recovery/data/security and exact reset
+leaf OID/owner/ACL/body-except128->32 were verified. The original post-deploy suffix
+was preserved by AST comparison. Actual private/public HTTPS browser checks,
+owned-probe cleanup, source-bound schedules and healthy markers then passed.
+No SQL/pool/task limits or scanner thresholds were raised. Current provider,
+privacy and worker processing stay disabled; load remains deferred.
+
+Automatic Actions run49256668827 remains a separate failing CI result: quality
+passed, hosted identity passed, frontend preview failed, and API-image audit
+failed exit2 at the unchanged high threshold. Neither current CI nor image audit
+is reported passing; retain this follow-up with the conditional P0-14 posture.
+The first external registration's original upstream cause and actual mediated
+bank journey/cleanup uncertainties remain unproven; this code publication makes
+no bank-connection success or temporary-user migration claim.

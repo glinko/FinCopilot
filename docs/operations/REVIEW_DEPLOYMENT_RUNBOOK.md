@@ -1,6 +1,34 @@
 # Review deployment and recovery runbook
 
-Current verified release: `review-p238-e485daa`, exact source
+Current verified release: `review-p225-progress-6fe9385`, source
+`6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`, review/synthetic.
+See the [actual publication](../implementation/review-environment/P2-25_PROGRESS_PUBLICATION.md)
+and minimized receipt. Six healthy services, consistent encrypted backup and
+isolated restore, original data/security/credentials, actual private/public HTTPS
+browser checks, probe cleanup and source-bound schedules are verified. Progress
+remains Phase2/P2-39,27of52 listed closures; P2-25 remains in progress. Processing
+activation/load/phase acceptance are separate. Native regression is explicitly
+mixed-source with exact unchanged-input proof, not a new-head full rerun. Hosted
+CI/image audit still have the recorded follow-ups; do not claim them green.
+
+0054 adds default-Mock origin columns;0055 changes only the existing private reset
+leaf batch128->32, preserving OID/owner/ACL/security/body otherwise. Preserve sealed
+migration history; changed-head rollback requires a verified compatible forward
+repair or consistent protected restore, never an improvised downgrade.
+
+Operational finding: existing gateway health probes /login through web. Planned
+web quiescence can mark that already-running gateway unhealthy and make a combined
+Compose wait refuse during recreation even as the new services recover. Keep
+maintenance and original recovery evidence; verify all six actual source-bound
+services, expected migration head and original rows/security before continuing
+post-deploy checks. Do not repeat migration, recapture the pre-upgrade baseline,
+relax health checks or publish healthy metadata from a failed invocation. This
+release used the preserved original baseline and unchanged post-deploy checks;
+the failed first attempt remains retained beside the verified forward resume.
+
+## Historical publication records
+
+Historical verified release: `review-p238-e485daa`, exact source
 `e485daa2e1bc33568ae90c90ff3f20c27eba6550`, schema `p238_0053`, review/synthetic.
 The [actual P2-38 receipt](../implementation/review-environment/P2-38_PUBLICATION.md)
 records healthy publication2026-12-12T21:08:31.343657Z, immutable images, six services,
@@ -9,8 +37,6 @@ The2026-12-13 [metadata refresh](../implementation/review-environment/reports/RO
 updates only roadmap evidence to local P2-39/27closures; it retains this runtime,
 both release markers and all container identities/images/start times. It neither
 activates shared P2-39 capture nor deploys the incomplete P2-25 integration.
-
-## Historical publication records
 
 Published review/synthetic — 2026-12-12: `review-p231-9769670`, source `9769670`, schema `p231_0052`. Six steady services and private/public browser checks pass; original data/security and human credentials remain. Roadmap: Phase2/P2-31,25 of52 listed closed; load and processing activation remain separate. See [publication evidence](../implementation/review-environment/P2-31_PUBLICATION.md). Earlier release/checkpoint paragraphs retain their historical scopes.
 
