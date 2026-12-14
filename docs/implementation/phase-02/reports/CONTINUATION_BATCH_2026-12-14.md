@@ -1,0 +1,75 @@
+# Maintainer continuation batch — 2026-12-14
+
+Authority: the maintainer supplied login `Alex` after the offer to configure
+separate organization access, then explicitly requested completion of the nearest
+plan: focused CI repairs, remaining P2-25 work, and P2-40/41/42. This authorizes
+the named implementation batch, not Phase2 acceptance, load testing, paid usage,
+external mail/SMS, real banking/customer data, or unrestricted production access.
+Existing accepted P0-14 and advisory-dependency policies remain unchanged.
+
+## Baseline and coordination
+
+Integration worktree: `C:/Users/admin/.codex/worktrees/p225-plaid/FinCopilot`, branch
+`codex/p2-25-plaid-integration`, initial clean local344d6c1. Main1981ecb adds only
+publication documentation over tested/deployed6fe9385; review runtime0055 remains.
+Reports, manifest, shared auth/session/app integration and generated client are
+owned by the root integrator. File owners must freeze their changes before
+checkpoint integration; native jobs on the weak VM are serialized by the existing
+verification lock. No source/test evidence is relabeled across revisions.
+
+| Work stream | File ownership / scope | Current evidence |
+|---|---|---|
+| CI backend + preview | `verify-tenant-identity.py`, `verify-backend.py`, `test_synthetic_demo.py`, new focused compatibility tests | Docker28 inspect flag incompatibility identified; backend activation root cause still unknown, diagnostics first |
+| API image audit | Existing immutable approved API image, private fresh Grype report under both operation/resource locks | Historical CVE counts cannot label current failing scan; no threshold relaxation |
+| P2-40 + minimal P2-49 prerequisite | New public-brand modules/tests and reserved migration0056 only | Existing protected settings stay protected; no full P2-49 completion implied |
+| P2-25 / P2-41 / P2-42 integration | Root owns provider experiment, shared auth/frontend, subsequent migration0057/0058 allocation and reports | Genuine hosted provider flow, explicit verified join and fresh issuer/password/recovery evidence required |
+
+P2-40 can use a minimal publication kernel without waiting for all P2-49. The
+later full enrollment and email tasks retain their own acceptance evidence; a
+registration toggle is not either task's implementation. Publication policy and
+auth intent are version-bound; closed enrollment must not disable legitimate
+existing-member login. Enrollment must use fresh validated contact proof, never
+a cached non-null `Principal.email`. Reset/contact changes must actually invalidate
+old sessions; an action URL/status hint alone is not such proof.
+
+## Alex: completed bounded manual review admission
+
+The genuine live issuer has exactly one enabled username matching the supplied
+login and exactly one existing application principal bound by issuer+subject.
+Before admission: zero tenant memberships and zero financial memberships. Under
+the existing operation lock and one guarded SQL transaction, the operator added
+exactly one `tenant_user` membership in the explicit active `fincopilot` tenant.
+After admission: one customer membership, zero financial memberships, zero
+management grants. No user identity, email verification, password, bank consent,
+staff role or existing source access was changed. This explicit maintainer/manual
+review admission does not implement public automatic enrollment or use email as
+an identity key. The actor may create only their own authorized workspace through
+the normal UI. Protected before/after receipts are retained in deployment-records;
+no identifiers or credentials are copied here.
+
+## Validation and closure boundaries
+
+CI56 is a real failed baseline: backend activation of the maximum24-month
+small_business demo failed before reset (751passed/67skipped/1failure/1error);
+frontend preview failed before boot after hosted identity passed; API-image audit
+returned2 at the unchanged High gate. A cause is not inferred from a generic
+OperationalError or from historical scans. Keep the accepted native receipts and
+actual hosted failures distinct. All relevant current-source fixes need actual
+checks; no skipped assertion, fake provider callback, capacity increase without
+evidence, SQL timeout change or scanner waiver is authorized.
+
+This record is the batch coordination/handoff, not a completed-step report.
+Each named task retains its full spec/report and verified closure requirements.
+P2-52 remains the independent phase approval carrier. Load testing stays deferred.
+
+## Focused checkpoint validation
+
+Windows, 2026-12-14: `C:/Users/admin/FinCopilot/.venv/Scripts/python.exe -X utf8 -m pytest tests/repository/test_ci_runtime_compatibility.py tests/repository/test_api_native_provenance.py tests/repository/test_security_image_summary.py -q`: exit0,36passed,3POSIX-only skips,70subtests. This checks compatibility/diagnostic projections and native-provenance negative cases; it is not actual patched-image or PostgreSQL evidence.
+
+The preview fix removes the unsupported Docker28 inspect flag while still requiring Linux/amd64 and the exact source fingerprint. Backend activation diagnostics retain the original exception and report only closed SQLSTATE/function names and bounded owned PostgreSQL capacity categories. The activation cause remains unknown until a fresh hosted reproduction. Image-scan failures retain the unchanged High gate and emit a bounded validated CVE/package summary, never raw reports.
+
+A fresh scan of the approved old API image found68High matches (21unique High CVEs); the candidate Debian libc6/libc-bin u6 update addresses four matches with an available stable fix. Remaining matches and the patched-image result require actual current-source scanning. The same-feed approved web scan passed with0High/0Critical. Protected reports remain on the server. The exact temporary3.8GB scanner database was removed after scans under ownership/resource locks; application data/images were preserved and free space recovered to5.25GB.
+
+The official mutable Quiltt SDK asset changed, causing the existing SRI pin to fail before a Profile could be created. Only the verified integrity constant changed. An actual Chromium request loaded the new asset with the application CSP; required methods were present, metadata beacons were blocked by the existing connect-src policy, and no Profile/session-management requests occurred.23focused frontend tests passed. This does not claim an actual connected bank/import/cleanup result.
+
+The new P2-40 kernel files remain outside this focused checkpoint pending integration and restricted-database/browser validation. No task-completion state or runtime deployment changes in this checkpoint.

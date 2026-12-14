@@ -1,4 +1,29 @@
-# P1-05 Connector SDK audit
+# Quiltt Connector SDK audit
+
+## Current asset refresh — 2026-12-14
+
+During P2-25 continuation the official mutable v1 SDK no longer matched the old
+P1-05 SRI value. The existing guard correctly refused loading before token/Profile
+acquisition. The same fixed HTTPS URL was fetched with normal certificate checks,
+no redirects and verified CORS; the64270-byte public script was statically reviewed
+and pinned again. No SDK API, dependency, iframe/debug restriction, callback
+validation or fallback behavior was changed.
+
+Current browser SRI: `sha384-QqVfRvzvZMR+bMprYKiyeTPtoWrZYcckN+MUqXAQivbPuIdphr2oQR5a5kNJZijf`.
+Public asset SHA256: `ce5872dd7edb854576ee98f83cda51b24654dc366f239d0491d842a648d23c43`.
+
+Actual Windows Chromium loaded these precise SRI bytes: authenticate/connect/
+resetConnector are functions. The exact application's current CSP was applied to
+an owned local smoke document; both SDK beacon attempts were blocked by connect-src,
+with zero API/Auth responses or Profile/session-management calls. No token,
+connector flow or test Profile was created by this smoke. Static inspection found
+no localStorage/sessionStorage/indexedDB/document.cookie references. Existing SDK
+and panel tests:23passed. This proves asset/surface/CSP compatibility only; a real
+hosted Plaid-through-Quiltt connection/import/cleanup is still pending. The existing
+P1-05/P1-07 storage, token, callback and revocation contracts below remain in force.
+
+## Historical P1-05 audit (previous asset)
+
 
 Authority: accepted ADR-018 (maintainer option1 against169071b). The application
 uses the documented low-level [JavaScript API](https://www.quiltt.dev/connector/javascript)

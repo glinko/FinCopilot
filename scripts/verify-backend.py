@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import secrets
 import socket
 import tempfile
@@ -20,6 +21,127 @@ EXPORT_SPEC = importlib.util.spec_from_file_location(
 )
 EXPORT = importlib.util.module_from_spec(EXPORT_SPEC)
 EXPORT_SPEC.loader.exec_module(EXPORT)
+
+
+def owned_postgres_failure_state(items, project, nonce):
+    """Only fixed state metadata from the exact owned PostgreSQL container."""
+    if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
+        raise ValueError("Unavailable owned PostgreSQL state")
+    item = items[0]
+    labels = item.get("Config", {}).get("Labels") or {}
+    if any(
+        labels.get(key) != expected
+        for key, expected in {
+            "com.docker.compose.project": project,
+            "com.docker.compose.service": "postgres",
+            "cv.fincopilot.test-run": nonce,
+        }.items()
+    ):
+        raise ValueError("Unavailable owned PostgreSQL state")
+    state = item.get("State", {})
+    status, exit_code, oom = state.get("Status"), state.get("ExitCode"), state.get("OOMKilled")
+    if (
+        status not in {"created", "running", "paused", "restarting", "removing", "exited", "dead"}
+        or type(exit_code) is not int
+        or not 0 <= exit_code <= 255
+        or type(oom) is not bool
+    ):
+        raise ValueError("Unavailable owned PostgreSQL state")
+    return {"state": status, "exit_code": exit_code, "oom_killed": oom}
+
+
+def bounded_storage_fields(value, names):
+    """Parse fixed aggregate counters, never PostgreSQL errors or paths."""
+    if not isinstance(value, dict) or set(value) != set(names):
+        raise ValueError("Unavailable PostgreSQL storage counters")
+    if any(type(value[name]) is not int or not 0 <= value[name] < 2**63 for name in names):
+        raise ValueError("Unavailable PostgreSQL storage counters")
+    return value
+
+
+def closed_postgres_log_categories(value):
+    if not isinstance(value, str) or len(value) > 131072:
+        raise ValueError("Unavailable PostgreSQL log categories")
+    return {
+        name: needle in value
+        for name, needle in {
+            "disk_full": "No space left on device",
+            "connection_slots": "too many connections",
+            "process_oom": "out of memory",
+            "readonly_fs": "Read-only file system",
+        }.items()
+    }
+
+
+def print_backend_failure_diagnostics(compose, project, nonce):
+    """Best-effort failure-only facts; never replace the original check failure."""
+    summary = {"event": "backend_failure_resources", "postgres": "unavailable"}
+    try:
+        identifier = compose("ps", "-aq", "postgres", timeout=10).strip()
+        if not re.fullmatch(r"[a-f0-9]{12,64}", identifier):
+            raise ValueError("Unavailable owned PostgreSQL state")
+        items = json.loads(STACK.docker("inspect", identifier, timeout=10))
+        summary["postgres"] = owned_postgres_failure_state(items, project, nonce)
+        summary["log_categories"] = "unavailable"
+        try:
+            summary["log_categories"] = closed_postgres_log_categories(
+                compose("logs", "--no-color", "--tail", "100", "postgres", timeout=10)
+            )
+        except Exception:
+            pass
+        summary["database_storage"] = "unavailable"
+        summary["data_storage"] = "unavailable"
+        try:
+            counters = compose(
+                "exec",
+                "-T",
+                "postgres",
+                "psql",
+                "-U",
+                "fincopilot_admin",
+                "-d",
+                "fincopilot_demo",
+                "-XAtqc",
+                "SELECT json_build_object('database_bytes',pg_database_size(current_database()),"
+                "'wal_bytes',(SELECT coalesce(sum(size),0) FROM pg_ls_waldir()))",
+                timeout=10,
+            )
+            if len(counters) > 1024:
+                raise ValueError("Unavailable PostgreSQL storage counters")
+            summary["database_storage"] = bounded_storage_fields(
+                json.loads(counters), ("database_bytes", "wal_bytes")
+            )
+        except Exception:
+            pass
+        try:
+            storage = compose(
+                "exec",
+                "-T",
+                "postgres",
+                "stat",
+                "-f",
+                "-c",
+                "%S %b %a",
+                "/var/lib/postgresql/data",
+                timeout=10,
+            ).strip()
+            if not re.fullmatch(r"[0-9]{1,20} [0-9]{1,20} [0-9]{1,20}", storage):
+                raise ValueError("Unavailable PostgreSQL storage counters")
+            block, total, available = map(int, storage.split())
+            if not block or available > total:
+                raise ValueError("Unavailable PostgreSQL storage counters")
+            summary["data_storage"] = bounded_storage_fields(
+                {"total_bytes": block * total, "available_bytes": block * available},
+                ("total_bytes", "available_bytes"),
+            )
+        except Exception:
+            pass
+    except Exception:
+        pass
+    try:
+        print(json.dumps(summary, sort_keys=True), flush=True)
+    except Exception:
+        pass
 
 
 def main(
@@ -595,6 +717,13 @@ sys.exit(r.returncode)
                         timeout=process_budget,
                     )
                 except STACK.StackError:
+                    try:
+                        ownership()
+                        print_backend_failure_diagnostics(compose, project, nonce)
+                    except Exception:
+                        # Even ownership/diagnostic failure must preserve the
+                        # original failed test; cleanup retains its own guard.
+                        pass
                     # Report closed diagnostics separately, so truncation of a
                     # long traceback cannot hide later failures. No raw XML,
                     # assertion values, SQL parameters or exception messages.

@@ -144,12 +144,15 @@ def build_review_image(kind, values):
     tag = "fincopilot-" + kind + "-tenant-test:dev"
     ids = S.docker("image", "ls", "-q", tag, values=values).split()
     if ids:
-        image = json.loads(
-            S.docker("image", "inspect", "--platform", "linux/amd64", tag, values=values)
-        )[0]
-        if (image.get("Config", {}).get("Labels") or {}).get(
-            "cv.fincopilot.review-source"
-        ) == digest:
+        image = json.loads(S.docker("image", "inspect", tag, values=values))[0]
+        # Docker28.0/API1.48 cannot inspect with --platform. Verify the
+        # returned platform explicitly before trusting the source label.
+        if (
+            image.get("Os") == "linux"
+            and image.get("Architecture") == "amd64"
+            and ((image.get("Config") or {}).get("Labels") or {}).get("cv.fincopilot.review-source")
+            == digest
+        ):
             print(
                 "Reused " + kind + " review image: production source fingerprint matches.",
                 flush=True,

@@ -3,6 +3,8 @@ FROM docker.io/library/python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded
 # Keep both stages on the same exact, authenticated Debian security replacements.
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends --only-upgrade \
+        libc6=2.41-12+deb13u6 \
+        libc-bin=2.41-12+deb13u6 \
         libssl3t64=3.5.10-1~deb13u1 \
         openssl=3.5.10-1~deb13u1 \
         openssl-provider-legacy=3.5.10-1~deb13u1 \
@@ -18,8 +20,8 @@ COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy UV_COMPILE_BYTECODE=0
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
-        gcc=4:14.2.0-1 libc6-dev=2.41-12+deb13u5 \
-        libc-dev-bin=2.41-12+deb13u5 libpq-dev=17.12-0+deb13u1 \
+        gcc=4:14.2.0-1 libc6-dev=2.41-12+deb13u6 \
+        libc-dev-bin=2.41-12+deb13u6 libpq-dev=17.12-0+deb13u1 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
