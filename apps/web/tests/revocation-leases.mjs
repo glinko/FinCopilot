@@ -273,14 +273,19 @@ export async function prepareRevocationLeases({
     );
     stage("credential revocation prepare genuine prechange code leases");
     for (let index = 0; index < 2; index++) {
+      const mark = (detail) =>
+        stage("credential revocation lease " + index + " " + detail);
+      mark("begin RPC");
       const begin = await rpc("lease_begin", {
         actor_handle: actor.actor_handle,
       });
-      check(
+      const validReceipt =
         exact(begin, ["ok", "lease_handle", "authorization_url"]) &&
-          begin.ok === true &&
-          UUID.test(begin.lease_handle),
-      );
+        begin.ok === true &&
+        UUID.test(begin.lease_handle);
+      mark("begin receipt valid " + (validReceipt ? "yes" : "no"));
+      check(validReceipt);
+      mark("authorization validation");
       const entry = {
         handle: begin.lease_handle,
         authorization: validateLeaseAuthorization(begin.authorization_url),
@@ -290,6 +295,7 @@ export async function prepareRevocationLeases({
       };
       check(!entries.some((other) => other.handle === entry.handle));
       entries.push(entry);
+      mark("authorization verified context allocation");
       const clone = await context();
       check(
         clone &&
@@ -297,9 +303,11 @@ export async function prepareRevocationLeases({
           !sessions.some((row) => row.context === clone),
       );
       contexts.push(clone);
+      mark("cookie load");
       await clone.addCookies(
         sessions[index].cookies.map((cookie) => ({ ...cookie })),
       );
+      mark("cookies loaded native route setup");
       await clone.route("**/*", async (route) => {
         try {
           const raw = route.request().url(),
@@ -340,29 +348,63 @@ export async function prepareRevocationLeases({
         }
       });
       const page = await clone.newPage();
+      mark("native SSO navigation");
       try {
-        await page.goto(entry.authorization, {
+        const navigation = await page.goto(entry.authorization, {
           waitUntil: "domcontentloaded",
           timeout: 15000,
         });
+        const status = navigation?.status?.();
+        mark(
+          "native navigation " +
+            (Number.isInteger(status) && status >= 100 && status <= 599
+              ? "HTTP" + status
+              : "no HTTP response"),
+        );
       } catch {
         /* A captured, aborted callback is required below. */
+        mark("native navigation interrupted");
       }
+      mark(
+        "callback count " +
+          (entry.count <= 1 ? entry.count : "multiple") +
+          " invalid " +
+          (entry.invalid ? "yes" : "no") +
+          " captured " +
+          (entry.callback !== null ? "yes" : "no"),
+      );
       check(!entry.invalid && entry.count === 1 && entry.callback !== null);
       if (index === 0) {
-        check(
-          validateLeaseOutcome(
-            await rpc("lease_finish", {
-              lease_handle: entry.handle,
-              callback_url: entry.callback,
-            }),
-          ) === "issued",
+        mark("exchange RPC");
+        const exchanged = await rpc("lease_finish", {
+          lease_handle: entry.handle,
+          callback_url: entry.callback,
+        });
+        mark(
+          "exchange outcome " +
+            (["issued", "invalid_grant", "issued_api_denied"].includes(
+              exchanged?.outcome,
+            )
+              ? exchanged.outcome
+              : "unconfirmed"),
         );
+        check(validateLeaseOutcome(exchanged) === "issued");
         entry.callback = null;
-        validateLeaseProbe(
-          await rpc("lease_probe", { lease_handle: entry.handle }),
-          [200],
+        mark("bearer probe RPC");
+        const tested = await rpc("lease_probe", { lease_handle: entry.handle });
+        const status =
+          Array.isArray(tested?.statuses) &&
+          tested.statuses.length === 1 &&
+          [200, 401].includes(tested.statuses[0])
+            ? tested.statuses[0]
+            : null;
+        mark(
+          "bearer probe " + (status !== null ? "HTTP" + status : "unconfirmed"),
         );
+        validateLeaseProbe(tested, [200]);
+        mark("prechange bearer verified");
+      } else {
+        mark("pending native code held");
       }
     }
     const verifyAfterCommit = async () => {

@@ -206,6 +206,168 @@ function fixture(options = {}) {
   };
 }
 
+test("prechange diagnostics distinguish both indexed leases without exposing their authority", async () => {
+  const f = fixture();
+  const prepared = await prepareRevocationLeases(f.input);
+  for (const index of [0, 1]) {
+    const prefix = "credential revocation lease " + index + " ";
+    for (const detail of [
+      "begin RPC",
+      "begin receipt valid yes",
+      "authorization validation",
+      "authorization verified context allocation",
+      "cookie load",
+      "cookies loaded native route setup",
+      "native SSO navigation",
+      "callback count 1 invalid no captured yes",
+    ])
+      assert.ok(f.stages.includes(prefix + detail));
+  }
+  assert.ok(
+    f.stages.includes("credential revocation lease 0 exchange outcome issued"),
+  );
+  assert.ok(
+    f.stages.includes("credential revocation lease 0 bearer probe HTTP200"),
+  );
+  assert.equal(
+    f.stages.at(-1),
+    "credential revocation lease 1 pending native code held",
+  );
+  for (const value of [
+    "http://",
+    "private-",
+    localUserId,
+    actor.actor_handle,
+    "lease_handle",
+    "authorization_url",
+  ])
+    assert.equal(f.stages.join(" ").includes(value), false);
+  assert.ok(
+    f.stages.every(
+      (value) => value.length <= 160 && /^[a-zA-Z0-9 /_-]+$/.test(value),
+    ),
+  );
+  await prepared.dispose();
+});
+
+test("prechange failure diagnostics pinpoint RPC, receipt, authorization and cookie loading", async () => {
+  const cases = [
+    [
+      {
+        rpc: (op) => {
+          if (op === "lease_begin") throw Error("private-rpc-marker");
+        },
+      },
+      "begin RPC",
+    ],
+    [
+      {
+        rpc: (op) =>
+          op === "lease_begin"
+            ? { ok: false, error: "private-receipt-marker" }
+            : undefined,
+      },
+      "begin receipt valid no",
+    ],
+    [
+      {
+        rpc: (op) =>
+          op === "lease_begin"
+            ? {
+                ok: true,
+                lease_handle: uuid(11),
+                authorization_url: "private-authority-marker",
+              }
+            : undefined,
+      },
+      "authorization validation",
+    ],
+    [{ addCookiesError: 0 }, "cookie load"],
+  ];
+  for (const [options, last] of cases) {
+    const f = fixture(options);
+    await assert.rejects(() => prepareRevocationLeases(f.input), fail);
+    assert.equal(f.stages.at(-1), "credential revocation lease 0 " + last);
+    assert.equal(f.stages.join(" ").includes("private-"), false);
+    assert.equal(f.calls.filter((call) => call.op === "lease_begin").length, 1);
+  }
+});
+
+test("native SSO navigation status is separate from missing or invalid callback proof", async () => {
+  for (const [navigate, last] of [
+    [
+      async () => ({ status: () => 200 }),
+      "callback count 0 invalid no captured no",
+    ],
+    [
+      async () => {
+        throw Error("private-navigation-marker");
+      },
+      "callback count 0 invalid no captured no",
+    ],
+    [
+      async (clone, url) => {
+        await clone.deliver(callback(url) + "&code=private-duplicate");
+      },
+      "callback count 1 invalid yes captured no",
+    ],
+  ]) {
+    const f = fixture({ navigate });
+    await assert.rejects(() => prepareRevocationLeases(f.input), fail);
+    assert.equal(f.stages.at(-1), "credential revocation lease 0 " + last);
+    assert.equal(
+      f.calls.some((call) => call.op === "lease_finish"),
+      false,
+    );
+    assert.equal(f.stages.join(" ").includes("private-"), false);
+  }
+});
+
+test("prechange exchange and bearer failures expose only allowlisted outcomes and HTTP codes", async () => {
+  for (const [op, result, last] of [
+    ["lease_finish", invalid(), "exchange outcome invalid_grant"],
+    ["lease_finish", issued(401), "exchange outcome issued_api_denied"],
+    [
+      "lease_finish",
+      { ok: false, outcome: "private-token-marker" },
+      "exchange outcome unconfirmed",
+    ],
+    ["lease_probe", probe([401]), "bearer probe HTTP401"],
+    [
+      "lease_probe",
+      { ok: false, statuses: ["private-token-marker"] },
+      "bearer probe unconfirmed",
+    ],
+  ]) {
+    const f = fixture({
+      rpc: (actual) => (actual === op ? result : undefined),
+    });
+    await assert.rejects(() => prepareRevocationLeases(f.input), fail);
+    assert.equal(f.stages.at(-1), "credential revocation lease 0 " + last);
+    assert.equal(f.stages.join(" ").includes("private-"), false);
+    assert.equal(f.calls.filter((call) => call.op === "lease_begin").length, 1);
+  }
+  const f = fixture({
+    rpc: (op, _value, _committed, calls) => {
+      if (
+        op === "lease_begin" &&
+        calls.filter((call) => call.op === op).length === 2
+      )
+        return { ok: false };
+    },
+  });
+  await assert.rejects(() => prepareRevocationLeases(f.input), fail);
+  assert.equal(
+    f.stages.at(-1),
+    "credential revocation lease 1 begin receipt valid no",
+  );
+  assert.ok(
+    f.stages.includes(
+      "credential revocation lease 0 prechange bearer verified",
+    ),
+  );
+});
+
 test("authorization is the exact registered genuine code/PKCE route with unique state and nonce", () => {
   assert.equal(validateLeaseAuthorization(authorization()), authorization());
   const changes = {

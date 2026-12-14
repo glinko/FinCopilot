@@ -130,6 +130,8 @@ The existing protected `/admin/serverinfo` provider `operationalInfo` contains
 policy_version = owned-credential-revocation-v1
 before_remove_faults = decimal integer from 0 through 32
 after_remove_faults = decimal integer from 0 through 32
+failure_stage = one fixed owned event/prepare/intentional-fault stage, or none
+failure_count = decimal integer from 0 through 32
 ```
 
 Counters are atomic, monotonic and saturating for that factory process. They
@@ -143,3 +145,12 @@ OIDC logins to prove actual persistence/rollback. A counter proves hook executio
 Those remain native acceptance oracles. Logging a generic error alone cannot
 pass CR-05, and revoked old sessions after a failed mutation are only fail-safe
 invalidation, not proof the new password was committed.
+
+The two failure fields describe only the last recorded listener failure and its
+cumulative bounded count since factory process startup. They contain no exception
+messages, identifiers or action data. `none` corresponds to zero failures; the
+enum distinguishes event setup/removal/auth-note, prepare ownership/policy/root
+cleanup and the two intentional denial hooks. A zero count does not prove the
+native transaction committed or that another provider succeeded. The private
+capture controller can read this closed projection before failed-run teardown;
+the existing browser policy receipt and all revocation decisions stay unchanged.
