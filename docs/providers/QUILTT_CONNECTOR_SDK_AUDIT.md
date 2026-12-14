@@ -1,6 +1,31 @@
 # Quiltt Connector SDK audit
 
-## Current asset refresh — 2026-12-14
+## Exact reviewed revision allowlist — 2026-12-14
+
+Actual full Chrome loading at107fc53 then received a second64270-byte vendor
+revision. SRI correctly refused it before a provider request: the owned carrier
+reported0Profile intents. Its explicit cleanup returned clean, removed the owned
+directory/containers and closed the test browser; no banking/import result exists.
+
+Both fresh standard and Chrome-like User-Agent requests reproduce that same new
+body/ETag. A byte-exact comparison proves the only difference is the40-byte
+embedded `revision` value at offset32421; prefix32421 and suffix31809 are identical.
+This is evidence of content drift, not proven user-agent-dependent delivery.
+[Closed comparison evidence](QUILTT_SDK_REVISION_DRIFT_2026-12-14.json).
+
+The loader now supplies only the two reviewed SHA384 hashes in one standards-based
+SRI attribute. Any third unreviewed body still fails before token/Profile
+acquisition. No unpinned fallback, cache-busting claim of immutability, dependency
+change, CSP weakening or local redistribution is introduced. Official
+[HTML documentation](https://www.quiltt.dev/connector/sdk/html) and the
+[React loader](https://github.com/quiltt/quiltt-sdks/blob/main/packages/react/src/hooks/useQuilttConnector.ts)
+use the floating v1 asset; no supported immutable revision URL was established.
+
+Second exact SRI: `sha384-QUVRIhQO0GTJ05DXdd2DNiB1phVAtXtkjV1qSvUlOc9D8QzTIhzEBpWUG0D2MWm3`.
+Second SHA256: `f0b19dc5716f1006c1685616cfd88bf87c95c2e6e8e3645cff7d9e05916d71cb`.
+Actual full managed connect/import/cleanup remains pending against this candidate.
+
+## First current-asset refresh — 2026-12-14
 
 During P2-25 continuation the official mutable v1 SDK no longer matched the old
 P1-05 SRI value. The existing guard correctly refused loading before token/Profile

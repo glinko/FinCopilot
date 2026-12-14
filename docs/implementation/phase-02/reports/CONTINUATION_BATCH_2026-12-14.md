@@ -83,3 +83,28 @@ Backend returned751passed/67skipped/1failed/1error in513.34s. Closed owned diagn
 Actual changed API image built and its native provenance check passed in hosted CI. Fresh scanner result:0Critical/64High/72Medium/14Low/74Negligible/0Unknown. Four High matches from the old image are removed; all remaining reported High rows have no fixed version in that feed. Scanner exit2 remains a real failure, no suppression or threshold reduction. The previously same-feed web0High/0Critical result applies only to its unchanged approved image, not a skipped hosted web stage.
 
 The independently audited P2-40 kernel and P2-41/42 implementation files remain excluded from this focused CI checkpoint. No main merge, deployment, step or phase acceptance is implied.
+
+## Actual managed run4 / second SDK revision
+
+Frozen source107fc53 reached genuine browser registration/login, explicit fixture
+customer enrollment and a UI-created owned empty Personal workspace. The exact
+run was durably armed before provider acquisition. Full Chrome then refused the
+SDK on SRI: the official CDN returned a second64270-byte body. Its current Chrome-
+like and standard-Agent requests match; byte-exact comparison shows only the
+40-byte embedded vendor revision changed. This is content drift, not evidence of
+an authentication or banking failure.
+
+The owned carrier status proved0Profile intents; explicit cleanup returned clean,
+removed its owned directory/containers and exact tunnel, and the separate test
+browser/driver was closed. No bank connection, token issuance or canonical import
+is claimed. The earlier run3 stopped at PostgreSQL startup before Profile creation:
+a public tracked init script inherited0600 from checkout preparation; its exact
+Git contents were verified before correcting only that file to0644. That failed
+attempt and subsequent cleanup are retained, not relabeled as provider success.
+
+The next compatible SDK candidate retains mandatory SRI with only the two byte-
+reviewed hashes. An actual Chromium smoke with the current application CSP passed:
+all3required methods exist,0provider-management requests/responses,2blocked
+connect-src violations,0Profile creation.48focused UI/SDK/global-login tests pass.
+Any third unreviewed body still fails; no unpinned fallback or CSP change exists.
+Detailed minimized evidence is in the SDK audit and revision-drift JSON.
