@@ -1,0 +1,42 @@
+# P2-25 progress — main integration and review publication
+
+Status: preparing, not yet deployed. The maintainer explicitly requested GitHub
+push, main integration and deployment of the current progress to the existing
+`fincopilot.rootnode.cv` review/synthetic environment. P2-25 remains in progress;
+this is not provider, task or phase acceptance. Load testing stays deferred.
+
+The delivery includes accepted P2-39 support and the current default-off P2-25
+implementation, strict mediated origin checks and browser recovery fixes. The
+existing provider/capture/worker/privacy processing configuration is preserved.
+There is no new banking credential placement or external provider activation.
+
+## Source and required validation
+
+Base main: e85f16e; task integration: a7b0bc6. Final immutable tested/main release
+revisions will be recorded after actual verification. Never substitute these
+planning references for observed release evidence.
+
+Run the frozen current source through Python and frontend quality/unit checks,
+OpenAPI/client generation, complete restricted PostgreSQL current/golden/upgrade/
+restore tests, real broker task checks, and existing hosted identity/browser
+regressions. Full history secret scanning and actual scanner controls precede
+push. Preserve all failure evidence and unchanged test/SQL/security limits. The
+earlier QueuePool failure and corrected retry fixture need current real reruns.
+
+## Deployment boundary
+
+The observed healthy predecessor is review-p238-e485daa, schema p238_0053.
+Its aggregate source inventory has two explicit Mock/synthetic/mock bindings and
+no historical Quiltt origin requiring reinterpretation. The intended0054
+migration is additive; predecessor migration contents remain sealed.
+
+Use the existing immutable source/image fingerprints, disk/memory reserve,
+maintenance receipt, consistent encrypted backup and protected restore proof,
+scoped migration and authenticated private/public smoke procedure. Preserve
+users, data, credentials, six steady services, ingress policy and timers. Publish
+healthy release metadata only after actual checks; retain a compatible recovery
+path and do not downgrade an unverified changed schema.
+
+Record final GitHub/main refs, source/image/schema, test results, controlled
+maintenance, recovery and public health evidence here. Current preparation is
+not a deployment or successful hosted bank-connection claim.

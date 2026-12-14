@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "27 of52 listed Phase2 steps are closed;23pending and2in_progress remain. P2-39 is accepted. P2-25 has tested server foundations and historical raw capability; current new-client provider/SQL/hosted integration is incomplete, with diagnostic cleanup pending. Load, mandatory percentage, shared activation and phase acceptance remain separate."
+      "27 of52 listed Phase2 steps are closed;23pending and2in_progress remain. P2-39 is accepted. P2-25 has tested source-origin and browser-recovery safeguards; actual hosted banking, direct diagnostic cleanup and full integration remain unverified. Load, mandatory percentage, provider activation and phase acceptance remain separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -126,7 +126,7 @@
     "P2-35": "Scoped operations grants and technical projections with protected platform-owner manual enrollment; grant-management UI is a planned early Phase03 follow-up.",
     "P2-36": "Sanitized incident workflow and operations audit. Implement acknowledge/eligible-responder assignment/sanitized note/resolve/reopen for technical incident records with revisions and actual actor audit.",
     "P2-37": "System administration console. Deliver the accepted English system health/incidents/runbooks/usage and minimum tenant operations overview with current environment-scoped authority.",
-    "P2-25": "Direct and Quiltt-mediated Plaid Sandbox integration in progress. Server foundations are implemented; hosted/canonical application proof and one diagnostic cleanup remain incomplete.",
+    "P2-25": "Direct and Quiltt-mediated Plaid Sandbox integration in progress. Protected source-origin and sign-in recovery checks are implemented; actual hosted banking, canonical financial import and one direct diagnostic cleanup remain unverified.",
     "P2-52": "Independent completion review and Phase3/4 handoff for the full52-step Phase02 scope, including bounded registration/management evidence and truthful later L2/L3 obligations.",
     "P2-38": "Identity, enrollment and platform management contracts. Reconcile actual identity/tenant/session models, selected issuer/broker and email/phone verification capture points. Preserve canonical issuer+subject and legacy identity compatibility; verify phone/Apple compatibility rather than assuming built-in support. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-39": "Owned synthetic identity-delivery ports and protected ephemeral capture are implemented. Actual SMTP/issuer verification is tested; real external delivery, phone verification and full email/password signup are separate scopes.",
@@ -559,7 +559,7 @@
     "P2-35": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-36": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-25": "In progress: ADR-030 accepted; default-off transport, volatile staging, private token kernel and exact bank normalization implemented. Native deterministic checks pass, but actual new-client transaction parsing remains unverified/failed. One owned synthetic diagnostic attempt needs its Item outcome and cleanup confirmed; new creation is held. SQL and hosted direct/Quiltt application integration remain incomplete.",
+    "P2-25": "In progress: ADR-030 accepted; default-off direct transport and protected Quiltt origin checks are implemented. Browser sign-in recovery and embedded-preview guidance are verified. Actual direct parsing, hosted banking, canonical financial import and full regression remain incomplete. Direct creation stays held pending exact diagnostic cleanup; deployment of disabled support is separate from provider activation or task acceptance.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-38": "Verified L0/L1 identity/enrollment/delivery boundaries and actual separately manually scoped management authority. Current browser, canonical subject/instance, exact scope/capability, transaction revocation and full restored-grant quarantine are verified. No public management writer or actual external delivery/provider activation.",
     "P2-39": "Maintainer-accepted verified owned capture and narrow ADR-029 email-contact semantics. Frozen36c8077 passes2079 Python/zero skips,20 Node contracts, actual capture/issuer and unchanged full browser regression. Secret checks and cleanup pass; historical failures are preserved.",
@@ -1032,8 +1032,8 @@
     "P2-25": [
       "This is raw direct capability, not a hosted Link/canonical import/application UI or complete history test.",
       "Accepted ADR-030 permits bounded backend-only Item credential lifecycle. The new kernel is not yet an operational SQL store or a verified worker/restore integration.",
-      "Browser automation cannot initialize; Quiltt-Plaid and same supplied keys remain unverified, not verified_unsupported.",
-      "No Production, paid products, new ingress, shared activation, load test or deployment.",
+      "An embedded preview is correctly refused by the hosted SDK; a top-level browser is required. Actual Quiltt-Plaid and same-key use remain unverified, not verified_unsupported.",
+      "The maintainer authorized a review/synthetic code update. Provider processing, Production, paid products, new ingress, load testing and task acceptance remain separate.",
       "One owned synthetic diagnostic attempt has unknown Item issuance/cleanup after a local instrumentation error. New Item creation is held until its exact Dashboard outcome/removal is confirmed; no real customer data or production change occurred."
     ],
     "P2-52": [
@@ -1095,6 +1095,7 @@
     }
   ],
   "changelog": [
+    "2026-12-13: Maintainer authorized GitHub/main integration and review/synthetic deployment of current progress. P2-25 remains in progress; protected origin and browser recovery checks pass, actual hosted banking and direct diagnostic cleanup remain unverified. Publication and complete regression results are recorded separately.",
     "2026-12-13: ADR-030 accepted for Sandbox; P2-25 server foundations and deterministic checks advanced. Actual new-client provider proof and diagnostic cleanup remain unresolved; new creation is held. No step/phase acceptance or deployment.",
     "2026-12-12: P2-25 started; direct disposable Sandbox capability and owned cleanup verified, full application and mediated route still incomplete. P2-39 remains accepted checkpoint; no new step acceptance.",
     "2026-12-12: Maintainer accepted P2-39 and narrow ADR-029. 27 of52 listed Phase2 steps closed; 24pending and1preliminary partial remain. Mandatory denominator, phase acceptance, load and deployment remain separate.",

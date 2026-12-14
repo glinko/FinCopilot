@@ -983,3 +983,27 @@ steps. The operator will verify bound upstream metadata and exact aggregate SQL
 evidence afterward; neither user-reported completion nor staged identities alone
 prove financial import. The existing bounded run/cleanup, direct hold, full
 regression limitations and deferred load testing remain unchanged.
+
+### Maintainer-requested main integration and review publication
+
+The maintainer reported the temporary address unavailable and explicitly requested
+GitHub push, main merge and deployment. The bounded run2 operator had ended with
+exit0 and its controlled cleanup. Its exact owned directory, containers and
+networks are absent; the exact loopback SSH tunnel was stopped after ownership
+validation. Final upstream sub-results were not separately retained outside the
+disposed fixture, so no successful bank journey or specific Profile creation /
+deletion count is inferred. The prior zero-intent observation remains historical.
+
+Current origin/maine85f16e was merged into this task branch at a7b0bc6, preserving
+its documentation-only accepted-P2-39 publication audit. No unrelated worktree was
+changed. Delivery authorization is for the existing permanent review/synthetic
+application, not P2-25 or Phase2 acceptance or live provider activation. Public
+roadmap wording now distinguishes verified safeguards from missing hosted proof.
+
+Pre-release read-only inspection verifies the shared healthy release remains
+review-p238-e485daa/schema0053. Aggregate source inventory contains only two
+Mock/synthetic bindings with explicit mock origin; no historical Quiltt NULL
+binding needs migration interpretation. The0054 default-Mock compatibility was
+reviewed, and existing runtime configurations will be preserved. Current-source
+complete database/worker/identity/frontend and secret checks are required before
+main publication and guarded rollout; old failed checks are not declared green.
