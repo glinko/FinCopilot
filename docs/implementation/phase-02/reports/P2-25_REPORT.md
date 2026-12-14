@@ -1112,3 +1112,43 @@ with an exact XML oracle and owned cleanup. Its receipt explicitly cannot satisf
 any canonical full profile. Complete current/golden/migration/recovery, full real
 broker task checks and identity/browser checks remain required afterwards. Prior
 failures and deferred load/provider acceptance remain unchanged.
+
+
+## R8 verified Current / bounded Golden verifier and mixed-revision evidence
+
+Frozen841a60d passed2368 native Python units,553 frontend tests and all static/
+secret/generated-contract checks. The nine targeted real fix cases passed207.99s
+(carrier261.751s). Canonical backend-current then passed830 cases with81 explicitly
+designated worker-harness skips in1950.81s. Its successful receipt/XML were verified
+against the clean frozen841 checkout and remain immutable/source-bound there.
+R8 nevertheless failed the following Golden profile: first10000 import counters
+passed, then restricted financial_fingerprint query250 timed out at SQL1500ms
+(test443.89s). It is a failed aggregate, never a passing complete R8 claim.
+
+Only the read-only Golden verifier is adapted:50-row UUID-keyset pages,201-page
+integer bound, explicit tenant from the verified context, same RLS/reconciliation/
+version join and all20 original assertion ASTs exactly unchanged. All10000 records,
+both replays, original IDs, revisions, events and exact money remain mandatory.
+Golden whole-process allowance1200s covers both replays and extra observation
+roundtrips; individual SQL/lock/pool limits and the Current path stay unchanged.
+A canonical isolated --golden-checks selector allows actual strict Golden exports;
+it does not substitute for Current. Hosted Actions hard job limits stay unchanged.
+
+Independent subagents confirm relevant-input evidence reuse is legitimate here.
+The new verification matrix must keep Current bound841 and validate its original
+receipt only against that frozen checkout. Exact Git diff restricts changes to
+this ignored Golden verifier, Golden-only harness additions and these two reports.
+AST normalization proves the default/non-Golden harness path identical; all
+application/build/dependency/migration/client/current-test/fixture/evaluation and
+validator bytes remain unchanged, with production input fingerprints compared.
+No old receipt is relabeled or accepted at newHEAD by weakening the standard tool.
+New Golden, migration/recovery, complete worker and identity/browser checks run on
+the new frozen test source and get their actual own receipts. The final report
+must identify the mixed revision matrix, not claim a one-commit complete rerun.
+All financial/authorization gates remain required; P2-25 and Phase2 are not accepted.
+
+R7's targeted launcher stopped before any database execution because parent/child
+log names collided. The corrected private R8 child uses a distinct carrier log;
+R7 failure remains preserved and all identical-source static reuse is hash-checked.
+The earlier prefix count is817 (749passed+67skipped+1failed), correcting the prior
+818 wording without changing any budget or test evidence. Load stays deferred.

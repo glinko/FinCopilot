@@ -26,6 +26,7 @@ LOOKUP_INDEX = "transaction_account_external_lookup"
 GOLDEN_RECORDS = 10000
 PAGE_SIZE = 50
 PAGE_COUNT = GOLDEN_RECORDS // PAGE_SIZE
+FINGERPRINT_PAGE_SIZE = 50
 
 
 def closed_failure(error):
@@ -153,19 +154,24 @@ async def financial_fingerprint(ledger, migration_engine):
         # and included in the exact independent fingerprint, totals and ID audit.
         # One transaction holds current tenant/source roots through all pages.
         after = None
-        for _ in range(41):
+        for _ in range((GOLDEN_RECORDS + FINGERPRINT_PAGE_SIZE - 1) // FINGERPRINT_PAGE_SIZE + 1):
             page = (
                 await context.session.execute(
                     text(
                         "SELECT t.id::text,t.external_id,t.source_revision,v.amount_minor,v.currency,v.currency_exponent,v.status "
                         "FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id "
                         "AND v.transaction_id=t.id AND v.revision=t.source_revision "
-                        "WHERE t.source_workspace_id=:workspace "
+                        "WHERE t.tenant_id=:tenant AND t.source_workspace_id=:workspace "
                         + ("AND t.id>CAST(:after AS uuid) " if after else "")
                         + "AND app.reconciliation_current(t.tenant_id,t.id,'transaction') "
-                        "ORDER BY t.id LIMIT 250"
+                        "ORDER BY t.id LIMIT :page_size"
                     ),
-                    {"workspace": ledger[3].id, "after": after},
+                    {
+                        "tenant": context.scope.tenant_id,
+                        "workspace": ledger[3].id,
+                        "after": after,
+                        "page_size": FINGERPRINT_PAGE_SIZE,
+                    },
                 )
             ).all()
             rows.extend(page)

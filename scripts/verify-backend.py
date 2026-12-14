@@ -30,6 +30,7 @@ def main(
     contribution_checks=False,
     rebuild_checks=False,
     quiltt_origin_checks=False,
+    golden_checks=False,
 ):
     selected_exports = (
         ("backend-task-checks",)
@@ -54,6 +55,8 @@ def main(
         selected_exports = ("backend-rebuilds",)
     if quiltt_origin_checks:
         selected_exports = ("backend-quiltt-origin",)
+    if golden_checks:
+        selected_exports = ("backend-golden",)
     exporter = (
         EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, selected_exports)
         if evidence_dir is not None
@@ -227,6 +230,8 @@ def main(
                 ],
             )
         ]
+    if golden_checks:
+        profiles = [profiles[1]]
     directory = STACK.ROOT.parent / "deployment-records"
     with tempfile.TemporaryDirectory(prefix="p003-test-", dir=directory) as private:
         env_file = Path(private) / ".env"
@@ -566,11 +571,19 @@ sys.exit(r.returncode)
                 try:
                     # The full current suite has grown beyond the original
                     # 519-case budget (911 cases at release verification).
-                    # The 818-case prefix alone took 1778s on the review VM.
+                    # The 817-case prefix alone took 1778s on the review VM.
                     # Reserve 2400s for the complete current process;
                     # database, lock, pool and individual task limits stay fixed.
+                    # Golden retains both 10000-row replays and bounded read
+                    # pages; its whole-profile allowance includes both passes.
                     process_budget = (
-                        2400 if profile == "current" else 900 if profile == "task-checks" else 600
+                        2400
+                        if profile == "current"
+                        else 1200
+                        if profile == "golden"
+                        else 900
+                        if profile == "task-checks"
+                        else 600
                     )
                     output = compose(
                         "exec",
@@ -883,6 +896,11 @@ if __name__ == "__main__":
         help="Exact event/rebuild diagnostics only; requires --isolated-only; not full task evidence.",
     )
     selection.add_argument(
+        "--golden-checks",
+        action="store_true",
+        help="Exact 10000-record replay only; requires --isolated-only; not full regression evidence.",
+    )
+    selection.add_argument(
         "--quiltt-origin-checks",
         action="store_true",
         help="Focused Quiltt origin and connector SQL checks; requires --isolated-only; not full regression evidence.",
@@ -903,6 +921,8 @@ if __name__ == "__main__":
         parser.error("--rebuild-checks requires --isolated-only")
     if arguments.quiltt_origin_checks and not arguments.isolated_only:
         parser.error("--quiltt-origin-checks requires --isolated-only")
+    if arguments.golden_checks and not arguments.isolated_only:
+        parser.error("--golden-checks requires --isolated-only")
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
         with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
@@ -920,6 +940,7 @@ if __name__ == "__main__":
                 contribution_checks=arguments.contribution_checks,
                 rebuild_checks=arguments.rebuild_checks,
                 quiltt_origin_checks=arguments.quiltt_origin_checks,
+                golden_checks=arguments.golden_checks,
             )
     except STACK.StackError as error:
         raise SystemExit(str(error))
