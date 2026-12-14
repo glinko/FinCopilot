@@ -1206,6 +1206,104 @@ export async function finishNativePasswordScreen(page, password) {
   }
 }
 
+export async function submitLifecycleRegistration({
+  page,
+  origin,
+  actor,
+  stage,
+}) {
+  try {
+    check(origin === "http://localhost:13000" && typeof stage === "function");
+    stage("email lifecycle registration navigation");
+    const navigation = await page.goto(
+      origin + "/api/auth/login?mode=register",
+    );
+    const status = navigation?.status();
+    check(Number.isInteger(status) && status >= 100 && status <= 599);
+    stage("email lifecycle registration navigation HTTP" + status);
+    check(status === 200);
+    const form = page.locator("#kc-register-form");
+    stage("email lifecycle registration form presence");
+    const formCount = await form.count();
+    check(Number.isSafeInteger(formCount) && formCount >= 0);
+    stage(
+      "email lifecycle registration form count=" +
+        (formCount <= 1 ? formCount : "multiple"),
+    );
+    check(formCount === 1);
+    stage("email lifecycle registration action validation");
+    const action = validateLifecycleFormAction(
+      await form.getAttribute("action"),
+      "registration",
+    );
+    const counts = {};
+    for (const id of [
+      "username",
+      "email",
+      "firstName",
+      "lastName",
+      "password",
+      "password-confirm",
+    ]) {
+      const count = await page.locator("#" + id).count();
+      check(Number.isSafeInteger(count) && count >= 0);
+      counts[id] = count;
+    }
+    const inputCount = await form.locator('input[type="submit"]').count();
+    const buttonCount = await form.locator('button[type="submit"]').count();
+    check(
+      [inputCount, buttonCount].every(
+        (count) => Number.isSafeInteger(count) && count >= 0,
+      ),
+    );
+    const bounded = (count) => (count <= 1 ? String(count) : "multiple");
+    stage(
+      "email lifecycle registration counts " +
+        Object.entries(counts)
+          .map(([id, count]) => id + "=" + bounded(count))
+          .join(" ") +
+        " submitInput=" +
+        bounded(inputCount) +
+        " submitButton=" +
+        bounded(buttonCount),
+    );
+    check(
+      counts.username === 1 &&
+        counts.email === 1 &&
+        counts.firstName <= 1 &&
+        counts.lastName <= 1,
+    );
+    // Pinned26.8.2 RegistrationPassword defers password creation while this
+    // owned realm verifies email. Do not silently claim a different flow.
+    check(counts.password === 0 && counts["password-confirm"] === 0);
+    check(inputCount + buttonCount === 1);
+    const values = { username: actor.username, email: actor.recipient };
+    if (counts.firstName === 1) values.firstName = "Synthetic";
+    if (counts.lastName === 1) values.lastName = "Lifecycle";
+    for (const [id, value] of Object.entries(values)) {
+      stage("email lifecycle registration fill " + id);
+      await fillCredentialFields(page, { [id]: value });
+    }
+    stage("email lifecycle registration native submit");
+    const submitted = page
+      .waitForRequest(
+        (request) => request.method() === "POST" && request.url() === action,
+        { timeout: 15000 },
+      )
+      .catch(() => null);
+    await form.locator('input[type="submit"], button[type="submit"]').click();
+    const request = await submitted;
+    check(request !== null);
+    const body = new URLSearchParams(request.postData() ?? "");
+    for (const [id, value] of Object.entries(values))
+      check(body.getAll(id).length === 1 && body.get(id) === value);
+    stage("email lifecycle registration native POST submitted");
+    return { submitted: true };
+  } catch {
+    throw failure();
+  }
+}
+
 export async function verifyEmailLifecycle({
   context,
   api,
@@ -1335,30 +1433,8 @@ export async function verifyEmailLifecycle({
     stage("email lifecycle native registration");
     const signupContext = await makeContext(),
       signup = await signupContext.newPage();
-    await signup.goto(origin + "/api/auth/login?mode=register");
-    const form = signup.locator("#kc-register-form");
-    check((await form.count()) === 1);
-    validateLifecycleFormAction(
-      await form.getAttribute("action"),
-      "registration",
-    );
-    await fillCredentialFields(signup, {
-      username: actor.username,
-      email: actor.recipient,
-    });
-    for (const [id, value] of [
-      ["firstName", "Synthetic"],
-      ["lastName", "Lifecycle"],
-    ]) {
-      if (await signup.locator("#" + id).count())
-        await fillCredentialFields(signup, { [id]: value });
-    }
-    // The pinned verifier deliberately defers password creation until email is verified.
-    check(
-      (await signup.locator("#password").count()) === 0 &&
-        (await signup.locator("#password-confirm").count()) === 0,
-    );
-    await form.locator('input[type="submit"]').click();
+    await submitLifecycleRegistration({ page: signup, origin, actor, stage });
+    stage("email lifecycle registration captured verification");
     const verification = await waitLink(signup),
       before = state();
     check(

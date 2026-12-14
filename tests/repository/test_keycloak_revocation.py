@@ -59,6 +59,7 @@ def test_only_global_listener_is_registered_without_a_public_endpoint():
         "boundedFailures",
         "administrativeEvents",
         "factoryConfiguration",
+        "denialOnlyFaultControls",
     ],
 )
 def test_java_driver_invokes_each_behavioral_case(case):
@@ -114,3 +115,28 @@ def test_owned_realm_id_retains_full_nonce_within_pinned_36_character_column():
     assert '"fincopilot-owned-" + NONCE' in driver
     assert 'invalid.put("realm-id", invalidRealm)' in driver
     assert 'REALM + "00"' in driver
+
+
+def test_fault_control_is_an_owned_denial_not_a_new_endpoint_or_event_log():
+    factory = (
+        ARTIFACT / "src/main/java/cv/rootnode/fincopilot/OwnedRevocationFactory.java"
+    ).read_text(encoding="utf-8")
+    listener = (
+        ARTIFACT / "src/main/java/cv/rootnode/fincopilot/OwnedRevocationListener.java"
+    ).read_text(encoding="utf-8")
+    assert 'FAULT_ATTRIBUTE = "fincopilot.capture.revocationFault"' in factory
+    assert "ServerInfoAwareProviderFactory" in factory
+    assert "Math.min(32, value + 1)" in factory
+    metadata = factory.split("getOperationalInfo()", 1)[1].split("static final class", 1)[0]
+    keys = re.findall(r'"(policy_version|before_remove_faults|after_remove_faults)"', metadata)
+    assert keys == ["policy_version", "before_remove_faults", "after_remove_faults"]
+    assert "nonce" not in metadata and "realmId" not in metadata
+    assert '(nonce + ":before_remove").equals(value)' in listener
+    assert '(nonce + ":after_remove").equals(value)' in listener
+    assert listener.index('"before_remove".equals(phase)') < listener.index(
+        "session.sessions().getUserSessionsStream"
+    )
+    assert listener.index('"after_remove".equals(phase)') > listener.index(
+        "removeRootAuthenticationSessionsByAuthenticatedUser"
+    )
+    assert "Logger" not in listener and "System.out" not in listener

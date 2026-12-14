@@ -160,13 +160,19 @@ async def test_publication_cas_concurrent_replay_and_unpublish_never_resurrect(m
     value = command()
     results = await asyncio.gather(*(write(fixture, actor, tenant, value) for _ in range(2)))
     assert results[0] == results[1] and results[0].revision == 1
-    with pytest.raises(DBAPIError) as stale:
+    with pytest.raises(platform_management.ManagementConflict):
         await write(fixture, actor, tenant, command())
-    assert stale.value.orig.sqlstate == "40001"
     changed = value.model_copy(update={"payload": payload(display_name="Changed request")})
-    with pytest.raises(DBAPIError) as conflict:
+    with pytest.raises(platform_management.ManagementConflict):
         await write(fixture, actor, tenant, changed)
-    assert conflict.value.orig.sqlstate == "40001"
+    # Inspect the raw kernel error inside a rollback-only savepoint, before
+    # management_context translates SQLSTATE40001 into its public conflict type.
+    async with publisher(fixture, actor, tenant) as context:
+        for rejected in (command(), changed):
+            with pytest.raises(DBAPIError) as raw:
+                async with context.session.begin_nested():
+                    await brand.publish(context, tenant, rejected)
+            assert raw.value.orig.sqlstate == "40001"
     await write(fixture, actor, tenant, command(expected=1, published=False))
     assert (
         await write(fixture, actor, tenant, value)
@@ -187,6 +193,45 @@ async def test_publication_cas_concurrent_replay_and_unpublish_never_resurrect(m
                 {"tenant": tenant},
             )
             == 2
+        )
+
+
+async def test_concurrent_distinct_publication_requests_have_exactly_one_cas_winner(management_db):
+    fixture, tenant, actor = management_db, management_db.tenants[0], management_db.users[2]
+    enroll(fixture, actor, capability="configuration_publish", tenant=tenant)
+    commands = [command(display_name=name) for name in ("Published Harbor", "Published Orchard")]
+    assert commands[0].request_id != commands[1].request_id
+    results = await asyncio.gather(
+        *(write(fixture, actor, tenant, value) for value in commands), return_exceptions=True
+    )
+    winners = [
+        (index, value)
+        for index, value in enumerate(results)
+        if isinstance(value, brand.PublicationView)
+    ]
+    conflicts = [
+        value for value in results if isinstance(value, platform_management.ManagementConflict)
+    ]
+    assert len(winners) == len(conflicts) == 1
+    index, winner = winners[0]
+    assert winner.revision == 1
+    assert await write(fixture, actor, tenant, commands[index]) == winner
+    with fixture.migration_engine.connect() as database:
+        row = database.execute(
+            text(
+                "SELECT h.revision,p.request_id,p.actor_id FROM app.public_brand_heads h "
+                "JOIN app.public_brand_publications p ON(p.tenant_id,p.revision)=(h.tenant_id,h.revision) "
+                "WHERE h.tenant_id=:tenant"
+            ),
+            {"tenant": tenant},
+        ).one()
+        assert tuple(row) == (1, commands[index].request_id, actor.id)
+        assert (
+            database.scalar(
+                text("SELECT count(*) FROM app.public_brand_publications WHERE tenant_id=:tenant"),
+                {"tenant": tenant},
+            )
+            == 1
         )
 
 

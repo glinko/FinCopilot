@@ -94,3 +94,48 @@ stop the affected claim; option B is not silently adopted.
 The BFF-side uncached standard introspection, strict token/audience binding and
 fail-closed unavailable handling are separately owned integration changes. This
 jar alone does not invalidate offline-validated JWTs in the app.
+
+## Denial-only native rollback probes
+
+The protected fixture operator may set the **exact owned realm's** attribute
+`fincopilot.capture.revocationFault` to one of these two values:
+
+```text
+<same run nonce>:before_remove
+<same run nonce>:after_remove
+```
+
+Removing the attribute restores ordinary behavior. An empty attribute, wrong
+nonce or any other present value fails closed before removal; there is no
+`skip`, `allow` or `off` attribute value. A private operator command named `off`
+must remove the attribute, not write that string. The normal realm ID/name/nonce
+checks still apply. No browser command, public endpoint, password body or caller
+identity selects a probe. These controls remain isolated-fixture-only.
+
+During the existing prepare phase, `before_remove` fails before session
+enumeration/removal; `after_remove` fails after regular, offline/current and
+pending-authentication removals have been requested. Both take the same generic
+exception and explicit rollback-only path as a real removal failure. Neither
+can permit a credential mutation without its revocation policy.
+
+The factory implements Keycloak's existing `ServerInfoAwareProviderFactory`.
+The existing protected `/admin/serverinfo` provider `operationalInfo` contains
+**exactly** these nonsecret string fields:
+
+```text
+policy_version = owned-credential-revocation-v1
+before_remove_faults = decimal integer from 0 through 32
+after_remove_faults = decimal integer from 0 through 32
+```
+
+Counters are atomic, monotonic and saturating for that factory process. They
+advance only when the selected fault is actually reached, not when armed or
+rejected as malformed. No subject, realm ID, nonce, contact, token, password or
+event data enters them; there is no event logging or new HTTP endpoint. The
+private operator can compare a one-step counter delta before and after a native
+mutation attempt, then disarm in `finally` and use fresh ordinary old/new-password
+OIDC logins to prove actual persistence/rollback. A counter proves hook execution,
+**not** password rollback, successful revocation or transaction/cache atomicity.
+Those remain native acceptance oracles. Logging a generic error alone cannot
+pass CR-05, and revoked old sessions after a failed mutation are only fail-safe
+invalidation, not proof the new password was committed.

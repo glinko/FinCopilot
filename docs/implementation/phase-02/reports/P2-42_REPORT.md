@@ -198,3 +198,31 @@ CAS/replay events, no abort events and NULL/foreign selector restoration.46local
 unit checks pass;26SQL cases are collected only. Standard tenant_context used for
 subsequent owned-workspace provisioning remains transaction-local as before.
 This repaired revision still needs actual restricted SQL and full native flows.
+
+## Current native registration diagnostic and denial-only rollback controls
+
+At4f8f4e2 the owned issuer catalog passed, including the exact opt-in reset
+policy, and capture started. The real browser then failed during native
+registration before verification/password/revocation. Capture cleanup and log
+checks passed with no findings; exact disposable resources were removed. This
+is failure/cleanup evidence, not a successful email or revocation flow.
+
+The next carrier records bounded registration phases, HTTP status and known
+field/control counts, never values or action URLs. It accepts exactly one native
+input or button submit and verifies the actual private POST. The pinned deferred
+password invariant remains unchanged.29Node contract tests pass; actual native
+registration must still be rerun.
+
+The opt-in issuer artifact adds denial-only before/after-removal fault controls
+and bounded nonsecret protected server-info counters for actual CR-05 rollback
+proof. A counter alone cannot prove persistence rollback.76focused Python
+artifact/public-brand tests pass; the new Java source still needs native
+compilation and genuine mutation/old-new-password verification. No fault control
+or issuer change is installed on the permanent portal.
+
+CI63 reached640restricted SQL passes/52skips before a public-brand negative
+test expected a raw SQL error already translated by the existing management
+adapter. Only its oracle is corrected to ManagementConflict; raw40001 is still
+asserted within rolled-back savepoints, and distinct-request concurrent CAS
+adds an exactly-one-winner check. No SQL/runtime locking or timeout is changed.
+The corrected PostgreSQL cases still require actual execution.

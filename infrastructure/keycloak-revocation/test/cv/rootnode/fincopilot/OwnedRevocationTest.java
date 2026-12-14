@@ -68,6 +68,7 @@ public final class OwnedRevocationTest {
         String realmId = REALM;
         String realmName = "fincopilot-dev";
         String instance = NONCE;
+        String fault;
         String fail = "";
         int rootsRemoved;
         UserSessionModel current;
@@ -78,7 +79,8 @@ public final class OwnedRevocationTest {
         final RealmModel realm = proxy(RealmModel.class, (p, m, a) -> switch (m.getName()) {
             case "getId" -> realmId;
             case "getName" -> realmName;
-            case "getAttribute" -> "fincopilot.capture.instance".equals(a[0]) ? instance : null;
+            case "getAttribute" -> "fincopilot.capture.instance".equals(a[0]) ? instance
+                    : OwnedRevocationFactory.FAULT_ATTRIBUTE.equals(a[0]) ? fault : null;
             default -> throw new AssertionError("Unexpected realm operation");
         });
         final UserModel user = proxy(UserModel.class, (p, m, a) -> {
@@ -134,7 +136,8 @@ public final class OwnedRevocationTest {
             case "authenticationSessions" -> authentication;
             default -> throw new AssertionError("Unexpected issuer operation");
         });
-        final OwnedRevocationListener listener = new OwnedRevocationListener(session, REALM, NONCE);
+        final OwnedRevocationListener listener = new OwnedRevocationListener(session, REALM, NONCE,
+                new OwnedRevocationFactory.FaultCounters());
 
         Fixture() {
             online.add(userSession("current"));
@@ -340,12 +343,71 @@ public final class OwnedRevocationTest {
         }
     }
 
+    private static OwnedRevocationFactory factory() {
+        OwnedRevocationFactory value = new OwnedRevocationFactory();
+        value.init(configuration(Map.of("instance-id", NONCE, "realm-id", REALM,
+                "environment", "synthetic-owned")));
+        return value;
+    }
+
+    private static void denialOnlyFaultControls() {
+        for (String phase : List.of("before_remove", "after_remove")) {
+            Fixture f = new Fixture();
+            OwnedRevocationFactory factory = factory();
+            var listener = factory.create(f.session);
+            f.fault = NONCE + ":" + phase;
+            listener.onEvent(f.event(EventType.UPDATE_PASSWORD));
+            check(factory.getOperationalInfo().equals(Map.of(
+                    "policy_version", "owned-credential-revocation-v1",
+                    "before_remove_faults", "0", "after_remove_faults", "0")));
+            // Metadata must prove actual prepare execution, never mere arming.
+            f.rejected(f.transaction::commit);
+            check(factory.getOperationalInfo().equals(Map.of(
+                    "policy_version", "owned-credential-revocation-v1",
+                    "before_remove_faults", phase.equals("before_remove") ? "1" : "0",
+                    "after_remove_faults", phase.equals("after_remove") ? "1" : "0")));
+            if (phase.equals("before_remove")) {
+                check(f.online.size() == 2 && f.offline.size() == 1 && f.rootsRemoved == 0);
+            } else {
+                f.removed();
+            }
+        }
+        for (String malformed : List.of("", NONCE + ":skip", NONCE + ":after_remove:extra",
+                "00000000000000000000000000000000:before_remove")) {
+            Fixture f = new Fixture();
+            OwnedRevocationFactory factory = factory();
+            f.fault = malformed;
+            factory.create(f.session).onEvent(f.event(EventType.UPDATE_EMAIL));
+            f.rejected(f.transaction::commit);
+            check(f.online.size() == 2 && f.offline.size() == 1 && f.rootsRemoved == 0);
+            check("0".equals(factory.getOperationalInfo().get("before_remove_faults")));
+            check("0".equals(factory.getOperationalInfo().get("after_remove_faults")));
+        }
+        // Disarming is only attribute removal; it never skips the normal policy.
+        Fixture normal = new Fixture();
+        OwnedRevocationFactory factory = factory();
+        factory.create(normal.session).onEvent(normal.event(EventType.UPDATE_PASSWORD));
+        normal.transaction.commit();
+        normal.removed();
+        check("0".equals(factory.getOperationalInfo().get("before_remove_faults")));
+        for (int index = 0; index < 40; index++) {
+            Fixture f = new Fixture();
+            f.fault = NONCE + ":before_remove";
+            factory.create(f.session).onEvent(f.event(EventType.UPDATE_PASSWORD));
+            f.rejected(f.transaction::commit);
+        }
+        check(factory.getOperationalInfo().equals(Map.of(
+                "policy_version", "owned-credential-revocation-v1",
+                "before_remove_faults", "32", "after_remove_faults", "0")));
+    }
+
     public static void main(String[] args) {
         nativeEvents();
         realmAndTransactionFences();
         boundedFailures();
         administrativeEvents();
         factoryConfiguration();
+        denialOnlyFaultControls();
         System.out.println("Owned revocation Java contract assertions: " + assertions);
     }
 }

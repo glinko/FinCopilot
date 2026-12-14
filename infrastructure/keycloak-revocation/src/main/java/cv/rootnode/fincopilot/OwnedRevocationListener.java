@@ -24,12 +24,15 @@ public final class OwnedRevocationListener implements EventListenerProvider {
     private final KeycloakSession session;
     private final String realmId;
     private final String nonce;
+    private final OwnedRevocationFactory.FaultCounters counters;
     private final Set<String> scheduled = new HashSet<>();
 
-    OwnedRevocationListener(KeycloakSession session, String realmId, String nonce) {
+    OwnedRevocationListener(KeycloakSession session, String realmId, String nonce,
+            OwnedRevocationFactory.FaultCounters counters) {
         this.session = session;
         this.realmId = realmId;
         this.nonce = nonce;
+        this.counters = counters;
     }
 
     @Override public void onEvent(Event event) {
@@ -96,6 +99,14 @@ public final class OwnedRevocationListener implements EventListenerProvider {
         return new IllegalStateException("Owned credential revocation unavailable");
     }
 
+    private String faultPhase(RealmModel realm) {
+        String value = realm.getAttribute(OwnedRevocationFactory.FAULT_ATTRIBUTE);
+        if (value == null) return null;
+        if ((nonce + ":before_remove").equals(value)) return "before_remove";
+        if ((nonce + ":after_remove").equals(value)) return "after_remove";
+        throw failure();
+    }
+
     private List<UserSessionModel> bounded(Stream<UserSessionModel> source, UserModel user) {
         try (source) {
             List<UserSessionModel> result = source.limit(MAX_SESSIONS + 1L).toList();
@@ -144,6 +155,11 @@ public final class OwnedRevocationListener implements EventListenerProvider {
             try {
                 if (!active || rollback) throw failure();
                 ownedRealm(realmId);
+                String phase = faultPhase(realm);
+                if ("before_remove".equals(phase)) {
+                    counters.reached(true);
+                    throw failure();
+                }
                 // Prepare runs after normal action processing, before mutation commit.
                 // Collect BOTH bounded sets before changing either; never exclude current SSO.
                 List<UserSessionModel> online = bounded(
@@ -160,6 +176,10 @@ public final class OwnedRevocationListener implements EventListenerProvider {
                 for (UserSessionModel item : offline) session.sessions().removeOfflineUserSession(realm, item);
                 session.authenticationSessions().removeRootAuthenticationSessionsByAuthenticatedUser(
                         realm, user, null);
+                if ("after_remove".equals(phase)) {
+                    counters.reached(false);
+                    throw failure();
+                }
                 active = false;
             } catch (Throwable ignored) {
                 rollback = true;

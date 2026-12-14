@@ -1,32 +1,68 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { finishNativePasswordScreen, submitNativePasswordAction, validateLifecycleContinuation, validateLifecycleFormAction } from "../../apps/web/tests/identity-capture.mjs";
+import {
+  finishNativePasswordScreen,
+  submitLifecycleRegistration,
+  submitNativePasswordAction,
+  validateLifecycleContinuation,
+  validateLifecycleFormAction,
+} from "../../apps/web/tests/identity-capture.mjs";
 
 const base = "http://localhost:18080/realms/fincopilot-dev";
-const action = base + "/login-actions/required-action?client_id=fincopilot-bff&tab_id=owned&execution=UPDATE_PASSWORD";
+const action =
+  base +
+  "/login-actions/required-action?client_id=fincopilot-bff&tab_id=owned&execution=UPDATE_PASSWORD";
 const password = "private-unit-password-01234567890123456789";
 const error = { message: "Private identity capture check failed" };
 
-function passwordPage({ count = 1, target = action, body, logoutCount = 1 } = {}) {
-  const values = {}, observed = { clicked: 0, logout: false, requests: 0 };
+function passwordPage({
+  count = 1,
+  target = action,
+  body,
+  logoutCount = 1,
+} = {}) {
+  const values = {},
+    observed = { clicked: 0, logout: false, requests: 0 };
   const form = {
     count: async () => count,
     getAttribute: async () => target,
-    locator: selector => selector.includes("logout-sessions") ? {
-      count: async () => logoutCount, check: async () => { observed.logout = true; },
-    } : { click: async () => { observed.clicked++; } },
+    locator: (selector) =>
+      selector.includes("logout-sessions")
+        ? {
+            count: async () => logoutCount,
+            check: async () => {
+              observed.logout = true;
+            },
+          }
+        : {
+            click: async () => {
+              observed.clicked++;
+            },
+          },
   };
   const page = {
-    locator: selector => selector === "#kc-passwd-update-form" ? form : {
-      count: async () => 1,
-      fill: async value => { values[selector] = value; },
-      inputValue: async () => values[selector],
-    },
-    waitForRequest: async predicate => {
+    locator: (selector) =>
+      selector === "#kc-passwd-update-form"
+        ? form
+        : {
+            count: async () => 1,
+            fill: async (value) => {
+              values[selector] = value;
+            },
+            inputValue: async () => values[selector],
+          },
+    waitForRequest: async (predicate) => {
       observed.requests++;
       const request = {
-        method: () => "POST", url: () => action,
-        postData: () => body ?? new URLSearchParams({ "password-new": values["#password-new"], "password-confirm": values["#password-confirm"], ...(observed.logout ? { "logout-sessions": "on" } : {}) }).toString(),
+        method: () => "POST",
+        url: () => action,
+        postData: () =>
+          body ??
+          new URLSearchParams({
+            "password-new": values["#password-new"],
+            "password-confirm": values["#password-confirm"],
+            ...(observed.logout ? { "logout-sessions": "on" } : {}),
+          }).toString(),
       };
       assert.equal(predicate(request), true);
       return request;
@@ -37,40 +73,84 @@ function passwordPage({ count = 1, target = action, body, logoutCount = 1 } = {}
 
 test("native lifecycle actions retain exact issuer, realm, client and fixed endpoint", () => {
   assert.equal(validateLifecycleFormAction(action), action);
-  assert.equal(validateLifecycleFormAction(action.replace("required-action", "reset-credentials"), "reset-credentials"), action.replace("required-action", "reset-credentials"));
+  assert.equal(
+    validateLifecycleFormAction(
+      action.replace("required-action", "reset-credentials"),
+      "reset-credentials",
+    ),
+    action.replace("required-action", "reset-credentials"),
+  );
   for (const candidate of [
-    action.replace("localhost", "127.0.0.1"), action.replace("http:", "https:"), action.replace("fincopilot-dev", "foreign"),
-    action.replace("fincopilot-bff", "foreign"), action + "&client_id=fincopilot-bff", action + "&redirect_uri=https://foreign.invalid",
-    action + "#secret", action + "%0A", action.replace("required-action", "registration"),
-  ]) assert.throws(() => validateLifecycleFormAction(candidate), error);
+    action.replace("localhost", "127.0.0.1"),
+    action.replace("http:", "https:"),
+    action.replace("fincopilot-dev", "foreign"),
+    action.replace("fincopilot-bff", "foreign"),
+    action + "&client_id=fincopilot-bff",
+    action + "&redirect_uri=https://foreign.invalid",
+    action + "#secret",
+    action + "%0A",
+    action.replace("required-action", "registration"),
+  ])
+    assert.throws(() => validateLifecycleFormAction(candidate), error);
 });
 
 test("continuation accepts genuine issuer destinations and never an app callback or arbitrary redirect", () => {
   assert.equal(validateLifecycleContinuation(action), action);
-  const normal = base + "/protocol/openid-connect/auth?client_id=fincopilot-bff&redirect_uri=" + encodeURIComponent("http://localhost:13000/api/auth/callback") + "&response_type=code&scope=openid";
+  const normal =
+    base +
+    "/protocol/openid-connect/auth?client_id=fincopilot-bff&redirect_uri=" +
+    encodeURIComponent("http://localhost:13000/api/auth/callback") +
+    "&response_type=code&scope=openid";
   assert.equal(validateLifecycleContinuation(normal), normal);
   for (const scope of ["openid+email", "openid%20email"]) {
     const actual = normal.replace("scope=openid", "scope=" + scope);
     assert.equal(validateLifecycleContinuation(actual), actual);
   }
-  for (const scope of ["openid+offline_access", "openid%09email", "openid%0Aemail", "openid+email+", "openid+email&scope=openid"]) {
-    assert.throws(() => validateLifecycleContinuation(normal.replace("scope=openid", "scope=" + scope)), error);
+  for (const scope of [
+    "openid+offline_access",
+    "openid%09email",
+    "openid%0Aemail",
+    "openid+email+",
+    "openid+email&scope=openid",
+  ]) {
+    assert.throws(
+      () =>
+        validateLifecycleContinuation(
+          normal.replace("scope=openid", "scope=" + scope),
+        ),
+      error,
+    );
   }
-  for (const candidate of [normal.replace("localhost%3A13000", "foreign.invalid"), normal + "&redirect_uri=other", normal + "&kc_action=DELETE_ACCOUNT", "http://localhost:13000/api/auth/callback?code=private", "https://foreign.invalid/"]) {
+  for (const candidate of [
+    normal.replace("localhost%3A13000", "foreign.invalid"),
+    normal + "&redirect_uri=other",
+    normal + "&kc_action=DELETE_ACCOUNT",
+    "http://localhost:13000/api/auth/callback?code=private",
+    "https://foreign.invalid/",
+  ]) {
     assert.throws(() => validateLifecycleContinuation(candidate), error);
   }
 });
 
 test("password helper proves exact private native POST only, never verifier or revocation completion", async () => {
   const { page, observed } = passwordPage();
-  assert.deepEqual(await submitNativePasswordAction(page, password), { submitted: true });
+  assert.deepEqual(await submitNativePasswordAction(page, password), {
+    submitted: true,
+  });
   assert.deepEqual(observed, { clicked: 1, logout: true, requests: 1 });
 });
 
 test("ambiguous form, foreign action and missing requested logout control cannot be submitted", async () => {
-  for (const options of [{ count: 2 }, { target: "https://foreign.invalid/" }, { logoutCount: 0 }]) {
+  for (const options of [
+    { count: 2 },
+    { target: "https://foreign.invalid/" },
+    { logoutCount: 0 },
+  ]) {
     const { page, observed } = passwordPage(options);
-    await assert.rejects(() => submitNativePasswordAction(page, password), error);
+    await assert.rejects(
+      () => submitNativePasswordAction(page, password),
+      error,
+    );
     assert.equal(observed.clicked, 0);
   }
 });
@@ -78,11 +158,21 @@ test("ambiguous form, foreign action and missing requested logout control cannot
 test("modified or duplicate password POST and unchecked logout are not reported as submissions", async () => {
   for (const body of [
     "password-new=changed&password-confirm=changed&logout-sessions=on",
-    new URLSearchParams({ "password-new": password, "password-confirm": password }).toString(),
-    new URLSearchParams({ "password-new": password, "password-confirm": password, "logout-sessions": "on" }).toString() + "&password-new=other",
+    new URLSearchParams({
+      "password-new": password,
+      "password-confirm": password,
+    }).toString(),
+    new URLSearchParams({
+      "password-new": password,
+      "password-confirm": password,
+      "logout-sessions": "on",
+    }).toString() + "&password-new=other",
   ]) {
     const { page } = passwordPage({ body });
-    await assert.rejects(() => submitNativePasswordAction(page, password), error);
+    await assert.rejects(
+      () => submitNativePasswordAction(page, password),
+      error,
+    );
   }
 });
 
@@ -90,16 +180,185 @@ test("native post-verification continuation follows one genuine action then the 
   const { page, observed } = passwordPage();
   const locate = page.locator;
   let ready = false;
-  page.locator = selector => {
+  page.locator = (selector) => {
     if (selector === "#kc-passwd-update-form") {
       const form = locate(selector);
-      return { ...form, count: async () => ready ? 1 : 0 };
+      return { ...form, count: async () => (ready ? 1 : 0) };
     }
-    if (selector === "#kc-info-message a, #loginContinueLink") return {
-      count: async () => 1, nth: () => ({ getAttribute: async () => action, click: async () => { ready = true; } }),
-    };
+    if (selector === "#kc-info-message a, #loginContinueLink")
+      return {
+        count: async () => 1,
+        nth: () => ({
+          getAttribute: async () => action,
+          click: async () => {
+            ready = true;
+          },
+        }),
+      };
     return locate(selector);
   };
-  assert.deepEqual(await finishNativePasswordScreen(page, password), { submitted: true });
+  assert.deepEqual(await finishNativePasswordScreen(page, password), {
+    submitted: true,
+  });
   assert.equal(observed.clicked, 1);
+});
+
+function registrationPage({
+  status = 200,
+  formCount = 1,
+  input = 1,
+  button = 0,
+  counts = {},
+  target,
+  body,
+  changed = false,
+} = {}) {
+  const fields = {
+    username: 1,
+    email: 1,
+    firstName: 0,
+    lastName: 0,
+    password: 0,
+    "password-confirm": 0,
+    ...counts,
+  };
+  const values = {},
+    observed = { clicked: 0 },
+    stages = [];
+  const registration =
+    target ??
+    base +
+      "/login-actions/registration?client_id=fincopilot-bff&tab_id=owned&session_code=private-code&execution=registration&client_data=private-metadata";
+  const submit = {
+    count: async () => input + button,
+    click: async () => {
+      observed.clicked++;
+    },
+  };
+  const form = {
+    count: async () => formCount,
+    getAttribute: async () => registration,
+    locator: (selector) =>
+      selector === 'input[type="submit"]'
+        ? { count: async () => input }
+        : selector === 'button[type="submit"]'
+          ? { count: async () => button }
+          : submit,
+  };
+  const page = {
+    goto: async () => ({ status: () => status }),
+    locator: (selector) =>
+      selector === "#kc-register-form"
+        ? form
+        : {
+            count: async () => fields[selector.slice(1)],
+            fill: async (value) => {
+              values[selector.slice(1)] = value;
+            },
+            inputValue: async () =>
+              changed ? "changed" : values[selector.slice(1)],
+          },
+    waitForRequest: async (predicate) => {
+      const request = {
+        method: () => "POST",
+        url: () => registration,
+        postData: () => body ?? new URLSearchParams(values).toString(),
+      };
+      assert.equal(predicate(request), true);
+      return request;
+    },
+  };
+  return {
+    page,
+    actor: {
+      username: "private-synthetic-user",
+      recipient: "private-synthetic@example.invalid",
+    },
+    origin: "http://localhost:13000",
+    stage: (value) => stages.push(value),
+    stages,
+    observed,
+  };
+}
+
+test("native registration supports the pinned input and button submit variants without claiming verification", async () => {
+  for (const options of [
+    {},
+    { input: 0, button: 1, counts: { firstName: 1, lastName: 1 } },
+  ]) {
+    const fixture = registrationPage(options);
+    assert.deepEqual(await submitLifecycleRegistration(fixture), {
+      submitted: true,
+    });
+    assert.equal(fixture.observed.clicked, 1);
+    assert.equal(
+      fixture.stages.at(-1),
+      "email lifecycle registration native POST submitted",
+    );
+    const diagnostics = fixture.stages.join(" ");
+    for (const value of [
+      fixture.actor.username,
+      fixture.actor.recipient,
+      "private-code",
+      "private-metadata",
+    ])
+      assert.equal(diagnostics.includes(value), false);
+  }
+});
+
+test("navigation and genuine registration action failures leave exact closed phases", async () => {
+  for (const [options, phase] of [
+    [{ status: 503 }, "email lifecycle registration navigation HTTP503"],
+    [{ formCount: 0 }, "email lifecycle registration form count=0"],
+    [{ formCount: 2 }, "email lifecycle registration form count=multiple"],
+    [
+      { target: "https://foreign.invalid/private-token" },
+      "email lifecycle registration action validation",
+    ],
+  ]) {
+    const fixture = registrationPage(options);
+    await assert.rejects(() => submitLifecycleRegistration(fixture), error);
+    assert.equal(fixture.stages.at(-1), phase);
+    assert.equal(fixture.observed.clicked, 0);
+  }
+});
+
+test("ambiguous fields, changed password policy and duplicate submit controls fail before private fill or POST", async () => {
+  for (const options of [
+    { counts: { username: 0 } },
+    { counts: { email: 2 } },
+    { counts: { firstName: 2 } },
+    { counts: { password: 1, "password-confirm": 1 } },
+    { input: 1, button: 1 },
+    { input: 0, button: 0 },
+  ]) {
+    const fixture = registrationPage(options);
+    await assert.rejects(() => submitLifecycleRegistration(fixture), error);
+    assert.match(
+      fixture.stages.at(-1),
+      /^email lifecycle registration counts username=(0|1|multiple) email=(0|1|multiple) firstName=(0|1|multiple) lastName=(0|1|multiple) password=(0|1|multiple) password-confirm=(0|1|multiple) submitInput=(0|1|multiple) submitButton=(0|1|multiple)$/,
+    );
+    assert.equal(fixture.observed.clicked, 0);
+  }
+});
+
+test("private fill rejection and changed/duplicate native POST cannot pass as registration submission", async () => {
+  const changed = registrationPage({ changed: true });
+  await assert.rejects(() => submitLifecycleRegistration(changed), error);
+  assert.equal(
+    changed.stages.at(-1),
+    "email lifecycle registration fill username",
+  );
+  assert.equal(changed.observed.clicked, 0);
+  for (const body of [
+    "username=changed&email=changed",
+    "username=private-synthetic-user&username=other&email=private-synthetic%40example.invalid",
+  ]) {
+    const fixture = registrationPage({ body });
+    await assert.rejects(() => submitLifecycleRegistration(fixture), error);
+    assert.equal(
+      fixture.stages.at(-1),
+      "email lifecycle registration native submit",
+    );
+  }
 });
