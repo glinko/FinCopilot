@@ -62,6 +62,34 @@ This record is the batch coordination/handoff, not a completed-step report.
 Each named task retains its full spec/report and verified closure requirements.
 P2-52 remains the independent phase approval carrier. Load testing stays deferred.
 
+## Current CI67 history-scan diagnosis and internal import evidence
+
+CI67/sourcef6be3e3 passed quality (2839Python/624frontend), hosted browser,
+876restricted DB cases with81enumerated broker-only skips and957real worker
+cases, plus actual protected migration/restore. Security failed specifically at
+`gitleaks-history`, before image/dependency scanning; its aggregate stays failed.
+Historical64High counts cannot describe that run's unexecuted image audit.
+
+The exact finding was an invented verify-email JWT vector introduced in
+`d0e3f4558783eb92265ca89b1c87c7d9547ee038`, browser lifecycle test line419. Root
+independently decoded it and compared it to the previously reviewed capture test
+vector: RS256 header, only a typ payload, literal nine-byte signature, no identity,
+audience or expiry and no valid RSA signature.15b4b0f adds only that exact
+historical fingerprint to the existing reviewed list. Actual pinned8.30.1
+Gitleaks scan over293bundled refs subsequently returns0/zero findings. The
+unchanged canary test still rejects both neighbouring invented generic key and
+synthetic marker. No detector, threshold or broad path/commit exclusion changed.
+Private scanner reports remain mode-restricted; no detected values are published.
+
+At the same15b4b0f source, actual restricted Quiltt-origin/import integration
+passes106cases/zero skips. The106include36mandatory origin/import cases and70
+existing connector/account/lifecycle cases. Exact source-bound receipt/XML and
+strict validation are retained privately. Genuine BFF/current Owner, restricted
+worker/canonical import, source Money, balance uncertainty, second-read invariants
+and consent-revoked-before-commit pass with only vendor HTTPS simulated. This
+does not claim a genuine hosted bank/import or broker delivery for the helper.
+Stopped-DB readiness503/liveness200 and exact owned-resource cleanup pass.
+
 ## Focused checkpoint validation
 
 Windows, 2026-12-14: `C:/Users/admin/FinCopilot/.venv/Scripts/python.exe -X utf8 -m pytest tests/repository/test_ci_runtime_compatibility.py tests/repository/test_api_native_provenance.py tests/repository/test_security_image_summary.py -q`: exit0,36passed,3POSIX-only skips,70subtests. This checks compatibility/diagnostic projections and native-provenance negative cases; it is not actual patched-image or PostgreSQL evidence.

@@ -553,3 +553,24 @@ accepted tasks/counts unchanged. Load remains deferred; no runtime deployment.
 ## 2026-12-14 — published tenant entry verified
 
 P2-40 is completed as implementer_verified at659a201 under the approved L0/L1 scope: two public brands, bound authentication intent, current policy/write guards and saved CLASSIC/MODERN journeys pass actual SQL and hosted browser checks. [Evidence and criterion map](docs/implementation/phase-02/reports/P2-40_REPORT.md). P2-25/P2-41/P2-42 remain in progress; their provider/admission/recovery requirements are not inferred from this closure. Overall CI still fails its unchanged image-security gate; load testing remains deferred. No permanent deployment or phase acceptance is implied.
+
+Current source checkpoint — P2-41 is completed as `implementer_verified` within
+its approved internal L0/L1 scope. Current v2 document/SQL/API and all46 native
+entry cases pass at `f6be3e3`; CI67 passes quality (2,839 Python/624 frontend),
+restricted PostgreSQL (876passed/81 broker-only skips), real broker/worker
+(957passed) and ordinary hosted browser, including customer Refuse → fresh state
+→ Accept → withdrawal. At `70d2988`, all12 genuine admission milestone fields
+and protected0058 dump/restore/revocation replay pass. P2-41 runtime equivalence
+through the current integration was checked; its
+[12-criterion closure map](docs/implementation/phase-02/reports/P2-41_REPORT.md)
+preserves earlier failed/partial evidence. The enclosing P2-42 recovery run still
+fails at pre-change lease preparation; no recovery pass is inferred.
+
+Phase2 now has29completed/21pending/2in_progress of52 listed tasks; P2-25 actual
+banking/import and P2-42 full recovery remain in progress. The mandatory
+denominator/percentage stays unapproved/null and load remains deferred. CI67
+security/aggregate retains its original failure: its historical invented-JWT
+finding was classified and exact-fingerprint maintenance at `15b4b0f` passed a
+fresh293-ref Gitleaks scan with zero findings and unchanged canary self-tests.
+That is no fresh image audit or green overall CI. Independent phase acceptance,
+production/provider activation and deployment remain separate.

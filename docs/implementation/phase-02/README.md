@@ -1,5 +1,19 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
+Current verified step — P2-41: **completed, implementer_verified**, approved
+internal L0/L1 customer enrollment/agreement scope. Current v2 SQL/API, actual
+Refuse/Accept/withdrawal UI,46entry cases, all12native admission fields and
+protected0058 dump/restore/revocation replay pass at the recorded `f6be3e3` /
+`70d2988` sources; current P2-41 runtime equivalence was checked. See the
+[required12-ID evidence and closure map](reports/P2-41_REPORT.md). Phase2 now has
+29completed/21pending/2in_progress of52 listed; P2-25 actual banking and P2-42
+full recovery remain in progress. CI67 retains its original security/aggregate
+failure; the classified historical invented-JWT finding subsequently passes the
+exact-fingerprint history recheck, not a fresh image audit. Mandatory percentage,
+load deferral, independent phase acceptance and deployment gates are unchanged.
+
+The older implementation checkpoints below retain their historical source scope.
+
 Published review/synthetic — 2026-12-12: `review-p238-e485daa`, main source `e485daa`, schema `p238_0053`. Six services, actual private/public browser, preserved data/security and Phase2/P2-38 26 of52 pass. [Publication evidence](../review-environment/P2-38_PUBLICATION.md). Shared capture remains disabled; separate owned fixtures are not public activation. Load remains deferred.
 
 Current implementation — P2-25, 2026-12-13: ADR-030 accepted for Sandbox.

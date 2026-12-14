@@ -1,4 +1,134 @@
-# P2-41 — Customer analysis agreement decision: bounded P2-15 prerequisite slice
+# P2-41 — Verified customer enrollment, approval and first-run onboarding
+
+Status: **completed — implementer_verified**, approved internal L0/L1 scope.
+Closure follows [STEP_ACCEPTANCE_POLICY.md](../../STEP_ACCEPTANCE_POLICY.md),
+ADR-026 and ADR-027; this is implementer verification, not independent Phase2
+acceptance or a new maintainer acceptance claim. No current P2-41 product decision
+remains. P2-25 actual banking/import and P2-42 full recovery/revocation remain
+in progress; no production activation, deployment, external delivery or load-test
+acceptance is implied.
+
+## Current source and verification boundary
+
+The corrected P2-41 runtime is verified at
+`f6be3e3ca83a1e63da1957dcedf4f5f6cdd7a398` (current v2 documents/API/SQL),
+with genuine admission and protected restore evidence at
+`70d29882ae7807bb3a6760f90fab9d2146473635`. The coordinating implementer checked
+the P2-41 runtime diff through the subsequent integration candidate: these P2-41
+runtime files are unchanged. Later credential-lease/import carrier changes are
+not represented as new admission implementation or as a successful P2-42 run.
+The implementation checkout is the existing `p225-plaid/FinCopilot` integration
+worktree; the documentation-only closure does not create another runtime revision.
+
+| Actual evidence | Result and scope |
+|---|---|
+| [CI67](https://github.com/glinko/FinCopilot/actions/runs/49407657639), source `f6be3e3` | Python/web quality: 2,839 Python and 624 frontend tests, typed/generated contracts and build passed. Restricted DB: 876 passed with 81 explicitly broker-only skips; real broker/worker: 957 passed. Skips are not counted as passing DB cases. Ordinary hosted OIDC/financial/privacy/management/presentation/browser regression passed, including visible Refuse → fresh server read → Accept → withdrawal. |
+| Native Linux entry profile, source `f6be3e3` | 46 actual cases, zero skips, 26.25s; source/export validation, stopped-DB readiness503/liveness200 and exact owned-resource cleanup passed. Includes direct SQL document attacks, v1→v2 pending/approved renewal, completed v1 preservation and restore-quarantine cases. |
+| Native admission milestone, source `70d2988` | Genuine signed email verification, post-verification password setup, fresh normal login and all 12 admission proof booleans passed. Capture/log verification and owned cleanup passed. The enclosing full email/recovery run failed later in independent pre-change code-lease preparation; its overall result remains failed. |
+| Native Linux migration/privacy profile, source `70d2988` | Clean/recovery, protected real nonempty0006 dump/restore → p241_0058 upgrade/idempotence, full privacy/management/membership/presentation restore and stopped-DB checks passed. Admission records revoked after the dump were restored to old pending/approved snapshots and then denied by protected replay; completed receipts, membership/workspace and unrelated financial evidence survived repeated equal-head replay. Exact owned resources were removed. |
+
+Exact native invocations, recorded by the coordinating implementer:
+
+```text
+.venv/bin/python scripts/verify-backend.py --isolated-only --entry-checks --evidence-dir /srv/fincopilot/deployment-records/p241-entry-f6be3e3
+# f6be3e3: exit0; 46passed/0skipped, 26.25s.
+.venv/bin/python scripts/verify-backend.py --isolated-only --migration-checks --evidence-dir /srv/fincopilot/deployment-records/p241-migrations-70d2988
+# 70d2988: exit0; clean1/recovery1/privacy1, actual protected dump/restore/replay.
+.venv/bin/python scripts/verify-tenant-identity.py --email-lifecycle
+# 70d2988: exit1 in later P2-42 lease preparation; P2-41 admission12 milestone and capture/log cleanup pass.
+```
+
+The 12 native admission fields are `closed_denied`, `open_customer_join`,
+`invitation_captured`, `capture_alone_unenrolled`,
+`invitation_prefetch_unconsumed`, `approval_requires_customer_confirmation`,
+`exactly_once_workspace`, `customer_admin_denied`,
+`existing_member_not_rejoined`, `browser_get_without_origin`,
+`financial_isolation` and `fixture_cleanup`. They are source-bound admission
+evidence; they do not attest password recovery, credential revocation or a hosted
+bank connection.
+
+## Required criterion map
+
+The [assignment matrix](../TEST_ACCEPTANCE_MATRIX.md#p2-41) assigns exactly the
+following 12 IDs to this task's interface. Shared full-matrix repetition belongs
+to P2-24/P2-51 and independent closure to P2-52.
+
+| Mandatory ID | Implemented behavior and actual current evidence |
+|---|---|
+| TR-08 | Closed/invite/approval/open policy writers, current explicit v2 confirmation and approve/reject/revoke paths. Restricted `test_customer_enrollment.py` policy cases and native closed/open/invitation/approval booleans pass; membership is fixed `tenant_user`, never staff/admin. |
+| TR-09 | Contact/actor/tenant/role-bound invitation, expiry, replay and revocation negatives execute in restricted SQL. Native capture alone grants nothing and actual prefetch GET leaves the invitation unconsumed. |
+| TR-10 | Real concurrent join, idempotent receipts and deferred no-half-workspace commit cases execute; native exactly-once workspace and existing-member non-rejoin pass. Partial provisioning rolls back membership; no source/bank grants are created. |
+| TR-11 | Current published-policy CAS, suspension and revoked-membership tests deny stale joins/resurrection. Current ordinary hosted callback/publication/lifecycle regression remains passing. |
+| TR-15 | Actual restricted RLS/API/browser and worker/privacy regression preserves tenant/actor boundaries, stale-scope invalidation and eligible ADR-027 staff-read predicates. Native customer-admin denial and financial-isolation proof pass; enrollment supplies no financial authority. |
+| TR-16 | Membership suspension and existing scoped privacy operations preserve foreign data. Actual protected0058 dump/restore/replay quarantines restored pending invitation/approval authority without undoing completed receipts or reviving access. Global identity deletion remains unavailable, not a newly implemented destructive operation. |
+| TR-17 | Unconfigured/capture-outage, denied/closed enrollment and partial-workspace failures execute with truthful unknown/no-grant behavior; no automatic delivery retry or mock/demo fallback. Current API/UI failure states preserve that boundary. External L2 delivery remains future scope. |
+| TR-23 | Native and restricted SQL prove no automatic accounts, transactions, processing consent, staff role, KYC/MFA or bank permission from membership/contact verification. Existing exact-Money, source-rights and financial regressions pass. |
+| MR-03 | Fresh canonical verified contact is required; stale/unverified identity negatives execute in SQL. Native genuine email verification/password login precede admission, while protected capture alone remains unenrolled. |
+| MR-08 | All four enrollment modes and recipient/approval/invitation negatives execute; native scanner-prefetch and second explicit customer confirmation are verified. |
+| MR-10 | Real duplicate/concurrent joins, receipt replay and atomic provisioning failure preserve one membership/intended workspace. Native repeated action and protected completed-receipt restore preserve canonical identity and local effects. |
+| MR-12 | Full restricted DB/real-worker financial and staff-authorization regression passes, including exact source facts and current consent/RLS; native cross-customer/admin and zero-financial-grant checks pass. Agreement alone never activates provider/source rights. |
+
+`test_customer_enrollment.py` also executes the seven current-document/version
+upgrade cases and four restore-quarantine cases. Current authoritative writers,
+SQL constraints, RLS and protected restore are exercised, not replaced by UI
+fakes or collected-only test counts.
+
+## Story, consent and documentation handoff
+
+USR-03/USR-19 AC1–AC3 are delivered within P2-41's assigned shared scope: current
+registration v2 terms disclose identified account/transaction review by tenant
+administrators and authorized specialists. The customer makes a separate explicit
+agreement decision using the actual document ID/version/digest, selected owned
+workspaces, period and individual fields with current revision CAS. No choices or
+acceptance are preselected; refusal is available without checking acceptance.
+Actual browser Refuse → fresh read → Accept → withdrawal passes. Financial
+processing, source/provider rights, membership and marketing remain separate;
+refusal/withdrawal neither erase stored data nor recall already released data.
+Unknown responses require a fresh read and are not blindly replayed.
+
+USR-04 AC1–AC3 are scoped to the intended owned empty context, later explicit
+continuation and exactly-once provisioning; the existing P2-16/P2-17 context UI is
+reused. Choosing a household/business context never creates access to foreign
+accounts. Shared TAD draft criteria remain shared-scope handoffs, not a claim that
+P2-31/P2-34/P2-49 or their complete story catalogues are delivered by this task.
+
+Documentation impact is covered by current enrollment API/generated contracts,
+the [customer runbook](../../../operations/CUSTOMER_ENROLLMENT_RUNBOOK.md),
+protected capture/key lifecycle and0058 privacy recovery, this specification/report,
+the manifest and public roadmap description. Earlier failures and partial-slice
+evidence are retained below. Phase3 planning and load retain their already
+recorded deferrals; this closure does not authorize a new phase or deployment.
+
+Documentation-closure checks: local JSON/YAML validation confirms52unique tasks,
+29completed/21pending/2in_progress, all12mandatory-ID rows and current public
+P2-41 acceptance/checkpoint consistency;197local documentation links exist.
+`node --test tests/browser-contracts/tenant-progress.test.mjs` passes8cases
+(exit0). These local checks do not rerun native evidence or publish `/roadmap`;
+no Git, VM or network action was performed by this documentation audit.
+
+## Security and release limitations
+
+CI67 security and aggregate status remain **failed**. The coordinating implementer
+classified the history finding at
+`d0e3f4558783eb92265ca89b1c87c7d9547ee038:tests/browser-contracts/email-lifecycle.test.mjs:jwt:419`
+as the previously approved invented verify-email test vector: an RS256 header,
+only the `typ` payload field, a literal nine-byte `signature`, and no
+`iss`/`sub`/`aud`/`exp`. Exact-fingerprint maintenance is recorded at `15b4b0f`;
+scanner rules/thresholds are unchanged. The subsequent actual Gitleaks history
+scan passes293refs with zero findings; its unchanged self-test still rejects the
+generic/canary secrets as expected. CI67 itself retains its original failed
+security/aggregate result. This history recheck is not a fresh image-security
+result or a claim that overall CI is green; the earlier container findings retain their own dated
+evidence and follow-ups. Actual owned capture log/cleanup checks passed within
+their recorded scope.
+
+## Historical checkpoints — preserved, superseded as current status
+
+The following original records describe their own revisions and execution dates.
+Their partial/pending/failed statements remain historical evidence; the current
+closure and required-ID map above are authoritative for this step's state.
+
+### Initial customer-analysis prerequisite slice
 
 Status: **in_progress — partial only**. The maintainer explicitly authorized the
 minimal P2-38/P2-31/P2-41 parts needed for P2-15 in parallel, with separate reports

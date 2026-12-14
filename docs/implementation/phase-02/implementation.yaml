@@ -484,7 +484,7 @@ tasks:
   report: reports/P2-40_REPORT.md
 - id: P2-41
   name: Verified customer enrollment, approval and first-run onboarding
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:

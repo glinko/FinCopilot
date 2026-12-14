@@ -1275,3 +1275,27 @@ Account discovery is metadata, not canonical financial import. The candidate now
 New isolated helper bootstrap preserves privacy initialization/CLI logging and original resource limits. Worker login is created before migrations, one actual worker principal is enrolled, and its independent password is held only privately. Old three-field/new UUID-only four-field recovery metadata are supported. Unknown process recovery is cleanup-only; an existing fixed sync_run prevents implicit balance reacquisition. Descriptor custody rejects links and changes during read. Cleanup revokes source/principal, clears escrow and stops the API before upstream Profile deletion; uncertain outcomes retain private recovery state.
 
 134 focused local cases/32 subtests, Ruff/compile and independent bounded source review pass. The two new real PostgreSQL/BFF/worker scenarios are collected, not executed yet; only their upstream HTTPS is simulated. Exact new IDs are included in the focused36-case Quiltt-origin profile and full mandatory inventory. The module is copied/hashed only in the backend test image; it enters no product runtime image by that COPY. Native provider/initial import, direct transport and remaining QMF evidence are not claimed. The next action is actual restricted SQL verification before creating another owned vendor Profile.
+
+### Actual restricted import verification — source15b4b0f
+
+The candidate paragraph above records the earlier unexecuted checkpoint. At
+`15b4b0ffbc05dbbf3f911dcc0ee8b11ecca47671`, actual Linux invocation
+`.venv/bin/python scripts/verify-backend.py --isolated-only --quiltt-origin-checks --evidence-dir /srv/fincopilot/deployment-records/p225-pipeline-15b4b0f-r2`
+returns0: **106passed/zero skips,114.80s**, including all36mandatory origin/import
+identities and70existing connector/account/lifecycle cases. The source-bound
+export was revalidated using the current strict validator. The two new cases
+execute genuine signed test identity/BFF, current Owner scope, restricted worker
+login and canonical database writes with only upstream HTTPS mocked. Exact Money,
+balance uncertainty, duplicate delivery/re-read idempotency, actor/CSRF/scope
+denials and consent revoked during fetch before commit all pass. Stopped isolated
+PostgreSQL yields sanitized readiness503/liveness200; exact test resources are
+removed. This is internal integration evidence, not a hosted bank connection.
+
+The earlier b69ff9d run stopped after34passes on a test-only `tuple(...).one()`
+mistake after the first real canonical write;2f79ad3 corrects that row extraction.
+The first15b4b0f invocation stopped before tests because the operator's checkout
+umask made that one public tracked test file unreadable to the non-root image.
+After exact Git-blob/mode verification, only that file was restored to0644 and
+the rerun above passed. Neither failed attempt is relabelled as successful.
+Actual hosted Plaid-through-Quiltt selection/import/owned cleanup remains next;
+direct Plaid remains maintainer-deferred. No shared deployment or timeout change.
