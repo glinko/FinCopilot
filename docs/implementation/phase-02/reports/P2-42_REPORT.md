@@ -173,3 +173,28 @@ realm-name/nonce-attribute fences and explicit oversized-ID rejection.11artifact
 checks pass; the corrected issuer still needs its actual new build/startup and
 credential/contact matrix. This is a compatibility correction inside the
 approved isolated design, not a new identity or production policy.
+
+
+## Repaired startup and next current-contract checks
+
+At4f3290b the corrected issuer artifact rebuilt successfully, migration and all
+owned services reached readiness. The run then stopped at the pre-capture catalog
+probe, before signup/session mutation: the historical probe required reset=false
+although this opt-in deliberately enables it, and the explicit new action list
+omitted VERIFY_EMAIL. The compatible fixture now registers VERIFY_EMAIL and the
+probe requires the exact current opt-in reset policy while keeping all other
+catalog restrictions.14main-code probe tests pass with actual Settings and mocked
+issuer transport. The failed native run remains failed; capture never started,
+cleanup_verified=true and exact resources were removed. No verifier/revocation
+pass or external delivery is inferred from successful server startup.
+
+CI62 full restricted SQL reached246passes/1skip before the new P241 membership
+insert correctly triggered the old privacy audit's missing tenant-selector denial.
+The candidate fixes only the authorized private join statement's context: save
+prior selector, set sealed c.tenant_id for membership insertion/audit, immediately
+restore. No audit function/trigger/ACL is weakened and no generic bypass is added.
+Tests assert exact real user audit actor/tenant/membership targets, no duplicate
+CAS/replay events, no abort events and NULL/foreign selector restoration.46local
+unit checks pass;26SQL cases are collected only. Standard tenant_context used for
+subsequent owned-workspace provisioning remains transaction-local as before.
+This repaired revision still needs actual restricted SQL and full native flows.

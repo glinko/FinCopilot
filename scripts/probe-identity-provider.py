@@ -67,7 +67,10 @@ def main():
         "auth-username-password-form",
     } <= handlers
     assert isinstance(configured, list) and not configured
-    assert not current.get("smtpServer") and current.get("resetPasswordAllowed") is False
+    expected_reset = settings.sandbox_credential_revocation
+    assert type(expected_reset) is bool
+    actual_reset = current.get("resetPasswordAllowed")
+    assert not current.get("smtpServer") and actual_reset is expected_reset
     assert current.get("registrationEmailAsUsername", False) is False
     result = {
         "scope": "owned-L1-installed-catalog-only",
@@ -76,7 +79,7 @@ def main():
         "normal_email_action_handler": True,
         "normal_password_reset_handler": True,
         "smtp_configured": False,
-        "reset_password_enabled": False,
+        "reset_password_enabled": actual_reset,
         "google_factory_present": "google" in factories,
         "facebook_factory_present": "facebook" in factories,
         "apple_factory_present": "apple" in factories,

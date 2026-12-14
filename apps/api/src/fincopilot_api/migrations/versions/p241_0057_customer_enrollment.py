@@ -194,6 +194,7 @@ CREATE FUNCTION app.customer_enrollment_join(p jsonb) RETURNS jsonb LANGUAGE plp
  SET search_path=pg_catalog,pg_temp AS $$
 DECLARE c app.customer_enrollment_contexts;r app.customer_enrollments;i app.customer_invitations;
  req uuid;expected integer;mode text;inv text;membership app.tenant_memberships;next_revision integer=1;
+ previous_tenant text;
 BEGIN
  c=app.customer_enrollment_context();mode=c.binding->>'enrollment_mode';
  IF mode='closed' THEN RAISE EXCEPTION 'Enrollment closed' USING ERRCODE='42501';END IF;
@@ -260,7 +261,13 @@ BEGIN
  ELSE
   UPDATE app.customer_enrollments SET state='joining',revision=revision+1,expires_at=NULL WHERE tenant_id=c.tenant_id AND user_id=c.actor_id RETURNING * INTO r;
  END IF;
+ -- The verified pre-membership context authorizes this exact customer insert.
+ -- Preserve the ordinary privacy audit's real user/tenant check; setting the
+ -- transaction-local selector alone never substitutes for membership or consent.
+ previous_tenant=current_setting('fincopilot.tenant_id',true);
+ PERFORM set_config('fincopilot.tenant_id',c.tenant_id::text,true);
  INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES(c.tenant_id,c.actor_id,'tenant_user');
+ PERFORM set_config('fincopilot.tenant_id',COALESCE(previous_tenant,''),true);
  IF i.id IS NOT NULL THEN UPDATE app.customer_invitations SET state='consumed',revision=revision+1,ciphertext=NULL WHERE id=i.id;END IF;
  RETURN app.customer_enrollment_view(r);
 END $$;

@@ -1068,6 +1068,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 }
                 for action, title, priority in (
                     ("UPDATE_PASSWORD", "Update Password", 30),
+                    ("VERIFY_EMAIL", "Verify Email", 50),
                     ("UPDATE_EMAIL", "Update Email", 1000),
                 )
             ]

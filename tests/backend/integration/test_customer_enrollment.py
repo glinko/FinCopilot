@@ -154,6 +154,22 @@ def counts(fixture):
         return tuple(values)
 
 
+def membership_audit(fixture):
+    """Protected inspection of actor/target metadata, never contacts or finances."""
+    with fixture.migration_engine.connect() as database:
+        return tuple(
+            database.execute(
+                text(
+                    "SELECT action,actor_kind,actor_user_id,tenant_id,target_id "
+                    "FROM app.security_audit_events WHERE tenant_id=:tenant AND actor_user_id=:actor "
+                    "AND action IN('tenant_membership_changed','workspace_membership_changed') "
+                    "ORDER BY action,target_id"
+                ),
+                {"tenant": fixture.tenants[0], "actor": fixture.users[2].id},
+            ).all()
+        )
+
+
 async def test_open_explicit_join_replay_concurrency_and_no_financial_authority(customer_db):
     fixture, svc = customer_db, service()
     binding = await publish(fixture, "open_customer")
@@ -161,10 +177,29 @@ async def test_open_explicit_join_replay_concurrency_and_no_financial_authority(
     async with session_scope(fixture.factory) as session, session.begin():
         assert await svc.status(session, user, identity(user), binding) is None
     assert counts(fixture) == (0, 0, 0, 0, 0)
+    assert membership_audit(fixture) == ()
     results = await asyncio.gather(*(admit(fixture, svc, binding, value) for _ in range(2)))
     assert results[0] == results[1] and results[0].state == "completed"
     assert results[0].workspace_id is not None
     assert counts(fixture) == (1, 1, 0, 0, 0)
+    with fixture.migration_engine.connect() as database:
+        tenant_member = database.scalar(
+            text(
+                "SELECT id FROM app.tenant_memberships WHERE tenant_id=:tenant AND user_id=:actor"
+            ),
+            {"tenant": binding.tenant_id, "actor": user.id},
+        )
+        workspace_member = database.scalar(
+            text(
+                "SELECT id FROM app.memberships WHERE tenant_id=:tenant AND workspace_id=:workspace AND user_id=:actor"
+            ),
+            {"tenant": binding.tenant_id, "workspace": results[0].workspace_id, "actor": user.id},
+        )
+    expected_audit = (
+        ("tenant_membership_changed", "user", user.id, binding.tenant_id, tenant_member),
+        ("workspace_membership_changed", "user", user.id, binding.tenant_id, workspace_member),
+    )
+    assert membership_audit(fixture) == expected_audit
     async with verified_tenant_transaction(fixture.factory, user, binding.tenant_id) as context:
         assert context.scope.role == "tenant_user"
         assert (await context.session.scalar(text("SELECT count(*) FROM app.accounts"))) == 0
@@ -174,6 +209,7 @@ async def test_open_explicit_join_replay_concurrency_and_no_financial_authority(
     with pytest.raises(DBAPIError):
         await admit(fixture, svc, binding, value.model_copy(update={"expected_revision": 1}))
     assert counts(fixture) == (1, 1, 0, 0, 0)
+    assert membership_audit(fixture) == expected_audit
 
 
 @pytest.mark.parametrize("mode", ["closed", "invite_only"])
@@ -322,6 +358,39 @@ async def test_no_partial_membership_can_commit_without_workspace_completion(cus
                 assert actual["state"] == "joining"
     assert incomplete.value.orig.sqlstate == "23514"
     assert counts(fixture) == (0, 0, 0, 0, 0)
+    assert membership_audit(fixture) == ()
+
+
+@pytest.mark.parametrize("ambient", ["unset", "other_tenant"])
+async def test_private_join_audit_restores_caller_tenant_and_nested_failure_rolls_back(
+    customer_db, ambient
+):
+    fixture, svc = customer_db, service()
+    bound, value, user = await publish(fixture, "open_customer"), join(), fixture.users[2]
+    previous = None if ambient == "unset" else uuid4()
+
+    class AbortProvisioning(Exception):
+        pass
+
+    async with session_scope(fixture.factory) as session, session.begin():
+        await session.execute(
+            text("SELECT set_config('fincopilot.tenant_id',:tenant,true)"),
+            {"tenant": "" if previous is None else str(previous)},
+        )
+        with pytest.raises(AbortProvisioning):
+            async with svc._identity(session, user, identity(user), bound):
+                payload = value.model_dump(mode="json")
+                payload["invitation_digest"] = None
+                actual = await enrollment._call(session, "join", payload)
+                assert actual["state"] == "joining"
+                assert await session.scalar(text("SELECT app.current_tenant_id()")) == previous
+                # A handled provisioning failure must not commit the membership
+                # or its audit event, and must retain the original outer scope.
+                raise AbortProvisioning
+        assert await session.scalar(text("SELECT app.current_tenant_id()")) == previous
+        assert await svc.status(session, user, identity(user), bound) is None
+    assert counts(fixture) == (0, 0, 0, 0, 0)
+    assert membership_audit(fixture) == ()
 
 
 async def test_private_storage_and_pre_membership_context_are_not_raw_app_writes(customer_db):
