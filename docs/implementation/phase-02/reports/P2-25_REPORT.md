@@ -954,3 +954,32 @@ application/current browser recovery) pass; whole integration/persona/provider/
 direct-key/regression requirements remain incomplete. This is not permission to
 ignore the historical direct credential rotation/cleanup hold or existing failed
 regressions. No shared deployment, push, merge, Actions or load run occurred.
+
+### Run2 genuine login / Owner setup / external SDK handoff
+
+The maintainer reported registration and login in ordinary Chrome. The active
+run2 operator successfully resolved exactly one genuine canonical issuer user and
+enrolled that user as tenant_user. In the available authenticated app tab, root
+verified the FinCopilot organization, created one Personal workspace named
+`Plaid Sandbox P2-25` through the normal Owner UI, and continued without activating
+Mock sample records. The fixed `arm` operation returned `connect_ready` with
+expected origin PLAID after its durable actor/workspace fence. The current
+Accounts page visibly names Plaid via Quiltt and that exact Owner workspace.
+
+Chrome is not exposed to the current browser-control tool (`Browser is not
+available: chrome`); inventory exposes only the embedded browser. The hosted SDK
+must therefore be opened manually in the maintainer's top-level Chrome tab. No
+iframe guard is removed or simulated callback supplied. The exact operator status
+still reports zero Profile intents before that handoff, not a bank connection.
+Private current/run2 journals retain the actual enrollment/workspace/armed flags,
+operator session, source and loopback ports; no actor/external identifiers or
+credentials enter this report.
+
+Next: reload `/accounts` in ordinary Chrome, select the authorized organization
+and prepared workspace, authorize the Plaid-via-Quiltt Sandbox attempt, connect
+only the test bank and use `Set up verified accounts` if it appears. Callback
+verification, canonical account discovery and financial import are separate
+steps. The operator will verify bound upstream metadata and exact aggregate SQL
+evidence afterward; neither user-reported completion nor staged identities alone
+prove financial import. The existing bounded run/cleanup, direct hold, full
+regression limitations and deferred load testing remain unchanged.
