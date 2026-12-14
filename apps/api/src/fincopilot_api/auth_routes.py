@@ -161,6 +161,30 @@ async def callback(
         return response
     except AuthenticationFailure:
         emit_current("identity", "auth_rejected")
+        if (
+            request.headers.get("sec-fetch-mode") == "navigate"
+            and request.headers.get("sec-fetch-dest") in {"document", "iframe"}
+            and any(
+                item.split(";", 1)[0].strip().lower() == "text/html"
+                for item in request.headers.get("accept", "").split(",")
+            )
+        ):
+            # An unsuccessful callback is one-use. Send the browser to a fixed
+            # fresh-start page, without reflecting any issuer query or replaying
+            # the authorization code. API callers retain their JSON401 contract.
+            response = RedirectResponse(
+                request.app.state.settings.app_origin + "/login?auth=retry",
+                status_code=303,
+                headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
+            )
+            response.delete_cookie(
+                TRANSACTION_COOKIE,
+                path="/",
+                httponly=True,
+                secure=request.app.state.settings.secure_cookies,
+                samesite="lax",
+            )
+            return response
         raise HTTPException(401) from None
     except ProviderUnavailable:
         raise HTTPException(503) from None

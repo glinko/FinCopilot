@@ -30,11 +30,17 @@ export const SDK_INTEGRITY =
 let pending: Promise<QuilttSdk> | null = null;
 let activeLaunch: symbol | null = null;
 
+export class QuilttEmbeddedContextError extends Error {
+  constructor() {
+    super("Quiltt requires a full browser context");
+    this.name = "QuilttEmbeddedContextError";
+  }
+}
+
 export function loadPinnedQuiltt(): Promise<QuilttSdk> {
-  if (
-    window.parent !== window ||
-    new globalThis.URL(window.location.href).searchParams.has("quiltt_debug")
-  )
+  if (window.parent !== window)
+    return Promise.reject(new QuilttEmbeddedContextError());
+  if (new globalThis.URL(window.location.href).searchParams.has("quiltt_debug"))
     return Promise.reject(
       new Error("Sandbox SDK debug/frame mode unavailable"),
     );

@@ -2,6 +2,8 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { QuilttPanel } from "@/components/quiltt-panel";
+import { QuilttEmbeddedContextError } from "@/lib/quiltt-sdk";
+import * as connectors from "@/lib/connectors";
 
 const f = vi.hoisted(() => ({
   post: vi.fn(),
@@ -9,6 +11,7 @@ const f = vi.hoisted(() => ({
   open: vi.fn(),
   clear: vi.fn(),
   get: vi.fn(),
+  csrf: vi.fn(),
   enabled: true,
   origin: "MOCK" as unknown,
   scope: {
@@ -31,12 +34,13 @@ vi.mock("@/lib/workspaces", () => ({
     GET: f.get,
     POST: f.post,
   }),
-  csrfHeaders: async () => ({ "X-CSRF-Token": "synthetic" }),
+  csrfHeaders: f.csrf,
   checkResponse: () => {
     throw new Error("unavailable");
   },
 }));
-vi.mock("@/lib/quiltt-sdk", () => ({
+vi.mock("@/lib/quiltt-sdk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/quiltt-sdk")>()),
   loadPinnedQuiltt: f.load,
   openQuiltt: f.open,
 }));
@@ -67,6 +71,7 @@ beforeEach(() => {
   f.open.mockReset().mockReturnValue(f.clear);
   f.clear.mockReset();
   f.post.mockReset();
+  f.csrf.mockReset().mockResolvedValue({ "X-CSRF-Token": "synthetic" });
 });
 async function start() {
   const user = userEvent.setup();
@@ -127,9 +132,40 @@ it("SDK load/integrity failure prevents token issuance", async () => {
   f.load.mockRejectedValue(new Error("integrity"));
   render(<QuilttPanel />);
   await start();
-  await screen.findByRole("alert");
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Sandbox result is unconfirmed. Retry the same request, check status or cancel. No success is assumed.",
+  );
   expect(f.post).not.toHaveBeenCalled();
   expect(f.open).not.toHaveBeenCalled();
+});
+
+it("explains the full-browser requirement before intent, CSRF or session issuance", async () => {
+  f.load.mockRejectedValue(new QuilttEmbeddedContextError());
+  const createIntent = vi.spyOn(connectors, "newConnectorIntent");
+  const openWindow = vi.spyOn(window, "open");
+  try {
+    const view = render(<QuilttPanel />);
+    await start();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Open this page in a full browser such as Chrome to connect through Quiltt.",
+    );
+    expect(screen.queryByText(/result is unconfirmed/)).not.toBeInTheDocument();
+    expect(f.load).toHaveBeenCalledOnce();
+    expect(f.get).toHaveBeenCalledOnce();
+    expect(createIntent).not.toHaveBeenCalled();
+    expect(f.csrf).not.toHaveBeenCalled();
+    expect(f.post).not.toHaveBeenCalled();
+    expect(f.open).not.toHaveBeenCalled();
+    expect(openWindow).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Open Quiltt Sandbox" }),
+    ).toBeEnabled();
+    view.unmount();
+    expect(f.post).not.toHaveBeenCalled();
+  } finally {
+    createIntent.mockRestore();
+    openWindow.mockRestore();
+  }
 });
 
 it("ignores a token response from a superseded BFF generation", async () => {

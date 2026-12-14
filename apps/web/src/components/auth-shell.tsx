@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { LockKeyhole, Orbit } from "lucide-react";
-export function AuthShell({ register = false }: { register?: boolean }) {
+export function AuthShell({
+  register = false,
+  authRetry = false,
+}: {
+  register?: boolean;
+  authRetry?: boolean;
+}) {
   return (
     <div className="auth-page">
       <a className="skip-link" href="#main">
@@ -20,6 +26,12 @@ export function AuthShell({ register = false }: { register?: boolean }) {
             ? "Your next chapter starts here."
             : "A clearer picture awaits."}
         </h1>
+        {authRetry && !register && (
+          <p role="status">
+            We couldn’t finish signing you in. Start sign-in again. If you just
+            registered, sign in to continue.
+          </p>
+        )}
         <p>
           Continue to our identity provider to{" "}
           {register ? "create your development account" : "sign in"}. Your

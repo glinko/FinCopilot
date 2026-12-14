@@ -1,6 +1,7 @@
 import asyncio
 import json
 import time
+from unittest.mock import AsyncMock
 from urllib.parse import parse_qs, urlsplit
 
 import httpx2 as httpx
@@ -9,6 +10,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
+from fincopilot_api import auth_routes
 from fincopilot_api.app import create_app
 from fincopilot_api.auth_routes import set_cookie
 from fincopilot_api.oidc import CLIENT_ID, OIDC, AuthenticationFailure, ProviderUnavailable
@@ -209,3 +211,100 @@ def test_cookie_flags_follow_fixed_origin(settings, tls):
     assert "HttpOnly" in header and "SameSite=lax" in header and "Max-Age=300" in header
     assert "Domain=" not in header
     assert ("Secure" in header) is tls
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},
+        {"accept": "application/json"},
+        {"accept": "text/html"},
+        {"accept": "text/html", "sec-fetch-mode": "cors", "sec-fetch-dest": "document"},
+        {"accept": "text/html", "sec-fetch-mode": "cors", "sec-fetch-dest": "iframe"},
+        {"accept": "text/html", "sec-fetch-mode": "navigate", "sec-fetch-dest": "image"},
+        {"accept": "text/html", "sec-fetch-mode": "navigate", "sec-fetch-dest": ""},
+        {"accept": "application/json", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document"},
+        {"accept": "application/json", "sec-fetch-mode": "navigate", "sec-fetch-dest": "iframe"},
+    ],
+)
+def test_failed_callback_retains_default_json_401(settings, headers):
+    with TestClient(create_app(settings)) as client:
+        response = client.get(
+            "/api/auth/callback?state=invalid&code=private-code",
+            headers=headers,
+            follow_redirects=False,
+        )
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "unauthorized"
+    assert response.headers["www-authenticate"] == "Bearer"
+    assert "location" not in response.headers
+    assert "set-cookie" not in response.headers
+
+
+@pytest.mark.parametrize("tls", [False, True])
+@pytest.mark.parametrize("destination", ["document", "iframe"])
+def test_document_callback_failure_has_fixed_recovery_and_only_clears_login_cookie(
+    settings, tls, destination
+):
+    if tls:
+        settings.app_origin = "https://localhost:13000"
+    with TestClient(create_app(settings)) as client:
+        response = client.get(
+            "/api/auth/callback?state=invalid&code=private-code"
+            "&error=private-issuer-error&return_to=https://foreign.invalid/",
+            headers={
+                "accept": "text/html,application/xhtml+xml;q=0.9",
+                "sec-fetch-mode": "navigate",
+                "sec-fetch-dest": destination,
+                "cookie": "fc_session=private-existing-session; fc_login=private-login",
+            },
+            follow_redirects=False,
+        )
+    assert response.status_code == 303
+    assert response.headers["location"] == settings.app_origin + "/login?auth=retry"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["referrer-policy"] == "no-referrer"
+    cookies = response.headers.get_list("set-cookie")
+    assert len(cookies) == 1 and cookies[0].startswith('fc_login="";')
+    assert "Max-Age=0" in cookies[0] and "Path=/" in cookies[0]
+    assert "HttpOnly" in cookies[0] and "SameSite=lax" in cookies[0]
+    assert ("Secure" in cookies[0]) is tls
+    assert "Domain=" not in cookies[0]
+    public = str(response.headers) + response.text
+    for private in (
+        "private-code",
+        "private-issuer-error",
+        "foreign.invalid",
+        "private-existing-session",
+        "private-login",
+        "fc_session",
+    ):
+        assert private not in public
+
+
+@pytest.mark.parametrize("stage", ["consume", "exchange", "access", "id_token"])
+def test_callback_recovery_never_creates_principal_or_session(settings, monkeypatch, stage):
+    store = AsyncMock()
+    store.consume.return_value = {"nonce": "a" * 64, "verifier": "b" * 64, "return_to": "/today"}
+    oidc = AsyncMock()
+    oidc.exchange.return_value = {"access_token": "private-access", "id_token": "private-id"}
+    getattr(store if stage == "consume" else oidc, stage).side_effect = AuthenticationFailure
+    principal = AsyncMock()
+    monkeypatch.setattr(auth_routes, "principal_for_identity", principal)
+    with TestClient(create_app(settings)) as client:
+        client.app.state.sessions_store = store
+        client.app.state.oidc = oidc
+        response = client.get(
+            "/api/auth/callback?state=" + "c" * 64 + "&code=private-code",
+            headers={
+                "accept": "text/html",
+                "sec-fetch-mode": "navigate",
+                "sec-fetch-dest": "document",
+            },
+            follow_redirects=False,
+        )
+    assert response.status_code == 303
+    assert response.headers["location"] == settings.app_origin + "/login?auth=retry"
+    store.consume.assert_awaited_once()
+    principal.assert_not_awaited()
+    store.create.assert_not_awaited()

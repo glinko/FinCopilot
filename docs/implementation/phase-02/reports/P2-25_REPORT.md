@@ -824,3 +824,59 @@ checkpoint. The live operator pipe and owned SQL/keys must be resumed from the
 private journal, not replaced by a second fixture. The one-line retry fixture
 correction remains unverified on real PostgreSQL; neither it nor the historical
 R4 concurrency failure is hidden by this successful isolated startup.
+
+### Actual registration callback and embedded-browser findings
+
+The maintainer completed isolated registration, but its first callback returned
+the generic unauthorized JSON. A fresh ordinary `/api/auth/login` immediately
+used the existing issuer session and reached the real signed-in application;
+there was no repeat registration or credential bypass. This proves the account
+was created and the current issuer/client/token settings work. The precise first
+failure branch was not logged; expired/overwritten/consumed temporary login state
+is a hypothesis, not a proven cause. No TTL or token validation was relaxed.
+
+The operator enrolled exactly that canonical principal. The real UI selected the
+authorized organization and created one Owner workspace, without activating Mock
+sample records. The fixed `arm` operation durably fenced that Owner/workspace and
+enabled only the owned Plaid-via-Quiltt configuration.
+
+Actual in-app browser observation confirmed `window.parent !== window` and a
+non-null frame element. The existing SDK loader correctly rejects this embedded
+context before intent generation/connector POST. Opening Quiltt showed the
+generic unconfirmed message; the exact native SQL projection confirmed zero
+Profile intents twice. No Profile/session/bank connection or financial read is
+claimed. A full external browser is required; the SDK frame/debug/SRI guards must
+not be bypassed to make the preview work.
+
+Compatible recovery changes now keep JSON401 for API/fetch callers, but failed
+HTML browser navigation (document or iframe) receives a fixed303 to
+`/login?auth=retry`. Only the temporary login cookie is cleared; existing sessions,
+300-second state, one-use binding, nonce, PKCE and token verification remain
+unchanged. The generic login message and fixed fresh-login link never reflect
+issuer errors, codes or arbitrary redirect parameters. OpenAPI still matches.
+Current-source identity/session tests pass36 cases, zero skips/8.55s; Ruff passes.
+UI recovery passes9 cases/6.21s with current-source TypeScript, ESLint and format
+checks. The new embedded-context UX check is separate from upstream failures.
+
+During this work the bounded1800-second operator loop expired. The existing
+cleanup path confirmed the zero-intent case and removed only its owned fixture.
+The process exited0; exact fixture directory, owned containers and owned networks
+were absent. The exact owned Windows SSH tunnel was then stopped after command/
+port ownership validation. The ignored run1 journal is preserved as historical
+cleanup evidence. Its disposable registration/workspace no longer exists. This
+does not prove the remote-Profile DELETE path, since none was created.
+
+A fresh source-verified isolated fixture will be prepared for a full external
+browser. No direct-Plaid hold was cleared, no shared runtime was deployed and no
+load test, push, merge or Actions run occurred. Full P2-25 and the earlier failed
+regressions remain open.
+
+Current-source recovery verification: root repeated identity/session tests with
+the explicit current checkout PYTHONPATH:36 passed,0 skips/5.61s. Combined frontend
+recovery+SDK+panel:32 passed/15.04s; TypeScript, ESLint and formatting pass.
+Embedded rejection now has its own closed type and full-browser instruction.
+Tests preserve the frame/debug/SRI guards and prove no intent, CSRF, connector
+POST, SDK authentication/open or automatic window launch from that rejection.
+Unknown upstream outcomes retain the unconfirmed-result message. Repair behavior
+is unchanged. Full regression and actual provider success are not inferred from
+these focused checks.

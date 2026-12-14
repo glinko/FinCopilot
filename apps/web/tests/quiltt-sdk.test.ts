@@ -90,6 +90,32 @@ it("does not enable vendor debug logging through a URL flag", async () => {
   ).toBeNull();
 });
 
+it("rejects an embedded context with a closed error before loading or authenticating", async () => {
+  const { loadPinnedQuiltt, QuilttEmbeddedContextError } =
+    await import("@/lib/quiltt-sdk");
+  const api = sdk();
+  const target = window as Window & { Quiltt?: QuilttSdk };
+  const previous = target.Quiltt;
+  target.Quiltt = api;
+  const parent = vi
+    .spyOn(window, "parent", "get")
+    .mockReturnValue({} as Window);
+  try {
+    await expect(loadPinnedQuiltt()).rejects.toBeInstanceOf(
+      QuilttEmbeddedContextError,
+    );
+    expect(
+      document.head.querySelector('script[src^="https://cdn.quiltt.io"]'),
+    ).toBeNull();
+    expect(api.authenticate).not.toHaveBeenCalled();
+    expect(api.connect).not.toHaveBeenCalled();
+  } finally {
+    parent.mockRestore();
+    if (previous) target.Quiltt = previous;
+    else delete target.Quiltt;
+  }
+});
+
 it("uses memory only, clears SDK token and rejects substituted or repeated callbacks", async () => {
   const { openQuiltt } = await import("@/lib/quiltt-sdk");
   const api = sdk(),

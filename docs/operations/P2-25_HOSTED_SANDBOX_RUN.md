@@ -211,3 +211,25 @@ this exact retained fixture and its existing fixed operations.
 At this checkpoint no actual hosted connection or cleanup result is claimed.
 The unrelated direct-Plaid cleanup hold remains in force. Full P2-25 acceptance,
 the corrected R6 worker fixture rerun and the earlier R4 pool failure remain open.
+
+### Browser requirement and first-run closure
+
+Use a real top-level browser tab for the hosted Quiltt SDK. The Codex in-app
+preview was observed inside an iframe and is correctly denied by the existing
+SDK guard before any connector request. Do not remove that guard or simulate a
+callback. The actual external browser opens `http://localhost:13000/api/auth/login`
+or the explicit registration route and uses the existing loopback SSH forwards.
+
+Run1 reached genuine registration, normal fresh-login recovery, exact enrollment,
+UI-owned workspace and durable arm, but no Profile intent. Its1800-second operator
+deadline then completed the zero-intent cleanup. Owned directory/containers/
+networks and its exact local tunnel are gone; its private historical journal is
+`artifacts/p225-hosted-run-1.private.json`. Do not try to resume that deleted run
+or its disposable account. Prepare the next owned fixture only after this absence
+proof, and use its newly recorded operator session and forwarding ports.
+
+If a registration callback fails, start a fresh ordinary login; do not reload the
+one-use callback or register duplicates blindly. Compatible recovery UI uses a
+fixed login retry flag, while API callers retain JSON401 and state/PKCE checks
+remain unchanged. An account created in the still-running fixture can usually
+sign in normally; an expired, deleted disposable fixture needs new registration.

@@ -6,7 +6,11 @@ import { useWorkspaces } from "./workspace-provider";
 import { AccountDiscovery } from "./account-setup";
 import { checkResponse, csrfHeaders, workspaceApi } from "@/lib/workspaces";
 import { newConnectorIntent } from "@/lib/connectors";
-import { loadPinnedQuiltt, openQuiltt } from "@/lib/quiltt-sdk";
+import {
+  loadPinnedQuiltt,
+  openQuiltt,
+  QuilttEmbeddedContextError,
+} from "@/lib/quiltt-sdk";
 
 type Attempt = components["schemas"]["SandboxView"];
 type Intent = components["schemas"]["SandboxStart"];
@@ -283,13 +287,15 @@ function QuilttAttempt({
         setMessage(
           "Not verified yet. Retry verification or cancel before the five-minute deadline.",
         );
-    } catch {
+    } catch (error) {
       sdkCleanup.current?.();
       sdkCleanup.current = null;
       if (alive.current && isCurrent()) {
         setFailed(true);
         setMessage(
-          "Sandbox result is unconfirmed. Retry the same request, check status or cancel. No success is assumed.",
+          error instanceof QuilttEmbeddedContextError
+            ? "Open this page in a full browser such as Chrome to connect through Quiltt."
+            : "Sandbox result is unconfirmed. Retry the same request, check status or cancel. No success is assumed.",
         );
       }
     } finally {
