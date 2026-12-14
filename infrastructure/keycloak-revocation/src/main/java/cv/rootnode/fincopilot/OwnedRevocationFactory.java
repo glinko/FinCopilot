@@ -1,6 +1,7 @@
 package cv.rootnode.fincopilot;
 
 import java.util.Map;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.keycloak.Config;
 import org.keycloak.common.Version;
@@ -41,17 +42,39 @@ public final class OwnedRevocationFactory implements EventListenerProviderFactor
     }
 
     @Override public Map<String, String> getOperationalInfo() {
+        FailureDiagnostic failure = counters.diagnostic();
         return Map.of("policy_version", POLICY_VERSION,
                 "before_remove_faults", Integer.toString(counters.before.get()),
-                "after_remove_faults", Integer.toString(counters.after.get()));
+                "after_remove_faults", Integer.toString(counters.after.get()),
+                "failure_stage", failure.stage().name().toLowerCase(Locale.ROOT),
+                "failure_count", Integer.toString(failure.count()));
     }
+
+    enum FailureStage {
+        NONE, EVENT_OWNERSHIP, EVENT_SETUP, EVENT_POLICY, EVENT_SESSIONS,
+        EVENT_ENLIST, EVENT_REMOVE, EVENT_AUTH_NOTE, PREPARE_OWNERSHIP,
+        PREPARE_POLICY, PREPARE_ROOTS, INTENTIONAL_BEFORE_REMOVE, INTENTIONAL_AFTER_REMOVE
+    }
+
+    record FailureDiagnostic(FailureStage stage, int count) {}
 
     static final class FaultCounters {
         private final AtomicInteger before = new AtomicInteger();
         private final AtomicInteger after = new AtomicInteger();
+        private FailureStage failureStage = FailureStage.NONE;
+        private int failures;
 
         void reached(boolean beforeRemoval) {
             (beforeRemoval ? before : after).updateAndGet(value -> Math.min(32, value + 1));
+        }
+
+        synchronized void failed(FailureStage stage) {
+            failureStage = stage;
+            failures = Math.min(32, failures + 1);
+        }
+
+        synchronized FailureDiagnostic diagnostic() {
+            return new FailureDiagnostic(failureStage, failures);
         }
     }
 

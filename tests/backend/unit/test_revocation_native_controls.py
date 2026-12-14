@@ -7,6 +7,7 @@ import json
 import sys
 import urllib.request
 from pathlib import Path
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
@@ -29,6 +30,15 @@ def receipt(mode=None):
         "before_remove_faults": 0,
         "after_remove_faults": 0,
         "fault_mode": mode,
+    }
+
+
+def diagnostic(stage="none", count=0):
+    return {
+        "ok": True,
+        "policy_version": "owned-credential-revocation-v1",
+        "failure_stage": stage,
+        "failure_count": count,
     }
 
 
@@ -58,6 +68,8 @@ def issuer(settings, monkeypatch, capsys):
                                 "policy_version": "owned-credential-revocation-v1",
                                 "before_remove_faults": "0",
                                 "after_remove_faults": "0",
+                                "failure_stage": "none",
+                                "failure_count": "0",
                             }
                         }
                     }
@@ -184,6 +196,111 @@ def test_actual_admin_observe_arm_off_readback_is_closed_and_deletes_attribute(i
     assert state["realm"]["attributes"]["fixture.sentinel"] == "preserved"
     assert run("after_remove") == receipt("after_remove")
     assert run("off") == receipt() and len(state["puts"]) == 4
+
+
+def execute_diagnostic(settings, monkeypatch, capsys, **extra):
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(
+            json.dumps(
+                {
+                    "op": "revocation_diagnostic",
+                    "instance_id": settings.instance_id,
+                    "password": "7" * 64,
+                    **extra,
+                }
+            )
+        ),
+    )
+    exec(compile(HARNESS.ADMIN_CLIENT, "<owned-diagnostic-L0>", "exec"), {})
+    output = capsys.readouterr()
+    assert output.err == ""
+    for private in (settings.instance_id, "7" * 64, "private-policy-unit-token"):
+        assert private not in output.out
+    return json.loads(output.out)
+
+
+@pytest.mark.parametrize(
+    "stage",
+    [
+        "none",
+        "event_ownership",
+        "event_setup",
+        "event_policy",
+        "event_sessions",
+        "event_enlist",
+        "event_remove",
+        "event_auth_note",
+        "prepare_ownership",
+        "prepare_policy",
+        "prepare_roots",
+        "intentional_before_remove",
+        "intentional_after_remove",
+    ],
+)
+def test_actual_admin_diagnostic_is_fixed_readonly_nonsecret_projection(
+    issuer, settings, monkeypatch, capsys, stage
+):
+    state, _ = issuer
+    before = copy.deepcopy((state["realm"], state["client"]))
+    details = state["info"]["providers"]["eventsListener"]["providers"][
+        "fincopilot-credential-revocation"
+    ]["operationalInfo"]
+    count = 0 if stage == "none" else 32
+    details.update(failure_stage=stage, failure_count=str(count))
+    assert execute_diagnostic(settings, monkeypatch, capsys) == diagnostic(stage, count)
+    assert state["puts"] == [] and (state["realm"], state["client"]) == before
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"failure_stage": "private-contact@example.invalid"},
+        {"failure_stage": None},
+        {"failure_count": True},
+        {"failure_count": "33"},
+        {"failure_count": "-1"},
+        {"failure_count": "1.0"},
+        {"failure_count": "1"},
+        {"failure_stage": "prepare_roots", "failure_count": "0"},
+        {"private": "private-marker"},
+    ],
+)
+def test_actual_diagnostic_rejects_malformed_stale_or_private_metadata(
+    issuer, settings, monkeypatch, capsys, change
+):
+    state, _ = issuer
+    details = state["info"]["providers"]["eventsListener"]["providers"][
+        "fincopilot-credential-revocation"
+    ]["operationalInfo"]
+    details.update(change)
+    with pytest.raises(SystemExit, match="^Owned capture issuer operation unavailable$"):
+        execute_diagnostic(settings, monkeypatch, capsys)
+    assert state["puts"] == [] and capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("mode", ["missing", "disabled", "extra_fields"])
+def test_diagnostic_requires_actual_new_optin_policy_without_a_control_bypass(
+    issuer, settings, monkeypatch, capsys, mode
+):
+    state, _ = issuer
+    extra = {}
+    if mode == "missing":
+        details = state["info"]["providers"]["eventsListener"]["providers"][
+            "fincopilot-credential-revocation"
+        ]["operationalInfo"]
+        del details["failure_stage"]
+        del details["failure_count"]
+    elif mode == "disabled":
+        monkeypatch.setattr(settings_module, "load_settings", lambda: settings)
+    else:
+        extra["mode"] = "off"
+    with pytest.raises(SystemExit, match="^Owned capture issuer operation unavailable$"):
+        execute_diagnostic(settings, monkeypatch, capsys, **extra)
+    assert state["puts"] == [] and capsys.readouterr().out == ""
+    if mode != "missing":
+        assert state["requests"] == []
 
 
 def test_actual_admin_will_not_overwrite_an_already_active_fault(issuer):
@@ -331,6 +448,63 @@ def test_capture_failure_still_disarms_and_does_not_become_successful_cleanup(tm
     with pytest.raises(HARNESS.CaptureHarnessError):
         value.finish()
     assert calls == ["off"] and value._policy_cleanup_verified and value.cleanup_verified is False
+
+
+def test_private_harness_diagnostic_preserves_keys_unknown_control_and_lifetime_budgets(tmp_path):
+    call = Mock(return_value=diagnostic("prepare_roots", 1))
+    value = harness(tmp_path, call)
+    value._guard = Mock()
+    value._policy_unknown = True
+    value._policy_mutations = 7
+    original = (
+        value._key,
+        value._authority,
+        value._policy_seen,
+        value._policy_unknown,
+        value._policy_mutations,
+        value._leases,
+        value._revocation,
+        value.cleanup_verified,
+    )
+    assert value.revocation_diagnostic() == diagnostic("prepare_roots", 1)
+    call.assert_called_once_with("revocation_diagnostic")
+    value._guard.assert_called_once()
+    assert (
+        value._key,
+        value._authority,
+        value._policy_seen,
+        value._policy_unknown,
+        value._policy_mutations,
+        value._leases,
+        value._revocation,
+        value.cleanup_verified,
+    ) == original
+    call.side_effect = RuntimeError("private-marker")
+    with pytest.raises(HARNESS.CaptureHarnessError) as failed:
+        value.revocation_diagnostic()
+    assert "private-marker" not in str(failed.value)
+    value._email_lifecycle = False
+    call.reset_mock()
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        value.revocation_diagnostic()
+    call.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"failure_stage": "http://private.invalid"},
+        {"failure_count": True},
+        {"failure_count": 33},
+        {"failure_count": 0.0},
+        {"failure_count": 1},
+        {"failure_stage": "prepare_roots"},
+        {"subject": "private-marker"},
+    ],
+)
+def test_diagnostic_receipt_is_closed_and_does_not_coerce_or_reflect_values(change):
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        HARNESS.revocation_diagnostic_receipt({**diagnostic(), **change})
 
 
 def test_policy_command_is_lifecycle_only_and_no_unknown_mode_or_parameters_are_accepted():

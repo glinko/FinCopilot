@@ -2086,6 +2086,16 @@ print('ok')
             customer_milestone = None
             customer_milestone_invalid = False
             if capture is not None:
+                if email_lifecycle and original_failure:
+                    try:
+                        diagnostic = capture.revocation_diagnostic()
+                        print(
+                            "IDENTITY_REVOCATION_DIAGNOSTIC "
+                            + json.dumps(diagnostic, sort_keys=True),
+                            flush=True,
+                        )
+                    except Exception:
+                        print("IDENTITY_REVOCATION_DIAGNOSTIC unavailable", flush=True)
                 try:
                     capture.close()
                 except Exception:

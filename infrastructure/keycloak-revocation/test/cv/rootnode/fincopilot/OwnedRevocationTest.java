@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.keycloak.Config;
 import org.keycloak.events.Event;
 import org.keycloak.events.EventType;
@@ -445,7 +446,8 @@ public final class OwnedRevocationTest {
             f.fault = NONCE + ":" + phase;
             check(factory.getOperationalInfo().equals(Map.of(
                     "policy_version", "owned-credential-revocation-v1",
-                    "before_remove_faults", "0", "after_remove_faults", "0")));
+                    "before_remove_faults", "0", "after_remove_faults", "0",
+                    "failure_stage", "none", "failure_count", "0")));
             // before_remove precedes queued removals; after_remove remains a
             // late rollback fault after native prepare and pending-root cleanup.
             if (phase.equals("before_remove")) {
@@ -458,7 +460,8 @@ public final class OwnedRevocationTest {
             check(factory.getOperationalInfo().equals(Map.of(
                     "policy_version", "owned-credential-revocation-v1",
                     "before_remove_faults", phase.equals("before_remove") ? "1" : "0",
-                    "after_remove_faults", phase.equals("after_remove") ? "1" : "0")));
+                    "after_remove_faults", phase.equals("after_remove") ? "1" : "0",
+                    "failure_stage", "intentional_" + phase, "failure_count", "1")));
             if (phase.equals("before_remove")) {
                 check(f.online.size() == 2 && f.offline.size() == 1 && f.rootsRemoved == 0);
                 check(f.removedIds.isEmpty() && f.authNotes.isEmpty());
@@ -490,7 +493,57 @@ public final class OwnedRevocationTest {
         }
         check(factory.getOperationalInfo().equals(Map.of(
                 "policy_version", "owned-credential-revocation-v1",
-                "before_remove_faults", "32", "after_remove_faults", "0")));
+                "before_remove_faults", "32", "after_remove_faults", "0",
+                "failure_stage", "intentional_before_remove", "failure_count", "32")));
+    }
+
+    private static void diagnostic(OwnedRevocationFactory factory, String stage, int count) {
+        Map<String, String> value = factory.getOperationalInfo();
+        check(value.keySet().equals(Set.of("policy_version", "before_remove_faults",
+                "after_remove_faults", "failure_stage", "failure_count")));
+        check(stage.equals(value.get("failure_stage")));
+        check(Integer.toString(count).equals(value.get("failure_count")));
+        check(value.values().stream().noneMatch(item -> item.contains("private-marker")
+                || item.contains(NONCE) || item.contains("owned-subject")
+                || item.contains("http:") || item.contains("@")));
+    }
+
+    private static void diagnosticProjection() {
+        for (var entry : Map.of("lookup", "event_setup",
+                "getUserSessionsStream", "event_sessions", "getOfflineUserSessionsStream", "event_sessions",
+                "removeUserSession", "event_remove", "removeOfflineUserSession", "event_remove",
+                "enlist", "event_enlist", "authNote", "event_auth_note", "roots", "prepare_roots").entrySet()) {
+            Fixture f = new Fixture();
+            OwnedRevocationFactory factory = factory();
+            var listener = factory.create(f.session);
+            f.fail = entry.getKey(); f.transaction.rejectEnlist = f.fail.equals("enlist");
+            f.rejected(() -> { listener.onEvent(f.event(EventType.UPDATE_PASSWORD)); f.transaction.commit(); });
+            diagnostic(factory, entry.getValue(), 1);
+        }
+        for (String category : List.of("event_ownership", "event_policy", "prepare_ownership", "prepare_policy")) {
+            Fixture f = new Fixture();
+            OwnedRevocationFactory factory = factory();
+            var listener = factory.create(f.session);
+            if (category.startsWith("prepare_")) listener.onEvent(f.event(EventType.UPDATE_PASSWORD));
+            if (category.endsWith("ownership")) f.instance = "00000000000000000000000000000000";
+            else f.fault = "private-marker";
+            f.rejected(() -> {
+                if (category.startsWith("prepare_")) f.transaction.commit();
+                else listener.onEvent(f.event(EventType.UPDATE_PASSWORD));
+            });
+            diagnostic(factory, category, 1);
+        }
+        OwnedRevocationFactory factory = factory();
+        for (int index = 0; index < 40; index++) {
+            Fixture f = new Fixture(); f.fail = "roots";
+            factory.create(f.session).onEvent(f.event(EventType.UPDATE_PASSWORD));
+            f.rejected(f.transaction::commit);
+        }
+        diagnostic(factory, "prepare_roots", 32);
+        Fixture success = new Fixture();
+        OwnedRevocationFactory clean = factory();
+        clean.create(success.session).onEvent(success.event(EventType.UPDATE_PASSWORD));
+        success.transaction.commit(); success.removed(); diagnostic(clean, "none", 0);
     }
 
     public static void main(String[] args) {
@@ -501,6 +554,7 @@ public final class OwnedRevocationTest {
         administrativeEvents();
         factoryConfiguration();
         denialOnlyFaultControls();
+        diagnosticProjection();
         System.out.println("Owned revocation Java contract assertions: " + assertions);
     }
 }

@@ -61,6 +61,7 @@ def test_only_global_listener_is_registered_without_a_public_endpoint():
         "administrativeEvents",
         "factoryConfiguration",
         "denialOnlyFaultControls",
+        "diagnosticProjection",
     ],
 )
 def test_java_driver_invokes_each_behavioral_case(case):

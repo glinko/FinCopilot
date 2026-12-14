@@ -208,6 +208,37 @@ def revocation_policy_receipt(value):
     return dict(value)
 
 
+def revocation_diagnostic_receipt(value):
+    stages = {
+        "none",
+        "event_ownership",
+        "event_setup",
+        "event_policy",
+        "event_sessions",
+        "event_enlist",
+        "event_remove",
+        "event_auth_note",
+        "prepare_ownership",
+        "prepare_policy",
+        "prepare_roots",
+        "intentional_before_remove",
+        "intentional_after_remove",
+    }
+    if (
+        type(value) is not dict
+        or set(value) != {"ok", "policy_version", "failure_stage", "failure_count"}
+        or value["ok"] is not True
+        or value["policy_version"] != "owned-credential-revocation-v1"
+        or type(value["failure_stage"]) is not str
+        or value["failure_stage"] not in stages
+        or type(value["failure_count"]) is not int
+        or not 0 <= value["failure_count"] <= 32
+        or (value["failure_count"] == 0) != (value["failure_stage"] == "none")
+    ):
+        deny()
+    return dict(value)
+
+
 def _private(path, mode):
     try:
         info = path.lstat()
@@ -258,6 +289,8 @@ try:
   assert set(p)=={'op','mode','instance_id','password'} and s.sandbox_credential_revocation is True and p['mode'] in ('observe','before_remove','after_remove','off')
  if p.get('op')=='lease_policy':
   assert set(p)=={'op','instance_id','password'} and s.sandbox_credential_revocation is True
+ if p.get('op')=='revocation_diagnostic':
+  assert set(p)=={'op','instance_id','password'} and s.sandbox_credential_revocation is True
  base='http://keycloak:8080';realm='/admin/realms/fincopilot-dev'
  opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
  def request(path,method='GET',body=None,token=None,maximum=262144):
@@ -277,7 +310,7 @@ try:
  cooldown=int(configured) if configured is not None else 30
  assert 1<=cooldown<=60
  op=p['op']
- if op in ('revocation_policy','lease_policy'):
+ if op in ('revocation_policy','lease_policy','revocation_diagnostic'):
   assert s.sandbox_credential_revocation is True
   if op=='revocation_policy':
    assert set(p)=={'op','mode','instance_id','password'} and p['mode'] in ('observe','before_remove','after_remove','off')
@@ -294,14 +327,16 @@ try:
    info=request('/admin/serverinfo',token=token,maximum=2000000)
    assert info['systemInfo']['version']=='26.8.2'
    details=info['providers']['eventsListener']['providers']['fincopilot-credential-revocation']['operationalInfo']
-   assert type(details) is dict and set(details)=={'policy_version','before_remove_faults','after_remove_faults'}
+   assert type(details) is dict and set(details)=={'policy_version','before_remove_faults','after_remove_faults','failure_stage','failure_count'}
    assert details['policy_version']=='owned-credential-revocation-v1'
    counters={}
-   for name in ('before_remove_faults','after_remove_faults'):
+   for name in ('before_remove_faults','after_remove_faults','failure_count'):
     value=details[name];assert type(value) is str and re.fullmatch('(0|[1-9][0-9]?)',value) and 0<=int(value)<=32
     counters[name]=int(value)
+   stage=details['failure_stage'];assert type(stage) is str and stage in {'none','event_ownership','event_setup','event_policy','event_sessions','event_enlist','event_remove','event_auth_note','prepare_ownership','prepare_policy','prepare_roots','intentional_before_remove','intentional_after_remove'}
+   assert (counters['failure_count']==0)==(stage=='none');counters['failure_stage']=stage
    return counters
-  prior=realm_mode(current);policy()
+  prior=realm_mode(current);baseline=policy()
   clients=request(realm+'/clients?clientId=fincopilot-bff',token=token)
   assert type(clients) is list and len(clients)==1 and clients[0]['clientId']=='fincopilot-bff' and re.fullmatch('[a-f0-9-]{36}',clients[0]['id'])
   client=request(realm+'/clients/'+clients[0]['id'],token=token)
@@ -317,7 +352,9 @@ try:
    matches=[value for value in mappers if value.get('protocol')=='openid-connect' and value.get('protocolMapper')=='oidc-audience-mapper' and (value.get('config') or {}).get('included.client.audience')==audience]
    assert len(matches)==1 and matches[0]['config'].get('access.token.claim')=='true'
    if audience=='fincopilot-bff':assert matches[0]['config'].get('introspection.token.claim')=='true'
-  if op=='lease_policy':
+  if op=='revocation_diagnostic':
+   result={'ok':True,'policy_version':'owned-credential-revocation-v1','failure_stage':baseline['failure_stage'],'failure_count':baseline['failure_count']}
+  elif op=='lease_policy':
    lifespan=current.get('accessCodeLifespan');assert type(lifespan) is int and 3<=lifespan<=86400
    result={'ok':True,'access_code_lifespan':lifespan}
   else:
@@ -330,7 +367,8 @@ try:
      del current['attributes'][key];request(realm,'PUT',current,token)
     observed=request(realm,token=token);assert realm_mode(observed) is None and key not in observed['attributes']
    else:observed=current
-   result={'ok':True,'policy_version':'owned-credential-revocation-v1','password_policy':'length(12)',**policy(),'fault_mode':realm_mode(observed)}
+   observed_policy=policy()
+   result={'ok':True,'policy_version':'owned-credential-revocation-v1','password_policy':'length(12)','before_remove_faults':observed_policy['before_remove_faults'],'after_remove_faults':observed_policy['after_remove_faults'],'fault_mode':realm_mode(observed)}
  elif op=='snapshot':
   assert not current.get('smtpServer') and current.get('verifyEmail') is False
   result={'ok':True,'original':{'verify_email':False,'ttl_seconds':current['actionTokenGeneratedByUserLifespan']}}
@@ -727,6 +765,16 @@ class CaptureHarness:
     def _clear_leases(self):
         if self._leases is not None:
             self._leases.clear()
+
+    def revocation_diagnostic(self):
+        """Private nonsecret failure projection; never arms a fault or grants authority."""
+        try:
+            if not self._email_lifecycle:
+                deny()
+            self._guard()
+            return revocation_diagnostic_receipt(self._admin("revocation_diagnostic"))
+        except Exception:
+            deny()
 
     def _revocation_policy(self, mode, *, cleanup=False):
         if not self._email_lifecycle or mode not in {

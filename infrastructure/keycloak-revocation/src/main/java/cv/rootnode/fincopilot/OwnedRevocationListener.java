@@ -80,9 +80,11 @@ public final class OwnedRevocationListener implements EventListenerProvider {
     }
 
     private void schedule(String eventRealm, String subject) {
+        OwnedRevocationFactory.FailureStage stage = OwnedRevocationFactory.FailureStage.EVENT_OWNERSHIP;
         try {
             RealmModel realm = ownedRealm(eventRealm);
             if (realm == null) return;
+            stage = OwnedRevocationFactory.FailureStage.EVENT_SETUP;
             KeycloakTransactionManager transaction = session.getTransactionManager();
             if (!transaction.isActive() || transaction.getRollbackOnly()
                     || subject == null || !subject.matches("[A-Za-z0-9_-]{1,128}")) throw failure();
@@ -92,9 +94,12 @@ public final class OwnedRevocationListener implements EventListenerProvider {
             if (user == null || !subject.equals(user.getId())) throw failure();
             // Native persistent-session prepare is registered by this provider.
             // Queue removals NOW, before that prepare drains its transactions.
+            stage = OwnedRevocationFactory.FailureStage.EVENT_SESSIONS;
             UserSessionProvider sessions = session.sessions();
             AuthenticationSessionProvider authentication = session.authenticationSessions();
+            stage = OwnedRevocationFactory.FailureStage.EVENT_POLICY;
             String phase = faultPhase(realm);
+            stage = OwnedRevocationFactory.FailureStage.EVENT_SESSIONS;
             List<UserSessionModel> online = bounded(sessions.getUserSessionsStream(realm, user), user);
             List<UserSessionModel> offline = bounded(sessions.getOfflineUserSessionsStream(realm, user), user);
             UserSessionModel current = session.getContext().getUserSession();
@@ -106,13 +111,17 @@ public final class OwnedRevocationListener implements EventListenerProvider {
             AuthenticationSessionModel authSession = session.getContext().getAuthenticationSession();
             if (authSession != null && (authSession.getRealm() == null
                     || !realmId.equals(authSession.getRealm().getId()))) throw failure();
+            stage = OwnedRevocationFactory.FailureStage.EVENT_ENLIST;
             transaction.enlistPrepare(new RevocationTransaction(realm, user, authentication, phase));
             if ("before_remove".equals(phase)) {
+                stage = OwnedRevocationFactory.FailureStage.INTENTIONAL_BEFORE_REMOVE;
                 counters.reached(true);
                 throw failure();
             }
+            stage = OwnedRevocationFactory.FailureStage.EVENT_REMOVE;
             for (UserSessionModel item : online) sessions.removeUserSession(realm, item);
             for (UserSessionModel item : offline) sessions.removeOfflineUserSession(realm, item);
+            stage = OwnedRevocationFactory.FailureStage.EVENT_AUTH_NOTE;
             if (authSession != null && authSession.getAuthenticatedUser() != null
                     && user.getId().equals(authSession.getAuthenticatedUser().getId())) {
                 // Native completion must not attach a replacement SSO session
@@ -123,6 +132,7 @@ public final class OwnedRevocationListener implements EventListenerProvider {
         } catch (Throwable ignored) {
             // EventBuilder swallows listener exceptions: mark the issuer transaction explicitly.
             session.getTransactionManager().setRollbackOnly();
+            counters.failed(stage);
             throw failure();
         }
     }
@@ -189,15 +199,19 @@ public final class OwnedRevocationListener implements EventListenerProvider {
         @Override public void setRollbackOnly() { rollback = true; }
         @Override public void rollback() { active = false; }
         @Override public void commit() {
+            OwnedRevocationFactory.FailureStage stage = OwnedRevocationFactory.FailureStage.PREPARE_OWNERSHIP;
             try {
                 if (!active || rollback) throw failure();
                 ownedRealm(realmId);
+                stage = OwnedRevocationFactory.FailureStage.PREPARE_POLICY;
                 String phase = faultPhase(realm);
                 if (!java.util.Objects.equals(phase, expectedPhase)) throw failure();
                 // Native session prepare has already flushed event-time queues.
                 // Only ownership/policy rechecks and pending-root cleanup belong here.
+                stage = OwnedRevocationFactory.FailureStage.PREPARE_ROOTS;
                 authentication.removeRootAuthenticationSessionsByAuthenticatedUser(realm, user, null);
                 if ("after_remove".equals(phase)) {
+                    stage = OwnedRevocationFactory.FailureStage.INTENTIONAL_AFTER_REMOVE;
                     counters.reached(false);
                     throw failure();
                 }
@@ -205,6 +219,7 @@ public final class OwnedRevocationListener implements EventListenerProvider {
             } catch (Throwable ignored) {
                 rollback = true;
                 session.getTransactionManager().setRollbackOnly();
+                counters.failed(stage);
                 throw failure();
             }
         }
