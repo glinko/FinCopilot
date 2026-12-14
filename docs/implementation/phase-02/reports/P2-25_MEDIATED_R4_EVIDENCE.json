@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "source_binding": {
+    "source_commit": "0b9f0fa381c3f89cb47849873f07c36f57e02ce4",
+    "source_digest": "80f08af8a9da6ae8038cb22025e7292cf5b99123ce3d3490699802e6db74564c"
+  },
+  "scope": "Quiltt origin integration: current-source static/unit checks; failed full DB regression retained",
+  "complete_task": false,
+  "native_stages": [
+    {
+      "name": "python",
+      "exit_code": 0,
+      "seconds": 198.667,
+      "log_sha256": "ce74553f9547194c5509b27eadd1698d3740421706a880b754398b09a1bd1b93"
+    },
+    {
+      "name": "openapi",
+      "exit_code": 0,
+      "seconds": 4.628,
+      "log_sha256": "d07ba1426bb67244afd5aba859bd68e5f53e0861d5974b314ca83318b07abbf3"
+    },
+    {
+      "name": "browser-contracts",
+      "exit_code": 0,
+      "seconds": 0.215,
+      "log_sha256": "65ac692e3fb76aa75c3f9ceecdb2c3dff2d63574dff8288524133ff39b7f75c3"
+    },
+    {
+      "name": "backend",
+      "exit_code": 1,
+      "seconds": 965.265,
+      "log_sha256": "743ae40a182eebe5f684ca440bbe2fde6a7bb5279cb44923acbded3326f66b51"
+    }
+  ],
+  "unit": {
+    "cases": 2329,
+    "skipped": 0,
+    "xml_sha256": "db2358bcb3a3f012fd96f2d762faf48afdae1601900ed7362e581e4eed9a4243",
+    "identities_sha256": "dd9e61e9bd073e951ac67778369d9e284a0e04a4adcde311cd7cf0472c60d2d9",
+    "strict_profile_validated": true,
+    "diagnostics_retained": false
+  },
+  "backend_current": {
+    "passed": 333,
+    "permitted_broker_skips": 9,
+    "failed": 1,
+    "failed_case": "test_finance.test_retries_concurrent_imports_and_external_namespaces",
+    "category": "QueuePool checkout 0.50s exceeded with size3 overflow0",
+    "sql_timeouts_changed": false,
+    "full_regression_passed": false
+  },
+  "hosted_profile_created": false,
+  "direct_cleanup_hold_cleared": false,
+  "load_tests": "deferred",
+  "cache_headroom": {
+    "selected_reclaimable_nonshared_cache_records": 45,
+    "exit_code": 0,
+    "images_unchanged": true,
+    "containers_unchanged": true,
+    "volumes_unchanged": true,
+    "free_before_bytes": 1465757696,
+    "free_after_bytes": 3313876992
+  }
+}

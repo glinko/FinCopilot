@@ -2060,6 +2060,7 @@ MINIMUM_CASES = {
     "backend-task-checks": len(TASK_CHECK_IDENTITIES),
     "backend-contributions": len(CONTRIBUTION_BATCH_IDENTITIES),
     "backend-rebuilds": len(REBUILD_DIAGNOSTIC_IDENTITIES),
+    "backend-quiltt-origin": len(QUILTT_ORIGIN_IDENTITIES),
     "workers-task-checks": len(WORKER_TASK_CHECK_IDENTITIES),
     "workers": 128,
     "backend-clean": 1,
@@ -2124,6 +2125,8 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
             if profile == "backend-golden"
             else {PRIVACY_RESTORE}
             if profile == "backend-privacy-restore"
+            else QUILTT_ORIGIN_IDENTITIES
+            if profile == "backend-quiltt-origin"
             else set()
         )
     )

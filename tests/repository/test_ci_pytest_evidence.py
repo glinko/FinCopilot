@@ -46,6 +46,8 @@ class PytestEvidence(unittest.TestCase):
             required = GUARD.CONTRIBUTION_BATCH_IDENTITIES
         if profile == "backend-rebuilds":
             required = GUARD.REBUILD_DIAGNOSTIC_IDENTITIES
+        if profile == "backend-quiltt-origin":
+            required = GUARD.QUILTT_ORIGIN_IDENTITIES
         prefix = (
             "tests.backend.unit.test_fixture"
             if profile == "unit"
@@ -184,6 +186,32 @@ class PytestEvidence(unittest.TestCase):
                         classname="tests.backend.integration.test_fixture",
                         name="test_extra",
                     )
+                suite.set("tests", str(len(suite)))
+                self.write(suite)
+                with self.assertRaises(ValueError):
+                    GUARD.validate(self.report, profile)
+
+    def test_quiltt_origin_profile_requires_all_real_sql_cases_with_no_omissions(self):
+        profile = "backend-quiltt-origin"
+        self.write(self.fixture(profile))
+        self.assertEqual(GUARD.validate(self.report, profile), (34, 0))
+        with self.assertRaises(ValueError):
+            GUARD.validate(self.report, "backend-current")
+        for kind in ("missing", "substituted", "skipped", "failed"):
+            with self.subTest(kind=kind):
+                suite = self.fixture(profile)
+                if kind == "missing":
+                    suite.remove(suite[-1])
+                elif kind == "substituted":
+                    suite[0].set("name", "test_unrelated")
+                elif kind == "skipped":
+                    ET.SubElement(
+                        suite[0], "skipped", type="pytest.skip", message=GUARD.WORKER_REASON
+                    )
+                    suite.set("skipped", "1")
+                else:
+                    ET.SubElement(suite[0], "failure")
+                    suite.set("failures", "1")
                 suite.set("tests", str(len(suite)))
                 self.write(suite)
                 with self.assertRaises(ValueError):

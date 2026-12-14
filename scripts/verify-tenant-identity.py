@@ -9,18 +9,22 @@ never logs or recordings.
 
 import argparse
 import copy
+import hashlib
 import importlib.util
 import json
 import os
 import re
 import secrets
+import select
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import time
+from contextlib import nullcontext
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 SPEC = importlib.util.spec_from_file_location("stack", Path(__file__).with_name("dev-stack.py"))
 S = importlib.util.module_from_spec(SPEC)
@@ -254,7 +258,513 @@ def issuer_logging_environment(capture_delivery=False):
     return {"KC_LOG_LEVEL": "INFO,org.keycloak.events:OFF"} if capture_delivery else {}
 
 
-def main(capture_delivery=False):
+def hosted_module():
+    definition = importlib.util.spec_from_file_location(
+        "quiltt_hosted_fixture", Path(__file__).with_name("quiltt-hosted-fixture.py")
+    )
+    value = importlib.util.module_from_spec(definition)
+    definition.loader.exec_module(value)
+    return value
+
+
+def hosted_command(value):
+    if (
+        not isinstance(value, dict)
+        or set(value) != {"op"}
+        or type(value["op"]) is not str
+        or value["op"] not in {"enroll", "arm", "status", "cleanup", "abort"}
+    ):
+        raise S.StackError("Invalid hosted fixture command")
+    return value["op"]
+
+
+def hosted_service_configuration(services, fixture):
+    """Only this explicitly selected carrier obtains egress and retained storage."""
+    postgres = services["postgres"]
+    postgres.pop("tmpfs", None)
+    postgres["volumes"] = [
+        *postgres.get("volumes", []),
+        {
+            "type": "bind",
+            "source": str(fixture.postgres_data_path),
+            "target": "/var/lib/postgresql/data",
+        },
+    ]
+    api = services["api"]
+    api["networks"] = ["private", "loopback"]
+    api["environment"]["FINCOPILOT_SANDBOX_CONNECTOR_FILE"] = (
+        "/run/secrets/quiltt-connector.private.json"
+    )
+    api["volumes"].append(
+        {
+            "type": "bind",
+            "source": str(fixture.descriptor_path),
+            "target": "/run/secrets/quiltt-connector.private.json",
+            "read_only": True,
+        }
+    )
+    api["volumes"].append(
+        {
+            "type": "bind",
+            "source": str(fixture.directory / "privacy-native"),
+            "target": "/tmp/privacy-native",
+        }
+    )
+    # Reopening a retained fixture must never generate a fresh suppression head.
+    replacements = (
+        ("root.mkdir(mode=0o700)", "root.mkdir(mode=0o700,exist_ok=True)"),
+        (
+            "for name in ('journal','operator'): (root/name).mkdir(mode=0o700)",
+            "for name in ('journal','operator'): (root/name).mkdir(mode=0o700,exist_ok=True)",
+        ),
+        (
+            "path.write_text(json.dumps(",
+            "assert path.exists() or os.environ.get('FINCOPILOT_HOSTED_PRIVACY_REQUIRED')!='1'\nif not path.exists():\n path.write_text(json.dumps(",
+        ),
+        (
+            "path.chmod(0o600);SuppressionJournal(load_control(path)).initialize_for_operator()",
+            " path.chmod(0o600);SuppressionJournal(load_control(path)).initialize_for_operator()\n"
+            "else:\n control=load_control(path)\n assert control.instance_id==os.environ['FINCOPILOT_INSTANCE_ID']",
+        ),
+    )
+    source = api["command"][2]
+    for before, after in replacements:
+        if source.count(before) != 1:
+            raise S.StackError("Owned hosted privacy startup source changed")
+        source = source.replace(before, after, 1)
+    compile(source, "owned-hosted-privacy", "exec")
+    api["command"][2] = source
+
+
+HOSTED_SESSION_CLEANUP = """
+import asyncio,json,sys
+from sqlalchemy.ext.asyncio import async_sessionmaker
+from fincopilot_api.database import create_database,database_ready
+from fincopilot_api.settings import load_settings
+from fincopilot_api.sandbox_connector import SandboxConnector,load_connector_config
+async def run():
+ settings=load_settings();p=json.loads(sys.stdin.read(256))
+ assert set(p)=={'nonce'} and settings.app_env=='development' and settings.data_mode=='synthetic' and settings.instance_id==p['nonce']
+ engine=create_database(settings);service=None
+ try:
+  assert await database_ready(engine,p['nonce'])
+  service=SandboxConnector(async_sessionmaker(engine,expire_on_commit=False),load_connector_config(settings.sandbox_connector_file))
+  await service.cleanup()
+ finally:
+  if service is not None:
+   await service.reader.aclose();await service.port.aclose()
+  await engine.dispose()
+try:asyncio.run(run())
+except Exception:raise SystemExit('Owned hosted session cleanup unavailable') from None
+print('ok')
+"""
+
+
+class HostedControl:
+    """Fixed operator fixture operations; genuine login and connect stay in the UI."""
+
+    def __init__(self, fixture, module, compose, ownership, nonce, subject, configuration_id):
+        if not re.fullmatch(r"[a-f0-9]{32}", nonce):
+            raise S.StackError("Invalid owned hosted nonce")
+        self.fixture, self.module, self.compose = fixture, module, compose
+        self.ownership, self.nonce, self.subject = ownership, nonce, None
+        self.configuration_id = str(UUID(configuration_id))
+        self.configuration = None
+        self.actor = self.workspace = None
+
+    def db(self, statement):
+        self.ownership()
+        guard = (
+            "DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM infra.environment_guard WHERE environment='development' AND data_mode='synthetic' AND project='fincopilot-dev' AND instance_id='"
+            + self.nonce
+            + "') THEN RAISE EXCEPTION 'Fixture denied';END IF;END $$;"
+        )
+        try:
+            return json.loads(
+                self.compose(
+                    "exec",
+                    "-T",
+                    "postgres",
+                    "psql",
+                    "-U",
+                    "fincopilot_migrator",
+                    "-d",
+                    "fincopilot_demo",
+                    "-XAtq",
+                    "-v",
+                    "ON_ERROR_STOP=1",
+                    "-v",
+                    "VERBOSITY=sqlstate",
+                    stdin="BEGIN;" + guard + statement + "COMMIT;",
+                ).strip()
+            )
+        except Exception:
+            raise S.StackError("Owned hosted database operation unavailable") from None
+
+    def bootstrap(self, assign_api_owner):
+        existing = self.db(
+            "SELECT to_jsonb(count(*)) FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev';"
+        )
+        if type(existing) is not int or existing != 0:
+            raise S.StackError("Owned hosted issuer must have no pre-enrolled application users")
+        tenant = self.db("SELECT to_jsonb(id::text) FROM app.tenants WHERE slug='fincopilot';")
+        tenant = str(UUID(tenant))
+        self.fixture.configure(tenant, self.configuration_id, "p225_hosted", assign_api_owner)
+        self.configuration = self.fixture.operator_configuration()
+        capability = hashlib.sha256(self.configuration["cleanup_key"].encode()).hexdigest()
+        self.db(
+            "INSERT INTO app.provider_configurations(id,tenant_id,adapter,environment,configuration_ref,status,expected_connectivity_origin) VALUES('"
+            + self.configuration_id
+            + "','"
+            + tenant
+            + "','quiltt','sandbox','p225_hosted','disabled','plaid');"
+            + "INSERT INTO app.sandbox_connector_controls(tenant_id,configuration_id,capability_digest) VALUES('"
+            + tenant
+            + "','"
+            + self.configuration_id
+            + "','"
+            + capability
+            + "');SELECT 'true'::jsonb;"
+        )
+
+    def actor_identity(self):
+        selector = " AND id='" + self.actor + "'" if self.actor is not None else ""
+        rows = self.db(
+            "SELECT COALESCE(jsonb_agg(jsonb_build_object('id',u.id,'subject',u.oidc_subject)),'[]') FROM (SELECT id,oidc_subject FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev'"
+            + selector
+            + " LIMIT 2) u;"
+        )
+        if (
+            not isinstance(rows, list)
+            or len(rows) != 1
+            or not isinstance(rows[0], dict)
+            or set(rows[0]) != {"id", "subject"}
+        ):
+            raise S.StackError("Exactly one genuine isolated login is required")
+        subject = rows[0]["subject"]
+        if (
+            not isinstance(subject, str)
+            or not 1 <= len(subject) <= 512
+            or (self.subject is not None and subject != self.subject)
+        ):
+            raise S.StackError("Owned hosted identity binding changed")
+        self._candidate_subject = subject
+        return str(UUID(rows[0]["id"]))
+
+    def enroll(self):
+        actor = self.actor_identity()  # Only a principal already created by genuine BFF login.
+        tenant = self.configuration["tenant_id"]
+        self.db(
+            "INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES('"
+            + tenant
+            + "','"
+            + actor
+            + "','tenant_user') ON CONFLICT DO NOTHING;SELECT 'true'::jsonb;"
+        )
+        self.actor, self.subject = actor, self._candidate_subject
+        return {"phase": "create_owned_workspace", "enrolled": True}
+
+    def arm(self):
+        actor, tenant = self.actor_identity(), self.configuration["tenant_id"]
+        rows = self.db(
+            "SELECT COALESCE(jsonb_agg(w.id::text),'[]') FROM app.workspaces w JOIN app.memberships m ON m.tenant_id=w.tenant_id AND m.workspace_id=w.id WHERE w.tenant_id='"
+            + tenant
+            + "' AND w.owner_user_id='"
+            + actor
+            + "' AND m.user_id='"
+            + actor
+            + "' AND m.role='Owner';"
+        )
+        if not isinstance(rows, list) or len(rows) != 1:
+            raise S.StackError("Create exactly one owned workspace before hosted connection")
+        workspace = str(UUID(rows[0]))
+        self.fixture.arm(actor, workspace)  # Durable retention fence BEFORE enabling reservation.
+        activated = self.db(
+            "WITH changed AS (UPDATE app.provider_configurations SET status='active',generation=generation+1 WHERE id='"
+            + self.configuration_id
+            + "' AND status='disabled' RETURNING id) SELECT to_jsonb(count(*)=1) FROM changed;"
+        )
+        if activated is not True:
+            raise S.StackError("Owned hosted configuration could not be activated")
+        self.actor, self.workspace = actor, workspace
+        return {"phase": "connect_ready", "expected_connectivity_origin": "PLAID"}
+
+    def projection(self):
+        count = self.db(
+            "SELECT to_jsonb(count(*)) FROM app.provider_profile_contexts WHERE tenant_id='"
+            + self.configuration["tenant_id"]
+            + "' AND configuration_id='"
+            + self.configuration_id
+            + "';"
+        )
+        if type(count) is not int or count not in (0, 1):
+            raise S.StackError("Owned hosted Profile inventory is ambiguous")
+        rows = self.db(
+            "SELECT COALESCE(jsonb_agg(jsonb_build_object('tenant_id',c.tenant_id,'configuration_id',c.configuration_id,'actor_id',c.actor_user_id,'workspace_id',s.workspace_id,'context_id',c.id,'request_id',c.request_id,'remote_uuid',c.remote_uuid,'remote_id',p.external_id)),'[]') FROM app.provider_profile_contexts c LEFT JOIN app.provider_profile_scopes s ON s.tenant_id=c.tenant_id AND s.context_id=c.id LEFT JOIN app.provider_profiles p ON p.tenant_id=c.tenant_id AND p.id=c.profile_id WHERE c.configuration_id='"
+            + self.configuration_id
+            + "';"
+        )
+        if not isinstance(rows, list) or len(rows) != count:
+            raise S.StackError("Owned hosted Profile inventory is ambiguous")
+        if rows:
+            if rows[0].get("workspace_id") is None:
+                raise S.StackError("Owned hosted Profile scope cannot be reconciled")
+            self.fixture.record_profile(rows[0])
+        return rows
+
+    def status(self):
+        rows = self.projection()
+        return {
+            "phase": "connection_observed" if rows else "awaiting_connection",
+            "profile_intents": len(rows),
+        }
+
+    def cleanup(self):
+        self.ownership()
+        self.compose("stop", "--timeout", "15", "gateway", "web", timeout=45)
+        self.db(
+            "UPDATE app.provider_configurations SET status='revoked',generation=generation+1 WHERE id='"
+            + self.configuration_id
+            + "' AND status<>'revoked';SELECT 'true'::jsonb;"
+        )
+        rows = self.projection()
+        for _ in range(3):
+            try:
+                self.compose(
+                    "exec",
+                    "-T",
+                    "api",
+                    "python",
+                    "-c",
+                    HOSTED_SESSION_CLEANUP,
+                    stdin=json.dumps({"nonce": self.nonce}),
+                    timeout=25,
+                )
+            except Exception:
+                return {"phase": "cleanup_pending", "cleanup": "pending"}
+            unresolved = self.db(
+                "SELECT to_jsonb(count(*)) FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.configuration_id='"
+                + self.configuration_id
+                + "' AND (s.cleanup_outcome IS NULL OR s.ciphertext IS NOT NULL);"
+            )
+            if type(unresolved) is not int:
+                raise S.StackError("Owned hosted session cleanup cannot be verified")
+            if unresolved == 0:
+                break
+            time.sleep(1)
+        result = self.fixture.cleanup(
+            self.module.ProfileCleanupPort(
+                self.configuration["provider"]["api_key"], self.configuration["environment_id"]
+            ),
+            sessions_revoked=unresolved == 0,
+            no_profile_confirmed=not rows,
+        )
+        return {
+            "phase": "cleanup_complete" if result == "clean" else "cleanup_pending",
+            "cleanup": result,
+        }
+
+    def dispatch(self, value):
+        operation = hosted_command(value)
+        if operation == "enroll":
+            return self.enroll()
+        if operation == "arm":
+            return self.arm()
+        if operation == "status":
+            return self.status()
+        if self.fixture.teardown_safe:
+            return {"phase": "cleanup_complete", "cleanup": "clean"}
+        return self.cleanup()
+
+
+def hosted_loop(control, handoff, *, reader=sys.stdin, clock=time.monotonic):
+    """Bounded private command pipe; no HTTP listener or provider automation."""
+    print("QUILTT_HOSTED " + json.dumps(handoff, sort_keys=True), flush=True)
+    deadline = clock() + 1800
+    while clock() < deadline:
+        if not select.select([reader], [], [], 5)[0]:
+            continue
+        raw = reader.readline(257)
+        if not raw or len(raw) > 256:
+            break
+        try:
+            operation = json.loads(raw)
+            result = control.dispatch(operation)
+        except Exception:
+            result = {"phase": "operation_unconfirmed"}
+        print("QUILTT_HOSTED " + json.dumps(result, sort_keys=True), flush=True)
+        if result.get("cleanup") == "clean":
+            return
+    # EOF/timeout is never permission to discard the only intent or claim cleanup.
+
+
+def hosted_dispose(fixture):
+    """Discard only a reconciled run; privileged files are restricted to this fence."""
+    if not fixture.teardown_safe:
+        raise S.StackError("Owned hosted journal must be retained")
+    path = fixture.directory
+    if (
+        path.parent != (S.ROOT.parent / "deployment-records" / "p225-hosted").resolve()
+        or path.name != "quiltt-hosted-" + fixture.nonce
+        or path.is_symlink()
+    ):
+        raise S.StackError("Owned hosted disposal path denied")
+    # PG and API write as their container UIDs. The checked run directory is the
+    # only deletion target; rmtree's descriptor-based traversal rejects symlinks.
+    result = subprocess.run(
+        [
+            "sudo",
+            "-n",
+            "python3",
+            "-c",
+            "import os,stat,sys,shutil;from pathlib import Path;"
+            "p=Path(sys.argv[1]);s=p.lstat();"
+            "assert p.name=='quiltt-hosted-'+sys.argv[2] and stat.S_ISDIR(s.st_mode) and stat.S_IMODE(s.st_mode)==448 and s.st_uid==int(sys.argv[3]);"
+            "assert shutil.rmtree.avoids_symlink_attacks;shutil.rmtree(p)",
+            str(path),
+            fixture.nonce,
+            str(os.getuid()),
+        ],
+        capture_output=True,
+    )
+    if result.returncode or path.exists():
+        raise S.StackError("Owned hosted local cleanup incomplete")
+
+
+def hosted_recover(run_directory):
+    """Cleanup only: never launch the UI, reactivate configuration or create a Profile."""
+    module = hosted_module()
+    revision = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=S.ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    fixture = module.HostedFixture.open(Path(run_directory), expected_source_revision=revision)
+    if fixture.directory.parent != (S.ROOT.parent / "deployment-records" / "p225-hosted").resolve():
+        raise S.StackError("Owned hosted recovery directory denied")
+    private = fixture.directory
+    runtime = module.read_private(private / "runtime.private.json")
+    if (
+        set(runtime) != {"subject", "configuration_id", "project"}
+        or runtime["project"] != "fincopilot-p225-" + fixture.nonce[:12]
+    ):
+        raise S.StackError("Owned hosted recovery metadata denied")
+    values = {}
+    env_path = private / "synthetic.env"
+    info = env_path.lstat()
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_uid != os.getuid()
+        or stat.S_IMODE(info.st_mode) != 0o600
+        or info.st_size > 8192
+    ):
+        raise S.StackError("Owned hosted environment unavailable")
+    for line in env_path.read_text().splitlines():
+        key, separator, value = line.partition("=")
+        if not separator or key in values:
+            raise S.StackError("Owned hosted environment unavailable")
+        values[key] = value
+    if (
+        set(values) != {"APP_ENV", "DATA_MODE", "FINCOPILOT_INSTANCE_ID", *S.PASSWORDS}
+        or values["APP_ENV"] != "development"
+        or values["DATA_MODE"] != "synthetic"
+        or values["FINCOPILOT_INSTANCE_ID"] != fixture.nonce
+        or any(not re.fullmatch(r"[a-f0-9]{64}", values[k]) for k in S.PASSWORDS)
+    ):
+        raise S.StackError("Owned hosted environment unavailable")
+    project = runtime["project"]
+
+    def compose(*args, timeout=60, stdin=None):
+        try:
+            return S.docker(
+                "compose",
+                "--project-name",
+                project,
+                "--env-file",
+                str(env_path),
+                "-f",
+                str(private / "compose.json"),
+                *args,
+                values=values,
+                timeout=timeout,
+                stdin=stdin,
+            )
+        except Exception:
+            raise S.StackError("Owned hosted recovery operation unavailable") from None
+
+    def ownership():
+        ids = S.docker(
+            "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project
+        ).split()
+        if not ids:
+            raise S.StackError("Owned hosted recovery containers unavailable")
+        if any(
+            row["Config"]["Labels"].get("cv.fincopilot.test-run") != fixture.nonce
+            for row in json.loads(S.docker("inspect", *ids))
+        ):
+            raise S.StackError("Owned hosted recovery container mismatch")
+
+    ownership()
+    control = HostedControl(
+        fixture,
+        module,
+        compose,
+        ownership,
+        fixture.nonce,
+        runtime["subject"],
+        runtime["configuration_id"],
+    )
+    control.configuration = fixture.operator_configuration()
+    try:
+        # Stop inbound requests first. Start only SQL, disable acquisition durably,
+        # then allow the cleanup-only API process to access retained session escrow.
+        compose("stop", "--timeout", "15", "gateway", "web", "api", timeout=60)
+        compose("up", "-d", "--wait", "--wait-timeout", "90", "postgres", "redis", timeout=120)
+        control.db(
+            "UPDATE app.provider_configurations SET status='revoked',generation=generation+1 WHERE id='"
+            + control.configuration_id
+            + "' AND status<>'revoked';SELECT 'true'::jsonb;"
+        )
+        config = module.read_private(private / "compose.json")
+        config["services"]["api"]["environment"]["FINCOPILOT_HOSTED_PRIVACY_REQUIRED"] = "1"
+        temporary = private / "compose-recovery.private.json"
+        module.write_private(temporary, config)
+        temporary.replace(private / "compose.json")
+        compose("up", "-d", "--no-deps", "api", timeout=60)
+        result = (
+            control.cleanup()
+            if not fixture.teardown_safe
+            else {"phase": "cleanup_complete", "cleanup": "clean"}
+        )
+        print("QUILTT_HOSTED " + json.dumps(result, sort_keys=True), flush=True)
+        if fixture.teardown_safe:
+            compose("down", "--timeout", "15", timeout=60)
+            if S.docker(
+                "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project
+            ).strip():
+                raise S.StackError("Owned hosted container cleanup incomplete")
+    finally:
+        if not fixture.teardown_safe:
+            compose("stop", "--timeout", "15", timeout=60)
+    if not fixture.teardown_safe:
+        raise S.StackError("Owned hosted cleanup pending; private SQL and keys retained")
+    hosted_dispose(fixture)
+
+
+def main(capture_delivery=False, hosted_run_dir=None):
+    if capture_delivery and hosted_run_dir is not None:
+        raise S.StackError("Hosted provider and identity capture are separate fixture modes")
+    fixture = module = None
+    if hosted_run_dir is not None:
+        module = hosted_module()
+        revision = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=S.ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        fixture = module.HostedFixture.open(Path(hosted_run_dir), expected_source_revision=revision)
+        if (
+            fixture.directory.parent
+            != (S.ROOT.parent / "deployment-records" / "p225-hosted").resolve()
+            or not fixture.teardown_safe
+        ):
+            raise S.StackError("Hosted fixture requires its owned prepared run directory")
     syntax = subprocess.run(
         ["node", "--check", "apps/web/tests/tenant-identity.mjs"],
         cwd=S.ROOT,
@@ -265,8 +775,8 @@ def main(capture_delivery=False):
         raise S.StackError("Hosted browser script syntax check failed before resources.")
     if shutil.disk_usage("/").free < 2 * 1024**3:
         raise S.StackError("Insufficient compact-VM disk headroom for isolated identity review.")
-    nonce = secrets.token_hex(16)
-    project = "fincopilot-p005-" + nonce[:12]
+    nonce = fixture.nonce if fixture else secrets.token_hex(16)
+    project = ("fincopilot-p225-" if fixture else "fincopilot-p005-") + nonce[:12]
     values = {
         "APP_ENV": "development",
         "DATA_MODE": "synthetic",
@@ -274,7 +784,12 @@ def main(capture_delivery=False):
         **{key: secrets.token_hex(32) for key in S.PASSWORDS},
     }
     directory = S.ROOT.parent / "deployment-records"
-    with tempfile.TemporaryDirectory(prefix="p005-review-", dir=directory) as private:
+    lifetime = (
+        nullcontext(fixture.directory)
+        if fixture
+        else tempfile.TemporaryDirectory(prefix="p005-review-", dir=directory)
+    )
+    with lifetime as private:
         private = Path(private)
         env_file = private / "synthetic.env"
         with os.fdopen(
@@ -513,6 +1028,16 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 "loopback": {"internal": False, "labels": labels},
             },
         }
+        if fixture:
+            fixture.postgres_data_path.mkdir(mode=0o700)
+            privacy = private / "privacy-native"
+            privacy.mkdir(mode=0o700)
+            result = subprocess.run(
+                ["sudo", "-n", "chown", "10001:10001", "--", str(privacy)], capture_output=True
+            )
+            if result.returncode:
+                raise S.StackError("Owned hosted private storage preparation unavailable")
+            hosted_service_configuration(services, fixture)
         compose_file = private / "compose.json"
         compose_file.write_text(json.dumps(config))
         compose_file.chmod(0o600)
@@ -559,7 +1084,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         )
         build_review_image("api", values)
         build_review_image("web", values)
-        capture = None
+        capture = hosted = None
         try:
             if capture_delivery:
                 spec = importlib.util.spec_from_file_location(
@@ -610,6 +1135,30 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     timeout=120,
                 )
                 compose("run", "--rm", "--no-deps", "migrate", timeout=60)
+                if fixture:
+
+                    def assign_api_owner(path):
+                        if path != fixture.descriptor_path or path.is_symlink():
+                            raise S.StackError("Owned hosted descriptor path denied")
+                        result = subprocess.run(
+                            ["sudo", "-n", "chown", "10001:10001", "--", str(path)],
+                            capture_output=True,
+                        )
+                        if result.returncode:
+                            raise S.StackError("Owned hosted descriptor ownership unavailable")
+
+                    hosted = HostedControl(
+                        fixture, module, compose, ownership, nonce, subject, str(uuid4())
+                    )
+                    hosted.bootstrap(assign_api_owner)
+                    module.write_private(
+                        private / "runtime.private.json",
+                        {
+                            "subject": subject,
+                            "configuration_id": hosted.configuration_id,
+                            "project": project,
+                        },
+                    )
                 compose(
                     "up",
                     "-d",
@@ -654,6 +1203,18 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 for p in ports
             ):
                 raise S.StackError("Refused: invalid isolated identity loopback binding.")
+            if hosted:
+                hosted_loop(
+                    hosted,
+                    {
+                        "phase": "register_and_login_required",
+                        "web_binding": ports[0],
+                        "issuer_binding": ports[1],
+                        "run_directory": str(private),
+                        "expected_connectivity_origin": "PLAID",
+                    },
+                )
+                return
             control = private / "control.py"
             # Test-only operator control, guarded by exact project/nonce at every call.
             control.write_text(
@@ -937,12 +1498,29 @@ print('ok')
                     + json.dumps(capture.log_findings(), sort_keys=True),
                     flush=True,
                 )
+            if fixture and not fixture.teardown_safe:
+                try:
+                    hosted.cleanup()
+                except Exception:
+                    pass
+                if not fixture.teardown_safe:
+                    ownership()
+                    try:
+                        compose("stop", "--timeout", "15", timeout=60)
+                    except Exception:
+                        pass  # A failed stop never authorizes deleting sole recovery state.
+                    print('QUILTT_HOSTED {"phase":"cleanup_pending","retained":true}', flush=True)
+                    raise S.StackError(
+                        "Owned hosted cleanup pending; private SQL and keys retained"
+                    ) from None
             ownership()
             compose("down", "--timeout", "15", timeout=60)
             if S.docker(
                 "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project
             ).strip():
                 raise S.StackError("Isolated identity cleanup incomplete.")
+            if fixture:
+                hosted_dispose(fixture)
             print(
                 "Removed only disposable identity resources; shared realm/users/DB/runtime untouched.",
                 flush=True,
@@ -958,6 +1536,16 @@ if __name__ == "__main__":
         action="store_true",
         help="Approved private capture fixture; no external delivery",
     )
+    parser.add_argument(
+        "--quiltt-hosted-run-dir",
+        type=Path,
+        help="Owned prepared private Quiltt carrier directory; interactive operator pipe",
+    )
+    parser.add_argument(
+        "--quiltt-hosted-cleanup",
+        type=Path,
+        help="Cleanup only an exact retained owned Quiltt carrier",
+    )
     arguments = parser.parse_args()
     try:
         import fcntl
@@ -969,7 +1557,15 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            main(capture_delivery=arguments.capture_delivery)
+            if arguments.quiltt_hosted_cleanup:
+                if arguments.capture_delivery or arguments.quiltt_hosted_run_dir:
+                    raise S.StackError("Hosted cleanup is an exclusive fixture operation")
+                hosted_recover(arguments.quiltt_hosted_cleanup)
+            else:
+                main(
+                    capture_delivery=arguments.capture_delivery,
+                    hosted_run_dir=arguments.quiltt_hosted_run_dir,
+                )
     except S.StackError as error:
         raise SystemExit(str(error)) from None
     except Exception:

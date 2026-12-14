@@ -154,3 +154,10 @@ Client ID/Secret fields; actual supplied-key use remains unverified. No credenti
 was entered. Further activation/configuration, whole fresh owned Profile and actual
 SDK/backend/import/cleanup evidence remain required. Direct held diagnostic cleanup
 is neither cleared nor implied by this separate route.
+
+
+Compatibility detail from actual native regression: historical bindings for the
+Mock adapter in synthetic mode can have nullable connectivity_origin. Only that
+verified Mock/synthetic namespace, with expected=mock and NULL|mock binding, is
+read as mock without rewriting history. Quiltt/Sandbox NULL, foreign or mismatched
+origin remains denied. No similar inference applies to a Plaid source.

@@ -217,3 +217,22 @@ issuance/escrow/cleanup; the legacy empty_verified_at column denotes whole-inven
 readiness for repair, not emptiness. Repair cancellation does not revoke the
 populated Profile. Apply current source generations and avoid replacing identity
 when the vendor reconnect flow returns a different connection/account ID.
+
+
+## P2-25 configured Quiltt upstream (2026-12-13)
+
+The current protected provider descriptor accepts
+`provider.expected_connectivity_origin`: `MOCK` (legacy default) or `PLAID`.
+The matching provider configuration / server-owned receipt / canonical binding
+must agree under additive0054. Use a distinct immutable configuration for a
+Plaid source; do not relabel an existing Mock binding. Browser Start only pins
+the displayed choice and never provides origin proof. Old clients omitting the
+field retain Mock behavior; they cannot silently launch Plaid.
+
+A Plaid-only owned Sandbox Connector is published with required balances and
+transactions only. This is configuration evidence, not a hosted connection.
+Current source and actual evidence are in [P2-25 report](../implementation/phase-02/reports/P2-25_REPORT.md).
+The isolated live-test carrier and exact cleanup/recovery ordering are in
+[P2-25 hosted run](P2-25_HOSTED_SANDBOX_RUN.md); do not activate shared review,
+Production, another upstream, credential replacement or paid products from this
+paragraph. The separate direct Plaid cleanup hold remains in force.

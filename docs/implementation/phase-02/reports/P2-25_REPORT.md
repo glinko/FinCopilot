@@ -631,3 +631,97 @@ binding/config origin, retaining fail-closed NULL/foreign denial. Existing bank
 facts/bindings are not relabelled. R3 failed receipt is retained; updated source
 must run fresh native unit/database/worker regression. No passing SQL evidence
 is inherited across this change, and no shared schema/runtime was modified.
+
+
+### Actual hosted carrier preparation within this task
+
+Audit did not find a previously verified live BFF→Quiltt carrier. The P0 helper
+is a separate two-Profile Mock page; P1-05 explicitly retained live SDK/callback
+E2E as unverified. Reusing that probe would not satisfy the assigned hosted app
+journey. [Concrete run plan](../../../operations/P2-25_HOSTED_SANDBOX_RUN.md)
+reuses the current six-service isolated identity harness, genuine BFF/Owner/
+consent, actual pinned SDK panel and fixed Quiltt clients. Root reconciled its
+same-VM/ceiling, loopback-only forwarding, run-local native0600 Sandbox secret
+file and cleanup-bound recovery state as compatible authorized P2-25 testing.
+No new phase/ADR/independent step permission gate is invented. No shared review
+runtime/public ingress or Production is changed. Actual acquisition is ordered
+after verified source, custody and cleanup wiring. Code/tests for that narrow
+opt-in carrier are now coordinated with separate file owners; no new Profile has
+been created, and actual hosted/import/cleanup remains unverified.
+
+
+### Hosted custody review correction (no real Profile created)
+
+Root found a concrete first-review omission: a404 for a committed but uncertain
+create with no confirmed remote ID cannot establish that an in-flight POST will
+not complete. The new fixture helper now keeps that intent pending across reopen;
+only known/reconciled created identity plus actual404 can establish absence.
+Generic410 is not accepted as Profile-purge evidence. Two focused regression
+oracles were added; unknown-delete reconciliation never sends a second DELETE.
+Initial peer all-clear is superseded by this correction. Native positive file/
+restart tests and the integrated carrier still need verification before live use.
+
+
+### Native R4 and remaining full-regression result (source0b9f0fa)
+
+Full native Python CI passed198.667s, OpenAPI4.628s and browser contracts0.215s.
+The unchanged backend unit collection is2329 cases, zero native skips (XML is
+verified separately when retained). Full PostgreSQL current profile failed after
+333 passed and9 permitted broker-only skips: the existing eight-concurrent-import
+scenario hit QueuePool(size3,overflow0,checkout0.50s). No SQL error/timeout, changed
+financial assertion or duplicate fact was reported. The failing direct ledger
+import has no provider_source_binding, so the new source-origin helper is not on
+that path; a baseline timing cause is not claimed without reproduction. Full
+regression remains FAILED at that revision. No timeout/pool/SQL/scanner setting
+was changed, no case skipped, and no full-pass verdict is substituted.
+
+A dedicated `--quiltt-origin-checks`/`backend-quiltt-origin` profile now runs the
+34 exact new origin/pipeline cases plus existing Connector/discovery/lifecycle
+files on the same real restricted PostgreSQL. It requires every origin identity,
+rejects all skips/failures and preserves full-current/workers requirements. This
+is scoped task evidence, not a replacement for the failed full regression.
+
+### Hosted carrier source and resource preparation
+
+Implemented the opt-in existing identity carrier, protected fixture helper and
+cleanup-only recovery. Default identity/capture behavior remains separate. The
+new carrier's45 behavioral cases are explicitly executed by Python CI in addition
+to all prior repository/backend checks. Native run parent is
+`deployment-records/p225-hosted`0700; the shared records parent is0775 and is not
+silently chmodded. Descriptor, retained SQL data and privacy control/head/keys
+stay together until confirmed exact cleanup. Config starts disabled; genuine
+isolated registration/login must produce exactly one canonical issuer principal,
+then explicit fixture enrollment and actual UI-owned workspace precede durable
+arm and activation. No password is printed or copied into a browser handoff file.
+
+After build verification the VM had1.465GB free, below the unchanged2GiB identity
+carrier gate. A first conservative cache-filter attempt selected no useful
+records. The subsequent inspected exact-ID selector targeted45 reclaimable,
+nonshared regular build-cache records; no image/container/volume removal was
+issued. Free disk became3.313GB. Before/after image/container/volume inventories
+were identical for that successful cleanup; minimized receipt retained under
+`deployment-records/p225-cache-headroom-receipt.json`. No test limit was reduced.
+
+Root current-worktree focused operator/carrier/evidence run:101 passed,
+152 subtests, exit0/4.07s on Windows; platform-positive native custody remains
+required before secrets/acquisition. Ruff and diff checks pass. API/domain/web/
+client/OpenAPI inputs are unchanged from0b9f0fa; current operator edits are a
+separate source checkpoint. No actual Profile/session/connection or secret
+handoff has yet occurred. No push/merge/Actions/shared deployment/load test.
+
+
+### Operator carrier final local checkpoint
+
+Root independently ran the frozen fixture/carrier/evidence tests:101 passed,
+152 subtests/4.07s, exit0. All changed operator scripts passed Ruff and diff checks.
+The dedicated native parent is `deployment-records/p225-hosted`0700; shared records
+permissions remain unchanged. The actual user will register/sign in through the
+isolated issuer without a printed random password. Bootstrap requires no existing
+canonical issuer users; enrollment pins exactly one genuine canonical principal,
+then the UI creates its Owner workspace. Invalid/multiple/changing identities deny.
+Additional recovery review fixed count/projection disagreement: existing committed
+contexts cannot disappear merely because privacy removed their scope rows. Privacy
+startup rewrite is coupled to exact reviewed patterns and compiled, never silently
+resetting an existing control/head. Operator stdin permits fixed zero-argument
+operations only. Actual native run/source proof and real provider journey remain
+pending; no new Profile or secret transfer occurred during implementation.

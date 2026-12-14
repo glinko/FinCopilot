@@ -104,6 +104,17 @@ def python_checks() -> None:
         ("tests/infrastructure", "test_*.py"),
     ):
         run([sys.executable, "-m", "unittest", "discover", "-s", folder, "-p", pattern, "-v"])
+    run(
+        [
+            "uv",
+            "run",
+            "--frozen",
+            "--no-sync",
+            "pytest",
+            "-q",
+            "tests/repository/test_quiltt_hosted_carrier.py",
+        ]
+    )
     report = ROOT / "artifacts/ci-unit.xml"
     report.parent.mkdir(exist_ok=True)
     run(

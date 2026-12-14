@@ -29,6 +29,7 @@ def main(
     migration_checks=False,
     contribution_checks=False,
     rebuild_checks=False,
+    quiltt_origin_checks=False,
 ):
     selected_exports = (
         ("backend-task-checks",)
@@ -51,6 +52,8 @@ def main(
         selected_exports = ("backend-contributions",)
     if rebuild_checks:
         selected_exports = ("backend-rebuilds",)
+    if quiltt_origin_checks:
+        selected_exports = ("backend-quiltt-origin",)
     exporter = (
         EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, selected_exports)
         if evidence_dir is not None
@@ -210,6 +213,20 @@ def main(
         ]
     if migration_checks:
         profiles = profiles[2:]
+    if quiltt_origin_checks:
+        # Focused source-origin evidence only; never substitutes for full regression.
+        profiles = [
+            (
+                "quiltt-origin",
+                [
+                    "tests/backend/integration/test_quiltt_origin.py",
+                    "tests/backend/integration/test_quiltt_origin_pipeline.py",
+                    "tests/backend/integration/test_sandbox_connector.py",
+                    "tests/backend/integration/test_account_setup.py",
+                    "tests/backend/integration/test_connection_lifecycle.py",
+                ],
+            )
+        ]
     directory = STACK.ROOT.parent / "deployment-records"
     with tempfile.TemporaryDirectory(prefix="p003-test-", dir=directory) as private:
         env_file = Path(private) / ".env"
@@ -394,6 +411,7 @@ def main(
                     "task-checks",
                     "contributions",
                     "rebuilds",
+                    "quiltt-origin",
                 },
                 analytics=profiles[0][0] != "clean",
             )
@@ -476,6 +494,7 @@ def main(
                             "task-checks",
                             "contributions",
                             "rebuilds",
+                            "quiltt-origin",
                         }
                     )
                     ownership()
@@ -528,7 +547,14 @@ sys.exit(r.returncode)
                     repr(
                         "current"
                         if profile
-                        in {"golden", "privacy-restore", "task-checks", "contributions", "rebuilds"}
+                        in {
+                            "golden",
+                            "privacy-restore",
+                            "task-checks",
+                            "contributions",
+                            "rebuilds",
+                            "quiltt-origin",
+                        }
                         else profile
                     ),
                 )
@@ -851,6 +877,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Exact event/rebuild diagnostics only; requires --isolated-only; not full task evidence.",
     )
+    selection.add_argument(
+        "--quiltt-origin-checks",
+        action="store_true",
+        help="Focused Quiltt origin and connector SQL checks; requires --isolated-only; not full regression evidence.",
+    )
     parser.add_argument(
         "--evidence-dir",
         type=Path,
@@ -865,6 +896,8 @@ if __name__ == "__main__":
         parser.error("--contribution-checks requires --isolated-only")
     if arguments.rebuild_checks and not arguments.isolated_only:
         parser.error("--rebuild-checks requires --isolated-only")
+    if arguments.quiltt_origin_checks and not arguments.isolated_only:
+        parser.error("--quiltt-origin-checks requires --isolated-only")
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
         with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
@@ -881,6 +914,7 @@ if __name__ == "__main__":
                 migration_checks=arguments.migration_checks,
                 contribution_checks=arguments.contribution_checks,
                 rebuild_checks=arguments.rebuild_checks,
+                quiltt_origin_checks=arguments.quiltt_origin_checks,
             )
     except STACK.StackError as error:
         raise SystemExit(str(error))
