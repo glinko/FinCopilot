@@ -2,12 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   finishNativePasswordScreen,
+  createVerifiedCustomerCompletion,
+  completeEmailLifecycleProof,
+  customerEnrollmentOnly,
   lifecycleCaptureIds,
   readLifecycleIssuerState,
   submitLifecycleRegistration,
   submitNativePasswordAction,
   validateLifecycleContinuation,
   validateLifecycleFormAction,
+  validateCustomerEnrollmentProof,
+  verifyEmailLifecycle,
   waitLifecycleVerification,
 } from "../../apps/web/tests/identity-capture.mjs";
 
@@ -630,4 +635,310 @@ test("issuer state diagnostics preserve only presence/verification/count facts b
     "email lifecycle issuer state subject=present email=unverified local=absent memberships=multiple",
   );
   assert.equal(stages.join(" ").includes(captureId), false);
+});
+
+test("customer completion waits for genuine verified subject and fresh password identity, executes once, then requires cleanup", async () => {
+  const subject = "10000000-0000-4000-8000-000000000003",
+    local = "10000000-0000-4000-8000-000000000004",
+    run = "10000000-0000-4000-8000-000000000005";
+  const input = {
+    enrollment_run_id: run,
+    registration_password: password,
+    recovery_password: password + "new",
+  };
+  const actor = { ...captureActor },
+    events = [],
+    calls = [];
+  let state = {
+      subject,
+      email_verified: false,
+      local_user_id: null,
+      memberships: 0,
+    },
+    release;
+  const complete = createVerifiedCustomerCompletion({
+    input,
+    actor,
+    subject,
+    readState: () => ({ ...state }),
+    freshLogin: async (supplied) => {
+      assert.equal(supplied, password);
+      events.push("fresh_password_login");
+      return new Promise((resolve) => {
+        release = resolve;
+      });
+    },
+    onVerifiedCustomer: async (customer, actorHandle) => {
+      events.push("customer_callback");
+      calls.push({ customer, actorHandle });
+      assert.equal(Object.isFrozen(customer), true);
+    },
+  });
+  await assert.rejects(() => complete(), error);
+  assert.deepEqual(events, []);
+  assert.equal(calls.length, 0);
+  state.email_verified = true;
+  const pending = complete();
+  await Promise.resolve();
+  assert.deepEqual(events, ["fresh_password_login"]);
+  assert.equal(calls.length, 0);
+  await assert.rejects(() => complete(), error);
+  // The payload must retain the credentials and identifiers actually used at
+  // entry, even if an unrelated later lifecycle stage changes its input object.
+  input.registration_password = "changed-private-value";
+  actor.recipient = "changed@example.invalid";
+  state.local_user_id = local;
+  release(local);
+  assert.deepEqual(await pending, {
+    localUserId: local,
+    enrollmentCompleted: true,
+  });
+  assert.deepEqual(events, ["fresh_password_login", "customer_callback"]);
+  assert.deepEqual(calls, [
+    {
+      customer: {
+        run_id: run,
+        subject,
+        local_user_id: local,
+        recipient: captureActor.recipient,
+        password,
+      },
+      actorHandle: captureActor.actor_handle,
+    },
+  ]);
+  await assert.rejects(() => complete(), error);
+  assert.equal(calls.length, 1);
+});
+
+test("foreign fresh identity or uncleared enrollment membership cannot be acknowledged as completed", async () => {
+  const subject = "10000000-0000-4000-8000-000000000003",
+    local = "10000000-0000-4000-8000-000000000004",
+    foreign = "10000000-0000-4000-8000-000000000006";
+  for (const kind of [
+    "foreign_login",
+    "foreign_subject",
+    "uncleared_membership",
+  ]) {
+    let calls = 0;
+    const state = {
+      subject,
+      email_verified: true,
+      local_user_id: local,
+      memberships: 0,
+    };
+    const complete = createVerifiedCustomerCompletion({
+      input: { enrollment_run_id: captureId, registration_password: password },
+      actor: captureActor,
+      subject,
+      readState: () => ({ ...state }),
+      freshLogin: async () => {
+        if (kind === "foreign_subject") state.subject = foreign;
+        return kind === "foreign_login" ? foreign : local;
+      },
+      onVerifiedCustomer: async () => {
+        calls++;
+        state.memberships = 1;
+      },
+    });
+    await assert.rejects(() => complete(), error);
+    assert.equal(calls, kind === "uncleared_membership" ? 1 : 0);
+    await assert.rejects(() => complete(), error);
+    assert.equal(calls, kind === "uncleared_membership" ? 1 : 0);
+  }
+});
+
+test("unconfigured enrollment remains pending while normal fresh identity proof is preserved", async () => {
+  const subject = captureId,
+    local = "10000000-0000-4000-8000-000000000004";
+  let logins = 0;
+  const complete = createVerifiedCustomerCompletion({
+    input: { registration_password: password },
+    subject,
+    freshLogin: async (supplied) => {
+      assert.equal(supplied, password);
+      logins++;
+      return local;
+    },
+    readState: () => ({
+      subject,
+      local_user_id: local,
+      email_verified: true,
+      memberships: 0,
+    }),
+  });
+  assert.deepEqual(await complete(), {
+    localUserId: local,
+    enrollmentCompleted: false,
+  });
+  assert.equal(logins, 1);
+});
+
+test("customer-only flag is strictly optional boolean and requires an actual callback before any IO", async () => {
+  assert.equal(customerEnrollmentOnly({}), false);
+  assert.equal(
+    customerEnrollmentOnly({ customer_enrollment_only: false }),
+    false,
+  );
+  assert.equal(
+    customerEnrollmentOnly({ customer_enrollment_only: true }, async () => {}),
+    true,
+  );
+  for (const flag of [null, 1, "true", [], {}])
+    assert.throws(
+      () =>
+        customerEnrollmentOnly(
+          { customer_enrollment_only: flag },
+          async () => {},
+        ),
+      error,
+    );
+  for (const callback of [undefined, true, {}])
+    assert.throws(
+      () =>
+        customerEnrollmentOnly({ customer_enrollment_only: true }, callback),
+      error,
+    );
+  let io = 0;
+  const operations = {
+    context: async () => {
+      io++;
+      assert.fail("No IO before valid scope");
+    },
+    api: async () => {
+      io++;
+    },
+    origin: "http://localhost:13000",
+    issuer: "http://localhost:18080",
+    stage: () => {},
+  };
+  await assert.rejects(
+    () =>
+      verifyEmailLifecycle({
+        ...operations,
+        input: {
+          email_lifecycle: true,
+          customer_enrollment_only: true,
+          registration_password: password,
+        },
+      }),
+    error,
+  );
+  await assert.rejects(
+    () =>
+      verifyEmailLifecycle({
+        ...operations,
+        input: {
+          email_lifecycle: true,
+          customer_enrollment_only: false,
+          registration_password: password,
+        },
+        onVerifiedCustomer: async () => {},
+      }),
+    error,
+  );
+  assert.equal(io, 0);
+});
+
+test("narrow proof requires actual completed enrollment and never runs recovery or revocation", async () => {
+  let credentials = 0;
+  const proof = await completeEmailLifecycleProof({
+    customerOnly: true,
+    enrollmentCompleted: true,
+    credentials: async () => {
+      credentials++;
+      assert.fail("No credential experiment in P241-only");
+    },
+  });
+  assert.deepEqual(proof, {
+    passed: true,
+    scope: "owned-L1-email-signup-and-customer-enrollment",
+    email_verified: true,
+    password_set_after_verification: true,
+    signup_password_login: true,
+    immutable_identity_preserved: true,
+    enrollment: "verified-owned-fixture",
+    automatic_memberships: 0,
+    external_delivery_verified: false,
+    recovery: "not_executed",
+    revocation: "not_executed",
+    pending: ["P2-42-credential-recovery-and-revocation"],
+  });
+  assert.equal(credentials, 0);
+  for (const enrollmentCompleted of [false, 1, undefined])
+    await assert.rejects(
+      () =>
+        completeEmailLifecycleProof({
+          customerOnly: true,
+          enrollmentCompleted,
+          credentials: async () => {
+            credentials++;
+          },
+        }),
+      error,
+    );
+  assert.equal(credentials, 0);
+});
+
+test("full mode always executes its mandatory credential proof and preserves its failure", async () => {
+  const events = [],
+    original = Error("closed mandatory reset failure");
+  for (const enrollmentCompleted of [false, true]) {
+    const sentinel = { full_oracles: "executed", enrollmentCompleted };
+    assert.equal(
+      await completeEmailLifecycleProof({
+        customerOnly: false,
+        enrollmentCompleted,
+        credentials: async () => {
+          events.push("reset/rollback/contact");
+          return sentinel;
+        },
+      }),
+      sentinel,
+    );
+  }
+  assert.deepEqual(events, [
+    "reset/rollback/contact",
+    "reset/rollback/contact",
+  ]);
+  await assert.rejects(
+    () =>
+      completeEmailLifecycleProof({
+        customerOnly: false,
+        enrollmentCompleted: true,
+        credentials: async () => {
+          throw original;
+        },
+      }),
+    (value) => value === original,
+  );
+  await assert.rejects(
+    () =>
+      completeEmailLifecycleProof({
+        customerOnly: false,
+        enrollmentCompleted: true,
+      }),
+    error,
+  );
+});
+
+test("customer-only receipt cannot claim recovery, full revocation, external delivery or hide its pending step", async () => {
+  const proof = await completeEmailLifecycleProof({
+    customerOnly: true,
+    enrollmentCompleted: true,
+  });
+  for (const change of [
+    { recovery: "verified" },
+    { revocation: "verified" },
+    { external_delivery_verified: true },
+    { automatic_memberships: 1 },
+    { passed: 1 },
+    { scope: "owned-L1-email-password-probe" },
+    { pending: [] },
+    { credential_revocation: { passed: true } },
+    { token: "private-marker" },
+  ])
+    assert.throws(
+      () => validateCustomerEnrollmentProof({ ...proof, ...change }),
+      error,
+    );
 });

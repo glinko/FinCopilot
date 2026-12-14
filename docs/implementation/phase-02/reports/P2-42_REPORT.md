@@ -324,3 +324,31 @@ tests only and are not yet invoked by the native reset flow. Concurrency,
 restart/outage, complete notices and the full CR matrix remain explicitly open.
 Root combined focused checks537passed/3Windows POSIX-skips/236subtests and101Node
 contract cases pass; these local results are not added to native CI counts.
+
+### Native659a201 reset-form observation and native SSO branch
+
+The real run again reaches verified signup/password login/two independent
+pre-change sessions, then reports reset-form count0 immediately after the real
+forgot-password link. Capture/log cleanup and exact resource deletion pass.
+Pinned [ResetCredentialChooseUser](https://raw.githubusercontent.com/keycloak/keycloak/26.8.2/services/src/main/java/org/keycloak/authentication/authenticators/resetcred/ResetCredentialChooseUser.java)
+explicitly skips identifier choice for a valid existing issuer session;
+[ResetCredentialEmail](https://raw.githubusercontent.com/keycloak/keycloak/26.8.2/services/src/main/java/org/keycloak/authentication/authenticators/resetcred/ResetCredentialEmail.java)
+then sends its genuine signed recovery action. Requiring an identifier POST in
+this state is an incorrect carrier assumption. The compatible candidate accepts
+that native branch only after the fixed issuer page and the existing exact-actor
+private captured action are verified; it records no fabricated POST/mutation.
+The identifier-form branch retains exact real POST/body checks. Neither branch
+can pass without the normal native password verifier and fresh credential proof.
+
+Fresh new-password success/old-password rejection and immutable identity now
+precede interpreting old-cookie denial/survival. This distinguishes rollback from
+a true all-old-policy defect; response status alone remains insufficient. Saved
+cookie diagnostics expose only actual integer HTTP status, never credentials or
+response bodies. The repaired recovery branch still needs native execution.
+
+Customer admission now has a separate explicit narrow invocation and closed
+milestone, so recovery cannot gate technically independent P2-41 verification.
+That mode marks recovery/revocation not_executed and cannot satisfy the full
+P2-42 validator. Root current local checks:205Python passes/7Windows POSIX skips/
+149subtests;120Node contract passes/4Linux custody skips. Syntax/repository hygiene
+passes1354text files. Native Linux custody and new scoped browser runs are pending.

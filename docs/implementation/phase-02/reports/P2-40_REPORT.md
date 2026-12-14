@@ -124,3 +124,15 @@ restore checks pass. The9current P2-40 SQL cases execute in both complete
 collections; their source has not changed since9ea8889. Overall CI stays failed
 on the unchanged security gate. The new branded-mode browser extension still
 needs its own current-source native run before P2-40 closure.
+
+At659a201, [the next hosted browser job](https://github.com/glinko/FinCopilot/actions/runs/49392385561)
+passed the complete identity/financial/privacy baseline and57preview tests.
+PUBLIC_BRAND now includes all11true fields, including the actual saved
+CLASSIC/MODERN error/continuation/destination check. Quality also passes; the
+full DB/worker job was still running when recorded and the security gate remains
+separately failed. The same source's focused local-Linux entry run passes all35
+SQL cases/zero skips in19.81s, strict source-bound XML/export verification,
+stopped-DB readiness/liveness and exact owned-resource cleanup. Its private
+receipt was re-read and verified against the clean659a201 checkout. These
+current facts supersede earlier collected-only or pending browser statements;
+task closure is not yet recorded in this paragraph.

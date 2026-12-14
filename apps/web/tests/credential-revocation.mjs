@@ -123,13 +123,23 @@ async function savedCookie(context, origin) {
   return selected[0].value;
 }
 
-async function cookieStatus(context, origin, cookie, expected, localUserId) {
+export async function cookieStatus(
+  context,
+  origin,
+  cookie,
+  expected,
+  localUserId,
+  stage = () => {},
+) {
   const response = await context.request.get(origin + "/api/auth/session", {
     headers: { Cookie: "fc_session=" + cookie, "Cache-Control": "no-store" },
     maxRedirects: 0,
     timeout: 10000,
   });
-  check(response.status() === expected);
+  const status = response.status();
+  check(Number.isInteger(status) && status >= 100 && status <= 599);
+  stage("credential revocation saved cookie HTTP" + status);
+  check(status === expected);
   if (expected === 200) {
     const value = await response.json();
     check(value.user.id === localUserId);
@@ -213,16 +223,26 @@ export async function prepareNativeForgotPassword({
   issuer,
   recipient,
   stage,
+  waitLink,
 }) {
   try {
     check(
       origin === "http://localhost:13000" &&
         issuer === "http://localhost:18080" &&
-        typeof stage === "function",
+        typeof stage === "function" &&
+        typeof waitLink === "function",
     );
     const bounded = (count) => {
       check(Number.isSafeInteger(count) && count >= 0);
       return count <= 1 ? String(count) : "multiple";
+    };
+    const capturedRecovery = async () => {
+      stage("credential recovery awaiting owned capture");
+      // The caller's reader is bound to this actor, purpose and exact recipient.
+      // An info/login page is not evidence of either delivery or password reset.
+      const recovery = validateVerificationUrl(await waitLink(page), issuer);
+      stage("credential recovery owned capture action received");
+      return recovery;
     };
     stage("credential recovery BFF start request");
     const start = await context.request.get(origin + "/api/auth/login", {
@@ -288,6 +308,57 @@ export async function prepareNativeForgotPassword({
     const form = page.locator("#kc-reset-password-form"),
       formCount = await form.count();
     stage("credential recovery reset form count=" + bounded(formCount));
+    if (formCount === 0) {
+      // Keycloak 26.8.2 selects the existing identity cookie without rendering
+      // the identifier form, then forks to its native login/info destination.
+      stage("credential recovery existing SSO destination validation");
+      const destination = new URL(validateLifecycleContinuation(page.url()));
+      check(
+        [
+          "/realms/fincopilot-dev/login-actions/reset-credentials",
+          "/realms/fincopilot-dev/login-actions/authenticate",
+          "/realms/fincopilot-dev/protocol/openid-connect/auth",
+        ].includes(destination.pathname),
+      );
+      const login = await page.locator("#kc-form-login").count(),
+        info = await page.locator("#kc-info-message").count(),
+        username = await page.locator("#username").count(),
+        password = await page.locator("#password").count(),
+        newPassword = await page
+          .locator("#password-new, #password-confirm")
+          .count(),
+        errors = await page
+          .locator(
+            "#input-error, #input-error-username, #input-error-password, #kc-error-message",
+          )
+          .count();
+      stage(
+        "credential recovery existing SSO counts login=" +
+          bounded(login) +
+          " info=" +
+          bounded(info) +
+          " username=" +
+          bounded(username) +
+          " password=" +
+          bounded(password) +
+          " newPassword=" +
+          bounded(newPassword) +
+          " errors=" +
+          bounded(errors),
+      );
+      check(
+        (login === 1 && info === 0 && username <= 1 && password === 1) ||
+          (login === 0 && info === 1 && username === 0 && password === 0),
+      );
+      check(newPassword === 0 && errors === 0);
+      const recovery = await capturedRecovery();
+      return {
+        submitted: false,
+        native_status: null,
+        selection: "existing_sso",
+        recovery,
+      };
+    }
     check(formCount === 1);
     stage("credential recovery reset action validation");
     const action = validateLifecycleFormAction(
@@ -345,7 +416,13 @@ export async function prepareNativeForgotPassword({
         bounded(errors),
     );
     check(nativeStatus < 400 && errors === 0);
-    return { submitted: true, native_status: nativeStatus };
+    const recovery = await capturedRecovery();
+    return {
+      submitted: true,
+      native_status: nativeStatus,
+      selection: "identifier_post",
+      recovery,
+    };
   } catch {
     throw failure();
   }
@@ -480,18 +557,15 @@ export async function verifyCredentialRevocation({
     stage(
       "credential revocation native reset without logout checkbox or callback",
     );
-    await prepareNativeForgotPassword({
+    const { recovery } = await prepareNativeForgotPassword({
       page: first.page,
       context: first.context,
       origin,
       issuer,
       recipient: actor.recipient,
       stage,
+      waitLink,
     });
-    const recovery = validateVerificationUrl(
-      await waitLink(first.page),
-      issuer,
-    );
     await first.page.goto(recovery);
     // Follow only the existing bounded native action links, never arbitrary destinations.
     for (
@@ -536,11 +610,33 @@ export async function verifyCredentialRevocation({
     const { native_status: nativeStatus } =
       await submitRevocationPasswordAction(first.page, newPassword);
     check(invalidCallback === false);
+    // A response status is not a committed mutation. Prove actual password
+    // persistence before interpreting any surviving credential as a policy bug.
+    stage("credential revocation prove native password mutation committed");
+    const fresh = await login(actor.recipient, newPassword, true, localUserId);
+    const tenants = await api(fresh.page, "/api/v1/tenants");
+    check(tenants.status === 200 && tenants.data.items.length === 0);
+    await login(actor.recipient, oldPassword, false);
+    const after = readState();
+    check(
+      after.subject === subject &&
+        after.local_user_id === localUserId &&
+        after.email_verified === true &&
+        after.memberships === 0,
+    );
     stage(
       "credential revocation saved old authority denied after native mutation",
     );
     for (const row of sessions) {
-      await cookieStatus(row.context, origin, row.cookie, 401, localUserId);
+      await cookieStatus(
+        row.context,
+        origin,
+        row.cookie,
+        401,
+        localUserId,
+        stage,
+      );
+      stage("credential revocation saved bearer probe");
       validateRevocationProbe(
         rpc("revocation_probe", { credential_handle: row.handle }),
         401,
@@ -555,17 +651,6 @@ export async function verifyCredentialRevocation({
       );
     }
     await cookieStatus(other.context, origin, other.cookie, 200, other.id);
-    const fresh = await login(actor.recipient, newPassword, true, localUserId);
-    const tenants = await api(fresh.page, "/api/v1/tenants");
-    check(tenants.status === 200 && tenants.data.items.length === 0);
-    await login(actor.recipient, oldPassword, false);
-    const after = readState();
-    check(
-      after.subject === subject &&
-        after.local_user_id === localUserId &&
-        after.email_verified === true &&
-        after.memberships === 0,
-    );
     const replay = await makeContext(),
       replayPage = await replay.newPage();
     await replayPage.goto(recovery);

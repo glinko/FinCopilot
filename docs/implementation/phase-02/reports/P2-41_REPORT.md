@@ -136,3 +136,20 @@ execute in both full collections and their source is unchanged. The actual
 email/admission browser sequence remains incomplete; a green SQL job does not
 substitute for that missing L1 journey. Security/overall CI remain failed at the
 unchanged High threshold.
+
+The actual659a201 `--isolated-only --entry-checks` Linux run passes35SQL
+cases/zero skips in19.81s, strict evidence validation/export, stopped-DB503 and
+liveness200 and exact owned-resource cleanup. Re-reading the saved receipt
+verifies its source against the clean committed checkout. This includes all26
+admission cases, not merely collection.
+
+The next candidate places genuine verified signup/fresh password login and the
+P2-41 browser carrier before independent recovery tests. A separate
+`--customer-enrollment` invocation performs that scope and the existing full
+baseline, explicitly leaving recovery/revocation unexecuted. A closed nonsecret
+milestone survives an unrelated later recovery failure; its output is gated by
+actual private log/component/resource cleanup and retains whole-run failure.
+No user/contact/password/token is saved in that milestone. Linux custody
+verification and the actual admission-only browser run remain pending; local
+Windows permission skips are not passing native evidence. Full P2-42 validation
+and production/phase boundaries are unchanged.

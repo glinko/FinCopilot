@@ -114,6 +114,7 @@ def python_checks() -> None:
             "pytest",
             "-q",
             "tests/repository/test_quiltt_hosted_carrier.py",
+            "tests/repository/test_keycloak_revocation.py",
         ]
     )
     report = ROOT / "artifacts/ci-unit.xml"

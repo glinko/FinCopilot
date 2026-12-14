@@ -4,6 +4,7 @@ import {
   installIdentityFailureGuard,
 } from "./identity-failure.mjs";
 import { verifyCustomerEnrollment } from "./customer-enrollment.mjs";
+import { writeEnrollmentMilestone } from "./enrollment-milestone.mjs";
 import { verifyPlatformManagement } from "./platform-management.mjs";
 import { verifyPublicBrand } from "./public-brand.mjs";
 import { verifyIdentityCapture } from "./identity-capture.mjs";
@@ -622,6 +623,11 @@ try {
                     });
                   },
                 });
+                if (input.enrollment_evidence_path !== undefined)
+                  writeEnrollmentMilestone(
+                    input.enrollment_evidence_path,
+                    customerEnrollmentEvidence,
+                  );
               },
             }
           : {}),

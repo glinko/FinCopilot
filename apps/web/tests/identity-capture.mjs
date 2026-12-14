@@ -1473,6 +1473,156 @@ export function readLifecycleIssuerState({ rpc, actor, stage }) {
   }
 }
 
+export function createVerifiedCustomerCompletion({
+  freshLogin,
+  readState,
+  onVerifiedCustomer,
+  input,
+  actor,
+  subject,
+}) {
+  let started = false;
+  return async () => {
+    try {
+      check(
+        !started &&
+          typeof freshLogin === "function" &&
+          typeof readState === "function" &&
+          typeof subject === "string" &&
+          UUID.test(subject),
+      );
+      check(
+        input &&
+          typeof input.registration_password === "string" &&
+          input.registration_password.length >= 32 &&
+          input.registration_password.length <= 128,
+      );
+      const password = input.registration_password;
+      const runId = input.enrollment_run_id,
+        actorHandle = actor?.actor_handle,
+        recipient = actor?.recipient;
+      const verified = readState();
+      check(
+        verified.subject === subject &&
+          verified.email_verified === true &&
+          verified.memberships === 0,
+      );
+      started = true;
+      const localUserId = await freshLogin(password);
+      check(typeof localUserId === "string" && UUID.test(localUserId));
+      const current = readState();
+      check(
+        current.subject === subject &&
+          current.local_user_id === localUserId &&
+          current.email_verified === true &&
+          current.memberships === 0,
+      );
+      if (onVerifiedCustomer !== undefined) {
+        check(
+          typeof onVerifiedCustomer === "function" &&
+            typeof runId === "string" &&
+            UUID.test(runId),
+        );
+        check(typeof actorHandle === "string" && UUID.test(actorHandle));
+        await onVerifiedCustomer(
+          Object.freeze({
+            run_id: runId,
+            subject,
+            local_user_id: localUserId,
+            recipient,
+            password,
+          }),
+          actorHandle,
+        );
+        const after = readState();
+        check(
+          after.subject === subject &&
+            after.local_user_id === localUserId &&
+            after.email_verified === true &&
+            after.memberships === 0,
+        );
+      }
+      return {
+        localUserId,
+        enrollmentCompleted: onVerifiedCustomer !== undefined,
+      };
+    } catch {
+      throw failure();
+    }
+  };
+}
+
+export function customerEnrollmentOnly(input, onVerifiedCustomer) {
+  check(
+    input &&
+      (input.customer_enrollment_only === undefined ||
+        typeof input.customer_enrollment_only === "boolean"),
+  );
+  const only = input.customer_enrollment_only === true;
+  check(!only || typeof onVerifiedCustomer === "function");
+  return only;
+}
+
+export function validateCustomerEnrollmentProof(value) {
+  check(
+    value &&
+      Object.keys(value).sort().join(",") ===
+        "automatic_memberships,email_verified,enrollment,external_delivery_verified,immutable_identity_preserved,passed,password_set_after_verification,pending,recovery,revocation,scope,signup_password_login",
+  );
+  for (const key of [
+    "passed",
+    "email_verified",
+    "password_set_after_verification",
+    "signup_password_login",
+    "immutable_identity_preserved",
+  ])
+    check(value[key] === true);
+  check(
+    value.scope === "owned-L1-email-signup-and-customer-enrollment" &&
+      value.enrollment === "verified-owned-fixture" &&
+      value.automatic_memberships === 0 &&
+      value.external_delivery_verified === false,
+  );
+  check(
+    value.recovery === "not_executed" &&
+      value.revocation === "not_executed" &&
+      Array.isArray(value.pending) &&
+      value.pending.length === 1 &&
+      value.pending[0] === "P2-42-credential-recovery-and-revocation",
+  );
+  return value;
+}
+
+export async function completeEmailLifecycleProof({
+  customerOnly,
+  enrollmentCompleted,
+  credentials,
+}) {
+  check(
+    typeof customerOnly === "boolean" &&
+      typeof enrollmentCompleted === "boolean",
+  );
+  if (customerOnly) {
+    check(enrollmentCompleted);
+    return validateCustomerEnrollmentProof({
+      passed: true,
+      scope: "owned-L1-email-signup-and-customer-enrollment",
+      email_verified: true,
+      password_set_after_verification: true,
+      signup_password_login: true,
+      immutable_identity_preserved: true,
+      enrollment: "verified-owned-fixture",
+      automatic_memberships: 0,
+      external_delivery_verified: false,
+      recovery: "not_executed",
+      revocation: "not_executed",
+      pending: ["P2-42-credential-recovery-and-revocation"],
+    });
+  }
+  check(typeof credentials === "function");
+  return await credentials();
+}
+
 export async function verifyEmailLifecycle({
   context,
   api,
@@ -1487,10 +1637,12 @@ export async function verifyEmailLifecycle({
       issuer === "http://localhost:18080" &&
       input.email_lifecycle === true,
   );
+  const customerOnly = customerEnrollmentOnly(input, onVerifiedCustomer);
   check(
     typeof input.registration_password === "string" &&
-      typeof input.recovery_password === "string" &&
-      input.registration_password !== input.recovery_password,
+      (customerOnly ||
+        (typeof input.recovery_password === "string" &&
+          input.registration_password !== input.recovery_password)),
   );
   const contexts = [];
   const makeContext = async () => {
@@ -1622,91 +1774,95 @@ export async function verifyEmailLifecycle({
     );
     await finishNativePasswordScreen(signup, input.registration_password);
     stage("email lifecycle fresh password login");
-    const local = await freshLogin(input.registration_password);
-    check(state().local_user_id === local);
-    const { verifyCredentialRevocation } =
-      await import("./credential-revocation.mjs");
-    const revocation = await verifyCredentialRevocation({
-      context,
-      api,
-      origin,
-      issuer,
-      actor,
-      localUserId: local,
-      subject: before.subject,
-      oldPassword: input.registration_password,
-      newPassword: input.recovery_password,
-      rpc,
+    const completeCustomer = createVerifiedCustomerCompletion({
+      freshLogin,
       readState: state,
-      waitLink,
-      stage,
-      unrelated: { username: "demo", password: input.password },
-    });
-    const rollback = await verifyRevocationRollback({
-      context,
-      api,
-      origin,
-      issuer,
+      onVerifiedCustomer,
+      input,
       actor,
-      localUserId: local,
       subject: before.subject,
-      password: input.recovery_password,
-      attemptPassword: input.recovery_password + "A",
-      rpc,
-      readState: state,
-      stage,
-      unrelated: { username: "demo", password: input.password },
     });
-    if (onVerifiedCustomer) {
-      check(typeof input.enrollment_run_id === "string");
-      await onVerifiedCustomer(
-        {
-          run_id: input.enrollment_run_id,
+    const { localUserId: local, enrollmentCompleted } =
+      await completeCustomer();
+    // Build the selected proof, then always fall through the shared finally.
+    // Capture cleanup failure must still reject an otherwise completed result.
+    proof = await completeEmailLifecycleProof({
+      customerOnly,
+      enrollmentCompleted,
+      credentials: async () => {
+        const { verifyCredentialRevocation } =
+          await import("./credential-revocation.mjs");
+        const revocation = await verifyCredentialRevocation({
+          context,
+          api,
+          origin,
+          issuer,
+          actor,
+          localUserId: local,
           subject: before.subject,
-          local_user_id: local,
-          recipient: actor.recipient,
+          oldPassword: input.registration_password,
+          newPassword: input.recovery_password,
+          rpc,
+          readState: state,
+          waitLink,
+          stage,
+          unrelated: { username: "demo", password: input.password },
+        });
+        const rollback = await verifyRevocationRollback({
+          context,
+          api,
+          origin,
+          issuer,
+          actor,
+          localUserId: local,
+          subject: before.subject,
           password: input.recovery_password,
-        },
-        actor.actor_handle,
-      );
-      check(state().memberships === 0);
-    }
-    const { verifyContactRevocation } =
-      await import("./contact-revocation.mjs");
-    const contact = await verifyContactRevocation({
-      context,
-      api,
-      origin,
-      issuer,
-      actor,
-      replacement: begin.actors.replacement,
-      localUserId: local,
-      subject: before.subject,
-      password: input.recovery_password,
-      rpc,
-      readState: state,
-      stage,
-      unrelated: { username: "demo", password: input.password },
+          attemptPassword: input.recovery_password + "A",
+          rpc,
+          readState: state,
+          stage,
+          unrelated: { username: "demo", password: input.password },
+        });
+        const { verifyContactRevocation } =
+          await import("./contact-revocation.mjs");
+        const contact = await verifyContactRevocation({
+          context,
+          api,
+          origin,
+          issuer,
+          actor,
+          replacement: begin.actors.replacement,
+          localUserId: local,
+          subject: before.subject,
+          password: input.recovery_password,
+          rpc,
+          readState: state,
+          stage,
+          unrelated: { username: "demo", password: input.password },
+        });
+        return {
+          passed: true,
+          scope: "owned-L1-email-password-probe",
+          email_verified: true,
+          password_set_after_verification: true,
+          signup_password_login: true,
+          new_password_login: true,
+          old_password_rejected: true,
+          immutable_identity_preserved: true,
+          reset_replay_denied: true,
+          automatic_memberships: 0,
+          external_delivery_verified: false,
+          contact_change: "verified-contact-subset",
+          all_old_sessions: "verified-password-and-contact-subsets",
+          enrollment: enrollmentCompleted
+            ? "verified-owned-fixture"
+            : "pending",
+          credential_revocation: revocation,
+          credential_rollback: rollback,
+          contact_revocation: contact,
+        };
+      },
     });
-    proof = {
-      passed: true,
-      scope: "owned-L1-email-password-probe",
-      email_verified: true,
-      password_set_after_verification: true,
-      signup_password_login: true,
-      new_password_login: true,
-      old_password_rejected: true,
-      immutable_identity_preserved: true,
-      reset_replay_denied: true,
-      automatic_memberships: 0,
-      external_delivery_verified: false,
-      contact_change: "verified-contact-subset",
-      all_old_sessions: "verified-password-and-contact-subsets",
-      enrollment: onVerifiedCustomer ? "verified-owned-fixture" : "pending",
-      credential_revocation: revocation,
-      credential_rollback: rollback,
-      contact_revocation: contact,
-    };
   } catch (error) {
     originalError = error;
   } finally {

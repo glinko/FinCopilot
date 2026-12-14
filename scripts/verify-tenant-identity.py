@@ -291,6 +291,99 @@ def closed_browser_failure(stderr, returncode):
     }
 
 
+def validated_customer_enrollment_summary(value):
+    booleans = {
+        "passed",
+        "closed_denied",
+        "open_customer_join",
+        "invitation_captured",
+        "capture_alone_unenrolled",
+        "invitation_prefetch_unconsumed",
+        "approval_requires_customer_confirmation",
+        "exactly_once_workspace",
+        "customer_admin_denied",
+        "existing_member_not_rejoined",
+        "browser_get_without_origin",
+        "financial_isolation",
+        "fixture_cleanup",
+    }
+    try:
+        assert type(value) is dict and set(value) == booleans | {
+            "scope",
+            "automatic_financial_grants",
+            "external_delivery_verified",
+        }
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-customer-enrollment"
+        assert (
+            type(value["automatic_financial_grants"]) is int
+            and value["automatic_financial_grants"] == 0
+        )
+        assert value["external_delivery_verified"] is False
+    except Exception:
+        raise S.StackError("Missing or unsafe customer enrollment evidence") from None
+    return value
+
+
+def read_customer_enrollment_milestone(path):
+    """Read only the closed proof in this fresh owned diagnostic directory."""
+    try:
+        path = Path(path)
+        parent = path.parent
+        assert os.name == "posix" and path.is_absolute() and path.name == "customer-enrollment.json"
+        directory = parent.lstat()
+        assert parent.resolve() == parent and stat.S_ISDIR(directory.st_mode)
+        assert directory.st_uid == os.geteuid() and stat.S_IMODE(directory.st_mode) == 0o700
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            before = os.fstat(descriptor)
+            assert stat.S_ISREG(before.st_mode) and before.st_uid == os.geteuid()
+            assert stat.S_IMODE(before.st_mode) == 0o600 and before.st_nlink == 1
+            assert 0 < before.st_size <= 16384
+            raw = os.read(descriptor, 16385)
+            after = os.fstat(descriptor)
+            assert len(raw) == before.st_size and len(raw) <= 16384
+            assert (
+                before.st_ino,
+                before.st_size,
+                before.st_mtime_ns,
+                before.st_mode,
+                before.st_uid,
+                before.st_nlink,
+            ) == (
+                after.st_ino,
+                after.st_size,
+                after.st_mtime_ns,
+                after.st_mode,
+                after.st_uid,
+                after.st_nlink,
+            )
+        finally:
+            os.close(descriptor)
+
+        def pairs(rows):
+            output = {}
+            for name, item in rows:
+                assert name not in output
+                output[name] = item
+            return output
+
+        def invalid_constant(_value):
+            raise ValueError("Invalid milestone")
+
+        return validated_customer_enrollment_summary(
+            json.loads(
+                raw.decode("utf-8", errors="strict"),
+                object_pairs_hook=pairs,
+                parse_constant=invalid_constant,
+            )
+        )
+    except FileNotFoundError:
+        raise
+    except Exception:
+        raise S.StackError("Customer enrollment milestone unavailable") from None
+
+
 def validated_password_revocation_summary(value):
     booleans = {
         "two_independent_sso",
@@ -414,6 +507,39 @@ def validated_rollback_summary(value):
         ]
     except Exception:
         raise S.StackError("Missing or unsafe native rollback subset evidence") from None
+    return value
+
+
+def validated_customer_enrollment_probe(value):
+    """Email signup and P2-41 only; recovery/revocation remain explicitly unexecuted."""
+    booleans = {
+        "passed",
+        "email_verified",
+        "password_set_after_verification",
+        "signup_password_login",
+        "immutable_identity_preserved",
+    }
+    try:
+        assert type(value) is dict and set(value) == booleans | {
+            "scope",
+            "enrollment",
+            "automatic_memberships",
+            "external_delivery_verified",
+            "recovery",
+            "revocation",
+            "pending",
+        }
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-email-signup-and-customer-enrollment"
+        assert value["enrollment"] == "verified-owned-fixture"
+        assert type(value["automatic_memberships"]) is int and value["automatic_memberships"] == 0
+        assert value["external_delivery_verified"] is False
+        assert value["recovery"] == value["revocation"] == "not_executed"
+        assert type(value["pending"]) is list and value["pending"] == [
+            "P2-42-credential-recovery-and-revocation"
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe customer enrollment probe evidence") from None
     return value
 
 
@@ -975,9 +1101,21 @@ def hosted_recover(run_directory):
     hosted_dispose(fixture)
 
 
-def main(capture_delivery=False, hosted_run_dir=None, email_lifecycle=False):
-    if type(email_lifecycle) is not bool or email_lifecycle and capture_delivery:
+def main(
+    capture_delivery=False,
+    hosted_run_dir=None,
+    email_lifecycle=False,
+    customer_enrollment_only=False,
+):
+    if (
+        any(
+            type(value) is not bool
+            for value in (capture_delivery, email_lifecycle, customer_enrollment_only)
+        )
+        or sum((capture_delivery, email_lifecycle, customer_enrollment_only)) > 1
+    ):
         raise S.StackError("Select only one owned identity capture mode")
+    email_lifecycle = email_lifecycle or customer_enrollment_only
     capture_delivery = capture_delivery or email_lifecycle
     if capture_delivery and hosted_run_dir is not None:
         raise S.StackError("Hosted provider and identity capture are separate fixture modes")
@@ -1367,6 +1505,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             ):
                 raise S.StackError("Owned revocation issuer image attestation failed")
         capture = hosted = None
+        enrollment_milestone_path = None
         try:
             if capture_delivery:
                 spec = importlib.util.spec_from_file_location(
@@ -1679,7 +1818,11 @@ print('ok')
                     )
                 )
                 payload["enrollment_run_id"] = capture._run
+                enrollment_milestone_path = diagnostic_dir / "customer-enrollment.json"
+                payload["enrollment_evidence_path"] = str(enrollment_milestone_path)
                 payload["email_lifecycle"] = True
+                if customer_enrollment_only:
+                    payload["customer_enrollment_only"] = True
                 payload["recovery_password"] = secrets.token_hex(32)
             result = subprocess.run(
                 ["node", "apps/web/tests/tenant-identity.mjs"],
@@ -1760,24 +1903,42 @@ print('ok')
             summary = json.loads(result.stdout)
             if not summary.get("passed"):
                 raise S.StackError("Incomplete hosted identity evidence.")
+            if email_lifecycle:
+                customer_proof = validated_customer_enrollment_summary(
+                    summary.get("customer_enrollment")
+                )
+                if read_customer_enrollment_milestone(enrollment_milestone_path) != customer_proof:
+                    raise S.StackError("Customer enrollment evidence changed")
             if capture_delivery:
                 if not capture.cleanup_verified or not capture.logs_verified:
                     raise S.StackError("Missing owned capture cleanup/secret-log verification")
                 evidence = {
                     **(
-                        validated_email_lifecycle_summary(summary.get("identity_capture"))
+                        validated_customer_enrollment_probe(summary.get("identity_capture"))
+                        if customer_enrollment_only
+                        else validated_email_lifecycle_summary(summary.get("identity_capture"))
                         if email_lifecycle
                         else validated_capture_summary(summary.get("identity_capture"))
                     ),
                     "secret_log_leak_detected": False,
                 }
                 proof = diagnostic_dir / (
-                    "email-lifecycle-probe.json" if email_lifecycle else "identity-capture.json"
+                    "customer-enrollment-probe.json"
+                    if customer_enrollment_only
+                    else "email-lifecycle-probe.json"
+                    if email_lifecycle
+                    else "identity-capture.json"
                 )
                 proof.write_text(json.dumps(evidence, sort_keys=True))
                 proof.chmod(0o600)
                 print(
-                    ("EMAIL_LIFECYCLE_PROBE " if email_lifecycle else "IDENTITY_CAPTURE ")
+                    (
+                        "CUSTOMER_ENROLLMENT_PROBE "
+                        if customer_enrollment_only
+                        else "EMAIL_LIFECYCLE_PROBE "
+                        if email_lifecycle
+                        else "IDENTITY_CAPTURE "
+                    )
                     + json.dumps(evidence, sort_keys=True),
                     flush=True,
                 )
@@ -1865,6 +2026,8 @@ print('ok')
         finally:
             original_failure = sys.exc_info()[0] is not None
             capture_cleanup_failed = False
+            customer_milestone = None
+            customer_milestone_invalid = False
             if capture is not None:
                 try:
                     capture.close()
@@ -1880,6 +2043,15 @@ print('ok')
                     + json.dumps(capture.log_findings(), sort_keys=True),
                     flush=True,
                 )
+                if enrollment_milestone_path is not None and os.path.lexists(
+                    enrollment_milestone_path
+                ):
+                    try:
+                        customer_milestone = read_customer_enrollment_milestone(
+                            enrollment_milestone_path
+                        )
+                    except Exception:
+                        customer_milestone_invalid = True
             if fixture and not fixture.teardown_safe:
                 try:
                     hosted.cleanup()
@@ -1907,6 +2079,28 @@ print('ok')
                 "Removed only disposable identity resources; shared realm/users/DB/runtime untouched.",
                 flush=True,
             )
+            if (
+                customer_milestone is not None
+                and not capture_cleanup_failed
+                and capture is not None
+            ):
+                lifecycle = capture.lifecycle_proof()
+                if lifecycle["cleanup_verified"] is True and lifecycle["logs_verified"] is True:
+                    print(
+                        "CUSTOMER_ENROLLMENT_MILESTONE "
+                        + json.dumps(
+                            {
+                                "evidence": customer_milestone,
+                                "whole_identity_run_passed": not original_failure,
+                            },
+                            sort_keys=True,
+                        ),
+                        flush=True,
+                    )
+            if customer_milestone_invalid:
+                print("CUSTOMER_ENROLLMENT_MILESTONE unavailable", flush=True)
+                if not original_failure:
+                    raise S.StackError("Customer enrollment milestone unavailable")
             if capture_cleanup_failed and not original_failure:
                 raise S.StackError("Owned identity capture cleanup could not be verified")
 
@@ -1924,6 +2118,11 @@ if __name__ == "__main__":
         help="Owned capture-only email/password/reset probe; remaining P2-42 criteria stay pending",
     )
     parser.add_argument(
+        "--customer-enrollment",
+        action="store_true",
+        help="Owned P2-41 verified email/signup and customer enrollment only; not credential recovery or revocation proof",
+    )
+    parser.add_argument(
         "--quiltt-hosted-run-dir",
         type=Path,
         help="Owned prepared private Quiltt carrier directory; interactive operator pipe",
@@ -1934,6 +2133,13 @@ if __name__ == "__main__":
         help="Cleanup only an exact retained owned Quiltt carrier",
     )
     arguments = parser.parse_args()
+    if arguments.customer_enrollment and (
+        arguments.capture_delivery
+        or arguments.email_lifecycle
+        or arguments.quiltt_hosted_run_dir is not None
+        or arguments.quiltt_hosted_cleanup is not None
+    ):
+        parser.error("--customer-enrollment is an exclusive owned fixture mode")
     try:
         import fcntl
 
@@ -1948,6 +2154,7 @@ if __name__ == "__main__":
                 if (
                     arguments.capture_delivery
                     or arguments.email_lifecycle
+                    or arguments.customer_enrollment
                     or arguments.quiltt_hosted_run_dir
                 ):
                     raise S.StackError("Hosted cleanup is an exclusive fixture operation")
@@ -1957,6 +2164,7 @@ if __name__ == "__main__":
                     capture_delivery=arguments.capture_delivery,
                     hosted_run_dir=arguments.quiltt_hosted_run_dir,
                     email_lifecycle=arguments.email_lifecycle,
+                    customer_enrollment_only=arguments.customer_enrollment,
                 )
     except S.StackError as error:
         raise SystemExit(str(error)) from None

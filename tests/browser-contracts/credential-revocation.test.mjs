@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   clickNativeRecoverySubmit,
+  cookieStatus,
   prepareNativeForgotPassword,
   submitRevocationPasswordAction,
   validateRevocationCallback,
@@ -9,10 +10,67 @@ import {
   validateRevocationProbe,
   validateRevocationSnapshot,
 } from "../../apps/web/tests/credential-revocation.mjs";
+import { waitLifecycleVerification } from "../../apps/web/tests/identity-capture.mjs";
 
 const callback =
   "http://localhost:13000/api/auth/callback?code=private-code&state=private-state&iss=http%3A%2F%2Flocalhost%3A18080%2Frealms%2Ffincopilot-dev";
 const handle = "00000000-0000-4000-8000-000000000001";
+test("saved-cookie denial reports the actual closed HTTP status without rendering credentials or bodies", async () => {
+  for (const status of [200, 401, 503]) {
+    const stages = [];
+    const context = {
+      request: {
+        get: async (url, options) => {
+          assert.equal(url, "http://localhost:13000/api/auth/session");
+          assert.equal(options.headers.Cookie, "fc_session=" + "a".repeat(64));
+          assert.equal(options.maxRedirects, 0);
+          return {
+            status: () => status,
+            json: async () =>
+              assert.fail("Never read a denied or unexpected private body"),
+          };
+        },
+      },
+    };
+    const run = () =>
+      cookieStatus(
+        context,
+        "http://localhost:13000",
+        "a".repeat(64),
+        401,
+        handle,
+        (value) => stages.push(value),
+      );
+    if (status === 401) await run();
+    else
+      await assert.rejects(run, {
+        message: "Owned credential revocation check failed",
+      });
+    assert.deepEqual(stages, [
+      "credential revocation saved cookie HTTP" + status,
+    ]);
+  }
+});
+
+test("malformed cookie probe status cannot enter closed phase output", async () => {
+  const stages = [];
+  const context = {
+    request: { get: async () => ({ status: () => "private-credential" }) },
+  };
+  await assert.rejects(
+    () =>
+      cookieStatus(
+        context,
+        "http://localhost:13000",
+        "a".repeat(64),
+        401,
+        handle,
+        (value) => stages.push(value),
+      ),
+    { message: "Owned credential revocation check failed" },
+  );
+  assert.deepEqual(stages, []);
+});
 const evidence = () => ({
   passed: true,
   scope: "owned-L1-password-revocation-subset",
@@ -362,13 +420,28 @@ function recoveryPage({
   changed = false,
   rejectWaits = false,
   rejectClick = false,
+  postForgotDestination,
+  forkLoginCount = 1,
+  infoCount = 0,
+  forkUsernameCount,
+  forkPasswordCount,
+  newPasswordCount = 0,
 } = {}) {
   const origin = "http://localhost:13000",
     issuer = "http://localhost:18080",
     base = issuer + "/realms/fincopilot-dev";
   const recipient = "private-synthetic@example.invalid",
     stages = [],
-    observed = { reset: false, submitted: 0, values: {}, authorization: null };
+    observed = {
+      reset: false,
+      submitted: 0,
+      values: {},
+      authorization: null,
+      captureReads: 0,
+    };
+  const recovery =
+    base +
+    "/login-actions/action-token?client_id=fincopilot-bff&key=private.signed.action&tab_id=private-tab";
   const target =
     resetTarget ??
     base +
@@ -395,13 +468,20 @@ function recoveryPage({
     }),
   };
   const page = {
+    url: () => postForgotDestination ?? target,
     goto: async (value) => {
       observed.authorization = value;
       return { status: () => loginStatus };
     },
     locator: (selector) => {
       if (selector === "#kc-form-login")
-        return { count: async () => loginCount };
+        return {
+          count: async () => (observed.reset ? forkLoginCount : loginCount),
+        };
+      if (selector === "#kc-info-message")
+        return { count: async () => infoCount };
+      if (selector === "#password-new, #password-confirm")
+        return { count: async () => newPasswordCount };
       if (selector === "#kc-reset-password-form") return form;
       if (selector.startsWith("a[href"))
         return {
@@ -414,16 +494,23 @@ function recoveryPage({
             observed.reset = true;
           },
         };
-      if (selector === "#input-error-username, #kc-error-message")
+      if (
+        [
+          "#input-error-username, #kc-error-message",
+          "#input-error, #input-error-username, #input-error-password, #kc-error-message",
+        ].includes(selector)
+      )
         return { count: async () => nativeErrors };
       return {
         count: async () =>
           selector === "#username"
             ? observed.reset
-              ? 1
+              ? (forkUsernameCount ?? (forkLoginCount === 1 ? 1 : 0))
               : usernameCount
             : selector === "#password"
-              ? passwordCount
+              ? observed.reset
+                ? (forkPasswordCount ?? (forkLoginCount === 1 ? 1 : 0))
+                : passwordCount
               : 0,
         fill: async (value) => {
           observed.values[selector.slice(1)] = value;
@@ -471,6 +558,12 @@ function recoveryPage({
     stage: (value) => stages.push(value),
     stages,
     observed,
+    recovery,
+    waitLink: async (selectedPage) => {
+      assert.equal(selectedPage, page);
+      observed.captureReads++;
+      return recovery;
+    },
   };
 }
 
@@ -483,6 +576,8 @@ test("genuine forgot preparation preserves BFF state and submits the private rec
     assert.deepEqual(await prepareNativeForgotPassword(fixture), {
       submitted: true,
       native_status: 200,
+      selection: "identifier_post",
+      recovery: fixture.recovery,
     });
     const authorization = new URL(fixture.observed.authorization);
     assert.equal(authorization.searchParams.get("prompt"), "login");
@@ -491,8 +586,9 @@ test("genuine forgot preparation preserves BFF state and submits the private rec
     assert.equal(fixture.observed.submitted, 1);
     assert.equal(
       fixture.stages.at(-1),
-      "credential recovery native HTTP200 errors=0",
+      "credential recovery owned capture action received",
     );
+    assert.equal(fixture.observed.captureReads, 1);
     for (const privateValue of [
       fixture.recipient,
       "private-state",
@@ -540,7 +636,7 @@ test("missing login or forgot links, foreign recovery URL and reset form/action 
       { forgotTarget: "https://foreign.invalid/private" },
       "credential recovery forgot URL validation",
     ],
-    [{ resetCount: 0 }, "credential recovery reset form count=0"],
+    [{ resetCount: 2 }, "credential recovery reset form count=multiple"],
     [
       { resetTarget: "https://foreign.invalid/private" },
       "credential recovery reset action validation",
@@ -593,4 +689,141 @@ test("actual native recovery errors and teardown retain a safe failed stage with
     assert.equal(fixture.stages.at(-1), phase);
     await new Promise((resolve) => setImmediate(resolve));
   }
+});
+
+test("existing SSO may skip identifier POST only with native login/info and a privately captured action", async () => {
+  for (const options of [
+    { resetCount: 0 },
+    { resetCount: 0, forkLoginCount: 0, infoCount: 1 },
+  ]) {
+    const fixture = recoveryPage(options);
+    const result = await prepareNativeForgotPassword(fixture);
+    assert.deepEqual(result, {
+      submitted: false,
+      native_status: null,
+      selection: "existing_sso",
+      recovery: fixture.recovery,
+    });
+    assert.equal(fixture.observed.submitted, 0);
+    assert.deepEqual(fixture.observed.values, {});
+    assert.equal(fixture.observed.captureReads, 1);
+    assert.equal(
+      fixture.stages.at(-1),
+      "credential recovery owned capture action received",
+    );
+    assert.equal(fixture.stages.join(" ").includes(fixture.recovery), false);
+    assert.equal(fixture.stages.join(" ").includes(fixture.recipient), false);
+  }
+});
+
+test("a missing identifier form does not excuse foreign or non-native destinations, ambiguous forms or errors", async () => {
+  const native =
+    "http://localhost:18080/realms/fincopilot-dev/login-actions/reset-credentials?client_id=fincopilot-bff&tab_id=private";
+  for (const options of [
+    { postForgotDestination: "https://foreign.invalid/private" },
+    { postForgotDestination: native.replace("fincopilot-dev", "other") },
+    {
+      postForgotDestination: native.replace(
+        "reset-credentials",
+        "required-action",
+      ),
+    },
+    { postForgotDestination: native + "&client_id=other" },
+    { postForgotDestination: native + "#private" },
+    { forkLoginCount: 0, infoCount: 0 },
+    { forkLoginCount: 1, infoCount: 1 },
+    { forkLoginCount: 2 },
+    { forkUsernameCount: 2 },
+    { forkPasswordCount: 0 },
+    { newPasswordCount: 1 },
+    { nativeErrors: 1 },
+  ]) {
+    const fixture = recoveryPage({ resetCount: 0, ...options });
+    await assert.rejects(() => prepareNativeForgotPassword(fixture), {
+      message: "Owned credential revocation check failed",
+    });
+    assert.equal(fixture.observed.captureReads, 0);
+    assert.equal(fixture.observed.submitted, 0);
+  }
+});
+
+test("both identifier and SSO branches use the real known-actor capture reader exactly once", async () => {
+  for (const resetCount of [0, 1]) {
+    const fixture = recoveryPage({ resetCount });
+    const actor = { actor_handle: handle, recipient: fixture.recipient },
+      calls = [];
+    fixture.waitLink = (page) =>
+      waitLifecycleVerification({
+        page,
+        actor,
+        issuer: fixture.issuer,
+        stage: fixture.stage,
+        rpc: (op, value) => {
+          calls.push({ op, value });
+          if (op === "captures") return { request_ids: [handle] };
+          assert.equal(op, "read");
+          return {
+            recipient: actor.recipient,
+            content: "Content-Type: text/plain\r\n\r\n" + fixture.recovery,
+          };
+        },
+      });
+    const result = await prepareNativeForgotPassword(fixture);
+    assert.equal(result.recovery, fixture.recovery);
+    assert.deepEqual(calls, [
+      { op: "captures", value: { actor_handle: handle } },
+      {
+        op: "read",
+        value: { actor_handle: handle, request_id: handle, consume: true },
+      },
+    ]);
+    assert.equal(result.submitted, resetCount === 1);
+  }
+});
+
+test("native login/info alone never passes when capture is absent, wrong-recipient, malformed or foreign", async () => {
+  for (const resetCount of [0, 1])
+    for (const kind of [
+      "absent",
+      "wrong_recipient",
+      "foreign_link",
+      "malformed_link",
+    ]) {
+      const fixture = recoveryPage({ resetCount });
+      let reads = 0,
+        tick = 0;
+      fixture.waitLink = (page) =>
+        waitLifecycleVerification({
+          page,
+          actor: { actor_handle: handle, recipient: fixture.recipient },
+          issuer: fixture.issuer,
+          stage: fixture.stage,
+          now: kind === "absent" ? () => tick++ * 20001 : () => 0,
+          rpc: (op) => {
+            if (op === "captures") return { request_ids: [handle] };
+            reads++;
+            return {
+              recipient:
+                kind === "wrong_recipient"
+                  ? "other@example.invalid"
+                  : fixture.recipient,
+              content:
+                "Content-Type: text/plain\r\n\r\n" +
+                (kind === "foreign_link"
+                  ? fixture.recovery.replace(
+                      "localhost:18080",
+                      "foreign.invalid",
+                    )
+                  : kind === "malformed_link"
+                    ? "not-a-signed-action"
+                    : fixture.recovery),
+            };
+          },
+        });
+      await assert.rejects(() => prepareNativeForgotPassword(fixture), {
+        message: "Owned credential revocation check failed",
+      });
+      assert.equal(reads, kind === "absent" ? 0 : 1);
+      assert.equal(fixture.observed.submitted, resetCount === 1 ? 1 : 0);
+    }
 });

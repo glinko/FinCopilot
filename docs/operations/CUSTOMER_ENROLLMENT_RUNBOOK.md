@@ -81,6 +81,23 @@ schema/key custody and owned restoration evidence recorded for the actual revisi
 
 ## Evidence limits
 
+The explicit `python3 scripts/verify-tenant-identity.py --customer-enrollment`
+mode uses the same approved isolated synthetic issuer/capture fixture. Genuine
+email verification, password setup and fresh signed identity precede the complete
+customer-admission browser carrier. It then runs the existing baseline regression;
+recovery/revocation are explicitly not executed or accepted by this mode.
+`--email-lifecycle` keeps its separate full recovery requirements. Do not combine
+either mode with the provider fixture, capture-only mode or cleanup invocation.
+
+The admission carrier may retain only its closed16-field nonsecret milestone in
+a new owned mode0700 diagnostic directory and exclusive mode0600 file. No
+identity/contact/password/token/invitation is recorded there. A subsequent
+recovery failure retains the whole run's failure; the parent reports a completed
+admission milestone only after private capture/log checks and exact resource
+cleanup. Missing, malformed or unsafe evidence cannot become a passing result.
+This separates technically independent task evidence without accepting a phase
+or weakening recovery, SQL, consent or deployment requirements.
+
 Current reports: [P2-40](../implementation/phase-02/reports/P2-40_REPORT.md),
 [P2-41](../implementation/phase-02/reports/P2-41_REPORT.md),
 [P2-42](../implementation/phase-02/reports/P2-42_REPORT.md). Kernel/unit or captured
