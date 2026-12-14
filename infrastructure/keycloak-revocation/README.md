@@ -25,7 +25,7 @@ pinning makes the selected image immutable even if the discovery tag changes.
 Use only the opt-in owned image. Before issuer startup, set realm import:
 
 ```text
-id = fincopilot-owned-<32 lowercase hex run nonce>
+id = fc-<32 lowercase hex run nonce>
 realm = fincopilot-dev
 attributes["fincopilot.capture.instance"] = <same nonce>
 ```
@@ -36,7 +36,7 @@ Configure the discovered `events-listener` SPI provider
 ```text
 KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__ENVIRONMENT=synthetic-owned
 KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__INSTANCE_ID=<same nonce>
-KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REALM_ID=fincopilot-owned-<same nonce>
+KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REALM_ID=fc-<same nonce>
 ```
 
 The factory is global **in this opt-in image only**, avoiding dependence on the
@@ -46,6 +46,13 @@ Master/unrelated realm events are ignored. The owned realm's ID, fixed name and
 nonce attribute must agree before every sensitive event and again at prepare.
 The fixture controller must independently prove image/configuration ownership;
 this provider is not an authorization grant to modify any installed issuer.
+
+The realm ID is exactly 35 characters, preserving the full run nonce within
+the pinned [RealmEntity ID column's 36-character limit](https://github.com/keycloak/keycloak/blob/26.8.2/model/jpa/src/main/java/org/keycloak/models/jpa/entities/RealmEntity.java#L55-L58).
+Longer legacy prefixes are rejected, not truncated; the realm name and nonce
+attribute bindings remain unchanged. This corrects a concrete schema mismatch,
+but does not establish the cause of an earlier native startup failure whose
+issuer diagnostics were unavailable.
 
 ## Mutation and failure contract
 

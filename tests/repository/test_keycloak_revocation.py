@@ -96,3 +96,21 @@ def test_readme_and_factory_agree_on_narrow_configuration_namespace():
     assert '"26.8.2".equals(Version.VERSION)' in factory
     assert "No local/VM image was pulled or built" in readme
     assert "native matrix remains required" in readme
+
+
+def test_owned_realm_id_retains_full_nonce_within_pinned_36_character_column():
+    factory = (
+        ARTIFACT / "src/main/java/cv/rootnode/fincopilot/OwnedRevocationFactory.java"
+    ).read_text(encoding="utf-8")
+    binding = re.search(r'!\("([^"\n]+)" \+ candidate\)\.equals\(realm\)', factory)
+    assert binding is not None
+    owned = binding[1] + "1234567890abcdef1234567890abcdef"
+    assert len(owned) == 35 and len(owned) <= 36
+    assert owned.endswith("1234567890abcdef1234567890abcdef")
+    assert "realm.length() > 36" in factory
+    driver = (ARTIFACT / "test/cv/rootnode/fincopilot/OwnedRevocationTest.java").read_text(
+        encoding="utf-8"
+    )
+    assert '"fincopilot-owned-" + NONCE' in driver
+    assert 'invalid.put("realm-id", invalidRealm)' in driver
+    assert 'REALM + "00"' in driver

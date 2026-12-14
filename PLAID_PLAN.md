@@ -114,3 +114,14 @@ No third-party recommendation activates a new service or changes accepted scope.
 - Actual managed bank journey and cleanup outcomes remain to be observed.
 - Direct supplied-key rotation/uncertain Item cleanup remains a distinct deferred
   route; it does not prevent independent managed-route implementation work.
+
+
+### Current managed-route check
+
+Actual managed run5 reached the Quiltt modal but did not complete bank selection
+or canonical import. Owned Profile/session cleanup and subsequent404 were
+verified; these are cleanup evidence only. The connected acceptance service was
+re-read after cleanup-transport changes and remains INCOMPLETE: no end-to-end
+two-persona/product evidence has been submitted. Direct Link/token/cursor/webhook
+and supplied-key rotation items keep their distinct deferred-route scope. No
+provider acceptance or secret rotation is inferred from this managed attempt.

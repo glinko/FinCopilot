@@ -298,6 +298,59 @@ def validated_password_revocation_summary(value):
     return value
 
 
+def validated_contact_revocation_summary(value):
+    booleans = {
+        "fresh_native_reauthentication",
+        "captured_new_contact_action",
+        "pending_old_contact_unchanged",
+        "tampered_action_denied",
+        "old_cookies_rejected",
+        "old_bearers_rejected",
+        "old_sso_rejected",
+        "initiating_sso_rejected",
+        "logout_unchecked",
+        "fresh_verified_new_contact",
+        "immutable_identity_preserved",
+        "old_contact_login_denied",
+        "stable_username_login",
+        "replay_denied",
+        "unrelated_subject_valid",
+    }
+    try:
+        assert isinstance(value, dict) and set(value) == booleans | {
+            "passed",
+            "scope",
+            "callback",
+            "native_submit_status",
+            "old_contact_notice",
+            "memberships",
+            "pending",
+        }
+        assert value["passed"] is True and all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-contact-revocation-subset"
+        assert value["callback"] in {"dropped", "not_issued"}
+        assert type(value["native_submit_status"]) is int and value["native_submit_status"] in {
+            200,
+            302,
+            303,
+        }
+        assert value["old_contact_notice"] in {"not_observed", "captured_unclassified"}
+        assert type(value["memberships"]) is int and value["memberships"] == 0
+        assert value["pending"] == [
+            "CR-03-complete",
+            "CR-04-complete",
+            "CR-05",
+            "CR-06",
+            "CR-07",
+            "CR-08",
+            "CR-10",
+            "CR-12-complete",
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe contact revocation subset evidence") from None
+    return value
+
+
 def validated_email_lifecycle_summary(value):
     """Native identity probe only; pending task criteria cannot become passes."""
     booleans = {
@@ -319,15 +372,17 @@ def validated_email_lifecycle_summary(value):
             "all_old_sessions",
             "enrollment",
             "credential_revocation",
+            "contact_revocation",
         }
         assert all(value[name] is True for name in booleans)
         assert value["scope"] == "owned-L1-email-password-probe"
         assert type(value["automatic_memberships"]) is int and value["automatic_memberships"] == 0
         assert value["external_delivery_verified"] is False
-        assert value["contact_change"] == "pending"
-        assert value["all_old_sessions"] == "verified-password-subset"
+        assert value["contact_change"] == "verified-contact-subset"
+        assert value["all_old_sessions"] == "verified-password-and-contact-subsets"
         assert value["enrollment"] == "verified-owned-fixture"
         validated_password_revocation_summary(value["credential_revocation"])
+        validated_contact_revocation_summary(value["contact_revocation"])
     except Exception:
         raise S.StackError("Missing or unsafe native email lifecycle probe evidence") from None
     return value
@@ -1055,7 +1110,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             },
         ]
         if email_lifecycle:
-            realm["id"] = "fincopilot-owned-" + nonce
+            realm["id"] = "fc-" + nonce
             realm.setdefault("attributes", {})["fincopilot.capture.instance"] = nonce
             realm["clients"][1]["protocolMappers"].append(
                 {
@@ -1112,7 +1167,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 {
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__ENVIRONMENT": "synthetic-owned",
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__INSTANCE_ID": nonce,
-                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REALM_ID": "fincopilot-owned-"
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REALM_ID": "fc-"
                     + nonce,
                 }
             )

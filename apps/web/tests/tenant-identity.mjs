@@ -1,3 +1,4 @@
+import { installIdentityConnect } from "./identity-proxy.mjs";
 import { verifyCustomerEnrollment } from "./customer-enrollment.mjs";
 import { verifyPlatformManagement } from "./platform-management.mjs";
 import { verifyPublicBrand } from "./public-brand.mjs";
@@ -28,6 +29,7 @@ const origin = "http://localhost:13000",
   issuer = "http://localhost:18080";
 let browser,
   proxy,
+  disposeIdentityConnect,
   stage = "launch";
 let lastHttp = 0;
 let unifiedDiagnostic;
@@ -185,9 +187,10 @@ async function startProxy() {
     });
     incoming.pipe(forwarded);
   });
-  proxy.on("connect", (_request, socket) =>
-    socket.end("HTTP/1.1 403 Forbidden\r\n\r\n"),
-  );
+  disposeIdentityConnect = installIdentityConnect(proxy, {
+    web: input.web,
+    idp: input.idp,
+  });
   await new Promise((resolve) => proxy.listen(0, "127.0.0.1", resolve));
   return "http://127.0.0.1:" + proxy.address().port;
 }
@@ -1155,11 +1158,9 @@ try {
   await page
     .getByRole("heading", { name: "Cash, debt & coverage", exact: true })
     .waitFor();
-  const availableMetric = page
-    .locator(".today-metric")
-    .filter({
-      has: page.getByRole("heading", { name: "Available cash", exact: true }),
-    });
+  const availableMetric = page.locator(".today-metric").filter({
+    has: page.getByRole("heading", { name: "Available cash", exact: true }),
+  });
   await availableMetric.getByText("Unknown", { exact: true }).waitFor();
   require(
     (await availableMetric.getByText("1.00 USD", { exact: true }).count()) ===
@@ -2896,6 +2897,7 @@ try {
   await browser?.close();
   unifiedDiagnostic?.close();
   if (proxy) {
+    disposeIdentityConnect?.();
     proxy.closeAllConnections();
     await new Promise((resolve) => proxy.close(resolve));
   }

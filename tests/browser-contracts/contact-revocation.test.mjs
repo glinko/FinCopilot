@@ -1,0 +1,262 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  submitNativeContactAction,
+  updateEmailAuthorization,
+  validateContactEvidence,
+  validateContactIdentity,
+} from "../../apps/web/tests/contact-revocation.mjs";
+
+const issuer = "http://localhost:18080/realms/fincopilot-dev";
+const authorization =
+  issuer +
+  "/protocol/openid-connect/auth?client_id=fincopilot-bff&redirect_uri=" +
+  encodeURIComponent("http://localhost:13000/api/auth/callback") +
+  "&response_type=code&scope=openid%20email&state=owned-state&nonce=owned-nonce&code_challenge=owned-challenge&code_challenge_method=S256";
+const formAction =
+  issuer +
+  "/login-actions/required-action?execution=UPDATE_EMAIL&client_id=fincopilot-bff&tab_id=owned";
+const recipient = "owned-" + "1".repeat(32) + "@example.invalid";
+const error = { message: "Owned contact revocation check failed" };
+const booleans = [
+  "fresh_native_reauthentication",
+  "captured_new_contact_action",
+  "pending_old_contact_unchanged",
+  "tampered_action_denied",
+  "old_cookies_rejected",
+  "old_bearers_rejected",
+  "old_sso_rejected",
+  "initiating_sso_rejected",
+  "logout_unchecked",
+  "fresh_verified_new_contact",
+  "immutable_identity_preserved",
+  "old_contact_login_denied",
+  "stable_username_login",
+  "replay_denied",
+  "unrelated_subject_valid",
+];
+const proof = () => ({
+  passed: true,
+  scope: "owned-L1-contact-revocation-subset",
+  ...Object.fromEntries(booleans.map((name) => [name, true])),
+  callback: "not_issued",
+  native_submit_status: 200,
+  old_contact_notice: "not_observed",
+  memberships: 0,
+  pending: [
+    "CR-03-complete",
+    "CR-04-complete",
+    "CR-05",
+    "CR-06",
+    "CR-07",
+    "CR-08",
+    "CR-10",
+    "CR-12-complete",
+  ],
+});
+
+test("stepup preserves server-issued state/PKCE and requests only the supported native email action", () => {
+  const result = new URL(updateEmailAuthorization(authorization));
+  const original = new URL(authorization);
+  assert.equal(result.searchParams.get("scope"), "openid email");
+  for (const key of [
+    "state",
+    "nonce",
+    "code_challenge",
+    "code_challenge_method",
+    "client_id",
+    "redirect_uri",
+  ])
+    assert.equal(result.searchParams.get(key), original.searchParams.get(key));
+  assert.equal(result.searchParams.get("prompt"), "login");
+  assert.equal(result.searchParams.get("max_age"), "0");
+  assert.equal(result.searchParams.get("kc_action"), "UPDATE_EMAIL");
+});
+
+test("foreign destinations, duplicate parameters and another action cannot be relabeled email stepup", () => {
+  for (const value of [
+    authorization.replace("localhost:18080", "foreign.invalid"),
+    authorization + "&kc_action=UPDATE_PASSWORD",
+    authorization + "&prompt=none",
+    authorization + "&max_age=600",
+    authorization + "&state=other",
+    authorization + "&redirect_uri=https://foreign.invalid",
+    authorization + "#private",
+  ])
+    assert.throws(() => updateEmailAuthorization(value), error);
+});
+
+test("fresh contact proof requires all exact booleans and the genuine zero-membership count", () => {
+  const current = {
+    ok: true,
+    subject_matches: true,
+    local_id_matches: true,
+    contact_matches: true,
+    verified: true,
+    memberships: 0,
+  };
+  assert.equal(validateContactIdentity(current), true);
+  for (const changed of [
+    { contact_matches: false },
+    { verified: 1 },
+    { memberships: 1 },
+    { email: recipient },
+    { token: "private" },
+    { local_id_matches: null },
+  ])
+    assert.throws(
+      () => validateContactIdentity({ ...current, ...changed }),
+      error,
+    );
+});
+
+function page({
+  count = 1,
+  target = formAction,
+  returnedEmail,
+  body,
+  logoutCount = 1,
+  checked = false,
+  status = 200,
+} = {}) {
+  const observed = { clicks: 0, unchecks: 0, value: "" };
+  const email = {
+    count: async () => 1,
+    fill: async (value) => {
+      observed.value = value;
+    },
+    inputValue: async () => returnedEmail ?? observed.value,
+  };
+  const form = {
+    count: async () => count,
+    getAttribute: async () => target,
+    locator: (selector) => {
+      if (selector === 'input[name="email"]') return email;
+      if (selector === 'input[name="logout-sessions"]')
+        return {
+          count: async () => logoutCount,
+          uncheck: async () => {
+            observed.unchecks++;
+          },
+          isChecked: async () => checked,
+        };
+      return {
+        count: async () => 1,
+        click: async () => {
+          observed.clicks++;
+        },
+      };
+    },
+  };
+  const request = {
+    method: () => "POST",
+    url: () => target,
+    headers: () => ({ "content-type": "application/x-www-form-urlencoded" }),
+    postData: () =>
+      body ?? new URLSearchParams({ email: observed.value }).toString(),
+  };
+  return {
+    observed,
+    page: {
+      locator: () => form,
+      waitForRequest: async (predicate) => {
+        assert.equal(predicate(request), true);
+        return request;
+      },
+      waitForResponse: async (predicate) => {
+        const value = {
+          request: () => request,
+          url: () => target,
+          status: () => status,
+        };
+        assert.equal(predicate(value), true);
+        return value;
+      },
+    },
+  };
+}
+
+test("native email POST proves exact replacement and unchecked logout, not completed verification", async () => {
+  const candidate = page();
+  assert.deepEqual(await submitNativeContactAction(candidate.page, recipient), {
+    submitted: true,
+    native_status: 200,
+  });
+  assert.equal(candidate.observed.value, recipient);
+  assert.equal(candidate.observed.unchecks, 1);
+  assert.equal(candidate.observed.clicks, 1);
+});
+
+test("ambiguous/foreign/modified forms or mandatory-logout ambiguity cannot be submitted", async () => {
+  for (const options of [
+    { count: 2 },
+    { target: "https://foreign.invalid/action" },
+    { returnedEmail: "changed@example.invalid" },
+    { logoutCount: 0 },
+    { checked: true },
+  ]) {
+    const candidate = page(options);
+    await assert.rejects(
+      () => submitNativeContactAction(candidate.page, recipient),
+      error,
+    );
+    assert.equal(candidate.observed.clicks, 0);
+  }
+});
+
+test("duplicate or changed POST fields and issuer errors never become a successful submission", async () => {
+  for (const options of [
+    {
+      body:
+        new URLSearchParams({ email: recipient }).toString() + "&email=other",
+    },
+    {
+      body: new URLSearchParams({
+        email: recipient,
+        "logout-sessions": "on",
+      }).toString(),
+    },
+    {
+      body: new URLSearchParams({
+        email: recipient,
+        "cancel-aia": "true",
+      }).toString(),
+    },
+    { body: "email=other" },
+    { status: 500 },
+  ])
+    await assert.rejects(
+      () => submitNativeContactAction(page(options).page, recipient),
+      error,
+    );
+});
+
+test("captured delivery alone, failed closure and unrelated-subject damage cannot complete evidence", () => {
+  for (const key of booleans) {
+    for (const value of [false, 1, null])
+      assert.throws(
+        () => validateContactEvidence({ ...proof(), [key]: value }),
+        error,
+      );
+  }
+  for (const change of [
+    { pending: [] },
+    { old_contact_notice: "delivered" },
+    { memberships: 1 },
+    { recipient },
+    { invitation_token: "private" },
+  ])
+    assert.throws(
+      () => validateContactEvidence({ ...proof(), ...change }),
+      error,
+    );
+});
+
+test("contact evidence remains a closed subset and never invents a notice or remaining CR success", () => {
+  const value = validateContactEvidence(proof());
+  assert.equal(value.old_contact_notice, "not_observed");
+  assert.equal(value.scope, "owned-L1-contact-revocation-subset");
+  assert.equal(value.pending.includes("CR-12-complete"), true);
+  assert.equal(value.pending.includes("CR-05"), true);
+  assert.equal(JSON.stringify(value).includes(recipient), false);
+});

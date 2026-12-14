@@ -1,0 +1,574 @@
+// Genuine owned UPDATE_EMAIL carrier. Capture replaces delivery, never verification.
+import {
+  extractVerificationUrl,
+  fillCredentialFields,
+  tamperVerificationUrl,
+  validateLifecycleContinuation,
+  validateLifecycleFormAction,
+  validateVerificationUrl,
+} from "./identity-capture.mjs";
+import {
+  validateRevocationCallback,
+  validateRevocationProbe,
+  validateRevocationSnapshot,
+} from "./credential-revocation.mjs";
+
+const ORIGIN = "http://localhost:13000",
+  ISSUER = "http://localhost:18080";
+const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const ALIAS = /^owned-[a-f0-9]{32}@example\.invalid$/;
+const BOOLEANS = [
+  "fresh_native_reauthentication",
+  "captured_new_contact_action",
+  "pending_old_contact_unchanged",
+  "tampered_action_denied",
+  "old_cookies_rejected",
+  "old_bearers_rejected",
+  "old_sso_rejected",
+  "initiating_sso_rejected",
+  "logout_unchecked",
+  "fresh_verified_new_contact",
+  "immutable_identity_preserved",
+  "old_contact_login_denied",
+  "stable_username_login",
+  "replay_denied",
+  "unrelated_subject_valid",
+];
+const PENDING = [
+  "CR-03-complete",
+  "CR-04-complete",
+  "CR-05",
+  "CR-06",
+  "CR-07",
+  "CR-08",
+  "CR-10",
+  "CR-12-complete",
+];
+const failure = () => new Error("Owned contact revocation check failed");
+const check = (value) => {
+  if (!value) throw failure();
+};
+
+export function updateEmailAuthorization(value) {
+  try {
+    const url = new URL(validateLifecycleContinuation(value));
+    check(
+      url.pathname === "/realms/fincopilot-dev/protocol/openid-connect/auth" &&
+        !url.searchParams.has("kc_action"),
+    );
+    check(
+      !url.searchParams.has("prompt") ||
+        url.searchParams.get("prompt") === "login",
+    );
+    check(
+      !url.searchParams.has("max_age") ||
+        url.searchParams.get("max_age") === "0",
+    );
+    url.searchParams.set("prompt", "login");
+    url.searchParams.set("max_age", "0");
+    url.searchParams.set("kc_action", "UPDATE_EMAIL");
+    return validateLifecycleContinuation(url.href);
+  } catch {
+    throw failure();
+  }
+}
+
+export function validateContactIdentity(value) {
+  check(
+    value &&
+      !Array.isArray(value) &&
+      Object.keys(value).sort().join(",") ===
+        "contact_matches,local_id_matches,memberships,ok,subject_matches,verified",
+  );
+  check(
+    [
+      "ok",
+      "subject_matches",
+      "local_id_matches",
+      "contact_matches",
+      "verified",
+    ].every((name) => value[name] === true),
+  );
+  check(value.memberships === 0);
+  return true;
+}
+
+export function validateContactEvidence(value) {
+  const names = [
+    "passed",
+    "scope",
+    "callback",
+    "native_submit_status",
+    "old_contact_notice",
+    "memberships",
+    "pending",
+    ...BOOLEANS,
+  ];
+  check(
+    value &&
+      !Array.isArray(value) &&
+      Object.keys(value).sort().join(",") === names.sort().join(","),
+  );
+  check(
+    value.passed === true &&
+      value.scope === "owned-L1-contact-revocation-subset" &&
+      value.memberships === 0,
+  );
+  check(BOOLEANS.every((name) => value[name] === true));
+  check(
+    ["dropped", "not_issued"].includes(value.callback) &&
+      [200, 302, 303].includes(value.native_submit_status),
+  );
+  check(
+    ["not_observed", "captured_unclassified"].includes(
+      value.old_contact_notice,
+    ),
+  );
+  check(
+    Array.isArray(value.pending) &&
+      value.pending.join(",") === PENDING.join(","),
+  );
+  return value;
+}
+
+export async function submitNativeContactAction(page, recipient) {
+  try {
+    check(typeof recipient === "string" && ALIAS.test(recipient));
+    const form = page.locator("#kc-update-email-form");
+    check((await form.count()) === 1);
+    const action = validateLifecycleFormAction(
+      await form.getAttribute("action"),
+    );
+    const email = form.locator('input[name="email"]');
+    check((await email.count()) === 1);
+    await email.fill(recipient);
+    check((await email.inputValue()) === recipient);
+    const logout = form.locator('input[name="logout-sessions"]');
+    check((await logout.count()) === 1);
+    await logout.uncheck();
+    check((await logout.isChecked()) === false);
+    const submit = form.locator('#kc-submit, input[type="submit"]');
+    check((await submit.count()) === 1);
+    const sent = page.waitForRequest(
+      (request) => request.method() === "POST" && request.url() === action,
+      { timeout: 15000 },
+    );
+    const response = page.waitForResponse(
+      (result) =>
+        result.request().method() === "POST" && result.url() === action,
+      { timeout: 15000 },
+    );
+    await submit.click();
+    const request = await sent;
+    check(
+      (request.headers()["content-type"] ?? "").split(";", 1)[0] ===
+        "application/x-www-form-urlencoded",
+    );
+    const body = new URLSearchParams(request.postData() ?? "");
+    check(
+      body.getAll("email").length === 1 &&
+        body.get("email") === recipient &&
+        body.getAll("logout-sessions").length === 0 &&
+        body.getAll("cancel-aia").length === 0,
+    );
+    const status = (await response).status();
+    check([200, 302, 303].includes(status));
+    // Submission/SMTP completion alone never proves a changed contact.
+    return { submitted: true, native_status: status };
+  } catch {
+    throw failure();
+  }
+}
+
+async function cookie(context) {
+  const values = (await context.cookies(ORIGIN)).filter(
+    (value) => value.name === "fc_session",
+  );
+  check(values.length === 1 && /^[a-f0-9]{64}$/.test(values[0].value));
+  return values[0].value;
+}
+
+async function cookieStatus(row, expected) {
+  const response = await row.context.request.get(ORIGIN + "/api/auth/session", {
+    headers: {
+      Cookie: "fc_session=" + row.cookie,
+      "Cache-Control": "no-store",
+    },
+    timeout: 10000,
+    maxRedirects: 0,
+  });
+  check(response.status() === expected);
+  if (expected === 200) check((await response.json()).user.id === row.id);
+}
+
+export async function verifyContactRevocation({
+  context,
+  api,
+  origin,
+  issuer,
+  actor,
+  replacement,
+  localUserId,
+  subject,
+  password,
+  rpc,
+  readState,
+  stage,
+  unrelated,
+}) {
+  check(origin === ORIGIN && issuer === ISSUER);
+  check(
+    UUID.test(actor?.actor_handle) &&
+      UUID.test(replacement?.actor_handle) &&
+      actor.actor_handle !== replacement.actor_handle &&
+      actor.username === replacement.username,
+  );
+  check(
+    /^capture-[a-f0-9]{32}$/.test(actor.username) &&
+      ALIAS.test(actor.recipient) &&
+      ALIAS.test(replacement.recipient) &&
+      actor.recipient !== replacement.recipient,
+  );
+  check(
+    UUID.test(localUserId) &&
+      UUID.test(subject) &&
+      typeof password === "string" &&
+      /^[a-f0-9]{64}$/.test(password),
+  );
+  check(
+    unrelated?.username === "demo" && typeof unrelated.password === "string",
+  );
+  for (const callback of [context, api, rpc, readState, stage])
+    check(typeof callback === "function");
+  const contexts = [];
+  const makeContext = async () => {
+    const value = await context();
+    contexts.push(value);
+    return value;
+  };
+  let originalError, proof;
+  const state = () => {
+    const value = readState();
+    check(
+      value.subject === subject &&
+        value.local_user_id === localUserId &&
+        value.email_verified === true &&
+        value.memberships === 0,
+    );
+    return value;
+  };
+  const contact = (row, recipient) =>
+    validateContactIdentity(
+      rpc("contact_identity", {
+        actor_handle: actor.actor_handle,
+        cookie: row.cookie,
+        recipient_handle: recipient.actor_handle,
+      }),
+    );
+  const login = async (
+    username,
+    suppliedPassword,
+    expected = true,
+    expectedId = localUserId,
+  ) => {
+    const c = await makeContext(),
+      page = await c.newPage();
+    await page.goto(origin + "/api/auth/login");
+    const form = page.locator("#kc-form-login");
+    await form.waitFor({ timeout: 15000 });
+    const action = validateLifecycleFormAction(
+      await form.getAttribute("action"),
+      "authenticate",
+    );
+    await fillCredentialFields(page, { username, password: suppliedPassword });
+    const submitted = page.waitForResponse(
+      (response) =>
+        response.url() === action && response.request().method() === "POST",
+      { timeout: 15000 },
+    );
+    await page.locator("#kc-login").click();
+    await submitted;
+    if (!expected) {
+      await page
+        .locator("#input-error, #kc-error-message")
+        .first()
+        .waitFor({ timeout: 15000 });
+      check(
+        new URL(page.url()).origin === issuer && (await form.count()) === 1,
+      );
+      const app = await c.newPage();
+      await app.goto(origin + "/login");
+      check((await api(app, "/api/auth/session")).status === 401);
+      return null;
+    }
+    await page.waitForURL(origin + "/today", { timeout: 15000 });
+    const current = await api(page, "/api/auth/session");
+    check(current.status === 200 && UUID.test(current.data.user.id));
+    if (expectedId !== null)
+      check(
+        current.data.user.id === expectedId &&
+          current.data.active_tenant === null,
+      );
+    return {
+      context: c,
+      page,
+      cookie: await cookie(c),
+      id: current.data.user.id,
+    };
+  };
+  const capturedLink = async (page) => {
+    const deadline = performance.now() + 20000;
+    while (performance.now() < deadline) {
+      const status = rpc("captures", {
+        actor_handle: replacement.actor_handle,
+      });
+      check(
+        Array.isArray(status.request_ids) &&
+          status.request_ids.length <= 1 &&
+          status.request_ids.every((value) => UUID.test(value)),
+      );
+      if (status.request_ids.length === 1) {
+        const message = rpc("read", {
+          actor_handle: replacement.actor_handle,
+          request_id: status.request_ids[0],
+          consume: true,
+        });
+        check(message.recipient === replacement.recipient);
+        return validateVerificationUrl(
+          extractVerificationUrl(message.content, issuer),
+          issuer,
+        );
+      }
+      await page.waitForTimeout(250);
+    }
+    throw failure();
+  };
+  try {
+    stage("contact revocation fresh prechange sessions and identity");
+    state();
+    const first = await login(actor.recipient, password),
+      second = await login(actor.recipient, password);
+    const other = await login(
+      unrelated.username,
+      unrelated.password,
+      true,
+      null,
+    );
+    check(first.cookie !== second.cookie && other.id !== localUserId);
+    const sessions = [first, second];
+    for (const row of sessions) {
+      row.cookies = await row.context.cookies();
+      check(
+        row.cookies.some((value) =>
+          /^KEYCLOAK_(SESSION|IDENTITY)(?:_LEGACY)?$/.test(value.name),
+        ),
+      );
+      row.handle = validateRevocationSnapshot(
+        rpc("revocation_snapshot", {
+          actor_handle: actor.actor_handle,
+          cookie: row.cookie,
+        }),
+      );
+      await cookieStatus(row, 200);
+      validateRevocationProbe(
+        rpc("revocation_probe", { credential_handle: row.handle }),
+        200,
+      );
+    }
+    check(
+      first.cookies.some(
+        (value) =>
+          /^KEYCLOAK_(SESSION|IDENTITY)(?:_LEGACY)?$/.test(value.name) &&
+          second.cookies.some(
+            (other) => other.name === value.name && other.value !== value.value,
+          ),
+      ),
+    );
+    contact(first, actor);
+    await cookieStatus(other, 200);
+    rpc("register", {
+      actor_handle: replacement.actor_handle,
+      purpose: "contact_change",
+    });
+    rpc("advance", {
+      actor_handle: actor.actor_handle,
+      purpose: "security_notice",
+    });
+
+    stage("contact revocation genuine password stepup and native update email");
+    const start = await first.context.request.get(origin + "/api/auth/login", {
+      timeout: 10000,
+      maxRedirects: 0,
+    });
+    check(start.status() === 302);
+    await first.page.goto(updateEmailAuthorization(start.headers().location));
+    const loginForm = first.page.locator("#kc-form-login");
+    await loginForm.waitFor({ timeout: 15000 });
+    const action = validateLifecycleFormAction(
+      await loginForm.getAttribute("action"),
+      "authenticate",
+    );
+    await fillCredentialFields(first.page, {
+      username: actor.recipient,
+      password,
+    });
+    const reauthentication = first.page.waitForRequest(
+      (request) => request.method() === "POST" && request.url() === action,
+      { timeout: 15000 },
+    );
+    await first.page.locator("#kc-login").click();
+    const body = new URLSearchParams((await reauthentication).postData() ?? "");
+    check(
+      body.getAll("username").length === 1 &&
+        body.get("username") === actor.recipient &&
+        body.getAll("password").length === 1 &&
+        body.get("password") === password,
+    );
+    await first.page
+      .locator("#kc-update-email-form")
+      .waitFor({ timeout: 15000 });
+    const initiatingCookies = await first.context.cookies();
+    let callbackCount = 0,
+      invalidCallback = false;
+    await first.page.route(origin + "/api/auth/callback**", async (route) => {
+      try {
+        validateRevocationCallback(route.request().url(), origin);
+        callbackCount++;
+      } catch {
+        invalidCallback = true;
+      }
+      await route.abort("blockedbyclient");
+    });
+    const submitted = await submitNativeContactAction(
+      first.page,
+      replacement.recipient,
+    );
+    const verification = await capturedLink(first.page);
+    // The old signed contact remains usable until genuine confirmation, not capture.
+    await cookieStatus(first, 200);
+    contact(first, actor);
+    state();
+
+    stage("contact revocation tampered action leaves old contact unchanged");
+    const invalidContext = await makeContext(),
+      invalid = await invalidContext.newPage();
+    await invalid.goto(tamperVerificationUrl(verification));
+    check(
+      (await invalid.locator("#kc-error-message, #kc-info-message").count()) >
+        0,
+    );
+    await cookieStatus(first, 200);
+    contact(first, actor);
+    state();
+
+    stage("contact revocation genuine captured email confirmation");
+    await first.page.goto(verification);
+    // An alternate native confirmation can contain the same bounded action link.
+    // Old email_verified=true cannot be mistaken for proof of a changed email.
+    for (let step = 0; step < 2; step++) {
+      check(new URL(first.page.url()).origin === issuer);
+      const links = first.page.locator("#kc-info-message a"),
+        candidates = [];
+      check((await links.count()) <= 8);
+      for (let index = 0; index < (await links.count()); index++) {
+        const link = links.nth(index);
+        try {
+          validateVerificationUrl(
+            new URL(await link.getAttribute("href"), issuer).href,
+            issuer,
+          );
+          candidates.push(link);
+        } catch {
+          /* Never follow general navigation as a confirmation action. */
+        }
+      }
+      check(candidates.length <= 1);
+      if (candidates.length === 0) break;
+      await candidates[0].click();
+    }
+    check(invalidCallback === false);
+    for (const row of sessions) {
+      await cookieStatus(row, 401);
+      validateRevocationProbe(
+        rpc("revocation_probe", { credential_handle: row.handle }),
+        401,
+      );
+    }
+    for (const cookies of [
+      ...sessions.map((row) => row.cookies),
+      initiatingCookies,
+    ]) {
+      const clone = await makeContext();
+      await clone.addCookies(cookies);
+      const page = await clone.newPage();
+      await page.goto(origin + "/api/auth/login");
+      await page.locator("#kc-form-login").waitFor({ timeout: 15000 });
+      check(new URL(page.url()).origin === issuer);
+    }
+    await cookieStatus(other, 200);
+
+    stage("contact revocation fresh signed new contact and stable username");
+    const fresh = await login(replacement.recipient, password);
+    contact(fresh, replacement);
+    const stable = await login(actor.username, password);
+    contact(stable, replacement);
+    await login(actor.recipient, password, false);
+    const tenants = await api(fresh.page, "/api/v1/tenants");
+    check(tenants.status === 200 && tenants.data.items.length === 0);
+    state();
+    const replayContext = await makeContext(),
+      replay = await replayContext.newPage();
+    await replay.goto(verification);
+    check(
+      (await replay.locator("#kc-update-email-form").count()) === 0 &&
+        (await replay.locator("#kc-error-message, #kc-info-message").count()) >
+          0,
+    );
+    await cookieStatus(fresh, 200);
+    contact(fresh, replacement);
+    state();
+    const notices = rpc("captures", { actor_handle: actor.actor_handle });
+    check(
+      Array.isArray(notices.request_ids) &&
+        notices.request_ids.length <= 1 &&
+        notices.request_ids.every((value) => UUID.test(value)),
+    );
+    let notice = "not_observed";
+    if (notices.request_ids.length === 1) {
+      const content = rpc("read", {
+        actor_handle: actor.actor_handle,
+        request_id: notices.request_ids[0],
+        consume: true,
+      });
+      check(
+        content.recipient === actor.recipient &&
+          typeof content.content === "string" &&
+          content.content.length > 0 &&
+          content.content.length <= 65536,
+      );
+      notice = "captured_unclassified";
+    }
+    proof = validateContactEvidence({
+      passed: true,
+      scope: "owned-L1-contact-revocation-subset",
+      ...Object.fromEntries(BOOLEANS.map((name) => [name, true])),
+      callback: callbackCount > 0 ? "dropped" : "not_issued",
+      native_submit_status: submitted.native_status,
+      old_contact_notice: notice,
+      memberships: 0,
+      pending: [...PENDING],
+    });
+  } catch {
+    originalError = failure();
+  } finally {
+    for (const value of contexts.reverse()) {
+      try {
+        await value.close();
+      } catch {
+        if (!originalError) originalError = failure();
+      }
+    }
+  }
+  if (originalError) throw originalError;
+  return proof;
+}

@@ -1156,7 +1156,9 @@ export function validateLifecycleContinuation(value) {
           !seen.has(key) &&
           content.length > 0 &&
           content.length <= 8192 &&
-          !/[\u0000-\u0020\u007f]/.test(content),
+          (key === "scope"
+            ? ["openid", "openid email"].includes(content)
+            : !/[\u0000-\u0020\u007f]/.test(content)),
       );
       seen.add(key);
     }
@@ -1430,6 +1432,23 @@ export async function verifyEmailLifecycle({
       );
       check(state().memberships === 0);
     }
+    const { verifyContactRevocation } =
+      await import("./contact-revocation.mjs");
+    const contact = await verifyContactRevocation({
+      context,
+      api,
+      origin,
+      issuer,
+      actor,
+      replacement: begin.actors.replacement,
+      localUserId: local,
+      subject: before.subject,
+      password: input.recovery_password,
+      rpc,
+      readState: state,
+      stage,
+      unrelated: { username: "demo", password: input.password },
+    });
     proof = {
       passed: true,
       scope: "owned-L1-email-password-probe",
@@ -1442,10 +1461,11 @@ export async function verifyEmailLifecycle({
       reset_replay_denied: true,
       automatic_memberships: 0,
       external_delivery_verified: false,
-      contact_change: "pending",
-      all_old_sessions: "verified-password-subset",
+      contact_change: "verified-contact-subset",
+      all_old_sessions: "verified-password-and-contact-subsets",
       enrollment: onVerifiedCustomer ? "verified-owned-fixture" : "pending",
       credential_revocation: revocation,
+      contact_revocation: contact,
     };
   } catch (error) {
     originalError = error;

@@ -61,3 +61,34 @@ restricted SQL, actual browser/visual checks, migration clean/upgrade evidence,
 full financial/privacy regression and final report remain pending. Rollback before
 any publication is removal of the optional entry surface; applied migration/data
 should use reviewed forward-fix rather than deleting immutable receipt history.
+
+
+## Actual CI61 transport failure and isolated reproduction
+
+After the migration fix, CI61 reached real published-brand write-guard cases but
+failed before their completion. Source9e95ca7 retained the existing proxy's blanket
+CONNECT denial. Installed Playwright1.65.2 inherits the browser launch proxy for
+its APIRequest context and uses HttpsProxyAgent/CONNECT even for these HTTP test
+origins. Page fetches use absolute HTTP requests, so their preceding200 diagnostic
+was stale and did not identify the failing negative APIRequest status.
+
+A bounded two-loopback-server Chromium/APIRequest experiment with no credentials
+confirmed the distinction: page navigation passed; rejected CONNECT returned a
+proxy403 and reached no upstream POST. With an exact-target CONNECT tunnel, the
+same request reached the upstream and preserved the intended Origin/cookie and
+upstream403. Therefore the earlier two expected403 checks could have been proxy
+false positives, while the stale-generation409 assertion failed on proxy403.
+No backend guard is relaxed or declared passed. A fixed canonical-target-only
+proxy repair and actual native guard rerun are required; no generic relay or
+external destination is authorized.
+
+
+The repair now attaches only exact localhost13000/18080 CONNECT authorities to
+the trusted fixture's distinct nonreserved127.0.0.1 random HTTP ports. It has
+32pair,3second-connect,10second-idle and64KiB-head bounds and an explicit disposer
+before proxy close. No generic relay, DNS target or security-header rewriting is
+introduced. Actual local APIRequest/upstream transport tests and a separate
+Chromium smoke confirm genuine upstream403/409 and unchanged Origin/cookie/
+generation. Root combined current carrier-contract run45passed1.83s; ESLint,
+Prettier and repository syntax/hygiene pass. Real application write-guard and
+full hosted regression must still rerun at the repaired source.

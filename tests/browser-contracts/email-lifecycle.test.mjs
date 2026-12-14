@@ -49,6 +49,13 @@ test("continuation accepts genuine issuer destinations and never an app callback
   assert.equal(validateLifecycleContinuation(action), action);
   const normal = base + "/protocol/openid-connect/auth?client_id=fincopilot-bff&redirect_uri=" + encodeURIComponent("http://localhost:13000/api/auth/callback") + "&response_type=code&scope=openid";
   assert.equal(validateLifecycleContinuation(normal), normal);
+  for (const scope of ["openid+email", "openid%20email"]) {
+    const actual = normal.replace("scope=openid", "scope=" + scope);
+    assert.equal(validateLifecycleContinuation(actual), actual);
+  }
+  for (const scope of ["openid+offline_access", "openid%09email", "openid%0Aemail", "openid+email+", "openid+email&scope=openid"]) {
+    assert.throws(() => validateLifecycleContinuation(normal.replace("scope=openid", "scope=" + scope)), error);
+  }
   for (const candidate of [normal.replace("localhost%3A13000", "foreign.invalid"), normal + "&redirect_uri=other", normal + "&kc_action=DELETE_ACCOUNT", "http://localhost:13000/api/auth/callback?code=private", "https://foreign.invalid/"]) {
     assert.throws(() => validateLifecycleContinuation(candidate), error);
   }

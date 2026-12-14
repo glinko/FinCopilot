@@ -119,3 +119,57 @@ startup failure before Keycloak/API/capture started. PG/Redis were healthy; no
 external Profile, SMTP/capture or old-session scenario started. The owned
 resources were removed, shared issuer/users/DB/runtime unchanged. Therefore this
 run supplies failure/cleanup evidence only, not an ADR-031 revocation pass.
+
+
+## Follow-up candidate: contact carrier and compatibility oracles
+
+Added a private current-contact probe grounded in real Sessions/Fernet,
+locked_session and fresh signed OIDC contact, with exact run/actor/known recipient
+binding and12-call lifetime budget. It returns only booleans/counts; no browser
+email, cached Principal or capture receipt supplies verification. Meaningful local
+helper execution tests use the actual session constructor/lock and mocked SQL/
+network transport, catching the original argument-order/package wiring and
+missing private OIDC state defects.44focused helper cases passed before this
+integration; no real contact mutation is claimed.
+
+The contact browser carrier performs native UPDATE_EMAIL with explicit fresh
+password authentication, new-address captured verifier, tamper/replay negatives,
+old-cookie/bearer/SSO denial, stable username and new-address login, unrelated
+actor control and immutable identity checks. Old-address notice remains explicitly
+not_observed or captured_unclassified; neither is external/semantic delivery
+proof. Its closed subset keeps remaining CR cases pending.8contact contracts
+passed; current combined21lifecycle/password/contact contracts pass. The genuine
+BFF scope `openid email` is now allowed exactly in its scope parameter; extra
+scopes, duplicate parameters and controls remain rejected. Other URL fields keep
+their strict space/control ban.
+
+CI61 progresses beyond migration startup but stopped at a historical finite-head
+compatibility assertion (24passes before the first failure). A source audit of
+0056/0057 confirms they create only8public_brand and12customer_enrollment
+functions and change ACL/RLS only on their newly created objects. Nine explicit
+head sets in five existing financial parity/race/roundtrip test files now include
+these two reviewed heads. Original role/environment, protected function source,
+OID/ACL, data and restoration checks remain unchanged.4new upgrade-scope tests
+pass; this whitelist maintenance does not replace native financial regression.
+Current root evidence-summary/contact/scope checks:40passed4.18s. Full new native
+contact/recovery matrix and final regression remain pending.
+
+
+## Owned issuer startup reproduction and realm binding correction
+
+Full9e95ca7 isolated startup passed migration and reached a running web/API but
+Keycloak exited1 without OOM; capture never started and all exact disposable
+resources were removed. The original issuer log was removed during cleanup, so
+its exact exception is not retrospectively asserted.
+
+A separate resource-locked minimal reproduction used the same pinned candidate
+image, an empty realm (no users/clients/credentials), H2 dev-file inside one owned
+640MiB/1CPU container, no network and no published ports. It reproduced exit1:
+`Value too long for column ID CHARACTER VARYING(36)` for the49-character proposed
+realm ID. The exact owned container was removed and its private log retained.
+Pinned26.8.2 RealmEntity also declares a36-character ID. The candidate now uses
+`fc-` plus the full32hex instance nonce (35characters), with unchanged exact
+realm-name/nonce-attribute fences and explicit oversized-ID rejection.11artifact
+checks pass; the corrected issuer still needs its actual new build/startup and
+credential/contact matrix. This is a compatibility correction inside the
+approved isolated design, not a new identity or production policy.

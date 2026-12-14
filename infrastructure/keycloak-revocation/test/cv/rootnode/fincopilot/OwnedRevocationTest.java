@@ -28,7 +28,7 @@ import org.keycloak.sessions.AuthenticationSessionProvider;
  */
 public final class OwnedRevocationTest {
     private static final String NONCE = "1234567890abcdef1234567890abcdef";
-    private static final String REALM = "fincopilot-owned-" + NONCE;
+    private static final String REALM = "fc-" + NONCE;
     private static int assertions;
 
     private static void check(boolean value) {
@@ -300,12 +300,26 @@ public final class OwnedRevocationTest {
     }
 
     private static void factoryConfiguration() {
+        // Pinned RealmEntity.ID is VARCHAR(36); ownership retains all 32 nonce hex digits.
+        check(REALM.length() == 35 && REALM.length() <= 36);
         Map<String, String> valid = Map.of("instance-id", NONCE, "realm-id", REALM,
                 "environment", "synthetic-owned");
         var factory = new OwnedRevocationFactory();
         factory.init(configuration(valid));
         check(factory.isGlobal() && OwnedRevocationFactory.ID.equals(factory.getId()));
         check(factory.create(new Fixture().session) != null);
+        for (String invalidRealm : List.of("fincopilot-owned-" + NONCE,
+                REALM + "0", REALM + "00", "fc-00000000000000000000000000000000")) {
+            var invalid = new HashMap<>(valid);
+            invalid.put("realm-id", invalidRealm);
+            try {
+                new OwnedRevocationFactory().init(configuration(invalid));
+                throw new AssertionError("Overflow or foreign ownership accepted");
+            } catch (IllegalStateException expected) {
+                check("Owned revocation configuration unavailable".equals(expected.getMessage()));
+                check(expected.getCause() == null);
+            }
+        }
         for (String field : valid.keySet()) {
             var invalid = new HashMap<>(valid);
             invalid.remove(field);

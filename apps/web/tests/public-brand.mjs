@@ -117,6 +117,16 @@ export function validateUnavailableBrand(value) {
   return true;
 }
 
+export function publicBrandGuardStage(guard, status) {
+  check(["origin", "csrf", "generation"].includes(guard));
+  check(
+    status === "request" ||
+      status === "transport_unavailable" ||
+      (Number.isInteger(status) && status >= 100 && status <= 599),
+  );
+  return `P2-40 publication ${guard} guard ${typeof status === "number" ? "HTTP" + status : status}`;
+}
+
 export async function verifyPublicBrand({
   page,
   origin,
@@ -270,19 +280,33 @@ export async function verifyPublicBrand({
     };
     const different = (value) =>
       (value[0] === "0" ? "1" : "0") + value.slice(1);
-    for (const [changed, expected] of [
-      [{ Origin: "https://foreign.invalid" }, 403],
-      [{ "X-CSRF-Token": different(auth.csrf_token) }, 403],
-      [{ "X-Session-Generation": different(auth.session_generation) }, 409],
+    for (const [guard, changed, expected] of [
+      ["origin", { Origin: "https://foreign.invalid" }, 403],
+      ["csrf", { "X-CSRF-Token": different(auth.csrf_token) }, 403],
+      [
+        "generation",
+        { "X-Session-Generation": different(auth.session_generation) },
+        409,
+      ],
     ]) {
-      const response = await page
-        .context()
-        .request.post(origin + endpoint(tenants[0]), {
-          headers: { ...headers, ...changed },
-          data: body,
-        });
-      check(response.status() === expected);
+      stage(publicBrandGuardStage(guard, "request"));
+      let response;
+      try {
+        response = await page
+          .context()
+          .request.post(origin + endpoint(tenants[0]), {
+            headers: { ...headers, ...changed },
+            data: body,
+          });
+      } catch {
+        stage(publicBrandGuardStage(guard, "transport_unavailable"));
+        throw new Error("Public brand verification failed");
+      }
+      const status = response.status();
+      stage(publicBrandGuardStage(guard, status));
+      check(status === expected);
     }
+    stage("P2-40 publication guards unchanged head");
     check(
       JSON.stringify(await current(tenants[0])) === JSON.stringify(prior[0]),
     );

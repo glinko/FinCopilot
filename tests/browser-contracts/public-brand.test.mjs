@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   publicBrandOperatorCommand,
+  publicBrandGuardStage,
   validatePublishedBrand,
   validatePublicEntryLocation,
   validateUnavailableBrand,
@@ -231,6 +232,7 @@ function earlyFixture() {
   const operations = [],
     requests = [];
   let browserCalls = 0;
+  const stages = [];
   const options = {
     page: {
       context: () => ({
@@ -274,9 +276,15 @@ function earlyFixture() {
     authenticate: async () => {
       throw Error("must not authenticate");
     },
-    stage: () => {},
+    stage: (value) => stages.push(value),
   };
-  return { options, operations, requests, browserCalls: () => browserCalls };
+  return {
+    options,
+    operations,
+    requests,
+    stages,
+    browserCalls: () => browserCalls,
+  };
 }
 
 test("unexpected actual write-guard status cannot pass and always restores the fixed fixture seam", async () => {
@@ -291,12 +299,64 @@ test("unexpected actual write-guard status cannot pass and always restores the f
   );
   assert.equal(fixture.browserCalls(), 0);
   assert.equal(fixture.requests.length, 3);
+  assert.equal(
+    fixture.stages.at(-1),
+    "P2-40 publication generation guard HTTP403",
+  );
   assert.equal(fixture.requests[0].headers.Origin, "https://foreign.invalid");
   assert.notEqual(fixture.requests[1].headers["X-CSRF-Token"], "a".repeat(64));
   assert.notEqual(
     fixture.requests[2].headers["X-Session-Generation"],
     "b".repeat(64),
   );
+});
+
+test("write-guard diagnostics contain only a fixed guard and validated numeric response", () => {
+  for (const guard of ["origin", "csrf", "generation"]) {
+    for (const status of [200, 403, 409, 503]) {
+      assert.equal(
+        publicBrandGuardStage(guard, status),
+        `P2-40 publication ${guard} guard HTTP${status}`,
+      );
+    }
+  }
+  for (const [guard, status] of [
+    ["private-marker", 403],
+    ["origin", "private-marker"],
+    ["csrf", "403"],
+    ["generation", null],
+    ["origin", 99],
+    ["origin", 600],
+  ])
+    assert.throws(() => publicBrandGuardStage(guard, status), failure);
+});
+
+test("an unexpectedly accepted mutation identifies its own guard rather than the previous successful read", async () => {
+  const fixture = earlyFixture();
+  fixture.options.page.context = () => ({
+    request: { post: async () => ({ status: () => 200 }) },
+  });
+  await assert.rejects(() => verifyPublicBrand(fixture.options), failure);
+  assert.equal(fixture.stages.at(-1), "P2-40 publication origin guard HTTP200");
+  assert.equal(fixture.browserCalls(), 0);
+});
+
+test("transport failures use a fixed label and cannot reflect raw private exceptions", async () => {
+  const fixture = earlyFixture();
+  fixture.options.page.context = () => ({
+    request: {
+      post: async () => {
+        throw Error("private-marker");
+      },
+    },
+  });
+  await assert.rejects(() => verifyPublicBrand(fixture.options), failure);
+  assert.equal(
+    fixture.stages.at(-1),
+    "P2-40 publication origin guard transport_unavailable",
+  );
+  assert.equal(fixture.stages.join(" ").includes("private-marker"), false);
+  assert.equal(fixture.operations.at(-1).phase, "restore");
 });
 
 test("partial operator enrollment failure still invokes bounded restoration and preserves failure", async () => {

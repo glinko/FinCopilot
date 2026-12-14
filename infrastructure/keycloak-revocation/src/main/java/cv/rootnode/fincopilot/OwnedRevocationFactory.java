@@ -19,7 +19,8 @@ public final class OwnedRevocationFactory implements EventListenerProviderFactor
         if (!"26.8.2".equals(Version.VERSION)
                 || !"synthetic-owned".equals(config.get("environment"))
                 || candidate == null || !candidate.matches("[0-9a-f]{32}")
-                || !("fincopilot-owned-" + candidate).equals(realm)) {
+                || realm == null || realm.length() > 36
+                || !("fc-" + candidate).equals(realm)) {
             throw new IllegalStateException("Owned revocation configuration unavailable");
         }
         nonce = candidate;
