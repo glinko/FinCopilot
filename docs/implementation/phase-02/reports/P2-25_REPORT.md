@@ -1267,3 +1267,11 @@ workspace/consent/source authority was created. No other identity/account field
 changed. P2-40/41/42 are in_progress candidates on the isolated stand, not active
 shared registration/enrollment/recovery features. No current-candidate deployment
 or phase acceptance is implied.
+
+## Explicit canonical-import carrier candidate
+
+Account discovery is metadata, not canonical financial import. The candidate now adds a clearly labelled fixture-only authenticated action page and separate fixed private executor, rather than silently changing discovery or claiming a worker ran. Genuine BFF/CSRF/session/current Owner proof schedules exactly the owned source and reads/commits balances; the existing restricted worker executes canonical transaction pages through SyncRuntime with exact Profile/inventory/origin/consent fences. No product/default route, broker service, broader SQL grants or provider mutation is introduced. Source/code paths, keys, actor/tenant/workspace/binding and two request IDs are server-pinned; browser bodies cannot choose them.
+
+New isolated helper bootstrap preserves privacy initialization/CLI logging and original resource limits. Worker login is created before migrations, one actual worker principal is enrolled, and its independent password is held only privately. Old three-field/new UUID-only four-field recovery metadata are supported. Unknown process recovery is cleanup-only; an existing fixed sync_run prevents implicit balance reacquisition. Descriptor custody rejects links and changes during read. Cleanup revokes source/principal, clears escrow and stops the API before upstream Profile deletion; uncertain outcomes retain private recovery state.
+
+134 focused local cases/32 subtests, Ruff/compile and independent bounded source review pass. The two new real PostgreSQL/BFF/worker scenarios are collected, not executed yet; only their upstream HTTPS is simulated. Exact new IDs are included in the focused36-case Quiltt-origin profile and full mandatory inventory. The module is copied/hashed only in the backend test image; it enters no product runtime image by that COPY. Native provider/initial import, direct transport and remaining QMF evidence are not claimed. The next action is actual restricted SQL verification before creating another owned vendor Profile.

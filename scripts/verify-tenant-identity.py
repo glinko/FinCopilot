@@ -676,12 +676,22 @@ def hosted_module():
     return value
 
 
+def hosted_import_module():
+    definition = importlib.util.spec_from_file_location(
+        "quiltt_hosted_import_carrier", Path(__file__).with_name("quiltt-hosted-import-carrier.py")
+    )
+    value = importlib.util.module_from_spec(definition)
+    definition.loader.exec_module(value)
+    return value
+
+
 def hosted_command(value):
     if (
         not isinstance(value, dict)
         or set(value) != {"op"}
         or type(value["op"]) is not str
-        or value["op"] not in {"enroll", "arm", "status", "cleanup", "abort"}
+        or value["op"]
+        not in {"enroll", "arm", "status", "cleanup", "abort", "prepare_import", "execute_import"}
     ):
         raise S.StackError("Invalid hosted fixture command")
     return value["op"]
@@ -780,6 +790,7 @@ class HostedControl:
         self.configuration_id = str(UUID(configuration_id))
         self.configuration = None
         self.actor = self.workspace = None
+        self.imports = None
 
     def db(self, statement):
         self.ownership()
@@ -936,6 +947,8 @@ class HostedControl:
             + self.configuration_id
             + "' AND status<>'revoked';SELECT 'true'::jsonb;"
         )
+        if self.imports is not None:
+            self.imports.revoke()
         rows = self.projection()
         for _ in range(3):
             try:
@@ -961,6 +974,12 @@ class HostedControl:
             if unresolved == 0:
                 break
             time.sleep(1)
+        # No synchronous private executor or API acquisition may survive into
+        # upstream deletion. Failed stop retains the sole recovery state.
+        try:
+            self.compose("stop", "--timeout", "15", "api", timeout=45)
+        except Exception:
+            raise S.StackError("Owned hosted API shutdown unavailable") from None
         result = self.fixture.cleanup(
             self.module.ProfileCleanupPort(
                 self.configuration["provider"]["api_key"], self.configuration["environment_id"]
@@ -981,6 +1000,12 @@ class HostedControl:
             return self.arm()
         if operation == "status":
             return self.status()
+        if operation in {"prepare_import", "execute_import"}:
+            if self.imports is None:
+                raise S.StackError("Owned hosted import unavailable")
+            return (
+                self.imports.prepare() if operation == "prepare_import" else self.imports.execute()
+            )
         if self.fixture.teardown_safe:
             return {"phase": "cleanup_complete", "cleanup": "clean"}
         return self.cleanup()
@@ -1051,10 +1076,10 @@ def hosted_recover(run_directory):
         raise S.StackError("Owned hosted recovery directory denied")
     private = fixture.directory
     runtime = module.read_private(private / "runtime.private.json")
-    if (
-        set(runtime) != {"subject", "configuration_id", "project"}
-        or runtime["project"] != "fincopilot-p225-" + fixture.nonce[:12]
-    ):
+    import_tools = hosted_import_module()
+    try:
+        import_tools.runtime_metadata(runtime, "fincopilot-p225-" + fixture.nonce[:12])
+    except Exception:
         raise S.StackError("Owned hosted recovery metadata denied")
     values = {}
     env_path = private / "synthetic.env"
@@ -1122,6 +1147,10 @@ def hosted_recover(run_directory):
         runtime["configuration_id"],
     )
     control.configuration = fixture.operator_configuration()
+    if "worker_principal_id" in runtime:
+        control.imports = import_tools.ImportControl(
+            control, S.ROOT, worker_principal_id=runtime["worker_principal_id"]
+        )
     try:
         # Stop inbound requests first. Start only SQL, disable acquisition durably,
         # then allow the cleanup-only API process to access retained session escrow.
@@ -1132,6 +1161,8 @@ def hosted_recover(run_directory):
             + control.configuration_id
             + "' AND status<>'revoked';SELECT 'true'::jsonb;"
         )
+        if control.imports is not None:
+            control.imports.revoke()
         config = module.read_private(private / "compose.json")
         config["services"]["api"]["environment"]["FINCOPILOT_HOSTED_PRIVACY_REQUIRED"] = "1"
         temporary = private / "compose-recovery.private.json"
@@ -1200,6 +1231,9 @@ def main(
     if shutil.disk_usage("/").free < 2 * 1024**3:
         raise S.StackError("Insufficient compact-VM disk headroom for isolated identity review.")
     nonce = fixture.nonce if fixture else secrets.token_hex(16)
+    import_tools = hosted_import_module() if fixture else None
+    worker_password = secrets.token_hex(32) if fixture else None
+    worker_principal_id = str(uuid4()) if fixture else None
     project = ("fincopilot-p225-" if fixture else "fincopilot-p005-") + nonce[:12]
     values = {
         "APP_ENV": "development",
@@ -1492,6 +1526,8 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             if result.returncode:
                 raise S.StackError("Owned hosted private storage preparation unavailable")
             hosted_service_configuration(services, fixture)
+            import_tools.create_storage(fixture)
+            import_tools.mount(services, fixture, S.ROOT)
         compose_file = private / "compose.json"
         compose_file.write_text(json.dumps(config))
         compose_file.chmod(0o600)
@@ -1633,6 +1669,8 @@ enrollment_control.chmod(0o600)
                     "redis",
                     timeout=120,
                 )
+                if fixture:
+                    import_tools.create_worker_role(compose, ownership, nonce, worker_password)
                 compose("run", "--rm", "--no-deps", "migrate", timeout=60)
                 if fixture:
 
@@ -1656,8 +1694,17 @@ enrollment_control.chmod(0o600)
                             "subject": subject,
                             "configuration_id": hosted.configuration_id,
                             "project": project,
+                            "worker_principal_id": worker_principal_id,
                         },
                     )
+                    hosted.imports = import_tools.ImportControl(
+                        hosted,
+                        S.ROOT,
+                        worker_principal_id=worker_principal_id,
+                        worker_password=worker_password,
+                    )
+                    hosted.imports.enroll()
+                    worker_password = None
                 compose(
                     "up",
                     "-d",

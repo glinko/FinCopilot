@@ -436,6 +436,16 @@ QUILTT_ORIGIN_IDENTITIES = (
         for origin in ("MOCK", "PLAID")
     )
 )
+QUILTT_ORIGIN_IDENTITIES |= frozenset(
+    (
+        "tests.backend.integration.test_quiltt_hosted_import_pipeline",
+        "test_explicit_owned_import_real_bff_worker_canonical_balances_and_current_consent["
+        + mode
+        + "-PLAID]",
+    )
+    for mode in ("stable", "consent_revoked_before_commit")
+)
+
 REQUIRED_INTEGRATION = (
     BROKER_TESTS
     | BATCH_INVARIANTS

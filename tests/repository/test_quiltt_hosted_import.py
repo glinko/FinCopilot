@@ -1,0 +1,848 @@
+"""L0 fixture-authority and real-executor orchestration; no provider/VM proof."""
+
+import importlib.util
+import json
+import os
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+from types import SimpleNamespace
+from uuid import UUID
+
+import httpx2
+import pytest
+from fastapi import FastAPI, HTTPException
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    "owned_quiltt_import", ROOT / "scripts/quiltt-hosted-import.py"
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+NONCE = "a" * 32
+
+
+def uid(index):
+    return "00000000-0000-4000-8000-" + str(index).zfill(12)
+
+
+def config():
+    return {
+        "schema_version": 1,
+        "nonce": NONCE,
+        "tenant_id": uid(1),
+        "actor_id": uid(2),
+        "workspace_id": uid(3),
+        "configuration_id": uid(4),
+        "context_id": uid(5),
+        "profile_id": uid(6),
+        "remote_profile_uuid": uid(7),
+        "external_profile_id": "p_Synthetic",
+        "binding_id": uid(8),
+        "worker_principal_id": uid(9),
+        "request_id": uid(10),
+        "replay_request_id": uid(11),
+        "provider": {
+            "reference": "p225_hosted",
+            "api_key": "synthetic-key-" + "x" * 32,
+            "environment": "sandbox",
+            "api_version": "2026-04-01",
+            "expected_connectivity_origin": "PLAID",
+        },
+        "environment_id": "env_Synthetic",
+        "cursor_key": "b" * 64,
+        "worker_database_url": "postgresql+psycopg://fincopilot_worker:"
+        + "c" * 64
+        + "@postgres:5432/fincopilot_demo",
+        "expires_at": int(time.time()) + 300,
+    }
+
+
+def settings():
+    return SimpleNamespace(
+        app_env="development",
+        data_mode="synthetic",
+        instance_id=NONCE,
+        app_origin="http://localhost:13000",
+    )
+
+
+@pytest.fixture
+def enabled(monkeypatch):
+    for key, value in {
+        "FINCOPILOT_OWNED_QUILTT_IMPORT": NONCE,
+        "FINCOPILOT_INSTANCE_ID": NONCE,
+        "FINCOPILOT_APP_ENV": "development",
+        "FINCOPILOT_DATA_MODE": "synthetic",
+    }.items():
+        monkeypatch.setenv(key, value)
+
+
+def test_control_is_exact_private_scope_and_copies_mutable_input():
+    value = config()
+    result = MODULE.validate_control(value, NONCE)
+    value["provider"]["api_key"] = "changed"
+    assert result["provider"]["api_key"] != "changed"
+    assert "api_key" not in repr(MODULE.HostedImport(SimpleNamespace(), Path("/private"), NONCE))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"schema_version": True},
+        {"nonce": "d" * 32},
+        {"actor_id": "not-a-principal"},
+        {"expires_at": 0},
+        {"expires_at": int(time.time()) + 10000},
+        {"expires_at": True},
+        {"cursor_key": "unknown"},
+        {"environment_id": "production"},
+        {
+            "worker_database_url": "postgresql+psycopg://fincopilot_migrator:private@postgres/fincopilot_demo"
+        },
+        {
+            "worker_database_url": "postgresql+psycopg://fincopilot_worker:"
+            + "c" * 64
+            + "@foreign.invalid/fincopilot_demo"
+        },
+        {"worker_database_url": config()["worker_database_url"] + "?options=private"},
+        {"external_profile_id": "private-other-provider"},
+        {"request_id": uid(11)},
+        {"arbitrary_sql": "private"},
+    ],
+)
+def test_untrusted_scope_and_transport_inputs_fail_without_reflection(change):
+    with pytest.raises(MODULE.ImportUnavailable, match="^Owned Sandbox import unavailable$"):
+        MODULE.validate_control({**config(), **change}, NONCE)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"expected_connectivity_origin": "MOCK"},
+        {"environment": "production"},
+        {"api_version": "latest"},
+        {"host": "https://foreign.invalid"},
+    ],
+)
+def test_provider_configuration_cannot_select_other_origin_or_host(change):
+    value = config()
+    value["provider"].update(change)
+    with pytest.raises(MODULE.ImportUnavailable):
+        MODULE.validate_control(value, NONCE)
+
+
+def test_private_file_custody_and_json_parser_are_fail_closed(tmp_path):
+    path = tmp_path / "quiltt-import.private.json"
+    value = config()
+    path.write_text(json.dumps(value), encoding="utf-8")
+    path.chmod(0o600)
+    if not hasattr(os, "O_NOFOLLOW"):
+        with pytest.raises(MODULE.ImportUnavailable):
+            MODULE.load_control(path, NONCE)
+        return
+    assert MODULE.load_control(path, NONCE)[0] == value
+    for content in [
+        '{"nonce":"private","nonce":"private"}',
+        '{"expires_at":NaN}',
+        "x" * (MODULE.MAX_BYTES + 1),
+    ]:
+        path.write_text(content, encoding="utf-8")
+        with pytest.raises(MODULE.ImportUnavailable):
+            MODULE.load_control(path, NONCE)
+    path.write_text(json.dumps(config()), encoding="utf-8")
+    path.chmod(0o644)
+    with pytest.raises(MODULE.ImportUnavailable):
+        MODULE.load_control(path, NONCE)
+
+
+def test_private_control_rejects_hardlink_and_postread_rewrite(tmp_path, monkeypatch):
+    path = tmp_path / "quiltt-import.private.json"
+    raw = json.dumps(config())
+    path.write_text(raw, encoding="utf-8")
+    path.chmod(0o600)
+    alias = tmp_path / "alias.private.json"
+    os.link(path, alias)
+    with pytest.raises(MODULE.ImportUnavailable):
+        MODULE.load_control(path, NONCE)
+    alias.unlink()
+    original = MODULE.os.fdopen
+    observed = []
+
+    def changing(*args, **kwargs):
+        stream = original(*args, **kwargs)
+
+        class Changed:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                stream.close()
+
+            def read(self, limit):
+                value = stream.read(limit)
+                path.write_text(raw + " ", encoding="utf-8")
+                observed.append(True)
+                return value
+
+        return Changed()
+
+    monkeypatch.setattr(MODULE.os, "fdopen", changing)
+    with pytest.raises(MODULE.ImportUnavailable):
+        MODULE.load_control(path, NONCE)
+    if hasattr(os, "O_NOFOLLOW"):
+        assert observed == [True]
+
+
+@pytest.mark.parametrize(
+    "name,value",
+    [
+        ("app_env", "review"),
+        ("app_env", "production"),
+        ("data_mode", "real"),
+        ("instance_id", "d" * 32),
+        ("app_origin", "https://foreign.invalid"),
+    ],
+)
+def test_mounting_refuses_other_environment_before_adding_routes(enabled, name, value):
+    app = FastAPI()
+    app.state.settings = settings()
+    setattr(app.state.settings, name, value)
+    count = len(app.routes)
+    with pytest.raises(MODULE.ImportUnavailable):
+        MODULE.install(
+            app, control_path=Path("/private/quiltt-import.private.json"), expected_nonce=NONCE
+        )
+    assert len(app.routes) == count
+
+
+def test_default_app_and_missing_explicit_optin_do_not_gain_import_surface(monkeypatch):
+    app = FastAPI()
+    app.state.settings = settings()
+    monkeypatch.delenv("FINCOPILOT_OWNED_QUILTT_IMPORT", raising=False)
+    with pytest.raises(MODULE.ImportUnavailable):
+        MODULE.install(
+            app, control_path=Path("/private/quiltt-import.private.json"), expected_nonce=NONCE
+        )
+    assert not any(getattr(route, "path", "").startswith(MODULE.PREFIX) for route in app.routes)
+
+
+@pytest.mark.asyncio
+async def test_fixture_mount_is_lazy_not_in_openapi_and_uses_real_auth_dependency(enabled):
+    app = FastAPI()
+    app.state.settings = settings()
+    app.state.sessions_store = SimpleNamespace()
+    app.state.oidc = SimpleNamespace()
+    MODULE.install(
+        app, control_path=Path("/nonexistent/quiltt-import.private.json"), expected_nonce=NONCE
+    )
+    assert app.openapi()["paths"] == {}
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(app), base_url="http://localhost:13000"
+    ) as client:
+        for path, method in [
+            ("", "GET"),
+            ("/client.js", "GET"),
+            ("/initial", "POST"),
+            ("/replay", "POST"),
+            ("/status", "GET"),
+        ]:
+            response = await client.request(
+                method, MODULE.PREFIX + path, json={} if method == "POST" else None
+            )
+            assert response.status_code == 401
+
+
+@pytest.fixture
+def owner_flow(monkeypatch, enabled):
+    from fincopilot_api import balance_sync, browser_tenants, initial_sync
+    from fincopilot_api.identity import Principal
+    from fincopilot_api.provider_usage import OwnerMeter
+    from fincopilot_api.sessions import require_principal
+
+    value, app = config(), FastAPI()
+    app.state.settings = settings()
+    app.state.sessions = object()
+    flow = SimpleNamespace(
+        depth=0,
+        calls=[],
+        stale=False,
+        wrong_guard=False,
+        states={},
+        rows=[
+            (
+                UUID(uid(40)),
+                1,
+                -12345,
+                -12345,
+                "debit_negative",
+                "USD",
+                2,
+                "2026-12-01",
+                "posted",
+                None,
+                None,
+            )
+        ],
+    )
+    principal = Principal(id=UUID(value["actor_id"]), email=None)
+    monkeypatch.setattr(
+        MODULE, "load_control", lambda *_: (MODULE.validate_control(value, NONCE), b"fixed-digest")
+    )
+    context = SimpleNamespace(
+        scope=SimpleNamespace(user_id=principal.id, tenant_id=UUID(value["tenant_id"]))
+    )
+    context.require_scope = lambda scope: (
+        (_ for _ in ()).throw(AssertionError("Inactive context"))
+        if flow.depth != 1 or scope is not context.scope
+        else None
+    )
+
+    async def execute(query, parameters=None):
+        sql = str(query)
+        if "infra.environment_guard" in sql:
+            return SimpleNamespace(
+                one=lambda: ("development", "synthetic", "fincopilot-dev", NONCE)
+            )
+        assert "FROM app.transactions" in sql
+        return SimpleNamespace(all=lambda: flow.rows)
+
+    async def scalar(query, parameters):
+        sql = str(query)
+        if "app.profile_resolve" in sql:
+            flow.calls.append("guard")
+            if flow.wrong_guard:
+                return None
+            return {
+                "state": "active",
+                "id": value["context_id"],
+                "tenant_id": value["tenant_id"],
+                "actor_user_id": value["actor_id"],
+                "configuration_id": value["configuration_id"],
+                "profile_id": value["profile_id"],
+                "remote_uuid": value["remote_profile_uuid"],
+                "external_id": value["external_profile_id"],
+                "adapter": "quiltt",
+                "environment": "sandbox",
+                "configuration_ref": value["provider"]["reference"],
+            }
+        if "SELECT EXISTS" in sql:
+            number = 1 if parameters["key"] == UUID(value["request_id"]) else 2
+            return UUID(uid(50 + number)) in flow.states
+        assert "FROM app.provider_source_bindings" in sql
+        return UUID(value["binding_id"])
+
+    context.session = SimpleNamespace(execute=execute, scalar=scalar)
+
+    @asynccontextmanager
+    async def browser(request, actual_principal, tenant):
+        assert actual_principal is principal and tenant == UUID(value["tenant_id"])
+        if flow.stale:
+            raise HTTPException(409)
+        flow.depth += 1
+        try:
+            yield context
+        finally:
+            flow.depth -= 1
+
+    async def prepare(actual_context, binding):
+        assert (
+            actual_context is context and flow.depth == 1 and binding == UUID(value["binding_id"])
+        )
+        flow.calls.append("balance_prepare")
+        return SimpleNamespace(
+            tenant=UUID(value["tenant_id"]),
+            binding=binding,
+            profile_id=value["external_profile_id"],
+            connectivity_origin="plaid",
+            adapter="quiltt",
+            environment="sandbox",
+            configuration_ref=value["provider"]["reference"],
+            proof={"revision": 1},
+        )
+
+    async def schedule(actual_context, binding, worker, kind, key):
+        assert (
+            actual_context is context
+            and flow.depth == 1
+            and worker == UUID(value["worker_principal_id"])
+        )
+        assert binding == UUID(value["binding_id"]) and kind == "initial"
+        number = 1 if key == UUID(value["request_id"]) else 2
+        assert key == UUID(value["request_id" if number == 1 else "replay_request_id"])
+        run = UUID(uid(50 + number))
+        flow.states.setdefault(run, "pending")
+        flow.calls.append("schedule" + str(number))
+        return run
+
+    async def state(actual_context, run):
+        assert actual_context is context and flow.depth == 1
+        return {
+            "stage": flow.states[run],
+            "pages": 1,
+            "accepted": 1,
+            "created": int(run == UUID(uid(51))),
+            "issues": 0,
+            "available_pages_exhausted": True,
+        }
+
+    async def commit(actual_context, scope, rows, retrieved):
+        assert actual_context is context and flow.depth == 1 and retrieved.tzinfo is not None
+        assert rows == ("private-provider-observation",)
+        flow.calls.append("balance_commit")
+        return (UUID(uid(60)),)
+
+    async def meter(*_):
+        return SimpleNamespace()
+
+    @asynccontextmanager
+    async def reader(scope):
+        assert flow.depth == 0
+        flow.calls.append("reader_open")
+
+        async def fetch(actual_scope):
+            assert scope is actual_scope and flow.depth == 0
+            flow.calls.append("provider_read")
+            if getattr(flow, "read_failure", False):
+                raise RuntimeError("private-provider-payload")
+            if getattr(flow, "after_read", None):
+                flow.after_read()
+            return ("private-provider-observation",)
+
+        try:
+            yield SimpleNamespace(fetch=fetch)
+        finally:
+            flow.calls.append("reader_closed")
+
+    monkeypatch.setattr(browser_tenants, "browser_tenant_transaction", browser)
+    monkeypatch.setattr(balance_sync, "prepare", prepare)
+    monkeypatch.setattr(balance_sync, "commit", commit)
+    monkeypatch.setattr(initial_sync, "schedule", schedule)
+    monkeypatch.setattr(initial_sync, "status", state)
+    monkeypatch.setattr(OwnerMeter, "for_binding", meter)
+    monkeypatch.setattr(MODULE, "runtime", lambda _: SimpleNamespace(balance_reader=reader))
+
+    async def authenticated():
+        return principal
+
+    app.dependency_overrides[require_principal] = authenticated
+    controller = MODULE.install(
+        app, control_path=Path("/private/quiltt-import.private.json"), expected_nonce=NONCE
+    )
+    flow.app, flow.controller, flow.value, flow.principal = app, controller, value, principal
+    flow.context = context
+    return flow
+
+
+@pytest.mark.asyncio
+async def test_real_endpoint_orchestrates_owner_schedule_and_balance_fetch_between_fresh_contexts(
+    owner_flow,
+):
+    flow = owner_flow
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        response = await client.post(MODULE.PREFIX + "/initial", json={})
+        assert response.status_code == 200
+        assert response.json() == {"phase": "scheduled", "pass": 1, "balance_observations": 1}
+        assert response.headers["cache-control"] == "no-store"
+        calls = list(flow.calls)
+        assert await client.post(MODULE.PREFIX + "/initial", json={}) is not None
+        assert flow.calls == calls + [
+            "guard",
+            "balance_prepare",
+        ]  # Fresh source proof; no GET or reschedule.
+    assert (
+        flow.calls.index("schedule1")
+        < flow.calls.index("provider_read")
+        < flow.calls.index("balance_commit")
+    )
+    assert (
+        flow.calls.count("guard") == 3
+        and flow.calls.count("reader_closed") == 1
+        and flow.depth == 0
+    )
+
+
+@pytest.mark.asyncio
+async def test_explicit_second_read_uses_second_fixed_key_and_preserves_private_canonical_fingerprint(
+    owner_flow,
+):
+    flow = owner_flow
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 409
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 200
+        assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 409
+        flow.states[UUID(uid(51))] = "complete"
+        first = (await client.get(MODULE.PREFIX + "/status")).json()
+        assert first["canonical_count"] == 1 and not first["canonical_second_read_unchanged"]
+        assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 200
+        flow.states[UUID(uid(52))] = "complete"
+        second = (await client.get(MODULE.PREFIX + "/status")).json()
+        assert second["canonical_second_read_unchanged"] and not second["broker_tested"]
+        text = json.dumps(second)
+        for private in [
+            flow.value["actor_id"],
+            flow.value["external_profile_id"],
+            "12345",
+            "fingerprint",
+            "api_key",
+        ]:
+            assert private not in text
+        flow.rows = [
+            (
+                UUID(uid(40)),
+                2,
+                -12346,
+                -12346,
+                "debit_negative",
+                "USD",
+                2,
+                "2026-12-01",
+                "posted",
+                None,
+                None,
+            )
+        ]
+        assert not (await client.get(MODULE.PREFIX + "/status")).json()[
+            "canonical_second_read_unchanged"
+        ]
+
+
+@pytest.mark.asyncio
+async def test_foreign_actor_stale_session_mapping_and_nonempty_body_do_not_schedule_or_fetch(
+    owner_flow,
+):
+    flow = owner_flow
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        for body in [
+            {"actor_id": flow.value["actor_id"]},
+            {"request_id": uid(100)},
+            {"sql": "private"},
+        ]:
+            assert (await client.post(MODULE.PREFIX + "/initial", json=body)).status_code == 409
+        assert (
+            await client.post(
+                MODULE.PREFIX + "/initial",
+                content=b"x" * 129,
+                headers={"content-type": "application/json"},
+            )
+        ).status_code == 409
+        flow.stale = True
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 409
+        flow.stale = False
+        flow.wrong_guard = True
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 409
+        flow.wrong_guard = False
+        flow.principal.id = UUID(uid(101))
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 409
+    assert not any(call.startswith("schedule") or call == "provider_read" for call in flow.calls)
+
+
+@pytest.mark.asyncio
+async def test_unknown_read_never_blindly_retries_and_closes_reader(owner_flow):
+    flow = owner_flow
+    flow.read_failure = True
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 503
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 409
+    assert flow.calls.count("provider_read") == flow.calls.count("reader_closed") == 1
+    assert "balance_commit" not in flow.calls and flow.depth == 0
+
+
+@pytest.mark.asyncio
+async def test_fresh_controller_refuses_durable_prior_schedule_before_balance_reacquisition(
+    owner_flow,
+):
+    flow = owner_flow
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 200
+        pending = (await client.get(MODULE.PREFIX + "/status")).json()
+        assert pending["runs"][0]["stage"] == "pending"
+    before = flow.calls.count("provider_read")
+    fresh = MODULE.HostedImport(flow.app, Path("/private/quiltt-import.private.json"), NONCE)
+    with pytest.raises(MODULE.ImportUnavailable):
+        await fresh.action(SimpleNamespace(app=flow.app), flow.principal, 1)
+    assert flow.calls.count("provider_read") == before
+    assert flow.calls.count("schedule1") == 1
+
+
+@pytest.mark.asyncio
+async def test_session_change_during_read_blocks_balance_commit_and_never_retries(owner_flow):
+    flow = owner_flow
+    flow.after_read = lambda: setattr(flow, "stale", True)
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 409
+        flow.stale = False
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 409
+    assert "balance_commit" not in flow.calls and flow.depth == 0
+    assert flow.calls.count("reader_closed") == flow.calls.count("provider_read") == 1
+
+
+@pytest.mark.asyncio
+async def test_helper_page_and_external_script_are_guarded_private_metadata_only(
+    owner_flow, monkeypatch
+):
+    from fincopilot_api import browser_tenants, tenancy
+
+    flow = owner_flow
+
+    @asynccontextmanager
+    async def locked(request, principal):
+        assert principal is flow.principal
+        yield SimpleNamespace(database=flow.context.session)
+
+    async def active(*_):
+        return SimpleNamespace(tenant_id=UUID(flow.value["tenant_id"]))
+
+    @asynccontextmanager
+    async def tenant(database, principal, tenant_id):
+        assert database is flow.context.session and principal is flow.principal
+        assert tenant_id == UUID(flow.value["tenant_id"])
+        flow.depth += 1
+        try:
+            yield flow.context
+        finally:
+            flow.depth -= 1
+
+    monkeypatch.setattr(browser_tenants, "locked_session", locked)
+    monkeypatch.setattr(browser_tenants, "revalidate", active)
+    monkeypatch.setattr(tenancy, "tenant_context", tenant)
+    # install captures its guards when mounted, so use a new explicit mount.
+    app = FastAPI()
+    app.state.settings = settings()
+    app.state.sessions = object()
+    app.dependency_overrides.update(flow.app.dependency_overrides)
+    MODULE.install(
+        app, control_path=Path("/private/quiltt-import.private.json"), expected_nonce=NONCE
+    )
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(app), base_url="http://localhost:13000"
+    ) as client:
+        for path, media in [("", "text/html"), ("/client.js", "application/javascript")]:
+            response = await client.get(MODULE.PREFIX + path)
+            assert response.status_code == 200 and media in response.headers["content-type"]
+            assert response.headers["cache-control"] == "no-store"
+            assert "script-src 'self'" in response.headers["content-security-policy"]
+            for private in [flow.value["actor_id"], flow.value["provider"]["api_key"], "12345"]:
+                assert private not in response.text
+
+
+@pytest.mark.asyncio
+async def test_changed_control_or_closed_controller_never_reactivates(owner_flow, monkeypatch):
+    flow = owner_flow
+    flow.controller.config()
+    monkeypatch.setattr(MODULE, "load_control", lambda *_: (flow.value, b"changed"))
+    with pytest.raises(MODULE.ImportUnavailable):
+        flow.controller.config()
+    await flow.controller.close()
+    await flow.controller.close()
+    with pytest.raises(MODULE.ImportUnavailable):
+        flow.controller.config()
+    assert flow.controller._runs == {} and flow.controller._baseline is None
+
+
+@pytest.mark.asyncio
+async def test_worker_uses_actual_restricted_config_real_claim_pins_bounded_executor_and_duplicate_idle(
+    monkeypatch, enabled
+):
+    from fincopilot_api import initial_sync
+    from fincopilot_api import settings as settings_module
+    from fincopilot_api.worker import store
+
+    value, seen = config(), []
+    monkeypatch.setattr(settings_module, "load_settings", settings)
+    monkeypatch.setattr(MODULE, "load_control", lambda *_: (value, b"fixed"))
+    role = ("fincopilot_worker", False, False, False, False, False, False)
+
+    class Engine:
+        def connect(self):
+            return self
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def execute(self, query):
+            assert "pg_roles" in str(query)
+            return SimpleNamespace(one=lambda: role)
+
+        def dispose(self):
+            seen.append("disposed")
+
+    def database(worker):
+        assert worker.database_url == value["worker_database_url"] and worker.principal_id == UUID(
+            value["worker_principal_id"]
+        )
+        return Engine()
+
+    monkeypatch.setattr(store, "database", database)
+
+    @asynccontextmanager
+    async def actual_reader(claim):
+        seen.append("reader_open")
+        try:
+            yield "native-reader-port"
+        finally:
+            seen.append("reader_closed")
+
+    source = SimpleNamespace(reader=actual_reader, vault=lambda: "private-cursor-vault")
+    monkeypatch.setattr(MODULE, "runtime", lambda _: source)
+    claim = SimpleNamespace(
+        tenant=UUID(value["tenant_id"]),
+        binding=UUID(value["binding_id"]),
+        workspace=UUID(value["workspace_id"]),
+        profile_uuid=UUID(value["remote_profile_uuid"]),
+        adapter="quiltt",
+        environment="sandbox",
+        connectivity_origin="plaid",
+        configuration_ref=value["provider"]["reference"],
+        profile_id=value["external_profile_id"],
+    )
+
+    async def execute(worker, hint, vault, readers):
+        assert (
+            hint.run_id == UUID(uid(51))
+            and hint.kind == "initial"
+            and vault == "private-cursor-vault"
+        )
+        seen.append("delivery")
+        if seen.count("delivery") == 3:
+            return "idle"
+        async with readers(claim) as port:
+            assert port == "native-reader-port"
+        return "more" if seen.count("delivery") == 1 else "complete"
+
+    monkeypatch.setattr(initial_sync, "execute_page", execute)
+    result = await MODULE.execute_import(
+        Path("/private/quiltt-import.private.json"), NONCE, uid(51)
+    )
+    assert result == {
+        "phase": "complete",
+        "pages": 2,
+        "duplicate_delivery_idle": True,
+        "transport": "restricted_db_direct",
+        "broker_tested": False,
+    }
+    assert seen.count("reader_closed") == 2 and seen.count("disposed") == 1
+    claim.profile_id = "p_Foreign"
+    with pytest.raises(MODULE.ImportUnavailable):
+        MODULE.check_claim(claim, value)
+
+
+@pytest.mark.asyncio
+async def test_worker_page_limit_and_foreign_claim_fail_without_fallback(monkeypatch, enabled):
+    from fincopilot_api import initial_sync
+    from fincopilot_api import settings as settings_module
+    from fincopilot_api.worker import store
+
+    value, calls = config(), []
+    monkeypatch.setattr(settings_module, "load_settings", settings)
+    monkeypatch.setattr(MODULE, "load_control", lambda *_: (value, b"fixed"))
+
+    class Engine:
+        def connect(self):
+            return self
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def execute(self, _):
+            return SimpleNamespace(
+                one=lambda: ("fincopilot_worker", False, False, False, False, False, False)
+            )
+
+        def dispose(self):
+            pass
+
+    monkeypatch.setattr(store, "database", lambda _: Engine())
+    monkeypatch.setattr(MODULE, "runtime", lambda _: SimpleNamespace(vault=lambda: object()))
+
+    async def more(*_):
+        calls.append("page")
+        return "more"
+
+    monkeypatch.setattr(initial_sync, "execute_page", more)
+    with pytest.raises(MODULE.ImportUnavailable):
+        await MODULE.execute_import(Path("/private/quiltt-import.private.json"), NONCE, uid(51))
+    assert len(calls) == MODULE.MAX_PAGES
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "role",
+    [
+        ("fincopilot_app", False, False, False, False, False, False),
+        ("fincopilot_worker", True, False, False, False, False, False),
+        ("fincopilot_worker", False, True, False, False, False, False),
+        ("fincopilot_worker", False, False, False, False, False, True),
+    ],
+)
+async def test_real_login_role_contract_is_checked_before_provider_or_executor(
+    monkeypatch, enabled, role
+):
+    from fincopilot_api import settings as settings_module
+    from fincopilot_api.worker import store
+
+    disposed = []
+    monkeypatch.setattr(settings_module, "load_settings", settings)
+    monkeypatch.setattr(MODULE, "load_control", lambda *_: (config(), b"fixed"))
+
+    class Engine:
+        def connect(self):
+            return self
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def execute(self, _):
+            return SimpleNamespace(one=lambda: role)
+
+        def dispose(self):
+            disposed.append(True)
+
+    monkeypatch.setattr(store, "database", lambda _: Engine())
+    monkeypatch.setattr(
+        MODULE, "runtime", lambda _: pytest.fail("Denied role constructed a provider runtime")
+    )
+    with pytest.raises(MODULE.ImportUnavailable, match="^Owned Sandbox import unavailable$"):
+        await MODULE.execute_import(Path("/private/quiltt-import.private.json"), NONCE, uid(51))
+    assert disposed == [True]
+
+
+def test_explicit_helper_is_external_self_script_without_cookie_token_or_profile_controls():
+    assert (
+        "Import Sandbox transactions" in MODULE.HTML
+        and "not the product import interface" in MODULE.HTML
+    )
+    assert '<script src="/api/__owned/p225/import/client.js" defer>' in MODULE.HTML
+    assert "addEventListener('click'" in MODULE.JAVASCRIPT
+    assert "X-CSRF-Token" in MODULE.JAVASCRIPT and "X-Session-Generation" in MODULE.JAVASCRIPT
+    for forbidden in [
+        "document.cookie",
+        "localStorage",
+        "sessionStorage",
+        "console.",
+        "Authorization",
+        "password",
+        "api_key",
+    ]:
+        assert forbidden not in MODULE.JAVASCRIPT

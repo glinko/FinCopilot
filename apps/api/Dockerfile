@@ -49,5 +49,6 @@ COPY tests/backend /app/tests/backend
 COPY tests/evaluation /app/tests/evaluation
 COPY scripts/telemetry-view.py /app/scripts/telemetry-view.py
 COPY scripts/ci-pytest-evidence.py /app/scripts/ci-pytest-evidence.py
+COPY scripts/quiltt-hosted-import.py /app/scripts/quiltt-hosted-import.py
 COPY pyproject.toml /app/pyproject.toml
 CMD ["python", "-m", "pytest", "-q", "tests/backend"]

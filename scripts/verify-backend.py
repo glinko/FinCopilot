@@ -528,6 +528,7 @@ def main(
                 [
                     "tests/backend/integration/test_quiltt_origin.py",
                     "tests/backend/integration/test_quiltt_origin_pipeline.py",
+                    "tests/backend/integration/test_quiltt_hosted_import_pipeline.py",
                     "tests/backend/integration/test_sandbox_connector.py",
                     "tests/backend/integration/test_account_setup.py",
                     "tests/backend/integration/test_connection_lifecycle.py",
@@ -775,6 +776,9 @@ def main(
                 for path in (STACK.ROOT / folder).rglob("*")
                 if path.is_file() and path.suffix in {".py", ".json"}
             }
+            hashes["scripts/quiltt-hosted-import.py"] = hashlib.sha256(
+                (STACK.ROOT / "scripts/quiltt-hosted-import.py").read_bytes()
+            ).hexdigest()
             audit = (
                 "from pathlib import Path; import hashlib,json; expected=json.loads("
                 + repr(json.dumps(hashes))
