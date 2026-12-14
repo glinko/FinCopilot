@@ -725,3 +725,22 @@ startup rewrite is coupled to exact reviewed patterns and compiled, never silent
 resetting an existing control/head. Operator stdin permits fixed zero-argument
 operations only. Actual native run/source proof and real provider journey remain
 pending; no new Profile or secret transfer occurred during implementation.
+
+
+### Native R5 scoped finding / history oracle correction
+
+Sourcec59cda2 passed full native Python CI174.989s, OpenAPI4.830s and browser
+contracts0.266s. This includes real POSIX custody paths and explicit45 carrier
+behavioral cases; backend units2329 pass. The new scoped PostgreSQL run failed
+honestly after32 passes at pipeline[MOCK]: its terminal un-attested page reported
+history_coverage=unknown, while the new test incorrectly expected partial.
+
+Existing P2-13 history proof and sync_commit semantics require unknown/unattested
+when no provider interval attestation exists. Exhausted pagination is not a
+coverage guarantee. Only the new test oracle was corrected: retain actual observed
+Dec1 date, absent total/percentage and provider timestamps, assert unknown /
+unattested with no invented origin/start/end/observed-at in current history proof.
+No app, SQL, privacy or financial contract changed. The corrected history/unit
+checks pass38 cases; exact two pipeline identities still collect, Ruff0. R5 failed
+receipt remains retained; the current scoped PostgreSQL rerun is still required.
+Earlier full R4 QueuePool failure remains open and is not reclassified as a pass.

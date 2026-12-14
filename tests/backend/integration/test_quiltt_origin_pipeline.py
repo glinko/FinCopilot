@@ -6,7 +6,13 @@ from contextlib import asynccontextmanager
 import httpx2 as httpx
 import pytest
 from financial_fixture import tenant_transaction
-from fincopilot_api import balance_sync, connection_lifecycle, finance, initial_sync
+from fincopilot_api import (
+    analytics_history,
+    balance_sync,
+    connection_lifecycle,
+    finance,
+    initial_sync,
+)
 from fincopilot_api.initial_sync import CursorVault
 from fincopilot_api.providers import quiltt, sync_runtime
 from fincopilot_api.providers.sync_pages import QuilttBalanceReader, QuilttBankReader
@@ -161,8 +167,20 @@ async def test_actual_origin_claim_http_normalization_and_canonical_writer_pipel
         assert len(claims) == 1
         async with tenant_transaction(factory, actor) as context:
             state = await initial_sync.status(context, hint.run_id)
-            assert state["available_pages_exhausted"] and state["history_coverage"] == "partial"
+            # Exhausting this page is not an attestation of a historical interval.
+            assert state["available_pages_exhausted"] and state["history_coverage"] == "unknown"
             assert state["accepted"] == state["created"] == 1 and state["issues"] == 0
+            assert state["observed_from"] == state["observed_through"] == "2026-12-01"
+            assert state["total"] is state["percentage"] is None
+            history = await analytics_history.current(context, account_id)
+            assert history.state == "unknown" and history.reason == "unattested"
+            assert (
+                history.origin
+                is history.start
+                is history.end_exclusive
+                is history.observed_at
+                is None
+            )
             scope = await resolve_scope(context, "unified", None)
             transaction_id = await context.session.scalar(
                 text("SELECT id FROM app.transactions WHERE account_id=:account"),
