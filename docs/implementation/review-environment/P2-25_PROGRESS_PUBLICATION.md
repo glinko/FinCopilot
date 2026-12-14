@@ -40,3 +40,22 @@ path and do not downgrade an unverified changed schema.
 Record final GitHub/main refs, source/image/schema, test results, controlled
 maintenance, recovery and public health evidence here. Current preparation is
 not a deployment or successful hosted bank-connection claim.
+
+## First release preflight finding
+
+Frozen999b92a passed the actual scanner self-test but full fetched history scan
+stopped with five findings. Four are two invented capture-redaction JWT vectors
+at exact historical test lines: RS256 header, payload with only typ and a literal
+base64-encoded signature placeholder. They have no issued claims or valid RSA
+signature. The fifth is the public API production-input digest in the P2-38
+publication receipt; root independently rehashed224 selected Git blobs at e485daa
+and matched the recorded digest. A separate subagent independently confirmed both
+the invalid static vectors and the224-blob fingerprint calculation.
+
+The existing exact-fingerprint false-positive policy is applied to those five
+immutable historical findings only. No file/rule/commit wildcard, detector,
+entropy, scanner threshold or security gate is weakened. A fresh-commit control
+in the same test/evidence paths must still detect those token-shaped values, and
+the unchanged generic-key/synthetic-canary controls plus full history must pass.
+The R1 failure is preserved privately; the corrected source needs a new frozen
+release verification before push or main promotion.

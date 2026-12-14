@@ -36,3 +36,16 @@ efacff367682a68e245325c1d87e1cf24fb018ae:docs/implementation/phase-02/TEST_ACCEP
 # source blobs (original LF/CRLF only). Exact findings; no rule/file wildcard.
 ad8f513782f4878ac85b479131f6b1da86f33848:docs/implementation/phase-02/USER_STORY_SOURCE_INPUTS.json:generic-api-key:102
 ad8f513782f4878ac85b479131f6b1da86f33848:docs/implementation/phase-02/USER_STORY_SOURCE_INPUTS.json:generic-api-key:157
+
+# Reviewed invented capture-redaction vectors: RS256 header, payload containing
+# only typ, and literal base64-encoded "signature". No issuer/subject/audience/
+# expiry or valid RSA signature exists. Exact historical findings only; new
+# commits, other lines and all detector rules remain active.
+36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76:tests/backend/unit/test_identity_capture_harness.py:jwt:951
+36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76:tests/backend/unit/test_identity_capture_harness.py:jwt:1003
+36fa4d37df532d451cae51b217dbece04ae74827:tests/backend/unit/test_identity_capture_harness.py:jwt:628
+36fa4d37df532d451cae51b217dbece04ae74827:tests/browser-contracts/identity-capture.test.mjs:jwt:7
+
+# Public API production-input fingerprint independently recomputed from every
+# selected Git blob at e485daa. It is a source digest, not an API credential.
+86eb5de91b92919e3a604ae1073d2b6b4f277aee:docs/implementation/review-environment/P2-38_PUBLICATION_EVIDENCE.json:generic-api-key:47
