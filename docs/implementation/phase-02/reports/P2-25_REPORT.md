@@ -880,3 +880,11 @@ POST, SDK authentication/open or automatic window launch from that rejection.
 Unknown upstream outcomes retain the unconfirmed-result message. Repair behavior
 is unchanged. Full regression and actual provider success are not inferred from
 these focused checks.
+
+Native R7 at8c647f5 stopped honestly at the existing content-based format gate:
+the edited identity test no longer qualified for its unchanged-legacy formatting
+baseline. The entire touched test file was formatted with the pinned tool, with
+no assertion/behavior change and no baseline exception update. Root repeated the
+36 identity/session cases successfully (5.66s). R7's failed receipt is retained;
+current native CI must be rerun against the formatted revision before a new
+credential intake or hosted launch is reported ready.
