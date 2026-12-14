@@ -488,6 +488,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-verified-p2-39-l0-l1-and-adr-029",
       "revision": "36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76"
+    },
+    "P2-40": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-40-published-entry-l0-l1",
+      "revision": "659a20102964530f1c8667583b7e6e99a927a96f"
     }
   },
   "report_summaries": {
@@ -1095,6 +1100,7 @@
     }
   ],
   "changelog": [
+    "2026-12-14: P2-40 closed implementer_verified at659a201: published brand/current bound intent, two-brand and saved CLASSIC/MODERN journeys verified through actual SQL/hosted browser. P2-25/P2-41/P2-42 remain in progress; unchanged image-security failure, load deferral and phase/deployment gates remain separate.",
     "2026-12-13: Maintainer authorized GitHub/main integration and review/synthetic deployment of current progress. P2-25 remains in progress; protected origin and browser recovery checks pass, actual hosted banking and direct diagnostic cleanup remain unverified. Publication and complete regression results are recorded separately.",
     "2026-12-13: ADR-030 accepted for Sandbox; P2-25 server foundations and deterministic checks advanced. Actual new-client provider proof and diagnostic cleanup remain unresolved; new creation is held. No step/phase acceptance or deployment.",
     "2026-12-12: P2-25 started; direct disposable Sandbox capability and owned cleanup verified, full application and mediated route still incomplete. P2-39 remains accepted checkpoint; no new step acceptance.",
@@ -1168,6 +1174,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-39"
+    "checkpoint": "P2-40"
   }
 }
