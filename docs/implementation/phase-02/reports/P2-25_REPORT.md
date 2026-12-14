@@ -1152,3 +1152,27 @@ log names collided. The corrected private R8 child uses a distinct carrier log;
 R7 failure remains preserved and all identical-source static reuse is hash-checked.
 The earlier prefix count is817 (749passed+67skipped+1failed), correcting the prior
 818 wording without changing any budget or test evidence. Load stays deferred.
+
+
+### R9 Golden finding / exact paired read
+
+R9 current-input equivalence and unchanged API/web production fingerprints passed;
+current receipt stays841. New2368 native units,553 frontend and all quality/secret/
+generated checks passed. Golden50 still failed the SAME verification join (SQL
+QueryCanceled at financial_fingerprint,424.33s); no successful Golden claim.
+Smaller LIMIT alone did not resolve the restricted join plan. The verifier now
+uses the established demo-oracle pattern: a bounded50-header UUID-keyset RLS read
+with tenant/workspace/reconciliation_current, followed by a same-transaction RLS
+read of exact(id,revision) pairs with explicit source/tenant and ID-index locality.
+No version LIMIT can hide duplicate rows. Cardinality, pair uniqueness and exact
+pair-set checks reconstruct the original seven-field rows in header order. The
+original20 assertions and both10000-record replays remain unchanged; five extra
+per-page checks strengthen completeness. Closed stage/page/SQL diagnostics retain
+no raw query values. No application, SQL/lock/pool limit, migration, test source
+fixture, volume, oracle or whole-profile1200s allowance changes.
+
+R10 explicitly reuses only the independently validated unchanged Current841
+receipt. Compatibility now also proves Golden's other module control flow,
+10000 fixture size/two-replay loop and post-read fingerprint/money/event suffix
+unchanged, with all original20 asserts retained plus exactly five additions.
+Changed Golden and every remaining required profile need actual new receipts.

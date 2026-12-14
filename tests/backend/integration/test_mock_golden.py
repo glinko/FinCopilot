@@ -11,6 +11,7 @@ import re
 import pytest
 from financial_fixture import tenant_transaction
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from test_mock_scenarios import ORACLE, execute_page, start, state
 from test_mock_scenarios import ledger as ledger
 from test_mock_scenarios import mock_binding as mock_binding
@@ -147,6 +148,15 @@ def lookup_plan(migration_engine, ledger, records):
     )
 
 
+async def fingerprint_execute(context, stage, page, statement, parameters):
+    try:
+        return await context.session.execute(text(statement), parameters)
+    except DBAPIError as error:
+        raise AssertionError(
+            f"golden fingerprint failed: stage={stage} page={page} db={closed_failure(error)!r}"
+        ) from None
+
+
 async def financial_fingerprint(ledger, migration_engine):
     rows = []
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -154,18 +164,19 @@ async def financial_fingerprint(ledger, migration_engine):
         # and included in the exact independent fingerprint, totals and ID audit.
         # One transaction holds current tenant/source roots through all pages.
         after = None
-        for _ in range((GOLDEN_RECORDS + FINGERPRINT_PAGE_SIZE - 1) // FINGERPRINT_PAGE_SIZE + 1):
+        for page_number in range(
+            (GOLDEN_RECORDS + FINGERPRINT_PAGE_SIZE - 1) // FINGERPRINT_PAGE_SIZE + 1
+        ):
             page = (
-                await context.session.execute(
-                    text(
-                        "SELECT t.id::text,t.external_id,t.source_revision,v.amount_minor,v.currency,v.currency_exponent,v.status "
-                        "FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id "
-                        "AND v.transaction_id=t.id AND v.revision=t.source_revision "
-                        "WHERE t.tenant_id=:tenant AND t.source_workspace_id=:workspace "
-                        + ("AND t.id>CAST(:after AS uuid) " if after else "")
-                        + "AND app.reconciliation_current(t.tenant_id,t.id,'transaction') "
-                        "ORDER BY t.id LIMIT :page_size"
-                    ),
+                await fingerprint_execute(
+                    context,
+                    "headers",
+                    page_number,
+                    "SELECT t.id::text,t.external_id,t.source_revision FROM app.transactions t "
+                    "WHERE t.tenant_id=:tenant AND t.source_workspace_id=:workspace "
+                    + ("AND t.id>CAST(:after AS uuid) " if after else "")
+                    + "AND app.reconciliation_current(t.tenant_id,t.id,'transaction') "
+                    "ORDER BY t.id LIMIT :page_size",
                     {
                         "tenant": context.scope.tenant_id,
                         "workspace": ledger[3].id,
@@ -174,9 +185,40 @@ async def financial_fingerprint(ledger, migration_engine):
                     },
                 )
             ).all()
-            rows.extend(page)
             if not page:
                 break
+            assert len(page) <= FINGERPRINT_PAGE_SIZE
+            assert after is None or all(row[0] > after for row in page)
+            pairs = {(row[0], row[2]) for row in page}
+            assert len(pairs) == len(page)
+            versions = (
+                await fingerprint_execute(
+                    context,
+                    "versions",
+                    page_number,
+                    "SELECT v.transaction_id::text,v.revision,v.amount_minor,v.currency,v.currency_exponent,v.status "
+                    "FROM app.transaction_versions v JOIN "
+                    "unnest(CAST(:ids AS uuid[]),CAST(:revisions AS integer[])) "
+                    "AS requested(transaction_id,revision) "
+                    "ON (v.transaction_id,v.revision)=(requested.transaction_id,requested.revision) "
+                    "WHERE v.tenant_id=:tenant AND v.source_workspace_id=:workspace "
+                    "AND v.transaction_id=ANY(CAST(:ids AS uuid[])) "
+                    "ORDER BY v.transaction_id,v.revision",
+                    {
+                        "tenant": context.scope.tenant_id,
+                        "workspace": ledger[3].id,
+                        "ids": [row[0] for row in page],
+                        "revisions": [row[2] for row in page],
+                    },
+                )
+            ).all()
+            version_map = {(row[0], row[1]): row for row in versions}
+            assert len(versions) == len(version_map) == len(page)
+            assert set(version_map) == pairs
+            rows.extend(
+                (header[0], header[1], header[2], *version_map[(header[0], header[2])][2:])
+                for header in page
+            )
             after = page[-1][0]
         else:
             pytest.fail("Golden current-view pagination exceeded exact10000 bound")
