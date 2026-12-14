@@ -1,4 +1,8 @@
 import { installIdentityConnect } from "./identity-proxy.mjs";
+import {
+  identityFailureLine,
+  installIdentityFailureGuard,
+} from "./identity-failure.mjs";
 import { verifyCustomerEnrollment } from "./customer-enrollment.mjs";
 import { verifyPlatformManagement } from "./platform-management.mjs";
 import { verifyPublicBrand } from "./public-brand.mjs";
@@ -33,6 +37,13 @@ let browser,
   stage = "launch";
 let lastHttp = 0;
 let unifiedDiagnostic;
+installIdentityFailureGuard({
+  currentStage: () => stage,
+  currentHttp: () => lastHttp,
+  close: async () => {
+    await browser?.close();
+  },
+});
 const serverFailures = [];
 const financialResponses = new Map();
 const clientErrors = [];
@@ -2880,18 +2891,7 @@ try {
       " server " +
       serverFailures.length;
   }
-  const kind = ["Error", "TimeoutError", "TypeError"].includes(error?.name)
-    ? error.name
-    : "Error";
-  process.stderr.write(
-    "Tenant identity check failed at: " +
-      stage.replace(/[^a-zA-Z0-9 /-]/g, "-").slice(0, 180) +
-      " last HTTP " +
-      lastHttp +
-      " error " +
-      kind +
-      ".",
-  );
+  process.stderr.write(identityFailureLine(stage, lastHttp, error));
   process.exitCode = 1;
 } finally {
   await browser?.close();

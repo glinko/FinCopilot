@@ -263,3 +263,27 @@ delta and genuine old-password success/proposed-password rejection with stable
 identity; a server error or surviving/removed old SSO alone is insufficient.
 Root current focused Python211passed/3POSIXskips/11subtests and44Node contract
 tests pass. These are local adapter/carrier tests, not executed rollback proof.
+
+### Native d0e3f45 failure retained; safe fatal diagnostics and submit compatibility
+
+The corrected fixture/catalog/capture started, then its browser process failed
+without the accepted closed phase line. Capture cleanup/log checks passed with
+no findings and exact resources were removed. The raw browser error was not
+published or retained as a credential-bearing log; its precise cause is unknown.
+No email/password/revocation success is inferred from that run.
+
+Pinned native base/keycloak.v2 templates use input/button alternatives. Narrow
+password/reset submit helpers now select exactly one genuine primary control,
+exclude AIA cancellation, and attach rejection handlers immediately to their
+pending request/response waits. Teardown still fails the check rather than
+causing a secondary unhandled rejection before the original phase is reported.
+Actual helper execution tests cover both control variants and cancellation.
+This is a compatible carrier repair, not a proven retrospective d0e3f45 cause.
+
+A separate closed fatal handler makes unhandled/uncaught browser errors exit1
+with the current bounded phase/static error class, never the raw message, URL
+or token. Four real subprocess tests prove fatal exit and redaction. The parent
+also has a closed fallback projecting only fixed Node error enums and known
+repository filenames/line numbers when failure occurs before that handler.
+Nine local startup tests/11subtests pass;3POSIX cases skip on Windows. Native
+registration and the full CR matrix still need the repaired-source run.

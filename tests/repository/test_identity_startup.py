@@ -93,6 +93,35 @@ class EmailLifecycleRealm(unittest.TestCase):
 
 
 class StartupDiagnostics(unittest.TestCase):
+    def test_browser_fatal_fallback_emits_only_closed_types_and_known_source_lines(self):
+        private = (
+            "TypeError: https://private.invalid/?code=secret-token\n"
+            " at file:///owned/apps/web/tests/credential-revocation.mjs:145:13\n"
+            " at file:///owned/apps/web/tests/credential-revocation.mjs:145:13\n"
+            " at file:///owned/foreign-credential.mjs:20:3\nERR_MODULE_NOT_FOUND"
+        )
+        result = IDENTITY.closed_browser_failure(private, 1)
+        self.assertEqual(
+            result,
+            {
+                "category": "browser_process_failed",
+                "exit_code": 1,
+                "error_types": ["TypeError"],
+                "node_codes": ["ERR_MODULE_NOT_FOUND"],
+                "locations": [["credential-revocation.mjs", 145]],
+            },
+        )
+        self.assertNotIn("private", json.dumps(result))
+        self.assertNotIn("secret", json.dumps(result))
+        self.assertNotIn("foreign", json.dumps(result))
+
+    def test_browser_fatal_fallback_never_coerces_unbounded_or_untrusted_fields(self):
+        for value in (None, {}, "x" * 524289):
+            self.assertEqual(
+                IDENTITY.closed_browser_failure(value, 1), {"category": "diagnostic_unavailable"}
+            )
+        self.assertIsNone(IDENTITY.closed_browser_failure("", True)["exit_code"])
+
     def test_control_failure_exposes_only_category_or_sqlstate(self):
         outer = ast.parse((ROOT / "scripts/verify-tenant-identity.py").read_text())
         template = next(

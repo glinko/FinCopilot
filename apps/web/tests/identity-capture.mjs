@@ -561,12 +561,19 @@ export async function submitNativePasswordAction(
       check((await logout.count()) === 1);
       await logout.check();
     }
-    const submitted = page.waitForRequest(
-      (request) => request.method() === "POST" && request.url() === action,
-      { timeout: 15000 },
+    const submit = form.locator(
+      'input[type="submit"][name="login"], button[type="submit"][name="login"]',
     );
-    await form.locator('input[type="submit"]').click();
+    check((await submit.count()) === 1);
+    const submitted = page
+      .waitForRequest(
+        (request) => request.method() === "POST" && request.url() === action,
+        { timeout: 15000 },
+      )
+      .catch(() => null);
+    await submit.click();
     const request = await submitted;
+    check(request !== null);
     const body = new URLSearchParams(request.postData() ?? "");
     check(
       body.getAll("password-new").length === 1 &&
@@ -576,6 +583,7 @@ export async function submitNativePasswordAction(
       body.getAll("password-confirm").length === 1 &&
         body.get("password-confirm") === password,
     );
+    check(!body.has("cancel-aia"));
     if (logoutOthers)
       check(
         body.getAll("logout-sessions").length === 1 &&

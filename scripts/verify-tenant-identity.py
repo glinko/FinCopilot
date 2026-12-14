@@ -254,6 +254,43 @@ def validated_capture_summary(value):
     return value
 
 
+def closed_browser_failure(stderr, returncode):
+    """Project structural Node failure evidence without rendering its message."""
+    if type(stderr) is not str or len(stderr) > 524288:
+        return {"category": "diagnostic_unavailable"}
+    names = (
+        "tenant-identity",
+        "identity-capture",
+        "identity-failure",
+        "credential-revocation",
+        "contact-revocation",
+        "revocation-rollback",
+        "customer-enrollment",
+        "public-brand",
+    )
+    locations = re.findall(r"[/\\](" + "|".join(names) + r")\.mjs:([0-9]{1,6}):[0-9]{1,6}", stderr)
+    return {
+        "category": "browser_process_failed",
+        "exit_code": returncode if type(returncode) is int and -255 <= returncode <= 255 else None,
+        "error_types": sorted(
+            set(
+                re.findall(
+                    r"(?m)^(SyntaxError|TypeError|ReferenceError|TimeoutError|RangeError|Error):",
+                    stderr,
+                )
+            )
+        ),
+        "node_codes": sorted(
+            {
+                code
+                for code in ("ERR_MODULE_NOT_FOUND", "ERR_ASSERTION", "ERR_UNHANDLED_REJECTION")
+                if code in stderr
+            }
+        ),
+        "locations": [[name + ".mjs", int(line)] for name, line in dict.fromkeys(locations)][:6],
+    }
+
+
 def validated_password_revocation_summary(value):
     booleans = {
         "two_independent_sso",
@@ -1710,6 +1747,13 @@ print('ok')
                             + "."
                         )
                     raise S.StackError(message)
+                print(
+                    "ISOLATED_BROWSER_FAILURE "
+                    + json.dumps(
+                        closed_browser_failure(result.stderr, result.returncode), sort_keys=True
+                    ),
+                    flush=True,
+                )
                 raise S.StackError(
                     "Isolated hosted identity browser check failed; sensitive output suppressed."
                 )

@@ -23,6 +23,10 @@ function passwordPage({
   target = action,
   body,
   logoutCount = 1,
+  submitKind = "input",
+  submitCount = 1,
+  waitFailure = false,
+  clickFailure = false,
 } = {}) {
   const values = {},
     observed = { clicked: 0, logout: false, requests: 0 };
@@ -38,7 +42,13 @@ function passwordPage({
             },
           }
         : {
+            count: async () =>
+              selector.includes(submitKind + '[type="submit"]') &&
+              selector.includes('[name="login"]')
+                ? submitCount
+                : 0,
             click: async () => {
+              if (clickFailure) throw Error("private-click-failure");
               observed.clicked++;
             },
           },
@@ -56,6 +66,7 @@ function passwordPage({
           },
     waitForRequest: async (predicate) => {
       observed.requests++;
+      if (waitFailure) throw Error("private-wait-failure");
       const request = {
         method: () => "POST",
         url: () => action,
@@ -143,6 +154,36 @@ test("password helper proves exact private native POST only, never verifier or r
   assert.deepEqual(observed, { clicked: 1, logout: true, requests: 1 });
 });
 
+test("base input and v2 button password submit both retain the primary name and exclude cancellation", async () => {
+  for (const submitKind of ["input", "button"]) {
+    const fixture = passwordPage({ submitKind });
+    assert.deepEqual(await submitNativePasswordAction(fixture.page, password), {
+      submitted: true,
+    });
+    assert.equal(fixture.observed.clicked, 1);
+  }
+  for (const submitCount of [0, 2]) {
+    const fixture = passwordPage({ submitCount });
+    await assert.rejects(
+      () => submitNativePasswordAction(fixture.page, password),
+      error,
+    );
+    assert.equal(fixture.observed.clicked, 0);
+    assert.equal(fixture.observed.requests, 0);
+  }
+});
+
+test("teardown or failed password click cannot leave a rejected native request unhandled", async () => {
+  for (const clickFailure of [false, true]) {
+    const fixture = passwordPage({ waitFailure: true, clickFailure });
+    await assert.rejects(
+      () => submitNativePasswordAction(fixture.page, password),
+      error,
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+});
+
 test("ambiguous form, foreign action and missing requested logout control cannot be submitted", async () => {
   for (const options of [
     { count: 2 },
@@ -170,6 +211,12 @@ test("modified or duplicate password POST and unchecked logout are not reported 
       "password-confirm": password,
       "logout-sessions": "on",
     }).toString() + "&password-new=other",
+    new URLSearchParams({
+      "password-new": password,
+      "password-confirm": password,
+      "logout-sessions": "on",
+      "cancel-aia": "true",
+    }).toString(),
   ]) {
     const { page } = passwordPage({ body });
     await assert.rejects(

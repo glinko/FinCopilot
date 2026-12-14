@@ -58,6 +58,37 @@ async function cookieStatus(context, origin, cookie, expected, localUserId) {
   }
 }
 
+export async function submitRevocationPasswordAction(page, password) {
+  try {
+    check(typeof password === "string" && password.length >= 32 && password.length <= 128);
+    const form = page.locator("#kc-passwd-update-form"); check(await form.count() === 1);
+    const action = validateLifecycleFormAction(await form.getAttribute("action"));
+    await fillCredentialFields(page, { "password-new": password, "password-confirm": password });
+    const logout = form.locator('input[name="logout-sessions"]');
+    check(await logout.count() === 1); await logout.uncheck(); check(await logout.isChecked() === false);
+    const submit = form.locator('input[type="submit"][name="login"], button[type="submit"][name="login"]');
+    check(await submit.count() === 1);
+    const submitted = page.waitForRequest(request => request.method() === "POST" && request.url() === action, { timeout: 15000 }).catch(() => null);
+    const received = page.waitForResponse(response => response.request().method() === "POST" && response.url() === action, { timeout: 15000 }).catch(() => null);
+    await submit.click();
+    const request = await submitted, response = await received;
+    check(request !== null && response !== null);
+    const body = new URLSearchParams(request.postData() ?? "");
+    check(body.getAll("password-new").length === 1 && body.get("password-new") === password && body.getAll("password-confirm").length === 1 && body.get("password-confirm") === password);
+    check(body.getAll("logout-sessions").length === 0 && !body.has("cancel-aia"));
+    const nativeStatus = response.status(); check([200, 302, 303].includes(nativeStatus));
+    return { submitted: true, native_status: nativeStatus };
+  } catch { throw failure(); }
+}
+
+export async function clickNativeRecoverySubmit(form) {
+  try {
+    const submit = form.locator('input[type="submit"], button[type="submit"]');
+    check(await submit.count() === 1); await submit.click();
+    return { clicked: true };
+  } catch { throw failure(); }
+}
+
 export async function verifyCredentialRevocation({ context, api, origin, issuer, actor, localUserId, subject, oldPassword, newPassword, rpc, readState, waitLink, stage, unrelated }) {
   check(origin === "http://localhost:13000" && issuer === "http://localhost:18080" && UUID.test(actor.actor_handle) && UUID.test(localUserId) && UUID.test(subject));
   check(typeof oldPassword === "string" && typeof newPassword === "string" && oldPassword !== newPassword && oldPassword.length >= 32 && newPassword.length >= 32);
@@ -118,7 +149,7 @@ export async function verifyCredentialRevocation({ context, api, origin, issuer,
     check(await resetForm.count() === 1);
     validateLifecycleFormAction(await resetForm.getAttribute("action"), "reset-credentials");
     await fillCredentialFields(first.page, { username: actor.recipient });
-    await resetForm.locator('input[type="submit"]').click();
+    await clickNativeRecoverySubmit(resetForm);
     const recovery = validateVerificationUrl(await waitLink(first.page), issuer);
     await first.page.goto(recovery);
     // Follow only the existing bounded native action links, never arbitrary destinations.
@@ -130,25 +161,14 @@ export async function verifyCredentialRevocation({ context, api, origin, issuer,
       }
       check(selected.length === 1); await selected[0].click();
     }
-    const form = first.page.locator("#kc-passwd-update-form");
-    check(await form.count() === 1);
-    const action = validateLifecycleFormAction(await form.getAttribute("action"));
-    await fillCredentialFields(first.page, { "password-new": newPassword, "password-confirm": newPassword });
-    const logout = form.locator('input[name="logout-sessions"]');
-    check(await logout.count() === 1); await logout.uncheck(); check(await logout.isChecked() === false);
     let callbackCount = 0, invalidCallback = false;
     await first.page.route(origin + "/api/auth/callback**", async route => {
       try { validateRevocationCallback(route.request().url(), origin); callbackCount++; }
       catch { invalidCallback = true; }
-      await route.abort("blockedbyclient");
+      try { await route.abort("blockedbyclient"); }
+      catch { invalidCallback = true; }
     });
-    const submitted = first.page.waitForRequest(request => request.method() === "POST" && request.url() === action, { timeout: 15000 });
-    const nativeResponse = first.page.waitForResponse(response => response.request().method() === "POST" && response.url() === action, { timeout: 15000 });
-    await form.locator('input[type="submit"]').click();
-    const body = new URLSearchParams((await submitted).postData() ?? "");
-    check(body.getAll("password-new").length === 1 && body.get("password-new") === newPassword && body.getAll("password-confirm").length === 1 && body.get("password-confirm") === newPassword);
-    check(body.getAll("logout-sessions").length === 0);
-    const nativeStatus = (await nativeResponse).status(); check([200, 302, 303].includes(nativeStatus));
+    const { native_status: nativeStatus } = await submitRevocationPasswordAction(first.page, newPassword);
     check(invalidCallback === false);
     stage("credential revocation saved old authority denied after native mutation");
     for (const row of sessions) {

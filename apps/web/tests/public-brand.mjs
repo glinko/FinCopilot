@@ -391,18 +391,21 @@ export async function verifyPublicBrand({
     check(new URL(stalePage.url()).origin === "http://localhost:18080");
     await stalePage.locator("#username").waitFor();
     await publish(tenants[0], { ...payloads[0], enrollment_mode: "closed" });
-    const rejectedCallback = stalePage.waitForResponse(
-      (response) =>
-        new URL(response.url()).origin === origin &&
-        new URL(response.url()).pathname === "/api/auth/callback",
-    );
+    const rejectedCallback = stalePage
+      .waitForResponse(
+        (response) =>
+          new URL(response.url()).origin === origin &&
+          new URL(response.url()).pathname === "/api/auth/callback",
+      )
+      .catch(() => null);
     await authenticate(stalePage);
     await stalePage.waitForURL(origin + `/t/${tenants[0].slug}/error`, {
       timeout: 15000,
     });
     const rejected = await rejectedCallback;
     check(
-      rejected.status() === 303 &&
+      rejected !== null &&
+        rejected.status() === 303 &&
         (await rejected.allHeaders()).location ===
           origin + `/t/${tenants[0].slug}/error`,
     );

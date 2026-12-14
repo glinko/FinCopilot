@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateRevocationCallback, validateRevocationEvidence, validateRevocationProbe, validateRevocationSnapshot } from "../../apps/web/tests/credential-revocation.mjs";
+import { clickNativeRecoverySubmit, submitRevocationPasswordAction, validateRevocationCallback, validateRevocationEvidence, validateRevocationProbe, validateRevocationSnapshot } from "../../apps/web/tests/credential-revocation.mjs";
 
 const callback = "http://localhost:13000/api/auth/callback?code=private-code&state=private-state&iss=http%3A%2F%2Flocalhost%3A18080%2Frealms%2Ffincopilot-dev";
 const handle = "00000000-0000-4000-8000-000000000001";
@@ -43,4 +43,51 @@ test("a missing revocation boundary or unrelated-user control cannot become a pa
 
 test("receipt cannot hide pending proofs or accept secret output fields", () => {
   for (const value of [{ ...evidence(), pending: [] }, { ...evidence(), scope: "all-CR01-12-passed" }, { ...evidence(), token: "private-token" }, { ...evidence(), callback: "assumed" }, { ...evidence(), native_reset_status: 500 }]) denied(() => validateRevocationEvidence(value));
+});
+
+const nativeAction = "http://localhost:18080/realms/fincopilot-dev/login-actions/required-action?client_id=fincopilot-bff&tab_id=owned&execution=UPDATE_PASSWORD";
+const proposedPassword = "private-password-012345678901234567890123456789";
+function nativePasswordPage({ kind = "input", submitCount = 1, body, rejectWaits = false, rejectClick = false } = {}) {
+  const values = {}, observed = { clicked: 0, unchecked: false, requests: 0, responses: 0 };
+  const form = { count: async () => 1, getAttribute: async () => nativeAction, locator: selector => selector.includes("logout-sessions") ? { count: async () => 1, uncheck: async () => { observed.unchecked = true; }, isChecked: async () => !observed.unchecked } : { count: async () => selector.includes(kind + '[type="submit"]') && selector.includes('[name="login"]') ? submitCount : 0, click: async () => { if (rejectClick) throw Error("private-click"); observed.clicked++; } } };
+  const request = { method: () => "POST", url: () => nativeAction, postData: () => body ?? new URLSearchParams({ "password-new": values["#password-new"], "password-confirm": values["#password-confirm"] }).toString() };
+  const response = { request: () => request, url: () => nativeAction, status: () => 302 };
+  const page = { locator: selector => selector === "#kc-passwd-update-form" ? form : { count: async () => 1, fill: async value => { values[selector] = value; }, inputValue: async () => values[selector] }, waitForRequest: async predicate => { observed.requests++; if (rejectWaits) throw Error("private-request"); assert.equal(predicate(request), true); return request; }, waitForResponse: async predicate => { observed.responses++; if (rejectWaits) throw Error("private-response"); assert.equal(predicate(response), true); return response; } };
+  return { page, observed };
+}
+
+test("native revocation password submit supports both themes and keeps logout unchecked", async () => {
+  for (const kind of ["input", "button"]) {
+    const fixture = nativePasswordPage({ kind });
+    assert.deepEqual(await submitRevocationPasswordAction(fixture.page, proposedPassword), { submitted: true, native_status: 302 });
+    assert.deepEqual(fixture.observed, { clicked: 1, unchecked: true, requests: 1, responses: 1 });
+  }
+});
+
+test("ambiguous or missing primary submit, cancellation and changed private body never pass", async () => {
+  for (const submitCount of [0, 2]) {
+    const fixture = nativePasswordPage({ submitCount });
+    await assert.rejects(() => submitRevocationPasswordAction(fixture.page, proposedPassword), { message: "Owned credential revocation check failed" });
+    assert.equal(fixture.observed.clicked, 0); assert.equal(fixture.observed.requests, 0);
+  }
+  const valid = new URLSearchParams({ "password-new": proposedPassword, "password-confirm": proposedPassword }).toString();
+  for (const body of [valid + "&cancel-aia=true", valid + "&logout-sessions=on", valid + "&password-new=changed"]) await assert.rejects(() => submitRevocationPasswordAction(nativePasswordPage({ body }).page, proposedPassword), { message: "Owned credential revocation check failed" });
+});
+
+test("both pending native observers are handled immediately when click or context fails", async () => {
+  for (const rejectClick of [false, true]) {
+    const fixture = nativePasswordPage({ rejectWaits: true, rejectClick });
+    await assert.rejects(() => submitRevocationPasswordAction(fixture.page, proposedPassword), { message: "Owned credential revocation check failed" });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(fixture.observed.requests, 1); assert.equal(fixture.observed.responses, 1);
+  }
+});
+
+test("forgot-password submit uses exactly one input or button inside the verified reset form", async () => {
+  for (const kind of ["input", "button"]) {
+    let clicked = false;
+    const form = { locator: selector => ({ count: async () => selector.includes(kind + '[type="submit"]') ? 1 : 0, click: async () => { clicked = true; } }) };
+    assert.deepEqual(await clickNativeRecoverySubmit(form), { clicked: true }); assert.equal(clicked, true);
+  }
+  await assert.rejects(() => clickNativeRecoverySubmit({ locator: () => ({ count: async () => 2, click: async () => assert.fail("Ambiguous submit") }) }), { message: "Owned credential revocation check failed" });
 });
