@@ -1228,3 +1228,21 @@ is reported passing; retain this follow-up with the conditional P0-14 posture.
 The first external registration's original upstream cause and actual mediated
 bank journey/cleanup uncertainties remain unproven; this code publication makes
 no bank-connection success or temporary-user migration claim.
+
+
+### Maintainer-authorized shared review registration activation
+
+On2026-12-14 the maintainer authorized enabling registration for checking on the
+existing portal. [Operational evidence](../../review-environment/REVIEW_REGISTRATION_ACTIVATION.md)
+records the one-field live realm change and protected seed update, exact equality
+of all other realm fields, normal HTTPS signup form200 and its genuine credential
+fields. No user was created/submitted, no membership assigned, and no provider,
+SMTP/capture, recovery or application deployment activated. The existing scheduled
+operation lock was respected; the first nonblocking attempt made no change while
+another scheduled operation owned it. A bounded subsequent acquisition succeeded.
+P2-25 remains in_progress, P2-41 partial/P2-42 pending; this is not their completion.
+Documentation impact: created the scoped activation/rollback/handoff record and
+updated the deployment runbook; canonical default-off source remains unchanged.
+Latest hostedCI56 is separately failed (backend maximum24mo small_business case,
+frontend preview and API-image audit); retained native success does not waive or
+relabel those actual failures. Load testing remains deferred.

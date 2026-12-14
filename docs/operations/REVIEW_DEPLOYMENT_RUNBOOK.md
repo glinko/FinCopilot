@@ -11,6 +11,13 @@ activation/load/phase acceptance are separate. Native regression is explicitly
 mixed-source with exact unchanged-input proof, not a new-head full rerun. Hosted
 CI/image audit still have the recorded follow-ups; do not claim them green.
 
+Current operational registration setting — 2026-12-14: the maintainer authorized
+self-registration for this review/synthetic realm. Live registration and the
+current protected seed are enabled; the genuine public HTTPS signup form is
+verified. Signup grants no organization or financial access. The canonical
+new-instance template still defaults off; reconcile this recorded activation
+before prepare/import/restore. See [activation and rollback evidence](../implementation/review-environment/REVIEW_REGISTRATION_ACTIVATION.md).
+
 0054 adds default-Mock origin columns;0055 changes only the existing private reset
 leaf batch128->32, preserving OID/owner/ACL/security/body otherwise. Preserve sealed
 migration history; changed-head rollback requires a verified compatible forward
