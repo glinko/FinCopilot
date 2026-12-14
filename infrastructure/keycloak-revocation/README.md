@@ -1,0 +1,89 @@
+# Owned credential-revocation issuer candidate
+
+This is **only** the ADR-031 option-A isolated synthetic fixture artifact. It is
+not installed in shared/default review or production issuers. Java contract
+checks run in the compiler stage against the exact issuer's own jars; they do
+not prove persistent-session, transaction/cache or concurrent-login behavior.
+The CR-01–12 native matrix remains required before a revocation pass claim.
+
+## Build and private fixture wiring
+
+The root checkout is the build context; the Dockerfile is
+`infrastructure/keycloak-revocation/Dockerfile`. No Maven or dependency download
+occurs in a build step. The compiler copies all dependency jars from the pinned
+Keycloak 26.8.2 image, compiles with `javac --release 21`, runs the assertion driver
+and packages only the two production classes and service descriptor. The final
+stage adds that jar to the same pinned issuer, retaining its original runtime
+user, entrypoint and command. The compiler and test classes do not enter it.
+
+Compiler source: official Docker Hub `library/eclipse-temurin:21-jdk-noble`.
+Its public registry index's Linux/amd64 child manifest was resolved as
+`sha256:abf9481575ec50158e91bca2e040d1b2084a19d1489a8be3ec5867ecb24dc902`.
+No local/VM image was pulled or built while preparing this candidate. Digest
+pinning makes the selected image immutable even if the discovery tag changes.
+
+Use only the opt-in owned image. Before issuer startup, set realm import:
+
+```text
+id = fincopilot-owned-<32 lowercase hex run nonce>
+realm = fincopilot-dev
+attributes["fincopilot.capture.instance"] = <same nonce>
+```
+
+Configure the discovered `events-listener` SPI provider
+`fincopilot-credential-revocation` with these exact nonsecret values:
+
+```text
+KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__ENVIRONMENT=synthetic-owned
+KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__INSTANCE_ID=<same nonce>
+KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REALM_ID=fincopilot-owned-<same nonce>
+```
+
+The factory is global **in this opt-in image only**, avoiding dependence on the
+realm's mutable `eventsListeners` list. Missing configuration, a different
+Keycloak version or production-mode configuration stops factory initialization.
+Master/unrelated realm events are ignored. The owned realm's ID, fixed name and
+nonce attribute must agree before every sensitive event and again at prepare.
+The fixture controller must independently prove image/configuration ownership;
+this provider is not an authorization grant to modify any installed issuer.
+
+## Mutation and failure contract
+
+- Successful user `UPDATE_CREDENTIAL` with exact `credential_type=password`,
+  legacy `UPDATE_PASSWORD` and actual `UPDATE_EMAIL` schedule revocation.
+  Error events, verification-message send and other credential types do not.
+- Successful administrative USER update conservatively revokes sessions because
+  the update can contain contact or embedded credentials. Administrative
+  `users/<subject>/reset-password` ACTION and exact credential UPDATE/DELETE
+  also revoke. Representations and contact/password values are never read.
+  New users and execute-actions-email send requests do not themselves mutate
+  credentials. An enabled alternative mutation surface still needs native event
+  coverage proof; this catalogue is not a claim about arbitrary federation.
+- A successful event enlists one prepare transaction per subject for that
+  request. This runs after normal required-action processing but before the
+  issuer mutation commits. It collects regular and offline sessions first,
+  validates every returned realm/user and removes **all**, including current
+  SSO, via the session-provider APIs. The current context's same-user SSO is
+  included explicitly even when still staged and absent from cache enumeration.
+  It removes pending authentication roots
+  with no retained current-root exception. Duplicate credential events in the
+  same listener instance do not duplicate the operation.
+- The isolated candidate permits at most 64 regular and 64 offline sessions per
+  affected subject and 32 affected subjects per request. Overflow fails closed
+  before removal, rather than silently ignoring sessions beyond a page. These
+  are test-fixture bounds, not a production policy or session-count guarantee.
+- Listener setup and prepare failure explicitly mark the issuer transaction
+  rollback-only and throw only a fixed exception without original cause. This
+  is necessary because native EventBuilder catches listener exceptions. No
+  outbound webhook, backchannel delivery or logs are part of this policy.
+
+Current-root removal may prevent continuation of the already-created login
+callback. The owned browser must establish that the genuine mutation committed
+and start a fresh ordinary OIDC/password flow; it must not synthesize a callback
+or preserve the old session to hide a failure. Native evidence must establish
+the exact prepare/commit/cache behavior and failure rollback. If it cannot,
+stop the affected claim; option B is not silently adopted.
+
+The BFF-side uncached standard introspection, strict token/audience binding and
+fail-closed unavailable handling are separately owned integration changes. This
+jar alone does not invalidate offline-validated JWTs in the app.

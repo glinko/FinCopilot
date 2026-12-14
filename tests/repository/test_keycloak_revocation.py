@@ -1,0 +1,98 @@
+"""Offline artifact checks; Java behavior runs against real issuer jars at image build."""
+
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+ARTIFACT = ROOT / "infrastructure/keycloak-revocation"
+
+
+def test_issuer_and_compiler_are_immutable_linux_amd64_images():
+    dockerfile = (ARTIFACT / "Dockerfile").read_text(encoding="utf-8")
+    stages = re.findall(r"^FROM --platform=linux/amd64 (\S+) AS (\S+)$", dockerfile, re.M)
+    assert stages == [
+        (
+            "quay.io/keycloak/keycloak:26.8.2@sha256:"
+            "7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3",
+            "issuer",
+        ),
+        (
+            "eclipse-temurin:21-jdk-noble@sha256:"
+            "abf9481575ec50158e91bca2e040d1b2084a19d1489a8be3ec5867ecb24dc902",
+            "compiler",
+        ),
+    ]
+    assert "FROM issuer AS owned-revocation" in dockerfile
+
+
+def test_build_runs_behavior_checks_against_exact_issuer_jars_before_packaging():
+    source = (ARTIFACT / "Dockerfile").read_text(encoding="utf-8")
+    assert "COPY --from=issuer /opt/keycloak/lib/lib/main/ /build/lib/" in source
+    assert source.count("javac --release 21") == 2
+    check = "java -ea -cp '/build/lib/*:classes:test-classes'"
+    assert source.index(check) < source.index("jar --create")
+    assert "cv.rootnode.fincopilot.OwnedRevocationTest" in source
+    assert not re.search(r"\b(mvn|maven|gradle|apt-get|curl|wget)\b", source)
+    final = source.split("FROM issuer AS owned-revocation", 1)[1]
+    assert "fincopilot-owned-revocation.jar /opt/keycloak/providers/" in final
+    assert "test-classes" not in final and "ENTRYPOINT" not in final and "USER " not in final
+
+
+def test_only_global_listener_is_registered_without_a_public_endpoint():
+    resources = ARTIFACT / "src/main/resources"
+    entries = list(resources.rglob("*"))
+    files = [path for path in entries if path.is_file()]
+    assert len(files) == 1
+    assert files[0].name == "org.keycloak.events.EventListenerProviderFactory"
+    assert files[0].read_text(encoding="utf-8").strip() == (
+        "cv.rootnode.fincopilot.OwnedRevocationFactory"
+    )
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "nativeEvents",
+        "realmAndTransactionFences",
+        "boundedFailures",
+        "administrativeEvents",
+        "factoryConfiguration",
+    ],
+)
+def test_java_driver_invokes_each_behavioral_case(case):
+    source = (ARTIFACT / "test/cv/rootnode/fincopilot/OwnedRevocationTest.java").read_text(
+        encoding="utf-8"
+    )
+    assert f"private static void {case}()" in source
+    main = source.split("public static void main(String[] args)", 1)[1]
+    assert f"{case}();" in main
+
+
+def test_production_jar_source_has_no_external_transport_logging_or_contact_reads():
+    source = "\n".join(
+        path.read_text(encoding="utf-8") for path in (ARTIFACT / "src/main/java").rglob("*.java")
+    )
+    assert not re.search(
+        r"\b(java\.net|HttpClient|URLConnection|Logger|System\.out|getEmail|"
+        r"getRepresentation|updateCredential|setEmail)\b",
+        source,
+    )
+    assert 'new IllegalStateException("Owned credential revocation unavailable")' in source
+    assert "setRollbackOnly()" in source
+    assert "enlistPrepare(" in source
+    assert "enlistAfterCompletion(" not in source
+
+
+def test_readme_and_factory_agree_on_narrow_configuration_namespace():
+    readme = (ARTIFACT / "README.md").read_text(encoding="utf-8")
+    factory = (
+        ARTIFACT / "src/main/java/cv/rootnode/fincopilot/OwnedRevocationFactory.java"
+    ).read_text(encoding="utf-8")
+    for field in ("environment", "instance-id", "realm-id"):
+        assert f'config.get("{field}")' in factory
+        assert f"__{field.upper().replace('-', '_')}=" in readme
+    assert '"26.8.2".equals(Version.VERSION)' in factory
+    assert "No local/VM image was pulled or built" in readme
+    assert "native matrix remains required" in readme
