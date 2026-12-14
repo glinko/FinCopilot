@@ -1,14 +1,23 @@
 # Financial Copilot
 
-Current roadmap evidence — 2026-12-13: Phase2/P2-39,27 of52 listed steps closed,
+Current published review — 2026-12-14: `review-p225-progress-6fe9385`, source
+`6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`. Main now includes
+accepted P2-39 and current default-off P2-25 progress; see the [actual release receipt](docs/implementation/review-environment/P2-25_PROGRESS_PUBLICATION.md).
+Roadmap remains Phase2/P2-39,27closed/23pending/2in_progress of52; P2-25 is not
+accepted and no hosted banking or cleanup success is inferred. ADR-030 is accepted
+for Sandbox; provider, hosted CI/image-audit and load follow-ups remain explicit.
+The [2026-12-14 audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-14.md)
+confirms the healthy current reader/runtime and leaves the valid snapshot unchanged.
+
+Historical metadata-only roadmap evidence — 2026-12-13: Phase2/P2-39,27 of52 listed steps closed,
 23pending/2in_progress. Accepted P2-39 and the assigned, incomplete P2-25 are
 recorded from local source `3df92e41e6814066418e201f791e4745ec2d91a1` without
 merging or deploying that branch. [Metadata publication audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-13.md).
-Main/runtime remain the P2-38 integration below; mandatory percentage stays null.
+Main/runtime then remained the P2-38 integration below; mandatory percentage stayed null.
 
 Published review/synthetic — 2026-12-12: `review-p238-e485daa`, main source `e485daa`, schema `p238_0053`. Six services, actual private/public browser, preserved data/security and Phase2/P2-38 26 of52 pass. [Publication evidence](docs/implementation/review-environment/P2-38_PUBLICATION.md). P2-39 capture is not activated; load remains deferred.
 
-Current verified checkpoint — 2026-12-12: P2-38 completed implementer_verified on `ae840d6`. Identity/enrollment contracts and separate manual management authority pass current 1818 Python / 531 frontend / 485 PG-broker, actual issuer/browser and protected full restore. 26 of 52 listed steps closed, 25 pending, 1 partial; mandatory percentage remains null. [Evidence](docs/implementation/phase-02/reports/P2-38_REPORT.md). Current shared runtime is the accepted P2-38 publication; load and external delivery/provider readiness remain separate.
+Historical verified checkpoint — 2026-12-12: P2-38 completed implementer_verified on `ae840d6`. Identity/enrollment contracts and separate manual management authority pass current 1818 Python / 531 frontend / 485 PG-broker, actual issuer/browser and protected full restore. 26 of 52 listed steps closed, 25 pending, 1 partial; mandatory percentage remains null. [Evidence](docs/implementation/phase-02/reports/P2-38_REPORT.md). The shared runtime at that checkpoint was the accepted P2-38 publication; load and external delivery/provider readiness remain separate.
 
 Previous published review/synthetic — 2026-12-12: `review-p231-9769670`, source `9769670`, schema `p231_0052`. Six steady services and private/public browser checks pass; original data/security and human credentials remain. Roadmap: Phase2/P2-31,25 of52 listed closed; load and processing activation remain separate. See [publication evidence](docs/implementation/review-environment/P2-31_PUBLICATION.md). Earlier release/checkpoint paragraphs retain their historical scopes.
 

@@ -17,7 +17,19 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
-Verified2026-12-13: current runtime `review-p238-e485daa` and its26closure projection
+Verified2026-12-14: current projection and healthy runtime both use
+`6fe93859637fe62d3754878f75714205868a6651`, published as
+`review-p225-progress-6fe9385`/schema `p225_0055`; see the
+[actual receipt](../implementation/review-environment/P2-25_PROGRESS_PUBLICATION.md).
+Main includes that source and later receipt documentation. The actual deployed
+reader reports stale=false, Phase2/P2-39,27closed/23pending/2in_progress of52.
+P2-25/P2-41 remain in_progress, without acceptance. ADR-030 is already accepted
+for Sandbox; incomplete provider/cleanup evidence and CI/image-audit follow-ups
+remain unresolved, never passing. The [daily audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-14.md)
+finds the projection correct and preserves it; no timestamp-only refresh, rollout,
+merge of local development or denominator change is required.
+
+Historical2026-12-13 verification: then-current runtime `review-p238-e485daa` and its26closure projection
 are healthy. Accepted P2-39 and the assigned P2-25 work remain on local source
 `3df92e41e6814066418e201f791e4745ec2d91a1`, a verified descendant of publishede485daa.
 The [metadata-only audit/receipt](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-13.md)
