@@ -10,6 +10,7 @@ import os
 import re
 import secrets
 import socket
+import sys
 import tempfile
 from pathlib import Path
 
@@ -21,6 +22,168 @@ EXPORT_SPEC = importlib.util.spec_from_file_location(
 )
 EXPORT = importlib.util.module_from_spec(EXPORT_SPEC)
 EXPORT_SPEC.loader.exec_module(EXPORT)
+
+
+class BackendPostgresStorage:
+    """One disposable local volume; never adopt storage from an earlier run."""
+
+    key = "backend-postgres-data"
+    target = "/var/lib/postgresql/data"
+
+    def __init__(self, docker, project, nonce, source_digest):
+        if (
+            not re.fullmatch(r"[a-f0-9]{32}", nonce)
+            or project != "fincopilot-p003-" + nonce[:12]
+            or not re.fullmatch(r"[a-f0-9]{64}", source_digest)
+        ):
+            raise STACK.StackError("Invalid disposable backend storage identity")
+        self.docker, self.project, self.nonce = docker, project, nonce
+        self.name = project + "_postgres-data"
+        self.labels = {
+            "com.docker.compose.project": project,
+            "com.docker.compose.volume": self.key,
+            "cv.fincopilot.test-run": nonce,
+            "cv.fincopilot.test-source": source_digest,
+            "cv.fincopilot.test-purpose": "backend-postgres-data",
+        }
+
+    def exists(self):
+        return self.name in self.docker("volume", "ls", "--format", "{{.Name}}").splitlines()
+
+    def configure(self, config):
+        postgres = config["services"]["postgres"]
+        mounts, temporary = postgres.get("volumes", []), postgres.get("tmpfs", [])
+        if (
+            config.get("name", self.project) != self.project
+            or config.get("volumes")
+            or not isinstance(mounts, list)
+            or not isinstance(temporary, list)
+            or any(
+                not isinstance(item, dict) or item.get("target") == self.target for item in mounts
+            )
+            or any(not isinstance(item, str) for item in temporary)
+            or sum(item.split(":", 1)[0] == self.target for item in temporary) != 1
+        ):
+            raise STACK.StackError("Disposable backend storage configuration changed")
+        postgres["tmpfs"] = [item for item in temporary if item.split(":", 1)[0] != self.target]
+        if not postgres["tmpfs"]:
+            del postgres["tmpfs"]
+        postgres["volumes"] = [
+            *mounts,
+            {"type": "volume", "source": self.key, "target": self.target},
+        ]
+        config["volumes"] = {
+            self.key: {
+                "name": self.name,
+                "labels": {
+                    key: value
+                    for key, value in self.labels.items()
+                    if not key.startswith("com.docker.compose.")
+                },
+            }
+        }
+        return config
+
+    def containers(self, items):
+        if not isinstance(items, list):
+            raise STACK.StackError("Disposable backend container ownership unavailable")
+        for item in items:
+            labels = item.get("Config", {}).get("Labels") or {}
+            service = labels.get("com.docker.compose.service")
+            if (
+                labels.get("com.docker.compose.project") != self.project
+                or labels.get("cv.fincopilot.test-run") != self.nonce
+                or service not in {"postgres", "redis", "runner"}
+            ):
+                raise STACK.StackError("Refused foreign disposable backend container")
+            mounts = item.get("Mounts", [])
+            if not isinstance(mounts, list):
+                raise STACK.StackError("Disposable backend mounts unavailable")
+            data = []
+            for mount in mounts:
+                if mount.get("Type") == "volume":
+                    if (
+                        mount.get("Name") != self.name
+                        or service != "postgres"
+                        or mount.get("Destination") != self.target
+                        or mount.get("RW") is not True
+                    ):
+                        raise STACK.StackError("Refused foreign disposable backend volume mount")
+                    data.append(mount)
+            if service == "postgres" and len(data) != 1:
+                raise STACK.StackError("Disposable PostgreSQL storage mount unavailable")
+
+    def validate(self, *, required=False):
+        try:
+            scoped = self.docker(
+                "volume",
+                "ls",
+                "--filter",
+                "label=com.docker.compose.project=" + self.project,
+                "--format",
+                "{{.Name}}",
+            ).splitlines()
+            if any(name != self.name for name in scoped):
+                raise ValueError
+            if not self.exists():
+                if required:
+                    raise ValueError
+                return False
+            items = json.loads(self.docker("volume", "inspect", self.name))
+            if not isinstance(items, list) or len(items) != 1:
+                raise ValueError
+            item = items[0]
+            if (
+                item.get("Name") != self.name
+                or item.get("Driver") != "local"
+                or item.get("Scope") != "local"
+                or item.get("Options") not in (None, {})
+                or any(
+                    (item.get("Labels") or {}).get(key) != value
+                    for key, value in self.labels.items()
+                )
+            ):
+                raise ValueError
+            consumers = self.docker("ps", "-aq", "--filter", "volume=" + self.name).split()
+            if consumers:
+                self.containers(json.loads(self.docker("inspect", *consumers)))
+            return True
+        except Exception:
+            raise STACK.StackError("Disposable backend storage ownership unavailable") from None
+
+    def create(self):
+        if self.exists():
+            raise STACK.StackError("Refused existing disposable backend storage name")
+        arguments = ["volume", "create", "--driver", "local"]
+        for key, value in sorted(self.labels.items()):
+            arguments.extend(("--label", key + "=" + value))
+        self.docker(*arguments, self.name)
+        self.validate(required=True)
+
+
+def cleanup_backend_resources(storage, compose, ownership, *, original_failure=False):
+    try:
+        ownership()
+        storage.validate()
+        compose("down", "--volumes", "--timeout", "15", timeout=60)
+        if (
+            storage.docker(
+                "ps", "-aq", "--filter", "label=com.docker.compose.project=" + storage.project
+            ).strip()
+            or storage.exists()
+        ):
+            raise ValueError
+    except Exception:
+        try:
+            print('{"event":"backend_cleanup","verified":false}', flush=True)
+        except Exception:
+            pass
+        if not original_failure:
+            raise STACK.StackError(
+                "Isolated backend cleanup incomplete; inspect this run before retrying"
+            ) from None
+        return False
+    return True
 
 
 def owned_postgres_failure_state(items, project, nonce):
@@ -362,11 +525,18 @@ def main(
             stream.write("".join(key + "=" + value + "\n" for key, value in values.items()))
         override = Path(private) / "scenario-worker.json"
         capacity_env = Path(private) / "capacity.env"
+        runtime_config = Path(private) / "backend.private.json"
+        storage = BackendPostgresStorage(
+            lambda *args: STACK.docker(*args, values=values),
+            project,
+            nonce,
+            hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        )
 
         def capacity(golden: bool) -> None:
             if golden:
-                # Two real 10k observation replays exceed the old 192MiB DB
-                # tmpfs. This is temporary test capacity, never a SQL deadline.
+                # Preserve the existing golden-profile memory envelope. Data
+                # now uses only the separately guarded disposable run volume.
                 fields = dict(
                     line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines()
                 )
@@ -378,9 +548,6 @@ def main(
             with os.fdopen(descriptor, "w") as stream:
                 stream.write(
                     "FINCOPILOT_TEST_POSTGRES_MEMORY=" + ("768m" if golden else "384m") + "\n"
-                )
-                stream.write(
-                    "FINCOPILOT_TEST_POSTGRES_TMPFS=" + ("512m" if golden else "192m") + "\n"
                 )
 
         capacity(profiles[0][0] == "golden")
@@ -404,8 +571,8 @@ def main(
                 stream,
             )
 
-        def compose(*args, stdin=None, timeout=120):
-            return STACK.docker(
+        def render_runtime_config():
+            rendered = STACK.docker(
                 "compose",
                 "--project-name",
                 project,
@@ -419,6 +586,31 @@ def main(
                 str(compose_file),
                 "-f",
                 str(override),
+                "config",
+                "--format",
+                "json",
+                values=values,
+            )
+            config = storage.configure(json.loads(rendered))
+            descriptor = os.open(runtime_config, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(descriptor, "w") as stream:
+                json.dump(config, stream)
+
+        render_runtime_config()
+
+        def compose(*args, stdin=None, timeout=120):
+            return STACK.docker(
+                "compose",
+                "--project-name",
+                project,
+                "--project-directory",
+                str(compose_file.parent),
+                "--env-file",
+                str(env_file),
+                "--env-file",
+                str(capacity_env),
+                "-f",
+                str(runtime_config),
                 *args,
                 values=values,
                 stdin=stdin,
@@ -427,7 +619,7 @@ def main(
 
         def start_runner(*, worker=True, analytics=True):
             # Same least-privilege test login as verify-workers.py, on this
-            # nonce-owned fresh tmpfs DB only. No production role is modified.
+            # nonce-owned fresh disposable DB only. No production role is modified.
             ownership()
             if analytics:
                 compose(
@@ -484,11 +676,8 @@ def main(
                 values=values,
             ).split()
             if ids:
-                for item in json.loads(STACK.docker("inspect", *ids, values=values)):
-                    if item["Config"]["Labels"].get("cv.fincopilot.test-run") != nonce:
-                        raise STACK.StackError(
-                            "Refused: isolated test container ownership mismatch."
-                        )
+                storage.containers(json.loads(STACK.docker("inspect", *ids, values=values)))
+            storage.validate()
             names = STACK.docker(
                 "network", "ls", "--format", "{{.Name}}", values=values
             ).splitlines()
@@ -512,11 +701,14 @@ def main(
         networks = STACK.docker(
             "network", "ls", "--format", "{{.Name}}", values=values
         ).splitlines()
-        if existing or project + "_private" in networks:
+        if existing or project + "_private" in networks or storage.exists():
             raise STACK.StackError("Refused: test resource name already exists.")
+        storage.validate()
         try:
+            storage.create()
+            ownership()
             print(
-                "Starting isolated test PostgreSQL and Redis with fresh secrets/tmpfs data.",
+                "Starting isolated test PostgreSQL and Redis with fresh secrets/disposable run storage.",
                 flush=True,
             )
             compose(
@@ -598,9 +790,11 @@ def main(
             )
             for index, (profile, paths) in enumerate(profiles):
                 if index:
-                    ownership()
-                    compose("down", "--timeout", "15", timeout=60)
+                    cleanup_backend_resources(storage, compose, ownership)
                     capacity(profile == "golden")
+                    render_runtime_config()
+                    storage.create()
+                    ownership()
                     compose(
                         "up",
                         "-d",
@@ -834,7 +1028,7 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                         flush=True,
                     )
                     # The runner's private journal/head are outside this SQL dump.
-                    # Only this nonce-owned tmpfs DB and fixed sibling are touched.
+                    # Only this nonce-owned disposable DB and fixed sibling are touched.
                     compose(
                         "exec",
                         "-T",
@@ -925,7 +1119,7 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
                     ).strip()
                     if checkpoint != "p0cr_0006":
                         raise STACK.StackError("Refused: recovery source checkpoint mismatch.")
-                    # Only this nonce-owned tmpfs PostgreSQL. No live DB/dump/volume.
+                    # Only this nonce-owned disposable PostgreSQL. No live DB/dump/shared volume.
                     compose(
                         "exec",
                         "-T",
@@ -977,23 +1171,13 @@ print('Closed profile failure detail: '+json.dumps(rows[:50]))
             )
             print(STACK.redact(output, values), end="", flush=True)
         finally:
-            ownership()
-            compose("down", "--timeout", "15", timeout=60)
-            remaining = STACK.docker(
-                "ps",
-                "-aq",
-                "--filter",
-                "label=com.docker.compose.project=" + project,
-                values=values,
-            ).strip()
-            if remaining:
-                raise STACK.StackError(
-                    "Isolated test cleanup incomplete; inspect this run before retrying."
+            if cleanup_backend_resources(
+                storage, compose, ownership, original_failure=sys.exc_info()[0] is not None
+            ):
+                print(
+                    "Removed only this run's test containers/network/data volume; live development services untouched.",
+                    flush=True,
                 )
-            print(
-                "Removed only this run's test containers/network; live development services untouched.",
-                flush=True,
-            )
 
 
 if __name__ == "__main__":
