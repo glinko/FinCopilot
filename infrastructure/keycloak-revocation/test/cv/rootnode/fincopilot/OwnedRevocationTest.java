@@ -22,6 +22,8 @@ import org.keycloak.models.UserProvider;
 import org.keycloak.models.UserSessionModel;
 import org.keycloak.models.UserSessionProvider;
 import org.keycloak.sessions.AuthenticationSessionProvider;
+import org.keycloak.sessions.AuthenticationSessionModel;
+import org.keycloak.services.managers.AuthenticationManager;
 
 /** Dependency-free contract checks against the actual pinned issuer interfaces.
  * Runs during the compiler stage; does not start an issuer or claim native race proof.
@@ -44,9 +46,15 @@ public final class OwnedRevocationTest {
         boolean active = true;
         boolean rollback;
         boolean rejectEnlist;
+        boolean completed;
+        Runnable nativePrepare = () -> {};
         final List<KeycloakTransaction> prepared = new ArrayList<>();
         @Override public void begin() { active = true; }
-        @Override public void commit() { for (var item : prepared) item.commit(); }
+        @Override public void commit() {
+            completed = true;
+            nativePrepare.run();
+            for (var item : prepared) item.commit();
+        }
         @Override public void rollback() { rollback = true; }
         @Override public void setRollbackOnly() { rollback = true; }
         @Override public boolean getRollbackOnly() { return rollback; }
@@ -58,7 +66,7 @@ public final class OwnedRevocationTest {
             throw new AssertionError("Revocation cannot be an after-completion notification");
         }
         @Override public void enlistPrepare(KeycloakTransaction value) {
-            if (rejectEnlist) throw new IllegalStateException("private-marker");
+            if (completed || rejectEnlist) throw new IllegalStateException("private-marker");
             value.begin();
             prepared.add(value);
         }
@@ -71,11 +79,18 @@ public final class OwnedRevocationTest {
         String fault;
         String fail = "";
         int rootsRemoved;
+        int flushedRemovals;
+        boolean sessionsInitialized;
+        boolean authenticationInitialized;
         UserSessionModel current;
+        AuthenticationSessionModel currentAuthentication;
+        final Map<String, String> authNotes = new HashMap<>();
         final List<String> removedIds = new ArrayList<>();
         final Transaction transaction = new Transaction();
         final List<UserSessionModel> online = new ArrayList<>();
         final List<UserSessionModel> offline = new ArrayList<>();
+        final List<UserSessionModel> pendingOnline = new ArrayList<>();
+        final List<UserSessionModel> pendingOffline = new ArrayList<>();
         final RealmModel realm = proxy(RealmModel.class, (p, m, a) -> switch (m.getName()) {
             case "getId" -> realmId;
             case "getName" -> realmName;
@@ -90,6 +105,7 @@ public final class OwnedRevocationTest {
         final KeycloakContext context = proxy(KeycloakContext.class, (p, m, a) -> switch (m.getName()) {
             case "getRealm" -> realm;
             case "getUserSession" -> current;
+            case "getAuthenticationSession" -> currentAuthentication;
             default -> throw new AssertionError("Unexpected context operation");
         });
         final UserProvider users = proxy(UserProvider.class, (p, m, a) -> {
@@ -108,12 +124,12 @@ public final class OwnedRevocationTest {
                 case "removeUserSession" -> {
                     check(a[0] == realm);
                     removedIds.add(((UserSessionModel) a[1]).getId());
-                    online.remove(a[1]); yield null;
+                    pendingOnline.add((UserSessionModel) a[1]); yield null;
                 }
                 case "removeOfflineUserSession" -> {
                     check(a[0] == realm);
                     removedIds.add(((UserSessionModel) a[1]).getId());
-                    offline.remove(a[1]); yield null;
+                    pendingOffline.add((UserSessionModel) a[1]); yield null;
                 }
                 default -> throw new AssertionError("Unexpected session operation");
             };
@@ -132,8 +148,14 @@ public final class OwnedRevocationTest {
             case "getContext" -> context;
             case "getTransactionManager" -> transaction;
             case "users" -> users;
-            case "sessions" -> sessions;
-            case "authenticationSessions" -> authentication;
+            case "sessions" -> {
+                if (transaction.completed && !sessionsInitialized) throw new IllegalStateException("Late session provider");
+                sessionsInitialized = true; yield sessions;
+            }
+            case "authenticationSessions" -> {
+                if (transaction.completed && !authenticationInitialized) throw new IllegalStateException("Late auth provider");
+                authenticationInitialized = true; yield authentication;
+            }
             default -> throw new AssertionError("Unexpected issuer operation");
         });
         final OwnedRevocationListener listener = new OwnedRevocationListener(session, REALM, NONCE,
@@ -144,13 +166,38 @@ public final class OwnedRevocationTest {
             online.add(userSession("other-browser"));
             offline.add(userSession("offline"));
             current = online.get(0);
+            currentAuthentication = authSession(realm, user);
+            // Model the native prepare registered before the listener callback.
+            // It drains queued changes once, never flushing later-added tasks.
+            transaction.nativePrepare = () -> {
+                check(sessionsInitialized && authenticationInitialized);
+                flushedRemovals = pendingOnline.size() + pendingOffline.size();
+                online.removeAll(pendingOnline);
+                offline.removeAll(pendingOffline);
+                pendingOnline.clear(); pendingOffline.clear();
+            };
+        }
+        AuthenticationSessionModel authSession(RealmModel ownerRealm, UserModel owner) {
+            return proxy(AuthenticationSessionModel.class, (p, m, a) -> switch (m.getName()) {
+                case "getRealm" -> ownerRealm;
+                case "getAuthenticatedUser" -> owner;
+                case "setAuthNote" -> {
+                    if (fail.equals("authNote")) throw new IllegalStateException("private-marker");
+                    check(!transaction.completed && AuthenticationManager.END_AFTER_REQUIRED_ACTIONS.equals(a[0]) && "true".equals(a[1]));
+                    authNotes.put((String) a[0], (String) a[1]); yield null;
+                }
+                default -> throw new AssertionError("Unexpected auth-session operation");
+            });
         }
         UserSessionModel userSession(String id) {
+            return userSession(id, "offline".equals(id));
+        }
+        UserSessionModel userSession(String id, boolean isOffline) {
             return proxy(UserSessionModel.class, (p, m, a) -> switch (m.getName()) {
                 case "getUser" -> user;
                 case "getRealm" -> realm;
                 case "getId" -> id;
-                case "isOffline" -> "offline".equals(id);
+                case "isOffline" -> isOffline;
                 case "equals" -> p == a[0];
                 case "hashCode" -> System.identityHashCode(p);
                 default -> throw new AssertionError("Unexpected session field");
@@ -191,8 +238,11 @@ public final class OwnedRevocationTest {
             Fixture f = new Fixture();
             f.listener.onEvent(f.event(type));
             check(f.transaction.prepared.size() == 1 && f.online.size() == 2 && f.rootsRemoved == 0);
+            check(f.pendingOnline.size() == 2 && f.pendingOffline.size() == 1);
+            check("true".equals(f.authNotes.get(AuthenticationManager.END_AFTER_REQUIRED_ACTIONS)));
             f.transaction.commit();
             f.removed();
+            check(f.flushedRemovals == 3 && f.pendingOnline.isEmpty() && f.pendingOffline.isEmpty());
         }
         Fixture f = new Fixture();
         f.listener.onEvent(f.event(EventType.UPDATE_CREDENTIAL));
@@ -206,6 +256,17 @@ public final class OwnedRevocationTest {
         staged.transaction.commit();
         staged.removed();
         check(staged.removedIds.contains("staged-current") && staged.removedIds.size() == 4);
+        check(staged.flushedRemovals == 4);
+        Fixture stagedOffline = new Fixture();
+        stagedOffline.current = stagedOffline.userSession("staged-offline", true);
+        stagedOffline.listener.onEvent(stagedOffline.event(EventType.UPDATE_EMAIL));
+        stagedOffline.transaction.commit(); stagedOffline.removed();
+        check(stagedOffline.flushedRemovals == 4 && stagedOffline.removedIds.contains("staged-offline"));
+        Fixture noAuthentication = new Fixture();
+        noAuthentication.currentAuthentication = null;
+        noAuthentication.listener.onEvent(noAuthentication.event(EventType.UPDATE_PASSWORD));
+        noAuthentication.transaction.commit(); noAuthentication.removed();
+        check(noAuthentication.authNotes.isEmpty());
         f = new Fixture();
         Event nonPassword = f.event(EventType.UPDATE_CREDENTIAL);
         nonPassword.setDetails(Map.of("credential_type", "otp"));
@@ -215,6 +276,32 @@ public final class OwnedRevocationTest {
         failure.setError("private-marker");
         f.listener.onEvent(failure);
         check(f.transaction.prepared.isEmpty() && !f.transaction.rollback);
+        check(f.removedIds.isEmpty() && f.authNotes.isEmpty());
+    }
+
+    private static void matchingAuthenticationAndLatePolicy() {
+        Fixture foreignAuth = new Fixture();
+        RealmModel otherRealm = proxy(RealmModel.class, (p, m, a) -> "foreign-realm");
+        foreignAuth.currentAuthentication = foreignAuth.authSession(otherRealm, foreignAuth.user);
+        foreignAuth.rejected(() -> foreignAuth.listener.onEvent(foreignAuth.event(EventType.UPDATE_PASSWORD)));
+        check(foreignAuth.removedIds.isEmpty() && foreignAuth.authNotes.isEmpty());
+        Fixture anotherUser = new Fixture();
+        UserModel otherUser = proxy(UserModel.class, (p, m, a) -> "other-subject");
+        anotherUser.currentAuthentication = anotherUser.authSession(anotherUser.realm, otherUser);
+        anotherUser.listener.onEvent(anotherUser.event(EventType.UPDATE_PASSWORD));
+        anotherUser.transaction.commit(); anotherUser.removed();
+        check(anotherUser.authNotes.isEmpty());
+        for (String phase : List.of(NONCE + ":before_remove", NONCE + ":after_remove", "malformed")) {
+            Fixture changed = new Fixture();
+            OwnedRevocationFactory factory = factory();
+            factory.create(changed.session).onEvent(changed.event(EventType.UPDATE_PASSWORD));
+            check(changed.pendingOnline.size() == 2 && changed.pendingOffline.size() == 1);
+            changed.fault = phase;
+            changed.rejected(changed.transaction::commit);
+            check(changed.rootsRemoved == 0);
+            check("0".equals(factory.getOperationalInfo().get("before_remove_faults")));
+            check("0".equals(factory.getOperationalInfo().get("after_remove_faults")));
+        }
     }
 
     private static void realmAndTransactionFences() {
@@ -244,7 +331,7 @@ public final class OwnedRevocationTest {
 
     private static void boundedFailures() {
         for (String stage : List.of("lookup", "getUserSessionsStream", "getOfflineUserSessionsStream",
-                "removeUserSession", "removeOfflineUserSession", "roots", "enlist")) {
+                "removeUserSession", "removeOfflineUserSession", "roots", "enlist", "authNote")) {
             Fixture f = new Fixture();
             f.fail = stage;
             f.transaction.rejectEnlist = stage.equals("enlist");
@@ -255,14 +342,14 @@ public final class OwnedRevocationTest {
         }
         Fixture f = new Fixture();
         while (f.offline.size() < 65) f.offline.add(f.userSession("bounded"));
-        f.listener.onEvent(f.event(EventType.UPDATE_EMAIL));
-        f.rejected(f.transaction::commit);
+        f.rejected(() -> f.listener.onEvent(f.event(EventType.UPDATE_EMAIL)));
         check(f.online.size() == 2 && f.offline.size() == 65 && f.rootsRemoved == 0);
+        check(f.removedIds.isEmpty() && f.authNotes.isEmpty());
         Fixture changed = new Fixture();
         changed.listener.onEvent(changed.event(EventType.UPDATE_EMAIL));
         changed.instance = "changed";
         changed.rejected(changed.transaction::commit);
-        check(changed.online.size() == 2);
+        check(changed.rootsRemoved == 0 && changed.transaction.rollback);
         Fixture crossed = new Fixture();
         UserModel foreign = proxy(UserModel.class, (p, m, a) -> "foreign-subject");
         crossed.offline.add(proxy(UserSessionModel.class, (p, m, a) -> switch (m.getName()) {
@@ -270,9 +357,9 @@ public final class OwnedRevocationTest {
             case "getRealm" -> crossed.realm;
             default -> throw new AssertionError("Unexpected field");
         }));
-        crossed.listener.onEvent(crossed.event(EventType.UPDATE_EMAIL));
-        crossed.rejected(crossed.transaction::commit);
+        crossed.rejected(() -> crossed.listener.onEvent(crossed.event(EventType.UPDATE_EMAIL)));
         check(crossed.online.size() == 2 && crossed.rootsRemoved == 0);
+        check(crossed.removedIds.isEmpty());
     }
 
     private static void administrativeEvents() {
@@ -356,18 +443,25 @@ public final class OwnedRevocationTest {
             OwnedRevocationFactory factory = factory();
             var listener = factory.create(f.session);
             f.fault = NONCE + ":" + phase;
-            listener.onEvent(f.event(EventType.UPDATE_PASSWORD));
             check(factory.getOperationalInfo().equals(Map.of(
                     "policy_version", "owned-credential-revocation-v1",
                     "before_remove_faults", "0", "after_remove_faults", "0")));
-            // Metadata must prove actual prepare execution, never mere arming.
-            f.rejected(f.transaction::commit);
+            // before_remove precedes queued removals; after_remove remains a
+            // late rollback fault after native prepare and pending-root cleanup.
+            if (phase.equals("before_remove")) {
+                f.rejected(() -> listener.onEvent(f.event(EventType.UPDATE_PASSWORD)));
+            } else {
+                listener.onEvent(f.event(EventType.UPDATE_PASSWORD));
+                check("0".equals(factory.getOperationalInfo().get("after_remove_faults")));
+                f.rejected(f.transaction::commit);
+            }
             check(factory.getOperationalInfo().equals(Map.of(
                     "policy_version", "owned-credential-revocation-v1",
                     "before_remove_faults", phase.equals("before_remove") ? "1" : "0",
                     "after_remove_faults", phase.equals("after_remove") ? "1" : "0")));
             if (phase.equals("before_remove")) {
                 check(f.online.size() == 2 && f.offline.size() == 1 && f.rootsRemoved == 0);
+                check(f.removedIds.isEmpty() && f.authNotes.isEmpty());
             } else {
                 f.removed();
             }
@@ -377,8 +471,7 @@ public final class OwnedRevocationTest {
             Fixture f = new Fixture();
             OwnedRevocationFactory factory = factory();
             f.fault = malformed;
-            factory.create(f.session).onEvent(f.event(EventType.UPDATE_EMAIL));
-            f.rejected(f.transaction::commit);
+            f.rejected(() -> factory.create(f.session).onEvent(f.event(EventType.UPDATE_EMAIL)));
             check(f.online.size() == 2 && f.offline.size() == 1 && f.rootsRemoved == 0);
             check("0".equals(factory.getOperationalInfo().get("before_remove_faults")));
             check("0".equals(factory.getOperationalInfo().get("after_remove_faults")));
@@ -393,8 +486,7 @@ public final class OwnedRevocationTest {
         for (int index = 0; index < 40; index++) {
             Fixture f = new Fixture();
             f.fault = NONCE + ":before_remove";
-            factory.create(f.session).onEvent(f.event(EventType.UPDATE_PASSWORD));
-            f.rejected(f.transaction::commit);
+            f.rejected(() -> factory.create(f.session).onEvent(f.event(EventType.UPDATE_PASSWORD)));
         }
         check(factory.getOperationalInfo().equals(Map.of(
                 "policy_version", "owned-credential-revocation-v1",
@@ -403,6 +495,7 @@ public final class OwnedRevocationTest {
 
     public static void main(String[] args) {
         nativeEvents();
+        matchingAuthenticationAndLatePolicy();
         realmAndTransactionFences();
         boundedFailures();
         administrativeEvents();

@@ -153,3 +153,11 @@ No user/contact/password/token is saved in that milestone. Linux custody
 verification and the actual admission-only browser run remain pending; local
 Windows permission skips are not passing native evidence. Full P2-42 validation
 and production/phase boundaries are unchanged.
+
+## Actual independent admission run at201960e
+
+On the isolated Linux VM, `.venv/bin/python scripts/verify-tenant-identity.py --customer-enrollment` at201960e9cfaeb4c5a99d7d2a4158535ccf8e41ed returned0. Genuine signed email verification, post-verification password setup and fresh normal password login pass. All12 admission booleans pass: closed/open policies, captured invitation without automatic enrollment, unconsumed prefetch GET, customer confirmation after approval, exactly-once Owner workspace, customer/admin isolation, existing-member non-rejoin, current browser GET and fixture cleanup. Automatic financial grants remain0; recovery/revocation are explicitly not_executed, not inferred passes. Full existing identity/financial/privacy/management/member/presentation baseline also passes. Capture cleanup/log verification are true with no findings; exact disposable resources removed, permanent realm/users/DB/runtime unchanged.
+
+Linux native milestone custody tests5/5 and customer-mode dispatch/closed-proof tests5/5 pass; Node milestone tests9pass/1 non-Linux-only skip. These are custody/carrier checks distinct from the genuine issuer run above.
+
+Before closure, source review identified two real assigned-contract gaps: registration/onboarding lacked an actual customer accept/refuse UI for ADR-027's identified human review agreement, and restored pending invitations/approved requests lacked an independent recovery quarantine. Compatible fixes reuse the existing staff agreement API and protected offline replay boundary. Additive0058 and targeted restore-negative cases are prepared, not yet verified in native SQL. Neither requires changing financial/source rights or obtaining redundant product approval. This task remains in_progress pending those current-source checks.

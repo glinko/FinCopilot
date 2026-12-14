@@ -66,15 +66,18 @@ issuer diagnostics were unavailable.
   New users and execute-actions-email send requests do not themselves mutate
   credentials. An enabled alternative mutation surface still needs native event
   coverage proof; this catalogue is not a claim about arbitrary federation.
-- A successful event enlists one prepare transaction per subject for that
-  request. This runs after normal required-action processing but before the
-  issuer mutation commits. It collects regular and offline sessions first,
-  validates every returned realm/user and removes **all**, including current
-  SSO, via the session-provider APIs. The current context's same-user SSO is
-  included explicitly even when still staged and absent from cache enumeration.
-  It removes pending authentication roots
-  with no retained current-root exception. Duplicate credential events in the
-  same listener instance do not duplicate the operation.
+- A successful event initializes the native session providers and collects both
+  bounded regular/offline sets before queuing any removal. It validates every
+  returned realm/user and queues **all** removals in the active transaction,
+  including the current same-user SSO when still staged. This occurs before the
+  native persistent-session prepare drains its tasks. A matching authenticated
+  action session receives the native `END_AFTER_REQUIRED_ACTIONS` note so normal
+  completion cannot attach a replacement SSO to that old action flow. One late
+  prepare per subject rechecks ownership and unchanged fault policy and removes
+  pending authentication roots without retaining the current root. Duplicate
+  successful events do not duplicate the operation. Native rollback, concurrent
+  refresh and restart evidence is still required; queued tasks are not proof of
+  successful persistent revocation.
 - The isolated candidate permits at most 64 regular and 64 offline sessions per
   affected subject and 32 affected subjects per request. Overflow fails closed
   before removal, rather than silently ignoring sessions beyond a page. These
@@ -112,9 +115,10 @@ must remove the attribute, not write that string. The normal realm ID/name/nonce
 checks still apply. No browser command, public endpoint, password body or caller
 identity selects a probe. These controls remain isolated-fixture-only.
 
-During the existing prepare phase, `before_remove` fails before session
-enumeration/removal; `after_remove` fails after regular, offline/current and
-pending-authentication removals have been requested. Both take the same generic
+`before_remove` fails in the event handler after bounded readonly collection and
+before queuing any session removal. `after_remove` fails in late prepare, after
+regular, offline/current and pending-authentication removals have been requested.
+Both take the same generic
 exception and explicit rollback-only path as a real removal failure. Neither
 can permit a credential mutation without its revocation policy.
 

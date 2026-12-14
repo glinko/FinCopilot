@@ -1,6 +1,11 @@
 # P2-40 — Published tenant entry implementation
 
-Status: in_progress. Closure: not claimed. Authorized nearest-plan batch:
+Status: completed. Closure: implementer_verified under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md), within the approved
+L0/L1 published-brand scope. Tested revision:
+`659a20102964530f1c8667583b7e6e99a927a96f` (schema p241_0057).
+Later intermediate pending descriptions below are historical evidence.
+Authorized nearest-plan batch:
 [coordination](CONTINUATION_BATCH_2026-12-14.md). Base71eefd0, branch
 `codex/p2-25-plaid-integration`; exact implemented revision will be attached to
 source-bound checks/PR metadata after the candidate is frozen. Phase2/P2-52 remains
@@ -136,3 +141,17 @@ stopped-DB readiness/liveness and exact owned-resource cleanup. Its private
 receipt was re-read and verified against the clean659a201 checkout. These
 current facts supersede earlier collected-only or pending browser statements;
 task closure is not yet recorded in this paragraph.
+
+## Verified L0/L1 closure — 2026-12-14
+
+The completed [source-bound CI run](https://github.com/glinko/FinCopilot/actions/runs/49392385561) passes quality (2795 Python tests,600 frontend tests and production build), full restricted PostgreSQL/worker and hosted identity/browser. Full DB collection:865passed/81 strictly enumerated broker-only skips; real RabbitMQ worker collection:946passed/zero skips. Clean, golden, recovery, protected nonempty0006→p241_0057 upgrade/restore, privacy/management/membership/presentation restore and stopped-DB readiness503/liveness200 pass. The focused same-source Linux entry receipt independently passes35cases/zero skips, export/source verification and exact cleanup.
+
+| Assigned criterion | Current evidence |
+|---|---|
+| TR-01/TR-02/TA-08/TA-09 | Two actual distinct public publications, immutable owned asset, closed allowlist and hostile-input/private-draft SQL/API/browser checks; no private directory or automatic joining. |
+| TR-11 | Encrypted one-use intent and current publication/lifecycle revalidation; actual changed-publication callback rejection and SQL head-lock races. |
+| TR-18 | All11 PUBLIC_BRAND proof fields true, including saved CLASSIC/MODERN through genuine error/continuation/authorized destination; contrast/accessibility and responsive preview57cases pass. |
+| TA-16 | Genuine upstream Origin/CSRF/session-generation browser denials; revoked capability, replay and concurrent CAS SQL cases. |
+| TR-20 | Closed minimized receipts, owned private capture/log verification and cleanup; no external delivery/provider-authentication claim. |
+
+No current-task decision remains. P2-41/P2-42 and full P2-49 completion are independent and are not claimed here. The inherited security image job still fails the unchanged High threshold (64High in the recorded scan); overall CI is failed and this closure is no waiver. Shared issuer adoption, permanent portal deployment, load tests and independent Phase2 acceptance remain outside this closure. Documentation impact: public-brand contracts/runbook, API/client, task report and manifest are synchronized; current rolling-wave proposals remain planning only.

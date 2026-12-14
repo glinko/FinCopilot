@@ -55,6 +55,7 @@ def test_only_global_listener_is_registered_without_a_public_endpoint():
     "case",
     [
         "nativeEvents",
+        "matchingAuthenticationAndLatePolicy",
         "realmAndTransactionFences",
         "boundedFailures",
         "administrativeEvents",
@@ -133,9 +134,27 @@ def test_fault_control_is_an_owned_denial_not_a_new_endpoint_or_event_log():
     assert "nonce" not in metadata and "realmId" not in metadata
     assert '(nonce + ":before_remove").equals(value)' in listener
     assert '(nonce + ":after_remove").equals(value)' in listener
-    assert listener.index('"before_remove".equals(phase)') < listener.index(
-        "session.sessions().getUserSessionsStream"
+    online = listener.index("bounded(sessions.getUserSessionsStream(realm, user), user)")
+    offline = listener.index("bounded(sessions.getOfflineUserSessionsStream(realm, user), user)")
+    online_remove = listener.index("sessions.removeUserSession(realm, item)")
+    offline_remove = listener.index("sessions.removeOfflineUserSession(realm, item)")
+    late_prepare = listener.index("private final class RevocationTransaction")
+    # Collect both bounded, validated sets before queuing either removal. The
+    # denial hook precedes removal, not the harmless collection of observations.
+    assert max(online, offline) < min(online_remove, offline_remove)
+    assert listener.index('"before_remove".equals(phase)') < online_remove
+    # Native prepare drains session queues; adding removals in our later prepare
+    # would miss that flush. Java driver models this once-only native drain.
+    assert max(online_remove, offline_remove) < late_prepare
+    assert "sessions.removeUserSession" not in listener[late_prepare:]
+    assert "sessions.removeOfflineUserSession" not in listener[late_prepare:]
+    assert listener.index("UserSessionProvider sessions = session.sessions()") < listener.index(
+        "transaction.enlistPrepare("
     )
+    assert listener.index("AuthenticationSessionProvider authentication =") < listener.index(
+        "transaction.enlistPrepare("
+    )
+    assert "authSession.setAuthNote(AuthenticationManager.END_AFTER_REQUIRED_ACTIONS" in listener
     assert listener.index('"after_remove".equals(phase)') > listener.index(
         "removeRootAuthenticationSessionsByAuthenticatedUser"
     )

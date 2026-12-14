@@ -473,7 +473,7 @@ tasks:
   report: reports/P2-39_REPORT.md
 - id: P2-40
   name: Published tenant brand entry and bound authentication context
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

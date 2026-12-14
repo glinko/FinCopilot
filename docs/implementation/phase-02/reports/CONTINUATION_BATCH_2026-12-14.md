@@ -165,3 +165,9 @@ protected nonempty0006→p241_0057 restore and stopped-DB readiness. The ordinar
 hosted browser and quality jobs also pass. Security/aggregate stay failed at
 0Critical/64High. New native email-reset and branded-mode extensions still need
 their actual subsequent source-bound proof; no task state is promoted here.
+
+## CI at659a201: complete current verification
+
+[Run49392385561](https://github.com/glinko/FinCopilot/actions/runs/49392385561), source659a20102964530f1c8667583b7e6e99a927a96f, completed: quality, PostgreSQL/worker invariants and hosted identity/browser passed. Actual quality returned2795 Python tests,600 frontend tests and a production build. Native backend returned865passed/81 strictly enumerated broker-only skips (backend-current946cases), followed by946worker cases/zero skips through real RabbitMQ. Golden/clean/recovery/privacy-restore profiles each passed; protected nonempty upgrade/restore preserved identifiers, history, currency totals and RLS/ACL. Stopped database readiness503/liveness200 passed. Hosted public brand proof contains all11 required true fields, including saved CLASSIC/MODERN preservation, and57 preview cases passed. Resource cleanup passed.
+
+The security job and aggregate gate remain failed: the unchanged High threshold still rejects the API image. This entry does not claim an overall green run, step/phase acceptance, a merge or a runtime deployment. Current harness-only follow-up201960e has separate native verification in progress.

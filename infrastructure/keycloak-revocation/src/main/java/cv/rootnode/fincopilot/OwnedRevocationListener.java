@@ -17,6 +17,10 @@ import org.keycloak.models.KeycloakTransactionManager;
 import org.keycloak.models.RealmModel;
 import org.keycloak.models.UserModel;
 import org.keycloak.models.UserSessionModel;
+import org.keycloak.models.UserSessionProvider;
+import org.keycloak.services.managers.AuthenticationManager;
+import org.keycloak.sessions.AuthenticationSessionModel;
+import org.keycloak.sessions.AuthenticationSessionProvider;
 
 /** No passwords, contact values, representations, external calls or event logging. */
 public final class OwnedRevocationListener implements EventListenerProvider {
@@ -86,7 +90,35 @@ public final class OwnedRevocationListener implements EventListenerProvider {
             if (scheduled.size() >= 32) throw failure();
             UserModel user = session.users().getUserById(realm, subject);
             if (user == null || !subject.equals(user.getId())) throw failure();
-            transaction.enlistPrepare(new RevocationTransaction(realm, user));
+            // Native persistent-session prepare is registered by this provider.
+            // Queue removals NOW, before that prepare drains its transactions.
+            UserSessionProvider sessions = session.sessions();
+            AuthenticationSessionProvider authentication = session.authenticationSessions();
+            String phase = faultPhase(realm);
+            List<UserSessionModel> online = bounded(sessions.getUserSessionsStream(realm, user), user);
+            List<UserSessionModel> offline = bounded(sessions.getOfflineUserSessionsStream(realm, user), user);
+            UserSessionModel current = session.getContext().getUserSession();
+            if (current != null && current.getUser() != null
+                    && user.getId().equals(current.getUser().getId())) {
+                if (current.isOffline()) offline = withCurrent(offline, current, user);
+                else online = withCurrent(online, current, user);
+            }
+            AuthenticationSessionModel authSession = session.getContext().getAuthenticationSession();
+            if (authSession != null && (authSession.getRealm() == null
+                    || !realmId.equals(authSession.getRealm().getId()))) throw failure();
+            transaction.enlistPrepare(new RevocationTransaction(realm, user, authentication, phase));
+            if ("before_remove".equals(phase)) {
+                counters.reached(true);
+                throw failure();
+            }
+            for (UserSessionModel item : online) sessions.removeUserSession(realm, item);
+            for (UserSessionModel item : offline) sessions.removeOfflineUserSession(realm, item);
+            if (authSession != null && authSession.getAuthenticatedUser() != null
+                    && user.getId().equals(authSession.getAuthenticatedUser().getId())) {
+                // Native completion must not attach a replacement SSO session
+                // to the old authentication flow after this credential change.
+                authSession.setAuthNote(AuthenticationManager.END_AFTER_REQUIRED_ACTIONS, "true");
+            }
             scheduled.add(subject);
         } catch (Throwable ignored) {
             // EventBuilder swallows listener exceptions: mark the issuer transaction explicitly.
@@ -139,12 +171,17 @@ public final class OwnedRevocationListener implements EventListenerProvider {
     private final class RevocationTransaction implements KeycloakTransaction {
         private final RealmModel realm;
         private final UserModel user;
+        private final AuthenticationSessionProvider authentication;
+        private final String expectedPhase;
         private boolean active;
         private boolean rollback;
 
-        RevocationTransaction(RealmModel realm, UserModel user) {
+        RevocationTransaction(RealmModel realm, UserModel user,
+                AuthenticationSessionProvider authentication, String expectedPhase) {
             this.realm = realm;
             this.user = user;
+            this.authentication = authentication;
+            this.expectedPhase = expectedPhase;
         }
         @Override public void begin() { active = true; }
         @Override public boolean isActive() { return active; }
@@ -156,26 +193,10 @@ public final class OwnedRevocationListener implements EventListenerProvider {
                 if (!active || rollback) throw failure();
                 ownedRealm(realmId);
                 String phase = faultPhase(realm);
-                if ("before_remove".equals(phase)) {
-                    counters.reached(true);
-                    throw failure();
-                }
-                // Prepare runs after normal action processing, before mutation commit.
-                // Collect BOTH bounded sets before changing either; never exclude current SSO.
-                List<UserSessionModel> online = bounded(
-                        session.sessions().getUserSessionsStream(realm, user), user);
-                List<UserSessionModel> offline = bounded(
-                        session.sessions().getOfflineUserSessionsStream(realm, user), user);
-                UserSessionModel current = session.getContext().getUserSession();
-                if (current != null && current.getUser() != null
-                        && user.getId().equals(current.getUser().getId())) {
-                    if (current.isOffline()) offline = withCurrent(offline, current, user);
-                    else online = withCurrent(online, current, user);
-                }
-                for (UserSessionModel item : online) session.sessions().removeUserSession(realm, item);
-                for (UserSessionModel item : offline) session.sessions().removeOfflineUserSession(realm, item);
-                session.authenticationSessions().removeRootAuthenticationSessionsByAuthenticatedUser(
-                        realm, user, null);
+                if (!java.util.Objects.equals(phase, expectedPhase)) throw failure();
+                // Native session prepare has already flushed event-time queues.
+                // Only ownership/policy rechecks and pending-root cleanup belong here.
+                authentication.removeRootAuthenticationSessionsByAuthenticatedUser(realm, user, null);
                 if ("after_remove".equals(phase)) {
                     counters.reached(false);
                     throw failure();

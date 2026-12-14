@@ -549,3 +549,7 @@ Origin-pinned configuration/receipts/discovery/readers and UI are implemented at
 b339797; current regression and remaining actual evidence are tracked in the
 [report](docs/implementation/phase-02/reports/P2-25_REPORT.md). P2-25 stays in_progress,
 accepted tasks/counts unchanged. Load remains deferred; no runtime deployment.
+
+## 2026-12-14 — published tenant entry verified
+
+P2-40 is completed as implementer_verified at659a201 under the approved L0/L1 scope: two public brands, bound authentication intent, current policy/write guards and saved CLASSIC/MODERN journeys pass actual SQL and hosted browser checks. [Evidence and criterion map](docs/implementation/phase-02/reports/P2-40_REPORT.md). P2-25/P2-41/P2-42 remain in progress; their provider/admission/recovery requirements are not inferred from this closure. Overall CI still fails its unchanged image-security gate; load testing remains deferred. No permanent deployment or phase acceptance is implied.
