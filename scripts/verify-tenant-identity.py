@@ -31,6 +31,73 @@ S = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(S)
 
 
+def closed_parent_failure(error):
+    """Closed exception type/source locations; never messages, values or raw paths."""
+    classes = {
+        AssertionError: "AssertionError",
+        AttributeError: "AttributeError",
+        BrokenPipeError: "BrokenPipeError",
+        ConnectionError: "ConnectionError",
+        FileNotFoundError: "FileNotFoundError",
+        ImportError: "ImportError",
+        IndexError: "IndexError",
+        KeyError: "KeyError",
+        ModuleNotFoundError: "ModuleNotFoundError",
+        NameError: "NameError",
+        OSError: "OSError",
+        PermissionError: "PermissionError",
+        RuntimeError: "RuntimeError",
+        TimeoutError: "TimeoutError",
+        TypeError: "TypeError",
+        UnboundLocalError: "UnboundLocalError",
+        ValueError: "ValueError",
+        json.JSONDecodeError: "JSONDecodeError",
+        subprocess.CalledProcessError: "CalledProcessError",
+        subprocess.TimeoutExpired: "TimeoutExpired",
+    }
+    filenames = (
+        "verify-tenant-identity.py",
+        "dev-stack.py",
+        "quiltt-hosted-fixture.py",
+        "quiltt-hosted-import-carrier.py",
+        "quiltt-hosted-import.py",
+        "identity-capture-harness.py",
+        "identity-revocation-leases.py",
+        "credential-revocation-fixture.py",
+        "customer-enrollment-bridge.py",
+        "probe-identity-provider.py",
+    )
+    known = {
+        os.path.normcase(os.path.abspath(S.ROOT / "scripts" / name)): name for name in filenames
+    }
+    locations = []
+    trace = BaseException.__getattribute__(error, "__traceback__")
+    for _ in range(64):
+        if trace is None:
+            break
+        # Compare exact repository-local source paths without opening/reading them.
+        name = known.get(os.path.normcase(os.path.abspath(trace.tb_frame.f_code.co_filename)))
+        line = trace.tb_lineno
+        if name is not None and type(line) is int and 1 <= line <= 100000:
+            location = [name, line]
+            if location not in locations:
+                locations.append(location)
+                locations = locations[-8:]
+        trace = trace.tb_next
+    return {
+        "event": "identity_parent_failed",
+        "exception_type": classes.get(type(error), "Other"),
+        "locations": locations,
+    }
+
+
+def print_parent_failure(error):
+    try:
+        print(json.dumps(closed_parent_failure(error), sort_keys=True), flush=True)
+    except Exception:
+        pass  # Best-effort diagnostics can never turn a failed operation into success.
+
+
 def write_realm_fixture(private, realm):
     """A private host directory protects a file readable by Keycloak's UID.
 
@@ -2282,7 +2349,8 @@ if __name__ == "__main__":
                 )
     except S.StackError as error:
         raise SystemExit(str(error)) from None
-    except Exception:
+    except Exception as error:
+        print_parent_failure(error)
         raise SystemExit(
             "Isolated identity verification failed; credentials/diagnostics suppressed."
         ) from None
