@@ -336,7 +336,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                         "SELECT count(*),min(amount_minor),max(revision) FROM app.transaction_versions WHERE transaction_id=:transaction"
                     ),
                     {"transaction": transaction},
-                )
-            ).one() == (1, -12345, 1)
+                ).one()
+            ) == (1, -12345, 1)
     finally:
         await controller.close()
