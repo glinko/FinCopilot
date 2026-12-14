@@ -563,10 +563,13 @@ sys.exit(r.returncode)
                     repr({"FINCOPILOT_P125_PROFILE": "privacy"} if task_checks else {}),
                 )
                 try:
-                    # The full current suite now contains519 cases. Match the
-                    # existing full-worker process budget; individual database
-                    # statement/lock and task deadlines remain unchanged.
-                    process_budget = 900 if profile in {"current", "task-checks"} else 600
+                    # The full current suite has grown beyond the original
+                    # 519-case budget (911 cases at release verification).
+                    # Match the existing 1800s full-worker process budget;
+                    # database, lock, pool and individual task limits stay fixed.
+                    process_budget = (
+                        1800 if profile == "current" else 900 if profile == "task-checks" else 600
+                    )
                     output = compose(
                         "exec",
                         "-T",

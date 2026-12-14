@@ -59,3 +59,20 @@ in the same test/evidence paths must still detect those token-shaped values, and
 the unchanged generic-key/synthetic-canary controls plus full history must pass.
 The R1 failure is preserved privately; the corrected source needs a new frozen
 release verification before push or main promotion.
+
+
+## Release R2 full-suite orchestration deadline
+
+Frozen 0ee1e1e passed scanner controls (including fresh-commit false-positive
+controls), full Git history scanning, Python CI (2346 native backend unit tests),
+frontend quality/types and 553 tests, and generated OpenAPI/client checks.
+The full PostgreSQL current process exceeded its 900-second whole-suite deadline;
+the backend carrier exited1 after1024 seconds without a final JUnit report. This
+is preserved as a failed/incomplete check, not passing regression evidence.
+Native collection against that frozen source found911 integration cases in8.04s,
+versus the historical519-case budget comment. Only the complete current-suite
+process budget is raised to1800s, matching the existing full-worker carrier.
+Task-checks remains900s and other profiles600s; SQL, lock, pool, per-task limits,
+assertions and required coverage are unchanged. A fresh frozen release rerun is
+required, including real broker and authenticated browser regressions. Load tests
+remain deferred. No permanent deployment has occurred at this point.
