@@ -83,3 +83,14 @@ adds its fixed identities. No omission is allowed, and this is not the default f
 workers profile. SQL/task/process budgets and ownership/cleanup stay unchanged.
 The repeated-erasure authority-rollback fault runs last. No deferred load profile
 or production/provider activation is selected by this option.
+
+For P2-40/P2-41 diagnostics, `python scripts/verify-backend.py --isolated-only
+--entry-checks --evidence-dir <existing-private-directory>` selects only the two
+published-brand/customer-enrollment SQL modules. The strict
+`backend-entry-checks` profile requires exactly35 current identities with no
+failure, skip, duplicate, substitution or unrelated case. Sanitized export keeps
+the usual source/validator/count binding and removes diagnostic payloads. The
+same identities are also mandatory in the complete backend and worker profiles.
+This subset does not prove complete regression, clean/upgrade/restore, actual
+browser/issuer behavior or phase acceptance. Default profiles, SQL deadlines,
+resource limits and exact disposable cleanup remain unchanged.

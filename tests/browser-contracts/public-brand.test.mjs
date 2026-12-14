@@ -3,10 +3,13 @@ import test from "node:test";
 import {
   publicBrandOperatorCommand,
   publicBrandGuardStage,
+  setBrandPresentation,
+  validateBrandPresentation,
   validatePublishedBrand,
   validatePublicEntryLocation,
   validateUnavailableBrand,
   verifyPublicBrand,
+  verifyBrandPresentationDestination,
 } from "../../apps/web/tests/public-brand.mjs";
 
 const failure = { message: "Public brand verification failed" };
@@ -379,4 +382,225 @@ test("partial operator enrollment failure still invokes bounded restoration and 
   );
   assert.equal(fixture.requests.length, 0);
   assert.equal(fixture.browserCalls(), 0);
+});
+
+const preferencePrincipal = "10000000-0000-4000-8000-000000000003";
+const preferenceTenant = "10000000-0000-4000-8000-000000000001";
+function preference(changes = {}) {
+  return {
+    principal_id: preferencePrincipal,
+    choice: null,
+    revision: 0,
+    default_mode: "CLASSIC",
+    effective_mode: "CLASSIC",
+    modern_available: false,
+    fallback_reason: null,
+    ...changes,
+  };
+}
+
+test("saved brand preference oracle distinguishes actual choice from honest unavailable-Modern fallback", () => {
+  assert.deepEqual(
+    validateBrandPresentation(preference(), preferencePrincipal, null),
+    preference(),
+  );
+  const unavailable = preference({
+    choice: "MODERN",
+    revision: 7,
+    fallback_reason: "modern_unavailable",
+  });
+  assert.equal(
+    validateBrandPresentation(unavailable, preferencePrincipal, "MODERN")
+      .effective_mode,
+    "CLASSIC",
+  );
+  for (const change of [
+    { principal_id: preferenceTenant },
+    { choice: "tenant-MODERN" },
+    { revision: "1" },
+    { modern_available: 1 },
+    { choice: "MODERN", effective_mode: "MODERN" },
+    { fallback_reason: "private-marker" },
+  ])
+    assert.throws(
+      () => validateBrandPresentation(preference(change), preferencePrincipal),
+      failure,
+    );
+});
+
+test("normal preference writes carry actual current CAS principal and CSRF, including null restoration", async () => {
+  for (const choice of ["CLASSIC", "MODERN", null]) {
+    const requests = [],
+      before = preference({ revision: 8, modern_available: true });
+    const expected = preference({
+      revision: 9,
+      choice,
+      modern_available: true,
+      effective_mode: choice ?? "CLASSIC",
+    });
+    const result = await setBrandPresentation({
+      page: {},
+      principal: preferencePrincipal,
+      choice,
+      session: async () => ({
+        user: { id: preferencePrincipal },
+        csrf_token: "synthetic-csrf",
+      }),
+      api: async (_page, path, options) => {
+        assert.equal(path, "/api/v1/users/me/presentation");
+        requests.push(options);
+        return { status: 200, data: options ? expected : before };
+      },
+    });
+    assert.deepEqual(result, expected);
+    assert.equal(requests.length, 2);
+    assert.deepEqual(JSON.parse(requests[1].body), {
+      choice,
+      expected_revision: 8,
+    });
+    assert.equal(requests[1].method, "PATCH");
+    assert.equal(
+      requests[1].headers["X-Preference-Principal"],
+      preferencePrincipal,
+    );
+    assert.equal(requests[1].headers["X-CSRF-Token"], "synthetic-csrf");
+  }
+});
+
+test("foreign principal stale CAS and ignored preference mutation cannot pass", async () => {
+  for (const scenario of [
+    "read_principal",
+    "session_principal",
+    "stale",
+    "ignored",
+    "revision",
+  ]) {
+    let writes = 0;
+    await assert.rejects(
+      () =>
+        setBrandPresentation({
+          page: {},
+          principal: preferencePrincipal,
+          choice: "MODERN",
+          session: async () => ({
+            user: {
+              id:
+                scenario === "session_principal"
+                  ? preferenceTenant
+                  : preferencePrincipal,
+            },
+            csrf_token: "synthetic",
+          }),
+          api: async (_page, _path, options) => {
+            if (!options)
+              return {
+                status: 200,
+                data: preference({
+                  revision: 4,
+                  modern_available: true,
+                  ...(scenario === "read_principal"
+                    ? { principal_id: preferenceTenant }
+                    : {}),
+                }),
+              };
+            writes++;
+            return {
+              status: scenario === "stale" ? 409 : 200,
+              data: preference({
+                revision: scenario === "revision" ? 4 : 5,
+                modern_available: true,
+                choice: scenario === "ignored" ? "CLASSIC" : "MODERN",
+                effective_mode: scenario === "ignored" ? "CLASSIC" : "MODERN",
+              }),
+            };
+          },
+        }),
+      failure,
+    );
+    assert.equal(
+      writes,
+      ["read_principal", "session_principal"].includes(scenario) ? 0 : 1,
+    );
+  }
+});
+
+function destination(mode, changes = {}) {
+  const calls = [];
+  const page = {
+    getByRole: (role, options) => ({
+      click: async () => {
+        assert.equal(role, "button");
+        assert.equal(options.name, "Continue to Today");
+        calls.push("explicit_selection");
+      },
+      waitFor: async () => {
+        assert.equal(role, "navigation");
+        assert.equal(
+          options.name,
+          mode === "MODERN" ? "Modern perspectives" : "Main navigation",
+        );
+        calls.push("navigation");
+        if (changes.missingNavigation) throw Error("closed missing navigation");
+      },
+      count: async () => 0,
+    }),
+    waitForURL: async (url) => {
+      assert.equal(url, "http://localhost:13000/today");
+      assert.deepEqual(calls, ["explicit_selection"]);
+      calls.push("destination");
+    },
+  };
+  return {
+    options: {
+      page,
+      principal: preferencePrincipal,
+      tenant: preferenceTenant,
+      mode,
+      revision: 5,
+      session: async () => ({
+        user: { id: preferencePrincipal },
+        active_tenant: {
+          tenant_id: changes.foreignTenant
+            ? preferencePrincipal
+            : preferenceTenant,
+        },
+      }),
+      presentation: async () =>
+        preference({
+          choice: changes.changedChoice ? "CLASSIC" : mode,
+          effective_mode: changes.changedChoice ? "CLASSIC" : mode,
+          modern_available: true,
+          revision: 5,
+        }),
+    },
+    calls,
+  };
+}
+
+test("both real destination modes require explicit selection matching tenant and saved principal choice", async () => {
+  for (const mode of ["CLASSIC", "MODERN"]) {
+    const fixture = destination(mode);
+    assert.deepEqual(
+      await verifyBrandPresentationDestination(fixture.options),
+      { preserved: true },
+    );
+    assert.deepEqual(fixture.calls, [
+      "explicit_selection",
+      "destination",
+      "navigation",
+    ]);
+  }
+  for (const changes of [{ foreignTenant: true }, { changedChoice: true }])
+    await assert.rejects(
+      () =>
+        verifyBrandPresentationDestination(
+          destination("MODERN", changes).options,
+        ),
+      failure,
+    );
+  await assert.rejects(() =>
+    verifyBrandPresentationDestination(
+      destination("MODERN", { missingNavigation: true }).options,
+    ),
+  );
 });

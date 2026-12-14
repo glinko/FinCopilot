@@ -139,3 +139,29 @@ Profile creation or DELETE was repeated. A transport repair now uses the same
 application HTTP stack by default, preserving all ownership/version/bounds and
 single-mutation fences;29offline tests/32subtests pass. A fresh hosted flow is
 still required.
+
+## Subsequent isolated entry/identity verification
+
+Maintainer explicitly approved ADR-031 option A only on the isolated test stand;
+the permanent portal retains the existing review/synthetic runtime. The native
+805147b carrier reaches actual verified email/password signup, fresh password
+login, two independent pre-change SSO/BFF/bearer200 checks and unrelated200, then
+fails in reset preparation. No complete reset, all-old revocation, P2-41 admission
+or P2-42 closure is claimed. Each failed run's exact resources/private capture
+were cleaned with log checks and no findings; detailed failures remain in P2-42.
+
+Current9ea8889 CI passes2687Python units/600web tests/229typed sources and the
+hosted identity/browser job with57preview tests. Its security gate remains failed
+at0Critical/64High; backend/worker was still running at this checkpoint. A separate
+strict35-case entry SQL diagnostic is prepared, with no omitted mandatory cases
+or changed SQL/resource/scanner limits. It is not full regression evidence.
+New CLASSIC/MODERN branded continuation and private lease/offline carriers retain
+their actual local versus still-pending native evidence. No main merge, permanent
+deployment, load run or phase acceptance follows from these checkpoints.
+
+The9ea8889 complete DB/worker job subsequently passed865DB cases/81permitted
+broker-only skips,946real-broker cases/zero skips, golden/clean/recovery/privacy,
+protected nonempty0006→p241_0057 restore and stopped-DB readiness. The ordinary
+hosted browser and quality jobs also pass. Security/aggregate stay failed at
+0Critical/64High. New native email-reset and branded-mode extensions still need
+their actual subsequent source-bound proof; no task state is promoted here.

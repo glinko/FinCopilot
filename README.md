@@ -394,6 +394,12 @@ expense contributions. It adds no HTTP route or active cache. The
 [versioned metric catalog](docs/architecture/FINANCIAL_METRIC_CATALOG.md) and
 `tests/evaluation/phase2_metric_golden_v1.json` pin definitions and independent
 reference amounts; later steps implement actual dashboard/forecast algorithms.
+Run `python scripts/verify-backend.py --isolated-only --entry-checks` for the
+focused published-entry/customer-enrollment SQL checks. Its strict
+`backend-entry-checks` evidence contains exactly35 current cases with no skips;
+it is a diagnostic subset and does not replace complete regression/upgrade checks.
+The same35 identities are mandatory in the complete backend/worker profiles.
+
 Run `python scripts/verify-backend.py --isolated-only --task-checks` for the exact
 synthetic scope/regression profile on the established isolated test environment.
 `--migration-checks` separately selects clean, recovery and privacy-restore checks.

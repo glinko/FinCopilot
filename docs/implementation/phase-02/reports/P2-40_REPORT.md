@@ -92,3 +92,35 @@ Chromium smoke confirm genuine upstream403/409 and unchanged Origin/cookie/
 generation. Root combined current carrier-contract run45passed1.83s; ESLint,
 Prettier and repository syntax/hygiene pass. Real application write-guard and
 full hosted regression must still rerun at the repaired source.
+
+## Actual later CI and remaining presentation-specific native check
+
+At9ea8889, [CI64](https://github.com/glinko/FinCopilot/actions/runs/49384514735)
+passes quality (2687Python units,600web tests,229typed sources) and the complete
+hosted identity/browser job, including the exact ten PUBLIC_BRAND proof fields
+and57preview browser tests. Restricted PostgreSQL/worker was still running at
+this checkpoint; security is failed at0Critical/64High, unchanged threshold.
+These are source-bound results, not an overall green CI or task closure.
+
+Independent source/evidence review found one narrow remaining TR-18 proof:
+the old branded carrier ran before the actor saved a presentation choice. The
+new carrier exercises saved CLASSIC and MODERN through genuine stale callback,
+accessible error, fresh continuation and explicit tenant/Today destination,
+checking ordinary mode-specific navigation and the same principal/preference
+revision. Anonymous callback errors reveal no user's preference; persistence is
+checked through that actor's still-authenticated original session. Actual prior
+choice (including null) and rollout availability are restored with fresh CAS;
+revisions are never rolled back. Existing later principal/CSRF/stale-CAS tests now
+use their actual starting revision.17focused/22combined Node tests, lint/format
+and syntax pass locally. New saved_presentation_preserved native proof remains
+pending; no extra approval gate or P2-41 dependency is introduced.
+
+The same9ea8889 run subsequently completed restricted PostgreSQL/worker
+successfully:865passed/81strictly enumerated broker-only skips in the DB profile,
+946passed/zero skips with the real broker, plus golden/clean/recovery/privacy
+restore and stopped-DB checks. Protected nonempty0006→p241_0057 restore preserves
+IDs/history/exact currencies/RLS/ACL; full management/membership/presentation
+restore checks pass. The9current P2-40 SQL cases execute in both complete
+collections; their source has not changed since9ea8889. Overall CI stays failed
+on the unchanged security gate. The new branded-mode browser extension still
+needs its own current-source native run before P2-40 closure.

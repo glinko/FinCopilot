@@ -891,6 +891,13 @@ try {
     .getByLabel("Workspace", { exact: true })
     .selectOption(spaces[0].id);
   stage = "principal presentation persistence real identity and PostgreSQL";
+  const startingPresentation = await api(page, "/api/v1/users/me/presentation");
+  require(
+    startingPresentation.status === 200 &&
+      startingPresentation.data.principal_id === principal &&
+      Number.isSafeInteger(startingPresentation.data.revision),
+  );
+  const startingPresentationRevision = startingPresentation.data.revision;
   await page.goto(origin + "/settings");
   await page.getByLabel("Preferred presentation").selectOption("CLASSIC");
   await page
@@ -903,7 +910,7 @@ try {
   require(
     savedPresentation.status === 200 &&
       savedPresentation.data.choice === "CLASSIC" &&
-      savedPresentation.data.revision === 1,
+      savedPresentation.data.revision === startingPresentationRevision + 1,
   );
   const currentSession = await session(page);
   require(
@@ -914,13 +921,16 @@ try {
           "Content-Type": "application/json",
           "X-Preference-Principal": currentSession.user.id,
         },
-        body: JSON.stringify({ choice: null, expected_revision: 1 }),
+        body: JSON.stringify({
+          choice: null,
+          expected_revision: savedPresentation.data.revision,
+        }),
       })
     ).status === 403,
   );
   for (const [principalBinding, revision] of [
-    [currentSession.user.id, 0],
-    [a, 1],
+    [currentSession.user.id, startingPresentationRevision],
+    [a, savedPresentation.data.revision],
   ]) {
     require(
       (
@@ -949,7 +959,8 @@ try {
   );
   active = await choose(page, a);
   require(
-    (await api(page, "/api/v1/users/me/presentation")).data.revision === 1,
+    (await api(page, "/api/v1/users/me/presentation")).data.revision ===
+      savedPresentation.data.revision,
   );
   stage = "tenant scoped workspace settings resume";
   await page.goto(origin + "/settings/workspace");

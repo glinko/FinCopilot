@@ -127,6 +127,102 @@ export function publicBrandGuardStage(guard, status) {
   return `P2-40 publication ${guard} guard ${typeof status === "number" ? "HTTP" + status : status}`;
 }
 
+export function validateBrandPresentation(
+  value,
+  principal,
+  choice = undefined,
+) {
+  check(value && uuid.test(principal) && value.principal_id === principal);
+  check(
+    [null, "CLASSIC", "MODERN"].includes(value.choice) &&
+      ["CLASSIC", "MODERN"].includes(value.default_mode),
+  );
+  check(
+    Number.isSafeInteger(value.revision) &&
+      value.revision >= 0 &&
+      value.revision <= 2147483646 &&
+      typeof value.modern_available === "boolean",
+  );
+  const requested = value.choice ?? value.default_mode;
+  const fallback = requested === "MODERN" && !value.modern_available;
+  check(
+    value.effective_mode === (fallback ? "CLASSIC" : requested) &&
+      value.fallback_reason === (fallback ? "modern_unavailable" : null),
+  );
+  if (choice !== undefined) check(value.choice === choice);
+  return value;
+}
+
+export async function setBrandPresentation({
+  api,
+  page,
+  session,
+  principal,
+  choice,
+}) {
+  check([null, "CLASSIC", "MODERN"].includes(choice));
+  const current = await api(page, "/api/v1/users/me/presentation");
+  check(current.status === 200);
+  const before = validateBrandPresentation(current.data, principal);
+  const auth = await session(page);
+  check(auth.user.id === principal);
+  const changed = await api(page, "/api/v1/users/me/presentation", {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": auth.csrf_token,
+      "X-Preference-Principal": principal,
+    },
+    body: JSON.stringify({ choice, expected_revision: before.revision }),
+  });
+  check(changed.status === 200);
+  const result = validateBrandPresentation(changed.data, principal, choice);
+  check(result.revision === before.revision + 1);
+  return result;
+}
+
+export async function verifyBrandPresentationDestination({
+  page,
+  session,
+  presentation,
+  principal,
+  tenant,
+  mode,
+  revision,
+}) {
+  check(["CLASSIC", "MODERN"].includes(mode) && uuid.test(tenant));
+  await page
+    .getByRole("button", { name: "Continue to Today", exact: true })
+    .click();
+  await page.waitForURL("http://localhost:13000/today", { timeout: 15000 });
+  const destination = await session(page);
+  check(
+    destination.user.id === principal &&
+      destination.active_tenant?.tenant_id === tenant,
+  );
+  const saved = validateBrandPresentation(
+    await presentation(page),
+    principal,
+    mode,
+  );
+  check(saved.revision === revision && saved.effective_mode === mode);
+  if (mode === "MODERN")
+    await page
+      .getByRole("navigation", { name: "Modern perspectives", exact: true })
+      .waitFor();
+  else {
+    await page
+      .getByRole("navigation", { name: "Main navigation", exact: true })
+      .waitFor();
+    check(
+      (await page
+        .getByRole("navigation", { name: "Modern perspectives", exact: true })
+        .count()) === 0,
+    );
+  }
+  return { preserved: true };
+}
+
 export async function verifyPublicBrand({
   page,
   origin,
@@ -223,7 +319,16 @@ export async function verifyPublicBrand({
   let primaryError,
     operatorAttempted = false,
     completed = false,
-    automaticJoins = 0;
+    automaticJoins = 0,
+    priorPresentation = null,
+    presentationChanged = false,
+    availabilityChanged = false,
+    savedPresentationPreserved = false;
+  const presentation = async (target = page) => {
+    const response = await api(target, "/api/v1/users/me/presentation");
+    check(response.status === 200);
+    return validateBrandPresentation(response.data, baseline.user.id);
+  };
   const anonymous = async () => {
     const c = await context();
     opened.push(c);
@@ -382,114 +487,217 @@ export async function verifyPublicBrand({
     operator("restore_second");
     await publish(tenants[1], payloads[1], false);
     await unavailable(anon, tenants[1].slug);
-    stage(
-      "P2-40 changed publication rejects a genuine pending issuer callback",
-    );
-    const stale = await anonymous(),
-      stalePage = await stale.newPage();
-    await stalePage.goto(origin + `/api/auth/login?tenant=${tenants[0].slug}`);
-    check(new URL(stalePage.url()).origin === "http://localhost:18080");
-    await stalePage.locator("#username").waitFor();
-    await publish(tenants[0], { ...payloads[0], enrollment_mode: "closed" });
-    const rejectedCallback = stalePage
-      .waitForResponse(
-        (response) =>
-          new URL(response.url()).origin === origin &&
-          new URL(response.url()).pathname === "/api/auth/callback",
-      )
-      .catch(() => null);
-    await authenticate(stalePage);
-    await stalePage.waitForURL(origin + `/t/${tenants[0].slug}/error`, {
-      timeout: 15000,
-    });
-    const rejected = await rejectedCallback;
-    check(
-      rejected !== null &&
-        rejected.status() === 303 &&
-        (await rejected.allHeaders()).location ===
-          origin + `/t/${tenants[0].slug}/error`,
-    );
-    validatePublicEntryLocation(
-      stalePage.url(),
-      origin,
-      tenants[0].slug,
-      "error",
-    );
-    check((await api(stalePage, "/api/auth/session")).status === 401);
-    check(
-      !(await stale.cookies(origin)).some((cookie) =>
-        ["fc_session", "fc_login"].includes(cookie.name),
-      ),
-    );
-    stage(
-      "P2-40 closed registration keeps normal existing login without automatic enrollment",
-    );
-    const denied = await anon.request.get(
-      origin + `/api/auth/login?tenant=${tenants[0].slug}&mode=register`,
-      { maxRedirects: 0 },
-    );
-    check(denied.status() === 404);
-    const closed = await anon.newPage();
-    await closed.goto(origin + `/t/${tenants[0].slug}/register`);
-    await closed
-      .getByRole("heading", { name: "Registration is closed", exact: true })
-      .waitFor();
-    check(
-      (await closed
-        .getByRole("link", {
-          name: "Create account with Keycloak",
+    priorPresentation = await presentation();
+    if (!priorPresentation.modern_available) {
+      availabilityChanged = true;
+      control("presentation_available", { enabled: true });
+      check((await presentation()).modern_available === true);
+    }
+    for (const mode of ["CLASSIC", "MODERN"]) {
+      stage("P2-40 saved global " + mode + " before branded authentication");
+      presentationChanged = true;
+      const savedMode = await setBrandPresentation({
+        api,
+        page,
+        session,
+        principal: baseline.user.id,
+        choice: mode,
+      });
+      check(savedMode.effective_mode === mode);
+      stage(
+        "P2-40 changed publication rejects a genuine pending issuer callback",
+      );
+      const stale = await anonymous(),
+        stalePage = await stale.newPage();
+      await stalePage.goto(
+        origin + `/api/auth/login?tenant=${tenants[0].slug}`,
+      );
+      check(new URL(stalePage.url()).origin === "http://localhost:18080");
+      await stalePage.locator("#username").waitFor();
+      await publish(tenants[0], { ...payloads[0], enrollment_mode: "closed" });
+      const rejectedCallback = stalePage
+        .waitForResponse(
+          (response) =>
+            new URL(response.url()).origin === origin &&
+            new URL(response.url()).pathname === "/api/auth/callback",
+        )
+        .catch(() => null);
+      await authenticate(stalePage);
+      await stalePage.waitForURL(origin + `/t/${tenants[0].slug}/error`, {
+        timeout: 15000,
+      });
+      const rejected = await rejectedCallback;
+      check(
+        rejected !== null &&
+          rejected.status() === 303 &&
+          (await rejected.allHeaders()).location ===
+            origin + `/t/${tenants[0].slug}/error`,
+      );
+      validatePublicEntryLocation(
+        stalePage.url(),
+        origin,
+        tenants[0].slug,
+        "error",
+      );
+      await stalePage
+        .getByRole("heading", { name: "Start sign-in again", exact: true })
+        .waitFor();
+      check((await stalePage.getByRole("main").count()) === 1);
+      await stalePage
+        .getByRole("status")
+        .filter({ hasText: "Your sign-in attempt could not be completed" })
+        .waitFor();
+      check(
+        (await stalePage
+          .getByRole("link", { name: "Sign in", exact: true })
+          .getAttribute("href")) === `/t/${tenants[0].slug}/login`,
+      );
+      await stalePage
+        .getByRole("link", { name: "Skip to content", exact: true })
+        .focus();
+      await stalePage.keyboard.press("Enter");
+      check(
+        await stalePage.evaluate(() => document.activeElement?.id === "main"),
+      );
+      const afterError = await presentation();
+      check(
+        afterError.choice === mode &&
+          afterError.revision === savedMode.revision,
+      );
+      check((await api(stalePage, "/api/auth/session")).status === 401);
+      check(
+        !(await stale.cookies(origin)).some((cookie) =>
+          ["fc_session", "fc_login"].includes(cookie.name),
+        ),
+      );
+      stage(
+        "P2-40 closed registration keeps normal existing login without automatic enrollment",
+      );
+      const denied = await anon.request.get(
+        origin + `/api/auth/login?tenant=${tenants[0].slug}&mode=register`,
+        { maxRedirects: 0 },
+      );
+      check(denied.status() === 404);
+      const closed = await anon.newPage();
+      await closed.goto(origin + `/t/${tenants[0].slug}/register`);
+      await closed
+        .getByRole("heading", { name: "Registration is closed", exact: true })
+        .waitFor();
+      check(
+        (await closed
+          .getByRole("link", {
+            name: "Create account with Keycloak",
+            exact: true,
+          })
+          .count()) === 0,
+      );
+      await closed.close();
+      const existing = await anonymous(),
+        existingPage = await existing.newPage();
+      existing.on("request", (request) => {
+        if (
+          new URL(request.url()).origin === origin &&
+          new URL(request.url()).pathname ===
+            "/api/v1/customer-enrollment/join" &&
+          request.method() === "POST"
+        )
+          automaticJoins++;
+      });
+      await existingPage.goto(
+        origin + `/api/auth/login?tenant=${tenants[0].slug}`,
+      );
+      await existingPage.locator("#username").waitFor();
+      await authenticate(existingPage);
+      await existingPage.waitForURL(origin + `/t/${tenants[0].slug}/continue`, {
+        timeout: 15000,
+      });
+      validatePublicEntryLocation(
+        existingPage.url(),
+        origin,
+        tenants[0].slug,
+        "continue",
+      );
+      const signed = await session(existingPage);
+      check(
+        signed.user.id === baseline.user.id && signed.active_tenant === null,
+      );
+      const entry = await api(existingPage, "/api/auth/entry");
+      check(
+        entry.status === 200 && entry.data.tenant?.tenant_id === tenants[0].id,
+      );
+      validatePublishedBrand(entry.data.brand, tenants[0].slug);
+      const atContinue = await presentation(existingPage);
+      check(
+        atContinue.choice === mode &&
+          atContinue.revision === savedMode.revision &&
+          atContinue.effective_mode === mode,
+      );
+      check((await existingPage.getByRole("main").count()) === 1);
+      await existingPage
+        .getByRole("heading", {
+          name: entry.data.brand.display_name,
           exact: true,
         })
-        .count()) === 0,
-    );
-    await closed.close();
-    const existing = await anonymous(),
-      existingPage = await existing.newPage();
-    existing.on("request", (request) => {
-      if (
-        new URL(request.url()).origin === origin &&
-        new URL(request.url()).pathname ===
-          "/api/v1/customer-enrollment/join" &&
-        request.method() === "POST"
-      )
-        automaticJoins++;
-    });
-    await existingPage.goto(
-      origin + `/api/auth/login?tenant=${tenants[0].slug}`,
-    );
-    await existingPage.locator("#username").waitFor();
-    await authenticate(existingPage);
-    await existingPage.waitForURL(origin + `/t/${tenants[0].slug}/continue`, {
-      timeout: 15000,
-    });
-    validatePublicEntryLocation(
-      existingPage.url(),
-      origin,
-      tenants[0].slug,
-      "continue",
-    );
-    const signed = await session(existingPage);
-    check(signed.user.id === baseline.user.id && signed.active_tenant === null);
-    const entry = await api(existingPage, "/api/auth/entry");
-    check(
-      entry.status === 200 && entry.data.tenant?.tenant_id === tenants[0].id,
-    );
-    validatePublishedBrand(entry.data.brand, tenants[0].slug);
-    const after = await api(existingPage, "/api/v1/tenants");
-    check(
-      after.status === 200 &&
-        JSON.stringify(membershipState(after.data.items)) ===
-          JSON.stringify(memberships),
-    );
-    check(
-      (await api(existingPage, "/api/v1/workspaces")).status === 404 &&
-        automaticJoins === 0,
-    );
+        .waitFor();
+      const after = await api(existingPage, "/api/v1/tenants");
+      check(
+        after.status === 200 &&
+          JSON.stringify(membershipState(after.data.items)) ===
+            JSON.stringify(memberships),
+      );
+      check(
+        (await api(existingPage, "/api/v1/workspaces")).status === 404 &&
+          automaticJoins === 0,
+      );
+      stage("P2-40 explicit branded destination preserves saved " + mode);
+      await verifyBrandPresentationDestination({
+        page: existingPage,
+        session,
+        presentation,
+        principal: baseline.user.id,
+        tenant: tenants[0].id,
+        mode,
+        revision: savedMode.revision,
+      });
+      await stale.close();
+      await existing.close();
+    }
+    savedPresentationPreserved = true;
     completed = true;
   } catch (error) {
     primaryError = error;
   }
   let cleanup = true;
+  if (priorPresentation !== null) {
+    try {
+      if (
+        presentationChanged &&
+        (await presentation()).choice !== priorPresentation.choice
+      )
+        await setBrandPresentation({
+          api,
+          page,
+          session,
+          principal: baseline.user.id,
+          choice: priorPresentation.choice,
+        });
+    } catch {
+      cleanup = false;
+    }
+    try {
+      if (availabilityChanged)
+        control("presentation_available", {
+          enabled: priorPresentation.modern_available,
+        });
+      const restored = await presentation();
+      check(
+        restored.choice === priorPresentation.choice &&
+          restored.modern_available === priorPresentation.modern_available,
+      );
+    } catch {
+      cleanup = false;
+    }
+  }
   if (operatorAttempted) {
     try {
       operator("restore_second");
@@ -522,9 +730,9 @@ export async function verifyPublicBrand({
       cleanup = false;
     }
   }
-  if (primaryError) throw primaryError;
   if (!cleanup) stage("P2-40 fixture restoration could not be confirmed");
-  check(completed && cleanup);
+  if (primaryError) throw primaryError;
+  check(completed && cleanup && savedPresentationPreserved);
   return {
     passed: true,
     two_public_brands: true,
@@ -535,6 +743,7 @@ export async function verifyPublicBrand({
     stale_callback_rejected: true,
     membership_inventory_unchanged: true,
     no_automatic_join_request: true,
+    saved_presentation_preserved: true,
     cleanup_verified: true,
   };
 }

@@ -316,7 +316,24 @@ def main(
     rebuild_checks=False,
     quiltt_origin_checks=False,
     golden_checks=False,
+    entry_checks=False,
 ):
+    if entry_checks and (
+        not isolated_only
+        or any(
+            (
+                task_checks,
+                migration_checks,
+                contribution_checks,
+                rebuild_checks,
+                quiltt_origin_checks,
+                golden_checks,
+            )
+        )
+    ):
+        raise STACK.StackError(
+            "--entry-checks requires --isolated-only and no other subset selector"
+        )
     selected_exports = (
         ("backend-task-checks",)
         if task_checks
@@ -342,6 +359,8 @@ def main(
         selected_exports = ("backend-quiltt-origin",)
     if golden_checks:
         selected_exports = ("backend-golden",)
+    if entry_checks:
+        selected_exports = ("backend-entry-checks",)
     exporter = (
         EXPORT.EvidenceExport(STACK.ROOT, evidence_dir, selected_exports)
         if evidence_dir is not None
@@ -517,6 +536,20 @@ def main(
         ]
     if golden_checks:
         profiles = [profiles[1]]
+    if entry_checks:
+        # Fixed publication/enrollment diagnostics; never full regression evidence.
+        profiles = [
+            (
+                "entry-checks",
+                [
+                    "tests/backend/integration/test_public_brand.py",
+                    "tests/backend/integration/test_customer_enrollment.py",
+                ],
+            )
+        ]
+        print(
+            "Entry checks are a fixed diagnostic subset, not full regression evidence.", flush=True
+        )
     directory = STACK.ROOT.parent / "deployment-records"
     with tempfile.TemporaryDirectory(prefix="p003-test-", dir=directory) as private:
         env_file = Path(private) / ".env"
@@ -731,6 +764,7 @@ def main(
                     "contributions",
                     "rebuilds",
                     "quiltt-origin",
+                    "entry-checks",
                 },
                 analytics=profiles[0][0] != "clean",
             )
@@ -817,6 +851,7 @@ def main(
                             "contributions",
                             "rebuilds",
                             "quiltt-origin",
+                            "entry-checks",
                         }
                     )
                     ownership()
@@ -876,6 +911,7 @@ sys.exit(r.returncode)
                             "contributions",
                             "rebuilds",
                             "quiltt-origin",
+                            "entry-checks",
                         }
                         else profile
                     ),
@@ -1218,6 +1254,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Focused Quiltt origin and connector SQL checks; requires --isolated-only; not full regression evidence.",
     )
+    selection.add_argument(
+        "--entry-checks",
+        action="store_true",
+        help="Exact published-brand and customer-enrollment SQL subset; requires --isolated-only; not full regression evidence.",
+    )
     parser.add_argument(
         "--evidence-dir",
         type=Path,
@@ -1236,6 +1277,8 @@ if __name__ == "__main__":
         parser.error("--quiltt-origin-checks requires --isolated-only")
     if arguments.golden_checks and not arguments.isolated_only:
         parser.error("--golden-checks requires --isolated-only")
+    if arguments.entry_checks and not arguments.isolated_only:
+        parser.error("--entry-checks requires --isolated-only")
     try:
         # Serialize image/tag and compact-VM resources across operator invocations.
         with (STACK.ROOT.parent / "deployment-records/backend-verification.lock").open("a") as lock:
@@ -1254,6 +1297,7 @@ if __name__ == "__main__":
                 rebuild_checks=arguments.rebuild_checks,
                 quiltt_origin_checks=arguments.quiltt_origin_checks,
                 golden_checks=arguments.golden_checks,
+                entry_checks=arguments.entry_checks,
             )
     except STACK.StackError as error:
         raise SystemExit(str(error))

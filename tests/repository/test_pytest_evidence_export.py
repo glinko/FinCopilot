@@ -46,6 +46,8 @@ class PytestEvidenceExport(unittest.TestCase):
             names = set(GUARD["REBUILD_DIAGNOSTIC_IDENTITIES"])
         elif profile == "backend-quiltt-origin":
             names = set(GUARD["QUILTT_ORIGIN_IDENTITIES"])
+        elif profile == "backend-entry-checks":
+            names = set(GUARD["ENTRY_IDENTITIES"])
         else:
             names = set(GUARD["REQUIRED_INTEGRATION"])
             if omitted:
@@ -143,6 +145,16 @@ class PytestEvidenceExport(unittest.TestCase):
         raw = base64.b64decode(payload["xml"])
         self.assertNotIn(SECRET.encode(), raw)
         self.assertEqual((payload["cases"], payload["skipped"]), (34, 0))
+        self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
+        with self.assertRaises(ValueError):
+            EXPORT.sanitize_report(self.report, "backend-current", VALIDATOR)
+
+    def test_entry_subset_export_retains_only_exact_identities_and_no_diagnostics(self):
+        original = self.fixture(profile="backend-entry-checks")
+        payload = EXPORT.sanitize_report(self.report, "backend-entry-checks", VALIDATOR)
+        raw = base64.b64decode(payload["xml"])
+        self.assertNotIn(SECRET.encode(), raw)
+        self.assertEqual((payload["cases"], payload["skipped"]), (35, 0))
         self.assertEqual(EXPORT.identities(original), EXPORT.identities(ET.fromstring(raw)))
         with self.assertRaises(ValueError):
             EXPORT.sanitize_report(self.report, "backend-current", VALIDATOR)

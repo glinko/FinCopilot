@@ -1833,6 +1833,7 @@ print('ok')
                     "stale_callback_rejected",
                     "membership_inventory_unchanged",
                     "no_automatic_join_request",
+                    "saved_presentation_preserved",
                     "cleanup_verified",
                 }
                 brand_evidence = summary.get("public_brand")

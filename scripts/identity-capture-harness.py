@@ -127,6 +127,10 @@ def validate_command(value, *, email_lifecycle=False):
         fields["revocation_probe"] = {"credential_handle"}
         fields["contact_identity"] = {"actor_handle", "cookie", "recipient_handle"}
         fields["revocation_policy"] = {"mode"}
+        fields["lease_begin"] = {"actor_handle"}
+        fields["lease_finish"] = {"lease_handle", "callback_url"}
+        fields["lease_refresh"] = {"lease_handle"}
+        fields["lease_probe"] = {"lease_handle"}
     if (
         not isinstance(value, dict)
         or not isinstance(value.get("op"), str)
@@ -137,9 +141,19 @@ def validate_command(value, *, email_lifecycle=False):
     required = allowed - ({"consume"} if value["op"] == "read" else set())
     if not required <= value.keys() or not value.keys() <= allowed:
         deny()
-    for name in ("actor_handle", "request_id", "credential_handle", "recipient_handle"):
+    for name in (
+        "actor_handle",
+        "request_id",
+        "credential_handle",
+        "recipient_handle",
+        "lease_handle",
+    ):
         if name in value:
             _uuid(value[name])
+    if "callback_url" in value and (
+        type(value["callback_url"]) is not str or not 1 <= len(value["callback_url"]) <= 8192
+    ):
+        deny()
     if "cookie" in value and (
         type(value["cookie"]) is not str or re.fullmatch(r"[a-f0-9]{64}", value["cookie"]) is None
     ):
@@ -530,6 +544,7 @@ class CaptureHarness:
         self.log_failure_category = "none"
         self._log_findings = set()
         self._revocation = None
+        self._leases = None
         self._policy_seen = False
         self._policy_mode = None
         self._policy_unknown = False
@@ -659,6 +674,40 @@ class CaptureHarness:
 
             self._revocation = module.RevocationSnapshots(execute)
         return self._revocation
+
+    def _lease_store(self):
+        if not self._email_lifecycle or not self._started or self._finished:
+            deny()
+        if self._leases is None:
+            spec = importlib.util.spec_from_file_location(
+                "owned_identity_revocation_leases",
+                self.root / "scripts/identity-revocation-leases.py",
+            )
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+
+            def execute(command):
+                self._guard()
+                return json.loads(
+                    self._compose(
+                        "exec",
+                        "-T",
+                        "--user",
+                        "10001:10001",
+                        "api",
+                        "python",
+                        "-c",
+                        module.CLIENT,
+                        stdin=json.dumps({**command, "instance_id": self.nonce}),
+                    )
+                )
+
+            self._leases = module.RevocationLeases(execute)
+        return self._leases
+
+    def _clear_leases(self):
+        if self._leases is not None:
+            self._leases.clear()
 
     def _revocation_policy(self, mode, *, cleanup=False):
         if not self._email_lifecycle or mode not in {
@@ -868,6 +917,14 @@ class CaptureHarness:
                 return self._revocation_policy(command["mode"])
             if not self._started or self._finished:
                 deny()
+            if op in {"lease_finish", "lease_refresh", "lease_probe"}:
+                if self._leases is None:
+                    deny()
+                if op == "lease_finish":
+                    return self._leases.finish(command["lease_handle"], command["callback_url"])
+                if op == "lease_refresh":
+                    return self._leases.refresh(command["lease_handle"])
+                return self._leases.probe(command["lease_handle"])
             if op == "profile":
                 return self._admin("profile", mode=command["mode"])
             if op == "transport_checks":
@@ -881,6 +938,27 @@ class CaptureHarness:
             row = self._actors.get(command["actor_handle"])
             if row is None:
                 deny()
+            if op == "lease_begin":
+                if (
+                    row["binding"]["run_id"] != self._run
+                    or row["recipient"] not in self._capture_aliases
+                ):
+                    deny()
+                state = self.dispatch(
+                    {"op": "issuer_state", "actor_handle": command["actor_handle"]}
+                )
+                if (
+                    state.get("ok") is not True
+                    or state.get("email_verified") is not True
+                    or type(state.get("memberships")) is not int
+                    or state["memberships"] != 0
+                ):
+                    deny()
+                _uuid(state.get("subject"))
+                _uuid(state.get("local_user_id"))
+                return self._lease_store().begin(
+                    command["actor_handle"], state["subject"], state["local_user_id"]
+                )
             if op == "contact_identity":
                 recipient = self._actors.get(command["recipient_handle"])
                 if (
@@ -1304,6 +1382,7 @@ class CaptureHarness:
         except Exception:
             failed = True
         finally:
+            self._clear_leases()
             try:
                 self._disarm_policy()
             except Exception:
@@ -1433,6 +1512,7 @@ class CaptureHarness:
                 except Exception:
                     error = True
         finally:
+            self._clear_leases()
             try:
                 self._disarm_policy()
             except Exception:

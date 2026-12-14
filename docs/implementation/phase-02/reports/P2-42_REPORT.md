@@ -287,3 +287,40 @@ also has a closed fallback projecting only fixed Node error enums and known
 repository filenames/line numbers when failure occurs before that handler.
 Nine local startup tests/11subtests pass;3POSIX cases skip on Windows. Native
 registration and the full CR matrix still need the repaired-source run.
+
+### Native805147b: verified signup prerequisites, reset preparation still failed
+
+The repaired source reached genuine email verification, post-verification
+password creation, fresh password/BFF login, two distinct native SSO/BFF cookies
+and saved unexpired bearer probes200, plus an unrelated subject200. These are
+asserted prerequisites on the executed control path, not a complete lifecycle
+receipt. The run then failed at the coarse native-reset-preparation stage before
+the carrier reported old-authority denial. The exact failing setup operation and
+whether a credential mutation was submitted are not established; no successful
+reset or all-old revocation is claimed. The bounded read-only issuer observer
+saw no listed listener/transaction exception marker; absence is not persistence
+proof. Capture cleanup/log verification passed with no findings and all exact
+disposable resources were removed. Shared services and data were untouched.
+
+Current source-bound [CI64](https://github.com/glinko/FinCopilot/actions/runs/49384514735)
+at9ea8889 passes2687Python units/600web tests/229typed sources and the hosted
+browser job (57preview tests). Its security scan retains0Critical/64High and a
+failed gate. Restricted PostgreSQL/worker was still running when recorded; no
+overall green run, final P2-42 closure or production revocation claim is made.
+
+That9ea8889 DB/worker job subsequently passed:865DB cases/81enumerated broker
+skips,946actual broker cases/zero skips, golden/clean/recovery/privacy restore,
+protected nonempty0006→p241_0057 recovery with stable financial identities/exact
+amounts/RLS/ACL and stopped-DB bounded readiness503. This closes the prior SQL
+oracle failure at its tested source. It does not prove the still-failed owned
+credential-reset/revocation flow. Security and aggregate gates remain failed.
+
+Prepared private lease/offline carriers add no application grant or credential
+engine. Two genuine same-client PKCE leases keep tokens only in private memory,
+distinguish invalid_grant from issued-but-API-denied and enforce unexpired proof,
+one-use code exchange and finite refresh budgets. The sequential old-refresh/
+held-code carrier and separate offline_scope denial carrier have local behavior
+tests only and are not yet invoked by the native reset flow. Concurrency,
+restart/outage, complete notices and the full CR matrix remain explicitly open.
+Root combined focused checks537passed/3Windows POSIX-skips/236subtests and101Node
+contract cases pass; these local results are not added to native CI counts.

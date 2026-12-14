@@ -2012,8 +2012,56 @@ WORKER_TASK_CHECK_IDENTITIES = (
     | DOMAIN_EVENT_BROKER_IDENTITIES
     | ANALYTICS_JOB_BROKER_IDENTITIES
 )
+ENTRY_CASES = {
+    "test_public_brand": (
+        "test_publications_are_distinct_from_settings_private_drafts_and_membership",
+        "test_customer_tenant_admin_and_other_management_scope_cannot_publish",
+        "test_publication_cas_concurrent_replay_and_unpublish_never_resurrect",
+        "test_concurrent_distinct_publication_requests_have_exactly_one_cas_winner",
+        "test_private_auth_binding_rechecks_policy_lifecycle_and_available_method",
+        "test_sql_private_storage_and_helpers_stay_closed_and_payload_validation_is_authoritative",
+        "test_revoked_publication_capability_cannot_reuse_old_receipt",
+        "test_newly_visible_first_publication_fences_unpublish_until_reader_commits[public]",
+        "test_newly_visible_first_publication_fences_unpublish_until_reader_commits[register]",
+    ),
+    "test_customer_enrollment": (
+        "test_open_explicit_join_replay_concurrency_and_no_financial_authority",
+        "test_closed_or_missing_invitation_never_grants[closed]",
+        "test_closed_or_missing_invitation_never_grants[invite_only]",
+        "test_only_current_verified_canonical_identity_can_join[changes0]",
+        "test_only_current_verified_canonical_identity_can_join[changes1]",
+        "test_only_current_verified_canonical_identity_can_join[changes2]",
+        "test_approval_requires_current_admin_decision_and_second_explicit_join",
+        "test_rejected_or_revoked_approval_never_grants[reject]",
+        "test_rejected_or_revoked_approval_never_grants[revoke]",
+        "test_invitation_capture_get_prefetch_contact_replay_and_revocation",
+        "test_policy_change_suspension_and_revoked_membership_cannot_resurrect",
+        "test_no_partial_membership_can_commit_without_workspace_completion",
+        "test_private_join_audit_restores_caller_tenant_and_nested_failure_rolls_back[unset]",
+        "test_private_join_audit_restores_caller_tenant_and_nested_failure_rolls_back[other_tenant]",
+        "test_private_storage_and_pre_membership_context_are_not_raw_app_writes",
+        "test_old_invitation_never_survives_expiry_revocation_or_reissue[expired]",
+        "test_old_invitation_never_survives_expiry_revocation_or_reissue[revoked]",
+        "test_old_invitation_never_survives_expiry_revocation_or_reissue[reissued]",
+        "test_capture_outage_is_truthful_and_does_not_retry_or_grant[False]",
+        "test_capture_outage_is_truthful_and_does_not_retry_or_grant[True]",
+        "test_expired_approval_and_foreign_admin_cannot_grant",
+        "test_expired_unattempted_outbox_is_explicitly_disposed_without_grant[True]",
+        "test_expired_unattempted_outbox_is_explicitly_disposed_without_grant[False]",
+        "test_delivery_interruption_preserves_committed_unknown_claim_without_resend",
+        "test_review_pages_cannot_hide_current_requests_behind_expired_prefix",
+        "test_bff_review_get_needs_current_generation_and_admin_not_origin",
+    ),
+}
+ENTRY_IDENTITIES = frozenset(
+    ("tests.backend.integration." + module, name)
+    for module, names in ENTRY_CASES.items()
+    for name in names
+)
+
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
+    | ENTRY_IDENTITIES
     | QUILTT_ORIGIN_IDENTITIES
     | PLATFORM_MANAGEMENT_IDENTITIES
     | TENANT_MEMBER_IDENTITIES
@@ -2061,6 +2109,7 @@ MINIMUM_CASES = {
     "backend-contributions": len(CONTRIBUTION_BATCH_IDENTITIES),
     "backend-rebuilds": len(REBUILD_DIAGNOSTIC_IDENTITIES),
     "backend-quiltt-origin": len(QUILTT_ORIGIN_IDENTITIES),
+    "backend-entry-checks": len(ENTRY_IDENTITIES),
     "workers-task-checks": len(WORKER_TASK_CHECK_IDENTITIES),
     "workers": 128,
     "backend-clean": 1,
@@ -2133,6 +2182,7 @@ def validate(report: Path, profile: str) -> tuple[int, int]:
     if not required <= identities:
         raise ValueError("Required invariant evidence missing")
     exact_tasks = {
+        "backend-entry-checks": ENTRY_IDENTITIES,
         "backend-contributions": CONTRIBUTION_BATCH_IDENTITIES,
         "backend-rebuilds": REBUILD_DIAGNOSTIC_IDENTITIES,
         "backend-task-checks": TASK_CHECK_IDENTITIES,

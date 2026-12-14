@@ -110,3 +110,29 @@ requires zero bind parameters. Accepted older migrations are untouched.
 Local repair checks:15frontend tests,42Python contract tests, whole-web TS and
 relevant lint/format passed.24SQL scenarios were collected only; native execution
 of this repaired revision remains required. No task completion is claimed.
+
+## Current scoped verification carrier (2026-12-14)
+
+The authorized join/audit tenant-context repair and current26SQL cases remain
+distinct from the still-unexecuted full admission browser journey. The real owned
+email carrier at805147b reached verified signup/fresh password login but stopped
+in reset preparation before open/invite/approval browser enrollment. Its resources
+and private capture were cleaned; that failed run is not P2-41 L1 acceptance.
+
+`verify-backend.py --isolated-only --entry-checks` now selects exactly the9public
+brand and26customer-enrollment cases in a fresh guarded restricted SQL fixture.
+The separate source-bound backend-entry-checks exporter requires all35identities
+with no failure/skip/substitution, while full backend/worker evidence also requires
+them. This diagnostic does not replace clean/upgrade/restore or browser/issuer
+proof. Native execution is pending. Local strict validator/export tests38passed
+with209subtests; focused selector tests also exercise actual harness control flow
+using fake Docker and are not reported as SQL executions. SQL/resource/deadline
+and nonce-owned cleanup controls are unchanged. README/evidence runbook updated.
+
+The subsequent complete9ea8889 CI DB/worker job passed865DB cases with81allowed
+broker-only skips,946real-broker cases/zero skips, clean/golden/recovery/privacy
+and protected nonempty0006→p241_0057 restore. Its26current admission SQL cases
+execute in both full collections and their source is unchanged. The actual
+email/admission browser sequence remains incomplete; a green SQL job does not
+substitute for that missing L1 journey. Security/overall CI remain failed at the
+unchanged High threshold.
