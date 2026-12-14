@@ -408,8 +408,26 @@ try {
       cookie.sameSite === "Lax" &&
       /^[a-f0-9]{64}$/.test(cookie.value),
   );
+  stage = "one-use callback replay rejection and fixed browser recovery";
   const replay = await c.newPage();
-  require(callback && (await replay.goto(callback)).status() === 401);
+  require(callback);
+  const replayPage = await replay.goto(callback);
+  require(replayPage.status() === 200 && replay.url() === origin + "/login?auth=retry");
+  const rejectedRequest = replayPage.request().redirectedFrom();
+  require(rejectedRequest?.url() === callback);
+  const rejectedResponse = await rejectedRequest.response();
+  const rejectedHeaders = await rejectedResponse.allHeaders();
+  require(rejectedResponse.status() === 303);
+  require(rejectedHeaders.location === origin + "/login?auth=retry");
+  require(rejectedHeaders["cache-control"] === "no-store" && rejectedHeaders["referrer-policy"] === "no-referrer");
+  require((await replay.getByRole("status").textContent()).includes("Start sign-in again."));
+  const replaySession = await session(replay);
+  require(replaySession.user.id === initial.user.id && replaySession.session_generation === initial.session_generation && replaySession.csrf_token === initial.csrf_token && replaySession.active_tenant === null);
+  const replayCookies = await c.cookies(origin);
+  require(replayCookies.find((item) => item.name === "fc_session")?.value === cookie.value);
+  require(!replayCookies.some((item) => item.name === "fc_login"));
+  const replayUrl = new URL(callback);
+  require((await api(replay, replayUrl.pathname + replayUrl.search)).status === 401);
   await replay.close();
   stage = "explicit synthetic enrollment control";
   control("enroll");
