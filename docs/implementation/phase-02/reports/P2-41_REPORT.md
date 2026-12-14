@@ -44,3 +44,45 @@ same-head restore quarantine. Full source-bound receipt custody and failed
 attempts are in [P2-15](P2-15_REPORT.md). Those receipts prove only the listed
 minimum slice here. **P2-41 remains partial in_progress**; no full-step acceptance,
 UI/enrollment/management completion or phase approval is asserted.
+
+## Authorized public customer enrollment continuation — 2026-12-14
+
+Current whole-step status: in_progress, not completed by the earlier ADR-027
+foundation subset. Batch base71eefd0; same integration branch as P2-40. The earlier
+source-bound partial evidence above is retained unchanged.
+
+Implemented additive0057 customer-only policies closed/invite/approval/open,
+fresh signed OIDC contact proof+canonical issuer/subject binding, current published
+policy, explicit terms/privacy version/digest confirmation, CAS/idempotency,
+transaction-bound proof context, and deferred no-half-provision commit guard.
+Membership is fixed tenant_user and existing owned-workspace creation runs in the
+same transaction. Existing deactivated membership cannot be reactivated by joining.
+Pending approval grants no membership or source rights; a new explicit bounded
+request can resume eligible expired/rejected attempts, never revoked authority.
+
+Invitations are contact/purpose/tenant bound random256-bit capabilities,10-minute
+L1 lifetime, hashes plus independently encrypted capture-only outbox. GET never
+consumes; no raw contact/link/token is returned by ordinary APIs. Unknown delivery
+is not retried. Expired unused ciphertext requires the bounded explicit disposal
+operation; logical expiry does not claim automatic physical erasure. An independent
+private operator file activates enrollment; default is unavailable and no real
+sender/public inbox is configured. Exact terms/privacy text lives in
+`enrollment_documents.py`; human financial review/marketing/banking consent remain
+separate, and existing customer agreement acceptance remains its own action.
+
+A real25-row offset page fixes the initially discovered expired-prefix queue gap.
+Administration retains selected-tenant current admin/CSRF/generation checks and
+customer-only decisions. New UI is mounted in organization settings; explicit
+confirmation, recipient clearing, uncertain-write recovery and stale-scope masking
+reuse existing controls. Browser join uses private session intent, no caller-selected
+tenant binding. Current SQL22cases are collected only; agent40unit cases pass.
+New admin UI and incumbent member regression33tests pass. Native RLS/concurrency/
+provisioning/delivery/expiry negatives, actual join/approval/invite browser journeys
+and final complete regression are still pending. Source-bound completion is not
+claimed from generated code or collection.
+
+Documentation impact: generated API/client, customer enrollment runbook, protected
+key/capture lifecycle and access-control/threat-model updates required. No schema
+reset, legacy acceptance backfill, source consent, financial visibility, production
+retention or external delivery is authorized. Preserve0057 receipt history on
+forward-fix; optional activation can be disabled without transferring any data.

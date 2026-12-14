@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fincopilot_api.contracts import ApiModel
 from fincopilot_api.database import session_scope
 from fincopilot_api.identity import Principal
+from fincopilot_api.oidc import AuthenticationFailure, ProviderUnavailable
 from fincopilot_api.sessions import SESSION_COOKIE, Sessions, opaque_value
 from fincopilot_api.tenancy import (
     TenantAccessDenied,
@@ -130,7 +131,27 @@ async def locked_session(
                     "token"
                 ) != request.state.auth_session.get("token"):
                     raise HTTPException(401)
+
+            async def issuer_current() -> None:
+                if not request.app.state.settings.sandbox_credential_revocation:
+                    return
+                token = data.get("token")
+                if not isinstance(token, str):
+                    raise HTTPException(401)
+                try:
+                    current = await request.app.state.oidc.access(token)
+                    if current.token_id != data["jti"]:
+                        raise AuthenticationFailure
+                except AuthenticationFailure:
+                    raise HTTPException(401) from None
+                except ProviderUnavailable:
+                    raise HTTPException(503) from None
+
+            await issuer_current()
             yield LockedSession(database, store, str(cookie), raw, data)
+            # Recheck before committing a protected browser transaction. An
+            # issuer failure rolls back this app transaction, without fallback.
+            await issuer_current()
 
 
 def generation_matches(data: dict[str, Any], value: str) -> None:

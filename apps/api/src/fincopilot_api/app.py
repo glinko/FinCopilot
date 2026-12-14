@@ -4,6 +4,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+from pydantic import SecretStr
 from redis.asyncio import BlockingConnectionPool, Redis
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.exceptions import HTTPException
@@ -19,6 +20,7 @@ from fincopilot_api.business_projection_routes import (
 )
 from fincopilot_api.connection_routes import router as connection_router
 from fincopilot_api.connector_routes import router as connector_router
+from fincopilot_api.customer_enrollment_routes import router as customer_enrollment_router
 from fincopilot_api.database import create_database
 from fincopilot_api.errors import (
     ErrorBoundaryMiddleware,
@@ -39,6 +41,7 @@ from fincopilot_api.privacy_lifecycle_routes import router as privacy_lifecycle_
 from fincopilot_api.privacy_routes import router as privacy_router
 from fincopilot_api.privacy_storage import PrivacyUnavailable
 from fincopilot_api.privacy_worker_guard import PrivacySession
+from fincopilot_api.public_brand_routes import router as public_brand_router
 from fincopilot_api.recipient_analytics_routes import router as recipient_analytics_router
 from fincopilot_api.relationship_routes import router as relationship_router
 from fincopilot_api.routes import router
@@ -78,6 +81,8 @@ def base_app() -> FastAPI:
     app.include_router(tenant_router)
     app.include_router(tenant_member_router)
     app.include_router(management_router)
+    app.include_router(public_brand_router)
+    app.include_router(customer_enrollment_router)
     app.include_router(portal_router)
     app.include_router(presentation_router)
     app.include_router(synthetic_router)
@@ -115,6 +120,28 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        enrollment_control = None
+        checked_connector_config = None
+        if settings.customer_enrollment_control_file is not None:
+            from fincopilot_api.customer_enrollment_config import load_enrollment_control
+
+            forbidden_keys: tuple[SecretStr, ...] = (
+                settings.session_encryption_key,
+                settings.oidc_client_secret,
+            )
+            if settings.sandbox_connector_file is not None:
+                from fincopilot_api.sandbox_connector import load_connector_config
+
+                checked_connector_config = load_connector_config(settings.sandbox_connector_file)
+                forbidden_keys += (
+                    checked_connector_config.vault_key,
+                    checked_connector_config.cleanup_key,
+                    checked_connector_config.provider.api_key,
+                )
+            # Validate private activation before allocating DB/cache/HTTP clients.
+            enrollment_control = load_enrollment_control(
+                settings.customer_enrollment_control_file, settings, forbidden_keys=forbidden_keys
+            )
         engine = create_database(settings)
         cache = Redis.from_pool(
             BlockingConnectionPool.from_url(
@@ -148,6 +175,7 @@ def create_app(
                 app.state.sessions, load_webhook_config(settings.webhook_config_file)
             )
         app.state.sandbox_connector = None
+        app.state.customer_enrollment = None
         connector_task = None
         if settings.sandbox_connector_file is not None:
             import asyncio
@@ -159,7 +187,7 @@ def create_app(
 
             app.state.sandbox_connector = SandboxConnector(
                 app.state.sessions,
-                load_connector_config(settings.sandbox_connector_file),
+                checked_connector_config or load_connector_config(settings.sandbox_connector_file),
             )
             if settings.session_encryption_key in (
                 app.state.sandbox_connector.config.vault_key,
@@ -168,6 +196,12 @@ def create_app(
                 raise ValueError("Independent Connector vault key required")
             await app.state.sandbox_connector.tick()
             connector_task = asyncio.create_task(app.state.sandbox_connector.run())
+        if enrollment_control is not None:
+            from fincopilot_api.customer_enrollment import EnrollmentService
+
+            app.state.customer_enrollment = EnrollmentService(
+                enrollment_control.master_key, enrollment_control.run_id, settings.app_origin
+            )
         monitor = MetricsServer(telemetry, metrics_config)
         app.state.metrics_server = monitor
         try:

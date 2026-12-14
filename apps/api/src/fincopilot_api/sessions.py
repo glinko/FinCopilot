@@ -1,4 +1,5 @@
 """Opaque browser credentials; encrypted bounded server records and local revocation."""
+
 import base64
 import hashlib
 import hmac
@@ -6,7 +7,7 @@ import json
 import re
 import secrets
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from cryptography.fernet import Fernet, InvalidToken
 from fastapi import HTTPException, Request
@@ -17,12 +18,27 @@ from fincopilot_api.identity import Principal, principal_for_identity
 from fincopilot_api.oidc import OIDC, AccessIdentity, AuthenticationFailure, ProviderUnavailable
 from fincopilot_api.settings import Settings
 
+if TYPE_CHECKING:
+    from fincopilot_api.public_brand import AuthBrandBinding
+
 SESSION_COOKIE = "fc_session"
 TRANSACTION_COOKIE = "fc_login"
-SAFE_RETURNS = frozenset({
-    "/today", "/understand", "/future", "/review", "/journey", "/ask-ai", "/accounts",
-    "/roadmap/", "/settings", "/settings/workspace", "/settings/privacy", "/onboarding",
-})
+SAFE_RETURNS = frozenset(
+    {
+        "/today",
+        "/understand",
+        "/future",
+        "/review",
+        "/journey",
+        "/ask-ai",
+        "/accounts",
+        "/roadmap/",
+        "/settings",
+        "/settings/workspace",
+        "/settings/privacy",
+        "/onboarding",
+    }
+)
 
 
 def opaque_value(value: str | None) -> bool:
@@ -33,7 +49,11 @@ class Sessions:
     def __init__(self, settings: Settings, cache: Redis) -> None:
         self.settings = settings
         self.cache = cache
-        self.cipher = Fernet(base64.urlsafe_b64encode(bytes.fromhex(settings.session_encryption_key.get_secret_value())))
+        self.cipher = Fernet(
+            base64.urlsafe_b64encode(
+                bytes.fromhex(settings.session_encryption_key.get_secret_value())
+            )
+        )
         self.prefix = "fc:" + settings.instance_id + ":auth:"
 
     def key(self, kind: str, value: str) -> str:
@@ -70,48 +90,95 @@ class Sessions:
         raw = json.dumps(data, separators=(",", ":")).encode()
         if len(raw) > 16384:
             raise AuthenticationFailure
-        return bool(await self.cache.eval(
-            "if redis.call('GET',KEYS[1])~=ARGV[1] then return 0 end; "
-            "if redis.call('PTTL',KEYS[1])<=0 then return 0 end; "
-            "redis.call('SET',KEYS[1],ARGV[2],'XX','KEEPTTL'); return 1",
-            1, self.key("session", cookie), expected, self.cipher.encrypt(raw),
-        ))
+        return bool(
+            await self.cache.eval(
+                "if redis.call('GET',KEYS[1])~=ARGV[1] then return 0 end; "
+                "if redis.call('PTTL',KEYS[1])<=0 then return 0 end; "
+                "redis.call('SET',KEYS[1],ARGV[2],'XX','KEEPTTL'); return 1",
+                1,
+                self.key("session", cookie),
+                expected,
+                self.cipher.encrypt(raw),
+            )
+        )
 
-    async def begin(self, return_to: str, host: str) -> tuple[str, str, str, str]:
+    async def begin(
+        self, return_to: str, host: str, *, auth_brand: "AuthBrandBinding | None" = None
+    ) -> tuple[str, str, str, str]:
         if return_to not in SAFE_RETURNS:
             raise AuthenticationFailure
         # Static Lua provides an atomic expiring limit, with no caller code/input.
         limiter = self.key("login-rate", host)
         count = await self.cache.eval(
             "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n",
-            1, limiter,
+            1,
+            limiter,
         )
         if int(count) > 30:
             raise HTTPException(429)
         state, nonce, verifier, browser = (secrets.token_hex(32) for _ in range(4))
-        await self.put("login", state, {"nonce": nonce, "verifier": verifier,
-                       "return_to": return_to, "browser_hash": hashlib.sha256(browser.encode()).hexdigest()}, 300)
+        data: dict[str, Any] = {
+            "nonce": nonce,
+            "verifier": verifier,
+            "return_to": return_to,
+            "browser_hash": hashlib.sha256(browser.encode()).hexdigest(),
+        }
+        if auth_brand is not None:
+            from fincopilot_api.public_brand import AuthBrandBinding
+
+            data["auth_brand"] = AuthBrandBinding.model_validate(
+                auth_brand.model_dump()
+            ).model_dump(mode="json")
+        await self.put("login", state, data, 300)
         return state, nonce, verifier, browser
 
     async def consume(self, state: str, browser: str | None) -> dict[str, Any]:
         if not opaque_value(state) or not opaque_value(browser):
             raise AuthenticationFailure
         data = await self.get("login", state, consume=True)
-        if not data or not hmac.compare_digest(str(data.get("browser_hash", "")), hashlib.sha256(str(browser).encode()).hexdigest()):
+        if not data or not hmac.compare_digest(
+            str(data.get("browser_hash", "")), hashlib.sha256(str(browser).encode()).hexdigest()
+        ):
             raise AuthenticationFailure
-        if (data.get("return_to") not in SAFE_RETURNS or not opaque_value(data.get("nonce"))
-                or not opaque_value(data.get("verifier"))):
+        if (
+            data.get("return_to") not in SAFE_RETURNS
+            or not opaque_value(data.get("nonce"))
+            or not opaque_value(data.get("verifier"))
+        ):
             raise AuthenticationFailure
+        if "auth_brand" in data:
+            from fincopilot_api.public_brand import AuthBrandBinding
+
+            try:
+                AuthBrandBinding.model_validate(data["auth_brand"])
+            except ValueError:
+                raise AuthenticationFailure from None
+            if "privacy_action" in data:
+                raise AuthenticationFailure
         return data
 
-    async def create(self, token: str, identity: AccessIdentity) -> tuple[str, int]:
+    async def create(
+        self, token: str, identity: AccessIdentity, *, auth_brand: "AuthBrandBinding | None" = None
+    ) -> tuple[str, int]:
         ttl = min(300, identity.expires_at - int(time.time()))
         if ttl < 1:
             raise AuthenticationFailure
         cookie = secrets.token_hex(32)
-        await self.put("session", cookie, {"token": token, "csrf": secrets.token_hex(32),
-                       "jti": identity.token_id, "expires_at": identity.expires_at,
-                       "generation": secrets.token_hex(32), "active_tenant": None}, ttl)
+        data = {
+            "token": token,
+            "csrf": secrets.token_hex(32),
+            "jti": identity.token_id,
+            "expires_at": identity.expires_at,
+            "generation": secrets.token_hex(32),
+            "active_tenant": None,
+        }
+        if auth_brand is not None:
+            from fincopilot_api.public_brand import AuthBrandBinding
+
+            data["auth_brand"] = AuthBrandBinding.model_validate(
+                auth_brand.model_dump()
+            ).model_dump(mode="json")
+        await self.put("session", cookie, data, ttl)
         return cookie, ttl
 
     async def revoked(self, token_id: str) -> bool:
@@ -119,9 +186,13 @@ class Sessions:
 
     def check_csrf(self, request: Request, data: dict[str, Any]) -> None:
         values = request.headers.getlist("x-csrf-token")
-        if (request.headers.get("origin") != self.settings.app_origin or len(values) != 1
-                or not opaque_value(values[0]) or not opaque_value(data.get("csrf"))
-                or not hmac.compare_digest(values[0], data["csrf"])):
+        if (
+            request.headers.get("origin") != self.settings.app_origin
+            or len(values) != 1
+            or not opaque_value(values[0])
+            or not opaque_value(data.get("csrf"))
+            or not hmac.compare_digest(values[0], data["csrf"])
+        ):
             raise HTTPException(403)
         if request.headers.get("sec-fetch-site") not in {None, "same-origin"}:
             raise HTTPException(403)
@@ -152,8 +223,13 @@ async def require_principal(request: Request) -> Principal:
             if not opaque_value(cookie):
                 raise AuthenticationFailure
             record = await sessions.get("session", str(cookie))
-            if (not record or type(record.get("expires_at")) is not int or record["expires_at"] <= time.time()
-                    or not opaque_value(record.get("generation")) or "active_tenant" not in record):
+            if (
+                not record
+                or type(record.get("expires_at")) is not int
+                or record["expires_at"] <= time.time()
+                or not opaque_value(record.get("generation"))
+                or "active_tenant" not in record
+            ):
                 raise AuthenticationFailure
             stored_token = record.get("token")
             if not isinstance(stored_token, str):
@@ -165,7 +241,9 @@ async def require_principal(request: Request) -> Principal:
         if await sessions.revoked(identity.token_id):
             raise AuthenticationFailure
         async with session_scope(request.app.state.sessions) as database:
-            principal = await principal_for_identity(database, identity.issuer, identity.subject, identity.email)
+            principal = await principal_for_identity(
+                database, identity.issuer, identity.subject, identity.email
+            )
         request.state.auth_session = record
         request.state.auth_identity = identity
         return principal

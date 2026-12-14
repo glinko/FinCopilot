@@ -1,0 +1,39 @@
+"""Versioned synthetic-preview terms; no bank or staff-analysis consent implied."""
+
+import hashlib
+from typing import Literal
+
+from fincopilot_api.contracts import ApiModel
+
+
+class EnrollmentDocument(ApiModel):
+    kind: Literal["terms", "privacy"]
+    version: Literal[1] = 1
+    content: str
+    digest: str
+
+
+def document(kind: Literal["terms", "privacy"]) -> EnrollmentDocument:
+    content = {
+        "terms": (
+            "FinCopilot development preview uses synthetic financial records only. "
+            "It provides financial information and decision support, not banking, "
+            "payments, tax filing or investment execution. Creating an identity "
+            "does not join an organization. Joining creates only customer membership "
+            "and your own empty workspace. Bank access, data processing and human "
+            "financial review require their separate applicable permissions and consent."
+        ),
+        "privacy": (
+            "The preview associates your verified identity with explicit organization "
+            "membership. It records the version of the terms and privacy notice you "
+            "confirm. Organization membership does not reveal other customers' "
+            "accounts or transactions. Contact verification, invitations and account "
+            "recovery are separate from financial-data consent. Use only synthetic "
+            "records. Privacy and permissions settings provide the available consent "
+            "and data-lifecycle controls; no external delivery or production readiness "
+            "is promised by this preview."
+        ),
+    }[kind]
+    return EnrollmentDocument(
+        kind=kind, content=content, digest=hashlib.sha256(content.encode("utf-8")).hexdigest()
+    )

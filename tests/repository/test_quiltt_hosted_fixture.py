@@ -1,5 +1,6 @@
 """Deterministic private custody/cleanup tests; no provider requests or services."""
 
+import builtins
 import importlib.util
 import io
 import json
@@ -11,6 +12,8 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import Mock, patch
 from uuid import uuid4
+
+import httpx2 as httpx
 
 SPEC = importlib.util.spec_from_file_location(
     "quiltt_hosted_fixture",
@@ -393,14 +396,219 @@ class HostedCleanupTransportTests(unittest.TestCase):
         port = H.ProfileCleanupPort(intake()["api_key"], "env_synthetic", opener=opener)
         self.assertEqual(port.get(uuid4()), (404, None))
         self.assertTrue(body.closed)
-        with patch.object(H.urllib.request, "build_opener") as build:
-            H.ProfileCleanupPort(intake()["api_key"], "env_synthetic")
-        handlers = build.call_args.args
-        self.assertEqual(handlers[0].proxies, {})
-        self.assertIsInstance(handlers[1], H.NoRedirect)
-        self.assertIsNone(
-            handlers[1].redirect_request(None, None, 302, None, None, "https://foreign.invalid")
+        # The new default has actual transport checks below; caller-supplied
+        # urllib openers and their unread HTTPError bodies stay compatible.
+
+    def default_transport(self, respond):
+        original = httpx.Client
+        clients = []
+        requests = []
+
+        def dispatch(request):
+            requests.append(request)
+            return respond(request)
+
+        def construct(**kwargs):
+            self.assertEqual(
+                kwargs,
+                {"timeout": 12, "trust_env": False, "follow_redirects": False, "verify": True},
+            )
+            client = original(transport=httpx.MockTransport(dispatch), **kwargs)
+            clients.append(client)
+            return client
+
+        return patch.object(httpx, "Client", side_effect=construct), clients, requests
+
+    def test_default_construction_and_custody_import_do_not_import_network_dependency(self):
+        original = builtins.__import__
+
+        def unavailable(name, *args, **kwargs):
+            if name == "httpx2":
+                raise AssertionError("Private intake must not import a network dependency")
+            return original(name, *args, **kwargs)
+
+        with patch.object(builtins, "__import__", side_effect=unavailable):
+            spec = importlib.util.spec_from_file_location("stdlib_only_custody", SPEC.origin)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            self.assertEqual(module.intake(intake()), intake())
+            port = module.ProfileCleanupPort(intake()["api_key"], "env_synthetic")
+            self.assertEqual(repr(port), "ProfileCleanupPort(sandbox, private)")
+
+    def test_default_httpx_wire_uses_fixed_hosts_version_and_closes_each_client(self):
+        identity = str(uuid4())
+
+        def respond(request):
+            if request.method == "POST":
+                return httpx.Response(
+                    200,
+                    json={
+                        "apiVersion": "2026-04-01",
+                        "environment": {"id": "env_synthetic", "mode": "SANDBOX"},
+                    },
+                    headers={"Quiltt-Version": "2026-04-01"},
+                )
+            if request.method == "GET":
+                return httpx.Response(
+                    200,
+                    json={"uuid": identity, "id": "p_synthetic"},
+                    headers={"Quiltt-Version": "2026-04-01"},
+                )
+            return httpx.Response(204, headers={"Quiltt-Version": "2026-04-01"})
+
+        context, clients, requests = self.default_transport(respond)
+        with context:
+            port = H.ProfileCleanupPort(intake()["api_key"], "env_synthetic")
+            port.verify_environment()
+            self.assertEqual(port.get(identity), (200, "p_synthetic"))
+            self.assertEqual(port.delete(identity), 204)
+        self.assertEqual(
+            [(r.method, str(r.url)) for r in requests],
+            [
+                ("POST", "https://auth.quiltt.io/v1/introspect/api_key"),
+                ("GET", "https://api.quiltt.io/v1/profiles/" + identity),
+                ("DELETE", "https://api.quiltt.io/v1/profiles/" + identity),
+            ],
         )
+        self.assertEqual(len(clients), 3)
+        self.assertTrue(all(client.is_closed for client in clients))
+        for request in requests:
+            self.assertEqual(request.headers["authorization"], "Bearer " + intake()["api_key"])
+            self.assertEqual(request.headers["Quiltt-Version"], "2026-04-01")
+            self.assertEqual(request.headers["accept"], "application/json")
+            self.assertFalse(request.url.query)
+
+    def test_default_redirect_and_403_preserve_status_without_reading_error_body(self):
+        class ForbiddenBody(httpx.SyncByteStream):
+            closed = False
+
+            def __iter__(self):
+                raise AssertionError("Error body must not be read")
+
+            def close(self):
+                self.closed = True
+
+        for status in (301, 302, 307, 403, 404, 429, 500):
+            with self.subTest(status=status):
+                body = ForbiddenBody()
+                context, clients, requests = self.default_transport(
+                    lambda request: httpx.Response(
+                        status,
+                        stream=body,
+                        headers={"location": "https://foreign.invalid/private"},
+                    )
+                )
+                with context:
+                    port = H.ProfileCleanupPort(intake()["api_key"], "env_synthetic")
+                    self.assertEqual(port.get(uuid4()), (status, None))
+                self.assertEqual(len(requests), 1)
+                self.assertTrue(body.closed and clients[0].is_closed)
+
+    def test_default_environment_error_is_closed_and_never_read(self):
+        class ForbiddenBody(httpx.SyncByteStream):
+            closed = False
+
+            def __iter__(self):
+                raise AssertionError("Private response body must not be read")
+
+            def close(self):
+                self.closed = True
+
+        body = ForbiddenBody()
+        context, clients, requests = self.default_transport(
+            lambda request: httpx.Response(403, stream=body)
+        )
+        with context:
+            port = H.ProfileCleanupPort(intake()["api_key"], "env_synthetic")
+            with self.assertRaises(H.FixtureFailure) as caught:
+                port.verify_environment()
+        self.assertEqual(str(caught.exception), "Hosted cleanup unavailable")
+        self.assertEqual(len(requests), 1)
+        self.assertTrue(body.closed and clients[0].is_closed)
+
+    def test_default_body_bound_stops_stream_and_exact_limit_remains_valid(self):
+        class Body(httpx.SyncByteStream):
+            chunks = 0
+            closed = False
+
+            def __iter__(self):
+                for chunk in (b" " * (H.LIMIT + 1), b"must-not-read"):
+                    self.chunks += 1
+                    yield chunk
+
+            def close(self):
+                self.closed = True
+
+        body = Body()
+        context, clients, _ = self.default_transport(
+            lambda request: httpx.Response(
+                200, stream=body, headers={"Quiltt-Version": "2026-04-01"}
+            )
+        )
+        with context:
+            port = H.ProfileCleanupPort(intake()["api_key"], "env_synthetic")
+            with self.assertRaises(H.FixtureFailure):
+                port.get(uuid4())
+        self.assertEqual(body.chunks, 1)
+        self.assertTrue(body.closed and clients[0].is_closed)
+        identity = str(uuid4())
+        raw = json.dumps({"uuid": identity, "id": "p_synthetic"}).encode()
+        raw += b" " * (H.LIMIT - len(raw))
+        context, clients, _ = self.default_transport(
+            lambda request: httpx.Response(
+                200, content=raw, headers={"Quiltt-Version": "2026-04-01"}
+            )
+        )
+        with context:
+            port = H.ProfileCleanupPort(intake()["api_key"], "env_synthetic")
+            self.assertEqual(port.get(identity), (200, "p_synthetic"))
+        self.assertTrue(clients[0].is_closed)
+
+    def test_default_connection_failure_closes_client_and_has_no_raw_error(self):
+        def fail(request):
+            raise httpx.ConnectError("synthetic-private-token-marker")
+
+        context, clients, requests = self.default_transport(fail)
+        with context:
+            port = H.ProfileCleanupPort(intake()["api_key"], "env_synthetic")
+            with self.assertRaises(H.FixtureFailure) as caught:
+                port.get(uuid4())
+        self.assertEqual(str(caught.exception), "Hosted cleanup unavailable")
+        self.assertIsNone(caught.exception.__cause__)
+        self.assertEqual(len(requests), 1)
+        self.assertTrue(clients[0].is_closed)
+
+    def test_default_transport_preserves_response_version_fence(self):
+        identity = str(uuid4())
+        for version in (None, "future"):
+            with self.subTest(version=version):
+                context, clients, requests = self.default_transport(
+                    lambda request: httpx.Response(
+                        200,
+                        json={"uuid": identity, "id": "p_synthetic"},
+                        headers={} if version is None else {"Quiltt-Version": version},
+                    )
+                )
+                with context:
+                    port = H.ProfileCleanupPort(intake()["api_key"], "env_synthetic")
+                    with self.assertRaises(H.FixtureFailure):
+                        port.get(identity)
+                self.assertTrue(clients[0].is_closed)
+                self.assertEqual(len(requests), 1)
+
+    def test_default_adapter_rejects_arbitrary_hosts_queries_and_methods_before_client(self):
+        for method, url in (
+            ("GET", "http://api.quiltt.io/v1/profiles/" + str(uuid4())),
+            ("GET", "https://foreign.invalid/v1/profiles/" + str(uuid4())),
+            ("POST", "https://api.quiltt.io/v1/profiles/" + str(uuid4())),
+            ("GET", "https://api.quiltt.io/v1/profiles/" + str(uuid4()) + "?next=foreign"),
+            ("GET", "https://api.quiltt.io/v1/profiles/" + str(uuid4()) + "#private"),
+        ):
+            with self.subTest(method=method, url=url), patch.object(httpx, "Client") as client:
+                request = H.urllib.request.Request(url, method=method)
+                with self.assertRaises(H.FixtureFailure):
+                    H.HttpxOpener().open(request, timeout=12)
+                client.assert_not_called()
 
     def test_production_or_wrong_environment_cannot_authorize_cleanup(self):
         for environment in (

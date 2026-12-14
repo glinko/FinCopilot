@@ -67,6 +67,7 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=builder --chown=node:node /app/apps/web/.next/standalone /app
 COPY --from=builder --chown=node:node /app/apps/web/.next/static /app/apps/web/.next/static
+COPY --from=builder --chown=node:node /app/apps/web/public /app/apps/web/public
 WORKDIR /app/apps/web
 USER node
 EXPOSE 3000

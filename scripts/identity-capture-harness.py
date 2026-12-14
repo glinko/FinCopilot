@@ -6,6 +6,7 @@ travels only through private process/socket pipes, never configuration files.
 """
 
 import hmac
+import importlib.util
 import json
 import os
 import re
@@ -106,7 +107,9 @@ def _uuid(value):
         deny()
 
 
-def validate_command(value):
+def validate_command(value, *, email_lifecycle=False):
+    if type(email_lifecycle) is not bool:
+        deny()
     fields = {
         "begin": set(),
         "register": {"actor_handle", "purpose"},
@@ -118,6 +121,10 @@ def validate_command(value):
         "remaining_checks": set(),
         "finish": set(),
     }
+    if email_lifecycle:
+        fields["advance"] = {"actor_handle", "purpose"}
+        fields["revocation_snapshot"] = {"actor_handle", "cookie"}
+        fields["revocation_probe"] = {"credential_handle"}
     if (
         not isinstance(value, dict)
         or not isinstance(value.get("op"), str)
@@ -128,11 +135,23 @@ def validate_command(value):
     required = allowed - ({"consume"} if value["op"] == "read" else set())
     if not required <= value.keys() or not value.keys() <= allowed:
         deny()
-    for name in ("actor_handle", "request_id"):
+    for name in ("actor_handle", "request_id", "credential_handle"):
         if name in value:
             _uuid(value[name])
-    if "purpose" in value and value["purpose"] != "email_verification":
+    if "cookie" in value and (
+        type(value["cookie"]) is not str or re.fullmatch(r"[a-f0-9]{64}", value["cookie"]) is None
+    ):
         deny()
+    if "purpose" in value:
+        purposes = {"email_verification"}
+        if email_lifecycle:
+            purposes = (
+                {"password_recovery", "security_notice"}
+                if value["op"] == "advance"
+                else {"email_verification", "contact_change"}
+            )
+        if value["purpose"] not in purposes:
+            deny()
     if "mode" in value and value["mode"] not in {"normal", "expiry"}:
         deny()
     if "consume" in value and type(value["consume"]) is not bool:
@@ -394,7 +413,11 @@ class CaptureHarness:
         env_file,
         docker,
         ownership,
+        email_lifecycle=False,
     ):
+        if type(email_lifecycle) is not bool:
+            deny()
+        self._email_lifecycle = email_lifecycle
         self.root, self.private = Path(root), Path(private)
         self.project, self.nonce, self.image_id = project, nonce, image_id
         self.fingerprint, self.values = fingerprint, values
@@ -421,6 +444,7 @@ class CaptureHarness:
         self.logs_verified = False
         self.log_failure_category = "none"
         self._log_findings = set()
+        self._revocation = None
 
     def _docker(self, *args, stdin=None, timeout=20):
         try:
@@ -519,6 +543,32 @@ class CaptureHarness:
             deny()
         return result
 
+    def _revocation_store(self):
+        if self._revocation is None:
+            spec = importlib.util.spec_from_file_location(
+                "owned_credential_revocation",
+                self.root / "scripts/credential-revocation-fixture.py",
+            )
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+
+            def execute(command):
+                self._guard()
+                return json.loads(
+                    self._compose(
+                        "exec",
+                        "-T",
+                        "api",
+                        "python",
+                        "-c",
+                        module.CLIENT,
+                        stdin=json.dumps({**command, "instance_id": self.nonce}),
+                    )
+                )
+
+            self._revocation = module.RevocationSnapshots(execute)
+        return self._revocation
+
     def _begin(self):
         if self._started or self._finished:
             deny()
@@ -558,6 +608,7 @@ class CaptureHarness:
             "authority": self._authority,
             "smtp_username": self._smtp_user,
             "smtp_password": self._smtp_password,
+            "email_lifecycle": self._email_lifecycle,
         }
         clean = {key: os.environ[key] for key in ("HOME", "PATH", "TERM") if key in os.environ}
         self.process = subprocess.Popen(
@@ -617,7 +668,12 @@ class CaptureHarness:
         ).strip()
         _uuid(tenant)
         result = {}
-        for name in ("primary", "resend", "cross_browser", "expiry"):
+        names = (
+            ("primary", "replacement")
+            if self._email_lifecycle
+            else ("primary", "resend", "cross_browser", "expiry")
+        )
+        for name in names:
             actor = str(uuid4())
             alias = "owned-" + uuid4().hex + "@example.invalid"
             binding = {
@@ -638,6 +694,11 @@ class CaptureHarness:
                 "recipient": alias,
                 "binding": binding,
             }
+            if name == "replacement":
+                primary = self._actors[result["primary"]["actor_handle"]]
+                row["username"] = primary["username"]
+                binding["actor_id"] = primary["binding"]["actor_id"]
+                binding["purpose"] = "contact_change"
             self._actors[actor] = row
             self._capture_aliases.add(alias)
             result[name] = {key: row[key] for key in ("actor_handle", "username", "recipient")}
@@ -653,7 +714,7 @@ class CaptureHarness:
 
     def dispatch(self, command):
         try:
-            command = validate_command(command)
+            command = validate_command(command, email_lifecycle=self._email_lifecycle)
             op = command["op"]
             self._guard()
             if op == "begin":
@@ -668,13 +729,55 @@ class CaptureHarness:
                 return self._transport_checks()
             if op == "remaining_checks":
                 return self._remaining_checks()
+            if op == "revocation_probe":
+                if self._revocation is None:
+                    deny()
+                return self._revocation.probe(command["credential_handle"])
             row = self._actors.get(command["actor_handle"])
             if row is None:
                 deny()
+            if op == "revocation_snapshot":
+                state = self.dispatch(
+                    {"op": "issuer_state", "actor_handle": command["actor_handle"]}
+                )
+                if (
+                    state.get("ok") is not True
+                    or state.get("email_verified") is not True
+                    or state.get("local_user_id") is None
+                ):
+                    deny()
+                return self._revocation_store().snapshot(
+                    command["actor_handle"],
+                    command["cookie"],
+                    state["subject"],
+                    state["local_user_id"],
+                )
             binding = row["binding"]
             payload = {"authority": self._authority, "binding": binding}
             if op == "register":
+                if command["purpose"] != binding["purpose"]:
+                    deny()
                 return self._control({"op": "register", **payload, "recipient": row["recipient"]})
+            if op == "advance":
+                next_binding = {
+                    **binding,
+                    "purpose": command["purpose"],
+                    "attempt_id": str(uuid4()),
+                    "generation": str(uuid4()),
+                    "issued_at": datetime.now(timezone.utc).isoformat(),
+                }
+                reply = self._control(
+                    {
+                        "op": "advance",
+                        **payload,
+                        "next_binding": next_binding,
+                        "recipient": row["recipient"],
+                    }
+                )
+                if reply != {"ok": True}:
+                    deny()
+                row["binding"] = next_binding
+                return {"ok": True}
             if op == "captures":
                 return self._control({"op": "status", **payload})
             if op == "read":
@@ -1021,6 +1124,8 @@ class CaptureHarness:
         }
 
     def finish(self):
+        if self._revocation is not None:
+            self._revocation.clear()
         if self._finished:
             return {"ok": True, "cleanup_verified": self.cleanup_verified}
         self._guard()
@@ -1111,7 +1216,9 @@ class CaptureHarness:
             + repr(str(path))
             + "),Path("
             + repr(str(key))
-            + "),value)\nexcept Exception:result={'ok':False,'error':'capture_unavailable'}\nprint(json.dumps(result,ensure_ascii=False))\n"
+            + "),value,email_lifecycle="
+            + repr(self._email_lifecycle)
+            + ")\nexcept Exception:result={'ok':False,'error':'capture_unavailable'}\nprint(json.dumps(result,ensure_ascii=False))\n"
         )
         _write_private(wrapper, source)
         self._private_inodes[wrapper] = wrapper.lstat().st_ino
@@ -1160,13 +1267,13 @@ class CaptureHarness:
         return result
 
 
-def client(socket_path, authority_file, command):
+def client(socket_path, authority_file, command, *, email_lifecycle=False):
     _private(socket_path.parent, 0o700)
     if not stat.S_ISSOCK(_private(socket_path, 0o600).st_mode) or not stat.S_ISREG(
         _private(authority_file, 0o600).st_mode
     ):
         deny()
-    command = validate_command(command)
+    command = validate_command(command, email_lifecycle=email_lifecycle)
     key = authority_file.read_text()
     if not re.fullmatch(r"[A-Za-z0-9_-]{43}", key):
         deny()

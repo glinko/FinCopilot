@@ -434,3 +434,34 @@ Readiness records explicitly preserve L0/L1 versus future external L2/release L3
 P2-39 addresses wrong-run/actor/tenant/recipient/purpose/browser/generation lookup, leaked/guessed capability, ambiguous SMTP alias, idempotency conflict, delayed revoke race, resend budget reset, oversize/idle memory retention, delivery failure fallback and real/mock configuration mixing. Private internal network/no public listener, random separated credentials, immutable aliases, bounded parser/store and component-owned expiry compose the controls. Genuine issuer token semantics remain separately observed; hiding a capture is not token revocation.
 
 Implementation preparation and current evidence: [capture contract](../architecture/IDENTITY_DELIVERY_CAPTURE.md) and [P2-39 report](../implementation/phase-02/reports/P2-39_REPORT.md). Actual protocol launch requires the scoped resource decision; code or L0 checks alone are not L1/provider/release proof.
+# Published entry and customer admission candidate (2026-12-14)
+
+P2-40/41 adds an anonymous allowlisted brand projection and protected publication/
+customer-admission writers. Unsafe assets, arbitrary issuer/return URL, stale
+publication/lifecycle, confused tenant, contact-based identity merging, invitation
+prefetch/replay, approval escalation, partial provisioning and unknown delivery
+are explicit negative cases. Candidate defenses retain immutable owned assets,
+exact server-resolved one-use encrypted intent, current locks/CAS/generation/CSRF,
+fresh signed contact, fixed customer role and deferred atomic-completion guards.
+Private invitation outbox/key/capture boundaries are described in the
+[runbook](../operations/CUSTOMER_ENROLLMENT_RUNBOOK.md). Unit evidence and prepared
+native scenarios do not establish actual complete L1 enforcement; reports retain
+outstanding SQL/browser/restore checks. Existing financial/source consent and RLS
+remain governing. P2-42's all-old-session credential/contact revocation gap is
+explicit; it is not fixed by action-status hints, optional logout UI or a brand
+publication. No production sender, retention SLA or release is activated.
+
+
+
+## ADR-031 owned revocation experiment
+
+Threats include password/contact mutation leaving signed bearer or other-browser
+SSO authority valid, callback loss, conditional logout, stale pending logins,
+positive introspection caching, malformed authority replies and restore/cache
+revival. The isolated option-A candidate combines exact-user issuer-side removal
+with uncached signature-bound introspection and precommit browser revalidation.
+Missing/inactive claims deny, outages fail unavailable, and transport is fixed,
+verified-TLS, no-proxy/no-redirect with a2second total/16384byte bound. Source
+inspection and proxy Java contracts do not establish atomic native cache/race
+behavior: ADR-031 CR-01–12 remain the explicit evidence requirements. The
+permanent portal and external delivery are outside this candidate activation.

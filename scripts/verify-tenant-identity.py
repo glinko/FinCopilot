@@ -254,6 +254,85 @@ def validated_capture_summary(value):
     return value
 
 
+def validated_password_revocation_summary(value):
+    booleans = {
+        "two_independent_sso",
+        "old_cookies_rejected",
+        "old_bearers_rejected",
+        "old_sso_rejected",
+        "initiating_cookie_rejected",
+        "logout_unchecked",
+        "unrelated_subject_valid",
+        "fresh_same_identity",
+        "old_password_rejected",
+        "reset_replay_denied",
+    }
+    try:
+        assert isinstance(value, dict) and set(value) == booleans | {
+            "passed",
+            "scope",
+            "callback",
+            "native_reset_status",
+            "pending",
+        }
+        assert value["passed"] is True and all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-password-revocation-subset"
+        assert value["callback"] in {"dropped", "not_issued"}
+        assert type(value["native_reset_status"]) is int and value["native_reset_status"] in {
+            200,
+            302,
+            303,
+        }
+        assert value["pending"] == [
+            "CR-03",
+            "CR-04-complete",
+            "CR-05",
+            "CR-06",
+            "CR-07",
+            "CR-08",
+            "CR-10",
+            "CR-12-complete",
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe password revocation subset evidence") from None
+    return value
+
+
+def validated_email_lifecycle_summary(value):
+    """Native identity probe only; pending task criteria cannot become passes."""
+    booleans = {
+        "passed",
+        "email_verified",
+        "password_set_after_verification",
+        "signup_password_login",
+        "new_password_login",
+        "old_password_rejected",
+        "immutable_identity_preserved",
+        "reset_replay_denied",
+    }
+    try:
+        assert isinstance(value, dict) and set(value) == booleans | {
+            "scope",
+            "automatic_memberships",
+            "external_delivery_verified",
+            "contact_change",
+            "all_old_sessions",
+            "enrollment",
+            "credential_revocation",
+        }
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-email-password-probe"
+        assert type(value["automatic_memberships"]) is int and value["automatic_memberships"] == 0
+        assert value["external_delivery_verified"] is False
+        assert value["contact_change"] == "pending"
+        assert value["all_old_sessions"] == "verified-password-subset"
+        assert value["enrollment"] == "verified-owned-fixture"
+        validated_password_revocation_summary(value["credential_revocation"])
+    except Exception:
+        raise S.StackError("Missing or unsafe native email lifecycle probe evidence") from None
+    return value
+
+
 def issuer_logging_environment(capture_delivery=False):
     """The private capture fixture suppresses contact-bearing issuer event details."""
     if type(capture_delivery) is not bool:
@@ -752,7 +831,10 @@ def hosted_recover(run_directory):
     hosted_dispose(fixture)
 
 
-def main(capture_delivery=False, hosted_run_dir=None):
+def main(capture_delivery=False, hosted_run_dir=None, email_lifecycle=False):
+    if type(email_lifecycle) is not bool or email_lifecycle and capture_delivery:
+        raise S.StackError("Select only one owned identity capture mode")
+    capture_delivery = capture_delivery or email_lifecycle
     if capture_delivery and hosted_run_dir is not None:
         raise S.StackError("Hosted provider and identity capture are separate fixture modes")
     fixture = module = None
@@ -918,6 +1000,22 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         realm["users"][0]["id"] = subject
         realm["users"][0]["credentials"][0]["value"] = values["FINCOPILOT_DEMO_PASSWORD"]
         realm["registrationAllowed"] = True
+        if email_lifecycle:
+            realm["resetPasswordAllowed"] = True
+            realm["requiredActions"] = [
+                {
+                    "alias": action,
+                    "providerId": action,
+                    "name": title,
+                    "enabled": True,
+                    "defaultAction": False,
+                    "priority": priority,
+                }
+                for action, title, priority in (
+                    ("UPDATE_PASSWORD", "Update Password", 30),
+                    ("UPDATE_EMAIL", "Update Email", 1000),
+                )
+            ]
         realm["clients"] = [
             {"clientId": "fincopilot-api", "enabled": True, "bearerOnly": True},
             {
@@ -956,6 +1054,24 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 ],
             },
         ]
+        if email_lifecycle:
+            realm["id"] = "fincopilot-owned-" + nonce
+            realm.setdefault("attributes", {})["fincopilot.capture.instance"] = nonce
+            realm["clients"][1]["protocolMappers"].append(
+                {
+                    "name": "owned-revocation-bff-audience",
+                    "protocol": "openid-connect",
+                    "protocolMapper": "oidc-audience-mapper",
+                    "consentRequired": False,
+                    "config": {
+                        "included.client.audience": "fincopilot-bff",
+                        "id.token.claim": "false",
+                        "access.token.claim": "true",
+                        "introspection.token.claim": "true",
+                    },
+                }
+            )
+            api["environment"]["FINCOPILOT_SANDBOX_CREDENTIAL_REVOCATION"] = "true"
         realm_file = write_realm_fixture(private, realm)
         services["keycloak"] = {
             **common,
@@ -990,6 +1106,16 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 "retries": 40,
             },
         }
+        if email_lifecycle:
+            services["keycloak"]["image"] = "fincopilot-keycloak-revocation-test:dev"
+            services["keycloak"]["environment"].update(
+                {
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__ENVIRONMENT": "synthetic-owned",
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__INSTANCE_ID": nonce,
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REALM_ID": "fincopilot-owned-"
+                    + nonce,
+                }
+            )
         services["web"] = {
             **common,
             "image": "fincopilot-web-tenant-test:dev",
@@ -1087,6 +1213,29 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         )
         build_review_image("api", values)
         build_review_image("web", values)
+        if email_lifecycle:
+            # Serialized by this script's existing compact-VM verification lock.
+            S.docker(
+                "build",
+                "--platform",
+                "linux/amd64",
+                "--file",
+                "infrastructure/keycloak-revocation/Dockerfile",
+                "--tag",
+                "fincopilot-keycloak-revocation-test:dev",
+                ".",
+                values=values,
+                timeout=1200,
+            )
+            policy_image = json.loads(
+                S.docker("image", "inspect", "fincopilot-keycloak-revocation-test:dev")
+            )[0]
+            if (
+                policy_image["Config"]["Labels"].get("cv.fincopilot.identity-policy")
+                != "owned-credential-revocation-v1"
+                or policy_image["Config"]["Labels"].get("cv.fincopilot.issuer-version") != "26.8.2"
+            ):
+                raise S.StackError("Owned revocation issuer image attestation failed")
         capture = hosted = None
         try:
             if capture_delivery:
@@ -1121,7 +1270,28 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     env_file=env_file,
                     docker=S.docker,
                     ownership=ownership,
+                    email_lifecycle=email_lifecycle,
                 )
+                if email_lifecycle:
+                    enrollment_api = config["services"]["api"]
+                    enrollment_api["environment"].update(
+                        {
+                            "FINCOPILOT_CUSTOMER_ENROLLMENT_CONTROL_FILE": "/tmp/customer-enrollment-native/control.json",
+                            "FINCOPILOT_ENROLLMENT_FIXTURE_RUN": capture._run,
+                        }
+                    )
+                    startup = enrollment_api["command"][2]
+                    marker = "os.execvp('fincopilot-api',['fincopilot-api','serve'])"
+                    if startup.count(marker) != 1:
+                        raise S.StackError("Owned enrollment startup source changed")
+                    prepare = """enrollment=Path('/tmp/customer-enrollment-native');enrollment.mkdir(mode=0o700)
+enrollment_control=enrollment/'control.json'
+enrollment_control.write_text(json.dumps({'app_env':'development','data_mode':'synthetic','instance_id':os.environ['FINCOPILOT_INSTANCE_ID'],'run_id':os.environ['FINCOPILOT_ENROLLMENT_FIXTURE_RUN'],'master_key':secrets.token_hex(32)}))
+enrollment_control.chmod(0o600)
+"""
+                    enrollment_api["command"][2] = startup.replace(marker, prepare + marker)
+                    compose_file.write_text(json.dumps(config))
+                    compose_file.chmod(0o600)
             print(
                 "Starting disposable PG/Redis/Keycloak with synthetic credentials.",
                 flush=True,
@@ -1246,6 +1416,21 @@ if cmd['op']=='presentation_available':
  assert type(cmd.get('enabled')) is bool
  enabled='true' if cmd['enabled'] else 'false'
  compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin='SELECT app.presentation_set_availability('+enabled+');')
+elif cmd['op']=='public_brand':
+ assert set(cmd)=={'op','phase'} and cmd['phase'] in ('enroll','suspend_second','restore_second','restore')
+ # Fixed nonce-owned fixture tenants and genuine issuer subject only. Never
+ # accept caller IDs, grant financial rights or modify the shared review realm.
+ actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
+ tenants="SELECT id FROM app.tenants WHERE slug IN('fincopilot','harbor-review') ORDER BY slug"
+ sql=""
+ if cmd['phase']=='enroll':
+  sql="SELECT app.platform_management_enroll(jsonb_build_object('user_id',"+actor+",'capability','configuration_publish','scope_kind','tenant','tenant_id',id,'expected_revision',0)) FROM ("+tenants+") fixture_tenants;"
+ elif cmd['phase'] in ('suspend_second','restore_second'):
+  status='suspended' if cmd['phase']=='suspend_second' else 'active'
+  sql="UPDATE app.tenants SET status='"+status+"',version=version+1 WHERE slug='harbor-review' AND status<>'"+status+"';"
+ else:
+  sql="SELECT app.platform_management_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.platform_management_grants WHERE user_id="+actor+" AND capability='configuration_publish' AND scope_kind='tenant' AND tenant_id IN("+tenants+") AND status='active';"
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
 elif cmd['op'] in ('management_enroll','management_revoke'):
  # Protected operator fixture only, bound to this run's actual OIDC principal.
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
@@ -1338,9 +1523,34 @@ print('ok')
                 "registration_password": secrets.token_hex(32),
                 "username": "tenant-review-" + secrets.token_hex(8),
                 "diagnostic_path": str(diagnostic_dir / "unified.json"),
+                "public_brand": not capture_delivery,
             }
             if capture is not None:
                 payload["capture_control"] = str(capture.start_supervisor())
+            if email_lifecycle:
+                bridge_spec = importlib.util.spec_from_file_location(
+                    "enrollment_bridge", S.ROOT / "scripts/customer-enrollment-bridge.py"
+                )
+                bridge_module = importlib.util.module_from_spec(bridge_spec)
+                bridge_spec.loader.exec_module(bridge_module)
+                payload["enrollment_control"] = str(
+                    bridge_module.write_bridge(
+                        private=private,
+                        root=S.ROOT,
+                        project=project,
+                        nonce=nonce,
+                        run_id=capture._run,
+                        admin_subject=subject,
+                        api_image_id=image["Id"],
+                        api_fingerprint=fingerprint,
+                        env_file=env_file,
+                        compose_file=compose_file,
+                        capture_control=Path(payload["capture_control"]),
+                    )
+                )
+                payload["enrollment_run_id"] = capture._run
+                payload["email_lifecycle"] = True
+                payload["recovery_password"] = secrets.token_hex(32)
             result = subprocess.run(
                 ["node", "apps/web/tests/tenant-identity.mjs"],
                 cwd=S.ROOT,
@@ -1417,13 +1627,23 @@ print('ok')
                 if not capture.cleanup_verified or not capture.logs_verified:
                     raise S.StackError("Missing owned capture cleanup/secret-log verification")
                 evidence = {
-                    **validated_capture_summary(summary.get("identity_capture")),
+                    **(
+                        validated_email_lifecycle_summary(summary.get("identity_capture"))
+                        if email_lifecycle
+                        else validated_capture_summary(summary.get("identity_capture"))
+                    ),
                     "secret_log_leak_detected": False,
                 }
-                proof = diagnostic_dir / "identity-capture.json"
+                proof = diagnostic_dir / (
+                    "email-lifecycle-probe.json" if email_lifecycle else "identity-capture.json"
+                )
                 proof.write_text(json.dumps(evidence, sort_keys=True))
                 proof.chmod(0o600)
-                print("IDENTITY_CAPTURE " + json.dumps(evidence, sort_keys=True), flush=True)
+                print(
+                    ("EMAIL_LIFECYCLE_PROBE " if email_lifecycle else "IDENTITY_CAPTURE ")
+                    + json.dumps(evidence, sort_keys=True),
+                    flush=True,
+                )
             print(
                 "PASS actual isolated Keycloak OIDC/PKCE, registration, immutable principal and no automatic enrollment.",
                 flush=True,
@@ -1465,6 +1685,27 @@ print('ok')
             )
             if summary.get("platform_management") is not True:
                 raise S.StackError("Missing actual separate manual management authority evidence")
+            if not capture_delivery:
+                expected_brand_fields = {
+                    "passed",
+                    "two_public_brands",
+                    "public_projection_safe",
+                    "write_guards",
+                    "closed_registration_existing_login",
+                    "unavailable_entries",
+                    "stale_callback_rejected",
+                    "membership_inventory_unchanged",
+                    "no_automatic_join_request",
+                    "cleanup_verified",
+                }
+                brand_evidence = summary.get("public_brand")
+                if (
+                    not isinstance(brand_evidence, dict)
+                    or set(brand_evidence) != expected_brand_fields
+                    or any(value is not True for value in brand_evidence.values())
+                ):
+                    raise S.StackError("Missing actual published-brand browser evidence")
+                print("PUBLIC_BRAND " + json.dumps(brand_evidence, sort_keys=True), flush=True)
             print(
                 "PASS actual current management grant without financial selection, no role inference, exact capability and revocation denial.",
                 flush=True,
@@ -1540,6 +1781,11 @@ if __name__ == "__main__":
         help="Approved private capture fixture; no external delivery",
     )
     parser.add_argument(
+        "--email-lifecycle",
+        action="store_true",
+        help="Owned capture-only email/password/reset probe; remaining P2-42 criteria stay pending",
+    )
+    parser.add_argument(
         "--quiltt-hosted-run-dir",
         type=Path,
         help="Owned prepared private Quiltt carrier directory; interactive operator pipe",
@@ -1561,13 +1807,18 @@ if __name__ == "__main__":
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
             if arguments.quiltt_hosted_cleanup:
-                if arguments.capture_delivery or arguments.quiltt_hosted_run_dir:
+                if (
+                    arguments.capture_delivery
+                    or arguments.email_lifecycle
+                    or arguments.quiltt_hosted_run_dir
+                ):
                     raise S.StackError("Hosted cleanup is an exclusive fixture operation")
                 hosted_recover(arguments.quiltt_hosted_cleanup)
             else:
                 main(
                     capture_delivery=arguments.capture_delivery,
                     hosted_run_dir=arguments.quiltt_hosted_run_dir,
+                    email_lifecycle=arguments.email_lifecycle,
                 )
     except S.StackError as error:
         raise SystemExit(str(error)) from None

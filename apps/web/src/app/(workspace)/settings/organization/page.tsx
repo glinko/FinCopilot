@@ -1,4 +1,5 @@
 import { TenantMembers } from "@/components/tenant-members";
+import { CustomerEnrollmentAdmin } from "@/components/customer-enrollment-admin";
 
 export default function OrganizationSettings() {
   return (
@@ -10,6 +11,7 @@ export default function OrganizationSettings() {
         </div>
       </div>
       <TenantMembers />
+      <CustomerEnrollmentAdmin />
     </div>
   );
 }

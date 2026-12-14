@@ -4,6 +4,7 @@ import asyncio
 import base64
 import hashlib
 import hmac
+import json
 import re
 import time
 from dataclasses import dataclass
@@ -198,6 +199,64 @@ class OIDC:
             emit_current("identity", "auth_rejected")
             raise AuthenticationFailure from None
 
+    async def introspect(self, token: str, claims: dict[str, Any]) -> None:
+        """Uncached issuer session check; never replace signed token validation."""
+        try:
+            async with asyncio.timeout(2.0):
+                async with self.http.stream(
+                    "POST",
+                    self.settings.internal_issuer + "/protocol/openid-connect/token/introspect",
+                    auth=httpx.BasicAuth(
+                        CLIENT_ID, self.settings.oidc_client_secret.get_secret_value()
+                    ),
+                    data={"token": token, "token_type_hint": "access_token"},
+                    headers={"accept": "application/json"},
+                ) as response:
+                    if (
+                        response.status_code != 200
+                        or response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+                        != "application/json"
+                    ):
+                        raise ProviderUnavailable
+                    content = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        content.extend(chunk)
+                        if len(content) > 16384:
+                            raise ProviderUnavailable
+
+            def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+                result: dict[str, Any] = {}
+                for key, value in pairs:
+                    if key in result:
+                        raise ValueError
+                    result[key] = value
+                return result
+
+            def invalid_constant(value: str) -> None:
+                raise ValueError
+
+            value = json.loads(content, object_pairs_hook=unique, parse_constant=invalid_constant)
+            if not isinstance(value, dict) or type(value.get("active")) is not bool:
+                raise ProviderUnavailable
+        except Exception:
+            raise ProviderUnavailable from None
+        if value["active"] is not True:
+            raise AuthenticationFailure
+        expected = {key: claims.get(key) for key in ("iss", "sub", "jti", "exp", "iat", "aud")}
+        if (
+            any(
+                type(value.get(key)) is not type(item) or value.get(key) != item
+                for key, item in expected.items()
+            )
+            or value.get("client_id") != CLIENT_ID
+            or value.get("azp") != CLIENT_ID
+            or type(value.get("exp")) is not int
+            or value["exp"] <= time.time()
+            or CLIENT_ID
+            not in (claims["aud"] if isinstance(claims["aud"], list) else [claims["aud"]])
+        ):
+            raise AuthenticationFailure
+
     async def access(self, token: str) -> AccessIdentity:
         claims = await self.decode(token, API_AUDIENCE)
         if claims.get("typ") != "Bearer" or claims.get("azp") != CLIENT_ID:
@@ -207,6 +266,8 @@ class OIDC:
         if not isinstance(token_id, str) or not 1 <= len(token_id) <= 128:
             emit_current("identity", "auth_rejected")
             raise AuthenticationFailure
+        if self.settings.sandbox_credential_revocation:
+            await self.introspect(token, claims)
         email = claims.get("email") if claims.get("email_verified") is True else None
         if email is not None and (
             not isinstance(email, str) or len(email) > 254 or "@" not in email

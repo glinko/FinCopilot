@@ -108,3 +108,34 @@ all3required methods exist,0provider-management requests/responses,2blocked
 connect-src violations,0Profile creation.48focused UI/SDK/global-login tests pass.
 Any third unreviewed body still fails; no unpinned fallback or CSP change exists.
 Detailed minimized evidence is in the SDK audit and revision-drift JSON.
+
+
+## CI59 and actual managed run5 (2026-12-14)
+
+At71eefd0, [CI59](https://github.com/glinko/FinCopilot/actions/runs/49357576353)
+passed Python/web quality, actual PostgreSQL/worker invariants and hosted
+OIDC/browser. This is current native evidence for the disposable storage fix.
+The security job and aggregate gate remain failed at the unchanged64High API
+threshold; this is not a green overall run or a security waiver.
+
+Frozen8fd2200 run5 used genuine isolated Chrome signup/login, explicit tenant
+membership and a UI-created empty Owner workspace. Mandatory two-hash SRI loaded
+and the actual Quiltt hosted modal opened. The five-minute BFF session expired
+before bank selection completed. Exactly one committed Profile intent existed;
+no connected Plaid bank, account setup or financial import is claimed.
+
+Default stdlib cleanup calls observed403, whereas the same key and fixed endpoint
+through httpx2 returned200 with matching Sandbox/environment/API version. The
+underlying upstream transport discrimination is not established. The owned
+Profile's stable committed UUID was reconciled to its remote creation identity,
+sessions were confirmed cleared, deletion and subsequent GET404 were verified
+using the same guarded cleanup port with a verified-TLS/no-proxy/no-redirect
+httpx2 opener. A second read confirmed404. The stale original operator was
+stopped by exact owned process identity before final reconciliation; its
+in-memory metadata was not substituted for durable cleanup evidence. Fresh
+cleanup-only recovery returned0 and removed only the exact owned directory and
+containers; the exact tunnel/test browser/driver were closed. No uncertain
+Profile creation or DELETE was repeated. A transport repair now uses the same
+application HTTP stack by default, preserving all ownership/version/bounds and
+single-mutation fences;29offline tests/32subtests pass. A fresh hosted flow is
+still required.

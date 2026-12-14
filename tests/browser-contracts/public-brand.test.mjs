@@ -1,0 +1,322 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  publicBrandOperatorCommand,
+  validatePublishedBrand,
+  validatePublicEntryLocation,
+  validateUnavailableBrand,
+  verifyPublicBrand,
+} from "../../apps/web/tests/public-brand.mjs";
+
+const failure = { message: "Public brand verification failed" };
+function brand(changes = {}) {
+  return {
+    slug: "fincopilot",
+    revision: 1,
+    policy_revision: 1,
+    display_name: "Published Synthetic Harbor",
+    logo_asset: "orbit",
+    logo_revision: 1,
+    accent_color: "#245cbd",
+    canvas_color: "#f6f8fb",
+    text_color: "#16283f",
+    terms_path: "/terms",
+    privacy_path: "/privacy",
+    support_path: "/support",
+    enrollment_mode: "invite_only",
+    methods: [
+      { method: "username_password", level: "L1", state: "verified" },
+      {
+        method: "email_password",
+        level: "L1",
+        state: "compatibility_unverified",
+      },
+      { method: "google", level: "L1", state: "not_configured" },
+    ],
+    ...changes,
+  };
+}
+
+test("actual public projection oracle accepts distinct brands with honest method readiness", () => {
+  assert.equal(validatePublishedBrand(brand(), "fincopilot").revision, 1);
+  const second = brand({
+    slug: "harbor-review",
+    display_name: "Published Synthetic Orchard",
+    accent_color: "#14532d",
+  });
+  assert.equal(
+    validatePublishedBrand(second, "harbor-review").display_name,
+    second.display_name,
+  );
+});
+
+test("public projection rejects every private metadata extension without reflecting it", () => {
+  for (const key of [
+    "tenant_id",
+    "actor_id",
+    "members",
+    "draft",
+    "settings",
+    "api_key",
+    "session_token",
+    "contact",
+  ]) {
+    assert.throws(
+      () =>
+        validatePublishedBrand(
+          brand({ [key]: "private-value-never-output" }),
+          "fincopilot",
+        ),
+      failure,
+    );
+  }
+});
+
+test("public method oracle cannot bless future methods or a duplicated identity method", () => {
+  for (const methods of [
+    [{ method: "google", level: "L1", state: "verified" }],
+    [{ method: "email_password", level: "L1", state: "verified" }],
+    [{ method: "magic", level: "L1", state: "verified" }],
+    [{ method: "username_password", level: "L2", state: "verified" }],
+    [brand().methods[0], brand().methods[0]],
+    [],
+  ])
+    assert.throws(
+      () => validatePublishedBrand(brand({ methods }), "fincopilot"),
+      failure,
+    );
+});
+
+test("revision, slug, asset, markup and legal substitutions cannot pass a public brand proof", () => {
+  for (const changed of [
+    { policy_revision: 2 },
+    { revision: 0 },
+    { revision: "1" },
+    { slug: "other" },
+    { logo_asset: "https://private.invalid/pixel.svg" },
+    { logo_revision: 2 },
+    { display_name: "<script>private-value</script>" },
+    { display_name: "Private\u202ename" },
+    { terms_path: "//private.invalid" },
+    { support_path: "javascript:private-value" },
+    { accent_color: "var(--private)" },
+    { enrollment_mode: "administrator_open" },
+  ])
+    assert.throws(
+      () => validatePublishedBrand(brand(changed), "fincopilot"),
+      failure,
+    );
+  assert.throws(
+    () => validatePublishedBrand(brand({ slug: undefined }), undefined),
+    failure,
+  );
+});
+
+test("the operator seam has exactly one command and four closed phases, without caller IDs", () => {
+  for (const phase of [
+    "enroll",
+    "suspend_second",
+    "restore_second",
+    "restore",
+  ]) {
+    assert.deepEqual(publicBrandOperatorCommand(phase), {
+      op: "public_brand",
+      phase,
+    });
+  }
+  for (const phase of [
+    "create_tenant",
+    "arbitrary_sql",
+    { phase: "enroll", tenant_id: "private" },
+    [],
+    null,
+  ]) {
+    assert.throws(() => publicBrandOperatorCommand(phase), failure);
+  }
+});
+
+test("public page locations allow fixed branded routes without callback capabilities or redirects", () => {
+  const origin = "http://localhost:13000";
+  for (const state of [
+    "login",
+    "register",
+    "verify",
+    "reset",
+    "error",
+    "continue",
+  ]) {
+    assert.equal(
+      validatePublicEntryLocation(
+        `${origin}/t/fincopilot/${state}`,
+        origin,
+        "fincopilot",
+        state,
+      ),
+      true,
+    );
+  }
+  for (const url of [
+    "private-invalid-url",
+    "https://private.invalid/t/fincopilot/login",
+    `${origin}/t/other/login`,
+    `${origin}/t/fincopilot/login?code=private-value`,
+    `${origin}/t/fincopilot/login#private-value`,
+    `${origin}/api/auth/callback?code=private-value`,
+  ]) {
+    assert.throws(
+      () => validatePublicEntryLocation(url, origin, "fincopilot", "login"),
+      failure,
+    );
+  }
+});
+
+test("unavailable entry errors cannot smuggle a private publication, identifier or raw detail", () => {
+  const error = {
+    code: "not_found",
+    message: "Resource was not found.",
+    request_id: "10000000-0000-4000-8000-000000000001",
+  };
+  assert.equal(validateUnavailableBrand({ error }), true);
+  for (const payload of [
+    { error, tenant_id: "private-value" },
+    { error: { ...error, tenant_id: "private-value" } },
+    { error: { ...error, message: "private-value" } },
+    { error: { ...error, code: "private-value" } },
+    null,
+    { detail: "private-value" },
+  ]) {
+    assert.throws(() => validateUnavailableBrand(payload), failure);
+  }
+});
+
+test("an arbitrary origin or substituted fixture pair is rejected before any browser/operator work", async () => {
+  let calls = 0;
+  const invoked = () => {
+    calls++;
+    throw Error("must not call");
+  };
+  const tenant = {
+    id: "10000000-0000-4000-8000-000000000001",
+    slug: "fincopilot",
+  };
+  const second = {
+    id: "10000000-0000-4000-8000-000000000002",
+    slug: "harbor-review",
+  };
+  const base = {
+    page: {},
+    origin: "http://localhost:13000",
+    api: invoked,
+    session: invoked,
+    control: invoked,
+    context: invoked,
+    authenticate: invoked,
+    stage: invoked,
+    tenants: [tenant, second],
+  };
+  for (const changed of [
+    { origin: "https://private.invalid" },
+    { tenants: [tenant, tenant] },
+    { tenants: [tenant, { ...second, slug: "private-target" }] },
+  ]) {
+    await assert.rejects(
+      () => verifyPublicBrand({ ...base, ...changed }),
+      failure,
+    );
+  }
+  assert.equal(calls, 0);
+});
+
+function earlyFixture() {
+  const operations = [],
+    requests = [];
+  let browserCalls = 0;
+  const options = {
+    page: {
+      context: () => ({
+        request: {
+          post: async (url, options) => {
+            requests.push({ url, ...options });
+            return { status: () => 403 };
+          },
+        },
+      }),
+    },
+    origin: "http://localhost:13000",
+    tenants: [
+      { id: "10000000-0000-4000-8000-000000000001", slug: "fincopilot" },
+      { id: "10000000-0000-4000-8000-000000000002", slug: "harbor-review" },
+    ],
+    session: async () => ({
+      active_tenant: null,
+      csrf_token: "a".repeat(64),
+      session_generation: "b".repeat(64),
+      user: { id: "10000000-0000-4000-8000-000000000003" },
+    }),
+    api: async (_page, path, options) => {
+      assert.equal(
+        options?.method,
+        undefined,
+        "negative preflight must never fall through to a publication mutation",
+      );
+      return {
+        status: 200,
+        data: path === "/api/v1/tenants" ? { items: [] } : null,
+      };
+    },
+    control: (op, value) => {
+      operations.push({ op, ...value });
+    },
+    context: async () => {
+      browserCalls++;
+      throw Error("must not open browser after failed HTTP guard");
+    },
+    authenticate: async () => {
+      throw Error("must not authenticate");
+    },
+    stage: () => {},
+  };
+  return { options, operations, requests, browserCalls: () => browserCalls };
+}
+
+test("unexpected actual write-guard status cannot pass and always restores the fixed fixture seam", async () => {
+  const fixture = earlyFixture();
+  await assert.rejects(() => verifyPublicBrand(fixture.options), failure);
+  assert.deepEqual(
+    fixture.operations,
+    ["enroll", "restore_second", "restore"].map((phase) => ({
+      op: "public_brand",
+      phase,
+    })),
+  );
+  assert.equal(fixture.browserCalls(), 0);
+  assert.equal(fixture.requests.length, 3);
+  assert.equal(fixture.requests[0].headers.Origin, "https://foreign.invalid");
+  assert.notEqual(fixture.requests[1].headers["X-CSRF-Token"], "a".repeat(64));
+  assert.notEqual(
+    fixture.requests[2].headers["X-Session-Generation"],
+    "b".repeat(64),
+  );
+});
+
+test("partial operator enrollment failure still invokes bounded restoration and preserves failure", async () => {
+  const fixture = earlyFixture(),
+    original = Error("closed operator failure");
+  fixture.options.control = (op, value) => {
+    fixture.operations.push({ op, ...value });
+    if (value.phase === "enroll") throw original;
+  };
+  await assert.rejects(
+    () => verifyPublicBrand(fixture.options),
+    (error) => error === original,
+  );
+  assert.deepEqual(
+    fixture.operations,
+    ["enroll", "restore_second", "restore"].map((phase) => ({
+      op: "public_brand",
+      phase,
+    })),
+  );
+  assert.equal(fixture.requests.length, 0);
+  assert.equal(fixture.browserCalls(), 0);
+});

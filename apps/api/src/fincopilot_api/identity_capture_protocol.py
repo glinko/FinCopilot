@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, BinaryIO, Protocol, Self
 from uuid import UUID, uuid4
 
-from pydantic import ConfigDict, Field, SecretStr, model_validator
+from pydantic import ConfigDict, Field, SecretStr, StrictBool, model_validator
 
 from fincopilot_api.contracts import ApiModel
 from fincopilot_api.identity_capture import (
@@ -57,6 +57,7 @@ class ProtocolConfig(ApiModel):
     smtp_username: SecretStr = Field(repr=False)
     smtp_password: SecretStr = Field(repr=False)
     simulation: CaptureSimulation = Field(default_factory=CaptureSimulation)
+    email_lifecycle: StrictBool = False
 
     @model_validator(mode="after")
     def separate_private_credentials(self) -> Self:
@@ -134,6 +135,7 @@ class CaptureProtocol:
         self._auth_failures = 0
         self._control_failures = 0
         self._simulation = config.simulation
+        self._action_lock = asyncio.Lock()
         self._closing = False
         self.closed = asyncio.Event()
         self.inbox = CaptureInbox(
@@ -184,6 +186,8 @@ class CaptureProtocol:
                 "simulate": {"op", "authority", "kind"},
                 "stats": {"op", "authority"},
             }
+            if self.config.email_lifecycle:
+                fields["advance"] = {"op", "authority", "binding", "next_binding", "recipient"}
             if not isinstance(operation, str) or operation not in fields:
                 raise CaptureDenied("Capture access is unavailable")
             if self._control_failures >= 32 and operation != "close":
@@ -282,6 +286,9 @@ class CaptureProtocol:
                 self._requests.setdefault(binding.attempt_id, [])
                 return {"ok": True}
             binding = self._binding(payload["binding"])
+            if operation == "advance":
+                async with self._action_lock:
+                    return await self._advance_action(payload, authority)
             if operation == "revoke":
                 await self.inbox.revoke(binding, authority=authority)
                 self._active.pop(binding.attempt_id, None)
@@ -309,6 +316,55 @@ class CaptureProtocol:
             }
         except Exception:
             return dict(ERROR)
+
+    async def _advance_action(
+        self, payload: dict[str, Any], authority: SecretStr
+    ) -> dict[str, Any]:
+        binding = self._binding(payload["binding"])
+        # Private owned-fixture action transition, never a verifier or
+        # issuer-token revocation. The same inbox retains all budgets.
+        next_binding = CaptureBinding.model_validate(payload["next_binding"])
+        alias = payload["recipient"]
+        transitions = {
+            ("email_verification", "password_recovery"),
+            ("password_recovery", "security_notice"),
+            ("contact_change", "password_recovery"),
+            ("contact_change", "security_notice"),
+            ("security_notice", "security_notice"),
+        }
+        if (
+            not isinstance(alias, str)
+            or self._aliases.get(alias) != binding
+            or (binding.purpose, next_binding.purpose) not in transitions
+            or any(
+                getattr(binding, field) != getattr(next_binding, field)
+                for field in (
+                    "run_id",
+                    "actor_id",
+                    "tenant_id",
+                    "recipient_ref",
+                    "browser_binding",
+                    "expires_at",
+                )
+            )
+            or next_binding.attempt_id == binding.attempt_id
+            or next_binding.attempt_id in self._active
+            or next_binding.generation == binding.generation
+            or next_binding.issued_at < binding.issued_at
+        ):
+            raise CaptureDenied("Capture access is unavailable")
+        await self.inbox.check_binding(binding, authority=authority)
+        await self.inbox.revoke(binding, authority=authority)
+        self._active.pop(binding.attempt_id, None)
+        self._active[next_binding.attempt_id] = next_binding
+        try:
+            await self.inbox.register(next_binding, recipient=SecretStr(alias), authority=authority)
+        except Exception:
+            self._active.pop(next_binding.attempt_id, None)
+            raise
+        self._aliases[alias] = next_binding
+        self._requests.setdefault(next_binding.attempt_id, [])
+        return {"ok": True}
 
     async def cleanup_tick(self) -> bool:
         """Immediate read expiry; idle physical cleanup has at most one tick's grace."""

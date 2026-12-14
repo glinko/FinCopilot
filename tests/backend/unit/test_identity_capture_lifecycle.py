@@ -1,0 +1,335 @@
+"""Owned private action transitions only; never issuer/password verification."""
+
+import asyncio
+from uuid import uuid4
+
+import pytest
+from fincopilot_api.identity_capture_protocol import CaptureProtocol, ProtocolConfig
+from pydantic import SecretStr, ValidationError
+from test_identity_capture import Clock, binding, config
+from test_identity_capture_harness import HARNESS, IDENTITY, IMAGE, NONCE, PROJECT, ROOT
+from test_identity_capture_protocol import BODY, DENIED, command, envelope, ids, smtp
+
+
+def configured(*, enabled=True, records=32, sleep=None):
+    capture = config(max_records=records)
+    value = ProtocolConfig(
+        capture=capture,
+        authority=SecretStr("a" * 43),
+        smtp_username=SecretStr("b" * 22),
+        smtp_password=SecretStr("c" * 43),
+        email_lifecycle=enabled,
+    )
+    clock = Clock()
+    return (
+        CaptureProtocol(value, clock=clock, **({"sleep": sleep} if sleep else {})),
+        value,
+        binding(capture),
+        clock,
+    )
+
+
+def next_action(bound, purpose="password_recovery", **changes):
+    return bound.model_copy(
+        update={
+            "attempt_id": uuid4(),
+            "generation": uuid4(),
+            "purpose": purpose,
+            **changes,
+        }
+    )
+
+
+async def register(protocol, cfg, bound, alias="owned-lifecycle@example.invalid"):
+    assert await command(
+        protocol, cfg, "register", binding=bound.model_dump(mode="json"), recipient=alias
+    ) == {"ok": True}
+    return alias
+
+
+async def advance(protocol, cfg, old, new, alias="owned-lifecycle@example.invalid"):
+    return await command(
+        protocol,
+        cfg,
+        "advance",
+        binding=old.model_dump(mode="json"),
+        next_binding=new.model_dump(mode="json"),
+        recipient=alias,
+    )
+
+
+async def test_default_fixture_has_no_action_transition_command():
+    protocol, cfg, bound, _ = configured(enabled=False)
+    alias = await register(protocol, cfg, bound)
+    assert await advance(protocol, cfg, bound, next_action(bound)) == DENIED
+    await smtp(protocol, envelope(cfg, alias))
+    assert len(await ids(protocol, cfg, bound)) == 1
+
+
+@pytest.mark.parametrize("enabled", ["true", "false", 1, None])
+def test_lifecycle_optin_requires_exact_boolean(enabled):
+    with pytest.raises(ValidationError):
+        configured(enabled=enabled)
+
+
+async def test_transition_keeps_recipient_budgets_and_stales_previous_content():
+    protocol, cfg, old, _ = configured()
+    alias = await register(protocol, cfg, old)
+    await smtp(protocol, envelope(cfg, alias))
+    old_ids = await ids(protocol, cfg, old)
+    new = next_action(old)
+    assert await advance(protocol, cfg, old, new) == {"ok": True}
+    assert (
+        await command(
+            protocol, cfg, "read", binding=old.model_dump(mode="json"), request_id=old_ids[0]
+        )
+        == DENIED
+    )
+    assert all(
+        entry.content is None and entry.recipient is None
+        for entry in protocol.inbox._entries.values()
+    )
+    assert await ids(protocol, cfg, new) == []
+    await smtp(
+        protocol,
+        envelope(cfg, alias, body=BODY.replace(b"Synthetic action", b"Synthetic recovery")),
+    )
+    new_ids = await ids(protocol, cfg, new)
+    content = await command(
+        protocol, cfg, "read", binding=new.model_dump(mode="json"), request_id=new_ids[0]
+    )
+    assert content["ok"] is True and content["recipient"] == alias
+    stats = await command(protocol, cfg, "stats")
+    assert stats["used_attempts"] == 2 and stats["remaining_attempts"] == 30
+    assert len(protocol.inbox._leases) == 2  # Disposal never frees aggregate registration budget.
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "run_id",
+        "actor_id",
+        "tenant_id",
+        "recipient_ref",
+        "browser_binding",
+        "expires_at",
+        "attempt_id",
+        "generation",
+        "purpose",
+    ],
+)
+async def test_transition_cannot_change_identity_browser_deadline_or_reuse_attempt(field):
+    protocol, cfg, old, _ = configured()
+    await register(protocol, cfg, old)
+    change = uuid4()
+    if field == "browser_binding":
+        change = "d" * 64
+    elif field == "expires_at":
+        change = old.expires_at.replace(year=2027)
+    elif field in {"attempt_id", "generation"}:
+        change = getattr(old, field)
+    elif field == "purpose":
+        change = "tenant_invitation"
+    proposed = (
+        next_action(old, **{field: change}) if field != "purpose" else next_action(old, change)
+    )
+    assert await advance(protocol, cfg, old, proposed) == DENIED
+    assert await command(protocol, cfg, "status", binding=old.model_dump(mode="json")) == {
+        "ok": True,
+        "request_ids": [],
+    }
+
+
+async def test_capacity_is_not_reset_by_purpose_transition_or_consumption():
+    protocol, cfg, old, _ = configured(records=2)
+    alias = await register(protocol, cfg, old)
+    await smtp(protocol, envelope(cfg, alias))
+    new = next_action(old)
+    assert await advance(protocol, cfg, old, new) == {"ok": True}
+    await smtp(protocol, envelope(cfg, alias))
+    new_ids = await ids(protocol, cfg, new)
+    assert (
+        await command(
+            protocol, cfg, "read", binding=new.model_dump(mode="json"), request_id=new_ids[0]
+        )
+    )["ok"] is True
+    assert await advance(protocol, cfg, new, next_action(new, "security_notice")) == DENIED
+    stats = await command(protocol, cfg, "stats")
+    assert stats["used_attempts"] == 2 and stats["remaining_attempts"] == 0
+    assert await command(protocol, cfg, "close") == {"ok": True}
+
+
+async def test_delayed_old_action_cannot_capture_after_trusted_transition():
+    entered, release = asyncio.Event(), asyncio.Event()
+
+    async def sleep(_seconds):
+        entered.set()
+        await release.wait()
+
+    protocol, cfg, old, _ = configured(sleep=sleep)
+    alias = await register(protocol, cfg, old)
+    assert await command(protocol, cfg, "simulate", kind="delay") == {"ok": True, "kind": "delay"}
+    pending = asyncio.create_task(smtp(protocol, envelope(cfg, alias)))
+    await entered.wait()
+    new = next_action(old)
+    assert await advance(protocol, cfg, old, new) == {"ok": True}
+    release.set()
+    await pending
+    assert await ids(protocol, cfg, new) == []
+    assert all(entry.content is None for entry in protocol.inbox._entries.values())
+
+
+async def test_concurrent_private_transitions_cannot_both_replace_same_action():
+    protocol, cfg, old, _ = configured()
+    await register(protocol, cfg, old)
+    replies = await asyncio.gather(
+        advance(protocol, cfg, old, next_action(old)),
+        advance(protocol, cfg, old, next_action(old)),
+    )
+    assert replies.count({"ok": True}) == 1 and replies.count(DENIED) == 1
+    assert len(protocol.inbox._leases) == 2
+    assert len(protocol._active) == 1
+
+
+def test_harness_transition_is_defaultoff_and_rejects_caller_selected_recipient():
+    value = {"op": "advance", "actor_handle": str(uuid4()), "purpose": "password_recovery"}
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        HARNESS.validate_command(value)
+    assert HARNESS.validate_command(value, email_lifecycle=True) == value
+    for extra in (
+        {"recipient": "other@example.invalid"},
+        {"next_binding": {}},
+        {"command": "arbitrary"},
+    ):
+        with pytest.raises(HARNESS.CaptureHarnessError):
+            HARNESS.validate_command({**value, **extra}, email_lifecycle=True)
+
+
+def test_harness_mints_transition_privately_and_only_publishes_success(tmp_path):
+    current = HARNESS.CaptureHarness(
+        root=ROOT,
+        private=tmp_path,
+        project=PROJECT,
+        nonce=NONCE,
+        image_id=IMAGE,
+        fingerprint="e" * 64,
+        values={},
+        compose_file=tmp_path / "compose.json",
+        env_file=tmp_path / "synthetic.env",
+        docker=lambda *_args, **_kwargs: "",
+        ownership=lambda: None,
+        email_lifecycle=True,
+    )
+    current._guard = lambda: None
+    current._started = True
+    old = binding(config()).model_dump(mode="json")
+    actor = str(uuid4())
+    row = {"binding": old, "recipient": "owned-lifecycle@example.invalid"}
+    current._actors[actor] = row
+    sent = []
+    current._control = lambda value: sent.append(value) or {"ok": True}
+    assert current.dispatch(
+        {"op": "advance", "actor_handle": actor, "purpose": "password_recovery"}
+    ) == {"ok": True}
+    assert sent[0]["binding"] is old and sent[0]["recipient"] == row["recipient"]
+    assert row["binding"]["purpose"] == "password_recovery"
+    for field in (
+        "run_id",
+        "actor_id",
+        "tenant_id",
+        "recipient_ref",
+        "browser_binding",
+        "expires_at",
+    ):
+        assert row["binding"][field] == old[field]
+    assert row["binding"]["attempt_id"] != old["attempt_id"]
+    before = row["binding"]
+    current._control = lambda _: DENIED
+    assert (
+        current.dispatch({"op": "advance", "actor_handle": actor, "purpose": "security_notice"})
+        == DENIED
+    )
+    assert row["binding"] is before
+
+
+def native_probe_summary():
+    return {
+        "passed": True,
+        "scope": "owned-L1-email-password-probe",
+        "email_verified": True,
+        "password_set_after_verification": True,
+        "signup_password_login": True,
+        "new_password_login": True,
+        "old_password_rejected": True,
+        "immutable_identity_preserved": True,
+        "reset_replay_denied": True,
+        "automatic_memberships": 0,
+        "external_delivery_verified": False,
+        "contact_change": "pending",
+        "all_old_sessions": "verified-password-subset",
+        "enrollment": "verified-owned-fixture",
+        "credential_revocation": {
+            "passed": True,
+            "scope": "owned-L1-password-revocation-subset",
+            "callback": "dropped",
+            "native_reset_status": 200,
+            **{
+                key: True
+                for key in (
+                    "two_independent_sso",
+                    "old_cookies_rejected",
+                    "old_bearers_rejected",
+                    "old_sso_rejected",
+                    "initiating_cookie_rejected",
+                    "logout_unchecked",
+                    "unrelated_subject_valid",
+                    "fresh_same_identity",
+                    "old_password_rejected",
+                    "reset_replay_denied",
+                )
+            },
+            "pending": [
+                "CR-03",
+                "CR-04-complete",
+                "CR-05",
+                "CR-06",
+                "CR-07",
+                "CR-08",
+                "CR-10",
+                "CR-12-complete",
+            ],
+        },
+    }
+
+
+def test_native_probe_evidence_keeps_unimplemented_contracts_pending_and_minimized():
+    value = native_probe_summary()
+    assert IDENTITY.validated_email_lifecycle_summary(value) == value
+    for changes in (
+        {"all_old_sessions": "passed"},
+        {"credential_revocation": {}},
+        {"credential_revocation": {**value["credential_revocation"], "pending": []}},
+        {"contact_change": "passed"},
+        {"enrollment": "passed"},
+        {"external_delivery_verified": True},
+        {"automatic_memberships": False},
+        {"signup_password_login": 1},
+        {"reset_replay_denied": False},
+        {"action_url": "private-action"},
+        {"old_password": "private-password"},
+    ):
+        with pytest.raises(IDENTITY.S.StackError) as caught:
+            IDENTITY.validated_email_lifecycle_summary({**value, **changes})
+        assert "private" not in str(caught.value)
+
+
+def test_native_probe_mode_cannot_combine_with_other_capture_or_provider_mode(monkeypatch):
+    # These guards execute before prerequisite checks, credential reads or Docker.
+    monkeypatch.setattr(IDENTITY.S, "docker", lambda *_a, **_kw: pytest.fail("Unexpected Docker"))
+    for arguments in (
+        {"email_lifecycle": True, "capture_delivery": True},
+        {"email_lifecycle": True, "hosted_run_dir": "private-provider"},
+        {"email_lifecycle": "true"},
+    ):
+        with pytest.raises(IDENTITY.S.StackError):
+            IDENTITY.main(**arguments)

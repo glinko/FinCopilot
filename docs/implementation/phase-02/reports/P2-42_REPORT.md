@@ -1,0 +1,95 @@
+# P2-42 — Email/password and captured recovery continuation
+
+Status: in_progress; no full closure or L1 credential/recovery pass claimed.
+Authority: nearest-plan batch and accepted ADR-026/029. Base71eefd0, integration
+branch `codex/p2-25-plaid-integration`. Synthetic isolated fixtures only; shared
+review issuer, external SMTP/SMS and real delivery remain outside this change.
+
+## Actual baseline and compatible adaptation
+
+Owned installed Keycloak26.8.2 catalog confirms normal email/reset handlers and
+legacy username compatibility. P2-39 proves email contact verification, not full
+password signup/reset/contact change. Current shared/review reset is disabled.
+Official pinned RegistrationPassword implementation defers initial password entry
+until after genuine email verification when verifyEmail is true; a missing password
+on the initial registration form alone is not evidence of a broken flow.
+
+Prepared opt-in `verify-tenant-identity.py --email-lifecycle` uses only the owned
+capture fixture, normal issuer forms/action verification and fresh normal OIDC
+password login. It tests signup, verification, actual post-verification password
+form, captured native reset, fresh new-password login, old-password rejection,
+replay and stable issuer/subject/local UUID with zero implicit membership. Default
+P2-39 path remains distinct. Private trusted capture-purpose transitions preserve
+aggregate budgets, actor/run/contact/browser bounds and tombstones while revoking
+old captured content; they do not create a public inbox or bypass a verifier.
+
+Local agent results:283Python cases,18Node cases, MyPy/Ruff pass. Actual native
+execution has not run. Its closed receipt explicitly leaves contact_change,
+all_old_sessions and enrollment pending; password submission/action query hints
+are never accepted as proof of password change or session revocation.
+
+## Remaining concrete security gap
+
+Current BFF validates bounded signed access tokens and local token revocation;
+logout revokes only that session/token. Native issuer password action makes logout
+of other SSO sessions conditional on submitted logout-sessions, and excludes the
+current SSO. Thus current code does not establish mandatory invalidation of every
+old BFF cookie/bearer after reset/contact change. Do not enable or claim complete
+recovery on this basis. A maintained issuer-enforced change/revocation mechanism
+and current BFF verification require a concrete compatible design and real
+multi-session/negative/lost-callback proof. Workflows is supported in26.8.2,
+but its pinned event/step catalog lacks the required credential mutation/logout
+combination. Maintainer approved ADR-031 option A for the isolated synthetic
+stand only on2026-12-14; implementation and native proof remain pending.
+
+References: pinned [UpdatePassword](https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/authentication/requiredactions/UpdatePassword.java),
+[AuthenticatorUtil](https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/authentication/AuthenticatorUtil.java),
+[RegistrationPassword](https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/authentication/forms/RegistrationPassword.java).
+Contact proof must use fresh `auth_identity.email`; cached Principal.email is not
+fresh verification. Independent recovery, no contact-based identity merging and
+financial/source rights remain unchanged.
+
+## Documentation and handoff
+
+Keep capture-only/L0/L1 versus real delivery evidence distinct. Native probe,
+contact-change/security notices, enforced all-old-session design and tests,
+generated routes actually added, upgrade/restore and full regression remain open.
+No new0058 migration is required by the current capture carrier, and none is
+invented. Phase2/P2-52 and load-test deferral are unchanged.
+
+
+## ADR-031 isolated option A candidate and actual compiler evidence
+
+Maintainer explicitly approved option A on2026-12-14 for the isolated stand only.
+New pinned issuer SPI plus default-off development-only API introspection are
+implemented candidates. Every enabled cookie/human bearer access retains signed
+claim validation and performs an uncached fixed-endpoint issuer check. Protected
+browser transactions repeat it before entry and commit; inactive authority gives
+401 and unavailable/malformed/oversized/redirected authority gives503, with no
+offline fallback. Total POST/read budget is2seconds and reply cap16384bytes;
+strict JSON rejects duplicate and non-finite values. The ordinary confidential
+client is an explicit audience in the owned realm; no administrator credential,
+shared realm, default image or permanent portal was changed.
+
+Actual Linux command at source383fd0fcf101e6368d82c2d4d30e72994e973489:
+`sudo -n docker --host unix:///var/run/docker.sock build --platform linux/amd64 --file infrastructure/keycloak-revocation/Dockerfile --tag fincopilot-keycloak-revocation-test:dev .`
+Exit0. Its pinned JDK compiled production and test Java against the exact26.8.2
+issuer jars and executed assertion driver before packaging. This verifies
+compilation/proxy contracts, not actual issuer transaction/cache/session races.
+No default or live tag was modified.
+
+Current Windows focused root run:179passed12.44s covers public-brand, explicit
+admission, branded auth and strict online-authorization transport. A separate
+root run110passed/32subtests1.83s covers current lifecycle receipts, private
+bearer/capture operators, cleanup transport and issuer artifact checks. MyPy
+`--platform linux` passes all229source files; Windows-native MyPy also reports
+existing POSIX-only API availability and is not represented as a Linux failure.
+
+The owned browser carrier now tests two different native SSO/BFF sessions and
+saved distinct bearer credentials, unchecked logout, dropped or unissued final
+callback, fresh new-password login, old-password/old-SSO denial and an unrelated
+subject control. Old bearer credentials must retain more than30seconds validity
+after the check, so normal expiry cannot count as revocation. These carrier
+scenarios have not yet run natively. Contact replacement, complete abuse/failure,
+rollback, concurrent refresh/login, offline/restart, runtime readiness failure and
+complete privacy notices remain pending; a passing subset cannot close P2-42.

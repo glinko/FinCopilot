@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -8,6 +8,7 @@ from starlette.responses import RedirectResponse
 from fincopilot_api.browser_tenants import (
     ActiveTenant,
     TenantSelection,
+    authority,
     generation_matches,
     locked_session,
     revalidate,
@@ -16,6 +17,15 @@ from fincopilot_api.contracts import ApiModel, ErrorEnvelope
 from fincopilot_api.database import session_scope
 from fincopilot_api.identity import Principal, principal_for_identity
 from fincopilot_api.oidc import CLIENT_ID, OIDC, AuthenticationFailure, ProviderUnavailable
+from fincopilot_api.public_brand import (
+    AuthBrandBinding,
+    BrandChanged,
+    BrandUnavailable,
+    PublicBrandView,
+    public_read,
+    resolve_auth_binding,
+    revalidate_auth_binding,
+)
 from fincopilot_api.sessions import (
     SAFE_RETURNS,
     SESSION_COOKIE,
@@ -52,6 +62,24 @@ class LogoutResponse(ApiModel):
     logout_url: str
 
 
+class BrowserEntry(ApiModel):
+    brand: PublicBrandView
+    tenant: ActiveTenant | None
+    contact_verified: bool
+    session_generation: str
+
+
+def browser_navigation(request: Request) -> bool:
+    return (
+        request.headers.get("sec-fetch-mode") == "navigate"
+        and request.headers.get("sec-fetch-dest") in {"document", "iframe"}
+        and any(
+            item.split(";", 1)[0].strip().lower() == "text/html"
+            for item in request.headers.get("accept", "").split(",")
+        )
+    )
+
+
 def set_cookie(
     response: RedirectResponse, request: Request, name: str, value: str, ttl: int
 ) -> None:
@@ -69,16 +97,26 @@ def set_cookie(
 @auth.get("/login", response_class=RedirectResponse, operation_id="oidc_login")
 async def login(
     request: Request,
-    mode: Annotated[str, Query(pattern="^(login|register)$")] = "login",
+    mode: Annotated[Literal["login", "register"], Query()] = "login",
     return_to: Annotated[str, Query(max_length=100)] = "/today",
+    tenant: Annotated[str | None, Query(pattern=r"^[a-z][a-z0-9-]{0,62}$")] = None,
 ) -> RedirectResponse:
     if return_to not in SAFE_RETURNS:
         raise HTTPException(400)
     store: Sessions = request.app.state.sessions_store
     oidc: OIDC = request.app.state.oidc
     try:
+        binding = None
+        if tenant is not None:
+            authority(request)
+            # Caller supplies only a public slug. Authority, lifecycle and policy
+            # are resolved server-side and remain private in encrypted state.
+            async with session_scope(request.app.state.sessions) as database, database.begin():
+                binding = await resolve_auth_binding(database, tenant, "username_password", mode)
         state, nonce, verifier, browser = await store.begin(
-            return_to, request.client.host if request.client else "private-bff"
+            return_to,
+            request.client.host if request.client else "private-bff",
+            **({"auth_brand": binding} if binding is not None else {}),
         )
         await oidc.available()
         location = await oidc.authorization_url(state, nonce, verifier, mode == "register")
@@ -87,6 +125,14 @@ async def login(
         return response
     except HTTPException:
         raise
+    except (BrandUnavailable, BrandChanged) as error:
+        if tenant is not None and browser_navigation(request):
+            return RedirectResponse(
+                request.app.state.settings.app_origin + f"/t/{tenant}/error",
+                status_code=303,
+                headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
+            )
+        raise HTTPException(404 if isinstance(error, BrandUnavailable) else 409) from None
     except Exception:
         raise HTTPException(503) from None
 
@@ -99,8 +145,12 @@ async def callback(
 ) -> RedirectResponse:
     store: Sessions = request.app.state.sessions_store
     oidc: OIDC = request.app.state.oidc
+    binding = None
     try:
         pending = await store.consume(state, request.cookies.get(TRANSACTION_COOKIE))
+        if "auth_brand" in pending:
+            authority(request)
+            binding = AuthBrandBinding.model_validate(pending["auth_brand"])
         if not code:
             raise AuthenticationFailure
         tokens = await oidc.exchange(code, pending["verifier"])
@@ -146,9 +196,17 @@ async def callback(
                 database, identity.issuer, identity.subject, identity.email
             )
         # Refresh/ID tokens are deliberately discarded; no token enters the URL/browser.
-        cookie, ttl = await store.create(access_token, identity)
+        if binding is not None:
+            async with session_scope(request.app.state.sessions) as database, database.begin():
+                await revalidate_auth_binding(database, binding)
+                cookie, ttl = await store.create(access_token, identity, auth_brand=binding)
+        else:
+            cookie, ttl = await store.create(access_token, identity)
+        destination = f"/t/{binding.slug}/continue" if binding is not None else pending["return_to"]
         response = RedirectResponse(
-            request.app.state.settings.app_origin + pending["return_to"], status_code=303
+            request.app.state.settings.app_origin + destination,
+            status_code=303,
+            headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
         )
         set_cookie(response, request, SESSION_COOKIE, cookie, ttl)
         response.delete_cookie(
@@ -159,21 +217,15 @@ async def callback(
             samesite="lax",
         )
         return response
-    except AuthenticationFailure:
+    except (AuthenticationFailure, BrandUnavailable, BrandChanged):
         emit_current("identity", "auth_rejected")
-        if (
-            request.headers.get("sec-fetch-mode") == "navigate"
-            and request.headers.get("sec-fetch-dest") in {"document", "iframe"}
-            and any(
-                item.split(";", 1)[0].strip().lower() == "text/html"
-                for item in request.headers.get("accept", "").split(",")
-            )
-        ):
+        if browser_navigation(request):
             # An unsuccessful callback is one-use. Send the browser to a fixed
             # fresh-start page, without reflecting any issuer query or replaying
             # the authorization code. API callers retain their JSON401 contract.
             response = RedirectResponse(
-                request.app.state.settings.app_origin + "/login?auth=retry",
+                request.app.state.settings.app_origin
+                + (f"/t/{binding.slug}/error" if binding is not None else "/login?auth=retry"),
                 status_code=303,
                 headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
             )
@@ -190,6 +242,41 @@ async def callback(
         raise HTTPException(503) from None
     except Exception:
         raise HTTPException(503) from None
+
+
+@auth.get("/entry", response_model=BrowserEntry, operation_id="browser_authentication_entry")
+async def browser_entry(
+    request: Request, principal: Annotated[Principal, Depends(require_principal)]
+) -> BrowserEntry:
+    try:
+        async with locked_session(request, principal) as locked:
+            value = locked.data.get("auth_brand")
+            if value is None:
+                raise HTTPException(404)
+            binding = AuthBrandBinding.model_validate(value)
+            await revalidate_auth_binding(locked.database, binding)
+            brand = await public_read(locked.database, binding.slug)
+            tenant = None
+            # A branded identity transaction never supplies membership. Even a
+            # session-bound tenant ID must pass the ordinary current checks.
+            try:
+                async with locked.database.begin_nested():
+                    async with tenant_context(
+                        locked.database, principal, binding.tenant_id
+                    ) as context:
+                        tenant = ActiveTenant.from_scope(context.scope)
+            except TenantAccessDenied:
+                pass
+            return BrowserEntry(
+                brand=brand,
+                tenant=tenant,
+                contact_verified=request.state.auth_identity.email is not None,
+                session_generation=locked.data["generation"],
+            )
+    except (ValueError, BrandUnavailable):
+        raise HTTPException(404) from None
+    except BrandChanged:
+        raise HTTPException(409) from None
 
 
 @auth.get("/session", response_model=BrowserSession, operation_id="browser_session")
