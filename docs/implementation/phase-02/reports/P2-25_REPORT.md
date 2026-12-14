@@ -888,3 +888,69 @@ no assertion/behavior change and no baseline exception update. Root repeated the
 36 identity/session cases successfully (5.66s). R7's failed receipt is retained;
 current native CI must be rerun against the formatted revision before a new
 credential intake or hosted launch is reported ready.
+
+### R8 current-source verification / second isolated fixture
+
+Frozen sourcea47b35e passed native Python CI (exit0,179.939s), including2346
+backend unit cases with zero skips, native custody checks and45 explicit carrier
+cases. OpenAPI passed exit0/4.783s and browser contracts exit0/0.215s. The scoped
+receipt is `P2-25_AUTH_RECOVERY_R8_EVIDENCE.json`; it explicitly excludes full
+regression, hosted-provider and load/deployment acceptance. The earlier origin /
+migration evidence concerns unchanged SQL/provider inputs; the R6 retry fixture
+and R4 full-current failures still require real reruns and remain open.
+
+An initial owned R8 Git checkout encountered the depth limit of inherited shared
+object stores. Only that owned checkout's alternate-object reference file was
+flattened to existing verified stores under the same native root, without
+deleting or changing any source repository. Detached HEAD, clean source and
+identical locked dependencies were verified before the passing R8 checks.
+
+The second cache-only operation selected35 inspected reclaimable, nonshared,
+immutable regular BuildKit records. Images and volumes were unchanged; the
+all-container inventory differed because an independent ephemeral `portal-scan`
+was created, started, exited and removed during the operation. Closed Docker
+events show no lifecycle action on the shared six runtime services in that
+window. No image/container/volume prune was invoked. Free disk rose from
+2160861184 to2538610688 bytes, above the unchanged2GiB startup gate; the3GB cache
+target was not reached and is not claimed. The native minimized receipt retains
+the original inventory difference and its observed explanation.
+
+After source verification and confirmed run1 absence, a new nonce-owned private
+intake was created with the same approved Quiltt key through protected SSH stdin.
+No Profile was created by intake. The new live carrier uses frozen R8 source and
+is building separate test images; its exact resume data is in the ignored current
+run journal, with the distinct run2 journal preserved. Current build/startup is
+not a hosted connection, cleanup or task-completion claim.
+
+### R8 actual browser recovery / current external-browser handoff
+
+The second six-service carrier reached `register_and_login_required` and owned
+loopback forwards were verified. Actual in-app browser navigation to the
+deliberately invalid callback (synthetic invalid state/code, no token exchange)
+visibly reached `/login?auth=retry`, with the generic recovery message and fixed
+sign-in link. Thus the failed iframe navigation now has an observed browser
+recovery path. This does not establish the unlogged cause of the original error
+or successful registration in the new fixture.
+
+After image builds, free disk fell to797458432 bytes. An exact-ID cache-only
+cleanup was performed within this same owned carrier operation after verifying
+the common lock belongs to this carrier, builds have finished, and no Profile
+intent exists. It selected35 reclaimable, nonshared regular BuildKit records,
+including unused mutable cache records. Free disk became3370049536 bytes. Shared
+six-service container identities, all image identities and volumes were unchanged;
+no image/container/volume prune was invoked. The exact native receipt is
+`deployment-records/p225-hosted-r2-postbuild-cache-receipt.json`.
+
+Current resume data identifies the active run2, frozen R8 source, operator pipe
+and exact loopback forwarding process. The provider configuration remains disabled
+until genuine registration/login, exact enrollment, Owner workspace and arm.
+The next human action must occur in a full external browser, not this embedded
+preview. Old run1's account was disposable and is gone. No new Profile/session/
+bank connection or financial import is claimed at handoff.
+
+The whole-P2-25 Build Kit check was rerun after these changes:13 failed,
+0 unreported. CHECK-009(current human-task inventory) and CHECK-013(actual served
+application/current browser recovery) pass; whole integration/persona/provider/
+direct-key/regression requirements remain incomplete. This is not permission to
+ignore the historical direct credential rotation/cleanup hold or existing failed
+regressions. No shared deployment, push, merge, Actions or load run occurred.

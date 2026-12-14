@@ -233,3 +233,25 @@ one-use callback or register duplicates blindly. Compatible recovery UI uses a
 fixed login retry flag, while API callers retain JSON401 and state/PKCE checks
 remain unchanged. An account created in the still-running fixture can usually
 sign in normally; an expired, deleted disposable fixture needs new registration.
+
+### Active second-run handoff
+
+The current journal now points to run2, frozen sourcea47b35e and its live operator
+pipe; it supersedes the earlier register-and-login checkpoint for source3c28647.
+Both local loopback ports are ready. Native2346-unit CI and scoped recovery checks
+pass. A real invalid-callback browser navigation displayed the recovery message
+at `/login?auth=retry` rather than raw JSON. Actual new registration/bank connection
+is still pending.
+
+Open `http://localhost:13000/api/auth/login?mode=register` in a full external Chrome
+tab. Register one synthetic user, then notify the operator before creating extra
+users or connections. An empty organization selector after login is expected;
+the fixed `enroll` operation must bind exactly that genuine canonical principal.
+UI-owned workspace and `arm` still precede connector activation. Do not start the
+hosted SDK inside the embedded preview or replace the fixed iframe guard.
+
+The operator loop remains bounded1800 seconds. Resume promptly from the current
+journal; if it has ended, inspect its exact ownership/cleanup result before
+attempting another fixture. No remote acquisition exists merely because the
+server reached its login-ready phase. Current full-regression/provider limitations
+and the direct-Plaid hold remain unchanged.
