@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   clickNativeRecoverySubmit,
   cookieStatus,
+  nativeRevocationLogin,
   prepareNativeForgotPassword,
   submitRevocationPasswordAction,
   validateRevocationCallback,
@@ -15,6 +16,187 @@ import { waitLifecycleVerification } from "../../apps/web/tests/identity-capture
 const callback =
   "http://localhost:13000/api/auth/callback?code=private-code&state=private-state&iss=http%3A%2F%2Flocalhost%3A18080%2Frealms%2Ffincopilot-dev";
 const handle = "00000000-0000-4000-8000-000000000001";
+
+function loginFixture(options = {}) {
+  const origin = "http://localhost:13000",
+    issuer = "http://localhost:18080";
+  const stages = [],
+    values = {};
+  const action =
+    issuer +
+    "/realms/fincopilot-dev/login-actions/authenticate?client_id=fincopilot-bff&tab_id=owned&execution=owned";
+  const request = {
+    method: () => "POST",
+    url: () => action,
+    postData: () =>
+      options.body ??
+      new URLSearchParams({
+        username: values["#username"],
+        password: values["#password"],
+      }).toString(),
+  };
+  const response = {
+    request: () => request,
+    url: () => action,
+    status: () => options.nativeStatus ?? 302,
+  };
+  const form = {
+    count: async () => options.formCount ?? 1,
+    getAttribute: async () => action,
+  };
+  let submitted = false;
+  const page = {
+    goto: async () => {},
+    locator: (selector) =>
+      selector === "#kc-form-login"
+        ? form
+        : selector === "#kc-login"
+          ? {
+              click: async () => {
+                submitted = true;
+                if (options.clickFailure) throw Error("private-click-marker");
+              },
+            }
+          : selector === "#input-error, #kc-error-message"
+            ? { count: async () => options.errors ?? 1 }
+            : {
+                count: async () => 1,
+                fill: async (value) => {
+                  values[selector] = value;
+                },
+                inputValue: async () => values[selector],
+              },
+    waitForRequest: async (predicate) => {
+      if (options.canceled) throw Error("private-request-marker");
+      assert.equal(predicate(request), true);
+      return request;
+    },
+    waitForResponse: async (predicate) => {
+      if (options.canceled) throw Error("private-response-marker");
+      assert.equal(predicate(response), true);
+      return response;
+    },
+    waitForURL: async (value) => {
+      assert.equal(value, origin + "/today");
+      if (options.redirectFailure) throw Error("private-redirect-marker");
+    },
+    url: () => issuer + "/realms/fincopilot-dev/login-actions/authenticate",
+  };
+  const c = {
+    newPage: async () => page,
+    cookies: async () => [{ name: "fc_session", value: "a".repeat(64) }],
+  };
+  return {
+    input: {
+      makeContext: async () => c,
+      api: async () => ({
+        status: options.sessionStatus ?? 200,
+        data: {
+          user: { id: options.identity ?? handle },
+          active_tenant: options.tenant ?? null,
+        },
+      }),
+      origin,
+      issuer,
+      username: "owned@example.invalid",
+      password: "private-password-012345678901234567890123456789",
+      expected: true,
+      expectedIdentity: handle,
+      stage: (value) => stages.push(value),
+      label: "fresh_new",
+    },
+    stages,
+    submitted: () => submitted,
+  };
+}
+
+test("native fresh login emits only closed form, actual POST, HTTP and stable-identity diagnostics", async () => {
+  const f = loginFixture();
+  const result = await nativeRevocationLogin(f.input);
+  assert.equal(result.id, handle);
+  assert.ok(
+    f.stages.includes(
+      "credential revocation login fresh_new native credentials submitted HTTP302",
+    ),
+  );
+  assert.ok(
+    f.stages.includes("credential revocation login fresh_new session HTTP200"),
+  );
+  assert.equal(
+    f.stages.at(-1),
+    "credential revocation login fresh_new identity same=yes tenant=none",
+  );
+  for (const privateValue of [
+    f.input.username,
+    f.input.password,
+    handle,
+    "a".repeat(64),
+  ])
+    assert.equal(f.stages.join(" ").includes(privateValue), false);
+});
+
+test("native fresh-login failure is localized before silently accepting a changed actor or automatic tenant", async () => {
+  for (const options of [
+    { formCount: 0 },
+    { formCount: 2 },
+    { body: "username=owned%40example.invalid&password=wrong" },
+    { nativeStatus: 500 },
+    { redirectFailure: true },
+    { sessionStatus: 401 },
+    { identity: "11111111-1111-4111-8111-111111111111" },
+    { tenant: { tenant_id: "private-tenant" } },
+  ]) {
+    const f = loginFixture(options);
+    await assert.rejects(() => nativeRevocationLogin(f.input), {
+      message: "Owned credential revocation check failed",
+    });
+    assert.ok(f.stages.length >= 2);
+    assert.equal(f.stages.join(" ").includes("private-"), false);
+    if (options.identity)
+      assert.equal(
+        f.stages.at(-1),
+        "credential revocation login fresh_new identity same=no tenant=none",
+      );
+    if (options.tenant)
+      assert.equal(
+        f.stages.at(-1),
+        "credential revocation login fresh_new identity same=yes tenant=present",
+      );
+  }
+});
+
+test("old-password rejection requires actual issuer error and denied application session", async () => {
+  for (const options of [
+    { sessionStatus: 401 },
+    { sessionStatus: 200 },
+    { errors: 0, sessionStatus: 401 },
+  ]) {
+    const f = loginFixture(options);
+    f.input.expected = false;
+    f.input.expectedIdentity = null;
+    f.input.label = "rejected_old";
+    if (options.sessionStatus === 401 && options.errors !== 0)
+      assert.equal(await nativeRevocationLogin(f.input), null);
+    else
+      await assert.rejects(() => nativeRevocationLogin(f.input), {
+        message: "Owned credential revocation check failed",
+      });
+  }
+});
+
+test("native login pending observation cancellation or click teardown never leaks or becomes success", async () => {
+  for (const options of [
+    { canceled: true },
+    { canceled: true, clickFailure: true },
+  ]) {
+    const f = loginFixture(options);
+    await assert.rejects(() => nativeRevocationLogin(f.input), {
+      message: "Owned credential revocation check failed",
+    });
+    assert.equal(f.submitted(), true);
+    assert.equal(f.stages.join(" ").includes("private-"), false);
+  }
+});
 test("saved-cookie denial reports the actual closed HTTP status without rendering credentials or bodies", async () => {
   for (const status of [200, 401, 503]) {
     const stages = [];
@@ -86,6 +268,36 @@ const evidence = () => ({
   fresh_same_identity: true,
   old_password_rejected: true,
   reset_replay_denied: true,
+  old_authority_leases: {
+    passed: true,
+    scope: "owned-L1-old-refresh-and-pending-code-subset",
+    prechange_lease_issued: true,
+    prechange_bearer_valid: true,
+    pending_native_code_held: true,
+    old_bearers_rejected: true,
+    unexpired_authority: true,
+    sequential_only: true,
+    refresh_outcome: "invalid_grant",
+    pending_code_outcome: "issued_api_denied",
+    pending: ["CR-06-concurrent", "CR-07", "CR-08", "CR-10", "CR-12-complete"],
+  },
+  offline_grant_denial: {
+    passed: true,
+    scope: "owned-L1-offline-grant-denial-subset",
+    offline_grant_denied: true,
+    no_token_redemption: true,
+    denial: "invalid_scope_response",
+    same_identity: true,
+    scope_only_change: true,
+    pending: [
+      "CR-07-restart",
+      "CR-07-existing-offline-authority",
+      "CR-06",
+      "CR-08",
+      "CR-10",
+      "CR-12-complete",
+    ],
+  },
   pending: [
     "CR-03",
     "CR-04-complete",
@@ -237,6 +449,34 @@ test("receipt cannot hide pending proofs or accept secret output fields", () => 
     { ...evidence(), native_reset_status: 500 },
   ])
     denied(() => validateRevocationEvidence(value));
+});
+
+test("full reset evidence requires both strict native extension proofs without broadening pending claims", () => {
+  for (const key of ["old_authority_leases", "offline_grant_denial"]) {
+    const original = evidence()[key];
+    for (const nested of [
+      undefined,
+      null,
+      { ...original, passed: false },
+      { ...original, pending: [] },
+      { ...original, private_token: "private-marker" },
+      { ...original, scope: "all-CR-passed" },
+    ]) {
+      assert.throws(() =>
+        validateRevocationEvidence({ ...evidence(), [key]: nested }),
+      );
+    }
+  }
+  assert.equal(
+    validateRevocationEvidence(evidence()).old_authority_leases.sequential_only,
+    true,
+  );
+  assert.ok(validateRevocationEvidence(evidence()).pending.includes("CR-06"));
+  assert.ok(
+    validateRevocationEvidence(
+      evidence(),
+    ).offline_grant_denial.pending.includes("CR-07-restart"),
+  );
 });
 
 const nativeAction =

@@ -1,5 +1,6 @@
 """Private dispatch and actual embedded-client execution; no native fixture launched."""
 
+import copy
 import importlib.util
 import io
 import json
@@ -17,6 +18,7 @@ from fincopilot_api import oidc as oidc_module
 from fincopilot_api import settings as settings_module
 from test_identity_revocation_leases import signing as signing
 from test_identity_revocation_leases import wire as wire
+from test_revocation_native_controls import issuer as issuer
 
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location(
@@ -75,12 +77,16 @@ def supervisor(tmp_path):
         guards=0,
         fail_execute=False,
         api_status=200,
+        policy={"ok": True, "access_code_lifespan": 60},
     )
 
     def guard():
         state.guards += 1
 
     def admin(operation, **fields):
+        if operation == "lease_policy":
+            assert fields == {}
+            return state.policy
         assert operation == "observe"
         assert fields == {"username": value._actors[actor]["username"]}
         return {"ok": True, "subject": state.subject, "email_verified": state.email_verified}
@@ -121,6 +127,116 @@ def supervisor(tmp_path):
 
     value._guard, value._admin, value._compose = guard, admin, compose
     return value, state
+
+
+@pytest.mark.parametrize(
+    "policy",
+    [
+        {"ok": True},
+        {"ok": False, "access_code_lifespan": 60},
+        {"ok": True, "access_code_lifespan": True},
+        {"ok": True, "access_code_lifespan": 2},
+        {"ok": True, "access_code_lifespan": "60"},
+        {"ok": True, "access_code_lifespan": 60.0},
+        {"ok": True, "access_code_lifespan": 60, "secret": "private-no-reflection"},
+    ],
+)
+def test_lease_store_never_guesses_policy_or_accepts_browser_supplied_ttl(supervisor, policy):
+    value, state = supervisor
+    state.policy = policy
+    assert value.dispatch({"op": "lease_begin", "actor_handle": state.actor}) == CLOSED
+    assert value._leases is None and state.commands == []
+    assert (
+        value.dispatch(
+            {"op": "lease_begin", "actor_handle": state.actor, "access_code_lifespan": 60}
+        )
+        == CLOSED
+    )
+
+
+def run_policy(monkeypatch, capsys, settings, **extra):
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(
+            json.dumps(
+                {
+                    "op": "lease_policy",
+                    "instance_id": settings.instance_id,
+                    "password": "7" * 64,
+                    **extra,
+                }
+            )
+        ),
+    )
+    exec(compile(H.ADMIN_CLIENT, "<private-lease-policy>", "exec"), {})
+    output = capsys.readouterr()
+    assert output.err == ""
+    assert settings.instance_id not in output.out and "7" * 64 not in output.out
+    return json.loads(output.out)
+
+
+def test_actual_private_policy_reads_native_lifespan_without_mutating_any_realm_or_client(
+    issuer, settings, monkeypatch, capsys
+):
+    state, _ = issuer
+    state["realm"]["accessCodeLifespan"] = 60
+    before = copy.deepcopy((state["realm"], state["client"]))
+    assert run_policy(monkeypatch, capsys, settings) == {"ok": True, "access_code_lifespan": 60}
+    assert state["puts"] == [] and (state["realm"], state["client"]) == before
+    assert "/admin/serverinfo" in [path for _, path in state["requests"]]
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "missing_ttl",
+        "boolean_ttl",
+        "float_ttl",
+        "short_ttl",
+        "realm",
+        "instance",
+        "client_pkce",
+        "client_offline",
+        "provider_version",
+        "disabled",
+        "caller_ttl",
+    ],
+)
+def test_actual_policy_denies_unknown_ttl_or_foreign_instance_and_client_before_leasing(
+    issuer, settings, monkeypatch, capsys, failure
+):
+    state, _ = issuer
+    state["realm"]["accessCodeLifespan"] = 60
+    extra = {}
+    if failure == "missing_ttl":
+        state["realm"].pop("accessCodeLifespan")
+    if failure == "boolean_ttl":
+        state["realm"]["accessCodeLifespan"] = True
+    if failure == "float_ttl":
+        state["realm"]["accessCodeLifespan"] = 60.0
+    if failure == "short_ttl":
+        state["realm"]["accessCodeLifespan"] = 2
+    if failure == "realm":
+        state["realm"]["id"] = "fc-" + "f" * 32
+    if failure == "instance":
+        state["realm"]["attributes"]["fincopilot.capture.instance"] = "f" * 32
+    if failure == "client_pkce":
+        state["client"]["attributes"]["pkce.code.challenge.method"] = "plain"
+    if failure == "client_offline":
+        state["client"]["optionalClientScopes"] = ["offline_access"]
+    if failure == "provider_version":
+        state["info"]["systemInfo"]["version"] = "unapproved"
+    if failure == "disabled":
+        monkeypatch.setattr(settings_module, "load_settings", lambda: settings)
+    if failure == "caller_ttl":
+        extra["access_code_lifespan"] = 600
+    with pytest.raises(SystemExit, match="^Owned capture issuer operation unavailable$"):
+        run_policy(monkeypatch, capsys, settings, **extra)
+    assert state["puts"] == []
+    assert capsys.readouterr().out == ""
+    if failure in {"disabled", "caller_ttl"}:
+        assert state["requests"] == []
 
 
 @pytest.mark.parametrize("op", ["lease_begin", "lease_finish", "lease_refresh", "lease_probe"])

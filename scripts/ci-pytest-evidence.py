@@ -2051,6 +2051,10 @@ ENTRY_CASES = {
         "test_delivery_interruption_preserves_committed_unknown_claim_without_resend",
         "test_review_pages_cannot_hide_current_requests_behind_expired_prefix",
         "test_bff_review_get_needs_current_generation_and_admin_not_origin",
+        "test_restored_pending_admission_snapshot_is_quarantined_at_equal_privacy_head[invitation]",
+        "test_restored_pending_admission_snapshot_is_quarantined_at_equal_privacy_head[approval]",
+        "test_enrollment_restore_quarantine_preserves_completed_receipts_and_foreign_bank_facts",
+        "test_enrollment_restore_quarantine_is_private_to_protected_operator",
     ),
 }
 ENTRY_IDENTITIES = frozenset(

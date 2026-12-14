@@ -18,6 +18,8 @@ from fincopilot_api.tenancy import tenant_context, verified_tenant_transaction
 from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from test_finance import imported
+from test_finance import ledger as ledger
 from test_platform_management import browser, browser_headers
 from test_public_brand import auth, command, enroll, write
 from test_public_brand import management_db as management_db
@@ -730,6 +732,217 @@ async def test_review_pages_cannot_hide_current_requests_behind_expired_prefix(c
             database.execute(
                 text("DELETE FROM app.users WHERE id=ANY(CAST(:ids AS uuid[]))"), {"ids": users}
             )
+
+
+@pytest.mark.parametrize("kind", ["invitation", "approval"])
+async def test_restored_pending_admission_snapshot_is_quarantined_at_equal_privacy_head(
+    customer_db, kind
+):
+    """Real SQL old-row replay, not a claim of pg_dump/pg_restore execution."""
+    fixture, capture = customer_db, Capture()
+    svc = service(capture)
+    bound = await publish(fixture, "invite_only" if kind == "invitation" else "approval_required")
+    user = fixture.users[2]
+    with fixture.migration_engine.connect() as database:
+        head = tuple(
+            database.execute(text("SELECT seq,mac FROM app.privacy_authority_head()")).one()
+        )
+    if kind == "invitation":
+        async with admin(fixture) as (context, active):
+            issued = await svc.issue_invitation(
+                context,
+                enrollment.InvitationIssue(
+                    request_id=uuid4(), recipient=SecretStr("customer@example.invalid")
+                ),
+            )
+        with fixture.migration_engine.connect() as database:
+            snapshot = (
+                database.execute(
+                    text(
+                        "SELECT state,revision,ciphertext,delivery_state FROM app.customer_invitations WHERE id=:id"
+                    ),
+                    {"id": issued.invitation_id},
+                )
+                .mappings()
+                .one()
+            )
+        assert snapshot["state"] == "pending" and snapshot["ciphertext"] is not None
+        await svc.deliver(fixture.factory, fixture.users[0], active, issued.invitation_id)
+        token = capture.private[0][2].get_secret_value().split("#invitation=")[1]
+        value = join(invitation_token=SecretStr(token))
+        async with admin(fixture) as (context, _):
+            revoked = await enrollment.revoke_invitation(
+                context,
+                issued.invitation_id,
+                enrollment.InvitationRevoke(request_id=uuid4(), expected_revision=issued.revision),
+            )
+        assert revoked.state == "revoked"
+        with fixture.migration_engine.begin() as database:
+            # Restore only this owned record to its exact pre-revocation snapshot.
+            database.execute(
+                text(
+                    "UPDATE app.customer_invitations SET state=:state,revision=:revision,ciphertext=:ciphertext,delivery_state=:delivery_state WHERE id=:id"
+                ),
+                {**dict(snapshot), "id": issued.invitation_id},
+            )
+            restored = (
+                database.execute(
+                    text(
+                        "SELECT state,revision,ciphertext,delivery_state FROM app.customer_invitations WHERE id=:id"
+                    ),
+                    {"id": issued.invitation_id},
+                )
+                .mappings()
+                .one()
+            )
+            assert restored == snapshot
+    else:
+        value = join()
+        pending = await admit(fixture, svc, bound, value)
+        async with admin(fixture) as (context, _):
+            approved = await enrollment.review(
+                context,
+                user.id,
+                enrollment.ReviewDecision(
+                    request_id=uuid4(), expected_revision=pending.revision, decision="approve"
+                ),
+            )
+        with fixture.migration_engine.connect() as database:
+            snapshot = (
+                database.execute(
+                    text(
+                        "SELECT state,revision FROM app.customer_enrollments WHERE tenant_id=:tenant AND user_id=:user"
+                    ),
+                    {"tenant": bound.tenant_id, "user": user.id},
+                )
+                .mappings()
+                .one()
+            )
+        assert snapshot["state"] == "approved"
+        value = value.model_copy(update={"expected_revision": approved.revision})
+        async with admin(fixture) as (context, _):
+            revoked = await enrollment.review(
+                context,
+                user.id,
+                enrollment.ReviewDecision(
+                    request_id=uuid4(), expected_revision=approved.revision, decision="revoke"
+                ),
+            )
+        assert revoked.state == "revoked"
+        with fixture.migration_engine.begin() as database:
+            database.execute(
+                text(
+                    "UPDATE app.customer_enrollments SET state=:state,revision=:revision WHERE tenant_id=:tenant AND user_id=:user"
+                ),
+                {**dict(snapshot), "tenant": bound.tenant_id, "user": user.id},
+            )
+            assert (
+                database.execute(
+                    text(
+                        "SELECT state,revision FROM app.customer_enrollments WHERE tenant_id=:tenant AND user_id=:user"
+                    ),
+                    {"tenant": bound.tenant_id, "user": user.id},
+                )
+                .mappings()
+                .one()
+                == snapshot
+            )
+    assert counts(fixture) == (0, 0, 0, 0, 0)
+    with fixture.migration_engine.begin() as database:
+        assert (
+            tuple(database.execute(text("SELECT seq,mac FROM app.privacy_authority_head()")).one())
+            == head
+        )
+        database.execute(text("SELECT app.customer_enrollment_restore_quarantine()"))
+        if kind == "invitation":
+            row = database.execute(
+                text("SELECT state,revision,ciphertext FROM app.customer_invitations WHERE id=:id"),
+                {"id": issued.invitation_id},
+            ).one()
+            assert tuple(row) == ("revoked", snapshot["revision"] + 1, None)
+        else:
+            row = database.execute(
+                text(
+                    "SELECT state,revision FROM app.customer_enrollments WHERE tenant_id=:tenant AND user_id=:user"
+                ),
+                {"tenant": bound.tenant_id, "user": user.id},
+            ).one()
+            assert tuple(row) == ("revoked", snapshot["revision"] + 1)
+        assert (
+            tuple(database.execute(text("SELECT seq,mac FROM app.privacy_authority_head()")).one())
+            == head
+        )
+    with pytest.raises(DBAPIError) as denied:
+        await admit(fixture, svc, bound, value)
+    assert denied.value.orig.sqlstate == ("42501" if kind == "invitation" else "40001")
+    assert counts(fixture) == (0, 0, 0, 0, 0)
+    if kind == "invitation":
+        with pytest.raises(DBAPIError) as delivery_denied:
+            await svc.deliver(fixture.factory, fixture.users[0], active, issued.invitation_id)
+        assert delivery_denied.value.orig.sqlstate == "42501" and len(capture.private) == 1
+
+
+async def test_enrollment_restore_quarantine_preserves_completed_receipts_and_foreign_bank_facts(
+    customer_db, ledger
+):
+    fixture, svc = customer_db, service()
+    bound, value = await publish(fixture, "open_customer"), join()
+    completed = await admit(fixture, svc, bound, value)
+    bank = await imported(ledger, amount=-9007199254740993)
+
+    def snapshot():
+        with fixture.migration_engine.connect() as database:
+            result = []
+            for query in (
+                "SELECT to_jsonb(e) FROM app.customer_enrollments e WHERE tenant_id=:tenant AND user_id=:user",
+                "SELECT to_jsonb(m) FROM app.tenant_memberships m WHERE tenant_id=:tenant AND user_id=:user",
+                "SELECT to_jsonb(w) FROM app.workspaces w WHERE id=:workspace",
+                "SELECT jsonb_build_object('bank_transaction',to_jsonb(t),'bank_version',to_jsonb(v)) FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id AND v.transaction_id=t.id AND v.revision=t.source_revision WHERE t.id=:transaction",
+            ):
+                result.append(
+                    database.scalar(
+                        text(query),
+                        {
+                            "tenant": bound.tenant_id,
+                            "user": fixture.users[2].id,
+                            "workspace": completed.workspace_id,
+                            "transaction": bank.id,
+                        },
+                    )
+                )
+            return result
+
+    before = snapshot()
+    assert all(value is not None for value in before)
+    assert before[-1]["bank_version"]["amount_minor"] == -9007199254740993
+    with fixture.migration_engine.begin() as database:
+        database.execute(text("SELECT app.customer_enrollment_restore_quarantine()"))
+        database.execute(text("SELECT app.customer_enrollment_restore_quarantine()"))
+    assert snapshot() == before
+    assert await admit(fixture, svc, bound, value) == completed
+    assert counts(fixture) == (1, 1, 0, 0, 0)
+
+
+async def test_enrollment_restore_quarantine_is_private_to_protected_operator(customer_db):
+    fixture = customer_db
+    with fixture.migration_engine.connect() as database:
+        security, configuration, owner, public = database.execute(
+            text(
+                "SELECT p.prosecdef,p.proconfig,r.rolname,EXISTS(SELECT 1 FROM aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner WHERE p.oid='app.customer_enrollment_restore_quarantine()'::regprocedure"
+            )
+        ).one()
+    assert security is True and owner == "fincopilot_migrator" and public is False
+    assert {value.replace(" ", "") for value in configuration} == {"search_path=pg_catalog,pg_temp"}
+    async with session_scope(fixture.factory) as session, session.begin():
+        assert not await session.scalar(
+            text(
+                "SELECT has_function_privilege(current_user,'app.customer_enrollment_restore_quarantine()','EXECUTE')"
+            )
+        )
+        with pytest.raises(DBAPIError) as denied:
+            async with session.begin_nested():
+                await session.execute(text("SELECT app.customer_enrollment_restore_quarantine()"))
+        assert denied.value.orig.sqlstate == "42501"
 
 
 async def test_bff_review_get_needs_current_generation_and_admin_not_origin(customer_db):

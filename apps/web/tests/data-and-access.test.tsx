@@ -122,15 +122,20 @@ it("shows actual scope and human reader conditions without granting roles or sou
     "/connections",
   );
   expect(
-    screen.queryByRole("button", {
-      name: /Accept|Activate|Grant|Delete global/,
+    screen.getByRole("button", {
+      name: "Accept selected human review permission",
     }),
-  ).not.toBeInTheDocument();
+  ).toBeDisabled();
+  expect(
+    screen.getByRole("button", {
+      name: "Refuse selected human review permission",
+    }),
+  ).toBeDisabled();
   expect(localStorage.length).toBe(0);
 });
 
 it.each(["refused", "withdrawn", "quarantined"] as const)(
-  "keeps %s authority distinct and offers no acceptance or repeated withdrawal",
+  "keeps %s authority distinct and offers no repeated withdrawal or implicit acceptance",
   async (value) => {
     vi.stubGlobal("fetch", async (request: Request) =>
       defaults(request, { ...agreement(), state: value }),
@@ -222,7 +227,9 @@ it("withdraws only the exact accepted scope using current CAS, document and CSRF
     const button = await screen.findByRole("button", {
       name: "Withdraw human review permission",
     });
-    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /I confirm withdrawal/ }),
+    );
     await userEvent.click(button);
     expect(
       await screen.findByText(
@@ -269,7 +276,9 @@ it("clears details and invalidates protected views on an uncertain withdrawal wi
     await screen.findByRole("button", {
       name: "Withdraw human review permission",
     });
-    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /I confirm withdrawal/ }),
+    );
     await userEvent.click(
       screen.getByRole("button", { name: "Withdraw human review permission" }),
     );

@@ -384,6 +384,59 @@ def read_customer_enrollment_milestone(path):
         raise S.StackError("Customer enrollment milestone unavailable") from None
 
 
+def validated_lease_summary(value):
+    booleans = {
+        "passed",
+        "prechange_lease_issued",
+        "prechange_bearer_valid",
+        "pending_native_code_held",
+        "old_bearers_rejected",
+        "unexpired_authority",
+        "sequential_only",
+    }
+    try:
+        assert type(value) is dict and set(value) == booleans | {
+            "scope",
+            "refresh_outcome",
+            "pending_code_outcome",
+            "pending",
+        }
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-old-refresh-and-pending-code-subset"
+        assert value["refresh_outcome"] in {"invalid_grant", "issued_api_denied"}
+        assert value["pending_code_outcome"] in {"invalid_grant", "issued_api_denied"}
+        assert value["pending"] == ["CR-06-concurrent", "CR-07", "CR-08", "CR-10", "CR-12-complete"]
+    except Exception:
+        raise S.StackError("Missing or unsafe old credential lease evidence") from None
+    return value
+
+
+def validated_offline_summary(value):
+    booleans = {
+        "passed",
+        "offline_grant_denied",
+        "no_token_redemption",
+        "same_identity",
+        "scope_only_change",
+    }
+    try:
+        assert type(value) is dict and set(value) == booleans | {"scope", "denial", "pending"}
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-offline-grant-denial-subset"
+        assert value["denial"] in {"invalid_scope_callback", "invalid_scope_response"}
+        assert value["pending"] == [
+            "CR-07-restart",
+            "CR-07-existing-offline-authority",
+            "CR-06",
+            "CR-08",
+            "CR-10",
+            "CR-12-complete",
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe offline grant denial evidence") from None
+    return value
+
+
 def validated_password_revocation_summary(value):
     booleans = {
         "two_independent_sso",
@@ -404,9 +457,13 @@ def validated_password_revocation_summary(value):
             "callback",
             "native_reset_status",
             "pending",
+            "old_authority_leases",
+            "offline_grant_denial",
         }
         assert value["passed"] is True and all(value[name] is True for name in booleans)
         assert value["scope"] == "owned-L1-password-revocation-subset"
+        validated_lease_summary(value["old_authority_leases"])
+        validated_offline_summary(value["offline_grant_denial"])
         assert value["callback"] in {"dropped", "not_issued"}
         assert type(value["native_reset_status"]) is int and value["native_reset_status"] in {
             200,

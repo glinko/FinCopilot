@@ -5,6 +5,14 @@ import {
   validateLifecycleFormAction,
   validateVerificationUrl,
 } from "./identity-capture.mjs";
+import {
+  prepareRevocationLeases,
+  validateLeaseEvidence,
+} from "./revocation-leases.mjs";
+import {
+  verifyRevocationOffline,
+  validateOfflineEvidence,
+} from "./revocation-offline.mjs";
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const failure = () => new Error("Owned credential revocation check failed");
@@ -95,6 +103,8 @@ export function validateRevocationEvidence(value) {
     "callback",
     "native_reset_status",
     "pending",
+    "old_authority_leases",
+    "offline_grant_denial",
     ...booleans,
   ].sort();
   check(
@@ -104,6 +114,8 @@ export function validateRevocationEvidence(value) {
       value.scope === "owned-L1-password-revocation-subset",
   );
   for (const key of booleans) check(value[key] === true);
+  validateLeaseEvidence(value.old_authority_leases);
+  validateOfflineEvidence(value.offline_grant_denial);
   check(
     ["dropped", "not_issued"].includes(value.callback) &&
       [200, 302, 303].includes(value.native_reset_status),
@@ -143,6 +155,137 @@ export async function cookieStatus(
   if (expected === 200) {
     const value = await response.json();
     check(value.user.id === localUserId);
+  }
+}
+
+export async function nativeRevocationLogin({
+  makeContext,
+  api,
+  origin,
+  issuer,
+  username,
+  password,
+  expected = true,
+  expectedIdentity = null,
+  stage,
+  label,
+}) {
+  try {
+    check(
+      origin === "http://localhost:13000" &&
+        issuer === "http://localhost:18080",
+    );
+    check(
+      [
+        "first_old",
+        "second_old",
+        "unrelated",
+        "fresh_new",
+        "rejected_old",
+      ].includes(label),
+    );
+    const mark = (detail) =>
+      stage("credential revocation login " + label + " " + detail);
+    const c = await makeContext(),
+      page = await c.newPage();
+    mark("BFF start");
+    await page.goto(origin + "/api/auth/login");
+    const form = page.locator("#kc-form-login"),
+      count = await form.count();
+    check(Number.isSafeInteger(count) && count >= 0);
+    mark("native form count=" + (count <= 1 ? count : "multiple"));
+    check(count === 1);
+    const action = validateLifecycleFormAction(
+      await form.getAttribute("action"),
+      "authenticate",
+    );
+    await fillCredentialFields(page, { username, password });
+    mark("native fields filled");
+    const submitted = page
+      .waitForRequest(
+        (request) => request.method() === "POST" && request.url() === action,
+        { timeout: 15000 },
+      )
+      .catch(() => null);
+    const received = page
+      .waitForResponse(
+        (response) =>
+          response.request().method() === "POST" && response.url() === action,
+        { timeout: 15000 },
+      )
+      .catch(() => null);
+    await page.locator("#kc-login").click();
+    const request = await submitted,
+      response = await received;
+    mark(
+      "native POST observed=" +
+        (request ? "yes" : "no") +
+        " response=" +
+        (response ? "yes" : "no"),
+    );
+    check(request !== null && response !== null);
+    const body = new URLSearchParams(request.postData() ?? "");
+    const matches =
+      body.getAll("username").length === 1 &&
+      body.get("username") === username &&
+      body.getAll("password").length === 1 &&
+      body.get("password") === password;
+    mark("native fields match=" + (matches ? "yes" : "no"));
+    check(matches);
+    const status = response.status();
+    check(Number.isInteger(status) && status >= 100 && status <= 599);
+    mark("native credentials submitted HTTP" + status);
+    check([200, 302, 303].includes(status));
+    if (!expected) {
+      mark("expected old password rejection");
+      check(
+        new URL(page.url()).origin === issuer &&
+          (await form.count()) === 1 &&
+          (await page.locator("#input-error, #kc-error-message").count()) > 0,
+      );
+      const app = await c.newPage();
+      await app.goto(origin + "/login");
+      const denied = await api(app, "/api/auth/session");
+      check(
+        Number.isInteger(denied.status) &&
+          denied.status >= 100 &&
+          denied.status <= 599,
+      );
+      mark("rejected session HTTP" + denied.status);
+      check(denied.status === 401);
+      return null;
+    }
+    mark("await fresh application redirect");
+    await page.waitForURL(origin + "/today", { timeout: 15000 });
+    const actual = await api(page, "/api/auth/session");
+    check(
+      Number.isInteger(actual.status) &&
+        actual.status >= 100 &&
+        actual.status <= 599,
+    );
+    mark("session HTTP" + actual.status);
+    check(actual.status === 200);
+    const validIdentity = UUID.test(actual.data?.user?.id);
+    const same =
+      validIdentity &&
+      (expectedIdentity === null || actual.data.user.id === expectedIdentity);
+    const noTenant = actual.data?.active_tenant === null;
+    mark(
+      "identity same=" +
+        (same ? "yes" : "no") +
+        " tenant=" +
+        (noTenant ? "none" : "present"),
+    );
+    check(validIdentity);
+    if (expectedIdentity !== null) check(same && noTenant);
+    return {
+      context: c,
+      page,
+      id: actual.data.user.id,
+      cookie: await savedCookie(c, origin),
+    };
+  } catch {
+    throw failure();
   }
 }
 
@@ -468,55 +611,50 @@ export async function verifyCredentialRevocation({
     return value;
   };
   let originalError = null,
-    proof;
+    proof,
+    leases;
   const login = async (
     username,
     password,
     expected = true,
     expectedIdentity = null,
-  ) => {
-    const c = await makeContext(),
-      page = await c.newPage();
-    await page.goto(origin + "/api/auth/login");
-    const form = page.locator("#kc-form-login");
-    check((await form.count()) === 1);
-    validateLifecycleFormAction(
-      await form.getAttribute("action"),
-      "authenticate",
-    );
-    await fillCredentialFields(page, { username, password });
-    await page.locator("#kc-login").click();
-    if (!expected) {
-      check(
-        new URL(page.url()).origin === issuer &&
-          (await form.count()) === 1 &&
-          (await page.locator("#input-error, #kc-error-message").count()) > 0,
-      );
-      const app = await c.newPage();
-      await app.goto(origin + "/login");
-      check((await api(app, "/api/auth/session")).status === 401);
-      return null;
-    }
-    await page.waitForURL(origin + "/today", { timeout: 15000 });
-    const response = await api(page, "/api/auth/session");
-    check(response.status === 200 && UUID.test(response.data.user.id));
-    if (expectedIdentity !== null)
-      check(
-        response.data.user.id === expectedIdentity &&
-          response.data.active_tenant === null,
-      );
-    return {
-      context: c,
-      page,
-      id: response.data.user.id,
-      cookie: await savedCookie(c, origin),
-    };
-  };
+    label,
+  ) =>
+    nativeRevocationLogin({
+      makeContext,
+      api,
+      origin,
+      issuer,
+      username,
+      password,
+      expected,
+      expectedIdentity,
+      stage,
+      label,
+    });
   try {
     stage("credential revocation two native sessions and unrelated subject");
-    const first = await login(actor.recipient, oldPassword, true, localUserId);
-    const second = await login(actor.recipient, oldPassword, true, localUserId);
-    const other = await login(unrelated.username, unrelated.password);
+    const first = await login(
+      actor.recipient,
+      oldPassword,
+      true,
+      localUserId,
+      "first_old",
+    );
+    const second = await login(
+      actor.recipient,
+      oldPassword,
+      true,
+      localUserId,
+      "second_old",
+    );
+    const other = await login(
+      unrelated.username,
+      unrelated.password,
+      true,
+      null,
+      "unrelated",
+    );
     check(other.id !== localUserId && first.cookie !== second.cookie);
     const sessions = [first, second];
     for (const row of sessions) {
@@ -550,6 +688,18 @@ export async function verifyCredentialRevocation({
       ),
     );
     await cookieStatus(other.context, origin, other.cookie, 200, other.id);
+    // Acquire genuine old refresh/pending-code authority only after both native
+    // SSO and saved cookie/bearer positive controls, and before any mutation.
+    leases = await prepareRevocationLeases({
+      context,
+      origin,
+      issuer,
+      actor,
+      localUserId,
+      rpc,
+      sessions,
+      stage,
+    });
     rpc("advance", {
       actor_handle: actor.actor_handle,
       purpose: "password_recovery",
@@ -613,10 +763,16 @@ export async function verifyCredentialRevocation({
     // A response status is not a committed mutation. Prove actual password
     // persistence before interpreting any surviving credential as a policy bug.
     stage("credential revocation prove native password mutation committed");
-    const fresh = await login(actor.recipient, newPassword, true, localUserId);
+    const fresh = await login(
+      actor.recipient,
+      newPassword,
+      true,
+      localUserId,
+      "fresh_new",
+    );
     const tenants = await api(fresh.page, "/api/v1/tenants");
     check(tenants.status === 200 && tenants.data.items.length === 0);
-    await login(actor.recipient, oldPassword, false);
+    await login(actor.recipient, oldPassword, false, null, "rejected_old");
     const after = readState();
     check(
       after.subject === subject &&
@@ -651,6 +807,23 @@ export async function verifyCredentialRevocation({
       );
     }
     await cookieStatus(other.context, origin, other.cookie, 200, other.id);
+    // Native new-password login, old-password denial, stable identity and every
+    // old cookie/bearer/SSO denial above must precede these sequential probes.
+    const oldAuthorityLeases = validateLeaseEvidence(
+      await leases.verifyAfterCommit(),
+    );
+    const offlineGrantDenial = validateOfflineEvidence(
+      await verifyRevocationOffline({
+        context,
+        api,
+        origin,
+        issuer,
+        actor,
+        localUserId,
+        password: newPassword,
+        stage,
+      }),
+    );
     const replay = await makeContext(),
       replayPage = await replay.newPage();
     await replayPage.goto(recovery);
@@ -675,6 +848,8 @@ export async function verifyCredentialRevocation({
       fresh_same_identity: true,
       old_password_rejected: true,
       reset_replay_denied: true,
+      old_authority_leases: oldAuthorityLeases,
+      offline_grant_denial: offlineGrantDenial,
       pending: [
         "CR-03",
         "CR-04-complete",
@@ -689,6 +864,13 @@ export async function verifyCredentialRevocation({
   } catch {
     originalError = failure();
   } finally {
+    if (leases) {
+      try {
+        await leases.dispose();
+      } catch {
+        if (!originalError) originalError = failure();
+      }
+    }
     for (const value of contexts.reverse()) {
       try {
         await value.close();

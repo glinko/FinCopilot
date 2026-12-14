@@ -86,7 +86,14 @@ def callback_code(value, state):
 
 
 class RevocationLeases:
-    def __init__(self, execute, *, clock=time.monotonic, wall_clock=time.time):
+    def __init__(
+        self, execute, *, access_code_lifespan, clock=time.monotonic, wall_clock=time.time
+    ):
+        # Supplied only by the protected issuer-policy reader, never by a browser.
+        # Two seconds reserve integer-clock granularity/scheduling; the short
+        # cap is a proof bound, not a change to the issuer's actual code lifetime.
+        require(type(access_code_lifespan) is int and 3 <= access_code_lifespan <= 86400)
+        self._code_window = min(30.0, access_code_lifespan - 2.0)
         self._execute, self._clock, self._wall = execute, clock, wall_clock
         self._leases = {}
         self._issued = 0
@@ -125,6 +132,7 @@ class RevocationLeases:
                 self._issued += 1
                 state, nonce, verifier = (secrets.token_hex(32) for _ in range(3))
                 handle = str(uuid4())
+                authorization_started = self._now()
                 self._leases[handle] = {
                     "actor": actor,
                     "subject": subject,
@@ -132,7 +140,8 @@ class RevocationLeases:
                     "state": state,
                     "nonce": nonce,
                     "verifier": verifier,
-                    "deadline": self._now() + 300,
+                    "deadline": authorization_started + 300,
+                    "code_deadline": authorization_started + self._code_window,
                     "finished": False,
                     "refreshes": 0,
                     "refresh_token": None,
@@ -165,6 +174,10 @@ class RevocationLeases:
     def _result(self, handle, record, value, *, refresh):
         with self._lock:
             require(self._get(handle) is record)
+            if not refresh:
+                # A native invalid_grant after this point could be ordinary code
+                # expiry. It must not become evidence of credential revocation.
+                require(self._now() < record["code_deadline"])
             require(type(value) is dict and value.get("ok") is True)
             interval = {"request_started", "request_finished"}
             for name in interval:
@@ -226,6 +239,7 @@ class RevocationLeases:
                 record = self._get(handle)
                 require(not record["finished"])
                 record["finished"] = True  # An unknown exchange is never blindly retried.
+                require(self._now() < record["code_deadline"])
                 code = callback_code(callback, record["state"])
                 payload = {
                     "op": "exchange",

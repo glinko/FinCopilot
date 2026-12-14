@@ -256,6 +256,8 @@ try:
  assert re.fullmatch('[a-f0-9]{32}',p['instance_id']) and re.fullmatch('[a-f0-9]{64}',p['password'])
  if p.get('op')=='revocation_policy':
   assert set(p)=={'op','mode','instance_id','password'} and s.sandbox_credential_revocation is True and p['mode'] in ('observe','before_remove','after_remove','off')
+ if p.get('op')=='lease_policy':
+  assert set(p)=={'op','instance_id','password'} and s.sandbox_credential_revocation is True
  base='http://keycloak:8080';realm='/admin/realms/fincopilot-dev'
  opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
  def request(path,method='GET',body=None,token=None,maximum=262144):
@@ -275,9 +277,11 @@ try:
  cooldown=int(configured) if configured is not None else 30
  assert 1<=cooldown<=60
  op=p['op']
- if op=='revocation_policy':
-  assert set(p)=={'op','mode','instance_id','password'} and s.sandbox_credential_revocation is True
-  assert p['mode'] in ('observe','before_remove','after_remove','off')
+ if op in ('revocation_policy','lease_policy'):
+  assert s.sandbox_credential_revocation is True
+  if op=='revocation_policy':
+   assert set(p)=={'op','mode','instance_id','password'} and p['mode'] in ('observe','before_remove','after_remove','off')
+  else:assert set(p)=={'op','instance_id','password'}
   key='fincopilot.capture.revocationFault';nonce=p['instance_id']
   def realm_mode(value):
    assert value['id']=='fc-'+nonce and value['realm']=='fincopilot-dev' and value['enabled'] is True
@@ -313,16 +317,20 @@ try:
    matches=[value for value in mappers if value.get('protocol')=='openid-connect' and value.get('protocolMapper')=='oidc-audience-mapper' and (value.get('config') or {}).get('included.client.audience')==audience]
    assert len(matches)==1 and matches[0]['config'].get('access.token.claim')=='true'
    if audience=='fincopilot-bff':assert matches[0]['config'].get('introspection.token.claim')=='true'
-  if p['mode'] in ('before_remove','after_remove'):
-   assert prior is None
-   current['attributes'][key]=nonce+':'+p['mode'];request(realm,'PUT',current,token)
-   observed=request(realm,token=token);assert realm_mode(observed)==p['mode']
-  elif p['mode']=='off':
-   if prior is not None:
-    del current['attributes'][key];request(realm,'PUT',current,token)
-   observed=request(realm,token=token);assert realm_mode(observed) is None and key not in observed['attributes']
-  else:observed=current
-  result={'ok':True,'policy_version':'owned-credential-revocation-v1','password_policy':'length(12)',**policy(),'fault_mode':realm_mode(observed)}
+  if op=='lease_policy':
+   lifespan=current.get('accessCodeLifespan');assert type(lifespan) is int and 3<=lifespan<=86400
+   result={'ok':True,'access_code_lifespan':lifespan}
+  else:
+   if p['mode'] in ('before_remove','after_remove'):
+    assert prior is None
+    current['attributes'][key]=nonce+':'+p['mode'];request(realm,'PUT',current,token)
+    observed=request(realm,token=token);assert realm_mode(observed)==p['mode']
+   elif p['mode']=='off':
+    if prior is not None:
+     del current['attributes'][key];request(realm,'PUT',current,token)
+    observed=request(realm,token=token);assert realm_mode(observed) is None and key not in observed['attributes']
+   else:observed=current
+   result={'ok':True,'policy_version':'owned-credential-revocation-v1','password_policy':'length(12)',**policy(),'fault_mode':realm_mode(observed)}
  elif op=='snapshot':
   assert not current.get('smtpServer') and current.get('verifyEmail') is False
   result={'ok':True,'original':{'verify_email':False,'ttl_seconds':current['actionTokenGeneratedByUserLifespan']}}
@@ -679,6 +687,15 @@ class CaptureHarness:
         if not self._email_lifecycle or not self._started or self._finished:
             deny()
         if self._leases is None:
+            policy = self._admin("lease_policy")
+            if (
+                type(policy) is not dict
+                or set(policy) != {"ok", "access_code_lifespan"}
+                or policy["ok"] is not True
+                or type(policy["access_code_lifespan"]) is not int
+                or not 3 <= policy["access_code_lifespan"] <= 86400
+            ):
+                deny()
             spec = importlib.util.spec_from_file_location(
                 "owned_identity_revocation_leases",
                 self.root / "scripts/identity-revocation-leases.py",
@@ -702,7 +719,9 @@ class CaptureHarness:
                     )
                 )
 
-            self._leases = module.RevocationLeases(execute)
+            self._leases = module.RevocationLeases(
+                execute, access_code_lifespan=policy["access_code_lifespan"]
+            )
         return self._leases
 
     def _clear_leases(self):

@@ -336,6 +336,46 @@ def native_probe_summary():
             "scope": "owned-L1-password-revocation-subset",
             "callback": "dropped",
             "native_reset_status": 200,
+            "old_authority_leases": {
+                **{
+                    name: True
+                    for name in (
+                        "passed",
+                        "prechange_lease_issued",
+                        "prechange_bearer_valid",
+                        "pending_native_code_held",
+                        "old_bearers_rejected",
+                        "unexpired_authority",
+                        "sequential_only",
+                    )
+                },
+                "scope": "owned-L1-old-refresh-and-pending-code-subset",
+                "refresh_outcome": "invalid_grant",
+                "pending_code_outcome": "issued_api_denied",
+                "pending": ["CR-06-concurrent", "CR-07", "CR-08", "CR-10", "CR-12-complete"],
+            },
+            "offline_grant_denial": {
+                **{
+                    name: True
+                    for name in (
+                        "passed",
+                        "offline_grant_denied",
+                        "no_token_redemption",
+                        "same_identity",
+                        "scope_only_change",
+                    )
+                },
+                "scope": "owned-L1-offline-grant-denial-subset",
+                "denial": "invalid_scope_response",
+                "pending": [
+                    "CR-07-restart",
+                    "CR-07-existing-offline-authority",
+                    "CR-06",
+                    "CR-08",
+                    "CR-10",
+                    "CR-12-complete",
+                ],
+            },
             **{
                 key: True
                 for key in (
@@ -402,3 +442,27 @@ def test_native_probe_mode_cannot_combine_with_other_capture_or_provider_mode(mo
     ):
         with pytest.raises(IDENTITY.S.StackError):
             IDENTITY.main(**arguments)
+
+
+def test_old_authority_subset_receipts_cannot_hide_expiry_unknown_or_private_fields():
+    summary = native_probe_summary()["credential_revocation"]
+    for field, validator in (
+        ("old_authority_leases", IDENTITY.validated_lease_summary),
+        ("offline_grant_denial", IDENTITY.validated_offline_summary),
+    ):
+        proof = summary[field]
+        assert validator(proof) == proof
+        for name, original in proof.items():
+            for changed in (None, 1, "private-marker"):
+                if original == changed and type(original) is type(changed):
+                    continue
+                with pytest.raises(IDENTITY.S.StackError) as denied:
+                    validator({**proof, name: changed})
+                assert "private-marker" not in str(denied.value)
+        for changed in (
+            {**proof, "pending": []},
+            {**proof, "code": "private-marker"},
+            {name: value for name, value in proof.items() if name != "scope"},
+        ):
+            with pytest.raises(IDENTITY.S.StackError):
+                validator(changed)

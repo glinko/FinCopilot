@@ -66,6 +66,7 @@ def guard(db, ledger):
         "p225_0055",  # Only the private demo reset leaf changes.
         "p240_0056",  # Additive public-brand DDL owns no financial function or ACL.
         "p241_0057",  # Additive enrollment DDL owns no financial function or ACL.
+        "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
     }
 
 

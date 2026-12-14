@@ -60,12 +60,91 @@ def private_result(clock, **changes):
 def lease_fixture(execute=None):
     clock = SimpleNamespace(value=100.0, wall=1000.0)
     execute = execute or Mock(side_effect=lambda p: private_result(clock))
-    leases = H.RevocationLeases(execute, clock=lambda: clock.value, wall_clock=lambda: clock.wall)
+    leases = H.RevocationLeases(
+        execute, access_code_lifespan=60, clock=lambda: clock.value, wall_clock=lambda: clock.wall
+    )
     return leases, clock, execute
 
 
 def begin(leases):
     return leases.begin(*(str(uuid4()) for _ in range(3)))
+
+
+@pytest.mark.parametrize("lifespan", [None, True, 2, 0, -1, 86401, 60.0, "60"])
+def test_authorization_code_lifetime_is_mandatory_and_not_coerced(lifespan):
+    with pytest.raises(H.LeaseFailure):
+        H.RevocationLeases(Mock(), access_code_lifespan=lifespan)
+
+
+def test_authorization_code_expiry_bound_is_separate_from_private_lease_lifetime():
+    leases, clock, execute = lease_fixture()
+    started = begin(leases)
+    handle = started["lease_handle"]
+    # The actual realm TTL is attested as60. The proof reserves2seconds and
+    # caps its code window at30 from BEFORE authorization, not from callback.
+    clock.value = 130.0
+    with pytest.raises(H.LeaseFailure):
+        leases.finish(handle, callback(started))
+    execute.assert_not_called()
+    assert leases._leases[handle]["deadline"] == 400.0
+    assert leases._leases[handle]["finished"] is True
+    with pytest.raises(H.LeaseFailure):
+        leases.finish(handle, callback(started))
+    execute.assert_not_called()
+
+
+@pytest.mark.parametrize("outcome", ["invalid_grant", "issued"])
+def test_code_validity_is_rechecked_after_exchange_before_any_result_is_evidence(outcome):
+    leases, clock, execute = lease_fixture()
+    started = begin(leases)
+
+    def delayed(_payload):
+        clock.value = 130.0
+        return (
+            {
+                "ok": True,
+                "outcome": "invalid_grant",
+                "request_started": 129.0,
+                "request_finished": 130.0,
+            }
+            if outcome == "invalid_grant"
+            else private_result(clock)
+        )
+
+    execute.side_effect = delayed
+    with pytest.raises(H.LeaseFailure):
+        leases.finish(started["lease_handle"], callback(started))
+    assert execute.call_count == 1
+    record = leases._leases[started["lease_handle"]]
+    assert record["finished"] is True and record["tokens"] == [] and record["refresh_token"] is None
+
+
+def test_shorter_observed_code_ttl_reduces_the_window_without_extending_native_policy():
+    clock = SimpleNamespace(value=100.0)
+    execute = Mock()
+    leases = H.RevocationLeases(execute, access_code_lifespan=5, clock=lambda: clock.value)
+    started = begin(leases)
+    clock.value = 103.0
+    with pytest.raises(H.LeaseFailure):
+        leases.finish(started["lease_handle"], callback(started))
+    execute.assert_not_called()
+
+
+def test_native_invalid_grant_within_conservative_code_window_remains_distinct():
+    leases, clock, execute = lease_fixture()
+    started = begin(leases)
+    clock.value = 129.0
+    execute.return_value = None
+    execute.side_effect = lambda payload: {
+        "ok": True,
+        "outcome": "invalid_grant",
+        "request_started": 129.0,
+        "request_finished": 129.1,
+    }
+    assert leases.finish(started["lease_handle"], callback(started)) == {
+        "ok": True,
+        "outcome": "invalid_grant",
+    }
 
 
 def test_pkce_is_real_private_s256_and_lifetime_capacity_is_not_reset():

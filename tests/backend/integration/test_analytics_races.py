@@ -240,6 +240,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p225_0055",  # Only the private demo reset leaf changes.
         "p240_0056",  # Additive public-brand DDL owns no financial function or ACL.
         "p241_0057",  # Additive enrollment DDL owns no financial function or ACL.
+        "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -381,6 +382,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                 "p225_0055",  # Only the private demo reset leaf changes.
                 "p240_0056",  # Additive public-brand DDL preserves owned functions.
                 "p241_0057",  # Additive enrollment DDL preserves owned functions.
+                "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
             }:
                 # Exercise the old DDL, then replay the actual compatible forward
                 # definition. Keep every all-function/ACL/data fingerprint exact.
@@ -399,6 +401,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                 "p225_0055",
                 "p240_0056",
                 "p241_0057",
+                "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
             }:
                 db.execute(text(current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL))
                 db.execute(text(current_collectors.RESTORE_ACL_SQL))
