@@ -1299,3 +1299,29 @@ After exact Git-blob/mode verification, only that file was restored to0644 and
 the rerun above passed. Neither failed attempt is relabelled as successful.
 Actual hosted Plaid-through-Quiltt selection/import/owned cleanup remains next;
 direct Plaid remains maintainer-deferred. No shared deployment or timeout change.
+
+### Managed run6: genuine application setup, SDK drift before acquisition
+
+At15b4b0f a new owned loopback-only fixture, genuine Chrome incognito signup,
+normal signed BFF callback, fixed explicit customer enrollment and UI-created
+one empty Personal workspace all succeed. After durable arm, a fresh ordinary
+same-subject SSO login and current organization/workspace selection precede the
+single explicit Plaid-through-Quiltt action. Chrome rejects the current vendor
+script for SRI mismatch; its native Console-computed SHA384 matches an independently
+fetched normal-TLS/no-redirect64270-byte body. No Profile intent exists (count0),
+no vendor session/bank selection/import success is asserted, and no blind retry
+is made.
+
+The exact comparison to the previous reviewed body proves only the40-byte vendor
+revision changed; the32421-byte prefix and31809-byte suffix are identical, with
+no storage-surface change. The current pin candidate retains exactly two reviewed
+hashes (previous/current), removing the oldest. No fallback/CSP/lifetime/permission
+change is introduced.23 SDK/panel tests pass; actual new-body browser load and
+hosted bank/import still need execution. [Audit](../../../providers/QUILTT_CONNECTOR_SDK_AUDIT.md)
+and [closed comparison](../../../providers/QUILTT_SDK_REVISION_DRIFT_RUN6.json)
+retain the asset evidence separately from provider capability.
+
+Owned cleanup returns0/clean. The exact run directory and test containers are
+verified absent, the private browser window and exact loopback tunnel are closed,
+and all six shared review services remain healthy. This is a failed pre-acquisition
+managed run, not a successful bank connection. Load/direct Plaid remain deferred.

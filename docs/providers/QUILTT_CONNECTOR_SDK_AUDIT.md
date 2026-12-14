@@ -1,5 +1,23 @@
 # Quiltt Connector SDK audit
 
+## Current reviewed pair after managed run6
+
+The actual isolated Chrome run at15b4b0f rejected a third public SDK body before
+any Profile intent (count0). Native Console reports a computed SHA384 matching
+the newly fetched normal-TLS/no-redirect body. Byte comparison against the
+previously reviewed64270-byte body proves only the40-byte embedded revision
+changed; the32421-byte prefix and31809-byte suffix are identical. Storage/debug/
+callback/CSP behavior is unchanged. [Exact comparison](QUILTT_SDK_REVISION_DRIFT_RUN6.json).
+
+The loader keeps exactly two reviewed SRI values: previous6acb63f and current
+56674c6. The oldest a26818b revision is removed, rather than expanding an
+unbounded allowlist. Any other unreviewed body still fails before acquisition;
+there is no unpinned fallback, public redistribution, CSP or lifetime change.
+The actual owned run cleanup returned clean; its private Chrome window and
+exact loopback tunnel are closed. Actual connected-bank/import evidence is
+still pending against the updated pair. Earlier audit entries below retain
+their own historical body and browser evidence.
+
 ## Exact reviewed revision allowlist — 2026-12-14
 
 Actual full Chrome loading at107fc53 then received a second64270-byte vendor
