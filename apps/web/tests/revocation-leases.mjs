@@ -291,6 +291,7 @@ export async function prepareRevocationLeases({
         authorization: validateLeaseAuthorization(begin.authorization_url),
         callback: null,
         invalid: false,
+        failure: null,
         count: 0,
       };
       check(!entries.some((other) => other.handle === entry.handle));
@@ -308,22 +309,59 @@ export async function prepareRevocationLeases({
         sessions[index].cookies.map((cookie) => ({ ...cookie })),
       );
       mark("cookies loaded native route setup");
+      const rejectRoute = (reason, url) => {
+        entry.invalid = true;
+        if (entry.failure !== null) return;
+        const origin =
+          url?.origin === ISSUER_ORIGIN
+            ? "issuer"
+            : url?.origin === ORIGIN
+              ? "application"
+              : "other";
+        const path =
+          origin !== "application"
+            ? "other"
+            : url.pathname === "/api/auth/callback"
+              ? "callback"
+              : ["/login", "/api/auth/login"].includes(url.pathname)
+                ? "login"
+                : url.pathname === "/api/auth/session"
+                  ? "auth-session"
+                  : "other";
+        // All inputs are internal fixed enums. Never retain a rejected URL.
+        entry.failure = { reason, origin, path };
+        mark(
+          "route failure " + reason + " origin " + origin + " apppath " + path,
+        );
+      };
       await clone.route("**/*", async (route) => {
+        let url;
         try {
-          const raw = route.request().url(),
-            url = new URL(raw);
+          const raw = route.request().url();
+          url = new URL(raw);
           if (url.pathname.startsWith("/api/auth/callback")) {
-            try {
-              check(!disposed && entry.count === 0);
+            if (disposed) rejectRoute("disposed", url);
+            else if (entry.count !== 0) rejectRoute("duplicatecallback", url);
+            else {
               entry.count++;
-              entry.callback = validateLeaseCallback(raw, entry.authorization);
-            } catch {
-              entry.invalid = true;
+              try {
+                entry.callback = validateLeaseCallback(
+                  raw,
+                  entry.authorization,
+                );
+              } catch {
+                rejectRoute(
+                  url.username || url.password
+                    ? "credentials"
+                    : "invalidcallback",
+                  url,
+                );
+              }
             }
             try {
               await route.abort("blockedbyclient");
             } catch {
-              entry.invalid = true;
+              rejectRoute("abortfailure", url);
             }
             return;
           }
@@ -333,13 +371,20 @@ export async function prepareRevocationLeases({
             url.username ||
             url.password
           ) {
-            entry.invalid = true;
+            rejectRoute(
+              disposed
+                ? "disposed"
+                : url.username || url.password
+                  ? "credentials"
+                  : "foreignorigin",
+              url,
+            );
             await route.abort("blockedbyclient");
             return;
           }
           await route.continue();
         } catch {
-          entry.invalid = true;
+          rejectRoute("routeexception", url);
           try {
             await route.abort("blockedbyclient");
           } catch {
@@ -371,7 +416,13 @@ export async function prepareRevocationLeases({
           " invalid " +
           (entry.invalid ? "yes" : "no") +
           " captured " +
-          (entry.callback !== null ? "yes" : "no"),
+          (entry.callback !== null ? "yes" : "no") +
+          " failure " +
+          (entry.failure?.reason ?? "none") +
+          " origin " +
+          (entry.failure?.origin ?? "none") +
+          " apppath " +
+          (entry.failure?.path ?? "none"),
       );
       check(!entry.invalid && entry.count === 1 && entry.callback !== null);
       if (index === 0) {

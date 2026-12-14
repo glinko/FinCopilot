@@ -370,3 +370,20 @@ Intermediate full Windows unit baseline returned2745passed/41skipped/14failed. T
 The70d2988 diagnostic candidate keeps A's removal/rollback behavior and adds only fixed nonsecret failure-stage/count metadata on the existing protected issuer server-info surface. The parent reads the exact closed4-field diagnostic before failed-run teardown; read failure cannot replace the original failure.357Python/artifact checks pass, while actual new Java compilation/native flow runs separately. A diagnostic count/stage is never password persistence or session-revocation evidence. Current70d2988 native email rerun is in progress; no result is invented.
 
 Actual70d2988 native compilation/Java-driver execution passes, but full email run exits1 in pre-change native code-lease preparation, before password mutation. The new diagnostic is failure_count0/failure_stagenone: this means no listener failure was recorded, not successful password persistence/revocation. Capture cleanup/log verification pass with no findings; exact resources removed and v2admission milestone remains valid with whole-run false. Granular indexed lease stages now distinguish begin/receipt/authorization, native SSO callback, exchange and bearer probing;56focused Node cases/lint/syntax/format pass. No speculative cause, old-authority survival or complete recovery is asserted.
+
+### Actual15b4b0f indexed lease preparation result
+
+`.venv/bin/python scripts/verify-tenant-identity.py --email-lifecycle` at
+`15b4b0ffbc05dbbf3f911dcc0ee8b11ecca47671` returns1 at
+`credential revocation lease 0 callback count 0 invalid yes captured no` with
+lastHTTP200. This narrows the failure to the first additional native lease
+navigation/route validation before code exchange or password mutation. It does
+not establish why a route was rejected, a committed reset, or surviving old
+authority. The closed issuer diagnostic remains count0/stage none, which is not
+mutation-persistence evidence.
+
+All12 genuine P2-41 admission milestone booleans pass again; the enclosing identity
+run remains false. Capture cleanup/log verification passes with no findings and
+only this run's disposable resources are removed; shared issuer/users/database
+and runtime are untouched. A fixed first-route-failure category is the next
+functional diagnosis; no URL, contact, token or raw native error is retained.

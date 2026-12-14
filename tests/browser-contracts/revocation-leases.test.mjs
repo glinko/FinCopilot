@@ -123,9 +123,13 @@ function fixture(options = {}) {
         abort: async (reason) => {
           assert.equal(reason, "blockedbyclient");
           clone.aborted++;
+          if (options.abortError === index)
+            throw Error("private-abort-error-and-token");
         },
         continue: async () => {
           clone.continued++;
+          if (options.continueError === index)
+            throw Error("private-route-error-and-token");
         },
       });
     };
@@ -219,7 +223,7 @@ test("prechange diagnostics distinguish both indexed leases without exposing the
       "cookie load",
       "cookies loaded native route setup",
       "native SSO navigation",
-      "callback count 1 invalid no captured yes",
+      "callback count 1 invalid no captured yes failure none origin none apppath none",
     ])
       assert.ok(f.stages.includes(prefix + detail));
   }
@@ -248,6 +252,147 @@ test("prechange diagnostics distinguish both indexed leases without exposing the
     ),
   );
   await prepared.dispose();
+});
+
+test("first route failure is a closed reason with coarse origin/path and never reflects authority", async () => {
+  const privateMarker = "private-route-material-should-never-escape";
+  const cases = [
+    {
+      reason: "foreignorigin",
+      origin: "application",
+      path: "login",
+      navigate: async (clone) =>
+        clone.deliver(origin + "/login?token=" + privateMarker),
+    },
+    {
+      reason: "foreignorigin",
+      origin: "application",
+      path: "auth-session",
+      navigate: async (clone) =>
+        clone.deliver(origin + "/api/auth/session?token=" + privateMarker),
+    },
+    {
+      reason: "foreignorigin",
+      origin: "application",
+      path: "other",
+      navigate: async (clone) => clone.deliver(origin + "/" + privateMarker),
+    },
+    {
+      reason: "foreignorigin",
+      origin: "other",
+      path: "other",
+      navigate: async (clone) =>
+        clone.deliver("https://" + privateMarker + ".invalid/private"),
+    },
+    {
+      reason: "credentials",
+      origin: "issuer",
+      path: "other",
+      navigate: async (clone) =>
+        clone.deliver(
+          issuer.replace("://", "://" + privateMarker + ":password@") +
+            "/resources/private",
+        ),
+    },
+    {
+      reason: "invalidcallback",
+      origin: "application",
+      path: "callback",
+      navigate: async (clone, url) =>
+        clone.deliver(callback(url) + "&code=" + privateMarker),
+    },
+    {
+      reason: "duplicatecallback",
+      origin: "application",
+      path: "callback",
+      navigate: async (clone, url) => {
+        await clone.deliver(callback(url));
+        await clone.deliver(callback(url));
+      },
+    },
+    {
+      reason: "abortfailure",
+      origin: "application",
+      path: "callback",
+      abortError: 0,
+    },
+    {
+      reason: "routeexception",
+      origin: "other",
+      path: "other",
+      navigate: async (clone) => clone.deliver(privateMarker),
+    },
+    {
+      reason: "routeexception",
+      origin: "issuer",
+      path: "other",
+      continueError: 0,
+    },
+  ];
+  for (const item of cases) {
+    const f = fixture(item);
+    await assert.rejects(() => prepareRevocationLeases(f.input), fail);
+    assert.equal(
+      f.calls.some((call) => call.op === "lease_finish"),
+      false,
+    );
+    assert.equal(f.clones[0].closed, 1);
+    const suffix =
+      item.reason + " origin " + item.origin + " apppath " + item.path;
+    assert.deepEqual(
+      f.stages.filter((value) => value.includes("route failure ")),
+      ["credential revocation lease 0 route failure " + suffix],
+    );
+    assert.ok(f.stages.at(-1).endsWith("failure " + suffix));
+    const rendered = JSON.stringify(f.stages);
+    for (const secret of [
+      privateMarker,
+      "private-genuine-code",
+      "private-sso-1",
+      "private-abort-error",
+      "private-route-error",
+      "http://",
+      "https://",
+    ])
+      assert.equal(rendered.includes(secret), false);
+    assert.ok(
+      f.stages.every(
+        (value) => value.length <= 160 && /^[a-zA-Z0-9 /_-]+$/.test(value),
+      ),
+    );
+  }
+});
+
+test("route diagnostics retain the first failure and distinguish callbacks after disposal", async () => {
+  const f = fixture({
+    navigate: async (clone, url) => {
+      await clone.deliver(origin + "/api/auth/login?private=never-emit");
+      await clone.deliver(callback(url) + "&code=never-emit");
+    },
+  });
+  await assert.rejects(() => prepareRevocationLeases(f.input), fail);
+  assert.deepEqual(
+    f.stages.filter((value) => value.includes("route failure ")),
+    [
+      "credential revocation lease 0 route failure foreignorigin origin application apppath login",
+    ],
+  );
+  assert.ok(
+    f.stages
+      .at(-1)
+      .endsWith("failure foreignorigin origin application apppath login"),
+  );
+  const g = fixture(),
+    prepared = await prepareRevocationLeases(g.input);
+  await prepared.dispose();
+  const before = g.calls.length;
+  await g.clones[0].deliver(callback(authorization(1)));
+  assert.equal(g.calls.length, before);
+  assert.equal(
+    g.stages.at(-1),
+    "credential revocation lease 0 route failure disposed origin application apppath callback",
+  );
+  await assert.rejects(prepared.verifyAfterCommit, fail);
 });
 
 test("prechange failure diagnostics pinpoint RPC, receipt, authorization and cookie loading", async () => {
@@ -297,19 +442,19 @@ test("native SSO navigation status is separate from missing or invalid callback 
   for (const [navigate, last] of [
     [
       async () => ({ status: () => 200 }),
-      "callback count 0 invalid no captured no",
+      "callback count 0 invalid no captured no failure none origin none apppath none",
     ],
     [
       async () => {
         throw Error("private-navigation-marker");
       },
-      "callback count 0 invalid no captured no",
+      "callback count 0 invalid no captured no failure none origin none apppath none",
     ],
     [
       async (clone, url) => {
         await clone.deliver(callback(url) + "&code=private-duplicate");
       },
-      "callback count 1 invalid yes captured no",
+      "callback count 1 invalid yes captured no failure invalidcallback origin application apppath callback",
     ],
   ]) {
     const f = fixture({ navigate });
