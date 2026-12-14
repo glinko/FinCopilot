@@ -451,6 +451,7 @@ def main(
                     "migrations.versions.p231_0052_tenant_members",
                     "migrations.versions.p238_0053_platform_management",
                     "migrations.versions.p225_0054_quiltt_origin",
+                    "migrations.versions.p225_0055_demo_reset_budget",
                     "tenant_members",
                     "identity_enrollment",
                     "platform_management",
@@ -565,10 +566,11 @@ sys.exit(r.returncode)
                 try:
                     # The full current suite has grown beyond the original
                     # 519-case budget (911 cases at release verification).
-                    # Match the existing 1800s full-worker process budget;
+                    # The 818-case prefix alone took 1778s on the review VM.
+                    # Reserve 2400s for the complete current process;
                     # database, lock, pool and individual task limits stay fixed.
                     process_budget = (
-                        1800 if profile == "current" else 900 if profile == "task-checks" else 600
+                        2400 if profile == "current" else 900 if profile == "task-checks" else 600
                     )
                     output = compose(
                         "exec",

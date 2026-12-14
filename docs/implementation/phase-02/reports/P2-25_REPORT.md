@@ -1024,3 +1024,38 @@ Task-checks remains900s and other profiles600s; SQL, lock, pool, per-task limits
 assertions and required coverage are unchanged. A fresh frozen release rerun is
 required, including real broker and authenticated browser regressions. Load tests
 remain deferred. No permanent deployment has occurred at this point.
+
+
+## Release R3/R4 failures and atomic reset repair
+
+Frozen0e6cb9c repeated complete static/unit/frontend/history checks successfully.
+R3 current failed after68 passed in157.77s: initial analytics insight publication
+raised transient SQLSTATE57014 under the unchanged1500ms service limit, before
+any removed/corrected branch. All three exact parameters then passed focused
+pytest in57.86s. The diagnostic carrier correctly refused its unrelated full
+104-case origin-profile cardinality; this is not full-carrier passing evidence.
+R4 reused hashed/source-identical R3 static receipts and retried complete database
+regression once. It reached749 passed/67 skipped and failed family24mo reset in
+1778.76s (carrier1817.804s). Earlier analytics and8-way import cases passed, but
+this remains a failed/incomplete complete regression, not a green release.
+
+The actual513-transaction family fixture passed alone in41.72s with unchanged
+1500ms SQL limit. Closed timing instrumentation measured a reset batch at1.463s
+and finalizer at0.1309s. The historical full-run inner SQL context was not retained;
+no claim is made that P2-25 origin checks caused the failure. The measured batch
+has insufficient headroom as Phase2 adds per-row derived cleanup. Forward-only
+migrationp225_0055 changes only the existing private leaf's fixed transaction
+chunk128→32. Exact single-needle validation fails closed on an unexpected body;
+function identity/owner/ACL/guards, every later wrapper, complete dataset scope,
+outer savepoint and deferred no-partial-commit marker remain unchanged. Previously
+applied migrations are sealed. Existing real partial-commit/finalizer-rollback
+checks retain their datasets; all six24mo personas remain required, and now also
+assert SHOWstatement_timeout=1500ms. Private leaf access remains denied.
+
+Only the aggregate complete-current process allowance becomes2400s (the first818
+cases already took1778s); runner lifetime2700s and backend parent3600s cover the
+remaining golden/restore profiles. Task-checks900s, workers1800s, other backend
+profiles600s, SQL/lock/pool/per-task limits, test assertions, mandatory case lists
+and hosted Actions job45-minute hard cap are unchanged. No workflow is manually
+dispatched, no load test/VM resize/provider activation is added. A new frozen source
+needs real reset, full regression and migration/recovery proof before publication.

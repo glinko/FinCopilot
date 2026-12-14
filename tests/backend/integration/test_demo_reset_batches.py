@@ -56,10 +56,18 @@ async def test_batch_cannot_commit_partial_reset_and_cannot_read_private_marker(
             )
             assert (
                 await context.session.scalar(
+                    text(
+                        "SELECT has_function_privilege(current_user,'app.demo_reset_batch_pre_economic(uuid,text)','EXECUTE')"
+                    )
+                )
+                is False
+            )
+            assert (
+                await context.session.scalar(
                     text("SELECT app.demo_reset_batch(:id,:instance)"),
                     {"id": receipt.dataset_id, "instance": load_settings().instance_id},
                 )
-                == 128
+                == 32
             )
             # No finalizer: the deferred database constraint must reject COMMIT.
     assert failure.value.orig.sqlstate == "23514"

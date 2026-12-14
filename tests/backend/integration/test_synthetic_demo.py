@@ -748,6 +748,7 @@ async def test_maximum_24_month_demo_imports_and_resets_for_each_persona(
     )  # Actual multi-page ingestion, not only a pure generator check.
     async with tenant_transaction(factory, a) as context:
         scope = await resolve_scope(context, "unified", list(receipt.workspace_ids))
+        assert await context.session.scalar(text("SHOW statement_timeout")) == "1500ms"
         try:
             app_page = await finance.list_transactions(context, scope, limit=100, offset=0)
         except DBAPIError as error:

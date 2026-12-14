@@ -170,7 +170,12 @@ def isolated_checks(browser: bool = False) -> None:
         ]
     )
     for script, options in scripts:
-        run([sys.executable, f"scripts/{script}", *options], timeout=2400)
+        # The complete backend also runs golden and restore profiles after its
+        # 2400s current suite. Hosted workflow job limits remain unchanged.
+        run(
+            [sys.executable, f"scripts/{script}", *options],
+            timeout=3600 if script == "verify-backend.py" else 2400,
+        )
 
 
 def build_images() -> None:

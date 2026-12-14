@@ -215,6 +215,7 @@ def main(evidence_dir=None, task_checks=False):
                 "migrations.versions.p231_0052_tenant_members",
                 "migrations.versions.p238_0053_platform_management",
                 "migrations.versions.p225_0054_quiltt_origin",
+                "migrations.versions.p225_0055_demo_reset_budget",
                 "tenant_members",
                 "identity_enrollment",
                 "platform_management",
