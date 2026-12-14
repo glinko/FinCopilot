@@ -63,6 +63,7 @@ def guard(db, ledger):
         "p231_0052",
         "p238_0053",  # Management-only functions preserve the owned analytics DDL.
         "p225_0054",  # Origin wrappers own none of these analytics/transfer bodies.
+        "p225_0055",  # Only the private demo reset leaf changes.
     }
 
 

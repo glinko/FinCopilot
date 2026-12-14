@@ -111,3 +111,16 @@ profiles600s, SQL/lock/pool/per-task limits, test assertions, mandatory case lis
 and hosted Actions job45-minute hard cap are unchanged. No workflow is manually
 dispatched, no load test/VM resize/provider activation is added. A new frozen source
 needs real reset, full regression and migration/recovery proof before publication.
+
+
+### Coordinated R5 stop before database execution
+
+Independent review of e2df087 found five head-sensitive integration fixtures still
+pinned to0054. R5 scanner controls/history passed; the wrapper was stopped during
+its static Python stage, before backend, runtime or migration execution. Its
+existing static child is allowed to finish under the retained verification lock;
+R5 is incomplete and not passing release evidence. The five fixtures now explicitly
+accept0055 because it owns only the unrelated private demo-reset leaf. Unknown
+future heads still fail closed; exact function/ACL/data fingerprints, original
+restoration bodies and all access guards are unchanged. A new frozen R6 source
+will run the complete canonical checks. No user data or deployed source changed.
