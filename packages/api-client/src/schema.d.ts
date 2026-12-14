@@ -3987,10 +3987,10 @@ export interface components {
             kind: "terms" | "privacy";
             /**
              * Version
-             * @default 1
+             * @default 2
              * @constant
              */
-            version: 1;
+            version: 2;
         };
         /** EnrollmentDocuments */
         EnrollmentDocuments: {

@@ -148,12 +148,12 @@ function headers(auth, tenant) {
     ...(tenant ? { "X-Tenant-ID": tenant.id } : {}),
   };
 }
-function joinBody(documents, extra = {}) {
+export function joinBody(documents, extra = {}) {
   const descriptor = (kind) => {
     const value = documents[kind];
     check(
       value?.kind === kind &&
-        value.version === 1 &&
+        value.version === 2 &&
         /^[a-f0-9]{64}$/.test(value.digest),
     );
     return { kind, version: value.version, digest: value.digest };

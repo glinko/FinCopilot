@@ -9,6 +9,8 @@ depends_on = None
 
 
 def upgrade() -> None:
+    op.execute(DOCUMENTS)
+    op.execute(EXPIRE_OLD_DOCUMENTS)
     op.execute(FUNCTION)
     op.execute(
         "REVOKE ALL ON FUNCTION app.customer_enrollment_restore_quarantine() "
@@ -48,4 +50,27 @@ BEGIN
  UPDATE app.customer_enrollments SET state='revoked',revision=revision+1
   WHERE state IN('pending','approved');
 END $$;
+"""
+
+
+DOCUMENTS = r"""
+CREATE OR REPLACE FUNCTION app.customer_enrollment_documents(p jsonb) RETURNS void LANGUAGE plpgsql IMMUTABLE
+ SET search_path=pg_catalog,pg_temp AS $$
+BEGIN
+ IF p->'confirmed' IS DISTINCT FROM 'true'::jsonb
+  OR p->'terms'->>'version' IS DISTINCT FROM '2' OR p->'privacy'->>'version' IS DISTINCT FROM '2'
+  OR p->'terms' IS DISTINCT FROM '{"kind":"terms","version": 2,"digest":"a9d17ab1b30645ea339d76f16f637adfd62a99eefc966c23d2afdbd4310c6510"}'::jsonb
+  OR p->'privacy' IS DISTINCT FROM '{"kind":"privacy","version": 2,"digest":"6b65a37d4112e5b70fa4ba82b3c935c2cca71fc16529e29377dd3dbd0540ab10"}'::jsonb
+ THEN RAISE EXCEPTION 'Enrollment confirmation changed' USING ERRCODE='23514';END IF;
+END $$;
+"""
+
+
+EXPIRE_OLD_DOCUMENTS = r"""
+-- Preserve the customer's historical document payload, without treating it as
+-- current consent. Existing explicit renewal archives it before a new request.
+UPDATE app.customer_enrollments SET expires_at=clock_timestamp(),revision=revision+1
+ WHERE state IN('pending','approved') AND(expires_at IS NULL OR expires_at>clock_timestamp())
+ AND(terms IS DISTINCT FROM '{"kind":"terms","version": 2,"digest":"a9d17ab1b30645ea339d76f16f637adfd62a99eefc966c23d2afdbd4310c6510"}'::jsonb
+  OR privacy IS DISTINCT FROM '{"kind":"privacy","version": 2,"digest":"6b65a37d4112e5b70fa4ba82b3c935c2cca71fc16529e29377dd3dbd0540ab10"}'::jsonb);
 """

@@ -12,6 +12,9 @@ from fincopilot_api import customer_enrollment as enrollment
 from fincopilot_api.browser_tenants import ActiveTenant
 from fincopilot_api.database import session_scope
 from fincopilot_api.identity_enrollment import DeliveryResult
+from fincopilot_api.migrations.versions import (
+    p241_0058_enrollment_restore_fence as document_migration,
+)
 from fincopilot_api.oidc import AccessIdentity
 from fincopilot_api.settings import load_settings
 from fincopilot_api.tenancy import tenant_context, verified_tenant_transaction
@@ -27,6 +30,19 @@ from test_public_brand import portal as portal
 from test_public_brand import tenant_db as tenant_db
 
 pytestmark = pytest.mark.integration
+
+LEGACY_DOCUMENTS = {
+    "terms": {
+        "kind": "terms",
+        "version": 1,
+        "digest": "c10294bdf333b429ec438af972de10657f2af8c76251c697cec08511f45b6154",
+    },
+    "privacy": {
+        "kind": "privacy",
+        "version": 1,
+        "digest": "7b0ae6b2a50bff3e7fedb4e779b75bc8cdf0e19351a1da77aeb5e928c0fc02bf",
+    },
+}
 
 
 @pytest.fixture
@@ -212,6 +228,162 @@ async def test_open_explicit_join_replay_concurrency_and_no_financial_authority(
         await admit(fixture, svc, binding, value.model_copy(update={"expected_revision": 1}))
     assert counts(fixture) == (1, 1, 0, 0, 0)
     assert membership_audit(fixture) == expected_audit
+
+
+@pytest.mark.parametrize(
+    "attack", ["terms_version", "privacy_version", "terms_digest", "privacy_digest"]
+)
+async def test_direct_sql_join_rejects_noncurrent_document_version_or_digest(customer_db, attack):
+    fixture, svc = customer_db, service()
+    bound = await publish(fixture, "open_customer")
+    value = join().model_dump(mode="json")
+    value["invitation_digest"] = None
+    kind, field = attack.split("_")
+    value[kind][field] = 1 if field == "version" else "0" * 64
+    with pytest.raises(DBAPIError) as denied:
+        async with session_scope(fixture.factory) as session, session.begin():
+            async with svc._identity(session, fixture.users[2], identity(fixture.users[2]), bound):
+                await enrollment._call(session, "join", value)
+    assert denied.value.orig.sqlstate == "23514"
+    assert counts(fixture) == (0, 0, 0, 0, 0)
+
+
+@pytest.mark.parametrize("previous_state", ["pending", "approved"])
+async def test_v2_document_upgrade_expires_old_pending_consent_and_requires_explicit_renewal(
+    customer_db, previous_state
+):
+    fixture, svc = customer_db, service()
+    bound, value = await publish(fixture, "approval_required"), join()
+    prior = await admit(fixture, svc, bound, value)
+    if previous_state == "approved":
+        async with admin(fixture) as (context, _):
+            prior = await enrollment.review(
+                context,
+                fixture.users[2].id,
+                enrollment.ReviewDecision(
+                    request_id=uuid4(), expected_revision=prior.revision, decision="approve"
+                ),
+            )
+    current = await admit(
+        fixture,
+        svc,
+        bound,
+        join(),
+        user=fixture.users[1],
+        proof=identity(fixture.users[1], email="current@example.invalid"),
+    )
+    with fixture.migration_engine.begin() as database:
+        # Exact legacy fixture payload models an already persisted v1 decision;
+        # the forward migration must not rewrite it as an accepted v2 decision.
+        database.execute(
+            text(
+                "UPDATE app.customer_enrollments SET terms=CAST(:terms AS jsonb),privacy=CAST(:privacy AS jsonb) WHERE tenant_id=:tenant AND user_id=:user"
+            ),
+            {
+                "tenant": bound.tenant_id,
+                "user": fixture.users[2].id,
+                **{kind: json.dumps(document) for kind, document in LEGACY_DOCUMENTS.items()},
+            },
+        )
+        current_before = database.scalar(
+            text(
+                "SELECT to_jsonb(e) FROM app.customer_enrollments e WHERE tenant_id=:tenant AND user_id=:user"
+            ),
+            {"tenant": bound.tenant_id, "user": fixture.users[1].id},
+        )
+        database.execute(text(document_migration.EXPIRE_OLD_DOCUMENTS))
+        old = database.execute(
+            text(
+                "SELECT state,revision,terms,privacy,expires_at<=clock_timestamp() FROM app.customer_enrollments WHERE tenant_id=:tenant AND user_id=:user"
+            ),
+            {"tenant": bound.tenant_id, "user": fixture.users[2].id},
+        ).one()
+        assert tuple(old) == (
+            previous_state,
+            prior.revision + 1,
+            LEGACY_DOCUMENTS["terms"],
+            LEGACY_DOCUMENTS["privacy"],
+            True,
+        )
+        assert (
+            database.scalar(
+                text(
+                    "SELECT to_jsonb(e) FROM app.customer_enrollments e WHERE tenant_id=:tenant AND user_id=:user"
+                ),
+                {"tenant": bound.tenant_id, "user": fixture.users[1].id},
+            )
+            == current_before
+        )
+    async with session_scope(fixture.factory) as session, session.begin():
+        expired = await svc.status(session, fixture.users[2], identity(fixture.users[2]), bound)
+    assert expired.state == "expired" and expired.revision == prior.revision + 1
+    renewed = await admit(fixture, svc, bound, join(expected_revision=expired.revision))
+    assert renewed.state == "pending" and renewed.request_id != value.request_id
+    assert current.state == "pending" and counts(fixture) == (0, 0, 0, 0, 0)
+    with fixture.migration_engine.connect() as database:
+        stored = database.execute(
+            text(
+                "SELECT terms,privacy FROM app.customer_enrollments WHERE tenant_id=:tenant AND user_id=:user"
+            ),
+            {"tenant": bound.tenant_id, "user": fixture.users[2].id},
+        ).one()
+        assert tuple(stored) == tuple(
+            enrollment.document(kind).model_dump(exclude={"content"})
+            for kind in ("terms", "privacy")
+        )
+        archived = database.scalar(
+            text(
+                "SELECT payload FROM app.customer_enrollment_commands WHERE tenant_id=:tenant AND actor_id=:actor AND request_id=:request"
+            ),
+            {"tenant": bound.tenant_id, "actor": fixture.users[2].id, "request": value.request_id},
+        )
+        assert (
+            archived["terms"] == LEGACY_DOCUMENTS["terms"]
+            and archived["privacy"] == LEGACY_DOCUMENTS["privacy"]
+        )
+
+
+async def test_v2_document_upgrade_preserves_completed_v1_receipt_and_membership(customer_db):
+    fixture, svc = customer_db, service()
+    bound, value = await publish(fixture, "open_customer"), join()
+    completed = await admit(fixture, svc, bound, value)
+    with fixture.migration_engine.begin() as database:
+        initial = database.execute(
+            text(
+                "SELECT terms,privacy FROM app.customer_enrollments WHERE tenant_id=:tenant AND user_id=:user"
+            ),
+            {"tenant": bound.tenant_id, "user": fixture.users[2].id},
+        ).one()
+        assert tuple(initial) == tuple(
+            enrollment.document(kind).model_dump(exclude={"content"})
+            for kind in ("terms", "privacy")
+        )
+        database.execute(
+            text(
+                "UPDATE app.customer_enrollments SET terms=CAST(:terms AS jsonb),privacy=CAST(:privacy AS jsonb) WHERE tenant_id=:tenant AND user_id=:user"
+            ),
+            {
+                "tenant": bound.tenant_id,
+                "user": fixture.users[2].id,
+                **{kind: json.dumps(document) for kind, document in LEGACY_DOCUMENTS.items()},
+            },
+        )
+        before = database.execute(
+            text(
+                "SELECT to_jsonb(e),to_jsonb(m) FROM app.customer_enrollments e JOIN app.tenant_memberships m ON(m.tenant_id,m.user_id)=(e.tenant_id,e.user_id) WHERE e.tenant_id=:tenant AND e.user_id=:user"
+            ),
+            {"tenant": bound.tenant_id, "user": fixture.users[2].id},
+        ).one()
+        database.execute(text(document_migration.EXPIRE_OLD_DOCUMENTS))
+        after = database.execute(
+            text(
+                "SELECT to_jsonb(e),to_jsonb(m) FROM app.customer_enrollments e JOIN app.tenant_memberships m ON(m.tenant_id,m.user_id)=(e.tenant_id,e.user_id) WHERE e.tenant_id=:tenant AND e.user_id=:user"
+            ),
+            {"tenant": bound.tenant_id, "user": fixture.users[2].id},
+        ).one()
+        assert after == before
+    assert await admit(fixture, svc, bound, value) == completed
+    assert counts(fixture) == (1, 1, 0, 0, 0)
 
 
 @pytest.mark.parametrize("mode", ["closed", "invite_only"])

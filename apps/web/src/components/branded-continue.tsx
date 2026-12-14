@@ -94,7 +94,7 @@ function BoundContinue({ slug }: { slug: string }) {
             if (
               !doc ||
               doc.kind !== kind ||
-              doc.version !== 1 ||
+              doc.version !== 2 ||
               !/^[a-f0-9]{64}$/.test(doc.digest) ||
               typeof doc.content !== "string" ||
               doc.content.length > 5000

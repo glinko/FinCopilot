@@ -31,13 +31,13 @@ const brand = {
 const documents = {
   terms: {
     kind: "terms",
-    version: 1,
+    version: 2,
     digest: "d".repeat(64),
     content: "Synthetic preview terms",
   },
   privacy: {
     kind: "privacy",
-    version: 1,
+    version: 2,
     digest: "e".repeat(64),
     content: "Synthetic preview privacy",
   },
@@ -58,6 +58,7 @@ function fixture({
   policyRevision = 1,
   publicationRevision = 1,
   joinFailure = false,
+  documentVersion = 2 as unknown,
 } = {}) {
   const writes: { path: string; body: Record<string, unknown> }[] = [];
   const calls: { path: string; headers: Headers }[] = [];
@@ -96,7 +97,11 @@ function fixture({
           active_tenant: null,
           session_generation: stale ? "b".repeat(64) : generation,
         });
-      if (path.endsWith("/documents")) return reply(documents);
+      if (path.endsWith("/documents"))
+        return reply({
+          terms: { ...documents.terms, version: documentVersion },
+          privacy: { ...documents.privacy, version: documentVersion },
+        });
       if (path.endsWith("/status"))
         return reply(
           pending || enrollmentState
@@ -148,8 +153,8 @@ it("does not join on GET or without explicit terms confirmation; status is gener
   expect(writes[0].path).toBe("/api/v1/customer-enrollment/join");
   expect(writes[0].body).toMatchObject({
     confirmed: true,
-    terms: { kind: "terms", version: 1, digest: documents.terms.digest },
-    privacy: { kind: "privacy", version: 1, digest: documents.privacy.digest },
+    terms: { kind: "terms", version: 2, digest: documents.terms.digest },
+    privacy: { kind: "privacy", version: 2, digest: documents.privacy.digest },
   });
   expect(writes[0].body).not.toHaveProperty("tenant_id");
 });
@@ -163,6 +168,20 @@ it("fresh unverified contact offers verification and never requests joining", as
   expect(writes).toHaveLength(0);
   expect(calls.some((c) => c.path.endsWith("/status"))).toBe(false);
 });
+
+it.each([1, 3, true, "2"])(
+  "noncurrent or malformed document version %s cannot authorize joining",
+  async (documentVersion) => {
+    const { writes } = fixture({ documentVersion });
+    render(<BrandedContinue slug="harbor" />);
+    await screen.findByText(/We couldn’t verify this entry/);
+    expect(
+      screen.queryByRole("button", { name: "Join organization" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(writes).toHaveLength(0);
+  },
+);
 
 it("a stale browser generation cannot join", async () => {
   const { writes } = fixture({ stale: true });

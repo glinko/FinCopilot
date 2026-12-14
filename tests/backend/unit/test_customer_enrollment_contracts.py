@@ -2,6 +2,8 @@
 
 import hashlib
 import importlib.util
+import json
+import re
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -110,6 +112,7 @@ def test_join_cannot_supply_authority_or_skip_exact_documents(change):
 def test_current_document_digests_are_real_content_and_capability_is_private():
     current = enrollment.documents()
     for value in (current.terms, current.privacy):
+        assert value.version == 2
         assert value.digest == hashlib.sha256(value.content.encode()).hexdigest()
     value = join(invitation_token="a" * 64)
     assert "a" * 64 not in repr(value)
@@ -121,6 +124,38 @@ def test_current_document_digests_are_real_content_and_capability_is_private():
         "terms",
         "privacy",
     }
+
+
+def test_current_document_payload_and_forward_sql_verifier_cannot_drift():
+    path = (
+        Path(__file__).resolve().parents[3]
+        / "apps/api/src/fincopilot_api/migrations/versions/p241_0058_enrollment_restore_fence.py"
+    )
+    spec = importlib.util.spec_from_file_location("enrollment_document_forward_migration", path)
+    migration = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    expected = {
+        kind: enrollment.document(kind).model_dump(exclude={"content"})
+        for kind in ("terms", "privacy")
+    }
+    for statement in (migration.DOCUMENTS, migration.EXPIRE_OLD_DOCUMENTS):
+        descriptors = [
+            json.loads(value) for value in re.findall(r"'(\{[^']+\})'::jsonb", statement)
+        ]
+        assert {value["kind"]: value for value in descriptors} == expected
+        assert len(descriptors) == 2
+        assert not text(statement).compile().params
+    for kind in expected:
+        with pytest.raises(ValidationError):
+            join(**{kind: {**expected[kind], "version": 1}})
+
+
+@pytest.mark.parametrize("version", [1, True, 2.0, "2", 3])
+def test_current_document_version_is_exact_and_not_coerced(version):
+    with pytest.raises(ValidationError):
+        enrollment.EnrollmentDocument.model_validate(
+            {**enrollment.document("terms").model_dump(), "version": version}
+        )
 
 
 @pytest.mark.parametrize("key", ["", "a" * 63, "a" * 65, "G" * 64])

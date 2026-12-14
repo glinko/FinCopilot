@@ -246,7 +246,7 @@ def restored_admission_capability(engine, state):
     prefix = "http://localhost:13000/join/qa-" + UUID(record["tenant"]).hex + "#invitation="
     assert content.get_secret_value().startswith(prefix)
     token = content.get_secret_value().removeprefix(prefix)
-    assert re.fullmatch(r"[A-Za-z0-9_-]{43}", token)
+    assert re.fullmatch(r"[a-f0-9]{64}", token)
     return SecretStr(token)
 
 

@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   enrollmentEvidence,
   fixtureTenantId,
+  joinBody,
   validateEnrollmentCustomer,
   validateEnrollmentFixture,
   validateInvitationCapture,
@@ -50,6 +51,23 @@ const observations = () =>
       "fixture_cleanup",
     ].map((name) => [name, true]),
   );
+
+test("browser carrier requires exact v2 registration descriptors, never silently reaccepts v1", () => {
+  const documents = {
+    terms: { kind: "terms", version: 2, digest: "a".repeat(64) },
+    privacy: { kind: "privacy", version: 2, digest: "b".repeat(64) },
+  };
+  const body = joinBody(documents);
+  assert.deepEqual(body.terms, documents.terms);
+  assert.deepEqual(body.privacy, documents.privacy);
+  for (const kind of ["terms", "privacy"])
+    for (const version of [1, 3, true, "2", null])
+      assert.throws(
+        () =>
+          joinBody({ ...documents, [kind]: { ...documents[kind], version } }),
+        error,
+      );
+});
 
 test("fixed fixture IDs match Python RFC4122 UUID5 and separate every policy/run", () => {
   assert.equal(

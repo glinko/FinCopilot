@@ -107,7 +107,8 @@ def test_forward_migration_executes_literal_sql_and_refuses_destructive_downgrad
     monkeypatch.setattr(migration.op, "execute", executed.append)
     migration.upgrade()
     assert migration.revision == "p241_0058" and migration.down_revision == "p241_0057"
-    assert len(executed) == 4 and executed[0] == migration.FUNCTION
+    assert len(executed) == 6
+    assert executed[:3] == [migration.DOCUMENTS, migration.EXPIRE_OLD_DOCUMENTS, migration.FUNCTION]
     assert all(not text(statement).compile().params for statement in executed)
     with pytest.raises(RuntimeError, match="forward repair or protected restore"):
         migration.downgrade()

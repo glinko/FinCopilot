@@ -222,7 +222,7 @@ class PytestEvidence(unittest.TestCase):
     def test_entry_subset_requires_every_exact_case_and_cannot_claim_full_evidence(self):
         profile = "backend-entry-checks"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (39, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (46, 0))
         with self.assertRaises(ValueError):
             GUARD.validate(self.report, "backend-current")
         for mode in ("missing", "extra", "renamed", "skipped", "failure"):

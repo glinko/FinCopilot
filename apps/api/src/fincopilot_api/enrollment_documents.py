@@ -1,14 +1,22 @@
 """Versioned synthetic-preview terms; no bank or staff-analysis consent implied."""
 
 import hashlib
-from typing import Literal
+from typing import Annotated, Literal
+
+from pydantic import BeforeValidator
 
 from fincopilot_api.contracts import ApiModel
 
 
+def current_version(value: object) -> object:
+    if type(value) is not int or value != 2:
+        raise ValueError("Enrollment document version unavailable")
+    return value
+
+
 class EnrollmentDocument(ApiModel):
     kind: Literal["terms", "privacy"]
-    version: Literal[1] = 1
+    version: Annotated[Literal[2], BeforeValidator(current_version)] = 2
     content: str
     digest: str
 

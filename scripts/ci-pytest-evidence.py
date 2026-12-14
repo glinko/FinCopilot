@@ -2055,6 +2055,13 @@ ENTRY_CASES = {
         "test_restored_pending_admission_snapshot_is_quarantined_at_equal_privacy_head[approval]",
         "test_enrollment_restore_quarantine_preserves_completed_receipts_and_foreign_bank_facts",
         "test_enrollment_restore_quarantine_is_private_to_protected_operator",
+        "test_direct_sql_join_rejects_noncurrent_document_version_or_digest[terms_version]",
+        "test_direct_sql_join_rejects_noncurrent_document_version_or_digest[privacy_version]",
+        "test_direct_sql_join_rejects_noncurrent_document_version_or_digest[terms_digest]",
+        "test_direct_sql_join_rejects_noncurrent_document_version_or_digest[privacy_digest]",
+        "test_v2_document_upgrade_expires_old_pending_consent_and_requires_explicit_renewal[pending]",
+        "test_v2_document_upgrade_expires_old_pending_consent_and_requires_explicit_renewal[approved]",
+        "test_v2_document_upgrade_preserves_completed_v1_receipt_and_membership",
     ),
 }
 ENTRY_IDENTITIES = frozenset(
