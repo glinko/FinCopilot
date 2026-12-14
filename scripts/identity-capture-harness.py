@@ -125,6 +125,7 @@ def validate_command(value, *, email_lifecycle=False):
         fields["advance"] = {"actor_handle", "purpose"}
         fields["revocation_snapshot"] = {"actor_handle", "cookie"}
         fields["revocation_probe"] = {"credential_handle"}
+        fields["contact_identity"] = {"actor_handle", "cookie", "recipient_handle"}
     if (
         not isinstance(value, dict)
         or not isinstance(value.get("op"), str)
@@ -135,7 +136,7 @@ def validate_command(value, *, email_lifecycle=False):
     required = allowed - ({"consume"} if value["op"] == "read" else set())
     if not required <= value.keys() or not value.keys() <= allowed:
         deny()
-    for name in ("actor_handle", "request_id", "credential_handle"):
+    for name in ("actor_handle", "request_id", "credential_handle", "recipient_handle"):
         if name in value:
             _uuid(value[name])
     if "cookie" in value and (
@@ -561,7 +562,7 @@ class CaptureHarness:
                         "api",
                         "python",
                         "-c",
-                        module.CLIENT,
+                        module.CONTACT_CLIENT if command["op"] == "contact" else module.CLIENT,
                         stdin=json.dumps({**command, "instance_id": self.nonce}),
                     )
                 )
@@ -736,6 +737,34 @@ class CaptureHarness:
             row = self._actors.get(command["actor_handle"])
             if row is None:
                 deny()
+            if op == "contact_identity":
+                recipient = self._actors.get(command["recipient_handle"])
+                if (
+                    recipient is None
+                    or row["binding"]["run_id"] != self._run
+                    or recipient["binding"]["run_id"] != self._run
+                    or row["binding"]["actor_id"] != recipient["binding"]["actor_id"]
+                    or row["username"] != recipient["username"]
+                    or recipient["recipient"] not in self._capture_aliases
+                ):
+                    deny()
+                state = self.dispatch(
+                    {"op": "issuer_state", "actor_handle": command["actor_handle"]}
+                )
+                if (
+                    state.get("ok") is not True
+                    or state.get("email_verified") is not True
+                    or state.get("local_user_id") is None
+                ):
+                    deny()
+                proof = self._revocation_store().contact_identity(
+                    command["actor_handle"],
+                    command["cookie"],
+                    state["subject"],
+                    state["local_user_id"],
+                    recipient["recipient"],
+                )
+                return {**proof, "memberships": state["memberships"]}
             if op == "revocation_snapshot":
                 state = self.dispatch(
                     {"op": "issuer_state", "actor_handle": command["actor_handle"]}

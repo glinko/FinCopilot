@@ -104,7 +104,8 @@ The earlier default-fork local run was stopped by exact owned process identity
 after no progress; no passing result is claimed for that interrupted run.
 
 [CI60](https://github.com/glinko/FinCopilot/actions/runs/49371520486) at8d535e0
-passed the complete pinned Python/web quality job, including unit tests, types,
+passed the complete pinned Python/web quality job (2653Python units and591web
+tests), including types,
 generated contracts and production build. SQL and hosted-browser jobs both
 failed before meaningful new scenario execution: the two new0057 JSON document
 literals contained `"version":1`, interpreted by SQLAlchemy text compilation as

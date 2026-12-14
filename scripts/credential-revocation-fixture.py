@@ -31,6 +31,7 @@ class RevocationSnapshots:
         self._execute, self._clock = execute, clock
         self._records = {}
         self._issued = 0
+        self._contact_issued = 0
 
     def snapshot(self, actor_handle, cookie, subject, local_user_id):
         try:
@@ -129,6 +130,43 @@ class RevocationSnapshots:
     def clear(self):
         self._records.clear()
 
+    def contact_identity(self, actor_handle, cookie, subject, local_user_id, contact):
+        try:
+            for value in (actor_handle, subject, local_user_id):
+                identifier(value)
+            if type(cookie) is not str or re.fullmatch(r"[a-f0-9]{64}", cookie) is None:
+                deny()
+            if (
+                type(contact) is not str
+                or re.fullmatch(r"owned-[a-f0-9]{32}@example\.invalid", contact) is None
+            ):
+                deny()
+            if self._contact_issued >= 12:
+                deny()
+            self._contact_issued += 1
+            result = self._execute(
+                {
+                    "op": "contact",
+                    "cookie": cookie,
+                    "subject": subject,
+                    "local_user_id": local_user_id,
+                    "contact": contact,
+                }
+            )
+            if type(result) is not dict or set(result) != {
+                "ok",
+                "subject_matches",
+                "local_id_matches",
+                "contact_matches",
+                "verified",
+            }:
+                deny()
+            if any(value is not True for value in result.values()):
+                deny()
+            return dict(result)
+        except Exception:
+            deny()
+
 
 CLIENT = r"""
 import asyncio,json,os,re,sys,time
@@ -140,7 +178,7 @@ async def main():
  from fincopilot_api.sessions import Sessions
  from fincopilot_api.oidc import OIDC
  from fincopilot_api.database import create_database
- import httpx
+ import httpx2 as httpx
  p=json.loads(sys.stdin.read(32769));s=load_settings()
  assert s.app_env=='development' and s.data_mode=='synthetic' and s.instance_id==p['instance_id'] and s.sandbox_credential_revocation is True
  assert os.environ['FINCOPILOT_APP_ENV']=='development' and os.environ['FINCOPILOT_DATA_MODE']=='synthetic'
@@ -157,7 +195,7 @@ async def main():
   if p['op']=='snapshot':
    assert type(p['cookie']) is str and re.fullmatch('[a-f0-9]{64}',p['cookie'])
    cache=Redis.from_url(s.redis_url.get_secret_value(),decode_responses=False)
-   store=Sessions(cache,s);record=await store.get('session',p['cookie'])
+   store=Sessions(s,cache);record=await store.get('session',p['cookie'])
    assert record and type(record.get('expires_at')) is int and 0<record['expires_at']-time.time()<=300
    token=record['token'];assert type(token) is str and 32<=len(token)<=16384
    oidc=OIDC(s);identity=await oidc.access(token)
@@ -180,4 +218,66 @@ async def main():
   await database.dispose()
 try:print(json.dumps(asyncio.run(main())))
 except Exception:raise SystemExit('Owned credential revocation check unavailable') from None
+"""
+
+
+CONTACT_CLIENT = r"""
+import asyncio,json,os,re,sys,time
+from types import SimpleNamespace
+from uuid import UUID
+async def main():
+ from redis.asyncio import BlockingConnectionPool,Redis
+ from sqlalchemy import text
+ from sqlalchemy.ext.asyncio import async_sessionmaker
+ from starlette.requests import Request
+ from fincopilot_api.browser_tenants import locked_session
+ from fincopilot_api.database import create_database
+ from fincopilot_api.identity import Principal
+ from fincopilot_api.oidc import OIDC
+ from fincopilot_api.sessions import Sessions,SESSION_COOKIE,opaque_value
+ from fincopilot_api.settings import load_settings
+ p=json.loads(sys.stdin.read(16385));s=load_settings()
+ assert type(p) is dict and set(p)=={'op','cookie','subject','local_user_id','contact','instance_id'} and p['op']=='contact'
+ assert (s.app_env,s.data_mode,s.instance_id,s.app_origin)==('development','synthetic',p['instance_id'],'http://localhost:13000') and s.sandbox_credential_revocation is True
+ assert os.environ['FINCOPILOT_APP_ENV']=='development' and os.environ['FINCOPILOT_DATA_MODE']=='synthetic'
+ assert re.fullmatch('[a-f0-9]{32}',p['instance_id']) and opaque_value(p['cookie'])
+ assert all(type(p[k]) is str and str(UUID(p[k]))==p[k] for k in ('subject','local_user_id'))
+ assert type(p['contact']) is str and re.fullmatch(r'owned-[a-f0-9]{32}@example\.invalid',p['contact'])
+ database=create_database(s);cache=None;oidc=None
+ try:
+  async with database.connect() as c:
+   guard=(await c.execute(text('SELECT environment,data_mode,project,instance_id FROM infra.environment_guard'))).one()
+   assert tuple(guard)==('development','synthetic','fincopilot-dev',s.instance_id)
+  cache=Redis.from_pool(BlockingConnectionPool.from_url(s.redis_url.get_secret_value(),max_connections=3,timeout=1,socket_connect_timeout=1,socket_timeout=1,decode_responses=False))
+  store=Sessions(s,cache);record=await store.get('session',p['cookie'])
+  assert record and type(record.get('expires_at')) is int and 30<record['expires_at']-time.time()<=300
+  assert opaque_value(record.get('generation')) and opaque_value(record.get('csrf')) and 'active_tenant' in record
+  token=record.get('token');assert type(token) is str and 32<=len(token)<=16384
+  oidc=OIDC(s);identity=await oidc.access(token)
+  assert identity.issuer=='http://localhost:18080/realms/fincopilot-dev' and identity.subject==p['subject']
+  assert identity.expires_at==record['expires_at'] and identity.token_id==record.get('jti') and not await store.revoked(identity.token_id)
+  app=SimpleNamespace(state=SimpleNamespace(settings=s,sessions=async_sessionmaker(database,expire_on_commit=False),sessions_store=store,oidc=oidc))
+  request=Request({'type':'http','method':'GET','path':'/api/auth/session','query_string':b'','scheme':'http','server':('localhost',13000),'client':('127.0.0.1',1),'headers':[(b'host',b'localhost:13000'),(b'cookie',(SESSION_COOKIE+'='+p['cookie']).encode())],'app':app})
+  request.state.auth_identity=identity;request.state.auth_session=record
+  async with locked_session(request,Principal(id=UUID(p['local_user_id']),email=None)) as locked:
+   assert locked.data['generation']==record['generation']
+   row=(await locked.database.execute(text('SELECT id FROM app.users WHERE oidc_issuer=:issuer AND oidc_subject=:subject'),{'issuer':identity.issuer,'subject':identity.subject})).one()
+   assert str(row.id)==p['local_user_id']
+   fresh=await oidc.access(token)
+   assert (fresh.issuer,fresh.subject,fresh.token_id,fresh.expires_at)==(identity.issuer,identity.subject,identity.token_id,identity.expires_at)
+   assert fresh.email==p['contact'] and fresh.expires_at-time.time()>30
+   assert await cache.get(store.key('session',p['cookie']))==locked.encrypted and not await store.revoked(fresh.token_id)
+   return {'ok':True,'subject_matches':True,'local_id_matches':True,'contact_matches':True,'verified':True}
+ finally:
+  failed=False
+  for resource,operation in ((oidc,'identity'),(cache,'cache'),(database,'database')):
+   if resource is None:continue
+   try:
+    if operation=='identity':await resource.close()
+    elif operation=='cache':await resource.aclose()
+    else:await resource.dispose()
+   except Exception:failed=True
+  assert not failed
+try:print(json.dumps(asyncio.run(main())))
+except Exception:raise SystemExit('Owned contact identity check unavailable') from None
 """
