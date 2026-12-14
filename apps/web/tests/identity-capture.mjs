@@ -1291,14 +1291,175 @@ export async function submitLifecycleRegistration({
         { timeout: 15000 },
       )
       .catch(() => null);
+    const received = page
+      .waitForResponse(
+        (response) =>
+          response.request().method() === "POST" && response.url() === action,
+        { timeout: 15000 },
+      )
+      .catch(() => null);
     await form.locator('input[type="submit"], button[type="submit"]').click();
     const request = await submitted;
     check(request !== null);
     const body = new URLSearchParams(request.postData() ?? "");
     for (const [id, value] of Object.entries(values))
       check(body.getAll(id).length === 1 && body.get(id) === value);
+    const response = await received;
+    check(response !== null);
+    const nativeStatus = response.status();
+    check(
+      Number.isInteger(nativeStatus) &&
+        nativeStatus >= 200 &&
+        nativeStatus <= 599,
+    );
+    const remainingForm = await form.count();
+    const passwordForm = await page.locator("#kc-passwd-update-form").count();
+    const errors = await page
+      .locator(
+        "#input-error-username, #input-error-email, #input-error-firstName, #input-error-lastName, #input-error-password, #input-error-password-confirm, #kc-error-message",
+      )
+      .count();
+    check(
+      [remainingForm, passwordForm, errors].every(
+        (count) => Number.isSafeInteger(count) && count >= 0,
+      ),
+    );
+    stage(
+      "email lifecycle registration native HTTP" +
+        nativeStatus +
+        " form=" +
+        bounded(remainingForm) +
+        " passwordForm=" +
+        bounded(passwordForm) +
+        " errors=" +
+        bounded(errors),
+    );
+    check(nativeStatus < 400 && errors === 0);
     stage("email lifecycle registration native POST submitted");
     return { submitted: true };
+  } catch {
+    throw failure();
+  }
+}
+
+export function lifecycleCaptureIds({
+  rpc,
+  actor,
+  stage,
+  beforeRegistration = false,
+}) {
+  try {
+    stage(
+      "email lifecycle capture " +
+        (beforeRegistration ? "before registration " : "") +
+        "list request",
+    );
+    const value = rpc("captures", { actor_handle: actor.actor_handle });
+    stage("email lifecycle capture list response validation");
+    check(value && Array.isArray(value.request_ids));
+    const count = value.request_ids.length;
+    stage(
+      "email lifecycle capture " +
+        (beforeRegistration ? "before registration " : "") +
+        "list count=" +
+        (count <= 1 ? count : "multiple"),
+    );
+    check(
+      count <= 1 &&
+        value.request_ids.every(
+          (id) => typeof id === "string" && UUID.test(id),
+        ),
+    );
+    if (beforeRegistration) check(count === 0);
+    return value.request_ids;
+  } catch {
+    throw failure();
+  }
+}
+
+export async function waitLifecycleVerification({
+  page,
+  rpc,
+  actor,
+  issuer,
+  stage,
+  now = () => performance.now(),
+}) {
+  try {
+    const deadline = now() + 20000;
+    while (now() < deadline) {
+      const ids = lifecycleCaptureIds({ rpc, actor, stage });
+      if (ids.length === 1) {
+        stage("email lifecycle capture read request");
+        const message = rpc("read", {
+          actor_handle: actor.actor_handle,
+          request_id: ids[0],
+          consume: true,
+        });
+        stage("email lifecycle capture recipient comparison");
+        check(message && message.recipient === actor.recipient);
+        stage("email lifecycle capture action extraction");
+        const link = extractVerificationUrl(message.content, issuer);
+        stage("email lifecycle capture action extracted");
+        return link;
+      }
+      await page.waitForTimeout(250);
+    }
+    const formCounts = await Promise.all(
+      ["#kc-register-form", "#kc-passwd-update-form", "#kc-error-message"].map(
+        (selector) => page.locator(selector).count(),
+      ),
+    );
+    check(
+      formCounts.every((count) => Number.isSafeInteger(count) && count >= 0),
+    );
+    stage(
+      "email lifecycle capture list timeout count=0 registerForm=" +
+        (formCounts[0] <= 1 ? formCounts[0] : "multiple") +
+        " passwordForm=" +
+        (formCounts[1] <= 1 ? formCounts[1] : "multiple") +
+        " errors=" +
+        (formCounts[2] <= 1 ? formCounts[2] : "multiple"),
+    );
+    throw failure();
+  } catch {
+    throw failure();
+  }
+}
+
+export function readLifecycleIssuerState({ rpc, actor, stage }) {
+  try {
+    stage("email lifecycle issuer state request");
+    const value = rpc("issuer_state", { actor_handle: actor.actor_handle });
+    stage("email lifecycle issuer state response validation");
+    check(
+      value &&
+        (value.subject === null ||
+          (typeof value.subject === "string" && UUID.test(value.subject))),
+    );
+    check([true, false, null].includes(value.email_verified));
+    check(
+      value.local_user_id === null ||
+        (typeof value.local_user_id === "string" &&
+          UUID.test(value.local_user_id)),
+    );
+    check(Number.isSafeInteger(value.memberships) && value.memberships >= 0);
+    stage(
+      "email lifecycle issuer state subject=" +
+        (value.subject === null ? "absent" : "present") +
+        " email=" +
+        (value.email_verified === null
+          ? "absent"
+          : value.email_verified
+            ? "verified"
+            : "unverified") +
+        " local=" +
+        (value.local_user_id === null ? "absent" : "present") +
+        " memberships=" +
+        (value.memberships <= 1 ? value.memberships : "multiple"),
+    );
+    check(value.memberships === 0);
+    return value;
   } catch {
     throw failure();
   }
@@ -1355,41 +1516,18 @@ export async function verifyEmailLifecycle({
     const begin = rpc("begin"),
       actor = begin.actors.primary;
     check(Object.keys(begin.actors).sort().join(",") === "primary,replacement");
+    const { verifyRevocationRollback, validateRollbackPolicy } =
+      await import("./revocation-rollback.mjs");
+    stage("email lifecycle owned revocation policy attestation");
+    validateRollbackPolicy(rpc("revocation_policy", { mode: "observe" }));
     check(
       UUID.test(actor.actor_handle) &&
         /^capture-[a-f0-9]{32}$/.test(actor.username) &&
         /^[a-z0-9._+-]+@example\.invalid$/.test(actor.recipient),
     );
-    const state = () => {
-      const value = rpc("issuer_state", { actor_handle: actor.actor_handle });
-      check(value.subject === null || UUID.test(value.subject));
-      check([true, false, null].includes(value.email_verified));
-      check(value.local_user_id === null || UUID.test(value.local_user_id));
-      check(value.memberships === 0);
-      return value;
-    };
-    const waitLink = async (page) => {
-      const deadline = performance.now() + 20000;
-      while (performance.now() < deadline) {
-        const value = rpc("captures", { actor_handle: actor.actor_handle });
-        check(
-          Array.isArray(value.request_ids) &&
-            value.request_ids.length <= 1 &&
-            value.request_ids.every((id) => UUID.test(id)),
-        );
-        if (value.request_ids.length === 1) {
-          const message = rpc("read", {
-            actor_handle: actor.actor_handle,
-            request_id: value.request_ids[0],
-            consume: true,
-          });
-          check(message.recipient === actor.recipient);
-          return extractVerificationUrl(message.content, issuer);
-        }
-        await page.waitForTimeout(250);
-      }
-      throw failure();
-    };
+    const state = () => readLifecycleIssuerState({ rpc, actor, stage });
+    const waitLink = (page) =>
+      waitLifecycleVerification({ page, rpc, actor, issuer, stage });
     const freshLogin = async (password, expected = true) => {
       const c = await makeContext(),
         page = await c.newPage();
@@ -1431,12 +1569,14 @@ export async function verifyEmailLifecycle({
       purpose: "email_verification",
     });
     stage("email lifecycle native registration");
+    lifecycleCaptureIds({ rpc, actor, stage, beforeRegistration: true });
     const signupContext = await makeContext(),
       signup = await signupContext.newPage();
     await submitLifecycleRegistration({ page: signup, origin, actor, stage });
     stage("email lifecycle registration captured verification");
-    const verification = await waitLink(signup),
-      before = state();
+    const verification = await waitLink(signup);
+    stage("email lifecycle registration before issuer state");
+    const before = state();
     check(
       before.subject !== null &&
         before.email_verified === false &&
@@ -1494,6 +1634,21 @@ export async function verifyEmailLifecycle({
       stage,
       unrelated: { username: "demo", password: input.password },
     });
+    const rollback = await verifyRevocationRollback({
+      context,
+      api,
+      origin,
+      issuer,
+      actor,
+      localUserId: local,
+      subject: before.subject,
+      password: input.recovery_password,
+      attemptPassword: input.recovery_password + "A",
+      rpc,
+      readState: state,
+      stage,
+      unrelated: { username: "demo", password: input.password },
+    });
     if (onVerifiedCustomer) {
       check(typeof input.enrollment_run_id === "string");
       await onVerifiedCustomer(
@@ -1541,6 +1696,7 @@ export async function verifyEmailLifecycle({
       all_old_sessions: "verified-password-and-contact-subsets",
       enrollment: onVerifiedCustomer ? "verified-owned-fixture" : "pending",
       credential_revocation: revocation,
+      credential_rollback: rollback,
       contact_revocation: contact,
     };
   } catch (error) {

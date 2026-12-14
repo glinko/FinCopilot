@@ -268,6 +268,31 @@ def native_probe_summary():
         "contact_change": "verified-contact-subset",
         "all_old_sessions": "verified-password-and-contact-subsets",
         "enrollment": "verified-owned-fixture",
+        "credential_rollback": {
+            **{
+                key: True
+                for key in (
+                    "passed",
+                    "native_policy_rejected",
+                    "before_remove_rolled_back",
+                    "after_remove_rolled_back",
+                    "native_hook_deltas",
+                    "stable_identity",
+                    "unrelated_subject_valid",
+                    "fault_disabled",
+                )
+            },
+            "scope": "owned-L1-native-password-rollback-subset",
+            "pending": [
+                "CR-03",
+                "CR-04-complete",
+                "CR-06",
+                "CR-07",
+                "CR-08",
+                "CR-10",
+                "CR-12-complete",
+            ],
+        },
         "contact_revocation": {
             "passed": True,
             "scope": "owned-L1-contact-revocation-subset",
@@ -346,6 +371,9 @@ def test_native_probe_evidence_keeps_unimplemented_contracts_pending_and_minimiz
     for changes in (
         {"all_old_sessions": "passed"},
         {"credential_revocation": {}},
+        {"credential_rollback": {}},
+        {"credential_rollback": {**value["credential_rollback"], "fault_disabled": False}},
+        {"credential_rollback": {**value["credential_rollback"], "pending": []}},
         {"contact_revocation": {}},
         {"contact_revocation": {**value["contact_revocation"], "pending": []}},
         {"contact_revocation": {**value["contact_revocation"], "old_contact_notice": "delivered"}},

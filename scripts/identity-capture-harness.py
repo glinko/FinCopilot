@@ -126,6 +126,7 @@ def validate_command(value, *, email_lifecycle=False):
         fields["revocation_snapshot"] = {"actor_handle", "cookie"}
         fields["revocation_probe"] = {"credential_handle"}
         fields["contact_identity"] = {"actor_handle", "cookie", "recipient_handle"}
+        fields["revocation_policy"] = {"mode"}
     if (
         not isinstance(value, dict)
         or not isinstance(value.get("op"), str)
@@ -153,9 +154,42 @@ def validate_command(value, *, email_lifecycle=False):
             )
         if value["purpose"] not in purposes:
             deny()
-    if "mode" in value and value["mode"] not in {"normal", "expiry"}:
-        deny()
+    if "mode" in value:
+        modes = (
+            {"observe", "before_remove", "after_remove", "off"}
+            if value["op"] == "revocation_policy"
+            else {"normal", "expiry"}
+        )
+        if type(value["mode"]) is not str or value["mode"] not in modes:
+            deny()
     if "consume" in value and type(value["consume"]) is not bool:
+        deny()
+    return dict(value)
+
+
+def revocation_policy_receipt(value):
+    if type(value) is not dict or set(value) != {
+        "ok",
+        "policy_version",
+        "password_policy",
+        "before_remove_faults",
+        "after_remove_faults",
+        "fault_mode",
+    }:
+        deny()
+    if (
+        value["ok"] is not True
+        or value["policy_version"] != "owned-credential-revocation-v1"
+        or value["password_policy"] != "length(12)"
+    ):
+        deny()
+    for name in ("before_remove_faults", "after_remove_faults"):
+        if type(value[name]) is not int or not 0 <= value[name] <= 32:
+            deny()
+    if value["fault_mode"] is not None and (
+        type(value["fault_mode"]) is not str
+        or value["fault_mode"] not in {"before_remove", "after_remove"}
+    ):
         deny()
     return dict(value)
 
@@ -206,14 +240,16 @@ try:
  p=json.loads(sys.stdin.read(16385));s=load_settings()
  assert s.app_env=='development' and s.data_mode=='synthetic' and s.instance_id==p['instance_id']
  assert re.fullmatch('[a-f0-9]{32}',p['instance_id']) and re.fullmatch('[a-f0-9]{64}',p['password'])
+ if p.get('op')=='revocation_policy':
+  assert set(p)=={'op','mode','instance_id','password'} and s.sandbox_credential_revocation is True and p['mode'] in ('observe','before_remove','after_remove','off')
  base='http://keycloak:8080';realm='/admin/realms/fincopilot-dev'
  opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
- def request(path,method='GET',body=None,token=None):
+ def request(path,method='GET',body=None,token=None,maximum=262144):
   headers={}
   if token:headers['Authorization']='Bearer '+token
   if body is not None:headers['Content-Type']='application/json';body=json.dumps(body).encode()
-  with opener.open(urllib.request.Request(base+path,data=body,headers=headers,method=method),timeout=5) as r:data=r.read(262145)
-  assert len(data)<=262144
+  with opener.open(urllib.request.Request(base+path,data=body,headers=headers,method=method),timeout=5) as r:data=r.read(maximum+1)
+  assert len(data)<=maximum
   return json.loads(data) if data else None
  form=urllib.parse.urlencode({'client_id':'admin-cli','grant_type':'password','username':'p238-owned-operator','password':p['password']}).encode()
  with opener.open(urllib.request.Request(base+'/realms/master/protocol/openid-connect/token',data=form),timeout=5) as r:raw=r.read(16385)
@@ -225,7 +261,55 @@ try:
  cooldown=int(configured) if configured is not None else 30
  assert 1<=cooldown<=60
  op=p['op']
- if op=='snapshot':
+ if op=='revocation_policy':
+  assert set(p)=={'op','mode','instance_id','password'} and s.sandbox_credential_revocation is True
+  assert p['mode'] in ('observe','before_remove','after_remove','off')
+  key='fincopilot.capture.revocationFault';nonce=p['instance_id']
+  def realm_mode(value):
+   assert value['id']=='fc-'+nonce and value['realm']=='fincopilot-dev' and value['enabled'] is True
+   attrs=value.get('attributes');assert type(attrs) is dict and attrs.get('fincopilot.capture.instance')==nonce
+   assert value.get('passwordPolicy')=='length(12)'
+   fault=attrs.get(key)
+   assert key not in attrs or fault in (nonce+':before_remove',nonce+':after_remove')
+   return None if fault is None else fault.split(':',1)[1]
+  def policy():
+   info=request('/admin/serverinfo',token=token,maximum=2000000)
+   assert info['systemInfo']['version']=='26.8.2'
+   details=info['providers']['eventsListener']['providers']['fincopilot-credential-revocation']['operationalInfo']
+   assert type(details) is dict and set(details)=={'policy_version','before_remove_faults','after_remove_faults'}
+   assert details['policy_version']=='owned-credential-revocation-v1'
+   counters={}
+   for name in ('before_remove_faults','after_remove_faults'):
+    value=details[name];assert type(value) is str and re.fullmatch('(0|[1-9][0-9]?)',value) and 0<=int(value)<=32
+    counters[name]=int(value)
+   return counters
+  prior=realm_mode(current);policy()
+  clients=request(realm+'/clients?clientId=fincopilot-bff',token=token)
+  assert type(clients) is list and len(clients)==1 and clients[0]['clientId']=='fincopilot-bff' and re.fullmatch('[a-f0-9-]{36}',clients[0]['id'])
+  client=request(realm+'/clients/'+clients[0]['id'],token=token)
+  assert client['clientId']=='fincopilot-bff' and client.get('enabled') is True and client.get('protocol')=='openid-connect'
+  assert client.get('publicClient') is False and client.get('standardFlowEnabled') is True and client.get('fullScopeAllowed') is False
+  assert all(client.get(name) is False for name in ('directAccessGrantsEnabled','serviceAccountsEnabled','implicitFlowEnabled'))
+  assert client.get('clientAuthenticatorType')=='client-secret' and client.get('redirectUris')==['http://localhost:13000/api/auth/callback']
+  assert (client.get('attributes') or {}).get('pkce.code.challenge.method')=='S256'
+  for name in ('defaultClientScopes','optionalClientScopes'):
+   scopes=client.get(name);assert type(scopes) is list and all(type(value) is str for value in scopes) and 'offline_access' not in scopes
+  mappers=client.get('protocolMappers');assert type(mappers) is list
+  for audience in ('fincopilot-api','fincopilot-bff'):
+   matches=[value for value in mappers if value.get('protocol')=='openid-connect' and value.get('protocolMapper')=='oidc-audience-mapper' and (value.get('config') or {}).get('included.client.audience')==audience]
+   assert len(matches)==1 and matches[0]['config'].get('access.token.claim')=='true'
+   if audience=='fincopilot-bff':assert matches[0]['config'].get('introspection.token.claim')=='true'
+  if p['mode'] in ('before_remove','after_remove'):
+   assert prior is None
+   current['attributes'][key]=nonce+':'+p['mode'];request(realm,'PUT',current,token)
+   observed=request(realm,token=token);assert realm_mode(observed)==p['mode']
+  elif p['mode']=='off':
+   if prior is not None:
+    del current['attributes'][key];request(realm,'PUT',current,token)
+   observed=request(realm,token=token);assert realm_mode(observed) is None and key not in observed['attributes']
+  else:observed=current
+  result={'ok':True,'policy_version':'owned-credential-revocation-v1','password_policy':'length(12)',**policy(),'fault_mode':realm_mode(observed)}
+ elif op=='snapshot':
   assert not current.get('smtpServer') and current.get('verifyEmail') is False
   result={'ok':True,'original':{'verify_email':False,'ttl_seconds':current['actionTokenGeneratedByUserLifespan']}}
  elif op=='configure':
@@ -446,6 +530,12 @@ class CaptureHarness:
         self.log_failure_category = "none"
         self._log_findings = set()
         self._revocation = None
+        self._policy_seen = False
+        self._policy_mode = None
+        self._policy_unknown = False
+        self._policy_mutations = 0
+        self._policy_cleanup_attempted = False
+        self._policy_cleanup_verified = False
 
     def _docker(self, *args, stdin=None, timeout=20):
         try:
@@ -569,6 +659,56 @@ class CaptureHarness:
 
             self._revocation = module.RevocationSnapshots(execute)
         return self._revocation
+
+    def _revocation_policy(self, mode, *, cleanup=False):
+        if not self._email_lifecycle or mode not in {
+            "observe",
+            "before_remove",
+            "after_remove",
+            "off",
+        }:
+            deny()
+        if cleanup and mode != "off":
+            deny()
+        if self._policy_cleanup_attempted and not cleanup:
+            deny()
+        if self._finished and not cleanup:
+            deny()
+        if self._policy_unknown and mode != "observe" and not cleanup:
+            deny()
+        if mode in {"before_remove", "after_remove"} and self._policy_mode is not None:
+            deny()
+        if mode != "observe":
+            # Reserve one of eight total attempts for mandatory native cleanup.
+            if self._policy_mutations >= (8 if cleanup else 7):
+                deny()
+            self._policy_mutations += 1
+        self._policy_seen = True
+        try:
+            result = revocation_policy_receipt(self._admin("revocation_policy", mode=mode))
+            if mode == "off" and result["fault_mode"] is not None:
+                deny()
+            if mode in {"before_remove", "after_remove"} and result["fault_mode"] != mode:
+                deny()
+        except Exception:
+            if mode != "observe":
+                self._policy_unknown = True
+            deny()
+        self._policy_mode = result["fault_mode"]
+        if cleanup:
+            self._policy_unknown = False
+        return result
+
+    def _disarm_policy(self):
+        if not self._email_lifecycle or not (self._started or self._policy_seen):
+            return
+        if self._policy_cleanup_attempted:
+            if not self._policy_cleanup_verified:
+                deny()
+            return
+        self._policy_cleanup_attempted = True
+        self._revocation_policy("off", cleanup=True)
+        self._policy_cleanup_verified = True
 
     def _begin(self):
         if self._started or self._finished:
@@ -722,6 +862,10 @@ class CaptureHarness:
                 return self._begin()
             if op == "finish":
                 return self.finish()
+            if op == "revocation_policy":
+                if not self._started and command["mode"] != "observe":
+                    deny()
+                return self._revocation_policy(command["mode"])
             if not self._started or self._finished:
                 deny()
             if op == "profile":
@@ -1153,6 +1297,23 @@ class CaptureHarness:
         }
 
     def finish(self):
+        result = None
+        failed = False
+        try:
+            result = self._finish_capture()
+        except Exception:
+            failed = True
+        finally:
+            try:
+                self._disarm_policy()
+            except Exception:
+                self.cleanup_verified = False
+                failed = True
+        if failed or result is None:
+            deny()
+        return result
+
+    def _finish_capture(self):
         if self._revocation is not None:
             self._revocation.clear()
         if self._finished:
@@ -1272,6 +1433,10 @@ class CaptureHarness:
                 except Exception:
                     error = True
         finally:
+            try:
+                self._disarm_policy()
+            except Exception:
+                error = True
             if self.server is not None:
                 self.server.shutdown()
                 self.server.server_close()

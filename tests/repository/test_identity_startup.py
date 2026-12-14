@@ -65,6 +65,33 @@ class RealmPermissions(unittest.TestCase):
             self.assertFalse((private / "realm.json").exists())
 
 
+class EmailLifecycleRealm(unittest.TestCase):
+    def test_native_required_action_order_verifies_contact_before_setting_password(self):
+        template = json.loads(
+            (ROOT / "infrastructure/compose/fincopilot-dev-realm.json").read_text()
+        )
+        original = json.loads(json.dumps(template))
+        IDENTITY.configure_email_lifecycle_realm(template)
+        ordered = sorted(template["requiredActions"], key=lambda action: action["priority"])
+        self.assertEqual(
+            [action["alias"] for action in ordered],
+            ["VERIFY_EMAIL", "UPDATE_PASSWORD", "UPDATE_EMAIL"],
+        )
+        self.assertTrue(all(action["enabled"] is True for action in ordered))
+        self.assertTrue(all(action["defaultAction"] is False for action in ordered))
+        self.assertTrue(all(action["alias"] == action["providerId"] for action in ordered))
+        self.assertEqual(template["passwordPolicy"], "length(12)")
+        self.assertIs(template["resetPasswordAllowed"], True)
+        for key in set(original) - {"resetPasswordAllowed", "requiredActions", "passwordPolicy"}:
+            self.assertEqual(template[key], original[key])
+        # The canonical default-off file and its users/clients stay unchanged.
+        self.assertEqual(
+            json.loads((ROOT / "infrastructure/compose/fincopilot-dev-realm.json").read_text()),
+            original,
+        )
+        self.assertIs(original["resetPasswordAllowed"], False)
+
+
 class StartupDiagnostics(unittest.TestCase):
     def test_control_failure_exposes_only_category_or_sqlstate(self):
         outer = ast.parse((ROOT / "scripts/verify-tenant-identity.py").read_text())

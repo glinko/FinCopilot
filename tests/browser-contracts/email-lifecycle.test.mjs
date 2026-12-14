@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   finishNativePasswordScreen,
+  lifecycleCaptureIds,
+  readLifecycleIssuerState,
   submitLifecycleRegistration,
   submitNativePasswordAction,
   validateLifecycleContinuation,
   validateLifecycleFormAction,
+  waitLifecycleVerification,
 } from "../../apps/web/tests/identity-capture.mjs";
 
 const base = "http://localhost:18080/realms/fincopilot-dev";
@@ -212,6 +215,9 @@ function registrationPage({
   target,
   body,
   changed = false,
+  postStatus = 200,
+  postPasswordForm = 0,
+  nativeErrors = 0,
 } = {}) {
   const fields = {
     username: 1,
@@ -251,7 +257,12 @@ function registrationPage({
       selector === "#kc-register-form"
         ? form
         : {
-            count: async () => fields[selector.slice(1)],
+            count: async () =>
+              selector === "#kc-passwd-update-form"
+                ? postPasswordForm
+                : selector.includes("#input-error-")
+                  ? nativeErrors
+                  : (fields[selector.slice(1)] ?? 0),
             fill: async (value) => {
               values[selector.slice(1)] = value;
             },
@@ -266,6 +277,15 @@ function registrationPage({
       };
       assert.equal(predicate(request), true);
       return request;
+    },
+    waitForResponse: async (predicate) => {
+      const response = {
+        request: () => ({ method: () => "POST" }),
+        url: () => registration,
+        status: () => postStatus,
+      };
+      assert.equal(predicate(response), true);
+      return response;
     },
   };
   return {
@@ -361,4 +381,206 @@ test("private fill rejection and changed/duplicate native POST cannot pass as re
       "email lifecycle registration native submit",
     );
   }
+});
+
+test("post-submit HTTP and field errors stay distinguishable from a waiting password action", async () => {
+  for (const [options, expected] of [
+    [
+      { postStatus: 500 },
+      "email lifecycle registration native HTTP500 form=1 passwordForm=0 errors=0",
+    ],
+    [
+      { nativeErrors: 2 },
+      "email lifecycle registration native HTTP200 form=1 passwordForm=0 errors=multiple",
+    ],
+  ]) {
+    const fixture = registrationPage(options);
+    await assert.rejects(() => submitLifecycleRegistration(fixture), error);
+    assert.equal(fixture.stages.at(-1), expected);
+  }
+  const passwordPending = registrationPage({ postPasswordForm: 1 });
+  assert.deepEqual(await submitLifecycleRegistration(passwordPending), {
+    submitted: true,
+  });
+  assert.ok(
+    passwordPending.stages.includes(
+      "email lifecycle registration native HTTP200 form=1 passwordForm=1 errors=0",
+    ),
+  );
+});
+
+const captureActor = {
+  actor_handle: "10000000-0000-4000-8000-000000000001",
+  recipient: "private-synthetic@example.invalid",
+};
+const captureId = "10000000-0000-4000-8000-000000000002";
+const verification =
+  base +
+  "/login-actions/action-token?client_id=fincopilot-bff&key=eyJhbGciOiJSUzI1NiJ9.eyJ0eXAiOiJ2ZXJpZnktZW1haWwifQ.c2lnbmF0dXJl";
+
+test("capture phases distinguish private list/read/recipient/extraction and never echo content", async () => {
+  const calls = [],
+    stages = [];
+  const link = await waitLifecycleVerification({
+    page: {},
+    rpc: (op, extra) => {
+      calls.push({ op, ...extra });
+      return op === "captures"
+        ? { request_ids: [captureId] }
+        : {
+            recipient: captureActor.recipient,
+            content:
+              "Content-Type: text/plain; charset=UTF-8\r\n\r\n" +
+              verification +
+              "\r\n",
+          };
+    },
+    actor: captureActor,
+    issuer: "http://localhost:18080",
+    stage: (value) => stages.push(value),
+  });
+  assert.equal(link, verification);
+  assert.deepEqual(
+    calls.map((value) => value.op),
+    ["captures", "read"],
+  );
+  assert.equal(calls[1].consume, true);
+  assert.equal(stages.at(-1), "email lifecycle capture action extracted");
+  for (const privateValue of [captureId, captureActor.recipient, verification])
+    assert.equal(stages.join(" ").includes(privateValue), false);
+});
+
+test("list failure, recipient mismatch and parser rejection retain their own safe phase", async () => {
+  for (const [kind, expected] of [
+    ["list", "email lifecycle capture list request"],
+    ["recipient", "email lifecycle capture recipient comparison"],
+    ["parser", "email lifecycle capture action extraction"],
+  ]) {
+    const stages = [];
+    const rpc = (op) => {
+      if (kind === "list") throw Error("private-marker");
+      return op === "captures"
+        ? { request_ids: [captureId] }
+        : {
+            recipient:
+              kind === "recipient"
+                ? "foreign@example.invalid"
+                : captureActor.recipient,
+            content: "private-marker",
+          };
+    };
+    await assert.rejects(
+      () =>
+        waitLifecycleVerification({
+          page: {},
+          rpc,
+          actor: captureActor,
+          issuer: "http://localhost:18080",
+          stage: (value) => stages.push(value),
+        }),
+      error,
+    );
+    assert.equal(stages.at(-1), expected);
+    assert.equal(stages.join(" ").includes("private-marker"), false);
+  }
+});
+
+test("pre-registration capture must be empty and multiple messages are never silently selected", () => {
+  const stages = [],
+    options = { actor: captureActor, stage: (value) => stages.push(value) };
+  assert.deepEqual(
+    lifecycleCaptureIds({
+      ...options,
+      rpc: () => ({ request_ids: [] }),
+      beforeRegistration: true,
+    }),
+    [],
+  );
+  assert.throws(
+    () =>
+      lifecycleCaptureIds({
+        ...options,
+        rpc: () => ({ request_ids: [captureId] }),
+        beforeRegistration: true,
+      }),
+    error,
+  );
+  assert.equal(
+    stages.at(-1),
+    "email lifecycle capture before registration list count=1",
+  );
+  assert.throws(
+    () =>
+      lifecycleCaptureIds({
+        ...options,
+        rpc: () => ({ request_ids: [captureId, captureId] }),
+      }),
+    error,
+  );
+  assert.equal(stages.at(-1), "email lifecycle capture list count=multiple");
+});
+
+test("no-mail timeout records the actual pending password screen without fabricating its cause", async () => {
+  let time = 0;
+  const stages = [];
+  const page = {
+    waitForTimeout: async () => {
+      time += 10001;
+    },
+    locator: (selector) => ({
+      count: async () => (selector === "#kc-passwd-update-form" ? 1 : 0),
+    }),
+  };
+  await assert.rejects(
+    () =>
+      waitLifecycleVerification({
+        page,
+        rpc: () => ({ request_ids: [] }),
+        actor: captureActor,
+        issuer: "http://localhost:18080",
+        stage: (value) => stages.push(value),
+        now: () => time,
+      }),
+    error,
+  );
+  assert.equal(
+    stages.at(-1),
+    "email lifecycle capture list timeout count=0 registerForm=0 passwordForm=1 errors=0",
+  );
+});
+
+test("issuer state diagnostics preserve only presence/verification/count facts before assertion", () => {
+  const stages = [];
+  const state = {
+    subject: captureId,
+    email_verified: false,
+    local_user_id: null,
+    memberships: 0,
+  };
+  assert.deepEqual(
+    readLifecycleIssuerState({
+      rpc: () => state,
+      actor: captureActor,
+      stage: (value) => stages.push(value),
+    }),
+    state,
+  );
+  assert.equal(
+    stages.at(-1),
+    "email lifecycle issuer state subject=present email=unverified local=absent memberships=0",
+  );
+  assert.throws(
+    () =>
+      readLifecycleIssuerState({
+        rpc: () => ({ ...state, memberships: 2 }),
+        actor: captureActor,
+        stage: (value) => stages.push(value),
+      }),
+    error,
+  );
+  assert.equal(
+    stages.at(-1),
+    "email lifecycle issuer state subject=present email=unverified local=absent memberships=multiple",
+  );
+  assert.equal(stages.join(" ").includes(captureId), false);
 });

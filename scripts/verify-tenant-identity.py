@@ -351,6 +351,35 @@ def validated_contact_revocation_summary(value):
     return value
 
 
+def validated_rollback_summary(value):
+    booleans = {
+        "passed",
+        "native_policy_rejected",
+        "before_remove_rolled_back",
+        "after_remove_rolled_back",
+        "native_hook_deltas",
+        "stable_identity",
+        "unrelated_subject_valid",
+        "fault_disabled",
+    }
+    try:
+        assert isinstance(value, dict) and set(value) == booleans | {"scope", "pending"}
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-native-password-rollback-subset"
+        assert value["pending"] == [
+            "CR-03",
+            "CR-04-complete",
+            "CR-06",
+            "CR-07",
+            "CR-08",
+            "CR-10",
+            "CR-12-complete",
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe native rollback subset evidence") from None
+    return value
+
+
 def validated_email_lifecycle_summary(value):
     """Native identity probe only; pending task criteria cannot become passes."""
     booleans = {
@@ -373,6 +402,7 @@ def validated_email_lifecycle_summary(value):
             "enrollment",
             "credential_revocation",
             "contact_revocation",
+            "credential_rollback",
         }
         assert all(value[name] is True for name in booleans)
         assert value["scope"] == "owned-L1-email-password-probe"
@@ -383,9 +413,31 @@ def validated_email_lifecycle_summary(value):
         assert value["enrollment"] == "verified-owned-fixture"
         validated_password_revocation_summary(value["credential_revocation"])
         validated_contact_revocation_summary(value["contact_revocation"])
+        validated_rollback_summary(value["credential_rollback"])
     except Exception:
         raise S.StackError("Missing or unsafe native email lifecycle probe evidence") from None
     return value
+
+
+def configure_email_lifecycle_realm(realm):
+    """Keep the pinned native email-before-password order in this owned fixture."""
+    realm["resetPasswordAllowed"] = True
+    realm["passwordPolicy"] = "length(12)"
+    realm["requiredActions"] = [
+        {
+            "alias": action,
+            "providerId": action,
+            "name": title,
+            "enabled": True,
+            "defaultAction": False,
+            "priority": priority,
+        }
+        for action, title, priority in (
+            ("VERIFY_EMAIL", "Verify Email", 50),
+            ("UPDATE_PASSWORD", "Update Password", 57),
+            ("UPDATE_EMAIL", "Update Email", 70),
+        )
+    ]
 
 
 def issuer_logging_environment(capture_delivery=False):
@@ -1056,22 +1108,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         realm["users"][0]["credentials"][0]["value"] = values["FINCOPILOT_DEMO_PASSWORD"]
         realm["registrationAllowed"] = True
         if email_lifecycle:
-            realm["resetPasswordAllowed"] = True
-            realm["requiredActions"] = [
-                {
-                    "alias": action,
-                    "providerId": action,
-                    "name": title,
-                    "enabled": True,
-                    "defaultAction": False,
-                    "priority": priority,
-                }
-                for action, title, priority in (
-                    ("UPDATE_PASSWORD", "Update Password", 30),
-                    ("VERIFY_EMAIL", "Verify Email", 50),
-                    ("UPDATE_EMAIL", "Update Email", 1000),
-                )
-            ]
+            configure_email_lifecycle_realm(realm)
         realm["clients"] = [
             {"clientId": "fincopilot-api", "enabled": True, "bearerOnly": True},
             {

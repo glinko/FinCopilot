@@ -226,3 +226,40 @@ adapter. Only its oracle is corrected to ManagementConflict; raw40001 is still
 asserted within rolled-back savepoints, and distinct-request concurrent CAS
 adds an exactly-one-winner check. No SQL/runtime locking or timeout is changed.
 The corrected PostgreSQL cases still require actual execution.
+
+### Native9ea8889: registration POST, then missing verification continuation
+
+The new pinned issuer artifact compiled and started; its installed catalog and
+capture startup passed. Registration reached the genuine POST and the next
+captured-verification phase, then failed before password/session scenarios.
+Cleanup_verified/logs_verified were true with no findings, and exact disposable
+resources were removed. The earlier generic registration failure is now narrowed;
+neither the exact post-submit page nor the precise mail/parser/state failure was
+recorded, so no retrospective successful verification or definitive SMTP cause
+is asserted.
+
+Source reconciliation found an independently concrete fixture defect: its manual
+UPDATE_PASSWORD priority30 precedes VERIFY_EMAIL50. Pinned26.8.2
+[defaults](https://raw.githubusercontent.com/keycloak/keycloak/26.8.2/server-spi-private/src/main/java/org/keycloak/models/utils/DefaultRequiredActions.java)
+use57 and50 respectively, and the native
+[action manager](https://raw.githubusercontent.com/keycloak/keycloak/26.8.2/services/src/main/java/org/keycloak/services/managers/AuthenticationManager.java)
+sorts applicable actions by priority. The owned fixture now retains that native
+email-before-password order (and native UPDATE_EMAIL70), plus fixed length12
+password policy only for the CR-05 rejection oracle. A real helper execution
+regression checks the ordering, preservation of other realm fields and unchanged
+canonical default-off file.29Python cases/11subtests pass on Windows,3POSIX-only
+permission checks skip there. Actual corrected native flow remains pending.
+
+The next integrated carrier attests the actual protected server-info SPI/version,
+exact owned realm/nonce, fixed confidential BFF/audiences/no offline grants and
+length12 policy before signup. Denial controls are lifecycle-only, bounded to
+seven private mutation attempts plus one reserved disarm. An uncertain mutation
+is not retried; finish/close remove the fault attribute and verify readback, with
+failed disarm preventing successful cleanup claims. Secrets remain private.
+
+The native CR-05 subset uses real AIA/password forms, short-password policy
+rejection and both injected removal failures. Each hook needs its exact counter
+delta and genuine old-password success/proposed-password rejection with stable
+identity; a server error or surviving/removed old SSO alone is insufficient.
+Root current focused Python211passed/3POSIXskips/11subtests and44Node contract
+tests pass. These are local adapter/carrier tests, not executed rollback proof.
