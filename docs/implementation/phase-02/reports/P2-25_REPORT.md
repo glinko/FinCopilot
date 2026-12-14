@@ -744,3 +744,83 @@ No app, SQL, privacy or financial contract changed. The corrected history/unit
 checks pass38 cases; exact two pipeline identities still collect, Ruff0. R5 failed
 receipt remains retained; the current scoped PostgreSQL rerun is still required.
 Earlier full R4 QueuePool failure remains open and is not reclassified as a pass.
+
+### Native R6 checkpoint and protected hosted preparation
+
+Frozen source `3c286478af4461b33590f3621468ad14cf6b8793` passed native Python
+CI (exit0,172.083s;2329 backend units, no native skips, plus custody and the
+45 explicit carrier cases), OpenAPI (exit0,5.898s), and browser contracts
+(exit0,0.266s). The scoped real PostgreSQL origin profile passed104 cases with
+zero skips, including all34 required origin/pipeline identities (exit0,171.695s).
+The existing clean/legacy-upgrade/full-restore/privacy-restore migration profiles
+passed (exit0,283.236s). Real PostgreSQL/RabbitMQ task checks are still running;
+these results do not replace the failed R4 full-current regression.
+
+The authenticated Quiltt Sandbox integration page now visibly reports Plaid
+**Enabled**, using credentials managed by Quiltt; the previous Activating badge
+was an earlier observation. The owned Plaid-only Connector remains the intended
+hosted route. This is configuration evidence, not proof of a bank connection.
+
+After native custody and origin verification, the existing approved Sandbox key
+was decrypted only in memory and sent over SSH stdin into the exact owned0700
+native fixture, with an exclusive0600 protected intake and durable directory
+entries. The private resume journal binds its nonce and source revision. No key
+was printed or put into shell arguments, repository files or evidence. This
+supersedes the earlier implementation-time statement that no transfer had yet
+occurred. No Profile, session, connection or financial read was created by the
+intake operation. The fixture remains prepared, pending isolated carrier startup
+and genuine user authentication. Direct-Plaid cleanup hold remains unchanged.
+
+### R6 worker result / strict-origin test fixture correction
+
+The real PostgreSQL/RabbitMQ `scripts/verify-workers.py --task-checks` run ended
+exit1 after1539.055s:484 passed,1 failed,0 skipped (pytest1483.39s). The failed
+case was `test_retry_after_survives_stop_new_run_and_other_binding`.
+Its hand-written second binding INSERT omitted `connectivity_origin` while
+copying a verified Quiltt/Sandbox Mock binding. The new strict guard correctly
+rejected that NULL origin with42501. This is distinct from the earlier R4
+QueuePool admission failure.
+
+The test now copies the existing verified binding's origin as well. No SQL or
+application guard changed; Quiltt NULL/mixed/foreign origins remain denied. Every
+cooldown, second-binding and claim assertion is retained. Ruff and syntax checks
+pass; actual database verification of the corrected test is still pending. The
+failed exact-source R6 receipt is preserved in `P2-25_MEDIATED_R6_EVIDENCE.json`.
+All owned worker resources were removed by that harness before hosted startup.
+
+The isolated hosted carrier was then started against the frozen, clean R6
+source, whose application/SQL are unchanged by this test-only correction.
+Its current step is building separate test image tags; this is not a connection
+or end-to-end pass. New acquisition still requires genuine BFF login, the exact
+Owner workspace and durable recovery fence. No shared runtime, image tag,
+database, public listener, Actions, push or deployment was changed.
+
+The Plaid Build Kit whole-integration acceptance check was rerun with all15
+explicit statuses:14 failed,0 unreported; only the current human-task inventory
+passes. This is an explicit incomplete whole-P2-25 assessment, not14 newly found
+regressions. Direct app Link/custody/cursors/webhooks/OAuth, actual hosted
+connection/product/cleanup journeys, second-persona goal evidence and complete
+regression are still missing. Historical chat-exposed direct credentials require
+rotation before direct-key use resumes; the direct cleanup hold remains enforced.
+The current independent Quiltt route uses the separately protected Quiltt key.
+Neither Dashboard activation nor unit/SQL passes are promoted to end-to-end
+provider success or task closure.
+
+### Hosted native startup / genuine-login handoff
+
+The isolated six-service carrier reached `register_and_login_required` on frozen
+source3c28647. Separate runtime test tags were built; actual PostgreSQL migration,
+API/web/issuer startup and installed issuer-catalog checks completed. No external
+identity delivery/login is claimed by the catalog result. Owned SSH forwards bind
+Windows127.0.0.1:13000 and127.0.0.1:18080 only, with the exact process/remote-port/
+run/source binding retained in the ignored private resume journal. No shared
+service or public ingress was altered.
+
+The next action is genuine isolated registration/login, then enrollment of exactly
+that canonical principal, a UI-created Owner workspace, and durable arm before
+activating the disabled provider configuration. Browser verification and actual
+hosted Profile/session/connection/product read/cleanup remain pending at this
+checkpoint. The live operator pipe and owned SQL/keys must be resumed from the
+private journal, not replaced by a second fixture. The one-line retry fixture
+correction remains unverified on real PostgreSQL; neither it nor the historical
+R4 concurrency failure is hidden by this successful isolated startup.

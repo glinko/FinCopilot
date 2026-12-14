@@ -191,3 +191,23 @@ api.quiltt.io/v1/profiles/{committed-owned-UUID}; auth.quiltt.io is used only fo
 existing introspection/session operations. No new endpoint or arbitrary URL is
 admitted. Configuration starts disabled; after genuine BFF login and owned
 workspace creation, arm the durable recovery fence before enabling acquisition.
+
+## Current execution checkpoint
+
+The carrier is implemented and its native source is pinned to3c28647. It reached
+`register_and_login_required` after isolated startup. Windows loopback forwards
+13000(web) and18080(issuer) are owned by the process recorded in the ignored
+`artifacts/p225-hosted-run.private.json`; use that journal for the exact native
+run directory, source, ports and live operator session. Never copy credentials or
+create another fixture while this owned run exists.
+
+Registration/login remains a genuine browser action. After it succeeds, send the
+fixed `enroll` command to the recorded operator pipe, let the user/UI create its
+Owner workspace, then send `arm`. Do not use `status`'s diagnostic phase name as
+proof of a bank connection: it counts Profile intents only. Verify actual bound
+provider inventory and financial results independently. Cleanup/recovery uses
+this exact retained fixture and its existing fixed operations.
+
+At this checkpoint no actual hosted connection or cleanup result is claimed.
+The unrelated direct-Plaid cleanup hold remains in force. Full P2-25 acceptance,
+the corrected R6 worker fixture rerun and the earlier R4 pool failure remain open.

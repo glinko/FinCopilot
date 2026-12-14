@@ -1,0 +1,116 @@
+{
+  "complete": false,
+  "finished": true,
+  "full_regression_passed": false,
+  "hosted_journey_passed": false,
+  "scope": "P2-25 origin scoped, migration and worker task checks plus operator custody; NOT full regression, hosted or load/deployment",
+  "source_binding": {
+    "source_commit": "3c286478af4461b33590f3621468ad14cf6b8793",
+    "source_digest": "8fcb5771cf178ba90227ec10554077403d58d1292704986e161798b50184e798"
+  },
+  "stages": [
+    {
+      "exit_code": 0,
+      "log_sha256": "7cd5023bb5cc6e4317215f0baf1916ffeea9c4e0d3b67591e455871fe25f3aad",
+      "name": "python",
+      "seconds": 172.083
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "d07ba1426bb67244afd5aba859bd68e5f53e0861d5974b314ca83318b07abbf3",
+      "name": "openapi",
+      "seconds": 5.898
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "f9aa7a66ae723d6a6913eb72ef464c4db8573ce82323c5cb1d328eb083fde139",
+      "name": "browser-contracts",
+      "seconds": 0.266
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "b090459d5085559b87166e5901f374581bc856c4cb87e7f6e89f8a648bb93fc8",
+      "name": "origin",
+      "seconds": 171.695
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "336985691c56125b3a59a2f7ecd3a446e66eedf19dfe10923b23a2d03f542f61",
+      "name": "migrations",
+      "seconds": 283.236
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "220f53110c607dfac9666c0fed72e1a82dca239f71fd4fc5dbe02a38c781a726",
+      "name": "workers",
+      "seconds": 1539.055
+    }
+  ],
+  "worker_failure": {
+    "cases": [
+      {
+        "case": "test_retry_after_survives_stop_new_run_and_other_binding",
+        "database_classes": [
+          "InsufficientPrivilege"
+        ],
+        "functions": [
+          [
+            "app.provider_source_origin",
+            "12"
+          ],
+          [
+            "app.sync_source_lock",
+            "5"
+          ],
+          [
+            "app.sync_schedule_pre_history",
+            "4"
+          ],
+          [
+            "app.sync_schedule",
+            "3"
+          ],
+          [
+            "app.provider_source_origin",
+            "12"
+          ],
+          [
+            "app.sync_source_lock",
+            "5"
+          ],
+          [
+            "app.sync_schedule_pre_history",
+            "4"
+          ],
+          [
+            "app.sync_schedule",
+            "3"
+          ]
+        ],
+        "job_exception": [],
+        "job_functions": [],
+        "job_operations": [],
+        "job_sqlstate": [],
+        "locations": [
+          [
+            "test_incremental_sync.py",
+            "257"
+          ],
+          [
+            "test_initial_sync.py",
+            "153"
+          ]
+        ],
+        "reference": [],
+        "reference_state": []
+      }
+    ],
+    "failure_count": 1
+  },
+  "worker_summary": {
+    "failed": 1,
+    "passed": 484,
+    "pytest_seconds": 1483.39,
+    "skipped": 0
+  }
+}

@@ -244,7 +244,7 @@ async def test_retry_after_survives_stop_new_run_and_other_binding(
     with migration_engine.begin() as db:
         db.execute(
             text(
-                "INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,profile_id,configuration_id,external_connection_id,status,proof_digest) SELECT :other,tenant_id,workspace_id,connection_id,profile_id,configuration_id,'conn_synthetic_other','verified',proof_digest FROM app.provider_source_bindings WHERE id=:binding"
+                "INSERT INTO app.provider_source_bindings(id,tenant_id,workspace_id,connection_id,profile_id,configuration_id,external_connection_id,connectivity_origin,status,proof_digest) SELECT :other,tenant_id,workspace_id,connection_id,profile_id,configuration_id,'conn_synthetic_other',connectivity_origin,'verified',proof_digest FROM app.provider_source_bindings WHERE id=:binding"
             ),
             {"other": other, "binding": sync_source[0]},
         )
