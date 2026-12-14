@@ -174,8 +174,8 @@ CREATE FUNCTION app.customer_enrollment_documents(p jsonb) RETURNS void LANGUAGE
 BEGIN
  IF p->'confirmed' IS DISTINCT FROM 'true'::jsonb
   OR p->'terms'->>'version' IS DISTINCT FROM '1' OR p->'privacy'->>'version' IS DISTINCT FROM '1'
-  OR p->'terms' IS DISTINCT FROM '{"kind":"terms","version":1,"digest":"c10294bdf333b429ec438af972de10657f2af8c76251c697cec08511f45b6154"}'::jsonb
-  OR p->'privacy' IS DISTINCT FROM '{"kind":"privacy","version":1,"digest":"7b0ae6b2a50bff3e7fedb4e779b75bc8cdf0e19351a1da77aeb5e928c0fc02bf"}'::jsonb
+  OR p->'terms' IS DISTINCT FROM '{"kind":"terms","version": 1,"digest":"c10294bdf333b429ec438af972de10657f2af8c76251c697cec08511f45b6154"}'::jsonb
+  OR p->'privacy' IS DISTINCT FROM '{"kind":"privacy","version": 1,"digest":"7b0ae6b2a50bff3e7fedb4e779b75bc8cdf0e19351a1da77aeb5e928c0fc02bf"}'::jsonb
  THEN RAISE EXCEPTION 'Enrollment confirmation changed' USING ERRCODE='23514';END IF;
 END $$;
 
@@ -296,6 +296,12 @@ BEGIN
   SELECT * INTO t FROM app.tenants WHERE id=app.current_tenant_id() AND status='active' FOR SHARE;
  ELSE
   SELECT * INTO t FROM app.tenants WHERE id=app.current_tenant_id() AND status='active' FOR UPDATE;
+ END IF;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Enrollment administration unavailable' USING ERRCODE='42501';END IF;
+ IF p->>'action'='dispose_expired' THEN
+  -- Clearing expired secret material requires current admin authority, never a
+  -- public entry. Unpublishing must not prevent bounded private disposal.
+  RETURN '{}'::jsonb;
  END IF;
  SELECT publication_row.* INTO publication FROM app.public_brand_heads h JOIN app.public_brand_publications publication_row
   ON(publication_row.tenant_id,publication_row.revision)=(h.tenant_id,h.revision) WHERE h.tenant_id=t.id AND publication_row.published FOR SHARE OF h;

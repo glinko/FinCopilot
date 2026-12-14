@@ -93,3 +93,28 @@ after the check, so normal expiry cannot count as revocation. These carrier
 scenarios have not yet run natively. Contact replacement, complete abuse/failure,
 rollback, concurrent refresh/login, offline/restart, runtime readiness failure and
 complete privacy notices remain pending; a passing subset cannot close P2-42.
+
+
+## Integrated8d535e0 actual validation (failed native run retained)
+
+Full local web `node node_modules/vitest/vitest.mjs run --pool=threads` passed
+51files/591tests in292.03s, exit0. Local system Node22.22.2 differs from the pinned
+24.22.3 toolchain; this local result is not substituted for pinned native CI.
+The earlier default-fork local run was stopped by exact owned process identity
+after no progress; no passing result is claimed for that interrupted run.
+
+[CI60](https://github.com/glinko/FinCopilot/actions/runs/49371520486) at8d535e0
+passed the complete pinned Python/web quality job, including unit tests, types,
+generated contracts and production build. SQL and hosted-browser jobs both
+failed before meaningful new scenario execution: the two new0057 JSON document
+literals contained `"version":1`, interpreted by SQLAlchemy text compilation as
+an unprovided bind named1. This is a migration execution defect, not a database
+capacity or authorization timeout. Its compatible whitespace-only literal fix
+and a real text-compilation no-bind regression are prepared separately. The
+security/aggregate gates remain failed; no threshold change or waiver.
+
+The isolated VM candidate at the same source independently reproduced migration
+startup failure before Keycloak/API/capture started. PG/Redis were healthy; no
+external Profile, SMTP/capture or old-session scenario started. The owned
+resources were removed, shared issuer/users/DB/runtime unchanged. Therefore this
+run supplies failure/cleanup evidence only, not an ADR-031 revocation pass.

@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 const tenant = "14000000-0000-4000-8000-000000000001";
 const actor = "14000000-0000-4000-8000-000000000002";
 const generation = "a".repeat(64);
+const priorRequest = "14000000-0000-4000-8000-000000000003";
 const brand = {
   slug: "harbor",
   revision: 1,
@@ -53,6 +54,10 @@ function fixture({
   stale = false,
   invite = false,
   pending = false,
+  enrollmentState = "",
+  policyRevision = 1,
+  publicationRevision = 1,
+  joinFailure = false,
 } = {}) {
   const writes: { path: string; body: Record<string, unknown> }[] = [];
   const calls: { path: string; headers: Headers }[] = [];
@@ -73,6 +78,8 @@ function fixture({
         return reply({
           brand: {
             ...brand,
+            revision: publicationRevision,
+            policy_revision: publicationRevision,
             enrollment_mode: invite ? "invite_only" : "open_customer",
           },
           tenant: member
@@ -92,11 +99,12 @@ function fixture({
       if (path.endsWith("/documents")) return reply(documents);
       if (path.endsWith("/status"))
         return reply(
-          pending
+          pending || enrollmentState
             ? {
-                request_id: crypto.randomUUID(),
-                revision: 1,
-                state: "pending",
+                request_id: priorRequest,
+                revision: 7,
+                policy_revision: policyRevision,
+                state: enrollmentState || "pending",
                 workspace_id: null,
               }
             : null,
@@ -104,6 +112,7 @@ function fixture({
       if (request.method === "POST") {
         const body = await request.json();
         writes.push({ path, body });
+        if (joinFailure && path.endsWith("/join")) return reply({}, 409);
         if (path === "/api/auth/tenant")
           return reply({
             user: { id: actor, email: null },
@@ -214,3 +223,105 @@ it("waiting for approval has a reachable refresh and no automatic retry", async 
   ).not.toBeInTheDocument();
   expect(writes).toHaveLength(0);
 });
+
+it.each(["expired", "rejected"])(
+  "%s requests renew only after current confirmation with a fresh id and prior CAS",
+  async (enrollmentState) => {
+    const { writes } = fixture({ enrollmentState });
+    render(<BrandedContinue slug="harbor" />);
+    const renew = await screen.findByRole("button", {
+      name: "Submit a new request",
+    });
+    expect(renew).toBeDisabled();
+    expect(writes).toHaveLength(0);
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(renew);
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0].body).toMatchObject({
+      expected_revision: 7,
+      confirmed: true,
+      terms: { digest: documents.terms.digest },
+      privacy: { digest: documents.privacy.digest },
+    });
+    expect(writes[0].body.request_id).not.toBe(priorRequest);
+    expect(writes[0].body.request_id).toMatch(/^[a-f0-9-]{36}$/);
+  },
+);
+
+it.each(["pending", "approved"])(
+  "a %s request from a previous publication offers explicit renewal",
+  async (enrollmentState) => {
+    const { writes } = fixture({ enrollmentState, publicationRevision: 2 });
+    render(<BrandedContinue slug="harbor" />);
+    const renew = await screen.findByRole("button", {
+      name: "Submit a new request",
+    });
+    expect(
+      screen.getByText(/previous request is no longer current/),
+    ).toBeInTheDocument();
+    expect(writes).toHaveLength(0);
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(renew);
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0].body.expected_revision).toBe(7);
+    expect(writes[0].body.request_id).not.toBe(priorRequest);
+  },
+);
+
+it("an uncertain renewal keeps its id across manual refresh/reconfirmation without automatic retry", async () => {
+  const { writes } = fixture({ enrollmentState: "expired", joinFailure: true });
+  render(<BrandedContinue slug="harbor" />);
+  const renew = await screen.findByRole("button", {
+    name: "Submit a new request",
+  });
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(renew);
+  await screen.findByRole("alert");
+  expect(writes).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Refresh access" }));
+  const retry = await screen.findByRole("button", {
+    name: "Submit a new request",
+  });
+  expect(retry).toBeDisabled();
+  expect(writes).toHaveLength(1);
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(retry);
+  await waitFor(() => expect(writes).toHaveLength(2));
+  expect(writes[1].body).toEqual(writes[0].body);
+});
+
+it("current approval continues the same request rather than inventing a new approval", async () => {
+  const { writes } = fixture({ enrollmentState: "approved" });
+  render(<BrandedContinue slug="harbor" />);
+  const join = await screen.findByRole("button", { name: "Join organization" });
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(join);
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0].body).toMatchObject({
+    request_id: priorRequest,
+    expected_revision: 7,
+  });
+});
+
+it.each(["revoked", "completed", "joining"])(
+  "%s cannot be revived by a new publication or a loaded invitation",
+  async (enrollmentState) => {
+    window.history.replaceState(
+      null,
+      "",
+      "/join/harbor#invitation=" + "9".repeat(64),
+    );
+    const { writes } = fixture({
+      enrollmentState,
+      publicationRevision: 2,
+      invite: true,
+    });
+    render(<BrandedContinue slug="harbor" />);
+    await screen.findByRole("heading", { name: "Harbor" });
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Submit a new request" }),
+    ).not.toBeInTheDocument();
+    expect(writes).toHaveLength(0);
+  },
+);

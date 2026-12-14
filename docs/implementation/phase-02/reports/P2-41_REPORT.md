@@ -86,3 +86,27 @@ key/capture lifecycle and access-control/threat-model updates required. No schem
 reset, legacy acceptance backfill, source consent, financial visibility, production
 retention or external delivery is authorized. Preserve0057 receipt history on
 forward-fix; optional activation can be disabled without transferring any data.
+
+
+### Review fixes and actual integrated baseline (2026-12-14)
+
+Independent source review found two compatible gaps: a stale/expired/rejected
+customer request could not be explicitly renewed in the UI, and expired secret
+disposal depended unnecessarily on a published head. The candidate now offers
+explicit renewal with current documents/policy, a new request UUID and prior
+record CAS; uncertain retry preserves that UUID. Revoked/completed/joining
+records and current pending requests cannot be silently renewed. Disposal alone
+can run without publication after current active-tenant/administrator/version
+checks; issue/review/delivery keep publication fences.
+
+CI60 at8d535e0 passed pinned Python/web quality (2653Python units,591web tests,
+types/generated contracts/build). SQL and hosted-browser startup failed on an
+unprovided SQLAlchemy bind named1 in the two new0057 JSON document literals.
+The isolated VM reproduced migration failure before identity/capture startup and
+cleaned its owned resources. A JSON-whitespace-only fix preserves document
+semantics; a regression compiles both actual0056/0057DDL/function texts and
+requires zero bind parameters. Accepted older migrations are untouched.
+
+Local repair checks:15frontend tests,42Python contract tests, whole-web TS and
+relevant lint/format passed.24SQL scenarios were collected only; native execution
+of this repaired revision remains required. No task completion is claimed.

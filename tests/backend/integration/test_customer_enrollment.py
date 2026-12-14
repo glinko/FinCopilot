@@ -478,7 +478,10 @@ async def test_expired_approval_and_foreign_admin_cannot_grant(customer_db):
         )
 
 
-async def test_expired_unattempted_outbox_is_explicitly_disposed_without_grant(customer_db):
+@pytest.mark.parametrize("published", [True, False])
+async def test_expired_unattempted_outbox_is_explicitly_disposed_without_grant(
+    customer_db, published
+):
     fixture, svc = customer_db, service()
     await publish(fixture, "invite_only")
     async with admin(fixture) as (context, _):
@@ -495,9 +498,38 @@ async def test_expired_unattempted_outbox_is_explicitly_disposed_without_grant(c
             ),
             {"id": invitation.invitation_id},
         )
-    async with admin(fixture) as (context, _):
+    if not published:
+        await write(
+            fixture,
+            fixture.users[0],
+            fixture.tenants[0],
+            command(expected=1, published=False, enrollment_mode="invite_only"),
+        )
+    async with admin(fixture) as (context, active):
+        for field in ("tenant_version", "membership_version"):
+            invalid = {**active.model_dump(mode="json"), "action": "dispose_expired"}
+            invalid.pop("tenant_id")
+            invalid[field] += 1
+            with pytest.raises(DBAPIError) as stale:
+                async with context.session.begin_nested():
+                    await context.session.scalar(
+                        text("SELECT app.customer_enrollment_admin(CAST(:value AS jsonb))"),
+                        {"value": json.dumps(invalid)},
+                    )
+            assert stale.value.orig.sqlstate == "40001"
         assert await enrollment.dispose_expired(context) == 1
         assert await enrollment.dispose_expired(context) == 0
+        if not published:
+            with pytest.raises(DBAPIError) as unavailable:
+                async with context.session.begin_nested():
+                    await svc.issue_invitation(
+                        context,
+                        enrollment.InvitationIssue(
+                            request_id=uuid4(),
+                            recipient=SecretStr("another@example.invalid"),
+                        ),
+                    )
+            assert unavailable.value.orig.sqlstate == "42501"
     with fixture.migration_engine.connect() as database:
         row = database.execute(
             text("SELECT ciphertext,delivery_state FROM app.customer_invitations WHERE id=:id"),

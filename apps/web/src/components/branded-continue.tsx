@@ -19,6 +19,7 @@ type Documents = { terms: Document; privacy: Document };
 type Enrollment = {
   request_id: string;
   revision: number;
+  policy_revision: number;
   state: string;
   workspace_id: string | null;
 };
@@ -40,6 +41,7 @@ function BoundContinue({ slug }: { slug: string }) {
   const [hasInvitation, setHasInvitation] = useState(false);
   const invitation = useRef<string | null>(null);
   const requestId = useRef<string | null>(null);
+  const requestBasis = useRef<string | null>(null);
   const api = () =>
     createApiClient({
       baseUrl: window.location.origin,
@@ -47,6 +49,7 @@ function BoundContinue({ slug }: { slug: string }) {
     });
   useEffect(() => {
     requestId.current = null;
+    requestBasis.current = null;
     // Invitation capabilities are never sent by GET or retained in browser storage.
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     const values = fragment.getAll("invitation");
@@ -115,6 +118,11 @@ function BoundContinue({ slug }: { slug: string }) {
             (!status ||
               !Number.isSafeInteger(status.revision) ||
               status.revision < 1 ||
+              !Number.isSafeInteger(status.policy_revision) ||
+              status.policy_revision < 1 ||
+              !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(
+                status.request_id,
+              ) ||
               ![
                 "pending",
                 "approved",
@@ -154,6 +162,14 @@ function BoundContinue({ slug }: { slug: string }) {
     refresh((e) => e + 1);
   }
 
+  const renewal = !!(
+    entry &&
+    enrollment &&
+    (["expired", "rejected"].includes(enrollment.state) ||
+      (["pending", "approved"].includes(enrollment.state) &&
+        enrollment.policy_revision !== entry.brand.policy_revision))
+  );
+
   async function proceed(join: boolean) {
     if (!entry || busy) return;
     setBusy(true);
@@ -170,8 +186,21 @@ function BoundContinue({ slug }: { slug: string }) {
       )
         throw new Error();
       if (join) {
-        if (!confirmed || !documents || entry.tenant) throw new Error();
-        requestId.current ??= enrollment?.request_id ?? crypto.randomUUID();
+        if (
+          !confirmed ||
+          !documents ||
+          entry.tenant ||
+          entry.brand.enrollment_mode === "closed" ||
+          (enrollment && enrollment.state !== "approved" && !renewal)
+        )
+          throw new Error();
+        const basis = `${entry.brand.policy_revision}/${enrollment?.request_id ?? "new"}/${enrollment?.revision ?? 0}`;
+        if (requestBasis.current !== basis) {
+          requestId.current = renewal
+            ? crypto.randomUUID()
+            : (enrollment?.request_id ?? crypto.randomUUID());
+          requestBasis.current = basis;
+        }
         const descriptor = (doc: Document) => ({
           kind: doc.kind,
           version: doc.version,
@@ -300,10 +329,17 @@ function BoundContinue({ slug }: { slug: string }) {
                 }
               </p>
             )}
+            {renewal && (
+              <p>
+                Your previous request is no longer current. You can confirm the
+                current terms and submit a new request.
+              </p>
+            )}
             {entry.brand.enrollment_mode === "closed" ? (
               <p>Registration is closed. Existing members may still sign in.</p>
             ) : (
-              [undefined, "approved"].includes(enrollment?.state) &&
+              ([undefined, "approved"].includes(enrollment?.state) ||
+                renewal) &&
               documents && (
                 <>
                   {entry.brand.enrollment_mode === "invite_only" &&
@@ -335,10 +371,12 @@ function BoundContinue({ slug }: { slug: string }) {
                         disabled={!confirmed || busy}
                         onClick={() => void proceed(true)}
                       >
-                        {entry.brand.enrollment_mode === "approval_required" &&
-                        !enrollment
-                          ? "Request to join"
-                          : "Join organization"}
+                        {renewal
+                          ? "Submit a new request"
+                          : entry.brand.enrollment_mode ===
+                                "approval_required" && !enrollment
+                            ? "Request to join"
+                            : "Join organization"}
                       </button>
                     </>
                   )}

@@ -1,8 +1,10 @@
 """No caller claims/contacts, bearer secrets or partial grants cross admission."""
 
 import hashlib
+import importlib.util
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
@@ -17,6 +19,23 @@ from fincopilot_api.oidc import AccessIdentity
 from fincopilot_api.public_brand import AuthBrandBinding
 from fincopilot_api.sessions import require_principal
 from pydantic import SecretStr, ValidationError
+from sqlalchemy import text
+
+
+@pytest.mark.parametrize(
+    "filename", ["p240_0056_public_brand.py", "p241_0057_customer_enrollment.py"]
+)
+def test_new_ddl_has_no_accidental_sqlalchemy_json_literal_parameters(filename):
+    path = Path(enrollment.__file__).parent / "migrations" / "versions" / filename
+    spec = importlib.util.spec_from_file_location("enrollment_ddl_bind_check", path)
+    migration = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    # Alembic op.execute converts strings to TextClause. Test that actual path,
+    # not plain Python compilation, so colon-number JSON cannot become a bind.
+    for sql in (migration.SCHEMA, migration.FUNCTIONS):
+        statement = text(sql)
+        assert not statement._bindparams
+        assert not statement.compile().params
 
 
 def binding(**changes):
