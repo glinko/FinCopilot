@@ -45,6 +45,10 @@ ad8f513782f4878ac85b479131f6b1da86f33848:docs/implementation/phase-02/USER_STORY
 36c8077dc5ffa6d3ef2807dfce4ad62fe716bb76:tests/backend/unit/test_identity_capture_harness.py:jwt:1003
 36fa4d37df532d451cae51b217dbece04ae74827:tests/backend/unit/test_identity_capture_harness.py:jwt:628
 36fa4d37df532d451cae51b217dbece04ae74827:tests/browser-contracts/identity-capture.test.mjs:jwt:7
+# The exact same invented verify-email vector was reused by the lifecycle test.
+# Independently decoded: RS256 header, only typ=verify-email, literal "signature";
+# no issuer/subject/audience/expiry and no valid RSA signature. This finding only.
+d0e3f4558783eb92265ca89b1c87c7d9547ee038:tests/browser-contracts/email-lifecycle.test.mjs:jwt:419
 
 # Public API production-input fingerprint independently recomputed from every
 # selected Git blob at e485daa. It is a source digest, not an API credential.
