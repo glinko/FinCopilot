@@ -1017,7 +1017,26 @@ class HostedControl:
         if self.imports is not None:
             self.imports.revoke()
         rows = self.projection()
+        unresolved_query = (
+            "SELECT to_jsonb(count(*)) FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.configuration_id='"
+            + self.configuration_id
+            + "' AND (s.cleanup_outcome IS NULL OR s.ciphertext IS NOT NULL);"
+        )
+
+        def remaining_sessions():
+            count = self.db(unresolved_query)
+            if type(count) is not int or count < 0:
+                raise S.StackError("Owned hosted session cleanup cannot be verified")
+            return count
+
+        uncertain = False
+        try:
+            unresolved = remaining_sessions()
+        except Exception:
+            unresolved, uncertain = None, True
         for _ in range(3):
+            if uncertain or unresolved == 0:
+                break
             try:
                 self.compose(
                     "exec",
@@ -1029,15 +1048,10 @@ class HostedControl:
                     stdin=json.dumps({"nonce": self.nonce}),
                     timeout=25,
                 )
+                unresolved = remaining_sessions()
             except Exception:
-                return {"phase": "cleanup_pending", "cleanup": "pending"}
-            unresolved = self.db(
-                "SELECT to_jsonb(count(*)) FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.configuration_id='"
-                + self.configuration_id
-                + "' AND (s.cleanup_outcome IS NULL OR s.ciphertext IS NOT NULL);"
-            )
-            if type(unresolved) is not int:
-                raise S.StackError("Owned hosted session cleanup cannot be verified")
+                uncertain = True
+                break
             if unresolved == 0:
                 break
             time.sleep(1)
@@ -1047,6 +1061,12 @@ class HostedControl:
             self.compose("stop", "--timeout", "15", "api", timeout=45)
         except Exception:
             raise S.StackError("Owned hosted API shutdown unavailable") from None
+        try:
+            unresolved = remaining_sessions()
+        except Exception:
+            return {"phase": "cleanup_pending", "cleanup": "pending"}
+        if uncertain or unresolved != 0:
+            return {"phase": "cleanup_pending", "cleanup": "pending"}
         result = self.fixture.cleanup(
             self.module.ProfileCleanupPort(
                 self.configuration["provider"]["api_key"], self.configuration["environment_id"]

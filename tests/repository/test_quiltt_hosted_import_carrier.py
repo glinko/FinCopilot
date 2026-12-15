@@ -372,7 +372,7 @@ def test_cleanup_revokes_worker_and_stops_api_before_upstream_profile_delete():
         "provider": {"api_key": "not-real"},
         "environment_id": "env_Synthetic",
     }
-    c.db = Mock(side_effect=[True, 0, [], 0])
+    c.db = Mock(side_effect=[True, 0, [], 0, 0])
     c.imports = SimpleNamespace(revoke=lambda: events.append("revoke_worker"))
     assert c.cleanup()["cleanup"] == "clean"
     assert events.index("revoke_worker") < events.index("stop_api") < events.index("delete")

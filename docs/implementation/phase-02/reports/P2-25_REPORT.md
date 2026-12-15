@@ -1325,3 +1325,43 @@ Owned cleanup returns0/clean. The exact run directory and test containers are
 verified absent, the private browser window and exact loopback tunnel are closed,
 and all six shared review services remain healthy. This is a failed pre-acquisition
 managed run, not a successful bank connection. Load/direct Plaid remain deferred.
+
+### Later owned startup and managed run9
+
+At2c5edf5, run7 failed before the issuer catalogue; the original generic parent
+handler did not preserve its cause. Its owned resources were removed, with no
+browser/acquisition enabled. A separate noninteractive run8 startup diagnostic
+at that same source returned0, reached the genuine issuer catalogue/login-ready
+handoff and removed its resources. It did not run a bank journey and does not
+establish run7's cause. The subsequent bbdbb9f parent diagnostic retains only
+fixed exception types/repository source locations; messages, secrets and raw
+paths remain excluded.31 focused parent/import-carrier tests pass with3existing
+Windows POSIX-only skips,11subtests; production API/web fingerprints are unchanged.
+
+Actual run9 atbbdbb9f successfully loads the reviewed SDK pair in private full
+Chrome, mints its one owned Quiltt Profile/session and opens genuine Plaid
+Sandbox. Continue-without-phone → First Platypus Bank(non-OAuth) → the official
+public user_good/pass_good test login reaches the14synthetic-account screen.
+The ordinary BFF expires before final continuation/callback; no verified backend
+inventory, canonical import or second-read provider result is claimed. The
+unchanged five-minute lifetimes are not extended and the expired attempt is not
+resumed by a fresh login.
+
+The first owned cleanup retains pending after its one deletion attempt. Actual
+restricted SQL proves unresolved session escrow0; a subsequent exact owned
+metadata GET returns404 without sending another DELETE. The operator is stopped
+with its private recovery state retained. Existing cleanup-only recovery
+`scripts/verify-tenant-identity.py --quiltt-hosted-cleanup <exact-private-run>`
+atbbdbb9f returns0/clean and reconciles absence. Exact run directory/containers
+are then verified absent; the private Chrome window and exact tunnel are closed,
+and six shared review services remain healthy. The initial pending result is
+preserved; no inferred original DELETE response or direct-Plaid erasure is stated.
+
+This exposes a bounded carrier retry defect: cleanup unnecessarily executes into
+an already stopped API before checking its already empty escrow. The compatible
+repair first reads the same exact configuration-scoped predicate, skips execution
+only for confirmed0, retains at most3drains, stops API and rechecks before Profile
+cleanup. Unknown/nonzero/uncertain results remain pending with no Profile call;
+known-creation404 reconciles without repeating DELETE.97 focused cleanup cases/
+39subtests pass; independent bounded source review finds no concrete defect.
+The repaired lifecycle still requires its actual next managed run.

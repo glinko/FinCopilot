@@ -10,6 +10,7 @@ import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
@@ -21,6 +22,12 @@ SPEC = importlib.util.spec_from_file_location(
 )
 H = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(H)
+PARENT_SPEC = importlib.util.spec_from_file_location(
+    "quiltt_hosted_cleanup_parent",
+    Path(__file__).resolve().parents[2] / "scripts" / "verify-tenant-identity.py",
+)
+PARENT = importlib.util.module_from_spec(PARENT_SPEC)
+PARENT_SPEC.loader.exec_module(PARENT)
 
 
 def intake():
@@ -73,6 +80,138 @@ class Response(io.BytesIO):
         super().__init__(raw if raw is not None else json.dumps(value).encode())
         self.status = status
         self.headers = {"Quiltt-Version": "2026-04-01"}
+
+
+class HostedParentCleanupTests(unittest.TestCase):
+    def control(self, remaining, *, stopped=False, exec_error=False):
+        fixture = memory_fixture()
+        fixture.record_profile(projection(fixture))
+        # A prior request was uncertain: only read-only 404 reconciliation is allowed.
+        fixture._metadata["delete_attempted"] = True
+        events, counts = [], iter(remaining)
+        port = Mock()
+        port.verify_environment.side_effect = lambda: events.append("verify_environment")
+        port.get.side_effect = lambda _identity: events.append("profile_get") or (404, None)
+        state = {"stopped": stopped}
+
+        def compose(*args, **_kwargs):
+            if args[0] == "exec":
+                events.append("escrow_exec")
+                if state["stopped"] or exec_error:
+                    raise RuntimeError("private-escrow-diagnostic")
+            if args[0] == "stop" and args[-1] == "api":
+                state["stopped"] = True
+                events.append("stop_api")
+            return "ok"
+
+        config_id = fixture._metadata["binding"]["configuration_id"]
+        control = PARENT.HostedControl(
+            fixture,
+            SimpleNamespace(ProfileCleanupPort=lambda *_: port),
+            compose,
+            Mock(),
+            fixture.nonce,
+            str(uuid4()),
+            config_id,
+        )
+        control.configuration = {
+            "tenant_id": fixture._metadata["binding"]["tenant_id"],
+            "provider": {"api_key": "synthetic-private-key-only"},
+            "environment_id": "env_synthetic",
+        }
+        control.imports = SimpleNamespace(revoke=lambda: events.append("worker_revoke"))
+        control.projection = Mock(return_value=[fixture._metadata["profile"]])
+        expected_query = (
+            "SELECT to_jsonb(count(*)) FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.configuration_id='"
+            + config_id
+            + "' AND (s.cleanup_outcome IS NULL OR s.ciphertext IS NOT NULL);"
+        )
+        queries = []
+
+        def database(statement):
+            if statement.startswith("UPDATE app.provider_configurations "):
+                self.assertIn("WHERE id='" + config_id + "' AND status<>'revoked'", statement)
+                events.append("configuration_revoke")
+                return True
+            self.assertEqual(statement, expected_query)
+            queries.append(statement)
+            events.append("count_after_stop" if state["stopped"] else "count_before_stop")
+            value = next(counts)
+            if isinstance(value, Exception):
+                raise value
+            return value
+
+        control.db = Mock(side_effect=database)
+        return control, fixture, port, events, queries
+
+    def test_resolved_escrow_with_stopped_api_reconciles_prior_unknown_delete_read_only(self):
+        control, fixture, port, events, queries = self.control([0, 0], stopped=True)
+        self.assertEqual(control.cleanup(), {"phase": "cleanup_complete", "cleanup": "clean"})
+        self.assertTrue(fixture.teardown_safe)
+        self.assertNotIn("escrow_exec", events)
+        port.get.assert_called_once_with(fixture._metadata["profile"]["remote_uuid"])
+        port.delete.assert_not_called()
+        self.assertEqual(len(queries), 2)
+        self.assertLess(events.index("worker_revoke"), events.index("stop_api"))
+        self.assertLess(events.index("stop_api"), events.index("profile_get"))
+        control.ownership.assert_called_once()
+
+    def test_three_unresolved_drain_passes_still_stop_api_and_never_delete_profile(self):
+        control, fixture, port, events, queries = self.control([2, 2, 2, 2, 2])
+        with patch.object(PARENT.time, "sleep"):
+            self.assertEqual(control.cleanup(), {"phase": "cleanup_pending", "cleanup": "pending"})
+        self.assertEqual(events.count("escrow_exec"), 3)
+        self.assertEqual(len(queries), 5)
+        self.assertEqual(events[-1], "count_after_stop")
+        self.assertFalse(fixture.teardown_safe)
+        self.assertEqual(port.mock_calls, [])
+
+    def test_new_escrow_observed_after_api_stop_prevents_any_remote_reconciliation(self):
+        control, fixture, port, events, queries = self.control([0, 1])
+        self.assertEqual(control.cleanup(), {"phase": "cleanup_pending", "cleanup": "pending"})
+        self.assertNotIn("escrow_exec", events)
+        self.assertEqual(events[-2:], ["stop_api", "count_after_stop"])
+        self.assertEqual(len(queries), 2)
+        self.assertEqual(port.mock_calls, [])
+        self.assertFalse(fixture.teardown_safe)
+
+    def test_unknown_or_invalid_pre_or_post_stop_count_never_authorizes_remote_cleanup(self):
+        for counts in (
+            [True, 0],
+            [None, 0],
+            [-1, 0],
+            [RuntimeError("private"), 0],
+            [0, True],
+            [0, None],
+            [0, RuntimeError("private")],
+        ):
+            with self.subTest(kind=type(counts[0]).__name__):
+                control, fixture, port, events, _ = self.control(counts)
+                self.assertEqual(
+                    control.cleanup(), {"phase": "cleanup_pending", "cleanup": "pending"}
+                )
+                self.assertIn("stop_api", events)
+                self.assertEqual(port.mock_calls, [])
+                self.assertFalse(fixture.teardown_safe)
+
+    def test_successful_bounded_drain_rechecks_exact_owned_predicate_after_stop(self):
+        control, fixture, port, events, queries = self.control([2, 1, 0, 0])
+        with patch.object(PARENT.time, "sleep"):
+            self.assertEqual(control.cleanup(), {"phase": "cleanup_complete", "cleanup": "clean"})
+        self.assertEqual(events.count("escrow_exec"), 2)
+        self.assertEqual(len(queries), 4)
+        self.assertLess(events.index("stop_api"), events.index("count_after_stop"))
+        self.assertLess(events.index("count_after_stop"), events.index("verify_environment"))
+        port.delete.assert_not_called()
+        self.assertTrue(fixture.teardown_safe)
+
+    def test_uncertain_drain_cannot_become_remote_cleanup_even_when_stop_count_is_zero(self):
+        control, fixture, port, events, _ = self.control([1, 0], exec_error=True)
+        self.assertEqual(control.cleanup(), {"phase": "cleanup_pending", "cleanup": "pending"})
+        self.assertEqual(events.count("escrow_exec"), 1)
+        self.assertEqual(events[-2:], ["stop_api", "count_after_stop"])
+        self.assertEqual(port.mock_calls, [])
+        self.assertFalse(fixture.teardown_safe)
 
 
 class HostedCustodyTests(unittest.TestCase):
