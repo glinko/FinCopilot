@@ -14,7 +14,7 @@ DOCKER = ["sudo", "-n", "docker", "--host", "unix:///var/run/docker.sock"]
 TARGET = "/app/owned-phone-capture.py"
 ACTORS = {"primary": "+12025550123", "replacement": "+12025550124"}
 PROOF = set(
-    "passed wrong_code_denied signup_verified automatic_membership_absent independent_proof_required recovery_verified prior_password_denied old_sessions_denied contact_change_verified stable_identity quota_denied".split()
+    "passed wrong_code_denied signup_verified automatic_membership_absent independent_proof_required recovery_verified retired_key_denied prior_password_denied old_sessions_denied contact_change_verified stable_identity quota_denied".split()
 )
 EXPECTED = {
     ("primary", "signup"),

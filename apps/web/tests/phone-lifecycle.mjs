@@ -1,6 +1,6 @@
 // Private P2-43 synthetic issuer. Never emit phones, form contents or auth URLs.
 import { spawnSync } from "node:child_process";
-import { randomBytes, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { validateLifecycleFormAction } from "./identity-capture.mjs";
 
 const PHONES = { primary: "+12025550123", replacement: "+12025550124" };
@@ -162,7 +162,19 @@ export async function verifyPhoneLifecycle({
     );
     await f.locator("[name=confirmKey]").fill(next);
     if (password) await f.locator("[name=newPassword]").fill(password);
-    await submit(f);
+    check(
+      (await f.locator("[name=newPassword]").count()) === (password ? 1 : 0),
+    );
+    check(await f.evaluate((element) => element.checkValidity()));
+    const [response] = await Promise.all([
+      flow.page.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" && new URL(r.url()).origin === issuer,
+        { timeout: 15000 },
+      ),
+      submit(f),
+    ]);
+    check(response.status() >= 200 && response.status() < 400);
     key = next;
     if (flow.purpose !== "signup") {
       stage("phone " + flow.purpose + " completed");
@@ -206,6 +218,7 @@ export async function verifyPhoneLifecycle({
     await enter(signup, code);
     await confirm(signup, oldPassword);
     const first = await signedIn(signup);
+    const retired = key;
     const change = await start("change", "primary", {
       password: oldPassword,
       recovery: key,
@@ -217,7 +230,7 @@ export async function verifyPhoneLifecycle({
 
     await decoy("login", "primary", { password: oldPassword });
     await decoy("recovery", "replacement", {
-      recovery: randomBytes(32).toString("base64url"),
+      recovery: retired,
     });
     const recovery = await start("recovery", "replacement", { recovery: key });
     await enter(recovery, await capture("replacement", "recovery"));
@@ -239,6 +252,7 @@ export async function verifyPhoneLifecycle({
       automatic_membership_absent: true,
       independent_proof_required: true,
       recovery_verified: true,
+      retired_key_denied: true,
       prior_password_denied: true,
       old_sessions_denied: true,
       contact_change_verified: true,
