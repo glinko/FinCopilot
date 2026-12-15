@@ -648,14 +648,19 @@ def test_embedded_actual_client_compiles_without_resource_operations():
     compile(H.CLIENT, "owned-identity-revocation-client", "exec")
 
 
-@pytest.mark.parametrize("change", ["valid", "sid", "at_hash", "azp", "sub", "nonce", "exchange"])
+@pytest.mark.parametrize(
+    "change",
+    ["valid", "sid", "at_hash", "azp", "sub", "nonce", "exchange", "blank", "oversize", "control"],
+)
 async def test_refresh_without_nonce_requires_signed_session_and_access_binding(wire, change):
     try:
-        sid = str(uuid4())
+        sid = {"blank": "", "oversize": "a" * 129, "control": "private\nvalue"}.get(
+            change, "opaque-" + uuid4().hex
+        )
         access = wire.encode(sid=sid)
         digest = base64.urlsafe_b64encode(hashlib.sha256(access.encode()).digest()[:16])
         fields = dict(aud=CLIENT_ID, typ="ID", sid=sid, at_hash=digest.decode().rstrip("="))
-        if change not in {"valid", "exchange"}:
+        if change not in {"valid", "exchange", "blank", "oversize", "control"}:
             fields[change] = "wrong"
         wire.state.body.update(access_token=access, id_token=wire.encode(**fields))
         if change == "exchange":

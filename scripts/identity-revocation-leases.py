@@ -474,14 +474,16 @@ async def native_operation(payload, *, settings, oidc, verify_actor, mark=lambda
 
             signed = await oidc.decode(access, "fincopilot-api")
             mark("id_session")
-            identifier(signed.get("sid"))
+            # A Keycloak session ID is opaque, unlike the local user UUID.
+            sid = signed.get("sid")
+            require(type(sid) is str and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", sid))
             mark("id_binding")
             digest = base64.urlsafe_b64encode(hashlib.sha256(access.encode()).digest()[:16])
             require(
                 refreshed.get("typ") == "ID"
                 and refreshed.get("sub") == payload["subject"]
                 and refreshed.get("azp") == CLIENT_ID
-                and refreshed.get("sid") == signed["sid"]
+                and refreshed.get("sid") == sid
                 and type(refreshed.get("at_hash")) is str
                 and hmac.compare_digest(refreshed["at_hash"], digest.decode().rstrip("="))
             )
