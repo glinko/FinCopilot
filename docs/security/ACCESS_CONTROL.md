@@ -503,8 +503,9 @@ source-bound task reports for activation, custody and unverified limits.
 Only the approved owned development fixture opts into
 `sandbox_credential_revocation`; its default is false and review configuration
 rejects it. The pinned issuer extension removes the exact affected user's
-regular/offline/current and pending authority before mutation commit. This
-transaction/cache guarantee still requires native CR evidence. Enabled API
+regular/offline/current and pending authority before mutation commit. The [isolated native results](../implementation/phase-02/reports/P2-42_REPORT.md)
+cover password and contact changes, rollback, existing membership,
+dormant session removal and restart over the same database. Enabled API
 requests retain signature/audience/local revocation checks plus uncached,
 strictly bounded standard issuer introspection; protected browser transactions
 repeat the check before commit. Inactive/mismatched authority is401; issuer

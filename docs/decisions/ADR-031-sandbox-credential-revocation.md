@@ -6,8 +6,8 @@ issuer adoption remain outside that approval.
 Scope: P2-42, owned synthetic issuer/BFF/browser integration, Keycloak 26.8.2.
 The bounded pinned issuer extension and uncached online authorization dependency
 below are authorized only for that owned isolated stand. No shared realm change,
-deployment or production policy is authorized. No revocation experiment is
-reported as passed.
+deployment or production policy is authorized. The [implementation report](../implementation/phase-02/reports/P2-42_REPORT.md)
+records later isolated results separately from this decision.
 
 ## Context and already approved behavior
 

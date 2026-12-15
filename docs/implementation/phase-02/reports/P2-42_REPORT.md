@@ -1,6 +1,8 @@
 # P2-42 — Email/password and captured recovery continuation
 
-Status: in_progress; no full closure or L1 credential/recovery pass claimed.
+Status: **completed, implementer_verified** for isolated synthetic email L0/L1.
+See [native evidence and closure](#native-contact-continuity-and-recovery-after-issuer-restart)
+at aa52421 and df5837d. Earlier entries below retain their historical status.
 Authority: nearest-plan batch and accepted ADR-026/029. Base71eefd0, integration
 branch `codex/p2-25-plaid-integration`. Synthetic isolated fixtures only; shared
 review issuer, external SMTP/SMS and real delivery remain outside this change.
@@ -792,3 +794,110 @@ node --test --test-reporter=tap tests/browser-contracts/*.test.mjs
 platform skips. ESLint passed. Earlier local preflight test expected
 one call. It now requires the startup check and another after restart
 before the tenant regression. No mandatory native failure counts as a pass.
+
+R26 at 4c9ed9f exited 1 in 899.22s. The native pending challenge and
+subsequent old-address login passed. The carrier reached a genuine
+contact confirmation with one dormant session. The issuer notice was
+at SEND, with no completed observation. Timing near the private inbox
+deadline and the concurrent login response were not individually isolated.
+No restart claim. Cleanup verified, no log findings.
+
+R27 at 201533c exited 1 in 248.48s. Docker reported OOM and exit 137
+for the disposable API while an extra probe interpreter was resident
+during enrollment. Automatic cleanup and the secret scan were incomplete.
+After checking the test nonce, service, exact container, private network
+and absence of other attachments, the sole orphan capture was stopped
+and its empty network removed. Verified no project containers or network
+remained. This does not retroactively pass the original cleanup/scan.
+The controller now checks ownership of the capture independently when a
+sibling exits. Probe reuse is limited to the contact stage. The original
+256 MiB API limit, 580s binding, token lifetimes and SQL limits remain.
+The fixed interpreter receives only framed JSON over anonymous pipes.
+No browser command supplies code, a container selector or a hostname.
+
+**R28 at aa52421**, exit 0 in 993.01s, [reduced receipt](P2-42_LIFECYCLE_R28_EVIDENCE.json).
+The full lifecycle, post-restart preflight, tenant regression, shared
+access boundaries and cleanup passed. The earlier subset receipts contain
+local pending lists. They deliberately do not assert results for the
+other subtests or the parent. The aggregate map below combines those
+separate observations. No individual subset constitutes full closure.
+
+| ADR-031 cases | Evidence |
+|---|---|
+| CR-01, CR-02, CR-09, CR-11 | R28 genuine reset, checkbox unchecked, no callback dependency, old cookies, bearer and SSO rejection, old password refused, new password accepted for the same identity. Unrelated principal still usable. |
+| CR-03, CR-12 | R28 fresh reauthentication, pending access held, signed new contact and stable username, exact existing membership preserved, no financial authority added. Private previous-address notice verified once, restored capture configuration, cleanup verified, empty findings. |
+| CR-05 | R28 native short-password refusal and before/after removal fault injection. Genuine old password and original verified contact still work after rollback. The subsequent successful change is the sole observed old-address notice. |
+| CR-06 | R28 issuer MATCHED for password refresh, concurrent bearer later rejected, held code and refresh invalid_grant. The contact read and SSO attempt ran alongside confirmation. Postcommit old access denied. No claim of deterministic thread scheduling or load capacity. |
+| CR-07 | R28 actual persisted dormant issuer session, removed before and still absent after the same container restarted. New offline grants denied. No offline token was issued. |
+| CR-08, CR-10 | R28 old/current 401/200, unavailable 503, recovered 401/200 with live expiries, complete post-restart tenant regression. Strict application error and malformed-reply tests and negative policy/configuration preflight tests supplement real positive startup. No claim of a second intentionally broken live issuer. |
+
+### Phase 2 acceptance crosswalk
+
+- R2-EMAIL-01, TR-03 and MR-01 use R28 registration, private verification,
+  password and repeat login, protected customer enrollment, explicit join,
+  exactly one workspace and no automatic financial grants. Branded routing
+  is shared with [P2-40](P2-40_REPORT.md) and [P2-41](P2-41_REPORT.md).
+- TR-13 builds on the accepted [P2-39](P2-39_REPORT.md) genuine verification
+  expiry/cooldown and concurrent attempt, connection and guess budgets.
+  R28 adds abandoned, tampered, pending, replayed and rollback scenarios.
+  The capture simulation grants no phone capability.
+- TR-14 and MR-07 apply the password and email observations above.
+  Reassigned numbers and phone methods stay with P2-43. No claim of
+  another independently configured recovery method.
+- TR-17 combines R28 issuer outage with the established P2-39 delivery
+  fault matrix and P2-41 refusal, closed enrollment and atomic failure.
+- TR-18 reuses P2-40 two-brand error/continuation, presentation preference,
+  responsive and accessibility evidence. TR-19 reuses the [P2-38](P2-38_REPORT.md)
+  clean/nonempty upgrade and restore, plus R28 stable UUID/legacy username.
+  There is no new product schema, theme, enrollment or admission policy.
+- TR-20 combines private delivery and real log checks with restricted
+  evidence output. MR-10 combines R28 replay, identity continuity and
+  exactly-once workspace with P2-41 concurrent joins and receipt restore.
+- USR-02-AC1/2/3 cover configured email, immutable identity, compatible
+  login and retaining a working credential. No new method linking by
+  matching contact. OPD-06-AC1/2 stay with operator authorization.
+  OPD-06-AC3/4 here concern private capture versus real delivery, no
+  dashboard token and safe verifier handling only. No new invitation UI.
+
+### CR-04 and final evidence
+
+R29 at df5837d ran `.venv/bin/python scripts/verify-tenant-identity.py --email-action-expiry`
+on the same isolated Linux VM in a new disposable realm. Exit 0 in 445.58s.
+Both genuine links used the issuer's short 10s action profile. After 12s,
+Keycloak rendered expiry, offered neither mutation form and issued no
+application session. The same UUID and signed verified previous address
+remained available. The test harness also rejected each real action in
+the opposite purpose slot before navigation. The type check only filters
+input. It supplies no signature/authorization decision. Both actions use
+the same native issuer endpoint. Capture settings restored, logs verified
+with no findings, disposable stack removed. All six shared services healthy.
+
+R29 adds a separate negative mode and extracts the same native step-up
+helper from R28. No runtime, image, realm policy or database change between
+the two source revisions. R29 is not a second full R28 run.
+Final Windows checks used the command above with
+`tests/repository/test_identity_probe_pipe.py` appended, exit 0 (769 passed,
+139 subtests, one POSIX skip), same Node command (189 passed, four Linux
+skips), and ESLint including identity-action-expiry.mjs and identity-capture.mjs.
+Linux `python3 -m unittest discover -s tests/repository -p test_identity_probe_pipe.py`
+passed all eight including real pipe I/O. Linux
+`node --test --test-reporter=tap tests/browser-contracts/enrollment-milestone.test.mjs`
+passed nine, skipping the Windows-only negative. No load run or Actions.
+
+**Closure: completed, implementer_verified** under
+[STEP_ACCEPTANCE_POLICY](../../STEP_ACCEPTANCE_POLICY.md) for the approved
+isolated L0/L1 email slice. No independent phase acceptance. Preserve the
+R24–R27 failures and timing sensitivity. Future deployment must separately
+authorize and validate the actual issuer, delivery and resource budget.
+MAIL-01, phone, social methods, direct Plaid and shared/production activation
+remain outside this step.
+
+Documentation checks: `python -X utf8 scripts/check_repository.py --syntax`,
+Ruff on changed Python files and `git diff --check` passed. The initial
+single-pack graph check missed the external P1-26 reference. Safe YAML
+validation over phases 0 through 2 verified IDs, status, task files,
+completed reports, dependency references and all 94 tasks in a topological
+order. Phase 2 has 30 completed, 21 pending and P2-25 in progress.
+`python -m pytest -q --tb=short tests/repository/test_roadmap_publisher.py`
+passed 3 with 14 skips on Windows and all 17 with 12 subtests on Linux
+at df5837d. No portal publication.

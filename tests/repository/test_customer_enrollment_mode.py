@@ -125,6 +125,32 @@ class CustomerEnrollmentMode(unittest.TestCase):
             exec(compile(ast.Module(body=[guard], type_ignores=[]), str(SOURCE), "exec"), namespace)
         return main, recover, lock
 
+    def test_expiry_evidence_is_exact_and_cannot_stand_in_for_full_recovery(self):
+        evidence = dict.fromkeys(
+            (
+                "passed",
+                "reset_expired",
+                "contact_expired",
+                "cross_purpose_rejected",
+                "previous_contact_verified",
+                "identity_preserved",
+            ),
+            True,
+        )
+        IDENTITY.validate_action_expiry(evidence)
+        with self.assertRaises(IDENTITY.S.StackError):
+            IDENTITY.validated_email_lifecycle_summary(evidence)
+        for key in evidence:
+            for value in (False, 1, None):
+                with self.assertRaises(IDENTITY.S.StackError):
+                    IDENTITY.validate_action_expiry({**evidence, key: value})
+        with self.assertRaises(IDENTITY.S.StackError):
+            IDENTITY.validate_action_expiry({**evidence, "unexpected": True})
+        for flag in ("--customer-enrollment", "--email-lifecycle", "--capture-delivery"):
+            with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as result:
+                self.execute_cli(["--email-action-expiry", flag], None)
+            self.assertEqual(result.exception.code, 2)
+
     def test_only_full_email_suite_gets_the_combined_browser_budget(self):
         for capture, lifecycle, narrow, seconds in (
             (False, False, False, 360),

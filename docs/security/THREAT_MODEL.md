@@ -480,3 +480,13 @@ The ADR-031 isolated probe checks the newly issued bearer as well as the
 original bearer after the new password works. Issuer-side overlap and
 post-change refusal are separate required observations. The timing hook
 never changes who is authorized. Only disposable test processes enable it.
+
+### P2-42 isolated verification update
+
+[Native evidence](../implementation/phase-02/reports/P2-42_REPORT.md)
+now covers rollback and concurrent contact reads, old-session denial,
+a persisted dormant session, issuer outage and recovery. The test-only
+subject selector grants no client offline authority. The private probe
+process is scoped to the contact stage to avoid overlapping enrollment
+memory. On failed sibling startup, cleanup still requires project and
+exact inbox ownership. The shared portal has no approval for these hooks.

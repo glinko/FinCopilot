@@ -1,6 +1,13 @@
 # Financial Copilot — Development Roadmap
 
-Current published review — 2026-12-14: `review-p225-progress-6fe9385`, source
+Current local milestone 2026-12-15: **P2-42 completed, implementer_verified**.
+[Native recovery and session revocation](docs/implementation/phase-02/reports/P2-42_REPORT.md)
+passed on the isolated issuer. Phase 2 has 30 completed, 21 pending and one
+in progress out of 52 listed steps. Direct Plaid remains deferred in P2-25.
+Mandatory completion percentage remains unset. Load testing, external mail,
+phase acceptance and publication are separate.
+
+Historical published review 2026-12-14: `review-p225-progress-6fe9385`, source
 `6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`. Main now includes
 accepted P2-39 and default-off P2-25 progress. [Actual publication evidence](docs/implementation/review-environment/P2-25_PROGRESS_PUBLICATION.md)
 preserves the mixed-source validation and remaining CI/image-audit/provider limits.

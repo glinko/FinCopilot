@@ -1,13 +1,13 @@
 # P2-42 — Email registration, verification and recovery with captured delivery
 
-Status: **in_progress — full credential/recovery evidence incomplete**.
+Status: **completed, implementer_verified** for isolated synthetic email L0/L1.
 Original specification date: 2026-12-08.
 Current status and source-bound outcomes are recorded in the [manifest](implementation.yaml)
-and [execution report](reports/P2-42_REPORT.md); no completion is claimed.
+and [execution report](reports/P2-42_REPORT.md).
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 The maintainer approved [ADR-031 option A](../../decisions/ADR-031-sandbox-credential-revocation.md)
-only for the owned isolated synthetic stand. That approval does not establish
-native reset/contact-change or all-old-session revocation proof.
+only for the owned isolated synthetic stand. The report records the separate native
+reset, contact, rollback, concurrency and restart observations.
 
 ## Objective and functional requirements
 

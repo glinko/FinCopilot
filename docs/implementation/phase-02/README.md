@@ -1,6 +1,12 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Current verified step — P2-41: **completed, implementer_verified**, approved
+Current verified step **P2-42**, completed by implementer verification on the
+isolated synthetic issuer. [Recovery, revocation and expiry evidence](reports/P2-42_REPORT.md)
+covers aa52421 and df5837d. Phase 2 has 30 completed, 21 pending and one in
+progress out of 52 listed steps. P2-25 retains deferred direct Plaid work.
+Load testing remains deferred. No phase acceptance or portal deployment.
+
+Prior verified step P2-41: **completed, implementer_verified**, approved
 internal L0/L1 customer enrollment/agreement scope. Current v2 SQL/API, actual
 Refuse/Accept/withdrawal UI,46entry cases, all12native admission fields and
 protected0058 dump/restore/revocation replay pass at the recorded `f6be3e3` /
