@@ -585,21 +585,22 @@ export async function prepareRevocationLeases({
             entries.every((entry) => !entry.invalid && entry.count === 1),
         );
         verificationStarted = true;
-        stage(
-          "credential revocation sequential saved refresh and pending native code",
-        );
+        stage("credential revocation saved bearer before refresh");
         validateLeaseProbe(
           await rpc("lease_probe", { lease_handle: entries[0].handle }),
           [401],
         );
+        stage("credential revocation saved refresh outcome");
         const refresh = validateLeaseOutcome(
           await rpc("lease_refresh", { lease_handle: entries[0].handle }),
         );
         check(refresh === "invalid_grant" || refresh === "issued_api_denied");
+        stage("credential revocation saved bearer after refresh");
         validateLeaseProbe(
           await rpc("lease_probe", { lease_handle: entries[0].handle }),
           refresh === "invalid_grant" ? [401] : [401, 401],
         );
+        stage("credential revocation held code outcome");
         const pending = validateLeaseOutcome(
           await rpc("lease_finish", {
             lease_handle: entries[1].handle,
@@ -608,11 +609,14 @@ export async function prepareRevocationLeases({
         );
         entries[1].callback = null;
         check(pending === "invalid_grant" || pending === "issued_api_denied");
-        if (pending === "issued_api_denied")
+        if (pending === "issued_api_denied") {
+          stage("credential revocation held code bearer");
           validateLeaseProbe(
             await rpc("lease_probe", { lease_handle: entries[1].handle }),
             [401],
           );
+        }
+        stage("credential revocation final lease evidence");
         check(entries.every((entry) => !entry.invalid && entry.count === 1));
         return validateLeaseEvidence({
           passed: true,

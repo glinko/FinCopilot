@@ -1141,6 +1141,12 @@ test("refresh and held-code failures never become invalid_grant, and unexpected 
         prepared = await prepareRevocationLeases(f.input);
       f.commit();
       await assert.rejects(prepared.verifyAfterCommit, fail);
+      assert.equal(
+        f.stages.at(-1),
+        op === "lease_refresh"
+          ? "credential revocation saved refresh outcome"
+          : "credential revocation held code outcome",
+      );
       assert.deepEqual(
         f.clones.map((clone) => clone.closed),
         [1, 1],
