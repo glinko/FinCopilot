@@ -196,6 +196,15 @@ def main():
     else:
         require(len(sys.argv) == 1)
         asyncio.run(serve(data))
+        # The inbox is wiped and both listeners are closed. Keep PID 1 alive
+        # until docker exec has returned its close acknowledgement to the
+        # owner. Otherwise Docker may kill the replying helper on PID 1 exit.
+        data.clear()
+        import select
+
+        if not select.select([sys.stdin.buffer], [], [], 10)[0]:
+            raise SystemExit(1)
+        require(sys.stdin.buffer.readline(6) == b"done\n")
 
 
 if __name__ == "__main__":

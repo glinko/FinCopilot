@@ -209,7 +209,7 @@ def run_phone(root, project, nonce, private, ports, delivery_key, api_image, net
             "control_key": control_key,
         }
         process.stdin.write(json.dumps(config).encode() + b"\n")
-        process.stdin.close()
+        process.stdin.flush()
         deadline = time.monotonic() + 20
         while True:
             check(process.poll() is None and time.monotonic() < deadline)
@@ -284,7 +284,12 @@ def run_phone(root, project, nonce, private, ports, delivery_key, api_image, net
         )
         step = "closure"
         check(control("close") == {"ok": True})
+        step = "sink exit"
+        process.stdin.write(b"done\n")
+        process.stdin.close()
         check(process.wait(timeout=12) == 0)
+        state = owned()["State"]
+        check(state["Status"] == "exited" and state["ExitCode"] == 0)
         step = "log inspection"
         check(not docker("logs", container))
         sensitive = [
@@ -344,6 +349,8 @@ def run_phone(root, project, nonce, private, ports, delivery_key, api_image, net
                 docker("rm", "--force", container)
                 check(not docker("ps", "-aq", "--filter", "id=" + container))
             if process:
+                if not process.stdin.closed:
+                    process.stdin.close()
                 process.wait(timeout=12)
         except Exception:
             failed = True
