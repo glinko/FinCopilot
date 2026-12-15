@@ -127,7 +127,8 @@ can permit a credential mutation without its revocation policy.
 
 The factory implements Keycloak's existing `ServerInfoAwareProviderFactory`.
 The existing protected `/admin/serverinfo` provider `operationalInfo` contains
-**exactly** these nonsecret string fields:
+these five nonsecret string fields. Only the full isolated recovery run adds
+the sixth field `refresh_overlap` documented below.
 
 ```text
 policy_version = owned-credential-revocation-v1
@@ -176,3 +177,26 @@ Keep issuer event and SMTP failure logging suppressed in this fixture.
 An attempted or ambiguous send is never retried. The private harness must
 verify the captured message at the original actor's exact registered alias.
 No external delivery, durable outbox or production notification is claimed.
+
+## CR-06 password reset and refresh
+
+The full isolated email lifecycle sets
+`KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REFRESH_OVERLAP`
+to the same instance nonce. Omit this setting for ordinary operation.
+It is absent from the shared issuer and enrollment-only checks.
+
+A single password event with multiple old sessions and no injected fault
+can wait up to nine seconds between collecting sessions and removing them.
+Only a successful refresh event for the same owned realm, subject, listed
+session and BFF client counts. The observer keeps identifiers in memory
+during the wait and drops them immediately afterwards. A timeout or
+interruption cannot bypass removal. The private status is one of IDLE,
+WAITING, MISSED and MATCHED. Only MATCHED can pass the final check.
+
+The browser observes the exact native password POST and requests a refresh
+through its private lease handle before waiting for the reset response.
+The controller retains any new authority. A successful fresh password login
+must precede the denial checks for every unexpired bearer, the held code
+and the latest refresh credential. This tests one interleaving inside a
+single disposable issuer. It does not prove all scheduling orders, new
+login races, contact-change concurrency or persistent restart behavior.

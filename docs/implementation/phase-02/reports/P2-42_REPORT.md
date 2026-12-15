@@ -659,3 +659,71 @@ observation from R14. The contact suite still explicitly lists incomplete
 CR-03/04/05/06/07/08/10/12 coverage. Next exercise simultaneous refresh
 at the commit boundary and native restart/outage with the owned issuer.
 Keep public activation disabled.
+
+## 2026-12-15 · CR-06 reset and refresh interleaving
+
+Status remains in_progress, integration worktree p225-plaid on
+codex/p2-25-plaid-integration from 56e636c. The R17 sequential evidence
+does not cover renewal concurrent with the password POST. Reuse ADR-031,
+the existing owned lease and its two refresh attempts. Add an opt-in,
+one-shot timing observer in the disposable issuer and verify the private
+operational result independently from the browser's receipt. Scope excludes
+application login changes, shared issuer activation, migrations, deployment,
+external delivery and load tests. Dispose of the fixture to roll back.
+
+Native Linux VM command for each attempt:
+`.venv/bin/python scripts/verify-tenant-identity.py --email-lifecycle`.
+The issuer and compiler pins remain in infrastructure/keycloak-revocation/Dockerfile.
+The build runs the Java driver including missing, interrupted, wrong session,
+other subject and wrong client checks. No credential, SQL or HTTP timeout
+increases. The test-only scheduling wait is bounded at nine seconds.
+
+- R18 28cc5cc exited 1 in 419.08 seconds. MISSED, no overlap established.
+  The synchronous control call could block browser request routing.
+- R19 4913486 exited 1 in 488.48 seconds. With asynchronous refresh the
+  issuer reported MATCHED, but validation did not establish a successful
+  refresh. Both attempts verified cleanup and reported no log findings.
+- The valid nonce-free synthetic refresh case reproduced a rejection before
+  dd55fe3 (1 failed, 6 passed). Following [OIDC Core section 12.2](https://openid.net/specs/openid-connect-core-1_0.html#RefreshTokenResponse),
+  the test-only client checks the signed subject, issuer, audience, client,
+  session and access hash on a nonce-free refresh ID token. Login still
+  requires the nonce. A supplied wrong nonce still fails. All 68 lease tests
+  passed after the fix. No actual failed token contents were retained.
+
+Windows project environment as above, exit 0 at dd55fe3:
+
+```text
+python -X utf8 -m pytest -q --tb=short tests/backend/unit/test_identity_capture_lifecycle.py tests/backend/unit/test_identity_capture_harness.py tests/backend/unit/test_identity_capture_protocol.py tests/backend/unit/test_identity_capture.py tests/backend/unit/test_identity_revocation_lease_harness.py tests/backend/unit/test_identity_revocation_leases.py tests/backend/unit/test_identity_notice_isolation.py tests/backend/unit/test_revocation_fail_closed.py tests/repository/test_keycloak_revocation.py tests/repository/test_customer_enrollment_mode.py tests/repository/test_owned_revocation_preflight.py tests/repository/test_quiltt_hosted_import.py tests/repository/test_quiltt_hosted_import_carrier.py tests/backend/unit/test_revocation_native_controls.py
+node --test --test-reporter=tap tests/browser-contracts/*.test.mjs
+```
+
+668 Python passes and 129 passing subtests, 181 Node passes and four
+Linux-specific skips. Changed Python files passed Ruff. The three browser
+drivers passed ESLint. These tests alone cannot establish the native race.
+
+### R20–R23 · verified password reset interleaving
+
+- R20 dd55fe3 exited 1 in 420.94 seconds. MATCHED with refresh validation
+  still unsuccessful. R21 6304dcb exited 1 in 407.65 seconds. A fixed
+  private diagnostic isolated the UUID parser for the signed session ID.
+  Enforcing a UUID on an opaque issuer session was incorrect. Only user
+  UUID parsing stays unchanged. Require a bounded session identifier in
+  both signed tokens with exact equality. The regression failed before
+  correction and all ten session-binding cases passed afterwards.
+- R22 a1e1364 exited 1 in 417.48 seconds. MISSED and invalid_grant did
+  not prove in-flight issuance. This timing-dependent miss is retained.
+- [R23 reduced receipt](P2-42_LIFECYCLE_R23_EVIDENCE.json) at the **same**
+  a1e1364 exited 0 in 1013.52 seconds. The issuer confirmed a successful
+  old-session refresh during native password reset. After fresh login both
+  original and concurrently issued unexpired bearers returned 401. Held
+  code and latest refresh returned invalid_grant. Password rollback,
+  contact and old-address receipt still passed. R20–R23 each verified
+  cleanup with no log findings. All six shared services healthy after R23.
+- At a1e1364 the same Python suite passed 671 tests and 129 subtests, exit 0.
+  Browser source was unchanged since the 181 passing Node checks. No push,
+  portal change or load test in this continuation.
+
+CR-06 is partial. The next tests should cover concurrent login and protected
+requests during contact replacement, and distinguish overlap misses without
+unbounded retries. Restart, outage and remaining ADR-031 acceptance cases
+remain open. No phase or step closure. Phase 3 planning is unchanged.

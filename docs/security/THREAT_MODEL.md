@@ -474,3 +474,9 @@ message is fixed and contains no action link. The harness consumes exactly
 one bound notice, checks its sender, recipient and content privately and
 returns only a receipt. Missing evidence fails the check. Delivery failure
 does not reinstate revoked authority.
+
+An old refresh may race a password change after session enumeration.
+The ADR-031 isolated probe checks the newly issued bearer as well as the
+original bearer after the new password works. Issuer-side overlap and
+post-change refusal are separate required observations. The timing hook
+never changes who is authorized. Only disposable test processes enable it.
