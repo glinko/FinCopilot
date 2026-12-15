@@ -1535,3 +1535,44 @@ flow still must complete bank selection, real status observation, nonempty
 canonical import and unchanged second read before P2-25 closure. Direct Plaid,
 load tests, feature-to-main merge and permanent deployment remain outside this
 checkpoint.
+
+### Hosted run 13 — partial managed import
+
+On the isolated VM at d762cf77aaac1f2b2841bb766acb0372153b9264, the owned
+`scripts/verify-tenant-identity.py --quiltt-hosted-run-dir <owned-run>` carrier
+completed genuine registration, explicit enrollment, one empty Personal workspace
+and normal fresh login. The same Plaid Sandbox attempt through Quiltt first
+returned unconfirmed. Status then allowed verification of the same attempt.
+The backend verified 14 account identities and the Owner configured them.
+Check provider status changed unknown to active with acquisition enabled.
+The normal fixture web gateway then served the authenticated import UI.
+This did not reproduce run 11's 500 or establish its historical cause.
+
+The single prepare_import and browser initial action returned scheduled with
+14 balance observations. execute_import returned operation_unconfirmed.
+Browser status and a read-only, synthetic-instance-guarded sync_work query
+confirmed 11 pages, 275 accepted, 275 created, 275 canonical records, zero
+issues, active and unleased, one temporary failure and incomplete coverage.
+The precise upstream, transport or database cause remains unknown. No second
+acquisition, full history, unchanged replay or broker delivery is claimed.
+Cleanup initially remained pending. An independent Sandbox check saw HTTP 410
+after the one deletion attempt. The normal reconciliation subsequently
+returned clean (carrier exit 0), which requires observed absence for a known
+Profile. Exact directory and container absence, closure of the owned browser
+and tunnel, and six healthy shared services were verified.
+
+At cc4f4d1, the isolated helper now requires the balance commit to succeed
+before a completed worker run can establish the baseline or certify replay.
+Two regressions reproduced the false positives before repair. With API and
+domain sources on PYTHONPATH, `python -X utf8 -m pytest tests/repository/test_quiltt_hosted_import.py -q --tb=short`
+passed 64 cases. This change postdates the hosted run. No product schema,
+provider permissions, permanent deployment or direct Plaid change follows.
+
+The subsequent fixture-only change permits one delayed retry of an explicit
+SyncTemporaryFailure within the same delivery, rechecking the immutable
+descriptor and expiry before each claim. Failed calls count toward the same
+20 acquisition attempts and 120 seconds. Unknown errors and the separate
+duplicate-idle check are never retried. Five of nine added cases reproduced
+failures before repair. The same pytest command now passes 73 tests, with
+Ruff check and format passing. A fresh hosted run is required to verify
+completion and a duplicate-free second read. P2-25 remains in progress.

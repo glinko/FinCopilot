@@ -280,6 +280,17 @@ No identity/source/run selector is accepted from the browser body. A fresh login
 after completed connection/discovery may re-establish ordinary current access as
 the same actor; it cannot revive an expired connector attempt.
 
+Run 13 reached the authenticated helper and observed 14 balances plus 275
+canonical transactions before a temporary failure. Treat running or incomplete
+history as partial even if the count is nonzero. Require a scheduled receipt
+after each balance commit. Only a completed first run with that receipt can
+establish the comparison baseline. The isolated executor now allows one
+retry inside the same delivery only for an explicit SyncTemporaryFailure.
+It waits the supplied delay, rechecks the descriptor and uses the same
+restricted claim and checkpoint. Failed calls consume the original 20-call
+budget. The 120-second limit and descriptor expiry still apply. This does
+not permit resubmitting an unconfirmed action. Reconcile and clean on failure.
+
 Owner requests use the existing authenticated BFF/current tenant/Origin-CSRF/session-generation and Owner proof for scheduling and balance prepare/fetch/current commit. Transactions use the real restricted fincopilot_worker login and existing canonical execute_page/runtime readers. There is no broker, Celery delivery or hosted-webhook claim from this direct DB executor. The separate mandatory broker regression remains separate evidence. An exact durable fixed-request sync_run fences uncertain acquisition after process loss; recovery is cleanup-only and never reactivates this interface.
 
 The new fixture-only `Caddyfile.quiltt-hosted` overlay routes precisely the

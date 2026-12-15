@@ -324,7 +324,7 @@ def check_claim(claim, config):
 
 async def execute_import(control_path, expected_nonce, run_id):
     """One fixed private DB-only delivery; no Celery/broker construction or claim."""
-    from fincopilot_api.initial_sync import SyncHint, execute_page
+    from fincopilot_api.initial_sync import SyncHint, SyncTemporaryFailure, execute_page
     from fincopilot_api.settings import load_settings
     from fincopilot_api.worker.contracts import WorkerConfig
     from fincopilot_api.worker.store import database
@@ -363,21 +363,43 @@ async def execute_import(control_path, expected_nonce, run_id):
             async with source.reader(claim) as reader:
                 yield reader
 
-        async with asyncio.timeout(MAX_SECONDS):
-            for page in range(1, MAX_PAGES + 1):
-                require(time.time() < config["expires_at"])
-                require(load_control(control_path, expected_nonce)[1] == digest)
-                result = await execute_page(worker, hint, source.vault(), readers)
+        def check_control():
+            require(loop.time() < deadline)
+            require(time.time() < config["expires_at"])
+            require(load_control(control_path, expected_nonce)[1] == digest)
+
+        pages, retried = 0, False
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + MAX_SECONDS
+        async with asyncio.timeout_at(deadline):
+            for attempt in range(1, MAX_PAGES + 1):
+                check_control()
+                vault = source.vault()
+                try:
+                    result = await execute_page(worker, hint, vault, readers)
+                except SyncTemporaryFailure as error:
+                    # Reclaim the same durable run through the worker's lease and
+                    # checkpoint checks. Failed calls consume the page budget.
+                    require(not retried and attempt < MAX_PAGES)
+                    delay = error.delay
+                    require(type(delay) is int and delay > 0)
+                    require(loop.time() + delay < deadline)
+                    require(time.time() + delay < config["expires_at"])
+                    retried = True
+                    await asyncio.sleep(delay)
+                    continue
+                require(result in {"more", "complete"})
+                pages += 1
                 if result == "complete":
+                    check_control()
                     require(await execute_page(worker, hint, source.vault(), readers) == "idle")
                     return {
                         "phase": "complete",
-                        "pages": page,
+                        "pages": pages,
                         "duplicate_delivery_idle": True,
                         "transport": "restricted_db_direct",
                         "broker_tested": False,
                     }
-                require(result == "more")
         raise ImportUnavailable()
     except Exception:
         raise ImportUnavailable() from None

@@ -923,13 +923,12 @@ async def test_worker_uses_actual_restricted_config_real_claim_pins_bounded_exec
         MODULE.check_claim(claim, value)
 
 
-@pytest.mark.asyncio
-async def test_worker_page_limit_and_foreign_claim_fail_without_fallback(monkeypatch, enabled):
-    from fincopilot_api import initial_sync
+@pytest.fixture
+def worker_fixture(monkeypatch, enabled):
     from fincopilot_api import settings as settings_module
     from fincopilot_api.worker import store
 
-    value, calls = config(), []
+    value = config()
     monkeypatch.setattr(settings_module, "load_settings", settings)
     monkeypatch.setattr(MODULE, "load_control", lambda *_: (value, b"fixed"))
 
@@ -953,6 +952,16 @@ async def test_worker_page_limit_and_foreign_claim_fail_without_fallback(monkeyp
 
     monkeypatch.setattr(store, "database", lambda _: Engine())
     monkeypatch.setattr(MODULE, "runtime", lambda _: SimpleNamespace(vault=lambda: object()))
+    return value
+
+
+@pytest.mark.asyncio
+async def test_worker_page_limit_and_foreign_claim_fail_without_fallback(
+    monkeypatch, worker_fixture
+):
+    from fincopilot_api import initial_sync
+
+    calls = []
 
     async def more(*_):
         calls.append("page")
@@ -962,6 +971,70 @@ async def test_worker_page_limit_and_foreign_claim_fail_without_fallback(monkeyp
     with pytest.raises(MODULE.ImportUnavailable):
         await MODULE.execute_import(Path("/private/quiltt-import.private.json"), NONCE, uid(51))
     assert len(calls) == MODULE.MAX_PAGES
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "scenario, expected_calls, expected_waits",
+    [
+        ("resume", 4, [7]),
+        ("second_failure", 3, [7]),
+        ("changed", 2, [7]),
+        ("expired", 2, [7]),
+        ("unconfirmed", 2, []),
+        ("too_late", 2, []),
+        ("page_limit", 20, [7]),
+        ("last_attempt", 20, []),
+        ("idle_failure", 3, []),
+    ],
+)
+async def test_worker_only_retries_one_explicit_temporary_page_with_current_control(
+    monkeypatch, worker_fixture, scenario, expected_calls, expected_waits
+):
+    from fincopilot_api import initial_sync
+
+    calls, waits = [], []
+    now = time.time()
+    monkeypatch.setattr(MODULE, "time", SimpleNamespace(time=lambda: now))
+
+    async def wait(delay):
+        nonlocal now
+        waits.append(delay)
+        if scenario == "changed":
+            monkeypatch.setattr(MODULE, "load_control", lambda *_: (worker_fixture, b"changed"))
+        if scenario == "expired":
+            now = worker_fixture["expires_at"]
+
+    async def execute(worker, hint, vault, readers):
+        calls.append((worker, hint))
+        index = len(calls)
+        if scenario == "last_attempt" and index < 20:
+            return "more"
+        if scenario == "idle_failure":
+            if index < 3:
+                return "more" if index == 1 else "complete"
+            raise initial_sync.SyncTemporaryFailure(7)
+        if index == 1:
+            return "more"
+        if scenario == "unconfirmed":
+            raise RuntimeError("unknown outcome")
+        if index == 2 or scenario in {"second_failure", "last_attempt"}:
+            raise initial_sync.SyncTemporaryFailure(120 if scenario == "too_late" else 7)
+        if scenario == "page_limit":
+            return "more"
+        return "complete" if index == 3 else "idle"
+
+    monkeypatch.setattr(MODULE.asyncio, "sleep", wait)
+    monkeypatch.setattr(initial_sync, "execute_page", execute)
+    execution = MODULE.execute_import(Path("/private/quiltt-import.private.json"), NONCE, uid(51))
+    if scenario == "resume":
+        result = await execution
+        assert result["pages"] == 2 and result["duplicate_delivery_idle"]
+    else:
+        with pytest.raises(MODULE.ImportUnavailable):
+            await execution
+    assert len(calls) == expected_calls and waits == expected_waits
+    assert all(worker is calls[0][0] and hint is calls[0][1] for worker, hint in calls)
 
 
 @pytest.mark.asyncio
