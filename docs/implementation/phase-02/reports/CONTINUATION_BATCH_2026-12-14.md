@@ -199,3 +199,50 @@ their actual subsequent source-bound proof; no task state is promoted here.
 [Run49392385561](https://github.com/glinko/FinCopilot/actions/runs/49392385561), source659a20102964530f1c8667583b7e6e99a927a96f, completed: quality, PostgreSQL/worker invariants and hosted identity/browser passed. Actual quality returned2795 Python tests,600 frontend tests and a production build. Native backend returned865passed/81 strictly enumerated broker-only skips (backend-current946cases), followed by946worker cases/zero skips through real RabbitMQ. Golden/clean/recovery/privacy-restore profiles each passed; protected nonempty upgrade/restore preserved identifiers, history, currency totals and RLS/ACL. Stopped database readiness503/liveness200 passed. Hosted public brand proof contains all11 required true fields, including saved CLASSIC/MODERN preservation, and57 preview cases passed. Resource cleanup passed.
 
 The security job and aggregate gate remain failed: the unchanged High threshold still rejects the API image. This entry does not claim an overall green run, step/phase acceptance, a merge or a runtime deployment. Current harness-only follow-up201960e has separate native verification in progress.
+
+## Authorized working-branch integration and completed CI68
+
+The maintainer explicitly authorized local main-to-working-branch integration and
+push. The single Phase02 README conflict retained both the current29 completed
+implementation steps and the separate27-step published portal checkpoint.
+Merge2c5edf5e794b4146ac61f3ce88ce2d151018a224 is pushed only to the working
+branch; main997a46d and permanent portal6fe9385 remain unchanged. Draft PR10 is
+open; this approval did not authorize a feature-to-main merge or deployment.
+
+[CI68](https://github.com/glinko/FinCopilot/actions/runs/49421312898) at2c5edf5 is
+complete. Quality passes2872 Python unit cases plus120 separately invoked
+repository checks,624 frontend cases,8 progress contracts, types/generated
+checks/build. PostgreSQL passes878cases/81 strictly enumerated broker-only skips
+(backend-current959cases); actual RabbitMQ/worker passes959/zero skips. Golden,
+clean, recovery and privacy-restore profiles pass; protected nonempty0006→0058
+dump/restore/replay preserves stable IDs/history/exact currency/RLS/ACL, and
+stopped-DB readiness503/liveness200 passes. Hosted identity/browser passes all11
+public brand booleans, saved CLASSIC/MODERN, explicit refusal→fresh read→acceptance
+and withdrawal, and57 preview tests. Owned resource cleanup passes.
+
+Security and aggregate remain failed. Full-history Gitleaks and its unchanged
+negative canaries pass; JavaScript/Python High/Critical audits pass. The fresh
+API image has0Critical/64High/72Medium/14Low/74Negligible/0Unknown and fails the
+unchanged gate (api-image exit2). Web-image scanning is not reached, so no new
+web-image result is claimed. No manual dispatch, billing-limit change, threshold
+relaxation, load run, phase acceptance or permanent deployment occurred.
+
+## Later owned provider and diagnostic checkpoints
+
+Run11 at e73f782 completes genuine Plaid-through-Quiltt Sandbox callback and14
+canonical account metadata records. The private helper serves Next404 through
+the web path, then sanitized500 through the existing owned API gateway. No
+transaction/balance import action or second-read proof is claimed. One bounded
+descriptor is not extended. Its actual stopped-API cleanup retry reconciles
+known-created Profile404 without repeating DELETE, returns clean/exit0, removes
+exact resources and tunnel/browser; six shared review services remain healthy.
+The P2-25 report preserves failed earlier attempts and the concrete cleanup fix.
+
+Atf6100878c61a6900bfc6faeb0792164c3fdbab3a, actual command
+`.venv/bin/python scripts/verify-backend.py --isolated-only --quiltt-origin-checks --evidence-dir /srv/fincopilot/deployment-records/p225-helper-f610087-r1`
+returns0:106passed/zero skips,115.11s (whole carrier168.01s). This includes genuine
+cookie-only HTML/JavaScript GETs before canonical import under real PostgreSQL,
+unauthenticated/foreign actor denials and zero provider calls when serving the
+page; only upstream acquisition responses are mocked. The managed500 cause is
+still unproven. A fixture-only exact-prefix gateway overlay repairs the confirmed
+routing gap without modifying the product gateway, ports, networks or authority.

@@ -38,6 +38,63 @@ def require(value):
         raise ImportUnavailable() from None
 
 
+def helper_failure_diagnostic(operation, error):
+    """Private fixed-enum diagnostics; no exception text, input or SQL material."""
+    from pydantic import ValidationError
+    from sqlalchemy.exc import DBAPIError
+
+    require(operation in {"html", "script", "initial", "replay", "status"})
+    category, state = "unexpected", None
+    if isinstance(error, DBAPIError):
+        category = "DBAPIError"
+        candidate = getattr(error.orig, "sqlstate", None)
+        if type(candidate) is str and candidate in {
+            "08001",
+            "08003",
+            "08006",
+            "21000",
+            "23503",
+            "23505",
+            "23514",
+            "25P02",
+            "40001",
+            "42501",
+            "42703",
+            "42883",
+            "42P01",
+            "55P03",
+            "57014",
+        }:
+            state = candidate
+    elif isinstance(error, ValidationError):
+        category = "model_validation"
+    source = os.path.normcase(os.path.abspath(__file__))
+    trace, lines = BaseException.__getattribute__(error, "__traceback__"), []
+    for _ in range(64):
+        if trace is None:
+            break
+        if os.path.normcase(os.path.abspath(trace.tb_frame.f_code.co_filename)) == source:
+            line = trace.tb_lineno
+            if type(line) is int and 1 <= line <= 100000 and line not in lines:
+                lines = [*lines, line][-4:]
+        trace = trace.tb_next
+    return {
+        "event": "owned_import_failure",
+        "operation": operation,
+        "category": category,
+        "sqlstate": state,
+        "source": "quiltt-hosted-import.py",
+        "lines": lines,
+    }
+
+
+def print_helper_failure(operation, error):
+    try:
+        print(json.dumps(helper_failure_diagnostic(operation, error), sort_keys=True), flush=True)
+    except Exception:
+        pass  # A failed diagnostic must never mask or authorize the failed action.
+
+
 def identifier(value):
     try:
         require(type(value) is str and str(UUID(value)) == value)
@@ -670,6 +727,11 @@ def install(app, *, control_path, expected_nonce):
             return HTMLResponse(HTML, headers=headers)
         except ImportUnavailable:
             raise HTTPException(404) from None
+        except HTTPException:
+            raise
+        except Exception as error:
+            print_helper_failure("html", error)
+            raise HTTPException(500) from None
 
     @app.get(PREFIX + "/client.js", include_in_schema=False)
     async def client(request: Request, principal: Principal = Depends(require_principal)):
@@ -678,6 +740,11 @@ def install(app, *, control_path, expected_nonce):
             return Response(JAVASCRIPT, media_type="application/javascript", headers=headers)
         except ImportUnavailable:
             raise HTTPException(404) from None
+        except HTTPException:
+            raise
+        except Exception as error:
+            print_helper_failure("script", error)
+            raise HTTPException(500) from None
 
     async def perform(request, principal, number):
         try:
@@ -695,7 +762,8 @@ def install(app, *, control_path, expected_nonce):
             raise HTTPException(409) from None
         except HTTPException:
             raise
-        except Exception:
+        except Exception as error:
+            print_helper_failure("initial" if number == 1 else "replay", error)
             raise HTTPException(503) from None
 
     @app.post(PREFIX + "/initial", include_in_schema=False)
@@ -716,7 +784,8 @@ def install(app, *, control_path, expected_nonce):
             raise HTTPException(404) from None
         except HTTPException:
             raise
-        except Exception:
+        except Exception as error:
+            print_helper_failure("status", error)
             raise HTTPException(503) from None
 
     return controller

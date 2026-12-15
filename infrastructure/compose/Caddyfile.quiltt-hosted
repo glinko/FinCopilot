@@ -1,0 +1,24 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+http://:8080 {
+	reverse_proxy keycloak:8080
+}
+
+http://:8081 {
+	reverse_proxy api:8000
+}
+
+# Explicit isolated hosted-fixture overlay only. Product gateways do not use it.
+http://:8082 {
+	@owned_import path /api/__owned/p225/import /api/__owned/p225/import/*
+	handle @owned_import {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

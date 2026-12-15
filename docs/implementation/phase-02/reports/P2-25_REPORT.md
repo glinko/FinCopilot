@@ -1396,3 +1396,23 @@ repaired stopped-API retry path. The exact private run directory and owned
 containers are absent, the owned tunnel/private Chrome window are closed, and
 all six shared review services remain healthy. No vendor mutation response is
 inferred from absence. Direct Plaid/load remain deferred; no portal deployment.
+
+The new cookie-only helper regression is subsequently executed at
+f6100878c61a6900bfc6faeb0792164c3fdbab3a: actual isolated origin profile106passes,
+zero skips,115.11s; carrier exit0/168.01s. It includes real unauthenticated and
+foreign-actor HTML/JS denials and successful genuine-owner navigation with no
+provider calls. This does not reproduce or explain the managed500. The separate
+fixture-only exact-prefix gateway overlay fixes the confirmed Next404 routing
+gap;79 local parent/carrier/startup tests pass (3 existing Windows POSIX skips,
+13subtests), with independent bounded source review and no product gateway,
+port, network, resource, SQL or authorization change.
+
+The helper now retains only a private fixed failure category, a closed SQLSTATE
+allowlist (otherwise null) and up to4 integer source lines from this module.
+No exception text, model input, query/parameters, credential, financial value,
+identifier, URL or arbitrary class name is emitted. HTML/JS still fail500 on
+unexpected errors; actions/status still fail503 and expected HTTP/ImportUnavailable
+denials are unchanged. Diagnostics cannot enable acquisition or retry it. Root
+combined checks pass177cases/52subtests with3existing Windows POSIX skips;
+Ruff/format and repository syntax/hygiene pass (1367text files). Actual managed
+failure classification and the new gateway overlay require the next owned run.

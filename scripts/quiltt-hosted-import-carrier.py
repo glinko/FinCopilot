@@ -88,6 +88,11 @@ def mount(services, fixture, source_root):
         require(api["command"][:2] == ["python", "-c"] and source.count(MARKER) == 1)
         module = Path(source_root) / "scripts/quiltt-hosted-import.py"
         require(module.is_file() and not module.is_symlink())
+        gateway = services["gateway"]
+        standard = Path(source_root) / "infrastructure/compose/Caddyfile"
+        overlay = standard.with_name("Caddyfile.quiltt-hosted")
+        require(overlay.is_file() and not overlay.is_symlink())
+        require(gateway["volumes"] == [str(standard) + ":/etc/caddy/Caddyfile:ro"])
         source = source.replace(MARKER, SERVE, 1)
         compile(source, "owned-hosted-import-startup", "exec")
         api["command"][2] = source
@@ -108,6 +113,7 @@ def mount(services, fixture, source_root):
                 },
             ]
         )
+        gateway["volumes"] = [str(overlay) + ":/etc/caddy/Caddyfile:ro"]
     except Exception:
         raise CarrierFailure() from None
 

@@ -638,6 +638,162 @@ async def test_helper_page_and_external_script_are_guarded_private_metadata_only
                 assert private not in response.text
 
 
+def private_failure(kind):
+    private = "private-secret-input-https://private.invalid/?token=" + uid(2)
+    if kind == "database":
+        from sqlalchemy.exc import DBAPIError
+
+        original = type("PrivateDatabaseError", (Exception,), {"sqlstate": "42501"})(private)
+        return DBAPIError("SELECT '" + private + "'", {"private": private}, original)
+    if kind == "model":
+        from pydantic import BaseModel, ValidationError
+
+        class Input(BaseModel):
+            value: int
+
+        try:
+            Input.model_validate({"value": private})
+        except ValidationError as error:
+            return error
+    return type("PrivateSecretExceptionName", (RuntimeError,), {})(private)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "kind,category,state",
+    [
+        ("database", "DBAPIError", "42501"),
+        ("model", "model_validation", None),
+        ("custom", "unexpected", None),
+    ],
+)
+@pytest.mark.parametrize(
+    "method,path,status,operation",
+    [
+        ("GET", "", 500, "html"),
+        ("GET", "/client.js", 500, "script"),
+        ("POST", "/initial", 503, "initial"),
+        ("POST", "/replay", 503, "replay"),
+        ("GET", "/status", 503, "status"),
+    ],
+)
+async def test_unexpected_route_failure_emits_only_closed_private_diagnostic_and_never_retries(
+    owner_flow, monkeypatch, capsys, kind, category, state, method, path, status, operation
+):
+    flow, original = owner_flow, private_failure(kind)
+    original_args = original.args
+
+    def fail():
+        raise original
+
+    monkeypatch.setattr(flow.controller, "config", fail)
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        response = await client.request(
+            method, MODULE.PREFIX + path, json={} if method == "POST" else None
+        )
+    assert response.status_code == status
+    diagnostic = json.loads(capsys.readouterr().out)
+    assert set(diagnostic) == {"event", "operation", "category", "sqlstate", "source", "lines"}
+    assert diagnostic["event"] == "owned_import_failure" and diagnostic["operation"] == operation
+    assert diagnostic["category"] == category and diagnostic["sqlstate"] == state
+    assert diagnostic["source"] == "quiltt-hosted-import.py"
+    assert 1 <= len(diagnostic["lines"]) <= 4
+    assert all(type(line) is int and 1 <= line <= 100000 for line in diagnostic["lines"])
+    rendered = json.dumps(diagnostic) + response.text
+    for value in (
+        "private-secret",
+        "PrivateSecretExceptionName",
+        "PrivateDatabaseError",
+        "SELECT",
+        "https://",
+        uid(2),
+        str(ROOT),
+    ):
+        assert value not in rendered
+    assert original.args == original_args
+    assert flow.calls == [] and flow.controller._actions == {}  # No acquisition or automatic retry.
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("known", ["http", "scope"])
+async def test_known_http_and_scope_denials_remain_unchanged_without_failure_diagnostic(
+    owner_flow, monkeypatch, capsys, known
+):
+    def fail():
+        if known == "http":
+            raise HTTPException(403)
+        raise MODULE.ImportUnavailable()
+
+    monkeypatch.setattr(owner_flow.controller, "config", fail)
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(owner_flow.app), base_url="http://localhost:13000"
+    ) as client:
+        for method, path, status in [
+            ("GET", "", 404),
+            ("GET", "/client.js", 404),
+            ("POST", "/initial", 409),
+            ("POST", "/replay", 409),
+            ("GET", "/status", 404),
+        ]:
+            response = await client.request(
+                method, MODULE.PREFIX + path, json={} if method == "POST" else None
+            )
+            assert response.status_code == (403 if known == "http" else status)
+    assert capsys.readouterr().out == "" and owner_flow.calls == []
+
+
+def test_diagnostic_bounds_source_lines_and_denies_unknown_sqlstate_or_operation():
+    original = private_failure("database")
+    original.orig.sqlstate = "private-secret-sqlstate"
+
+    def child():
+        raise original
+
+    for index in range(12):
+        namespace = {"child": child}
+        exec(
+            compile(
+                "\n" * index + "def step():\n return child()",
+                str(ROOT / "scripts/quiltt-hosted-import.py"),
+                "exec",
+            ),
+            namespace,
+        )
+        child = namespace["step"]
+    try:
+        child()
+    except Exception as error:
+        result = MODULE.helper_failure_diagnostic("html", error)
+    assert result["sqlstate"] is None and len(result["lines"]) == 4
+    assert all(type(line) is int and 1 <= line <= 100000 for line in result["lines"])
+    assert "private-secret" not in json.dumps(result)
+    with pytest.raises(MODULE.ImportUnavailable):
+        MODULE.helper_failure_diagnostic("private-secret-operation", original)
+
+
+@pytest.mark.asyncio
+async def test_diagnostic_output_failure_does_not_mask_or_authorize_handler_failure(
+    owner_flow, monkeypatch
+):
+    def fail():
+        raise RuntimeError("private-secret")
+
+    monkeypatch.setattr(owner_flow.controller, "config", fail)
+    with monkeypatch.context() as output:
+        output.setattr(
+            "builtins.print",
+            lambda *_args, **_kwargs: (_ for _ in ()).throw(BrokenPipeError("private")),
+        )
+        async with httpx2.AsyncClient(
+            transport=httpx2.ASGITransport(owner_flow.app), base_url="http://localhost:13000"
+        ) as client:
+            response = await client.get(MODULE.PREFIX)
+    assert response.status_code == 500 and "private" not in response.text
+    assert owner_flow.calls == []
+
+
 @pytest.mark.asyncio
 async def test_changed_control_or_closed_controller_never_reactivates(owner_flow, monkeypatch):
     flow = owner_flow

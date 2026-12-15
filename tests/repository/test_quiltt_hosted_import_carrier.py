@@ -132,6 +132,14 @@ def test_mount_is_explicit_lazy_readonly_and_keeps_private_network_and_limits(tm
             "mem_limit": "256m",
         },
         "postgres": {"mem_limit": "384m"},
+        "gateway": {
+            "volumes": [
+                str(ROOT / "infrastructure/compose/Caddyfile") + ":/etc/caddy/Caddyfile:ro"
+            ],
+            "ports": ["127.0.0.1::8080", "127.0.0.1::8082"],
+            "networks": ["private", "loopback"],
+            "mem_limit": "48m",
+        },
     }
     original = copy.deepcopy(services)
     IMPORT.mount(services, fixture, ROOT)
@@ -146,6 +154,13 @@ def test_mount_is_explicit_lazy_readonly_and_keeps_private_network_and_limits(tm
     assert (
         services["postgres"] == original["postgres"] and not (tmp_path / "import-native").exists()
     )
+    assert services["gateway"] == {
+        **original["gateway"],
+        "volumes": [
+            str(ROOT / "infrastructure/compose/Caddyfile.quiltt-hosted")
+            + ":/etc/caddy/Caddyfile:ro"
+        ],
+    }
     assert api["command"][2].index("SuppressionJournal") < api["command"][2].index(
         "module.install("
     )
