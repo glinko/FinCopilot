@@ -445,6 +445,23 @@ QUILTT_ORIGIN_IDENTITIES |= frozenset(
     )
     for mode in ("stable", "consent_revoked_before_commit")
 )
+QUILTT_ORIGIN_IDENTITIES |= frozenset(
+    (
+        "tests.backend.integration.test_quiltt_hosted_import_pipeline",
+        "test_quiltt_lifecycle_metadata_revalidates_real_owner_consent_and_current_revision["
+        + mode
+        + "-PLAID]",
+    )
+    for mode in ("consent_revoked", "disconnect")
+)
+QUILTT_ORIGIN_IDENTITIES |= frozenset(
+    {
+        (
+            "tests.backend.integration.test_quiltt_hosted_import_pipeline",
+            "test_quiltt_lifecycle_denies_hidden_secondary_profile_scope_before_metadata_read[PLAID]",
+        )
+    }
+)
 
 REQUIRED_INTEGRATION = (
     BROKER_TESTS

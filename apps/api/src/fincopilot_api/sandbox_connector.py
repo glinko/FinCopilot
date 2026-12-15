@@ -29,7 +29,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from fincopilot_api import privacy
-from fincopilot_api.connection_lifecycle import RepairStart
+from fincopilot_api.connection_lifecycle import LifecycleView, RepairStart
 from fincopilot_api.connectors import ConnectorFailure, ConnectorModel, Proof, db_failure, digest
 from fincopilot_api.database import session_scope
 from fincopilot_api.identity import Principal
@@ -528,6 +528,13 @@ class SandboxConnector:
     ) -> SandboxView:
         async with self.transaction(actor, tenant) as context:
             return await self.view(context, await self.data(context, identity, nonce, generation))
+
+    async def check_connection(
+        self, actor: Principal, tenant: UUID, identity: UUID
+    ) -> "LifecycleView":
+        from fincopilot_api.quiltt_status import check
+
+        return await check(self, actor, tenant, identity)
 
     async def complete(
         self,

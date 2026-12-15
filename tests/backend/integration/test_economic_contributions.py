@@ -464,9 +464,14 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
     # 0054 owns the sync origin wrapper; restore only this test's owned functions.
     # 0055 changes only the unrelated private demo reset leaf.
     # 0056/0057 add brand/enrollment functions and ACLs only in their own namespaces.
-    assert migration_head() in {"p225_0054", "p225_0055", "p240_0056", "p241_0057", "p241_0058"}, (
-        "Review owned DDL scope at a later head"
-    )
+    assert migration_head() in {
+        "p225_0054",
+        "p225_0055",
+        "p240_0056",
+        "p241_0057",
+        "p241_0058",
+        "p225_0059",
+    }, "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
     selected = await selection(ledger)
@@ -564,6 +569,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
             "p240_0056",
             "p241_0057",
             "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
+            "p225_0059",  # Owner status cardinality helper preserves financial bodies/ACLs.
         } and owned <= set(before_functions)
         assert (
             "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"

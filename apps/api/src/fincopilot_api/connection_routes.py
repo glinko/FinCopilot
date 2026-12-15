@@ -114,8 +114,14 @@ async def check(
 ) -> lifecycle.LifecycleView:
     try:
         async with browser_tenant_transaction(request, principal, tenant) as context:
-            return await lifecycle.mock_check(context, connection_id)
-    except ConnectorFailure as error:
+            before = await lifecycle.current(context, connection_id)
+            if before.provider == "mock":
+                return await lifecycle.mock_check(context, connection_id)
+            if before.provider != "quiltt" or not await enabled(request, context, connection_id):
+                raise ConnectorFailure(404)
+        async with network_browser_guard(request, principal, tenant):
+            return await service(request, tenant).check_connection(principal, tenant, connection_id)
+    except (ConnectorFailure, ProviderError) as error:
         raise closed(error) from None
 
 

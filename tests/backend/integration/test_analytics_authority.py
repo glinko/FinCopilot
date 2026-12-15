@@ -67,6 +67,7 @@ def guard(db, ledger):
         "p240_0056",  # Additive public-brand DDL owns no financial function or ACL.
         "p241_0057",  # Additive enrollment DDL owns no financial function or ACL.
         "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
+        "p225_0059",  # Owner status cardinality helper preserves financial bodies/ACLs.
     }
 
 

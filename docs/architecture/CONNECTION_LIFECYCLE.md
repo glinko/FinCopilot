@@ -35,9 +35,25 @@ Coverage/enrichment stay unknown in this implementation.
 
 ## State transitions and acquisition
 
-`check` reads the explicit Mock emulator status only. Quiltt status is verified
-through the bounded repair inventory; there is no arbitrary session creation on
-page load. Observations require matching generation/revision, cannot supersede
+`check` reads the explicit Mock emulator status or, for the installed matching
+Quiltt Sandbox configuration, current server-resolved Connection metadata. The
+Quiltt path requires a genuine current Owner BFF session/CSRF/generation, current
+financial-data consent and exact configuration/Profile/binding/inventory pins.
+It uses the existing server-only Profile read and snapshot, never creates a
+browser session or refreshes a bank connection. It rechecks source/consent pins
+before the call, through usage metering and before committing the actual raw
+status with its nullable provider timestamp through `lifecycle_observe`.
+The source transactions do not span network work; lifecycle locking precedes
+Profile resolver row locks, matching the protected repair/disconnect order.
+The private read-only `profile_single_source` resolver checks complete Profile
+binding/context-scope cardinality under the existing context lock; an extra
+revoked scope cannot be mistaken for absence because runtime RLS hides it. This
+adds only app execution permission to that narrow boolean function, no table
+grants or financial writes.
+The initial unknown lifecycle can therefore obtain a real observation without
+bypassing the existing acquisition gate. Repair keeps its bounded inventory path;
+there is no arbitrary session creation on page load.
+Observations require matching generation/revision, cannot supersede
 newer provider timestamps, pending repair, local disconnect or known revoked/
 expired authorization. A null timestamp cannot overwrite a known newer timestamp.
 

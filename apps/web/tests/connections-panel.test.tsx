@@ -63,6 +63,58 @@ beforeEach(() => {
   );
 });
 
+it("checks the installed Quiltt source explicitly without requesting bank refresh", async () => {
+  f.view = {
+    ...initial(),
+    provider: "quiltt",
+    environment: "sandbox",
+    acquisition_enabled: false,
+  };
+  f.post.mockImplementation(async () => {
+    f.view = {
+      ...f.view,
+      revision: 1,
+      connectivity: "active",
+      acquisition_enabled: true,
+    };
+    return ok(f.view);
+  });
+  render(<ConnectionsPanel />);
+  const card = await screen.findByRole("article", { name: "Connection 1" });
+  const user = userEvent.setup();
+  await user.click(
+    within(card).getByRole("button", { name: "Check provider status" }),
+  );
+  await within(card).findByText(/Provider connectivity checked/);
+  expect(f.post).toHaveBeenCalledTimes(1);
+  expect(f.post).toHaveBeenCalledWith(
+    "/api/v1/connections/{connection_id}/check",
+    expect.objectContaining({
+      params: { path: { connection_id: "connection" } },
+      headers: { "X-CSRF-Token": "synthetic" },
+    }),
+  );
+  expect(
+    within(card).getByText(/History coverage: unknown/),
+  ).toBeInTheDocument();
+  expect(within(card).getByText(/Enrichment: unknown/)).toBeInTheDocument();
+});
+
+it("does not offer a Quiltt check without the matching installed Sandbox capability", async () => {
+  f.view = {
+    ...initial(),
+    provider: "quiltt",
+    environment: "sandbox",
+    repair_available: false,
+  };
+  render(<ConnectionsPanel />);
+  const card = await screen.findByRole("article", { name: "Connection 1" });
+  expect(
+    within(card).queryByRole("button", { name: "Check provider status" }),
+  ).not.toBeInTheDocument();
+  expect(f.post).not.toHaveBeenCalled();
+});
+
 it("requires explicit repair and sends only the authorized repair contract", async () => {
   f.post.mockImplementation(async (path: string) => {
     if (path.endsWith("/repair")) {

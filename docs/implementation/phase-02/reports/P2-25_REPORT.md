@@ -1416,3 +1416,47 @@ denials are unchanged. Diagnostics cannot enable acquisition or retry it. Root
 combined checks pass177cases/52subtests with3existing Windows POSIX skips;
 Ruff/format and repository syntax/hygiene pass (1367text files). Actual managed
 failure classification and the new gateway overlay require the next owned run.
+
+### Reconciled missing initial lifecycle producer
+
+Source inspection confirms a concrete prerequisite gap independent of the
+remaining managed500 diagnosis: initial `SandboxConnector.complete` verifies real
+Connection status/at but stores only inventory/origin; account discovery creates
+no lifecycle observation. `lifecycle_require_acquisition` correctly denies a new
+Quiltt source without that observation. The previous integration setup manually
+called `lifecycle_observe('SYNCED',NULL)`, masking the absent producer. The repaired
+test instead exercises the existing authenticated Owner check endpoint before
+the helper/import, with only upstream HTTP mocked. No fabricated status, new
+grant/migration, acquisition-gate bypass or timeout increase is proposed.
+
+The compatible candidate extends that existing explicit check to an installed
+matching Quiltt Sandbox source. Server-only current Profile/Connection metadata
+is pinned to one Owner, tenant, consent, configuration, profile, binding and whole
+inventory; fresh pre-read/meter/pre-commit proof and lifecycle CAS persist only
+the real raw status and nullable provider timestamp. No browser session, bank
+refresh, financial import, source authorization, history or enrichment is created
+by checking connectivity. The UI exposes the existing button only with the
+matching installed capability. Six focused UI cases and lint/type checks pass.
+Two new exact SQL negative identities are mandatory in both focused and full
+evidence inventories (38 focused identities);38 validator/export cases with
+231subtests pass. Actual producer/RLS/consent-loss/cleanup evidence is pending.
+
+Independent source review finds that visible RLS row counts cannot prove complete
+Profile cardinality: revoking consent on a second workspace can hide its scope
+while leaving it globally bound. The candidate therefore adds additive0059
+`app.profile_single_source(context,workspace,binding)`. It invokes the existing
+current-Owner/consent/configuration resolver and, under its context lock, checks
+complete unfiltered single-scope/single-binding cardinality and exact source pins.
+It returns only a boolean, revokes PUBLIC execution and grants only scoped
+execution to the existing application role; no SELECT grant or RLS policy changes.
+The earlier no-migration candidate above is superseded by this concrete review
+repair, not relabelled as already proved. No stored financial data is rewritten.
+Rollback is compatible old source (which never calls the new function); database
+removal requires a separately reviewed forward repair/protected restore.
+
+An actual workflow-based hidden-secondary-scope negative is added alongside the
+two metadata-read transition negatives;39 exact origin identities are mandatory.
+The unchanged financial DDL/ACL fingerprint oracles now recognize0059 as an
+additive unrelated head; their body/hash assertions are preserved. Actual clean,
+upgrade/restore, restricted-role execution and hosted connection/import evidence
+for this revised source remain pending.
