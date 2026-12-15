@@ -323,6 +323,20 @@ def test_begin_requires_actual_owned_verified_canonical_actor_without_membership
     assert value._leases is None and state.commands == []
 
 
+def test_finish_diagnostic_is_private_and_closed(supervisor):
+    value, _ = supervisor
+    assert value.dispatch({"op": "lease_finish_diagnostic"}) == CLOSED
+    assert value.lease_finish_diagnostic() == {"attempt": 0, "stage": "none"}
+    for diagnostic in [(True, "issued"), (3, "issued"), (1, "none"), (0, "issued"), (1, "private")]:
+        value._leases = SimpleNamespace(finish_diagnostic=lambda d=diagnostic: d)
+        with pytest.raises(H.CaptureHarnessError):
+            value.lease_finish_diagnostic()
+    value._leases = None
+    value._email_lifecycle = False
+    with pytest.raises(H.CaptureHarnessError):
+        value.lease_finish_diagnostic()
+
+
 def test_real_lease_dispatch_private_uid_instance_pkce_quotas_and_closed_results(supervisor):
     value, state = supervisor
     begun = value.dispatch({"op": "lease_begin", "actor_handle": state.actor})
@@ -366,6 +380,7 @@ def test_real_lease_dispatch_private_uid_instance_pkce_quotas_and_closed_results
         "expiry_valid": True,
     }
     assert len(state.commands) == 6 and state.guards >= 10
+    assert value.lease_finish_diagnostic() == {"attempt": 1, "stage": "issued"}
     assert value._leases.intervals(lease) == ((10.0, 10.1), (10.0, 10.1))
     assert "token" not in json.dumps(finished) and "interval" not in json.dumps(finished)
     assert value.dispatch({"op": "lease_begin", "actor_handle": state.actor})["ok"] is True
@@ -380,6 +395,7 @@ def test_unknown_exchange_is_not_retried_and_arbitrary_callback_never_executes(s
     state.fail_execute = True
     command = {"op": "lease_finish", "lease_handle": handle, "callback_url": callback(started)}
     assert value.dispatch(command) == value.dispatch(command) == CLOSED
+    assert value.lease_finish_diagnostic() == {"attempt": 1, "stage": "private_exchange"}
     assert len(state.commands) == 1
     another = value.dispatch({"op": "lease_begin", "actor_handle": state.actor})
     assert (
@@ -393,6 +409,7 @@ def test_unknown_exchange_is_not_retried_and_arbitrary_callback_never_executes(s
         == CLOSED
     )
     assert len(state.commands) == 1
+    assert value.lease_finish_diagnostic() == {"attempt": 2, "stage": "callback_validation"}
 
 
 @pytest.mark.parametrize("phase", ["finish_success", "finish_failure", "close_failure"])

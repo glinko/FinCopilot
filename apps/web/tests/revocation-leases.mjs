@@ -600,6 +600,8 @@ export async function prepareRevocationLeases({
           }),
         );
         entries[1].callback = null;
+        if (pending === "issued")
+          stage("credential revocation held code API accepted");
         check(pending === "invalid_grant" || pending === "issued_api_denied");
         if (pending === "issued_api_denied") {
           stage("credential revocation held code bearer");

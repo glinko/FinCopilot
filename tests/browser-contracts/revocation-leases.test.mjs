@@ -1158,7 +1158,9 @@ test("refresh and held-code failures never become invalid_grant, and unexpected 
         f.stages.at(-1),
         op === "lease_refresh"
           ? "credential revocation saved refresh outcome"
-          : "credential revocation held code outcome",
+          : result.outcome === "issued"
+            ? "credential revocation held code API accepted"
+            : "credential revocation held code outcome",
       );
       assert.deepEqual(
         f.clones.map((clone) => clone.closed),

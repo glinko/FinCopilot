@@ -767,6 +767,38 @@ class CaptureHarness:
         if self._leases is not None:
             self._leases.clear()
 
+    def lease_finish_diagnostic(self):
+        """Private parent only. Never return code, token, handle or native error."""
+        try:
+            if not self._email_lifecycle:
+                deny()
+            self._guard()
+            attempt, stage = (
+                self._leases.finish_diagnostic() if self._leases is not None else (0, "none")
+            )
+            if (
+                type(attempt) is not int
+                or attempt not in {0, 1, 2}
+                or type(stage) is not str
+                or (attempt == 0) != (stage == "none")
+                or stage
+                not in {
+                    "none",
+                    "expired_before_exchange",
+                    "callback_validation",
+                    "private_exchange",
+                    "expired_after_exchange",
+                    "result_validation",
+                    "invalid_grant",
+                    "issued",
+                    "issued_api_denied",
+                }
+            ):
+                deny()
+            return {"attempt": attempt, "stage": stage}
+        except Exception:
+            deny()
+
     def revocation_diagnostic(self):
         """Private nonsecret failure projection; never arms a fault or grants authority."""
         try:

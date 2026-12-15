@@ -2228,6 +2228,14 @@ print('ok')
             if capture is not None:
                 if email_lifecycle and original_failure:
                     try:
+                        print(
+                            "IDENTITY_LEASE_FINISH_DIAGNOSTIC "
+                            + json.dumps(capture.lease_finish_diagnostic(), sort_keys=True),
+                            flush=True,
+                        )
+                    except Exception:
+                        print("IDENTITY_LEASE_FINISH_DIAGNOSTIC unavailable", flush=True)
+                    try:
                         diagnostic = capture.revocation_diagnostic()
                         print(
                             "IDENTITY_REVOCATION_DIAGNOSTIC "

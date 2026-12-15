@@ -97,6 +97,7 @@ class RevocationLeases:
         self._execute, self._clock, self._wall = execute, clock, wall_clock
         self._leases = {}
         self._issued = 0
+        self._last_finish = (0, "none")
         self._closed = False
         self._last = float("-inf")
         self._lock = threading.RLock()
@@ -134,6 +135,7 @@ class RevocationLeases:
                 handle = str(uuid4())
                 authorization_started = self._now()
                 self._leases[handle] = {
+                    "ordinal": self._issued,
                     "actor": actor,
                     "subject": subject,
                     "local_user_id": local_user_id,
@@ -177,7 +179,9 @@ class RevocationLeases:
             if not refresh:
                 # A native invalid_grant after this point could be ordinary code
                 # expiry. It must not become evidence of credential revocation.
-                require(self._now() < record["code_deadline"])
+                if self._now() >= record["code_deadline"]:
+                    self._last_finish = (record["ordinal"], "expired_after_exchange")
+                    require(False)
             require(type(value) is dict and value.get("ok") is True)
             interval = {"request_started", "request_finished"}
             for name in interval:
@@ -233,13 +237,22 @@ class RevocationLeases:
                 "expiry_valid": True,
             }
 
+    def finish_diagnostic(self):
+        """Controller-only stage, retained through private credential cleanup."""
+        with self._lock:
+            return self._last_finish
+
     def finish(self, handle, callback):
         try:
             with self._lock:
                 record = self._get(handle)
                 require(not record["finished"])
                 record["finished"] = True  # An unknown exchange is never blindly retried.
-                require(self._now() < record["code_deadline"])
+                ordinal = record["ordinal"]
+                if self._now() >= record["code_deadline"]:
+                    self._last_finish = (ordinal, "expired_before_exchange")
+                    require(False)
+                self._last_finish = (ordinal, "callback_validation")
                 code = callback_code(callback, record["state"])
                 payload = {
                     "op": "exchange",
@@ -249,7 +262,13 @@ class RevocationLeases:
                     "verifier": record["verifier"],
                     "nonce": record["nonce"],
                 }
-            return self._result(handle, record, self._execute(payload), refresh=False)
+                self._last_finish = (ordinal, "private_exchange")
+            value = self._execute(payload)
+            with self._lock:
+                self._last_finish = (ordinal, "result_validation")
+                result = self._result(handle, record, value, refresh=False)
+                self._last_finish = (ordinal, result["outcome"])
+                return result
         except Exception:
             raise LeaseFailure("Owned credential lease unavailable") from None
 

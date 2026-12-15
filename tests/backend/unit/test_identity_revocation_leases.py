@@ -87,6 +87,7 @@ def test_authorization_code_expiry_bound_is_separate_from_private_lease_lifetime
         leases.finish(handle, callback(started))
     execute.assert_not_called()
     assert leases._leases[handle]["deadline"] == 400.0
+    assert leases.finish_diagnostic() == (1, "expired_before_exchange")
     assert leases._leases[handle]["finished"] is True
     with pytest.raises(H.LeaseFailure):
         leases.finish(handle, callback(started))
@@ -115,6 +116,7 @@ def test_code_validity_is_rechecked_after_exchange_before_any_result_is_evidence
     with pytest.raises(H.LeaseFailure):
         leases.finish(started["lease_handle"], callback(started))
     assert execute.call_count == 1
+    assert leases.finish_diagnostic() == (1, "expired_after_exchange")
     record = leases._leases[started["lease_handle"]]
     assert record["finished"] is True and record["tokens"] == [] and record["refresh_token"] is None
 
@@ -145,6 +147,24 @@ def test_native_invalid_grant_within_conservative_code_window_remains_distinct()
         "ok": True,
         "outcome": "invalid_grant",
     }
+    assert leases.finish_diagnostic() == (1, "invalid_grant")
+
+
+def test_finish_diagnostic_preserves_only_validated_outcomes_across_cleanup():
+    leases, clock, execute = lease_fixture()
+    assert leases.finish_diagnostic() == (0, "none")
+    started = begin(leases)
+    execute.side_effect = lambda _: private_result(clock, outcome="private-untrusted-error")
+    with pytest.raises(H.LeaseFailure):
+        leases.finish(started["lease_handle"], callback(started))
+    assert leases.finish_diagnostic() == (1, "result_validation")
+    second = begin(leases)
+    execute.side_effect = lambda _: private_result(
+        clock, outcome="issued_api_denied", api_status=401
+    )
+    leases.finish(second["lease_handle"], callback(second))
+    leases.clear()
+    assert leases.finish_diagnostic() == (2, "issued_api_denied")
 
 
 def test_pkce_is_real_private_s256_and_lifetime_capacity_is_not_reset():
