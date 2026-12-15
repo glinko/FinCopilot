@@ -67,7 +67,11 @@ def main():
         "auth-username-password-form",
     } <= handlers
     assert isinstance(configured, list) and not configured
-    expected_reset = settings.sandbox_credential_revocation
+    expected_reset = settings.sandbox_credential_revocation and not settings.sandbox_phone
+    if settings.sandbox_phone:
+        assert current.get("browserFlow") == "owned-phone"
+        assert "fincopilot-phone" in handlers
+        assert current.get("registrationAllowed") is False
     assert type(expected_reset) is bool
     actual_reset = current.get("resetPasswordAllowed")
     assert not current.get("smtpServer") and actual_reset is expected_reset

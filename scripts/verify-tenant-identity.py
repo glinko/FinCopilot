@@ -1362,6 +1362,7 @@ def main(
     email_lifecycle=False,
     customer_enrollment_only=False,
     action_expiry=False,
+    phone_lifecycle=False,
 ):
     if (
         any(
@@ -1375,6 +1376,11 @@ def main(
         raise S.StackError("Action expiry requires isolated email lifecycle")
     email_lifecycle = email_lifecycle or customer_enrollment_only
     capture_delivery = capture_delivery or email_lifecycle
+    if type(phone_lifecycle) is not bool or (
+        phone_lifecycle and (capture_delivery or hosted_run_dir is not None)
+    ):
+        raise S.StackError("Phone verification requires its own disposable run")
+    email_lifecycle = email_lifecycle or phone_lifecycle
     if capture_delivery and hosted_run_dir is not None:
         raise S.StackError("Hosted provider and identity capture are separate fixture modes")
     fixture = module = None
@@ -1601,6 +1607,50 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 }
             )
             api["environment"]["FINCOPILOT_SANDBOX_CREDENTIAL_REVOCATION"] = "true"
+        if phone_lifecycle:
+            delivery_key = secrets.token_hex(32)
+            api["environment"]["FINCOPILOT_SANDBOX_PHONE"] = "true"
+            realm["attributes"]["fincopilot.phone.instance"] = nonce
+            realm.update(
+                registrationAllowed=False,
+                resetPasswordAllowed=False,
+                verifyEmail=False,
+                loginWithEmailAllowed=False,
+                users=[],
+                browserFlow="owned-phone",
+                authenticationFlows=[
+                    {
+                        "alias": "owned-phone",
+                        "providerId": "basic-flow",
+                        "topLevel": True,
+                        "builtIn": False,
+                        "authenticationExecutions": [
+                            {
+                                "authenticator": "fincopilot-phone",
+                                "authenticatorFlow": False,
+                                "requirement": "REQUIRED",
+                                "priority": 10,
+                                "userSetupAllowed": False,
+                            }
+                        ],
+                    }
+                ],
+            )
+            realm["clients"][1]["protocolMappers"].append(
+                {
+                    "name": "owned-phone-proof",
+                    "protocol": "openid-connect",
+                    "protocolMapper": "oidc-usersessionmodel-note-mapper",
+                    "consentRequired": False,
+                    "config": {
+                        "user.session.note": "fc_phone",
+                        "claim.name": "fc_phone",
+                        "jsonType.label": "String",
+                        "access.token.claim": "true",
+                        "id.token.claim": "false",
+                    },
+                }
+            )
         realm_file = write_realm_fixture(private, realm)
         services["keycloak"] = {
             **common,
@@ -1609,7 +1659,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             "cpus": 1.0,
             "command": ["start-dev", "--import-realm"],
             "environment": {
-                **issuer_logging_environment(capture_delivery),
+                **issuer_logging_environment(capture_delivery or phone_lifecycle),
                 "KC_DB": "postgres",
                 "KC_DB_URL": "jdbc:postgresql://postgres:5432/keycloak_dev",
                 "KC_DB_USERNAME": "keycloak_dev",
@@ -1637,7 +1687,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         }
         if email_lifecycle:
             services["keycloak"]["image"] = "fincopilot-keycloak-revocation-test:dev"
-            if not customer_enrollment_only:
+            if not customer_enrollment_only and not phone_lifecycle:
                 services["keycloak"]["environment"][
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REFRESH_OVERLAP"
                 ] = nonce
@@ -1650,6 +1700,16 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__ENVIRONMENT": "synthetic-owned",
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__INSTANCE_ID": nonce,
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__REALM_ID": "fc-" + nonce,
+                }
+            )
+        if phone_lifecycle:
+            services["keycloak"]["environment"].update(
+                {
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__ENVIRONMENT": "synthetic-owned",
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__INSTANCE_ID": nonce,
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__DELIVERY_KEY": delivery_key,
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__INDEX_KEY": secrets.token_hex(32),
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__RECOVERY_KEY": secrets.token_hex(32),
                 }
             )
         services["web"] = {
@@ -1922,6 +1982,34 @@ enrollment_control.chmod(0o600)
                 for p in ports
             ):
                 raise S.StackError("Refused: invalid isolated identity loopback binding.")
+            if phone_lifecycle:
+                if catalog.get("phone_or_sms_verifier_catalogue_present") is not True:
+                    raise S.StackError("Owned phone verifier missing")
+                spec = importlib.util.spec_from_file_location(
+                    "phone_harness", S.ROOT / "scripts/identity-phone-harness.py"
+                )
+                phone = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(phone)
+                image_ids = {
+                    item["Image"]
+                    for item in ownership()
+                    if item["Config"]["Labels"]["com.docker.compose.service"] == "api"
+                }
+                if len(image_ids) != 1 or image_ids != {
+                    json.loads(S.docker("image", "inspect", api["image"]))[0]["Id"]
+                }:
+                    raise S.StackError("Owned phone API mismatch")
+                phone.run_phone(
+                    S.ROOT,
+                    project,
+                    nonce,
+                    private,
+                    ports,
+                    delivery_key,
+                    image_ids.pop(),
+                    project + "_private",
+                )
+                return
             if hosted:
                 hosted_loop(
                     hosted,
@@ -2522,7 +2610,12 @@ if __name__ == "__main__":
         action="store_true",
         help="Isolated native expired reset/contact actions only, separate from the full lifecycle",
     )
+    parser.add_argument(
+        "--phone-lifecycle", action="store_true", help="Disposable synthetic phone verifier only"
+    )
     arguments = parser.parse_args()
+    if arguments.phone_lifecycle and len(sys.argv) != 2:
+        parser.error("Select phone verification alone")
     if arguments.email_action_expiry and (
         arguments.customer_enrollment
         or arguments.capture_delivery
@@ -2548,7 +2641,9 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            if arguments.email_action_expiry:
+            if arguments.phone_lifecycle:
+                main(phone_lifecycle=True)
+            elif arguments.email_action_expiry:
                 main(email_lifecycle=True, action_expiry=True)
             elif arguments.quiltt_hosted_cleanup:
                 if (

@@ -190,6 +190,16 @@ class OIDC:
                 or claims["exp"] - claims["iat"] > 315
             ):
                 raise AuthenticationFailure
+            # A run-specific issuer marker, never a local contact or tenant grant.
+            if "fc_phone" in claims or (self.settings.sandbox_phone and audience == API_AUDIENCE):
+                proof = claims.get("fc_phone")
+                if (
+                    not self.settings.sandbox_phone
+                    or not isinstance(proof, str)
+                    or not re.fullmatch(r"[a-f0-9]{32}\.[a-f0-9]{64}", proof)
+                    or not hmac.compare_digest(proof[:32], self.settings.instance_id)
+                ):
+                    raise AuthenticationFailure
             return claims
         except jwt.PyJWTError:
             # No library exception names/text or claim values enter telemetry.
@@ -268,7 +278,11 @@ class OIDC:
             raise AuthenticationFailure
         if self.settings.sandbox_credential_revocation:
             await self.introspect(token, claims)
-        email = claims.get("email") if claims.get("email_verified") is True else None
+        email = (
+            claims.get("email")
+            if not self.settings.sandbox_phone and claims.get("email_verified") is True
+            else None
+        )
         if email is not None and (
             not isinstance(email, str) or len(email) > 254 or "@" not in email
         ):
@@ -326,7 +340,7 @@ class OIDC:
         async with AsyncOAuth2Client(
             client_id=CLIENT_ID,
             redirect_uri=self.settings.app_origin + "/api/auth/callback",
-            scope="openid email",
+            scope="openid" if self.settings.sandbox_phone else "openid email",
             code_challenge_method="S256",
             trust_env=False,
         ) as client:

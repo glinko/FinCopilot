@@ -551,6 +551,15 @@ browserRun: try {
     );
   }
   await verification.close();
+  if (input.phone_lifecycle === true) {
+    const { verifyPhoneLifecycle } = await import("./phone-lifecycle.mjs");
+    const proof = await verifyPhoneLifecycle({
+      context, api, origin, issuer, input, stage: (value) => { stage = value; },
+    });
+    require(serverFailures.length === 0);
+    process.stdout.write(JSON.stringify(proof));
+    break browserRun;
+  }
   // Opt-in delivery verification finishes and restores the owned issuer before
   // the unchanged full six-service identity regression starts.
   let customerEnrollmentEvidence;

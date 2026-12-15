@@ -51,6 +51,7 @@ class Settings(EnvironmentSettings):
     sandbox_connector_file: Path | None = None
     customer_enrollment_control_file: Path | None = None
     sandbox_credential_revocation: bool = False
+    sandbox_phone: bool = False
     database_url: SecretStr
     redis_url: SecretStr
     oidc_client_secret: SecretStr
@@ -128,6 +129,12 @@ class Settings(EnvironmentSettings):
     @model_validator(mode="after")
     def profile_boundaries(self) -> Self:
         validate_database_url(self.database_url, "fincopilot_app", self.app_env)
+        if self.sandbox_phone and (
+            self.app_env != "development"
+            or self.data_mode != "synthetic"
+            or not self.sandbox_credential_revocation
+        ):
+            raise ValueError("Phone verification requires an owned synthetic revocation fixture")
         if self.sandbox_credential_revocation and self.app_env != "development":
             raise ValueError("Credential revocation candidate requires an owned local fixture")
         if self.app_env == "review":

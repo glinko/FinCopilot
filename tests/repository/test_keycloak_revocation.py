@@ -44,7 +44,12 @@ def test_only_owned_global_listeners_are_registered_without_a_public_endpoint():
     resources = ARTIFACT / "src/main/resources"
     entries = list(resources.rglob("*"))
     files = [path for path in entries if path.is_file()]
-    assert len(files) == 1
+    assert len(files) == 2
+    verifier = resources / "META-INF/services/org.keycloak.authentication.AuthenticatorFactory"
+    assert verifier.read_text(encoding="utf-8").splitlines() == [
+        "cv.rootnode.fincopilot.OwnedPhoneFactory"
+    ]
+    files.remove(verifier)
     assert files[0].name == "org.keycloak.events.EventListenerProviderFactory"
     assert files[0].read_text(encoding="utf-8").splitlines() == [
         "cv.rootnode.fincopilot.OwnedRevocationFactory",
@@ -79,7 +84,12 @@ def test_revocation_has_no_external_transport_logging_or_contact_reads():
     source = "\n".join(
         path.read_text(encoding="utf-8")
         for path in (ARTIFACT / "src/main/java").rglob("*.java")
-        if path.name != "OwnedContactNoticeFactory.java"
+        if path.name
+        not in {
+            "OwnedContactNoticeFactory.java",
+            "OwnedPhoneAuthenticator.java",
+            "OwnedPhoneService.java",
+        }
     )
     assert not re.search(
         r"\b(java\.net|HttpClient|URLConnection|Logger|System\.out|getEmail|"
