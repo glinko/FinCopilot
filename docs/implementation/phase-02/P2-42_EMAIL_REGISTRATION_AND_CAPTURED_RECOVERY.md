@@ -1,6 +1,6 @@
 # P2-42 — Email registration, verification and recovery with captured delivery
 
-Status: **completed, implementer_verified** for isolated synthetic email L0/L1.
+Status: **completed, maintainer_accepted** for isolated synthetic email L0/L1.
 Original specification date: 2026-12-08.
 Current status and source-bound outcomes are recorded in the [manifest](implementation.yaml)
 and [execution report](reports/P2-42_REPORT.md).

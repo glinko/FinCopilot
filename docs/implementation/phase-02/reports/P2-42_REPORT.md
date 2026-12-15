@@ -1,6 +1,8 @@
 # P2-42 — Email/password and captured recovery continuation
 
-Status: **completed, implementer_verified** for isolated synthetic email L0/L1.
+Status: **completed, maintainer_accepted** for isolated synthetic email L0/L1.
+The maintainer explicitly accepted P2-42 after the implementer closure at
+`2ea4d55`. This acceptance does not extend to the shared portal or Phase 2.
 See [native evidence and closure](#native-contact-continuity-and-recovery-after-issuer-restart)
 at aa52421 and df5837d. Earlier entries below retain their historical status.
 Authority: nearest-plan batch and accepted ADR-026/029. Base71eefd0, integration

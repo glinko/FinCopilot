@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "29 of52 listed Phase2 steps are closed;21pending and2in_progress remain. P2-41 customer enrollment and separate scoped human-review decisions are implementer-verified within internal L0/L1. P2-25 actual banking/import and P2-42 full credential recovery remain in progress. Load, mandatory percentage, provider activation and independent phase acceptance remain separate; overall CI is not green."
+      "30 of 52 listed Phase 2 steps are closed, 20 pending and 2 in progress. P2-42 email recovery is accepted on the isolated stand. P2-43 phone verification is in progress. Direct Plaid and load tests remain deferred. Phase acceptance is separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -132,8 +132,8 @@
     "P2-39": "Owned synthetic identity-delivery ports and protected ephemeral capture are implemented. Actual SMTP/issuer verification is tested; real external delivery, phone verification and full email/password signup are separate scopes.",
     "P2-40": "Published versioned tenant brand and bound authentication entry are implementer-verified within internal L0/L1. Protected draft settings, explicit enrollment and financial authority remain separate; external delivery and activation require separate evidence.",
     "P2-41": "Verified internal customer enrollment and first-run onboarding: explicit closed/invite/approval/open policies, current v2 confirmation, one owned empty workspace and separate customer-selected human-review acceptance/refusal/withdrawal. Completed implementer_verified; no automatic financial or staff grants, external delivery, full credential recovery or phase acceptance.",
-    "P2-42": "In-progress email/password registration, verification and captured recovery through the owned isolated issuer/BFF/browser. ADR-031 option A is approved for that synthetic stand only, with no permanent/shared issuer installation. Full reset, contact-change and old-authority revocation evidence remains incomplete; no external email delivery or financial authority is implied.",
-    "P2-43": "Phone registration, verification and recovery with captured delivery. Implement phone-only signup/login and normal challenge verification with the selected compatible identity-side verifier and captured SMS. E.164 contact is mutable, never canonical identity; no fabricated email. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-42": "Accepted internal email signup, verification, recovery and credential revocation. No external mail or shared issuer installation.",
+    "P2-43": "In progress on an isolated test issuer with private capture. No real SMS or portal activation.",
     "P2-44": "Social identity broker, linking and recovery contracts. Implement common trusted-broker integration contracts and isolated test harness while retaining the application issuer+subject. Provider-specific protocol details terminate at the verified identity boundary. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-45": "Google sign-in contract and isolated broker integration. Deliver Google-specific claim/subject/nonce/callback/denial contracts and an isolated broker-fixture path through real internal BFF/session/enrollment. Require verified supported broker interfaces and minimum login scopes. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-46": "Apple sign-in contract and isolated broker integration. Verify supported maintained broker/adapter contract, subject/relay/repeated-missing-claim behavior, callback/cookie assumptions and key expiry/rotation fixtures; do not assume Apple built-in capability. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
@@ -498,6 +498,11 @@
       "accepted": true,
       "evidence": "implementer-verified-p2-41-customer-enrollment-l0-l1",
       "revision": "70d29882ae7807bb3a6760f90fab9d2146473635"
+    },
+    "P2-42": {
+      "accepted": true,
+      "evidence": "maintainer-accepted-p2-42-isolated-email-l0-l1",
+      "revision": "2ea4d55f1ca9a55f0b07562f8a2ecaf881e5ed71"
     }
   },
   "report_summaries": {

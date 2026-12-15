@@ -507,7 +507,7 @@ tasks:
   report: reports/P2-42_REPORT.md
 - id: P2-43
   name: Phone registration, verification and recovery with captured delivery
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:

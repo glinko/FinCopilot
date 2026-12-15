@@ -1,8 +1,10 @@
 # Financial Copilot — Development Roadmap
 
-Current local milestone 2026-12-15: **P2-42 completed, implementer_verified**.
+Current local milestone: **P2-42 accepted by the maintainer**.
+[P2-43](docs/implementation/phase-02/reports/P2-43_REPORT.md) has preliminary
+checks and an approved decision on isolated phone verification and recovery.
 [Native recovery and session revocation](docs/implementation/phase-02/reports/P2-42_REPORT.md)
-passed on the isolated issuer. Phase 2 has 30 completed, 21 pending and one
+passed on the isolated issuer. Phase 2 has 30 completed, 20 pending and two
 in progress out of 52 listed steps. Direct Plaid remains deferred in P2-25.
 Mandatory completion percentage remains unset. Load testing, external mail,
 phase acceptance and publication are separate.
