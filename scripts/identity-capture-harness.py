@@ -185,6 +185,9 @@ def validate_command(value, *, email_lifecycle=False):
         fields["observe_notice"] = {"actor_handle"}
         fields["revocation_snapshot"] = {"actor_handle", "cookie"}
         fields["revocation_probe"] = {"credential_handle"}
+        fields["contact_offline_prepare"] = {"actor_handle"}
+        fields["contact_membership_begin"] = {"actor_handle"}
+        fields["contact_membership_finish"] = {"actor_handle"}
         fields["contact_identity"] = {"actor_handle", "cookie", "recipient_handle"}
         fields["revocation_policy"] = {"mode"}
         fields["lease_begin"] = {"actor_handle"}
@@ -465,6 +468,19 @@ try:
   current['actionTokenGeneratedByUserLifespan']=ttl;request(realm,'PUT',current,token)
   observed=request(realm,token=token);assert observed['actionTokenGeneratedByUserLifespan']==ttl
   result={'ok':True,'ttl_seconds':ttl,'cooldown_seconds':cooldown}
+ elif op=='offline_fixture':
+  assert set(p)=={'op','instance_id','password','subject','enabled'} and s.sandbox_credential_revocation is True
+  assert current['id']=='fc-'+p['instance_id'] and current['attributes']['fincopilot.capture.instance']==p['instance_id']
+  assert type(p['enabled']) is bool and re.fullmatch('[a-f0-9-]{36}',p['subject'])
+  key='fincopilot.capture.offlineSubject';attrs=current['attributes']
+  if p['enabled']:
+   assert key not in attrs
+   attrs[key]=p['subject']
+  else:
+   assert attrs.pop(key)==p['subject']
+  request(realm,'PUT',current,token)
+  assert request(realm,token=token)['attributes'].get(key)==(p['subject'] if p['enabled'] else None)
+  result={'ok':True}
  elif op=='observe':
   assert re.fullmatch('capture-[a-f0-9]{32}',p['username'])
   users=request(realm+'/users?'+urllib.parse.urlencode({'username':p['username'],'exact':'true'}),token=token)
@@ -477,9 +493,13 @@ try:
  elif op=='restore':
   old=p['original'];assert set(old)=={'verify_email','ttl_seconds'} and old['verify_email'] is False and type(old['ttl_seconds']) is int and 1<=old['ttl_seconds']<=86400
   assert not current.get('smtpServer') or current['smtpServer']['host']=='capture'
+  if s.sandbox_credential_revocation is True:
+   assert current['id']=='fc-'+p['instance_id']
+   current['attributes'].pop('fincopilot.capture.offlineSubject',None)
   current.update(verifyEmail=False,actionTokenGeneratedByUserLifespan=old['ttl_seconds'],smtpServer={})
   request(realm,'PUT',current,token);observed=request(realm,token=token)
   assert not observed.get('smtpServer') and observed['verifyEmail'] is False
+  assert 'fincopilot.capture.offlineSubject' not in (observed.get('attributes') or {})
   result={'ok':True,'restored':True}
  else:raise ValueError('Unknown operation')
  print(json.dumps(result))
@@ -668,6 +688,7 @@ class CaptureHarness:
         self.logs_verified = False
         self.log_failure_category = "none"
         self._log_findings = set()
+        self._contact_proof = None
         self._revocation = None
         self._leases = None
         self._policy_seen = False
@@ -684,6 +705,12 @@ class CaptureHarness:
             deny()
 
     def _compose(self, *args, stdin=None, timeout=20):
+        # Reuse the exact containers just inspected by this command's guard.
+        # Avoid repeated Compose project resolution on the bounded action path.
+        if args[:3] in {("exec", "-T", "api"), ("exec", "-T", "postgres")}:
+            target = getattr(self, "_guarded_ids", {}).get(args[2])
+            if target:
+                return self._docker("exec", "-i", target, *args[3:], stdin=stdin, timeout=timeout)
         return self._docker(
             "compose",
             "--project-name",
@@ -698,6 +725,7 @@ class CaptureHarness:
         )
 
     def _guard(self, *, issuer_down=False):
+        self._guarded_ids = {}
         self.ownership()
         ids = self._docker(
             "ps", "-q", "--filter", "label=com.docker.compose.project=" + self.project
@@ -707,6 +735,7 @@ class CaptureHarness:
         if issuer_down:
             expected.remove("keycloak")
         observed = []
+        verified = {}
         for item in inspected:
             labels = item["Config"]["Labels"]
             name = labels.get("com.docker.compose.service")
@@ -718,6 +747,8 @@ class CaptureHarness:
             if name == "api" and item["Image"] != self.image_id:
                 deny()
             observed.append(name)
+            if name in {"api", "postgres"} and re.fullmatch("[a-f0-9]{64}", item.get("Id", "")):
+                verified[name] = item["Id"]
         if len(observed) != len(set(observed)) or set(observed) not in (
             expected,
             expected | {"capture"},
@@ -726,6 +757,8 @@ class CaptureHarness:
         image = json.loads(self._docker("image", "inspect", self.image_id))[0]
         if image["Config"]["Labels"].get("cv.fincopilot.review-source") != self.fingerprint:
             deny()
+
+        self._guarded_ids = verified
 
     def _capture_id(self):
         ids = self._docker(
@@ -1217,15 +1250,28 @@ class CaptureHarness:
             row = self._actors.get(command["actor_handle"])
             if row is None:
                 deny()
+            if op in {
+                "contact_offline_prepare",
+                "contact_membership_begin",
+                "contact_membership_finish",
+            }:
+                if self._contact_proof is None:
+                    if op != "contact_offline_prepare":
+                        deny()
+                    spec = importlib.util.spec_from_file_location(
+                        "owned_contact_proof", self.root / "scripts/identity-contact-proof.py"
+                    )
+                    module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(module)
+                    self._contact_proof = module.ContactProof(self)
+                return self._contact_proof.advance(op, row)
             if op == "lease_begin":
                 if (
                     row["binding"]["run_id"] != self._run
                     or row["recipient"] not in self._capture_aliases
                 ):
                     deny()
-                state = self.dispatch(
-                    {"op": "issuer_state", "actor_handle": command["actor_handle"]}
-                )
+                state = self._issuer_state(row)
                 if (
                     state.get("ok") is not True
                     or state.get("email_verified") is not True
@@ -1249,9 +1295,7 @@ class CaptureHarness:
                     or recipient["recipient"] not in self._capture_aliases
                 ):
                     deny()
-                state = self.dispatch(
-                    {"op": "issuer_state", "actor_handle": command["actor_handle"]}
-                )
+                state = self._issuer_state(row)
                 if (
                     state.get("ok") is not True
                     or state.get("email_verified") is not True
@@ -1267,9 +1311,7 @@ class CaptureHarness:
                 )
                 return {**proof, "memberships": state["memberships"]}
             if op == "revocation_snapshot":
-                state = self.dispatch(
-                    {"op": "issuer_state", "actor_handle": command["actor_handle"]}
-                )
+                state = self._issuer_state(row)
                 if (
                     state.get("ok") is not True
                     or state.get("email_verified") is not True
@@ -1324,45 +1366,48 @@ class CaptureHarness:
                     }
                 )
             if op == "issuer_state":
-                state = self._admin("observe", username=row["username"])
-                if set(state) != {"ok", "subject", "email_verified"} or state["ok"] is not True:
-                    deny()
-                subject = state["subject"]
-                local = {"local_user_id": None, "memberships": 0}
-                if subject is not None:
-                    _uuid(subject)
-                    if type(state["email_verified"]) is not bool:
-                        deny()
-                    sql = (
-                        "BEGIN READ ONLY; SELECT COALESCE((SELECT json_build_object('local_user_id',u.id,'memberships',(SELECT count(*) FROM app.tenant_memberships m WHERE m.user_id=u.id))::text FROM app.users u WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"
-                        + subject
-                        + '\'),\'{"local_user_id":null,"memberships":0}\'); COMMIT;'
-                    )
-                    text = self._compose(
-                        "exec",
-                        "-T",
-                        "postgres",
-                        "psql",
-                        "-U",
-                        "fincopilot_migrator",
-                        "-d",
-                        "fincopilot_demo",
-                        "-XAtq",
-                        "-v",
-                        "ON_ERROR_STOP=1",
-                        stdin=sql,
-                    )
-                    local = json.loads(text.strip())
-                    assert set(local) == {"local_user_id", "memberships"}
-                    assert type(local["memberships"]) is int and local["memberships"] >= 0
-                    if local["local_user_id"] is not None:
-                        _uuid(local["local_user_id"])
-                elif state["email_verified"] is not None:
-                    deny()
-                return {**state, **local}
+                return self._issuer_state(row)
             deny()
         except Exception:
             return {"ok": False, "error": "capture_unavailable"}
+
+    def _issuer_state(self, row):
+        state = self._admin("observe", username=row["username"])
+        if set(state) != {"ok", "subject", "email_verified"} or state["ok"] is not True:
+            deny()
+        subject = state["subject"]
+        local = {"local_user_id": None, "memberships": 0}
+        if subject is not None:
+            _uuid(subject)
+            if type(state["email_verified"]) is not bool:
+                deny()
+            sql = (
+                "BEGIN READ ONLY; SELECT COALESCE((SELECT json_build_object('local_user_id',u.id,'memberships',(SELECT count(*) FROM app.tenant_memberships m WHERE m.user_id=u.id))::text FROM app.users u WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"
+                + subject
+                + '\'),\'{"local_user_id":null,"memberships":0}\'); COMMIT;'
+            )
+            text = self._compose(
+                "exec",
+                "-T",
+                "postgres",
+                "psql",
+                "-U",
+                "fincopilot_migrator",
+                "-d",
+                "fincopilot_demo",
+                "-XAtq",
+                "-v",
+                "ON_ERROR_STOP=1",
+                stdin=sql,
+            )
+            local = json.loads(text.strip())
+            assert set(local) == {"local_user_id", "memberships"}
+            assert type(local["memberships"]) is int and local["memberships"] >= 0
+            if local["local_user_id"] is not None:
+                _uuid(local["local_user_id"])
+        elif state["email_verified"] is not None:
+            deny()
+        return {**state, **local}
 
     def _transport_checks(self):
         now = datetime.now(timezone.utc)
@@ -1689,7 +1734,25 @@ class CaptureHarness:
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        return self._revocation.verify_restart(lambda check: module.restart_issuer(self, check))
+
+        def restart(check):
+            print("IDENTITY_RESTART baseline verified", flush=True)
+
+            def unavailable():
+                print("IDENTITY_RESTART issuer stopped", flush=True)
+                result = check()
+                print("IDENTITY_RESTART outage verified", flush=True)
+                return result
+
+            value = module.restart_issuer(self, unavailable)
+            print("IDENTITY_RESTART issuer restored", flush=True)
+            return value
+
+        result = self._revocation.verify_restart(restart)
+        self._check_secret_logs()
+        if self._contact_proof is None or not self._contact_proof.after_restart():
+            deny()
+        return {**result, "offline_session_absent": True}
 
     def _finish_capture(self):
         if self._revocation is not None:
@@ -1698,6 +1761,11 @@ class CaptureHarness:
             return {"ok": True, "cleanup_verified": self.cleanup_verified}
         self._guard()
         log_failure = False
+        if self._contact_proof is not None:
+            try:
+                self._contact_proof.close()
+            except Exception:
+                log_failure = True
         if self._started:
             try:
                 self._check_secret_logs()

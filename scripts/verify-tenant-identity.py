@@ -64,6 +64,9 @@ def closed_parent_failure(error):
         "identity-capture-harness.py",
         "identity-revocation-leases.py",
         "credential-revocation-fixture.py",
+        "identity-issuer-restart.py",
+        "identity-contact-membership.py",
+        "identity-contact-proof.py",
         "customer-enrollment-bridge.py",
         "probe-identity-provider.py",
     )
@@ -578,6 +581,10 @@ def validated_contact_revocation_summary(value):
         "pending_new_contact_login_denied",
         "pending_old_contact_login_valid",
         "after_remove_contact_rolled_back",
+        "existing_membership_preserved",
+        "dormant_session_removed",
+        "concurrent_protected_request_checked",
+        "concurrent_old_sso_denied",
         "tampered_action_denied",
         "old_cookies_rejected",
         "old_bearers_rejected",
@@ -2073,16 +2080,61 @@ print('ok')
                 if customer_enrollment_only:
                     payload["customer_enrollment_only"] = True
                 payload["recovery_password"] = secrets.token_hex(32)
-            result = subprocess.run(
-                ["node", "apps/web/tests/tenant-identity.mjs"],
-                cwd=S.ROOT,
-                input=json.dumps(payload),
-                text=True,
-                capture_output=True,
-                timeout=browser_suite_timeout(
-                    capture_delivery, email_lifecycle, customer_enrollment_only
-                ),
+
+            def browser_run(options, seconds):
+                return subprocess.run(
+                    ["node", "apps/web/tests/tenant-identity.mjs"],
+                    cwd=S.ROOT,
+                    input=json.dumps(options),
+                    text=True,
+                    capture_output=True,
+                    timeout=seconds,
+                )
+
+            budget = browser_suite_timeout(
+                capture_delivery, email_lifecycle, customer_enrollment_only
             )
+            lifecycle = {}
+            restart = None
+            if email_lifecycle and not customer_enrollment_only:
+                started = time.monotonic()
+                result = browser_run({**payload, "lifecycle_only": True}, budget)
+                remaining = budget - (time.monotonic() - started)
+                if result.returncode == 0:
+                    lifecycle = json.loads(result.stdout)
+                    if (
+                        set(lifecycle) != {"identity_capture", "customer_enrollment"}
+                        or remaining <= 0
+                    ):
+                        raise S.StackError("Incomplete isolated lifecycle stage")
+                    validated_email_lifecycle_summary(lifecycle["identity_capture"])
+                    validated_customer_enrollment_summary(lifecycle["customer_enrollment"])
+                    if capture.refresh_overlap() != "MATCHED":
+                        raise S.StackError("Missing issuer-confirmed password refresh overlap")
+                    print("IDENTITY_RESTART checking old and current session", flush=True)
+                    restart = capture.verify_restart()
+                    preflight_credential_revocation(capture, capture_module)
+                    print("IDENTITY_RESTART verified, running tenant regression", flush=True)
+                    result = browser_run(
+                        {
+                            k: v
+                            for k, v in payload.items()
+                            if k
+                            in {
+                                "web",
+                                "idp",
+                                "control",
+                                "password",
+                                "registration_password",
+                                "username",
+                                "diagnostic_path",
+                                "public_brand",
+                            }
+                        },
+                        remaining,
+                    )
+            else:
+                result = browser_run(payload, budget)
             if result.returncode:
                 # Closed diagnostic categories and static SQL function names;
                 # never persist/print raw PostgreSQL logs, statements or values.
@@ -2150,6 +2202,9 @@ print('ok')
                     "Isolated hosted identity browser check failed; sensitive output suppressed."
                 )
             summary = json.loads(result.stdout)
+            if lifecycle.keys() & summary.keys():
+                raise S.StackError("Unexpected duplicate lifecycle result")
+            summary.update(lifecycle)
             if not summary.get("passed"):
                 raise S.StackError("Incomplete hosted identity evidence.")
             if email_lifecycle:
@@ -2172,11 +2227,10 @@ print('ok')
                     "secret_log_leak_detected": False,
                 }
                 if email_lifecycle and not customer_enrollment_only:
-                    if capture.refresh_overlap() != "MATCHED":
-                        raise S.StackError("Missing issuer-confirmed password refresh overlap")
+                    if restart is None:
+                        raise S.StackError("Missing restart evidence")
                     evidence["issuer_refresh_overlap"] = True
-                    print("IDENTITY_RESTART checking old and current session", flush=True)
-                    evidence["issuer_restart"] = capture.verify_restart()
+                    evidence["issuer_restart"] = restart
                 proof = diagnostic_dir / (
                     "customer-enrollment-probe.json"
                     if customer_enrollment_only

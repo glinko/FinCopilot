@@ -534,7 +534,7 @@ async function signIn(c) {
     .waitFor();
   return { page: p, callback };
 }
-try {
+browserRun: try {
   const address = await startProxy();
   browser = await chromium.launch({
     headless: true,
@@ -633,6 +633,22 @@ try {
           : {}),
       })
     : null;
+  // The parent verifies persistent revocation while both controls are live.
+  // It must separately require the full tenant regression after recovery.
+  if (input.lifecycle_only === true) {
+    require(input.email_lifecycle === true && captureEvidence?.passed === true);
+    require(
+      customerEnrollmentEvidence?.passed === true &&
+        serverFailures.length === 0,
+    );
+    process.stdout.write(
+      JSON.stringify({
+        identity_capture: captureEvidence,
+        customer_enrollment: customerEnrollmentEvidence,
+      }),
+    );
+    break browserRun;
+  }
   stage = "anonymous protection";
   const anonymous = await context(),
     anon = await anonymous.newPage();

@@ -14,6 +14,10 @@ import {
 } from "./credential-revocation.mjs";
 
 import {
+  validateLeaseAuthorization,
+  validateLeaseCallback,
+} from "./revocation-leases.mjs";
+import {
   validateRollbackCounterDelta,
   validateRollbackPolicy,
 } from "./revocation-rollback.mjs";
@@ -30,6 +34,10 @@ const BOOLEANS = [
   "abandoned_form_unchanged",
   "pending_new_contact_login_denied",
   "pending_old_contact_login_valid",
+  "existing_membership_preserved",
+  "dormant_session_removed",
+  "concurrent_protected_request_checked",
+  "concurrent_old_sso_denied",
   "tampered_action_denied",
   "old_cookies_rejected",
   "old_bearers_rejected",
@@ -204,7 +212,7 @@ async function cookie(context) {
   return values[0].value;
 }
 
-async function cookieStatus(row, expected) {
+async function readCookieStatus(row) {
   const response = await row.context.request.get(ORIGIN + "/api/auth/session", {
     headers: {
       Cookie: "fc_session=" + row.cookie,
@@ -213,8 +221,81 @@ async function cookieStatus(row, expected) {
     timeout: 10000,
     maxRedirects: 0,
   });
-  check(response.status() === expected);
-  if (expected === 200) check((await response.json()).user.id === row.id);
+  if (response.status() === 200)
+    check((await response.json()).user.id === row.id);
+  return response.status();
+}
+
+async function cookieStatus(row, expected) {
+  check((await readCookieStatus(row)) === expected);
+}
+
+export function requireContactFixtureReceipt(value) {
+  check(
+    value &&
+      !Array.isArray(value) &&
+      Object.keys(value).join(",") === "ok" &&
+      value.ok === true,
+  );
+}
+
+function uniqueLocation(response) {
+  const headers = response.headersArray();
+  check(Array.isArray(headers) && headers.length <= 128);
+  const locations = headers.filter(
+    (header) => header.name.toLowerCase() === "location",
+  );
+  check(locations.length === 1);
+  return locations[0].value;
+}
+
+// Launch the two reads alongside the genuine confirmation. Ordering inside
+// the issuer is deliberately unspecified. A pre-commit response can be valid,
+// but a code obtained by the old SSO cannot mint a session after confirmation.
+export async function verifyContactRace({
+  clone,
+  authorization,
+  confirm,
+  protectedRead,
+}) {
+  try {
+    const target = validateLeaseAuthorization(authorization);
+    const options = { maxRedirects: 0, timeout: 10000 };
+    const results = await Promise.allSettled([
+      confirm(),
+      clone.request.get(target, options),
+      protectedRead(),
+    ]);
+    check(results.every((result) => result.status === "fulfilled"));
+    const login = results[1].value;
+    check([200, 401].includes(results[2].value));
+    check(login.url() === target);
+    if (login.status() === 200) {
+      const html = await login.text();
+      check(
+        html.length <= 262144 &&
+          /<form\b[^>]*\bid=["']kc-form-login["']/.test(html),
+      );
+    } else {
+      check([302, 303].includes(login.status()));
+      const callback = validateLeaseCallback(uniqueLocation(login), target);
+      const exchange = await clone.request.get(callback, {
+        ...options,
+        headers: { Accept: "application/json" },
+      });
+      check(exchange.status() === 401);
+    }
+    check(
+      !(await clone.cookies(ORIGIN)).some((item) => item.name === "fc_session"),
+    );
+    const session = await clone.request.get(
+      ORIGIN + "/api/auth/session",
+      options,
+    );
+    check(session.status() === 401);
+  } catch {
+    throw failure();
+  }
 }
 
 // Keycloak v2 may bind prompt=login to the existing SSO subject. In
@@ -605,6 +686,9 @@ export async function verifyContactRevocation({
 
     stage("contact revocation pending login verifies only the old address");
     await login(replacement.recipient, password, false);
+    requireContactFixtureReceipt(
+      rpc("contact_offline_prepare", { actor_handle: actor.actor_handle }),
+    );
     const pending = await login(actor.recipient, password);
     check(!sessions.some((row) => row.cookie === pending.cookie));
     contact(pending, actor);
@@ -640,8 +724,46 @@ export async function verifyContactRevocation({
       rpc("revocation_probe", { credential_handle: pendingHandle }),
       200,
     );
-    stage("contact revocation genuine captured email confirmation");
-    await confirm(first.page, verification);
+    stage("contact revocation prepare old SSO login transaction");
+    const clone = await makeContext();
+    await clone.addCookies(
+      pendingCookies.filter((item) =>
+        /^KEYCLOAK_(SESSION|IDENTITY)(?:_LEGACY)?$/.test(item.name),
+      ),
+    );
+    const begin = await clone.request.get(origin + "/api/auth/login", {
+      maxRedirects: 0,
+      timeout: 10000,
+    });
+    check(begin.status() === 302);
+    const authorization = validateLeaseAuthorization(uniqueLocation(begin));
+    const browserCookies = await clone.cookies(origin);
+    check(
+      browserCookies.filter(
+        (item) => item.name === "fc_login" && /^[a-f0-9]{64}$/.test(item.value),
+      ).length === 1,
+    );
+    check(!browserCookies.some((item) => item.name === "fc_session"));
+
+    stage(
+      "contact revocation preserve existing membership during confirmation",
+    );
+    requireContactFixtureReceipt(
+      rpc("contact_membership_begin", { actor_handle: actor.actor_handle }),
+    );
+    try {
+      stage("contact revocation genuine captured email confirmation");
+      await verifyContactRace({
+        clone,
+        authorization,
+        confirm: () => confirm(first.page, verification),
+        protectedRead: () => readCookieStatus(pending),
+      });
+    } finally {
+      requireContactFixtureReceipt(
+        rpc("contact_membership_finish", { actor_handle: actor.actor_handle }),
+      );
+    }
     check(invalidCallback === false);
     for (const row of sessions) {
       await cookieStatus(row, 401);

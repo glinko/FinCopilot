@@ -78,6 +78,8 @@ public final class OwnedRevocationTest {
         String realmId = REALM;
         String realmName = "fincopilot-dev";
         String instance = NONCE;
+        String subject = "owned-subject";
+        String offlineTarget;
         String fault;
         String fail = "";
         int rootsRemoved;
@@ -97,11 +99,12 @@ public final class OwnedRevocationTest {
             case "getId" -> realmId;
             case "getName" -> realmName;
             case "getAttribute" -> "fincopilot.capture.instance".equals(a[0]) ? instance
+                    : "fincopilot.capture.offlineSubject".equals(a[0]) ? offlineTarget
                     : OwnedRevocationFactory.FAULT_ATTRIBUTE.equals(a[0]) ? fault : null;
             default -> throw new AssertionError("Unexpected realm operation");
         });
         final UserModel user = proxy(UserModel.class, (p, m, a) -> {
-            if (m.getName().equals("getId")) return "owned-subject";
+            if (m.getName().equals("getId")) return subject;
             throw new AssertionError("No contact/credential access");
         });
         final KeycloakContext context = proxy(KeycloakContext.class, (p, m, a) -> switch (m.getName()) {
@@ -121,6 +124,16 @@ public final class OwnedRevocationTest {
         final UserSessionProvider sessions = proxy(UserSessionProvider.class, (p, m, a) -> {
             if (fail.equals(m.getName())) throw new AssertionError("private-marker");
             return switch (m.getName()) {
+                case "getUserSession" -> {
+                    check(a[0] == realm && "current".equals(a[1]));
+                    yield current;
+                }
+                case "createOfflineUserSession" -> {
+                    check(a[0] == current && offline.isEmpty());
+                    UserSessionModel created = userSession(current.getId(), true);
+                    offline.add(created);
+                    yield created;
+                }
                 case "getUserSessionsStream" -> new ArrayList<>(online).stream();
                 case "getOfflineUserSessionsStream" -> new ArrayList<>(offline).stream();
                 case "removeUserSession" -> {
@@ -594,6 +607,41 @@ public final class OwnedRevocationTest {
         }
     }
 
+    private static void offlineFixture() {
+        Fixture f = new Fixture();
+        f.subject = "e699d487-bfbf-4def-ba21-28e4ad92be93";
+        f.offline.clear();
+        Event login = f.event(EventType.LOGIN);
+        login.setSessionId("current");
+        login.setUserId(f.subject);
+        login.setClientId("fincopilot-bff");
+        f.offlineTarget = f.subject;
+        factory().create(f.session).onEvent(login); // overlap disabled
+        var owned = new OwnedRevocationFactory();
+        owned.init(configuration(Map.of("instance-id", NONCE, "realm-id", REALM,
+                "environment", "synthetic-owned", "refresh-overlap", NONCE)));
+        var listener = owned.create(f.session);
+        f.offlineTarget = null;
+        listener.onEvent(login);
+        f.offlineTarget = "other";
+        listener.onEvent(login);
+        f.offlineTarget = f.subject;
+        login.setClientId("other");
+        listener.onEvent(login);
+        login.setClientId("fincopilot-bff");
+        login.setError("failed");
+        listener.onEvent(login);
+        login.setError(null);
+        check(!f.sessionsInitialized && f.offline.isEmpty());
+        listener.onEvent(login);
+        listener.onEvent(login);
+        check(f.offline.size() == 1 && f.offline.get(0).isOffline());
+        f.offline.clear();
+        f.fail = "createOfflineUserSession";
+        f.rejected(() -> listener.onEvent(login));
+        check(f.offline.isEmpty());
+    }
+
     private static void refreshOverlap() throws InterruptedException {
         var probe = new OwnedRefreshOverlap();
         var existing = java.util.Set.of("first", "second");
@@ -620,6 +668,7 @@ public final class OwnedRevocationTest {
     }
 
     public static void main(String[] args) throws InterruptedException {
+        offlineFixture();
         refreshOverlap();
         contactNotice();
         nativeEvents();

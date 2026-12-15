@@ -203,3 +203,53 @@ def test_cookie_input_is_exact_opaque_fixed_length(value):
 def test_private_client_is_syntactically_valid_and_has_no_cli_effect_on_import():
     compile(FIXTURE.CLIENT, "<owned-credential-probe>", "exec")
     assert not hasattr(FIXTURE, "main")
+
+
+@pytest.mark.parametrize(
+    "fault", ["none", "expired", "restored", "outage", "lost", "different", "error"]
+)
+def test_restart_requires_same_identity_live_control_and_irreversible_denial(custody, fault):
+    store, wall, _, _ = custody
+    for _ in range(6):
+        store.snapshot(ACTOR, COOKIE, SUBJECT, USER)
+    store.retain_restart_pair()
+    assert len(store._records) == 2
+    old, current = store._records
+    if fault == "different":
+        row = store._records[current]
+        store._records[current] = (row[0], ACTOR, *row[2:])
+    old_token = store._records[old][0]
+    phases = []
+
+    def execute(command):
+        if command["op"] == "outage":
+            assert phases == ["down"] and command["token"] != old_token
+            status = 200 if fault == "outage" else 503
+        elif command["token"] == old_token:
+            status = 200 if phases and fault == "restored" else 401
+        else:
+            status = 401 if phases and fault == "lost" else 200
+        return {"ok": True, "bearer_status": status, "subject_matches": True, "expiry_valid": True}
+
+    def restart(callback):
+        phases.append("down")
+        result = callback()
+        if fault == "error":
+            raise RuntimeError("private")
+        if fault == "expired":
+            wall[0] = 1199
+        phases.append("up")
+        return result
+
+    store._execute = execute
+    if fault == "none":
+        assert store.verify_restart(restart) == {
+            "before": [401, 200],
+            "unavailable": 503,
+            "after": [401, 200],
+        }
+        assert phases == ["down", "up"]
+    else:
+        with pytest.raises(FIXTURE.RevocationFixtureError):
+            store.verify_restart(restart)
+    assert not store._records

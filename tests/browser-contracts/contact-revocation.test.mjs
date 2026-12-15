@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   nextContactCapture,
+  requireContactFixtureReceipt,
+  verifyContactRace,
   submitNativeContactAction,
   fillContactStepup,
   checkContactStepupPost,
@@ -30,6 +32,10 @@ const booleans = [
   "abandoned_form_unchanged",
   "pending_new_contact_login_denied",
   "pending_old_contact_login_valid",
+  "existing_membership_preserved",
+  "dormant_session_removed",
+  "concurrent_protected_request_checked",
+  "concurrent_old_sso_denied",
   "tampered_action_denied",
   "old_cookies_rejected",
   "old_bearers_rejected",
@@ -392,4 +398,122 @@ test("rollback retry reads only the one new capture following the consumed actio
     [[a], null],
   ])
     assert.throws(() => nextContactCapture(ids, consumed), error);
+});
+
+test("contact fixture receipts require exact positive evidence without private data", () => {
+  requireContactFixtureReceipt({ ok: true });
+  for (const value of [
+    null,
+    {},
+    { ok: 1 },
+    { ok: false },
+    { ok: true, recipient },
+  ])
+    assert.throws(() => requireContactFixtureReceipt(value), error);
+});
+
+function race({
+  authStatus = 302,
+  protectedStatus = 200,
+  exchangeStatus = 401,
+  sessionStatus = 401,
+  locationCount = 1,
+  wrongState = false,
+  loginHtml = '<form id="kc-form-login">',
+  sessionCookie = false,
+  confirmFails = false,
+} = {}) {
+  const state = "1".repeat(64);
+  const auth = authorization
+    .replace("owned-state", state)
+    .replace("owned-nonce", "2".repeat(64))
+    .replace("owned-challenge", "3".repeat(43));
+  const callback =
+    "http://localhost:13000/api/auth/callback?state=" +
+    (wrongState ? "4".repeat(64) : state) +
+    "&code=private&iss=" +
+    encodeURIComponent(issuer);
+  const seen = [];
+  const clone = {
+    cookies: async () => (sessionCookie ? [{ name: "fc_session" }] : []),
+    request: {
+      get: async (url, options) => {
+        assert.equal(options.maxRedirects, 0);
+        if (url === auth) {
+          seen.push("authorize");
+          return {
+            status: () => authStatus,
+            url: () => auth,
+            headersArray: () =>
+              Array.from({ length: locationCount }, () => ({
+                name: "Location",
+                value: callback,
+              })),
+            text: async () => loginHtml,
+          };
+        }
+        if (url === callback) {
+          seen.push("exchange");
+          return { status: () => exchangeStatus };
+        }
+        assert.equal(url, "http://localhost:13000/api/auth/session");
+        seen.push("session");
+        return { status: () => sessionStatus };
+      },
+    },
+  };
+  return {
+    seen,
+    run: () =>
+      verifyContactRace({
+        clone,
+        authorization: auth,
+        confirm: async () => {
+          await Promise.resolve();
+          seen.push("confirmation");
+          if (confirmFails) throw new Error("private");
+        },
+        protectedRead: async () => {
+          seen.push("protected");
+          return protectedStatus;
+        },
+      }),
+  };
+}
+
+test("concurrent SSO exchanges the captured code only after confirmation and checks the resulting session", async () => {
+  const pending = race();
+  await pending.run();
+  assert.deepEqual(pending.seen, [
+    "authorize",
+    "protected",
+    "confirmation",
+    "exchange",
+    "session",
+  ]);
+  const denied = race({ authStatus: 200, protectedStatus: 401 });
+  await denied.run();
+  assert.deepEqual(denied.seen, [
+    "authorize",
+    "protected",
+    "confirmation",
+    "session",
+  ]);
+});
+
+test("racing SSO rejects surviving access, ambiguous login, unavailable service or failed confirmation", async () => {
+  for (const options of [
+    { exchangeStatus: 302 },
+    { exchangeStatus: 503 },
+    { sessionStatus: 200 },
+    { sessionCookie: true },
+    { authStatus: 200, loginHtml: "private" },
+    { authStatus: 500 },
+    { protectedStatus: 503 },
+    { locationCount: 2 },
+    { locationCount: 0 },
+    { wrongState: true },
+    { confirmFails: true },
+  ])
+    await assert.rejects(race(options).run, error);
 });

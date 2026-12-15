@@ -119,8 +119,26 @@ def test_only_full_lifecycle_preflights_before_supervisor_and_browser():
             for stmt in node.body
         )
     ]
-    assert len(blocks) == 1
-    guard = blocks[0]
+    guard, recovery = sorted(blocks, key=lambda node: node.lineno)
+    assert ast.unparse(recovery.test) == "result.returncode == 0"
+    (lifecycle,) = [
+        node for node in ast.walk(main) if isinstance(node, ast.If) and recovery in node.body
+    ]
+    assert ast.unparse(lifecycle.test) == "email_lifecycle and (not customer_enrollment_only)"
+
+    def line(name):
+        (number,) = [
+            node.lineno
+            for node in ast.walk(recovery)
+            if isinstance(node, ast.Call) and ast.unparse(node.func) == name
+        ]
+        return number
+
+    assert (
+        line("capture.verify_restart")
+        < line("preflight_credential_revocation")
+        < line("browser_run")
+    )
     assert ast.unparse(guard.test) == "email_lifecycle and (not customer_enrollment_only)"
     (supervisor,) = [
         node.lineno

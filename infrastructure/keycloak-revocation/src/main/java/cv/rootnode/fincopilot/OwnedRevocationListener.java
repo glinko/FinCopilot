@@ -42,6 +42,10 @@ public final class OwnedRevocationListener implements EventListenerProvider {
     @Override public void onEvent(Event event) {
         if (event == null || event.getError() != null) return;
         EventType type = event.getType();
+        if (type == EventType.LOGIN && counters.overlap() != null
+                && realmId.equals(event.getRealmId()) && "fincopilot-bff".equals(event.getClientId())) {
+            seedOfflineFixture(event);
+        }
         if (type == EventType.REFRESH_TOKEN && counters.overlap() != null
                 && realmId.equals(event.getRealmId()) && ownedRealm(event.getRealmId()) != null) {
             counters.overlap().observe(event.getUserId(), event.getSessionId(), event.getClientId());
@@ -51,6 +55,35 @@ public final class OwnedRevocationListener implements EventListenerProvider {
                 && "password".equals(event.getDetails().get("credential_type"));
         if (credential || type == EventType.UPDATE_PASSWORD || type == EventType.UPDATE_EMAIL) {
             schedule(event.getRealmId(), event.getUserId(), type != EventType.UPDATE_EMAIL);
+        }
+    }
+
+    // CR-07 only. The private parent arms one disposable subject immediately
+    // before login. No client session, grant or token is created for this row.
+    private void seedOfflineFixture(Event event) {
+        try {
+            RealmModel realm = ownedRealm(event.getRealmId());
+            String target = realm.getAttribute("fincopilot.capture.offlineSubject");
+            if (target == null || !target.equals(event.getUserId()) || scheduled.contains(target)) return;
+            KeycloakTransactionManager transaction = session.getTransactionManager();
+            if (!target.matches("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+                    || !transaction.isActive() || transaction.getRollbackOnly()
+                    || event.getSessionId() == null || event.getSessionId().isBlank()) throw failure();
+            UserSessionProvider sessions = session.sessions();
+            UserSessionModel online = sessions.getUserSession(realm, event.getSessionId());
+            if (online == null || online.isOffline() || !event.getSessionId().equals(online.getId())
+                    || !realmId.equals(online.getRealm().getId())
+                    || !target.equals(online.getUser().getId())) throw failure();
+            try (var existing = sessions.getOfflineUserSessionsStream(realm, online.getUser())) {
+                if (existing.findAny().isPresent()) return;
+            }
+            UserSessionModel seeded = sessions.createOfflineUserSession(online);
+            if (seeded == null || !seeded.isOffline() || !online.getId().equals(seeded.getId())
+                    || !realmId.equals(seeded.getRealm().getId())
+                    || !target.equals(seeded.getUser().getId())) throw failure();
+        } catch (Throwable ignored) {
+            session.getTransactionManager().setRollbackOnly();
+            throw failure();
         }
     }
 
