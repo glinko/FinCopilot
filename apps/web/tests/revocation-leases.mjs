@@ -586,21 +586,8 @@ export async function prepareRevocationLeases({
             entries.every((entry) => !entry.invalid && entry.count === 1),
         );
         verificationStarted = true;
-        stage("credential revocation saved bearer before refresh");
-        validateLeaseProbe(
-          await rpc("lease_probe", { lease_handle: entries[0].handle }),
-          [401],
-        );
-        stage("credential revocation saved refresh outcome");
-        const refresh = validateLeaseOutcome(
-          await rpc("lease_refresh", { lease_handle: entries[0].handle }),
-        );
-        check(refresh === "invalid_grant" || refresh === "issued_api_denied");
-        stage("credential revocation saved bearer after refresh");
-        validateLeaseProbe(
-          await rpc("lease_probe", { lease_handle: entries[0].handle }),
-          refresh === "invalid_grant" ? [401] : [401, 401],
-        );
+        // Redeem the held code first. The private harness enforces the issuer
+        // window before and after exchange, independent of this diagnostic.
         stage(
           performance.now() - entries[1].receivedAt >= 30000
             ? "credential revocation held code outcome after window"
@@ -621,6 +608,21 @@ export async function prepareRevocationLeases({
             [401],
           );
         }
+        stage("credential revocation saved bearer before refresh");
+        validateLeaseProbe(
+          await rpc("lease_probe", { lease_handle: entries[0].handle }),
+          [401],
+        );
+        stage("credential revocation saved refresh outcome");
+        const refresh = validateLeaseOutcome(
+          await rpc("lease_refresh", { lease_handle: entries[0].handle }),
+        );
+        check(refresh === "invalid_grant" || refresh === "issued_api_denied");
+        stage("credential revocation saved bearer after refresh");
+        validateLeaseProbe(
+          await rpc("lease_probe", { lease_handle: entries[0].handle }),
+          refresh === "invalid_grant" ? [401] : [401, 401],
+        );
         stage("credential revocation final lease evidence");
         check(entries.every((entry) => !entry.invalid && entry.count === 1));
         return validateLeaseEvidence({

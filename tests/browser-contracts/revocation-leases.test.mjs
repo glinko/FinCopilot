@@ -966,7 +966,20 @@ test("issued-but-denied outcomes remain distinct and all newly issued unexpired 
       const f = fixture({ refresh, pending }),
         prepared = await prepareRevocationLeases(f.input);
       f.commit();
+      const before = f.calls.length;
       const result = await prepared.verifyAfterCommit();
+      assert.deepEqual(
+        f.calls.slice(before).map(({ op, value }) => [op, value.lease_handle]),
+        [
+          ["lease_finish", uuid(12)],
+          ...(pending.outcome === "issued_api_denied"
+            ? [["lease_probe", uuid(12)]]
+            : []),
+          ["lease_probe", uuid(11)],
+          ["lease_refresh", uuid(11)],
+          ["lease_probe", uuid(11)],
+        ],
+      );
       assert.equal(result.refresh_outcome, refresh.outcome);
       assert.equal(result.pending_code_outcome, pending.outcome);
       assert.equal(

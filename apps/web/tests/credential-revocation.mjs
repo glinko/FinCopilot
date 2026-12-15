@@ -863,6 +863,12 @@ export async function verifyCredentialRevocation({
       localUserId,
       "fresh_new",
     );
+    // The fresh login proves persistence and the expected local identity.
+    // Check the short-lived held code before any further browser round trips.
+    // Only the complete proof below can pass the recovery scenario.
+    const oldAuthorityLeases = validateLeaseEvidence(
+      await leases.verifyAfterCommit(),
+    );
     const tenants = await api(fresh.page, "/api/v1/tenants");
     check(tenants.status === 200 && tenants.data.items.length === 0);
     await login(actor.recipient, oldPassword, false, null, "rejected_old");
@@ -900,11 +906,6 @@ export async function verifyCredentialRevocation({
       );
     }
     await cookieStatus(other.context, origin, other.cookie, 200, other.id);
-    // Native new-password login, old-password denial, stable identity and every
-    // old cookie/bearer/SSO denial above must precede these sequential probes.
-    const oldAuthorityLeases = validateLeaseEvidence(
-      await leases.verifyAfterCommit(),
-    );
     const offlineGrantDenial = validateOfflineEvidence(
       await verifyRevocationOffline({
         context,
