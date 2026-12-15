@@ -123,6 +123,7 @@ def validate_command(value, *, email_lifecycle=False):
     }
     if email_lifecycle:
         fields["advance"] = {"actor_handle", "purpose"}
+        fields["observe_notice"] = {"actor_handle"}
         fields["revocation_snapshot"] = {"actor_handle", "cookie"}
         fields["revocation_probe"] = {"credential_handle"}
         fields["contact_identity"] = {"actor_handle", "cookie", "recipient_handle"}
@@ -969,6 +970,40 @@ class CaptureHarness:
             "no_host_ports": True,
         }
 
+    def _observe_notice(self, row, actor):
+        # The browser needs only a receipt. Keep any old-address mail, including
+        # unexpected action links, inside the private capture boundary.
+        binding = row["binding"]
+        if (
+            not self._email_lifecycle
+            or binding["purpose"] != "security_notice"
+            or binding["run_id"] != self._run
+            or binding["actor_id"] != actor
+            or row["recipient"] not in self._capture_aliases
+        ):
+            deny()
+        payload = {"authority": self._authority, "binding": binding}
+        status = self._control({"op": "status", **payload})
+        if set(status) != {"ok", "request_ids"} or status["ok"] is not True:
+            deny()
+        ids = status["request_ids"]
+        if type(ids) is not list or len(ids) > 1:
+            deny()
+        if not ids:
+            return {"ok": True, "notice": "not_observed"}
+        _uuid(ids[0])
+        message = self._control({"op": "read", **payload, "request_id": ids[0], "consume": True})
+        if (
+            set(message) != {"ok", "request_id", "recipient", "content"}
+            or message["ok"] is not True
+            or message["request_id"] != ids[0]
+            or message["recipient"] != row["recipient"]
+            or type(message["content"]) is not str
+            or not 1 <= len(message["content"]) <= 65536
+        ):
+            deny()
+        return {"ok": True, "notice": "captured_unclassified"}
+
     def dispatch(self, command):
         try:
             command = validate_command(command, email_lifecycle=self._email_lifecycle)
@@ -1072,6 +1107,10 @@ class CaptureHarness:
                 )
             binding = row["binding"]
             payload = {"authority": self._authority, "binding": binding}
+            if op == "observe_notice":
+                return self._observe_notice(row, command["actor_handle"])
+            if op in {"captures", "read"} and binding["purpose"] == "security_notice":
+                deny()
             if op == "register":
                 if command["purpose"] != binding["purpose"]:
                     deny()

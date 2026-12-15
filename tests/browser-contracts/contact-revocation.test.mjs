@@ -5,6 +5,7 @@ import {
   updateEmailAuthorization,
   validateContactEvidence,
   validateContactIdentity,
+  validateNoticeReceipt,
 } from "../../apps/web/tests/contact-revocation.mjs";
 
 const issuer = "http://localhost:18080/realms/fincopilot-dev";
@@ -250,6 +251,24 @@ test("captured delivery alone, failed closure and unrelated-subject damage canno
       () => validateContactEvidence({ ...proof(), ...change }),
       error,
     );
+});
+
+test("old-contact observation rejects mail content, identifiers and delivery claims", () => {
+  for (const notice of ["not_observed", "captured_unclassified"]) {
+    const receipt = { ok: true, notice };
+    assert.equal(validateNoticeReceipt(receipt), notice);
+    for (const extra of [
+      { notice: "delivered" },
+      { ok: 1 },
+      { content: "private" },
+      { recipient },
+      { request_id: "private" },
+    ])
+      assert.throws(
+        () => validateNoticeReceipt({ ...receipt, ...extra }),
+        error,
+      );
+  }
 });
 
 test("contact evidence remains a closed subset and never invents a notice or remaining CR success", () => {

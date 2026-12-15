@@ -269,6 +269,7 @@ def owner_flow(monkeypatch, enabled):
         stale=False,
         wrong_guard=False,
         states={},
+        receipts={},
         rows=[
             (
                 UUID(uid(40)),
@@ -384,6 +385,7 @@ def owner_flow(monkeypatch, enabled):
             "created": int(run == UUID(uid(51))),
             "issues": 0,
             "available_pages_exhausted": True,
+            **flow.receipts.get(run, {}),
         }
 
     async def commit(actual_context, scope, rows, retrieved):
@@ -509,6 +511,72 @@ async def test_explicit_second_read_uses_second_fixed_key_and_preserves_private_
         assert not (await client.get(MODULE.PREFIX + "/status")).json()[
             "canonical_second_read_unchanged"
         ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "partial",
+    [{"issues": 1}, {"pages": 0}, {"available_pages_exhausted": False}, {"accepted": 0}],
+)
+async def test_incomplete_first_receipt_is_visible_but_cannot_authorize_replay(owner_flow, partial):
+    flow = owner_flow
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 200
+        flow.states[UUID(uid(51))] = "complete"
+        flow.receipts[UUID(uid(51))] = partial
+        status = (await client.get(MODULE.PREFIX + "/status")).json()
+        assert status["canonical_count"] == 1
+        assert partial.items() <= status["runs"][0].items()
+        assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 409
+        assert flow.calls.count("provider_read") == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "replay",
+    [{"accepted": 1}, {"accepted": 3}, {"issues": 1}, {"available_pages_exhausted": False}],
+)
+async def test_retained_history_cannot_mask_different_replay_coverage(owner_flow, replay):
+    flow = owner_flow
+    flow.rows.append((UUID(uid(41)), *flow.rows[0][1:]))
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 200
+        flow.states[UUID(uid(51))] = "complete"
+        flow.receipts[UUID(uid(51))] = {"accepted": 2, "created": 2}
+        assert (await client.get(MODULE.PREFIX + "/status")).json()["canonical_count"] == 2
+        assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 200
+        flow.states[UUID(uid(52))] = "complete"
+        flow.receipts[UUID(uid(52))] = {"accepted": 2, **replay}
+        status = (await client.get(MODULE.PREFIX + "/status")).json()
+        assert status["canonical_count"] == 2
+        assert not status["canonical_second_read_unchanged"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("before_action", [True, False])
+async def test_first_receipt_must_still_match_the_original_baseline(owner_flow, before_action):
+    flow = owner_flow
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 200
+        flow.states[UUID(uid(51))] = "complete"
+        assert (await client.get(MODULE.PREFIX + "/status")).status_code == 200
+        if before_action:
+            flow.receipts[UUID(uid(51))] = {"available_pages_exhausted": False}
+            assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 409
+            assert flow.calls.count("provider_read") == 1
+        else:
+            assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 200
+            flow.states[UUID(uid(52))] = "complete"
+            for run in flow.states:
+                flow.receipts[run] = {"accepted": 2}
+            status = (await client.get(MODULE.PREFIX + "/status")).json()
+            assert not status["canonical_second_read_unchanged"]
 
 
 @pytest.mark.asyncio

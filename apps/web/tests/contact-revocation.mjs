@@ -49,6 +49,16 @@ const check = (value) => {
   if (!value) throw failure();
 };
 
+export function validateNoticeReceipt(value) {
+  check(
+    value &&
+      Object.keys(value).sort().join(",") === "notice,ok" &&
+      value.ok === true &&
+      ["not_observed", "captured_unclassified"].includes(value.notice),
+  );
+  return value.notice;
+}
+
 export function updateEmailAuthorization(value) {
   try {
     const url = new URL(validateLifecycleContinuation(value));
@@ -527,27 +537,9 @@ export async function verifyContactRevocation({
     await cookieStatus(fresh, 200);
     contact(fresh, replacement);
     state();
-    const notices = rpc("captures", { actor_handle: actor.actor_handle });
-    check(
-      Array.isArray(notices.request_ids) &&
-        notices.request_ids.length <= 1 &&
-        notices.request_ids.every((value) => UUID.test(value)),
+    const notice = validateNoticeReceipt(
+      rpc("observe_notice", { actor_handle: actor.actor_handle }),
     );
-    let notice = "not_observed";
-    if (notices.request_ids.length === 1) {
-      const content = rpc("read", {
-        actor_handle: actor.actor_handle,
-        request_id: notices.request_ids[0],
-        consume: true,
-      });
-      check(
-        content.recipient === actor.recipient &&
-          typeof content.content === "string" &&
-          content.content.length > 0 &&
-          content.content.length <= 65536,
-      );
-      notice = "captured_unclassified";
-    }
     proof = validateContactEvidence({
       passed: true,
       scope: "owned-L1-contact-revocation-subset",

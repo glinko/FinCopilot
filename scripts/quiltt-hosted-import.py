@@ -408,6 +408,23 @@ async def execute_import(control_path, expected_nonce, run_id):
             engine.dispose()
 
 
+def complete_receipt(state):
+    """Return the counters for a nonempty read of all available provider pages."""
+    if (
+        state["stage"] == "complete"
+        and state["available_pages_exhausted"] is True
+        and all(
+            type(state[key]) is int and 0 <= state[key] <= MAX_ROWS
+            for key in ("pages", "accepted", "created", "issues")
+        )
+        and state["pages"] > 0
+        and state["accepted"] > 0
+        and state["issues"] == 0
+    ):
+        return state["pages"], state["accepted"], state["created"]
+    return None
+
+
 class HostedImport:
     def __init__(self, app, control_path, nonce):
         self.app, self.path, self.nonce = app, Path(control_path), nonce
@@ -522,9 +539,8 @@ class HostedImport:
                     return {"phase": "already_scheduled", "pass": pass_number}
                 if pass_number == 2:
                     require(self._baseline is not None and 1 in self._runs)
-                    require(
-                        (await initial_sync.status(context, self._runs[1]))["stage"] == "complete"
-                    )
+                    first = await initial_sync.status(context, self._runs[1])
+                    require(complete_receipt(first) == self._baseline[2])
                 self._actions[pass_number] = "unknown"
                 # Durable acquisition fence: a previous API process may have
                 # committed schedule but lost its balance outcome. Never reacquire.
@@ -658,28 +674,28 @@ class HostedImport:
                 ).digest()
                 first = next((row for row in results if row["pass"] == 1), None)
                 second = next((row for row in results if row["pass"] == 2), None)
+                receipt = complete_receipt(first) if first else None
                 # The worker can finish after its schedule commits even when the
                 # separate balance read failed. Keep those runs visible for
                 # reconciliation, but never use them as successful import evidence.
                 if (
-                    first
+                    receipt is not None
+                    and rows
                     and self._actions.get(1) == "scheduled"
-                    and first["stage"] == "complete"
                     and self._baseline is None
                     and second is None
                 ):
-                    self._baseline = fingerprint, len(rows)
+                    self._baseline = fingerprint, len(rows), receipt
+                # Omitted source rows leave history intact. An unchanged local
+                # fingerprint alone therefore cannot establish a full replay.
                 unchanged = bool(
-                    second
+                    receipt is not None
+                    and self._baseline == (fingerprint, len(rows), receipt)
+                    and second
                     and self._actions.get(2) == "scheduled"
-                    and second["stage"] == "complete"
-                    and self._baseline == (fingerprint, len(rows))
-                    and len(rows) > 0
+                    and complete_receipt(second) is not None
                     and second["created"] == 0
-                    and second["accepted"] > 0
-                    and second["issues"] == 0
-                    and second["pages"] > 0
-                    and second["available_pages_exhausted"]
+                    and second["accepted"] == first["accepted"]
                 )
                 return {
                     "phase": "observed",

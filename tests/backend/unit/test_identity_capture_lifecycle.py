@@ -205,7 +205,7 @@ def test_harness_transition_is_defaultoff_and_rejects_caller_selected_recipient(
             HARNESS.validate_command({**value, **extra}, email_lifecycle=True)
 
 
-def test_harness_mints_transition_privately_and_only_publishes_success(tmp_path):
+def lifecycle_harness(tmp_path):
     current = HARNESS.CaptureHarness(
         root=ROOT,
         private=tmp_path,
@@ -222,6 +222,11 @@ def test_harness_mints_transition_privately_and_only_publishes_success(tmp_path)
     )
     current._guard = lambda: None
     current._started = True
+    return current
+
+
+def test_harness_mints_transition_privately_and_only_publishes_success(tmp_path):
+    current = lifecycle_harness(tmp_path)
     old = binding(config()).model_dump(mode="json")
     actor = str(uuid4())
     row = {"binding": old, "recipient": "owned-lifecycle@example.invalid"}
@@ -250,6 +255,72 @@ def test_harness_mints_transition_privately_and_only_publishes_success(tmp_path)
         == DENIED
     )
     assert row["binding"] is before
+
+
+def test_old_address_mail_is_consumed_privately_once_without_returning_content(tmp_path):
+    current = lifecycle_harness(tmp_path)
+    protocol, cfg, original, _ = configured()
+    alias = asyncio.run(register(protocol, cfg, original))
+    recovery = next_action(original)
+    notice = next_action(recovery, "security_notice")
+    for previous, target in ((original, recovery), (recovery, notice)):
+        assert asyncio.run(advance(protocol, cfg, previous, target)) == {"ok": True}
+    actor = str(original.actor_id)
+    current._run = str(original.run_id)
+    current._authority = cfg.authority.get_secret_value()
+    current._capture_aliases.add(alias)
+    current._actors[actor] = {"binding": notice.model_dump(mode="json"), "recipient": alias}
+    current._control = lambda value: asyncio.run(protocol.control_command(value))
+    observe = {"op": "observe_notice", "actor_handle": actor}
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        HARNESS.validate_command(observe)
+    assert current.dispatch(observe) == {"ok": True, "notice": "not_observed"}
+    asyncio.run(smtp(protocol, envelope(cfg, alias)))
+    (request_id,) = asyncio.run(ids(protocol, cfg, notice))
+    for value in (
+        {**observe, "request_id": request_id},
+        {**observe, "recipient": alias},
+        {**observe, "op": "captures"},
+        {**observe, "op": "read", "request_id": request_id, "consume": False},
+    ):
+        assert current.dispatch(value) == DENIED
+    assert current.dispatch(observe) == {"ok": True, "notice": "captured_unclassified"}
+    assert current.dispatch(observe) == DENIED
+
+
+def test_notice_denies_wrong_scope_or_ambiguous_and_mismatched_receipts(tmp_path):
+    current = lifecycle_harness(tmp_path)
+    actor, request_id = str(uuid4()), str(uuid4())
+    alias = "owned-lifecycle@example.invalid"
+    row = binding(config(), purpose="security_notice").model_dump(mode="json")
+    current._actors[actor] = {"binding": row, "recipient": alias}
+    observe = {"op": "observe_notice", "actor_handle": actor}
+    calls = []
+    current._control = lambda payload: calls.append(payload) or DENIED
+    assert current.dispatch(observe) == DENIED
+    current._run = row["run_id"]
+    current._capture_aliases.add(alias)
+    assert current.dispatch(observe) == DENIED
+    row["actor_id"] = actor
+    row["purpose"] = "contact_change"
+    assert current.dispatch(observe) == DENIED
+    assert not calls
+    row["purpose"] = "security_notice"
+    status = {"ok": True, "request_ids": [request_id]}
+    message = {"ok": True, "request_id": request_id, "recipient": alias, "content": "private"}
+    for override in (
+        {"recipient": "other@example.invalid"},
+        {"request_id": str(uuid4())},
+        {"content": ""},
+        {"content": "a" * 65537},
+        {"ok": 1},
+        {"unexpected": True},
+    ):
+        replies = iter([status, {**message, **override}])
+        current._control = lambda _, source=replies: next(source)
+        assert current.dispatch(observe) == DENIED
+    current._control = lambda _: {"ok": True, "request_ids": [request_id, str(uuid4())]}
+    assert current.dispatch(observe) == DENIED
 
 
 def native_probe_summary():
