@@ -1460,3 +1460,13 @@ The unchanged financial DDL/ACL fingerprint oracles now recognize0059 as an
 additive unrelated head; their body/hash assertions are preserved. Actual clean,
 upgrade/restore, restricted-role execution and hosted connection/import evidence
 for this revised source remain pending.
+
+Frozen core ece6e912bd0d3587f90b426debf9735456a9f1bc and the dedicated orchestration
+unit follow-up pass root combined247 Python cases/283subtests, with3 existing
+Windows POSIX-only skips. The20 new status units plus12 existing lifecycle units
+exercise actual metering context, separate source transactions, exact remote
+identity/inventory/origin, unknown/null, pre-read and post-read authority loss,
+false CAS and pre-commit proof change. API schema export matches the unchanged
+generated client; six connection-panel tests, ESLint/type and Linux-targeted
+MyPy pass. Independent core review closes the concrete hidden-scope source
+finding, while retaining actual PostgreSQL as mandatory pending evidence.

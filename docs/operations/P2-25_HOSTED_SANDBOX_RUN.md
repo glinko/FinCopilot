@@ -262,7 +262,23 @@ The earlier active-run1/run2 handoffs above are historical. Managed runs5/6/9/11
 
 Prepare one fresh source-pinned fixture under the existing resource lock. Genuine browser registration/login → fixed enroll → UI-created one Owner workspace → durable arm must precede acquisition. Complete preparation first, then perform a fresh normal login as the same canonical actor immediately before opening one Quiltt attempt. The300-second BFF and connector attempt lifetimes are unchanged. An issued attempt is nonce/session-generation bound: re-login is not an attempt-resume mechanism. Unknown acquisition requires owned reconciliation/cleanup before another Profile.
 
-After successful hosted exit, verified PLAID inventory and normal account discovery, the fixed no-argument `prepare_import` operator command creates one immutable UID10001/mode0600 descriptor. Only then open `/api/__owned/p225/import` in the same genuine selected-tenant browser. This page is explicitly an isolated test carrier, not the product import UI. Click **Import Sandbox transactions**, execute the fixed `execute_import` operator command, then click **Check import status** after completion. Inspect actual authorized account/history/balance UI. The first completed status establishes the private source fingerprint. Click **Read the same Sandbox source again**, execute the fixed command again, and verify the second status reports unchanged canonical records and zero newly created transactions. No identity/source/run selector is accepted from the browser body. A fresh login after completed connection/discovery may re-establish ordinary current access as the same actor; it cannot revive an expired connector attempt.
+After successful hosted exit, verified PLAID inventory and normal account discovery,
+open **Connections** and explicitly **Check provider status** on the owned source.
+Require an actual current acquisition-enabled observation; unknown/disconnected
+remains closed. Checking reads server-only metadata and never requests a bank
+refresh or substitutes a SQL-written status. Do not use manual `SYNCED` as setup.
+Only then the fixed no-argument `prepare_import` operator command creates one
+immutable UID10001/mode0600 descriptor. Open `/api/__owned/p225/import` in the
+same genuine selected-tenant browser. This page is explicitly an isolated test
+carrier, not the product import UI. Click **Import Sandbox transactions**, execute
+the fixed `execute_import` operator command, then click **Check import status**
+after completion. Inspect actual authorized account/history/balance UI. The first
+completed status establishes the private source fingerprint. Click **Read the same
+Sandbox source again**, execute the fixed command again, and verify the second
+status reports unchanged canonical records and zero newly created transactions.
+No identity/source/run selector is accepted from the browser body. A fresh login
+after completed connection/discovery may re-establish ordinary current access as
+the same actor; it cannot revive an expired connector attempt.
 
 Owner requests use the existing authenticated BFF/current tenant/Origin-CSRF/session-generation and Owner proof for scheduling and balance prepare/fetch/current commit. Transactions use the real restricted fincopilot_worker login and existing canonical execute_page/runtime readers. There is no broker, Celery delivery or hosted-webhook claim from this direct DB executor. The separate mandatory broker regression remains separate evidence. An exact durable fixed-request sync_run fences uncertain acquisition after process loss; recovery is cleanup-only and never reactivates this interface.
 

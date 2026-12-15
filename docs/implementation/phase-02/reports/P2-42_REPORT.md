@@ -419,3 +419,20 @@ the next candidate will require an actual native first-hop response and its exac
 validated Location before stopping navigation. It cannot fabricate a code, follow
 an uncertain redirect, extend expiry or count an API-rejected login as revocation.
 The repair and its actual source-bound result remain pending at this checkpoint.
+
+At547b8450c74213842053a1be6de24bfcab1376d8 the actual first-hop repair run
+returns1 after396.69s. It passes genuine pre-change code-lease setup/exchange,
+native reset submission and the required fresh new-password login with stable
+identity/no implicit tenant, then fails in the expected old-password-rejection
+carrier branch (lastHTTP200). This establishes the preceding persistence proof;
+it does not establish whether the old password was accepted or rejected, since
+the branch's old template selector misses the pinned v2 field-error contract.
+The [pinned login template](https://raw.githubusercontent.com/keycloak/keycloak/26.8.2/themes/src/main/resources/theme/keycloak.v2/login/login.ftl)
+uses a username field error, rendered by [field.ftl](https://raw.githubusercontent.com/keycloak/keycloak/26.8.2/themes/src/main/resources/theme/keycloak.v2/login/field.ftl)
+as an input-error-username element. A compatible visible-marker wait/diagnostic
+is the next candidate, retaining actual POST/status/issuer/form and denied BFF
+session requirements. No native pass for this next candidate is claimed.
+
+Issuer diagnostic count0/stage none still proves only no recorded listener
+failure. All12 admission fields pass again with whole run false; capture/log
+checks and exact owned-resource cleanup pass. The shared portal remains unchanged.
