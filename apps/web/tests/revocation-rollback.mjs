@@ -5,6 +5,8 @@ import {
   validateLifecycleFormAction,
 } from "./identity-capture.mjs";
 
+import { nativeRevocationLogin } from "./credential-revocation.mjs";
+
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const fail = () => new Error("Owned credential rollback check failed");
 const check = (value) => {
@@ -145,6 +147,31 @@ export async function submitRollbackPasswordAction(page, password) {
   }
 }
 
+export async function requirePasswordPolicyError(page, status) {
+  try {
+    check(status === 200);
+    const form = page.locator("#kc-passwd-update-form");
+    const errors = page.locator(
+      "#input-error-password:visible, #input-error-password-new:visible, #input-error-password-confirm:visible, #kc-error-message:visible",
+    );
+    await errors.first().waitFor({ state: "visible", timeout: 15000 });
+    const url = new URL(page.url());
+    check(
+      url.origin === "http://localhost:18080" &&
+        !url.username &&
+        !url.password &&
+        !url.hash,
+    );
+    check(
+      (await form.count()) === 1 &&
+        (await form.isVisible()) === true &&
+        (await errors.count()) > 0,
+    );
+  } catch {
+    throw fail();
+  }
+}
+
 export function validateRollbackEvidence(value) {
   check(
     value &&
@@ -221,40 +248,23 @@ export async function verifyRevocationRollback({
     expected = true,
     expectedIdentity = null,
   ) => {
-    const c = await makeContext(),
-      page = await c.newPage();
-    await page.goto(origin + "/api/auth/login");
-    const form = page.locator("#kc-form-login");
-    check((await form.count()) === 1);
-    validateLifecycleFormAction(
-      await form.getAttribute("action"),
-      "authenticate",
-    );
-    await fillCredentialFields(page, { username, password: secret });
-    await page.locator("#kc-login").click();
-    if (!expected) {
-      check(
-        new URL(page.url()).origin === issuer &&
-          (await form.count()) === 1 &&
-          (await page.locator("#input-error, #kc-error-message").count()) > 0,
-      );
-      const app = await c.newPage();
-      await app.goto(origin + "/login");
-      check((await api(app, "/api/auth/session")).status === 401);
-      return null;
-    }
-    await page.waitForURL(origin + "/today", { timeout: 15000 });
-    const response = await api(page, "/api/auth/session");
-    check(response.status === 200 && UUID.test(response.data.user.id));
+    const result = await nativeRevocationLogin({
+      makeContext,
+      api,
+      origin,
+      issuer,
+      username,
+      password: secret,
+      expected,
+      expectedIdentity,
+      stage,
+      label: expected ? "rollback_valid" : "rollback_rejected",
+    });
     if (expectedIdentity !== null) {
-      check(
-        response.data.user.id === expectedIdentity &&
-          response.data.active_tenant === null,
-      );
-      const tenants = await api(page, "/api/v1/tenants");
+      const tenants = await api(result.page, "/api/v1/tenants");
       check(tenants.status === 200 && tenants.data.items.length === 0);
     }
-    return { page, id: response.data.user.id };
+    return result;
   };
   const stable = () => {
     const value = readState();
@@ -287,15 +297,14 @@ export async function verifyRevocationRollback({
     stage("credential rollback native short password policy rejection");
     const rejected = await prepare(),
       beforeRejected = policy("observe");
-    await submitRollbackPasswordAction(rejected, "x");
-    check(
-      (await rejected.locator("#kc-passwd-update-form").count()) === 1 &&
-        (await rejected
-          .locator(
-            "#input-error-password, #input-error-password-new, #input-error-password-confirm, #kc-error-message",
-          )
-          .count()) > 0,
+    stage("credential rollback submit short password");
+    const rejection = await submitRollbackPasswordAction(rejected, "x");
+    stage(
+      "credential rollback short password rejection HTTP" +
+        rejection.native_status,
     );
+    await requirePasswordPolicyError(rejected, rejection.native_status);
+    stage("credential rollback unchanged counters after rejection");
     validateRollbackCounterDelta(beforeRejected, policy("observe"));
     await login(actor.recipient, password, true, localUserId);
     await login(actor.recipient, "x", false);

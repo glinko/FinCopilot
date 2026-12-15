@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   beginNativePasswordAia,
+  requirePasswordPolicyError,
   submitRollbackPasswordAction,
   validateRollbackCounterDelta,
   validateRollbackEvidence,
@@ -389,4 +390,42 @@ test("a rollback-subset receipt cannot hide its pending native scenarios or acce
       () => validateRollbackEvidence({ ...evidence, ...change }),
       failure,
     );
+});
+
+test("short-password rejection requires a rendered issuer error and the update form", async () => {
+  const fixture = ({
+    url = issuer,
+    status = 200,
+    visible = true,
+    count = 1,
+    errors = 1,
+    timeout = false,
+  } = {}) =>
+    requirePasswordPolicyError(
+      {
+        url: () => url,
+        locator: (selector) =>
+          selector === "#kc-passwd-update-form"
+            ? { count: async () => count, isVisible: async () => visible }
+            : {
+                first: () => ({
+                  waitFor: async () => {
+                    if (timeout) throw Error("private");
+                  },
+                }),
+                count: async () => errors,
+              },
+      },
+      status,
+    );
+  await fixture();
+  for (const change of [
+    { url: origin },
+    { status: 500 },
+    { visible: false },
+    { count: 2 },
+    { errors: 0 },
+    { timeout: true },
+  ])
+    await assert.rejects(() => fixture(change), failure);
 });

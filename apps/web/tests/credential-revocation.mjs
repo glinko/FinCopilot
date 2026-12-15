@@ -182,6 +182,8 @@ export async function nativeRevocationLogin({
         "unrelated",
         "fresh_new",
         "rejected_old",
+        "rollback_valid",
+        "rollback_rejected",
       ].includes(label),
     );
     const mark = (detail) =>
