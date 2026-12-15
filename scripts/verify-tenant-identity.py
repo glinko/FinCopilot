@@ -723,6 +723,14 @@ def validated_email_lifecycle_summary(value):
     return value
 
 
+def browser_suite_timeout(capture_delivery, email_lifecycle, customer_enrollment_only):
+    # Only the combined recovery, rollback and contact suite includes all
+    # sequential issuer checks. Individual browser, SQL and issuer limits stay fixed.
+    if email_lifecycle and not customer_enrollment_only:
+        return 900
+    return 600 if capture_delivery else 360
+
+
 def configure_email_lifecycle_realm(realm):
     """Keep the pinned native email-before-password order in this owned fixture."""
     realm["resetPasswordAllowed"] = True
@@ -2027,9 +2035,9 @@ print('ok')
                 input=json.dumps(payload),
                 text=True,
                 capture_output=True,
-                # Additional real Business/Unified activation and presentation
-                # cutover/parity flows; SQL and per-request deadlines stay fixed.
-                timeout=600 if capture_delivery else 360,
+                timeout=browser_suite_timeout(
+                    capture_delivery, email_lifecycle, customer_enrollment_only
+                ),
             )
             if result.returncode:
                 # Closed diagnostic categories and static SQL function names;

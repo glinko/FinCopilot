@@ -125,6 +125,15 @@ class CustomerEnrollmentMode(unittest.TestCase):
             exec(compile(ast.Module(body=[guard], type_ignores=[]), str(SOURCE), "exec"), namespace)
         return main, recover, lock
 
+    def test_only_full_email_suite_gets_the_combined_browser_budget(self):
+        for capture, lifecycle, narrow, seconds in (
+            (False, False, False, 360),
+            (True, False, False, 600),
+            (True, True, True, 600),
+            (True, True, False, 900),
+        ):
+            self.assertEqual(IDENTITY.browser_suite_timeout(capture, lifecycle, narrow), seconds)
+
     def test_cli_conflicts_fail_before_even_accessing_the_resource_lock(self):
         class NoResources:
             @property
