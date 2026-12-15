@@ -1473,3 +1473,65 @@ false CAS and pre-commit proof change. API schema export matches the unchanged
 generated client; six connection-panel tests, ESLint/type and Linux-targeted
 MyPy pass. Independent core review closes the concrete hidden-scope source
 finding, while retaining actual PostgreSQL as mandatory pending evidence.
+
+### Actual producer, migration and restore verification at39f1a3f
+
+At39f1a3f269c8831de39e2a082a14d26619f6decd, actual command
+`.venv/bin/python scripts/verify-backend.py --isolated-only --quiltt-origin-checks --evidence-dir /srv/fincopilot/deployment-records/p225-status-39f1a3f-r1-origin`
+returns0:109passed/zero skips in121.56s (whole stage396.44s). The strict
+sanitized inventory contains all39 mandatory origin identities. Actual restricted
+PostgreSQL exercises the genuine Owner status endpoint, metadata-read consent
+revocation/disconnect races, and the RLS-hidden second-scope negative. Serving
+the authenticated helper HTML/JavaScript and canonical import/replay use real
+database state; upstream HTTP responses in this profile remain controlled test
+responses, not hosted-provider proof.
+
+The same source command with `--migration-checks --evidence-dir
+/srv/fincopilot/deployment-records/p225-status-39f1a3f-r1-migrations` returns0
+(284.05s whole stage). Clean creation, demo recovery and privacy restore each
+pass their actual case. Protected nonempty0006 dump/restore then0059
+upgrade/idempotent replay preserves stable IDs, source facts, history, nullable
+values, exact currency totals and RLS/ACL. Membership/management/presentation
+and privacy restore checks pass. Stopped-database readiness503/liveness200 and
+owned resource cleanup pass. Protected status receipt
+`p225-status-39f1a3f-r1.status.json` records both stage exits0/complete true.
+
+Laterd762cf77aaac1f2b2841bb766acb0372153b9264 changes only P2-42 browser test
+helpers/tests and these execution reports relative to39f1a3f. The actual database
+evidence remains pinned to39f1a3f; it is not renamed as an exact later-source run.
+
+### Owned hosted run12 atd762cf7: gateway verified, bank flow expired, clean
+
+The first startup refuses insufficient free disk before creating synthetic.env,
+containers or an upstream Profile (1895MiB, unchanged2GiB floor). Read-only
+inventory confirms the same prepared intake and no resources. Under the existing
+verification and review-operation locks, two exact unused/unshared/immutable
+leaf build-cache records are removed; a mutable candidate is preserved. A prior
+targeted parent-cache attempt removes nothing and is not counted. Free disk is
+2264MiB afterwards; image/container/volume inventories remain identical at the
+asserted checkpoints. No image, volume, data, backup, runtime or threshold is
+changed. Only that same source-pinned prepared intake is retried, with no extra
+nonce, Profile or credential intake. Private cache receipts preserve details.
+
+Sequential startup passes. Real loopback web/login return200 and the fixture
+helper returns401 before authentication, confirming the exact-prefix gateway
+repair rather than the previous Next404. Genuine captured synthetic signup,
+ordinary SSO, explicit tenant admission and one empty Personal workspace pass.
+No demo is activated. The explicitly authorized Plaid-through-Quiltt flow loads
+with the reviewed SDK integrity pair and reaches the real Plaid Sandbox bank
+selection. While searching First Platypus Bank, the unchanged300-second session
+expires and the application returns its login page. There is no verified bank
+callback/account discovery, import descriptor, import action or replay in run12.
+The attempt/session is not renewed or extended. This is failed hosted evidence,
+not a successful provider test or a diagnosed import failure.
+
+Owned cleanup retains pending after one DELETE attempt. A separate exact-Profile
+GET verifies Sandbox and404. Subsequent cleanup returns clean/exit0 without
+repeating DELETE; the mutation's original HTTP outcome is not inferred. The
+exact run directory and owned containers are absent, only the owned incognito
+window/tunnel are closed, and all six permanent review services remain healthy.
+Source status/migration tests above pass independently; a fresh bounded hosted
+flow still must complete bank selection, real status observation, nonempty
+canonical import and unchanged second read before P2-25 closure. Direct Plaid,
+load tests, feature-to-main merge and permanent deployment remain outside this
+checkpoint.

@@ -246,3 +246,23 @@ unauthenticated/foreign actor denials and zero provider calls when serving the
 page; only upstream acquisition responses are mocked. The managed500 cause is
 still unproven. A fixture-only exact-prefix gateway overlay repairs the confirmed
 routing gap without modifying the product gateway, ports, networks or authority.
+
+At39f1a3f, the actual revised producer profile passes109 PostgreSQL cases/zero
+skips, including all39 mandatory origin identities and the RLS-hidden secondary
+scope case. The same source passes clean/recovery/privacy restore and protected
+nonempty0006→0059 upgrade/replay, exact facts/history/currency/RLS/ACL, stopped-DB
+readiness503/liveness200 and owned cleanup. Commands and pinned private status
+receipt are recorded in P2-25_REPORT.md. These are controlled upstream responses,
+not a hosted banking pass.
+
+Owned run12 atd762cf7 confirms the new gateway returns unauthenticated helper401,
+genuine signup/admission/empty workspace and actual Plaid Sandbox modal/bank
+selection. Its unchanged300-second session expires before the bank callback;
+no import/replay is claimed. A pre-resource disk refusal was resolved by removing
+only two exact unused immutable leaf cache records under both operation locks;
+the same prepared intake was retried and image/container/volume inventories were
+preserved. One bounded upstream deletion is reconciled with exact Sandbox GET404;
+cleanup exits0, exact resources/window/tunnel are gone and six shared review
+services remain healthy. P2-25 and full P2-42 remain in progress. The revised
+native credential-rejection-marker probe atd762cf7 is running separately, not
+reported as passed. No permanent deployment or main merge is authorized here.
