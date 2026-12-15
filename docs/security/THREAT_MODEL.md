@@ -490,3 +490,20 @@ subject selector grants no client offline authority. The private probe
 process is scoped to the contact stage to avoid overlapping enrollment
 memory. On failed sibling startup, cleanup still requires project and
 exact inbox ownership. The shared portal has no approval for these hooks.
+
+### P2-43 synthetic phone verifier
+
+The dedicated issuer accepts two fixed fixture destinations. A recycled
+number cannot replace an existing password or independent recovery key.
+No email alias or membership is inferred. Login requires password and
+a fresh bound code. Contact replacement also requires a previously enrolled
+recovery key, reset requires that key and a fresh code. Both rotate the key
+and revoke sessions. The old destination receives a private notice.
+[ADR-032](../decisions/ADR-032-sandbox-phone-verification.md) defines the
+budgets. One JVM owns the rolling counters and committed selector map.
+Never restart this as a persistent or clustered service. On loss of state
+dispose of the full run and all identities. No active sessions, real SMS,
+access to financial data or administrator grants may be migrated from it.
+The internal capture process exposes no host port. Retrieval uses a separate
+control secret and an owner-only socket. On incomplete cleanup stop the
+probe and reconcile only resources matching its nonce and image.

@@ -200,3 +200,22 @@ The source-bound run at `ae840d68a80ef8ebdaf1a1d63db5643ac3cc9fa3` executes the 
   "version": "26.8.2"
 }
 ```
+
+## P2-43 disposable verifier amendment
+
+The earlier catalog snapshot still describes the unmodified distribution.
+[ADR-032](../decisions/ADR-032-sandbox-phone-verification.md) selects the
+first-party fincopilot-phone authenticator only in the pinned disposable
+26.8.2 issuer. The default configuration never enables the verifier. The
+private test uses a single closed tenant, OIDC code flow and PKCE, the
+existing BFF audience and active-session checks, and a signed session note
+for this instance. It requests only openid. A marker from another run, a
+normal token without that proof, or an attempted public brand substitution
+fails. No normal deployment advertises this method.
+
+Run the isolated probe with `python scripts/verify-tenant-identity.py --phone-lifecycle`
+on the approved verification host under its exclusive lock. Do not combine it
+with a hosted provider run, email capture, or a public issuer. The parent
+generates the keys and receives aggregate outcomes. No operator reads codes.
+See [P2-43 evidence](../implementation/phase-02/reports/P2-43_REPORT.md)
+for the actual level reached.

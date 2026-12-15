@@ -96,7 +96,20 @@ export async function verifyPhoneLifecycle({
     const c = await context();
     owned.push(c);
     const page = await c.newPage();
-    await page.goto(origin + "/api/auth/login");
+    if (purpose === "signup") {
+      for (const suffix of [
+        "",
+        "?tenant=other",
+        "?tenant=other&tenant=fincopilot",
+      ]) {
+        const denied = await c.request.get(
+          origin + "/api/auth/login" + suffix,
+          { maxRedirects: 0 },
+        );
+        check(denied.status() === 404);
+      }
+    }
+    await page.goto(origin + "/api/auth/login?tenant=fincopilot");
     const f = await form(page, "start");
     await f.locator("[name=purpose]").selectOption(purpose);
     await f.locator("[name=phone]").fill(PHONES[actor]);
@@ -155,6 +168,7 @@ export async function verifyPhoneLifecycle({
       stage("phone " + flow.purpose + " completed");
       await flow.page.locator("#fc-phone-changed").waitFor({ timeout: 15000 });
       check(new URL(flow.page.url()).origin === issuer);
+      stage("phone " + flow.purpose + " after change");
       await denySession(flow.c);
       await capture(
         flow.purpose === "change" ? "primary" : "replacement",
@@ -176,6 +190,9 @@ export async function verifyPhoneLifecycle({
     identity = id;
     const tenants = await api(flow.page, "/api/v1/tenants");
     check(tenants.status === 200 && tenants.data.items.length === 0);
+    for (const path of ["/api/v1/workspaces", "/api/auth/entry"]) {
+      check((await api(flow.page, path)).status === 404);
+    }
     const cookies = (await flow.c.cookies(origin)).filter(
       (value) => value.name === "fc_session",
     );

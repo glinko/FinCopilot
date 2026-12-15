@@ -138,3 +138,50 @@ async def test_default_profile_rejects_marker_presence(settings, signing, audien
         assert not calls
     finally:
         await oidc.close()
+
+
+async def test_phone_intent_is_private_single_use_and_exclusive(settings):
+    from fincopilot_api.sessions import Sessions
+    from test_identity import MemoryCache
+
+    store = Sessions(phone_settings(settings), MemoryCache())
+    with pytest.raises(AuthenticationFailure):
+        await store.begin("/settings/privacy", "private")
+    state, _, _, browser = await store.begin("/today", "private")
+    pending = await store.consume(state, browser)
+    assert pending["phone_intent"] == settings.instance_id + ":fincopilot:closed:v1"
+    with pytest.raises(AuthenticationFailure):
+        await store.consume(state, browser)
+    for change in ({"phone_intent": "other"}, {"privacy_action": {}}, {"auth_brand": {}}):
+        await store.put("login", state, {**pending, **change}, 300)
+        with pytest.raises(AuthenticationFailure):
+            await store.consume(state, browser)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/v1/workspaces",
+        "/api/auth/entry",
+        "/api/auth/tenant",
+        "/api/v1/management",
+        "/api/v1/privacy",
+    ],
+)
+async def test_phone_fixture_excludes_sensitive_operations(path):
+    from fincopilot_api.app import OwnedPhoneBoundary
+    from fincopilot_api.errors import RequestContextMiddleware
+    from fincopilot_api.telemetry.metrics import Telemetry
+    from starlette.responses import Response
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(
+            app=RequestContextMiddleware(
+                OwnedPhoneBoundary(Response(status_code=204)), Telemetry("api")
+            )
+        ),
+        base_url="http://localhost",
+    ) as client:
+        assert (await client.get("/api/auth/session")).status_code == 204
+        assert (await client.get(path)).status_code == 404
+        assert (await client.post(path)).status_code == 404

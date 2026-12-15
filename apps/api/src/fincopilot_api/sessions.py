@@ -129,6 +129,10 @@ class Sessions:
             data["auth_brand"] = AuthBrandBinding.model_validate(
                 auth_brand.model_dump()
             ).model_dump(mode="json")
+        if self.settings.sandbox_phone:
+            if auth_brand is not None or return_to != "/today":
+                raise AuthenticationFailure
+            data["phone_intent"] = self.settings.instance_id + ":fincopilot:closed:v1"
         await self.put("login", state, data, 300)
         return state, nonce, verifier, browser
 
@@ -146,6 +150,15 @@ class Sessions:
             or not opaque_value(data.get("verifier"))
         ):
             raise AuthenticationFailure
+        if self.settings.sandbox_phone or "phone_intent" in data:
+            if (
+                not self.settings.sandbox_phone
+                or data.get("phone_intent") != self.settings.instance_id + ":fincopilot:closed:v1"
+                or data["return_to"] != "/today"
+                or "auth_brand" in data
+                or "privacy_action" in data
+            ):
+                raise AuthenticationFailure
         if "auth_brand" in data:
             from fincopilot_api.public_brand import AuthBrandBinding
 

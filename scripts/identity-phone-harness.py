@@ -51,7 +51,7 @@ def inspect(kind, identifier):
 
 def browser_stage(stderr):
     match = re.search(
-        r"Tenant identity check failed at: (phone (?:login|signup|change|recovery|notice) (?:capture|cooldown|entry|submit|wrong challenge|challenge|key|completed|application identity|old session denial)) last HTTP ",
+        r"Tenant identity check failed at: (phone (?:login|signup|change|recovery|notice) (?:capture|cooldown|entry|submit|wrong challenge|challenge|key|completed|after change|application identity|old session denial)) last HTTP ",
         stderr,
     )
     return match[1] if match else "browser"
@@ -253,6 +253,27 @@ def run_phone(root, project, nonce, private, ports, delivery_key, api_image, net
         )
         if run.returncode:
             step = browser_stage(run.stderr)
+            counts = control("status")
+            if type(counts.get("captured")) is int:
+                print("PHONE_CAPTURE_COUNT", counts["captured"], flush=True)
+            (cid,) = docker(
+                "ps",
+                "-q",
+                "--no-trunc",
+                "--filter",
+                "label=com.docker.compose.project=" + project,
+                "--filter",
+                "label=com.docker.compose.service=keycloak",
+            ).split()
+            check(inspect("container", cid)["Config"]["Labels"]["cv.fincopilot.test-run"] == nonce)
+            logs = subprocess.run(
+                [*DOCKER, "logs", "--tail", "200", cid], capture_output=True, text=True, timeout=15
+            )
+            for entry in re.findall(
+                r"PHONE_STAGE (?:OwnedPhoneService|OwnedPhoneAuthenticator|OwnedRevocationListener)\.java [0-9]{1,4}",
+                logs.stdout + logs.stderr,
+            ):
+                print(entry, flush=True)
             check(False)
         step = "summary"
         proof = json.loads(run.stdout)

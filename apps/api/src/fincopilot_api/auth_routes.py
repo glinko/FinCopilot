@@ -107,7 +107,13 @@ async def login(
     oidc: OIDC = request.app.state.oidc
     try:
         binding = None
-        if tenant is not None:
+        if request.app.state.settings.sandbox_phone:
+            # The private issuer has exactly one closed registration policy.
+            # It cannot be used to satisfy a public brand's password policy.
+            authority(request)
+            if request.query_params.multi_items() != [("tenant", "fincopilot")]:
+                raise HTTPException(404)
+        elif tenant is not None:
             authority(request)
             # Caller supplies only a public slug. Authority, lifecycle and policy
             # are resolved server-side and remain private in encrypted state.

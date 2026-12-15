@@ -9,6 +9,7 @@ from redis.asyncio import BlockingConnectionPool, Redis
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.exceptions import HTTPException
 from starlette.middleware.cors import CORSMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from fincopilot_api import __version__
 from fincopilot_api.account_setup_routes import router as account_setup_router
@@ -56,6 +57,35 @@ from fincopilot_api.tenant_member_routes import router as tenant_member_router
 from fincopilot_api.tenant_routes import router as tenant_router
 from fincopilot_api.webhook_routes import router as webhook_router
 from fincopilot_api.workspace_routes import router as workspace_router
+
+
+class OwnedPhoneBoundary:
+    """The dedicated phone verifier proves identity only, even for a preexisting actor."""
+
+    reads = frozenset(
+        (
+            "/health",
+            "/ready",
+            "/api/auth/login",
+            "/api/auth/callback",
+            "/api/auth/session",
+            "/api/v1/tenants",
+        )
+    )
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            path, method = scope["path"], scope["method"]
+            if not (
+                (method == "GET" and path in self.reads)
+                or (method == "POST" and path == "/api/auth/logout")
+            ):
+                await error_response(scope, 404)(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
 
 
 def base_app() -> FastAPI:
@@ -227,6 +257,8 @@ def create_app(
     app.state.telemetry = telemetry
     app.router.lifespan_context = lifespan
     app.add_middleware(PrivacyAdmissionMiddleware)
+    if settings.sandbox_phone:
+        app.add_middleware(OwnedPhoneBoundary)
     app.add_middleware(ErrorBoundaryMiddleware)
     app.add_middleware(
         CORSMiddleware,

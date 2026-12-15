@@ -554,7 +554,14 @@ browserRun: try {
   if (input.phone_lifecycle === true) {
     const { verifyPhoneLifecycle } = await import("./phone-lifecycle.mjs");
     const proof = await verifyPhoneLifecycle({
-      context, api, origin, issuer, input, stage: (value) => { stage = value; },
+      context,
+      api,
+      origin,
+      issuer,
+      input,
+      stage: (value) => {
+        stage = value;
+      },
     });
     require(serverFailures.length === 0);
     process.stdout.write(JSON.stringify(proof));

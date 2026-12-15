@@ -1703,6 +1703,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 }
             )
         if phone_lifecycle:
+            services["keycloak"]["healthcheck"]["retries"] = 46
             services["keycloak"]["environment"].update(
                 {
                     "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__ENVIRONMENT": "synthetic-owned",

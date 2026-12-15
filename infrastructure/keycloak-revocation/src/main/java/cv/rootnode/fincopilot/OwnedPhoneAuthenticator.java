@@ -107,6 +107,14 @@ final class OwnedPhoneAuthenticator implements Authenticator {
             else if ("confirm".equals(step)) confirm(c, auth, purpose, handle);
             else throw new IllegalStateException();
         } catch (RuntimeException unavailable) {
+            // Only fixed class labels and source lines, never exception text or inputs.
+            for (var frame : unavailable.getStackTrace()) {
+                if (frame.getClassName().equals(OwnedPhoneService.class.getName())
+                        || frame.getClassName().equals(OwnedPhoneAuthenticator.class.getName())
+                        || frame.getClassName().equals(OwnedRevocationListener.class.getName())) {
+                    System.err.println("PHONE_STAGE " + frame.getFileName() + " " + frame.getLineNumber());
+                }
+            }
             // Never commit a partially enrolled user, credential or contact.
             c.getSession().getTransactionManager().setRollbackOnly();
             c.failure(AuthenticationFlowError.INTERNAL_ERROR);
