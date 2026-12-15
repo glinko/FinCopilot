@@ -21,6 +21,8 @@ function loginFixture(options = {}) {
   const origin = "http://localhost:13000",
     issuer = "http://localhost:18080";
   const stages = [],
+    waits = [],
+    apiCalls = [],
     values = {};
   const action =
     issuer +
@@ -41,8 +43,42 @@ function loginFixture(options = {}) {
     status: () => options.nativeStatus ?? 302,
   };
   const form = {
-    count: async () => options.formCount ?? 1,
+    count: async () =>
+      submitted
+        ? (options.postFormCount ?? options.formCount ?? 1)
+        : (options.formCount ?? 1),
     getAttribute: async () => action,
+    isVisible: async () => options.formVisible ?? true,
+  };
+  let rendered = !options.renderDelay;
+  const errors = (selector) => {
+    const names = selector.split(",").map((value) => value.trim());
+    const visibleOnly = names.every((value) => value.endsWith(":visible"));
+    const selected = names.some(
+      (value) =>
+        value.replace(/:visible$/, "") ===
+        (options.errorMarker ?? "#input-error"),
+    );
+    const value = {
+      count: async () =>
+        selected && rendered && (!visibleOnly || !options.hiddenError)
+          ? (options.errors ?? 1)
+          : 0,
+      first: () => value,
+      waitFor: async (settings) => {
+        assert.deepEqual(settings, { state: "visible", timeout: 15000 });
+        waits.push(settings);
+        if (
+          !selected ||
+          options.hiddenError ||
+          options.errors === 0 ||
+          options.renderTimeout
+        )
+          throw Error("private-render-uncertainty");
+        rendered = true;
+      },
+    };
+    return value;
   };
   let submitted = false;
   const page = {
@@ -57,8 +93,9 @@ function loginFixture(options = {}) {
                 if (options.clickFailure) throw Error("private-click-marker");
               },
             }
-          : selector === "#input-error, #kc-error-message"
-            ? { count: async () => options.errors ?? 1 }
+          : selector.includes("#input-error") ||
+              selector.includes("#kc-error-message")
+            ? errors(selector)
             : {
                 count: async () => 1,
                 fill: async (value) => {
@@ -80,7 +117,9 @@ function loginFixture(options = {}) {
       assert.equal(value, origin + "/today");
       if (options.redirectFailure) throw Error("private-redirect-marker");
     },
-    url: () => issuer + "/realms/fincopilot-dev/login-actions/authenticate",
+    url: () =>
+      options.pageUrl ??
+      issuer + "/realms/fincopilot-dev/login-actions/authenticate",
   };
   const c = {
     newPage: async () => page,
@@ -89,13 +128,17 @@ function loginFixture(options = {}) {
   return {
     input: {
       makeContext: async () => c,
-      api: async () => ({
-        status: options.sessionStatus ?? 200,
-        data: {
-          user: { id: options.identity ?? handle },
-          active_tenant: options.tenant ?? null,
-        },
-      }),
+      api: async (_page, path) => {
+        assert.equal(path, "/api/auth/session");
+        apiCalls.push(path);
+        return {
+          status: options.sessionStatus ?? 200,
+          data: {
+            user: { id: options.identity ?? handle },
+            active_tenant: options.tenant ?? null,
+          },
+        };
+      },
       origin,
       issuer,
       username: "owned@example.invalid",
@@ -106,6 +149,8 @@ function loginFixture(options = {}) {
       label: "fresh_new",
     },
     stages,
+    waits,
+    apiCalls,
     submitted: () => submitted,
   };
 }
@@ -181,6 +226,123 @@ test("old-password rejection requires actual issuer error and denied application
       await assert.rejects(() => nativeRevocationLogin(f.input), {
         message: "Owned credential revocation check failed",
       });
+  }
+});
+
+test("native base and v2 visible field errors after actual old-password POST require denied application session", async () => {
+  for (const errorMarker of [
+    "#input-error",
+    "#input-error-username",
+    "#input-error-password",
+    "#kc-error-message",
+  ]) {
+    const f = loginFixture({
+      errorMarker,
+      nativeStatus: 200,
+      sessionStatus: 401,
+      renderDelay: true,
+    });
+    Object.assign(f.input, {
+      expected: false,
+      expectedIdentity: null,
+      label: "rejected_old",
+    });
+    assert.equal(await nativeRevocationLogin(f.input), null);
+    assert.equal(f.submitted(), true);
+    assert.deepEqual(f.waits, [{ state: "visible", timeout: 15000 }]);
+    assert.deepEqual(f.apiCalls, ["/api/auth/session"]);
+    assert.equal(
+      f.stages.at(-2),
+      "credential revocation login rejected_old rejection origin issuer form=1 visible=yes errors=1 render=ready",
+    );
+    assert.equal(
+      f.stages.at(-1),
+      "credential revocation login rejected_old rejected session HTTP401",
+    );
+    for (const secret of [
+      f.input.username,
+      f.input.password,
+      "private-",
+      "http://",
+      "https://",
+      errorMarker,
+    ])
+      assert.equal(f.stages.join(" ").includes(secret), false);
+    assert.ok(f.stages.every((value) => value.length <= 160));
+  }
+});
+
+test("hidden absent unknown or unrelated errors and application redirects cannot prove native rejection", async () => {
+  const origin = "http://localhost:13000";
+  for (const options of [
+    { errorMarker: "#input-error-username", hiddenError: true },
+    { errorMarker: "#input-error-password", errors: 0 },
+    { errorMarker: "#input-error-username", renderTimeout: true },
+    { errorMarker: "#arbitrary-error-page" },
+    { pageUrl: origin + "/today" },
+    { pageUrl: "https://private.invalid/?token=private-value" },
+    { formVisible: false },
+    { postFormCount: 0 },
+    { postFormCount: 2 },
+  ]) {
+    const f = loginFixture({
+      nativeStatus: 200,
+      sessionStatus: 401,
+      ...options,
+    });
+    Object.assign(f.input, {
+      expected: false,
+      expectedIdentity: null,
+      label: "rejected_old",
+    });
+    await assert.rejects(() => nativeRevocationLogin(f.input), {
+      message: "Owned credential revocation check failed",
+    });
+    assert.equal(f.submitted(), true);
+    assert.deepEqual(f.waits, [{ state: "visible", timeout: 15000 }]);
+    assert.deepEqual(f.apiCalls, []); // A 401 alone cannot replace issuer/visible-form/error proof.
+    assert.ok(
+      f.stages
+        .at(-1)
+        .startsWith(
+          "credential revocation login rejected_old rejection origin ",
+        ),
+    );
+    for (const secret of [
+      f.input.username,
+      f.input.password,
+      "private-",
+      "http://",
+      "https://",
+    ])
+      assert.equal(f.stages.join(" ").includes(secret), false);
+  }
+});
+
+test("visible native rejection marker cannot hide a live or unknown application session", async () => {
+  for (const sessionStatus of [200, 503, "private-session-value"]) {
+    const f = loginFixture({
+      nativeStatus: 200,
+      errorMarker: "#input-error-username",
+      sessionStatus,
+    });
+    Object.assign(f.input, {
+      expected: false,
+      expectedIdentity: null,
+      label: "rejected_old",
+    });
+    await assert.rejects(() => nativeRevocationLogin(f.input), {
+      message: "Owned credential revocation check failed",
+    });
+    assert.deepEqual(f.apiCalls, ["/api/auth/session"]);
+    assert.equal(
+      f.stages.at(-1),
+      "credential revocation login rejected_old rejected session " +
+        (typeof sessionStatus === "number"
+          ? "HTTP" + sessionStatus
+          : "unconfirmed"),
+    );
+    assert.equal(f.stages.join(" ").includes("private-"), false);
   }
 });
 

@@ -436,3 +436,12 @@ session requirements. No native pass for this next candidate is claimed.
 Issuer diagnostic count0/stage none still proves only no recorded listener
 failure. All12 admission fields pass again with whole run false; capture/log
 checks and exact owned-resource cleanup pass. The shared portal remains unchanged.
+
+The compatible rejection-marker repair now waits within the existing15-second
+browser budget for a visible fixed base/v2 field error. It still requires the
+real matched username/password POST and allowed HTTP response, the exact issuer,
+one visible native login form and a separate application-session401. Hidden,
+absent, unknown-render, application-redirect or live-session results cannot pass.
+Fixed diagnostic counts/origin/render enums contain no text/identity/token.
+Root/peer combined57 Node lease/credential cases pass, with ESLint/Prettier/syntax0;
+actual revised native recovery/revocation evidence remains pending.

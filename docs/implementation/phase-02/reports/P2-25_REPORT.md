@@ -1451,8 +1451,11 @@ It returns only a boolean, revokes PUBLIC execution and grants only scoped
 execution to the existing application role; no SELECT grant or RLS policy changes.
 The earlier no-migration candidate above is superseded by this concrete review
 repair, not relabelled as already proved. No stored financial data is rewritten.
-Rollback is compatible old source (which never calls the new function); database
-removal requires a separately reviewed forward repair/protected restore.
+Although the old code does not call the new function, readiness requires an exact
+packaged schema head. An image-only rollback across0059 is therefore not proved
+compatible. Use a verified forward repair at the current head or consistent
+protected restore with its matching source; do not improvise a downgrade or
+weaken readiness checks.
 
 An actual workflow-based hidden-secondary-scope negative is added alongside the
 two metadata-read transition negatives;39 exact origin identities are mandatory.

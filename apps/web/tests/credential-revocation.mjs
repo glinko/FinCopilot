@@ -238,20 +238,72 @@ export async function nativeRevocationLogin({
     check([200, 302, 303].includes(status));
     if (!expected) {
       mark("expected old password rejection");
+      const errors = page.locator(
+        "#input-error:visible, #input-error-username:visible, #input-error-password:visible, #kc-error-message:visible",
+      );
+      let rendered = false;
+      mark("await native rejection marker");
+      try {
+        await errors.first().waitFor({ state: "visible", timeout: 15000 });
+        rendered = true;
+      } catch {
+        /* Missing, hidden or unknown render outcomes are never rejection proof. */
+      }
+      let rejectedOrigin = "other";
+      try {
+        const actual = new URL(page.url());
+        if (!actual.username && !actual.password && !actual.hash) {
+          if (actual.origin === issuer) rejectedOrigin = "issuer";
+          else if (actual.origin === origin) rejectedOrigin = "application";
+        }
+      } catch {
+        /* No untrusted destination is rendered or reflected. */
+      }
+      const forms = await form.count().catch(() => null),
+        formVisible = await form.isVisible().catch(() => false),
+        visibleErrors = await errors.count().catch(() => null);
+      const countLabel = (value) =>
+        Number.isSafeInteger(value) && value >= 0
+          ? value <= 1
+            ? String(value)
+            : "multiple"
+          : "unknown";
+      mark(
+        "rejection origin " +
+          rejectedOrigin +
+          " form=" +
+          countLabel(forms) +
+          " visible=" +
+          (formVisible === true ? "yes" : "no") +
+          " errors=" +
+          countLabel(visibleErrors) +
+          " render=" +
+          (rendered ? "ready" : "unavailable"),
+      );
       check(
-        new URL(page.url()).origin === issuer &&
-          (await form.count()) === 1 &&
-          (await page.locator("#input-error, #kc-error-message").count()) > 0,
+        rendered &&
+          rejectedOrigin === "issuer" &&
+          forms === 1 &&
+          formVisible === true &&
+          Number.isSafeInteger(visibleErrors) &&
+          visibleErrors > 0,
       );
       const app = await c.newPage();
       await app.goto(origin + "/login");
       const denied = await api(app, "/api/auth/session");
+      mark(
+        "rejected session " +
+          (Number.isInteger(denied?.status) &&
+          denied.status >= 100 &&
+          denied.status <= 599
+            ? "HTTP" + denied.status
+            : "unconfirmed"),
+      );
       check(
-        Number.isInteger(denied.status) &&
+        Number.isInteger(denied?.status) &&
           denied.status >= 100 &&
           denied.status <= 599,
       );
-      mark("rejected session HTTP" + denied.status);
       check(denied.status === 401);
       return null;
     }
