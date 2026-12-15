@@ -1602,3 +1602,15 @@ before mounting the helper. See the continuation report for combined checks.
 The existing 20 attempts at 25 rows each give an upper bound of 500 rows,
 or 475 with one temporary failure. The total source size is unknown.
 P2-25 remains in progress. The mediated path cannot certify direct Plaid.
+
+## 2026-12-15 · mediated verification deferred
+
+[Review publication](../../review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
+does not certify the provider. The maintainer deferred manual confirmation
+of the test institution. No additional connection was started for this check.
+R13 remains partial (14 balances and 275 transactions), and R15 did not
+complete the bank form. Prior cleanup stands. Resume with an owned synthetic
+connection, prove exhaustion on both reads, unchanged replay and cleanup.
+Direct Plaid remains deferred. Status remains in_progress.
+Cleanup here covers the mediated runs alone. The earlier direct Item
+removal is still unconfirmed and new direct Items remain on hold.

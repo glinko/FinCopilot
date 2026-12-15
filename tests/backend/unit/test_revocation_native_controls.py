@@ -537,3 +537,21 @@ def test_policy_command_is_lifecycle_only_and_no_unknown_mode_or_parameters_are_
 def test_closed_receipt_never_coerces_or_exports_extra_values(change):
     with pytest.raises(HARNESS.CaptureHarnessError):
         HARNESS.revocation_policy_receipt({**receipt(), **change})
+
+
+def test_notice_diagnostic_projects_only_fixed_stages(tmp_path):
+    call = Mock(return_value={"ok": True, "stage": "SENT", "extra": "private-marker"})
+    value = harness(tmp_path, call)
+    value._guard = Mock()
+    value._notice_stage = "mime"
+    assert value.notice_diagnostic() == {"issuer": "SENT", "capture": "mime"}
+    call.assert_called_once_with("notice_diagnostic")
+    value._guard.assert_called_once()
+    call.return_value = {"ok": True, "stage": "private-marker"}
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        value.notice_diagnostic()
+    value._email_lifecycle = False
+    call.reset_mock()
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        value.notice_diagnostic()
+    call.assert_not_called()

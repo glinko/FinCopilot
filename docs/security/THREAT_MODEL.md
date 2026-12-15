@@ -465,3 +465,12 @@ verified-TLS, no-proxy/no-redirect with a2second total/16384byte bound. Source
 inspection and proxy Java contracts do not establish atomic native cache/race
 behavior: ADR-031 CR-01–12 remain the explicit evidence requirements. The
 permanent portal and external delivery are outside this candidate activation.
+
+The isolated previous-address notice must not turn untrusted event details
+into an arbitrary mail relay or disclose a replacement contact. Only the
+owned realm and private capture endpoint are allowed. A committed change
+is rechecked in a fresh transaction against the verified subject. The
+message is fixed and contains no action link. The harness consumes exactly
+one bound notice, checks its sender, recipient and content privately and
+returns only a receipt. Missing evidence fails the check. Delivery failure
+does not reinstate revoked authority.

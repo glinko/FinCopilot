@@ -602,3 +602,60 @@ action and rollback cases, simultaneous change/refresh, restart and existing
 offline authority, outage, missing extension and notice coverage under ADR-031.
 A successful sequential run is insufficient to assert those properties.
 Do not install the isolated issuer module on the shared portal.
+
+## 2026-12-15 · isolated previous-contact notice and readiness
+
+The maintainer authorized the isolated capture-only extension to ADR-031.
+Starting at d1e522d, d9a2c64 adds an independent post-commit listener,
+private content validation and mandatory previous-address receipt. Before
+the browser starts, verify issuer controls and the native lease policy.
+No SQL, API, application image or shared issuer changes. Roll back by
+disposing of the isolated fixture and leaving its flows disabled.
+[Portal release scope](../../review-environment/P2-25_P2-42_PROGRESS_D1E522D.md).
+
+Windows, project virtual environment, Python path apps/api/src and
+packages/financial-domain/src. Both suites exited 0. Python passed 592 tests
+and 129 subtests including refusal and policy drift cases. Node passed 179
+with four Linux-specific skips. Ruff check and format --check passed for
+all eight changed Python files.
+
+```text
+python -X utf8 -m pytest -q --tb=short tests/backend/unit/test_identity_capture_lifecycle.py tests/backend/unit/test_identity_capture_harness.py tests/backend/unit/test_identity_capture_protocol.py tests/backend/unit/test_identity_capture.py tests/backend/unit/test_identity_revocation_lease_harness.py tests/backend/unit/test_identity_revocation_leases.py tests/backend/unit/test_identity_notice_isolation.py tests/backend/unit/test_revocation_fail_closed.py tests/repository/test_keycloak_revocation.py tests/repository/test_customer_enrollment_mode.py tests/repository/test_owned_revocation_preflight.py tests/repository/test_quiltt_hosted_import.py tests/repository/test_quiltt_hosted_import_carrier.py
+node --test --test-reporter=tap tests/browser-contracts/*.test.mjs
+```
+
+Fault injection in the application tests and configuration refusals strengthen
+CR-08 and CR-10. They cannot establish native outage or restart behavior.
+
+### R15 and R16 · private delivery diagnosis
+
+Both runs used `.venv/bin/python scripts/verify-tenant-identity.py --email-lifecycle`
+on the isolated Linux VM. R15 d9a2c64 exited 1 after 753.71 seconds at the
+old address notice. R16 c12fbce exited 1 after 853.7 seconds at the same
+check. Bounded diagnostics showed SENT and mime. Both fixtures verified
+cleanup and reported no log findings. No notice payload left capture.
+
+The pinned Keycloak 26.8.2 DefaultEmailSenderProvider sets Reply-To to the
+sender by default. A matching header reproduced the rejection locally.
+d3b0437 accepts only the fixed synthetic sender for this optional header.
+Wrong, multiple or duplicated destinations remain denied. The isolation
+suite progressed from 1 failure and 21 passes to 22 passes. Adding
+`tests/backend/unit/test_revocation_native_controls.py` to the Python
+command above yielded 657 passes and 129 passing subtests (exit 0),
+including the diagnostic projection. No new access or delivery path.
+
+### R17 · confirmed old-address notice
+
+[Reduced native receipt](P2-42_LIFECYCLE_R17_EVIDENCE.json), isolated
+Linux VM, same command at d3b0437, exit 0 after 1018.88 seconds. The
+normal verified replacement produced exactly one matching notice for the
+previous contact in private capture. Password recovery, replay refusal,
+rollback and sequential revocation checks passed. No automatic memberships,
+no external mail. Cleanup and log checks passed with no findings. All six
+shared services healthy after disposal.
+
+Status stays in_progress. The new receipt closes the missing notice
+observation from R14. The contact suite still explicitly lists incomplete
+CR-03/04/05/06/07/08/10/12 coverage. Next exercise simultaneous refresh
+at the commit boundary and native restart/outage with the owned issuer.
+Keep public activation disabled.

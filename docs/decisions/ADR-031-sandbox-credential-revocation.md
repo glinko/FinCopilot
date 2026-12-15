@@ -181,3 +181,13 @@ Reconsider only with a newly pinned issuer's demonstrated built-in mandatory
 mutation revocation, a proven simpler transactional hook, or native failure of
 the chosen design. Feature marketing, an available logout endpoint and a green
 UI flow alone do not establish this guarantee.
+
+## 2026-12-15 · approved isolated previous-address notice
+
+The maintainer approved a separate post-commit listener for the disposable
+issuer only. Require a confirmed replacement, matching immutable subject,
+verified current address, no pending replacement, owned synthetic aliases
+and the private capture transport. Never forward a link or replacement
+address to the previous contact. A rollback sends nothing. A failed or
+unobserved capture cannot count as delivery and does not undo revocation.
+No public issuer installation, external delivery or production use is approved.
