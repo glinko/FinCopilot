@@ -781,18 +781,6 @@ export async function verifyCredentialRevocation({
       ),
     );
     await cookieStatus(other.context, origin, other.cookie, 200, other.id);
-    // Acquire genuine old refresh/pending-code authority only after both native
-    // SSO and saved cookie/bearer positive controls, and before any mutation.
-    leases = await prepareRevocationLeases({
-      context,
-      origin,
-      issuer,
-      actor,
-      localUserId,
-      rpc,
-      sessions,
-      stage,
-    });
     rpc("advance", {
       actor_handle: actor.actor_handle,
       purpose: "password_recovery",
@@ -835,6 +823,20 @@ export async function verifyCredentialRevocation({
       check(selected.length === 1);
       await selected[0].click();
     }
+    // Prepare both leases from the saved pre-change SSO cookies only once
+    // the reset form is ready. Mail delivery must not consume the held code's
+    // short validity window. Still prove the old bearer before submitting.
+    check((await first.page.locator("#kc-passwd-update-form").count()) === 1);
+    leases = await prepareRevocationLeases({
+      context,
+      origin,
+      issuer,
+      actor,
+      localUserId,
+      rpc,
+      sessions,
+      stage,
+    });
     let callbackCount = 0,
       invalidCallback = false;
     await first.page.route(origin + "/api/auth/callback**", async (route) => {

@@ -287,6 +287,7 @@ export async function prepareRevocationLeases({
       check(validReceipt);
       mark("authorization validation");
       const entry = {
+        receivedAt: performance.now(),
         handle: begin.lease_handle,
         authorization: validateLeaseAuthorization(begin.authorization_url),
         callback: null,
@@ -600,7 +601,11 @@ export async function prepareRevocationLeases({
           await rpc("lease_probe", { lease_handle: entries[0].handle }),
           refresh === "invalid_grant" ? [401] : [401, 401],
         );
-        stage("credential revocation held code outcome");
+        stage(
+          performance.now() - entries[1].receivedAt >= 30000
+            ? "credential revocation held code outcome after window"
+            : "credential revocation held code outcome",
+        );
         const pending = validateLeaseOutcome(
           await rpc("lease_finish", {
             lease_handle: entries[1].handle,
