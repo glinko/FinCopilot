@@ -232,12 +232,37 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
     app = client._transport.app
     controller = MODULE.install(app, control_path=path, expected_nonce=settings.instance_id)
     try:
+        if transition == "stable":
+            assert (await client.get(MODULE.PREFIX)).status_code == 401
         foreign_headers = await login(stranger)
+        if transition == "stable":
+            for suffix in ("", "/client.js"):
+                assert (await client.get(MODULE.PREFIX + suffix)).status_code == 404
         assert (
             await client.post(MODULE.PREFIX + "/initial", headers=foreign_headers, json={})
         ).status_code == 409
         assert calls == []
         headers = await login(actor)
+        if transition == "stable":
+            # Real browser navigation and its external self script carry the
+            # cookie, without caller-built tenant/generation/Origin/CSRF headers.
+            # Exercise real locked_session/revalidate/tenant_context + SQL/RLS.
+            for suffix, media in (("", "text/html"), ("/client.js", "application/javascript")):
+                page = await client.get(MODULE.PREFIX + suffix, headers={"Accept": media})
+                assert page.status_code == 200
+                assert media in page.headers["content-type"]
+                assert page.headers["cache-control"] == "no-store"
+                assert "script-src 'self'" in page.headers["content-security-policy"]
+                assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
+                for private in (
+                    config["actor_id"],
+                    config["workspace_id"],
+                    config["binding_id"],
+                    config["provider"]["api_key"],
+                    config["external_profile_id"],
+                ):
+                    assert private not in page.text
+            assert calls == []  # Serving the carrier cannot acquire provider data.
         assert (
             await client.post(
                 MODULE.PREFIX + "/initial",

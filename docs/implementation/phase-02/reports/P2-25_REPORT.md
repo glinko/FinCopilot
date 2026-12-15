@@ -1365,3 +1365,34 @@ cleanup. Unknown/nonzero/uncertain results remain pending with no Profile call;
 known-creation404 reconciles without repeating DELETE.97 focused cleanup cases/
 39subtests pass; independent bounded source review finds no concrete defect.
 The repaired lifecycle still requires its actual next managed run.
+
+### Managed run11: verified connection, import-page failure, confirmed cleanup
+
+At e73f782 the isolated issuer is awaited before API/web/gateway startup. This
+actual run reaches ready without changing individual health deadlines, service
+resource caps or SQL limits; it does not prove the cause of prior intermittent
+startup failures. Genuine private Chrome registration, explicit enrollment, one
+empty owned workspace and ordinary fresh SSO precede the single connector action.
+Plaid Sandbox First Platypus Bank with its public test login completes all14
+accounts and the genuine callback. Backend origin/inventory verification and the
+normal **Set up verified accounts** action create14 canonical account metadata
+records. This proves connection/discovery, not transaction import.
+
+The fixed600-second import descriptor is prepared once. The web gateway serves
+the fixture-only helper path as Next404 because this private prefix has no web
+proxy. The operator temporarily switches only the owned Windows loopback tunnel
+to the existing isolated Caddy API listener8081, retaining localhost13000 browser
+origin, genuine cookies, current selected tenant and all authorization checks.
+The authenticated helper GET then returns sanitized500. No initial/replay import
+action runs; transaction/balance import and idempotent second read are unverified.
+No descriptor, session or connector lifetime is extended. The new regression
+exercises actual cookie-only HTML/JS navigation against PostgreSQL rather than
+mocking page_guard; its native execution is still pending at this checkpoint.
+
+Cleanup first preserves pending after its one delete attempt. A read-only exact
+owned Profile GET returns404 with Sandbox environment verification; subsequent
+cleanup returns clean/exit0 without repeating DELETE. This actually exercises the
+repaired stopped-API retry path. The exact private run directory and owned
+containers are absent, the owned tunnel/private Chrome window are closed, and
+all six shared review services remain healthy. No vendor mutation response is
+inferred from absence. Direct Plaid/load remain deferred; no portal deployment.
