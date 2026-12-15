@@ -93,7 +93,7 @@ def test_expiry_advancing_during_actual_request_is_not_a_pass(custody):
 
 def test_clear_discards_all_credentials_but_never_replenishes_lifetime_budget(custody):
     store, _, _, _ = custody
-    handles = [store.snapshot(ACTOR, COOKIE, SUBJECT, USER)["credential_handle"] for _ in range(4)]
+    handles = [store.snapshot(ACTOR, COOKIE, SUBJECT, USER)["credential_handle"] for _ in range(6)]
     store.clear()
     assert not store._records
     for handle in handles:

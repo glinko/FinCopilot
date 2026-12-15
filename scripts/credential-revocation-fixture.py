@@ -39,7 +39,7 @@ class RevocationSnapshots:
                 identifier(value)
             if type(cookie) is not str or re.fullmatch(r"[a-f0-9]{64}", cookie) is None:
                 deny()
-            if self._issued >= 4:
+            if self._issued >= 6:
                 deny()
             self._issued += 1
             value = self._execute(
@@ -90,7 +90,40 @@ class RevocationSnapshots:
         except Exception:
             deny()
 
+    def retain_restart_pair(self):
+        # Only the last pending and the fresh login survive browser cleanup.
+        if self._issued != 6 or len(self._records) < 2:
+            self.clear()
+            return
+        self._records = dict(list(self._records.items())[-2:])
+
+    def verify_restart(self, restart):
+        try:
+            old, current = self._records
+            if self._records[old][1:3] != self._records[current][1:3]:
+                deny()
+
+            def pair():
+                if (
+                    self.probe(old)["bearer_status"] != 401
+                    or self.probe(current)["bearer_status"] != 200
+                ):
+                    deny()
+
+            pair()
+            if restart(lambda: self._probe(current, outage=True)["bearer_status"]) != 503:
+                deny()
+            pair()
+            return {"before": [401, 200], "unavailable": 503, "after": [401, 200]}
+        except Exception:
+            deny()
+        finally:
+            self.clear()
+
     def probe(self, credential_handle):
+        return self._probe(credential_handle, outage=False)
+
+    def _probe(self, credential_handle, *, outage):
         try:
             identifier(credential_handle)
             row = self._records.get(credential_handle)
@@ -99,7 +132,7 @@ class RevocationSnapshots:
                 deny()
             value = self._execute(
                 {
-                    "op": "probe",
+                    "op": "outage" if outage else "probe",
                     "token": row[0],
                     "subject": row[1],
                     "local_user_id": row[2],
@@ -116,7 +149,7 @@ class RevocationSnapshots:
             if (
                 value["ok"] is not True
                 or type(value["bearer_status"]) is not int
-                or value["bearer_status"] not in {200, 401}
+                or value["bearer_status"] not in ({503} if outage else {200, 401})
                 or value["subject_matches"] is not True
                 or value["expiry_valid"] is not True
                 or self._clock() + 30 >= row[3]
@@ -182,7 +215,7 @@ async def main():
  p=json.loads(sys.stdin.read(32769));s=load_settings()
  assert s.app_env=='development' and s.data_mode=='synthetic' and s.instance_id==p['instance_id'] and s.sandbox_credential_revocation is True
  assert os.environ['FINCOPILOT_APP_ENV']=='development' and os.environ['FINCOPILOT_DATA_MODE']=='synthetic'
- assert p['op'] in {'snapshot','probe'}
+ assert p['op'] in {'snapshot','probe','outage'}
  assert set(p)==({'op','cookie','subject','local_user_id','instance_id'} if p['op']=='snapshot' else {'op','token','subject','local_user_id','instance_id','expires_at'})
  assert all(type(p[k]) is str and str(UUID(p[k]))==p[k] for k in ('subject','local_user_id'))
  database=create_database(s);cache=None;oidc=None
@@ -209,7 +242,7 @@ async def main():
     count=0
     async for chunk in response.aiter_bytes():
      count+=len(chunk);assert count<=65536
-    assert response.status_code in {200,401}
+    assert response.status_code in ({503} if p['op']=='outage' else {200,401})
     assert p['expires_at']-time.time()>30
     return {'ok':True,'bearer_status':response.status_code,'subject_matches':True,'expiry_valid':True}
  finally:

@@ -697,13 +697,15 @@ class CaptureHarness:
             timeout=timeout,
         )
 
-    def _guard(self):
+    def _guard(self, *, issuer_down=False):
         self.ownership()
         ids = self._docker(
             "ps", "-q", "--filter", "label=com.docker.compose.project=" + self.project
         ).split()
         inspected = json.loads(self._docker("inspect", *ids)) if ids else []
         expected = {"postgres", "redis", "keycloak", "api", "web", "gateway"}
+        if issuer_down:
+            expected.remove("keycloak")
         observed = []
         for item in inspected:
             labels = item["Config"]["Labels"]
@@ -784,7 +786,10 @@ class CaptureHarness:
             spec.loader.exec_module(module)
 
             def execute(command):
-                self._guard()
+                if command["op"] == "outage":
+                    self._guard(issuer_down=True)
+                else:
+                    self._guard()
                 return json.loads(
                     self._compose(
                         "exec",
@@ -1670,9 +1675,25 @@ class CaptureHarness:
             deny()
         return result
 
+    def verify_restart(self):
+        if not (
+            self._email_lifecycle
+            and self._finished
+            and self.cleanup_verified
+            and self.logs_verified
+            and self._revocation
+        ):
+            deny()
+        spec = importlib.util.spec_from_file_location(
+            "owned_identity_restart", self.root / "scripts/identity-issuer-restart.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return self._revocation.verify_restart(lambda check: module.restart_issuer(self, check))
+
     def _finish_capture(self):
         if self._revocation is not None:
-            self._revocation.clear()
+            self._revocation.retain_restart_pair()
         if self._finished:
             return {"ok": True, "cleanup_verified": self.cleanup_verified}
         self._guard()
@@ -1775,6 +1796,8 @@ class CaptureHarness:
         self._controller_cleanup_verified = False
         error = False
         controller_error = False
+        if self._revocation is not None:
+            self._revocation.clear()
         result = None
         try:
             result = self.finish()

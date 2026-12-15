@@ -574,6 +574,10 @@ def validated_contact_revocation_summary(value):
         "fresh_native_reauthentication",
         "captured_new_contact_action",
         "pending_old_contact_unchanged",
+        "abandoned_form_unchanged",
+        "pending_new_contact_login_denied",
+        "pending_old_contact_login_valid",
+        "after_remove_contact_rolled_back",
         "tampered_action_denied",
         "old_cookies_rejected",
         "old_bearers_rejected",
@@ -2171,6 +2175,8 @@ print('ok')
                     if capture.refresh_overlap() != "MATCHED":
                         raise S.StackError("Missing issuer-confirmed password refresh overlap")
                     evidence["issuer_refresh_overlap"] = True
+                    print("IDENTITY_RESTART checking old and current session", flush=True)
+                    evidence["issuer_restart"] = capture.verify_restart()
                 proof = diagnostic_dir / (
                     "customer-enrollment-probe.json"
                     if customer_enrollment_only

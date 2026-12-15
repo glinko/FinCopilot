@@ -13,6 +13,11 @@ import {
   validateRevocationSnapshot,
 } from "./credential-revocation.mjs";
 
+import {
+  validateRollbackCounterDelta,
+  validateRollbackPolicy,
+} from "./revocation-rollback.mjs";
+
 const ORIGIN = "http://localhost:13000",
   ISSUER = "http://localhost:18080";
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -21,6 +26,10 @@ const BOOLEANS = [
   "fresh_native_reauthentication",
   "captured_new_contact_action",
   "pending_old_contact_unchanged",
+  "after_remove_contact_rolled_back",
+  "abandoned_form_unchanged",
+  "pending_new_contact_login_denied",
+  "pending_old_contact_login_valid",
   "tampered_action_denied",
   "old_cookies_rejected",
   "old_bearers_rejected",
@@ -145,6 +154,7 @@ export async function submitNativeContactAction(page, recipient) {
     const action = validateLifecycleFormAction(
       await form.getAttribute("action"),
     );
+    check(new URL(action).searchParams.get("execution") === "UPDATE_EMAIL");
     const email = form.locator('input[name="email"]');
     check((await email.count()) === 1);
     await email.fill(recipient);
@@ -247,6 +257,20 @@ export function checkContactStepupPost(body, mode, recipient, password) {
   check(
     body.getAll("password").length === 1 && body.get("password") === password,
   );
+}
+
+// The capture server retains consumed IDs in append order. Never read a stale
+// action or advance through extra deliveries when testing rollback and retry.
+export function nextContactCapture(ids, consumed) {
+  check(Array.isArray(ids) && Array.isArray(consumed) && consumed.length <= 1);
+  check(
+    ids.length >= consumed.length &&
+      ids.length <= consumed.length + 1 &&
+      ids.every((id) => typeof id === "string" && UUID.test(id)) &&
+      new Set(ids).size === ids.length &&
+      consumed.every((id, index) => id === ids[index]),
+  );
+  return ids[consumed.length] ?? null;
 }
 
 export async function verifyContactRevocation({
@@ -368,24 +392,22 @@ export async function verifyContactRevocation({
       id: current.data.user.id,
     };
   };
+  const consumed = [];
   const capturedLink = async (page) => {
     const deadline = performance.now() + 20000;
     while (performance.now() < deadline) {
       const status = rpc("captures", {
         actor_handle: replacement.actor_handle,
       });
-      check(
-        Array.isArray(status.request_ids) &&
-          status.request_ids.length <= 1 &&
-          status.request_ids.every((value) => UUID.test(value)),
-      );
-      if (status.request_ids.length === 1) {
+      const requestId = nextContactCapture(status.request_ids, consumed);
+      if (requestId !== null) {
         const message = rpc("read", {
           actor_handle: replacement.actor_handle,
-          request_id: status.request_ids[0],
+          request_id: requestId,
           consume: true,
         });
         check(message.recipient === replacement.recipient);
+        consumed.push(requestId);
         return validateVerificationUrl(
           extractVerificationUrl(message.content, issuer),
           issuer,
@@ -396,6 +418,106 @@ export async function verifyContactRevocation({
     throw failure();
   };
   try {
+    rpc("register", {
+      actor_handle: replacement.actor_handle,
+      purpose: "contact_change",
+    });
+    rpc("advance", {
+      actor_handle: actor.actor_handle,
+      purpose: "security_notice",
+    });
+
+    const openEmailForm = async (row) => {
+      stage(
+        "contact revocation genuine password stepup and native update email",
+      );
+      const start = await row.context.request.get(origin + "/api/auth/login", {
+        timeout: 10000,
+        maxRedirects: 0,
+      });
+      check(start.status() === 302);
+      stage("contact revocation open email action");
+      await row.page.goto(updateEmailAuthorization(start.headers().location));
+      const loginForm = row.page.locator("#kc-form-login");
+      await loginForm.waitFor({ timeout: 15000 });
+      const action = validateLifecycleFormAction(
+        await loginForm.getAttribute("action"),
+        "authenticate",
+      );
+      stage("contact revocation fill password stepup");
+      const stepupMode = await fillContactStepup(row.page, actor, password);
+      stage("contact revocation submit " + stepupMode + " password stepup");
+      const reauthentication = row.page
+        .waitForRequest(
+          (request) => request.method() === "POST" && request.url() === action,
+          { timeout: 15000 },
+        )
+        .catch(() => null);
+      await row.page.locator("#kc-login").click();
+      stage("contact revocation validate password stepup");
+      const posted = await reauthentication;
+      check(posted !== null);
+      const body = new URLSearchParams(posted.postData() ?? "");
+      checkContactStepupPost(body, stepupMode, actor.recipient, password);
+      stage("contact revocation wait for native email form");
+      await row.page
+        .locator("#kc-update-email-form")
+        .waitFor({ timeout: 15000 });
+    };
+
+    const confirm = async (page, verification) => {
+      await page.goto(verification);
+      // An alternate native confirmation can contain the same bounded action link.
+      // Old email_verified=true cannot be mistaken for proof of a changed email.
+      for (let step = 0; step < 2; step++) {
+        check(new URL(page.url()).origin === issuer);
+        const links = page.locator("#kc-info-message a"),
+          candidates = [];
+        check((await links.count()) <= 8);
+        for (let index = 0; index < (await links.count()); index++) {
+          const link = links.nth(index);
+          try {
+            validateVerificationUrl(
+              new URL(await link.getAttribute("href"), issuer).href,
+              issuer,
+            );
+            candidates.push(link);
+          } catch {
+            /* Never follow general navigation as a confirmation action. */
+          }
+        }
+        check(candidates.length <= 1);
+        if (candidates.length === 0) break;
+        await candidates[0].click();
+      }
+    };
+    stage("contact revocation rollback after native session removal");
+    state();
+    const attempt = await login(actor.recipient, password);
+    await openEmailForm(attempt);
+    await submitNativeContactAction(attempt.page, replacement.recipient);
+    const rollbackLink = await capturedLink(attempt.page);
+    const mode = "after_remove";
+    validateRollbackPolicy(rpc("revocation_policy", { mode: "observe" }));
+    try {
+      const before = validateRollbackPolicy(
+        rpc("revocation_policy", { mode }),
+        mode,
+      );
+      check(before.after_remove_faults < 32);
+      await confirm(attempt.page, rollbackLink);
+      validateRollbackCounterDelta(
+        before,
+        rpc("revocation_policy", { mode: "observe" }),
+        mode,
+      );
+    } finally {
+      validateRollbackPolicy(rpc("revocation_policy", { mode: "off" }));
+    }
+    // A counter alone is insufficient. Require a fresh old-address sign-in,
+    // the signed old contact and rejection of the uncommitted address.
+    stage("contact revocation rollback actual native login checks");
+    await login(replacement.recipient, password, false);
     stage("contact revocation fresh prechange sessions and identity");
     state();
     const first = await login(actor.recipient, password),
@@ -438,48 +560,23 @@ export async function verifyContactRevocation({
     );
     contact(first, actor);
     await cookieStatus(other, 200);
-    rpc("register", {
-      actor_handle: replacement.actor_handle,
-      purpose: "contact_change",
-    });
-    rpc("advance", {
-      actor_handle: actor.actor_handle,
-      purpose: "security_notice",
-    });
-
-    stage("contact revocation genuine password stepup and native update email");
-    const start = await first.context.request.get(origin + "/api/auth/login", {
-      timeout: 10000,
-      maxRedirects: 0,
-    });
-    check(start.status() === 302);
-    stage("contact revocation open email action");
-    await first.page.goto(updateEmailAuthorization(start.headers().location));
-    const loginForm = first.page.locator("#kc-form-login");
-    await loginForm.waitFor({ timeout: 15000 });
-    const action = validateLifecycleFormAction(
-      await loginForm.getAttribute("action"),
-      "authenticate",
+    stage("contact revocation abandon an unsubmitted native replacement");
+    await openEmailForm(second);
+    const draft = second.page.locator(
+      '#kc-update-email-form input[name="email"]',
     );
-    stage("contact revocation fill password stepup");
-    const stepupMode = await fillContactStepup(first.page, actor, password);
-    stage("contact revocation submit " + stepupMode + " password stepup");
-    const reauthentication = first.page
-      .waitForRequest(
-        (request) => request.method() === "POST" && request.url() === action,
-        { timeout: 15000 },
-      )
-      .catch(() => null);
-    await first.page.locator("#kc-login").click();
-    stage("contact revocation validate password stepup");
-    const posted = await reauthentication;
-    check(posted !== null);
-    const body = new URLSearchParams(posted.postData() ?? "");
-    checkContactStepupPost(body, stepupMode, actor.recipient, password);
-    stage("contact revocation wait for native email form");
-    await first.page
-      .locator("#kc-update-email-form")
-      .waitFor({ timeout: 15000 });
+    await draft.fill(replacement.recipient);
+    check((await draft.inputValue()) === replacement.recipient);
+    await second.page.close();
+    const captures = rpc("captures", {
+      actor_handle: replacement.actor_handle,
+    });
+    check(nextContactCapture(captures.request_ids, consumed) === null);
+    await cookieStatus(second, 200);
+    contact(second, actor);
+    state();
+
+    await openEmailForm(first);
     const initiatingCookies = await first.context.cookies();
     let callbackCount = 0,
       invalidCallback = false;
@@ -499,10 +596,24 @@ export async function verifyContactRevocation({
     );
     stage("contact revocation wait for captured confirmation");
     const verification = await capturedLink(first.page);
+    check(verification !== rollbackLink);
     stage("contact revocation preconfirmation old contact");
     // The old signed contact remains usable until genuine confirmation, not capture.
     await cookieStatus(first, 200);
     contact(first, actor);
+    state();
+
+    stage("contact revocation pending login verifies only the old address");
+    await login(replacement.recipient, password, false);
+    const pending = await login(actor.recipient, password);
+    check(!sessions.some((row) => row.cookie === pending.cookie));
+    contact(pending, actor);
+    const pendingCookies = await pending.context.cookies();
+    check(
+      pendingCookies.some((value) =>
+        /^KEYCLOAK_(SESSION|IDENTITY)(?:_LEGACY)?$/.test(value.name),
+      ),
+    );
     state();
 
     stage("contact revocation tampered action leaves old contact unchanged");
@@ -517,31 +628,20 @@ export async function verifyContactRevocation({
     contact(first, actor);
     state();
 
+    stage("contact revocation pending sign-in positive control");
+    await cookieStatus(pending, 200);
+    const pendingHandle = validateRevocationSnapshot(
+      rpc("revocation_snapshot", {
+        actor_handle: actor.actor_handle,
+        cookie: pending.cookie,
+      }),
+    );
+    validateRevocationProbe(
+      rpc("revocation_probe", { credential_handle: pendingHandle }),
+      200,
+    );
     stage("contact revocation genuine captured email confirmation");
-    await first.page.goto(verification);
-    // An alternate native confirmation can contain the same bounded action link.
-    // Old email_verified=true cannot be mistaken for proof of a changed email.
-    for (let step = 0; step < 2; step++) {
-      check(new URL(first.page.url()).origin === issuer);
-      const links = first.page.locator("#kc-info-message a"),
-        candidates = [];
-      check((await links.count()) <= 8);
-      for (let index = 0; index < (await links.count()); index++) {
-        const link = links.nth(index);
-        try {
-          validateVerificationUrl(
-            new URL(await link.getAttribute("href"), issuer).href,
-            issuer,
-          );
-          candidates.push(link);
-        } catch {
-          /* Never follow general navigation as a confirmation action. */
-        }
-      }
-      check(candidates.length <= 1);
-      if (candidates.length === 0) break;
-      await candidates[0].click();
-    }
+    await confirm(first.page, verification);
     check(invalidCallback === false);
     for (const row of sessions) {
       await cookieStatus(row, 401);
@@ -550,7 +650,13 @@ export async function verifyContactRevocation({
         401,
       );
     }
+    await cookieStatus(pending, 401);
+    validateRevocationProbe(
+      rpc("revocation_probe", { credential_handle: pendingHandle }),
+      401,
+    );
     for (const cookies of [
+      pendingCookies,
       ...sessions.map((row) => row.cookies),
       initiatingCookies,
     ]) {
@@ -586,6 +692,17 @@ export async function verifyContactRevocation({
     stage("contact revocation verify old address notice");
     const notice = validateNoticeReceipt(
       rpc("observe_notice", { actor_handle: actor.actor_handle }),
+    );
+    stage("contact revocation positive control for restart");
+    const currentHandle = validateRevocationSnapshot(
+      rpc("revocation_snapshot", {
+        actor_handle: actor.actor_handle,
+        cookie: fresh.cookie,
+      }),
+    );
+    validateRevocationProbe(
+      rpc("revocation_probe", { credential_handle: currentHandle }),
+      200,
     );
     proof = validateContactEvidence({
       passed: true,

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  nextContactCapture,
   submitNativeContactAction,
   fillContactStepup,
   checkContactStepupPost,
@@ -25,6 +26,10 @@ const booleans = [
   "fresh_native_reauthentication",
   "captured_new_contact_action",
   "pending_old_contact_unchanged",
+  "after_remove_contact_rolled_back",
+  "abandoned_form_unchanged",
+  "pending_new_contact_login_denied",
+  "pending_old_contact_login_valid",
   "tampered_action_denied",
   "old_cookies_rejected",
   "old_bearers_rejected",
@@ -194,6 +199,10 @@ test("ambiguous/foreign/modified forms or mandatory-logout ambiguity cannot be s
   for (const options of [
     { count: 2 },
     { target: "https://foreign.invalid/action" },
+    { target: formAction.replace("UPDATE_EMAIL", "UPDATE_PASSWORD") },
+    { target: formAction.replace("UPDATE_EMAIL", "VERIFY_EMAIL") },
+    { target: formAction.replace("execution=UPDATE_EMAIL&", "") },
+    { target: formAction + "&execution=UPDATE_EMAIL" },
     { returnedEmail: "changed@example.invalid" },
     { logoutCount: 0 },
     { checked: true },
@@ -360,4 +369,27 @@ test("submitted stepup must bind the expected actor and one exact password", () 
       error,
     );
   }
+});
+
+test("rollback retry reads only the one new capture following the consumed action", () => {
+  const a = "11111111-1111-4111-8111-111111111111";
+  const b = "22222222-2222-4222-8222-222222222222";
+  assert.equal(nextContactCapture([], []), null);
+  assert.equal(nextContactCapture([a], []), a);
+  assert.equal(nextContactCapture([a], [a]), null);
+  assert.equal(nextContactCapture([a, b], [a]), b);
+  for (const [ids, consumed] of [
+    [[a, a], [a]],
+    [[a, b], []],
+    [[b, a], [a]],
+    [[], [a]],
+    [
+      [a, b],
+      [a, b],
+    ],
+    [[a, "private"], [a]],
+    [null, []],
+    [[a], null],
+  ])
+    assert.throws(() => nextContactCapture(ids, consumed), error);
 });
