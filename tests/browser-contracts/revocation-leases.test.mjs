@@ -104,6 +104,7 @@ function fixture(options = {}) {
         closed: 0,
         aborted: 0,
         continued: 0,
+        fetches: [],
         cookies: null,
         handler: null,
       };
@@ -121,6 +122,7 @@ function fixture(options = {}) {
       await clone.handler({
         request: () => ({
           url: () => url,
+          method: () => metadata.method ?? "GET",
           resourceType: () => {
             if (metadata.throw) throw Error("private-request-metadata");
             return metadata.resource ?? "other";
@@ -130,6 +132,20 @@ function fixture(options = {}) {
             return metadata.navigation ?? false;
           },
         }),
+        fetch: async (settings) => {
+          assert.deepEqual(settings, {
+            maxRedirects: 0,
+            maxRetries: 0,
+            timeout: 15000,
+          });
+          clone.fetches.push(settings);
+          if (metadata.fetchError) throw Error("private-native-fetch-error");
+          assert.ok(
+            metadata.response,
+            "Explicit native response fixture required",
+          );
+          return metadata.response;
+        },
         abort: async (reason) => {
           assert.equal(reason, "blockedbyclient");
           clone.aborted++;
@@ -219,6 +235,182 @@ function fixture(options = {}) {
     },
   };
 }
+
+function nativeRedirect(authorizationUrl, overrides = {}) {
+  const value = {
+    disposed: 0,
+    url: () => overrides.url ?? authorizationUrl,
+    status: () => overrides.status ?? 302,
+    headersArray: async () => {
+      if (overrides.headerError) throw Error("private-native-header-error");
+      return (
+        overrides.headers ?? [
+          { name: "Location", value: callback(authorizationUrl) },
+        ]
+      );
+    },
+    dispose: async () => {
+      value.disposed++;
+      if (overrides.disposeError) throw Error("private-native-dispose-error");
+    },
+  };
+  return value;
+}
+
+test("genuine first SSO redirect is fetched once without following it and is disposed before private exchange", async () => {
+  for (const status of [302, 303]) {
+    const responses = [];
+    const f = fixture({
+      navigate: async (clone, url) => {
+        const response = nativeRedirect(url, { status });
+        responses.push(response);
+        await clone.deliver(url, {
+          response,
+          resource: "document",
+          navigation: true,
+        });
+        throw Error("Expected private native navigation abort");
+      },
+    });
+    const prepared = await prepareRevocationLeases(f.input);
+    assert.equal(responses.length, 2);
+    assert.ok(responses.every((response) => response.disposed === 1));
+    assert.ok(
+      f.clones.every(
+        (clone) =>
+          clone.fetches.length === 1 &&
+          clone.aborted === 1 &&
+          clone.continued === 1,
+      ),
+    );
+    assert.deepEqual(
+      f.calls.map((call) => call.op),
+      ["lease_begin", "lease_finish", "lease_probe", "lease_begin"],
+    );
+    assert.equal(f.calls[1].value.callback_url, callback(authorization(1)));
+    assert.ok(
+      f.stages.includes(
+        "credential revocation lease 0 native redirect HTTP" + status,
+      ),
+    );
+    assert.ok(f.stages.every((value) => value.length <= 160));
+    assert.equal(
+      f.stages.some((value) =>
+        /https?:|private-|code=|state=|nonce=/.test(value),
+      ),
+      false,
+    );
+    await prepared.dispose();
+  }
+});
+
+test("invalid or uncertain first SSO responses never follow redirects or redeem a code", async () => {
+  const marker = "private-native-response-and-token";
+  const cases = [
+    { status: 200 },
+    { status: 307 },
+    { url: callback(authorization(1)) },
+    { url: issuer + "/realms/other/protocol/openid-connect/auth" },
+    { headers: [] },
+    { headers: [{ name: "Location", value: callback(authorization(2)) }] },
+    {
+      headers: [{ name: "Location", value: "https://" + marker + ".invalid/" }],
+    },
+    {
+      headers: [
+        { name: "Location", value: callback(authorization(1)) },
+        { name: "lOcAtIoN", value: marker },
+      ],
+    },
+    { headers: [{ name: "Location", value: "x".repeat(8193) }] },
+    {
+      headers: Array.from({ length: 129 }, () => ({
+        name: "X-Private",
+        value: marker,
+      })),
+    },
+    { headers: { Location: callback(authorization(1)) } },
+    { headerError: true },
+    { disposeError: true },
+    { abortError: true },
+    { fetchError: true },
+    { method: "POST" },
+    { navigation: false },
+  ];
+  for (const settings of cases) {
+    let response;
+    const f = fixture({
+      abortError: settings.abortError ? 0 : undefined,
+      navigate: async (clone, url) => {
+        response = nativeRedirect(url, settings);
+        await clone.deliver(url, {
+          response,
+          resource: "document",
+          navigation: settings.navigation ?? true,
+          method: settings.method ?? "GET",
+          fetchError: settings.fetchError,
+        });
+        throw Error(marker);
+      },
+    });
+    await assert.rejects(() => prepareRevocationLeases(f.input), fail);
+    const fetched =
+      !settings.fetchError &&
+      settings.method !== "POST" &&
+      settings.navigation !== false;
+    assert.equal(response.disposed, fetched ? 1 : 0);
+    assert.equal(
+      f.clones[0].fetches.length,
+      settings.method === "POST" || settings.navigation === false ? 0 : 1,
+    );
+    assert.equal(f.clones[0].continued, 1); // Only the unrelated issuer stylesheet, never auth or callback.
+    assert.equal(f.clones[0].aborted, 1);
+    assert.equal(f.clones[0].closed, 1);
+    assert.equal(
+      f.calls.some((call) => call.op === "lease_finish"),
+      false,
+    );
+    const rendered = JSON.stringify(f.stages);
+    for (const secret of [
+      marker,
+      "private-native",
+      "http://",
+      "https://",
+      "private-genuine-code",
+      "code=",
+      "state=",
+      "nonce=",
+    ])
+      assert.equal(rendered.includes(secret), false);
+    assert.ok(f.stages.every((value) => value.length <= 160));
+  }
+});
+
+test("a separately routed callback after a captured native redirect remains a duplicate denial", async () => {
+  let response;
+  const f = fixture({
+    navigate: async (clone, url) => {
+      response = nativeRedirect(url);
+      await clone.deliver(url, {
+        response,
+        resource: "document",
+        navigation: true,
+      });
+      await clone.deliver(callback(url), {
+        resource: "document",
+        navigation: true,
+      });
+    },
+  });
+  await assert.rejects(() => prepareRevocationLeases(f.input), fail);
+  assert.equal(response.disposed, 1);
+  assert.equal(f.clones[0].aborted, 2);
+  assert.equal(
+    f.calls.some((call) => call.op === "lease_finish"),
+    false,
+  );
+  assert.ok(f.stages.at(-1).includes("failure duplicatecallback"));
+});
 
 test("prechange diagnostics distinguish both indexed leases without exposing their authority", async () => {
   const f = fixture();

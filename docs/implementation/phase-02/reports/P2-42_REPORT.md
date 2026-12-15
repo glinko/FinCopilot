@@ -405,3 +405,17 @@ The same requests remain rejected; neither route allowlists nor proof assertions
 are relaxed.51 Node lease/credential cases pass locally; native classification
 at this next source remains pending. Concurrent/restart/full-outage/notices and
 complete P2-42 closure remain open; no permanent ADR-031 installation is approved.
+
+At0a16186f2a3dcf5c5cb1c3f351fef3601acee78d the next actual isolated
+`--email-lifecycle` run returns1 (413.04s), still before password mutation. The
+first rejected request is application/static/stylesheet/non-navigation, with
+callback0/invalid/captured no. Capture/log checks and exact resource cleanup pass.
+This exposes a wrong carrier assumption: [Playwright routing](https://playwright.dev/docs/network#redirects)
+handles the original request, while redirects can proceed without another route
+handler. Therefore continuing the issuer authorization request cannot prove that
+the callback was intercepted before reaching the application. Pinned1.65.2
+supports [route.fetch maxRedirects0](https://playwright.dev/docs/api/class-route#route-fetch);
+the next candidate will require an actual native first-hop response and its exact
+validated Location before stopping navigation. It cannot fabricate a code, follow
+an uncertain redirect, extend expiry or count an API-rejected login as revocation.
+The repair and its actual source-bound result remain pending at this checkpoint.

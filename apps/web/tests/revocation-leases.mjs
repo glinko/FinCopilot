@@ -382,6 +382,75 @@ export async function prepareRevocationLeases({
           request = route.request();
           const raw = request.url();
           url = new URL(raw);
+          if (raw === entry.authorization) {
+            // Redirects from route.continue are not routed again. Observe only
+            // this genuine initial SSO response, then abort before the callback.
+            if (disposed) rejectRoute("disposed", url, request);
+            else if (entry.count !== 0)
+              rejectRoute("duplicatecallback", url, request);
+            else if (
+              request.method() !== "GET" ||
+              request.isNavigationRequest() !== true
+            )
+              rejectRoute("authorizationrequest", url, request);
+            else {
+              let response;
+              try {
+                response = await route.fetch({
+                  maxRedirects: 0,
+                  maxRetries: 0,
+                  timeout: 15000,
+                });
+                check(response.url() === entry.authorization);
+                const status = response.status();
+                mark(
+                  "native redirect " +
+                    ([302, 303].includes(status)
+                      ? "HTTP" + status
+                      : "unconfirmed"),
+                );
+                check(status === 302 || status === 303);
+                const headers = await response.headersArray();
+                check(Array.isArray(headers) && headers.length <= 128);
+                const locations = headers.filter(
+                  (header) =>
+                    typeof header?.name === "string" &&
+                    header.name.toLowerCase() === "location",
+                );
+                check(locations.length === 1);
+                const captured = validateLeaseCallback(
+                  locations[0].value,
+                  entry.authorization,
+                );
+                if (disposed) rejectRoute("disposed", url, request);
+                else if (entry.count !== 0)
+                  rejectRoute("duplicatecallback", url, request);
+                check(!disposed && entry.count === 0);
+                entry.count++;
+                entry.callback = captured;
+              } catch {
+                rejectRoute(
+                  response ? "authorizationresponse" : "fetchfailure",
+                  url,
+                  request,
+                );
+              } finally {
+                if (response) {
+                  try {
+                    await response.dispose();
+                  } catch {
+                    rejectRoute("disposefailure", url, request);
+                  }
+                }
+              }
+            }
+            try {
+              await route.abort("blockedbyclient");
+            } catch {
+              rejectRoute("abortfailure", url, request);
+            }
+            return;
+          }
           if (url.pathname.startsWith("/api/auth/callback")) {
             if (disposed) rejectRoute("disposed", url, request);
             else if (entry.count !== 0)
