@@ -695,6 +695,19 @@ def validated_customer_enrollment_probe(value):
     return value
 
 
+def validate_action_expiry(value):
+    names = {
+        "passed",
+        "reset_expired",
+        "contact_expired",
+        "cross_purpose_rejected",
+        "previous_contact_verified",
+        "identity_preserved",
+    }
+    if type(value) is not dict or set(value) != names or not all(v is True for v in value.values()):
+        raise S.StackError("Incomplete owned action expiry evidence")
+
+
 def validated_email_lifecycle_summary(value):
     """Native identity probe only; pending task criteria cannot become passes."""
     booleans = {
@@ -1348,6 +1361,7 @@ def main(
     hosted_run_dir=None,
     email_lifecycle=False,
     customer_enrollment_only=False,
+    action_expiry=False,
 ):
     if (
         any(
@@ -1357,6 +1371,8 @@ def main(
         or sum((capture_delivery, email_lifecycle, customer_enrollment_only)) > 1
     ):
         raise S.StackError("Select only one owned identity capture mode")
+    if type(action_expiry) is not bool or (action_expiry and not email_lifecycle):
+        raise S.StackError("Action expiry requires isolated email lifecycle")
     email_lifecycle = email_lifecycle or customer_enrollment_only
     capture_delivery = capture_delivery or email_lifecycle
     if capture_delivery and hosted_run_dir is not None:
@@ -2105,7 +2121,9 @@ print('ok')
             restart = None
             if email_lifecycle and not customer_enrollment_only:
                 started = time.monotonic()
-                result = browser_run({**payload, "lifecycle_only": True}, budget)
+                result = browser_run(
+                    {**payload, "lifecycle_only": True, "action_expiry": action_expiry}, budget
+                )
                 remaining = budget - (time.monotonic() - started)
                 if result.returncode == 0:
                     lifecycle = json.loads(result.stdout)
@@ -2114,6 +2132,24 @@ print('ok')
                         or remaining <= 0
                     ):
                         raise S.StackError("Incomplete isolated lifecycle stage")
+                    if action_expiry:
+                        validate_action_expiry(lifecycle["identity_capture"])
+                        customer = validated_customer_enrollment_summary(
+                            lifecycle["customer_enrollment"]
+                        )
+                        if not (
+                            capture.cleanup_verified
+                            and capture.logs_verified
+                            and read_customer_enrollment_milestone(enrollment_milestone_path)
+                            == customer
+                        ):
+                            raise S.StackError("Action expiry cleanup or enrollment missing")
+                        print(
+                            "IDENTITY_ACTION_EXPIRY "
+                            + json.dumps(lifecycle["identity_capture"], sort_keys=True),
+                            flush=True,
+                        )
+                        return
                     validated_email_lifecycle_summary(lifecycle["identity_capture"])
                     validated_customer_enrollment_summary(lifecycle["customer_enrollment"])
                     if capture.refresh_overlap() != "MATCHED":
@@ -2481,7 +2517,20 @@ if __name__ == "__main__":
         type=Path,
         help="Cleanup only an exact retained owned Quiltt carrier",
     )
+    parser.add_argument(
+        "--email-action-expiry",
+        action="store_true",
+        help="Isolated native expired reset/contact actions only, separate from the full lifecycle",
+    )
     arguments = parser.parse_args()
+    if arguments.email_action_expiry and (
+        arguments.customer_enrollment
+        or arguments.capture_delivery
+        or arguments.email_lifecycle
+        or arguments.quiltt_hosted_run_dir
+        or arguments.quiltt_hosted_cleanup
+    ):
+        parser.error("Select action expiry alone")
     if arguments.customer_enrollment and (
         arguments.capture_delivery
         or arguments.email_lifecycle
@@ -2499,7 +2548,9 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            if arguments.quiltt_hosted_cleanup:
+            if arguments.email_action_expiry:
+                main(email_lifecycle=True, action_expiry=True)
+            elif arguments.quiltt_hosted_cleanup:
                 if (
                     arguments.capture_delivery
                     or arguments.email_lifecycle

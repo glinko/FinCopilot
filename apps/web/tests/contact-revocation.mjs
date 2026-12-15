@@ -404,6 +404,43 @@ export function nextContactCapture(ids, consumed) {
   return ids[consumed.length] ?? null;
 }
 
+export async function openNativeContactForm(
+  row,
+  { origin, stage, actor, password },
+) {
+  stage("contact revocation genuine password stepup and native update email");
+  const start = await row.context.request.get(origin + "/api/auth/login", {
+    timeout: 10000,
+    maxRedirects: 0,
+  });
+  check(start.status() === 302);
+  stage("contact revocation open email action");
+  await row.page.goto(updateEmailAuthorization(start.headers().location));
+  const loginForm = row.page.locator("#kc-form-login");
+  await loginForm.waitFor({ timeout: 15000 });
+  const action = validateLifecycleFormAction(
+    await loginForm.getAttribute("action"),
+    "authenticate",
+  );
+  stage("contact revocation fill password stepup");
+  const stepupMode = await fillContactStepup(row.page, actor, password);
+  stage("contact revocation submit " + stepupMode + " password stepup");
+  const reauthentication = row.page
+    .waitForRequest(
+      (request) => request.method() === "POST" && request.url() === action,
+      { timeout: 15000 },
+    )
+    .catch(() => null);
+  await row.page.locator("#kc-login").click();
+  stage("contact revocation validate password stepup");
+  const posted = await reauthentication;
+  check(posted !== null);
+  const body = new URLSearchParams(posted.postData() ?? "");
+  checkContactStepupPost(body, stepupMode, actor.recipient, password);
+  stage("contact revocation wait for native email form");
+  await row.page.locator("#kc-update-email-form").waitFor({ timeout: 15000 });
+}
+
 export async function verifyContactRevocation({
   context,
   api,
@@ -577,44 +614,8 @@ export async function verifyContactRevocation({
       purpose: "security_notice",
     });
 
-    const openEmailForm = async (row) => {
-      stage(
-        "contact revocation genuine password stepup and native update email",
-      );
-      const start = await row.context.request.get(origin + "/api/auth/login", {
-        timeout: 10000,
-        maxRedirects: 0,
-      });
-      check(start.status() === 302);
-      stage("contact revocation open email action");
-      await row.page.goto(updateEmailAuthorization(start.headers().location));
-      const loginForm = row.page.locator("#kc-form-login");
-      await loginForm.waitFor({ timeout: 15000 });
-      const action = validateLifecycleFormAction(
-        await loginForm.getAttribute("action"),
-        "authenticate",
-      );
-      stage("contact revocation fill password stepup");
-      const stepupMode = await fillContactStepup(row.page, actor, password);
-      stage("contact revocation submit " + stepupMode + " password stepup");
-      const reauthentication = row.page
-        .waitForRequest(
-          (request) => request.method() === "POST" && request.url() === action,
-          { timeout: 15000 },
-        )
-        .catch(() => null);
-      await row.page.locator("#kc-login").click();
-      stage("contact revocation validate password stepup");
-      const posted = await reauthentication;
-      check(posted !== null);
-      const body = new URLSearchParams(posted.postData() ?? "");
-      checkContactStepupPost(body, stepupMode, actor.recipient, password);
-      stage("contact revocation wait for native email form");
-      await row.page
-        .locator("#kc-update-email-form")
-        .waitFor({ timeout: 15000 });
-    };
-
+    const openEmailForm = (row) =>
+      openNativeContactForm(row, { origin, stage, actor, password });
     const confirm = async (page, verification) => {
       await page.goto(verification);
       // An alternate native confirmation can contain the same bounded action link.

@@ -1810,83 +1810,103 @@ export async function verifyEmailLifecycle({
       await completeCustomer();
     // Build the selected proof, then always fall through the shared finally.
     // Capture cleanup failure must still reject an otherwise completed result.
-    proof = await completeEmailLifecycleProof({
-      customerOnly,
-      enrollmentCompleted,
-      credentials: async () => {
-        const { verifyCredentialRevocation } =
-          await import("./credential-revocation.mjs");
-        const revocation = await verifyCredentialRevocation({
-          context,
-          api,
-          origin,
-          issuer,
-          actor,
-          localUserId: local,
-          subject: before.subject,
-          oldPassword: input.registration_password,
-          newPassword: input.recovery_password,
-          rpc,
-          readState: state,
-          waitLink,
-          stage,
-          unrelated: { username: "demo", password: input.password },
-        });
-        const rollback = await verifyRevocationRollback({
-          context,
-          api,
-          origin,
-          issuer,
-          actor,
-          localUserId: local,
-          subject: before.subject,
-          password: input.recovery_password,
-          attemptPassword: input.recovery_password + "A",
-          rpc,
-          readState: state,
-          stage,
-          unrelated: { username: "demo", password: input.password },
-        });
-        const { verifyContactRevocation } =
-          await import("./contact-revocation.mjs");
-        const contact = await verifyContactRevocation({
-          context,
-          api,
-          origin,
-          issuer,
-          actor,
-          replacement: begin.actors.replacement,
-          localUserId: local,
-          subject: before.subject,
-          password: input.recovery_password,
-          rpc,
-          readState: state,
-          stage,
-          unrelated: { username: "demo", password: input.password },
-        });
-        return {
-          passed: true,
-          scope: "owned-L1-email-password-probe",
-          email_verified: true,
-          password_set_after_verification: true,
-          signup_password_login: true,
-          new_password_login: true,
-          old_password_rejected: true,
-          immutable_identity_preserved: true,
-          reset_replay_denied: true,
-          automatic_memberships: 0,
-          external_delivery_verified: false,
-          contact_change: "verified-contact-subset",
-          all_old_sessions: "verified-password-and-contact-subsets",
-          enrollment: enrollmentCompleted
-            ? "verified-owned-fixture"
-            : "pending",
-          credential_revocation: revocation,
-          credential_rollback: rollback,
-          contact_revocation: contact,
-        };
-      },
-    });
+    if (input.action_expiry === true) {
+      check(!customerOnly && enrollmentCompleted);
+      const { verifyActionExpiry } =
+        await import("./identity-action-expiry.mjs");
+      proof = await verifyActionExpiry({
+        makeContext,
+        api,
+        origin,
+        issuer,
+        actor,
+        replacement: begin.actors.replacement,
+        password: input.registration_password,
+        local,
+        subject: before.subject,
+        rpc,
+        stage,
+        state,
+        waitLink,
+      });
+    } else
+      proof = await completeEmailLifecycleProof({
+        customerOnly,
+        enrollmentCompleted,
+        credentials: async () => {
+          const { verifyCredentialRevocation } =
+            await import("./credential-revocation.mjs");
+          const revocation = await verifyCredentialRevocation({
+            context,
+            api,
+            origin,
+            issuer,
+            actor,
+            localUserId: local,
+            subject: before.subject,
+            oldPassword: input.registration_password,
+            newPassword: input.recovery_password,
+            rpc,
+            readState: state,
+            waitLink,
+            stage,
+            unrelated: { username: "demo", password: input.password },
+          });
+          const rollback = await verifyRevocationRollback({
+            context,
+            api,
+            origin,
+            issuer,
+            actor,
+            localUserId: local,
+            subject: before.subject,
+            password: input.recovery_password,
+            attemptPassword: input.recovery_password + "A",
+            rpc,
+            readState: state,
+            stage,
+            unrelated: { username: "demo", password: input.password },
+          });
+          const { verifyContactRevocation } =
+            await import("./contact-revocation.mjs");
+          const contact = await verifyContactRevocation({
+            context,
+            api,
+            origin,
+            issuer,
+            actor,
+            replacement: begin.actors.replacement,
+            localUserId: local,
+            subject: before.subject,
+            password: input.recovery_password,
+            rpc,
+            readState: state,
+            stage,
+            unrelated: { username: "demo", password: input.password },
+          });
+          return {
+            passed: true,
+            scope: "owned-L1-email-password-probe",
+            email_verified: true,
+            password_set_after_verification: true,
+            signup_password_login: true,
+            new_password_login: true,
+            old_password_rejected: true,
+            immutable_identity_preserved: true,
+            reset_replay_denied: true,
+            automatic_memberships: 0,
+            external_delivery_verified: false,
+            contact_change: "verified-contact-subset",
+            all_old_sessions: "verified-password-and-contact-subsets",
+            enrollment: enrollmentCompleted
+              ? "verified-owned-fixture"
+              : "pending",
+            credential_revocation: revocation,
+            credential_rollback: rollback,
+            contact_revocation: contact,
+          };
+        },
+      });
   } catch (error) {
     originalError = error;
   } finally {
