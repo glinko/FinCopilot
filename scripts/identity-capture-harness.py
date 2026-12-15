@@ -359,7 +359,14 @@ try:
  cooldown=int(configured) if configured is not None else 30
  assert 1<=cooldown<=60
  op=p['op']
- if op in ('revocation_policy','lease_policy','revocation_diagnostic'):
+ if op=='notice_diagnostic':
+  assert set(p)=={'op','instance_id','password'} and s.sandbox_credential_revocation is True
+  info=request('/admin/serverinfo',token=token,maximum=2000000)
+  assert info['systemInfo']['version']=='26.8.2'
+  details=info['providers']['eventsListener']['providers']['fincopilot-contact-notice']['operationalInfo']
+  assert set(details)=={'notice_stage'}
+  result={'ok':True,'stage':details['notice_stage']}
+ elif op in ('revocation_policy','lease_policy','revocation_diagnostic'):
   assert s.sandbox_credential_revocation is True
   if op=='revocation_policy':
    assert set(p)=={'op','mode','instance_id','password'} and p['mode'] in ('observe','before_remove','after_remove','off')
@@ -635,6 +642,7 @@ class CaptureHarness:
         self._private_inodes = {}
         self._capture_started_at = None
         self._capture_aliases = set()
+        self._notice_stage = "unused"
         self.logs_verified = False
         self.log_failure_category = "none"
         self._log_findings = set()
@@ -847,6 +855,25 @@ class CaptureHarness:
         except Exception:
             deny()
 
+    def notice_diagnostic(self):
+        if not self._email_lifecycle:
+            deny()
+        self._guard()
+        value = self._admin("notice_diagnostic")
+        if value.get("stage") not in {
+            "IDLE",
+            "EVENT",
+            "DETAILS",
+            "COMMITTED",
+            "REALM",
+            "USER",
+            "SMTP",
+            "SEND",
+            "SENT",
+        }:
+            deny()
+        return {"issuer": value["stage"], "capture": self._notice_stage}
+
     def revocation_diagnostic(self):
         """Private nonsecret failure projection; never arms a fault or grants authority."""
         try:
@@ -1051,6 +1078,7 @@ class CaptureHarness:
         }
 
     def _observe_notice(self, row, actor):
+        self._notice_stage = "binding"
         # The browser needs only a receipt. Keep any old-address mail, including
         # unexpected action links, inside the private capture boundary.
         binding = row["binding"]
@@ -1069,8 +1097,10 @@ class CaptureHarness:
         ids = status["request_ids"]
         if type(ids) is not list or len(ids) > 1:
             deny()
+        self._notice_stage = "empty"
         if not ids:
             deny()
+        self._notice_stage = "consume"
         _uuid(ids[0])
         message = self._control({"op": "read", **payload, "request_id": ids[0], "consume": True})
         if (
@@ -1082,7 +1112,9 @@ class CaptureHarness:
             or not 1 <= len(message["content"]) <= 65536
         ):
             deny()
+        self._notice_stage = "mime"
         verify_old_contact_notice(message["content"], row["recipient"])
+        self._notice_stage = "verified"
         return {"ok": True, "notice": "verified_old_contact_notice"}
 
     def dispatch(self, command):

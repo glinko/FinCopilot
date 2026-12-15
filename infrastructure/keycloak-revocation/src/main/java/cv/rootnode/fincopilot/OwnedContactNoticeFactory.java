@@ -21,7 +21,15 @@ import org.keycloak.models.UserModel;
 import org.keycloak.models.utils.KeycloakModelUtils;
 
 /** Capture-only observer. It cannot accept credentials or decide whether a change commits. */
-public final class OwnedContactNoticeFactory implements EventListenerProviderFactory {
+public final class OwnedContactNoticeFactory implements EventListenerProviderFactory,
+        org.keycloak.provider.ServerInfoAwareProviderFactory {
+    private enum Stage { IDLE, EVENT, DETAILS, COMMITTED, REALM, USER, SMTP, SEND, SENT }
+    private volatile Stage stage = Stage.IDLE;
+
+    @Override public Map<String, String> getOperationalInfo() {
+        return Map.of("notice_stage", stage.name());
+    }
+
     private static final Set<String> SMTP_KEYS = Set.of(
             "host", "port", "from", "auth", "user", "password", "ssl", "starttls");
     private String nonce;
@@ -72,15 +80,19 @@ public final class OwnedContactNoticeFactory implements EventListenerProviderFac
                 if (event == null || event.getType() != EventType.UPDATE_EMAIL
                         || event.getError() != null || !("fc-" + nonce).equals(event.getRealmId())
                         || !owned(session.getContext().getRealm())) return;
+                stage = Stage.EVENT;
                 if (pending == null) {
                     var manager = session.getTransactionManager();
                     if (!manager.isActive() || manager.getRollbackOnly()) return;
                     var factory = session.getKeycloakSessionFactory();
-                    pending = new Pending(change -> KeycloakModelUtils.runJobInTransaction(
-                            factory, fresh -> deliver(fresh, change)));
+                    pending = new Pending(change -> {
+                        stage = Stage.COMMITTED;
+                        KeycloakModelUtils.runJobInTransaction(factory, fresh -> deliver(fresh, change));
+                    });
                     manager.enlistAfterCompletion(pending);
                 }
                 pending.accept(event);
+                if (pending.change != null) stage = Stage.DETAILS;
             }
             @Override public void onEvent(AdminEvent event, boolean includeRepresentation) {}
             @Override public void close() {}
@@ -137,20 +149,25 @@ public final class OwnedContactNoticeFactory implements EventListenerProviderFac
     }
 
     void deliver(KeycloakSession fresh, Change change) {
+        stage = Stage.REALM;
         RealmModel realm = fresh.realms().getRealm("fc-" + nonce);
         if (!owned(realm)) return;
         fresh.getContext().setRealm(realm);
+        stage = Stage.USER;
         UserModel user = fresh.users().getUserById(realm, change.subject);
         if (user == null || !change.subject.equals(user.getId()) || !user.isEmailVerified()
                 || !change.updated.equals(user.getEmail())
                 || user.getFirstAttribute(UserModel.EMAIL_PENDING) != null) return;
+        stage = Stage.SMTP;
         var smtp = Map.copyOf(realm.getSmtpConfig());
         if (!captureOnly(smtp)) return;
         try {
+            stage = Stage.SEND;
             fresh.getProvider(EmailSenderProvider.class).send(smtp, change.previous,
                     "FinCopilot security notice",
                     "Your FinCopilot email address changed. If this was unexpected, contact support.",
                     null);
+            stage = Stage.SENT;
         } catch (EmailException unavailable) {
             // The harness checks the private inbox, never an attempted-send flag.
         }

@@ -2280,6 +2280,13 @@ print('ok')
                     except Exception:
                         print("IDENTITY_LEASE_FINISH_DIAGNOSTIC unavailable", flush=True)
                     try:
+                        print(
+                            "IDENTITY_NOTICE_DIAGNOSTIC " + json.dumps(capture.notice_diagnostic()),
+                            flush=True,
+                        )
+                    except Exception:
+                        print("IDENTITY_NOTICE_DIAGNOSTIC unavailable", flush=True)
+                    try:
                         diagnostic = capture.revocation_diagnostic()
                         print(
                             "IDENTITY_REVOCATION_DIAGNOSTIC "
