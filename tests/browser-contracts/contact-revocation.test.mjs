@@ -31,7 +31,7 @@ const booleans = [
   "after_remove_contact_rolled_back",
   "abandoned_form_unchanged",
   "pending_new_contact_login_denied",
-  "pending_old_contact_login_valid",
+  "pending_old_login_requires_confirmation",
   "existing_membership_preserved",
   "dormant_session_removed",
   "concurrent_protected_request_checked",

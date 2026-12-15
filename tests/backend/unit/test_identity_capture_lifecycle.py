@@ -379,7 +379,7 @@ def native_probe_summary():
                     "pending_old_contact_unchanged",
                     "abandoned_form_unchanged",
                     "pending_new_contact_login_denied",
-                    "pending_old_contact_login_valid",
+                    "pending_old_login_requires_confirmation",
                     "after_remove_contact_rolled_back",
                     "existing_membership_preserved",
                     "dormant_session_removed",

@@ -33,7 +33,7 @@ const BOOLEANS = [
   "after_remove_contact_rolled_back",
   "abandoned_form_unchanged",
   "pending_new_contact_login_denied",
-  "pending_old_contact_login_valid",
+  "pending_old_login_requires_confirmation",
   "existing_membership_preserved",
   "dormant_session_removed",
   "concurrent_protected_request_checked",
@@ -274,7 +274,9 @@ export async function verifyContactRace({
       const html = await login.text();
       check(
         html.length <= 262144 &&
-          /<form\b[^>]*\bid=["']kc-form-login["']/.test(html),
+          /<form\b[^>]*\bid=["'](?:kc-form-login|kc-update-email-form)["']/.test(
+            html,
+          ),
       );
     } else {
       check([302, 303].includes(login.status()));
@@ -458,6 +460,25 @@ export async function verifyContactRevocation({
       check((await api(app, "/api/auth/session")).status === 401);
       return null;
     }
+    if (expected === "pending") {
+      stage("contact revocation native pending update challenge");
+      const update = page.locator("#kc-update-email-form");
+      await update.waitFor({ timeout: 15000 });
+      check(new URL(page.url()).origin === issuer);
+      const action = validateLifecycleFormAction(
+        await update.getAttribute("action"),
+      );
+      check(new URL(action).searchParams.get("execution") === "UPDATE_EMAIL");
+      check(
+        !(await c.cookies(origin)).some((value) => value.name === "fc_session"),
+      );
+      check(
+        (
+          await c.request.get(origin + "/api/auth/session", { maxRedirects: 0 })
+        ).status() === 401,
+      );
+      return { page, context: c };
+    }
     await page.waitForURL(origin + "/today", { timeout: 15000 });
     const current = await api(page, "/api/auth/session");
     check(current.status === 200 && UUID.test(current.data.user.id));
@@ -603,6 +624,13 @@ export async function verifyContactRevocation({
     // the signed old contact and rejection of the uncommitted address.
     stage("contact revocation rollback actual native login checks");
     await login(replacement.recipient, password, false);
+    // The failed confirmation rolled back to EMAIL_PENDING. Sign in with the
+    // old identifier and explicitly keep the original verified contact.
+    const retained = await login(actor.recipient, password, "pending");
+    stage("contact revocation retain original verified address");
+    await cookieStatus(attempt, 200);
+    contact(attempt, actor);
+    await submitNativeContactAction(retained.page, actor.recipient);
     stage("contact revocation fresh prechange sessions and identity");
     state();
     stage("contact revocation post rollback sign in");
@@ -664,6 +692,20 @@ export async function verifyContactRevocation({
     contact(second, actor);
     state();
 
+    requireContactFixtureReceipt(
+      rpc("contact_offline_prepare", { actor_handle: actor.actor_handle }),
+    );
+    const pending = await login(actor.recipient, password);
+    check(!sessions.some((row) => row.cookie === pending.cookie));
+    contact(pending, actor);
+    const pendingCookies = await pending.context.cookies();
+    check(
+      pendingCookies.some((value) =>
+        /^KEYCLOAK_(SESSION|IDENTITY)(?:_LEGACY)?$/.test(value.name),
+      ),
+    );
+    state();
+
     await openEmailForm(first);
     const initiatingCookies = await first.context.cookies();
     let callbackCount = 0,
@@ -693,18 +735,8 @@ export async function verifyContactRevocation({
 
     stage("contact revocation pending login verifies only the old address");
     await login(replacement.recipient, password, false);
-    requireContactFixtureReceipt(
-      rpc("contact_offline_prepare", { actor_handle: actor.actor_handle }),
-    );
-    const pending = await login(actor.recipient, password);
-    check(!sessions.some((row) => row.cookie === pending.cookie));
+    await login(actor.recipient, password, "pending");
     contact(pending, actor);
-    const pendingCookies = await pending.context.cookies();
-    check(
-      pendingCookies.some((value) =>
-        /^KEYCLOAK_(SESSION|IDENTITY)(?:_LEGACY)?$/.test(value.name),
-      ),
-    );
     state();
 
     stage("contact revocation tampered action leaves old contact unchanged");
