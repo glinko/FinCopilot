@@ -337,7 +337,7 @@ class RevocationLeases:
             self._leases.clear()  # Lifetime issuance/refesh budgets are never reset.
 
 
-async def native_operation(payload, *, settings, oidc, verify_actor):
+async def native_operation(payload, *, settings, oidc, verify_actor, mark=lambda _: None):
     """Actual fixed wire operations; tests inject the real OIDC MockTransport."""
     import httpx2
     from fincopilot_api.oidc import AccessIdentity
@@ -419,6 +419,7 @@ async def native_operation(payload, *, settings, oidc, verify_actor):
     else:
         secret_token(payload["refresh_token"])
         form = {"grant_type": "refresh_token", "refresh_token": payload["refresh_token"]}
+    mark("token_http")
     started = time.monotonic()
     async with asyncio.timeout(2):
         async with oidc.http.stream(
@@ -428,6 +429,7 @@ async def native_operation(payload, *, settings, oidc, verify_actor):
             data=form,
             headers={"Accept": "application/json"},
         ) as response:
+            mark("token_ok" if response.status_code == 200 else "token_rejected")
             require(
                 response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
                 == "application/json"
@@ -443,15 +445,18 @@ async def native_operation(payload, *, settings, oidc, verify_actor):
             if response.status_code == 400 and value.get("error") == "invalid_grant":
                 return {"ok": True, "outcome": "invalid_grant", **timing}
             require(response.status_code == 200 and "error" not in value)
+    mark("token_shape")
     require(type(value.get("token_type")) is str and value["token_type"].lower() == "bearer")
     require(type(value.get("expires_in")) is int and 1 <= value["expires_in"] <= 300)
     access, refresh = (
         secret_token(value.get("access_token")),
         secret_token(value.get("refresh_token")),
     )
+    mark("signature")
     identity = await checked_access(access)
     require(identity.expires_at - time.time() <= 300)
     if payload["op"] == "exchange" or "id_token" in value:
+        mark("id_signature")
         secret_token(value.get("id_token"))
         # OIDC Core 12.2: a refresh ID token normally omits the login nonce.
         # It is never used to establish a login. Require both signed tokens to
@@ -460,6 +465,7 @@ async def native_operation(payload, *, settings, oidc, verify_actor):
             await oidc.decode(value["id_token"], CLIENT_ID) if payload["op"] == "refresh" else None
         )
         if refreshed is None or "nonce" in refreshed:
+            mark("id_nonce")
             await oidc.id_token(value["id_token"], payload["nonce"], access, identity)
         else:
             import base64
@@ -467,7 +473,9 @@ async def native_operation(payload, *, settings, oidc, verify_actor):
             import hmac
 
             signed = await oidc.decode(access, "fincopilot-api")
+            mark("id_session")
             identifier(signed.get("sid"))
+            mark("id_binding")
             digest = base64.urlsafe_b64encode(hashlib.sha256(access.encode()).digest()[:16])
             require(
                 refreshed.get("typ") == "ID"
@@ -477,6 +485,7 @@ async def native_operation(payload, *, settings, oidc, verify_actor):
                 and type(refreshed.get("at_hash")) is str
                 and hmac.compare_digest(refreshed["at_hash"], digest.decode().rstrip("="))
             )
+    mark("api_probe")
     status = await probe(access, identity.expires_at)
     return {
         "ok": True,
@@ -524,7 +533,12 @@ async def main():
     await connection.execute(text("SELECT set_config('fincopilot.user_id',:user,true)"),{'user':user})
     row=(await connection.execute(text('SELECT id FROM app.users WHERE id=CAST(:user AS uuid) AND oidc_issuer=:issuer AND oidc_subject=:subject'),{'user':user,'issuer':settings.oidc_issuer,'subject':subject})).one()
     return str(row.id)==user
-  return await native_operation(payload,settings=settings,oidc=oidc,verify_actor=verify_actor)
+  progress=[]
+  try:
+   return await native_operation(payload,settings=settings,oidc=oidc,verify_actor=verify_actor,mark=progress.append)
+  except Exception:
+   if payload.get("op")=="refresh" and progress:return {"ok":False,"stage":progress[-1]}
+   raise
  finally:
   if oidc is not None:await oidc.close()
   if database is not None:await database.dispose()

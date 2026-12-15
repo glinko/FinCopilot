@@ -2280,7 +2280,11 @@ print('ok')
             if capture is not None:
                 if email_lifecycle and original_failure:
                     try:
-                        print("IDENTITY_REFRESH_OVERLAP " + capture.refresh_overlap(), flush=True)
+                        print(
+                            "IDENTITY_REFRESH_OVERLAP " + capture.refresh_overlap(),
+                            capture._refresh_stage,
+                            flush=True,
+                        )
                     except Exception:
                         print("IDENTITY_REFRESH_OVERLAP unavailable", flush=True)
                     try:

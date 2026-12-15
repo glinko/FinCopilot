@@ -664,6 +664,7 @@ class CaptureHarness:
         self._capture_started_at = None
         self._capture_aliases = set()
         self._notice_stage = "unused"
+        self._refresh_stage = "unused"
         self.logs_verified = False
         self.log_failure_category = "none"
         self._log_findings = set()
@@ -821,7 +822,9 @@ class CaptureHarness:
 
             def execute(command):
                 self._guard()
-                return json.loads(
+                if command["op"] == "refresh":
+                    self._refresh_stage = "starting"
+                result = json.loads(
                     self._compose(
                         "exec",
                         "-T",
@@ -834,6 +837,26 @@ class CaptureHarness:
                         stdin=json.dumps({**command, "instance_id": self.nonce}),
                     )
                 )
+
+                if command["op"] == "refresh":
+                    self._refresh_stage = "returned"
+                    if result.get("ok") is False:
+                        stage = result.get("stage")
+                        if stage in (
+                            "token_http",
+                            "token_ok",
+                            "token_rejected",
+                            "token_shape",
+                            "signature",
+                            "id_signature",
+                            "id_nonce",
+                            "id_session",
+                            "id_binding",
+                            "api_probe",
+                        ):
+                            self._refresh_stage = stage
+                        deny()
+                return result
 
             self._leases = module.RevocationLeases(
                 execute, access_code_lifespan=policy["access_code_lifespan"]
