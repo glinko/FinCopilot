@@ -300,11 +300,15 @@ export async function verifyContactRevocation({
     await submitted;
     if (!expected) {
       await page
-        .locator("#input-error, #kc-error-message")
+        .locator(
+          "#input-error:visible, #input-error-username:visible, #input-error-password:visible, #kc-error-message:visible",
+        )
         .first()
         .waitFor({ timeout: 15000 });
       check(
-        new URL(page.url()).origin === issuer && (await form.count()) === 1,
+        new URL(page.url()).origin === issuer &&
+          (await form.count()) === 1 &&
+          (await form.isVisible()) === true,
       );
       const app = await c.newPage();
       await app.goto(origin + "/login");
@@ -411,6 +415,7 @@ export async function verifyContactRevocation({
       maxRedirects: 0,
     });
     check(start.status() === 302);
+    stage("contact revocation open email action");
     await first.page.goto(updateEmailAuthorization(start.headers().location));
     const loginForm = first.page.locator("#kc-form-login");
     await loginForm.waitFor({ timeout: 15000 });
@@ -418,22 +423,29 @@ export async function verifyContactRevocation({
       await loginForm.getAttribute("action"),
       "authenticate",
     );
+    stage("contact revocation fill password stepup");
     await fillCredentialFields(first.page, {
       username: actor.recipient,
       password,
     });
-    const reauthentication = first.page.waitForRequest(
-      (request) => request.method() === "POST" && request.url() === action,
-      { timeout: 15000 },
-    );
+    const reauthentication = first.page
+      .waitForRequest(
+        (request) => request.method() === "POST" && request.url() === action,
+        { timeout: 15000 },
+      )
+      .catch(() => null);
     await first.page.locator("#kc-login").click();
-    const body = new URLSearchParams((await reauthentication).postData() ?? "");
+    stage("contact revocation validate password stepup");
+    const posted = await reauthentication;
+    check(posted !== null);
+    const body = new URLSearchParams(posted.postData() ?? "");
     check(
       body.getAll("username").length === 1 &&
         body.get("username") === actor.recipient &&
         body.getAll("password").length === 1 &&
         body.get("password") === password,
     );
+    stage("contact revocation wait for native email form");
     await first.page
       .locator("#kc-update-email-form")
       .waitFor({ timeout: 15000 });
@@ -449,11 +461,14 @@ export async function verifyContactRevocation({
       }
       await route.abort("blockedbyclient");
     });
+    stage("contact revocation submit replacement");
     const submitted = await submitNativeContactAction(
       first.page,
       replacement.recipient,
     );
+    stage("contact revocation wait for captured confirmation");
     const verification = await capturedLink(first.page);
+    stage("contact revocation preconfirmation old contact");
     // The old signed contact remains usable until genuine confirmation, not capture.
     await cookieStatus(first, 200);
     contact(first, actor);
