@@ -1576,3 +1576,29 @@ duplicate-idle check are never retried. Five of nine added cases reproduced
 failures before repair. The same pytest command now passes 73 tests, with
 Ruff check and format passing. A fresh hosted run is required to verify
 completion and a duplicate-free second read. P2-25 remains in progress.
+
+## Hosted runs 14 and 15 and replay criteria
+
+Both used 3f29de5 on the isolated synthetic VM with
+`scripts/verify-tenant-identity.py --quiltt-hosted-run-dir <owned-directory>`.
+Run 14 stopped before connection because the API account could not read the
+tracked helper checked out with mode 0600. Its resources were removed. After
+correcting only that public source file, run 15 reached login, no automatic
+membership, explicit enrollment, Owner workspace without demo, fresh login
+and the First Platypus Bank form via Quiltt. Browser control failed during
+form submission and took 299 seconds to reconnect. The attempt window
+elapsed. No callback, account selection, import or repeat is certified.
+Cleanup went pending, exact Sandbox GET returned 404 for the known Profile,
+then reconciliation finished clean with exit 0. The private run directory,
+containers, incognito window and loopback tunnel were removed. All six
+review services were healthy. No unknown mutation was repeated.
+
+At 8cc890e the isolated receipt now requires two committed balance reads,
+two clean exhausted positive reads with equal accepted counts, stable
+first-pass counters, unchanged canonical fingerprint and zero new records
+on replay. Eight of ten new regressions failed before repair and all 83
+import cases passed after repair. A follow-up adds a read-mode preflight
+before mounting the helper. See the continuation report for combined checks.
+The existing 20 attempts at 25 rows each give an upper bound of 500 rows,
+or 475 with one temporary failure. The total source size is unknown.
+P2-25 remains in progress. The mediated path cannot certify direct Plaid.

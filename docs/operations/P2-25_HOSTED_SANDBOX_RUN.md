@@ -304,3 +304,14 @@ The descriptor expires after600seconds and must not be rewritten/extended to
 recover a failed run. Reconcile and clean the exact owned run instead.
 
 The helper is mounted only in this opt-in hosted fixture after native privacy initialization. Default/product routes and environment-file key contracts are unchanged. The independent worker secret stays in private custody; only its principal UUID is added to the recovery metadata, with old three-field metadata still accepted. Cleanup revokes exact configuration/principal, clears owned session escrow and stops the API/private executor before any remote Profile deletion. Failed/unknown cleanup retains the sole SQL/key/journal state. Do not create a replacement Profile, retry unknown mutations, claim bank import from account discovery, or treat fixture HTTPS responses as hosted provider proof.
+
+## Hosted helper permissions and retry boundary
+
+For the isolated Linux checkout use umask 022 for tracked public source
+only, then restore umask 077 before creating private run files or logs.
+The read-only helper bind mount must be readable by API uid/gid 10001.
+The preflight checks ordinary owner, group or other read bits without
+changing permissions. Never apply a recursive permission change to the
+checkout or run directory. Reconcile an interrupted browser attempt
+through the owned cleanup command. Do not extend the session or resubmit
+a request whose outcome is unknown.

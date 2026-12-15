@@ -77,6 +77,15 @@ except Exception:
 """
 
 
+def api_can_read_source(info):
+    """Check the bind mount for the fixture API's fixed 10001:10001 account."""
+    if info.st_uid == 10001:
+        return bool(info.st_mode & stat.S_IRUSR)
+    if info.st_gid == 10001:
+        return bool(info.st_mode & stat.S_IRGRP)
+    return bool(info.st_mode & stat.S_IROTH)
+
+
 def mount(services, fixture, source_root):
     """No default mutation; called only after the existing hosted overlay."""
     try:
@@ -88,6 +97,7 @@ def mount(services, fixture, source_root):
         require(api["command"][:2] == ["python", "-c"] and source.count(MARKER) == 1)
         module = Path(source_root) / "scripts/quiltt-hosted-import.py"
         require(module.is_file() and not module.is_symlink())
+        require(api_can_read_source(module.stat()))
         gateway = services["gateway"]
         standard = Path(source_root) / "infrastructure/compose/Caddyfile"
         overlay = standard.with_name("Caddyfile.quiltt-hosted")

@@ -121,6 +121,22 @@ def test_recovery_accepts_exact_old_three_or_new_four_fields(extra):
             IMPORT.runtime_metadata({**value, **change}, value["project"])
 
 
+@pytest.mark.parametrize(
+    ("uid", "gid", "mode", "readable"),
+    [
+        (1000, 1000, 0o600, False),
+        (1000, 1000, 0o644, True),
+        (10001, 1000, 0o600, True),
+        (1000, 10001, 0o640, True),
+        (10001, 10001, 0o044, False),
+        (1000, 10001, 0o604, False),
+    ],
+)
+def test_import_source_read_as_container_account(uid, gid, mode, readable):
+    info = SimpleNamespace(st_uid=uid, st_gid=gid, st_mode=mode)
+    assert IMPORT.api_can_read_source(info) is readable
+
+
 def test_mount_is_explicit_lazy_readonly_and_keeps_private_network_and_limits(tmp_path):
     fixture = SimpleNamespace(nonce=NONCE, directory=tmp_path)
     services = {
