@@ -257,20 +257,46 @@ export async function verifyContactRace({
   authorization,
   confirm,
   protectedRead,
+  stage = () => {},
 }) {
   try {
+    const mark = (step) => stage("contact revocation race " + step);
+    const status = (step, code) => {
+      const known = [
+        200, 302, 303, 400, 401, 403, 404, 409, 429, 500, 502, 503, 504,
+      ];
+      mark(
+        step + (known.includes(code) ? " HTTP" + code : " unexpected status"),
+      );
+    };
+    mark("authorization validation");
     const target = validateLeaseAuthorization(authorization);
     const options = { maxRedirects: 0, timeout: 10000 };
-    const results = await Promise.allSettled([
+    mark("launch confirmation login and protected read");
+    const [confirmation, authorizationResult, read] = await Promise.allSettled([
       confirm(),
       clone.request.get(target, options),
       protectedRead(),
     ]);
-    check(results.every((result) => result.status === "fulfilled"));
-    const login = results[1].value;
-    check([200, 401].includes(results[2].value));
+    if (confirmation.status !== "fulfilled") {
+      mark("confirmation failed");
+      throw failure();
+    }
+    if (authorizationResult.status !== "fulfilled") {
+      mark("issuer login failed");
+      throw failure();
+    }
+    if (read.status !== "fulfilled") {
+      mark("protected read failed");
+      throw failure();
+    }
+    status("protected read", read.value);
+    check([200, 401].includes(read.value));
+    const login = authorizationResult.value;
+    status("issuer login", login.status());
     check(login.url() === target);
     if (login.status() === 200) {
+      mark("issuer form validation");
       const html = await login.text();
       check(
         html.length <= 262144 &&
@@ -280,21 +306,43 @@ export async function verifyContactRace({
       );
     } else {
       check([302, 303].includes(login.status()));
-      const callback = validateLeaseCallback(uniqueLocation(login), target);
-      const exchange = await clone.request.get(callback, {
-        ...options,
-        headers: { Accept: "application/json" },
-      });
-      check(exchange.status() === 401);
+      mark("single issuer redirect");
+      const location = uniqueLocation(login);
+      if (new URL(location, ISSUER).origin === ISSUER) {
+        // A required action is an unfinished issuer login. Do not submit
+        // or follow it. A callback must always take the exchange path.
+        mark("issuer required action validation");
+        const action = new URL(
+          validateLifecycleFormAction(location, "required-action"),
+        );
+        check(
+          action.searchParams.get("execution") === "UPDATE_EMAIL" &&
+            action.searchParams.has("tab_id"),
+        );
+      } else {
+        mark("callback validation");
+        const callback = validateLeaseCallback(location, target);
+        mark("postconfirmation callback exchange");
+        const exchange = await clone.request.get(callback, {
+          ...options,
+          headers: { Accept: "application/json" },
+        });
+        status("callback exchange", exchange.status());
+        check(exchange.status() === 401);
+      }
     }
+    mark("session cookie absence");
     check(
       !(await clone.cookies(ORIGIN)).some((item) => item.name === "fc_session"),
     );
+    mark("postconfirmation session probe");
     const session = await clone.request.get(
       ORIGIN + "/api/auth/session",
       options,
     );
+    status("session probe", session.status());
     check(session.status() === 401);
+    mark("complete");
   } catch {
     throw failure();
   }
@@ -793,16 +841,25 @@ export async function verifyContactRevocation({
     try {
       stage("contact revocation genuine captured email confirmation");
       await verifyContactRace({
+        stage,
         clone,
         authorization,
         confirm: () => confirm(first.page, verification),
         protectedRead: () => readCookieStatus(pending),
       });
     } finally {
-      requireContactFixtureReceipt(
-        rpc("contact_membership_finish", { actor_handle: actor.actor_handle }),
-      );
+      try {
+        requireContactFixtureReceipt(
+          rpc("contact_membership_finish", {
+            actor_handle: actor.actor_handle,
+          }),
+        );
+      } catch {
+        stage("contact revocation membership or dormant session mismatch");
+        throw failure();
+      }
     }
+    stage("contact revocation postcommit cookie and bearer denial");
     check(invalidCallback === false);
     for (const row of sessions) {
       await cookieStatus(row, 401);

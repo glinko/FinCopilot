@@ -727,3 +727,68 @@ CR-06 is partial. The next tests should cover concurrent login and protected
 requests during contact replacement, and distinguish overlap misses without
 unbounded retries. Restart, outage and remaining ADR-031 acceptance cases
 remain open. No phase or step closure. Phase 3 planning is unchanged.
+
+## Native contact continuity and recovery after issuer restart
+
+Continuation from clean 85bb2de on codex/p2-25-plaid-integration in the
+p225-plaid worktree. Only the disposable synthetic realm and its private
+SMTP sink are authorized. No shared installation, external delivery,
+provider operation, load run, application schema or API/client change.
+Revert the isolated carrier changes and dispose of its nonce-owned stack
+to roll back. No migration, Phase 3 contract or financial rule changes.
+
+Three parallel reviews covered native browser cases, the parent-only
+issuer restart and membership continuity. The integrated test retains
+two unexpired bearer controls from six bounded snapshots. The browser
+cannot stop a service. The parent requires validated enrollment and
+credential evidence before stopping the exact owned issuer, verifies the
+API response during outage and restores the same container over the same
+PostgreSQL database even on probe failure. A timed-out token or loss of
+the positive control fails the test. After restart the carrier requires
+a fresh readiness check and the existing full tenant browser regression.
+Both browser stages share the original total browser time budget.
+
+The offline fixture selects one verified synthetic subject for one
+login in the opt-in test realm. The native session provider creates a
+dormant session without issuing any offline token or enabling a client
+grant. Read-only issuer DB counts require zero, one, zero and zero rows
+for the same existing subject before arming, before confirmation, after
+confirmation and after restart. A separate exact membership fixture
+checks tenant and user, row identity/version, role, status, tenant version,
+row transaction and absence of financial authority on either side. Only
+the inserted membership may be removed. Pending SSO authorization and a
+protected read start alongside confirmation. Only a later exchange and
+strict denial can prove a returned code unusable. The browser does not
+measure exact internal transaction ordering.
+
+### Reproduction and intermediate failures
+
+All native runs below use the isolated Linux VM, pinned Keycloak 26.8.2,
+PostgreSQL, Redis, synthetic API/BFF and Playwright with
+`.venv/bin/python scripts/verify-tenant-identity.py --email-lifecycle`.
+R24 (80892da, exit 1, 626.36s) reached the contact rollback path with
+refresh overlap MISSED. R25 (8410684, exit 1, 622.81s) confirmed overlap
+MATCHED and isolated the failed post-rollback sign-in. Both verified
+cleanup with no log findings. Neither proves the restart scenario.
+
+[Keycloak UpdateEmail](https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/authentication/requiredactions/UpdateEmail.java#L124-L164)
+re-enters the pending action on the next login. The test at 4c9ed9f
+requires the actual challenge and no new application session. Submitting
+the previous verified address explicitly retains it. A fresh password
+login must then return the same signed contact, issuer identity and UUID.
+During the next pending action existing access is checked separately
+from a new sign-in. No administrative override resolves the challenge.
+
+Windows worktree at 4c9ed9f, project virtual environment with
+`PYTHONPATH=apps/api/src;packages/financial-domain/src`, exit 0:
+
+```text
+python -X utf8 -m pytest -q --tb=short tests/backend/unit/test_identity_capture_lifecycle.py tests/backend/unit/test_identity_capture_harness.py tests/backend/unit/test_identity_capture_protocol.py tests/backend/unit/test_identity_capture.py tests/backend/unit/test_identity_revocation_lease_harness.py tests/backend/unit/test_identity_revocation_leases.py tests/backend/unit/test_identity_notice_isolation.py tests/backend/unit/test_revocation_fail_closed.py tests/repository/test_keycloak_revocation.py tests/repository/test_customer_enrollment_mode.py tests/repository/test_owned_revocation_preflight.py tests/repository/test_quiltt_hosted_import.py tests/repository/test_quiltt_hosted_import_carrier.py tests/backend/unit/test_revocation_native_controls.py tests/backend/unit/test_credential_revocation_fixture.py tests/repository/test_identity_issuer_restart.py tests/backend/unit/test_identity_contact_membership.py tests/backend/unit/test_contact_identity_fixture.py tests/backend/unit/test_identity_contact_proof.py
+node --test --test-reporter=tap tests/browser-contracts/*.test.mjs
+(cd apps/web && node_modules/.bin/eslint tests/tenant-identity.mjs tests/contact-revocation.mjs)
+```
+
+761 Python tests and 139 subtests passed. Node passed 185 with four
+platform skips. ESLint passed. Earlier local preflight test expected
+one call. It now requires the startup check and another after restart
+before the tenant regression. No mandatory native failure counts as a pass.

@@ -418,6 +418,7 @@ function race({
   exchangeStatus = 401,
   sessionStatus = 401,
   locationCount = 1,
+  redirect,
   wrongState = false,
   loginHtml = '<form id="kc-form-login">',
   sessionCookie = false,
@@ -433,7 +434,8 @@ function race({
     (wrongState ? "4".repeat(64) : state) +
     "&code=private&iss=" +
     encodeURIComponent(issuer);
-  const seen = [];
+  const seen = [],
+    stages = [];
   const clone = {
     cookies: async () => (sessionCookie ? [{ name: "fc_session" }] : []),
     request: {
@@ -447,7 +449,7 @@ function race({
             headersArray: () =>
               Array.from({ length: locationCount }, () => ({
                 name: "Location",
-                value: callback,
+                value: redirect ?? callback,
               })),
             text: async () => loginHtml,
           };
@@ -464,10 +466,12 @@ function race({
   };
   return {
     seen,
+    stages,
     run: () =>
       verifyContactRace({
         clone,
         authorization: auth,
+        stage: (value) => stages.push(value),
         confirm: async () => {
           await Promise.resolve();
           seen.push("confirmation");
@@ -516,4 +520,70 @@ test("racing SSO rejects surviving access, ambiguous login, unavailable service 
     { confirmFails: true },
   ])
     await assert.rejects(race(options).run, error);
+});
+
+test("racing SSO recognizes only the owned issuer email action and never follows it", async () => {
+  for (const redirect of [
+    formAction,
+    formAction.replace("http://localhost:18080", ""),
+  ]) {
+    const pending = race({ redirect, authStatus: 303 });
+    await pending.run();
+    assert.deepEqual(pending.seen, [
+      "authorize",
+      "protected",
+      "confirmation",
+      "session",
+    ]);
+    assert.ok(
+      pending.stages.includes(
+        "contact revocation race issuer required action validation",
+      ),
+    );
+  }
+  for (const redirect of [
+    formAction.replace("localhost", "foreign.invalid"),
+    formAction.replace("fincopilot-dev", "foreign"),
+    formAction.replace("required-action", "authenticate"),
+    formAction.replace("UPDATE_EMAIL", "UPDATE_PASSWORD"),
+    formAction.replace("UPDATE_EMAIL", "VERIFY_EMAIL"),
+    formAction.replace("execution=UPDATE_EMAIL&", ""),
+    formAction.replace("&tab_id=owned", ""),
+    formAction.replace("fincopilot-bff", "another-client"),
+    formAction + "&execution=UPDATE_EMAIL",
+    formAction + "&code=private",
+    formAction + "#private",
+  ]) {
+    const invalid = race({ redirect });
+    await assert.rejects(invalid.run, error);
+    assert.equal(invalid.seen.includes("session"), false);
+  }
+  for (const options of [
+    { sessionCookie: true },
+    { sessionStatus: 200 },
+    { locationCount: 2 },
+  ])
+    await assert.rejects(race({ redirect: formAction, ...options }).run, error);
+});
+
+test("race diagnostics identify the failing stage without disclosing private material", async () => {
+  for (const [options, expected] of [
+    [{ exchangeStatus: 503 }, "callback exchange HTTP503"],
+    [{ wrongState: true }, "callback validation"],
+    [{ confirmFails: true }, "confirmation failed"],
+    [{ protectedStatus: "private" }, "protected read unexpected status"],
+    [{ sessionStatus: 200 }, "session probe HTTP200"],
+    [
+      { redirect: formAction + "&code=private" },
+      "issuer required action validation",
+    ],
+  ]) {
+    const probe = race(options);
+    await assert.rejects(probe.run, error);
+    assert.equal(probe.stages.at(-1), "contact revocation race " + expected);
+    assert.doesNotMatch(
+      probe.stages.join(" "),
+      /private|localhost|owned|https?:|[?=&]/,
+    );
+  }
 });

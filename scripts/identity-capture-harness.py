@@ -689,6 +689,8 @@ class CaptureHarness:
         self.log_failure_category = "none"
         self._log_findings = set()
         self._contact_proof = None
+        self._probe_pipe = None
+        self._probe_container = None
         self._revocation = None
         self._leases = None
         self._policy_seen = False
@@ -739,11 +741,12 @@ class CaptureHarness:
 
     def _guard(self, *, issuer_down=False):
         self._guarded_ids = {}
-        self.ownership()
-        ids = self._docker(
-            "ps", "-q", "--filter", "label=com.docker.compose.project=" + self.project
-        ).split()
-        inspected = json.loads(self._docker("inspect", *ids)) if ids else []
+        inspected = self.ownership()
+        if not isinstance(inspected, list):
+            ids = self._docker(
+                "ps", "-q", "--filter", "label=com.docker.compose.project=" + self.project
+            ).split()
+            inspected = json.loads(self._docker("inspect", *ids)) if ids else []
         expected = {"postgres", "redis", "keycloak", "api", "web", "gateway"}
         if issuer_down:
             expected.remove("keycloak")
@@ -806,6 +809,41 @@ class CaptureHarness:
             deny()
         return result
 
+    def start_probe_pipe(self):
+        if (
+            not self._email_lifecycle
+            or self._started
+            or self._finished
+            or self._probe_pipe is not None
+        ):
+            deny()
+        self._guard()
+        self._probe_container = self._guarded_ids["api"]
+        spec = importlib.util.spec_from_file_location(
+            "owned_probe_pipe", self.root / "scripts/identity-probe-pipe.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        fixture = self._credential_module()
+        self._probe_pipe = module.ProbePipe(
+            self._probe_container,
+            {
+                "admin": ADMIN_CLIENT,
+                "contact": fixture.CONTACT_CLIENT,
+                "credential": fixture.CLIENT,
+            },
+        )
+
+    def _private_probe(self, name, source, payload):
+        raw = json.dumps(payload)
+        if self._probe_pipe is None or (name == "admin" and payload["op"] == "restore"):
+            reply = self._compose("exec", "-T", "api", "python", "-c", source, stdin=raw)
+        else:
+            if self._probe_container != self._guarded_ids.get("api"):
+                deny()
+            reply = self._probe_pipe.request(name, raw)
+        return json.loads(reply)
+
     def _admin(self, operation, **fields):
         payload = {
             "instance_id": self.nonce,
@@ -813,39 +851,34 @@ class CaptureHarness:
             "op": operation,
             **fields,
         }
-        result = json.loads(
-            self._compose(
-                "exec", "-T", "api", "python", "-c", ADMIN_CLIENT, stdin=json.dumps(payload)
-            )
-        )
+        result = self._private_probe("admin", ADMIN_CLIENT, payload)
         if result.get("ok") is not True:
             deny()
         return result
 
+    def _credential_module(self):
+        spec = importlib.util.spec_from_file_location(
+            "owned_credential_revocation",
+            self.root / "scripts/credential-revocation-fixture.py",
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
     def _revocation_store(self):
         if self._revocation is None:
-            spec = importlib.util.spec_from_file_location(
-                "owned_credential_revocation",
-                self.root / "scripts/credential-revocation-fixture.py",
-            )
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
+            module = self._credential_module()
 
             def execute(command):
                 if command["op"] == "outage":
                     self._guard(issuer_down=True)
                 else:
                     self._guard()
-                return json.loads(
-                    self._compose(
-                        "exec",
-                        "-T",
-                        "api",
-                        "python",
-                        "-c",
-                        module.CONTACT_CLIENT if command["op"] == "contact" else module.CLIENT,
-                        stdin=json.dumps({**command, "instance_id": self.nonce}),
-                    )
+                contact = command["op"] == "contact"
+                return self._private_probe(
+                    "contact" if contact else "credential",
+                    module.CONTACT_CLIENT if contact else module.CLIENT,
+                    {**command, "instance_id": self.nonce},
                 )
 
             self._revocation = module.RevocationSnapshots(execute)
@@ -1906,6 +1939,13 @@ class CaptureHarness:
                 if self.thread.is_alive():
                     error = True
                     controller_error = True
+            if self._probe_pipe is not None:
+                try:
+                    self._probe_pipe.close()
+                except Exception:
+                    error = True
+                    controller_error = True
+                self._probe_pipe = None
             for path, inode in self._private_inodes.items():
                 if path.exists():
                     info = _private(path, 0o600)

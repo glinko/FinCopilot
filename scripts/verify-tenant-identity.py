@@ -1712,20 +1712,27 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             ids = S.docker(
                 "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project
             ).split()
-            if ids:
-                for item in json.loads(S.docker("inspect", *ids)):
-                    if item["Config"]["Labels"].get("cv.fincopilot.test-run") != nonce:
-                        raise S.StackError(
-                            "Refused: isolated identity container ownership mismatch."
-                        )
+            inspected = json.loads(S.docker("inspect", *ids)) if ids else []
+            for item in inspected:
+                if item["Config"]["Labels"].get("cv.fincopilot.test-run") != nonce:
+                    raise S.StackError("Refused: isolated identity container ownership mismatch.")
             names = S.docker("network", "ls", "--format", "{{.Name}}").splitlines()
-            for suffix in ("private", "loopback"):
-                if project + "_" + suffix in names:
-                    network = json.loads(S.docker("network", "inspect", project + "_" + suffix))[0]
-                    if network["Labels"].get("cv.fincopilot.test-run") != nonce or network[
-                        "Internal"
-                    ] != (suffix == "private"):
+            expected = {
+                project + "_" + suffix: suffix == "private"
+                for suffix in ("private", "loopback")
+                if project + "_" + suffix in names
+            }
+            if expected:
+                networks = json.loads(S.docker("network", "inspect", *expected))
+                if len(networks) != len(expected) or {n["Name"] for n in networks} != set(expected):
+                    raise S.StackError("Refused: isolated identity networks unavailable.")
+                for network in networks:
+                    if (
+                        network["Labels"].get("cv.fincopilot.test-run") != nonce
+                        or network["Internal"] != expected[network["Name"]]
+                    ):
                         raise S.StackError("Refused: isolated identity network ownership mismatch.")
+            return [item for item in inspected if item["State"]["Running"]]
 
         if S.docker("ps", "-aq", "--filter", "label=com.docker.compose.project=" + project).strip():
             raise S.StackError("Refused: isolated identity project already exists.")
@@ -2050,6 +2057,7 @@ print('ok')
             }
             if email_lifecycle and not customer_enrollment_only:
                 preflight_credential_revocation(capture, capture_module)
+                capture.start_probe_pipe()
             if capture is not None:
                 payload["capture_control"] = str(capture.start_supervisor())
             if email_lifecycle:
