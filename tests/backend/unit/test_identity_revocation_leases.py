@@ -646,3 +646,32 @@ def test_embedded_client_refuses_non_owned_environment_before_any_database(capsy
 
 def test_embedded_actual_client_compiles_without_resource_operations():
     compile(H.CLIENT, "owned-identity-revocation-client", "exec")
+
+
+@pytest.mark.parametrize("change", ["valid", "sid", "at_hash", "azp", "sub", "nonce", "exchange"])
+async def test_refresh_without_nonce_requires_signed_session_and_access_binding(wire, change):
+    try:
+        sid = str(uuid4())
+        access = wire.encode(sid=sid)
+        digest = base64.urlsafe_b64encode(hashlib.sha256(access.encode()).digest()[:16])
+        fields = dict(aud=CLIENT_ID, typ="ID", sid=sid, at_hash=digest.decode().rstrip("="))
+        if change not in {"valid", "exchange"}:
+            fields[change] = "wrong"
+        wire.state.body.update(access_token=access, id_token=wire.encode(**fields))
+        if change == "exchange":
+            with pytest.raises(AuthenticationFailure):
+                await perform(wire)
+        else:
+            payload = {k: v for k, v in wire.payload.items() if k not in {"code", "verifier"}}
+            payload.update(op="refresh", refresh_token=wire.state.body["refresh_token"])
+            operation = H.native_operation(
+                payload, settings=wire.settings, oidc=wire.oidc, verify_actor=wire.guard
+            )
+            if change == "valid":
+                assert (await operation)["outcome"] == "issued"
+                return
+            with pytest.raises((H.LeaseFailure, AuthenticationFailure)):
+                await operation
+        assert not any(r.url.host == "api" for r in wire.requests)
+    finally:
+        await wire.oidc.close()

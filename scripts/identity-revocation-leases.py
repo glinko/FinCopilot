@@ -453,7 +453,30 @@ async def native_operation(payload, *, settings, oidc, verify_actor):
     require(identity.expires_at - time.time() <= 300)
     if payload["op"] == "exchange" or "id_token" in value:
         secret_token(value.get("id_token"))
-        await oidc.id_token(value["id_token"], payload["nonce"], access, identity)
+        # OIDC Core 12.2: a refresh ID token normally omits the login nonce.
+        # It is never used to establish a login. Require both signed tokens to
+        # agree on the session and verify the RS256 access-token hash instead.
+        refreshed = (
+            await oidc.decode(value["id_token"], CLIENT_ID) if payload["op"] == "refresh" else None
+        )
+        if refreshed is None or "nonce" in refreshed:
+            await oidc.id_token(value["id_token"], payload["nonce"], access, identity)
+        else:
+            import base64
+            import hashlib
+            import hmac
+
+            signed = await oidc.decode(access, "fincopilot-api")
+            identifier(signed.get("sid"))
+            digest = base64.urlsafe_b64encode(hashlib.sha256(access.encode()).digest()[:16])
+            require(
+                refreshed.get("typ") == "ID"
+                and refreshed.get("sub") == payload["subject"]
+                and refreshed.get("azp") == CLIENT_ID
+                and refreshed.get("sid") == signed["sid"]
+                and type(refreshed.get("at_hash")) is str
+                and hmac.compare_digest(refreshed["at_hash"], digest.decode().rstrip("="))
+            )
     status = await probe(access, identity.expires_at)
     return {
         "ok": True,
