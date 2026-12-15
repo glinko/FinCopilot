@@ -417,7 +417,7 @@ def native_probe_summary():
                         "pending_native_code_held",
                         "old_bearers_rejected",
                         "unexpired_authority",
-                        "sequential_only",
+                        "concurrent_refresh_issued",
                     )
                 },
                 "scope": "owned-L1-old-refresh-and-pending-code-subset",

@@ -370,7 +370,15 @@ try:
  cooldown=int(configured) if configured is not None else 30
  assert 1<=cooldown<=60
  op=p['op']
- if op=='notice_diagnostic':
+ if op=='refresh_overlap':
+  assert set(p)=={'op','instance_id','password'} and s.sandbox_credential_revocation is True
+  assert current['id']=='fc-'+p['instance_id'] and current['attributes']['fincopilot.capture.instance']==p['instance_id']
+  info=request('/admin/serverinfo',token=token,maximum=2000000)
+  assert info['systemInfo']['version']=='26.8.2'
+  details=info['providers']['eventsListener']['providers']['fincopilot-credential-revocation']['operationalInfo']
+  assert details['policy_version']=='owned-credential-revocation-v1'
+  result={'ok':True,'stage':details['refresh_overlap']}
+ elif op=='notice_diagnostic':
   assert set(p)=={'op','instance_id','password'} and s.sandbox_credential_revocation is True
   info=request('/admin/serverinfo',token=token,maximum=2000000)
   assert info['systemInfo']['version']=='26.8.2'
@@ -394,6 +402,8 @@ try:
    info=request('/admin/serverinfo',token=token,maximum=2000000)
    assert info['systemInfo']['version']=='26.8.2'
    details=info['providers']['eventsListener']['providers']['fincopilot-credential-revocation']['operationalInfo']
+   if 'refresh_overlap' in details:
+    assert details.pop('refresh_overlap') in ('IDLE','WAITING','MISSED','MATCHED')
    assert type(details) is dict and set(details)=={'policy_version','before_remove_faults','after_remove_faults','failure_stage','failure_count'}
    assert details['policy_version']=='owned-credential-revocation-v1'
    counters={}
@@ -865,6 +875,21 @@ class CaptureHarness:
             return {"attempt": attempt, "stage": stage}
         except Exception:
             deny()
+
+    def refresh_overlap(self):
+        if not self._email_lifecycle:
+            deny()
+        self._guard()
+        value = self._admin("refresh_overlap")
+        if (
+            type(value) is not dict
+            or set(value) != {"ok", "stage"}
+            or value["ok"] is not True
+            or type(value["stage"]) is not str
+            or value["stage"] not in ("IDLE", "WAITING", "MISSED", "MATCHED")
+        ):
+            deny()
+        return value["stage"]
 
     def notice_diagnostic(self):
         if not self._email_lifecycle:

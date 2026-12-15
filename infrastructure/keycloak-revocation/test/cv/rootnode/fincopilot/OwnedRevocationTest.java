@@ -594,7 +594,33 @@ public final class OwnedRevocationTest {
         }
     }
 
-    public static void main(String[] args) {
+    private static void refreshOverlap() throws InterruptedException {
+        var probe = new OwnedRefreshOverlap();
+        var existing = java.util.Set.of("first", "second");
+        probe.observe("owner", "first", "fincopilot-bff");
+        probe.awaitRefresh("owner", java.util.Set.of("first"));
+        check("IDLE".equals(probe.stage()));
+        Thread waiting = new Thread(() -> probe.awaitRefresh("owner", existing));
+        waiting.start();
+        for (int i = 0; i < 200 && "IDLE".equals(probe.stage()); i++) Thread.sleep(5);
+        probe.observe("unrelated", "first", "fincopilot-bff");
+        probe.observe("owner", "third", "fincopilot-bff");
+        probe.observe("owner", "first", "other");
+        check("WAITING".equals(probe.stage()));
+        probe.observe("owner", "first", "fincopilot-bff");
+        waiting.join(1500);
+        check(!waiting.isAlive() && "MATCHED".equals(probe.stage()));
+        var missed = new OwnedRefreshOverlap();
+        Thread interrupted = new Thread(() -> missed.awaitRefresh("owner", existing));
+        interrupted.start();
+        interrupted.interrupt();
+        interrupted.join(1500);
+        missed.observe("owner", "first", "fincopilot-bff");
+        check(!interrupted.isAlive() && "MISSED".equals(missed.stage()));
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        refreshOverlap();
         contactNotice();
         nativeEvents();
         matchingAuthenticationAndLatePolicy();

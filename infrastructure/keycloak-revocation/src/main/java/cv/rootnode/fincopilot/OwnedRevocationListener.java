@@ -42,11 +42,15 @@ public final class OwnedRevocationListener implements EventListenerProvider {
     @Override public void onEvent(Event event) {
         if (event == null || event.getError() != null) return;
         EventType type = event.getType();
+        if (type == EventType.REFRESH_TOKEN && counters.overlap() != null
+                && realmId.equals(event.getRealmId()) && ownedRealm(event.getRealmId()) != null) {
+            counters.overlap().observe(event.getUserId(), event.getSessionId(), event.getClientId());
+        }
         boolean credential = type == EventType.UPDATE_CREDENTIAL
                 && event.getDetails() != null
                 && "password".equals(event.getDetails().get("credential_type"));
         if (credential || type == EventType.UPDATE_PASSWORD || type == EventType.UPDATE_EMAIL) {
-            schedule(event.getRealmId(), event.getUserId());
+            schedule(event.getRealmId(), event.getUserId(), type != EventType.UPDATE_EMAIL);
         }
     }
 
@@ -65,7 +69,7 @@ public final class OwnedRevocationListener implements EventListenerProvider {
         boolean credentials = parts.length == 4 && "credentials".equals(parts[2])
                 && !parts[3].isEmpty()
                 && (operation == OperationType.DELETE || operation == OperationType.UPDATE);
-        if (update || password || credentials) schedule(event.getRealmId(), parts[1]);
+        if (update || password || credentials) schedule(event.getRealmId(), parts[1], false);
     }
 
     private RealmModel ownedRealm(String eventRealm) {
@@ -79,7 +83,7 @@ public final class OwnedRevocationListener implements EventListenerProvider {
         return realm;
     }
 
-    private void schedule(String eventRealm, String subject) {
+    private void schedule(String eventRealm, String subject, boolean password) {
         OwnedRevocationFactory.FailureStage stage = OwnedRevocationFactory.FailureStage.EVENT_OWNERSHIP;
         try {
             RealmModel realm = ownedRealm(eventRealm);
@@ -117,6 +121,11 @@ public final class OwnedRevocationListener implements EventListenerProvider {
                 stage = OwnedRevocationFactory.FailureStage.INTENTIONAL_BEFORE_REMOVE;
                 counters.reached(true);
                 throw failure();
+            }
+            // The observer can delay this one fixture interleaving, never skip removal.
+            if (password && phase == null && counters.overlap() != null && online.size() >= 2) {
+                counters.overlap().awaitRefresh(subject, new HashSet<>(
+                        online.stream().map(UserSessionModel::getId).toList()));
             }
             stage = OwnedRevocationFactory.FailureStage.EVENT_REMOVE;
             for (UserSessionModel item : online) sessions.removeUserSession(realm, item);

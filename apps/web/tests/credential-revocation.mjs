@@ -343,7 +343,12 @@ export async function nativeRevocationLogin({
   }
 }
 
-export async function submitRevocationPasswordAction(page, password) {
+export async function submitRevocationPasswordAction(
+  page,
+  password,
+  refreshDuringReset,
+) {
+  check(typeof refreshDuringReset === "function");
   try {
     check(
       typeof password === "string" &&
@@ -380,10 +385,14 @@ export async function submitRevocationPasswordAction(page, password) {
         { timeout: 15000 },
       )
       .catch(() => null);
-    await submit.click();
-    const request = await submitted,
-      response = await received;
-    check(request !== null && response !== null);
+    // The issuer holds the mutation until refresh. Do not wait for navigation
+    // before dispatching the private refresh, or the two operations deadlock.
+    const clicked = submit.click({ timeout: 15000 }).then(
+      () => true,
+      () => false,
+    );
+    const request = await submitted;
+    check(request !== null);
     const body = new URLSearchParams(request.postData() ?? "");
     check(
       body.getAll("password-new").length === 1 &&
@@ -393,6 +402,11 @@ export async function submitRevocationPasswordAction(page, password) {
     );
     check(
       body.getAll("logout-sessions").length === 0 && !body.has("cancel-aia"),
+    );
+    await refreshDuringReset();
+    const response = await received;
+    check(
+      response !== null && response.request() === request && (await clicked),
     );
     const nativeStatus = response.status();
     check([200, 302, 303].includes(nativeStatus));
@@ -853,7 +867,11 @@ export async function verifyCredentialRevocation({
       }
     });
     const { native_status: nativeStatus } =
-      await submitRevocationPasswordAction(first.page, newPassword);
+      await submitRevocationPasswordAction(
+        first.page,
+        newPassword,
+        leases.refreshDuringReset,
+      );
     check(invalidCallback === false);
     // A response status is not a committed mutation. Prove actual password
     // persistence before interpreting any surviving credential as a policy bug.

@@ -60,7 +60,7 @@ const evidence = () => ({
   pending_native_code_held: true,
   old_bearers_rejected: true,
   unexpired_authority: true,
-  sequential_only: true,
+  concurrent_refresh_issued: true,
   refresh_outcome: "invalid_grant",
   pending_code_outcome: "invalid_grant",
   pending: ["CR-06-concurrent", "CR-07", "CR-08", "CR-10", "CR-12-complete"],
@@ -200,18 +200,18 @@ function fixture(options = {}) {
     if (op === "lease_finish")
       return committed ? (options.pending ?? invalid()) : issued();
     if (op === "lease_refresh") {
-      assert.equal(committed, true);
+      if (!committed) return options.during ?? issued();
       return options.refresh ?? invalid();
     }
     if (op === "lease_probe") {
       if (!committed) return probe([200]);
-      const refreshed = calls.some((call) => call.op === "lease_refresh");
+      if (value.lease_handle === uuid(12)) return probe([401]);
+      const refreshed =
+        calls.filter((call) => call.op === "lease_refresh").length === 2;
       return probe(
-        refreshed &&
-          options.refresh?.outcome === "issued_api_denied" &&
-          value.lease_handle === uuid(11)
-          ? [401, 401]
-          : [401],
+        refreshed && options.refresh?.outcome === "issued_api_denied"
+          ? [401, 401, 401]
+          : [401, 401],
       );
     }
     assert.fail("Unknown RPC");
@@ -942,6 +942,7 @@ test("two saved same-subject SSO copies obtain one prechange lease and hold one 
     assert.deepEqual(clone.cookies, f.input.sessions[index].cookies);
     assert.notEqual(clone.cookies, f.input.sessions[index].cookies);
   }
+  await prepared.refreshDuringReset();
   f.commit();
   assert.deepEqual(await prepared.verifyAfterCommit(), evidence());
   assert.equal(
@@ -965,6 +966,7 @@ test("issued-but-denied outcomes remain distinct and all newly issued unexpired 
     for (const pending of [invalid(), issued(401)]) {
       const f = fixture({ refresh, pending }),
         prepared = await prepareRevocationLeases(f.input);
+      await prepared.refreshDuringReset();
       f.commit();
       const before = f.calls.length;
       const result = await prepared.verifyAfterCommit();
@@ -1117,8 +1119,10 @@ test("unexpected outbound navigation is blocked and a malformed authorization ne
 
 test("a live old bearer, natural expiry or issuer outage cannot be counted as successful revocation", async () => {
   for (const replacement of [
-    probe([200]),
-    { ...probe([401]), expiry_valid: false },
+    probe([200, 401]),
+    probe([401, 200]),
+    probe([401]),
+    { ...probe([401, 401]), expiry_valid: false },
     { ok: false, error: "unavailable" },
   ]) {
     const f = fixture({
@@ -1126,11 +1130,12 @@ test("a live old bearer, natural expiry or issuer outage cannot be counted as su
         op === "lease_probe" && committed ? replacement : undefined,
     });
     const prepared = await prepareRevocationLeases(f.input);
+    await prepared.refreshDuringReset();
     f.commit();
     await assert.rejects(prepared.verifyAfterCommit, fail);
     assert.equal(
-      f.calls.some((call) => call.op === "lease_refresh"),
-      false,
+      f.calls.filter((call) => call.op === "lease_refresh").length,
+      1,
     );
     assert.deepEqual(
       f.clones.map((clone) => clone.closed),
@@ -1152,6 +1157,7 @@ test("refresh and held-code failures never become invalid_grant, and unexpected 
             committed && actual === op ? result : undefined,
         }),
         prepared = await prepareRevocationLeases(f.input);
+      await prepared.refreshDuringReset();
       f.commit();
       await assert.rejects(prepared.verifyAfterCommit, fail);
       assert.equal(
@@ -1174,6 +1180,7 @@ test("refresh and held-code failures never become invalid_grant, and unexpected 
       },
     }),
     prepared = await prepareRevocationLeases(f.input);
+  await prepared.refreshDuringReset();
   f.commit();
   await assert.rejects(prepared.verifyAfterCommit, fail);
   assert.deepEqual(
@@ -1185,6 +1192,7 @@ test("refresh and held-code failures never become invalid_grant, and unexpected 
 test("late callbacks invalidate the evidence and are still aborted after disposal", async () => {
   const f = fixture(),
     prepared = await prepareRevocationLeases(f.input);
+  await prepared.refreshDuringReset();
   await f.clones[1].deliver(callback(authorization(2)));
   f.commit();
   await assert.rejects(prepared.verifyAfterCommit, fail);
@@ -1207,6 +1215,7 @@ test("preparation and cleanup failures close every allocated clone without touch
   );
   const g = fixture({ closeError: 1 }),
     prepared = await prepareRevocationLeases(g.input);
+  await prepared.refreshDuringReset();
   g.commit();
   await assert.rejects(prepared.verifyAfterCommit, fail);
   assert.deepEqual(
@@ -1224,11 +1233,32 @@ test("closed evidence explicitly retains concurrent, restart, offline, fault and
   assert.deepEqual(validateLeaseEvidence(evidence()), evidence());
   for (const value of [
     { ...evidence(), pending: [] },
-    { ...evidence(), sequential_only: false },
+    { ...evidence(), concurrent_refresh_issued: false },
     { ...evidence(), scope: "CR-06-complete" },
     { ...evidence(), refresh_outcome: "unavailable" },
     { ...evidence(), private_callback: callback() },
     { ...evidence(), unexpired_authority: 1 },
   ])
     assert.throws(() => validateLeaseEvidence(value), fail);
+});
+
+test("requires an issued refresh during reset, once only, and rejects incomplete proof", async () => {
+  for (const during of [
+    invalid(),
+    { ok: false },
+    { ...issued(), subject_matches: false },
+  ]) {
+    const f = fixture({ during }),
+      p = await prepareRevocationLeases(f.input);
+    await assert.rejects(p.refreshDuringReset, fail);
+    await assert.rejects(p.refreshDuringReset, fail);
+    f.commit();
+    await assert.rejects(p.verifyAfterCommit, fail);
+  }
+  const f = fixture({ during: issued(401) }),
+    p = await prepareRevocationLeases(f.input);
+  await p.refreshDuringReset();
+  await assert.rejects(p.refreshDuringReset, fail);
+  f.commit();
+  assert.deepEqual(await p.verifyAfterCommit(), evidence());
 });

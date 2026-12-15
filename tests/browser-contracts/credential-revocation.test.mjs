@@ -438,7 +438,7 @@ const evidence = () => ({
     pending_native_code_held: true,
     old_bearers_rejected: true,
     unexpired_authority: true,
-    sequential_only: true,
+    concurrent_refresh_issued: true,
     refresh_outcome: "invalid_grant",
     pending_code_outcome: "issued_api_denied",
     pending: ["CR-06-concurrent", "CR-07", "CR-08", "CR-10", "CR-12-complete"],
@@ -630,7 +630,8 @@ test("full reset evidence requires both strict native extension proofs without b
     }
   }
   assert.equal(
-    validateRevocationEvidence(evidence()).old_authority_leases.sequential_only,
+    validateRevocationEvidence(evidence()).old_authority_leases
+      .concurrent_refresh_issued,
     true,
   );
   assert.ok(validateRevocationEvidence(evidence()).pending.includes("CR-06"));
@@ -650,6 +651,7 @@ function nativePasswordPage({
   body,
   rejectWaits = false,
   rejectClick = false,
+  waitForRefresh,
 } = {}) {
   const values = {},
     observed = { clicked: 0, unchecked: false, requests: 0, responses: 0 };
@@ -674,6 +676,7 @@ function nativePasswordPage({
             click: async () => {
               if (rejectClick) throw Error("private-click");
               observed.clicked++;
+              await waitForRefresh;
             },
           },
   };
@@ -723,7 +726,11 @@ test("native revocation password submit supports both themes and keeps logout un
   for (const kind of ["input", "button"]) {
     const fixture = nativePasswordPage({ kind });
     assert.deepEqual(
-      await submitRevocationPasswordAction(fixture.page, proposedPassword),
+      await submitRevocationPasswordAction(
+        fixture.page,
+        proposedPassword,
+        async () => {},
+      ),
       { submitted: true, native_status: 302 },
     );
     assert.deepEqual(fixture.observed, {
@@ -739,7 +746,12 @@ test("ambiguous or missing primary submit, cancellation and changed private body
   for (const submitCount of [0, 2]) {
     const fixture = nativePasswordPage({ submitCount });
     await assert.rejects(
-      () => submitRevocationPasswordAction(fixture.page, proposedPassword),
+      () =>
+        submitRevocationPasswordAction(
+          fixture.page,
+          proposedPassword,
+          async () => {},
+        ),
       { message: "Owned credential revocation check failed" },
     );
     assert.equal(fixture.observed.clicked, 0);
@@ -759,6 +771,7 @@ test("ambiguous or missing primary submit, cancellation and changed private body
         submitRevocationPasswordAction(
           nativePasswordPage({ body }).page,
           proposedPassword,
+          async () => {},
         ),
       { message: "Owned credential revocation check failed" },
     );
@@ -768,7 +781,12 @@ test("both pending native observers are handled immediately when click or contex
   for (const rejectClick of [false, true]) {
     const fixture = nativePasswordPage({ rejectWaits: true, rejectClick });
     await assert.rejects(
-      () => submitRevocationPasswordAction(fixture.page, proposedPassword),
+      () =>
+        submitRevocationPasswordAction(
+          fixture.page,
+          proposedPassword,
+          async () => {},
+        ),
       { message: "Owned credential revocation check failed" },
     );
     await new Promise((resolve) => setImmediate(resolve));
@@ -822,6 +840,7 @@ function recoveryPage({
   changed = false,
   rejectWaits = false,
   rejectClick = false,
+  waitForRefresh,
   postForgotDestination,
   forgotStatus = 302,
   delayedRender = false,
@@ -1300,3 +1319,34 @@ test("native login/info alone never passes when capture is absent, wrong-recipie
       assert.equal(fixture.observed.submitted, resetCount === 1 ? 1 : 0);
     }
 });
+
+test(
+  "native POST starts refresh before click completion and requires refresh success",
+  { timeout: 2000 },
+  async () => {
+    const { promise, resolve } = Promise.withResolvers();
+    const fixture = nativePasswordPage({ waitForRefresh: promise });
+    let calls = 0;
+    await submitRevocationPasswordAction(fixture.page, proposedPassword, () => {
+      assert.equal(fixture.observed.clicked, 1);
+      calls++;
+      resolve();
+    });
+    assert.equal(calls, 1);
+    for (const callback of [
+      undefined,
+      async () => {
+        throw Error("private");
+      },
+    ])
+      await assert.rejects(
+        () =>
+          submitRevocationPasswordAction(
+            nativePasswordPage().page,
+            proposedPassword,
+            callback,
+          ),
+        { message: "Owned credential revocation check failed" },
+      );
+  },
+);

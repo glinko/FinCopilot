@@ -555,3 +555,27 @@ def test_notice_diagnostic_projects_only_fixed_stages(tmp_path):
     with pytest.raises(HARNESS.CaptureHarnessError):
         value.notice_diagnostic()
     call.assert_not_called()
+
+
+@pytest.mark.parametrize("stage", ["IDLE", "WAITING", "MISSED", "MATCHED"])
+def test_refresh_overlap_is_private_and_owned(tmp_path, stage):
+    call = Mock(return_value={"ok": True, "stage": stage})
+    value = harness(tmp_path, call)
+    value._guard = Mock()
+    assert value.refresh_overlap() == stage
+    call.assert_called_once_with("refresh_overlap")
+    value._guard.assert_called_once()
+    for invalid in (
+        {"ok": True, "stage": "OTHER"},
+        {"ok": 1, "stage": stage},
+        {"ok": True, "stage": stage, "extra": "marker"},
+        {},
+    ):
+        call.return_value = invalid
+        with pytest.raises(HARNESS.CaptureHarnessError):
+            value.refresh_overlap()
+    value._email_lifecycle = False
+    call.reset_mock()
+    with pytest.raises(HARNESS.CaptureHarnessError):
+        value.refresh_overlap()
+    call.assert_not_called()

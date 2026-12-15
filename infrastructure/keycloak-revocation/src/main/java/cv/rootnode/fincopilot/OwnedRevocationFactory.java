@@ -30,6 +30,11 @@ public final class OwnedRevocationFactory implements EventListenerProviderFactor
                 || !("fc-" + candidate).equals(realm)) {
             throw new IllegalStateException("Owned revocation configuration unavailable");
         }
+        String overlap = config.get("refresh-overlap");
+        if (overlap != null) {
+            if (!candidate.equals(overlap)) throw new IllegalStateException("Invalid overlap fixture");
+            counters.overlap = new OwnedRefreshOverlap();
+        }
         nonce = candidate;
         realmId = realm;
     }
@@ -43,11 +48,15 @@ public final class OwnedRevocationFactory implements EventListenerProviderFactor
 
     @Override public Map<String, String> getOperationalInfo() {
         FailureDiagnostic failure = counters.diagnostic();
-        return Map.of("policy_version", POLICY_VERSION,
+        var info = Map.of("policy_version", POLICY_VERSION,
                 "before_remove_faults", Integer.toString(counters.before.get()),
                 "after_remove_faults", Integer.toString(counters.after.get()),
                 "failure_stage", failure.stage().name().toLowerCase(Locale.ROOT),
                 "failure_count", Integer.toString(failure.count()));
+        if (counters.overlap == null) return info;
+        var withOverlap = new java.util.HashMap<>(info);
+        withOverlap.put("refresh_overlap", counters.overlap.stage());
+        return Map.copyOf(withOverlap);
     }
 
     enum FailureStage {
@@ -59,6 +68,8 @@ public final class OwnedRevocationFactory implements EventListenerProviderFactor
     record FailureDiagnostic(FailureStage stage, int count) {}
 
     static final class FaultCounters {
+        private volatile OwnedRefreshOverlap overlap;
+        OwnedRefreshOverlap overlap() { return overlap; }
         private final AtomicInteger before = new AtomicInteger();
         private final AtomicInteger after = new AtomicInteger();
         private FailureStage failureStage = FailureStage.NONE;

@@ -476,7 +476,7 @@ def validated_lease_summary(value):
         "pending_native_code_held",
         "old_bearers_rejected",
         "unexpired_authority",
-        "sequential_only",
+        "concurrent_refresh_issued",
     }
     try:
         assert type(value) is dict and set(value) == booleans | {
@@ -1610,6 +1610,10 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         }
         if email_lifecycle:
             services["keycloak"]["image"] = "fincopilot-keycloak-revocation-test:dev"
+            if not customer_enrollment_only:
+                services["keycloak"]["environment"][
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REFRESH_OVERLAP"
+                ] = nonce
             services["keycloak"]["environment"].update(
                 {
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__ENVIRONMENT": "synthetic-owned",
@@ -2163,6 +2167,10 @@ print('ok')
                     ),
                     "secret_log_leak_detected": False,
                 }
+                if email_lifecycle and not customer_enrollment_only:
+                    if capture.refresh_overlap() != "MATCHED":
+                        raise S.StackError("Missing issuer-confirmed password refresh overlap")
+                    evidence["issuer_refresh_overlap"] = True
                 proof = diagnostic_dir / (
                     "customer-enrollment-probe.json"
                     if customer_enrollment_only
@@ -2271,6 +2279,10 @@ print('ok')
             customer_milestone_invalid = False
             if capture is not None:
                 if email_lifecycle and original_failure:
+                    try:
+                        print("IDENTITY_REFRESH_OVERLAP " + capture.refresh_overlap(), flush=True)
+                    except Exception:
+                        print("IDENTITY_REFRESH_OVERLAP unavailable", flush=True)
                     try:
                         print(
                             "IDENTITY_LEASE_FINISH_DIAGNOSTIC "
