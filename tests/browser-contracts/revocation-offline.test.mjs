@@ -107,31 +107,37 @@ test("direct OAuth JSON parser requires unique allowlisted decoded keys and neve
     assert.throws(() => parseOfflineScopeError(value), failure);
 });
 
-function callbackPage(urls = [callback], { abortFailure = false } = {}) {
-  let handler;
-  const observed = { aborted: 0, redeemed: 0, attempts: 0, stages: [] };
+function callbackPage(
+  urls = [callback],
+  { status = 302, disposeFailure = false } = {},
+) {
+  const observed = { disposed: 0, redeemed: 0, attempts: 0, stages: [] };
   const page = {
-    route: async (pattern, callback) => {
-      assert.equal(pattern, origin + "/api/auth/callback**");
-      handler = callback;
-    },
-    goto: async (url) => {
-      observed.attempts++;
-      assert.equal(url, offlineAuthorization(authorization).url);
-      for (const destination of urls) {
-        let blocked = false;
-        await handler({
-          request: () => ({ url: () => destination }),
-          abort: async (reason) => {
-            assert.equal(reason, "blockedbyclient");
-            if (abortFailure) throw Error("private-marker");
-            blocked = true;
-            observed.aborted++;
-          },
+    request: {
+      get: async (url, options) => {
+        observed.attempts++;
+        if (
+          url !== offlineAuthorization(authorization).url ||
+          options.maxRedirects !== 0
+        )
+          observed.redeemed++;
+        assert.equal(url, offlineAuthorization(authorization).url);
+        assert.deepEqual(options, {
+          maxRedirects: 0,
+          maxRetries: 0,
+          timeout: 15000,
         });
-        if (!blocked) observed.redeemed++;
-      }
-      throw Error("private-navigation-detail");
+        return {
+          status: () => status,
+          url: () => url,
+          headersArray: () =>
+            urls.map((value) => ({ name: "Location", value })),
+          dispose: async () => {
+            observed.disposed++;
+            if (disposeFailure) throw Error("private-marker");
+          },
+        };
+      },
     },
   };
   return {
@@ -142,7 +148,7 @@ function callbackPage(urls = [callback], { abortFailure = false } = {}) {
   };
 }
 
-test("real observer orchestration aborts a valid error callback without any redemption", async () => {
+test("observer reads only the initial denial redirect without callback redemption", async () => {
   const fixture = callbackPage();
   assert.deepEqual(await observeOfflineAuthorization(fixture), {
     denial: "invalid_scope_callback",
@@ -151,7 +157,7 @@ test("real observer orchestration aborts a valid error callback without any rede
   assert.deepEqual(
     [
       fixture.observed.attempts,
-      fixture.observed.aborted,
+      fixture.observed.disposed,
       fixture.observed.redeemed,
     ],
     [1, 1, 0],
@@ -159,7 +165,7 @@ test("real observer orchestration aborts a valid error callback without any rede
   assert.equal(fixture.observed.stages.join(" ").includes(state), false);
 });
 
-test("unexpected code, mismatched error or repeated callback is aborted and cannot become a negative-grant pass", async () => {
+test("unexpected code, mismatched error or repeated Location is rejected and cannot become a negative-grant pass", async () => {
   const code = origin + "/api/auth/callback?code=private-code&state=" + state;
   for (const urls of [
     [code],
@@ -170,7 +176,15 @@ test("unexpected code, mismatched error or repeated callback is aborted and cann
     const fixture = callbackPage(urls);
     await assert.rejects(() => observeOfflineAuthorization(fixture), failure);
     assert.equal(fixture.observed.redeemed, 0);
-    assert.equal(fixture.observed.aborted, urls.length);
+    assert.equal(fixture.observed.disposed, 1);
+  }
+  for (const fixture of [
+    callbackPage([]),
+    callbackPage([callback], { status: 200 }),
+    callbackPage([callback], { disposeFailure: true }),
+  ]) {
+    await assert.rejects(() => observeOfflineAuthorization(fixture), failure);
+    assert.equal(fixture.observed.redeemed, 0);
   }
 });
 
@@ -201,11 +215,18 @@ function responsePage({
   };
   return {
     page: {
-      route: async () => {},
-      goto: async (actual) => {
-        assert.equal(actual, offlineAuthorization(authorization).url);
-        observed.navigations++;
-        return response;
+      request: {
+        get: async (actual, options) => {
+          assert.equal(options.maxRedirects, 0);
+          assert.equal(options.maxRetries, 0);
+          assert.equal(actual, offlineAuthorization(authorization).url);
+          observed.navigations++;
+          return {
+            ...response,
+            headersArray: () => [],
+            dispose: async () => {},
+          };
+        },
       },
     },
     authorization,

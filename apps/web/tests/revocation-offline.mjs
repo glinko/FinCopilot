@@ -132,82 +132,56 @@ export async function observeOfflineAuthorization({
 }) {
   try {
     const attempt = offlineAuthorization(authorization);
-    let callback = null,
-      resolveCallback,
-      callbackCount = 0,
-      badCallback = false;
-    const finishedCallback = new Promise((resolve) => {
-      resolveCallback = resolve;
-    });
-    await page.route(origin + "/api/auth/callback**", async (route) => {
-      callbackCount++;
-      let valid = false;
-      try {
-        validateOfflineDenialCallback(route.request().url(), attempt.state);
-        valid = true;
-      } catch {
-        /* Codes and malformed errors are aborted, never redeemed. */
-      }
-      badCallback ||= !valid || callbackCount !== 1;
-      try {
-        await route.abort("blockedbyclient");
-        callback = { valid: !badCallback, aborted: true };
-      } catch {
-        callback = { valid: false, aborted: false };
-      }
-      resolveCallback();
-    });
+    // A browser navigation can follow the authorize redirect without routing
+    // its callback again. Use the same signed-in context, never follow Location.
     stage("credential offline actual authorization scope denial");
-    let response = null;
+    const response = await page.request.get(attempt.url, {
+      maxRedirects: 0,
+      maxRetries: 0,
+      timeout: 15000,
+    });
     try {
-      response = await page.goto(attempt.url, { timeout: 15000 });
-    } catch {
-      /* A deliberately aborted error callback makes navigation fail. */
-    }
-    if (response === null && callback === null) {
-      let timer;
-      try {
-        await Promise.race([
-          finishedCallback,
-          new Promise((resolve) => {
-            timer = setTimeout(resolve, 3000);
-          }),
-        ]);
-      } finally {
-        clearTimeout(timer);
+      check(response.url() === attempt.url);
+      const status = response.status();
+      const headersList = await response.headersArray();
+      check(Array.isArray(headersList) && headersList.length <= 128);
+      const locations = headersList.filter(
+        (h) => h.name.toLowerCase() === "location",
+      );
+      if (status === 302 || status === 303) {
+        stage("credential offline validate issuer denial redirect");
+        check(locations.length === 1);
+        validateOfflineDenialCallback(locations[0].value, attempt.state);
+        return { denial: "invalid_scope_callback", no_token_redemption: true };
       }
+      stage("credential offline validate direct scope denial");
+      check(status === 400 && locations.length === 0);
+      const headers = response.headers();
+      check(
+        /^application\/json(?:\s*;|$)/i.test(headers["content-type"] ?? ""),
+      );
+      // Read only an explicitly bounded, non-chunked reply from this same genuine
+      // authorize request. Missing length is unavailable evidence, not acceptance.
+      const length = headers["content-length"];
+      check(
+        typeof length === "string" &&
+          /^(0|[1-9][0-9]{0,4})$/.test(length) &&
+          Number(length) <= 16384 &&
+          !headers["transfer-encoding"],
+      );
+      const body = await response.body();
+      check(
+        Buffer.isBuffer(body) &&
+          body.length === Number(length) &&
+          body.length <= 16384,
+      );
+      const decoded = body.toString("utf8");
+      check(Buffer.from(decoded, "utf8").equals(body));
+      parseOfflineScopeError(decoded);
+      return { denial: "invalid_scope_response", no_token_redemption: true };
+    } finally {
+      await response.dispose();
     }
-    if (callback !== null) {
-      check(callback.valid && callback.aborted);
-      return { denial: "invalid_scope_callback", no_token_redemption: true };
-    }
-    check(
-      response !== null &&
-        response.status() === 400 &&
-        response.url() === attempt.url,
-    );
-    const headers = response.headers();
-    check(/^application\/json(?:\s*;|$)/i.test(headers["content-type"] ?? ""));
-    // Read only an explicitly bounded, non-chunked reply from this same genuine
-    // authorize request. Missing length is unavailable evidence, not acceptance.
-    const length = headers["content-length"];
-    check(
-      typeof length === "string" &&
-        /^(0|[1-9][0-9]{0,4})$/.test(length) &&
-        Number(length) <= 16384 &&
-        !headers["transfer-encoding"],
-    );
-    const body = await response.body();
-    check(
-      Buffer.isBuffer(body) &&
-        body.length === Number(length) &&
-        body.length <= 16384,
-    );
-    const decoded = body.toString("utf8");
-    check(Buffer.from(decoded, "utf8").equals(body));
-    parseOfflineScopeError(decoded);
-    check(callback === null);
-    return { denial: "invalid_scope_response", no_token_redemption: true };
   } catch {
     throw fail();
   }
