@@ -707,6 +707,19 @@ class CaptureHarness:
     def _compose(self, *args, stdin=None, timeout=20):
         # Reuse the exact containers just inspected by this command's guard.
         # Avoid repeated Compose project resolution on the bounded action path.
+        if args[:5] == ("exec", "-T", "--user", "10001:10001", "api"):
+            target = getattr(self, "_guarded_ids", {}).get("api")
+            if target:
+                return self._docker(
+                    "exec",
+                    "-i",
+                    "--user",
+                    "10001:10001",
+                    target,
+                    *args[5:],
+                    stdin=stdin,
+                    timeout=timeout,
+                )
         if args[:3] in {("exec", "-T", "api"), ("exec", "-T", "postgres")}:
             target = getattr(self, "_guarded_ids", {}).get(args[2])
             if target:

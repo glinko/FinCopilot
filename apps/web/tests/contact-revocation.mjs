@@ -574,9 +574,11 @@ export async function verifyContactRevocation({
     };
     stage("contact revocation rollback after native session removal");
     state();
+    stage("contact revocation rollback original login");
     const attempt = await login(actor.recipient, password);
     await openEmailForm(attempt);
     await submitNativeContactAction(attempt.page, replacement.recipient);
+    stage("contact revocation rollback capture");
     const rollbackLink = await capturedLink(attempt.page);
     const mode = "after_remove";
     validateRollbackPolicy(rpc("revocation_policy", { mode: "observe" }));
@@ -586,7 +588,9 @@ export async function verifyContactRevocation({
         mode,
       );
       check(before.after_remove_faults < 32);
+      stage("contact revocation rollback verification");
       await confirm(attempt.page, rollbackLink);
+      stage("contact revocation rollback counter");
       validateRollbackCounterDelta(
         before,
         rpc("revocation_policy", { mode: "observe" }),
@@ -601,6 +605,7 @@ export async function verifyContactRevocation({
     await login(replacement.recipient, password, false);
     stage("contact revocation fresh prechange sessions and identity");
     state();
+    stage("contact revocation post rollback sign in");
     const first = await login(actor.recipient, password),
       second = await login(actor.recipient, password);
     const other = await login(
@@ -610,6 +615,7 @@ export async function verifyContactRevocation({
       null,
     );
     check(first.cookie !== second.cookie && other.id !== localUserId);
+    stage("contact revocation post rollback snapshot controls");
     const sessions = [first, second];
     for (const row of sessions) {
       row.cookies = await row.context.cookies();
@@ -639,6 +645,7 @@ export async function verifyContactRevocation({
           ),
       ),
     );
+    stage("contact revocation post rollback signed identity");
     contact(first, actor);
     await cookieStatus(other, 200);
     stage("contact revocation abandon an unsubmitted native replacement");
