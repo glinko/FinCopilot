@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   submitNativeContactAction,
+  fillContactStepup,
+  checkContactStepupPost,
   updateEmailAuthorization,
   validateContactEvidence,
   validateContactIdentity,
@@ -278,4 +280,76 @@ test("contact evidence remains a closed subset and never invents a notice or rem
   assert.equal(value.pending.includes("CR-12-complete"), true);
   assert.equal(value.pending.includes("CR-05"), true);
   assert.equal(JSON.stringify(value).includes(recipient), false);
+});
+
+test("stepup accepts only an editable actor or its exact visible readonly identity", async () => {
+  const actor = { recipient, username: "owned-user" };
+  const fixture = ({
+    editable = 0,
+    pinned = 1,
+    identity = recipient,
+    readonly = "",
+    visible = true,
+  } = {}) => ({
+    locator: (key) => {
+      let v;
+      return {
+        count: async () =>
+          key === "#username"
+            ? editable
+            : key === "#kc-attempted-username"
+              ? pinned
+              : 1,
+        isVisible: async () => visible,
+        getAttribute: async () => readonly,
+        fill: async (value) => {
+          v = value;
+        },
+        inputValue: async () =>
+          key === "#kc-attempted-username" ? identity : v,
+      };
+    },
+  });
+  for (const identity of [recipient, actor.username])
+    assert.equal(
+      await fillContactStepup(fixture({ identity }), actor, "test"),
+      "pinned",
+    );
+  assert.equal(
+    await fillContactStepup(fixture({ editable: 1, pinned: 0 }), actor, "test"),
+    "editable",
+  );
+  for (const bad of [
+    { editable: 1 },
+    { pinned: 0 },
+    { pinned: 2 },
+    { visible: false },
+    { identity: "other" },
+    { readonly: null },
+  ]) {
+    await assert.rejects(
+      () => fillContactStepup(fixture(bad), actor, "test"),
+      error,
+    );
+  }
+});
+test("submitted stepup must bind the expected actor and one exact password", () => {
+  for (const mode of ["pinned", "editable"]) {
+    const body = new URLSearchParams({ password: "test" });
+    if (mode === "editable") body.set("username", recipient);
+    checkContactStepupPost(body, mode, recipient, "test");
+    for (const name of ["password", "username"]) {
+      const altered = new URLSearchParams(body);
+      altered.append(name, "other");
+      assert.throws(
+        () => checkContactStepupPost(altered, mode, recipient, "test"),
+        error,
+      );
+    }
+    body.delete("password");
+    assert.throws(
+      () => checkContactStepupPost(body, mode, recipient, "test"),
+      error,
+    );
+  }
 });

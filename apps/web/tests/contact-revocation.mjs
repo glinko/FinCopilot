@@ -211,6 +211,48 @@ async function cookieStatus(row, expected) {
   if (expected === 200) check((await response.json()).user.id === row.id);
 }
 
+// Keycloak v2 may bind prompt=login to the existing SSO subject. In
+// this case it renders the attempted identity outside the password form.
+export async function fillContactStepup(page, actor, password) {
+  try {
+    const editable = await page.locator("#username").count();
+    const attempted = page.locator("#kc-attempted-username");
+    const pinned = await attempted.count();
+    if (editable === 1 && pinned === 0) {
+      await fillCredentialFields(page, { username: actor.recipient, password });
+      return "editable";
+    }
+    check(
+      editable === 0 &&
+        pinned === 1 &&
+        (await attempted.isVisible()) &&
+        (await attempted.getAttribute("readonly")) !== null,
+    );
+    const identity = await attempted.inputValue();
+    check(
+      typeof identity === "string" &&
+        identity.length > 0 &&
+        [actor.recipient, actor.username].includes(identity),
+    );
+    await fillCredentialFields(page, { password });
+    return "pinned";
+  } catch {
+    throw failure();
+  }
+}
+
+export function checkContactStepupPost(body, mode, recipient, password) {
+  check(
+    (mode === "editable" &&
+      body.getAll("username").length === 1 &&
+      body.get("username") === recipient) ||
+      (mode === "pinned" && !body.has("username")),
+  );
+  check(
+    body.getAll("password").length === 1 && body.get("password") === password,
+  );
+}
+
 export async function verifyContactRevocation({
   context,
   api,
@@ -424,10 +466,8 @@ export async function verifyContactRevocation({
       "authenticate",
     );
     stage("contact revocation fill password stepup");
-    await fillCredentialFields(first.page, {
-      username: actor.recipient,
-      password,
-    });
+    const stepupMode = await fillContactStepup(first.page, actor, password);
+    stage("contact revocation submit " + stepupMode + " password stepup");
     const reauthentication = first.page
       .waitForRequest(
         (request) => request.method() === "POST" && request.url() === action,
@@ -439,12 +479,7 @@ export async function verifyContactRevocation({
     const posted = await reauthentication;
     check(posted !== null);
     const body = new URLSearchParams(posted.postData() ?? "");
-    check(
-      body.getAll("username").length === 1 &&
-        body.get("username") === actor.recipient &&
-        body.getAll("password").length === 1 &&
-        body.get("password") === password,
-    );
+    checkContactStepupPost(body, stepupMode, actor.recipient, password);
     stage("contact revocation wait for native email form");
     await first.page
       .locator("#kc-update-email-form")
